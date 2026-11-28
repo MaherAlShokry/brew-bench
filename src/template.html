@@ -82,6 +82,9 @@ main section.on{content-visibility:visible;height:auto;overflow:visible;padding:
 main section.under:not(.on){content-visibility:visible;clip-path:inset(0 0 100% 0);position:fixed;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
 /* Warming a hidden page (see warmPage): laid out once while still hidden, at no height. */
 main section.warm{content-visibility:visible}
+/* Beans' other views (Roastery, Diary, Passport…) are warmed with it: skipped, the first switch to each styled and
+   laid it all out on the tap. */
+main section.warm .bview[hidden]{content-visibility:visible!important}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cherry);outline-offset:2px}
 .lede{color:var(--muted);margin-bottom:1.2rem}
 .hint{font-family:var(--body);font-weight:400;color:var(--muted);font-size:.84rem}
@@ -2892,7 +2895,7 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 /* Drawn only once scrolled near: the Diary's month groups and the Brew log's flavour profile, below its first
    screen. Opening either drew all of it at once (a Diary of 2,700 elements, 4,000 px tall),
    which stalled the first frame of the switch on a phone. Each keeps its last size, so the page doesn't jump. */
-#dy-list>.dy-grp{content-visibility:auto;contain-intrinsic-size:auto 900px}
+#dy-list>.dy-grp{content-visibility:auto;contain-intrinsic-size:auto 900px}#dy-list>.dy-grp:first-child{content-visibility:visible}
 .lst-list{display:flex;flex-direction:column;gap:18px;padding:4px 0 8px}
 .lst{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
 /* The stack: two cards peeking out under the top one, as many as there are brews (up to two). */

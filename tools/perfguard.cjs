@@ -23,7 +23,8 @@ async function run(port){const b=await chromium.launch();const c=await b.newCont
   await p.waitForTimeout(8000);
   await p.evaluate(()=>{window.__lf=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__lf.push(e.duration)}).observe({type:'long-animation-frame'});window.__ev=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.interactionId)__ev.push(e.duration)}).observe({type:'event',durationThreshold:16})});
   const meas=async(name,fn,n=6,w=700)=>{const r=[];for(let i=0;i<n;i++){await p.evaluate(()=>{__ev=[];__lf=[]});await fn(i);await p.waitForTimeout(w);r.push(await p.evaluate(()=>Math.round(__lf.reduce((a,x)=>a+Math.max(0,x-16),0)+Math.max(0,...__ev))))}out[name]=med(r)};
-  await p.evaluate(()=>showTab('log'));await p.waitForTimeout(900);
+  // The log form folds away on newer builds (opened with its button); older ones show it open.
+  await p.evaluate(()=>{showTab('log');if(typeof openLogForm==='function')openLogForm(false)});await p.waitForTimeout(900);
   await meas('tap a rating',i=>p.tap('#l-stars [data-s="'+(i%2?4:3)+'"]'));
   await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(900);
   await meas('roast choice',i=>p.tap('#dial .seg button:has-text("'+(i%2?'Medium':'Light')+'")'));

@@ -97,8 +97,11 @@ jobs:
             adb shell pm grant io.github.maheralshokry.brewbench android.permission.POST_NOTIFICATIONS || true
             # (The emulator action runs each line in its own shell, so nothing is carried from one line to the next.)
             adb shell am instrument -w -e class ${{ matrix.tests }} io.github.maheralshokry.brewbench.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
-            grep -q '^OK (' instrument.txt
             adb logcat -d -s TimerTest AppFlowsTest | tee -a instrument.txt || true
+            # A crash says why here (the app, or the page's renderer), before the check below ends the script.
+            adb logcat -d -b crash | tail -n 80 || true
+            adb logcat -d | grep -E 'chromium|cr_|AndroidRuntime|DEBUG|libc|WebView|lowmemorykiller|Console' | tail -n 120 || true
+            grep -q '^OK (' instrument.txt
             adb pull /sdcard/Android/data/io.github.maheralshokry.brewbench/files/widget-shots widget-shots || true
             mkdir -p widget-shots
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
