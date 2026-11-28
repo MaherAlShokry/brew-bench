@@ -17,7 +17,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   goTab('variety');await w(500);o.v={dice:!!$('vsurprise')&&$('vsurprise').closest('#vlt')!==null,hint:/Compare.*side by side/.test($('vcompare').textContent)};
   $('vsurprise').click();await w(400);o.v.opened=!!document.querySelector('dialog[open]');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   goTab('map');await w(600);if(typeof emptyInfo==='function')emptyInfo();o.map={text:$('info').textContent,chips:$('info').querySelectorAll('[data-o]').length};
-  goTab('log');await w(500);const rows=[...document.querySelectorAll('#lset .ls-t')];
+  goTab('log');openLogForm(false);await w(500);const rows=[...document.querySelectorAll('#lset .ls-t')];
   o.log={rows:rows.map(t=>t.dataset.k),vals:rows.map(t=>t.querySelector('.ls-v').textContent),capsules:rows.every(t=>t.querySelector('.ls-row')&&t.querySelectorAll('.ls-row button').length===2),
     oneLine:rows.every(t=>{const a=t.querySelector('.ls-th').getBoundingClientRect(),c=t.querySelector('.ls-row').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(c.top+c.bottom)/2)<6}),
     grinderUnder:!!rows.find(t=>t.dataset.k==='grind').querySelector('.ls-tt .ls-gsel'),grinderFull:(()=>{const s=document.querySelector('#lset .ls-gsel span');return s&&s.scrollWidth<=s.clientWidth+1})(),

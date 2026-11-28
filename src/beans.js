@@ -712,7 +712,7 @@ async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
 // The opening scene lifts at once onto the place the app moved to.
 function liftSplash(){if(!document.documentElement.classList.contains('splashing')||!window.bbSplashEnd)return;let n=0;
   // Only once the place it went to is showing (a page switch can take a few frames on a slow phone), and drawn.
-  const f=()=>{if(document.querySelector('main section.on')||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>window.bbSplashEnd()));else requestAnimationFrame(f)};requestAnimationFrame(f)}
+  const f=()=>{if(curSec()||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>window.bbSplashEnd()));else requestAnimationFrame(f)};requestAnimationFrame(f)}
 // The home-screen widget (Android, see BrewWidget.java): the coffee you're drinking, meaning the cabinet coffee you
 // brewed most recently (or added most recently, before any brews), sent when the app starts and each time you leave
 // it. The widget works out the day's freshness itself from the roast date and window. Tapping it opens that coffee;
@@ -1031,7 +1031,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
   // here would lay the whole page out early, in the middle of the switch).
   requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
     if(b){const l=b.offsetLeft-8,r=b.offsetLeft+b.offsetWidth+8;if(l<st.scrollLeft||r>st.scrollLeft+st.clientWidth)st.scrollTo({left:l<st.scrollLeft?l:r-st.clientWidth,behavior:RM()?'auto':'smooth'})}},0));
-  {const st=$('bg-views'),p=$('bv-'+BVIEW);if(st&&p){if(SCROLL_Y>0){const sb=st.getBoundingClientRect().bottom,pt=p.getBoundingClientRect().top;if(pt<sb)scrollBy(0,pt-sb-8)}}}}
+  {const st=$('bg-views'),p=$('bv-'+BVIEW);if(st&&p){if(scrollY>0){const sb=st.getBoundingClientRect().bottom,pt=p.getBoundingClientRect().top;if(pt<sb)scrollBy(0,pt-sb-8)}}}}
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
   if(!BEANS.length){p.innerHTML='<div class="bg-empty il-on">'+EMPTY_IL.bags+'<b>Your coffee gallery</b><p>Every bag you try, with its photo, freshness, notes and the brews you made with it. Scan a bag to start, or add one by hand.</p><div class="empty-acts">'+pbtn('scan','data-empty="scan"','Scan a bag','main')+pbtn('plus','data-empty="bean"','Add by hand')+'</div></div>';return}
   const fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));BF=BF.filter(f=>fs.some(([x])=>x===f));

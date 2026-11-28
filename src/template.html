@@ -76,6 +76,10 @@ nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
    immediate instead of laying it all out again. Only the page on screen takes room. */
 main section{display:block;content-visibility:hidden;height:0;overflow:hidden;padding:0!important}
 main section.on{content-visibility:visible;height:auto;overflow:visible;padding:22px 0 64px!important}
+/* The page a sub-page opened from: kept styled and laid out underneath (see swap), unseen, untouchable and out of the
+   page's scroll, so going back only shows it again. Clipped away rather than made invisible: visibility and
+   pointer-events pass down to every element of the page, so showing it again restyled all of them. */
+main section.under:not(.on){content-visibility:visible;clip-path:inset(0 0 100% 0);position:fixed;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
 /* Warming a hidden page (see warmPage): laid out once while still hidden, at no height. */
 main section.warm{content-visibility:visible}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cherry);outline-offset:2px}
@@ -613,7 +617,7 @@ dialog#navsheet::backdrop,dialog#sharesheet::backdrop{background:rgba(30,20,14,.
   .bottomnav button[aria-current="true"]{color:var(--cherry)}
   .bottomnav button[aria-current="true"] svg{stroke-width:2.3}
   .wrap{padding:0 10px}
-  main section.on{padding:16px 0 28px!important}
+  main section.on,main section.under:not(.on){padding:16px 0 28px!important}
   h2{font-size:1.35rem}
   .panel{padding:16px;border-radius:18px}
   .stick{position:static}
@@ -749,7 +753,7 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 html.app .bg-hero::after,html.app .me-hero::after,html.app .pp-st img{mix-blend-mode:normal}
 /* The kettle's pour and the steam on the Dial-in drawing, and the steam over the profile, play a few times and rest,
    rather than redrawing for as long as they're on screen. */
-/* Decorations play a few times, then rest (website and app): an endless loop keeps the screen repainting. */.hero-art .stream{animation-iteration-count:2}.herowrap.nav-in .hero-art :is(.stream,.steam){animation-play-state:paused}.hero-art .steam{animation-iteration-count:1}.me-steam path{animation-iteration-count:2}.deco-rest .hero-art .stream,.deco-rest .hero-art .steam,.deco-rest .me-steam path{animation:none}html.app .bg-hero::after,html.app .me-hero::after{opacity:.06}
+/* Decorations play a few times, then rest (website and app): an endless loop keeps the screen repainting. */.hero-art .stream{animation-iteration-count:2}.herowrap.nav-in .hero-art :is(.stream,.steam){animation-play-state:paused}.hero-art .steam{animation-iteration-count:1}.me-steam .ms{animation-iteration-count:2}.deco-rest .hero-art .stream,.deco-rest .hero-art .steam,.deco-rest .me-steam .ms{animation:none}html.app .bg-hero::after,html.app .me-hero::after{opacity:.06}
 /* ================= OPENING SCENE ================= */
 #splash{display:none}
 .splashing #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:var(--paper);color:var(--ink);touch-action:none}
@@ -1624,9 +1628,9 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .me-hero h2{margin:2px 0 0;font-family:var(--display);font-size:1.75rem;line-height:1.15;color:#FFF8EE;overflow-wrap:anywhere}
 .me-name{font-size:.92rem;opacity:.8}
 .me-hero p{margin:6px 0 0;max-width:34ch;font-size:.92rem;line-height:1.5;opacity:.85}
-.me-cup{width:110px;height:auto;margin:-4px 0 6px}.me-steam path{animation:me-steam 3.2s ease-in-out infinite;opacity:.8}.me-steam path:nth-child(2){animation-delay:.6s}.me-steam path:nth-child(3){animation-delay:1.2s}
+.me-cup{width:110px;height:auto;margin:-4px 0 6px}.me-steam .ms{animation:me-steam 3.2s ease-in-out infinite;opacity:.8}.me-steam .ms:nth-child(2){animation-delay:.6s}.me-steam .ms:nth-child(3){animation-delay:1.2s}
 @keyframes me-steam{0%{transform:translateY(4px);opacity:0}30%{opacity:.85}100%{transform:translateY(-8px);opacity:0}}
-[data-motion="reduced"] .me-steam path{animation:none;opacity:.7}@media (prefers-reduced-motion:reduce){.me-steam path{animation:none;opacity:.7}}
+[data-motion="reduced"] .me-steam .ms{animation:none;opacity:.7}@media (prefers-reduced-motion:reduce){.me-steam .ms{animation:none;opacity:.7}}
 .me-acts{display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;margin-top:16px}.me-acts .btn{width:100%}
 .me-main{background:#F3E3C8!important;color:#2A1A10!important}.me-ghost{background:rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important}
 .me-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:14px}
@@ -1704,8 +1708,8 @@ html.thx *,html.thx *::before,html.thx *::after{transition-property:transform,tr
 /* Tinted icon tiles in the vibe's colours (see ico in app.js): a soft tint with the symbol in the colour itself. */
 .ic.t-c{--t:var(--cherry-ink,var(--cherry))}.ic.t-h{--t:var(--honey-ink,var(--honey))}.ic.t-l{--t:var(--leaf-ink,var(--leaf))}
 .ic.t-cl{--t:color-mix(in srgb,var(--cherry-ink,var(--cherry)) 52%,var(--leaf-ink,var(--leaf)))}.ic.t-ch{--t:color-mix(in srgb,var(--cherry-ink,var(--cherry)) 58%,var(--honey-ink,var(--honey)))}
-.ic[class*=" t-"]{background:color-mix(in srgb,var(--t) 13%,var(--surface))!important;box-shadow:none}
-.ic[class*=" t-"] svg{stroke:var(--t)!important}
+.ic.qi{background:color-mix(in srgb,var(--t) 13%,var(--surface))!important;box-shadow:none}
+.ic.qi svg{stroke:var(--t)!important}
 .setrow .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;margin-top:1px}
 /* A short row (just a title) keeps its icon level with it; a long description doesn't pull the icon down the middle. */
 .setrow .mt{min-height:36px;display:flex;flex-direction:column;justify-content:center}.setrow .ic svg{width:20px;height:20px;fill:none;stroke:#FFFDF9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -2156,6 +2160,9 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
    longer lays out every card on it before the page can slide in. */
 #recipes .rrow{content-visibility:auto;contain-intrinsic-size:auto 160px}
 #beans .clist>.crow{content-visibility:auto;contain-intrinsic-size:auto 100px}
+/* The coffees you're drinking open the page: always drawn. Skipped while the page was warmed out of sight, they were
+   styled and laid out in the first frame of the first visit. */
+#beans .clist.now>.crow{content-visibility:visible}
 #variety .grid>.card,#process .grid>.card{content-visibility:auto;contain-intrinsic-size:auto 200px}
 #words .wcard{content-visibility:auto;contain-intrinsic-size:auto 190px}
 #champs .timeline>li{content-visibility:auto;contain-intrinsic-size:auto 600px}
@@ -2656,7 +2663,7 @@ label[for=i-grind]>span{display:flex;flex-direction:column;align-items:flex-end;
 .lastbrew .lb-tx .st{margin-top:2px;font-style:normal}
 .lastbrew .lb-act{flex-direction:row;gap:8px}.lastbrew .lb-act .btn{flex:1;min-height:40px}
 .di{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-:is([class^="yic"],.tro-ic,.ssn-ic,.tl-ic,.tshelf,.ssn-got,.bd-rbh,.wel-ic,.fact-ic) .di{color:var(--cherry);stroke-width:1.7}
+:is(.yic,.yic-h,.yic-line,.yic-notes,.tro-ic,.ssn-ic,.tl-ic,.tshelf,.ssn-got,.bd-rbh,.wel-ic,.fact-ic) .di{color:var(--cherry);stroke-width:1.7}
 .tro-ic .di,.ssn-ic .di{width:1.5em;height:1.5em}
 #toast .di{width:1.05em;height:1.05em;vertical-align:-.18em;margin:0 .1em}
 /* Brew steps: icons a size up, in even tinted circles, and a small dot on the line for steps without a time. */
@@ -2858,9 +2865,11 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .vd-back{position:absolute;top:12px;right:62px;height:40px;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;border:0;border-radius:999px;padding:8px 14px;font:600 .86rem var(--body);background:var(--surface2);color:var(--ink);cursor:pointer}
 .og-fl{font-size:.9em}.og-list{margin-top:4px}
 .bpic>img.hi{animation:imgin .26s ease both!important}@keyframes imgin{from{opacity:0}}
-/* Beans opens with what's on screen: the blocks further down (the year in coffee, the season card, the trophy row,
-   the tools above the list) are laid out and drawn only as they come near view. */
-#bg-yic,#bv-coffees .season,#bv-coffees .tshelf,#bv-coffees .bg-tools{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* Beans opens with what's on screen: the blocks further down (the trophy row, the tools above the list) are laid out
+   and drawn only as they come near view. Not the season card and the year in coffee: they sit within the browser's
+   look-ahead of the first screen, so skipped while the page was warmed out of sight, they were laid out in the first
+   frame of the first visit anyway. */
+#bv-coffees .tshelf,#bv-coffees .bg-tools{content-visibility:auto;contain-intrinsic-size:auto 420px}
 #bv-coffees .season{contain-intrinsic-size:auto 200px}
 #bv-coffees .tshelf,#bv-coffees .bg-tools{contain-intrinsic-size:auto 120px}
 /* Top 5: fourth and fifth each get a full-width row, so long names read on one or two lines instead of a column of
@@ -2912,13 +2921,15 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .le2 .le-pill.wide{grid-column:1/-1}.le2 .le-pills{grid-auto-flow:row dense}
 .l-top{display:flex;gap:10px;align-items:center;margin:0 0 14px}
 .l-new{flex:1;justify-content:center;min-height:52px;font-size:1rem}.l-new svg{width:20px;height:20px;transition:transform .25s var(--ease,ease)}
-.l-new.on svg{transform:rotate(45deg)}
+.l-new.l-open svg{transform:rotate(45deg)}
 .l-sharebtn{position:relative;flex:none;width:52px;height:52px}.l-sharebtn svg{width:22px;height:22px}
 .l-sharebtn .l-live{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 2px var(--paper);display:none}.l-sharebtn.live .l-live{display:block}
 .l-fold{margin:0 0 16px}
 @keyframes l-unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}.l-unfold{animation:l-unfold .28s var(--ease,ease) both}
-#l-palate{content-visibility:auto;contain-intrinsic-size:auto 320px}
-#l-list>.le-track{content-visibility:auto;contain-intrinsic-size:auto 420px}
+/* The palate and the brews' slider are on the log's first screen and always drawn: skipped while the page was
+   warmed out of sight, their flavour wheels (300 shapes each) were all laid out in the first frame of opening it.
+   (Only the few slides near the one on screen are filled, so the slider stays light.) */
+#l-track .logentry{content-visibility:visible}
 /* A full-page sheet fully covered by another (see coverUnder): not drawn until the one on top starts to leave. */
 dialog.covered{visibility:hidden}
 /* Timer header: the name between the close and cue buttons (centred on them), then the brew's details as pills in
@@ -3069,8 +3080,8 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
 .hubcard .hc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hubcard .hc-arr,.bshelf .hc-arr{display:none}
 .hubcard::after{content:'';width:8px;height:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg);opacity:.55;flex:none;margin-right:4px}
-.hubcard .ic[class*=" t-"]{width:42px;height:42px;border-radius:13px;margin:0;background:var(--t)!important;box-shadow:none}
-.hubcard .ic[class*=" t-"] svg{stroke:var(--surface)!important}
+.hubcard .ic.qi{width:42px;height:42px;border-radius:13px;margin:0;background:var(--t)!important;box-shadow:none}
+.hubcard .ic.qi svg{stroke:var(--surface)!important}
 .bshelf button{width:auto;flex-direction:row;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px}
 .bshelf .bs-top{display:flex}
 .bshelf .bs-top .bi{width:40px;height:40px;border-radius:999px;background:var(--cherry-ink,var(--cherry));color:var(--surface-ink,var(--surface))}
@@ -3325,7 +3336,7 @@ a.setrow.setlink{text-decoration:none;color:inherit}
    which eases back in. The page on top has the page's own background, so the one beneath never shows through it.
    (The page moving out is never the browser's scroll anchor: when it went, the page beneath jumped from where you were.) */
 html{overflow-x:clip}
-main section.nav-out{overflow-anchor:none;content-visibility:visible!important;position:absolute!important;z-index:1;height:auto!important;overflow:visible!important;pointer-events:none;margin:0!important;padding-bottom:0!important;padding-left:0!important;padding-right:0!important;background:var(--paper);animation:vt-push-old .34s var(--ease-sheet) both}
+main section.nav-out{overflow-anchor:none;content-visibility:visible!important;position:absolute!important;z-index:1;height:auto!important;overflow:visible!important;margin:0!important;padding-bottom:0!important;padding-left:0!important;padding-right:0!important;background:var(--paper);animation:vt-push-old .34s var(--ease-sheet) both}
 main section.nav-out[data-out=pop]{z-index:4;animation:page-out .28s cubic-bezier(.4,0,.6,1) both}
 html[data-nav=push] main section.nav-in{position:relative;z-index:3;background:var(--paper)}
 .ab-back.out{animation:pop-out .16s cubic-bezier(.4,0,1,1) both}

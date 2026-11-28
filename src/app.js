@@ -1,5 +1,11 @@
 /* ================= UTIL ================= */
 const $=id=>document.getElementById(id);
+// The pages, the section tabs and the sheets, kept as lists the browser keeps up to date: searching the whole document
+// for them (20,000 elements with a big gallery and log) cost a phone a few ms each time, several times on every tap.
+const SECS=(document.querySelector('main')||document).getElementsByTagName('section'),TABS=document.getElementsByClassName('tab'),DIALOGS=document.getElementsByTagName('dialog');
+const curSec=()=>{for(const s of SECS)if(s.classList.contains('on'))return s;return null};
+const anyOpen=()=>{for(const d of DIALOGS)if(d.open)return true;return false};
+const openDialogs=all=>[...DIALOGS].filter(d=>d.open&&(all||!d.classList.contains('closing')));
 // Coalesce redraws from sliders and typing into one per frame, so dragging stays smooth.
 const SOON=new Map();function soon(fn){if(!SOON.has(fn))SOON.set(fn,requestAnimationFrame(()=>{SOON.delete(fn);fn()}))}
 const clamp=(v,a=0,b=10)=>Math.max(a,Math.min(b,v));
@@ -139,7 +145,7 @@ function openTips(){const d=$('vd');try{localStorage.setItem('bb-tips',String(TI
 (()=>{let seen=0,first=false;try{seen=+localStorage.getItem('bb-tips')||0;first=!localStorage.getItem('bb-visits');localStorage.setItem('bb-visits',String((+localStorage.getItem('bb-visits')||0)+1))}catch(e){return}
   // Not under automated testing (navigator.webdriver), where a sheet appearing on its own would get in the way.
   if(seen>=TIPS_V||first||(navigator.webdriver&&!window.__tipsTest))return;
-  setTimeout(()=>{const t=setInterval(()=>{if(document.hidden||document.querySelector('dialog[open]')||document.documentElement.classList.contains('splashing'))return;clearInterval(t);openTips()},4000)},window.__tipsTest||150000)})();
+  setTimeout(()=>{const t=setInterval(()=>{if(document.hidden||anyOpen()||document.documentElement.classList.contains('splashing'))return;clearInterval(t);openTips()},4000)},window.__tipsTest||150000)})();
 // The website opens from its saved copy; when a newer version has been saved in the background, offer to switch.
 // The page carries a build stamp (BUILD_ID) and compares it with the saved copy's: on start, when the worker says it
 // saved a new copy, and when the app comes back to the screen. Offered once per new version.
@@ -1456,7 +1462,8 @@ const ALWAYS={explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()
   // The Beans row on the dial-in follows the gallery: a coffee added, renamed or removed shows on the next visit.
   dial:()=>{if(window.BEANS_OK){if(beanSync())retuneIfAuto();renderDBean()}renderLastBrew()},
   // The log's coffee card and the bag's notes follow the gallery too.
-  log:()=>{if(LOGL_STALE)renderLogList(1);renderLBean();renderPred();renderFlForm()},
+  // The form's parts are brought up to date as it opens (openLogForm), not on every visit while it's folded away.
+  log:()=>{if(LOGL_STALE)renderLogList(1);if(!$('l-form').hidden)logFormFresh()},
   // The countdown stops ticking when you leave the page; coming back starts it again.
   champs:()=>{if(BUILT.champs)renderCountdown()}};
 // Pages are built the first time they're opened. So that first tap isn't slow, the rest are built ahead, one per
@@ -1466,9 +1473,12 @@ const ALWAYS={explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()
 // of the slide is what shows as a stutter).
 const SLIDE_MS=450,sliding=()=>performance.now()-NAV_AT<SLIDE_MS;
 function afterSlide(fn){const left=SLIDE_MS-(performance.now()-NAV_AT);if(left>0)setTimeout(()=>afterSlide(fn),left+30);else fn()}
-let USER_AT=0;for(const ev of ['pointerdown','keydown','wheel','touchmove'])addEventListener(ev,()=>{USER_AT=performance.now()},{capture:true,passive:true});
+let USER_AT=0;for(const ev of ['pointerdown','click','keydown','wheel','touchmove'])addEventListener(ev,()=>{USER_AT=performance.now()},{capture:true,passive:true});
 // The page's scroll as of the last scroll event: reading scrollY itself lays out the page if anything changed since.
-let SCROLL_Y=0;addEventListener('scroll',e=>{USER_AT=performance.now();if(e.target===document)SCROLL_Y=scrollY},{capture:true,passive:true});
+// Nothing is read here: reading scrollY in a scroll event laid the whole app out whenever the page had just changed
+// (going back restores the page's scroll, and its scroll event landed mid-swap: about 80 ms on a phone with a big
+// gallery). What needs the scroll reads it when it needs it.
+addEventListener('scroll',()=>{USER_AT=performance.now()},{capture:true,passive:true});
 // The first coffee or recipe sheet of a visit took about twice as long to open as later ones: the browser laying its
 // parts out for the first time. Right after the Beans page is built, one of each is drawn off screen in a quiet moment
 // (never shown, nothing saved) and cleared, so the first real one opens like the rest.
@@ -1528,7 +1538,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
   // Every page is built soon after the app opens, even while you're already tapping around, so no first visit has to
   // build its page on the tap: a step only waits for a slide to finish and for a moment with no touch (0.8 s).
   // It also waits while a sheet is open: laying out a hidden page then landed in the sheet's opening frames.
-  const busy=()=>sliding()||!!document.querySelector('dialog[open]')||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
+  const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
   const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}if(busy()){setTimeout(()=>idle(next),300);return}
     if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
     // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
@@ -1557,7 +1567,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('on')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
     .observe(document.querySelector('main'),{childList:true,subtree:true})}catch(e){}
   setTimeout(()=>idle(next),1500)}
-function ensureTab(id){document.querySelectorAll('.bean-fx').forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
+function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let BACKING=false,PEND_TAB=null,NAVD=0;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
@@ -1576,16 +1586,22 @@ let NAV_FORCE='';
 // going back, it slides off to the right over the page beneath.
 function navOut(L,kind,y){const el=L.el;if(el._out)clearTimeout(el._out);el.style.top=(L.top+y)+'px';el.style.left=L.left+'px';el.style.width=L.w+'px';
   el.style.setProperty('padding-top',L.pt,'important');el.dataset.out=kind;el.classList.add('nav-out');
-  const end=()=>{clearTimeout(el._out);el._out=0;el.removeEventListener('animationend',onEnd);el.classList.remove('nav-out');delete el.dataset.out;for(const k of ['top','left','width','padding-top'])el.style.removeProperty(k)},
+  const end=el._end=()=>{clearTimeout(el._out);el._out=0;el._end=0;el.removeEventListener('animationend',onEnd);el.classList.remove('nav-out');delete el.dataset.out;for(const k of ['top','left','width','padding-top'])el.style.removeProperty(k)},
     onEnd=e=>{if(e.target===el)end()};el.addEventListener('animationend',onEnd);el._out=setTimeout(end,400)}
+// A page sliding out lets taps through to the page coming in. Not with pointer-events:none: it is inherited, so setting
+// it restyled every element of the page (1,600 for a full Brew log, most of going back's cost on a phone). A tap that
+// lands on it instead ends its slide and goes to what is under it.
+addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main section.nav-out');if(!out)return;
+  e.preventDefault();e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;if(out._end)out._end();
+  const u=document.elementFromPoint(x,y);if(u&&!u.closest('main section.nav-out'))u.click()},true);
 function showTab(id,fromHistory,pure){NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
   // place is read here, before anything changes, while it is still laid out (no extra layout).
-  let LV=null;if(NAV_READY&&!RM()){const lv=document.querySelector('main section.on');if(lv&&lv.id!==id){const dr=lv.classList.contains('bk-drag');if(dr)lv.classList.remove('bk-drag');const r=lv.getBoundingClientRect(),cs=getComputedStyle(lv);if(dr)lv.classList.add('bk-drag');LV={el:lv,top:r.top,left:r.left+scrollX,w:r.width,pt:cs.paddingTop}}}
+  let LV=null;if(NAV_READY&&!RM()){const lv=curSec();if(lv&&lv.id!==id){const dr=lv.classList.contains('bk-drag');if(dr)lv.classList.remove('bk-drag');const r=lv.getBoundingClientRect(),cs=getComputedStyle(lv);if(dr)lv.classList.add('bk-drag');LV={el:lv,top:r.top,left:r.left+scrollX,w:r.width,pt:cs.paddingTop}}}
   // Each page keeps where you were in it: going back returns to that spot, not the top (a new visit starts at the top).
   // The scroll to the top happens first, while the page you're leaving is still the one laid out: done after the new
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
-  {const was=document.querySelector('main section.on');if(was&&was.id!==id)PAGE_Y[was.id]=scrollY;if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
+  {const was=curSec();if(was&&was.id!==id)PAGE_Y[was.id]=scrollY;if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
   ensureTab(id);
   // A page with a + keeps room for it at its foot, and the toast sits above it. Marked on the page and the toast, not on
   // <body>: a class on <body> restyled the whole app on every tab change.
@@ -1595,7 +1611,7 @@ function showTab(id,fromHistory,pure){NAV_AT=performance.now();settleSoon();if(w
   // The page on show, for the few styles that depend on it (a class here, not a :has() over the whole page, which
   // made the browser recheck every style on each change while a big page was drawn).
   if(document.documentElement.dataset.tab!==id)document.documentElement.dataset.tab=id;
-  const backY=fromHistory&&PAGE_Y[id]!=null?PAGE_Y[id]:null;const cur=document.querySelector('main section.on');let kind='';
+  const backY=fromHistory&&PAGE_Y[id]!=null?PAGE_Y[id]:null;const cur=curSec();let kind='';
   if(cur&&cur.id!==id){const a=BNORD.indexOf(BNGROUP[cur.id]),b=BNORD.indexOf(BNGROUP[id]);
     kind=a!==b&&a>=0&&b>=0?(b<a?'left':'right'):fromHistory?'pop':'push'}
   // A page opened from a shortcut on another page (the Brew page's "Log this brew") rises over it like a sub-page, not
@@ -1605,8 +1621,14 @@ function showTab(id,fromHistory,pure){NAV_AT=performance.now();settleSoon();if(w
   if(!fromHistory&&location.hash!=='#'+id){NAVD++;if(BACKING)PEND_TAB=id;else try{history.pushState(null,'','#'+id)}catch(e){}}
   const swap=vt=>{
     // A page inside a section (the map, the log…) lights up that section's tab.
-    document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===(BNGROUP[id]||id)));
-    document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id===id));
+    for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
+    // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
+    if((kind==='pop'||kind==='push')&&LV&&NAV_READY)navOut(LV,kind,backY!=null?backY:0);
+    for(const s of SECS)if(s.classList.contains('on')!==(s.id===id))s.classList.toggle('on',s.id===id);
+    // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
+    // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
+    // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
+    {const und=kind==='push'&&cur?cur:null;for(const s of SECS)if(s!==und&&s.classList.contains('under'))s.classList.remove('under');if(und)und.classList.add('under')}
     // Every change first, then the scroll (which lays the page out): one layout pass instead of two.
     // Highlights that waited for this page (select.js loads after the first page is shown, so it may not be there yet).
     syncShell(id,backY==null?'done':false);if(backY!=null)window.scrollTo({top:backY});
@@ -1620,7 +1642,6 @@ function showTab(id,fromHistory,pure){NAV_AT=performance.now();settleSoon();if(w
     // Opening a page inside a section slides it over the one you were on, which eases a little to the left; back is the
     // reverse (the page slides off to the right over the one beneath). Not on a bottom-bar tab switch: drawing the page
     // being left there tripled the dropped frames of the slide on a phone, so tabs keep their one-way slide.
-    if((kind==='pop'||kind==='push')&&LV&&NAV_READY)navOut(LV,kind,backY!=null?backY:0);
     if(kind&&NAV_READY){const sec=$(id);if(!vt){
       // The slide waits, held on its first frame, until the page has been drawn once. Drawing a page (above all the
       // first time it's shown) can take a phone longer than a frame; started at once, the slide's first frames were
@@ -1655,7 +1676,7 @@ try{history.scrollRestoration='manual'}catch(e){}
 // The page behind a sheet stops scrolling once the sheet has finished opening, not at the start: locking it straight
 // away made the browser lay the page out again mid-animation and the sticky tabs jumped. Blurs behind the page's
 // sticky bars are switched off while a sheet is up, so the sliding sheet doesn't make them redraw every frame.
-{let lockT=0;const sync=()=>{const open=!!document.querySelector('dialog[open]'),h=document.documentElement;clearTimeout(lockT);h.classList.toggle('sheeting',open);
+{let lockT=0;const sync=()=>{const open=anyOpen(),h=document.documentElement;clearTimeout(lockT);h.classList.toggle('sheeting',open);
   // No scroll lock: details open as full pages and sheets keep their own scrolling (overscroll-behavior), so the page
   // behind never shifts when one opens or closes.
   h.classList.remove('locked')};
@@ -1698,7 +1719,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
 function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}DSTACK.push(this);document.body.classList.add('dlg-open');
-  this.addEventListener('close',()=>{const i=DSTACK.indexOf(this);if(i>=0)DSTACK.splice(i,1);if(!document.querySelector('dialog[open]'))document.body.classList.remove('dlg-open');if(this.dataset.popped){delete this.dataset.popped;return}
+  this.addEventListener('close',()=>{const i=DSTACK.indexOf(this);if(i>=0)DSTACK.splice(i,1);if(!anyOpen())document.body.classList.remove('dlg-open');if(this.dataset.popped){delete this.dataset.popped;return}
     const extra=this.id==='vd'?VD_HIST.length:0;if(this.id==='vd'){VD_HIST.length=0;VD_CUR=null}
     if(!BACKING&&history.state&&history.state.dlg){BACKING=true;history.go(-(1+extra))}},{once:true})}).call(d)}
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){dlgOpened(this);return sm.call(this)}}
@@ -1758,7 +1779,7 @@ function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const end=()
 // close or you start a back swipe, so it's there as the top one slides away.
 const FULLSHEET=d=>d&&(d.id==='vd'||d.id==='timer');
 function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
-  for(const x of document.querySelectorAll('dialog[open]'))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
+  for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
 function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
   // A sheet opened afresh starts at its top (a closed sheet kept where it was last scrolled, so a coffee opened after
@@ -1768,7 +1789,7 @@ function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(
   if(!d.open){d.classList.add('dlg-pre');if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('dlg-pre')))}}
-addEventListener('popstate',()=>{if(FAB_POP())return;const open=[...document.querySelectorAll('dialog[open]:not(.closing)')];
+addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
   if(BACKING){BACKING=false;try{if(PEND_TAB&&location.hash!=='#'+PEND_TAB)history.pushState(null,'','#'+PEND_TAB);if(open.length)history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}PEND_TAB=null;return}
   if(open.length){const top=DSTACK.filter(d=>d.open&&!d.classList.contains('closing')).pop();
     if(top&&top.id==='vd'&&VD_HIST.length){const e=VD_HIST.pop();if(VD_BACK){const f=VD_BACK;VD_BACK=null;vdTurn('back');VD_RESTORING=true;try{f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;const d=$('vd');d.scrollTop=e.y;requestAnimationFrame(()=>{d.scrollTop=e.y})}else vdRestore(e);return}
@@ -2993,9 +3014,10 @@ function editBrew(l){LEDIT=l.id;LBEAN=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.b
   openLogForm(false);setTimeout(()=>$('l-coffee').focus({preventScroll:true}),350)}
 // The form is folded away under its button until you log or edit a brew (folded, the page doesn't draw it at all).
 var LSH_OPEN=false;
-function openLogForm(focus){const f=$('l-form'),b=$('l-new');f.hidden=false;b.setAttribute('aria-expanded','true');b.classList.add('on');b.classList.remove('main');b.querySelector('span').textContent='Close';
+function logFormFresh(){renderLBean();renderPred();renderFlForm()}
+function openLogForm(focus){const f=$('l-form'),b=$('l-new');if(f.hidden)logFormFresh();f.hidden=false;b.setAttribute('aria-expanded','true');b.classList.add('l-open');b.classList.remove('main');b.querySelector('span').textContent='Close';
   if(!RM())replay(f,'l-unfold');requestAnimationFrame(()=>{f.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});if(focus){const c=$('l-coffee-f').hidden?null:$('l-coffee');if(c)setTimeout(()=>c.focus({preventScroll:true}),350)}})}
-function closeLogForm(){const f=$('l-form'),b=$('l-new');if(f.hidden)return;f.hidden=true;b.setAttribute('aria-expanded','false');b.classList.remove('on');b.classList.add('main');b.querySelector('span').textContent='Log a brew'}
+function closeLogForm(){const f=$('l-form'),b=$('l-new');if(f.hidden)return;f.hidden=true;b.setAttribute('aria-expanded','false');b.classList.remove('l-open');b.classList.add('main');b.querySelector('span').textContent='Log a brew'}
 $('l-new').onclick=()=>{if($('l-form').hidden)openLogForm(true);else{if(LEDIT)endEdit();closeLogForm()}};
 $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
 function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];renderStars();renderFlForm();renderLBean();renderPred();
@@ -4110,7 +4132,7 @@ function dialDoc(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],d
 var PRE_CARD=null,PRE_T=0;
 const dialKey=doc=>doc.link+'|'+doc.title+'|'+JSON.stringify(doc.blocks)+'|'+(S.bean&&S.bean.id||'')+'|'+CARD_STYLE.col;
 function schedulePreCard(){clearTimeout(PRE_T);PRE_T=setTimeout(preDrawDial,2500)}
-function preDrawDial(){const quiet=()=>!document.hidden&&!document.documentElement.classList.contains('splashing')&&!sliding()&&performance.now()-USER_AT>1200&&!document.querySelector('dialog[open]');
+function preDrawDial(){const quiet=()=>!document.hidden&&!document.documentElement.classList.contains('splashing')&&!sliding()&&performance.now()-USER_AT>1200&&!anyOpen();
   if(!quiet()){PRE_T=setTimeout(preDrawDial,1500);return}if(!$('dial').classList.contains('on'))return;
   (window.requestIdleCallback||(f=>setTimeout(f,50)))(()=>{if(!quiet())return schedulePreCard();let doc;try{doc=dialDoc()}catch(e){return}const k=dialKey(doc);
     if(PRE_CARD&&PRE_CARD.key===k)return;doc._cards=new Map();PRE_CARD={key:k,cards:doc._cards};
@@ -4594,7 +4616,7 @@ function syncShell(id,top){TITLE_ID=id;fitTitle._at=performance.now();$('ab-titl
   if(top===true&&scrollY)window.scrollTo({top:0});watchTitle(id,top==='done');
   updShare(id)}
 // The app bar's Share only shows when the page has something to share: a picked origin on the map, a list of recipes.
-function updShare(id){id=id||(document.querySelector('main section.on')||{}).id;
+function updShare(id){id=id||(curSec()||{}).id;
   $('ab-share').hidden=!(['dial','scan','history','log','words','flow','wheel'].includes(id)||(id==='map'&&(()=>{try{return !!SEL}catch(e){return false}})())||(id==='recipes'&&rListed()))}
 const SHEETS={explore:[['map','Origins map',Object.keys(ALLO()).length+' origins on an interactive map','#4F8A74','globe'],['variety','Varieties',V.length+' varieties, stories and Geisha types','#B5533C','leaf'],['history','History','Family tree, timeline and a quiz','#8A5A3B','hourglass'],['process','Processes','From washed to thermal shock','#D2A04A','flask'],['tech','Techniques','Every move in the brewing toolbox','#6B8E4E','drop'],['champs','World championships','Every champion, their recipes and gear','#C9964A','trophy'],['flow','From seed to cup','How coffee is made, step by step','#6E8FA8','leaf'],['words','Coffee words','A bank of '+GLOSSARY.length+' coffee terms','#9A7390','book'],['wheel','Flavour wheel','Name what you taste, then save it with your brews','#C4473F','wheel']],
   more:[['gear','Gear and dials','Grinders, brewers and dial reading','#6E8FA8','cog'],['guide','Guide','Ratio calculator and troubleshooting','#C9964A','book'],['log','Brew log','Your brews, ratings and exports','#6B8E4E','pencil']]};
@@ -4702,7 +4724,7 @@ function bakNudge(){try{if(typeof syncOn==='function'&&syncOn())return;const now
   if(!t&&!ask){localStorage.setItem('bb-bakask',String(now));return}
   localStorage.setItem('bb-bakask',String(now));
   toastAct(t?'Last backup '+Math.floor((now-t)/864e5)+' days ago':'Your coffees aren’t backed up yet','Back up',exportData)}catch(e){}}
-addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('dialog[open]'))bakNudge()},9000));
+addEventListener('load',()=>setTimeout(()=>{if(!anyOpen())bakNudge()},9000));
 // A backup's lists and photos, checked: only Brew Bench keys and photos, never the account or sync state.
 function backupParts(j){if(!j||j.app!=='brew-bench'||!j.data||typeof j.data!=='object')return null;
   const ent=Object.entries(j.data).filter(([k,v])=>/^bb-[a-z0-9-]{1,40}$/.test(k)&&typeof v==='string'&&!DATA_SKIP.includes(k));
@@ -4882,7 +4904,7 @@ function openSearchNow(){const d=$('vd');delete d.dataset.bean;let G=[];
   $('gs-q').oninput=draw;$('gs-res').onclick=e=>{const b=e.target.closest('[data-gs]');if(!b)return;const x=G.flatMap(g=>g[1])[+b.dataset.gs];if(!x)return;if(x.tab){d.close();setTimeout(x.go,60)}else x.go()};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0;setTimeout(()=>{const i=$('gs-q');if(i)i.focus()},MQ('(pointer: coarse)')?350:60)}
 $('ab-search').onclick=openSearch;
-$('ab-share').onclick=()=>{const id=(document.querySelector('main section.on')||{}).id;
+$('ab-share').onclick=()=>{const id=(curSec()||{}).id;
   if(id==='dial')openShare(dialDoc());else if(id==='scan')$('sc-share').click();else if(id==='history')openShare(historyDoc());else if(id==='log')openShare(logDoc());else if(id==='map'){if(SEL)openShare(originDoc(SEL));else toast('Pick an origin first')}else if(id==='recipes'&&rListed())openShare(recipesDoc());else if(id==='words')openShare(wordsDoc());else if(id==='flow')openShare(flowDoc());else if(id==='wheel')openShare(wheelDoc())};
 $('dial-share').onclick=()=>openShare(dialDoc());
 $('ab-back').onclick=()=>history.back();
@@ -4893,23 +4915,23 @@ $('ab-back').onclick=()=>history.back();
 // there (its slide-out starts where the drag left it: --bk-x, --bk-s); change your mind and it springs back. The phone
 // sends the drag (MainActivity: bbBackStart, bbBackMove, bbBackCancel); back itself is bbBack below.
 let BK=null;
-function bkTarget(){if(FAB_OPEN)return null;const d=[...document.querySelectorAll('dialog[open]:not(.closing)')].pop();
+function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
-  const s=document.querySelector('main section.on');if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
+  const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
   // A page is taller than the screen: it shrinks around the middle of what you see.
   return{el:s,o:'50% '+Math.round(scrollY+innerHeight/2-s.getBoundingClientRect().top-scrollY)+'px'}}
 window.bbBackStart=edge=>{uncover();if(RM())return;bkEnd(true);const t=bkTarget();if(!t)return;BK={el:t.el,dir:edge==='right'?-1:1};
   const st=t.el.style;st.transformOrigin=t.o;st.transition='none';t.el.classList.add('bk-drag');bkSet(0)};
 function bkSet(p){if(!BK)return;const st=BK.el.style;st.setProperty('--bk-x',(BK.dir*p*28).toFixed(1)+'px');st.setProperty('--bk-s',(1-p*.08).toFixed(3))}
 window.bbBackMove=p=>{if(BK)bkSet(clamp(+p||0,0,1))};
-window.bbBackCancel=()=>{const top=[...document.querySelectorAll('dialog[open]:not(.closing)')].pop();if(top)coverUnder(top);if(!BK)return;const el=BK.el;el.style.transition='transform .2s var(--ease-out)';bkSet(0);const b=BK;BK=null;setTimeout(()=>{if(!BK||BK!==b)bkClear(el)},230)};
+window.bbBackCancel=()=>{const top=openDialogs().pop();if(top)coverUnder(top);if(!BK)return;const el=BK.el;el.style.transition='transform .2s var(--ease-out)';bkSet(0);const b=BK;BK=null;setTimeout(()=>{if(!BK||BK!==b)bkClear(el)},230)};
 // Back went ahead: the drag's look stays for the slide-out to start from, and is cleared once that's over.
 function bkEnd(now){if(!BK)return;const el=BK.el;BK=null;if(now)bkClear(el);else setTimeout(()=>bkClear(el),450)}
 function bkClear(el){el.classList.remove('bk-drag');for(const k of ['--bk-x','--bk-s','transform-origin','transition'])el.style.removeProperty(k)}
 window.bbBack=()=>{bkEnd(false);
   // An open + menu: back closes only it (before, back here found nothing to go back to and left the app).
   if(FAB_OPEN){history.state&&history.state.fab?history.back():FAB_OPEN();return true}
-  const d=[...document.querySelectorAll('dialog[open]:not(.closing)')].pop();
+  const d=openDialogs().pop();
   if(d){if(history.state&&history.state.dlg)history.back();else d.close();return true}
   // A screen to go back to: back goes there at once, to where you were on it.
   if(NAVD>0){history.back();return true}
@@ -5100,7 +5122,7 @@ requestAnimationFrame(()=>{NAV_READY=true});
 // The + on a page slips away while you scroll down through it and comes back as soon as you scroll up, stop near the
 // end of the page, or change page; never while its menu is open. One read of the scroll per frame at most.
 // Only a scroll you make (a finger or the wheel) moves it: the app's own scrolls (back to a page's place) leave it be.
-{let lastY=scrollY,raf=0,acc=0,gest=-1e9;for(const ev of ['touchmove','wheel'])addEventListener(ev,()=>{gest=performance.now()},{capture:true,passive:true});const fabOf=()=>{const s=document.querySelector('main>section.on');return s&&s.querySelector(':scope>.fab')};
+{let lastY=scrollY,raf=0,acc=0,gest=-1e9;for(const ev of ['touchmove','wheel'])addEventListener(ev,()=>{gest=performance.now()},{capture:true,passive:true});const fabOf=()=>{const s=curSec();return s&&s.querySelector(':scope>.fab')};
   const set=(f,away)=>{if(f&&f.classList.contains('away')!==away)f.classList.toggle('away',away)};
   // The tab bar goes with it on every page (phones): more room to read, back the moment you scroll up.
   // The class goes on the bar itself, not the page: on <html> it made the browser restyle every element of a long list
@@ -5115,8 +5137,8 @@ requestAnimationFrame(()=>{NAV_READY=true});
   // inside the tap; the next scroll starts counting from wherever that is.)
   FAB_SHOW=()=>{lastY=null;acc=0;document.querySelectorAll('.fab.away').forEach(f=>f.classList.remove('away'));setNav(false)}}
 // Pages with a + are marked once here (and again by showTab), so the first page has its room too.
-document.querySelectorAll('main>section').forEach(s=>{if(s.querySelector(':scope>.fab'))s.classList.add('fabbed')});
-{const s=document.querySelector('main>section.on');$('toast').classList.toggle('lift',!!(s&&s.classList.contains('fabbed')))}
+[...SECS].forEach(s=>{if(s.querySelector(':scope>.fab'))s.classList.add('fabbed')});
+{const s=curSec();$('toast').classList.toggle('lift',!!(s&&s.classList.contains('fabbed')))}
 prebuildTabs();
 if(GROUP)startStream();
 if(window.claude&&window.claude.use){
@@ -5135,7 +5157,7 @@ const SPEED_K='bb-speed';let SPEED=(()=>{try{const a=JSON.parse(localStorage.get
 function spWhat(el){if(!el||el.nodeType!==1)return'';const b=el.closest('button,a,[role=button],[role=tab],input,select,textarea,label,summary,.tile,.card,[data-v],[data-bean]')||el;
   const lab=(b.getAttribute('aria-label')||b.textContent||b.value||'').replace(/\s+/g,' ').trim().slice(0,32);
   return b.tagName.toLowerCase()+(b.id?'#'+b.id:b.classList[0]?'.'+b.classList[0]:'')+(lab?' “'+lab+'”':'')}
-function spPage(){const d=document.querySelector('dialog[open]'),t=d&&d.querySelector('h2');const sec=document.querySelector('main section.on');return (sec?sec.id:'')+(d?' › '+(t?t.textContent.trim().slice(0,28):d.id||'sheet'):'')}
+function spPage(){const d=(openDialogs(1)[0]||null),t=d&&d.querySelector('h2');const sec=curSec();return (sec?sec.id:'')+(d?' › '+(t?t.textContent.trim().slice(0,28):d.id||'sheet'):'')}
 try{if(window.PerformanceObserver&&(PerformanceObserver.supportedEntryTypes||[]).includes('event'))
   new PerformanceObserver(l=>{let got=false;for(const e of l.getEntries()){if(!/^(pointerdown|pointerup|click|keydown|keyup|input|change)$/.test(e.name)||e.duration<64||e.startTime<=SP_CLEAR_T)continue;
       SPEED.push({d:Math.round(e.duration),w:Math.round(Math.max(0,e.processingStart-e.startTime)),p:Math.round(Math.max(0,e.processingEnd-e.processingStart)),k:e.name,el:spWhat(e.target),pg:spPage(),at:Date.now(),v:verTag()});got=true}
