@@ -2166,6 +2166,10 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 /* The coffees you're drinking open the page: always drawn. Skipped while the page was warmed out of sight, they were
    styled and laid out in the first frame of the first visit. */
 #beans .clist.now>.crow{content-visibility:visible}
+/* The blocks above that are always drawn (here, the Diary's first month, the Brew log's palate and slider) keep the
+   containment content-visibility:auto gave them: without it, what spills out of a row made the browser repaint a
+   page-tall area of Beans under every sheet (opening a coffee painted 2.5 times as much), and shadows drew differently. */
+#bg-yic,#bv-coffees .season,#beans .clist.now>.crow,#dy-list>.dy-grp:first-child,#l-palate,#l-list>.le-track,#l-track .logentry{contain:layout style paint}
 #variety .grid>.card,#process .grid>.card{content-visibility:auto;contain-intrinsic-size:auto 200px}
 #words .wcard{content-visibility:auto;contain-intrinsic-size:auto 190px}
 #champs .timeline>li{content-visibility:auto;contain-intrinsic-size:auto 600px}

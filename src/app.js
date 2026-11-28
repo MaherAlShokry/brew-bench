@@ -4552,7 +4552,11 @@ function fitFacts(root){(root||document).querySelectorAll('.bfacts').forEach(fit
 // Each card is watched for its own size: it's fitted when it first gets one and again when it changes (the phone
 // turning, a text size), after the browser has laid it out. Watching the whole page for any change instead ran this
 // over every card, measuring each, whenever anything changed (every photo loading in), forcing a layout each time.
-const FF_RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{const c=e.target;if(!c.isConnected){FF_RO.unobserve(c);return}fitCard(c)})):null;
+// The fitting itself waits for the next frame: shrinking a card's text inside the size watcher's own call changed the
+// card's height there, which the browser reports as a resize loop (a page error on Android 12's WebView).
+const FF_Q=new Set();let FF_R=0;
+const FF_RO=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es){const c=e.target;if(!c.isConnected){FF_RO.unobserve(c);continue}FF_Q.add(c)}
+  if(FF_Q.size&&!FF_R)FF_R=requestAnimationFrame(()=>{FF_R=0;const q=[...FF_Q];FF_Q.clear();q.forEach(c=>{if(c.isConnected)fitCard(c)})})}):null;
 const ffWatch=n=>{if(!FF_RO||n.nodeType!==1)return;if(n.classList&&n.classList.contains('bfacts'))FF_RO.observe(n);if(n.firstElementChild)n.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))};
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitFacts()})};if(FF_RO){new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(ffWatch)}).observe(document.documentElement,{childList:true,subtree:true});document.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))}else new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('resize',()=>{document.querySelectorAll('.bfacts').forEach(c=>{c._fw=0});go()})}

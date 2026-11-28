@@ -2132,6 +2132,8 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 #beans .clist>.crow{content-visibility:auto;contain-intrinsic-size:auto 100px}
 
 #beans .clist.now>.crow{content-visibility:visible}
+
+#bg-yic,#bv-coffees .season,#beans .clist.now>.crow,#dy-list>.dy-grp:first-child,#l-palate,#l-list>.le-track,#l-track .logentry{contain:layout style paint}
 #variety .grid>.card,#process .grid>.card{content-visibility:auto;contain-intrinsic-size:auto 200px}
 #words .wcard{content-visibility:auto;contain-intrinsic-size:auto 190px}
 #champs .timeline>li{content-visibility:auto;contain-intrinsic-size:auto 600px}
@@ -3425,7 +3427,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="c6606ecc557d"</script>
+<script>const BUILD_ID="1b54b5102a37"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -10769,7 +10771,11 @@ function fitFacts(root){(root||document).querySelectorAll('.bfacts').forEach(fit
 // Each card is watched for its own size: it's fitted when it first gets one and again when it changes (the phone
 // turning, a text size), after the browser has laid it out. Watching the whole page for any change instead ran this
 // over every card, measuring each, whenever anything changed (every photo loading in), forcing a layout each time.
-const FF_RO=window.ResizeObserver?new ResizeObserver(es=>es.forEach(e=>{const c=e.target;if(!c.isConnected){FF_RO.unobserve(c);return}fitCard(c)})):null;
+// The fitting itself waits for the next frame: shrinking a card's text inside the size watcher's own call changed the
+// card's height there, which the browser reports as a resize loop (a page error on Android 12's WebView).
+const FF_Q=new Set();let FF_R=0;
+const FF_RO=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es){const c=e.target;if(!c.isConnected){FF_RO.unobserve(c);continue}FF_Q.add(c)}
+  if(FF_Q.size&&!FF_R)FF_R=requestAnimationFrame(()=>{FF_R=0;const q=[...FF_Q];FF_Q.clear();q.forEach(c=>{if(c.isConnected)fitCard(c)})})}):null;
 const ffWatch=n=>{if(!FF_RO||n.nodeType!==1)return;if(n.classList&&n.classList.contains('bfacts'))FF_RO.observe(n);if(n.firstElementChild)n.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))};
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitFacts()})};if(FF_RO){new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(ffWatch)}).observe(document.documentElement,{childList:true,subtree:true});document.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))}else new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('resize',()=>{document.querySelectorAll('.bfacts').forEach(c=>{c._fw=0});go()})}
