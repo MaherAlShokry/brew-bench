@@ -198,6 +198,9 @@ function fwUrl(k){const fl=FW_FL.get(k).fl,ck=k+'|'+fwCols();let u=FW_MEMO.get(c
   if(u==null){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fwStatic0(fl,FW_COL.split('|')));if(FW_MEMO.size>300)FW_MEMO.clear();FW_MEMO.set(ck,u)}return u}
 // Then, in a quiet moment, each picture is drawn once more into a bitmap at the screen's sharpness: an SVG picture is
 // still drawn shape by shape the first time it shows (about 30 ms for a Brew log's wheels on a phone); a bitmap is not.
+// Only on a recent Chrome or WebView (110 and up): Android 12's own WebView (91) crashed the whole app drawing an SVG
+// picture into a canvas and reading it back. Older ones keep the SVG picture.
+const FW_BITMAP=(()=>{const m=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent||'');return !!(m&&+m[1]>=110&&HTMLCanvasElement.prototype.toDataURL)})();
 const FW_PNG=new Map(),FW_RQ=new Map();let FW_RT=0;
 const fwIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):setTimeout(f,200);
 function fwPngRun(){FW_RT=0;const [ck,job]=FW_RQ.entries().next().value||[];if(!ck)return;FW_RQ.delete(ck);const next=()=>{if(FW_RQ.size&&!FW_RT)FW_RT=fwIdle(fwPngRun)};
@@ -208,7 +211,7 @@ function fwPngRun(){FW_RT=0;const [ck,job]=FW_RQ.entries().next().value||[];if(!
   im.onerror=()=>{FW_PNG.set(ck,null);next()};im.src=svg}
 // The picture for these notes in the current colours: the bitmap once it's made, the SVG until then.
 function fwSrc(k){const e=FW_FL.get(k),u=fwUrl(k),ck=k+'|'+FW_COL,p=FW_PNG.get(ck);if(p)return p;
-  if(p===undefined&&!FW_RQ.has(ck)){FW_RQ.set(ck,{id:e.id,col:FW_COL});if(!FW_RT)FW_RT=fwIdle(fwPngRun)}return u}
+  if(FW_BITMAP&&p===undefined&&!FW_RQ.has(ck)){FW_RQ.set(ck,{id:e.id,col:FW_COL});if(!FW_RT)FW_RT=fwIdle(fwPngRun)}return u}
 function fwStatic(fl){const k=JSON.stringify(fl);let e=FW_FL.get(k);if(!e){e={id:++FW_N,fl};FW_FL.set(k,e)}
   const u=fwSrc(k);return'<img class="fwheel fw-img" alt="" draggable="false" data-fwk="'+e.id+'" data-fwc="'+FW_COL+'" src="'+u+'">'}
 // A new theme or look redraws the pictures in quiet moments, a little at a time: the wheels are on pages you can't
