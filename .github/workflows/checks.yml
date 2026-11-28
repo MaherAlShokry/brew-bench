@@ -3,6 +3,9 @@ name: Speed and screenshots
 # For every pull request: the app built from the pull request and from its base, side by side on one machine.
 # - Speed check (tools/perfguard.cjs): the common actions timed on both, run by run in turn, at 4x CPU slowdown. It
 #   fails only when an action is 30% and 30 ms slower and stays so when measured again.
+#   A second pass counts the work each action makes the browser do (elements restyled, layout objects, screens
+#   painted), which doesn't swing with the machine; work that grows by 25% and a clear margin, again when recounted,
+#   fails too.
 # - Screenshot check (tools/shotdiff.cjs): every main page, the Beans views, the main sheets and the + menu, light and
 #   dark, compared pixel by pixel. It never fails (a change can be intended); it lists what changed.
 # Both post one comment on the pull request (updated on each push) and keep the changed screenshots as an artifact.
