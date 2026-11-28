@@ -4557,8 +4557,15 @@ function fitFacts(root){(root||document).querySelectorAll('.bfacts').forEach(fit
 const FF_Q=new Set();let FF_R=0;
 const FF_RO=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es){const c=e.target;if(!c.isConnected){FF_RO.unobserve(c);continue}FF_Q.add(c)}
   if(FF_Q.size&&!FF_R)FF_R=requestAnimationFrame(()=>{FF_R=0;const q=[...FF_Q];FF_Q.clear();q.forEach(c=>{if(c.isConnected)fitCard(c)})})}):null;
-const ffWatch=n=>{if(!FF_RO||n.nodeType!==1)return;if(n.classList&&n.classList.contains('bfacts'))FF_RO.observe(n);if(n.firstElementChild)n.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))};
-{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitFacts()})};if(FF_RO){new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(ffWatch)}).observe(document.documentElement,{childList:true,subtree:true});document.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))}else new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});
+// Cards in a sheet aren't watched: a coffee page draws its lower part only as it comes into view while sliding in,
+// and a watched card there woke up in the middle of the browser's size checks, which Android 12's WebView reports as a
+// resize loop. They're fitted in the next frame instead, and again once the sheet has slid in (vdLite).
+const FF_D=new Set();let FF_DR=0;
+const ffDlg=d=>{FF_D.add(d);if(!FF_DR)FF_DR=requestAnimationFrame(()=>{FF_DR=0;const l=[...FF_D];FF_D.clear();l.forEach(x=>{try{fitFacts(x)}catch(e){}})})};
+const ffWatch=n=>{if(!FF_RO||n.nodeType!==1)return;const has=n.classList&&n.classList.contains('bfacts');if(!has&&!n.firstElementChild)return;
+  const d=n.closest&&n.closest('dialog');if(d){if(has||n.querySelector('.bfacts'))ffDlg(d);return}
+  if(has)FF_RO.observe(n);if(n.firstElementChild)n.querySelectorAll('.bfacts').forEach(c=>FF_RO.observe(c))};
+{let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;fitFacts()})};if(FF_RO){new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(ffWatch)}).observe(document.documentElement,{childList:true,subtree:true});document.querySelectorAll('.bfacts').forEach(c=>{if(!c.closest('dialog'))FF_RO.observe(c)})}else new MutationObserver(go).observe(document.documentElement,{childList:true,subtree:true});
   addEventListener('resize',()=>{document.querySelectorAll('.bfacts').forEach(c=>{c._fw=0});go()})}
 const FACT_DATE=/^(\d{1,2} )?[A-Z][a-z]{2,8}\.? (\d{1,2}, )?\d{4}$|^[A-Z][a-z]{2} \d{1,2}$/;
 // A country's flag as a fact tile's icon, the same size everywhere.
