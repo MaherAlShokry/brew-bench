@@ -1,0 +1,25 @@
+// Back from a coffee's stack in the Brew log (the gesture or the browser's back) returns to the stacks, scrolled to
+// where you were, instead of leaving the log; back again leaves it as usual. Each stack shows its coffee's photo when
+// any of its brews is linked to a coffee in the gallery, or its name matches one loosely.
+{const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:392,height:800},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
+await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
+await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seedbig.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(800);
+// A coffee's brews typed a little differently from its name in the gallery, with no link to it: still its photo.
+const loose=await p.evaluate(()=>{const b=BEANS.find(x=>x.img)||BEANS[0];const l={coffee:'  '+beanTitle(b).toUpperCase()+'!  ',ts:Date.now()};return logBean(l)===b});
+ok('a brew finds its coffee by a loosely matching name',loose);
+await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('settings')});await p.waitForTimeout(700);
+await p.tap('#settings [data-go="log"]');await p.waitForTimeout(1000);
+const st=()=>p.evaluate(()=>({y:Math.round(scrollY),drill:LF.coffee.length,on:curSec().id,stacks:document.querySelectorAll('#l-list [data-lstack]').length}));
+const n=(await st()).stacks;ok('sorted by coffee, the log shows stacks',n>3,n);
+await p.evaluate(()=>{const l=[...document.querySelectorAll('#l-list [data-lstack]')];l[Math.min(5,l.length-1)].scrollIntoView({block:'center'})});await p.waitForTimeout(400);
+const before=await st();
+await p.evaluate(()=>{const l=[...document.querySelectorAll('#l-list [data-lstack]')];l[Math.min(5,l.length-1)].click()});await p.waitForTimeout(800);
+const inside=await st();ok('a stack opens its coffee\'s brews',inside.drill===1&&inside.stacks===0,inside);
+await p.evaluate(()=>history.back());await p.waitForTimeout(800);
+const back=await st();ok('back returns to the stacks, in the Brew log',back.on==='log'&&back.drill===0&&back.stacks===n,back);
+ok('…scrolled to where you were',Math.abs(back.y-before.y)<4,{before:before.y,after:back.y});
+await p.evaluate(()=>history.back());await p.waitForTimeout(900);
+ok('back again leaves the Brew log',(await st()).on==='settings',await st());
+ok('no errors',!errs.length,errs);await b.close()})();
