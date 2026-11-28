@@ -187,7 +187,7 @@ function segBatch(list,instant){const items=[];
 // every strip is checked once the page has slid in. Measuring each one here laid the whole app out inside the tap,
 // 30 ms and more on a phone with a big gallery, on every tab switch. A strip never placed shows its own pressed look.
 function segShown(sec){const all=[...sec.querySelectorAll(SEG_SEL)];if(!all.length)return;all.forEach(x=>x._stale=0);
-  const near=[],far=all.filter(x=>x.classList.contains('has-ind')||(near.push(x),false));
+  const near=[],far=all.filter(x=>x.classList.contains('has-ind')||x._later||(near.push(x),false));all.forEach(x=>{x._later=false});
   if(near.length)segBatch(near,true);if(far.length){const go=()=>{if(sec.classList.contains('on'))segBatch(far.filter(x=>x.isConnected),true)};
     // Strips below the screen are placed after the page has finished sliding in, not during it.
     setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:600}):go(),650)}}

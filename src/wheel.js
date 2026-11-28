@@ -188,11 +188,44 @@ const flMap=fl=>new Map(fl);
 const flChips=fl=>fl.map(([id,v])=>{const n=FW.byId[id];return'<span class="flchip" title="'+FL_LV[v]+'"><i style="background:'+n.c+'"></i><b>'+esc(n.n)+'</b><span class="lv" aria-label="'+FL_LV[v]+'">'+'●'.repeat(v)+'○'.repeat(3-v)+'</span></span>'}).join('');
 const flText=fl=>fl.map(([id,v])=>FW.byId[id].n+(v!==2?' ('+FL_LV[v].toLowerCase()+')':'')).join(', ');
 // A small, still wheel for lists: what you tasted is filled in, the rest stays faint.
-// The little profile wheels are the same drawing for the same notes, and a log draws one per brew: each is built once.
-const FW_MEMO=new Map();
-function fwStatic(fl){const k=JSON.stringify(fl);let h=FW_MEMO.get(k);if(h==null){h=fwStatic0(fl);if(FW_MEMO.size>200)FW_MEMO.clear();FW_MEMO.set(k,h)}return h}
-function fwStatic0(fl){const items=fwLayout({a0:0,a1:1,z:0},300,{mode:'profile',sel:flMap(fl),labels:false});
-  return'<svg class="fwheel" viewBox="-306 -306 612 612" aria-hidden="true">'+items.map(it=>'<path d="'+it.d+'" fill="'+it.n.c+'" fill-opacity="'+it.op+'"/>'+(it.fill?'<path d="'+it.fill+'" fill="'+it.n.c+'"/>':'')).join('')+'<circle r="57" fill="var(--surface2)" stroke="var(--paper)" stroke-width="2"/></svg>'}
+// The little profile wheels are the same drawing for the same notes, and a log draws one per brew. Each is drawn once
+// into a picture (an <img> of the same SVG, the page's colours written in) and reused: as 300 shapes in the page, a
+// wheel was styled, laid out and painted again with everything around it, the biggest cost of opening the Brew log.
+// The pictures are redrawn in the new colours when the theme or the look changes (fwRecolour).
+const FW_MEMO=new Map(),FW_FL=new Map();let FW_COL='',FW_N=0;
+function fwCols(){if(!FW_COL){const cs=getComputedStyle(document.documentElement);FW_COL=(cs.getPropertyValue('--paper').trim()||'#FBF7F0')+'|'+(cs.getPropertyValue('--surface2').trim()||'#F3EADC')}return FW_COL}
+function fwUrl(k){const fl=FW_FL.get(k).fl,ck=k+'|'+fwCols();let u=FW_MEMO.get(ck);
+  if(u==null){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fwStatic0(fl,FW_COL.split('|')));if(FW_MEMO.size>300)FW_MEMO.clear();FW_MEMO.set(ck,u)}return u}
+// Then, in a quiet moment, each picture is drawn once more into a bitmap at the screen's sharpness: an SVG picture is
+// still drawn shape by shape the first time it shows (about 30 ms for a Brew log's wheels on a phone); a bitmap is not.
+// Only on a recent Chrome or WebView (110 and up): Android 12's own WebView (91) crashed the whole app drawing an SVG
+// picture into a canvas and reading it back. Older ones keep the SVG picture.
+const FW_BITMAP=(()=>{const m=/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent||'');return !!(m&&+m[1]>=110&&HTMLCanvasElement.prototype.toDataURL)})();
+const FW_PNG=new Map(),FW_RQ=new Map();let FW_RT=0;
+const fwIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):setTimeout(f,200);
+function fwPngRun(){FW_RT=0;const [ck,job]=FW_RQ.entries().next().value||[];if(!ck)return;FW_RQ.delete(ck);const next=()=>{if(FW_RQ.size&&!FW_RT)FW_RT=fwIdle(fwPngRun)};
+  const svg=FW_MEMO.get(ck);if(!svg){next();return}const im=new Image();
+  im.onload=()=>{try{const S=Math.round(136*Math.min(3,window.devicePixelRatio||1)),cv=document.createElement('canvas');cv.width=cv.height=S;
+      cv.getContext('2d').drawImage(im,0,0,S,S);const u=cv.toDataURL('image/png');if(FW_PNG.size>300)FW_PNG.clear();FW_PNG.set(ck,u);
+      document.querySelectorAll('img.fw-img[data-fwk="'+job.id+'"]').forEach(x=>{if(x.dataset.fwc===job.col&&x.getAttribute('src')!==u)x.src=u})}catch(e){FW_PNG.set(ck,null)}next()};
+  im.onerror=()=>{FW_PNG.set(ck,null);next()};im.src=svg}
+// The picture for these notes in the current colours: the bitmap once it's made, the SVG until then.
+function fwSrc(k){const e=FW_FL.get(k),u=fwUrl(k),ck=k+'|'+FW_COL,p=FW_PNG.get(ck);if(p)return p;
+  if(FW_BITMAP&&p===undefined&&!FW_RQ.has(ck)){FW_RQ.set(ck,{id:e.id,col:FW_COL});if(!FW_RT)FW_RT=fwIdle(fwPngRun)}return u}
+function fwStatic(fl){const k=JSON.stringify(fl);let e=FW_FL.get(k);if(!e){e={id:++FW_N,fl};FW_FL.set(k,e)}
+  const u=fwSrc(k);return'<img class="fwheel fw-img" alt="" draggable="false" data-fwk="'+e.id+'" data-fwc="'+FW_COL+'" src="'+u+'">'}
+// A new theme or look redraws the pictures in quiet moments, a little at a time: the wheels are on pages you can't
+// see while you change it in Settings, and redrawing them all at the switch made it twice as slow on a phone.
+let FW_RC=0;
+function fwRecolour(){FW_RC=0;const was=FW_COL;FW_COL='';if(fwCols()===was)return;const byId=new Map([...FW_FL].map(([k,e])=>[String(e.id),k]));
+  const q=[...document.querySelectorAll('img.fw-img')].filter(im=>im.dataset.fwc!==FW_COL);
+  const step=d=>{while(q.length&&(!d||d.timeRemaining()>6)){const im=q.shift(),k=byId.get(im.dataset.fwk);if(!k||!im.isConnected)continue;const u=fwSrc(k);im.dataset.fwc=FW_COL;if(im.getAttribute('src')!==u)im.src=u;if(!d)break}
+    if(q.length)fwIdle(step)};fwIdle(step)}
+function fwRecolourSoon(){if(FW_FL.size&&!FW_RC)FW_RC=fwIdle(fwRecolour)}
+{const mo=new MutationObserver(fwRecolourSoon);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent']});
+  if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?mq.addEventListener('change',fwRecolourSoon):mq.addListener(fwRecolourSoon)}}
+function fwStatic0(fl,col){const [paper,mid]=col||['var(--paper)','var(--surface2)'];const items=fwLayout({a0:0,a1:1,z:0},300,{mode:'profile',sel:flMap(fl),labels:false});
+  return'<svg xmlns="http://www.w3.org/2000/svg" class="fwheel" viewBox="-306 -306 612 612" aria-hidden="true"><g stroke="'+paper+'" stroke-width="2">'+items.map(it=>'<path d="'+it.d+'" fill="'+it.n.c+'" fill-opacity="'+it.op+'"/>'+(it.fill?'<path d="'+it.fill+'" fill="'+it.n.c+'"/>':'')).join('')+'</g><circle r="57" fill="'+mid+'" stroke="'+paper+'" stroke-width="2"/></svg>'}
 // The notes picker: tap families to open them and notes to add them; set how strong each one was.
 // opts.pre and opts.done: picking for someone else (the timer's quick log), who gets the notes when the sheet closes.
 function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]:entry?flOf(entry):LFL.slice());

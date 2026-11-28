@@ -1501,7 +1501,10 @@ function warmPage(id){const s=$(id);if(!s||s.classList.contains('on')||WARM.has(
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
   // The strips' highlights are placed while it's laid out, so showing the page later moves none of them.
-  s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length)segBatch(g,true)}}finally{s.classList.remove('warm')}return true}
+  s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
+    // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
+    // leaves it to the check after the slide instead of measuring it in the tap.
+    g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}}finally{s.classList.remove('warm')}return true}
 // An intro animation that finished on a hidden page (the flavour wheel's spin-in, built in the background) kept the
 // browser drawing 60 frames a second with nothing moving, for as long as the page stayed hidden: on a phone, every
 // tap, scroll and slide in the first minute after opening the app competed with it. Animations on hidden pages are
@@ -2766,7 +2769,9 @@ function buildTree(){
   $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
   $('timeline').innerHTML=TIMELINE.map(([w,t,d])=>'<li><span class="when">'+esc(w)+'</span><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></li>').join('');
   $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard"><h3>'+esc(n)+'</h3><p class="hint" style="margin:0 0 .3rem">'+esc(r)+'</p><p style="margin:0">'+esc(d)+'</p></div>').join('');
-  if('IntersectionObserver' in window&&!RM()){document.documentElement.classList.add('js-anim');const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$('timeline').querySelectorAll('li').forEach(li=>io.observe(li))}
+  // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
+  // restyle every list item in the app the moment this page was built.
+  if('IntersectionObserver' in window&&!RM()){$('timeline').classList.add('js-anim');const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$('timeline').querySelectorAll('li').forEach(li=>io.observe(li))}
 }
 let QZ={i:0,score:0,order:[],answered:false};
 function startQuiz(){QZ={i:0,score:0,order:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,8),answered:false};drawQuiz()}
@@ -4872,9 +4877,13 @@ for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{
 let PILL=null;
 // The tab buttons only move when the window is resized, so their positions are kept: reading them on every tab change
 // made the browser lay out the whole new page there and then, in the middle of the tap.
-const PILLPOS=new Map();addEventListener('resize',()=>PILLPOS.clear());
+// Where each bottom-bar button sits, measured all at once (one layout) in a quiet moment after the app opens and again
+// after the window changes size: measured on the first tap of each button, it laid the app out inside that tap.
+const PILLPOS=new Map();
+function pillMeasure(){const nav=document.querySelector('.bottomnav');if(!nav||!nav.offsetWidth)return;nav.querySelectorAll('[data-bn]').forEach(b=>{if(b.offsetWidth)PILLPOS.set(b,{x:b.offsetLeft,w:b.offsetWidth})})}
+{const later=()=>window.requestIdleCallback?requestIdleCallback(pillMeasure,{timeout:2000}):setTimeout(pillMeasure,300);addEventListener('load',later);addEventListener('resize',()=>{PILLPOS.clear();later()})}
 function movePill(){const nav=document.querySelector('.bottomnav'),pill=nav&&nav.querySelector('.bn-pill'),b=nav&&nav.querySelector('[aria-current="true"]');if(!pill)return;
-  let pos=b&&PILLPOS.get(b);if(b&&!pos){if(!nav.offsetWidth){pill.style.opacity=0;PILL=null;return}pos={x:b.offsetLeft,w:b.offsetWidth};if(pos.w)PILLPOS.set(b,pos)}
+  let pos=b&&PILLPOS.get(b);if(b&&!pos){if(!nav.offsetWidth){pill.style.opacity=0;PILL=null;return}pillMeasure();pos=PILLPOS.get(b)||{x:b.offsetLeft,w:b.offsetWidth}}
   if(!b||!pos.w){pill.style.opacity=0;PILL=null;return}const x1=pos.x,w1=pos.w,from=PILL;PILL={x:x1,w:w1};
   pill.style.transition='none';pill.style.opacity=1;pill.style.width=w1+'px';pill.style.transform='translateX('+x1+'px)';
   // A plain glide from the old button to the new one: no stretch, no overshoot.

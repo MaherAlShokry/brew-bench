@@ -274,7 +274,6 @@ dialog#vd::backdrop{background:rgba(20,14,10,.55)}
 .timeline .when{font-family:var(--display);font-weight:800;color:var(--cherry);font-size:.95rem}
 .timeline h3{margin:.1rem 0 .2rem}
 .timeline p{margin:0}
-.js-anim .timeline.chtl li{opacity:1;transform:none}
 .chtl li{padding-bottom:22px}
 .chrow{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-top:8px}.chrow>*{min-width:0}
 .chwin{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md,16px);padding:12px 14px;box-shadow:var(--e1)}
@@ -561,8 +560,8 @@ mark.wq{background:color-mix(in srgb,var(--honey) 40%,transparent);color:inherit
 .addcmp[aria-pressed="true"]{background:var(--cherry);color:var(--surface-ink,var(--surface))}
 .vcard{position:relative}
 .timeline li{opacity:1}
-.js-anim .timeline li{opacity:0;transform:translateX(-10px);transition:opacity .5s ease,transform .5s ease}
-.js-anim .timeline li.in{opacity:1;transform:none}
+.timeline.js-anim li{opacity:0;transform:translateX(-10px);transition:opacity .5s ease,transform .5s ease}
+.timeline.js-anim li.in{opacity:1;transform:none}
 .qopt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--body);font-size:.96rem;cursor:pointer}
 .qopt:hover{border-color:var(--cherry)}
 .qopt.right{background:color-mix(in srgb,var(--leaf) 22%,var(--paper));border-color:var(--leaf)}
@@ -768,7 +767,7 @@ html.app .bg-hero::after,html.app .me-hero::after,html.app .pp-st img{mix-blend-
 /* The scene waits, held on its first frame, until the app has started underneath (sp-go): started at once it played
    while the page was being built and stuttered. It leaves with a soft fade while the scene lifts a little, rather than
    rushing towards you. */
-.splashing #splash:not(.sp-go) *{animation-play-state:paused!important}
+#splash:not(.sp-go) *{animation-play-state:paused!important}
 .splashing #splash.out{animation:sp-out .4s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
 #splash.out{animation:sp-out .4s cubic-bezier(.4,0,.2,1) both}
 #splash.out .sp-stage{animation:sp-leave .4s cubic-bezier(.4,0,.2,1) both}
@@ -2938,8 +2937,10 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 @keyframes l-unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}.l-unfold{animation:l-unfold .28s var(--ease,ease) both}
 /* The palate and the brews' slider are on the log's first screen and always drawn: skipped while the page was
    warmed out of sight, their flavour wheels (300 shapes each) were all laid out in the first frame of opening it.
-   (Only the few slides near the one on screen are filled, so the slider stays light.) */
+   The slides beside the first, out of sight to the sides, are drawn as you swipe to them (painting all of them in the
+   opening frame was a third of its paint). */
 #l-track .logentry{content-visibility:visible}
+#l-track>.le-slide:not(:first-child){content-visibility:auto;contain-intrinsic-block-size:auto 0px}
 /* A full-page sheet fully covered by another (see coverUnder): not drawn until the one on top starts to leave. */
 dialog.covered{visibility:hidden}
 /* Timer header: the name between the close and cue buttons (centred on them), then the brew's details as pills in
