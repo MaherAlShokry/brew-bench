@@ -2328,6 +2328,8 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 .pk-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}.pk-meta .fpill{align-self:center}
 .pk-left{font-size:.78rem;color:var(--muted);font-weight:600}
 .t3list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 6px}
+/* The rows past the first screen of the picker are laid out as they're scrolled to (a gallery's year can be 80 coffees). */
+.t3list>.t3opt:nth-child(n+9){content-visibility:auto;contain-intrinsic-size:auto 68px}
 .bp-gh{margin:4px 2px 8px}.t3list+.bp-gh{margin-top:20px;padding-top:16px;border-top:1px solid var(--hair)}
 .t3opt{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:var(--r-md);border:1.5px solid var(--hair);background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--ease-spring)}
 .t3opt:active{transform:scale(.98)}.t3opt.lit{border-color:var(--m);background:color-mix(in srgb,var(--m) 12%,var(--surface))}

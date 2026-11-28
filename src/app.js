@@ -651,7 +651,10 @@ function seg(el,opts,get,set){const box=$(el),cur=get(),html=opts.map(([v,l,dis]
   // The pick shows at once (and its highlight glides); what it changes follows in the next frame, so a strip that
   // redraws a page still answers the tap straight away. Tapping the option already picked acts at once.
   $(el).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=b.dataset.v;if(b.getAttribute('aria-pressed')==='true'){set(v);return}
-    box.querySelectorAll(':scope>button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));afterPaint(()=>set(v))}}
+    box.querySelectorAll(':scope>button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    // The highlight sets off for the new option in this very frame, with the press: left to the next frame, the view had
+    // already changed under it and it seemed to trail behind.
+    if(typeof segBatch==='function'&&box.matches(SEG_SEL))segBatch([box]);afterPaint(()=>set(v))}}
 // Your grinders as a picker. With more than three they wrap as chips instead of a segmented control.
 const grinderOpts=b=>MYG.map(g=>[g,gname(g),canGrind(g,b)?'':'Can\u2019t grind for this brewer']);
 function grinderSeg(id,b,get,set){const el=$(id);el.classList.toggle('filters',MYG.length>3);seg(id,grinderOpts(b),get,set)}
@@ -1800,6 +1803,7 @@ addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
     if(top){top.dataset.popped=1;top.close()}else open.forEach(d=>d.close());return}
   // Inside Beans, back from another view returns to Coffees first.
   if(typeof bvBack==='function'&&location.hash==='#beans'&&bvBack())return;
+  if(location.hash==='#log'&&lstBack())return;
   let h=location.hash.slice(1);if(h==='more')h='settings';if(openRoute(h))return;const id=h&&$(h)&&$(h).tagName==='SECTION'?h:'dial';if(!$(id).classList.contains('on')){NAVD=Math.max(0,NAVD-1);showTab(id,true,true)}});
 document.querySelector('[role=tablist]').onclick=e=>{const t=e.target.closest('.tab');if(t)showTab(t.dataset.t,false,true)};
 
@@ -3061,8 +3065,16 @@ function logPills(l){const s=window.CARD_OK?okSnap(l.snap):null,out=[];
   if(q.rec)out.push(['rec',q.rec.name]);if(B)out.push(['brew',B.name]);if(q.dose&&q.water)out.push(['dose',gfmt(q.dose)+' g : '+gfmt(q.water)+' g']);if(q.temp)out.push(['temp',q.temp+'°C']);if(q.grind)out.push(['grind',q.grind.replace(' · ',' ')]);if(q.ratio)out.push(['ratio','1:'+rr1(q.ratio)]);
   return{pills:out,rest:out.length?q.rest:(l.settings||'')}}
 // A brew's coffee: the one the dial-in picked, or for a brew logged by hand, the coffee in your gallery with that name.
-function logBean(l){if(!window.BEANS_OK)return null;const s=window.CARD_OK?okSnap(l.snap):null,id=(s&&s.bean&&s.bean.id)||l.beanId;if(id){const b=beanById(id);if(b)return b}
-  const n=String(l.coffee||'').trim().toLowerCase();return n?BEANS.find(b=>beanTitle(b).toLowerCase()===n)||null:null}
+// The coffee a brew was made with: by the bag it was linked to, else by its name. The name is matched loosely (case,
+// accents, punctuation and the roaster's name aside, or one name inside the other when only one coffee fits), so a
+// brew whose coffee was renamed, or typed a little differently, still shows its photo.
+const lbNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function logBean(l){if(!window.BEANS_OK)return null;const sb=l.snap&&typeof l.snap==='object'&&l.snap.bean,
+    id=(sb&&typeof sb.id==='string'&&sb.id)||(typeof l.beanId==='string'&&l.beanId);if(id){const b=beanById(id);if(b)return b}
+  const n=lbNorm(l.coffee||(sb&&sb.name));if(!n)return null;
+  const t=b=>lbNorm(beanTitle(b)),r=b=>lbNorm((b.roaster||'')+' '+beanTitle(b));
+  const ex=BEANS.find(b=>t(b)===n||r(b)===n);if(ex)return ex;
+  if(n.length<6)return null;const near=BEANS.filter(b=>{const x=t(b);return x.length>=6&&(x.includes(n)||n.includes(x))});return near.length===1?near[0]:null}
 function logThumb(l){const b=logBean(l);
   if(b)return beanPic(b,'xs');const n=(l.coffee||'?').trim(),h=lHue(n);return '<span class="le-init" style="--h:'+h+'">'+esc(n.charAt(0).toUpperCase()||'?')+'</span>'}
 function logGroup(l){const d=new Date(l.ts||Date.parse(l.date));if(isNaN(d))return'Earlier';const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const n=Math.round((t-dd)/864e5);
@@ -3149,6 +3161,17 @@ function openLogSort(){openChoices({title:'Sort brews',one:'brew',get:()=>LF.sor
 // The brew slider is only drawn while the Log page is open (or ahead of time, when the app is idle). A redraw asked
 // for while it's hidden just marks it stale, so opening the app no longer builds every brew card twice.
 let LOGL_STALE=true;
+// A coffee's stack opens as a step of its own: back (the gesture, the button or the browser's) returns to the stacks,
+// scrolled to where you were, instead of leaving the Brew log.
+let LST_AT=null;
+function lstOpen(name){LST_AT={y:scrollY,name};try{history.pushState({lst:1},'',location.hash||'#log')}catch(e){}
+  LF.coffee=[name];saveLF();renderLogList();const L=$('l-list');if(L){const top=L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12;if(scrollY>top)scrollTo(0,Math.max(0,top))}}
+function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();renderLogList();
+  if(at){const el=[...document.querySelectorAll('#l-list [data-lstack]')].find(x=>x.dataset.lstack===at.name);scrollTo(0,at.y);if(el)el.focus({preventScroll:true})}}
+// The button goes back through the step it opened with, so the browser's history stays in line with the page.
+function lstLeave(){if(LST_AT&&history.state&&history.state.lst){try{history.back();return}catch(e){}}lstShut()}
+// Back while a stack is open (see the popstate handler): true when it closed one.
+function lstBack(){if(!LST_AT||!$('log').classList.contains('on')||LF.coffee.length!==1)return false;lstShut();return true}
 function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
   LF.who=LF.who.filter(w=>GROUP&&LOG.some(l=>lWho(l)===w));
   let rows=LOG.map((l,i)=>[l,i]).filter(([l])=>lfKeep(l));
@@ -3163,9 +3186,11 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
     const stacks=[...by.entries()];
     $('l-list').innerHTML=(rows.length<LOG.length?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+'<div class="lst-list">'+stacks.map(([name,rs])=>{const last=rs.reduce((a,b)=>ts(b[0])>ts(a[0])?b:a)[0],
       rated=rs.filter(([l])=>+l.stars>0),avg=rated.length?Math.round(rated.reduce((a,[l])=>a+ +l.stars,0)/rated.length*10)/10:0,rec=lRecipe(last),n=rs.length;
-      return '<button type="button" class="lst'+(n>1?' many':'')+'" data-lstack="'+esc(name)+'"><span class="lst-card">'+logThumb(last)+'<span class="lst-tx"><b>'+esc(name)+'</b><small>'+esc([n+' brew'+(n===1?'':'s'),'last '+fmtDate(last)].join(' · '))+'</small>'+
+      // The stack's photo: from its newest brew linked to a coffee in your gallery (not only the very newest brew).
+      const pic=(rs.slice().sort((a,b)=>ts(b[0])-ts(a[0])).find(([l])=>logBean(l))||[last])[0];
+      return '<button type="button" class="lst'+(n>1?' many':'')+'" data-lstack="'+esc(name)+'"><span class="lst-card">'+logThumb(pic)+'<span class="lst-tx"><b>'+esc(name)+'</b><small>'+esc([n+' brew'+(n===1?'':'s'),'last '+fmtDate(last)].join(' · '))+'</small>'+
         (rec&&rec!=='—'?'<span class="lst-rec">'+esc(rec)+'</span>':'')+'</span>'+(avg?'<span class="lst-rate"><b>'+avg+'</b>'+beanRate(Math.round(avg))+'</span>':'')+'</span></button>'}).join('')+'</div>';
-    $('l-list').querySelector('.lst-list').onclick=e=>{const b=e.target.closest('[data-lstack]');if(!b)return;LF.coffee=[b.dataset.lstack];saveLF();renderLogList();const L=$('l-list');if(L)L.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})};
+    $('l-list').querySelector('.lst-list').onclick=e=>{const b=e.target.closest('[data-lstack]');if(!b)return;lstOpen(b.dataset.lstack)};
     if(typeof hydrateImgs==='function')hydrateImgs($('l-list'));return}
   // Inside a stack: the way back and how many brews, on one line (the slides then say when each was brewed).
   const back=drill?'<div class="lst-bar"><button type="button" class="pbtn sm lst-back" id="lst-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All coffees</span></button><span>'+rows.length+' brew'+(rows.length===1?'':'s')+'</span></div>':'';
@@ -3178,7 +3203,7 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
   const keepX=$('l-track')?$('l-track').scrollLeft:0;
   $('l-list').innerHTML=!LOG.length?'<div class="bg-empty ic">'+lIc('cup')+'<b>No brews yet</b><p>Dial one in and brew it, then tap “Log this brew”. Or fill in the form above.</p>'+pbtn('again','data-empty="dial"','Dial in a brew','main empty-go')+'</div>':
     rows.length?(rows.length<LOG.length&&!drill?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+h:'<div class="bg-empty ic">'+lIc('search')+'<b>No brews match</b><p>Nothing in your log fits these filters.</p><button type="button" class="pbtn empty-go" id="lf-clear">Clear the filters</button></div>';
-  const bk=$('lst-back');if(bk)bk.onclick=()=>{LF.coffee=[];saveLF();renderLogList()};
+  const bk=$('lst-back');if(bk)bk.onclick=lstLeave;
   const c=$('lf-clear');if(c)c.onclick=()=>{LF.q='';const qi=$('lf-q');if(qi)qi.value='';LF.min=0;LF.period='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];saveLF();renderLogList()};
   const tr=$('l-track');
   const fill=k=>{if(!tr)return;for(let j=Math.max(0,k-2);j<=Math.min(rows.length-1,k+3);j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
@@ -4938,6 +4963,8 @@ let BK=null;
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
   const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
+  // Back closes the open stack in the Brew log, not the page: no page preview.
+  if(s.id==='log'&&LST_AT)return null;
   // A page is taller than the screen: it shrinks around the middle of what you see.
   return{el:s,o:'50% '+Math.round(scrollY+innerHeight/2-s.getBoundingClientRect().top-scrollY)+'px'}}
 window.bbBackStart=edge=>{uncover();if(RM())return;bkEnd(true);const t=bkTarget();if(!t)return;BK={el:t.el,dir:edge==='right'?-1:1};

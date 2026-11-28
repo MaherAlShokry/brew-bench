@@ -2292,6 +2292,8 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 .pk-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}.pk-meta .fpill{align-self:center}
 .pk-left{font-size:.78rem;color:var(--muted);font-weight:600}
 .t3list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 6px}
+
+.t3list>.t3opt:nth-child(n+9){content-visibility:auto;contain-intrinsic-size:auto 68px}
 .bp-gh{margin:4px 2px 8px}.t3list+.bp-gh{margin-top:20px;padding-top:16px;border-top:1px solid var(--hair)}
 .t3opt{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:var(--r-md);border:1.5px solid var(--hair);background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--ease-spring)}
 .t3opt:active{transform:scale(.98)}.t3opt.lit{border-color:var(--m);background:color-mix(in srgb,var(--m) 12%,var(--surface))}
@@ -3430,7 +3432,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="8499382f6b12"</script>
+<script>const BUILD_ID="2a42c6cbbe80"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6906,7 +6908,10 @@ function seg(el,opts,get,set){const box=$(el),cur=get(),html=opts.map(([v,l,dis]
   // The pick shows at once (and its highlight glides); what it changes follows in the next frame, so a strip that
   // redraws a page still answers the tap straight away. Tapping the option already picked acts at once.
   $(el).onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const v=b.dataset.v;if(b.getAttribute('aria-pressed')==='true'){set(v);return}
-    box.querySelectorAll(':scope>button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));afterPaint(()=>set(v))}}
+    box.querySelectorAll(':scope>button[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    // The highlight sets off for the new option in this very frame, with the press: left to the next frame, the view had
+    // already changed under it and it seemed to trail behind.
+    if(typeof segBatch==='function'&&box.matches(SEG_SEL))segBatch([box]);afterPaint(()=>set(v))}}
 // Your grinders as a picker. With more than three they wrap as chips instead of a segmented control.
 const grinderOpts=b=>MYG.map(g=>[g,gname(g),canGrind(g,b)?'':'Can\u2019t grind for this brewer']);
 function grinderSeg(id,b,get,set){const el=$(id);el.classList.toggle('filters',MYG.length>3);seg(id,grinderOpts(b),get,set)}
@@ -8055,6 +8060,7 @@ addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
     if(top){top.dataset.popped=1;top.close()}else open.forEach(d=>d.close());return}
   // Inside Beans, back from another view returns to Coffees first.
   if(typeof bvBack==='function'&&location.hash==='#beans'&&bvBack())return;
+  if(location.hash==='#log'&&lstBack())return;
   let h=location.hash.slice(1);if(h==='more')h='settings';if(openRoute(h))return;const id=h&&$(h)&&$(h).tagName==='SECTION'?h:'dial';if(!$(id).classList.contains('on')){NAVD=Math.max(0,NAVD-1);showTab(id,true,true)}});
 document.querySelector('[role=tablist]').onclick=e=>{const t=e.target.closest('.tab');if(t)showTab(t.dataset.t,false,true)};
 
@@ -9316,8 +9322,16 @@ function logPills(l){const s=window.CARD_OK?okSnap(l.snap):null,out=[];
   if(q.rec)out.push(['rec',q.rec.name]);if(B)out.push(['brew',B.name]);if(q.dose&&q.water)out.push(['dose',gfmt(q.dose)+' g : '+gfmt(q.water)+' g']);if(q.temp)out.push(['temp',q.temp+'°C']);if(q.grind)out.push(['grind',q.grind.replace(' · ',' ')]);if(q.ratio)out.push(['ratio','1:'+rr1(q.ratio)]);
   return{pills:out,rest:out.length?q.rest:(l.settings||'')}}
 // A brew's coffee: the one the dial-in picked, or for a brew logged by hand, the coffee in your gallery with that name.
-function logBean(l){if(!window.BEANS_OK)return null;const s=window.CARD_OK?okSnap(l.snap):null,id=(s&&s.bean&&s.bean.id)||l.beanId;if(id){const b=beanById(id);if(b)return b}
-  const n=String(l.coffee||'').trim().toLowerCase();return n?BEANS.find(b=>beanTitle(b).toLowerCase()===n)||null:null}
+// The coffee a brew was made with: by the bag it was linked to, else by its name. The name is matched loosely (case,
+// accents, punctuation and the roaster's name aside, or one name inside the other when only one coffee fits), so a
+// brew whose coffee was renamed, or typed a little differently, still shows its photo.
+const lbNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function logBean(l){if(!window.BEANS_OK)return null;const sb=l.snap&&typeof l.snap==='object'&&l.snap.bean,
+    id=(sb&&typeof sb.id==='string'&&sb.id)||(typeof l.beanId==='string'&&l.beanId);if(id){const b=beanById(id);if(b)return b}
+  const n=lbNorm(l.coffee||(sb&&sb.name));if(!n)return null;
+  const t=b=>lbNorm(beanTitle(b)),r=b=>lbNorm((b.roaster||'')+' '+beanTitle(b));
+  const ex=BEANS.find(b=>t(b)===n||r(b)===n);if(ex)return ex;
+  if(n.length<6)return null;const near=BEANS.filter(b=>{const x=t(b);return x.length>=6&&(x.includes(n)||n.includes(x))});return near.length===1?near[0]:null}
 function logThumb(l){const b=logBean(l);
   if(b)return beanPic(b,'xs');const n=(l.coffee||'?').trim(),h=lHue(n);return '<span class="le-init" style="--h:'+h+'">'+esc(n.charAt(0).toUpperCase()||'?')+'</span>'}
 function logGroup(l){const d=new Date(l.ts||Date.parse(l.date));if(isNaN(d))return'Earlier';const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const n=Math.round((t-dd)/864e5);
@@ -9404,6 +9418,17 @@ function openLogSort(){openChoices({title:'Sort brews',one:'brew',get:()=>LF.sor
 // The brew slider is only drawn while the Log page is open (or ahead of time, when the app is idle). A redraw asked
 // for while it's hidden just marks it stale, so opening the app no longer builds every brew card twice.
 let LOGL_STALE=true;
+// A coffee's stack opens as a step of its own: back (the gesture, the button or the browser's) returns to the stacks,
+// scrolled to where you were, instead of leaving the Brew log.
+let LST_AT=null;
+function lstOpen(name){LST_AT={y:scrollY,name};try{history.pushState({lst:1},'',location.hash||'#log')}catch(e){}
+  LF.coffee=[name];saveLF();renderLogList();const L=$('l-list');if(L){const top=L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12;if(scrollY>top)scrollTo(0,Math.max(0,top))}}
+function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();renderLogList();
+  if(at){const el=[...document.querySelectorAll('#l-list [data-lstack]')].find(x=>x.dataset.lstack===at.name);scrollTo(0,at.y);if(el)el.focus({preventScroll:true})}}
+// The button goes back through the step it opened with, so the browser's history stays in line with the page.
+function lstLeave(){if(LST_AT&&history.state&&history.state.lst){try{history.back();return}catch(e){}}lstShut()}
+// Back while a stack is open (see the popstate handler): true when it closed one.
+function lstBack(){if(!LST_AT||!$('log').classList.contains('on')||LF.coffee.length!==1)return false;lstShut();return true}
 function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
   LF.who=LF.who.filter(w=>GROUP&&LOG.some(l=>lWho(l)===w));
   let rows=LOG.map((l,i)=>[l,i]).filter(([l])=>lfKeep(l));
@@ -9418,9 +9443,11 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
     const stacks=[...by.entries()];
     $('l-list').innerHTML=(rows.length<LOG.length?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+'<div class="lst-list">'+stacks.map(([name,rs])=>{const last=rs.reduce((a,b)=>ts(b[0])>ts(a[0])?b:a)[0],
       rated=rs.filter(([l])=>+l.stars>0),avg=rated.length?Math.round(rated.reduce((a,[l])=>a+ +l.stars,0)/rated.length*10)/10:0,rec=lRecipe(last),n=rs.length;
-      return '<button type="button" class="lst'+(n>1?' many':'')+'" data-lstack="'+esc(name)+'"><span class="lst-card">'+logThumb(last)+'<span class="lst-tx"><b>'+esc(name)+'</b><small>'+esc([n+' brew'+(n===1?'':'s'),'last '+fmtDate(last)].join(' · '))+'</small>'+
+      // The stack's photo: from its newest brew linked to a coffee in your gallery (not only the very newest brew).
+      const pic=(rs.slice().sort((a,b)=>ts(b[0])-ts(a[0])).find(([l])=>logBean(l))||[last])[0];
+      return '<button type="button" class="lst'+(n>1?' many':'')+'" data-lstack="'+esc(name)+'"><span class="lst-card">'+logThumb(pic)+'<span class="lst-tx"><b>'+esc(name)+'</b><small>'+esc([n+' brew'+(n===1?'':'s'),'last '+fmtDate(last)].join(' · '))+'</small>'+
         (rec&&rec!=='—'?'<span class="lst-rec">'+esc(rec)+'</span>':'')+'</span>'+(avg?'<span class="lst-rate"><b>'+avg+'</b>'+beanRate(Math.round(avg))+'</span>':'')+'</span></button>'}).join('')+'</div>';
-    $('l-list').querySelector('.lst-list').onclick=e=>{const b=e.target.closest('[data-lstack]');if(!b)return;LF.coffee=[b.dataset.lstack];saveLF();renderLogList();const L=$('l-list');if(L)L.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})};
+    $('l-list').querySelector('.lst-list').onclick=e=>{const b=e.target.closest('[data-lstack]');if(!b)return;lstOpen(b.dataset.lstack)};
     if(typeof hydrateImgs==='function')hydrateImgs($('l-list'));return}
   // Inside a stack: the way back and how many brews, on one line (the slides then say when each was brewed).
   const back=drill?'<div class="lst-bar"><button type="button" class="pbtn sm lst-back" id="lst-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All coffees</span></button><span>'+rows.length+' brew'+(rows.length===1?'':'s')+'</span></div>':'';
@@ -9433,7 +9460,7 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
   const keepX=$('l-track')?$('l-track').scrollLeft:0;
   $('l-list').innerHTML=!LOG.length?'<div class="bg-empty ic">'+lIc('cup')+'<b>No brews yet</b><p>Dial one in and brew it, then tap “Log this brew”. Or fill in the form above.</p>'+pbtn('again','data-empty="dial"','Dial in a brew','main empty-go')+'</div>':
     rows.length?(rows.length<LOG.length&&!drill?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+h:'<div class="bg-empty ic">'+lIc('search')+'<b>No brews match</b><p>Nothing in your log fits these filters.</p><button type="button" class="pbtn empty-go" id="lf-clear">Clear the filters</button></div>';
-  const bk=$('lst-back');if(bk)bk.onclick=()=>{LF.coffee=[];saveLF();renderLogList()};
+  const bk=$('lst-back');if(bk)bk.onclick=lstLeave;
   const c=$('lf-clear');if(c)c.onclick=()=>{LF.q='';const qi=$('lf-q');if(qi)qi.value='';LF.min=0;LF.period='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];saveLF();renderLogList()};
   const tr=$('l-track');
   const fill=k=>{if(!tr)return;for(let j=Math.max(0,k-2);j<=Math.min(rows.length-1,k+3);j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
@@ -11193,6 +11220,8 @@ let BK=null;
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
   const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
+  // Back closes the open stack in the Brew log, not the page: no page preview.
+  if(s.id==='log'&&LST_AT)return null;
   // A page is taller than the screen: it shrinks around the middle of what you see.
   return{el:s,o:'50% '+Math.round(scrollY+innerHeight/2-s.getBoundingClientRect().top-scrollY)+'px'}}
 window.bbBackStart=edge=>{uncover();if(RM())return;bkEnd(true);const t=bkTarget();if(!t)return;BK={el:t.el,dir:edge==='right'?-1:1};
@@ -12502,7 +12531,8 @@ function renderBeanViews(){const cy=new Date().getFullYear();
   for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on;
     // The view slides in a little from the side it comes from. An animation started from script needs no layout first
     // (restarting a CSS animation by class does: the whole page laid out once more in the middle of the switch).
-    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{opacity:.4,transform:'translateX('+(BVDIR>0?10:-10)+'px)'},{opacity:1,transform:'none'}],{duration:200,easing:'cubic-bezier(.2,.8,.3,1)'})}BVDIR=0;
+    // (At full strength: dimmed as it came in, the old view vanishing and the new one fading up read as a blink.)
+    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{transform:'translateX('+(BVDIR>0?14:-14)+'px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'})}BVDIR=0;
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.
@@ -13178,13 +13208,30 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
     $('t3-slots').hidden=mode!=='places';
     $('t3-slots').innerHTML=[0,1,2,3,4].map(i=>{const b=slots[i]&&beanById(slots[i]);return '<div class="t3slot'+(i>2?' sm':'')+(i===act?' act':'')+(b?' full':'')+'" style="--m:'+MEDAL[i+1]+'"><button type="button" class="t3s-main" data-sl="'+i+'" aria-pressed="'+(i===act)+'">'+
       '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(beanTitle(b)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">✕</button>':'')+'</div>'}).join('');
-    // Mentions only offer coffees that aren't already in the top five.
-    $('t3-list').innerHTML=(mode==='hm'?pool.filter(b=>!slots.includes(b.id)):pool).map(b=>{const r=slots.indexOf(b.id)+1,m=hm.includes(b.id),on=mode==='places'?!!r:m;
-      return '<button type="button" class="t3opt'+(on?' lit':'')+'" data-t3="'+b.id+'" aria-pressed="'+on+'" style="--m:'+(mode==='places'?(MEDAL[r]||'var(--line)'):(m?'var(--honey)':'var(--line)'))+'">'+beanPic(b,'xs')+
-      '<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,mode==='places'&&m?'Honourable mention':''].filter(Boolean).join(' · '))+'</small>'+beanRow(b.rating,'sm')+'</span><span class="t3o-r">'+(mode==='places'?(r||''):(m?HM_SVG:''))+'</span></button>'}).join('');
+    // The coffees: built once for each mode, then only the rows a pick changes are updated (each pick used to build all
+    // of them again, photos and all: a tenth of a second on a phone with a big gallery).
+    const optState=b=>{const r=slots.indexOf(b.id)+1,m=hm.includes(b.id),on=mode==='places'?!!r:m;
+      return{r,m,on,col:mode==='places'?(MEDAL[r]||'var(--line)'):(m?'var(--honey)':'var(--line)'),sub:esc([b.roaster,mode==='places'&&m?'Honourable mention':''].filter(Boolean).join(' · ')),end:mode==='places'?(r?String(r):''):(m?HM_SVG:'')}};
+    const listKey=mode+'|'+(mode==='hm'?slots.join(','):'');
+    if($('t3-list')._k!==listKey){$('t3-list')._k=listKey;
+      const L=$('t3-list'),opts=(mode==='hm'?pool.filter(b=>!slots.includes(b.id)):pool),row=b=>{const o=optState(b);
+        return '<button type="button" class="t3opt'+(o.on?' lit':'')+'" data-t3="'+b.id+'" aria-pressed="'+o.on+'" style="--m:'+o.col+'">'+beanPic(b,'xs')+
+        '<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+o.sub+'</small>'+beanRow(b.rating,'sm')+'</span><span class="t3o-r">'+o.end+'</span></button>'};
+      // The first screen of rows comes with the tap; the rest (out of sight below) just after the sheet is drawn, so a
+      // year of 80 coffees doesn't hold the sheet back. Their photos come in as the list is scrolled to them.
+      L.innerHTML=opts.slice(0,10).map(row).join('');L.querySelectorAll('[data-bimg]').forEach(loadImg);
+      // The rest in quiet moments, twenty at a time, once the sheet has slid in (added in one go, they held up its slide).
+      let at=10;const more=()=>{if(!L.isConnected||L._k!==listKey||at>=opts.length)return;const n=L.children.length;
+        L.insertAdjacentHTML('beforeend',opts.slice(at,at+20).map(row).join(''));at+=20;
+        [...L.children].slice(n).forEach(el=>{const im=el.querySelector('[data-bimg]');if(im){if(BIO)BIO.observe(im);else loadImg(im)}});
+        if(at<opts.length)(window.requestIdleCallback||setTimeout)(more,{timeout:300})};
+      if(opts.length>10)setTimeout(()=>(window.requestIdleCallback||setTimeout)(more,{timeout:400}),380)}
+    else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const b=beanById(el.dataset.t3);if(!b)return;const o=optState(b),on=String(o.on);
+      if(el.getAttribute('aria-pressed')!==on){el.setAttribute('aria-pressed',on);el.classList.toggle('lit',o.on)}if(el.style.getPropertyValue('--m')!==o.col)el.style.setProperty('--m',o.col);
+      const sm=el.querySelector('.t3o-tx small');if(sm&&sm.innerHTML!==o.sub)sm.innerHTML=o.sub;const e=el.querySelector('.t3o-r');if(e&&e.innerHTML!==o.end)e.innerHTML=o.end});
     $('t3-msg').innerHTML=mode==='places'?'Choose your <b style="color:color-mix(in srgb,'+MEDAL[act+1]+' 55%,var(--ink))">'+(act<3?MEDALN[act+1].toLowerCase():MEDALN[act+1]+' place')+'</b> coffee'+(slots[act]?', or tap it again to clear the place.':'.')
       :'Tap the coffees that nearly made it. Up to three'+(hm.length?': '+Math.min(hm.length,HM_MAX)+' of 3 chosen'+(hm.length>HM_MAX?'. Remove '+(hm.length-HM_MAX)+' to keep it to three.':'.'):'.');
-    hydrateImgs($('t3-slots'));hydrateImgs($('t3-list'))};
+    hydrateImgs($('t3-slots'))};
   $('vd-in').innerHTML='<div class="vd-head" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2>'+
     '<div class="seg" id="t3-mode" role="group" aria-label="Places or honourable mentions"></div><div class="t3slots five" id="t3-slots"></div><p class="vd-sub" id="t3-msg"></p></div>'+
     '<div class="vd-body"><div class="t3list" id="t3-list"></div><div class="actions"><button class="btn" id="t3-save">Save my favourites</button>'+ib('reset','id="t3-clear"','Clear all')+'</div></div>';
@@ -13200,7 +13247,10 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
 // The app may have opened on the Beans page before this part loaded.
 // Brews logged from the timer once kept the coffee only as a link to its bag, so they read "Untitled": give them its name.
 function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&l.by!==ME))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
-window.BEANS_OK=1;nameLogBeans();if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('on'))renderBeans();if($('settings').classList.contains('on'))renderSettings();
+window.BEANS_OK=1;nameLogBeans();
+// The log may have been drawn before the gallery was read (its photos then fell back to letters): drawn again now.
+if($('log').classList.contains('on'))renderLogList();else LOGL_STALE=true;
+if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('on'))renderBeans();if($('settings').classList.contains('on'))renderSettings();
 
 /* ---------- Advent calendars: a box of numbered coffees, one door a day ---------- */
 // A calendar is the box: its name, roaster, year, how many doors and how much coffee is behind each, and your review of

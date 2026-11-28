@@ -11,9 +11,10 @@ const n=await p.evaluate(()=>$('l-track').children.length);
 await p.evaluate(()=>document.querySelector('[data-lgo="1"]').click());await p.waitForTimeout(700);
 const s1=await p.evaluate(()=>[$('l-pos').textContent,document.querySelector('[data-lgo="-1"]').disabled]);ok('the next arrow moves one brew',s1[0]==='2 of '+n&&!s1[1],s1);
 // By coffee (A–Z) the brews stack, one stack per coffee in order; a stack opens that coffee's brews, headed by when.
-const g=await p.evaluate(()=>{const h=()=>(document.querySelector('#l-track .le-day')||{}).textContent;LF.sort='az';renderLogList(true);const st=[...document.querySelectorAll('[data-lstack]')].map(x=>x.dataset.lstack);
+const g=await p.evaluate(async()=>{const h=()=>(document.querySelector('#l-track .le-day')||{}).textContent;LF.sort='az';renderLogList(true);const st=[...document.querySelectorAll('[data-lstack]')].map(x=>x.dataset.lstack);
   document.querySelector('[data-lstack]').click();const inside={coffee:LF.coffee.slice(),n:$('l-track')?$('l-track').children.length:0,want:LOG.filter(l=>lCoffee(l)===st[0]).length,day:h(),back:!!$('lst-back')};
-  $('lst-back').click();const after=document.querySelectorAll('[data-lstack]').length;
+  // All coffees goes back through the step the stack opened with (the browser's back), one moment later.
+  $('lst-back').click();await new Promise(r=>setTimeout(r,300));const after=document.querySelectorAll('[data-lstack]').length;
   LF.sort='top';renderLogList(true);const top=h();LF.sort='new';renderLogList(true);
   const names=[...new Set(LOG.map(lCoffee))].sort((a,b)=>a.localeCompare(b));return{st,names,inside,after,top}});
 ok('by coffee the brews stack, one stack per coffee, A–Z',JSON.stringify(g.st)===JSON.stringify(g.names),g);
