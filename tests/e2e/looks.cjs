@@ -1,4 +1,4 @@
-// Liquid glass is gone (whoever had it keeps the house look). Four vibes and four logos are offered. In the app, back with the + menu open closes only the menu (it used to leave
+// Liquid glass is gone (whoever had it keeps the house look). Four vibes (and Seasons) and four logos are offered. In the app, back with the + menu open closes only the menu (it used to leave
 // the app), and "Log this brew" rises in as a page of the Brew tab rather than sliding across to Settings.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
@@ -12,7 +12,7 @@ let st=await p.evaluate(()=>({glass:document.documentElement.hasAttribute('data-
 ok('Liquid glass is gone: no glass, the house look',!st.glass&&!st.vibe&&!st.g,st);
 await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(700);
 const offer=await p.evaluate(()=>({v:[...document.querySelectorAll('#settings-in .vibe')].map(x=>x.dataset.vibe),l:[...document.querySelectorAll('#settings-in .logopick')].map(x=>x.dataset.logo),cur:[...document.querySelectorAll('#settings-in .logopick[aria-pressed=true]')].map(x=>x.dataset.logo),glassRow:/Liquid glass/.test($('settings-in').textContent)}));
-ok('four vibes offered',JSON.stringify(offer.v)==='["roastery","pure","black","nordic"]',offer.v);
+ok('four vibes and Seasons offered',JSON.stringify(offer.v)==='["roastery","pure","black","nordic","seasons"]',offer.v);
 ok('four logos: the bean, the Bench, the dripper and the cherries',JSON.stringify(offer.l)==='["bean","bench","dripper","cherry"]',offer.l);
 ok('a retired logo falls back to the bean',offer.cur[0]==='bean',offer.cur);
 ok('no Liquid glass setting',!offer.glassRow);
