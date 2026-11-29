@@ -661,8 +661,8 @@ svg text{font-family:var(--display)}
 :root{--r-lg:22px;--r-md:16px;--nav-bg:color-mix(in srgb,var(--surface) 93%,transparent);
   --shadow:0 1px 2px rgba(60,40,25,.05),0 10px 30px -12px rgba(60,40,25,.18);
   --float:0 12px 32px -10px rgba(40,25,15,.35),0 2px 6px rgba(40,25,15,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}}
-:root[data-theme="dark"]{--shadow:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 0 0 1px rgba(255,255,255,.04);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}}
+:root[data-theme="dark"]{--shadow:0 0 0 1px rgba(255,255,255,.04);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
 .panel,.treebox{border-radius:var(--r-lg)}
 .card{border-radius:var(--r-md);transition:transform .2s ease,box-shadow .2s ease}
 @media (hover:hover){.hovercard:hover,.vcard:hover{transform:translateY(-2px);box-shadow:var(--float)}}
@@ -1216,8 +1216,8 @@ main section.nav-in{transform-origin:50% 40vh}
   --e3:0 24px 60px -20px rgba(30,18,10,.45);
   --tonal:color-mix(in srgb,var(--cherry) 11%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 18%,var(--surface));
   --glass:color-mix(in srgb,var(--surface) 90%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--e1:0 0 0 1px rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.7);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}}
-:root[data-theme="dark"]{--e1:0 0 0 1px rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.7);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--e1:0 0 0 1px rgba(255,255,255,.05);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}}
+:root[data-theme="dark"]{--e1:0 0 0 1px rgba(255,255,255,.05);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}
 
 /* Surfaces */
 .panel,.card,.treebox,.mapbox,#vcompare>.card{border-radius:var(--r-lg);border:1px solid var(--hair);box-shadow:var(--e1);background:var(--surface)}
@@ -1534,8 +1534,8 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 /* The cup this coffee leans to: a steady honey ring, not a pulsing glow. */
 #g-goal button.fit-near::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px #C9964A}
 /* In the dark, a shadow in the accent colour reads as a glow (white in Pure): buttons cast a plain dark shadow instead. */
-:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .tm-play,:root[data-theme="dark"] .rr-play{box-shadow:0 2px 8px rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .tm-play,:root:not([data-theme="light"]) .rr-play{box-shadow:0 2px 8px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .tm-play,:root[data-theme="dark"] .rr-play{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .tm-play,:root:not([data-theme="light"]) .rr-play{box-shadow:0 1px 0 rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){#g-goal button.fit-near::after{animation:none;opacity:1}}
 .offscreen,.offscreen *{animation-play-state:paused!important}
 .scan-why{display:block;margin-top:6px;font-size:.72rem;opacity:.75;word-break:break-word}.quicktools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 18px}
@@ -3330,12 +3330,13 @@ a.setrow.setlink{text-decoration:none;color:inherit}
    shadow; heroes (the covers at the top of Beans, Top 5, the passport) keep their larger 28px. */
 .qlinks,.rgrp,.setgroup,.hubgrid,.season,.re-card,.cday,.today{border-radius:var(--r-lg)}
 .season{padding:16px}.re-card{padding:16px 16px 6px}.cday{padding:14px 16px 14px 14px}.today{padding:16px 16px 8px}
-/* Dark mode depth: cards catch a faint light along their top edge and a whisper of warmth from above, so they lift off
-   the page instead of sitting flat on it (in every vibe: the tint is the vibe's own ink). */
+/* Dark mode depth: cards catch a faint light along their top edge, so they lift off the page instead of sitting flat
+   on it (in every vibe: the tint is the vibe's own ink). No blurred shadows or gradients on cards in dark mode: on a
+   dark page they barely show, and drawing them on every card made Beans and the Brew log stutter on phones. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.panel,.card,.welcome,.lastbrew,.clist,.qlinks,.rgrp,.setgroup,.hubgrid,.today,.re-card,.logentry){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3.5%,transparent),transparent 72px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 14px 30px -18px rgba(0,0,0,.75)}}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 1px rgba(255,255,255,.03)}}
 :root[data-theme="dark"] :is(.panel,.card,.welcome,.lastbrew,.clist,.qlinks,.rgrp,.setgroup,.hubgrid,.today,.re-card,.logentry){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3.5%,transparent),transparent 72px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 14px 30px -18px rgba(0,0,0,.75)}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 1px rgba(255,255,255,.03)}
 
 /* Stat tiles with character (see tileOf): a wash of the tile's own colour, a soft glow from its corner and its icon. */
 
