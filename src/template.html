@@ -1600,8 +1600,11 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .sfx-autumn>b.sfx-near{animation-duration:11s}
 @media (prefers-reduced-motion:reduce){.sfx>b{animation:none}}:root[data-motion="reduced"] .sfx>b{animation:none}
 /* The season's word on the Brew page, under the greeting. */
-.wl-ssn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 10%,var(--surface));font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
-.wl-ssn span{flex:none;font-size:1.05rem;line-height:1.3}
+.wl-ssn{position:relative;margin:12px 0 2px;padding:12px 14px 13px 17px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 8%,var(--surface));color:var(--ink)}
+.wl-ssn::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--cherry);opacity:.7}
+.wl-ssn .ssn-h{display:flex;align-items:center;justify-content:flex-start;gap:7px;font:700 .7rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--cherry);margin-bottom:6px}
+.wl-ssn .ssn-h i{display:inline-flex;font-style:normal;width:14px;height:14px}.wl-ssn .ssn-h i svg{width:14px;height:14px}
+.wl-ssn .ssn-p{display:block;font:italic 400 1rem/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;color:color-mix(in srgb,var(--ink) 88%,var(--muted));text-wrap:pretty}
 /* The Seasons card in the vibe picker: the four seasons side by side. */
 /* The four seasons side by side, each in the same little picture as the other vibes: its paper, a card with a line of
    ink and one of accent, and its gold dot. */

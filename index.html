@@ -1570,8 +1570,11 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .sfx-autumn>b.sfx-near{animation-duration:11s}
 @media (prefers-reduced-motion:reduce){.sfx>b{animation:none}}:root[data-motion="reduced"] .sfx>b{animation:none}
 
-.wl-ssn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 10%,var(--surface));font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
-.wl-ssn span{flex:none;font-size:1.05rem;line-height:1.3}
+.wl-ssn{position:relative;margin:12px 0 2px;padding:12px 14px 13px 17px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 8%,var(--surface));color:var(--ink)}
+.wl-ssn::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--cherry);opacity:.7}
+.wl-ssn .ssn-h{display:flex;align-items:center;justify-content:flex-start;gap:7px;font:700 .7rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--cherry);margin-bottom:6px}
+.wl-ssn .ssn-h i{display:inline-flex;font-style:normal;width:14px;height:14px}.wl-ssn .ssn-h i svg{width:14px;height:14px}
+.wl-ssn .ssn-p{display:block;font:italic 400 1rem/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;color:color-mix(in srgb,var(--ink) 88%,var(--muted));text-wrap:pretty}
 
 
 .vb-pv.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{background:var(--p)}
@@ -3594,7 +3597,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="a6e6c394e4a2"</script>
+<script>const BUILD_ID="8cba529d58c2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13784,12 +13787,12 @@ var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelecto
 // Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
 var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
 function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'))}catch(e){}}
-// A word for the season on the Brew page, under the greeting.
-var SSN_TIP={winter:'Winter brewing: water a degree or two hotter keeps a cold kitchen from flattening the cup.',
-  spring:'Spring brewing: new-crop washed coffees are landing. A touch cooler keeps their florals.',
-  summer:'Summer brewing: try a flash brew, hot onto ice, for a bright, cold cup.',
-  autumn:'Autumn brewing: rounder, sweeter naturals shine now. Go a click coarser for more body.'};
-function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn"><span aria-hidden="true">'+SSN_ICON[k]+'</span>'+esc(SSN_TIP[k])+'</p>':''}
+// A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
+var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
+  spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',
+  summer:'Long light and cold glasses. Berries, citrus and ripe mango, a cup that tastes of the sun.',
+  autumn:'Leaves turn and the cup grows rounder. Caramel, baked apple and red fruit, the slow sweetness of harvest.'};
+function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn wl-ssn-'+k+'"><span class="ssn-h"><i aria-hidden="true">'+SSN_ICON[k]+'</i>'+SSN_NAME[k]+'</span><span class="ssn-p">'+esc(SSN_TIP[k])+'</span></p>':''}
 // The season's own collection in Recipes (always there, for the season the calendar, or the Seasons look, is in).
 var SSN_COL={winter:['Winter warmers','Hotter, fuller cups for cold mornings','#3E6E9A',r=>!ICED(r)&&((+r.temp||0)>=94||r.kind==='imm'||/Immersion|Valve/.test((BREWERS[r.b]||{}).type||''))],
   spring:['Spring brights','Light, floral, clean pour-overs','#B04C70',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],

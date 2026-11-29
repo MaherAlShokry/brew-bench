@@ -54,12 +54,12 @@ var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelecto
 // Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
 var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
 function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'))}catch(e){}}
-// A word for the season on the Brew page, under the greeting.
-var SSN_TIP={winter:'Winter brewing: water a degree or two hotter keeps a cold kitchen from flattening the cup.',
-  spring:'Spring brewing: new-crop washed coffees are landing. A touch cooler keeps their florals.',
-  summer:'Summer brewing: try a flash brew, hot onto ice, for a bright, cold cup.',
-  autumn:'Autumn brewing: rounder, sweeter naturals shine now. Go a click coarser for more body.'};
-function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn"><span aria-hidden="true">'+SSN_ICON[k]+'</span>'+esc(SSN_TIP[k])+'</p>':''}
+// A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
+var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
+  spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',
+  summer:'Long light and cold glasses. Berries, citrus and ripe mango, a cup that tastes of the sun.',
+  autumn:'Leaves turn and the cup grows rounder. Caramel, baked apple and red fruit, the slow sweetness of harvest.'};
+function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn wl-ssn-'+k+'"><span class="ssn-h"><i aria-hidden="true">'+SSN_ICON[k]+'</i>'+SSN_NAME[k]+'</span><span class="ssn-p">'+esc(SSN_TIP[k])+'</span></p>':''}
 // The season's own collection in Recipes (always there, for the season the calendar, or the Seasons look, is in).
 var SSN_COL={winter:['Winter warmers','Hotter, fuller cups for cold mornings','#3E6E9A',r=>!ICED(r)&&((+r.temp||0)>=94||r.kind==='imm'||/Immersion|Valve/.test((BREWERS[r.b]||{}).type||''))],
   spring:['Spring brights','Light, floral, clean pour-overs','#B04C70',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],
