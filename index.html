@@ -3587,7 +3587,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ebc441702061"</script>
+<script>const BUILD_ID="3e14632a552f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13675,15 +13675,15 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
       const L=$('t3-list'),opts=(mode==='hm'?pool.filter(b=>!slots.includes(b.id)):pool),row=(b,cv)=>{const o=optState(b);
         return '<button type="button" class="t3opt'+(cv?' cv':'')+(o.on?' lit':'')+'" data-t3="'+b.id+'" aria-pressed="'+o.on+'" style="--m:'+o.col+'">'+beanPic(b,'xs')+
         '<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+o.sub+'</small>'+beanRow(b.rating,'sm')+'</span><span class="t3o-r">'+o.end+'</span></button>'};
-      // The first screen of rows comes with the tap; the rest (out of sight below) just after the sheet is drawn, so a
+      // The first screen of rows (four: the five places above leave room for about that many) comes with the tap; the rest (out of sight below) just after the sheet is drawn, so a
       // year of 80 coffees doesn't hold the sheet back. Their photos come in as the list is scrolled to them.
-      L.innerHTML=opts.slice(0,6).map(b=>row(b)).join('');L.querySelectorAll('[data-bimg]').forEach(loadImg);
-      // The rest in quiet moments, ten at a time, once the sheet has slid in (added in one go, they held up its slide).
-      let at=6;const more=()=>{if(!L.isConnected||L._k!==listKey||at>=opts.length)return;const n=L.children.length;
-        L.insertAdjacentHTML('beforeend',opts.slice(at,at+10).map(b=>row(b,1)).join(''));at+=10;
+      L.innerHTML=opts.slice(0,4).map(b=>row(b)).join('');L.querySelectorAll('[data-bimg]').forEach(loadImg);
+      // The rest in quiet moments, six at a time (ten made a frame long enough to feel on a phone), once the sheet has slid in (added in one go, they held up its slide).
+      let at=4;const more=()=>{if(!L.isConnected||L._k!==listKey||at>=opts.length)return;const n=L.children.length;
+        L.insertAdjacentHTML('beforeend',opts.slice(at,at+6).map(b=>row(b,1)).join(''));at+=6;
         [...L.children].slice(n).forEach(el=>{const im=el.querySelector('[data-bimg]');if(im){if(BIO)BIO.observe(im);else loadImg(im)}});
         if(at<opts.length)(window.requestIdleCallback||setTimeout)(more,{timeout:300})};
-      if(opts.length>6)setTimeout(()=>(window.requestIdleCallback||setTimeout)(more,{timeout:400}),380)}
+      if(opts.length>4)setTimeout(()=>(window.requestIdleCallback||setTimeout)(more,{timeout:400}),380)}
     else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const b=beanById(el.dataset.t3);if(!b)return;const o=optState(b),on=String(o.on);
       if(el.getAttribute('aria-pressed')!==on){el.setAttribute('aria-pressed',on);el.classList.toggle('lit',o.on)}if(el.style.getPropertyValue('--m')!==o.col)el.style.setProperty('--m',o.col);
       const sm=el.querySelector('.t3o-tx small');if(sm&&sm.innerHTML!==o.sub)sm.innerHTML=o.sub;const e=el.querySelector('.t3o-r');if(e&&e.innerHTML!==o.end)e.innerHTML=o.end});
