@@ -3587,7 +3587,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0dbb804fd654"</script>
+<script>const BUILD_ID="d67d8796d0e9"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6443,10 +6443,17 @@ function smartStart(id,brewer){const all=brewsOf(id,brewer),last=all[0],best=bes
   if(best&&last&&last.ts!==best.at&&smStars(last)<best.stars&&!(nx&&nx.at&&nx.ts>best.at&&nx.taste==='good'))return best;
   if(nx)return Object.assign({},nx,{src:'next'});
   return lb?Object.assign({},lb,{src:'last',stars:last?smStars(last):0}):null}
+// No brew of this coffee on this brewer yet: start from what worked on the brewer itself, your best cup on it (four
+// beans or more, the newest on a tie) whatever the coffee, so a switch to the Switch starts from your Switch settings.
+function brewerStart(brewer){if(!brewer)return null;const cb=CANONB(brewer);let best=null,bs=3;
+  for(const l of MYLOG()){const s=smSnap(l),st=smStars(l);if(!s||!s.g||s.c==null||CANONB(s.b)!==cb||st<4)continue;if(st>bs||(st===bs&&best&&(+l.ts||0)>(+best.l.ts||0))){best={l,s};bs=st}}
+  return best?{g:best.s.g,set:best.s.c,temp:best.s.t,ra:best.s.ra,brewer:best.s.b,at:best.l.ts,stars:bs,src:'brewer',coffee:best.l.coffee||''}:null}
 // The line under your coffee on the Brew page: where its grind, water and ratio came from.
+const esc0=x=>String(x);
 function startLine(m){if(!m||!m.g||!GRINDERS[m.g])return'';const set=[gLabel(m.g,m.set),m.temp?m.temp+'°C':'',m.ra?'1:'+(+m.ra.toFixed(1)):''].filter(Boolean).join(' · ');
   if(m.src==='best')return'From your '+m.stars+'★ brew '+smWhen(m.at)+': '+set;
   if(m.src==='next')return(['sour','bitter','weak','strong'].includes(m.taste)?'Last cup tasted '+m.taste:'Changed after your last cup')+(m.what?': '+m.what+' this time':'')+' · '+set;
+  if(m.src==='brewer')return'New on this brewer: from your best '+(BREWERS[m.b]?esc0(famName(m.b)):'')+' cup'+(m.coffee?' ('+m.coffee+')':'')+': '+set;
   return'As you last brewed it'+(m.at?' '+smWhen(m.at):'')+': '+set}
 // "on Tuesday" this week, else the date.
 function smWhen(t){if(!t)return'';const d=new Date(+t),days=(Date.now()-d)/864e5;if(isNaN(d))return'';
@@ -7556,6 +7563,7 @@ function initDial(){
   $('i-brewer').onchange=e=>{const nb=e.target.value;let g=S.grinder;if(!canGrind(g,nb)){g=capable(nb);toast(gname(S.grinder)+' can\u2019t grind for this brewer, switched to '+gname(g))}
     S.setting=canGrind(S.grinder,S.brewer)&&canGrind(g,nb)?convertSetting(S,g,nb):base(g,nb);S.grinder=g;S.brewer=nb;S.rec=null;S.tuned=null;
     if(S.bean&&S.bean.id)memApplyBrewer(S.bean.id,nb);
+    else{const y=brewerStart(nb);if(y&&GRINDERS[y.g]&&MYG.includes(y.g)&&canGrind(y.g,nb)){S.grinder=y.g;S.setting=roundG(y.g,y.set);const T=BREWERS[nb].temp;if(y.temp)S.temp=clamp(y.temp,T.min,T.max);if(y.ra&&y.ra>=8&&y.ra<=20)S.ratio=+(+y.ra).toFixed(1);toast('From your best '+famName(nb)+' cup: '+gLabel(S.grinder,S.setting)+(y.temp?' · '+S.temp+'°C':''))}}
     const B=BREWERS[nb];if(S.ratio<B.ratio.min||S.ratio>B.ratio.max)S.ratio=B.ratio.def;if(S.bloom<B.bloom.min||S.bloom>B.bloom.max)S.bloom=B.bloom.def;fitRanges();render()};
   $('i-rec').onchange=e=>{const v=e.target.value;if(v===''){S.rec=null;S.tuned=null;render();return}const r=RECIPES[+v];S.rec=+v;S.dose=r.dose;tune('Tuned '+r.name+' for your coffee')};
   const setDose=v=>{v=Math.round(clamp(v,3,120)*2)/2;if(v===S.dose){$('i-dose').value=v;return}S.dose=v;retuneIfAuto()};
@@ -8002,10 +8010,10 @@ function dialNextFor(id,brewer){const x=id&&DIALNEXT[id];if(!(x&&typeof x==='obj
 // Changing the brewer with a coffee picked (or picking a coffee): where to start for this coffee on that brewer, your
 // best brew of it when the last was worse, else the last cup's suggestion, else the last brew (smartStart). The grind,
 // the water, and the ratio and steep when they were part of it; the Brew page says where they came from (S.memFrom).
-function memApplyBrewer(id,b){const y=smartStart(id,b);if(!y||!y.g||!GRINDERS[y.g]||!MYG.includes(y.g)||y.set==null||!canGrind(y.g,b))return false;
+function memApplyBrewer(id,b){const y=smartStart(id,b)||brewerStart(b);if(!y||!y.g||!GRINDERS[y.g]||!MYG.includes(y.g)||y.set==null||!canGrind(y.g,b))return false;
   S.grinder=y.g;S.setting=roundG(y.g,y.set);const B=BREWERS[b];if(y.temp&&B){const T=B.temp;S.temp=clamp(y.temp,T.min,T.max)}
   if(y.ra&&y.ra>=8&&y.ra<=20)S.ratio=+(+y.ra).toFixed(1);if(y.st&&y.recipe&&S.rec!=null&&RECIPES[S.rec]&&RECIPES[S.rec].name===y.recipe){S.steep=y.st;S.steepRec=S.rec}
-  S.memFrom={id,src:y.src,stars:y.stars||0,at:y.at||0,g:S.grinder,set:S.setting,temp:S.temp,ra:y.ra?S.ratio:0,why:y.why||'',taste:y.taste||'',what:y.what||''};return true}
+  S.memFrom={id,src:y.src,stars:y.stars||0,at:y.at||0,g:S.grinder,set:S.setting,temp:S.temp,ra:y.ra?S.ratio:0,why:y.why||'',taste:y.taste||'',what:y.what||'',b,coffee:y.coffee||''};return true}
 const grindMem=id=>!!(dialNextFor(id)||lastBrewFor(id));
 function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,B=BREWERS[b];if(!B)return;
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g&&(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)),t0=+(p?p.temp:r.temp)||0;
