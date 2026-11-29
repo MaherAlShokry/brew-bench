@@ -1584,17 +1584,17 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 /* Seasons: a scene in the big cards and a few things drifting through it (seasons.js). Transforms and opacity only,
    paused off screen (.on) and gone with reduce motion. */
 .bg-hero,header.hero{position:relative}header.hero{overflow:hidden}
-.ssn{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;color:color-mix(in srgb,var(--cherry) 70%,var(--ink))}
-.bg-hero>.ssn{color:#fff}.bg-hero>:not(.ssn),header.hero>:not(.ssn){position:relative;z-index:1}
-.ssn-scene{position:absolute;right:0;bottom:0;width:min(80%,320px);height:100%;fill:currentColor;opacity:.17;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.bg-hero>.ssn .ssn-scene{opacity:.26}
-.ssn>b{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
-.ssn>b{position:absolute;left:36%;right:0;top:-200px;bottom:0;background-size:140px 200px;background-repeat:repeat;animation:ssn-down 14s linear infinite;animation-play-state:paused;will-change:transform}
-.ssn>b.ssn-near{animation-duration:9s}.ssn.on.go>b{animation-play-state:running}
-@keyframes ssn-down{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,200px,0)}}
-@keyframes ssn-up{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-200px,0)}}
-.ssn-summer>b{top:0;bottom:-200px;animation-name:ssn-up}.ssn-summer>b.ssn-near{animation-duration:12s}.ssn-summer>b.ssn-far{animation-duration:18s}
-.ssn-autumn>b.ssn-near{animation-duration:11s}
-@media (prefers-reduced-motion:reduce){.ssn>b{animation:none}}:root[data-motion="reduced"] .ssn>b{animation:none}
+.sfx{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;color:color-mix(in srgb,var(--cherry) 70%,var(--ink))}
+.bg-hero>.sfx{color:#fff}.bg-hero>:not(.sfx),header.hero>:not(.sfx){position:relative;z-index:1}
+.sfx-scene{position:absolute;right:0;bottom:0;width:min(80%,320px);height:100%;fill:currentColor;opacity:.17;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.bg-hero>.sfx .sfx-scene{opacity:.26}
+.sfx>b{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.sfx>b{position:absolute;left:36%;right:0;top:-200px;bottom:0;background-size:140px 200px;background-repeat:repeat;animation:sfx-down 14s linear infinite;animation-play-state:paused;will-change:transform}
+.sfx>b.sfx-near{animation-duration:9s}.sfx.on.go>b{animation-play-state:running}
+@keyframes sfx-down{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,200px,0)}}
+@keyframes sfx-up{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-200px,0)}}
+.sfx-summer>b{top:0;bottom:-200px;animation-name:sfx-up}.sfx-summer>b.sfx-near{animation-duration:12s}.sfx-summer>b.sfx-far{animation-duration:18s}
+.sfx-autumn>b.sfx-near{animation-duration:11s}
+@media (prefers-reduced-motion:reduce){.sfx>b{animation:none}}:root[data-motion="reduced"] .sfx>b{animation:none}
 /* The season's word on the Brew page, under the greeting. */
 .wl-ssn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 10%,var(--surface));font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
 .wl-ssn span{flex:none;font-size:1.05rem;line-height:1.3}
