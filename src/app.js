@@ -1437,7 +1437,7 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;if(!t&&!dd){box.querySelector('.tm-why').textContent='';return}
     const nx=tasteNext({taste:t||'good',g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
     const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',ch:nx.ch,what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
-    box.querySelector('.tm-why').textContent=[nx.note,nx.ch?'Next time: '+nx.why[0].toLowerCase()+nx.why.slice(1)+'.':''].filter(Boolean).join(' ');
+    box.querySelector('.tm-why').innerHTML=[nx.note?esc(nx.note):'',nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?esc(nx.why)+'.':''].filter(Boolean).join(' ');
     if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
