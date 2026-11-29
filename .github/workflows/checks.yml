@@ -8,7 +8,10 @@ name: Speed and screenshots
 #   fails too.
 # - Screenshot check (tools/shotdiff.cjs): every main page, the Beans views, the main sheets and the + menu, light and
 #   dark, compared pixel by pixel. It never fails (a change can be intended); it lists what changed.
-# Both post one comment on the pull request (updated on each push) and keep the changed screenshots as an artifact.
+# - Scroll check (tools/scrollguard.cjs): the Brew log, Beans and the coffee stacks flung down and back, light and dark,
+#   with a photo on every coffee, at a phone's pixel density: the time spent drawing the screen. Drawing that grows by
+#   30% and 4 ms, again when measured twice, fails (blurred shadows, gradients and filters show up only here).
+# All post one comment on the pull request (updated on each push) and keep the changed screenshots as an artifact.
 on:
   pull_request:
 
@@ -64,6 +67,11 @@ jobs:
         working-directory: pr
         continue-on-error: true
         run: node tools/perfguard.cjs 3
+      - name: Scroll check
+        id: scroll
+        working-directory: pr
+        continue-on-error: true
+        run: node tools/scrollguard.cjs 2
       - name: Keep the changed screenshots
         if: always()
         uses: actions/upload-artifact@v5
@@ -81,13 +89,14 @@ jobs:
             const read = f => { try { return fs.readFileSync(f, 'utf8') } catch (e) { return '' } };
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = '<!-- bb-checks -->\n' + (read('pr/perfguard.md') || '### Speed check\nDid not finish.\n') + '\n' +
+              (read('pr/scrollguard.md') || '### Scroll check\nDid not finish.\n') + '\n' +
               (read('pr/shotdiff.md') || '### Screenshot check\nDid not finish.\n') + `\n[This run and its screenshots](${run})\n`;
             const { data } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number, per_page: 100 });
             const mine = data.find(c => c.body && c.body.startsWith('<!-- bb-checks -->'));
             if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
             else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
       - name: Fail on a real slowdown
-        if: steps.speed.outcome == 'failure'
+        if: steps.speed.outcome == 'failure' || steps.scroll.outcome == 'failure'
         run: |
           echo "An action is slower than on the base (see the comment on the pull request)."
           exit 1
