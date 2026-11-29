@@ -1968,6 +1968,8 @@ const COLS=[
   ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150],
   ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450],
   ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced']];
+// The season's collection leads (seasons.js fills it in for the season it is).
+const SCOL=['season','Seasonal','','#8A5A3B',()=>false];COLS.unshift(SCOL);
 const COLBY=Object.fromEntries(COLS.map(c=>[c[0],c]));
 // Brewers that have recipes, in the guide's order, for the brewer shelf and the grouped list.
 const RBREWERS=()=>Object.keys(BREWERS).filter(k=>RFAM(k)===k&&RECIPES.some(r=>RFAM(r.b)===k));
@@ -4819,10 +4821,10 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
   // In the Android app the home-screen icon follows the look: the logo in the vibe's colours, light or dark as the
   // app is now. The app swaps it when you next leave it.
   setAppIcon();
-  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon)}
+  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
 // The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
-function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
+function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonCheck()});setInterval(()=>{if(!document.hidden)seasonCheck()},36e5);
 function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe==='seasons'?(liveVibe()==='winter'?'nordic':'roastery'):UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook({accent:accentHex()}).catch(()=>{}))}
 // Auto theme follows the phone, so the icon follows it too.
@@ -4912,7 +4914,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     (!window.Capacitor&&!IOS()?'<div class="setgroup st-one">'+inl('download','#4F8A74','Get the Android app','Widgets, reminders and a timer on your lock screen','<a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a>')+'</div>':'')+
     '<h3 class="rh">Appearance</h3><div class="setgroup">'+
     row(curTheme()==='dark'?'moon':'sun','#5B5F66','Light or dark','','<div class="seg" id="st-mode"></div>')+
-    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons'){const sv=VIBES_ALL.find(v=>v[0]===(SEASONS.includes(UI.season)?UI.season:yearSeason()));L=sv[3];D=sv[4]}return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
+    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(s=>{const v=VIBES_ALL.find(x=>x[0]===s),P=v[3];return '<i style="background:'+P.paper+'"><u style="background:'+P.surface+'"></u><b style="background:'+P.cherry+'"></b><span>'+SSN_ICON[s]+'</span></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
     (UI.vibe==='seasons'?row('leaf','var(--leaf)','Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span>','','<div class="seg" id="st-season"></div>'):'')+
     // The accent: a row of colour dots, its name beside the title.
     row('palette','var(--cherry)','Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span>','','<div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div>')+
@@ -5214,7 +5216,7 @@ function welcomeHTML(when){const d=when||new Date(),h=d.getHours(),t=h<5?'night'
   // One line a day, the same all day.
   const nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick||ME||'',day=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),[q,by]=WISDOM[((day*7)%WISDOM.length+WISDOM.length)%WISDOM.length];
   return{t,html:'<div class="wl-top"><span class="wl-ic" aria-hidden="true">'+hi[0]+'</span><span class="wl-date">'+esc(d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'</span></div>'+
-    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+
+    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+seasonTipHTML()+
     '<figure class="wl-qf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5.5C4 8.4 6.4 5.6 10 5l.6 1.9C8.4 7.6 7.4 9 7.3 11H10v7H4zm10 0v-5.5c0-4.1 2.4-6.9 6-7.5l.6 1.9c-2.2.7-3.2 2.1-3.3 4.1H20v7h-6z"/></svg>'+
     '<span class="wl-k">Today\u2019s coffee wisdom</span><blockquote class="wl-q">'+esc(q)+'</blockquote>'+(by?'<figcaption class="wl-by">'+esc(by)+'</figcaption>':'')+'</figure>'}}
 function renderWelcome(){const el=$('welcome');if(!el)return;const w=welcomeHTML();if(el._h!==w.html){el.innerHTML=w.html;el._h=w.html}}

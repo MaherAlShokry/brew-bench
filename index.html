@@ -1551,10 +1551,28 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 :root[data-vibe="autumn"]{--paper:#F8F2EA;--surface:#FFFCF7;--surface2:#EFE3D3;--ink:#2E2118;--muted:#7A6555;--line:#E5D4C0;--cherry:#A9481F;--leaf:#6E7F2F;--honey:#C0802A;--cherry-ink:#923D19;--leaf-ink:#5E6D28;--honey-ink:#8E5E1E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
 @media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
 :root[data-vibe="autumn"][data-theme="dark"]{--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="winter"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M20 8v24M8 20h24M11.5 11.5l17 17M28.5 11.5l-17 17M17 9l3 3 3-3M17 31l3-3 3 3M9 17l3 3-3 3M31 17l-3 3 3 3'/%3E%3Cpath d='M74 44v14M67 51h14M69 46l10 10M79 46l-10 10'/%3E%3Cpath d='M50 78v10M45 83h10M46.5 79.5l7 7M53.5 79.5l-7 7'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
-:root[data-vibe="spring"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cg transform='translate(22 22)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cg transform='translate(74 56) scale(.7)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cellipse cx='48' cy='84' rx='3' ry='5' transform='rotate(35 48 84)'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
-:root[data-vibe="summer"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M22 6v5M22 33v5M6 22h5M33 22h5M10.7 10.7l3.5 3.5M29.8 29.8l3.5 3.5M33.3 10.7l-3.5 3.5M14.2 29.8l-3.5 3.5'/%3E%3Ccircle cx='74' cy='58' r='4'/%3E%3Cpath d='M44 84c4-4 8-4 12 0s8 4 12 0'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
-:root[data-vibe="autumn"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cpath d='M24 8c8 6 10 16 4 24-2-6-8-8-14-8 2-8 6-13 10-16z'/%3E%3Cpath d='M26 30l-6 8' stroke='white' stroke-width='1.4' fill='none'/%3E%3Cpath d='M74 46c5 4 6 10 2 15-1-4-5-5-9-5 1-5 4-8 7-10z'/%3E%3Cpath d='M46 76c4 3 5 8 1 12-1-3-4-4-7-4 1-4 3-6 6-8z'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+
+
+.bg-hero,header.hero{position:relative}header.hero{overflow:hidden}
+.ssn{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;color:color-mix(in srgb,var(--cherry) 70%,var(--ink))}
+.bg-hero>.ssn{color:#fff}.bg-hero>:not(.ssn),header.hero>:not(.ssn){position:relative;z-index:1}
+.ssn-scene{position:absolute;right:0;bottom:0;width:min(80%,320px);height:100%;fill:currentColor;opacity:.17;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.bg-hero>.ssn .ssn-scene{opacity:.26}
+.ssn>b{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.ssn>b{position:absolute;left:36%;right:0;top:-200px;bottom:0;background-size:140px 200px;background-repeat:repeat;animation:ssn-down 14s linear infinite;animation-play-state:paused;will-change:transform}
+.ssn>b.ssn-near{animation-duration:9s}.ssn.on.go>b{animation-play-state:running}
+@keyframes ssn-down{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,200px,0)}}
+@keyframes ssn-up{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-200px,0)}}
+.ssn-summer>b{top:0;bottom:-200px;animation-name:ssn-up}.ssn-summer>b.ssn-near{animation-duration:12s}.ssn-summer>b.ssn-far{animation-duration:18s}
+.ssn-autumn>b.ssn-near{animation-duration:11s}
+@media (prefers-reduced-motion:reduce){.ssn>b{animation:none}}:root[data-motion="reduced"] .ssn>b{animation:none}
+
+.wl-ssn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 10%,var(--surface));font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
+.wl-ssn span{flex:none;font-size:1.05rem;line-height:1.3}
+
+.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{position:relative;display:block}
+.vb-4 u{position:absolute;left:4px;right:4px;top:8px;height:22px;border-radius:5px}
+.vb-4 b{position:absolute;left:50%;bottom:9px;width:8px;height:8px;margin-left:-4px;border-radius:50%}
+.vb-4 span{position:absolute;left:0;right:0;top:11px;text-align:center;font-size:.72rem;line-height:1}
 
 
 :root[data-vibe="nordic"]{--paper:#F3F6F8;--surface:#FFFFFF;--surface2:#E5EBF0;--ink:#1E2833;--muted:#566375;--line:#DAE1E8;--cherry:#2C5A80;--leaf:#4F7C69;--honey:#9A7A3A;--cherry-ink:#2C5A80;--leaf-ink:#47705F;--honey-ink:#7D632F;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
@@ -3549,7 +3567,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4b4dcf19fae6"</script>
+<script>const BUILD_ID="326f32cfae3b"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8513,6 +8531,8 @@ const COLS=[
   ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150],
   ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450],
   ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced']];
+// The season's collection leads (seasons.js fills it in for the season it is).
+const SCOL=['season','Seasonal','','#8A5A3B',()=>false];COLS.unshift(SCOL);
 const COLBY=Object.fromEntries(COLS.map(c=>[c[0],c]));
 // Brewers that have recipes, in the guide's order, for the brewer shelf and the grouped list.
 const RBREWERS=()=>Object.keys(BREWERS).filter(k=>RFAM(k)===k&&RECIPES.some(r=>RFAM(r.b)===k));
@@ -11364,10 +11384,10 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
   // In the Android app the home-screen icon follows the look: the logo in the vibe's colours, light or dark as the
   // app is now. The app swaps it when you next leave it.
   setAppIcon();
-  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon)}
+  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
 // The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
-function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
+function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonCheck()});setInterval(()=>{if(!document.hidden)seasonCheck()},36e5);
 function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe==='seasons'?(liveVibe()==='winter'?'nordic':'roastery'):UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook({accent:accentHex()}).catch(()=>{}))}
 // Auto theme follows the phone, so the icon follows it too.
@@ -11457,7 +11477,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     (!window.Capacitor&&!IOS()?'<div class="setgroup st-one">'+inl('download','#4F8A74','Get the Android app','Widgets, reminders and a timer on your lock screen','<a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a>')+'</div>':'')+
     '<h3 class="rh">Appearance</h3><div class="setgroup">'+
     row(curTheme()==='dark'?'moon':'sun','#5B5F66','Light or dark','','<div class="seg" id="st-mode"></div>')+
-    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons'){const sv=VIBES_ALL.find(v=>v[0]===(SEASONS.includes(UI.season)?UI.season:yearSeason()));L=sv[3];D=sv[4]}return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
+    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(s=>{const v=VIBES_ALL.find(x=>x[0]===s),P=v[3];return '<i style="background:'+P.paper+'"><u style="background:'+P.surface+'"></u><b style="background:'+P.cherry+'"></b><span>'+SSN_ICON[s]+'</span></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
     (UI.vibe==='seasons'?row('leaf','var(--leaf)','Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span>','','<div class="seg" id="st-season"></div>'):'')+
     // The accent: a row of colour dots, its name beside the title.
     row('palette','var(--cherry)','Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span>','','<div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div>')+
@@ -11759,7 +11779,7 @@ function welcomeHTML(when){const d=when||new Date(),h=d.getHours(),t=h<5?'night'
   // One line a day, the same all day.
   const nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick||ME||'',day=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),[q,by]=WISDOM[((day*7)%WISDOM.length+WISDOM.length)%WISDOM.length];
   return{t,html:'<div class="wl-top"><span class="wl-ic" aria-hidden="true">'+hi[0]+'</span><span class="wl-date">'+esc(d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'</span></div>'+
-    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+
+    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+seasonTipHTML()+
     '<figure class="wl-qf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5.5C4 8.4 6.4 5.6 10 5l.6 1.9C8.4 7.6 7.4 9 7.3 11H10v7H4zm10 0v-5.5c0-4.1 2.4-6.9 6-7.5l.6 1.9c-2.2.7-3.2 2.1-3.3 4.1H20v7h-6z"/></svg>'+
     '<span class="wl-k">Today\u2019s coffee wisdom</span><blockquote class="wl-q">'+esc(q)+'</blockquote>'+(by?'<figcaption class="wl-by">'+esc(by)+'</figcaption>':'')+'</figure>'}}
 function renderWelcome(){const el=$('welcome');if(!el)return;const w=welcomeHTML();if(el._h!==w.html){el.innerHTML=w.html;el._h=w.html}}
@@ -12904,7 +12924,7 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
     // An empty collection gets scan and add right here; once there are coffees the page's + has them (and your scans).
     (N?'':'<div class="bgh-acts"><button type="button" class="bgh-btn main" id="bg-scan" aria-label="Scan a bag" title="Scan a bag">'+SCAN_ICO+'</button><button type="button" class="bgh-btn" id="bg-add" aria-label="Add a coffee" title="Add a coffee">'+PLUS_ICO+'</button>'+
       '</div>');
-  hydrateImgs(h);rollIn(h)}
+  hydrateImgs(h);rollIn(h);seasonFX(h)}
 // Going from Coffees into another view (Roastery, Diary, Passport, Top 5, your scans) is one step: back returns to
 // Coffees rather than leaving Beans. Moving between the other views replaces that step, so back is still one step.
 let BV_SILENT=false;
@@ -13642,6 +13662,81 @@ window.BEANS_OK=1;nameLogBeans();
 // The log may have been drawn before the gallery was read (its photos then fell back to letters): drawn again now.
 if($('log').classList.contains('on'))renderLogList();else LOGL_STALE=true;renderPatterns();
 if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('on'))renderBeans();if($('settings').classList.contains('on'))renderSettings();
+
+/* ================= SEASONS ================= */
+// With the Seasons look (Settings → Appearance → Vibe), the two big cards (the Brew page's and the Beans header) carry
+// a scene of the season and a few things drifting through it: snow in winter, petals in spring, light in summer,
+// leaves in autumn. Drawn once (an SVG) and moved with transforms only, so the phone's compositor animates them without
+// laying out or repainting the page; they stop while their card is off screen and with reduce motion.
+// (var, not const: applyUI runs before this file at startup.)
+var SSN_ICON={winter:'❄️',spring:'🌸',summer:'☀️',autumn:'🍂'};
+var SSN_NAME={winter:'Winter',spring:'Spring',summer:'Summer',autumn:'Autumn'};
+// Scenes, in the card's own colour (currentColor), drawn into the right-hand side.
+var SSN_SCENE={
+  winter:'<path d="M0 120V96c26-12 52-14 80-6s56 8 84-2c14-5 26-6 36-3v35z" opacity=".45"/><path d="M0 120v-14c40-10 80-10 120-4s56 4 80-2v20z"/>'+
+    '<path d="M138 104l11-30 11 30zm4-12l7-20 7 20zM166 102l8-22 8 22zm3-9l5-15 5 15zM120 106l7-18 7 18z"/><circle cx="168" cy="26" r="9" opacity=".55"/>'+
+    '<circle cx="120" cy="20" r="1.4"/><circle cx="96" cy="34" r="1"/><circle cx="146" cy="44" r="1.2"/>',
+  spring:'<path d="M204 6c-30 6-58 22-84 50-10 11-18 22-24 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M150 30c-8-10-6-22 4-26 4 10 2 20-4 26zM124 52c-12-4-16-14-10-22 8 6 12 14 10 22z" opacity=".7"/>'+
+    '<g><circle cx="168" cy="16" r="5"/><circle cx="176" cy="22" r="5"/><circle cx="172" cy="31" r="5"/><circle cx="162" cy="30" r="5"/><circle cx="160" cy="20" r="5"/></g>'+
+    '<g opacity=".8"><circle cx="134" cy="44" r="4"/><circle cx="141" cy="49" r="4"/><circle cx="138" cy="57" r="4"/><circle cx="130" cy="56" r="4"/><circle cx="128" cy="48" r="4"/></g>'+
+    '<g opacity=".6"><circle cx="106" cy="76" r="3.2"/><circle cx="112" cy="80" r="3.2"/><circle cx="110" cy="86" r="3.2"/><circle cx="103" cy="86" r="3.2"/><circle cx="101" cy="80" r="3.2"/></g>',
+  summer:'<circle cx="164" cy="34" r="16"/><path d="M164 6v8M164 54v8M136 34h8M184 34h8M144 14l6 6M178 48l6 6M184 14l-6 6M150 48l-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M0 104c12-8 24-8 36 0s24 8 36 0 24-8 36 0 24 8 36 0 24-8 36 0 18 6 20 4v16H0z" opacity=".5"/><path d="M0 114c12-6 24-6 36 0s24 6 36 0 24-6 36 0 24 6 36 0 24-6 36 0 18 4 20 3v7H0z"/>',
+  autumn:'<path d="M0 120v-18c34-14 70-16 106-8s62 6 94-4v30z" opacity=".5"/>'+
+    '<path d="M206 8c-24 4-46 14-64 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M178 18c10-8 20-6 24 0-8 6-16 6-24 0zM160 28c4-12 14-14 20-10-4 8-12 12-20 10zM146 40c10-6 18-2 20 4-8 4-14 2-20-4z"/>'+
+    '<path d="M120 70c8-10 18-10 22-4-6 8-14 8-22 4z" opacity=".75"/><path d="M96 90c6-8 14-8 18-3-5 6-12 7-18 3z" opacity=".55"/>'};
+// The drifting things are drawn once into a tile (an SVG picture) on two layers, a near one and a far one, and each
+// layer slides down (in summer, up) by one tile and starts again: two plain transforms per card, which the phone's
+// compositor runs by itself (no work for the page each frame). Fixed positions, so the cards look the same each time.
+var SSN_PTS=[[12,18,1],[58,6,.7],[96,40,.9],[30,74,.6],[118,92,1],[72,120,.8],[16,150,.7],[104,168,.9],[50,190,.6]];
+function ssnTile(k,col,near){const sz=near?1:.7,o=near?.9:.55,pts=near?SSN_PTS:SSN_PTS.map(([x,y,s])=>[(x+64)%140,(y+100)%200,s]);
+  const one=([x,y,s],i)=>{const r=s*sz;
+    if(k==='winter')return '<circle cx="'+x+'" cy="'+y+'" r="'+(2.6*r).toFixed(1)+'"/>';
+    if(k==='spring')return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(5*r).toFixed(1)+'" ry="'+(3*r).toFixed(1)+'" transform="rotate('+(i*47%180)+' '+x+' '+y+')"/>';
+    if(k==='summer')return '<circle cx="'+x+'" cy="'+y+'" r="'+(3.2*r).toFixed(1)+'" opacity="'+(.5+.5*s).toFixed(2)+'"/>';
+    return '<path transform="translate('+x+' '+y+') rotate('+(i*61%360)+') scale('+r.toFixed(2)+')" d="M-6 0C-3-5 3-5 6 0 3 5-3 5-6 0z" fill="'+['#E39A55','#C7643A','#D9B04A'][i%3]+'"/>'};
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="140" height="200" viewBox="0 0 140 200"><g fill="'+col+'" opacity="'+o+'">'+pts.map(one).join('')+'</g></svg>';
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
+// Their colour: light on the Beans header (a deep card), the season's own on the Brew page.
+function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+  const c=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return {winter:c,spring:'#E58FAE',summer:'#E8A93A',autumn:c}[k]}
+function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
+// The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
+function seasonFX(card){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.ssn');
+  if(!k){if(fx)fx.remove();return}
+  const light=card.classList.contains('bg-hero'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
+  if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
+  const col=ssnCol(k,light);
+  fx=document.createElement('div');fx.className='ssn ssn-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
+  fx.innerHTML='<svg class="ssn-scene" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMax meet">'+SSN_SCENE[k]+'</svg>'+
+    '<b class="ssn-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="ssn-near" style="background-image:'+ssnTile(k,col,true)+'"></b>';
+  if(SSN_GO)fx.classList.add('go');card.prepend(fx);if(SSN_IO)SSN_IO.observe(fx)}
+// Nothing drifts until the app has settled (its pages built ahead, about 5 s after it opens): moving layers leave the
+// phone fewer idle moments, which pushed that building into the first taps.
+var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelectorAll('.ssn').forEach(x=>x.classList.add('go'))};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},5000);
+// Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
+var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
+function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'))}catch(e){}}
+// A word for the season on the Brew page, under the greeting.
+var SSN_TIP={winter:'Winter brewing: water a degree or two hotter keeps a cold kitchen from flattening the cup.',
+  spring:'Spring brewing: new-crop washed coffees are landing. A touch cooler keeps their florals.',
+  summer:'Summer brewing: try a flash brew, hot onto ice, for a bright, cold cup.',
+  autumn:'Autumn brewing: rounder, sweeter naturals shine now. Go a click coarser for more body.'};
+function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn"><span aria-hidden="true">'+SSN_ICON[k]+'</span>'+esc(SSN_TIP[k])+'</p>':''}
+// The season's own collection in Recipes (always there, for the season the calendar, or the Seasons look, is in).
+var SSN_COL={winter:['Winter warmers','Hotter, fuller cups for cold mornings','#3E6E9A',r=>!ICED(r)&&((+r.temp||0)>=94||r.kind==='imm'||/Immersion|Valve/.test((BREWERS[r.b]||{}).type||''))],
+  spring:['Spring brights','Light, floral, clean pour-overs','#B04C70',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],
+  summer:['Summer coolers','Iced and flash brews','#C2571F',r=>ICED(r)],
+  autumn:['Autumn comfort','Rounder, sweeter, more body','#A9481F',r=>!ICED(r)&&/Immersion|Valve|Flat/.test((BREWERS[r.b]||{}).type||'')]};
+function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe():yearSeason(),c=SSN_COL[k];if(!c)return;SCOL[1]=SSN_ICON[k]+' '+c[0];SCOL[2]=c[1];SCOL[3]=c[2];SCOL[4]=c[3]}
+// A new season with Seasons on Auto says so once: "Winter is here".
+function seasonArrive(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const k=liveVibe(),y=new Date().getFullYear(),key=k+(k==='winter'&&new Date().getMonth()<2?y-1:y);
+  let seen='';try{seen=localStorage.getItem('bb-ssn-seen')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('bb-ssn-seen',key)}catch(e){}
+  if(seen)setTimeout(()=>toast(SSN_ICON[k]+' '+SSN_NAME[k]+' is here. The app has its '+SSN_NAME[k].toLowerCase()+' colours on.'),1200)}
+function seasonAll(){seasonColSync();seasonCards();try{renderWelcome()}catch(e){}}
+seasonAll();seasonArrive();
 
 /* ---------- Advent calendars: a box of numbered coffees, one door a day ---------- */
 // A calendar is the box: its name, roaster, year, how many doors and how much coffee is behind each, and your review of

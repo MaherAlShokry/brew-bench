@@ -17,6 +17,13 @@ ok('Seasons in July: the summer palette, and the season choice shows',s.vibe==='
 await p.evaluate(()=>[...$('st-season').querySelectorAll('button')].find(x=>x.dataset.v==='winter').click());await p.waitForTimeout(700);
 s=await p.evaluate(()=>{showTab('beans');return {vibe:document.documentElement.dataset.vibe,tag:($('bg-hero').querySelector('.bgh-k')||{}).textContent||''}});
 ok('picking Winter: the winter palette, and the Beans header says Winter',s.vibe==='winter'&&/Winter/.test(s.tag),s);
+// The season's touches: its scene in the Beans header and the Brew page, its word under the greeting, its collection
+// leading the Recipes shelf; reduce motion stops the drifting.
+await p.waitForTimeout(600);
+s=await p.evaluate(()=>{showTab('dial');return {bean:!!document.querySelector('#bg-hero>.ssn.ssn-winter'),brew:!!document.querySelector('header.hero>.ssn.ssn-winter'),tip:(document.querySelector('.wl-ssn')||{}).textContent||'',col:COLS[0][1]}});
+ok('winter scene on both cards, its word on the Brew page, Winter warmers first in Collections',s.bean&&s.brew&&/Winter brewing/.test(s.tip)&&/Winter warmers/.test(s.col),s);
+s=await p.evaluate(()=>{document.documentElement.setAttribute('data-motion','reduced');const b=document.querySelector('.ssn>b');const r=getComputedStyle(b).animationName;document.documentElement.removeAttribute('data-motion');return r});
+ok('reduce motion: nothing drifts',s==='none',s);
 await c.close();
 [c,p]=await open(6,{vibe:'seasons',season:'winter'});
 s=await p.evaluate(()=>document.documentElement.dataset.vibe);ok('after a restart, the picked season is back',s==='winter',s);await c.close();
@@ -24,5 +31,5 @@ s=await p.evaluate(()=>document.documentElement.dataset.vibe);ok('after a restar
 await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(600);
 s=await p.evaluate(()=>[document.documentElement.dataset.vibe,($('bg-hero').querySelector('.bgh-k')||{}).textContent]);ok('Auto in December: winter, and the header says so',s[0]==='winter'&&/Winter/.test(s[1]),s);
 await p.evaluate(()=>{showTab('settings')});await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#settings .vibe[data-vibe="nordic"]').click());await p.waitForTimeout(800);
-s=await p.evaluate(()=>[document.documentElement.dataset.vibe,!!$('st-season')]);ok('another vibe leaves the seasons (and the season choice goes)',s[0]==='nordic'&&!s[1],s);await c.close();
+s=await p.evaluate(()=>[document.documentElement.dataset.vibe,!!$('st-season'),document.querySelectorAll('.ssn').length,!!document.querySelector('.wl-ssn')]);ok('another vibe leaves the seasons (the season choice, scenes and word go)',s[0]==='nordic'&&!s[1]&&!s[2]&&!s[3],s);await c.close();
 ok('no errors',!errs.length,errs);await b.close()})();
