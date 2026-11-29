@@ -61,6 +61,9 @@ public class AppFlowsTest {
         } catch (Exception e) { Log.w(TAG, "no picture: " + e); }
     }
 
+    /** Marks where the test is in the log, so a crash (which ends the test without a message) shows which step it was. */
+    private static void step(String s) { Log.i(TAG, "step: " + s); }
+
     private void back() { act.runOnUiThread(() -> act.getOnBackPressedDispatcher().onBackPressed()); }
 
     // The bench: a few coffees and 150 brews with ratings, flavours, notes and dial-in snapshots, put in before a reload.
@@ -89,16 +92,20 @@ public class AppFlowsTest {
     private void flows() throws Exception {
         try (ActivityScenario<MainActivity> sc = ActivityScenario.launch(MainActivity.class)) {
             sc.onActivity(a -> act = a);
+            step("launched");
             waitFor("window.BEANS_OK", 60000);
             assertEquals("ok", js(SEED));
+            step("seeded, reloading");
             js("(location.reload(),1)");
             Thread.sleep(1500);
             waitFor("window.BEANS_OK&&document.querySelector('main section.on')", 60000);
             js("(window.__errs=[],addEventListener('error',function(e){__errs.push(String(e.message))}),window.__lf=[],(function(){try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){__lf.push(e.duration)})}).observe({type:'long-animation-frame'})}catch(e){}})(),1)");
+            step("reloaded, settling");
             Thread.sleep(4000);
 
             // The five tabs.
             for (String t : new String[]{"recipes", "beans", "explore", "settings", "dial"}) {
+                step("tab " + t);
                 js("(__lf=[],document.querySelector('.bottomnav [data-bn=\"" + t + "\"]').click(),1)");
                 Thread.sleep(1200);
                 assertEquals("on " + t, t, js("document.querySelector('main section.on').id"));
@@ -107,6 +114,7 @@ public class AppFlowsTest {
             }
 
             // A coffee opened, then closed with Android's back.
+            step("open a coffee");
             js("(showTab('beans'),1)");
             Thread.sleep(900);
             js("(openBean(BEANS[0].id),1)");
@@ -118,6 +126,7 @@ public class AppFlowsTest {
             assertEquals("back closed it", "false", js("$('vd').open"));
 
             // Settings > Brew log > back: the app never zooms out and Settings is where it was.
+            step("brew log and back");
             js("(showTab('settings'),1)");
             Thread.sleep(900);
             js("(scrollTo(0,200),1)");

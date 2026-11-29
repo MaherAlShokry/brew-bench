@@ -15,7 +15,7 @@ const {chromium}=require('playwright');const path=require('path'),fs=require('fs
 // A bench lived in for a year (24 extra coffees, 150 brews with flavours and notes): some slowdowns only show with a real log.
 const seed=require(path.join(__dirname,'..','tests','e2e','seedbig.cjs'));
 const BASE=+(process.env.BASE||8098),PR=+(process.env.PR||8099),ROUNDS=+(process.argv[2]||3);
-const ACTIONS=['tap a rating','roast choice','light/dark','bottom tabs','open a coffee','passport view','diary view','brew log and back','open the timer','first tab visits'];
+const ACTIONS=['tap a rating','roast choice','light/dark','bottom tabs','open a coffee','passport view','passport country','diary view','top 5 picker','brew log and back','coffee stack and back','open the timer','first tab visits'];
 // The work in one browser trace of the page's own frame: elements restyled, layout objects recalculated, and the area
 // painted in screens (each paint counted up to 6 screens: a scrolling layer reports its whole length).
 function workOf(buf,frame){const ev=JSON.parse(buf.toString()).traceEvents,F=String(frame).toUpperCase(),V=390*844;let st=0,lo=0,pa=0;
@@ -56,9 +56,19 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   await meas('open a coffee',async i=>{await p.tap('#beans .crow >> nth='+(i%3));await p.waitForTimeout(700);await p.evaluate(()=>$('vd').close())},5,700);
   await meas('passport view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'passport')+'"]')},6,900);
   await meas('diary view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'diary')+'"]')},6,900);
+  // A country in the passport, and the Top 5 picker (a place tapped), each closed after.
+  await p.tap('#bg-views [data-v="passport"]');await p.waitForTimeout(900);
+  await meas('passport country',async i=>{await p.tap('#bv-passport [data-ppo] >> nth='+(i%3));await p.waitForTimeout(700);await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()))},4,700);
+  await p.tap('#bg-views [data-v="top3"]');await p.waitForTimeout(900);
+  await meas('top 5 picker',async i=>{await p.tap('#bv-top3 [data-top3] >> nth='+(i%2));await p.waitForTimeout(700);await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()))},4,700);
+  await p.tap('#bg-views [data-v="coffees"]');await p.waitForTimeout(600);
   // Settings, then the Brew log over it and back: the page you reported, with the year of brews in it.
   await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(900);
   await meas('brew log and back',async i=>{await p.tap('#settings [data-go="log"]');await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);
+  // Sorted by coffee: a coffee's stack opened, then back to the stacks.
+  await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)});await p.waitForTimeout(900);
+  await meas('coffee stack and back',async i=>{await p.tap('#l-list [data-lstack] >> nth='+(i%3));await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);
+  await p.evaluate(()=>{LF.sort='new';saveLF()});
   await meas('open the timer',async i=>{await p.evaluate(()=>showTab('recipes'));await p.waitForTimeout(300);await p.evaluate(()=>openTimer(2));await p.waitForTimeout(700);await p.evaluate(()=>$('timer').close())},4,700);
   await b.close();return out}
 (async()=>{const S={base:{},pr:{}};const add=(k,o)=>{for(const [a,v] of Object.entries(o))(S[k][a]=S[k][a]||[]).push(v)};

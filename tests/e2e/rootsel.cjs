@@ -37,3 +37,8 @@ const bad=[];for(const s of sels){const [anc,subj]=subject(s);if(!anc.trim()||!t
   if(/[.#]/.test(plain(subj))||/^(html|body)$/.test(plain(subj).replace(/:[\w-]+(\([^)]*\))?/g,'').trim()))continue;if(ALLOW[s])continue;bad.push(s)}
 ok('no rule restyles every element of a type when a page-wide switch changes',!bad.length,bad.slice(0,20));
 ok('checked a real stylesheet',sels.length>2000,sels.length);
+// A :has() on a page or a sheet (dialog#vd:has(.me-hero)) makes every change inside it, a photo loading, a row added,
+// check the whole page or sheet again: 572 elements restyled on opening the Top 5 picker. A class set by the code does
+// the same job.
+const hasBig=sels.filter(s=>/(^|[\s>+~])(html|body|main|dialog|section)(#[\w-]+|\.[\w-]+)*:has\(/.test(s)||/^#(vd|timer|selsheet)(\.[\w-]+)*:has\(/.test(s));
+ok('no :has() on a page, a sheet or the whole app',!hasBig.length,hasBig.slice(0,10));

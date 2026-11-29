@@ -1674,7 +1674,9 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 @keyframes upd-in{from{opacity:0;transform:translateY(-18px) scale(.96)}}@keyframes upd-out{to{opacity:0;transform:translateY(-14px)}}
 .au-hint{margin:0 0 12px;font-size:.86rem;color:var(--muted)}.au-hero .pav{margin:0 auto 10px}.au-switch{margin:14px 0 6px;text-align:center;font-size:.9rem;color:var(--muted)}
 .auth{padding-top:18px!important}
-dialog#vd:has(.me-hero){overflow-x:hidden}
+/* (Always, not only with a profile page in it: dialog#vd:has(.me-hero) made every change inside any sheet, a photo
+   loading, restyle the whole sheet.) */
+dialog#vd{overflow-x:hidden}
 /* The face in the top bar (phones) and the tab bar (larger screens); it opens your profile. */
 .me-btn{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -6px -4px 0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
 .me-btn .pav{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px color-mix(in srgb,var(--c,#8A5A3B) 40%,transparent)}.me-btn .pav.none{box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -2328,8 +2330,9 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 .pk-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}.pk-meta .fpill{align-self:center}
 .pk-left{font-size:.78rem;color:var(--muted);font-weight:600}
 .t3list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:4px 0 6px}
-/* The rows past the first screen of the picker are laid out as they're scrolled to (a gallery's year can be 80 coffees). */
-.t3list>.t3opt:nth-child(n+9){content-visibility:auto;contain-intrinsic-size:auto 68px}
+/* The rows past the first screen of the picker are laid out as they're scrolled to (a gallery's year can be 80 coffees).
+   A class, not :nth-child(n+9): each batch of rows added made every row before it check its place again. */
+.t3list>.t3opt.cv{content-visibility:auto;contain-intrinsic-size:auto 68px}
 .bp-gh{margin:4px 2px 8px}.t3list+.bp-gh{margin-top:20px;padding-top:16px;border-top:1px solid var(--hair)}
 .t3opt{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:var(--r-md);border:1.5px solid var(--hair);background:var(--surface);font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:border-color .2s,background .2s,transform .2s var(--ease-spring)}
 .t3opt:active{transform:scale(.98)}.t3opt.lit{border-color:var(--m);background:color-mix(in srgb,var(--m) 12%,var(--surface))}
@@ -3532,6 +3535,62 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 
 .pbtn.on{background:color-mix(in srgb,var(--cherry) 16%,var(--surface2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cherry) 45%,transparent)}
 .pcard>.pbtn,.sub>.pbtn{margin-top:10px}
+
+/* ================= DESIGN PASS =================
+   One set of card styles, one type scale, line icons of one weight, 44 px to tap, the bag's photo first, a calmer
+   dark mode and a clearer timer. Last in the sheet, so it wins where older rules disagree. */
+:root{--fs-xs:.78rem;--fs-sm:.86rem;--fs-md:1rem;--fs-lg:1.18rem;--fs-xl:1.5rem;--card-r:var(--r-md,16px);--card-pad:14px 16px;--card-b:1px solid var(--hair,var(--line));--card-sh:var(--e1,var(--shadow))}
+/* Cards: the same corners, border, padding and lift for every card you tap through. */
+.card,.lst-card,.logentry.le2,.fstep,.t3opt,.dbean,.qlinks,.chwin,.cdnext>div{border-radius:var(--card-r)}
+.card,.lst-card,.logentry.le2,.fstep{border:var(--card-b);box-shadow:var(--card-sh)}
+.lst-card,.fstep{padding:var(--card-pad)}
+.panel{border-radius:var(--r-lg,22px);border:var(--card-b);box-shadow:var(--card-sh)}
+.lst.many::before,.lst.many::after{border-radius:0 0 var(--card-r) var(--card-r);border-color:var(--hair,var(--line))}
+/* Type: five sizes. Nothing smaller than --fs-xs. */
+/* (Chips and hints keep their own, larger, sizes: at --fs-xs the country list and the guides' notes read too small.) */
+.lst-tx small,.lst-rec,.le-pred,.le-pill,.tm-dq small,.tm-of,.lst-bar>span{font-size:var(--fs-xs)}
+.lst-tx small,.le-pred,.tm-dq small,.tm-of{line-height:1.4}
+.lst-tx b,.le-tt b{font-size:var(--fs-md)}.tm-dq{font-size:var(--fs-sm)}
+.tm-step{font-size:var(--fs-xs)}
+/* Line icons: 1.9 at 18 px and up, 2.2 below, so they read at the same weight. */
+.tm-cue svg,.tm-thx svg,.fstep .fico svg,.ls-ic svg,.fl-add svg,.lb-ic svg,.dw-cam svg,#ab-share svg,.di,.tro .tro-ic .di,.steps.tl .tk svg,:is(.yic,.yic-h,.yic-line,.yic-notes,.tro-ic,.ssn-ic,.tl-ic,.tshelf,.ssn-got,.bd-rbh,.wel-ic,.fact-ic) .di,.hm-ic{stroke-width:1.9}
+.tm-ic svg{stroke-width:2}
+.le-pill svg,.pp-k svg,.bc-k svg,.bc-same svg{stroke-width:2.2}
+/* 44 px to tap. Small round buttons grow; ones that must stay small take a wider invisible edge. */
+.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.swatch,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+.ib.sm{min-width:40px;min-height:40px}
+.ib.sm,.gpick-btn,.v-about,.rng-b,.tgl{position:relative}
+.ib.sm::before,.gpick-btn::before,.v-about::before,.rng-b::before,.tgl::before{content:"";position:absolute;inset:-6px}
+.v-about::before{inset:-10px}
+.linkbtn,.pbtn,.btn{min-height:44px}
+.field input:not([type=range]):not([type=checkbox]):not([type=radio]),.field select{min-height:44px}
+/* The Brew log's stacks lead with the bag's photo. */
+.lst-card .bpic,.lst-card .le-init{width:60px;height:72px;border-radius:14px}.lst-card .le-init{height:60px}
+.lst-bestc{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--honey) 45%,var(--line));border-radius:var(--card-r);background:linear-gradient(135deg,color-mix(in srgb,var(--honey) 16%,var(--surface)),var(--surface));box-shadow:var(--card-sh);font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.lst-bestc:active{transform:scale(.985)}
+.lbc-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--honey);color:#3B2A20}.lbc-ic svg,.le-bestb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lbc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lbc-tx small{font-size:var(--fs-xs);font-weight:700;color:var(--honey-ink);letter-spacing:.02em}.lbc-tx b{font:700 var(--fs-sm)/1.35 var(--display)}.lbc-tx span{font-size:var(--fs-xs);color:var(--muted)}
+.lbc-st{flex:none}.lbc-st .brate,.lbc-st .rb{font-size:10px}
+.le-bestb{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:2px 8px 2px 6px;border-radius:99px;background:color-mix(in srgb,var(--honey) 22%,var(--surface));color:var(--honey-ink);font-size:var(--fs-xs);font-weight:700}.le-bestb svg{width:14px;height:14px;stroke-width:2.2}
+.lst-trend{width:56px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lst-trend circle{fill:var(--muted);stroke:none}
+.lst-trend.up{stroke:var(--leaf)}.lst-trend.up circle{fill:var(--leaf)}.lst-trend.down{stroke:var(--honey)}.lst-trend.down circle{fill:var(--honey)}
+/* A coffee's page: its photo first, the name over a soft shade at its foot. */
+.bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:#FFF8EE;pointer-events:none}
+.bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
+/* Smarter brews: where the Brew page started, the next change after a cup, what changed since the last. */
+.dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
+.tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
+.le-chg{margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.le-chg b{display:block;font-weight:700}.le-chg.up b{color:var(--leaf-ink)}.le-chg.down b{color:var(--honey-ink)}
+.t-weak,.t-strong{color:var(--honey-ink)}
+/* The timer: a bigger ring and clock (the time alone inside it: the pour's target is in the card below), a mark on the ring where it waits for you, and steps done
+   fading back instead of struck through. */
+.tm-ringwrap{width:min(80vw,340px)}
+#tm-big{font-size:clamp(3.6rem,19vw,5.4rem)}
+.tm-ring .tm-tickh{fill:var(--cherry);stroke:var(--surface);stroke-width:3;stroke-dasharray:none;stroke-dashoffset:0}
+#tm-list li.done{opacity:.45;text-decoration:none}#tm-list li.done span{color:var(--muted)}
+/* Dark mode: a touch more lift between layers, and muted text that stays easy to read. */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface2:#3A2D24;--line:#4A3B30;--muted:#CDBBA8}}
+:root[data-theme="dark"]{--surface2:#3A2D24;--line:#4A3B30;--muted:#CDBBA8}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
