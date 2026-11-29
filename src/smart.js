@@ -147,17 +147,19 @@ function brewPatterns(){if(!window.BEANS_OK)return[];coffeeSummaries();if(PAT_SI
     for(const [k,rs] of Object.entries(by)){if(rs.length<6)continue;const bb={};rs.forEach(r=>(bb[r.b]=bb[r.b]||[]).push(r));
       const ok=Object.entries(bb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
       if(ok.length>=2&&ok[0][1]-ok[ok.length-1][1]>=0.6){const [hb,ha]=ok[0],[lb,la]=ok[ok.length-1];
-        out.push({gap:ha-la,ic:'brewer',stat:'+'+f1(ha-la),unit:'beans',k:key==='proc'?capS(nm(k))+' coffees':'Coffees from '+nm(k),t:famName(hb)+' over '+famName(lb),s:f1(ha)+'★ in '+ok[0][2]+' brews · '+f1(la)+'★ in '+ok[ok.length-1][2]})}
+        out.push({gap:ha-la,ic:'brewer',k:(key==='proc'?capS(nm(k))+' coffees':'Coffees from '+nm(k))+': best brewer',t:famName(hb),g:'+'+f1(ha-la)+'★',s:'over the '+famName(lb)+' ('+f1(ha)+'★ vs '+f1(la)+'★)'})}
       if(key==='proc'){const tb={};rs.forEach(r=>{if(!r.t)return;const k2=r.t<=90?'90°C or cooler':r.t<=93?'91–93°C':'94°C or hotter';(tb[k2]=tb[k2]||[]).push(r)});
         const tk=Object.entries(tb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
-        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',stat:tk[0][0].includes('cooler')?'≤90':tk[0][0].includes('hotter')?'≥94':'91–93',unit:'°C',k:capS(nm(k))+' coffees',t:'Best at '+tk[0][0],s:f1(tk[0][1])+'★ there · '+f1(tk[tk.length-1][1])+'★ at '+tk[tk.length-1][0]})}}}
+        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',k:capS(nm(k))+' coffees: best water',t:tk[0][0],g:'+'+f1(tk[0][1]-tk[tk.length-1][1])+'★',s:'over '+tk[tk.length-1][0]+' ('+f1(tk[0][1])+'★ vs '+f1(tk[tk.length-1][1])+'★)'})}}}
   {const br={};rows.forEach(r=>{if(r.rec)(br[r.rec]=br[r.rec]||[]).push(r)});const all=avg(rows);
     const top=Object.entries(br).filter(([,a])=>a.length>=4).map(([k,a])=>[k,avg(a),a.length]).sort((x,y)=>y[1]-x[1])[0];
-    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',stat:f1(top[1]),unit:'beans',k:'Your best recipe',t:top[0],s:top[2]+' brews · '+f1(all)+'★ across all your brews'})}
+    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',k:'Your best recipe',t:top[0],g:'+'+f1(top[1]-all)+'★',s:'over your average ('+f1(top[1])+'★ in '+top[2]+' brews)'})}
   return PAT=out.sort((a,b)=>b.gap-a.gap).slice(0,3)}
+const PAT_IC={brewer:['M6 4h12l-2 7H8z M8 11v9h8v-9 M6 20h12','#5B8DEF'],temp:['M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5','#E8833A'],recipe:['M6 3.5h9l3 3v14H6z M9 10h6 M9 14h6 M9 18h3','#A86BD9']};
 function renderPatterns(){const el=$('l-patterns');if(!el)return;const P=brewPatterns();el.hidden=!P.length;if(!P.length){el.innerHTML='';return}
   const n=MYLOG().filter(l=>smStars(l)).length;
-  const h='<div class="lpat-h"><h3>What works for you</h3><small>From '+n+' rated brews</small></div><ul>'+P.map(x=>'<li class="k-'+x.ic+'"><span class="lp-stat"><b>'+esc(x.stat)+'</b><small>'+esc(x.unit)+'</small></span><span class="lp-tx"><span class="lp-k">'+esc(x.k)+'</span><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></span></li>').join('')+'</ul>';
+  const h='<div class="shelf-h"><b>What works for you</b><span>From '+n+' rated brews</span></div>'+
+    factCard(P.map(x=>[svgI(PAT_IC[x.ic][0]),esc(x.k),esc(x.t)+'<em class="bf-sub"><span class="gain">'+esc(x.g)+'</span> '+esc(x.s)+'</em>',PAT_IC[x.ic][1]]),{cols:1,label:'What works for you'});
   if(el.innerHTML!==h)el.innerHTML=h}
 
 // A brew just saved settles into place the first time its card is drawn (once: a redraw later doesn't replay it).
