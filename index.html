@@ -1569,10 +1569,30 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .wl-ssn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 10%,var(--surface));font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
 .wl-ssn span{flex:none;font-size:1.05rem;line-height:1.3}
 
-.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{position:relative;display:block}
-.vb-4 u{position:absolute;left:4px;right:4px;top:8px;height:22px;border-radius:5px}
-.vb-4 b{position:absolute;left:50%;bottom:9px;width:8px;height:8px;margin-left:-4px;border-radius:50%}
-.vb-4 span{position:absolute;left:0;right:0;top:11px;text-align:center;font-size:.72rem;line-height:1}
+
+.vb-pv.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{background:var(--p)}
+.vb-4 u{left:5px;right:5px;background:var(--s)}.vb-4 s{left:10px;width:calc(100% - 26px);background:var(--i)}.vb-4 em{left:10px;width:calc(50% - 10px);background:var(--c)}
+.vb-4 i::after{right:auto;left:50%;margin-left:-5px;width:10px;height:10px;bottom:8px;background:var(--h)}
+
+
+.fcrop{margin:16px 0 4px;padding:14px 0 12px;border-radius:var(--card-r);border:var(--card-b);background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 12%,var(--surface)),var(--surface))}
+.fc-h{display:flex;align-items:center;gap:12px;padding:0 16px 10px}.fc-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--leaf) 18%,var(--surface));font-size:1.05rem}
+.fc-tx{display:flex;flex-direction:column;min-width:0}.fc-tx b{font:700 var(--fs-md)/1.25 var(--display)}.fc-tx small{font-size:var(--fs-xs);color:var(--muted);line-height:1.35;margin-top:2px}
+.fc-row{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 2px;scrollbar-width:none;scroll-padding-inline:16px}.fc-row::-webkit-scrollbar{display:none}
+.fc-o{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 var(--fs-sm) var(--display);cursor:pointer;white-space:nowrap}
+.fc-o:active{transform:scale(.96)}.fc-o.have{border-color:color-mix(in srgb,var(--leaf) 45%,var(--line))}
+.fc-fl{font-size:1.05rem;line-height:1}.fc-c{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--leaf);color:var(--surface);font:700 .7rem var(--display)}
+
+
+.sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+.sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
+.sfx-cfall.far{animation-duration:2.6s;opacity:.7}
+@keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}
+.sfx-summer .sfx-cfall{animation-name:sfx-crise;inset:0 0 -200px}@keyframes sfx-crise{0%{transform:translate3d(0,60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,-360px,0);opacity:0}}
+.sfx-ccard{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--cherry) 35%,var(--line));box-shadow:var(--float,0 10px 30px rgba(0,0,0,.3));animation:sfx-ccard 2.4s cubic-bezier(.2,.8,.3,1) both;will-change:transform,opacity}
+.sfx-cic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;background:color-mix(in srgb,var(--cherry) 16%,var(--surface))}
+.sfx-ccard small{display:block;font:700 .66rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--cherry-ink,var(--cherry))}.sfx-ccard b{display:block;font:700 var(--fs-md)/1.25 var(--display);white-space:nowrap}
+@keyframes sfx-ccard{0%{transform:translate3d(-50%,-24px,0) scale(.92);opacity:0}12%{transform:translate3d(-50%,0,0) scale(1);opacity:1}82%{transform:translate3d(-50%,0,0) scale(1);opacity:1}100%{transform:translate3d(-50%,-12px,0) scale(.97);opacity:0}}
 
 
 :root[data-vibe="nordic"]{--paper:#F3F6F8;--surface:#FFFFFF;--surface2:#E5EBF0;--ink:#1E2833;--muted:#566375;--line:#DAE1E8;--cherry:#2C5A80;--leaf:#4F7C69;--honey:#9A7A3A;--cherry-ink:#2C5A80;--leaf-ink:#47705F;--honey-ink:#7D632F;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
@@ -3567,7 +3587,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="062f7386ab02"</script>
+<script>const BUILD_ID="0dbb804fd654"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -11477,7 +11497,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     (!window.Capacitor&&!IOS()?'<div class="setgroup st-one">'+inl('download','#4F8A74','Get the Android app','Widgets, reminders and a timer on your lock screen','<a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a>')+'</div>':'')+
     '<h3 class="rh">Appearance</h3><div class="setgroup">'+
     row(curTheme()==='dark'?'moon':'sun','#5B5F66','Light or dark','','<div class="seg" id="st-mode"></div>')+
-    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(s=>{const v=VIBES_ALL.find(x=>x[0]===s),P=v[3];return '<i style="background:'+P.paper+'"><u style="background:'+P.surface+'"></u><b style="background:'+P.cherry+'"></b><span>'+{winter:'❄️',spring:'🌸',summer:'☀️',autumn:'🍂'}[s]+'</span></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
+    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(x=>{const P=VIBES_ALL.find(v=>v[0]===x)[curTheme()==='dark'?4:3];return '<i style="--p:'+P.paper+';--s:'+P.surface+';--i:'+P.ink+';--c:'+P.cherry+';--h:'+P.honey+'"><u></u><s></s><em></em></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
     (UI.vibe==='seasons'?row('leaf','var(--leaf)','Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span>','','<div class="seg" id="st-season"></div>'):'')+
     // The accent: a row of colour dots, its name beside the title.
     row('palette','var(--cherry)','Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span>','','<div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div>')+
@@ -12552,7 +12572,9 @@ let TGOT=load('bb-trophies',null);
 // New trophies are announced; the first time this runs, the ones already earned are noted quietly.
 function checkTrophies(){const st=cabStats(),first=!TGOT||typeof TGOT!=='object';if(first)TGOT={};const news=[];
   for(const [id,n,,ic,f] of TROPHIES){const [h,need]=f(st);if(h>=need&&!TGOT[id]){TGOT[id]=todayISO();news.push(ic+' '+n)}}
-  for(const t of seasonNow())if(t.h>=t.need&&!TGOT[t.key]){TGOT[t.key]=todayISO();news.push(t.ic+' '+t.n)}
+  const sn=[];for(const t of seasonNow())if(t.h>=t.need&&!TGOT[t.key]){TGOT[t.key]=todayISO();news.push(t.ic+' '+t.n);sn.push(t)}
+  // A seasonal trophy gets its own moment: the season's things fall across the screen around its name (seasons.js).
+  if(!first&&sn.length&&typeof seasonCelebrate==='function')setTimeout(()=>seasonCelebrate(sn[0]),700);
   save('bb-trophies',TGOT);if(!first&&news.length)setTimeout(()=>(okBuzz([12,50,12,50,22]),toast((news.length>1?'Trophies unlocked: ':'Trophy unlocked: ')+(news.length>3?news.slice(0,3).join(', ')+' and '+(news.length-3)+' more':news.join(', ')))),600)}
 
 /* ---------- From your cabinet: one coffee a day ---------- */
@@ -12655,7 +12677,8 @@ function widgetCabinet(){return shelfOrder().slice(0,30).map(b=>{const g=gramsLe
     flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',rating:+b.rating||0,g:g!=null?Math.round(g):-1,bag:+b.bag||0}})}
 // A widget's colours: the share cards' own, in the style you chose for them (dark or light, the origin's colours or one
 // of the app's), worked out as the card would be and handed to the widget, which draws itself in them.
-function widgetTheme(origin){const keep=Object.assign({},BC);try{const T=cardStyle(originTheme(origin)||Object.assign({},OT.house),CARD_STYLE);
+// With the Seasons look the widgets take the season's own palette (the app's vibe colours), not the coffee's origin.
+function widgetTheme(origin){const keep=Object.assign({},BC);try{const T=cardStyle(originTheme(origin)||Object.assign({},OT.house),UI.vibe==='seasons'?Object.assign({},CARD_STYLE,{col:'classic',mode:'dark'}):CARD_STYLE);
   return{bg:T.bg,glow:T.glow,acc:BC.HONEY,ink:BC.INK,light:!!BC.LIGHT}}catch(e){return null}finally{Object.assign(BC,keep)}}
 function widgetShelfStats(){const sh=BEANS.filter(b=>b.shelf);return{bags:sh.length,ros:new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors:new Set(sh.map(realO).filter(Boolean)).size}}
 // The cabinet's first six coffees carry a small photo (160 px, sharp at the rows' biggest). Made once per photo and kept, so a widget update
@@ -12957,9 +12980,10 @@ function renderBeanViews(){const cy=new Date().getFullYear();
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
   if(!BEANS.length){p.innerHTML='<div class="bg-empty il-on">'+EMPTY_IL.bags+'<b>Your coffee gallery</b><p>Every bag you try, with its photo, freshness, notes and the brews you made with it. Scan a bag to start, or add one by hand.</p><div class="empty-acts">'+pbtn('scan','data-empty="scan"','Scan a bag','main')+pbtn('plus','data-empty="bean"','Add by hand')+'</div></div>';return}
   const fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));BF=BF.filter(f=>fs.some(([x])=>x===f));
-  p.innerHTML=shelfHTML()+advHTML()+seasonCardHTML()+'<div id="bg-yic"></div>'+trophyRowHTML()+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search your coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
+  p.innerHTML=shelfHTML()+freshCropHTML()+advHTML()+seasonCardHTML()+'<div id="bg-yic"></div>'+trophyRowHTML()+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search your coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
   // The shelf, season card and trophies above the grid have photos too: they're watched like the grid's, so a redraw
   // (after adding or editing a coffee) shows them again instead of leaving the ones off screen blank until a restart.
+  {const fc=p.querySelector('.fcrop');if(fc)fc.onclick=e=>{const o=e.target.closest('[data-fco]');if(o){showTab('map');selectOrigin(o.dataset.fco,true)}}}
   hydrateImgs(p);
   renderBeanSort();
   // The year in coffee is the costliest block and sits below the fold: it's drawn once the page has opened.
@@ -13017,6 +13041,16 @@ function shelfHTML(){const sh=shelfOrder();
   return '<div class="shelf-h"><b>Drinking now</b><span>'+(sh.length?sh.length+' open bag'+(sh.length===1?'':'s'):'')+'</span>'+(sh.length?'<button type="button" class="sh-mini ic" data-shelfshare aria-label="Share what you’re drinking" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     (sh.length?'<div class="clist now">'+sh.map((b,i)=>coffeeRow(b,true,i)).join('')+'</div>'
      :'<p class="shelf-empty">The bags you’re drinking now show here, with how fresh they are and what’s left. Mark a coffee as “Drinking it” from its page.</p>')}
+// New crop: the origins whose harvest ended a few months ago, so their fresh coffee is reaching roasters now (from
+// each origin's harvest months, as the map's In season). The ones already in your gallery say how many you have.
+// Tapping one opens it on the map. With the Seasons look it takes the season's colours like the rest of the page.
+function freshCropHTML(){if(typeof seasonList!=='function')return '';const mo=new Date().getMonth(),ks=seasonList('arriving',mo);if(!ks.length)return '';
+  const have=new Map();for(const b of BEANS){const o=realO(b);if(o)have.set(o,(have.get(o)||0)+1)}
+  const order=ks.slice().sort((a,b)=>(have.get(b)||0)-(have.get(a)||0)||ALLO()[a].name.localeCompare(ALLO()[b].name)).slice(0,10);
+  const mine=ks.filter(k=>have.get(k)).length;
+  return '<section class="fcrop" aria-label="New crop arriving"><div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><span class="fc-tx"><b>New crop arriving</b><small>'+
+    esc(mine?'Fresh from '+ks.length+' origins this month, '+mine+' in your gallery':'Fresh from '+ks.length+' origins this month: look for them at your roaster')+'</small></span></div>'+
+    '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in your gallery">'+n+'</span>':'')+'</button>'}).join('')+'</div></section>'}
 // The trophies you've earned, along the top of the cabinet.
 // This season's challenges: what's running, how far along you are and how long is left.
 function seasonCardHTML(full){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
@@ -13735,8 +13769,20 @@ function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe
 function seasonArrive(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const k=liveVibe(),y=new Date().getFullYear(),key=k+(k==='winter'&&new Date().getMonth()<2?y-1:y);
   let seen='';try{seen=localStorage.getItem('bb-ssn-seen')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('bb-ssn-seen',key)}catch(e){}
   if(seen)setTimeout(()=>toast(SSN_ICON[k]+' '+SSN_NAME[k]+' is here. The app has its '+SSN_NAME[k].toLowerCase()+' colours on.'),1200)}
-function seasonAll(){seasonColSync();seasonCards();try{renderWelcome()}catch(e){}}
+function seasonAll(){seasonColSync();seasonCards();try{renderWelcome()}catch(e){}
+  // The home-screen widgets follow the season too (redrawn when the look changes, once the app's data is in).
+  const k=ssnKey();if(k!==SSN_WK){SSN_WK=k;if(window.BEANS_OK)try{wRefresh()}catch(e){}}}
+var SSN_WK=null;
 seasonAll();seasonArrive();
+
+// A seasonal trophy earned: its mark and name in a small card at the top of the screen, with the season's things
+// (snow, petals, light, leaves) falling past it for a moment. One layer moved by transform, gone after 2.4 s; none
+// with reduce motion (the toast still says it).
+function seasonCelebrate(t){if(RM()||document.querySelector('.sfx-cel'))return;const k=yearSeason(),col={winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+  const el=document.createElement('div');el.className='sfx-cel sfx-'+k;el.setAttribute('aria-hidden','true');
+  el.innerHTML='<b class="sfx-cfall" style="background-image:'+ssnTile(k,col,true)+'"></b><b class="sfx-cfall far" style="background-image:'+ssnTile(k,col,false)+'"></b>'+
+    '<div class="sfx-ccard"><span class="sfx-cic">'+esc(t.ic||SSN_ICON[k])+'</span><span><small>Seasonal trophy</small><b>'+esc(t.n)+'</b></span></div>';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}
 
 /* ---------- Advent calendars: a box of numbered coffees, one door a day ---------- */
 // A calendar is the box: its name, roaster, year, how many doors and how much coffee is behind each, and your review of
@@ -15166,6 +15212,12 @@ new MutationObserver(ms=>{SEG_NOW=[];try{for(const m of ms){const t=m.type==='at
   if(m.type==='childList')m.addedNodes.forEach(n=>n.nodeType===1&&uiScan(n));else if(m.removedNodes)for(const n of m.removedNodes)if(n._ro&&SEG_RO)SEG_RO.unobserve(n)}}finally{const l=SEG_NOW;SEG_NOW=null;segBatch(l)}})
   .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
 uiScan(document.body);
+// A light tick under your finger when you pick something (in the Android app only, where it's a real haptic; never
+// with reduce motion): a segmented choice, a chip, a colour, a vibe or logo, a rating, a favourite, a timer control.
+// Ratings and the bean pickers already tick on their own, so they're left out here.
+{const PICK='.seg>button,.chips button[aria-pressed],.swatch,.vibe,.logopick,.favbtn,.fc-o,.le-arr,.tm-ctl button,.sw,[role=switch],.colshelf button,.lst';let last=0;
+  document.addEventListener('click',e=>{if(!e.isTrusted||!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;const b=e.target.closest&&e.target.closest(PICK);if(!b||b.disabled)return;
+    const t=performance.now();if(t-last<60)return;last=t;try{tapBuzz()}catch(x){}},true)}
 // When the app's font arrives (after the first draw, on a slow connection), the words change width: every highlight
 // on the page shown is placed again at its option, so none is left where the old font put it.
 if(document.fonts){const again=()=>{const sec=document.querySelector('main section.on');const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind'));if(all.length)segBatch(all,true);if(sec)sec.querySelectorAll(SEG_SEL).forEach(x=>{x._stale=1})};

@@ -70,5 +70,17 @@ function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe
 function seasonArrive(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const k=liveVibe(),y=new Date().getFullYear(),key=k+(k==='winter'&&new Date().getMonth()<2?y-1:y);
   let seen='';try{seen=localStorage.getItem('bb-ssn-seen')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('bb-ssn-seen',key)}catch(e){}
   if(seen)setTimeout(()=>toast(SSN_ICON[k]+' '+SSN_NAME[k]+' is here. The app has its '+SSN_NAME[k].toLowerCase()+' colours on.'),1200)}
-function seasonAll(){seasonColSync();seasonCards();try{renderWelcome()}catch(e){}}
+function seasonAll(){seasonColSync();seasonCards();try{renderWelcome()}catch(e){}
+  // The home-screen widgets follow the season too (redrawn when the look changes, once the app's data is in).
+  const k=ssnKey();if(k!==SSN_WK){SSN_WK=k;if(window.BEANS_OK)try{wRefresh()}catch(e){}}}
+var SSN_WK=null;
 seasonAll();seasonArrive();
+
+// A seasonal trophy earned: its mark and name in a small card at the top of the screen, with the season's things
+// (snow, petals, light, leaves) falling past it for a moment. One layer moved by transform, gone after 2.4 s; none
+// with reduce motion (the toast still says it).
+function seasonCelebrate(t){if(RM()||document.querySelector('.sfx-cel'))return;const k=yearSeason(),col={winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+  const el=document.createElement('div');el.className='sfx-cel sfx-'+k;el.setAttribute('aria-hidden','true');
+  el.innerHTML='<b class="sfx-cfall" style="background-image:'+ssnTile(k,col,true)+'"></b><b class="sfx-cfall far" style="background-image:'+ssnTile(k,col,false)+'"></b>'+
+    '<div class="sfx-ccard"><span class="sfx-cic">'+esc(t.ic||SSN_ICON[k])+'</span><span><small>Seasonal trophy</small><b>'+esc(t.n)+'</b></span></div>';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}

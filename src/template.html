@@ -1599,10 +1599,31 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .wl-ssn{display:flex;gap:8px;align-items:flex-start;margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 10%,var(--surface));font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
 .wl-ssn span{flex:none;font-size:1.05rem;line-height:1.3}
 /* The Seasons card in the vibe picker: the four seasons side by side. */
-.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{position:relative;display:block}
-.vb-4 u{position:absolute;left:4px;right:4px;top:8px;height:22px;border-radius:5px}
-.vb-4 b{position:absolute;left:50%;bottom:9px;width:8px;height:8px;margin-left:-4px;border-radius:50%}
-.vb-4 span{position:absolute;left:0;right:0;top:11px;text-align:center;font-size:.72rem;line-height:1}
+/* The four seasons side by side, each in the same little picture as the other vibes: its paper, a card with a line of
+   ink and one of accent, and its gold dot. */
+.vb-pv.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{background:var(--p)}
+.vb-4 u{left:5px;right:5px;background:var(--s)}.vb-4 s{left:10px;width:calc(100% - 26px);background:var(--i)}.vb-4 em{left:10px;width:calc(50% - 10px);background:var(--c)}
+.vb-4 i::after{right:auto;left:50%;margin-left:-5px;width:10px;height:10px;bottom:8px;background:var(--h)}
+
+/* New crop arriving (Beans): the origins whose fresh coffee is reaching roasters now, as a row of chips to swipe. */
+.fcrop{margin:16px 0 4px;padding:14px 0 12px;border-radius:var(--card-r);border:var(--card-b);background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 12%,var(--surface)),var(--surface))}
+.fc-h{display:flex;align-items:center;gap:12px;padding:0 16px 10px}.fc-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--leaf) 18%,var(--surface));font-size:1.05rem}
+.fc-tx{display:flex;flex-direction:column;min-width:0}.fc-tx b{font:700 var(--fs-md)/1.25 var(--display)}.fc-tx small{font-size:var(--fs-xs);color:var(--muted);line-height:1.35;margin-top:2px}
+.fc-row{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 2px;scrollbar-width:none;scroll-padding-inline:16px}.fc-row::-webkit-scrollbar{display:none}
+.fc-o{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 var(--fs-sm) var(--display);cursor:pointer;white-space:nowrap}
+.fc-o:active{transform:scale(.96)}.fc-o.have{border-color:color-mix(in srgb,var(--leaf) 45%,var(--line))}
+.fc-fl{font-size:1.05rem;line-height:1}.fc-c{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--leaf);color:var(--surface);font:700 .7rem var(--display)}
+
+/* A seasonal trophy's moment (seasons.js): the season falling past a small card, then gone. */
+.sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+.sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
+.sfx-cfall.far{animation-duration:2.6s;opacity:.7}
+@keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}
+.sfx-summer .sfx-cfall{animation-name:sfx-crise;inset:0 0 -200px}@keyframes sfx-crise{0%{transform:translate3d(0,60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,-360px,0);opacity:0}}
+.sfx-ccard{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--cherry) 35%,var(--line));box-shadow:var(--float,0 10px 30px rgba(0,0,0,.3));animation:sfx-ccard 2.4s cubic-bezier(.2,.8,.3,1) both;will-change:transform,opacity}
+.sfx-cic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;background:color-mix(in srgb,var(--cherry) 16%,var(--surface))}
+.sfx-ccard small{display:block;font:700 .66rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--cherry-ink,var(--cherry))}.sfx-ccard b{display:block;font:700 var(--fs-md)/1.25 var(--display);white-space:nowrap}
+@keyframes sfx-ccard{0%{transform:translate3d(-50%,-24px,0) scale(.92);opacity:0}12%{transform:translate3d(-50%,0,0) scale(1);opacity:1}82%{transform:translate3d(-50%,0,0) scale(1);opacity:1}100%{transform:translate3d(-50%,-12px,0) scale(.97);opacity:0}}
 /* Coffee colour themes: the accent, with the soft surfaces and lines tinted to match. */
 /* Vibes: whole palettes for light and dark (Settings → Appearance). The colour swatches below still change just the accent. */
 :root[data-vibe="nordic"]{--paper:#F3F6F8;--surface:#FFFFFF;--surface2:#E5EBF0;--ink:#1E2833;--muted:#566375;--line:#DAE1E8;--cherry:#2C5A80;--leaf:#4F7C69;--honey:#9A7A3A;--cherry-ink:#2C5A80;--leaf-ink:#47705F;--honey-ink:#7D632F;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
