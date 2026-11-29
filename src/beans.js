@@ -862,7 +862,9 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow');
 function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');const big=el.classList.contains('hero');
-  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else i.onload=()=>{el.classList.add('has');el.prepend(i)}};
+  // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
+  // decodes it while drawing a frame of a scroll.
+  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
   // decoding a camera-sized photo doesn't stall the slide.
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
@@ -1003,7 +1005,8 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
     '<div class="clist rov">'+roSorted(all).map(row).join('')+extra.map(xrow).join('')+'</div>';
   hydrateImgs(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
-const seasonTag=()=>{const m=new Date().getMonth();return ['❄️ Winter','❄️ Winter','🌸 Spring','🌸 Spring','🌸 Spring','☀️ Summer','☀️ Summer','☀️ Summer','🍂 Autumn','🍂 Autumn','🍂 Autumn','❄️ Winter'][m]+' · '};
+// With the Seasons look, the season it shows (one you picked included).
+const seasonTag=()=>{const k=UI.vibe==='seasons'?liveVibe():yearSeason();return {winter:'❄️ Winter',spring:'🌸 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn'}[k]+' · '};
 function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated=BEANS.filter(b=>b.rating),avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0,
     roasters=new Set(BEANS.map(b=>b.roaster.toLowerCase()).filter(Boolean)).size,origins=new Set(BEANS.map(realO).filter(Boolean)).size,
     last=[...BEANS].sort((a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts).slice(0,3);

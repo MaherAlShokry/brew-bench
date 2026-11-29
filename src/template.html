@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{var pc=localStorage.getItem("bb-phoneacc-css");if(pc&&/^[^<]*$/.test(pc)){var ps=document.createElement("style");ps.id="bb-phoneacc";ps.textContent=pc;document.head.appendChild(ps)}}catch(e){}try{var t=localStorage.getItem("bb-theme"),d=document.documentElement;if(window.Capacitor)d.classList.add("app");if(/Android/i.test(navigator.userAgent))d.classList.add("droid");if(t)d.setAttribute("data-theme",t);var u=JSON.parse(localStorage.getItem("bb-ui")||"{}");if(u&&typeof u==="object"){if(u.accent)d.setAttribute("data-accent",u.accent);if(u.vibe&&/^(pure|black|nordic)$/.test(u.vibe))d.setAttribute("data-vibe",u.vibe);if(u.text)d.setAttribute("data-text",u.text);if(u.motion==="reduced")d.setAttribute("data-motion","reduced")}}catch(e){}</script>
+<script>try{var pc=localStorage.getItem("bb-phoneacc-css");if(pc&&/^[^<]*$/.test(pc)){var ps=document.createElement("style");ps.id="bb-phoneacc";ps.textContent=pc;document.head.appendChild(ps)}}catch(e){}try{var t=localStorage.getItem("bb-theme"),d=document.documentElement;if(window.Capacitor)d.classList.add("app");if(/Android/i.test(navigator.userAgent))d.classList.add("droid");if(t)d.setAttribute("data-theme",t);var u=JSON.parse(localStorage.getItem("bb-ui")||"{}");if(u&&typeof u==="object"){if(u.accent)d.setAttribute("data-accent",u.accent);if(u.vibe&&/^(pure|black|nordic)$/.test(u.vibe))d.setAttribute("data-vibe",u.vibe);if(u.vibe==="seasons")d.setAttribute("data-vibe",/^(winter|spring|summer|autumn)$/.test(u.season)?u.season:["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][new Date().getMonth()]);if(u.text)d.setAttribute("data-text",u.text);if(u.motion==="reduced")d.setAttribute("data-motion","reduced")}}catch(e){}</script>
 <script>/* Test aid, off unless the bb-rodebug flag is set (the Android app-flows test sets it): says which watched element a resize loop came from. */try{if(localStorage.getItem("bb-rodebug")&&window.ResizeObserver){var RO0=ResizeObserver,ROA=new Map(),RN=0;window.__rodbg=[];var nm=function(t){return (t.id?"#"+t.id:"")+"."+String(t.className&&t.className.baseVal!=null?t.className.baseVal:t.className).split(" ").slice(0,2).join(".")+" in "+((t.closest&&t.closest("section,dialog"))||{}).id};
 window.ResizeObserver=function(cb){var me=++RN,st=((new Error).stack||"").split("\n").slice(2,3).join("").trim().slice(0,90);var o=new RO0(function(es,ob){es.forEach(function(e){var z=e.borderBoxSize&&e.borderBoxSize[0];ROA.set(e.target,[me+" ("+st+")",z?z.inlineSize:e.contentRect.width,z?z.blockSize:e.contentRect.height])});cb(es,ob)});var ob=o.observe.bind(o);o.observe=function(t,p){if(!ROA.has(t))ROA.set(t,[me,-1,-1]);return ob(t,p)};return o};
 addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return;ROA.forEach(function(v,t){if(!t.isConnected)return;var r=t.getBoundingClientRect();if(v[1]<0||Math.abs(r.height-v[2])>2)__rodbg.length<60&&__rodbg.push("skipped? RO"+v[0]+" "+nm(t)+" "+Math.round(v[2])+">"+Math.round(r.height))})})}}catch(e){}</script>
@@ -661,8 +661,8 @@ svg text{font-family:var(--display)}
 :root{--r-lg:22px;--r-md:16px;--nav-bg:color-mix(in srgb,var(--surface) 93%,transparent);
   --shadow:0 1px 2px rgba(60,40,25,.05),0 10px 30px -12px rgba(60,40,25,.18);
   --float:0 12px 32px -10px rgba(40,25,15,.35),0 2px 6px rgba(40,25,15,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}}
-:root[data-theme="dark"]{--shadow:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 0 0 1px rgba(255,255,255,.04);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}}
+:root[data-theme="dark"]{--shadow:0 0 0 1px rgba(255,255,255,.04);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
 .panel,.treebox{border-radius:var(--r-lg)}
 .card{border-radius:var(--r-md);transition:transform .2s ease,box-shadow .2s ease}
 @media (hover:hover){.hovercard:hover,.vcard:hover{transform:translateY(-2px);box-shadow:var(--float)}}
@@ -1216,8 +1216,8 @@ main section.nav-in{transform-origin:50% 40vh}
   --e3:0 24px 60px -20px rgba(30,18,10,.45);
   --tonal:color-mix(in srgb,var(--cherry) 11%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 18%,var(--surface));
   --glass:color-mix(in srgb,var(--surface) 90%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--e1:0 0 0 1px rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.7);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}}
-:root[data-theme="dark"]{--e1:0 0 0 1px rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.7);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--e1:0 0 0 1px rgba(255,255,255,.05);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}}
+:root[data-theme="dark"]{--e1:0 0 0 1px rgba(255,255,255,.05);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}
 
 /* Surfaces */
 .panel,.card,.treebox,.mapbox,#vcompare>.card{border-radius:var(--r-lg);border:1px solid var(--hair);box-shadow:var(--e1);background:var(--surface)}
@@ -1534,8 +1534,8 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 /* The cup this coffee leans to: a steady honey ring, not a pulsing glow. */
 #g-goal button.fit-near::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px #C9964A}
 /* In the dark, a shadow in the accent colour reads as a glow (white in Pure): buttons cast a plain dark shadow instead. */
-:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .tm-play,:root[data-theme="dark"] .rr-play{box-shadow:0 2px 8px rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .tm-play,:root:not([data-theme="light"]) .rr-play{box-shadow:0 2px 8px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .tm-play,:root[data-theme="dark"] .rr-play{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .tm-play,:root:not([data-theme="light"]) .rr-play{box-shadow:0 1px 0 rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){#g-goal button.fit-near::after{animation:none;opacity:1}}
 .offscreen,.offscreen *{animation-play-state:paused!important}
 .scan-why{display:block;margin-top:6px;font-size:.72rem;opacity:.75;word-break:break-word}.quicktools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 18px}
@@ -1566,6 +1566,24 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .atlas>*{min-width:0}
 .mapbar.seg.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapbar.seg.filters::-webkit-scrollbar{display:none}.mapbar.seg.filters button{flex:0 0 auto;padding-inline:14px}
 
+/* Seasons (Settings → Appearance → Vibe: Seasons): a whole palette for each season, light and dark, that the app
+   follows through the year (or the season you pick). Every page takes its colours from these, the heroes included. */
+:root[data-vibe="winter"]{--paper:#F2F5F9;--surface:#FFFFFF;--surface2:#E4EAF2;--ink:#1A2533;--muted:#556274;--line:#D5DDE7;--cherry:#2F6496;--leaf:#3F7F73;--honey:#A07A3E;--cherry-ink:#285A88;--leaf-ink:#36705F;--honey-ink:#7E5F2E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="winter"]:not([data-theme="light"]){--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="winter"][data-theme="dark"]{--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="spring"]{--paper:#FBF6F5;--surface:#FFFFFF;--surface2:#F3E8E8;--ink:#2C2124;--muted:#76626A;--line:#EBDCDD;--cherry:#B04C70;--leaf:#4F8F4C;--honey:#B98A2E;--cherry-ink:#9A3E60;--leaf-ink:#427A40;--honey-ink:#8D6A22;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="spring"]:not([data-theme="light"]){--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="spring"][data-theme="dark"]{--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="summer"]{--paper:#FBF8EF;--surface:#FFFFFF;--surface2:#F3EDDB;--ink:#2A2417;--muted:#6E654E;--line:#E9DFC4;--cherry:#C2571F;--leaf:#2F8A5E;--honey:#C99A12;--cherry-ink:#A84A18;--leaf-ink:#287750;--honey-ink:#8F6D0C;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="summer"]:not([data-theme="light"]){--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="summer"][data-theme="dark"]{--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="autumn"]{--paper:#F8F2EA;--surface:#FFFCF7;--surface2:#EFE3D3;--ink:#2E2118;--muted:#7A6555;--line:#E5D4C0;--cherry:#A9481F;--leaf:#6E7F2F;--honey:#C0802A;--cherry-ink:#923D19;--leaf-ink:#5E6D28;--honey-ink:#8E5E1E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="autumn"][data-theme="dark"]{--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="winter"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M20 8v24M8 20h24M11.5 11.5l17 17M28.5 11.5l-17 17M17 9l3 3 3-3M17 31l3-3 3 3M9 17l3 3-3 3M31 17l-3 3 3 3'/%3E%3Cpath d='M74 44v14M67 51h14M69 46l10 10M79 46l-10 10'/%3E%3Cpath d='M50 78v10M45 83h10M46.5 79.5l7 7M53.5 79.5l-7 7'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+:root[data-vibe="spring"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cg transform='translate(22 22)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cg transform='translate(74 56) scale(.7)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cellipse cx='48' cy='84' rx='3' ry='5' transform='rotate(35 48 84)'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+:root[data-vibe="summer"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M22 6v5M22 33v5M6 22h5M33 22h5M10.7 10.7l3.5 3.5M29.8 29.8l3.5 3.5M33.3 10.7l-3.5 3.5M14.2 29.8l-3.5 3.5'/%3E%3Ccircle cx='74' cy='58' r='4'/%3E%3Cpath d='M44 84c4-4 8-4 12 0s8 4 12 0'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+:root[data-vibe="autumn"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cpath d='M24 8c8 6 10 16 4 24-2-6-8-8-14-8 2-8 6-13 10-16z'/%3E%3Cpath d='M26 30l-6 8' stroke='white' stroke-width='1.4' fill='none'/%3E%3Cpath d='M74 46c5 4 6 10 2 15-1-4-5-5-9-5 1-5 4-8 7-10z'/%3E%3Cpath d='M46 76c4 3 5 8 1 12-1-3-4-4-7-4 1-4 3-6 6-8z'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
 /* Coffee colour themes: the accent, with the soft surfaces and lines tinted to match. */
 /* Vibes: whole palettes for light and dark (Settings → Appearance). The colour swatches below still change just the accent. */
 :root[data-vibe="nordic"]{--paper:#F3F6F8;--surface:#FFFFFF;--surface2:#E5EBF0;--ink:#1E2833;--muted:#566375;--line:#DAE1E8;--cherry:#2C5A80;--leaf:#4F7C69;--honey:#9A7A3A;--cherry-ink:#2C5A80;--leaf-ink:#47705F;--honey-ink:#7D632F;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
@@ -1724,7 +1742,10 @@ html.thx *,html.thx *::before,html.thx *::after{transition-property:transform,tr
 /* A short row (just a title) keeps its icon level with it; a long description doesn't pull the icon down the middle. */
 .setrow .mt{min-height:36px;display:flex;flex-direction:column;justify-content:center}.setrow .ic svg{width:20px;height:20px;fill:none;stroke:#FFFDF9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .setrow .mt{flex:1;min-width:0}.setrow .mt b{display:block;font-weight:600}.setrow .mt small{display:block;color:var(--muted);font-size:.84rem;line-height:1.35}
-.setrow .seg{display:flex;flex-wrap:nowrap}.setrow .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;text-overflow:clip}
+/* Settings' strips give every option the same width, unless its words need more (a narrow phone, large text): sized
+   to their words, the options moved about when the app's font arrived after the first draw, and the strips didn't
+   line up with each other. */
+.setrow .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr)}.setrow .seg button{min-width:0;white-space:nowrap;text-overflow:clip}
 @media (max-width:399px){.setrow .seg button{padding-left:6px!important;padding-right:6px!important}}
 .vibes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (min-width:700px){.vibes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .vibe{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 8px 10px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
@@ -1774,8 +1795,8 @@ h3.sec{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;ma
 .bpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;animation:bfade .35s ease}.bpic>img.now{animation:none}
 @keyframes bfade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .bph{position:absolute;inset:0;display:grid;place-items:center}.has>.bph{display:none}
-.bph>svg{width:48%;height:48%;transform:rotate(-8deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
-.bfl{position:absolute;right:9%;top:7%;font-size:1.35em;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.bph>svg{width:48%;height:48%;transform:rotate(-8deg)}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
+.bfl{position:absolute;right:9%;top:7%;font-size:1.35em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .bpic.sm .bfl,.bpic.av .bfl,.bpic.hero .bfl{display:none}
 /* Glass rating pill on photos. */
 .bglass{position:absolute;z-index:3;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:var(--r-pill);font-family:var(--display);font-weight:800;font-size:.82rem;color:#FFF8EE;
@@ -1951,7 +1972,7 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .tshelf{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;margin:4px 0 4px;border-radius:var(--r-md);border:0;font:inherit;cursor:pointer;text-align:left;color:var(--ink);background:var(--surface2)}
   background:linear-gradient(180deg,#5A3A26,#3E2718);box-shadow:inset 0 1px 0 rgba(255,236,200,.18),0 6px 14px -8px rgba(0,0,0,.6)}
 .ts-k{flex:none;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
-.ts-row{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden;font-size:1.25rem;line-height:1}.ts-row i{font-style:normal;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.ts-row em{font-size:.82rem;font-style:normal;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-row{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden;font-size:1.25rem;line-height:1}.ts-row i{font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.35)}.ts-row em{font-size:.82rem;font-style:normal;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tshelf>b{flex:none;font-family:var(--display);font-size:1rem}.tshelf>b small{opacity:.78;font-size:.8em}
 .cab-h{margin-top:22px}
 /* Your coffees as a list: the bag, its name and where it's from, your rating at the end. */
@@ -3330,12 +3351,13 @@ a.setrow.setlink{text-decoration:none;color:inherit}
    shadow; heroes (the covers at the top of Beans, Top 5, the passport) keep their larger 28px. */
 .qlinks,.rgrp,.setgroup,.hubgrid,.season,.re-card,.cday,.today{border-radius:var(--r-lg)}
 .season{padding:16px}.re-card{padding:16px 16px 6px}.cday{padding:14px 16px 14px 14px}.today{padding:16px 16px 8px}
-/* Dark mode depth: cards catch a faint light along their top edge and a whisper of warmth from above, so they lift off
-   the page instead of sitting flat on it (in every vibe: the tint is the vibe's own ink). */
+/* Dark mode depth: cards catch a faint light along their top edge, so they lift off the page instead of sitting flat
+   on it (in every vibe: the tint is the vibe's own ink). No blurred shadows or gradients on cards in dark mode: on a
+   dark page they barely show, and drawing them on every card made Beans and the Brew log stutter on phones. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.panel,.card,.welcome,.lastbrew,.clist,.qlinks,.rgrp,.setgroup,.hubgrid,.today,.re-card,.logentry){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3.5%,transparent),transparent 72px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 14px 30px -18px rgba(0,0,0,.75)}}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 1px rgba(255,255,255,.03)}}
 :root[data-theme="dark"] :is(.panel,.card,.welcome,.lastbrew,.clist,.qlinks,.rgrp,.setgroup,.hubgrid,.today,.re-card,.logentry){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3.5%,transparent),transparent 72px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 14px 30px -18px rgba(0,0,0,.75)}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 1px rgba(255,255,255,.03)}
 
 /* Stat tiles with character (see tileOf): a wash of the tile's own colour, a soft glow from its corner and its icon. */
 
@@ -3563,7 +3585,17 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .tm-ic svg{stroke-width:2}
 .le-pill svg,.pp-k svg,.bc-k svg,.bc-same svg{stroke-width:2.2}
 /* 44 px to tap. Small round buttons grow; ones that must stay small take a wider invisible edge. */
-.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.swatch,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+/* Nothing cut off or overlapping (a clip check runs over every page):
+   - the accent swatches share their row, each the size of its cell (the 44 px minimum made a row of eight or nine
+     wider than the card, so they ran into each other and past its edge);
+   - the trophy shelf shows only the trophies that fit whole (the rest wrap onto a hidden line, none cut in half);
+   - a recipe's credit wraps onto the next line instead of running out of its row;
+   - a flag on a small photo is no taller than the flag. */
+.swatches .swatch{min-width:0;min-height:0;max-width:44px}
+.ts-row{flex-wrap:wrap;height:1.3em;align-content:flex-start;-webkit-mask-image:none!important;mask-image:none!important}
+.rr-ln .rr-it,.rr-ln .rr-who{white-space:normal;min-width:0}.rr-ln .lv{white-space:nowrap}
+.bpic .bfl{line-height:1}
 .ib.sm{min-width:40px;min-height:40px}
 .ib.sm,.gpick-btn,.v-about,.rng-b,.tgl{position:relative}
 .ib.sm::before,.gpick-btn::before,.v-about::before,.rng-b::before,.tgl::before{content:"";position:absolute;inset:-6px}

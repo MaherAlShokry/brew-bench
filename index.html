@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{var pc=localStorage.getItem("bb-phoneacc-css");if(pc&&/^[^<]*$/.test(pc)){var ps=document.createElement("style");ps.id="bb-phoneacc";ps.textContent=pc;document.head.appendChild(ps)}}catch(e){}try{var t=localStorage.getItem("bb-theme"),d=document.documentElement;if(window.Capacitor)d.classList.add("app");if(/Android/i.test(navigator.userAgent))d.classList.add("droid");if(t)d.setAttribute("data-theme",t);var u=JSON.parse(localStorage.getItem("bb-ui")||"{}");if(u&&typeof u==="object"){if(u.accent)d.setAttribute("data-accent",u.accent);if(u.vibe&&/^(pure|black|nordic)$/.test(u.vibe))d.setAttribute("data-vibe",u.vibe);if(u.text)d.setAttribute("data-text",u.text);if(u.motion==="reduced")d.setAttribute("data-motion","reduced")}}catch(e){}</script>
+<script>try{var pc=localStorage.getItem("bb-phoneacc-css");if(pc&&/^[^<]*$/.test(pc)){var ps=document.createElement("style");ps.id="bb-phoneacc";ps.textContent=pc;document.head.appendChild(ps)}}catch(e){}try{var t=localStorage.getItem("bb-theme"),d=document.documentElement;if(window.Capacitor)d.classList.add("app");if(/Android/i.test(navigator.userAgent))d.classList.add("droid");if(t)d.setAttribute("data-theme",t);var u=JSON.parse(localStorage.getItem("bb-ui")||"{}");if(u&&typeof u==="object"){if(u.accent)d.setAttribute("data-accent",u.accent);if(u.vibe&&/^(pure|black|nordic)$/.test(u.vibe))d.setAttribute("data-vibe",u.vibe);if(u.vibe==="seasons")d.setAttribute("data-vibe",/^(winter|spring|summer|autumn)$/.test(u.season)?u.season:["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][new Date().getMonth()]);if(u.text)d.setAttribute("data-text",u.text);if(u.motion==="reduced")d.setAttribute("data-motion","reduced")}}catch(e){}</script>
 <script>/* Test aid, off unless the bb-rodebug flag is set (the Android app-flows test sets it): says which watched element a resize loop came from. */try{if(localStorage.getItem("bb-rodebug")&&window.ResizeObserver){var RO0=ResizeObserver,ROA=new Map(),RN=0;window.__rodbg=[];var nm=function(t){return (t.id?"#"+t.id:"")+"."+String(t.className&&t.className.baseVal!=null?t.className.baseVal:t.className).split(" ").slice(0,2).join(".")+" in "+((t.closest&&t.closest("section,dialog"))||{}).id};
 window.ResizeObserver=function(cb){var me=++RN,st=((new Error).stack||"").split("\n").slice(2,3).join("").trim().slice(0,90);var o=new RO0(function(es,ob){es.forEach(function(e){var z=e.borderBoxSize&&e.borderBoxSize[0];ROA.set(e.target,[me+" ("+st+")",z?z.inlineSize:e.contentRect.width,z?z.blockSize:e.contentRect.height])});cb(es,ob)});var ob=o.observe.bind(o);o.observe=function(t,p){if(!ROA.has(t))ROA.set(t,[me,-1,-1]);return ob(t,p)};return o};
 addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return;ROA.forEach(function(v,t){if(!t.isConnected)return;var r=t.getBoundingClientRect();if(v[1]<0||Math.abs(r.height-v[2])>2)__rodbg.length<60&&__rodbg.push("skipped? RO"+v[0]+" "+nm(t)+" "+Math.round(v[2])+">"+Math.round(r.height))})})}}catch(e){}</script>
@@ -655,8 +655,8 @@ svg text{font-family:var(--display)}
 :root{--r-lg:22px;--r-md:16px;--nav-bg:color-mix(in srgb,var(--surface) 93%,transparent);
   --shadow:0 1px 2px rgba(60,40,25,.05),0 10px 30px -12px rgba(60,40,25,.18);
   --float:0 12px 32px -10px rgba(40,25,15,.35),0 2px 6px rgba(40,25,15,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}}
-:root[data-theme="dark"]{--shadow:0 1px 0 rgba(255,255,255,.03),0 12px 30px -14px rgba(0,0,0,.6);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shadow:0 0 0 1px rgba(255,255,255,.04);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}}
+:root[data-theme="dark"]{--shadow:0 0 0 1px rgba(255,255,255,.04);--float:0 14px 36px -10px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.05)}
 .panel,.treebox{border-radius:var(--r-lg)}
 .card{border-radius:var(--r-md);transition:transform .2s ease,box-shadow .2s ease}
 @media (hover:hover){.hovercard:hover,.vcard:hover{transform:translateY(-2px);box-shadow:var(--float)}}
@@ -1192,8 +1192,8 @@ main section.nav-in{transform-origin:50% 40vh}
   --e3:0 24px 60px -20px rgba(30,18,10,.45);
   --tonal:color-mix(in srgb,var(--cherry) 11%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 18%,var(--surface));
   --glass:color-mix(in srgb,var(--surface) 90%,transparent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--e1:0 0 0 1px rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.7);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}}
-:root[data-theme="dark"]{--e1:0 0 0 1px rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.7);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--e1:0 0 0 1px rgba(255,255,255,.05);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}}
+:root[data-theme="dark"]{--e1:0 0 0 1px rgba(255,255,255,.05);--e2:0 12px 32px -10px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06);--e3:0 24px 60px -18px rgba(0,0,0,.85);--tonal:color-mix(in srgb,var(--cherry) 16%,var(--surface));--tonal-hover:color-mix(in srgb,var(--cherry) 24%,var(--surface))}
 
 
 .panel,.card,.treebox,.mapbox,#vcompare>.card{border-radius:var(--r-lg);border:1px solid var(--hair);box-shadow:var(--e1);background:var(--surface)}
@@ -1506,8 +1506,8 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 #g-goal button.fit-near::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 0 2px #C9964A}
 
-:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .tm-play,:root[data-theme="dark"] .rr-play{box-shadow:0 2px 8px rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .tm-play,:root:not([data-theme="light"]) .rr-play{box-shadow:0 2px 8px rgba(0,0,0,.35)}}
+:root[data-theme="dark"] .btn:not(.ghost),:root[data-theme="dark"] .tm-play,:root[data-theme="dark"] .rr-play{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn:not(.ghost),:root:not([data-theme="light"]) .tm-play,:root:not([data-theme="light"]) .rr-play{box-shadow:0 1px 0 rgba(0,0,0,.35)}}
 @media (prefers-reduced-motion:reduce){#g-goal button.fit-near::after{animation:none;opacity:1}}
 .offscreen,.offscreen *{animation-play-state:paused!important}
 .scan-why{display:block;margin-top:6px;font-size:.72rem;opacity:.75;word-break:break-word}.quicktools{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 18px}
@@ -1538,6 +1538,23 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .atlas>*{min-width:0}
 .mapbar.seg.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapbar.seg.filters::-webkit-scrollbar{display:none}.mapbar.seg.filters button{flex:0 0 auto;padding-inline:14px}
 
+
+:root[data-vibe="winter"]{--paper:#F2F5F9;--surface:#FFFFFF;--surface2:#E4EAF2;--ink:#1A2533;--muted:#556274;--line:#D5DDE7;--cherry:#2F6496;--leaf:#3F7F73;--honey:#A07A3E;--cherry-ink:#285A88;--leaf-ink:#36705F;--honey-ink:#7E5F2E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="winter"]:not([data-theme="light"]){--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="winter"][data-theme="dark"]{--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="spring"]{--paper:#FBF6F5;--surface:#FFFFFF;--surface2:#F3E8E8;--ink:#2C2124;--muted:#76626A;--line:#EBDCDD;--cherry:#B04C70;--leaf:#4F8F4C;--honey:#B98A2E;--cherry-ink:#9A3E60;--leaf-ink:#427A40;--honey-ink:#8D6A22;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="spring"]:not([data-theme="light"]){--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="spring"][data-theme="dark"]{--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="summer"]{--paper:#FBF8EF;--surface:#FFFFFF;--surface2:#F3EDDB;--ink:#2A2417;--muted:#6E654E;--line:#E9DFC4;--cherry:#C2571F;--leaf:#2F8A5E;--honey:#C99A12;--cherry-ink:#A84A18;--leaf-ink:#287750;--honey-ink:#8F6D0C;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="summer"]:not([data-theme="light"]){--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="summer"][data-theme="dark"]{--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="autumn"]{--paper:#F8F2EA;--surface:#FFFCF7;--surface2:#EFE3D3;--ink:#2E2118;--muted:#7A6555;--line:#E5D4C0;--cherry:#A9481F;--leaf:#6E7F2F;--honey:#C0802A;--cherry-ink:#923D19;--leaf-ink:#5E6D28;--honey-ink:#8E5E1E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
+:root[data-vibe="autumn"][data-theme="dark"]{--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="winter"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M20 8v24M8 20h24M11.5 11.5l17 17M28.5 11.5l-17 17M17 9l3 3 3-3M17 31l3-3 3 3M9 17l3 3-3 3M31 17l-3 3 3 3'/%3E%3Cpath d='M74 44v14M67 51h14M69 46l10 10M79 46l-10 10'/%3E%3Cpath d='M50 78v10M45 83h10M46.5 79.5l7 7M53.5 79.5l-7 7'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+:root[data-vibe="spring"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cg transform='translate(22 22)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cg transform='translate(74 56) scale(.7)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cellipse cx='48' cy='84' rx='3' ry='5' transform='rotate(35 48 84)'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+:root[data-vibe="summer"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M22 6v5M22 33v5M6 22h5M33 22h5M10.7 10.7l3.5 3.5M29.8 29.8l3.5 3.5M33.3 10.7l-3.5 3.5M14.2 29.8l-3.5 3.5'/%3E%3Ccircle cx='74' cy='58' r='4'/%3E%3Cpath d='M44 84c4-4 8-4 12 0s8 4 12 0'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+:root[data-vibe="autumn"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cpath d='M24 8c8 6 10 16 4 24-2-6-8-8-14-8 2-8 6-13 10-16z'/%3E%3Cpath d='M26 30l-6 8' stroke='white' stroke-width='1.4' fill='none'/%3E%3Cpath d='M74 46c5 4 6 10 2 15-1-4-5-5-9-5 1-5 4-8 7-10z'/%3E%3Cpath d='M46 76c4 3 5 8 1 12-1-3-4-4-7-4 1-4 3-6 6-8z'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
 
 
 :root[data-vibe="nordic"]{--paper:#F3F6F8;--surface:#FFFFFF;--surface2:#E5EBF0;--ink:#1E2833;--muted:#566375;--line:#DAE1E8;--cherry:#2C5A80;--leaf:#4F7C69;--honey:#9A7A3A;--cherry-ink:#2C5A80;--leaf-ink:#47705F;--honey-ink:#7D632F;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
@@ -1694,7 +1711,8 @@ html.thx *,html.thx *::before,html.thx *::after{transition-property:transform,tr
 
 .setrow .mt{min-height:36px;display:flex;flex-direction:column;justify-content:center}.setrow .ic svg{width:20px;height:20px;fill:none;stroke:#FFFDF9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .setrow .mt{flex:1;min-width:0}.setrow .mt b{display:block;font-weight:600}.setrow .mt small{display:block;color:var(--muted);font-size:.84rem;line-height:1.35}
-.setrow .seg{display:flex;flex-wrap:nowrap}.setrow .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;text-overflow:clip}
+
+.setrow .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr)}.setrow .seg button{min-width:0;white-space:nowrap;text-overflow:clip}
 @media (max-width:399px){.setrow .seg button{padding-left:6px!important;padding-right:6px!important}}
 .vibes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (min-width:700px){.vibes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .vibe{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 8px 10px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
@@ -1744,8 +1762,8 @@ h3.sec{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;ma
 .bpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;animation:bfade .35s ease}.bpic>img.now{animation:none}
 @keyframes bfade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
 .bph{position:absolute;inset:0;display:grid;place-items:center}.has>.bph{display:none}
-.bph>svg{width:48%;height:48%;transform:rotate(-8deg);filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
-.bfl{position:absolute;right:9%;top:7%;font-size:1.35em;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+.bph>svg{width:48%;height:48%;transform:rotate(-8deg)}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
+.bfl{position:absolute;right:9%;top:7%;font-size:1.35em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .bpic.sm .bfl,.bpic.av .bfl,.bpic.hero .bfl{display:none}
 
 .bglass{position:absolute;z-index:3;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:var(--r-pill);font-family:var(--display);font-weight:800;font-size:.82rem;color:#FFF8EE;
@@ -1921,7 +1939,7 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .tshelf{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;margin:4px 0 4px;border-radius:var(--r-md);border:0;font:inherit;cursor:pointer;text-align:left;color:var(--ink);background:var(--surface2)}
   background:linear-gradient(180deg,#5A3A26,#3E2718);box-shadow:inset 0 1px 0 rgba(255,236,200,.18),0 6px 14px -8px rgba(0,0,0,.6)}
 .ts-k{flex:none;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
-.ts-row{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden;font-size:1.25rem;line-height:1}.ts-row i{font-style:normal;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.ts-row em{font-size:.82rem;font-style:normal;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ts-row{flex:1;min-width:0;display:flex;gap:4px;overflow:hidden;font-size:1.25rem;line-height:1}.ts-row i{font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.35)}.ts-row em{font-size:.82rem;font-style:normal;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tshelf>b{flex:none;font-family:var(--display);font-size:1rem}.tshelf>b small{opacity:.78;font-size:.8em}
 .cab-h{margin-top:22px}
 
@@ -3246,9 +3264,9 @@ a.setrow.setlink{text-decoration:none;color:inherit}
 .season{padding:16px}.re-card{padding:16px 16px 6px}.cday{padding:14px 16px 14px 14px}.today{padding:16px 16px 8px}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.panel,.card,.welcome,.lastbrew,.clist,.qlinks,.rgrp,.setgroup,.hubgrid,.today,.re-card,.logentry){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3.5%,transparent),transparent 72px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 14px 30px -18px rgba(0,0,0,.75)}}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 1px rgba(255,255,255,.03)}}
 :root[data-theme="dark"] :is(.panel,.card,.welcome,.lastbrew,.clist,.qlinks,.rgrp,.setgroup,.hubgrid,.today,.re-card,.logentry){
-  background-image:linear-gradient(180deg,color-mix(in srgb,var(--ink) 3.5%,transparent),transparent 72px);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent),0 14px 30px -18px rgba(0,0,0,.75)}
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent),0 0 0 1px rgba(255,255,255,.03)}
 
 
 
@@ -3456,7 +3474,12 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .tm-ic svg{stroke-width:2}
 .le-pill svg,.pp-k svg,.bc-k svg,.bc-same svg{stroke-width:2.2}
 
-.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.swatch,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+
+.swatches .swatch{min-width:0;min-height:0;max-width:44px}
+.ts-row{flex-wrap:wrap;height:1.3em;align-content:flex-start;-webkit-mask-image:none!important;mask-image:none!important}
+.rr-ln .rr-it,.rr-ln .rr-who{white-space:normal;min-width:0}.rr-ln .lv{white-space:nowrap}
+.bpic .bfl{line-height:1}
 .ib.sm{min-width:40px;min-height:40px}
 .ib.sm,.gpick-btn,.v-about,.rng-b,.tgl{position:relative}
 .ib.sm::before,.gpick-btn::before,.v-about::before,.rng-b::before,.tgl::before{content:"";position:absolute;inset:-6px}
@@ -3526,7 +3549,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="63d113848d3c"</script>
+<script>const BUILD_ID="4b4dcf19fae6"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8091,7 +8114,7 @@ function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}con
 function prebuildTabs(){const ids=['recipes','gear','variety','process','map','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
-  const idle=window.requestIdleCallback?(f,t0=performance.now())=>requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<25&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),60);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
+  const idle=window.requestIdleCallback?(f,t0=performance.now())=>requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<12&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),120);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
   // Beans comes first (it's opened most and has the most to draw). Each step waits while you're moving between tabs,
   // so building ahead never competes with the page you just opened.
   let beans=false;
@@ -8297,15 +8320,16 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
 document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true);
 // Sheet gestures on phones, where a sheet fills the screen: from the left edge, swipe right to go back (to the sheet
-// before, or closed when there's none), the sheet following your finger; at the top of a sheet, pull down to close it.
+// before, or closed when there's none), the sheet following your finger. (Pulling a sheet down to close it is gone: it
+// caught scrolls back to the top and felt unsteady; back, the left edge and ✕ close a sheet.)
 // Let go before a third of the way (and not flicked) and it springs back. Transform only, so nothing is laid out.
 {const d=$('vd');let g=null;const W=()=>innerWidth,ph=()=>innerWidth<760&&!d.classList.contains('camdlg');
   const set=(tx,ty,anim)=>{d.style.transition=anim?'transform .24s var(--ease-sheet)':'none';d.style.transform=tx||ty?'translate3d('+tx+'px,'+ty+'px,0)':''};
   d.addEventListener('touchstart',e=>{if(!d.open||!ph()||e.touches.length!==1||d.classList.contains('closing')){g=null;return}const t=e.touches[0];
     const inField=e.target.closest('input,textarea,select,[contenteditable],.scrollrow,.seg,.chips,canvas,.rng-row');
-    g={x:t.clientX,y:t.clientY,t:performance.now(),edge:t.clientX<26&&!inField,top:d.scrollTop<=0&&!inField,m:null,dx:0,dy:0}},{passive:true});
+    g={x:t.clientX,y:t.clientY,t:performance.now(),edge:t.clientX<26&&!inField,m:null,dx:0,dy:0}},{passive:true});
   d.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-    if(!g.m){if(g.edge&&dx>10&&Math.abs(dx)>Math.abs(dy)*1.2)g.m='x';else if(g.top&&dy>10&&dy>Math.abs(dx)*1.2&&d.scrollTop<=0)g.m='y';else if(Math.abs(dx)>10||Math.abs(dy)>10){g=null;return}else return}
+    if(!g.m){if(g.edge&&dx>10&&Math.abs(dx)>Math.abs(dy)*1.2)g.m='x';else if(Math.abs(dx)>10||Math.abs(dy)>10){g=null;return}else return}
     e.preventDefault();g.dx=Math.max(0,dx);g.dy=Math.max(0,dy);if(g.m==='x')set(g.dx,0);else set(0,g.dy<160?g.dy:160+(g.dy-160)*.5)},{passive:false});
   const end=()=>{if(!g||!g.m){g=null;return}const m=g.m,v=(m==='x'?g.dx:g.dy)/Math.max(1,performance.now()-g.t),far=m==='x'?g.dx>W()*.33:g.dy>140;g=null;
     if(!(far||v>.6)){set(0,0,true);return}
@@ -11283,8 +11307,15 @@ function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%G
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
 const VIBES_ALL=[["roastery","Roastery","The house look: cream and roasted brown",{"paper":"#FBF7F0","surface":"#FFFDF9","surface2":"#F3EADC","ink":"#3B2A20","cherry":"#8A5A3B","honey":"#C9964A","leaf":"#6B8E4E"},{"paper":"#1F1814","surface":"#2A211B","surface2":"#362A22","ink":"#F3EADF","cherry":"#D9A06B","honey":"#E2B866","leaf":"#A7C084"}],["oat","Oat latte","Soft, milky and calm",{"paper":"#F6F0E8","surface":"#FFFCF7","surface2":"#EDE3D6","ink":"#3A3029","cherry":"#855735","honey":"#B98A3E","leaf":"#5F7F49"},{"paper":"#2F2A26","surface":"#3C3631","surface2":"#4A433D","ink":"#F5EFE8","cherry":"#E9C29E","honey":"#EDCB91","leaf":"#BCD1A6"}],["matcha","Matcha café","Fresh greens, easy on the eyes",{"paper":"#F1F5EB","surface":"#FCFEF8","surface2":"#E1E9D4","ink":"#24301D","cherry":"#3F6E2E","honey":"#9C7A26","leaf":"#4E7A3A"},{"paper":"#0D2216","surface":"#143020","surface2":"#1C3F2B","ink":"#E6F4E3","cherry":"#9FDB82","honey":"#E3CF7C","leaf":"#9FDB82"}],["blossom","Coffee blossom","Pink like the flowers on the tree",{"paper":"#FBF3F3","surface":"#FFFBFB","surface2":"#F4E0E2","ink":"#3D2328","cherry":"#A8324F","honey":"#B47E3A","leaf":"#5E8A5A"},{"paper":"#2A0D1D","surface":"#3A1429","surface2":"#4B1D36","ink":"#FCE9F0","cherry":"#FF93B6","honey":"#F3C98A","leaf":"#B4DDA8"}],["nordic","Nordic roast","Cool, light and minimal",{"paper":"#F3F6F8","surface":"#FFFFFF","surface2":"#E5EBF0","ink":"#1E2833","cherry":"#2C5A80","honey":"#9A7A3A","leaf":"#4F7C69"},{"paper":"#0A1A2E","surface":"#11253F","surface2":"#19324F","ink":"#E5EEF8","cherry":"#8FC4F2","honey":"#E3C68D","leaf":"#93D1B8"}],["desert","Desert mocha","Sand and terracotta, Yemen at dusk",{"paper":"#F8F0E3","surface":"#FFFAF1","surface2":"#EEDEC6","ink":"#3A2618","cherry":"#9A4522","honey":"#B87E25","leaf":"#6E7F3E"},{"paper":"#2E140A","surface":"#3E1D0F","surface2":"#4F2715","ink":"#FBE9D8","cherry":"#FFA06E","honey":"#F5C77A","leaf":"#CFD593"}],["neon","Neon espresso","Late-night café, a little loud",{"paper":"#F6F2FF","surface":"#FFFFFF","surface2":"#EBE3FF","ink":"#24183A","cherry":"#6A30D6","honey":"#C2357E","leaf":"#13896A"},{"paper":"#130A33","surface":"#1E1250","surface2":"#2A1B66","ink":"#F3EEFF","cherry":"#D0A5FF","honey":"#FF8BD0","leaf":"#5FF0BE"}],["caramel","Caramel pop","Warm, sweet and sunny",{"paper":"#FFF5EA","surface":"#FFFDF8","surface2":"#FBE4CC","ink":"#3B2412","cherry":"#9C4913","honey":"#B97A15","leaf":"#5E8040"},{"paper":"#2A1A06","surface":"#3A250B","surface2":"#4A3012","ink":"#FFF0DC","cherry":"#FFB061","honey":"#FFD27A","leaf":"#C3DA93"}],["pure","Pure","Crisp white by day, true black by night",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F2F2F4","ink":"#0B0B0C","cherry":"#141416","honey":"#8A6A2C","leaf":"#2F7A45"},{"paper":"#000000","surface":"#0E0E10","surface2":"#1A1A1D","ink":"#FFFFFF","cherry":"#F4F4F5","honey":"#E3C17E","leaf":"#7FD08F"}],["black","Black coffee","White or pitch black, with a crema accent",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F4F1EE","ink":"#121212","cherry":"#7A4A2C","honey":"#9A6B1F","leaf":"#4E7A3A"},{"paper":"#000000","surface":"#0F0D0C","surface2":"#1C1916","ink":"#FFFFFF","cherry":"#E2A877","honey":"#F0C477","leaf":"#A5CC86"}],["glass","Liquid glass","Frosted glass over soft colour, light and clear",{"paper":"#EDEFF5","surface":"#F9FAFD","surface2":"#E4E8F1","ink":"#15171C","cherry":"#A8612E","honey":"#B7832A","leaf":"#2F7D52"},{"paper":"#0A0B10","surface":"#1C1E26","surface2":"#262934","ink":"#F2F3F7","cherry":"#F0B27A","honey":"#F2C46B","leaf":"#86D9A8"}]];
-const VIBES=['roastery','pure','black','nordic'].map(k=>VIBES_ALL.find(v=>v[0]===k));
-let UI=Object.assign({accent:'classic',vibe:'roastery',logo:'bean',text:'m',motion:'full',start:'dial',resume:'fresh'},load('bb-ui',{}));
+VIBES_ALL.push(["winter", "Winter", "Frost blue and snow white", {"paper": "#F2F5F9", "surface": "#FFFFFF", "surface2": "#E4EAF2", "ink": "#1A2533", "cherry": "#2F6496", "honey": "#A07A3E", "leaf": "#3F7F73"}, {"paper": "#0B1119", "surface": "#121A25", "surface2": "#1B2533", "ink": "#E6EDF6", "cherry": "#A9CBEE", "honey": "#E2C590", "leaf": "#8FD0C0"}],["spring", "Spring", "Blossom pink and fresh green", {"paper": "#FBF6F5", "surface": "#FFFFFF", "surface2": "#F3E8E8", "ink": "#2C2124", "cherry": "#B04C70", "honey": "#B98A2E", "leaf": "#4F8F4C"}, {"paper": "#150F12", "surface": "#1E161A", "surface2": "#291E24", "ink": "#F7ECEF", "cherry": "#F2A5C0", "honey": "#ECC67D", "leaf": "#A3D69A"}],["summer", "Summer", "Sunny apricot and gold", {"paper": "#FBF8EF", "surface": "#FFFFFF", "surface2": "#F3EDDB", "ink": "#2A2417", "cherry": "#C2571F", "honey": "#C99A12", "leaf": "#2F8A5E"}, {"paper": "#13100A", "surface": "#1C1810", "surface2": "#272116", "ink": "#FAF3E2", "cherry": "#FFAA72", "honey": "#F3CB5E", "leaf": "#84D6AA"}],["autumn", "Autumn", "Rust, olive and harvest gold", {"paper": "#F8F2EA", "surface": "#FFFCF7", "surface2": "#EFE3D3", "ink": "#2E2118", "cherry": "#A9481F", "honey": "#C0802A", "leaf": "#6E7F2F"}, {"paper": "#16100B", "surface": "#201812", "surface2": "#2B2119", "ink": "#F6ECE1", "cherry": "#EC9562", "honey": "#EAB866", "leaf": "#BCCB7C"}]);
+// Seasons: the look follows the time of year (northern-hemisphere seasons, as the seasonal trophies: December to
+// February is winter), or the season you pick. Its card in the picker shows the season it's in now.
+const SEASONS=['winter','spring','summer','autumn'];
+const yearSeason=(d=new Date())=>SEASONS[[0,0,1,1,1,2,2,2,3,3,3,0][d.getMonth()]];
+const liveVibe=()=>UI.vibe==='seasons'?(SEASONS.includes(UI.season)?UI.season:yearSeason()):UI.vibe;
+const vibeOf=()=>VIBES_ALL.find(v=>v[0]===liveVibe())||VIBES_ALL[0];
+const VIBES=['roastery','pure','black','nordic'].map(k=>VIBES_ALL.find(v=>v[0]===k)).concat([['seasons','Seasons','Changes with the time of year']]);
+let UI=Object.assign({accent:'classic',vibe:'roastery',season:'auto',logo:'bean',text:'m',motion:'full',start:'dial',resume:'fresh'},load('bb-ui',{}));
 // Liquid glass is gone: whoever had it keeps their vibe, without the glass.
 delete UI.glass;delete UI.glassAmt;
 if(!VIBES.some(v=>v[0]===UI.vibe))UI.vibe='roastery';
@@ -11326,16 +11357,19 @@ function lookSwap(fn){fn()}
 function themeSwap(){const d=document.documentElement;d.classList.add('thx');clearTimeout(themeSwap.t);
   // (Lifted a moment later, in a quiet moment: lifting it restyles the page again, so it waits until nothing is moving.)
   requestAnimationFrame(()=>requestAnimationFrame(()=>{themeSwap.t=setTimeout(()=>{const off=()=>{d.classList.remove('thx');if(prebuildTabs.again)prebuildTabs.again(true)};if(window.requestIdleCallback)requestIdleCallback(off,{timeout:900});else off()},420)}))}
-function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('data-accent',UI.accent);if(UI.vibe==='roastery')d.removeAttribute('data-vibe');else d.setAttribute('data-vibe',UI.vibe);d.setAttribute('data-text',UI.text);// Only reduced motion is marked: the reduced-motion rules apply to every element, and an attribute always present
+function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('data-accent',UI.accent);{const lv=liveVibe();if(lv==='roastery')d.removeAttribute('data-vibe');else d.setAttribute('data-vibe',lv)}d.setAttribute('data-text',UI.text);// Only reduced motion is marked: the reduced-motion rules apply to every element, and an attribute always present
   // on the page made the browser test each of them against every element on each restyle.
   if(UI.motion==='reduced')d.setAttribute('data-motion','reduced');else d.removeAttribute('data-motion');
   $('ab-logo').innerHTML=logoSVG(UI.logo,24);
   // In the Android app the home-screen icon follows the look: the logo in the vibe's colours, light or dark as the
   // app is now. The app swaps it when you next leave it.
   setAppIcon();
-  const pap=(VIBES.find(v=>v[0]===UI.vibe)||VIBES[0])[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon)}
+  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon)}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
-function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook({accent:accentHex()}).catch(()=>{}))}
+// The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
+function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonCheck()});setInterval(()=>{if(!document.hidden)seasonCheck()},36e5);
+function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe==='seasons'?(liveVibe()==='winter'?'nordic':'roastery'):UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook({accent:accentHex()}).catch(()=>{}))}
 // Auto theme follows the phone, so the icon follows it too.
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{themeSwap();setAppIcon()})}catch(e){}
 function saveUI(){save('bb-ui',UI);applyUI()}
@@ -11392,7 +11426,7 @@ try{if(sessionStorage.getItem('bb-movedin')){sessionStorage.removeItem('bb-moved
 // every tap made the pictures flash, the strips jump and the page lose its place.
 // "Vibe's own" shows the chosen vibe's accent in the current light or dark mode, so it is worked out again whenever
 // the settings update in place or the theme changes.
-function ownAccent(){return (VIBES.find(v=>v[0]===UI.vibe)||VIBES[0])[curTheme()==='dark'?4:3].cherry}
+function ownAccent(){return vibeOf()[curTheme()==='dark'?4:3].cherry}
 function settingsSync(){const an=$('st-accn');if(an)an.textContent=(ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1];const own=document.querySelector('#settings-in .swatch[data-accent="classic"] i');if(own)own.style.background=ownAccent();const ico0=$('st-mode')&&$('st-mode').closest('.setrow').querySelector('.sl').firstElementChild;
   if(ico0)ico0.outerHTML=ico(curTheme()==='dark'?'moon':'sun','#5B5F66');
   const pr=(sel,k,v)=>document.querySelectorAll('#settings-in '+sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]===v)));
@@ -11423,7 +11457,8 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     (!window.Capacitor&&!IOS()?'<div class="setgroup st-one">'+inl('download','#4F8A74','Get the Android app','Widgets, reminders and a timer on your lock screen','<a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a>')+'</div>':'')+
     '<h3 class="rh">Appearance</h3><div class="setgroup">'+
     row(curTheme()==='dark'?'moon':'sun','#5B5F66','Light or dark','','<div class="seg" id="st-mode"></div>')+
-    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>'<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>').join('')+'</div>')+
+    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons'){const sv=VIBES_ALL.find(v=>v[0]===(SEASONS.includes(UI.season)?UI.season:yearSeason()));L=sv[3];D=sv[4]}return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
+    (UI.vibe==='seasons'?row('leaf','var(--leaf)','Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span>','','<div class="seg" id="st-season"></div>'):'')+
     // The accent: a row of colour dots, its name beside the title.
     row('palette','var(--cherry)','Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span>','','<div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div>')+
     row('leaf','#6B8E4E','App logo','','<div class="logos">'+Object.entries(LOGOS).map(([k,[n]])=>'<button type="button" class="logopick" data-logo="'+k+'" aria-pressed="'+(UI.logo===k)+'"><span class="lg-tile">'+logoSVG(k,36)+'</span>'+n+'</button>').join('')+'</div>')+
@@ -11462,6 +11497,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     scrollBy(0,st.getBoundingClientRect().top-y0);PILLPOS.clear();movePill();document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
   $('st-rtime')&&($('st-rtime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){REMIND.t=e.target.value;save('bb-remind',REMIND);await scheduleReminders();toast('Your coffee of the day arrives at '+REMIND.t)}});
   $('st-ltime')&&($('st-ltime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){LEARN.t=e.target.value;save('bb-learn',LEARN);await scheduleFacts();toast('Your coffee fact arrives at '+LEARN.t)}});
+  if($('st-season'))seg('st-season',[['auto','Auto'],...SEASONS.map(k=>[k,k.replace(/^./,c=>c.toUpperCase())])],()=>SEASONS.includes(UI.season)?UI.season:'auto',v=>lookSwap(()=>{UI.season=v;saveUI();applyUI();renderSettings(1);if(window.renderBeanHero)try{renderBeanHero()}catch(e){}}));
   seg('st-start',[['dial','Brew'],['recipes','Recipes'],['beans','Beans'],['explore','Explore']],()=>UI.start,v=>{UI.start=v;saveUI();renderSettings(1);toast('The app will open on '+TABNAMES[v])});
 }
 // The phone's Android version (the Now Bar switch is only for Android 16 and later). Kept from the last start, so
@@ -11484,7 +11520,7 @@ $('settings-in').addEventListener('click',e=>{if(e.target.closest('#st-tips')){o
   if(e.target.closest('#st-install')){askSheet({title:'Add to your home screen',text:'On iPhone, in Safari: tap Share, then Add to Home Screen. On Android, in Chrome: tap the ⋮ menu, then Add to Home screen.',ok:'Got it',solo:true});return}
   const sw=e.target.closest('.tgl[role="switch"]');if(sw&&SET_SW[sw.id]){const on=sw.getAttribute('aria-checked')!=='true';sw.setAttribute('aria-checked',on);
     // Only the rows that grow (a time to pick, a Send button) are drawn again, once the switch has slid.
-    Promise.resolve(SET_SW[sw.id](on)).then(()=>{if(/st-(remind|learn|rep)$/.test(sw.id))setTimeout(()=>{SET_H='';renderSettings()},220)});return}const vb=e.target.closest('.vibe[data-vibe]');if(vb){const v=vb.dataset.vibe;pickNow('.vibe[data-vibe]',vb);afterPaint(()=>{lookSwap(()=>{UI.vibe=v;UI.accent='classic';saveUI();renderSettings(1)});toast((VIBES.find(x=>x[0]===UI.vibe)||[])[1]+' on')});return}const a=e.target.closest('.swatch[data-accent]');if(a){const k=a.dataset.accent;pickNow('.swatch[data-accent]',a);afterPaint(()=>lookSwap(()=>{UI.accent=k;saveUI();renderSettings(1)}));return}
+    Promise.resolve(SET_SW[sw.id](on)).then(()=>{if(/st-(remind|learn|rep)$/.test(sw.id))setTimeout(()=>{SET_H='';renderSettings()},220)});return}const vb=e.target.closest('.vibe[data-vibe]');if(vb){const v=vb.dataset.vibe;pickNow('.vibe[data-vibe]',vb);afterPaint(()=>{lookSwap(()=>{const was=UI.vibe;UI.vibe=v;UI.accent='classic';saveUI();applyUI();renderSettings(v==='seasons'||was==='seasons'?0:1);try{renderBeanHero()}catch(e){}});toast((VIBES.find(x=>x[0]===UI.vibe)||[])[1]+' on')});return}const a=e.target.closest('.swatch[data-accent]');if(a){const k=a.dataset.accent;pickNow('.swatch[data-accent]',a);afterPaint(()=>lookSwap(()=>{UI.accent=k;saveUI();renderSettings(1)}));return}
   const l=e.target.closest('.logopick[data-logo]');if(l){UI.logo=l.dataset.logo;saveUI();renderSettings(1);return}
   if(e.target.closest('#st-repsend')){sendReport();return}
   if(e.target.closest('#st-export')){exportData();return}if(e.target.closest('#st-import')){$('st-file').click();return}});
@@ -12711,7 +12747,9 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow');
 function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');const big=el.classList.contains('hero');
-  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else i.onload=()=>{el.classList.add('has');el.prepend(i)}};
+  // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
+  // decodes it while drawing a frame of a scroll.
+  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
   // decoding a camera-sized photo doesn't stall the slide.
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
@@ -12852,7 +12890,8 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
     '<div class="clist rov">'+roSorted(all).map(row).join('')+extra.map(xrow).join('')+'</div>';
   hydrateImgs(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
-const seasonTag=()=>{const m=new Date().getMonth();return ['❄️ Winter','❄️ Winter','🌸 Spring','🌸 Spring','🌸 Spring','☀️ Summer','☀️ Summer','☀️ Summer','🍂 Autumn','🍂 Autumn','🍂 Autumn','❄️ Winter'][m]+' · '};
+// With the Seasons look, the season it shows (one you picked included).
+const seasonTag=()=>{const k=UI.vibe==='seasons'?liveVibe():yearSeason();return {winter:'❄️ Winter',spring:'🌸 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn'}[k]+' · '};
 function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated=BEANS.filter(b=>b.rating),avg=rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0,
     roasters=new Set(BEANS.map(b=>b.roaster.toLowerCase()).filter(Boolean)).size,origins=new Set(BEANS.map(realO).filter(Boolean)).size,
     last=[...BEANS].sort((a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts).slice(0,3);
@@ -13861,7 +13900,7 @@ let CARD_STYLE=(v=>({mode:v&&v.mode==='light'?'light':'dark',col:v&&typeof v.col
 const saveCardStyle=()=>save('bb-cardstyle',CARD_STYLE);
 // The colour options: the origin's own, then the app's coffee colours (Settings > Colour).
 // The vibe's own option is named after your vibe ("Pure"), so it's clear it follows the app's look.
-const cardCols=()=>[['origin','Origin'],...ACCENTS.map(([k,n])=>[k,k==='classic'?((VIBES.find(v=>v[0]===UI.vibe)||VIBES[0])[1]):n])];
+const cardCols=()=>[['origin','Origin'],...ACCENTS.map(([k,n])=>[k,k==='classic'?vibeOf()[1]:n])];
 // Colours by hue, saturation and lightness: a palette keeps one hue clean from the deepest tone to the brightest,
 // instead of mixing towards black or cream (which turned every colour muddy brown or beige).
 const hslOf=h=>{const [r,g,b]=rgbOf(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return[0,0,l];
@@ -13875,7 +13914,7 @@ function palFrom(base,light){const [h,s0]=hslOf(base),s=clamp(s0,.3,.65);
     :{bg:[hsl(h,s*.62,.145),hsl(h,s*.55,.088),hsl(h,s*.5,.05)],glow:hsl(h,.72,.56),acc:hsl(h,.78,.73),acc2:hsl(h+30,.62,.64)}}
 // "Vibe's own": the app's own look, light or dark as the card is: its paper and surfaces as the ground and its colours
 // as the accents. A vibe whose main colour has no hue (Pure's black and white) takes its gold as the accent.
-function vibePal(light){const v=VIBES.find(x=>x[0]===UI.vibe)||VIBES[0],P=v[light?3:4],grey=c=>hslOf(c)[1]<.12;
+function vibePal(light){const v=vibeOf(),P=v[light?3:4],grey=c=>hslOf(c)[1]<.12;
   const acc=grey(P.cherry)?P.honey:P.cherry,acc2=acc===P.honey?P.leaf:P.honey;
   return light?{bg:[mixHex(P.surface2,P.paper,.35),mixHex(P.surface2,P.paper,.7),P.paper],glow:acc,acc:acc,acc2}
     :{bg:[mixHex(P.surface2,P.paper,.35),mixHex(P.surface,P.paper,.6),mixHex(P.paper,'#000000',.45)],glow:acc,acc,acc2}}
@@ -15032,6 +15071,10 @@ new MutationObserver(ms=>{SEG_NOW=[];try{for(const m of ms){const t=m.type==='at
   if(m.type==='childList')m.addedNodes.forEach(n=>n.nodeType===1&&uiScan(n));else if(m.removedNodes)for(const n of m.removedNodes)if(n._ro&&SEG_RO)SEG_RO.unobserve(n)}}finally{const l=SEG_NOW;SEG_NOW=null;segBatch(l)}})
   .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
 uiScan(document.body);
+// When the app's font arrives (after the first draw, on a slow connection), the words change width: every highlight
+// on the page shown is placed again at its option, so none is left where the old font put it.
+if(document.fonts){const again=()=>{const sec=document.querySelector('main section.on');const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind'));if(all.length)segBatch(all,true);if(sec)sec.querySelectorAll(SEG_SEL).forEach(x=>{x._stale=1})};
+  if(document.fonts.ready)document.fonts.ready.then(again,()=>{});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',again)}
 // A change of look (light/dark, following the phone, a vibe or an accent): every highlight takes its colours again
 // (they're copied from the picked option, so they'd otherwise stay in the old look), and so does the cup-fit badge.
 {const reTheme=()=>{document.querySelectorAll('.seg').forEach(s=>segQueue(s));try{if($('settings-in'))settingsSync()}catch(e){}try{if($('g-fit'))renderFit()}catch(e){}};

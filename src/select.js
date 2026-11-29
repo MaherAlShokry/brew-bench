@@ -213,6 +213,10 @@ new MutationObserver(ms=>{SEG_NOW=[];try{for(const m of ms){const t=m.type==='at
   if(m.type==='childList')m.addedNodes.forEach(n=>n.nodeType===1&&uiScan(n));else if(m.removedNodes)for(const n of m.removedNodes)if(n._ro&&SEG_RO)SEG_RO.unobserve(n)}}finally{const l=SEG_NOW;SEG_NOW=null;segBatch(l)}})
   .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
 uiScan(document.body);
+// When the app's font arrives (after the first draw, on a slow connection), the words change width: every highlight
+// on the page shown is placed again at its option, so none is left where the old font put it.
+if(document.fonts){const again=()=>{const sec=document.querySelector('main section.on');const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind'));if(all.length)segBatch(all,true);if(sec)sec.querySelectorAll(SEG_SEL).forEach(x=>{x._stale=1})};
+  if(document.fonts.ready)document.fonts.ready.then(again,()=>{});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',again)}
 // A change of look (light/dark, following the phone, a vibe or an accent): every highlight takes its colours again
 // (they're copied from the picked option, so they'd otherwise stay in the old look), and so does the cup-fit badge.
 {const reTheme=()=>{document.querySelectorAll('.seg').forEach(s=>segQueue(s));try{if($('settings-in'))settingsSync()}catch(e){}try{if($('g-fit'))renderFit()}catch(e){}};
