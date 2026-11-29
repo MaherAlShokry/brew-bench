@@ -3219,8 +3219,11 @@ let LOGL_STALE=true;
 // A coffee's stack opens as a step of its own: back (the gesture, the button or the browser's) returns to the stacks,
 // scrolled to where you were, instead of leaving the Brew log.
 let LST_AT=null;
+// Where the list starts is read before it's redrawn (the layout is still clean then, so reading it is free; after the
+// redraw it made the browser lay the whole page out inside the tap).
 function lstOpen(name){LST_AT={y:scrollY,name};try{history.pushState({lst:1},'',location.hash||'#log')}catch(e){}
-  LF.coffee=[name];saveLF();renderLogList();const L=$('l-list');if(L){const top=L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12;if(scrollY>top)scrollTo(0,Math.max(0,top))}}
+  const L=$('l-list'),top=L?L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12:0;
+  LF.coffee=[name];saveLF();renderLogList();if(L&&scrollY>top)scrollTo(0,Math.max(0,top))}
 function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();
   const LL=$('l-list'),stk=LL&&LL.querySelector(':scope>.l-stk.parked'),pk=LST_PARK;LST_PARK=null;
   if(stk&&pk&&pk.gen===LLGEN&&NAV_AT<=pk.t){const d=LL.querySelector(':scope>.l-drl');if(d)d.remove();stk.classList.remove('parked');LLN=+stk.dataset.n||0;renderLogFilter()}
@@ -3281,12 +3284,14 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   {const b=$('lst-back');if(b)b.onclick=lstLeave}
   const c=$('lf-clear');if(c)c.onclick=()=>{LF.q='';const qi=$('lf-q');if(qi)qi.value='';LF.min=0;LF.period='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];saveLF();renderLogList()};
   const tr=$('l-track');
-  const fill=k=>{if(!tr)return;for(let j=Math.max(0,k-2);j<=Math.min(rows.length-1,k+3);j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
+  const fill=(k,near)=>{if(!tr)return;for(let j=Math.max(0,k-(near?0:2));j<=Math.min(rows.length-1,k+(near?1:3));j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
     sl.innerHTML='<h3 class="le-day vh">'+esc(grp(l))+'</h3>'+logEntryHTML(l,i);if(typeof hydrateImgs==='function')hydrateImgs(sl)}};
   const slideAt=()=>tr&&tr.firstElementChild?Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12)):0;
   const dn=$('l-dayn'),day=k=>{if(dn&&rows[k]){const t=grp(rows[k][0]);if(dn.textContent!==t)dn.textContent=t}};
   // A fresh slider starts at its first slide: no need to measure it (that would lay the page out an extra time).
-  if(tr&&keepX)tr.scrollLeft=keepX;const k0=keepX?clamp(slideAt(),0,rows.length-1):0;fill(k0);day(k0);
+  if(tr&&keepX)tr.scrollLeft=keepX;const k0=keepX?clamp(slideAt(),0,rows.length-1):0;fill(k0,1);day(k0);
+  // In the tap only the brew on screen and the next are built; the ones either side follow when the phone is idle.
+  if(tr&&rows.length>2)(window.requestIdleCallback||(f=>setTimeout(f,120)))(()=>{if(tr.isConnected)fill(slideAt())},{timeout:600});
   if(tr&&rows.length>1){const pos=$('l-pos'),[pv,nx]=$('l-list').querySelectorAll('[data-lgo]');let raf=0;
     const at=slideAt;
     tr.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const k=clamp(at(),0,rows.length-1);fill(k);day(k);pos.textContent=(k+1)+' of '+rows.length;pv.disabled=k===0;nx.disabled=k===rows.length-1})};
