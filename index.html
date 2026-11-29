@@ -3594,7 +3594,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="97552d59f16b"</script>
+<script>const BUILD_ID="a6e6c394e4a2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -4755,7 +4755,8 @@ const TERROIR={
  madagascar:{acid:-0.8,body:0.7,sweet:-0.1,clarity:-0.5},kona:{acid:-0.3,body:0.1,sweet:0.2,clarity:0.4},reunion:{acid:0.1,body:-0.2,sweet:0.3,clarity:0.5}};
 
 /* ================= BREWERS ================= */
-const RF_={ref:15.5,min:13,max:18,step:0.5,def:15,k:0.15}, TF_={min:85,max:100,def:93}, BF_={min:20,max:180,def:45,label:'Bloom'};
+// Ratios move in tenths (1:15.6), over a range a little wider than the usual (not to the extremes).
+const RF_={ref:15.5,min:12,max:20,step:0.1,def:15,k:0.15}, TF_={min:85,max:100,def:93}, BF_={min:20,max:180,def:45,label:'Bloom'};
 function br(o){return Object.assign({model:true,ratio:RF_,temp:TF_,bloom:BF_},o)}
 const BREWERS={
  v60:br({name:'Hario V60',type:'Cone dripper',body:0,clarity:0.8,base:{zp6:56,kultra:72},
@@ -4796,17 +4797,17 @@ const BREWERS={
   desc:'The Switch used as a pure immersion brewer: valve closed for the whole steep.',how:'Like a French press with a paper filter.',best:'Big body with a clean finish.'}),
  clever:br({name:'Clever Dripper',type:'Valve and hybrid',body:1.5,clarity:-0.6,base:{zp6:62,kultra:80},
   desc:'An immersion dripper whose valve opens when you set it on a cup or server.',how:'Steep, then place it on the cup to drain. Adding water before coffee reduces clogging.',best:'Easy, sweet, full-bodied cups.'}),
- aeropress:br({name:'AeroPress',type:'Immersion and pressure',body:1.2,clarity:0.2,base:{zp6:44,kultra:62},ratio:{ref:15,min:5,max:18,step:0.5,def:15,k:0.15},temp:{min:75,max:100,def:90},
+ aeropress:br({name:'AeroPress',type:'Immersion and pressure',body:1.2,clarity:0.2,base:{zp6:44,kultra:62},ratio:{ref:15,min:5,max:18,step:0.1,def:15,k:0.15},temp:{min:75,max:100,def:90},
   desc:'A plunger brewer invented by Alan Adler in 2005. Brew upright or inverted, with paper or metal filters.',how:'Immersion plus gentle pressure. Endlessly adjustable: fine or coarse, hot or cool, concentrate or full-strength.',best:'Travel, experimentation, clean yet rich cups.'}),
- frenchpress:br({name:'French press',type:'Immersion and pressure',body:2.2,clarity:-1.6,base:{zp6:78,kultra:102},ratio:{ref:16,min:12,max:18,step:0.5,def:16,k:0.15},
+ frenchpress:br({name:'French press',type:'Immersion and pressure',body:2.2,clarity:-1.6,base:{zp6:78,kultra:102},ratio:{ref:16,min:11,max:19,step:0.1,def:16,k:0.15},
   desc:'A carafe with a metal mesh plunger. Full immersion, no paper.',how:'Oils and fine particles pass through, giving a heavy, textured cup. Grind coarse and pour gently to keep silt down.',best:'Body and richness; darker roasts and naturals.'}),
  siphon:br({name:'Siphon',type:'Immersion and pressure',body:0.8,clarity:0.6,base:{zp6:50,kultra:66},
   desc:'Two glass chambers: vapour pressure pushes water up to the coffee, then a vacuum pulls the brew down through a cloth or paper filter. The design dates back to the 1830s.',how:'Stable, hot immersion followed by a fast filtration.',best:'Clean, aromatic, theatrical brews.'}),
- espresso:br({name:'Espresso machine',type:'Espresso and stovetop',body:3,clarity:-0.4,base:{zp6:null,kultra:36},ratio:{ref:2,min:1,max:4,step:0.25,def:2,k:0.5},temp:{min:86,max:96,def:93},bloom:{min:0,max:15,def:5,label:'Pre-infusion'},
+ espresso:br({name:'Espresso machine',type:'Espresso and stovetop',body:3,clarity:-0.4,base:{zp6:null,kultra:36},ratio:{ref:2,min:1,max:4,step:0.1,def:2,k:0.5},temp:{min:86,max:96,def:93},bloom:{min:0,max:15,def:5,label:'Pre-infusion'},
   desc:'About 9 bars of pressure push hot water through a fine, packed bed in 20 to 35 seconds.',how:'Very fine grind and a short brew ratio. Needs an espresso-capable grinder: the ZP6 Special and other filter-only grinders cannot go fine enough.',best:'Concentrated, syrupy shots and milk drinks.'}),
  moka:br({name:'Moka pot',type:'Espresso and stovetop',model:false,body:2.2,clarity:-0.8,base:{zp6:32,kultra:46},
   desc:'The stovetop brewer introduced by Bialetti in 1933. Steam pressure from the bottom chamber pushes water up through the coffee.',how:'Fine-ish grind, no tamping. Heat control matters more than anything else.',best:'Strong, rich coffee without a machine.'}),
- phin:br({name:'Vietnamese phin',type:'Espresso and stovetop',body:1.8,clarity:-0.4,base:{zp6:36,kultra:52},ratio:{ref:7,min:4,max:12,step:0.5,def:7,k:0.2},temp:{min:90,max:100,def:96},
+ phin:br({name:'Vietnamese phin',type:'Espresso and stovetop',body:1.8,clarity:-0.4,base:{zp6:36,kultra:52},ratio:{ref:7,min:4,max:12,step:0.1,def:7,k:0.2},temp:{min:90,max:100,def:96},
   desc:'A small metal filter with a press plate that sits on the cup.',how:'A slow gravity drip through a fine, lightly pressed bed. Traditionally used with Robusta and sweetened condensed milk.',best:'Strong, sweet iced coffee (cà phê sữa đá).'}),
  cezve:br({name:'Cezve',type:'Boiled',model:false,body:2.6,clarity:-2,base:{zp6:null,kultra:10},
   desc:'A small long-handled pot. The coffee is powder-fine and served unfiltered.',how:'Heat cold water, coffee and optional sugar slowly until the foam rises; never boil hard. Needs a powder grind at the very finest end of an espresso-capable grinder; filter grinders such as the ZP6 Special cannot reach it.',best:'Thick, intense, foamy coffee. Turkish coffee culture is on UNESCO\u2019s intangible heritage list.'}),

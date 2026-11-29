@@ -8,6 +8,7 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>{showTab('dial');loadRecipe(RECIPES.findIndex(r=>r.name==='Rao-style V60'));render()});await p.waitForTimeout(400);
 const st=()=>p.evaluate(()=>({dose:S.dose,ratio:S.ratio,water:+$('i-water').value,slider:+$('i-ratio').value}));
 const fill=async(id,v)=>{await p.fill('#'+id,String(v));await p.press('#'+id,'Enter');await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(150)};
+{const r=await p.evaluate(()=>{const i=$('i-ratio');return [+i.min,+i.max,+i.step]});ok('ratio moves in tenths over 1:12 to 1:20 (a V60)',r[0]===12&&r[1]===20&&r[2]===0.1,r)}
 let s=await st();ok('water shows coffee × ratio',Math.abs(s.water-s.dose*s.ratio)<1,s);
 await fill('i-water',400);s=await st();ok('setting water moves the coffee to fit the ratio',Math.abs(s.dose*s.ratio-400)<s.ratio,s);ok('water stays as typed',s.water===400,s);
 await p.evaluate(()=>{const r=$('i-ratio');r.value=+r.min+1;r.dispatchEvent(new Event('input'))});await p.waitForTimeout(200);s=await st();ok('ratio slider with water set: water stays',Math.abs(s.water-400)<=1,s);
