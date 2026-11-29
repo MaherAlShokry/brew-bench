@@ -1505,7 +1505,11 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 /* Dial-in with a recipe: dose, target cup and the adapted steps. */
 .recbox{margin:-4px 0 18px;padding:12px 14px 10px;border-radius:16px;background:color-mix(in srgb,var(--cherry) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--cherry) 25%,var(--line))}
-.dose-row{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end}.dose-row .lbl{margin-bottom:4px}
+.dose-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+/* Coffee and water: set either and the other follows the ratio (see setDose / setWater). */
+.dose-row .stepper{width:auto;flex:1 1 auto}
+
+.dose-row .lbl{margin-bottom:4px}
 .dose-w{display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;background:var(--surface2);font:700 1rem var(--display);font-variant-numeric:tabular-nums}
 .kit{display:grid;gap:14px;margin-bottom:14px}.kit-row+.kit-row{border-top:1px solid var(--line);padding-top:14px}
 .kit-h{display:flex;align-items:center;gap:10px}.kit-h>div{flex:1;min-width:0}.kit-h small{display:block;color:var(--muted);font-size:.8rem}
@@ -1606,7 +1610,7 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .vb-4 i::after{right:auto;left:50%;margin-left:-5px;width:10px;height:10px;bottom:8px;background:var(--h)}
 
 /* New crop arriving (Beans): the origins whose fresh coffee is reaching roasters now, as a row of chips to swipe. */
-.fcrop{margin:16px 0 4px;padding:14px 0 14px;border-radius:var(--card-r);border:var(--card-b);background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 12%,var(--surface)),var(--surface))}
+.fcrop{contain:layout paint style;margin:16px 0 4px;padding:14px 0 14px;border-radius:var(--card-r);border:var(--card-b);background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 12%,var(--surface)),var(--surface))}
 .fc-h{display:flex;align-items:center;gap:12px;padding:0 16px 12px}.fc-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--leaf) 18%,var(--surface));font-size:1.05rem}
 .fc-tx{display:flex;flex-direction:column;min-width:0}.fc-tx b{font:700 var(--fs-md)/1.25 var(--display)}.fc-tx small{font-size:var(--fs-xs);color:var(--muted);line-height:1.35;margin-top:2px}
 .fc-row{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 2px;scrollbar-width:none;scroll-padding-inline:16px}.fc-row::-webkit-scrollbar{display:none}
@@ -3590,6 +3594,8 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .stepper input,.stepper output{height:100%;min-height:0;padding:0;line-height:36px}
 .stepper input:has(+span){text-align:right;padding-right:3px}
 .stepper input+span{flex:1;min-width:0;text-align:left;margin:0;line-height:36px}
+/* Coffee and water boxes are half a phone wide: room for "22.5" and "1000" before the g. */
+.dose-row .stepper input{min-width:calc(4ch + 6px)}.dose-row .stepper{padding:4px 3px;gap:0}.dose-row .stepper button{width:33px}.dose-row .stepper{min-width:0}
 /* The readout beside the coffee stepper (the water) is the same pill, so the two sit level, labels and all. */
 .dose-row{align-items:start}
 .dose-w{height:44px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -3916,7 +3922,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <details class="dstep" data-step="recipe" open><summary><span class="dn">3</span><span class="dst"><b>Recipe and cup</b><small id="ds-recipe"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">      <div class="field"><label for="i-rec">Recipe <span class="hint" id="v-rec"></span></label><select id="i-rec"></select></div>
       <div class="recbox" id="d-recbox" hidden>
         <div class="dose-row"><div><div class="lbl">Coffee</div><div class="stepper"><button type="button" id="d-dminus" aria-label="Less coffee">−</button><input id="i-dose" type="number" inputmode="decimal" min="3" max="120" step="0.5" aria-label="Coffee in grams"><span>g</span><button type="button" id="d-dplus" aria-label="More coffee">+</button></div></div>
-          <div><div class="lbl">Water</div><b class="dose-w" id="v-water"></b></div></div>
+          <div><div class="lbl">Water</div><div class="stepper"><button type="button" id="d-wminus" aria-label="Less water">−</button><input id="i-water" type="number" inputmode="numeric" min="30" max="2000" step="5" aria-label="Water in grams"><span>g</span><button type="button" id="d-wplus" aria-label="More water">+</button></div></div></div>
         <div class="lbl" style="margin-top:12px">Target cup <span class="hint">the recipe adapts to it</span></div><div class="seg filters goalseg" id="g-goal"></div><p class="hint gdesc" id="g-gdesc"></p><div class="amtrow" id="g-amtrow"><span class="lbl">How much</span><div class="seg" id="g-amt"></div></div><div class="fit" id="g-fit" hidden aria-live="polite"></div>
         <p class="hint tuneline" id="d-tuned"></p>
       </div>
