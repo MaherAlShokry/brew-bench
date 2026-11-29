@@ -1724,7 +1724,10 @@ html.thx *,html.thx *::before,html.thx *::after{transition-property:transform,tr
 /* A short row (just a title) keeps its icon level with it; a long description doesn't pull the icon down the middle. */
 .setrow .mt{min-height:36px;display:flex;flex-direction:column;justify-content:center}.setrow .ic svg{width:20px;height:20px;fill:none;stroke:#FFFDF9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .setrow .mt{flex:1;min-width:0}.setrow .mt b{display:block;font-weight:600}.setrow .mt small{display:block;color:var(--muted);font-size:.84rem;line-height:1.35}
-.setrow .seg{display:flex;flex-wrap:nowrap}.setrow .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;text-overflow:clip}
+/* Settings' strips give every option the same width, unless its words need more (a narrow phone, large text): sized
+   to their words, the options moved about when the app's font arrived after the first draw, and the strips didn't
+   line up with each other. */
+.setrow .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr)}.setrow .seg button{min-width:0;white-space:nowrap;text-overflow:clip}
 @media (max-width:399px){.setrow .seg button{padding-left:6px!important;padding-right:6px!important}}
 .vibes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media (min-width:700px){.vibes{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .vibe{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:8px 8px 10px;border-radius:18px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .15s,box-shadow .15s}
@@ -3564,7 +3567,17 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .tm-ic svg{stroke-width:2}
 .le-pill svg,.pp-k svg,.bc-k svg,.bc-same svg{stroke-width:2.2}
 /* 44 px to tap. Small round buttons grow; ones that must stay small take a wider invisible edge. */
-.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.swatch,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+.favbtn,.rr-play,.rr-side .favbtn,.rsortw,.le-arr,.sh-mini.ic{min-width:44px;min-height:44px}
+/* Nothing cut off or overlapping (a clip check runs over every page):
+   - the accent swatches share their row, each the size of its cell (the 44 px minimum made a row of eight or nine
+     wider than the card, so they ran into each other and past its edge);
+   - the trophy shelf shows only the trophies that fit whole (the rest wrap onto a hidden line, none cut in half);
+   - a recipe's credit wraps onto the next line instead of running out of its row;
+   - a flag on a small photo is no taller than the flag. */
+.swatches .swatch{min-width:0;min-height:0;max-width:44px}
+.ts-row{flex-wrap:wrap;height:1.3em;align-content:flex-start;-webkit-mask-image:none!important;mask-image:none!important}
+.rr-ln .rr-it,.rr-ln .rr-who{white-space:normal;min-width:0}.rr-ln .lv{white-space:nowrap}
+.bpic .bfl{line-height:1}
 .ib.sm{min-width:40px;min-height:40px}
 .ib.sm,.gpick-btn,.v-about,.rng-b,.tgl{position:relative}
 .ib.sm::before,.gpick-btn::before,.v-about::before,.rng-b::before,.tgl::before{content:"";position:absolute;inset:-6px}
