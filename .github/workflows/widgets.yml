@@ -89,6 +89,10 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
+          # More memory than the profile's default: Android 12's WebView ran out of tile memory and crashed natively on
+          # the app's main thread now and then, mid-test.
+          ram-size: 4096M
+          cores: 4
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |

@@ -208,6 +208,7 @@ brew-bench/
 │   ├── beans.js                The bean cabinet, diary, passport, trophies and yearly top 5
 │   ├── brewcard.js             The shareable brew card image
 │   ├── profile.js              Your profile, and signing in with email or Google
+│   ├── smart.js                Smarter brews: your best brew of a coffee, one change at a time, what changed
 │   ├── sync.js                 Syncing everything you save with your account
 │   └── data/
 │       ├── origins-varieties-history.js   Origins, varieties, family tree, timeline

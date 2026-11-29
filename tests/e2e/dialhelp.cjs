@@ -11,9 +11,10 @@ await brew();
 const base=await p.evaluate(()=>({g:TM.p.grinder,v:TM.p.set[TM.p.grinder],t:TM.p.temp}));
 await p.click('[data-tt="sour"]');await p.waitForTimeout(200);
 const sour=await p.evaluate(()=>({msg:!!document.querySelector('.tm-tres,#tm-tkeep,#tm-keep'),rec:TM.tasteRec}));
-ok('sour sets a finer grind on your grinder and hotter water, with no message',!sour.msg&&sour.rec.temp===Math.min(99,base.t+2)&&sour.rec.set<base.v,{sour,base});
+// One change at a time: the grind first (the water comes next if the next cup is still sour).
+ok('sour sets a finer grind on your grinder, the water kept, with no message',!sour.msg&&sour.rec.temp===base.t&&sour.rec.set<base.v&&sour.rec.ch==='grind',{sour,base});
 await p.click('[data-tt="bitter"]');await p.waitForTimeout(200);
-const bit=await p.evaluate(()=>({rec:TM.tasteRec}));ok('bitter sets coarser and cooler',bit.rec.set>base.v&&bit.rec.temp===Math.max(85,base.t-2),bit);
+const bit=await p.evaluate(()=>({rec:TM.tasteRec}));ok('bitter sets coarser, the water kept',bit.rec.set>base.v&&bit.rec.temp===base.t&&bit.rec.ch==='grind',bit);
 // With a drawdown answer, the grind follows the drawdown (30 s late: coarser, more than the taste alone would).
 const hasDraw=await p.evaluate(()=>!!document.querySelector('.tm-dseg'));
 if(hasDraw){await p.click('[data-dd="30"]');await p.waitForTimeout(200);const dr=await p.evaluate(()=>TM.tasteRec);ok('the drawdown sets the grind when given',Math.abs(dr.set-base.v)>=Math.abs(bit.rec.set-base.v),{dr,bit:bit.rec,base})}
