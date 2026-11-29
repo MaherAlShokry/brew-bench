@@ -648,8 +648,8 @@ let TGOT=load('bb-trophies',null);
 function checkTrophies(){const st=cabStats(),first=!TGOT||typeof TGOT!=='object';if(first)TGOT={};const news=[];
   for(const [id,n,,ic,f] of TROPHIES){const [h,need]=f(st);if(h>=need&&!TGOT[id]){TGOT[id]=todayISO();news.push(ic+' '+n)}}
   const sn=[];for(const t of seasonNow())if(t.h>=t.need&&!TGOT[t.key]){TGOT[t.key]=todayISO();news.push(t.ic+' '+t.n);sn.push(t)}
-  // A seasonal trophy gets its own moment: the season's things fall across the screen around its name (seasons.js).
-  if(!first&&sn.length&&typeof seasonCelebrate==='function')setTimeout(()=>seasonCelebrate(sn[0]),700);
+  // A seasonal trophy gets its own moment with the Seasons look: the season's things fall past its name (seasons.js).
+  if(!first&&sn.length&&UI.vibe==='seasons'&&typeof seasonCelebrate==='function')setTimeout(()=>seasonCelebrate(sn[0]),700);
   save('bb-trophies',TGOT);if(!first&&news.length)setTimeout(()=>(okBuzz([12,50,12,50,22]),toast((news.length>1?'Trophies unlocked: ':'Trophy unlocked: ')+(news.length>3?news.slice(0,3).join(', ')+' and '+(news.length-3)+' more':news.join(', ')))),600)}
 
 /* ---------- From your cabinet: one coffee a day ---------- */
@@ -1123,9 +1123,9 @@ function freshCropHTML(){if(typeof seasonList!=='function')return '';const mo=ne
   const have=new Map();for(const b of BEANS){const o=realO(b);if(o)have.set(o,(have.get(o)||0)+1)}
   const order=ks.slice().sort((a,b)=>(have.get(b)||0)-(have.get(a)||0)||ALLO()[a].name.localeCompare(ALLO()[b].name)).slice(0,10);
   const mine=ks.filter(k=>have.get(k)).length;
-  return '<section class="fcrop" aria-label="New crop arriving"><div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><span class="fc-tx"><b>New crop arriving</b><small>'+
+  return '<div class="fcrop" role="region" aria-label="New crop arriving"><div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><span class="fc-tx"><b>New crop arriving</b><small>'+
     esc(mine?'Fresh from '+ks.length+' origins this month, '+mine+' in your gallery':'Fresh from '+ks.length+' origins this month: look for them at your roaster')+'</small></span></div>'+
-    '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in your gallery">'+n+'</span>':'')+'</button>'}).join('')+'</div></section>'}
+    '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in your gallery">'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
 // The trophies you've earned, along the top of the cabinet.
 // This season's challenges: what's running, how far along you are and how long is left.
 function seasonCardHTML(full){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
