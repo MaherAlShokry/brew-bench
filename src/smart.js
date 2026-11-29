@@ -98,10 +98,70 @@ function whatChanged(l){const p=prevOfSame(l);if(!p)return null;const a=smStars(
   if(!d.length)return null;return{up:a>b,from:b,to:a,d}}
 // The line on a brew's card: rated better or worse than the last cup of it, and what was different.
 function chgLine(l){const c=whatChanged(l);if(!c)return'';const n=Math.abs(c.to-c.from);
-  return'<p class="le-chg '+(c.up?'up':'down')+'"><b>'+(c.up?'▲ ':'▼ ')+n+' bean'+(n>1?'s':'')+' '+(c.up?'better':'lower')+' than last time</b> '+esc(c.d.join(' · '))+'</p>'}
+  return'<p class="le-chg '+(c.up?'up':'down')+'"><b>'+(c.up?'▲ ':'▼ ')+n+' bean'+(n>1?'s':'')+' '+(c.up?'better':'lower')+' than last time</b> '+c.d.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · ')+'</p>'}
 // The best brew in an opened stack.
 let LBEST=null;
 const TROPHY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6"/></svg>';
 function bestBrewCard(l,k){const s=smSnap(l),st=clamp(Math.round(+l.stars||0),0,5);
   const set=s?[s.g&&s.c!=null?gLabel(s.g,s.c):'',s.t?s.t+'°C':'',s.ra?'1:'+(+s.ra.toFixed(1)):s.dose&&s.water?'1:'+(+(s.water/s.dose).toFixed(1)):'',s.secs?mmss(s.secs):''].filter(Boolean):[];
-  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+esc(set.join(' · ')||(s&&s.rec)||'Open it')+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
+  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+(set.length?set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · '):esc((s&&s.rec)||'Open it'))+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
+
+/* ---------- Your best, in a recipe's timer ----------
+   A recipe's timer opened from its page, with a coffee picked on the Brew page that you've brewed well on this brewer:
+   it offers your settings for it ("Use your best for Guji: ZP6 5.0 · 92°C · 1:16"), one tap to brew with them: your best
+   brew (also when it was the last one), or the change suggested after the last cup. */
+function tmBestOffer(r,p){TM_BEST=null;if(p||!S.bean||!S.bean.id||!window.BEANS_OK)return'';const y=smartStart(S.bean.id,r.b);
+  if(!y||!y.g||!GRINDERS[y.g]||!MYG.includes(y.g)||y.set==null||!canGrind(y.g,r.b)||y.src==='last'&&!(y.stars>=4))return'';TM_BEST=y;
+  const set=[gLabel(y.g,y.set),y.temp?y.temp+'°C':'',y.ra?'1:'+(+(+y.ra).toFixed(1)):''].filter(Boolean);
+  return'<button type="button" class="tm-usebest" id="tm-usebest"><span class="tub-ic">'+TROPHY_SVG+'</span><span><small>'+(y.src==='next'?'Next time for ':'Your best for ')+esc(S.bean.name||'this coffee')+'</small><b>'+set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · ')+'</b></span><em>Use</em></button>'}
+let TM_BEST=null;
+
+/* ---------- How a coffee's brews went ----------
+   In an opened stack, under your best brew: the rating, the grind and the water's temperature brew by brew (oldest on
+   the left), each on its own scale, so you can see what moved the score. Shown with three brews or more. */
+function dialHistory(ls){const pts=ls.filter(l=>l&&l.snap).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0)).slice(-12).map(l=>({l,s:smSnap(l),st:smStars(l)})).filter(x=>x.s);
+  if(pts.length<3)return'';
+  // The grinder most of them used (another grinder's numbers don't line up with it).
+  const gc={};pts.forEach(x=>{if(x.s.g&&x.s.c!=null)gc[x.s.g]=(gc[x.s.g]||0)+1});const g=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0];
+  const W=300,H=96,L=8,R=8,T=10,B=12,n=pts.length,X=i=>(L+i/(n-1)*(W-L-R)).toFixed(1);
+  const line=(vals,cls)=>{const v=vals.filter(x=>x!=null);if(v.length<2)return'';const lo=Math.min(...v),hi=Math.max(...v),span=hi-lo||1;
+    let d='';vals.forEach((x,i)=>{if(x==null)return;const y=(T+(hi===lo?.5:1-(x-lo)/span)*(H-T-B)).toFixed(1);d+=(d?'L':'M')+X(i)+' '+y});return'<path class="dh-'+cls+'" d="'+d+'"/>'};
+  const rate=pts.map(x=>x.st||null),grind=pts.map(x=>x.s.g===g?x.s.c:null),temp=pts.map(x=>x.s.t);
+  const rng=a=>{const v=a.filter(x=>x!=null);if(!v.length)return null;return[Math.min(...v),Math.max(...v)]},gr=rng(grind),tr=rng(temp);
+  const dots=rate.map((v,i)=>v?'<circle cx="'+X(i)+'" cy="'+(T+(1-(v-1)/4)*(H-T-B)).toFixed(1)+'" r="3"/>':'').join('');
+  return'<div class="dhist" role="img" aria-label="Your last '+n+' brews of it: rating, grind and temperature"><div class="dh-h"><b>How your brews went</b><small>Last '+n+'</small></div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+line(grind,'g')+line(temp,'t')+'<path class="dh-r" d="'+rate.map((v,i)=>v?(i&&rate.slice(0,i).some(Boolean)?'L':'M')+X(i)+' '+(T+(1-(v-1)/4)*(H-T-B)).toFixed(1):'').join('')+'"/><g class="dh-rd">'+dots+'</g></svg>'+
+    '<div class="dh-k"><span class="k-r">Rating</span>'+(gr&&g?'<span class="k-g">Grind '+esc(dial(g,gr[0]))+(gr[1]!==gr[0]?'–'+esc(dial(g,gr[1])):'')+'</span>':'')+(tr?'<span class="k-t">'+tr[0]+(tr[1]!==tr[0]?'–'+tr[1]:'')+'°C</span>':'')+'</div></div>'}
+
+/* ---------- Patterns across your coffees ----------
+   What your ratings say across coffees, once there are enough brews to back it (three or more on each side, and a
+   clear gap): a brewer that suits a kind of coffee better than another, the water temperature a process does best at,
+   your best recipe. At most three, the clearest first. */
+let PAT_SIG=null,PAT=[];
+function brewPatterns(){if(!window.BEANS_OK)return[];coffeeSummaries();if(PAT_SIG===SM_SIG)return PAT;PAT_SIG=SM_SIG;const out=[];
+  const rows=[];for(const l of MYLOG()){const st=smStars(l),s=smSnap(l);if(!st||!s)continue;const b=logBean(l);rows.push({st,b:CANONB(s.b),t:s.t,rec:s.rec,proc:b&&b.process||'',orig:b&&b.origin||''})}
+  if(rows.length<6)return PAT=out;
+  const avg=a=>a.reduce((x,r)=>x+r.st,0)/a.length,f1=x=>(Math.round(x*10)/10).toFixed(1);
+  const kinds=[['proc',k=>PROCESSES[k]?PROCESSES[k].name.toLowerCase():k,'coffees'],['orig',k=>originName(k),'coffees']];
+  for(const [key,nm] of kinds){const by={};rows.forEach(r=>{if(r[key])(by[r[key]]=by[r[key]]||[]).push(r)});
+    for(const [k,rs] of Object.entries(by)){if(rs.length<6)continue;const bb={};rs.forEach(r=>(bb[r.b]=bb[r.b]||[]).push(r));
+      const ok=Object.entries(bb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
+      if(ok.length>=2&&ok[0][1]-ok[ok.length-1][1]>=0.6){const [hb,ha]=ok[0],[lb,la]=ok[ok.length-1];
+        out.push({gap:ha-la,ic:'brewer',k:(key==='proc'?capS(nm(k))+' coffees':'Coffees from '+nm(k))+': best brewer',t:famName(hb),g:'+'+f1(ha-la)+'★',s:'over the '+famName(lb)+' ('+f1(ha)+'★ vs '+f1(la)+'★)'})}
+      if(key==='proc'){const tb={};rs.forEach(r=>{if(!r.t)return;const k2=r.t<=90?'90°C or cooler':r.t<=93?'91–93°C':'94°C or hotter';(tb[k2]=tb[k2]||[]).push(r)});
+        const tk=Object.entries(tb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
+        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',k:capS(nm(k))+' coffees: best water',t:tk[0][0],g:'+'+f1(tk[0][1]-tk[tk.length-1][1])+'★',s:'over '+tk[tk.length-1][0]+' ('+f1(tk[0][1])+'★ vs '+f1(tk[tk.length-1][1])+'★)'})}}}
+  {const br={};rows.forEach(r=>{if(r.rec)(br[r.rec]=br[r.rec]||[]).push(r)});const all=avg(rows);
+    const top=Object.entries(br).filter(([,a])=>a.length>=4).map(([k,a])=>[k,avg(a),a.length]).sort((x,y)=>y[1]-x[1])[0];
+    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',k:'Your best recipe',t:top[0],g:'+'+f1(top[1]-all)+'★',s:'over your average ('+f1(top[1])+'★ in '+top[2]+' brews)'})}
+  return PAT=out.sort((a,b)=>b.gap-a.gap).slice(0,3)}
+const PAT_IC={brewer:['M6 4h12l-2 7H8z M8 11v9h8v-9 M6 20h12','#5B8DEF'],temp:['M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5','#E8833A'],recipe:['M6 3.5h9l3 3v14H6z M9 10h6 M9 14h6 M9 18h3','#A86BD9']};
+function renderPatterns(){const el=$('l-patterns');if(!el)return;const P=brewPatterns();el.hidden=!P.length;if(!P.length){el.innerHTML='';return}
+  const n=MYLOG().filter(l=>smStars(l)).length;
+  const h='<div class="shelf-h"><b>What works for you</b><span>From '+n+' rated brews</span></div>'+
+    factCard(P.map(x=>[svgI(PAT_IC[x.ic][0]),esc(x.k),esc(x.t)+'<em class="bf-sub"><span class="gain">'+esc(x.g)+'</span> '+esc(x.s)+'</em>',PAT_IC[x.ic][1]]),{cols:1,label:'What works for you'});
+  if(el.innerHTML!==h)el.innerHTML=h}
+
+// A brew just saved settles into place the first time its card is drawn (once: a redraw later doesn't replay it).
+let JUST_SAVED=null;
+function justSaved(id){JUST_SAVED=id;clearTimeout(justSaved.t);justSaved.t=setTimeout(()=>{JUST_SAVED=null},2500)}
