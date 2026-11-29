@@ -3217,13 +3217,19 @@ let LOGL_STALE=true;
 let LST_AT=null;
 function lstOpen(name){LST_AT={y:scrollY,name};try{history.pushState({lst:1},'',location.hash||'#log')}catch(e){}
   LF.coffee=[name];saveLF();renderLogList();const L=$('l-list');if(L){const top=L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12;if(scrollY>top)scrollTo(0,Math.max(0,top))}}
-function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();renderLogList();
+function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();
+  const LL=$('l-list'),stk=LL&&LL.querySelector(':scope>.l-stk.parked'),pk=LST_PARK;LST_PARK=null;
+  if(stk&&pk&&pk.gen===LLGEN&&NAV_AT<=pk.t){const d=LL.querySelector(':scope>.l-drl');if(d)d.remove();stk.classList.remove('parked');LLN=+stk.dataset.n||0;renderLogFilter()}
+  else renderLogList();
   if(at){const el=[...document.querySelectorAll('#l-list [data-lstack]')].find(x=>x.dataset.lstack===at.name);scrollTo(0,at.y);if(el)el.focus({preventScroll:true})}}
 // The button goes back through the step it opened with, so the browser's history stays in line with the page.
 function lstLeave(){if(LST_AT&&history.state&&history.state.lst){try{history.back();return}catch(e){}}lstShut()}
 // Back while a stack is open (see the popstate handler): true when it closed one.
 function lstBack(){if(!LST_AT||!$('log').classList.contains('on')||LF.coffee.length!==1)return false;lstShut();return true}
-function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
+// A redraw of the list, counted: the stacks kept aside while one is open (LST_PARK) are only shown again as they were
+// when nothing has been redrawn since (no brew saved, edited or rated, no filter changed) and the page wasn't left.
+let LLGEN=0,LST_PARK=null;
+function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
   LF.who=LF.who.filter(w=>GROUP&&LOG.some(l=>lWho(l)===w));
   let rows=LOG.map((l,i)=>[l,i]).filter(([l])=>lfKeep(l));
   LLN=rows.length;const ts=l=>l.ts||Date.parse(l.date)||0;
@@ -3235,14 +3241,15 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
   // recipe you used then). Tapping a stack shows all of that coffee's brews; "All coffees" goes back to the stacks.
   if(LF.sort==='az'&&LOG.length&&rows.length&&LF.coffee.length!==1){const by=new Map();for(const r of rows){const k=lCoffee(r[0]);if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
     const stacks=[...by.entries()],SMS=coffeeSummaries();
-    $('l-list').innerHTML=(rows.length<LOG.length?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+'<div class="lst-list">'+stacks.map(([name,rs])=>{const last=rs.reduce((a,b)=>ts(b[0])>ts(a[0])?b:a)[0],
+    LST_PARK=null;
+    $('l-list').innerHTML='<div class="l-stk" data-n="'+rows.length+'">'+(rows.length<LOG.length?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+'<div class="lst-list">'+stacks.map(([name,rs])=>{const last=rs.reduce((a,b)=>ts(b[0])>ts(a[0])?b:a)[0],
       rated=rs.filter(([l])=>+l.stars>0),avg=rated.length?Math.round(rated.reduce((a,[l])=>a+ +l.stars,0)/rated.length*10)/10:0,rec=lRecipe(last),n=rs.length;
       // The stack's photo: from its newest brew linked to a coffee in your gallery (not only the very newest brew).
       const pic=(rs.slice().sort((a,b)=>ts(b[0])-ts(a[0])).find(([l])=>logBean(l))||[last])[0];
       // The ratings over time (coffeeSummaries: worked out once per change of the log).
       const sm=SMS.get(lbNorm(name));
       return '<button type="button" class="lst'+(n>1?' many':'')+'" data-lstack="'+esc(name)+'"><span class="lst-card">'+logThumb(pic)+'<span class="lst-tx"><b>'+esc(name)+'</b><small>'+esc([n+' brew'+(n===1?'':'s'),'last '+fmtDate(last)].join(' · '))+'</small>'+
-        (rec&&rec!=='—'?'<span class="lst-rec">'+esc(rec)+'</span>':'')+'</span>'+(avg?'<span class="lst-rate"><b>'+avg+'</b>'+beanRate(Math.round(avg))+trendSVG(sm)+'</span>':'')+'</span></button>'}).join('')+'</div>';
+        (rec&&rec!=='—'?'<span class="lst-rec">'+esc(rec)+'</span>':'')+'</span>'+(avg?'<span class="lst-rate"><b>'+avg+'</b>'+beanRate(Math.round(avg))+trendSVG(sm)+'</span>':'')+'</span></button>'}).join('')+'</div></div>';
     $('l-list').querySelector('.lst-list').onclick=e=>{const b=e.target.closest('[data-lstack]');if(!b)return;lstOpen(b.dataset.lstack)};
     if(typeof hydrateImgs==='function')hydrateImgs($('l-list'));return}
   // Inside a stack: the way back and how many brews, on one line (the slides then say when each was brewed).
@@ -3260,8 +3267,13 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
   for(let k=0;k<rows.length;k++)h+='<div class="le-slide" data-k="'+k+'"></div>';h+='</div>';
   // Keep your place in the slider when the list is redrawn (a rating, an edit, a deletion).
   const keepX=$('l-track')?$('l-track').scrollLeft:0;
-  $('l-list').innerHTML=!LOG.length?'<div class="bg-empty ic">'+lIc('cup')+'<b>No brews yet</b><p>Dial one in and brew it, then tap “Log this brew”. Or fill in the form above.</p>'+pbtn('again','data-empty="dial"','Dial in a brew','main empty-go')+'</div>':
+  // Opening a stack keeps the stacks where they were, hidden with their layout kept (content-visibility), and draws the
+  // stack's brews after them: back then shows them again as they were, instead of building and laying out every stack.
+  const LL=$('l-list'),html=!LOG.length?'<div class="bg-empty ic">'+lIc('cup')+'<b>No brews yet</b><p>Dial one in and brew it, then tap “Log this brew”. Or fill in the form above.</p>'+pbtn('again','data-empty="dial"','Dial in a brew','main empty-go')+'</div>':
     rows.length?(rows.length<LOG.length&&!drill?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+h:'<div class="bg-empty ic">'+lIc('search')+'<b>No brews match</b><p>Nothing in your log fits these filters.</p><button type="button" class="pbtn empty-go" id="lf-clear">Clear the filters</button></div>';
+  const stk=drill&&rows.length?LL.querySelector(':scope>.l-stk'):null;
+  if(stk){const again=stk.classList.contains('parked');stk.classList.add('parked');let d=LL.querySelector(':scope>.l-drl');if(!d){d=document.createElement('div');d.className='l-drl';LL.appendChild(d)}d.innerHTML=html;LST_PARK=again?null:{gen:LLGEN,t:performance.now()}}
+  else{LST_PARK=null;LL.innerHTML=html};
   {const b=$('lst-back');if(b)b.onclick=lstLeave}
   const c=$('lf-clear');if(c)c.onclick=()=>{LF.q='';const qi=$('lf-q');if(qi)qi.value='';LF.min=0;LF.period='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];saveLF();renderLogList()};
   const tr=$('l-track');
@@ -3269,7 +3281,8 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
     sl.innerHTML='<h3 class="le-day vh">'+esc(grp(l))+'</h3>'+logEntryHTML(l,i);if(typeof hydrateImgs==='function')hydrateImgs(sl)}};
   const slideAt=()=>tr&&tr.firstElementChild?Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12)):0;
   const dn=$('l-dayn'),day=k=>{if(dn&&rows[k]){const t=grp(rows[k][0]);if(dn.textContent!==t)dn.textContent=t}};
-  if(tr&&keepX)tr.scrollLeft=keepX;fill(slideAt());day(clamp(slideAt(),0,rows.length-1));
+  // A fresh slider starts at its first slide: no need to measure it (that would lay the page out an extra time).
+  if(tr&&keepX)tr.scrollLeft=keepX;const k0=keepX?clamp(slideAt(),0,rows.length-1):0;fill(k0);day(k0);
   if(tr&&rows.length>1){const pos=$('l-pos'),[pv,nx]=$('l-list').querySelectorAll('[data-lgo]');let raf=0;
     const at=slideAt;
     tr.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const k=clamp(at(),0,rows.length-1);fill(k);day(k);pos.textContent=(k+1)+' of '+rows.length;pv.disabled=k===0;nx.disabled=k===rows.length-1})};

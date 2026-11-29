@@ -2913,6 +2913,7 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
    which stalled the first frame of the switch on a phone. Each keeps its last size, so the page doesn't jump. */
 #dy-list>.dy-grp{content-visibility:auto;contain-intrinsic-size:auto 900px}#dy-list>.dy-grp:first-child{content-visibility:visible}
 .lst-list{display:flex;flex-direction:column;gap:18px;padding:4px 0 8px}
+.l-stk.parked{content-visibility:hidden}
 .lst{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
 /* The stack: two cards peeking out under the top one, as many as there are brews (up to two). */
 .lst.many::before,.lst.many::after{content:"";position:absolute;left:14px;right:14px;bottom:-6px;height:20px;border-radius:0 0 18px 18px;background:var(--surface);border:1px solid var(--line);border-top:0;opacity:.75}
