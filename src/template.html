@@ -2725,7 +2725,9 @@ label[for=i-grind]>span{display:flex;flex-direction:column;align-items:flex-end;
 
 .two.rng-two{grid-template-columns:1fr;gap:0}
 /* Selection controls: one highlight that glides to the picked option. */
-.seg.has-ind.ind-rel{position:relative}
+/* Set before the strip is measured: keyed on has-ind too (added only after), the highlight was placed from the
+   wrong box and showed off its option for a frame, then jumped (the theme strip, opening Settings). */
+.seg.ind-rel{position:relative}
 .seg>button[data-peek]{transition:none!important}
 .seg.has-ind>button{position:relative;z-index:1}
 .seg.has-ind>button[aria-pressed="true"]:not([data-peek]){background:transparent!important;background-image:none!important;box-shadow:none!important}
