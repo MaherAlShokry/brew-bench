@@ -1775,15 +1775,16 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
 document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true);
 // Sheet gestures on phones, where a sheet fills the screen: from the left edge, swipe right to go back (to the sheet
-// before, or closed when there's none), the sheet following your finger; at the top of a sheet, pull down to close it.
+// before, or closed when there's none), the sheet following your finger. (Pulling a sheet down to close it is gone: it
+// caught scrolls back to the top and felt unsteady; back, the left edge and ✕ close a sheet.)
 // Let go before a third of the way (and not flicked) and it springs back. Transform only, so nothing is laid out.
 {const d=$('vd');let g=null;const W=()=>innerWidth,ph=()=>innerWidth<760&&!d.classList.contains('camdlg');
   const set=(tx,ty,anim)=>{d.style.transition=anim?'transform .24s var(--ease-sheet)':'none';d.style.transform=tx||ty?'translate3d('+tx+'px,'+ty+'px,0)':''};
   d.addEventListener('touchstart',e=>{if(!d.open||!ph()||e.touches.length!==1||d.classList.contains('closing')){g=null;return}const t=e.touches[0];
     const inField=e.target.closest('input,textarea,select,[contenteditable],.scrollrow,.seg,.chips,canvas,.rng-row');
-    g={x:t.clientX,y:t.clientY,t:performance.now(),edge:t.clientX<26&&!inField,top:d.scrollTop<=0&&!inField,m:null,dx:0,dy:0}},{passive:true});
+    g={x:t.clientX,y:t.clientY,t:performance.now(),edge:t.clientX<26&&!inField,m:null,dx:0,dy:0}},{passive:true});
   d.addEventListener('touchmove',e=>{if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
-    if(!g.m){if(g.edge&&dx>10&&Math.abs(dx)>Math.abs(dy)*1.2)g.m='x';else if(g.top&&dy>10&&dy>Math.abs(dx)*1.2&&d.scrollTop<=0)g.m='y';else if(Math.abs(dx)>10||Math.abs(dy)>10){g=null;return}else return}
+    if(!g.m){if(g.edge&&dx>10&&Math.abs(dx)>Math.abs(dy)*1.2)g.m='x';else if(Math.abs(dx)>10||Math.abs(dy)>10){g=null;return}else return}
     e.preventDefault();g.dx=Math.max(0,dx);g.dy=Math.max(0,dy);if(g.m==='x')set(g.dx,0);else set(0,g.dy<160?g.dy:160+(g.dy-160)*.5)},{passive:false});
   const end=()=>{if(!g||!g.m){g=null;return}const m=g.m,v=(m==='x'?g.dx:g.dy)/Math.max(1,performance.now()-g.t),far=m==='x'?g.dx>W()*.33:g.dy>140;g=null;
     if(!(far||v>.6)){set(0,0,true);return}

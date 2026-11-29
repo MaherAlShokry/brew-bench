@@ -1,5 +1,6 @@
 // Sheet gestures on a phone: a swipe from the left edge goes back (closes a sheet with nowhere to go back to, or
-// returns to the sheet before), a pull down at the top closes it, and a short or slow drag springs back. Nothing is
+// returns to the sheet before), a pull down at the top doesn't close it (that gesture is gone), and a short or slow
+// drag springs back. Nothing is
 // left behind (no transform) once it's done, and the next sheet opens normally.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
@@ -16,7 +17,8 @@ await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);
 await drag(8,400,90,404,600);await p.waitForTimeout(400);let s=await st();ok('a short, slow edge swipe springs back',s.open&&!s.tf,s);
 await drag(8,400,300,404,250);await p.waitForTimeout(600);s=await st();ok('an edge swipe across closes the sheet',!s.open&&!s.tf,s);
 await p.evaluate(()=>openBean(BEANS[1].id));await p.waitForTimeout(800);s=await st();ok('the next sheet opens normally',s.open&&!s.tf,s);
-await drag(200,300,200,560,300);await p.waitForTimeout(600);s=await st();ok('a pull down at the top closes it',!s.open&&!s.tf,s);
+await drag(200,300,200,560,300);await p.waitForTimeout(600);s=await st();ok('a pull down at the top leaves the sheet open, nothing moved',s.open&&!s.tf,s);
+await p.evaluate(()=>$('vd').close());await p.waitForTimeout(500);
 await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);await p.evaluate(()=>$('vd').scrollTop=400);await p.waitForTimeout(100);
 await drag(200,300,200,560,300);await p.waitForTimeout(500);s=await st();ok('scrolled down, a downward drag scrolls rather than closes',s.open,s);
 await p.evaluate(()=>$('vd').close());await p.waitForTimeout(500);
