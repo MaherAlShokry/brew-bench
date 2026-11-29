@@ -80,5 +80,5 @@ await p.evaluate(()=>{const now=Date.now(),B=JSON.parse(localStorage.getItem('bb
   localStorage.setItem('bb-log',JSON.stringify(L))});
 await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(600);
 const pat=await p.evaluate(()=>{showTab('log');const el=$('l-patterns');return{hidden:el.hidden,items:[...el.querySelectorAll('li')].map(x=>x.textContent)}});
-ok('the Brew log says what works for you across coffees',!pat.hidden&&pat.items.some(x=>/washed coffees score 2\.0★ higher on the Hario V60 than the Hario Switch/.test(x))&&pat.items.some(x=>/do best at 91–93°C/.test(x))&&pat.items.some(x=>/best recipe is Tetsu Kasuya 4:6/.test(x)),pat);
+ok('the Brew log says what works for you across coffees',!pat.hidden&&pat.items.some(x=>/^\+2\.0beansWashed coffeesHario V60 over Hario Switch5\.0★ in 4 brews · 3\.0★ in 4$/.test(x))&&pat.items.some(x=>/^91–93°CWashed coffeesBest at 91–93°C/.test(x))&&pat.items.some(x=>/Your best recipeTetsu Kasuya 4:6/.test(x)),pat);
 ok('no page errors',!errs.length,errs);await b.close()})();

@@ -3479,6 +3479,20 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 @keyframes just-saved{0%{transform:scale(.96);box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 0%,transparent)}55%{transform:scale(1.012);box-shadow:0 0 0 4px color-mix(in srgb,var(--leaf) 28%,transparent)}100%{transform:none}}
 .lst-bestc,.dhist,.lpat,.tm-usebest{animation:pop-in var(--dur-in) var(--ease-in) both}
 @media (prefers-reduced-motion:reduce){.logentry.just-saved,.lst-bestc,.dhist,.lpat,.tm-usebest{animation:none}}
+.lpat{margin-top:14px;padding:16px}.lpat-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+.lpat-h h3{margin:0;font:700 var(--fs-lg)/1.2 var(--display)}.lpat-h small{font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.lpat ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lpat li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--hair,var(--line))}.lpat li:first-child{border-top:0;padding-top:2px}.lpat li:last-child{padding-bottom:0}
+.lp-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;border-radius:16px;background:color-mix(in srgb,var(--c,var(--leaf)) 14%,var(--surface));color:var(--c-ink,var(--leaf-ink))}
+.lp-stat b{font:800 1.2rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}.lp-stat small{margin-top:4px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.lp-tx{min-width:0;display:flex;flex-direction:column;gap:2px}.lp-k{font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lp-tx b{font:700 var(--fs-md)/1.3 var(--display)}.lp-tx span{font-size:var(--fs-xs);color:var(--muted);line-height:1.4}
+.lpat li.k-temp{--c:var(--honey);--c-ink:var(--honey-ink)}.lpat li.k-recipe{--c:var(--cherry);--c-ink:var(--cherry-ink)}
+
+.l-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.l-head>b{font:700 var(--fs-xl)/1.1 var(--display)}
+.l-head .lh-n{font-size:var(--fs-sm);color:var(--muted);font-weight:600}.l-head .lh-acts{margin-left:auto;display:flex;gap:8px}
+.l-head .rsortw{width:44px;height:44px}.l-head .rsortw svg{width:20px;height:20px}
+#l-filter .lf-top.lt{margin:0 0 12px}
 .lbc-st{flex:none}.lbc-st .brate,.lbc-st .rb{font-size:10px}
 .le-bestb{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:2px 8px 2px 6px;border-radius:99px;background:color-mix(in srgb,var(--honey) 22%,var(--surface));color:var(--honey-ink);font-size:var(--fs-xs);font-weight:700}.le-bestb svg{width:14px;height:14px;stroke-width:2.2}
 .lst-trend{width:56px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lst-trend circle{fill:var(--muted);stroke:none}
@@ -3514,7 +3528,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="15f5d89bed42"</script>
+<script>const BUILD_ID="795eac618843"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -4039,7 +4053,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
   <div class="panel lpat" id="l-patterns" hidden></div>
-  <div class="shelf-h l-head"><b>History</b><span class="rov-acts"><button type="button" class="sh-mini ic" id="l-csv" aria-label="Download the log as CSV" title="Download the log as CSV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14"/></svg></button></span></div>
+  <div class="shelf-h l-head" id="l-head"><b>History</b><span class="lh-n" id="l-hn"></span><span class="rov-acts lh-acts"><button type="button" class="rsortw" id="lf-f" aria-pressed="false" aria-label="Filter" hidden></button><button type="button" class="rsortw" id="lf-s" aria-label="Sort" hidden></button><button type="button" class="rsortw" id="l-csv" aria-label="Download the log as CSV" title="Download the log as CSV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14"/></svg></button></span></div>
   <div class="lf" id="l-filter" hidden></div>
   <div id="l-list"></div>
 <div class="fab" role="group" aria-label="Log actions"><button type="button" class="ib main" id="l-fab-new" aria-label="Log a brew" title="Log a brew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button></div>
@@ -6489,17 +6503,17 @@ function brewPatterns(){if(!window.BEANS_OK)return[];coffeeSummaries();if(PAT_SI
     for(const [k,rs] of Object.entries(by)){if(rs.length<6)continue;const bb={};rs.forEach(r=>(bb[r.b]=bb[r.b]||[]).push(r));
       const ok=Object.entries(bb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
       if(ok.length>=2&&ok[0][1]-ok[ok.length-1][1]>=0.6){const [hb,ha]=ok[0],[lb,la]=ok[ok.length-1];
-        out.push({gap:ha-la,ic:'brewer',t:'Your '+(key==='proc'?nm(k)+' coffees':'coffees from '+nm(k))+' score '+f1(ha-la)+'★ higher on the '+famName(hb)+' than the '+famName(lb)+'.',s:f1(ha)+'★ over '+ok[0][2]+' brews against '+f1(la)+'★ over '+ok[ok.length-1][2]})}
+        out.push({gap:ha-la,ic:'brewer',stat:'+'+f1(ha-la),unit:'beans',k:key==='proc'?capS(nm(k))+' coffees':'Coffees from '+nm(k),t:famName(hb)+' over '+famName(lb),s:f1(ha)+'★ in '+ok[0][2]+' brews · '+f1(la)+'★ in '+ok[ok.length-1][2]})}
       if(key==='proc'){const tb={};rs.forEach(r=>{if(!r.t)return;const k2=r.t<=90?'90°C or cooler':r.t<=93?'91–93°C':'94°C or hotter';(tb[k2]=tb[k2]||[]).push(r)});
         const tk=Object.entries(tb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
-        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',t:'Your '+nm(k)+' coffees do best at '+tk[0][0]+'.',s:f1(tk[0][1])+'★ there against '+f1(tk[tk.length-1][1])+'★ at '+tk[tk.length-1][0]})}}}
+        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',stat:tk[0][0].includes('cooler')?'≤90':tk[0][0].includes('hotter')?'≥94':'91–93',unit:'°C',k:capS(nm(k))+' coffees',t:'Best at '+tk[0][0],s:f1(tk[0][1])+'★ there · '+f1(tk[tk.length-1][1])+'★ at '+tk[tk.length-1][0]})}}}
   {const br={};rows.forEach(r=>{if(r.rec)(br[r.rec]=br[r.rec]||[]).push(r)});const all=avg(rows);
     const top=Object.entries(br).filter(([,a])=>a.length>=4).map(([k,a])=>[k,avg(a),a.length]).sort((x,y)=>y[1]-x[1])[0];
-    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',t:'Your best recipe is '+top[0]+'.',s:f1(top[1])+'★ over '+top[2]+' brews, against '+f1(all)+'★ for all your brews'})}
+    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',stat:f1(top[1]),unit:'beans',k:'Your best recipe',t:top[0],s:top[2]+' brews · '+f1(all)+'★ across all your brews'})}
   return PAT=out.sort((a,b)=>b.gap-a.gap).slice(0,3)}
-const PAT_IC={brewer:'M6 4h12l-2 7H8z M8 11v9h8v-9 M6 20h12',temp:'M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5',recipe:'M6 3.5h9l3 3v14H6z M9 10h6 M9 14h6 M9 18h3'};
 function renderPatterns(){const el=$('l-patterns');if(!el)return;const P=brewPatterns();el.hidden=!P.length;if(!P.length){el.innerHTML='';return}
-  const h='<h3>What works for you</h3><p class="hint">From your ratings, where the brews clearly agree.</p><ul>'+P.map(x=>'<li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PAT_IC[x.ic]+'"/></svg></i><span>'+esc(x.t)+'<small>'+esc(x.s)+'</small></span></li>').join('')+'</ul>';
+  const n=MYLOG().filter(l=>smStars(l)).length;
+  const h='<div class="lpat-h"><h3>What works for you</h3><small>From '+n+' rated brews</small></div><ul>'+P.map(x=>'<li class="k-'+x.ic+'"><span class="lp-stat"><b>'+esc(x.stat)+'</b><small>'+esc(x.unit)+'</small></span><span class="lp-tx"><span class="lp-k">'+esc(x.k)+'</span><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></span></li>').join('')+'</ul>';
   if(el.innerHTML!==h)el.innerHTML=h}
 
 // A brew just saved settles into place the first time its card is drawn (once: a redraw later doesn't replay it).
@@ -9698,7 +9712,9 @@ const lfKeep=l=>{const q=LF.q.trim().toLowerCase();return (+l.stars||0)>=LF.min&
   (!LF.period||(l.ts||Date.parse(l.date)||0)>=Date.now()-(+LF.period)*864e5)&&inSel(LF.origin,lOrigin(l))&&inSel(LF.region,lRegion(l))&&
   (!q||[l.coffee,l.settings,l.notes,l.by,flText(flOf(l)),lOrigin(l)&&originName(lOrigin(l)),lBrewer(l)&&BREWERS[lBrewer(l)].name].join(' ').toLowerCase().includes(q))};
 function renderLogFilter(){const el=$('l-filter');if(!el)return;el.hidden=LOG.length<2;if(el.hidden)return;
-  if(!$('lf-q'))el.innerHTML=ltHTML('lf',{q:{id:'lf-q',ph:'Search your brews',label:'Search your brews: coffee, recipe or notes',value:LF.q},filter:true,sort:true});
+  // The filter and sort buttons sit on the History line (with download), the search under it.
+  if(!$('lf-q'))el.innerHTML=ltHTML('lf',{q:{id:'lf-q',ph:'Search your brews',label:'Search your brews: coffee, recipe or notes',value:LF.q}});
+  for(const [id,ic] of [['lf-f',IC_FILT],['lf-s',IC_SORT]]){const b=$(id);if(b&&b.hidden){b.innerHTML=ic;b.hidden=false}}{const n=$('l-hn');const t=LOG.length+' brew'+(LOG.length===1?'':'s');if(n&&n.textContent!==t)n.textContent=t}
   ltSync('lf',{on:lfOn()>0,filter:lfName(),sort:LOG_SORTS.find(x=>x[0]===LF.sort)[1]})}
 // The filter sheet: rating and period, then what you brewed (coffee, its origin and region), how (brewer, recipe), how
 // it tasted, and who (a shared log). A section shows only when there's a choice to make; the most brewed come first.
@@ -9775,7 +9791,7 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
     $('l-list').querySelectorAll('[data-lgo]').forEach(b=>b.onclick=()=>{const k=clamp(at()+ +b.dataset.lgo,0,rows.length-1);tr.scrollTo({left:tr.children[k].offsetLeft-tr.firstElementChild.offsetLeft,behavior:RM()?'auto':'smooth'})})}
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb&&tr)bb.onclick=()=>{const k=+bb.dataset.lbest;fill(k);tr.scrollTo({left:tr.children[k].offsetLeft-tr.firstElementChild.offsetLeft,behavior:RM()?'auto':'smooth'})}}
 }
-$('l-filter').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
+$('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
 function renderLog(){renderShare();renderLastBrew();
   renderLogList();

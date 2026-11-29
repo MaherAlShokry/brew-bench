@@ -3586,6 +3586,20 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 @keyframes just-saved{0%{transform:scale(.96);box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 0%,transparent)}55%{transform:scale(1.012);box-shadow:0 0 0 4px color-mix(in srgb,var(--leaf) 28%,transparent)}100%{transform:none}}
 .lst-bestc,.dhist,.lpat,.tm-usebest{animation:pop-in var(--dur-in) var(--ease-in) both}
 @media (prefers-reduced-motion:reduce){.logentry.just-saved,.lst-bestc,.dhist,.lpat,.tm-usebest{animation:none}}
+.lpat{margin-top:14px;padding:16px}.lpat-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+.lpat-h h3{margin:0;font:700 var(--fs-lg)/1.2 var(--display)}.lpat-h small{font-size:var(--fs-xs);color:var(--muted);white-space:nowrap}
+.lpat ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lpat li{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--hair,var(--line))}.lpat li:first-child{border-top:0;padding-top:2px}.lpat li:last-child{padding-bottom:0}
+.lp-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;border-radius:16px;background:color-mix(in srgb,var(--c,var(--leaf)) 14%,var(--surface));color:var(--c-ink,var(--leaf-ink))}
+.lp-stat b{font:800 1.2rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}.lp-stat small{margin-top:4px;font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.lp-tx{min-width:0;display:flex;flex-direction:column;gap:2px}.lp-k{font-size:var(--fs-xs);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lp-tx b{font:700 var(--fs-md)/1.3 var(--display)}.lp-tx span{font-size:var(--fs-xs);color:var(--muted);line-height:1.4}
+.lpat li.k-temp{--c:var(--honey);--c-ink:var(--honey-ink)}.lpat li.k-recipe{--c:var(--cherry);--c-ink:var(--cherry-ink)}
+/* History: its title, how many and its tools on one line; the search under them, the full width. */
+.l-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.l-head>b{font:700 var(--fs-xl)/1.1 var(--display)}
+.l-head .lh-n{font-size:var(--fs-sm);color:var(--muted);font-weight:600}.l-head .lh-acts{margin-left:auto;display:flex;gap:8px}
+.l-head .rsortw{width:44px;height:44px}.l-head .rsortw svg{width:20px;height:20px}
+#l-filter .lf-top.lt{margin:0 0 12px}
 .lbc-st{flex:none}.lbc-st .brate,.lbc-st .rb{font-size:10px}
 .le-bestb{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:2px 8px 2px 6px;border-radius:99px;background:color-mix(in srgb,var(--honey) 22%,var(--surface));color:var(--honey-ink);font-size:var(--fs-xs);font-weight:700}.le-bestb svg{width:14px;height:14px;stroke-width:2.2}
 .lst-trend{width:56px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lst-trend circle{fill:var(--muted);stroke:none}
@@ -4143,7 +4157,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
   <div class="panel lpat" id="l-patterns" hidden></div>
-  <div class="shelf-h l-head"><b>History</b><span class="rov-acts"><button type="button" class="sh-mini ic" id="l-csv" aria-label="Download the log as CSV" title="Download the log as CSV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14"/></svg></button></span></div>
+  <div class="shelf-h l-head" id="l-head"><b>History</b><span class="lh-n" id="l-hn"></span><span class="rov-acts lh-acts"><button type="button" class="rsortw" id="lf-f" aria-pressed="false" aria-label="Filter" hidden></button><button type="button" class="rsortw" id="lf-s" aria-label="Sort" hidden></button><button type="button" class="rsortw" id="l-csv" aria-label="Download the log as CSV" title="Download the log as CSV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14"/></svg></button></span></div>
   <div class="lf" id="l-filter" hidden></div>
   <div id="l-list"></div>
 <div class="fab" role="group" aria-label="Log actions"><button type="button" class="ib main" id="l-fab-new" aria-label="Log a brew" title="Log a brew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button></div>

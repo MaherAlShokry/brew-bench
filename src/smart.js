@@ -147,17 +147,17 @@ function brewPatterns(){if(!window.BEANS_OK)return[];coffeeSummaries();if(PAT_SI
     for(const [k,rs] of Object.entries(by)){if(rs.length<6)continue;const bb={};rs.forEach(r=>(bb[r.b]=bb[r.b]||[]).push(r));
       const ok=Object.entries(bb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
       if(ok.length>=2&&ok[0][1]-ok[ok.length-1][1]>=0.6){const [hb,ha]=ok[0],[lb,la]=ok[ok.length-1];
-        out.push({gap:ha-la,ic:'brewer',t:'Your '+(key==='proc'?nm(k)+' coffees':'coffees from '+nm(k))+' score '+f1(ha-la)+'★ higher on the '+famName(hb)+' than the '+famName(lb)+'.',s:f1(ha)+'★ over '+ok[0][2]+' brews against '+f1(la)+'★ over '+ok[ok.length-1][2]})}
+        out.push({gap:ha-la,ic:'brewer',stat:'+'+f1(ha-la),unit:'beans',k:key==='proc'?capS(nm(k))+' coffees':'Coffees from '+nm(k),t:famName(hb)+' over '+famName(lb),s:f1(ha)+'★ in '+ok[0][2]+' brews · '+f1(la)+'★ in '+ok[ok.length-1][2]})}
       if(key==='proc'){const tb={};rs.forEach(r=>{if(!r.t)return;const k2=r.t<=90?'90°C or cooler':r.t<=93?'91–93°C':'94°C or hotter';(tb[k2]=tb[k2]||[]).push(r)});
         const tk=Object.entries(tb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
-        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',t:'Your '+nm(k)+' coffees do best at '+tk[0][0]+'.',s:f1(tk[0][1])+'★ there against '+f1(tk[tk.length-1][1])+'★ at '+tk[tk.length-1][0]})}}}
+        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',stat:tk[0][0].includes('cooler')?'≤90':tk[0][0].includes('hotter')?'≥94':'91–93',unit:'°C',k:capS(nm(k))+' coffees',t:'Best at '+tk[0][0],s:f1(tk[0][1])+'★ there · '+f1(tk[tk.length-1][1])+'★ at '+tk[tk.length-1][0]})}}}
   {const br={};rows.forEach(r=>{if(r.rec)(br[r.rec]=br[r.rec]||[]).push(r)});const all=avg(rows);
     const top=Object.entries(br).filter(([,a])=>a.length>=4).map(([k,a])=>[k,avg(a),a.length]).sort((x,y)=>y[1]-x[1])[0];
-    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',t:'Your best recipe is '+top[0]+'.',s:f1(top[1])+'★ over '+top[2]+' brews, against '+f1(all)+'★ for all your brews'})}
+    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',stat:f1(top[1]),unit:'beans',k:'Your best recipe',t:top[0],s:top[2]+' brews · '+f1(all)+'★ across all your brews'})}
   return PAT=out.sort((a,b)=>b.gap-a.gap).slice(0,3)}
-const PAT_IC={brewer:'M6 4h12l-2 7H8z M8 11v9h8v-9 M6 20h12',temp:'M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5',recipe:'M6 3.5h9l3 3v14H6z M9 10h6 M9 14h6 M9 18h3'};
 function renderPatterns(){const el=$('l-patterns');if(!el)return;const P=brewPatterns();el.hidden=!P.length;if(!P.length){el.innerHTML='';return}
-  const h='<h3>What works for you</h3><p class="hint">From your ratings, where the brews clearly agree.</p><ul>'+P.map(x=>'<li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PAT_IC[x.ic]+'"/></svg></i><span>'+esc(x.t)+'<small>'+esc(x.s)+'</small></span></li>').join('')+'</ul>';
+  const n=MYLOG().filter(l=>smStars(l)).length;
+  const h='<div class="lpat-h"><h3>What works for you</h3><small>From '+n+' rated brews</small></div><ul>'+P.map(x=>'<li class="k-'+x.ic+'"><span class="lp-stat"><b>'+esc(x.stat)+'</b><small>'+esc(x.unit)+'</small></span><span class="lp-tx"><span class="lp-k">'+esc(x.k)+'</span><b>'+esc(x.t)+'</b><span>'+esc(x.s)+'</span></span></li>').join('')+'</ul>';
   if(el.innerHTML!==h)el.innerHTML=h}
 
 // A brew just saved settles into place the first time its card is drawn (once: a redraw later doesn't replay it).
