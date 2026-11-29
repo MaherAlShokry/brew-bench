@@ -3469,12 +3469,18 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .lst-trend.up{stroke:var(--leaf)}.lst-trend.up circle{fill:var(--leaf)}.lst-trend.down{stroke:var(--honey)}.lst-trend.down circle{fill:var(--honey)}
 
 .bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:#FFF8EE;pointer-events:none}
+
+.vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bd-caprl{position:relative;pointer-events:auto;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,248,238,.5);text-underline-offset:3px;cursor:pointer}
+.bd-caprl::before{content:"";position:absolute;inset:-12px -6px}
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
 
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
 .le-chg{margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.le-chg b{display:block;font-weight:700}.le-chg.up b{color:var(--leaf-ink)}.le-chg.down b{color:var(--honey-ink)}
 .t-weak,.t-strong{color:var(--honey-ink)}
+
+.le-chg .nw,.lbc-tx .nw{white-space:nowrap}
 
 .tm-ringwrap{width:min(80vw,340px)}
 #tm-big{font-size:clamp(3.6rem,19vw,5.4rem)}
@@ -3488,7 +3494,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b0565982fd82"</script>
+<script>const BUILD_ID="e0b8adfa9168"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6413,13 +6419,13 @@ function whatChanged(l){const p=prevOfSame(l);if(!p)return null;const a=smStars(
   if(!d.length)return null;return{up:a>b,from:b,to:a,d}}
 // The line on a brew's card: rated better or worse than the last cup of it, and what was different.
 function chgLine(l){const c=whatChanged(l);if(!c)return'';const n=Math.abs(c.to-c.from);
-  return'<p class="le-chg '+(c.up?'up':'down')+'"><b>'+(c.up?'▲ ':'▼ ')+n+' bean'+(n>1?'s':'')+' '+(c.up?'better':'lower')+' than last time</b> '+esc(c.d.join(' · '))+'</p>'}
+  return'<p class="le-chg '+(c.up?'up':'down')+'"><b>'+(c.up?'▲ ':'▼ ')+n+' bean'+(n>1?'s':'')+' '+(c.up?'better':'lower')+' than last time</b> '+c.d.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · ')+'</p>'}
 // The best brew in an opened stack.
 let LBEST=null;
 const TROPHY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6"/></svg>';
 function bestBrewCard(l,k){const s=smSnap(l),st=clamp(Math.round(+l.stars||0),0,5);
   const set=s?[s.g&&s.c!=null?gLabel(s.g,s.c):'',s.t?s.t+'°C':'',s.ra?'1:'+(+s.ra.toFixed(1)):s.dose&&s.water?'1:'+(+(s.water/s.dose).toFixed(1)):'',s.secs?mmss(s.secs):''].filter(Boolean):[];
-  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+esc(set.join(' · ')||(s&&s.rec)||'Open it')+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
+  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+(set.length?set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · '):esc((s&&s.rec)||'Open it'))+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
 
 /* ================= UTIL ================= */
 const $=id=>document.getElementById(id);
@@ -12690,11 +12696,11 @@ function setFavRo(name){save('bb-favro',name||'');if(typeof syncSoon==='function
 const ROSORTS=[['count','Most coffees'],['rated','Highest rated'],['recent','Most recent']];let ROSORT=(v=>ROSORTS.some(x=>x[0]===v)?v:'count')(load('bb-rosort','count'));
 const roSorted=all=>ROSORT==='rated'?[...all].sort((a,b)=>b.avg-a.avg||b.list.length-a.list.length||a.name.localeCompare(b.name)):ROSORT==='recent'?[...all].sort((a,b)=>b.last.localeCompare(a.last)||b.list.length-a.list.length):all;
 function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const all=roasteries();
-  // Roasteries you added with no coffee from them yet come last, with their logo.
+  // Roasteries you added with no coffee from them yet come last, with their logo. (Adding one is on the + button.)
   const extra=roAdded().filter(n=>!all.some(r=>roKey(r.name)===roKey(n)));
-  const acts='<span class="rov-acts">'+(all.length>1?'<button type="button" class="sh-mini ic" id="rov-sort" aria-label="Sort: '+ROSORTS.find(x=>x[0]===ROSORT)[1]+'" title="Sort: '+ROSORTS.find(x=>x[0]===ROSORT)[1]+'">'+IC_SORT+'</button>':'')+'<button type="button" class="sh-mini ic" id="rov-add" aria-label="Add a roastery" title="Add a roastery">'+PLUS_ICO+'</button>'+(all.length?'<button type="button" class="sh-mini ic" id="rov-share" aria-label="Share your roasteries" title="Share">'+SH_ICO+'</button>':'')+'</span>';
+  const acts='<span class="rov-acts">'+(all.length>1?'<button type="button" class="sh-mini ic" id="rov-sort" aria-label="Sort: '+ROSORTS.find(x=>x[0]===ROSORT)[1]+'" title="Sort: '+ROSORTS.find(x=>x[0]===ROSORT)[1]+'">'+IC_SORT+'</button>':'')+(all.length?'<button type="button" class="sh-mini ic" id="rov-share" aria-label="Share your roasteries" title="Share">'+SH_ICO+'</button>':'')+'</span>';
   const xrow=n=>'<button type="button" class="crow rov-row" data-ro="'+esc(n)+'">'+roMark(n,true)+'<span class="cr-tx"><span class="cr-top"><b>'+esc(n)+'</b></span><small>No coffees yet</small></span></button>';
-  p.onclick=e=>{if(e.target.closest('#rov-sort')){e.stopPropagation();openChoices({title:'Sort roasteries',one:'roastery',get:()=>ROSORT,set:(k,v)=>{ROSORT=v;save('bb-rosort',v)},render:renderRoasteriesView,count:()=>roasteries().length,secs:()=>[{key:'sort',opts:ROSORTS}]});return}if(e.target.closest('#rov-add')){e.stopPropagation();openAddRoastery();return}if(e.target.closest('#rov-share')){e.stopPropagation();openShare(roasteriesDoc())}};
+  p.onclick=e=>{if(e.target.closest('#rov-sort')){e.stopPropagation();openChoices({title:'Sort roasteries',one:'roastery',get:()=>ROSORT,set:(k,v)=>{ROSORT=v;save('bb-rosort',v)},render:renderRoasteriesView,count:()=>roasteries().length,secs:()=>[{key:'sort',opts:ROSORTS}]});return}if(e.target.closest('#rov-share')){e.stopPropagation();openShare(roasteriesDoc())}};
   if(!all.length){p.innerHTML='<div class="shelf-h"><b>Your roasteries</b>'+acts+'</div>'+(extra.length?'<div class="clist rov">'+extra.map(xrow).join('')+'</div>':'<div class="bg-empty">'+beanSVG+'<b>No roasteries yet</b><p>Add the roastery to your coffees and they gather here, each with its own page.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>');return}
   const coffees=all.reduce((n,r)=>n+r.list.length,0),top=all.filter(r=>r.avg).sort((a,b)=>b.avg-a.avg||b.list.length-a.list.length)[0],pick=favRo(),
     picked=pick&&all.find(r=>roKey(r.name)===roKey(pick)),fav=picked||top;
@@ -13210,10 +13216,10 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
   const kv=[isBlend(b)?['Blend of',blendParts(b).map(x=>flagOf(x.o)+' '+originName(x.o)+(x.r?' ('+x.r+')':'')+blendPct(x)).join(', ')||'Several origins']:['Origin',b.origin?originName(b.origin):''],['Process',P?P.name.replace(/\s*\(.*\)$/,''):''],[b.vars?'Varieties':'Variety',b.variety?varsName(b):''],['Roast',b.roast?b.roast[0].toUpperCase()+b.roast.slice(1):''],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet'],...(cal?[['Advent','Door '+b.cal.d+' · '+calName(cal)]]:[]),['Brewed',ls?ls.n+' time'+(ls.n===1?'':'s'):'']].filter(x=>x[1]);
   const st={mom:'note',ph:null};const g=gramsLeft(b),dose=Math.round(beanDose(b));
   const from=BFROM&&BFROM===b.origin?BFROM:null,calBack=cal&&ADVFROM===cal.id,roBack=!from&&!calBack&&RFROM&&roKey(RFROM.name)===roKey(b.roaster)?RFROM:null;
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+(rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees')+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+(b.roaster?'<p class="vd-sub"><button type="button" class="ro-link" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button></p>':'')+
+  $('vd-in').innerHTML='<div class="vd-head'+(b.img?' has-photo':'')+'" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+(rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees')+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+(b.roaster&&!b.img?'<p class="vd-sub"><button type="button" class="ro-link" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button></p>':'')+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'xs')+'</span></div>'+
-    '<div class="vd-body"><div class="bd-hero">'+beanPic(b,'hero')+(b.img?'<div class="bd-cap"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '))+'</small></div>':'')+(b.rating?'<span class="bglass">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>'+
+    '<div class="vd-body"><div class="bd-hero">'+beanPic(b,'hero')+(b.img?'<div class="bd-cap"><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small></div>':'')+(b.rating?'<span class="bglass">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>'+
     // The bag now: how fresh it is, what's left, and finishing it.
     (b.shelf?'<div class="bd-shelf">'+(f?'<div class="bd-f"><div class="bd-fh"><b>'+f.label+'</b><span>Day '+f.d+' off roast'+(b.frz?' · '+frozenDays(b)+' frozen':'')+'</span><button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+freshBar(f)+'<p>'+f.tip+'</p><small class="bd-fw">'+freshWinLine(f)+'</small></div>':'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       (g!=null?'<div class="bd-bag"><div class="bd-bagh">'+bagLine(b)+''+ib('edit','id="bd-left"','Set what’s left','sm')+'</div><div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'+

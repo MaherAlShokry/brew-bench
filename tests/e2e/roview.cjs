@@ -29,8 +29,9 @@ const card=await p.evaluate(async()=>{const b=await roasteryCardImg($('vd-title'
 await p.evaluate(()=>$('vd').close());await p.waitForTimeout(800);
 ok('the starred roastery leads the view',await p.evaluate(o=>document.querySelector('.rov-hero b').textContent===o,other),other);
 const card2=await p.evaluate(async()=>{const b=await roasteriesCardImg();return b&&b.size});ok('your roasteries share as an image',card2>20000,card2);
-// Add a roastery: it's listed, and offered when you type a roastery.
-await p.evaluate(()=>$('rov-add').click());await p.waitForTimeout(700);await p.fill('#ra-name','Bonanza Coffee');await p.evaluate(()=>$('ra-save').click());await p.waitForTimeout(900);
+// Add a roastery (from the + button): it's listed, and offered when you type a roastery. The view has no + of its own.
+ok('the Roastery view has no + of its own',await p.evaluate(()=>!$('rov-add')));
+await p.evaluate(()=>openAddRoastery());await p.waitForTimeout(700);await p.fill('#ra-name','Bonanza Coffee');await p.evaluate(()=>$('ra-save').click());await p.waitForTimeout(900);
 ok('an added roastery is listed',await p.evaluate(()=>[...document.querySelectorAll('#bv-roasteries .rov-row')].some(x=>x.dataset.ro==='Bonanza Coffee')));
 ok('and offered in the roastery picklist',await p.evaluate(()=>roasterRows()('bonan').some(x=>x.v==='Bonanza Coffee')));
 ok('the stars and added roasteries go to the account',await p.evaluate(()=>['bb-favro','bb-roasteries','bb-rofavbean'].every(k=>SYNC_KEYS.includes(k))));

@@ -3576,12 +3576,18 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .lst-trend.up{stroke:var(--leaf)}.lst-trend.up circle{fill:var(--leaf)}.lst-trend.down{stroke:var(--honey)}.lst-trend.down circle{fill:var(--honey)}
 /* A coffee's page: its photo first, the name over a soft shade at its foot. */
 .bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:#FFF8EE;pointer-events:none}
+/* With the photo, the name and roastery are on it, not again above it (the title stays for screen readers). */
+.vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bd-caprl{position:relative;pointer-events:auto;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,248,238,.5);text-underline-offset:3px;cursor:pointer}
+.bd-caprl::before{content:"";position:absolute;inset:-12px -6px}
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
 /* Smarter brews: where the Brew page started, the next change after a cup, what changed since the last. */
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
 .le-chg{margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.le-chg b{display:block;font-weight:700}.le-chg.up b{color:var(--leaf-ink)}.le-chg.down b{color:var(--honey-ink)}
 .t-weak,.t-strong{color:var(--honey-ink)}
+/* A setting and its unit never part across a line ("19 → 20" here, "g" alone on the next). */
+.le-chg .nw,.lbc-tx .nw{white-space:nowrap}
 /* The timer: a bigger ring and clock (the time alone inside it: the pour's target is in the card below), a mark on the ring where it waits for you, and steps done
    fading back instead of struck through. */
 .tm-ringwrap{width:min(80vw,340px)}
