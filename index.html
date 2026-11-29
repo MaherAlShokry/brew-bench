@@ -3463,6 +3463,22 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .lst-bestc:active{transform:scale(.985)}
 .lbc-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--honey);color:#3B2A20}.lbc-ic svg,.le-bestb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .lbc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lbc-tx small{font-size:var(--fs-xs);font-weight:700;color:var(--honey-ink);letter-spacing:.02em}.lbc-tx b{font:700 var(--fs-sm)/1.35 var(--display)}.lbc-tx span{font-size:var(--fs-xs);color:var(--muted)}
+.dhist{margin:0 0 14px;padding:12px 14px 10px;border:var(--card-b);border-radius:var(--card-r);background:var(--surface);box-shadow:var(--card-sh)}
+.dh-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}.dh-h b{font:700 var(--fs-sm) var(--display)}.dh-h small{font-size:var(--fs-xs);color:var(--muted)}
+.dhist svg{display:block;width:100%;height:96px;overflow:visible}.dhist path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.dh-r{stroke:var(--honey);stroke-width:2.6}.dh-rd circle{fill:var(--honey);stroke:var(--surface);stroke-width:1.5;vector-effect:non-scaling-stroke}.dh-g{stroke:var(--cherry);stroke-width:1.8}.dh-t{stroke:var(--leaf);stroke-width:1.6;stroke-dasharray:4 4}
+.dh-k{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:var(--fs-xs);color:var(--muted)}.dh-k span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.dh-k span::before{content:"";width:14px;height:3px;border-radius:2px}
+.dh-k .k-r::before{background:var(--honey)}.dh-k .k-g::before{background:var(--cherry)}.dh-k .k-t::before{background:repeating-linear-gradient(90deg,var(--leaf) 0 4px,transparent 4px 7px)}
+.lpat{margin-top:14px}.lpat h3{margin:0 0 2px;font:700 var(--fs-md) var(--display)}.lpat>.hint{margin:0 0 10px}
+.lpat ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}.lpat li{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-sm);line-height:1.45}
+.lpat li i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--leaf) 16%,var(--surface));color:var(--leaf-ink)}
+.lpat li i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.lpat li small{display:block;color:var(--muted);font-size:var(--fs-xs)}
+
+:root{--dur-in:220ms;--ease-in:cubic-bezier(.2,.8,.3,1)}
+.logentry.just-saved{animation:just-saved .42s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes just-saved{0%{transform:scale(.96);box-shadow:0 0 0 0 color-mix(in srgb,var(--leaf) 0%,transparent)}55%{transform:scale(1.012);box-shadow:0 0 0 4px color-mix(in srgb,var(--leaf) 28%,transparent)}100%{transform:none}}
+.lst-bestc,.dhist,.lpat,.tm-usebest{animation:pop-in var(--dur-in) var(--ease-in) both}
+@media (prefers-reduced-motion:reduce){.logentry.just-saved,.lst-bestc,.dhist,.lpat,.tm-usebest{animation:none}}
 .lbc-st{flex:none}.lbc-st .brate,.lbc-st .rb{font-size:10px}
 .le-bestb{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:2px 8px 2px 6px;border-radius:99px;background:color-mix(in srgb,var(--honey) 22%,var(--surface));color:var(--honey-ink);font-size:var(--fs-xs);font-weight:700}.le-bestb svg{width:14px;height:14px;stroke-width:2.2}
 .lst-trend{width:56px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lst-trend circle{fill:var(--muted);stroke:none}
@@ -3482,6 +3498,10 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 
 .le-chg .nw,.lbc-tx .nw{white-space:nowrap}
 
+.tm-usebest{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--honey) 45%,var(--line));border-radius:var(--card-r);background:color-mix(in srgb,var(--honey) 12%,var(--surface));font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.tm-usebest>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tm-usebest small{font-size:var(--fs-xs);color:var(--honey-ink);font-weight:700}.tm-usebest b{font:700 var(--fs-sm)/1.3 var(--display)}.tm-usebest .nw{white-space:nowrap}
+.tm-usebest em{flex:none;font-style:normal;font-weight:700;font-size:var(--fs-sm);color:var(--surface);background:var(--cherry);border-radius:99px;padding:6px 14px}
+.tub-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--honey);color:#3B2A20}.tub-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tm-ringwrap{width:min(80vw,340px)}
 #tm-big{font-size:clamp(3.6rem,19vw,5.4rem)}
 .tm-ring .tm-tickh{fill:var(--cherry);stroke:var(--surface);stroke-width:3;stroke-dasharray:none;stroke-dashoffset:0}
@@ -3494,7 +3514,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e0b8adfa9168"</script>
+<script>const BUILD_ID="15f5d89bed42"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -4018,6 +4038,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
   </div>
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
+  <div class="panel lpat" id="l-patterns" hidden></div>
   <div class="shelf-h l-head"><b>History</b><span class="rov-acts"><button type="button" class="sh-mini ic" id="l-csv" aria-label="Download the log as CSV" title="Download the log as CSV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14"/></svg></button></span></div>
   <div class="lf" id="l-filter" hidden></div>
   <div id="l-list"></div>
@@ -6427,6 +6448,64 @@ function bestBrewCard(l,k){const s=smSnap(l),st=clamp(Math.round(+l.stars||0),0,
   const set=s?[s.g&&s.c!=null?gLabel(s.g,s.c):'',s.t?s.t+'°C':'',s.ra?'1:'+(+s.ra.toFixed(1)):s.dose&&s.water?'1:'+(+(s.water/s.dose).toFixed(1)):'',s.secs?mmss(s.secs):''].filter(Boolean):[];
   return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+(set.length?set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · '):esc((s&&s.rec)||'Open it'))+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
 
+/* ---------- Your best, in a recipe's timer ----------
+   A recipe's timer opened from its page, with a coffee picked on the Brew page that you've brewed well on this brewer:
+   it offers your settings for it ("Use your best for Guji: ZP6 5.0 · 92°C · 1:16"), one tap to brew with them: your best
+   brew (also when it was the last one), or the change suggested after the last cup. */
+function tmBestOffer(r,p){TM_BEST=null;if(p||!S.bean||!S.bean.id||!window.BEANS_OK)return'';const y=smartStart(S.bean.id,r.b);
+  if(!y||!y.g||!GRINDERS[y.g]||!MYG.includes(y.g)||y.set==null||!canGrind(y.g,r.b)||y.src==='last'&&!(y.stars>=4))return'';TM_BEST=y;
+  const set=[gLabel(y.g,y.set),y.temp?y.temp+'°C':'',y.ra?'1:'+(+(+y.ra).toFixed(1)):''].filter(Boolean);
+  return'<button type="button" class="tm-usebest" id="tm-usebest"><span class="tub-ic">'+TROPHY_SVG+'</span><span><small>'+(y.src==='next'?'Next time for ':'Your best for ')+esc(S.bean.name||'this coffee')+'</small><b>'+set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · ')+'</b></span><em>Use</em></button>'}
+let TM_BEST=null;
+
+/* ---------- How a coffee's brews went ----------
+   In an opened stack, under your best brew: the rating, the grind and the water's temperature brew by brew (oldest on
+   the left), each on its own scale, so you can see what moved the score. Shown with three brews or more. */
+function dialHistory(ls){const pts=ls.filter(l=>l&&l.snap).slice().sort((a,b)=>(+a.ts||0)-(+b.ts||0)).slice(-12).map(l=>({l,s:smSnap(l),st:smStars(l)})).filter(x=>x.s);
+  if(pts.length<3)return'';
+  // The grinder most of them used (another grinder's numbers don't line up with it).
+  const gc={};pts.forEach(x=>{if(x.s.g&&x.s.c!=null)gc[x.s.g]=(gc[x.s.g]||0)+1});const g=Object.keys(gc).sort((a,b)=>gc[b]-gc[a])[0];
+  const W=300,H=96,L=8,R=8,T=10,B=12,n=pts.length,X=i=>(L+i/(n-1)*(W-L-R)).toFixed(1);
+  const line=(vals,cls)=>{const v=vals.filter(x=>x!=null);if(v.length<2)return'';const lo=Math.min(...v),hi=Math.max(...v),span=hi-lo||1;
+    let d='';vals.forEach((x,i)=>{if(x==null)return;const y=(T+(hi===lo?.5:1-(x-lo)/span)*(H-T-B)).toFixed(1);d+=(d?'L':'M')+X(i)+' '+y});return'<path class="dh-'+cls+'" d="'+d+'"/>'};
+  const rate=pts.map(x=>x.st||null),grind=pts.map(x=>x.s.g===g?x.s.c:null),temp=pts.map(x=>x.s.t);
+  const rng=a=>{const v=a.filter(x=>x!=null);if(!v.length)return null;return[Math.min(...v),Math.max(...v)]},gr=rng(grind),tr=rng(temp);
+  const dots=rate.map((v,i)=>v?'<circle cx="'+X(i)+'" cy="'+(T+(1-(v-1)/4)*(H-T-B)).toFixed(1)+'" r="3"/>':'').join('');
+  return'<div class="dhist" role="img" aria-label="Your last '+n+' brews of it: rating, grind and temperature"><div class="dh-h"><b>How your brews went</b><small>Last '+n+'</small></div>'+
+    '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+line(grind,'g')+line(temp,'t')+'<path class="dh-r" d="'+rate.map((v,i)=>v?(i&&rate.slice(0,i).some(Boolean)?'L':'M')+X(i)+' '+(T+(1-(v-1)/4)*(H-T-B)).toFixed(1):'').join('')+'"/><g class="dh-rd">'+dots+'</g></svg>'+
+    '<div class="dh-k"><span class="k-r">Rating</span>'+(gr&&g?'<span class="k-g">Grind '+esc(dial(g,gr[0]))+(gr[1]!==gr[0]?'–'+esc(dial(g,gr[1])):'')+'</span>':'')+(tr?'<span class="k-t">'+tr[0]+(tr[1]!==tr[0]?'–'+tr[1]:'')+'°C</span>':'')+'</div></div>'}
+
+/* ---------- Patterns across your coffees ----------
+   What your ratings say across coffees, once there are enough brews to back it (three or more on each side, and a
+   clear gap): a brewer that suits a kind of coffee better than another, the water temperature a process does best at,
+   your best recipe. At most three, the clearest first. */
+let PAT_SIG=null,PAT=[];
+function brewPatterns(){if(!window.BEANS_OK)return[];coffeeSummaries();if(PAT_SIG===SM_SIG)return PAT;PAT_SIG=SM_SIG;const out=[];
+  const rows=[];for(const l of MYLOG()){const st=smStars(l),s=smSnap(l);if(!st||!s)continue;const b=logBean(l);rows.push({st,b:CANONB(s.b),t:s.t,rec:s.rec,proc:b&&b.process||'',orig:b&&b.origin||''})}
+  if(rows.length<6)return PAT=out;
+  const avg=a=>a.reduce((x,r)=>x+r.st,0)/a.length,f1=x=>(Math.round(x*10)/10).toFixed(1);
+  const kinds=[['proc',k=>PROCESSES[k]?PROCESSES[k].name.toLowerCase():k,'coffees'],['orig',k=>originName(k),'coffees']];
+  for(const [key,nm] of kinds){const by={};rows.forEach(r=>{if(r[key])(by[r[key]]=by[r[key]]||[]).push(r)});
+    for(const [k,rs] of Object.entries(by)){if(rs.length<6)continue;const bb={};rs.forEach(r=>(bb[r.b]=bb[r.b]||[]).push(r));
+      const ok=Object.entries(bb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
+      if(ok.length>=2&&ok[0][1]-ok[ok.length-1][1]>=0.6){const [hb,ha]=ok[0],[lb,la]=ok[ok.length-1];
+        out.push({gap:ha-la,ic:'brewer',t:'Your '+(key==='proc'?nm(k)+' coffees':'coffees from '+nm(k))+' score '+f1(ha-la)+'★ higher on the '+famName(hb)+' than the '+famName(lb)+'.',s:f1(ha)+'★ over '+ok[0][2]+' brews against '+f1(la)+'★ over '+ok[ok.length-1][2]})}
+      if(key==='proc'){const tb={};rs.forEach(r=>{if(!r.t)return;const k2=r.t<=90?'90°C or cooler':r.t<=93?'91–93°C':'94°C or hotter';(tb[k2]=tb[k2]||[]).push(r)});
+        const tk=Object.entries(tb).filter(([,a])=>a.length>=3).map(([b,a])=>[b,avg(a),a.length]).sort((x,y)=>y[1]-x[1]);
+        if(tk.length>=2&&tk[0][1]-tk[tk.length-1][1]>=0.6)out.push({gap:tk[0][1]-tk[tk.length-1][1],ic:'temp',t:'Your '+nm(k)+' coffees do best at '+tk[0][0]+'.',s:f1(tk[0][1])+'★ there against '+f1(tk[tk.length-1][1])+'★ at '+tk[tk.length-1][0]})}}}
+  {const br={};rows.forEach(r=>{if(r.rec)(br[r.rec]=br[r.rec]||[]).push(r)});const all=avg(rows);
+    const top=Object.entries(br).filter(([,a])=>a.length>=4).map(([k,a])=>[k,avg(a),a.length]).sort((x,y)=>y[1]-x[1])[0];
+    if(top&&top[1]-all>=0.4)out.push({gap:top[1]-all,ic:'recipe',t:'Your best recipe is '+top[0]+'.',s:f1(top[1])+'★ over '+top[2]+' brews, against '+f1(all)+'★ for all your brews'})}
+  return PAT=out.sort((a,b)=>b.gap-a.gap).slice(0,3)}
+const PAT_IC={brewer:'M6 4h12l-2 7H8z M8 11v9h8v-9 M6 20h12',temp:'M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5',recipe:'M6 3.5h9l3 3v14H6z M9 10h6 M9 14h6 M9 18h3'};
+function renderPatterns(){const el=$('l-patterns');if(!el)return;const P=brewPatterns();el.hidden=!P.length;if(!P.length){el.innerHTML='';return}
+  const h='<h3>What works for you</h3><p class="hint">From your ratings, where the brews clearly agree.</p><ul>'+P.map(x=>'<li><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+PAT_IC[x.ic]+'"/></svg></i><span>'+esc(x.t)+'<small>'+esc(x.s)+'</small></span></li>').join('')+'</ul>';
+  if(el.innerHTML!==h)el.innerHTML=h}
+
+// A brew just saved settles into place the first time its card is drawn (once: a redraw later doesn't replay it).
+let JUST_SAVED=null;
+function justSaved(id){JUST_SAVED=id;clearTimeout(justSaved.t);justSaved.t=setTimeout(()=>{JUST_SAVED=null},2500)}
+
 /* ================= UTIL ================= */
 const $=id=>document.getElementById(id);
 // The pages, the section tabs and the sheets, kept as lists the browser keeps up to date: searching the whole document
@@ -7643,7 +7722,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
     // A step that waits for you: a round mark on the ring, not a line.
     if(e.h)return '<circle cx="'+(110+96*Math.cos(a)).toFixed(1)+'" cy="'+(110+96*Math.sin(a)).toFixed(1)+'" r="6" class="tm-tickh"/>';return '<line x1="'+(110+86*Math.cos(a)).toFixed(1)+'" y1="'+(110+86*Math.sin(a)).toFixed(1)+'" x2="'+(110+106*Math.cos(a)).toFixed(1)+'" y2="'+(110+106*Math.sin(a)).toFixed(1)+'" class="tm-tick"/>'}).join(''):'';
   const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-  $('tm-in').innerHTML='<div class="tm2"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2></div>'+cueBtns()+'</div><div class="tm-meta">'+meta.map(([k,m])=>'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k]+'"/></svg>'+esc(m)+'</span>').join('')+'</div>'+
+  $('tm-in').innerHTML='<div class="tm2"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2></div>'+cueBtns()+'</div><div class="tm-meta">'+meta.map(([k,m])=>'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k]+'"/></svg>'+esc(m)+'</span>').join('')+'</div>'+tmBestOffer(r0,p)+
    (total?'<div class="tm-ringwrap"><svg class="tm-ring" viewBox="0 0 220 220"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--honey)"/><stop offset="1" stop-color="var(--cherry)"/></linearGradient></defs><circle cx="110" cy="110" r="96" class="tm-track"/><circle id="tm-arc" cx="110" cy="110" r="96" class="tm-arc" transform="rotate(-90 110 110)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/>'+ticks+'</svg>'+
       '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of">of '+mmss(total)+'</div></div></div>'+
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
@@ -7652,6 +7731,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
    '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list">'+ev.map((e,i)=>'<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+'>'+(e.h?'<b class="tm-you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b'+(e.e?' class="est" title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'')+'<span>'+esc(stepTxt(e.s))+'</span></li>').join('')+'</ol></details></div>';
   const d=$('timer');showDlg(d);d.scrollTop=0;
   $('tm-x').onclick=()=>d.close();
+  {const ub=$('tm-usebest');if(ub)ub.onclick=()=>{const y=TM_BEST;if(!y||TM.run||TM.el>0)return;const dz=r0.dose,w=y.ra?Math.round(dz*y.ra):r0.water;openTimerNow(idx,{grinder:y.g,set:{[y.g]:y.set},temp:y.temp||r0.temp,r:{dose:dz},water:w,best:1})}}
   // However the timer is closed (X, back, Escape, backdrop), stop it and let the screen sleep again.
   d.onclose=()=>{if(TM&&TM.iv)clearInterval(TM.iv);if(TM){TM.run=false;TM.closed=true;tmWidget()}wake(false)};
   if(total){$('tm-go').onclick=()=>{if(TM.hold!=null){tmGoOn();return}if(TM.el>=TM.total||TM.fin){TM.el=0;TM.lastIdx=-1;TM.lastWarn=-1;tmUnfinish()}if(!TM.ctx){try{TM.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}TM.run=!TM.run;setPlay();wake(TM.run);if(TM.run)tmNotePerm();
@@ -7790,7 +7870,7 @@ function quickLog(stars,notes,more){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDia
   if(TM.tasteRec&&TM.tasteRec.taste)e.taste=TM.tasteRec.taste;
   const fl=notes.map(w=>{const n=noteLeaf(w);return n&&[n.id,3]}).filter(Boolean);for(const [id,v] of more||[])if(!fl.some(x=>x[0]===id))fl.push([id,v]);if(fl.length)e.fl=fl;
   const cb=e.snap&&e.snap.bean&&e.snap.bean.id,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}
-  if(GROUP)e.by=ME;LOG.unshift(e);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
+  if(GROUP)e.by=ME;LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
   if(window.BEANS_OK){const gb=cb&&beanById(cb);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);renderLog();return e}
 // A thank-you to end on: the brew time against the recipe's, and a line to go with the cup.
 const TM_THANKS=['Enjoy it while it’s warm.','Take the first sip slowly: it changes as it cools.','Smell it before you sip. That’s half the flavour.','Good coffee, made by you.','Sit down with it. You earned this one.'];
@@ -8120,8 +8200,11 @@ function showTab(id,fromHistory,pure){NAV_AT=performance.now();settleSoon();if(w
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
         if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
-        if(fb(el)&&window.ResizeObserver){if(!NAV_RO)NAV_RO=new ResizeObserver(es=>{for(const e of es){const s=e.target,f=fb(s);if(!f||!s.classList.contains('nav-in'))continue;
-            const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}});
+        // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
+        // size changes, made Android 12's WebView skip others and report a resize loop.)
+        if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;
+            const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}q.clear()};
+          NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
           NAV_RO.observe(el)}
         requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
       go(sec);
@@ -8737,7 +8820,15 @@ function openBrewLink(code){let x;try{x=b64u.dec(code)}catch(e){}goTab('dial');
   // A brew shared with its recipe brings the recipe, dose and target too, with the sender's exact settings.
   const t=x.rt&&techList(b).find(([r])=>slug(r.name)===x.rt);S.tuned=null;
   if(t){S.rec=t[1];S.dose=num(x.d,t[0].dose,3,120);S.goal=goalOf(x.go);S.amt=amtOf(x.am);S.age=Math.round(num(x.age,S.age,0,90));S.tuned=Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]]))}
-  render();toast('Opened the shared brew'+(g!==x.g&&GRINDERS[x.g]?', converted to your '+gname(g):''))}
+  render();const msg='Opened the shared brew'+(g!==x.g&&GRINDERS[x.g]?', converted to your '+gname(g):'');
+  // A brew shared from someone's log: one tap starts the timer with it.
+  if(x.tm&&S.rec!=null)toastAct(msg,'Start the timer',()=>dialTimer());else toast(msg)}
+// A brew from your log as a link: its brewer, grind (as steps from the brewer's baseline too, so it lands right on any
+// grinder), water, ratio, dose and recipe. Opened on another phone it loads in the dial-in, ready to start the timer.
+function logBrewHref(l){const s=smSnap(l);if(!s||!BREWERS[s.b]||!BREWERS[s.b].model)return SITE_URL;const b=CANONB(s.b),x={b,t:s.t||undefined,tm:1};
+  if(s.g&&s.c!=null){x.g=s.g;x.c=s.c;try{x.off=Math.round(stepsBetween(s.g,baseX(s.g,b),s.c)*10)/10}catch(e){}}
+  const ra=s.ra||(s.dose&&s.water?s.water/s.dose:null);if(ra)x.r=+ra.toFixed(1);if(s.dose)x.d=s.dose;
+  const rr=s.rec&&RECIPES.find(r=>r.name===s.rec&&!r.custom);if(rr)x.rt=slug(rr.name);return SITE_URL+'#brew='+b64u.enc(x)}
 function openPlanLink(code){let x;try{x=b64u.dec(code)}catch(e){}goTab('dial');
   if(!x||!PBREWERS.includes(x.b)){toast('That brew link looks broken');return}
   // The sender's brewer stays, even when the recipe was written for its family twin (a NEO recipe on a V60).
@@ -9544,7 +9635,7 @@ function logGroup(l){const d=new Date(l.ts||Date.parse(l.date));if(isNaN(d))retu
 // The bag's photo leads each brew. Your own brews carry just the date; a teammate's brew says whose it is, by name.
 function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),{pills,rest}=logPills(l),who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):l.by===ME)?l.by:'';
   const rate=st?'<span class="le-stars" role="img" aria-label="'+st+' of 5 beans, '+STARW[st]+'">'+beanRate(st)+'<b>'+st+'</b></span>':'<span class="le-stars none">Not rated</span>';
-  return '<article class="logentry le2"><div class="le-top">'+logThumb(l)+'<div class="le-tt"><b>'+esc(l.coffee||'Untitled')+'</b><div class="le-sub"><span class="le-meta">'+(l===LBEST?'<span class="le-bestb">'+TROPHY_SVG+'Best brew</span>':'')+(who?'<span class="le-who">'+esc(who)+'</span><span aria-hidden="true">·</span>':'')+esc(fmtDate(l))+(l.edited?' · edited':'')+'</span>'+rate+'</div></div></div>'+
+  return '<article class="logentry le2'+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'"><div class="le-top">'+logThumb(l)+'<div class="le-tt"><b>'+esc(l.coffee||'Untitled')+'</b><div class="le-sub"><span class="le-meta">'+(l===LBEST?'<span class="le-bestb">'+TROPHY_SVG+'Best brew</span>':'')+(who?'<span class="le-who">'+esc(who)+'</span><span aria-hidden="true">·</span>':'')+esc(fmtDate(l))+(l.edited?' · edited':'')+'</span>'+rate+'</div></div></div>'+
     (pills.length?'<div class="le-pills">'+pills.map(([k,t])=>'<span class="le-pill k-'+k+(t.length>17?' wide':'')+'">'+(LSI[k==='ratio'?'water':k]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k==='ratio'?'water':k]+'"/></svg>':'')+esc(t)+'</span>').join('')+'</div>':'')+
     (rest?'<p class="le-rest">'+esc(rest)+'</p>':'')+(l.pred||TASTEW[l.taste]?'<p class="le-pred">'+[l.pred?'Expected <b>'+esc(l.pred)+'</b>':'',TASTEW[l.taste]?'Tasted <b class="t-'+l.taste+'">'+TASTEW[l.taste]+'</b>':''].filter(Boolean).join(' · ')+'</p>':'')+chgLine(l)+(l.notes?'<blockquote class="le-notes">'+esc(l.notes)+'</blockquote>':'')+flEntry(l,i)+
     '<div class="le-act">'+(ag?ib('again','data-again="'+i+'"','Brew this again','main sm le-again'):'')+'<span class="le-acts">'+(flOf(l).length?'':ib('wheel','data-fledit="'+i+'"','Add flavour notes','sm'))+(LOG.length>1?ib('cmp','data-lcmp="'+i+'"','Compare with another brew','sm'):'')+ib('share','data-lshare="'+i+'"','Share this brew','sm')+(canEdit(l)?ib('edit','data-edit="'+i+'"','Edit this brew','sm'):'')+ib('del','data-del="'+i+'"','Delete this brew','sm')+'</span></div></article>'}
@@ -9660,7 +9751,7 @@ function renderLogList(force){const sec=$('log');if(!force&&sec&&!sec.classList.
   // An opened stack starts with your best brew of the coffee (the most beans, four or more, the newest on a tie): its
   // settings at a glance, and a tap goes to its card, which carries the same trophy.
   let bk=-1;LBEST=null;if(drill){let bs=3;rows.forEach(([l],k)=>{const st=Math.round(+l.stars||0);if(st>bs||(st===bs&&bk>=0&&ts(l)>ts(rows[bk][0]))){bs=st;bk=k}});if(bk>=0)LBEST=rows[bk][0]}
-  const bestCard=bk>=0?bestBrewCard(rows[bk][0],bk):'';
+  const bestCard=(bk>=0?bestBrewCard(rows[bk][0],bk):'')+(drill?dialHistory(rows.map(r=>r[0])):'');
   const back=drill?'<div class="lst-bar"><button type="button" class="pbtn sm lst-back" id="lst-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All coffees</span></button><span>'+rows.length+' brew'+(rows.length===1?'':'s')+'</span></div>':'';
   // One brew per slide, swiped sideways in the chosen order; each slide says when it was brewed.
   let h=back+bestCard+'<div class="le-nav"><span class="le-pos" id="l-pos" aria-live="polite">'+(rows.length>1?'1 of '+rows.length:'')+'</span>'+(rows.length>1?'<button type="button" class="le-arr" data-lgo="-1" aria-label="Previous brew" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="le-arr" data-lgo="1" aria-label="Next brew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'')+'</div><div class="le-track'+(rows.length===1?' one':'')+'" id="l-track">';
@@ -9709,7 +9800,7 @@ function renderFlForm(){setHTML($('l-flchips'),flChips(LFL));setTxt($('l-fl').qu
   setHTML(bag,'<div class="l-sub">The bag says</div><div class="tn-cs">'+notes.map(x=>x.id?'<button type="button" class="tn-c'+(has(x.id)?' on':'')+'" data-bagfl="'+x.id+'" aria-pressed="'+has(x.id)+'" style="--fc:'+x.n.c+'"><i></i>'+esc(x.w)+'</button>':'<span class="tn-c off" title="Not on the flavour wheel" style="--fc:var(--muted)"><i></i>'+esc(x.w)+'</span>').join('')+'</div>'+
     '<p class="l-match">'+(can?found?'You found <b>'+found+' of '+can+'</b> '+(can===1?'note':'notes')+' on the bag'+(found===can?'. Spot on.':'.'):'Tap the ones you tasted.':'These notes aren’t on the flavour wheel; add yours below.')+'</p>')}
 $('l-bag').onclick=e=>{const t=e.target.closest('[data-bagfl]');if(!t)return;const id=t.dataset.bagfl,k=LFL.findIndex(x=>x[0]===id);if(k>=0)LFL.splice(k,1);else LFL.push([id,2]);renderFlForm()};
-function renderPalate(){const el=$('l-palate'),P=palate();el.hidden=!P;if(!P)return;
+function renderPalate(){renderPatterns();const el=$('l-palate'),P=palate();el.hidden=!P;if(!P)return;
   el.innerHTML='<button type="button" class="fl-mini" id="pal-open" aria-label="Open your palate">'+fwStatic(P.fl)+'</button><div class="pal-h"><h3>Your palate</h3><p class="hint">From '+P.n+(P.n===1?' brew':' brews')+'. You lean '+P.groups.map(g=>'<b class="pal-g" style="--gc:'+g.c+'"><i></i>'+esc(g.n)+'</b>').join(' and ')+'.</p></div>'+
     // The bar and the notes take the card's full width under the wheel and title, so the chips don't squeeze into a column.
     '<div class="pal-b">'+flBar(P.fl)+'<div class="chips" style="margin:0">'+flChips(P.fl.slice(0,6))+'</div></div>';
@@ -9741,7 +9832,7 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
   const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||''};if(LFL.length)e.fl=LFL.slice();if(LSNAP)e.snap=LSNAP;LSNAP=null;{const cb=(e.snap&&e.snap.bean&&e.snap.bean.id)||LBEAN,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}}
   if(LBEAN&&!(e.snap&&e.snap.bean&&e.snap.bean.id===LBEAN))e.beanId=LBEAN;
   if(GROUP)e.by=ME;
-  if(!e.coffee&&!e.settings&&!e.notes&&!LFL.length){toast('Add a coffee name or some notes first');return}if(LTASTE)e.taste=LTASTE;LTASTE=null;LOG.unshift(e);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(e.stars);if(window.BEANS_OK){
+  if(!e.coffee&&!e.settings&&!e.notes&&!LFL.length){toast('Add a coffee name or some notes first');return}if(LTASTE)e.taste=LTASTE;LTASTE=null;LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(e.stars);if(window.BEANS_OK){
     // The first brew with a bag you hadn't tried yet is the day you tried it.
     const gid=(e.snap&&e.snap.bean&&e.snap.bean.id)||e.beanId,gb=gid&&beanById(gid);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);['l-coffee','l-settings','l-pred','l-notes'].forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];LBEAN=null;renderFlForm();renderStars();renderLBean();renderPred();closeLogForm();renderLog();toastAct(GROUP?'Brew saved and shared':'Brew saved','Share it',()=>openShare(logEntryDoc(e)));beans()};
 // A logged brew made again: the timer on the same recipe with the same coffee, dose, water, grind and temperature.
@@ -10647,7 +10738,7 @@ function historyDoc(){const doc={link:SITE_URL+'#history',title:'The story of co
   doc.card=()=>docCardImg(doc);return doc}
 // One logged brew, as text and as a card.
 function logEntryDoc(l){const fl=flOf(l).filter(([id])=>FW.byId[id]);
-  return{title:l.coffee||'A brew',sub:fmtDate(l)+(l.stars?' | '+l.stars+' / 5':''),file:'brew-'+(l.coffee||'log'),
+  return{link:logBrewHref(l),title:l.coffee||'A brew',sub:fmtDate(l)+(l.stars?' | '+l.stars+' / 5':''),file:'brew-'+(l.coffee||'log'),
     blocks:[{kv:[['Settings',l.settings||'-'],['Predicted',l.pred||'-']]},...(fl.length?[{h:'What I tasted',p:fl.map(([id])=>FW.byId[id].n).join(', ')}]:[]),...(l.notes?[{h:'Notes',p:l.notes}]:[])],
     card:()=>logCard(l),cardTheme:()=>{const s=okSnap(l.snap),b=!s&&l.beanId&&window.BEANS_OK?beanById(l.beanId):null;return originTheme(s?s.bean&&s.bean.origin:b&&b.origin)},cardName:'brew-card',cardSub:'This brew as one image: your rating, '+(l.snap?'the settings with the grind dial, the predicted cup, the pours, ':'the settings, ')+'what you tasted and your notes.'}}
 function logDoc(){return{title:'My brew log',sub:LOG.length+' brews',file:'brew-log',card:logSumCard,cardName:'brew-log',cardTitle:'Log card',cardSub:'Your log as one image: your brews, your average, your palate and your latest cups.',blocks:LOG.length?LOG.map(l=>({h:(l.coffee||'Untitled')+' - '+l.date,kv:[['Rating',l.stars?l.stars+' / 5':'-'],['Settings',l.settings||'-'],['Predicted',l.pred||'-'],['Notes',l.notes||'-']].concat(flOf(l).length?[['Flavour notes',flText(flOf(l))]]:[])})):[{p:'No brews logged yet.'}]}}
@@ -13474,7 +13565,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
 function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&l.by!==ME))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
 window.BEANS_OK=1;nameLogBeans();
 // The log may have been drawn before the gallery was read (its photos then fell back to letters): drawn again now.
-if($('log').classList.contains('on'))renderLogList();else LOGL_STALE=true;
+if($('log').classList.contains('on'))renderLogList();else LOGL_STALE=true;renderPatterns();
 if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('on'))renderBeans();if($('settings').classList.contains('on'))renderSettings();
 
 /* ---------- Advent calendars: a box of numbered coffees, one door a day ---------- */
