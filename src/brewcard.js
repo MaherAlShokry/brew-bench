@@ -127,7 +127,7 @@ let CARD_STYLE=(v=>({mode:v&&v.mode==='light'?'light':'dark',col:v&&typeof v.col
 const saveCardStyle=()=>save('bb-cardstyle',CARD_STYLE);
 // The colour options: the origin's own, then the app's coffee colours (Settings > Colour).
 // The vibe's own option is named after your vibe ("Pure"), so it's clear it follows the app's look.
-const cardCols=()=>[['origin','Origin'],...ACCENTS.map(([k,n])=>[k,k==='classic'?((VIBES.find(v=>v[0]===UI.vibe)||VIBES[0])[1]):n])];
+const cardCols=()=>[['origin','Origin'],...ACCENTS.map(([k,n])=>[k,k==='classic'?vibeOf()[1]:n])];
 // Colours by hue, saturation and lightness: a palette keeps one hue clean from the deepest tone to the brightest,
 // instead of mixing towards black or cream (which turned every colour muddy brown or beige).
 const hslOf=h=>{const [r,g,b]=rgbOf(h).map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return[0,0,l];
@@ -141,7 +141,7 @@ function palFrom(base,light){const [h,s0]=hslOf(base),s=clamp(s0,.3,.65);
     :{bg:[hsl(h,s*.62,.145),hsl(h,s*.55,.088),hsl(h,s*.5,.05)],glow:hsl(h,.72,.56),acc:hsl(h,.78,.73),acc2:hsl(h+30,.62,.64)}}
 // "Vibe's own": the app's own look, light or dark as the card is: its paper and surfaces as the ground and its colours
 // as the accents. A vibe whose main colour has no hue (Pure's black and white) takes its gold as the accent.
-function vibePal(light){const v=VIBES.find(x=>x[0]===UI.vibe)||VIBES[0],P=v[light?3:4],grey=c=>hslOf(c)[1]<.12;
+function vibePal(light){const v=vibeOf(),P=v[light?3:4],grey=c=>hslOf(c)[1]<.12;
   const acc=grey(P.cherry)?P.honey:P.cherry,acc2=acc===P.honey?P.leaf:P.honey;
   return light?{bg:[mixHex(P.surface2,P.paper,.35),mixHex(P.surface2,P.paper,.7),P.paper],glow:acc,acc:acc,acc2}
     :{bg:[mixHex(P.surface2,P.paper,.35),mixHex(P.surface,P.paper,.6),mixHex(P.paper,'#000000',.45)],glow:acc,acc,acc2}}
