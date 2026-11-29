@@ -3547,8 +3547,9 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .panel{border-radius:var(--r-lg,22px);border:var(--card-b);box-shadow:var(--card-sh)}
 .lst.many::before,.lst.many::after{border-radius:0 0 var(--card-r) var(--card-r);border-color:var(--hair,var(--line))}
 /* Type: five sizes. Nothing smaller than --fs-xs. */
-.lst-tx small,.lst-rec,.le-pred,.le-pill,.tm-dq small,.tm-of,.hint,.chip,.lst-bar>span{font-size:var(--fs-xs)}
-.lst-tx small,.le-pred,.tm-dq small,.tm-of,.hint{line-height:1.4}
+/* (Chips and hints keep their own, larger, sizes: at --fs-xs the country list and the guides' notes read too small.) */
+.lst-tx small,.lst-rec,.le-pred,.le-pill,.tm-dq small,.tm-of,.lst-bar>span{font-size:var(--fs-xs)}
+.lst-tx small,.le-pred,.tm-dq small,.tm-of{line-height:1.4}
 .lst-tx b,.le-tt b{font-size:var(--fs-md)}.tm-dq{font-size:var(--fs-sm)}
 .tm-step{font-size:var(--fs-xs)}
 /* Line icons: 1.9 at 18 px and up, 2.2 below, so they read at the same weight. */
