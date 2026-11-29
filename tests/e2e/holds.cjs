@@ -1,7 +1,7 @@
 // Four fixes: (1) going back from a page never zooms the app out (the page sliding off the edge made the browser fit
 // a wider page, the whole app shrank for half a second and the scroll jumped); (2) Surprise me picks from every recipe
 // for a brewer before repeating; (3) the finish card's flavours are the bag's own, matched to the wheel; (4) the timer
-// holds at steps that need you (valve, flip, kettle to a new temperature) and carries on when you tap Next.
+// holds at steps that need you (the valve, the kettle to a new temperature, a stir) and carries on when you tap Next.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch();
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));const errs=[];
@@ -28,7 +28,10 @@ ok('bag notes split on , & / and, kept as written, matched to the wheel',JSON.st
 // 4. The timer holds at the valve and the kettle, and carries on with Next.
 const i=await p.evaluate(()=>RECIPES.findIndex(r=>r.name==='New Hybrid (2025)'));await p.evaluate(i=>openTimerNow(i),i);await p.waitForTimeout(400);
 const hs=await p.evaluate(()=>TM.ev.filter(e=>e.h).map(e=>mmss(e.t)+' '+stepTxt(e.s)));
-ok('valve and kettle steps are holds',JSON.stringify(hs)===JSON.stringify(['0:45 Open the valve.','1:30 Pour to 200g.','1:30 Cool the kettle to about 70°C.','2:10 Close the valve, water at 70°C.','2:10 Pour to 300g with the 70°C water.','2:45 Open the valve.']),hs);
+ok('only the valve and the kettle are holds, never a pour',JSON.stringify(hs)===JSON.stringify(['0:45 Open the valve.','2:10 Cool the kettle to about 70°C.','2:10 Close the valve.','2:52 Open the valve.']),hs);
+// A waiting step shows a hand in place of a time; the others their time.
+const tl=await p.evaluate(()=>[...document.querySelectorAll('#tm-list li')].map(l=>(l.dataset.h?'W ':'  ')+l.querySelector('b').textContent));
+ok('waiting steps show no time in the list',tl.filter(x=>x[0]==='W').every(x=>!/\d/.test(x))&&tl.filter(x=>x[0]==='W').length===4&&tl.filter(x=>x[0]!=='W').every(x=>/\d:\d\d/.test(x)),tl);
 await p.evaluate(()=>$('tm-go').click());await p.evaluate(()=>{TM.t0-=46000});await p.waitForTimeout(900);
 const h1=await p.evaluate(()=>({el:Math.round(TM.el),run:TM.run,step:$('tm-step').textContent}));
 ok('the clock stops at a hold and waits',h1.el===45&&!h1.run&&h1.step==='Your move',h1);
@@ -44,16 +47,20 @@ await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(700);await p.evalu
 const ab0=await p.evaluate(()=>Math.round($('appbar').getBoundingClientRect().top));await p.evaluate(()=>$('b-fab-add').click());await p.waitForTimeout(500);
 const ab1=await p.evaluate(()=>({top:Math.round($('appbar').getBoundingClientRect().top),lock:document.documentElement.classList.contains('fab-lock')}));
 ok('the + menu keeps the top bar in place',ab1.lock&&ab1.top===ab0,{ab0,ab1});await p.evaluate(()=>FAB_OPEN&&FAB_OPEN());
-// 5. Every hands-on step waits, in the timer and on the recipe page alike: a stir, a swirl, the plunger, the heat off.
-// A pour with a swirl, a step that gives its own length and the last step keep the clock.
+// 5. A stir or a swirl waits, in the timer and on the recipe page alike. The plunger, the heat off, a flip, a pour with a
+// swirl, a step that gives its own length and the last step keep the clock.
 const ho=await p.evaluate(()=>{const H=n=>{const r=RECIPES.find(x=>x.name===n),h=holdSteps(r.steps,r.temp);return h.steps.filter((s,i)=>h.holds.has(i))};
   const i=RECIPES.findIndex(x=>x.name==='The Ultimate V60');openRecipe(i);const page=[...document.querySelectorAll('#vd .steps.tl li.hold')].map(l=>l.textContent);
-  return{v60:H('The Ultimate V60'),clever:H('Clever steep'),siphon:H('Siphon with a double stir'),orig:H('Original AeroPress'),onecup:H('A Better 1-Cup V60'),single:H('Single continuous pour'),page}});
-ok('a stir, a swirl and the plunger wait for Next',ho.v60.some(s=>/^1:45 Stir once each way/.test(s))&&ho.clever.length===2&&ho.siphon.some(s=>/^1:00 Take off the heat\.$/.test(s)),ho);
+  return{v60:H('The Ultimate V60'),clever:H('Clever steep'),siphon:H('Siphon with a double stir'),orig:H('Original AeroPress'),onecup:H('A Better 1-Cup V60'),single:H('Single continuous pour'),page,
+    bad:RECIPES.flatMap(r=>H(r.name)).filter(s=>!/^\s*0:00/.test(s)).filter(s=>!/valve|kettle|water at|stir|swirl|spin|agitate|crust/i.test(s)||/\b(?:plunger|flip|press)\b/i.test(s)||POURS.test(s.replace(/^\s*\d+:\d\d\s*/,'')))}});
+ok('a stir and a swirl wait for Next',ho.v60.some(s=>/^1:45 Stir once each way/.test(s))&&ho.clever.length===2&&ho.siphon.some(s=>/^0:30 Stir again/.test(s)),ho);
+ok('…only the valve, the kettle (or a new water temperature) and a stir or swirl ever wait',!ho.bad.length,ho.bad);
 ok('…a pour with a swirl, "stir for 10 seconds" and the last step keep the clock',!ho.onecup.length&&!ho.orig.length&&!ho.single.length,ho);
-ok('the recipe page marks the same steps',ho.page.length===1&&/1:45/.test(ho.page[0]),ho.page);
-// 6. A pour that a steep follows waits for you, and cooling the kettle is its own step that waits too.
-const pk=await p.evaluate(()=>{const H=n=>{const r=RECIPES.find(x=>x.name===n),h=holdSteps(r.steps,r.temp);return h.steps.map((s,i)=>(h.holds.has(i)?'W ':'  ')+s)};return{nh:H('New Hybrid (2025)'),sh:H('Standard hybrid')}});
-ok('the kettle is its own waiting step, after the pour, which waits too',pk.nh.includes('W 1:30 Pour to 200g.')&&pk.nh.includes('W 1:30 Cool the kettle to about 70°C.'),pk.nh);
-ok('…a pour before a steep waits, so the steep is timed from when you tap Next',pk.nh.includes('W 2:10 Pour to 300g with the 70°C water.')&&pk.nh.some(s=>/^  2:20 let it steep/.test(s))&&pk.sh.some(s=>/^W 0:45 pour to 300g/.test(s)),{nh:pk.nh,sh:pk.sh});
+ok('the recipe page marks the same steps, with no time on them',ho.page.length===1&&/Stir once each way/.test(ho.page[0])&&!/\d:\d\d/.test(ho.page[0]),ho.page);
+// 6. Pours keep the clock and move on by themselves. Cooling the kettle waits once the pour before it has had its time
+// (at the next step), and a pour into a steep gets time for its water (6 g a second), the steep its full length after.
+const pk=await p.evaluate(()=>{const H=n=>{const r=RECIPES.find(x=>x.name===n),h=holdSteps(withTotals(r.steps),r.temp);return h.steps.map((s,i)=>(h.holds.has(i)?'W ':'  ')+s)};return{nh:H('New Hybrid (2025)'),sh:H('Standard hybrid'),v60:H('The Ultimate V60')}});
+ok('the kettle waits after the pour has had its time, not at the same moment',pk.nh.includes('  1:30 Pour to 200g.')&&pk.nh.indexOf('W 2:10 Cool the kettle to about 70°C.')===pk.nh.indexOf('  1:30 Pour to 200g.')+1,pk.nh);
+ok('…a pour into a steep is timed, long enough for 100g, and the steep keeps its 25 s',pk.nh.includes('  2:10 Pour to 300g with the 70°C water.')&&pk.nh.includes('  2:27 let it steep.')&&pk.nh.includes('W 2:52 Open the valve.')&&pk.sh.some(s=>/^  0:47 pour to 300g/.test(s)),{nh:pk.nh,sh:pk.sh});
+ok('…a pour-over keeps the recipe\'s pace',pk.v60.some(s=>/^  0:45 pour to 300g/.test(s))&&pk.v60.some(s=>/^  1:15 pour more gently/.test(s))&&pk.v60.some(s=>/^W 1:45 Stir/.test(s)),pk.v60);
 ok('no page errors',!errs.length,errs);await b.close()})();
