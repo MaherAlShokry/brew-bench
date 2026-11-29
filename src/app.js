@@ -1144,45 +1144,57 @@ const mmss=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 // The pour in a step, for the big target: "pour 60g (to 120g)" → to 120 g, +60 g; "pour to 250g" → to 250 g.
 // Also "until 374g", "add 210g", "pour the last 70g", "pour all 250g", "bloom with 50g"; a range ("dilute with 100 to 150g") isn't a pour to its end.
 function pourOf(txt){const to=/(?<!\d\s?)\b(?:to|until)\s+(\d{2,4})\s?g\b/i.exec(txt),add=/\b(?:pour(?:ing)?|add|bloom with)\s+(?:(?:the|another|all)\s+)?(?:(?:last|remaining|rest of the|final|first)\s+)?(\d{2,4})\s?g\b/i.exec(txt);return to?{to:+to[1],add:add?+add[1]:null}:add?{to:null,add:+add[1]}:null}
-// Steps that ask you to do something with the brewer or the kettle (close or open the valve, flip, fit the cap, get
-// the water to a new temperature) take as long as they take: a recipe giving 10 seconds to close the valve and cool
-// the kettle to 70°C left no time to do it. In the timer such a step is split off as a hold: the clock stops there and
-// goes on when you tap Next, so the pour that follows still gets its full time. Steps at 0:00 are done before Start.
-// A hands-on move with no set length: stirring, swirling, the plunger, taking the heat off, breaking the crust, the
-// kettle. It holds like the valve unless the step gives its own length ("stir for 10 seconds", "until 0:35") or is a pour
-// (a swirl straight after a pour is part of the pour), and never on the brew's last step.
-const ACT=/^(?:then\s+)?(?:(?:very\s+)?gently\s+|give\s+(?:the\s+\w+\s+|it\s+)?(?:a\s+|one\s+)?(?:gentle\s+|quick\s+|good\s+)?|one\s+|a\s+)?(?:gentle\s+)?(?:stir|swirl|spin|agitate|break the crust|skim|scoop|insert the plunger|put the plunger|remove the plunger|take (?:it\s+)?off the heat|remove (?:it\s+)?from the heat|remove the heat|(?:cool|lower|reduce|drop|heat|raise)\s+the\s+(?:kettle|water|temperature))\b/i;
+// Steps that ask you to do something that takes as long as it takes: open or close the valve, get the kettle to a new
+// temperature, stir. In the timer such a step is split off as a hold: the clock stops there and goes on when you tap
+// Next. It shows no time of its own. Pours are never holds: they keep the clock and move on by themselves, and each
+// gets time enough for its water (see stretchPours). Steps at 0:00 are done before Start.
+// A stir (or swirl, or breaking the crust) holds unless the step gives its own length ("stir for 10 seconds",
+// "until 0:35") or is a pour (a swirl straight after a pour is part of the pour), and never on the brew's last step.
+const ACT=/^(?:then\s+)?(?:(?:very\s+)?gently\s+|give\s+(?:the\s+\w+\s+|it\s+)?(?:a\s+|one\s+)?(?:gentle\s+|quick\s+|good\s+)?|one\s+|a\s+)?(?:gentle\s+)?(?:stir|swirl|spin|agitate|break the crust|(?:cool|lower|reduce|drop|heat|raise)\s+the\s+(?:kettle|water|temperature))\b/i;
 const OWN_TIME=/\bfor (?:about )?\d+\s*(?:to \d+\s*)?(?:s|secs?|seconds)\b|\buntil \d+:\d\d|\bin \d+ seconds/i;
 const POURS=/\b(?:pour|add|fill)\b[^;.]*\d+\s?g\b|\bpour (?:to|through|slowly|the rest|in)\b/i;
 function handsOn(body){const cl=body.split(/;\s*|\.\s+/).map(x=>x.trim()).filter(Boolean);
   return cl.some(x=>ACT.test(x))&&!POURS.test(body)&&!OWN_TIME.test(body)&&!/\b(?:finish|serve|decant)/i.test(body)}
+const tOfStep=x=>{const q=/^\s*(\d+):(\d\d)/.exec(x);return q?+q[1]*60+ +q[2]:null};
 function holdSteps(steps,temp0){let tc=+temp0||0;const out=[],holds=new Set(),cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
-  const lastT=steps.reduce((a,x,i)=>/^\s*\d+:\d\d/.test(x)?i:a,-1);let si=-1;
+  const lastT=steps.reduce((a,x,i)=>/^\s*\d+:\d\d/.test(x)?i:a,-1);let si=-1,kettleNext=null;
+  const nextT=i=>{for(let j=i+1;j<steps.length;j++){const t=tOfStep(steps[j]);if(t!=null)return t}return null};
   // The temperature the water goes in at ("at 90°C", "with the 70°C water", "of 85°C water"), not one to get the kettle to.
   for(const raw of steps){si++;const m=/^(\s*(\d+):(\d\d)\s+)(.*)$/.exec(raw);const tm=raw.match(/(?:\b(?:with|at)\s+(?:the\s+)?|\bof\s+)(\d{2,3})\s?°C|(\d{2,3})\s?°C\s+water/i);const t=+(tm&&(tm[1]||tm[2]))||0;
     if(!m||(+m[2]*60+ +m[3])===0){if(t)tc=t;out.push(raw);continue}
-    let body=m[4].trim(),acts=[],rest=body,x,kettle='';
-    // "Pour to 160g. Then cool the kettle to about 70°C.": the kettle is its own step, one that waits for you.
+    // The kettle from the step before waits at the start of this one, once that step's pour has had its time.
+    if(kettleNext){holds.add(out.length);out.push(m[1]+cap(kettleNext.txt)+'.');if(kettleNext.t)tc=kettleNext.t;kettleNext=null}
+    let body=m[4].trim(),acts=[],rest=body,x;
+    // "Pour to 160g. Then cool the kettle to about 70°C.": the kettle is its own step, one that waits for you, when the
+    // pour is done (at the next step's time), not at the same moment as the pour.
     {const k=body.search(/(?:\.\s+|,\s*|;\s*)(?:then\s+)?(?:cool|lower|reduce|drop|heat|raise|bring)\s+the\s+(?:kettle|water)\b/i);
-      if(k>0&&POURS.test(body.slice(0,k))){kettle=body.slice(k).replace(/^[.,;]\s*/,'').replace(/^then\s+/i,'').replace(/\.$/,'');body=rest=body.slice(0,k)+'.'}}
+      if(k>0&&POURS.test(body.slice(0,k))){const kt=body.slice(k).replace(/^[.,;]\s*/,'').replace(/^then\s+/i,'').replace(/\.$/,''),deg=/(\d{2,3})\s?°C/.exec(kt);
+        body=rest=body.slice(0,k)+'.';if(nextT(si)!=null)kettleNext={txt:kt,t:deg?+deg[1]:0};else{acts=[];out.push(m[1]+cap(body));holds.add(out.length);out.push(m[1]+cap(kt)+'.');continue}}}
     if((x=/^(?:then\s+)?(open|close)\s+the\s+valve\b[\s,.:;]*(?:and\s+|then\s+)?(.*)$/i.exec(body))){acts.push(x[1].toLowerCase()+' the valve');rest=x[2]}
     else if(/\b(?:open|close)\s+the\s+valve\b/i.test(body)){acts.push(body.replace(/\.$/,''));rest=''}
-    else if(/\b(?:flip|fit the cap|attach the cap|switch to the)\b/i.test(body)){const k=body.search(/(?:,\s*|\s+and\s+(?:gently\s+)?|\s+then\s+)(?:gently\s+)?press\b/i);
-      if(k>0&&/\b(?:flip|fit the cap|attach the cap|switch to the)\b/i.test(body.slice(0,k))){acts.push(body.slice(0,k));rest=body.slice(k).replace(/^(?:,\s*|\s+and\s+|\s+then\s+)/i,'')}else{acts.push(body.replace(/\.$/,''));rest=''}}
     // A new water temperature mid-brew means a second kettle, or waiting for this one to cool or heat.
     else if(si!==lastT&&handsOn(body)){const k=body.search(/(?:,\s*|\s+)(?:and|then)\s+let it\b/i);if(k>0){acts.push(body.slice(0,k));rest=body.slice(k).replace(/^(?:,\s*|\s+)(?:and|then)\s+/i,'')}else{acts.push(body.replace(/\.$/,''));rest=''}}
     if(t&&tc&&t!==tc)acts.push('water at '+t+'°C');if(t)tc=t;
-    if(!acts.length)out.push(kettle?m[1]+cap(body):raw);
-    else{holds.add(out.length);out.push(m[1]+cap(acts.map(x=>x.replace(/[\s,.;:]+$/,'')).join(', '))+'.');if(rest.trim())out.push(m[1]+cap(rest.trim()))}
-    if(kettle){holds.add(out.length);out.push(m[1]+cap(kettle)+'.')}}
-  // A pour that a steep follows waits for you too: the clock stops while you pour and the steep is timed from when you
-  // tap Next, so a slow pour never eats into it. And a step at the same moment as a hold right after it holds as well
-  // (else it would show for no time at all: the pour before "cool the kettle").
-  const tOf=x=>{const q=/^\s*(\d+):(\d\d)/.exec(x);return q?+q[1]*60+ +q[2]:null};
-  for(let i=out.length-2;i>=0;i--){if(holds.has(i))continue;const ti=tOf(out[i]);if(!ti)continue;
-    let j=i+1;while(j<out.length&&tOf(out[j])==null)j++;if(j>=out.length)continue;
-    if((holds.has(j)&&tOf(out[j])===ti)||((stepKind(out[i])==='pour'||POURS.test(out[i].replace(/^\s*\d+:\d\d\s*/,'')))&&stepKind(out[i])!=='bloom'&&stepKind(out[j])==='steep'))holds.add(i)}
-  return{steps:out,holds}}
+    if(!acts.length)out.push(body!==m[4].trim()?m[1]+cap(body):raw);
+    else{holds.add(out.length);out.push(m[1]+cap(acts.map(x=>x.replace(/[\s,.;:]+$/,'')).join(', '))+'.');if(rest.trim())out.push(m[1]+cap(rest.trim()))}}
+  return{steps:stretchPours(out,holds),holds}}
+// A pour that leads into a steep (after the first, or not all the water) gets time enough for its water, at about 6 g a second (most of a minute at most): a
+// recipe giving 10 seconds to pour 100g before a steep left no time to pour it. When it's short, everything after it
+// moves later by the difference, so the steep keeps its full length. Other pours keep the recipe's pace (a pour-over's
+// timing is the recipe).
+const POUR_RATE=6,POUR_MAX=30;
+function stretchPours(out,holds){const T=out.map(tOfStep);let lvl=0;
+  // A fill of all the water at once (a French press, a water-first Clever) is poured as fast as it goes: left as written.
+  const all=out.reduce((m,x)=>{const po=pourOf(x.replace(/^\s*\d+:\d\d\s*/,''));return po&&po.to!=null?Math.max(m,po.to):m},0);
+  for(let i=0;i<out.length;i++){if(T[i]==null||holds.has(i))continue;const body=out[i].replace(/^\s*\d+:\d\d\s*/,''),po=pourOf(body);if(!po||stepKind(out[i])==='ice')continue;
+    const g=po.to!=null?po.to-lvl:po.add,first=lvl===0;lvl=po.to!=null?po.to:lvl+po.add;if(!(g>0)||first&&lvl>=all)continue;
+    let j=i+1;while(j<out.length&&T[j]==null)j++;if(j>=out.length)continue;
+    let k=j;while(k<out.length&&(T[k]==null||holds.has(k)))k++;if(k>=out.length||stepKind(out[k])!=='steep')continue;
+    const need=Math.min(POUR_MAX,Math.ceil(g/POUR_RATE)),gap=T[j]-T[i];if(gap>=need)continue;
+    for(let q=j;q<out.length;q++)if(T[q]!=null)T[q]+=need-gap}
+  return out.map((x,i)=>T[i]==null?x:x.replace(/^(\s*)\d+:\d\d/,'$1'+mmss(T[i])))}
+// In place of a time, a waiting step shows a hand: it lasts until you tap Next.
+const HOLD_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.6 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span class="sr">Your move</span>';
 function openTimer(idx,p){if(fromTap(()=>openTimerNow(idx,p)))return;openTimerNow(idx,p)}
 function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
   // The steps follow the dose and water being brewed (the dial-in and Scan pass their own).
@@ -1206,7 +1218,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
     :'<p class="tm-text" style="text-align:center">This one is by eye rather than the clock.</p>')+
-   '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list">'+ev.map((e,i)=>'<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+'>'+(e.t>=0?'<b'+(e.e?' class="est" title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'')+'<span>'+esc(stepTxt(e.s))+'</span></li>').join('')+'</ol></details></div>';
+   '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list">'+ev.map((e,i)=>'<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+'>'+(e.h?'<b class="tm-you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b'+(e.e?' class="est" title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'')+'<span>'+esc(stepTxt(e.s))+'</span></li>').join('')+'</ol></details></div>';
   const d=$('timer');showDlg(d);d.scrollTop=0;
   $('tm-x').onclick=()=>d.close();
   // However the timer is closed (X, back, Escape, backdrop), stop it and let the screen sleep again.
@@ -1851,7 +1863,7 @@ const rr1=v=>Math.round(v*10)/10;
 // Each step also shows what kind of move it is (pour, swirl, valve…) as a small coloured icon; see steps.js.
 // An untimed pour shows the time the chart estimated for it ("~1:00"), so the list and the chart agree.
 const tipBox=t=>t?'<div class="rtip"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></i><p><b>Tip</b>'+esc(t)+'</p></div>':'';
-const stepList=(steps,temp)=>{const hs=holdSteps(withTotals(steps),temp);steps=hs.steps;const c=pourCurve(steps),t1=steps.findIndex(x=>/^\s*\d+:\d\d/.test(x));return '<ol class="steps tl">'+steps.map((x,i)=>{const m=/^\s*(\d+:\d\d)\s*/.exec(x),k=stepKind(x),d=!m&&c&&c.dots[i];return '<li class="k-'+k+(hs.holds.has(i)&&m&&m[1]!=='0:00'?' hold':'')+'"'+(hs.holds.has(i)&&m&&m[1]!=='0:00'?' title="Waits until you tap Next"':'')+'>'+(m?'<span class="t">'+m[1]+'</span>':d&&d.e?'<span class="t est" title="Estimated from the recipe\'s pace">~'+mmss(d.t)+'</span>':i<t1?'<span class="t prep">Prep</span>':'<span class="t dot"></span>')+'<i class="tk" title="'+SKNAME(k)+'">'+SKICO(k)+'</i><span class="sx">'+esc(capS(m?x.slice(m[0].length):x))+'</span></li>'}).join('')+'</ol>'};
+const stepList=(steps,temp)=>{const hs=holdSteps(withTotals(steps),temp);steps=hs.steps;const c=pourCurve(steps),t1=steps.findIndex(x=>/^\s*\d+:\d\d/.test(x));return '<ol class="steps tl">'+steps.map((x,i)=>{const m=/^\s*(\d+:\d\d)\s*/.exec(x),k=stepKind(x),d=!m&&c&&c.dots[i];return '<li class="k-'+k+(hs.holds.has(i)&&m&&m[1]!=='0:00'?' hold':'')+'"'+(hs.holds.has(i)&&m&&m[1]!=='0:00'?' title="Waits until you tap Next"':'')+'>'+(m&&hs.holds.has(i)&&m[1]!=='0:00'?'<span class="t you">'+HOLD_ICO+'</span>':m?'<span class="t">'+m[1]+'</span>':d&&d.e?'<span class="t est" title="Estimated from the recipe\'s pace">~'+mmss(d.t)+'</span>':i<t1?'<span class="t prep">Prep</span>':'<span class="t dot"></span>')+'<i class="tk" title="'+SKNAME(k)+'">'+SKICO(k)+'</i><span class="sx">'+esc(capS(m?x.slice(m[0].length):x))+'</span></li>'}).join('')+'</ol>'};
 function recipeBody(r,i,compact,inSheet){const B=BREWERS[r.b],sc=compact?{dose:r.dose,water:r.water,steps:r.steps,off:r.off,ratio:r.water/r.dose}:scaled(r);const gs=MYG.map(g=>[g,settingFor(g,r.b,sc.off)]);
   const m=rmeta(r);
   return (compact?'<div class="meta"><span>'+esc(B.name)+'</span><span>'+r.dose+'g : '+r.water+'g</span>'+(r.temp?'<span>'+r.temp+'°C'+(r.temp2?' then '+r.temp2+'°C':'')+'</span>':'')+'</div>'

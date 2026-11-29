@@ -2970,9 +2970,11 @@ dialog.covered{visibility:hidden}
 .tm-now.hold .tm-step{color:var(--cherry);font-weight:700}
 .tm-now.hold~.tm-ctl #tm-skip{background:var(--cherry);color:var(--surface);animation:tmHoldP 1.4s ease-in-out infinite}
 @keyframes tmHoldP{50%{transform:scale(1.08)}}
-/* A step that waits for you (tap Next): its time in a filled pill, the same mark as on the recipe page. */
+/* A step that waits for you (tap Next): a filled pill, the same mark as on the recipe page. */
 #tm-list li{align-items:center}#tm-list li b{width:52px;min-width:0;text-align:center;padding:2px 0;border-radius:99px;font-size:.92rem}
 #tm-list li[data-h] b{background:var(--cherry);color:var(--paper)}
+/* …which shows a hand in place of a time: it lasts as long as it takes you. */
+#tm-list li b.tm-you,.steps.tl .t.you{display:inline-flex;align-items:center;justify-content:center}#tm-list li b.tm-you svg,.steps.tl .t.you svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.tm-now.hold~.tm-ctl #tm-skip{animation:none}}
 /* While a page sheet slides in, its sections past the first screen aren't laid out or drawn (vdLite). */
 #vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 300px}

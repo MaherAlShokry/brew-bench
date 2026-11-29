@@ -21,13 +21,14 @@ ok('the bloom keeps its time; the pours after it come sooner for less, later for
 ok('Deep 27 at 10g: finer and shorter, bloom kept',r.deep[1][0]<r.deep[0][0]&&r.deep[1][1]<r.deep[0][1]&&r.deep[1][2]===r.deep[0][2],r.deep);
 ok('Kasuya 4:6 at 15g: finer, its timings kept',r.k46[1][0]<r.k46[0][0]&&r.k46[1][1]===r.k46[0][1],r.k46);
 ok('a French press keeps its grind and steep at any dose',r.press[0][0]===r.press[1][0]&&r.press[0][1]===r.press[1][1],r.press);
-// The recipe page's scaler: the grind under it and the steps follow, and its timer gets both.
+// The recipe page's scaler: the grind under it and the steps follow, and its timer gets both. (A step that waits for
+// you shows no time on either.)
 const s=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='Rao-style V60');openRecipe(i);await new Promise(r=>setTimeout(r,500));
   const read=()=>({g:[...document.querySelectorAll('dialog[open] #rs-body .gchip, dialog[open] #rs-body [class*="grind"] span')].map(e=>e.textContent).join('|')||document.querySelector('dialog[open] #rs-body').textContent.match(/ZP6[^|]{0,20}/)[0],
-    t:[...document.querySelectorAll('dialog[open] #rs-body .steps .t')].map(e=>e.textContent).join(',')});
+    t:[...document.querySelectorAll('dialog[open] #rs-body .steps .t:not(.you)')].map(e=>e.textContent).join(',')});
   const a=read();for(let k=0;k<5;k++)document.querySelector('dialog[open] [data-rsd="-1"]').click();await new Promise(r=>setTimeout(r,200));const c=read();
   document.querySelector('dialog[open] #rs-body [data-timer]').click();await new Promise(r=>setTimeout(r,700));
-  const tm={set:TM.p&&TM.p.set,steps:TM.r.steps.map(x=>(x.match(/^\s*\d+:\d\d/)||[''])[0].trim()).join(',')};$('timer').close();
+  const tm={set:TM.p&&TM.p.set,steps:TM.r.steps.filter((x,k)=>!TM.ev[k].h).map(x=>(x.match(/^\s*\d+:\d\d/)||[''])[0].trim()).join(',')};$('timer').close();
   return{a,c,tm,want:settingFor('zp6','v60',RECIPES[i].off+doseOff(RECIPES[i],15)),base:settingFor('zp6','v60',RECIPES[i].off)}});
 ok('the recipe page at 15g shows the finer grind and the sooner pours',s.a.g!==s.c.g&&s.a.t!==s.c.t&&s.want<s.base,s);
 ok('its timer starts with that grind and those times',s.tm.set&&s.tm.set.zp6===s.want&&s.tm.steps===s.c.t,s.tm);
