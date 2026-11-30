@@ -414,7 +414,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 @media (prefers-reduced-motion:reduce){.tm-dring .fg{animation:none}}:root[data-motion="reduced"] .tm-dring .fg{animation:none}
 .tm-onp{display:inline-flex;align-items:stretch;margin-top:6px;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--sc2) 30%,transparent);font:600 .8rem var(--display);--sc2:var(--cherry)}
 .tm-onp.ok{--sc2:#3F8A6E}
-.tm-onl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 6px 9px;background:color-mix(in srgb,var(--sc2) 15%,var(--surface));color:var(--sc2)}
+.tm-onl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 6px 9px;background:color-mix(in srgb,var(--sc2) 15%,var(--surface));color:color-mix(in srgb,var(--sc2) 50%,var(--ink))}
 .tm-onr{display:inline-flex;align-items:center;padding:6px 12px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
 :root[data-theme="dark"] .tm-onp.ok{--sc2:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-onp.ok{--sc2:#7CC9A8}}
 .tm-thank{font-size:1.35rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}.tm-thsub{color:var(--muted);font-size:.95rem;line-height:1.45;text-wrap:balance}
@@ -3642,7 +3642,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .gl-c.on{box-shadow:inset 0 0 0 1.5px var(--cherry)}
 .duo{display:inline-flex;align-items:stretch;flex:none;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--dc) 30%,transparent);font:600 .78rem var(--display);--dc:var(--cherry)}
 .duo.ok{--dc:#3F8A6E}:root[data-theme="dark"] .duo.ok{--dc:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .duo.ok{--dc:#7CC9A8}}
-.duo-l{display:inline-flex;align-items:center;padding:4px 10px;background:color-mix(in srgb,var(--dc) 15%,var(--surface));color:var(--dc);font-weight:700}
+.duo-l{display:inline-flex;align-items:center;padding:4px 10px;background:color-mix(in srgb,var(--dc) 15%,var(--surface));color:color-mix(in srgb,var(--dc) 50%,var(--ink));font-weight:700}
 .duo-r{display:inline-flex;align-items:center;padding:4px 10px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
 
 .logentry .gl{margin:10px 0 2px}
@@ -3650,6 +3650,8 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .lst-bestc{flex-direction:column;align-items:stretch;gap:10px}.lbc-top{display:flex;align-items:center;gap:12px}.lbc-gl{background:color-mix(in srgb,var(--surface) 55%,transparent)}
 .fit-pct.duo{padding:0;background:none}
 .bd-fh{align-items:center}.bd-fh .duo{font-size:.8rem}
+
+.bd-fh .duo .duo-l{font-size:inherit;color:color-mix(in srgb,var(--dc) 50%,var(--ink))}.bd-fh .duo .duo-r{font-size:inherit}
 
 .tm-sh,#tm-next .tm-quick>.tm-dq{margin:0 0 10px;font:700 .7rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--cherry)}
 #tm-next .tm-quick{border-top:0;margin-top:18px;padding-top:0}
@@ -3724,7 +3726,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4f4ecaed38e2"</script>
+<script>const BUILD_ID="a013c3cbabe5"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
