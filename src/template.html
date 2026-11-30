@@ -405,6 +405,22 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-now.fin .tm-text{display:flex;flex-direction:column;align-items:center;gap:6px}
 .tm-thx{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--cherry);box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 22%,transparent)}
 .tm-thx svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* The finished card's head: a pill, the closed ring with your time, the thank-you, and how the time compared. */
+.tm-now.fin .tm-cardtop{display:none}
+.tm-donep{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:999px;background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry));font:700 .74rem var(--display);letter-spacing:.04em;text-transform:uppercase}
+.tm-donep svg,.tm-onp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tm-dring{position:relative;width:116px;height:116px;margin:12px 0 4px}
+.tm-dring svg{width:100%;height:100%;transform:rotate(-90deg)}.tm-dring circle{fill:none;stroke-width:6}
+.tm-dring .bg{stroke:color-mix(in srgb,var(--honey) 22%,transparent)}.tm-dring .fg{stroke:var(--cherry);stroke-linecap:round;stroke-dasharray:277;animation:tm-ring-in .9s var(--ease-out,ease) both}
+.tm-dring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tm-dring b{font:800 1.7rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}.tm-dring small{margin-top:4px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@keyframes tm-ring-in{from{stroke-dashoffset:277}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.tm-dring .fg{animation:none}}:root[data-motion="reduced"] .tm-dring .fg{animation:none}
+.tm-onp{display:inline-flex;align-items:stretch;margin-top:6px;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--sc2) 30%,transparent);font:600 .8rem var(--display);--sc2:var(--cherry)}
+.tm-onp.ok{--sc2:#3F8A6E}
+.tm-onl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 6px 9px;background:color-mix(in srgb,var(--sc2) 15%,var(--surface));color:var(--sc2)}
+.tm-onr{display:inline-flex;align-items:center;padding:6px 12px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .tm-onp.ok{--sc2:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-onp.ok{--sc2:#7CC9A8}}
 .tm-thank{font-size:1.35rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}.tm-thsub{color:var(--muted);font-size:.95rem;line-height:1.45;text-wrap:balance}
 .tm-time{font-size:.85rem;color:var(--muted);text-wrap:balance}.tm-time b{color:var(--ink);font-variant-numeric:tabular-nums}
 .tm-now.fin .tm-done{justify-content:center}
@@ -3780,14 +3796,20 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .tm-folded .tm-draw,.tm-folded .tm-taste>.tm-dq,.tm-folded .tm-taste>.seg{display:none}
 .tm-folded .tm-taste{margin-top:8px;padding-top:0;border-top:0}
 .tm-sum{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;animation:tm-sum-in .3s var(--ease-out,ease)}
-.tm-sr{display:flex;align-items:baseline;gap:10px;padding:9px 0}.tm-sr+.tm-sr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.tm-sr b{flex:1;font:700 1rem var(--display);color:var(--ink)}
-.tm-sr em{flex:none;font-style:normal;font:600 .76rem var(--display);padding:3px 9px;border-radius:999px}
-.tm-sr em.ok{background:color-mix(in srgb,#3F8A6E 16%,var(--surface));color:#2E7A5E}.tm-sr em.off{background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry))}
-:root[data-theme="dark"] .tm-sr em.ok{color:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-sr em.ok{color:#7CC9A8}}
-.tm-how:has(.tm-sum){position:relative;text-align:left;padding:12px 14px 6px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
-.tm-how:has(.tm-sum)>.tm-sh{margin-bottom:4px}
-.tm-sum-ed{position:absolute;top:8px;right:8px;padding:6px 10px;border-radius:999px;font:700 .78rem var(--display);color:var(--cherry)}
+.tm-sr{display:flex;align-items:center;gap:12px;padding:10px 0;--sc:var(--cherry)}.tm-sr+.tm-sr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tm-sr.ok{--sc:#3F8A6E}
+.tm-si{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,var(--surface));color:var(--sc)}
+.tm-si svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tm-st{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tm-st small{font-size:.74rem;color:var(--muted)}.tm-st b{font:700 1rem/1.25 var(--display);color:var(--ink)}
+/* The scale: a short track with its two ends named, the dot where your answer sat. */
+.tm-sc{flex:0 0 92px;display:flex;flex-direction:column;gap:4px}
+.tm-scb{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--line) 90%,transparent),color-mix(in srgb,#3F8A6E 30%,var(--line)) 50%,color-mix(in srgb,var(--line) 90%,transparent))}
+.tm-scb i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 2px var(--surface)}
+.tm-scl{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted)}
+:root[data-theme="dark"] .tm-sr.ok{--sc:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-sr.ok{--sc:#7CC9A8}}
+.tm-how:has(.tm-sum){position:relative;text-align:left;padding:10px 14px 4px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.tm-how:has(.tm-sum)>.tm-sh{margin:0 0 4px;line-height:28px}
+.tm-sum-ed{position:absolute;top:10px;right:12px;height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font:700 .76rem var(--display);color:var(--cherry);background:color-mix(in srgb,var(--cherry) 10%,var(--surface))}
 @keyframes tm-sum-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.tm-sum{animation:none}}:root[data-motion="reduced"] .tm-sum{animation:none}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}

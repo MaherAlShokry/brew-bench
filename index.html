@@ -401,6 +401,22 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-now.fin .tm-text{display:flex;flex-direction:column;align-items:center;gap:6px}
 .tm-thx{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--cherry);box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 22%,transparent)}
 .tm-thx svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.tm-now.fin .tm-cardtop{display:none}
+.tm-donep{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 9px;border-radius:999px;background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry));font:700 .74rem var(--display);letter-spacing:.04em;text-transform:uppercase}
+.tm-donep svg,.tm-onp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tm-dring{position:relative;width:116px;height:116px;margin:12px 0 4px}
+.tm-dring svg{width:100%;height:100%;transform:rotate(-90deg)}.tm-dring circle{fill:none;stroke-width:6}
+.tm-dring .bg{stroke:color-mix(in srgb,var(--honey) 22%,transparent)}.tm-dring .fg{stroke:var(--cherry);stroke-linecap:round;stroke-dasharray:277;animation:tm-ring-in .9s var(--ease-out,ease) both}
+.tm-dring>span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tm-dring b{font:800 1.7rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}.tm-dring small{margin-top:4px;font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+@keyframes tm-ring-in{from{stroke-dashoffset:277}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.tm-dring .fg{animation:none}}:root[data-motion="reduced"] .tm-dring .fg{animation:none}
+.tm-onp{display:inline-flex;align-items:stretch;margin-top:6px;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--sc2) 30%,transparent);font:600 .8rem var(--display);--sc2:var(--cherry)}
+.tm-onp.ok{--sc2:#3F8A6E}
+.tm-onl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 6px 9px;background:color-mix(in srgb,var(--sc2) 15%,var(--surface));color:var(--sc2)}
+.tm-onr{display:inline-flex;align-items:center;padding:6px 12px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
+:root[data-theme="dark"] .tm-onp.ok{--sc2:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-onp.ok{--sc2:#7CC9A8}}
 .tm-thank{font-size:1.35rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}.tm-thsub{color:var(--muted);font-size:.95rem;line-height:1.45;text-wrap:balance}
 .tm-time{font-size:.85rem;color:var(--muted);text-wrap:balance}.tm-time b{color:var(--ink);font-variant-numeric:tabular-nums}
 .tm-now.fin .tm-done{justify-content:center}
@@ -3655,14 +3671,20 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .tm-folded .tm-draw,.tm-folded .tm-taste>.tm-dq,.tm-folded .tm-taste>.seg{display:none}
 .tm-folded .tm-taste{margin-top:8px;padding-top:0;border-top:0}
 .tm-sum{display:block;width:100%;margin:0;padding:0;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;animation:tm-sum-in .3s var(--ease-out,ease)}
-.tm-sr{display:flex;align-items:baseline;gap:10px;padding:9px 0}.tm-sr+.tm-sr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.tm-sr b{flex:1;font:700 1rem var(--display);color:var(--ink)}
-.tm-sr em{flex:none;font-style:normal;font:600 .76rem var(--display);padding:3px 9px;border-radius:999px}
-.tm-sr em.ok{background:color-mix(in srgb,#3F8A6E 16%,var(--surface));color:#2E7A5E}.tm-sr em.off{background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry))}
-:root[data-theme="dark"] .tm-sr em.ok{color:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-sr em.ok{color:#7CC9A8}}
-.tm-how:has(.tm-sum){position:relative;text-align:left;padding:12px 14px 6px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
-.tm-how:has(.tm-sum)>.tm-sh{margin-bottom:4px}
-.tm-sum-ed{position:absolute;top:8px;right:8px;padding:6px 10px;border-radius:999px;font:700 .78rem var(--display);color:var(--cherry)}
+.tm-sr{display:flex;align-items:center;gap:12px;padding:10px 0;--sc:var(--cherry)}.tm-sr+.tm-sr{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tm-sr.ok{--sc:#3F8A6E}
+.tm-si{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--sc) 14%,var(--surface));color:var(--sc)}
+.tm-si svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tm-st{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.tm-st small{font-size:.74rem;color:var(--muted)}.tm-st b{font:700 1rem/1.25 var(--display);color:var(--ink)}
+
+.tm-sc{flex:0 0 92px;display:flex;flex-direction:column;gap:4px}
+.tm-scb{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--line) 90%,transparent),color-mix(in srgb,#3F8A6E 30%,var(--line)) 50%,color-mix(in srgb,var(--line) 90%,transparent))}
+.tm-scb i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 2px var(--surface)}
+.tm-scl{display:flex;justify-content:space-between;font-size:.64rem;color:var(--muted)}
+:root[data-theme="dark"] .tm-sr.ok{--sc:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tm-sr.ok{--sc:#7CC9A8}}
+.tm-how:has(.tm-sum){position:relative;text-align:left;padding:10px 14px 4px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
+.tm-how:has(.tm-sum)>.tm-sh{margin:0 0 4px;line-height:28px}
+.tm-sum-ed{position:absolute;top:10px;right:12px;height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font:700 .76rem var(--display);color:var(--cherry);background:color-mix(in srgb,var(--cherry) 10%,var(--surface))}
 @keyframes tm-sum-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.tm-sum{animation:none}}:root[data-motion="reduced"] .tm-sum{animation:none}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
@@ -3687,7 +3709,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4121738a940e"</script>
+<script>const BUILD_ID="810ca5ad07e8"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8091,17 +8113,21 @@ function quickLog(stars,notes,more){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDia
 // A thank-you to end on: the brew time against the recipe's, and a line to go with the cup.
 const TM_THANKS=['Enjoy it while it’s warm.','Take the first sip slowly: it changes as it cools.','Smell it before you sip. That’s half the flavour.','Good coffee, made by you.','Sit down with it. You earned this one.'];
 function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.total),bean=S.bean&&S.bean.name;
-  const when=Math.abs(d)<5?'Right on the recipe’s time.':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total)+'.':'';
+  const when=Math.abs(d)<5?'Right on the recipe’s time':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total):mmss(d)+' over the recipe’s '+mmss(TM.total),onTime=Math.abs(d)<5;
   // A brew that ends on a waiting step (Open the valve, then it drains) drops that step's look: no flip icon, no wait.
   TM.hold=null;{const c=$('tm-card');c.classList.remove('hold');const v=c.querySelector('.tm-vflip');if(v)v.remove()}
   $('tm-card').classList.add('fin');try{if(ssnKey())seasonFX($('tm-card'))}catch(e){}$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
-  $('tm-now').innerHTML='<span class="tm-thx">'+TMI('M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3')+'</span><b class="tm-thank">Thank you for brewing</b>'+
+  // The finished card's head: a "Brew complete" pill, the timer's ring closed with your time in it, the thank-you, and
+  // how the time compared to the recipe's as a pill (green when on it).
+  $('tm-now').innerHTML='<span class="tm-donep">'+TMI('M5 12.5l4.5 4.5L19 7.5')+'Brew complete</span>'+
+    '<span class="tm-dring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg"/></svg><span><b>'+mmss(TM.el)+'</b><small>brew time</small></span></span>'+
+    '<b class="tm-thank">Thank you for brewing</b>'+
     '<span class="tm-thsub">'+(/^(a|an|the|my|your)\s/i.test(r.name||'')?'':'Your ')+esc(r.name)+(bean?' with '+esc(bean):'')+' is ready. '+TM_THANKS[Math.floor(Math.random()*TM_THANKS.length)]+'</span>'+
-    '<span class="tm-time">Brewed in <b>'+mmss(TM.el)+'</b>'+(when?' · '+when:'')+'</span>'+
-    // The brew you just made, at a glance: the time, coffee, water, grind and heat, in the same cells as Next time below.
+    // Your time against the recipe's, as one two-part chip: the verdict (on time, early, over) and the recipe's time.
+    '<span class="tm-onp'+(onTime?' ok':'')+'" role="note" aria-label="'+esc(when)+'"><span class="tm-onl">'+TMI(onTime?'M5 12.5l4.5 4.5L19 7.5':'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2')+(onTime?'On time':d<0?mmss(-d)+' early':mmss(d)+' over')+'</span><span class="tm-onr">Recipe '+mmss(TM.total)+'</span></span>'+
     (()=>{const p=TM.p,b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g&&(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)),
       dz=p&&p.r?p.r.dose:r.dose,wt=p?p.water:r.water,tp=+(p?p.temp:r.temp)||0;
-      const cells=[['Time',mmss(TM.el)],dz?['Coffee',gfmt(dz)+' g']:null,wt?['Water',gfmt(wt)+' g']:null,g&&v!=null?['Grind',dial(g,v)]:null,tp?['Heat',tp+'°C']:null].filter(Boolean);
+      const cells=[dz?['Coffee',gfmt(dz)+' g']:null,wt?['Water',gfmt(wt)+' g']:null,g&&v!=null?['Grind',dial(g,v)]:null,tp?['Heat',tp+'°C']:null].filter(Boolean);
       return '<span class="tm-nb tm-yb"><span class="tm-nbg">'+cells.map(([l,x])=>'<span class="tm-nbc"><small>'+l+'</small><b>'+esc(String(x))+'</b></span>').join('')+'</span></span>'})();
   $('tm-barfill').style.transform='none';
   // No buttons of its own: the tick under it logs the brew and the play button brews again (two more round buttons here
@@ -8193,12 +8219,15 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
     ft=setTimeout(()=>{if(!nxt.isConnected||!box.isConnected)return;let sm=nxt.querySelector('.tm-sum');
       // Your answers as rows, like the Next time card: what, your answer, and what it means; Change on the panel's head.
       const dl=dq&&dq.querySelector('[aria-pressed="true"]'),dd=dl?+dl.dataset.dd:null;
-      const rows=[dl?['Drawdown',dd===0?'On time':(dl.getAttribute('aria-label')||dl.textContent),dd===0?'on target':dd<0?'ran fast':'ran slow',dd===0]:null,
-        ['Taste',TASTEW[taste],{sour:'under-extracted',good:'in balance',bitter:'over-extracted'}[taste],taste==='good'],
-        ['Strength',{weak:'Weak',ok:'Just right',strong:'Strong'}[body],{weak:'too thin',ok:'as it should be',strong:'too heavy'}[body],body==='ok']].filter(Boolean);
+      // Each answer: an icon, what was asked and your answer, and a small scale with where it sat (green in the middle).
+      const SV=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+      const rows=[dl?['dd','Drawdown',dd===0?'On time':(dl.getAttribute('aria-label')||dl.textContent),(dd+30)/60,'Early','Late',dd===0,SV('M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 2 M10 2h4')]:null,
+        ['tt','Taste',TASTEW[taste],{sour:0,good:.5,bitter:1}[taste],'Sour','Bitter',taste==='good',SV('M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z')],
+        ['tb','Strength',{weak:'Weak',ok:'Just right',strong:'Strong'}[body],{weak:0,ok:.5,strong:1}[body],'Weak','Strong',body==='ok',SV('M5 19v-5 M12 19V9 M19 19V5')]].filter(Boolean);
       if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove()}}
-      sm.setAttribute('aria-label','Your answers: '+rows.map(x=>x[0]+' '+x[1]).join(', ')+'. Change them');
-      sm.innerHTML='<span class="tm-sum-ed">Change</span>'+rows.map(([k,v,m,good])=>'<span class="tm-sr"><span class="tm-cl">'+k+'</span><b>'+esc(v)+'</b><em class="'+(good?'ok':'off')+'">'+esc(m)+'</em></span>').join('');
+      sm.setAttribute('aria-label','Your answers: '+rows.map(x=>x[1]+' '+x[2]).join(', ')+'. Change them');
+      sm.innerHTML='<span class="tm-sum-ed">Change</span>'+rows.map(([k,l,v,x,a,b2,good,ic])=>'<span class="tm-sr k-'+k+(good?' ok':' off')+'"><span class="tm-si">'+ic+'</span><span class="tm-st"><small>'+l+'</small><b>'+esc(v)+'</b></span>'+
+        '<span class="tm-sc"><span class="tm-scb"><i style="left:'+(Math.round(x*100))+'%"></i></span><span class="tm-scl"><span>'+a+'</span><span>'+b2+'</span></span></span></span>').join('');
       nxt.classList.add('tm-folded')},900)};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
