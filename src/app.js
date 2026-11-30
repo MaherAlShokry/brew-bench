@@ -1759,8 +1759,14 @@ let VD_TURN=null,VD_TURN_T=0;
 function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_T=setTimeout(()=>{VD_TURN=null},1500)}
 // A sheet header's pill or back button that doesn't fit beside its round buttons moves under them (see .hd-below).
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
-function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below');
-  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below')}
+function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
+  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below');
+  // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
+  // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
+  // in the header's corner it sat on the close button.
+  const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');
+  if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
+    h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
