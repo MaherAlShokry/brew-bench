@@ -34,8 +34,9 @@ const tq=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='The U
   await new Promise(r=>setTimeout(r,300));document.querySelector('[data-tt="sour"]').click();const why=document.querySelector('.tm-why').textContent;
   document.querySelector('[data-qs="4"]').click();$('tm-skip').click();await new Promise(r=>setTimeout(r,300));const e=LOG[0];
   return{justSaved:JUST_SAVED===e.id,why,coffee:e.coffee,snap:e.snap&&{b:e.snap.b,g:e.snap.g,c:e.snap.c,rec:e.snap.rec,bean:e.snap.bean&&e.snap.bean.id},secs:e.secs,taste:e.taste,dn:DIALNEXT.sma1234x&&DIALNEXT.sma1234x.ch}});
-// (Stopped a minute in, the drawdown counts as early, and that is the change: the surest grind signal.)
-ok('the taste card says what to change next time and why',/^Next time: grind a little finer \(.+ → .+\)\. The drawdown finished 30 s early\.$/.test(tq.why),tq.why);
+// (Stopped a minute in, the drawdown counts as early, and that sets the grind: the surest grind signal.)
+// (Sour too: with the grind set by the drawdown, the taste moves the water's heat, in the same line.)
+ok('the taste card says what to change next time and why',/^Next time: grind a little finer \(.+ → .+\), and use hotter water \(.+°C\)\. The drawdown finished 30 s early\. Sour usually means/.test(tq.why),tq.why);
 ok('a brew just saved is marked to settle into place in the log',tq.justSaved,tq);
 ok('a recipe brew is logged with its brewer, grind, recipe, coffee and how long it took',tq.snap&&tq.snap.b==='v60'&&tq.snap.g==='zp6'&&tq.snap.c!=null&&tq.snap.rec==='The Ultimate V60'&&tq.snap.bean==='sma1234x'&&tq.coffee==='Gesha Village'&&tq.secs>=60,tq);
 ok('…with how it tasted, and the suggestion kept for the coffee',tq.taste==='sour'&&tq.dn==='grind',tq);

@@ -408,7 +408,10 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 /* The finish tick is a line, not a filled shape. */
 #tm-skip:is([data-last="true"],[data-last="hold"]) svg{fill:none;stroke-width:2.6}
 /* The drawdown answers wrap to two rows on a phone rather than cutting their words. */
-#tm-in .tm-dseg{flex-wrap:wrap}#tm-in .tm-dseg button{flex:1 1 28%;white-space:nowrap;text-overflow:clip;overflow:visible}
+/* The drawdown's five answers in one row (−30s … +30s): wrapped onto two rows in a round-ended strip, the picked one
+   stuck out past its curved corner. */
+#tm-in .tm-dseg{flex-wrap:nowrap}#tm-in .tm-dseg button{flex:1 1 0;min-width:0;white-space:nowrap;text-overflow:clip;overflow:visible;padding-left:2px;padding-right:2px}#tm-in .tm-dseg button[data-dd="0"]{flex-grow:1.5}
+.tm-dleg{display:flex;justify-content:space-between;margin:5px 14px 0;font-size:.74rem;color:var(--muted)}
 .tm-draw,.tm-taste{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink)}
 .tm-quick{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px}
 .tm-quick .tm-dq{margin:0}
@@ -423,7 +426,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-qdone{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;color:var(--ink)}.tm-qdone>svg{width:18px;height:18px;fill:none;stroke:var(--leaf,#4F8A74);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tm-qdone .brate svg{width:14px;height:14px}
 .tm-dq{margin:0 0 8px;font-weight:600;font-size:.92rem}.tm-dq small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
-.tm-dseg{display:flex;flex-wrap:wrap;gap:6px}.tm-dseg button{flex:1 1 28%;min-height:40px;font-size:.82rem;white-space:nowrap;overflow:visible;text-overflow:clip;padding:8px 6px}
+.tm-dseg{display:flex;flex-wrap:nowrap;gap:6px}.tm-dseg button{flex:1 1 0;min-height:40px;font-size:.82rem;white-space:nowrap;overflow:visible;text-overflow:clip;padding:8px 6px}
 .tm-ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:2px}
 .tm-play{width:84px;height:84px;border-radius:50%;border:0;background:var(--cherry);color:var(--surface-ink,var(--surface));display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px color-mix(in srgb,var(--cherry) 40%,transparent);transition:transform .12s}
 .tm-play svg{width:34px;height:34px;fill:currentColor}.tm-play:active{transform:scale(.93)}
