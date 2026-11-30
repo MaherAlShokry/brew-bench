@@ -1448,9 +1448,11 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   $('tm-next').appendChild(box);
   // One change for next time (tasteNext), kept with the coffee under this brewer and used when you next pick it on the
   // Brew page; the card says what and why. The drawdown answer, when given, is the change (it's the surest signal).
-  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;if(!t&&!dd){box.querySelector('.tm-why').textContent='';return}
-    const nx=tasteNext({taste:t||'good',g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
-    const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',ch:nx.ch,what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
+  // Both answers count (see tasteNext): sour or bitter and weak or strong are each a change, together one line.
+  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;if(!taste&&!body&&!dd){box.querySelector('.tm-why').textContent='';return}
+    const nx=tasteNext({taste:taste||(body?null:'good'),body,g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
+    const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;
+    const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',body:body||'',ch:nx.ch,ch2:nx.ch2||'',what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
     box.querySelector('.tm-why').innerHTML=[nx.note?esc(nx.note):'',nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?esc(nx.why)+'.':''].filter(Boolean).join(' ');
     if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}};
   TM.tasteDraw=draw;
@@ -1460,9 +1462,9 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
 function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,B=BREWERS[b];
   if(!B||!['Cone dripper','Flat-bottom dripper'].includes(B.type))return;
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
-  const opts=[[-30,'30s early'],[-15,'15s early'],[0,'On time'],[15,'15s late'],[30,'30s late']];
+  const opts=[[-30,'−30s','30 s early'],[-15,'−15s','15 s early'],[0,'On time','On time'],[15,'+15s','15 s late'],[30,'+30s','30 s late']];
   const box=document.createElement('div');box.className='tm-draw';
-  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for '+mmss(TM.total)+'</small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t])=>'<button type="button" data-dd="'+d+'" aria-pressed="false">'+t+'</button>').join('')+'</div>';
+  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for '+mmss(TM.total)+'</small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'">'+t+'</button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}
@@ -1757,8 +1759,14 @@ let VD_TURN=null,VD_TURN_T=0;
 function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_T=setTimeout(()=>{VD_TURN=null},1500)}
 // A sheet header's pill or back button that doesn't fit beside its round buttons moves under them (see .hd-below).
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
-function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below');
-  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below')}
+function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
+  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below');
+  // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
+  // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
+  // in the header's corner it sat on the close button.
+  const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');
+  if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
+    h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});

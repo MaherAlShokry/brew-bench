@@ -404,7 +404,9 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 
 #tm-skip:is([data-last="true"],[data-last="hold"]) svg{fill:none;stroke-width:2.6}
 
-#tm-in .tm-dseg{flex-wrap:wrap}#tm-in .tm-dseg button{flex:1 1 28%;white-space:nowrap;text-overflow:clip;overflow:visible}
+
+#tm-in .tm-dseg{flex-wrap:nowrap}#tm-in .tm-dseg button{flex:1 1 0;min-width:0;white-space:nowrap;text-overflow:clip;overflow:visible;padding-left:2px;padding-right:2px}#tm-in .tm-dseg button[data-dd="0"]{flex-grow:1.5}
+.tm-dleg{display:flex;justify-content:space-between;margin:5px 14px 0;font-size:.74rem;color:var(--muted)}
 .tm-draw,.tm-taste{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink)}
 .tm-quick{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px}
 .tm-quick .tm-dq{margin:0}
@@ -418,7 +420,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-qdone{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;color:var(--ink)}.tm-qdone>svg{width:18px;height:18px;fill:none;stroke:var(--leaf,#4F8A74);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tm-qdone .brate svg{width:14px;height:14px}
 .tm-dq{margin:0 0 8px;font-weight:600;font-size:.92rem}.tm-dq small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
-.tm-dseg{display:flex;flex-wrap:wrap;gap:6px}.tm-dseg button{flex:1 1 28%;min-height:40px;font-size:.82rem;white-space:nowrap;overflow:visible;text-overflow:clip;padding:8px 6px}
+.tm-dseg{display:flex;flex-wrap:nowrap;gap:6px}.tm-dseg button{flex:1 1 0;min-height:40px;font-size:.82rem;white-space:nowrap;overflow:visible;text-overflow:clip;padding:8px 6px}
 .tm-ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:2px}
 .tm-play{width:84px;height:84px;border-radius:50%;border:0;background:var(--cherry);color:var(--surface-ink,var(--surface));display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px color-mix(in srgb,var(--cherry) 40%,transparent);transition:transform .12s}
 .tm-play svg{width:34px;height:34px;fill:currentColor}.tm-play:active{transform:scale(.93)}
@@ -2755,11 +2757,22 @@ button[aria-pressed]:active{transform:scale(.95)}
 
 .dw-lab{margin:2px 2px 6px;font:700 .68rem var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .dwrite .dmoms{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px!important;padding:1px 12px!important;scroll-padding-inline:12px;-webkit-mask-image:none!important;mask-image:none!important}
-
-.dwrite .dmoms:not(.dbeans){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;margin:0 0 12px!important;padding:0!important}
-.dwrite .dmoms:not(.dbeans) button{justify-content:center;padding:6px 8px;min-width:0}
 .dwrite .dmoms button{min-height:36px;white-space:nowrap}.dwrite .dbeans button{max-width:220px}
 .dwrite .dbeans button span:last-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+.dwrite .dw-moms button{min-height:40px;padding:0 14px 0 11px;gap:7px}
+.dwrite .dw-moms button .di{width:17px;height:17px}
+.dwrite .dbeans button{min-height:40px}
+
+.dw-card{background:var(--surface);border-radius:var(--r-md);box-shadow:0 0 0 1px var(--line);overflow:hidden;transition:box-shadow .18s ease}
+.dw-card:focus-within{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cherry) 55%,var(--line)),0 0 0 4px color-mix(in srgb,var(--cherry) 12%,transparent)}
+.dwrite .dw-card textarea{display:block;border:0!important;background:none!important;border-radius:0;box-shadow:none!important;outline:none!important;padding:12px 14px 4px;min-height:58px;resize:none;font-size:.95rem;line-height:1.45}
+.dw-card .dw-ph{margin:6px 14px 2px}
+.dw-bar{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px}
+.dw-bar .datew{flex:0 1 auto;width:auto;min-width:0;min-height:36px;padding:0 12px;gap:6px;border-radius:999px;background:var(--surface2)}
+.dw-bar .datew .dw-t{font-size:.84rem;font-weight:600}.dw-bar .datew svg{width:16px;height:16px;order:-1}
+.dw-bar .dw-cam{flex:none;width:36px;height:36px;min-height:36px;min-width:36px;padding:0;border-radius:50%}
+.dw-bar .dw-add{flex:none;margin-left:auto;min-height:38px;padding:0 16px 0 12px}
 
 .le-nav{display:flex;align-items:center;gap:8px;margin:12px 2px 10px}.le-where{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
 .le-dayn{font:700 .76rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);overflow-wrap:anywhere}.le-dayn:empty{display:none}
@@ -3435,6 +3448,30 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 }
 @keyframes bd-mini{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 
+@supports (animation-timeline:scroll()){
+  .vd-head.mini-pill .bd-mini{left:var(--mini-l);top:var(--mini-t);right:auto;bottom:auto}
+  .vd-head.mini-pill>.pill{animation:bd-pillout linear both;animation-timeline:scroll(nearest);animation-range:150px 230px}
+}
+@keyframes bd-pillout{to{opacity:0;visibility:hidden}}
+
+.tline{list-style:none;padding:0;margin:0;position:relative;background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.tline::before{display:none}
+.tl-e{display:flex;align-items:flex-start;gap:12px;padding:12px 14px!important;--kc:var(--cherry)}
+.tl-e+.tl-e{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tl-e.k-best{--kc:#B8862F}.tl-e.k-last{--kc:#8A5A3B}.tl-e.k-opened{--kc:#3F8A6E}.tl-e.k-dial{--kc:#3E6E9A}.tl-e.k-shared{--kc:#B5527A}
+.tl-e .tl-ic{width:34px;height:34px;margin:0;background:color-mix(in srgb,var(--kc) 14%,var(--surface));box-shadow:none!important;color:var(--kc)}
+.tl-e .tl-ic .di{color:var(--kc);width:17px;height:17px}
+.tl-e .tl-b{flex:1;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.tl-row{display:flex;align-items:baseline;gap:10px}.tl-row>:first-child{flex:1;min-width:0}
+.tl-t{font:650 .92rem/1.3 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-row time{flex:none;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-r2{align-items:flex-start;margin-top:3px}
+.tl-meta{font-size:.84rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.tl-rt{flex:none;display:inline-flex;align-items:center;height:1.2rem}.tl-rt .beanrate,.tl-rt span{margin:0}
+.tl-note{margin:4px 0 0;font-size:.88rem;line-height:1.45;white-space:pre-wrap;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}.tl-r2 .tl-note{margin:0}
+.tl-e .tl-x{flex:none;min-width:28px;min-height:28px;margin:-4px -6px 0 0;font-size:.74rem}
+.tl-e .tl-bean{margin:0 0 6px}
+
 
 .bg-empty.il-on{border-style:solid;border-width:1px;background:var(--surface)}
 .bg-empty.il-on>svg.il{width:160px;height:104px;padding:0;margin:0 0 6px;border-radius:0;background:none;animation:bgfloat 5s ease-in-out infinite}
@@ -3601,7 +3638,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="6986a1fde049"</script>
+<script>const BUILD_ID="c43139263920"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6481,22 +6518,40 @@ function smWhen(t){if(!t)return'';const d=new Date(+t),days=(Date.now()-d)/864e5
    after one, the change is kept and called out. */
 const LEVERS={sour:['grind','temp','steep'],bitter:['grind','temp','steep'],weak:['ratio'],strong:['ratio']};
 const TASTE_WHY={sour:'Sour usually means the water took too little from the coffee.',bitter:'Bitter usually means it took too much.',weak:'Thin or watery means too much water for the coffee.',strong:'Heavy or harsh means too little water for the coffee.'};
-// ctx: {taste, g, v (grind now), t (°C now), ra (ratio now), st (steep now, s, or 0), prev (the suggestion before this cup), dd (drawdown answer, s)}
-function tasteNext(c){const out={g:c.g,set:c.v,temp:c.t,ra:c.ra,st:c.st||0,ch:'',why:'',note:''};const prev=c.prev,dir=c.taste==='sour'||c.taste==='weak'?-1:1;
-  // The drawdown is the surest grind signal: when it ran early or late, that's the change.
-  if(c.dd&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,c.dd/DRAW_S*160));if(nv!==c.v){out.set=nv;out.ch='grind';out.act=smAct('grind',c.g,c.v,nv);out.why='The drawdown finished '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late')+'.';return smNote(out,c)}}
-  const lv=LEVERS[c.taste];if(!lv){if(c.taste==='good'&&prev&&prev.ch&&prev.taste&&prev.taste!=='good')out.note='That worked: '+prev.what+' fixed it. Kept.';out.why=c.taste==='good'?'Balanced: the same again next time':'';return out}
-  // The next lever after the one that didn't fix this same problem last time.
-  let i=prev&&prev.taste===c.taste&&prev.ch?lv.indexOf(prev.ch)+1:0;if(i<0)i=0;
-  for(let k=0;k<lv.length;k++){const L=lv[(i+k)%lv.length];
-    if(L==='grind'&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,dir*TASTE_DS));if(nv!==c.v){out.set=nv;out.ch=L;out.what=(nv<c.v?'a finer grind':'a coarser grind');out.act=smAct(L,c.g,c.v,nv);out.why=TASTE_WHY[c.taste];break}}
-    if(L==='temp'&&c.t){const nt=clamp(c.t-dir*2,85,99);if(nt!==c.t){out.temp=nt;out.ch=L;out.what=(nt>c.t?'hotter':'cooler')+' water';out.act=(nt>c.t?'Use hotter water':'Use cooler water')+' ('+c.t+' → '+nt+'°C)';out.why=TASTE_WHY[c.taste];break}}
-    if(L==='steep'&&c.st){const ns=Math.max(30,c.st-dir*30);if(ns!==c.st){out.st=ns;out.ch=L;out.what=(ns>c.st?'a longer':'a shorter')+' steep';out.act=(ns>c.st?'Steep a little longer':'Steep a little shorter')+' ('+mmss(c.st)+' → '+mmss(ns)+')';out.why=TASTE_WHY[c.taste];break}}
-    if(L==='ratio'&&c.ra){const r2=+clamp(c.ra+dir,8,20).toFixed(1);if(r2!==c.ra){out.ra=r2;out.ch=L;out.what=(r2<c.ra?'a stronger':'a lighter')+' ratio';out.act=(r2<c.ra?'Use a little less water':'Use a little more water')+' (1:'+c.ra+' → 1:'+r2+')';out.why=TASTE_WHY[c.taste];break}}}
-  return smNote(out,c)}
+// ctx: {taste (sour / good / bitter, or weak / strong on its own), body (weak / ok / strong), g, v (grind now), t (°C now),
+// ra (ratio now), st (steep now, s, or 0), prev (the suggestion before this cup), dd (drawdown answer, s)}
+// Both answers count: sour or bitter moves the extraction (the grind, else the water's heat, else the steep), weak or
+// strong moves the ratio, and a cup that was both gets both, in one line ("grind a little finer and use a little less
+// water"). The two don't pull on each other: the ratio sets how strong the cup is, the extraction how it tastes. With a
+// drawdown answer, the drawdown sets the grind and a sour or bitter cup moves the water's heat instead.
+function tasteNext(c){const out={g:c.g,set:c.v,temp:c.t,ra:c.ra,st:c.st||0,ch:'',why:'',note:''};const prev=c.prev;
+  const ext=c.taste==='sour'||c.taste==='bitter'?c.taste:null,bod=c.body==='weak'||c.body==='strong'?c.body:c.taste==='weak'||c.taste==='strong'?c.taste:null;
+  const acts=[],whats=[],whys=[];let ch='',ch2='';
+  const lever=(L,dir,why)=>{
+    if(L==='grind'&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,dir*TASTE_DS));if(nv!==c.v){out.set=nv;acts.push(smAct(L,c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push(why);return true}}
+    if(L==='temp'&&c.t){const nt=clamp(c.t-dir*2,85,99);if(nt!==c.t){out.temp=nt;acts.push((nt>c.t?'Use hotter water':'Use cooler water')+' ('+c.t+' → '+nt+'°C)');whats.push((nt>c.t?'hotter':'cooler')+' water');whys.push(why);return true}}
+    if(L==='steep'&&c.st){const ns=Math.max(30,c.st-dir*30);if(ns!==c.st){out.st=ns;acts.push((ns>c.st?'Steep a little longer':'Steep a little shorter')+' ('+mmss(c.st)+' → '+mmss(ns)+')');whats.push((ns>c.st?'a longer':'a shorter')+' steep');whys.push(why);return true}}
+    if(L==='ratio'&&c.ra){const r2=+clamp(c.ra+dir,8,20).toFixed(1);if(r2!==c.ra){out.ra=r2;acts.push((r2<c.ra?'Use a little less water':'Use a little more water')+' (1:'+c.ra+' → 1:'+r2+')');whats.push((r2<c.ra?'a stronger':'a lighter')+' ratio');whys.push(why);return true}}
+    return false};
+  // The drawdown is the surest grind signal: when it ran early or late, that's the grind change.
+  let ddGrind=false;
+  if(c.dd&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,c.dd/DRAW_S*160));if(nv!==c.v){out.set=nv;ddGrind=true;ch='grind';acts.push(smAct('grind',c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push('The drawdown finished '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late')+'.')}}
+  if(ext){const lv=LEVERS[ext].filter(L=>!(ddGrind&&L==='grind')),dir=ext==='sour'?-1:1;
+    // The next lever after the one that didn't fix this same problem last time.
+    let k0=prev&&prev.taste===ext&&prev.ch?lv.indexOf(prev.ch)+1:0;if(k0<0)k0=0;
+    for(let k=0;k<lv.length;k++){const L=lv[(k0+k)%lv.length];if(lever(L,dir,TASTE_WHY[ext])){if(ch)ch2=L;else ch=L;break}}}
+  if(bod&&lever('ratio',bod==='weak'?-1:1,TASTE_WHY[bod])){if(ch)ch2=ch2||'ratio';else ch='ratio'}
+  if(!acts.length){const good=(c.taste==='good'||!ext)&&!bod;
+    if(good&&prev&&prev.ch&&prev.taste&&prev.taste!=='good')out.note='That worked: '+prev.what+' fixed it. Kept.';
+    out.why=c.taste==='good'?'Balanced'+(c.body==='ok'?' and just right':'')+': the same again next time':c.body==='ok'?'Just right: the same strength again next time':'';return out}
+  out.ch=ch;out.ch2=ch2;out.what=whats.join(' and ');
+  out.act=acts.map((a,i)=>i?a.charAt(0).toLowerCase()+a.slice(1):a).join(', and ');
+  out.why=[...new Set(whys)].map(w=>w.replace(/\.$/,'')).join('. ')+'.';
+  out.taste=ext||bod;
+  return smNote(out,Object.assign({},c,{taste:ext||bod}))}
 // What to do, with the numbers: "Grind a little finer (5.6 → 5.4)".
 function smAct(L,g,v,nv){return(nv<v?'Grind a little finer':'Grind a little coarser')+' ('+dial(g,v)+' → '+dial(g,nv)+')'}
-function smNote(out,c){const prev=c.prev;if(prev&&prev.taste===c.taste&&prev.what&&out.what&&prev.ch!==out.ch)out.note='Still '+({sour:'sour',bitter:'bitter',weak:'weak',strong:'strong'}[c.taste])+' after '+prev.what+', so now '+out.what+'.';
+function smNote(out,c){const prev=c.prev;if(prev&&prev.taste===c.taste&&prev.what&&out.what&&prev.ch!==out.ch&&!out.ch2)out.note='Still '+({sour:'sour',bitter:'bitter',weak:'weak',strong:'strong'}[c.taste])+' after '+prev.what+', so now '+out.what+'.';
   if(out.ch==='grind'&&c.g&&!out.what)out.what=out.set<c.v?'a finer grind':'a coarser grind';return out}
 
 /* ---------- Per coffee, for the Brew log's stacks ----------
@@ -8053,9 +8108,11 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   $('tm-next').appendChild(box);
   // One change for next time (tasteNext), kept with the coffee under this brewer and used when you next pick it on the
   // Brew page; the card says what and why. The drawdown answer, when given, is the change (it's the surest signal).
-  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;if(!t&&!dd){box.querySelector('.tm-why').textContent='';return}
-    const nx=tasteNext({taste:t||'good',g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
-    const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',ch:nx.ch,what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
+  // Both answers count (see tasteNext): sour or bitter and weak or strong are each a change, together one line.
+  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;if(!taste&&!body&&!dd){box.querySelector('.tm-why').textContent='';return}
+    const nx=tasteNext({taste:taste||(body?null:'good'),body,g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
+    const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;
+    const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',body:body||'',ch:nx.ch,ch2:nx.ch2||'',what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
     box.querySelector('.tm-why').innerHTML=[nx.note?esc(nx.note):'',nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?esc(nx.why)+'.':''].filter(Boolean).join(' ');
     if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}};
   TM.tasteDraw=draw;
@@ -8065,9 +8122,9 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
 function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,B=BREWERS[b];
   if(!B||!['Cone dripper','Flat-bottom dripper'].includes(B.type))return;
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
-  const opts=[[-30,'30s early'],[-15,'15s early'],[0,'On time'],[15,'15s late'],[30,'30s late']];
+  const opts=[[-30,'−30s','30 s early'],[-15,'−15s','15 s early'],[0,'On time','On time'],[15,'+15s','15 s late'],[30,'+30s','30 s late']];
   const box=document.createElement('div');box.className='tm-draw';
-  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for '+mmss(TM.total)+'</small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t])=>'<button type="button" data-dd="'+d+'" aria-pressed="false">'+t+'</button>').join('')+'</div>';
+  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for '+mmss(TM.total)+'</small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'">'+t+'</button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}
@@ -8362,8 +8419,14 @@ let VD_TURN=null,VD_TURN_T=0;
 function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_T=setTimeout(()=>{VD_TURN=null},1500)}
 // A sheet header's pill or back button that doesn't fit beside its round buttons moves under them (see .hd-below).
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
-function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below');
-  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below')}
+function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
+  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below');
+  // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
+  // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
+  // in the header's corner it sat on the close button.
+  const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');
+  if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
+    h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
@@ -12308,14 +12371,20 @@ function beanTimeline(b){const fmt=s=>new Date(s+'T12:00');
     ...beanBrews(b).map(l=>({kind:'brew',d:'',t:+l.ts||0,l}))].sort((x,y)=>y.t-x.t)}
 // One date formatter, made once (making one for every date was a good part of opening a coffee with a long diary).
 const DFMT_I=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}),dfmt=t=>{const d=new Date(t);return isNaN(d)?d.toLocaleDateString():DFMT_I.format(d)};
+// The diary as one clean list, a row each: the moment's icon, then the name with the date on the right, and under them
+// the details with the rating (or the delete button) on the right, so every row reads the same way.
+const DFMT_S=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short'}),dshort=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()===new Date().getFullYear()?DFMT_S.format(d):dfmt(t)};
 function timelineHTML(items,withBean){if(!items.length)return '';
   return '<ol class="tline">'+items.map(it=>{const b=it.bean,head=withBean&&b?'<button type="button" class="tl-bean" data-bean="'+b.id+'">'+beanPic(b,'xs')+'<b>'+esc(beanTitle(b))+'</b></button>':'';
-    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k];return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><div class="tl-b">'+head+'<div class="tl-h"><b>'+n+'</b><time>'+dfmt(it.t)+'</time>'+
-      (withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">✕</button>')+'</div>'+(it.e.t?'<p>'+esc(it.e.t)+'</p>':'')+
+    const top=(t,d)=>'<div class="tl-row"><b class="tl-t">'+t+'</b><time datetime="'+new Date(d).toISOString().slice(0,10)+'">'+dshort(d)+'</time></div>';
+    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k],x=withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">✕</button>';
+      return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><div class="tl-b">'+head+top(n,it.t)+
+      (it.e.t||x?'<div class="tl-row tl-r2">'+(it.e.t?'<p class="tl-note">'+esc(it.e.t)+'</p>':'<span></span>')+x+'</div>':'')+
       (it.e.ph?'<button type="button" class="tl-ph" data-dyph="'+it.e.id+'" aria-label="Open the photo"><span class="tl-pic" data-bimg="'+DPH(it.e.id)+'"></span></button>':'')+'</div></li>'}
     const l=it.l,sn=l.snap||{},B=BREWERS[sn.b||l.brewer],st=+l.stars||0,dz=brewDose(l);
-    return '<li class="tl-e k-brew"><span class="tl-ic" aria-hidden="true">☕</span><div class="tl-b">'+head+'<div class="tl-h"><b>Brewed'+(B?' on '+esc(B.name):'')+'</b><time>'+dfmt(it.t)+'</time></div>'+
-      '<p class="tl-meta">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(esc).join(' · ')+(st?'<span role="img" aria-label="'+st+' of 5 beans">'+beanRate(st,'sm')+'</span>':'')+'</p>'+(l.notes?'<p>'+esc(l.notes)+'</p>':'')+'</div></li>'}).join('')+'</ol>'}
+    return '<li class="tl-e k-brew"><span class="tl-ic" aria-hidden="true">☕</span><div class="tl-b">'+head+top('Brewed'+(B?' on '+esc(B.name):''),it.t)+
+      '<div class="tl-row tl-r2"><span class="tl-meta">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(esc).join(' · ')+'</span>'+(st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st,'sm')+'</span>':'')+'</div>'+
+      (l.notes?'<p class="tl-note">'+esc(l.notes)+'</p>':'')+'</div></li>'}).join('')+'</ol>'}
 
 // A diary photo is kept with the coffee photos, under its entry's id.
 const DPH=id=>'dy:'+id;
@@ -12326,17 +12395,17 @@ function openPhoto(key){let d=$('phv');if(!d){d=document.createElement('dialog')
 document.addEventListener('click',e=>{const x=e.target.closest('[data-dyph]');if(x)openPhoto(DPH(x.dataset.dyph))});
 // The diary's composer, on a coffee's page (bd) and in the Diary view (dy): the moment, a few words, the day and a photo.
 // st keeps what's chosen so far, so a redraw doesn't lose it.
-// The moment buttons, three to a row: the two long names shortened on the button (the entry keeps its full name).
-const MOM_SHORT={opened:'Opened',shared:'Shared'};
-function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(top?'<p class="dw-lab">Coffee</p>'+top+'<p class="dw-lab">Moment</p>':'')+'<div class="dmoms" role="group" aria-label="What kind of moment">'+
-    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"'+(MOM_SHORT[k]?' aria-label="'+n+'"':'')+'><span aria-hidden="true">'+ic+'</span>'+(MOM_SHORT[k]||n)+'</button>').join('')+'</div>'+
-    '<textarea id="'+p+'-dt" rows="3" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
-    '<div class="dw-row"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
-      ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd"','Add to the diary','main')+'</div></div>'}
+// Writing in the diary: the coffee (in the Diary view) and the kind of moment, each a row of named chips that scrolls
+// sideways, then one card holding the words, and under them a slim bar: the date, a photo, and Add.
+function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(top?'<p class="dw-lab">Coffee</p>'+top+'<p class="dw-lab">Moment</p>':'')+'<div class="dmoms dw-moms" role="group" aria-label="What kind of moment">'+
+    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+ic+'</span>'+n+'</button>').join('')+'</div>'+
+    '<div class="dw-card"><textarea id="'+p+'-dt" rows="2" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
+    '<div class="dw-bar"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
+      ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd" aria-label="Add to the diary"','Add','main dw-add')+'</div></div></div>'}
 const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><button type="button" class="dw-phx" aria-label="Remove the photo">✕</button>':'';
 // bean(): the coffee it's about. done(b): save and redraw.
 function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;
-  const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').lastChild.textContent=st.ph?'Change photo':'Photo'};
+  const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
   w.onclick=e=>{const m=e.target.closest('[data-mom]');
     if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();return}
     if(e.target.closest('.dw-phx')){st.ph=null;ph();return}

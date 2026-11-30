@@ -408,7 +408,10 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 /* The finish tick is a line, not a filled shape. */
 #tm-skip:is([data-last="true"],[data-last="hold"]) svg{fill:none;stroke-width:2.6}
 /* The drawdown answers wrap to two rows on a phone rather than cutting their words. */
-#tm-in .tm-dseg{flex-wrap:wrap}#tm-in .tm-dseg button{flex:1 1 28%;white-space:nowrap;text-overflow:clip;overflow:visible}
+/* The drawdown's five answers in one row (−30s … +30s): wrapped onto two rows in a round-ended strip, the picked one
+   stuck out past its curved corner. */
+#tm-in .tm-dseg{flex-wrap:nowrap}#tm-in .tm-dseg button{flex:1 1 0;min-width:0;white-space:nowrap;text-overflow:clip;overflow:visible;padding-left:2px;padding-right:2px}#tm-in .tm-dseg button[data-dd="0"]{flex-grow:1.5}
+.tm-dleg{display:flex;justify-content:space-between;margin:5px 14px 0;font-size:.74rem;color:var(--muted)}
 .tm-draw,.tm-taste{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink)}
 .tm-quick{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px}
 .tm-quick .tm-dq{margin:0}
@@ -423,7 +426,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-qdone{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9rem;color:var(--ink)}.tm-qdone>svg{width:18px;height:18px;fill:none;stroke:var(--leaf,#4F8A74);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .tm-qdone .brate svg{width:14px;height:14px}
 .tm-dq{margin:0 0 8px;font-weight:600;font-size:.92rem}.tm-dq small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
-.tm-dseg{display:flex;flex-wrap:wrap;gap:6px}.tm-dseg button{flex:1 1 28%;min-height:40px;font-size:.82rem;white-space:nowrap;overflow:visible;text-overflow:clip;padding:8px 6px}
+.tm-dseg{display:flex;flex-wrap:nowrap;gap:6px}.tm-dseg button{flex:1 1 0;min-height:40px;font-size:.82rem;white-space:nowrap;overflow:visible;text-overflow:clip;padding:8px 6px}
 .tm-ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:2px}
 .tm-play{width:84px;height:84px;border-radius:50%;border:0;background:var(--cherry);color:var(--surface-ink,var(--surface));display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 26px color-mix(in srgb,var(--cherry) 40%,transparent);transition:transform .12s}
 .tm-play svg{width:34px;height:34px;fill:currentColor}.tm-play:active{transform:scale(.93)}
@@ -2805,12 +2808,23 @@ button[aria-pressed]:active{transform:scale(.95)}
    edges so nothing is cut off inside the card. Long coffee names stay on one line. */
 .dw-lab{margin:2px 2px 6px;font:700 .68rem var(--body);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .dwrite .dmoms{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px!important;padding:1px 12px!important;scroll-padding-inline:12px;-webkit-mask-image:none!important;mask-image:none!important}
-/* The moments (not the coffee picker above them) all in view, three to a row: in a sideways row half of
-   them sat off the edge of the box, cut by it, with nothing to say there were more. */
-.dwrite .dmoms:not(.dbeans){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;margin:0 0 12px!important;padding:0!important}
-.dwrite .dmoms:not(.dbeans) button{justify-content:center;padding:6px 8px;min-width:0}
 .dwrite .dmoms button{min-height:36px;white-space:nowrap}.dwrite .dbeans button{max-width:220px}
 .dwrite .dbeans button span:last-child{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* The diary's writing box (dwriteHTML). The moments: named chips in one row that scrolls sideways, as the coffees above
+   them do (both run to the box's edge, so a chip half in view says there are more). */
+.dwrite .dw-moms button{min-height:40px;padding:0 14px 0 11px;gap:7px}
+.dwrite .dw-moms button .di{width:17px;height:17px}
+.dwrite .dbeans button{min-height:40px}
+/* One card: the words, a photo when there is one, then a slim bar with the date, the camera and Add. */
+.dw-card{background:var(--surface);border-radius:var(--r-md);box-shadow:0 0 0 1px var(--line);overflow:hidden;transition:box-shadow .18s ease}
+.dw-card:focus-within{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--cherry) 55%,var(--line)),0 0 0 4px color-mix(in srgb,var(--cherry) 12%,transparent)}
+.dwrite .dw-card textarea{display:block;border:0!important;background:none!important;border-radius:0;box-shadow:none!important;outline:none!important;padding:12px 14px 4px;min-height:58px;resize:none;font-size:.95rem;line-height:1.45}
+.dw-card .dw-ph{margin:6px 14px 2px}
+.dw-bar{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px}
+.dw-bar .datew{flex:0 1 auto;width:auto;min-width:0;min-height:36px;padding:0 12px;gap:6px;border-radius:999px;background:var(--surface2)}
+.dw-bar .datew .dw-t{font-size:.84rem;font-weight:600}.dw-bar .datew svg{width:16px;height:16px;order:-1}
+.dw-bar .dw-cam{flex:none;width:36px;height:36px;min-height:36px;min-width:36px;padding:0;border-radius:50%}
+.dw-bar .dw-add{flex:none;margin-left:auto;min-height:38px;padding:0 16px 0 12px}
 /* Brew log: a sideways slider, one brew per slide with the next one peeking in. */
 .le-nav{display:flex;align-items:center;gap:8px;margin:12px 2px 10px}.le-where{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
 .le-dayn{font:700 .76rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);overflow-wrap:anywhere}.le-dayn:empty{display:none}
@@ -3541,6 +3555,32 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
   .vd-head:has(.bd-mini) .vd-sub,.vd-head:has(.bd-mini) h2{margin-right:52px!important}
 }
 @keyframes bd-mini{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+/* One-row header (a coffee with a photo): the small photo where the status pill is, the pill fading as it comes (see fitHead). */
+@supports (animation-timeline:scroll()){
+  .vd-head.mini-pill .bd-mini{left:var(--mini-l);top:var(--mini-t);right:auto;bottom:auto}
+  .vd-head.mini-pill>.pill{animation:bd-pillout linear both;animation-timeline:scroll(nearest);animation-range:150px 230px}
+}
+@keyframes bd-pillout{to{opacity:0;visibility:hidden}}
+/* The diary's entries as one clean list (see timelineHTML): a card of rows split by hairlines, each moment's icon tinted
+   in its colour, the date and the rating (or delete) always in the same place on the right. No shadows: cheap to draw
+   on a long diary. */
+.tline{list-style:none;padding:0;margin:0;position:relative;background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
+.tline::before{display:none}
+.tl-e{display:flex;align-items:flex-start;gap:12px;padding:12px 14px!important;--kc:var(--cherry)}
+.tl-e+.tl-e{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tl-e.k-best{--kc:#B8862F}.tl-e.k-last{--kc:#8A5A3B}.tl-e.k-opened{--kc:#3F8A6E}.tl-e.k-dial{--kc:#3E6E9A}.tl-e.k-shared{--kc:#B5527A}
+.tl-e .tl-ic{width:34px;height:34px;margin:0;background:color-mix(in srgb,var(--kc) 14%,var(--surface));box-shadow:none!important;color:var(--kc)}
+.tl-e .tl-ic .di{color:var(--kc);width:17px;height:17px}
+.tl-e .tl-b{flex:1;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none}
+.tl-row{display:flex;align-items:baseline;gap:10px}.tl-row>:first-child{flex:1;min-width:0}
+.tl-t{font:650 .92rem/1.3 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tl-row time{flex:none;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-r2{align-items:flex-start;margin-top:3px}
+.tl-meta{font-size:.84rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
+.tl-rt{flex:none;display:inline-flex;align-items:center;height:1.2rem}.tl-rt .beanrate,.tl-rt span{margin:0}
+.tl-note{margin:4px 0 0;font-size:.88rem;line-height:1.45;white-space:pre-wrap;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}.tl-r2 .tl-note{margin:0}
+.tl-e .tl-x{flex:none;min-width:28px;min-height:28px;margin:-4px -6px 0 0;font-size:.74rem}
+.tl-e .tl-bean{margin:0 0 6px}
 
 /* Empty pages: a small illustration in the theme's colours above the words, then what to do. */
 .bg-empty.il-on{border-style:solid;border-width:1px;background:var(--surface)}
