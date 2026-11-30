@@ -1384,7 +1384,12 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   $('tm-card').classList.add('fin');try{if(ssnKey())seasonFX($('tm-card'))}catch(e){}$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
   $('tm-now').innerHTML='<span class="tm-thx">'+TMI('M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3')+'</span><b class="tm-thank">Thank you for brewing</b>'+
     '<span class="tm-thsub">'+(/^(a|an|the|my|your)\s/i.test(r.name||'')?'':'Your ')+esc(r.name)+(bean?' with '+esc(bean):'')+' is ready. '+TM_THANKS[Math.floor(Math.random()*TM_THANKS.length)]+'</span>'+
-    '<span class="tm-time">Brewed in <b>'+mmss(TM.el)+'</b>'+(when?' · '+when:'')+'</span>';
+    '<span class="tm-time">Brewed in <b>'+mmss(TM.el)+'</b>'+(when?' · '+when:'')+'</span>'+
+    // The brew you just made, at a glance: the time, coffee, water, grind and heat, in the same cells as Next time below.
+    (()=>{const p=TM.p,b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g&&(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)),
+      dz=p&&p.r?p.r.dose:r.dose,wt=p?p.water:r.water,tp=+(p?p.temp:r.temp)||0;
+      const cells=[['Time',mmss(TM.el)],dz?['Coffee',gfmt(dz)+' g']:null,wt?['Water',gfmt(wt)+' g']:null,g&&v!=null?['Grind',dial(g,v)]:null,tp?['Heat',tp+'°C']:null].filter(Boolean);
+      return '<span class="tm-nb tm-yb"><span class="tm-nbg">'+cells.map(([l,x])=>'<span class="tm-nbc"><small>'+l+'</small><b>'+esc(String(x))+'</b></span>').join('')+'</span></span>'})();
   $('tm-barfill').style.transform='none';
   // No buttons of its own: the tick under it logs the brew and the play button brews again (two more round buttons here
   // said the same thing twice).
@@ -1399,7 +1404,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   TM.log=()=>{const p=TM.p,B=BREWERS[r.b];LTASTE=TM.tasteRec&&TM.tasteRec.taste||null;$('timer').close();
     // Already kept with the quick rating: the log opens on that entry, to add the rest.
     if(TM.qlog){const q=TM.qlog;setTimeout(()=>{NAV_FORCE='push';showTab('log');editBrew(q)},250);return}if(p&&'bean' in p){setTimeout(()=>$('tolog').click(),250);return}setTimeout(()=>{NAV_FORCE='push';showTab('log');openLogForm(false);$('l-settings').value=r.name+', '+(p?p.r.dose:r.dose)+'g : '+(p?p.water:r.water)+'g'+((p?p.temp:r.temp)?', '+(p?p.temp:r.temp)+'°C':'');$('l-settings').dataset.brewer=r.b;renderLSet();if(!MQ('(pointer: coarse)'))setTimeout(()=>$('l-coffee').focus({preventScroll:true}),480)},250)};
-  TM.again=()=>{TM.el=0;TM.lastIdx=-1;TM.lastWarn=-1;tmUnfinish();paint();$('tm-go').click()};TM.dd=null;TM.tasteDraw=null;drawCheck();tasteCheck();
+  TM.again=()=>{TM.el=0;TM.lastIdx=-1;TM.lastWarn=-1;tmUnfinish();paint();$('tm-go').click()};TM.dd=null;TM.tasteDraw=null;drawCheck();tasteCheck();tmOrganize();
   // Finished early by a tap: that tap is when the drawdown ended, so the nearest answer is already picked.
   if(d<=-8){const opt=[-30,-15].reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a),bt=document.querySelector('.tm-dseg [data-dd="'+opt+'"]');if(bt)bt.click()}}
 // How long the drawdown took is the most reliable grind signal there is: a dripper that finishes early wants a finer
@@ -1445,20 +1450,26 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   box.innerHTML='<p class="tm-dq">How did it taste?</p><div class="seg tm-tseg" role="group" aria-label="How it tasted"><button type="button" data-tt="sour" aria-pressed="false">Sour</button><button type="button" data-tt="good" aria-pressed="false">Balanced</button><button type="button" data-tt="bitter" aria-pressed="false">Bitter</button></div>'+
     '<div class="seg tm-tseg tm-bseg" role="group" aria-label="How strong"><button type="button" data-tb="weak" aria-pressed="false">Weak</button><button type="button" data-tb="ok" aria-pressed="false">Just right</button><button type="button" data-tb="strong" aria-pressed="false">Strong</button></div>'+
     '<p class="tm-why" aria-live="polite"></p>';
-  $('tm-next').appendChild(box);
+  $('tm-next').appendChild(box);const whyEl=box.querySelector('.tm-why');
   // One change for next time (tasteNext), kept with the coffee under this brewer and used when you next pick it on the
   // Brew page; the card says what and why. The drawdown answer, when given, is the change (it's the surest signal).
   // Both answers count (see tasteNext): sour or bitter and weak or strong are each a change, together one line.
-  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;if(!taste&&!body&&!dd){box.querySelector('.tm-why').textContent='';return}
+  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;if(!taste&&!body&&!dd){whyEl.textContent='';return}
     const nx=tasteNext({taste:taste||(body?null:'good'),body,g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
     const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;
     const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',body:body||'',ch:nx.ch,ch2:nx.ch2||'',what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
-    // Next time, as a small card: each change on its own line (what, from → to, which way), the reasons in one quiet line
-    // under them; a cup that needs nothing says so in one line.
-    box.querySelector('.tm-why').innerHTML=(nx.note?'<span class="tm-nxn">'+esc(nx.note)+'</span>':'')+(nx.ch&&nx.items&&nx.items.length?
-      '<span class="tm-nx"><span class="tm-nxh">Next time</span>'+nx.items.map(i=>'<span class="tm-chg k-'+i.k+'"><span class="tm-cl">'+esc(i.lab)+'</span><b>'+esc(i.v)+'</b><em>'+esc(i.note)+'</em></span>').join('')+
-      (nx.why2&&nx.why2.length?'<span class="tm-nxw">'+nx.why2.map(esc).join(' · ')+'</span>':'')+'</span>'
-      :nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?'<span class="tm-nxok">'+esc(nx.why)+'.</span>':'');
+    // Next time, as a card: each change on its own line (what, from → to, which way) with what it does to the cup; then
+    // your whole next brew with the changes marked; the reasons; and where it's kept. A cup that needs nothing gets the
+    // same card: the settings to brew again.
+    {const chg=new Set((nx.items||[]).map(i=>i.k)),cells=[g?['grind','Grind',dial(g,rec.set)]:null,rec.temp?['temp','Heat',rec.temp+'°C']:null,(rec.ra||ra0)?['ratio','Ratio','1:'+(+(rec.ra||ra0).toFixed(1))]:null,st0?['steep','Steep',mmss(rec.st||st0)]:null].filter(Boolean);
+      const grid=cells.length?'<span class="tm-nb"><span class="tm-nbh">Your next brew</span><span class="tm-nbg">'+cells.map(([k,l,v])=>'<span class="tm-nbc'+(chg.has(k)?' on':'')+'"><small>'+l+'</small><b>'+esc(v)+'</b></span>').join('')+'</span></span>':'';
+      const keep=gb&&rec.g?'<span class="tm-nk">Saved for '+esc(beanTitle(gb))+': the Brew page starts here next time</span>':'';
+      const good=!nx.ch&&(taste==='good'||body==='ok')&&!(taste&&taste!=='good')&&!(body&&body!=='ok');
+      whyEl.innerHTML=(nx.note?'<span class="tm-nxn">'+esc(nx.note)+'</span>':'')+(nx.ch&&nx.items&&nx.items.length?
+        '<span class="tm-nx"><span class="tm-nxh">Next time</span>'+nx.items.map(i=>'<span class="tm-chg k-'+i.k+'"><span class="tm-cr"><span class="tm-cl">'+esc(i.lab)+'</span><b>'+esc(i.v)+'</b><em>'+esc(i.note)+'</em></span>'+(i.tip?'<span class="tm-ct">'+esc(i.tip)+'</span>':'')+'</span>').join('')+
+        grid+(nx.why2&&nx.why2.length?'<span class="tm-nxw">Why: '+nx.why2.map(esc).join(' · ')+'</span>':'')+keep+'</span>'
+        :good?'<span class="tm-nx tm-nx-ok"><span class="tm-nxh">Next time</span><span class="tm-nxok">'+esc(nx.why)+'.</span>'+grid+keep+'</span>'
+        :nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?'<span class="tm-nxok">'+esc(nx.why)+'.</span>':'')}
     if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}
     foldSoon()};
   // Once every question here is answered (the drawdown, when asked, and both taste rows), they fold into one line of
@@ -1467,16 +1478,25 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   const nxt=$('tm-next');let ft=0;
   const foldSoon=()=>{clearTimeout(ft);const dq=nxt.querySelector('.tm-draw');if(!(taste&&body&&(!dq||TM.dd!=null)))return;
     ft=setTimeout(()=>{if(!nxt.isConnected||!box.isConnected)return;let sm=nxt.querySelector('.tm-sum');
-      const dl=dq&&dq.querySelector('[aria-pressed="true"]'),bl={weak:'Weak',ok:'Just right',strong:'Strong'}[body];
-      const chips=[dl?'Drawdown '+(dl.getAttribute('aria-label')||dl.textContent).toLowerCase():'',TASTEW[taste],bl].filter(Boolean);
+      // Your answers as rows, like the Next time card: what, your answer, and what it means; Change on the panel's head.
+      const dl=dq&&dq.querySelector('[aria-pressed="true"]'),dd=dl?+dl.dataset.dd:null;
+      const rows=[dl?['Drawdown',dd===0?'On time':(dl.getAttribute('aria-label')||dl.textContent),dd===0?'on target':dd<0?'ran fast':'ran slow',dd===0]:null,
+        ['Taste',TASTEW[taste],{sour:'under-extracted',good:'in balance',bitter:'over-extracted'}[taste],taste==='good'],
+        ['Strength',{weak:'Weak',ok:'Just right',strong:'Strong'}[body],{weak:'too thin',ok:'as it should be',strong:'too heavy'}[body],body==='ok']].filter(Boolean);
       if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove()}}
-      sm.setAttribute('aria-label','Your answers: '+chips.join(', ')+'. Change them');
-      sm.innerHTML='<span class="tm-sum-c">'+chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span><span class="tm-sum-ed">Change</span>';
+      sm.setAttribute('aria-label','Your answers: '+rows.map(x=>x[0]+' '+x[1]).join(', ')+'. Change them');
+      sm.innerHTML='<span class="tm-sum-ed">Change</span>'+rows.map(([k,v,m,good])=>'<span class="tm-sr"><span class="tm-cl">'+k+'</span><b>'+esc(v)+'</b><em class="'+(good?'ok':'off')+'">'+esc(m)+'</em></span>').join('');
       nxt.classList.add('tm-folded')},900)};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
     if(bt.dataset.tt){taste=bt.dataset.tt;box.querySelectorAll('[data-tt]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}
     else{body=bt.dataset.tb;box.querySelectorAll('[data-tb]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}draw()}}
+// The finished card in three parts: your cup (the rating), "How did it go?" (the drawdown and taste questions in one
+// panel, folding to your answers once they're in), then Next time (the suggestion) on its own; the bag line last.
+function tmOrganize(){const nx=$('tm-next');if(!nx)return;const d=nx.querySelector(':scope>.tm-draw'),t=nx.querySelector(':scope>.tm-taste');
+  if(d||t){const g=document.createElement('section');g.className='tm-how';g.setAttribute('aria-label','How did it go?');g.innerHTML='<p class="tm-sh">How did it go?</p>';(d||t).before(g);if(d)g.append(d);if(t)g.append(t);
+    const w=t&&t.querySelector('.tm-why');if(w)g.after(w)}
+  const bag=nx.querySelector(':scope>.tm-bag');if(bag)nx.append(bag)}
 function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,B=BREWERS[b];
   if(!B||!['Cone dripper','Flat-bottom dripper'].includes(B.type))return;
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
