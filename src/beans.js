@@ -338,14 +338,20 @@ function beanTimeline(b){const fmt=s=>new Date(s+'T12:00');
     ...beanBrews(b).map(l=>({kind:'brew',d:'',t:+l.ts||0,l}))].sort((x,y)=>y.t-x.t)}
 // One date formatter, made once (making one for every date was a good part of opening a coffee with a long diary).
 const DFMT_I=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}),dfmt=t=>{const d=new Date(t);return isNaN(d)?d.toLocaleDateString():DFMT_I.format(d)};
+// The diary as one clean list, a row each: the moment's icon, then the name with the date on the right, and under them
+// the details with the rating (or the delete button) on the right, so every row reads the same way.
+const DFMT_S=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short'}),dshort=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()===new Date().getFullYear()?DFMT_S.format(d):dfmt(t)};
 function timelineHTML(items,withBean){if(!items.length)return '';
   return '<ol class="tline">'+items.map(it=>{const b=it.bean,head=withBean&&b?'<button type="button" class="tl-bean" data-bean="'+b.id+'">'+beanPic(b,'xs')+'<b>'+esc(beanTitle(b))+'</b></button>':'';
-    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k];return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><div class="tl-b">'+head+'<div class="tl-h"><b>'+n+'</b><time>'+dfmt(it.t)+'</time>'+
-      (withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">✕</button>')+'</div>'+(it.e.t?'<p>'+esc(it.e.t)+'</p>':'')+
+    const top=(t,d)=>'<div class="tl-row"><b class="tl-t">'+t+'</b><time datetime="'+new Date(d).toISOString().slice(0,10)+'">'+dshort(d)+'</time></div>';
+    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k],x=withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">✕</button>';
+      return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><div class="tl-b">'+head+top(n,it.t)+
+      (it.e.t||x?'<div class="tl-row tl-r2">'+(it.e.t?'<p class="tl-note">'+esc(it.e.t)+'</p>':'<span></span>')+x+'</div>':'')+
       (it.e.ph?'<button type="button" class="tl-ph" data-dyph="'+it.e.id+'" aria-label="Open the photo"><span class="tl-pic" data-bimg="'+DPH(it.e.id)+'"></span></button>':'')+'</div></li>'}
     const l=it.l,sn=l.snap||{},B=BREWERS[sn.b||l.brewer],st=+l.stars||0,dz=brewDose(l);
-    return '<li class="tl-e k-brew"><span class="tl-ic" aria-hidden="true">☕</span><div class="tl-b">'+head+'<div class="tl-h"><b>Brewed'+(B?' on '+esc(B.name):'')+'</b><time>'+dfmt(it.t)+'</time></div>'+
-      '<p class="tl-meta">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(esc).join(' · ')+(st?'<span role="img" aria-label="'+st+' of 5 beans">'+beanRate(st,'sm')+'</span>':'')+'</p>'+(l.notes?'<p>'+esc(l.notes)+'</p>':'')+'</div></li>'}).join('')+'</ol>'}
+    return '<li class="tl-e k-brew"><span class="tl-ic" aria-hidden="true">☕</span><div class="tl-b">'+head+top('Brewed'+(B?' on '+esc(B.name):''),it.t)+
+      '<div class="tl-row tl-r2"><span class="tl-meta">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(esc).join(' · ')+'</span>'+(st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st,'sm')+'</span>':'')+'</div>'+
+      (l.notes?'<p class="tl-note">'+esc(l.notes)+'</p>':'')+'</div></li>'}).join('')+'</ol>'}
 
 // A diary photo is kept with the coffee photos, under its entry's id.
 const DPH=id=>'dy:'+id;
@@ -356,17 +362,17 @@ function openPhoto(key){let d=$('phv');if(!d){d=document.createElement('dialog')
 document.addEventListener('click',e=>{const x=e.target.closest('[data-dyph]');if(x)openPhoto(DPH(x.dataset.dyph))});
 // The diary's composer, on a coffee's page (bd) and in the Diary view (dy): the moment, a few words, the day and a photo.
 // st keeps what's chosen so far, so a redraw doesn't lose it.
-// The moment buttons, three to a row: the two long names shortened on the button (the entry keeps its full name).
-const MOM_SHORT={opened:'Opened',shared:'Shared'};
-function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(top?'<p class="dw-lab">Coffee</p>'+top+'<p class="dw-lab">Moment</p>':'')+'<div class="dmoms" role="group" aria-label="What kind of moment">'+
-    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"'+(MOM_SHORT[k]?' aria-label="'+n+'"':'')+'><span aria-hidden="true">'+ic+'</span>'+(MOM_SHORT[k]||n)+'</button>').join('')+'</div>'+
-    '<textarea id="'+p+'-dt" rows="3" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
-    '<div class="dw-row"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
-      ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd"','Add to the diary','main')+'</div></div>'}
+// Writing in the diary: the coffee (in the Diary view) and the kind of moment, each a row of named chips that scrolls
+// sideways, then one card holding the words, and under them a slim bar: the date, a photo, and Add.
+function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(top?'<p class="dw-lab">Coffee</p>'+top+'<p class="dw-lab">Moment</p>':'')+'<div class="dmoms dw-moms" role="group" aria-label="What kind of moment">'+
+    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+ic+'</span>'+n+'</button>').join('')+'</div>'+
+    '<div class="dw-card"><textarea id="'+p+'-dt" rows="2" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
+    '<div class="dw-bar"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
+      ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd" aria-label="Add to the diary"','Add','main dw-add')+'</div></div></div>'}
 const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><button type="button" class="dw-phx" aria-label="Remove the photo">✕</button>':'';
 // bean(): the coffee it's about. done(b): save and redraw.
 function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;
-  const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').lastChild.textContent=st.ph?'Change photo':'Photo'};
+  const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
   w.onclick=e=>{const m=e.target.closest('[data-mom]');
     if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();return}
     if(e.target.closest('.dw-phx')){st.ph=null;ph();return}

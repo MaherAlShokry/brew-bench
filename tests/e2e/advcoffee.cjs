@@ -1,5 +1,5 @@
 // A calendar door's coffee: the Advent tile reads "Door 1" with the calendar's name under it in whole words (it broke
-// "INSPIRATIO / N COFFEE" mid-word); every diary moment is in view and none is cut, three to a row, at 360px; and its
+// "INSPIRATIO / N COFFEE" mid-word); every diary moment is named and reachable in one sideways row, at 360px; and its
 // roastery and back returns to the coffee (it went straight back to the calendar), then back again to the calendar.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
@@ -16,8 +16,10 @@ let s=await p.evaluate(()=>{const t=[...document.querySelectorAll('#vd-in .bf')]
   if(sub){const tn=sub.firstChild;let i=0;for(const w of words){r.setStart(tn,i);r.setEnd(tn,i+w.length);if(r.getClientRects().length>1)broken=true;i+=w.length+1}}
   return{main:v&&v.firstChild.textContent,sub:sub&&sub.textContent,broken}});
 ok('Advent tile: "Door 1", the calendar name under it, no word broken',s.main==='Door 1'&&s.sub==='INSPIRATION COFFEE'&&!s.broken,s);
-s=await p.evaluate(()=>{const w=$('bd-write'),box=w.getBoundingClientRect();return [...w.querySelectorAll('[data-mom]')].map(x=>{const r=x.getBoundingClientRect();return{k:x.dataset.mom,in:r.left>=box.left&&r.right<=box.right,cut:x.scrollWidth>x.clientWidth+1,top:Math.round(r.top)}})});
-ok('all six moments inside the box, none cut, in two rows',s.length===6&&s.every(x=>x.in&&!x.cut)&&new Set(s.map(x=>x.top)).size===2,s);
+// The moments: named chips in one sideways row, as the coffee row is: each one scrolls into view whole, its name in full.
+s=await p.evaluate(()=>{const w=$('bd-write'),row=w.querySelector('.dw-moms');return [...row.querySelectorAll('[data-mom]')].map(x=>{x.scrollIntoView({inline:'nearest',block:'nearest'});const r=x.getBoundingClientRect(),q=row.getBoundingClientRect();
+  return{k:x.dataset.mom,in:r.left>=q.left-1&&r.right<=q.right+1,cut:x.scrollWidth>x.clientWidth+1,label:x.textContent.trim(),top:Math.round(r.top-q.top)}})});
+ok('all six moments, each named in full, reachable in one sideways row, none cut',s.length===6&&s.every(x=>x.in&&!x.cut&&x.label.length>3)&&new Set(s.map(x=>x.top)).size===1&&s[0].label==='Opened the bag',s);
 await p.fill('#bd-dt','Sweet and clean');await p.tap('#bd-dadd');await p.waitForTimeout(700);
 ok('a note goes into the diary',await p.evaluate(()=>beanById('bean1').diary.length===1&&/Sweet/.test($('bd-tl').textContent)));
 await p.evaluate(()=>{$('vd').scrollTop=0});await p.tap('#bd-ro');await p.waitForTimeout(800);
