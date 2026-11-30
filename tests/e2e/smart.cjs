@@ -47,7 +47,7 @@ const sk=await p.evaluate(async()=>{const s=document.querySelector('#l-list [dat
   out.badge=[...document.querySelectorAll('#l-list .le-slide')].filter(x=>x.querySelector('.le-bestb')).map(x=>+x.dataset.k);out.k=+c.dataset.lbest;
   const tr=$('l-track');out.at=Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12));history.back();await new Promise(r=>setTimeout(r,500));return out});
 ok('a stack shows a rating trend, no settings line',sk.trend&&!sk.line,sk);
-ok('an opened stack starts with your best brew and its settings',/^Your best brew · .*ZP6 Special 5\.0 · 92°C · 1:16\.7/.test(sk.card||''),sk.card);
+ok('an opened stack starts with your best brew and its settings',/^Your best brew · .*Grind5\.0Heat92°CRatio1:16\.7/.test(sk.card||''),sk.card);
 ok('…with how its brews went: rating, grind and temperature',sk.dh&&sk.dh.paths===3&&/Rating/.test(sk.dh.k)&&/Grind 5\.0–5\.8/.test(sk.dh.k)&&/92–\d\d°C/.test(sk.dh.k),sk.dh);
 ok('…a tap goes to that brew, whose card carries the trophy',sk.badge.length===1&&sk.badge[0]===sk.k&&sk.at===sk.k,sk);
 // 5. What changed: the newest seeded brew (3 beans) after the 5-bean one.

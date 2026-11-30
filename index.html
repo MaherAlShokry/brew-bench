@@ -3636,6 +3636,21 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
 
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;padding:7px;border-radius:14px;background:var(--surface2)}
+.gl-c{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:6px 3px;border-radius:10px;background:var(--surface);text-align:center}
+.gl-c small{max-width:100%;font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl-c b{font:700 .88rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gl-c.on{box-shadow:inset 0 0 0 1.5px var(--cherry)}
+.duo{display:inline-flex;align-items:stretch;flex:none;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--dc) 30%,transparent);font:600 .78rem var(--display);--dc:var(--cherry)}
+.duo.ok{--dc:#3F8A6E}:root[data-theme="dark"] .duo.ok{--dc:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .duo.ok{--dc:#7CC9A8}}
+.duo-l{display:inline-flex;align-items:center;padding:4px 10px;background:color-mix(in srgb,var(--dc) 15%,var(--surface));color:var(--dc);font-weight:700}
+.duo-r{display:inline-flex;align-items:center;padding:4px 10px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
+
+.logentry .gl{margin:10px 0 2px}
+.le-pred:has(.duo){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.lst-bestc{flex-direction:column;align-items:stretch;gap:10px}.lbc-top{display:flex;align-items:center;gap:12px}.lbc-gl{background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.fit-pct.duo{padding:0;background:none}
+.bd-fh{align-items:center}.bd-fh .duo{font-size:.8rem}
+
 .tm-sh,#tm-next .tm-quick>.tm-dq{margin:0 0 10px;font:700 .7rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--cherry)}
 #tm-next .tm-quick{border-top:0;margin-top:18px;padding-top:0}
 .tm-how{margin-top:18px;padding:14px 12px 12px;border-radius:20px;background:color-mix(in srgb,var(--surface) 55%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--line) 60%,transparent)}
@@ -3709,7 +3724,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="810ca5ad07e8"</script>
+<script>const BUILD_ID="4f4ecaed38e2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6671,7 +6686,9 @@ let LBEST=null;
 const TROPHY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6"/></svg>';
 function bestBrewCard(l,k){const s=smSnap(l),st=clamp(Math.round(+l.stars||0),0,5);
   const set=s?[s.g&&s.c!=null?gLabel(s.g,s.c):'',s.t?s.t+'°C':'',s.ra?'1:'+(+s.ra.toFixed(1)):s.dose&&s.water?'1:'+(+(s.water/s.dose).toFixed(1)):'',s.secs?mmss(s.secs):''].filter(Boolean):[];
-  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+(set.length?set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · '):esc((s&&s.rec)||'Open it'))+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
+  // The settings to go back to as cells (as on the finished brew card), the recipe under the heading.
+  const cells=s?[s.g&&s.c!=null&&GRINDERS[s.g]?['Grind',dial(s.g,s.c)]:null,s.t?['Heat',s.t+'°C']:null,s.ra?['Ratio','1:'+(+s.ra.toFixed(1))]:s.dose&&s.water?['Ratio','1:'+(+(s.water/s.dose).toFixed(1))]:null,s.secs?['Time',mmss(s.secs)]:null].filter(Boolean):[];
+  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-top"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+esc((s&&s.rec)||(set.length?set.join(' · '):'Open it'))+'</b></span><span class="lbc-st">'+beanRate(st)+'</span></span>'+(cells.length>=2&&typeof glanceHTML==='function'?glanceHTML(cells,'lbc-gl'):'')+'</button>'}
 
 /* ---------- Your best, in a recipe's timer ----------
    A recipe's timer opened from its page, with a coffee picked on the Brew page that you've brewed well on this brewer:
@@ -7464,7 +7481,7 @@ function renderFit(){const el=$('g-fit'),f=cupFit();
   const icon=f.state==='on'?'M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z M17 10h1.5a2.5 2.5 0 0 1 0 5H17 M9 3c-1 1.5 1 2.5 0 4 M13 3c-1 1.5 1 2.5 0 4'
     :f.state==='drift'?'M12 3v10 M12 17v.5 M4.5 20h15L12 4z':'M4 8h14 M15 5l3 3-3 3 M20 16H6 M9 13l-3 3 3 3';
   el.innerHTML='<div class="fit-head"><span class="fit-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg></span><b>'+esc(title)+'</b>'+
-    '<span class="fit-pct" title="How close the cup is to '+esc(GOALN[S.goal])+'">'+pct+'% match</span></div><p>'+esc(txt)+'</p>'+
+    duoHTML(pct+'%','match',f.state==='on','fit-pct')+'</div><p>'+esc(txt)+'</p>'+
     '<div class="gauge fit-g" role="meter" aria-label="How close to '+esc(GOALN[S.goal])+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
     '<div class="gscale"><span>Another cup</span><span>Drifting</span><span>On target</span></div>'+
     // The card keeps one size whatever the state, so the page under your finger doesn't jump while you drag a slider.
@@ -9927,6 +9944,14 @@ function logPills(l){const s=window.CARD_OK?okSnap(l.snap):null,out=[];
 // accents, punctuation and the roaster's name aside, or one name inside the other when only one coffee fits), so a
 // brew whose coffee was renamed, or typed a little differently, still shows its photo.
 const lbNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// The same pieces as the finished brew card, used wherever a brew or a coffee is summed up: a row of small cells (a
+// name over a value), and a two-part chip (the verdict, then what it's measured against; green when good).
+function glanceHTML(cells,cls){cells=cells.filter(c=>c&&c[1]!=null&&c[1]!=='');return cells.length?'<span class="gl'+(cls?' '+cls:'')+'">'+cells.map(([l,v,on])=>'<span class="gl-c'+(on?' on':'')+'"><small>'+esc(l)+'</small><b>'+esc(String(v))+'</b></span>').join('')+'</span>':''}
+function duoHTML(l,r,ok,cls){return '<span class="duo'+(ok?' ok':'')+(cls?' '+cls:'')+'"><span class="duo-l">'+l+'</span><span class="duo-r">'+r+'</span></span>'}
+// A logged brew's settings as cells: coffee, water, grind and heat.
+function brewGlance(l){const s=l&&l.snap&&typeof smSnap==='function'?smSnap(l):null;if(!s)return'';
+  const c=[s.dose?['Coffee',gfmt(s.dose)+' g']:null,s.water?['Water',gfmt(s.water)+' g']:null,s.g&&s.c!=null&&GRINDERS[s.g]?[gname(s.g),dial(s.g,s.c)]:null,s.t?['Heat',s.t+'°C']:null].filter(Boolean);
+  return c.length>=2?glanceHTML(c):''}
 function logBean(l){if(!window.BEANS_OK)return null;const sb=l.snap&&typeof l.snap==='object'&&l.snap.bean,
     id=(sb&&typeof sb.id==='string'&&sb.id)||(typeof l.beanId==='string'&&l.beanId);if(id){const b=beanById(id);if(b)return b}
   const n=lbNorm(l.coffee||(sb&&sb.name));if(!n)return null;
@@ -9938,11 +9963,11 @@ function logThumb(l){const b=logBean(l);
 function logGroup(l){const d=new Date(l.ts||Date.parse(l.date));if(isNaN(d))return'Earlier';const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const n=Math.round((t-dd)/864e5);
   return n<=0?'Today':n===1?'Yesterday':n<7?'This week':n<14?'Last week':d.getFullYear()===t.getFullYear()?new Intl.DateTimeFormat(undefined,{month:'long'}).format(d):new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric'}).format(d)}
 // The bag's photo leads each brew. Your own brews carry just the date; a teammate's brew says whose it is, by name.
-function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),{pills,rest}=logPills(l),who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):l.by===ME)?l.by:'';
+function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),gl=brewGlance(l),lp=logPills(l),rest=lp.rest,pills=gl?lp.pills.filter(([k])=>k==='rec'||k==='brew'):lp.pills,who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):l.by===ME)?l.by:'';
   const rate=st?'<span class="le-stars" role="img" aria-label="'+st+' of 5 beans, '+STARW[st]+'">'+beanRate(st)+'<b>'+st+'</b></span>':'<span class="le-stars none">Not rated</span>';
   return '<article class="logentry le2'+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'"><div class="le-top">'+logThumb(l)+'<div class="le-tt"><b>'+esc(l.coffee||'Untitled')+'</b><div class="le-sub"><span class="le-meta">'+(l===LBEST?'<span class="le-bestb">'+TROPHY_SVG+'Best brew</span>':'')+(who?'<span class="le-who">'+esc(who)+'</span><span aria-hidden="true">·</span>':'')+esc(fmtDate(l))+(l.edited?' · edited':'')+'</span>'+rate+'</div></div></div>'+
     (pills.length?'<div class="le-pills">'+pills.map(([k,t])=>'<span class="le-pill k-'+k+(t.length>17?' wide':'')+'">'+(LSI[k==='ratio'?'water':k]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k==='ratio'?'water':k]+'"/></svg>':'')+esc(t)+'</span>').join('')+'</div>':'')+
-    (rest?'<p class="le-rest">'+esc(rest)+'</p>':'')+(l.pred||TASTEW[l.taste]?'<p class="le-pred">'+[l.pred?'Expected <b>'+esc(l.pred)+'</b>':'',TASTEW[l.taste]?'Tasted <b class="t-'+l.taste+'">'+TASTEW[l.taste]+'</b>':''].filter(Boolean).join(' · ')+'</p>':'')+chgLine(l)+(l.notes?'<blockquote class="le-notes">'+esc(l.notes)+'</blockquote>':'')+flEntry(l,i)+
+    gl+(rest?'<p class="le-rest">'+esc(rest)+'</p>':'')+(l.pred||TASTEW[l.taste]?'<p class="le-pred">'+[TASTEW[l.taste]?duoHTML(TASTEW[l.taste],'Tasted',l.taste==='good','t-'+l.taste):'',l.pred?'<span>Expected <b>'+esc(l.pred)+'</b></span>':''].filter(Boolean).join('')+'</p>':'')+chgLine(l)+(l.notes?'<blockquote class="le-notes">'+esc(l.notes)+'</blockquote>':'')+flEntry(l,i)+
     '<div class="le-act">'+(ag?ib('again','data-again="'+i+'"','Brew this again','main sm le-again'):'')+'<span class="le-acts">'+(flOf(l).length?'':ib('wheel','data-fledit="'+i+'"','Add flavour notes','sm'))+(LOG.length>1?ib('cmp','data-lcmp="'+i+'"','Compare with another brew','sm'):'')+ib('share','data-lshare="'+i+'"','Share this brew','sm')+(canEdit(l)?ib('edit','data-edit="'+i+'"','Edit this brew','sm'):'')+ib('del','data-del="'+i+'"','Delete this brew','sm')+'</span></div></article>'}
 /* Two brews side by side, as two recipes are compared: pick one brew, then another (the same coffee first), and every
    setting, the taste and the rating line up, with what changed between them at the top. */
@@ -13685,7 +13710,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'xs')+'</span></div>'+
     '<div class="vd-body"><div class="bd-hero">'+beanPic(b,'hero')+(b.img?'<div class="bd-cap"><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small></div>':'')+(b.rating?'<span class="bglass">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>'+
     // The bag now: how fresh it is, what's left, and finishing it.
-    (b.shelf?'<div class="bd-shelf">'+(f?'<div class="bd-f"><div class="bd-fh"><b>'+f.label+'</b><span>Day '+f.d+' off roast'+(b.frz?' · '+frozenDays(b)+' frozen':'')+'</span><button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+freshBar(f)+'<p>'+f.tip+'</p><small class="bd-fw">'+freshWinLine(f)+'</small></div>':'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
+    (b.shelf?'<div class="bd-shelf">'+(f?'<div class="bd-f"><div class="bd-fh">'+duoHTML(esc(f.label),'Day '+f.d+' off roast'+(b.frz?' · '+frozenDays(b)+' frozen':''),f.k==='peak'||f.k==='good','bd-fduo')+'<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+freshBar(f)+'<p>'+f.tip+'</p><small class="bd-fw">'+freshWinLine(f)+'</small></div>':'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       (g!=null?'<div class="bd-bag"><div class="bd-bagh">'+bagLine(b)+''+ib('edit','id="bd-left"','Set what’s left','sm')+'</div><div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'+
         '</div>'
         :'<p class="hint" style="margin:8px 0 0">Add the bag size in Edit to see what’s left as you log brews.</p>')+

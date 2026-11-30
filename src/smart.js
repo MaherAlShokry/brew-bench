@@ -133,7 +133,9 @@ let LBEST=null;
 const TROPHY_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6"/></svg>';
 function bestBrewCard(l,k){const s=smSnap(l),st=clamp(Math.round(+l.stars||0),0,5);
   const set=s?[s.g&&s.c!=null?gLabel(s.g,s.c):'',s.t?s.t+'°C':'',s.ra?'1:'+(+s.ra.toFixed(1)):s.dose&&s.water?'1:'+(+(s.water/s.dose).toFixed(1)):'',s.secs?mmss(s.secs):''].filter(Boolean):[];
-  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+(set.length?set.map(x=>'<span class="nw">'+esc(x)+'</span>').join(' · '):esc((s&&s.rec)||'Open it'))+'</b>'+(s&&s.rec&&set.length?'<span>'+esc(s.rec)+'</span>':'')+'</span><span class="lbc-st">'+beanRate(st)+'</span></button>'}
+  // The settings to go back to as cells (as on the finished brew card), the recipe under the heading.
+  const cells=s?[s.g&&s.c!=null&&GRINDERS[s.g]?['Grind',dial(s.g,s.c)]:null,s.t?['Heat',s.t+'°C']:null,s.ra?['Ratio','1:'+(+s.ra.toFixed(1))]:s.dose&&s.water?['Ratio','1:'+(+(s.water/s.dose).toFixed(1))]:null,s.secs?['Time',mmss(s.secs)]:null].filter(Boolean):[];
+  return'<button type="button" class="lst-bestc" data-lbest="'+k+'"><span class="lbc-top"><span class="lbc-ic">'+TROPHY_SVG+'</span><span class="lbc-tx"><small>Your best brew · '+esc(fmtDate(l))+'</small><b>'+esc((s&&s.rec)||(set.length?set.join(' · '):'Open it'))+'</b></span><span class="lbc-st">'+beanRate(st)+'</span></span>'+(cells.length>=2&&typeof glanceHTML==='function'?glanceHTML(cells,'lbc-gl'):'')+'</button>'}
 
 /* ---------- Your best, in a recipe's timer ----------
    A recipe's timer opened from its page, with a coffee picked on the Brew page that you've brewed well on this brewer:

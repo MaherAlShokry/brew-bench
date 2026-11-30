@@ -3758,6 +3758,22 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
 /* Smarter brews: where the Brew page started, the next change after a cup, what changed since the last. */
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
+/* Shared with the finished brew card: a row of cells (name over value), and a two-part chip (the verdict, then what it
+   is measured against; green when good). */
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px;padding:7px;border-radius:14px;background:var(--surface2)}
+.gl-c{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:6px 3px;border-radius:10px;background:var(--surface);text-align:center}
+.gl-c small{max-width:100%;font-size:.68rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gl-c b{font:700 .88rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gl-c.on{box-shadow:inset 0 0 0 1.5px var(--cherry)}
+.duo{display:inline-flex;align-items:stretch;flex:none;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--dc) 30%,transparent);font:600 .78rem var(--display);--dc:var(--cherry)}
+.duo.ok{--dc:#3F8A6E}:root[data-theme="dark"] .duo.ok{--dc:#7CC9A8}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .duo.ok{--dc:#7CC9A8}}
+.duo-l{display:inline-flex;align-items:center;padding:4px 10px;background:color-mix(in srgb,var(--dc) 15%,var(--surface));color:var(--dc);font-weight:700}
+.duo-r{display:inline-flex;align-items:center;padding:4px 10px;background:var(--surface);color:var(--muted);font-variant-numeric:tabular-nums}
+/* Where they're used: a brew in the log, the best brew in a stack, the cup-fit match, a coffee's freshness. */
+.logentry .gl{margin:10px 0 2px}
+.le-pred:has(.duo){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.lst-bestc{flex-direction:column;align-items:stretch;gap:10px}.lbc-top{display:flex;align-items:center;gap:12px}.lbc-gl{background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.fit-pct.duo{padding:0;background:none}
+.bd-fh{align-items:center}.bd-fh .duo{font-size:.8rem}
 /* The finished card organised (tmOrganize): section labels in one style; the questions grouped in one soft panel with
    their own smaller headings; the Next time card on its own under it; the bag line last and quiet. */
 .tm-sh,#tm-next .tm-quick>.tm-dq{margin:0 0 10px;font:700 .7rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--cherry)}
