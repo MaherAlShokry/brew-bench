@@ -398,6 +398,9 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-done{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.tm-done .btn{flex:1 1 auto}
 /* The last step: a clear way to end early. The end: a thank-you with the brew time. */
 .tm-last{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tm-last .btn{padding:10px 18px;min-height:44px}
+/* In the Seasons look the finished card carries the season's scene behind its content. */
+.tm-now.fin:has(>.sfx){position:relative;overflow:hidden}.tm-now.fin:has(>.sfx)>:not(.sfx){position:relative;z-index:1}
+.tm-now.fin>.sfx .sfx-scene{top:0;bottom:auto;height:230px;width:min(86%,340px)}.tm-now.fin>.sfx{-webkit-mask-image:linear-gradient(#000 70px,transparent 222px);mask-image:linear-gradient(#000 70px,transparent 222px)}
 .tm-now.fin{text-align:center;background:color-mix(in srgb,var(--honey) 12%,var(--surface2))}.tm-now.fin .tm-bar{display:none}
 .tm-now.fin .tm-text{display:flex;flex-direction:column;align-items:center;gap:6px}
 .tm-thx{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--cherry);box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 22%,transparent)}
@@ -3269,11 +3272,11 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
 @media (max-width:759px){.fab{bottom:calc(var(--sa-bottom) + 96px)}}
 /* Scrolling down tucks the + away below the bottom bar; scrolling up (or reaching the end) brings it back. */
 .fab{transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s ease}
-.fab.away{transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}
+.fab.away,.fab.shy{transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}
 .fab.off{display:none}
 .vd-by{margin:0;overflow-wrap:anywhere}
 .pal-g{font-weight:650;color:var(--ink);white-space:nowrap}.pal-g i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--gc);margin:0 .3em 0 .1em;vertical-align:.05em}
-@media (prefers-reduced-motion:reduce){.fab{transition:opacity .15s}.fab.away{transform:none}}
+@media (prefers-reduced-motion:reduce){.fab{transition:opacity .15s}.fab.away,.fab.shy{transform:none}}
 .fab .ib{width:56px;height:56px;background:var(--surface);box-shadow:0 10px 24px -10px rgba(0,0,0,.5),inset 0 0 0 1px var(--hair)}
 .fab .ib.main{background:var(--cherry);color:var(--surface-ink,var(--surface))}.fab .ib svg{width:24px;height:24px;stroke-width:2.2}.fab .ib.main svg{stroke-width:2.6}
 main section.on.fabbed{padding-bottom:160px!important}
@@ -3600,14 +3603,14 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
    toward its bottom edge: sliding it further would make the sheet's scroll area taller. */
 :root{--pill-in:cubic-bezier(.2,1.12,.32,1);--pill-out:cubic-bezier(.45,0,.75,.4)}
 .fab{transition:transform .44s var(--pill-in) .04s,opacity .22s ease .04s}
-.fab.away{transform:translateY(calc(100% + 110px)) scale(.92);opacity:0;pointer-events:none;transition:transform .26s var(--pill-out) .03s,opacity .18s ease .06s}
+.fab.away,.fab.shy{transform:translateY(calc(100% + 110px)) scale(.92);opacity:0;pointer-events:none;transition:transform .26s var(--pill-out) .03s,opacity .18s ease .06s}
 .sheet-acts{transition:transform .44s var(--pill-in),opacity .22s ease,visibility 0s}
 .sheet-acts.sa-off{transform:translateY(10px) scale(.86);opacity:0;pointer-events:none;visibility:hidden;transition:transform .26s var(--pill-out),opacity .18s ease .06s,visibility 0s .3s}
 @media (max-width:759px){
   .bottomnav{transition:transform .44s var(--pill-in),opacity .22s ease}
   .bottomnav.nav-away{transition:transform .26s var(--pill-out),opacity .18s ease .06s}
 }
-@media (prefers-reduced-motion:reduce){.fab,.fab.away,.sheet-acts,.sheet-acts.sa-off,.bottomnav,.bottomnav.nav-away{transition:opacity .15s!important}.fab.away,.sheet-acts.sa-off,.bottomnav.nav-away{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.fab,.fab.away,.sheet-acts,.sheet-acts.sa-off,.bottomnav,.bottomnav.nav-away{transition:opacity .15s!important}.fab.away,.fab.shy,.sheet-acts.sa-off,.bottomnav.nav-away{transform:none!important}}
 
 /* Smooth scrolling: the bars that stay on screen while you scroll (top bar, tab bar, the Brew page's mini result, the
    sticky tab strips) no longer blur what passes under them. A live blur has to be painted again on every frame of a
@@ -3739,6 +3742,25 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
 /* Smarter brews: where the Brew page started, the next change after a cup, what changed since the last. */
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
+/* After a cup, what to change: a small card, one line per change (what, from → to, which way), the reasons quietly under. */
+.tm-why .tm-nx{display:block;margin:2px auto 0;max-width:340px;padding:12px 14px 10px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:left}
+.tm-nxh{display:block;margin:0 0 6px;font:700 .68rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--cherry)}
+.tm-chg{display:flex;align-items:baseline;gap:10px;padding:7px 0}.tm-chg+.tm-chg{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tm-cl{flex:0 0 52px;font-size:.8rem;color:var(--muted)}
+.tm-chg b{flex:1;margin:0!important;font:700 .98rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.tm-chg em{flex:none;font-style:normal;font:600 .76rem var(--display);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry))}
+.tm-nxw{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:.78rem;line-height:1.45;color:var(--muted)}
+.tm-nxn{display:block;margin:0 0 8px;font-weight:600;color:var(--ink)}.tm-nxok{display:block;font-weight:600}
+/* Answered: the drawdown and taste questions fold into one line of your answers (tap it to change them); the
+   suggestion under them stays. */
+.tm-folded .tm-draw,.tm-folded .tm-taste>.tm-dq,.tm-folded .tm-taste>.seg{display:none}
+.tm-folded .tm-taste{margin-top:8px;padding-top:0;border-top:0}
+.tm-sum{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:100%;margin-top:14px;padding:12px 0 2px;border:0;border-top:1px dashed var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;animation:tm-sum-in .3s var(--ease-out,ease)}
+.tm-sum-c{min-width:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tm-sum-c span{padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry));font:600 .8rem var(--display)}
+.tm-sum-ed{flex:none;font:700 .8rem var(--display);color:var(--cherry);padding:6px 2px}
+@keyframes tm-sum-in{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.tm-sum{animation:none}}:root[data-motion="reduced"] .tm-sum{animation:none}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
 .le-chg{margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.le-chg b{display:block;font-weight:700}.le-chg.up b{color:var(--leaf-ink)}.le-chg.down b{color:var(--honey-ink)}
 .t-weak,.t-strong{color:var(--honey-ink)}

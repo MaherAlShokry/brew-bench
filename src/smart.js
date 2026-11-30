@@ -50,6 +50,8 @@ function smWhen(t){if(!t)return'';const d=new Date(+t),days=(Date.now()-d)/864e5
    length. When the same problem comes back after a change, the next lever is tried; when the cup comes out balanced
    after one, the change is kept and called out. */
 const LEVERS={sour:['grind','temp','steep'],bitter:['grind','temp','steep'],weak:['ratio'],strong:['ratio']};
+// The same reasons, short, for the line under the changes on the timer's card.
+const TASTE_SHORT={sour:'Sour: too little extracted',bitter:'Bitter: too much extracted',weak:'Weak: too much water',strong:'Strong: too little water'};
 const TASTE_WHY={sour:'Sour usually means the water took too little from the coffee.',bitter:'Bitter usually means it took too much.',weak:'Thin or watery means too much water for the coffee.',strong:'Heavy or harsh means too little water for the coffee.'};
 // ctx: {taste (sour / good / bitter, or weak / strong on its own), body (weak / ok / strong), g, v (grind now), t (°C now),
 // ra (ratio now), st (steep now, s, or 0), prev (the suggestion before this cup), dd (drawdown answer, s)}
@@ -59,28 +61,28 @@ const TASTE_WHY={sour:'Sour usually means the water took too little from the cof
 // drawdown answer, the drawdown sets the grind and a sour or bitter cup moves the water's heat instead.
 function tasteNext(c){const out={g:c.g,set:c.v,temp:c.t,ra:c.ra,st:c.st||0,ch:'',why:'',note:''};const prev=c.prev;
   const ext=c.taste==='sour'||c.taste==='bitter'?c.taste:null,bod=c.body==='weak'||c.body==='strong'?c.body:c.taste==='weak'||c.taste==='strong'?c.taste:null;
-  const acts=[],whats=[],whys=[];let ch='',ch2='';
+  const acts=[],whats=[],whys=[],items=[],why2=[];let ch='',ch2='';
   const lever=(L,dir,why)=>{
-    if(L==='grind'&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,dir*TASTE_DS));if(nv!==c.v){out.set=nv;acts.push(smAct(L,c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push(why);return true}}
-    if(L==='temp'&&c.t){const nt=clamp(c.t-dir*2,85,99);if(nt!==c.t){out.temp=nt;acts.push((nt>c.t?'Use hotter water':'Use cooler water')+' ('+c.t+' → '+nt+'°C)');whats.push((nt>c.t?'hotter':'cooler')+' water');whys.push(why);return true}}
-    if(L==='steep'&&c.st){const ns=Math.max(30,c.st-dir*30);if(ns!==c.st){out.st=ns;acts.push((ns>c.st?'Steep a little longer':'Steep a little shorter')+' ('+mmss(c.st)+' → '+mmss(ns)+')');whats.push((ns>c.st?'a longer':'a shorter')+' steep');whys.push(why);return true}}
-    if(L==='ratio'&&c.ra){const r2=+clamp(c.ra+dir,8,20).toFixed(1);if(r2!==c.ra){out.ra=r2;acts.push((r2<c.ra?'Use a little less water':'Use a little more water')+' (1:'+c.ra+' → 1:'+r2+')');whats.push((r2<c.ra?'a stronger':'a lighter')+' ratio');whys.push(why);return true}}
+    if(L==='grind'&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,dir*TASTE_DS));if(nv!==c.v){out.set=nv;acts.push(smAct(L,c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push(why);items.push({k:'grind',lab:'Grind',v:dial(c.g,c.v)+' → '+dial(c.g,nv),note:nv<c.v?'finer':'coarser'});return true}}
+    if(L==='temp'&&c.t){const nt=clamp(c.t-dir*2,85,99);if(nt!==c.t){out.temp=nt;acts.push((nt>c.t?'Use hotter water':'Use cooler water')+' ('+c.t+' → '+nt+'°C)');whats.push((nt>c.t?'hotter':'cooler')+' water');whys.push(why);items.push({k:'temp',lab:'Water',v:c.t+' → '+nt+'°C',note:nt>c.t?'hotter':'cooler'});return true}}
+    if(L==='steep'&&c.st){const ns=Math.max(30,c.st-dir*30);if(ns!==c.st){out.st=ns;acts.push((ns>c.st?'Steep a little longer':'Steep a little shorter')+' ('+mmss(c.st)+' → '+mmss(ns)+')');whats.push((ns>c.st?'a longer':'a shorter')+' steep');whys.push(why);items.push({k:'steep',lab:'Steep',v:mmss(c.st)+' → '+mmss(ns),note:ns>c.st?'longer':'shorter'});return true}}
+    if(L==='ratio'&&c.ra){const r2=+clamp(c.ra+dir,8,20).toFixed(1);if(r2!==c.ra){out.ra=r2;acts.push((r2<c.ra?'Use a little less water':'Use a little more water')+' (1:'+c.ra+' → 1:'+r2+')');whats.push((r2<c.ra?'a stronger':'a lighter')+' ratio');whys.push(why);items.push({k:'ratio',lab:'Ratio',v:'1:'+c.ra+' → 1:'+r2,note:r2<c.ra?'stronger':'lighter'});return true}}
     return false};
   // The drawdown is the surest grind signal: when it ran early or late, that's the grind change.
   let ddGrind=false;
-  if(c.dd&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,c.dd/DRAW_S*160));if(nv!==c.v){out.set=nv;ddGrind=true;ch='grind';acts.push(smAct('grind',c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push('The drawdown finished '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late')+'.')}}
+  if(c.dd&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,c.dd/DRAW_S*160));if(nv!==c.v){out.set=nv;ddGrind=true;ch='grind';why2.push('Drawdown '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late'));items.push({k:'grind',lab:'Grind',v:dial(c.g,c.v)+' → '+dial(c.g,nv),note:nv<c.v?'finer':'coarser'});acts.push(smAct('grind',c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push('The drawdown finished '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late')+'.')}}
   if(ext){const lv=LEVERS[ext].filter(L=>!(ddGrind&&L==='grind')),dir=ext==='sour'?-1:1;
     // The next lever after the one that didn't fix this same problem last time.
     let k0=prev&&prev.taste===ext&&prev.ch?lv.indexOf(prev.ch)+1:0;if(k0<0)k0=0;
-    for(let k=0;k<lv.length;k++){const L=lv[(k0+k)%lv.length];if(lever(L,dir,TASTE_WHY[ext])){if(ch)ch2=L;else ch=L;break}}}
-  if(bod&&lever('ratio',bod==='weak'?-1:1,TASTE_WHY[bod])){if(ch)ch2=ch2||'ratio';else ch='ratio'}
+    for(let k=0;k<lv.length;k++){const L=lv[(k0+k)%lv.length];if(lever(L,dir,TASTE_WHY[ext])){if(ch)ch2=L;else ch=L;why2.push(TASTE_SHORT[ext]);break}}}
+  if(bod&&lever('ratio',bod==='weak'?-1:1,TASTE_WHY[bod])){why2.push(TASTE_SHORT[bod]);if(ch)ch2=ch2||'ratio';else ch='ratio'}
   if(!acts.length){const good=(c.taste==='good'||!ext)&&!bod;
     if(good&&prev&&prev.ch&&prev.taste&&prev.taste!=='good')out.note='That worked: '+prev.what+' fixed it. Kept.';
     out.why=c.taste==='good'?'Balanced'+(c.body==='ok'?' and just right':'')+': the same again next time':c.body==='ok'?'Just right: the same strength again next time':'';return out}
   out.ch=ch;out.ch2=ch2;out.what=whats.join(' and ');
-  out.act=acts.map((a,i)=>i?a.charAt(0).toLowerCase()+a.slice(1):a).join(', and ');
+  {const L=acts.map((a,i)=>i?a.charAt(0).toLowerCase()+a.slice(1):a);out.act=L.length<3?L.join(' and '):L.slice(0,-1).join(', ')+' and '+L[L.length-1]}
   out.why=[...new Set(whys)].map(w=>w.replace(/\.$/,'')).join('. ')+'.';
-  out.taste=ext||bod;
+  out.taste=ext||bod;out.items=items;out.why2=why2;
   return smNote(out,Object.assign({},c,{taste:ext||bod}))}
 // What to do, with the numbers: "Grind a little finer (5.6 → 5.4)".
 function smAct(L,g,v,nv){return(nv<v?'Grind a little finer':'Grind a little coarser')+' ('+dial(g,v)+' → '+dial(g,nv)+')'}

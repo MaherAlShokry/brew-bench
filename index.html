@@ -394,6 +394,9 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-done{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.tm-done .btn{flex:1 1 auto}
 
 .tm-last{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.tm-last .btn{padding:10px 18px;min-height:44px}
+
+.tm-now.fin:has(>.sfx){position:relative;overflow:hidden}.tm-now.fin:has(>.sfx)>:not(.sfx){position:relative;z-index:1}
+.tm-now.fin>.sfx .sfx-scene{top:0;bottom:auto;height:230px;width:min(86%,340px)}.tm-now.fin>.sfx{-webkit-mask-image:linear-gradient(#000 70px,transparent 222px);mask-image:linear-gradient(#000 70px,transparent 222px)}
 .tm-now.fin{text-align:center;background:color-mix(in srgb,var(--honey) 12%,var(--surface2))}.tm-now.fin .tm-bar{display:none}
 .tm-now.fin .tm-text{display:flex;flex-direction:column;align-items:center;gap:6px}
 .tm-thx{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--cherry);box-shadow:0 0 0 6px color-mix(in srgb,var(--honey) 22%,transparent)}
@@ -3184,11 +3187,11 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
 @media (max-width:759px){.fab{bottom:calc(var(--sa-bottom) + 96px)}}
 
 .fab{transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .2s ease}
-.fab.away{transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}
+.fab.away,.fab.shy{transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none}
 .fab.off{display:none}
 .vd-by{margin:0;overflow-wrap:anywhere}
 .pal-g{font-weight:650;color:var(--ink);white-space:nowrap}.pal-g i{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--gc);margin:0 .3em 0 .1em;vertical-align:.05em}
-@media (prefers-reduced-motion:reduce){.fab{transition:opacity .15s}.fab.away{transform:none}}
+@media (prefers-reduced-motion:reduce){.fab{transition:opacity .15s}.fab.away,.fab.shy{transform:none}}
 .fab .ib{width:56px;height:56px;background:var(--surface);box-shadow:0 10px 24px -10px rgba(0,0,0,.5),inset 0 0 0 1px var(--hair)}
 .fab .ib.main{background:var(--cherry);color:var(--surface-ink,var(--surface))}.fab .ib svg{width:24px;height:24px;stroke-width:2.2}.fab .ib.main svg{stroke-width:2.6}
 main section.on.fabbed{padding-bottom:160px!important}
@@ -3487,14 +3490,14 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 
 :root{--pill-in:cubic-bezier(.2,1.12,.32,1);--pill-out:cubic-bezier(.45,0,.75,.4)}
 .fab{transition:transform .44s var(--pill-in) .04s,opacity .22s ease .04s}
-.fab.away{transform:translateY(calc(100% + 110px)) scale(.92);opacity:0;pointer-events:none;transition:transform .26s var(--pill-out) .03s,opacity .18s ease .06s}
+.fab.away,.fab.shy{transform:translateY(calc(100% + 110px)) scale(.92);opacity:0;pointer-events:none;transition:transform .26s var(--pill-out) .03s,opacity .18s ease .06s}
 .sheet-acts{transition:transform .44s var(--pill-in),opacity .22s ease,visibility 0s}
 .sheet-acts.sa-off{transform:translateY(10px) scale(.86);opacity:0;pointer-events:none;visibility:hidden;transition:transform .26s var(--pill-out),opacity .18s ease .06s,visibility 0s .3s}
 @media (max-width:759px){
   .bottomnav{transition:transform .44s var(--pill-in),opacity .22s ease}
   .bottomnav.nav-away{transition:transform .26s var(--pill-out),opacity .18s ease .06s}
 }
-@media (prefers-reduced-motion:reduce){.fab,.fab.away,.sheet-acts,.sheet-acts.sa-off,.bottomnav,.bottomnav.nav-away{transition:opacity .15s!important}.fab.away,.sheet-acts.sa-off,.bottomnav.nav-away{transform:none!important}}
+@media (prefers-reduced-motion:reduce){.fab,.fab.away,.sheet-acts,.sheet-acts.sa-off,.bottomnav,.bottomnav.nav-away{transition:opacity .15s!important}.fab.away,.fab.shy,.sheet-acts.sa-off,.bottomnav.nav-away{transform:none!important}}
 
 
 .appbar,.minires,.bottomnav,.gtabs,.seg.bviews,nav.tabs,nav.tabs .wrap,.themebtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
@@ -3616,6 +3619,24 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
 
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
+
+.tm-why .tm-nx{display:block;margin:2px auto 0;max-width:340px;padding:12px 14px 10px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:left}
+.tm-nxh{display:block;margin:0 0 6px;font:700 .68rem var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--cherry)}
+.tm-chg{display:flex;align-items:baseline;gap:10px;padding:7px 0}.tm-chg+.tm-chg{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.tm-cl{flex:0 0 52px;font-size:.8rem;color:var(--muted)}
+.tm-chg b{flex:1;margin:0!important;font:700 .98rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.tm-chg em{flex:none;font-style:normal;font:600 .76rem var(--display);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry))}
+.tm-nxw{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:.78rem;line-height:1.45;color:var(--muted)}
+.tm-nxn{display:block;margin:0 0 8px;font-weight:600;color:var(--ink)}.tm-nxok{display:block;font-weight:600}
+
+.tm-folded .tm-draw,.tm-folded .tm-taste>.tm-dq,.tm-folded .tm-taste>.seg{display:none}
+.tm-folded .tm-taste{margin-top:8px;padding-top:0;border-top:0}
+.tm-sum{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;width:100%;margin-top:14px;padding:12px 0 2px;border:0;border-top:1px dashed var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left;animation:tm-sum-in .3s var(--ease-out,ease)}
+.tm-sum-c{min-width:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.tm-sum-c span{padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--cherry) 12%,var(--surface));color:var(--cherry-ink,var(--cherry));font:600 .8rem var(--display)}
+.tm-sum-ed{flex:none;font:700 .8rem var(--display);color:var(--cherry);padding:6px 2px}
+@keyframes tm-sum-in{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.tm-sum{animation:none}}:root[data-motion="reduced"] .tm-sum{animation:none}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
 .le-chg{margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.le-chg b{display:block;font-weight:700}.le-chg.up b{color:var(--leaf-ink)}.le-chg.down b{color:var(--honey-ink)}
 .t-weak,.t-strong{color:var(--honey-ink)}
@@ -3638,7 +3659,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="c43139263920"</script>
+<script>const BUILD_ID="76a1fe0aa305"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6517,6 +6538,8 @@ function smWhen(t){if(!t)return'';const d=new Date(+t),days=(Date.now()-d)/864e5
    length. When the same problem comes back after a change, the next lever is tried; when the cup comes out balanced
    after one, the change is kept and called out. */
 const LEVERS={sour:['grind','temp','steep'],bitter:['grind','temp','steep'],weak:['ratio'],strong:['ratio']};
+// The same reasons, short, for the line under the changes on the timer's card.
+const TASTE_SHORT={sour:'Sour: too little extracted',bitter:'Bitter: too much extracted',weak:'Weak: too much water',strong:'Strong: too little water'};
 const TASTE_WHY={sour:'Sour usually means the water took too little from the coffee.',bitter:'Bitter usually means it took too much.',weak:'Thin or watery means too much water for the coffee.',strong:'Heavy or harsh means too little water for the coffee.'};
 // ctx: {taste (sour / good / bitter, or weak / strong on its own), body (weak / ok / strong), g, v (grind now), t (°C now),
 // ra (ratio now), st (steep now, s, or 0), prev (the suggestion before this cup), dd (drawdown answer, s)}
@@ -6526,28 +6549,28 @@ const TASTE_WHY={sour:'Sour usually means the water took too little from the cof
 // drawdown answer, the drawdown sets the grind and a sour or bitter cup moves the water's heat instead.
 function tasteNext(c){const out={g:c.g,set:c.v,temp:c.t,ra:c.ra,st:c.st||0,ch:'',why:'',note:''};const prev=c.prev;
   const ext=c.taste==='sour'||c.taste==='bitter'?c.taste:null,bod=c.body==='weak'||c.body==='strong'?c.body:c.taste==='weak'||c.taste==='strong'?c.taste:null;
-  const acts=[],whats=[],whys=[];let ch='',ch2='';
+  const acts=[],whats=[],whys=[],items=[],why2=[];let ch='',ch2='';
   const lever=(L,dir,why)=>{
-    if(L==='grind'&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,dir*TASTE_DS));if(nv!==c.v){out.set=nv;acts.push(smAct(L,c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push(why);return true}}
-    if(L==='temp'&&c.t){const nt=clamp(c.t-dir*2,85,99);if(nt!==c.t){out.temp=nt;acts.push((nt>c.t?'Use hotter water':'Use cooler water')+' ('+c.t+' → '+nt+'°C)');whats.push((nt>c.t?'hotter':'cooler')+' water');whys.push(why);return true}}
-    if(L==='steep'&&c.st){const ns=Math.max(30,c.st-dir*30);if(ns!==c.st){out.st=ns;acts.push((ns>c.st?'Steep a little longer':'Steep a little shorter')+' ('+mmss(c.st)+' → '+mmss(ns)+')');whats.push((ns>c.st?'a longer':'a shorter')+' steep');whys.push(why);return true}}
-    if(L==='ratio'&&c.ra){const r2=+clamp(c.ra+dir,8,20).toFixed(1);if(r2!==c.ra){out.ra=r2;acts.push((r2<c.ra?'Use a little less water':'Use a little more water')+' (1:'+c.ra+' → 1:'+r2+')');whats.push((r2<c.ra?'a stronger':'a lighter')+' ratio');whys.push(why);return true}}
+    if(L==='grind'&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,dir*TASTE_DS));if(nv!==c.v){out.set=nv;acts.push(smAct(L,c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push(why);items.push({k:'grind',lab:'Grind',v:dial(c.g,c.v)+' → '+dial(c.g,nv),note:nv<c.v?'finer':'coarser'});return true}}
+    if(L==='temp'&&c.t){const nt=clamp(c.t-dir*2,85,99);if(nt!==c.t){out.temp=nt;acts.push((nt>c.t?'Use hotter water':'Use cooler water')+' ('+c.t+' → '+nt+'°C)');whats.push((nt>c.t?'hotter':'cooler')+' water');whys.push(why);items.push({k:'temp',lab:'Water',v:c.t+' → '+nt+'°C',note:nt>c.t?'hotter':'cooler'});return true}}
+    if(L==='steep'&&c.st){const ns=Math.max(30,c.st-dir*30);if(ns!==c.st){out.st=ns;acts.push((ns>c.st?'Steep a little longer':'Steep a little shorter')+' ('+mmss(c.st)+' → '+mmss(ns)+')');whats.push((ns>c.st?'a longer':'a shorter')+' steep');whys.push(why);items.push({k:'steep',lab:'Steep',v:mmss(c.st)+' → '+mmss(ns),note:ns>c.st?'longer':'shorter'});return true}}
+    if(L==='ratio'&&c.ra){const r2=+clamp(c.ra+dir,8,20).toFixed(1);if(r2!==c.ra){out.ra=r2;acts.push((r2<c.ra?'Use a little less water':'Use a little more water')+' (1:'+c.ra+' → 1:'+r2+')');whats.push((r2<c.ra?'a stronger':'a lighter')+' ratio');whys.push(why);items.push({k:'ratio',lab:'Ratio',v:'1:'+c.ra+' → 1:'+r2,note:r2<c.ra?'stronger':'lighter'});return true}}
     return false};
   // The drawdown is the surest grind signal: when it ran early or late, that's the grind change.
   let ddGrind=false;
-  if(c.dd&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,c.dd/DRAW_S*160));if(nv!==c.v){out.set=nv;ddGrind=true;ch='grind';acts.push(smAct('grind',c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push('The drawdown finished '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late')+'.')}}
+  if(c.dd&&c.g&&c.v!=null){const nv=roundG(c.g,shift(c.g,c.v,c.dd/DRAW_S*160));if(nv!==c.v){out.set=nv;ddGrind=true;ch='grind';why2.push('Drawdown '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late'));items.push({k:'grind',lab:'Grind',v:dial(c.g,c.v)+' → '+dial(c.g,nv),note:nv<c.v?'finer':'coarser'});acts.push(smAct('grind',c.g,c.v,nv));whats.push(nv<c.v?'a finer grind':'a coarser grind');whys.push('The drawdown finished '+Math.abs(c.dd)+' s '+(c.dd<0?'early':'late')+'.')}}
   if(ext){const lv=LEVERS[ext].filter(L=>!(ddGrind&&L==='grind')),dir=ext==='sour'?-1:1;
     // The next lever after the one that didn't fix this same problem last time.
     let k0=prev&&prev.taste===ext&&prev.ch?lv.indexOf(prev.ch)+1:0;if(k0<0)k0=0;
-    for(let k=0;k<lv.length;k++){const L=lv[(k0+k)%lv.length];if(lever(L,dir,TASTE_WHY[ext])){if(ch)ch2=L;else ch=L;break}}}
-  if(bod&&lever('ratio',bod==='weak'?-1:1,TASTE_WHY[bod])){if(ch)ch2=ch2||'ratio';else ch='ratio'}
+    for(let k=0;k<lv.length;k++){const L=lv[(k0+k)%lv.length];if(lever(L,dir,TASTE_WHY[ext])){if(ch)ch2=L;else ch=L;why2.push(TASTE_SHORT[ext]);break}}}
+  if(bod&&lever('ratio',bod==='weak'?-1:1,TASTE_WHY[bod])){why2.push(TASTE_SHORT[bod]);if(ch)ch2=ch2||'ratio';else ch='ratio'}
   if(!acts.length){const good=(c.taste==='good'||!ext)&&!bod;
     if(good&&prev&&prev.ch&&prev.taste&&prev.taste!=='good')out.note='That worked: '+prev.what+' fixed it. Kept.';
     out.why=c.taste==='good'?'Balanced'+(c.body==='ok'?' and just right':'')+': the same again next time':c.body==='ok'?'Just right: the same strength again next time':'';return out}
   out.ch=ch;out.ch2=ch2;out.what=whats.join(' and ');
-  out.act=acts.map((a,i)=>i?a.charAt(0).toLowerCase()+a.slice(1):a).join(', and ');
+  {const L=acts.map((a,i)=>i?a.charAt(0).toLowerCase()+a.slice(1):a);out.act=L.length<3?L.join(' and '):L.slice(0,-1).join(', ')+' and '+L[L.length-1]}
   out.why=[...new Set(whys)].map(w=>w.replace(/\.$/,'')).join('. ')+'.';
-  out.taste=ext||bod;
+  out.taste=ext||bod;out.items=items;out.why2=why2;
   return smNote(out,Object.assign({},c,{taste:ext||bod}))}
 // What to do, with the numbers: "Grind a little finer (5.6 → 5.4)".
 function smAct(L,g,v,nv){return(nv<v?'Grind a little finer':'Grind a little coarser')+' ('+dial(g,v)+' → '+dial(g,nv)+')'}
@@ -7909,7 +7932,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 }
 // Out of the finished screen (Start again, Reset or Brew again): the card goes back to the steps. The cup taken off the
 // bag stays taken (that brew happened); the next finish takes the next one.
-function tmUnfinish(){TM.fin=false;TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c)c.classList.remove('fin');const nx=$('tm-next');if(nx)nx.innerHTML='';
+function tmUnfinish(){TM.fin=false;TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.className='')}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run)}
 // Keep the screen on while a brew timer runs (where the browser supports it).
@@ -8041,7 +8064,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   const when=Math.abs(d)<5?'Right on the recipe’s time.':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total)+'.':'';
   // A brew that ends on a waiting step (Open the valve, then it drains) drops that step's look: no flip icon, no wait.
   TM.hold=null;{const c=$('tm-card');c.classList.remove('hold');const v=c.querySelector('.tm-vflip');if(v)v.remove()}
-  $('tm-card').classList.add('fin');$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
+  $('tm-card').classList.add('fin');try{if(ssnKey())seasonFX($('tm-card'))}catch(e){}$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
   $('tm-now').innerHTML='<span class="tm-thx">'+TMI('M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3')+'</span><b class="tm-thank">Thank you for brewing</b>'+
     '<span class="tm-thsub">'+(/^(a|an|the|my|your)\s/i.test(r.name||'')?'':'Your ')+esc(r.name)+(bean?' with '+esc(bean):'')+' is ready. '+TM_THANKS[Math.floor(Math.random()*TM_THANKS.length)]+'</span>'+
     '<span class="tm-time">Brewed in <b>'+mmss(TM.el)+'</b>'+(when?' · '+when:'')+'</span>';
@@ -8113,8 +8136,26 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
     const nx=tasteNext({taste:taste||(body?null:'good'),body,g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
     const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;
     const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',body:body||'',ch:nx.ch,ch2:nx.ch2||'',what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
-    box.querySelector('.tm-why').innerHTML=[nx.note?esc(nx.note):'',nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?esc(nx.why)+'.':''].filter(Boolean).join(' ');
-    if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}};
+    // Next time, as a small card: each change on its own line (what, from → to, which way), the reasons in one quiet line
+    // under them; a cup that needs nothing says so in one line.
+    box.querySelector('.tm-why').innerHTML=(nx.note?'<span class="tm-nxn">'+esc(nx.note)+'</span>':'')+(nx.ch&&nx.items&&nx.items.length?
+      '<span class="tm-nx"><span class="tm-nxh">Next time</span>'+nx.items.map(i=>'<span class="tm-chg k-'+i.k+'"><span class="tm-cl">'+esc(i.lab)+'</span><b>'+esc(i.v)+'</b><em>'+esc(i.note)+'</em></span>').join('')+
+      (nx.why2&&nx.why2.length?'<span class="tm-nxw">'+nx.why2.map(esc).join(' · ')+'</span>':'')+'</span>'
+      :nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?'<span class="tm-nxok">'+esc(nx.why)+'.</span>':'');
+    if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}
+    foldSoon()};
+  // Once every question here is answered (the drawdown, when asked, and both taste rows), they fold into one line of
+  // your answers, a moment after the last tap, so the card is short again; the suggestion stays. A tap on the line opens
+  // them to change one, and they fold again after the next answer.
+  const nxt=$('tm-next');let ft=0;
+  const foldSoon=()=>{clearTimeout(ft);const dq=nxt.querySelector('.tm-draw');if(!(taste&&body&&(!dq||TM.dd!=null)))return;
+    ft=setTimeout(()=>{if(!nxt.isConnected||!box.isConnected)return;let sm=nxt.querySelector('.tm-sum');
+      const dl=dq&&dq.querySelector('[aria-pressed="true"]'),bl={weak:'Weak',ok:'Just right',strong:'Strong'}[body];
+      const chips=[dl?'Drawdown '+(dl.getAttribute('aria-label')||dl.textContent).toLowerCase():'',TASTEW[taste],bl].filter(Boolean);
+      if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove()}}
+      sm.setAttribute('aria-label','Your answers: '+chips.join(', ')+'. Change them');
+      sm.innerHTML='<span class="tm-sum-c">'+chips.map(c=>'<span>'+esc(c)+'</span>').join('')+'</span><span class="tm-sum-ed">Change</span>';
+      nxt.classList.add('tm-folded')},900)};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
     if(bt.dataset.tt){taste=bt.dataset.tt;box.querySelectorAll('[data-tt]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}
@@ -11963,6 +12004,14 @@ requestAnimationFrame(()=>{NAV_READY=true});
   // (Where the page is isn't read here: reading it in the middle of a tab change laid the new page out on the spot,
   // inside the tap; the next scroll starts counting from wherever that is.)
   FAB_SHOW=()=>{lastY=null;acc=0;document.querySelectorAll('.fab.away').forEach(f=>f.classList.remove('away'));setNav(false)}}
+// The + steps aside while something you'd tap sits under it: the diary's Add bar near the bottom of the screen, where
+// the + floats (it covered Add). An intersection watch on the bottom band of the screen, so scrolling reads nothing.
+var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;const hits=new Set();
+  const mk=()=>{h=innerHeight;if(io)io.disconnect();io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?hits.add(e.target):hits.delete(e.target);
+    for(const x of [...hits])if(!x.isConnected)hits.delete(x);const on=hits.size>0;document.querySelectorAll('main section>.fab').forEach(f=>{if(f.classList.contains('shy')!==on)f.classList.toggle('shy',on)})},
+    {rootMargin:'-'+Math.max(0,h-220)+'px 0px 0px 0px'})};
+  const all=new Set();addEventListener('resize',()=>{if(Math.abs(innerHeight-h)<60||!io)return;mk();for(const x of [...all])x.isConnected?io.observe(x):all.delete(x)},{passive:true});
+  return el=>{if(!io)mk();for(const x of [...all])if(!x.isConnected){all.delete(x);io.unobserve(x)}all.add(el);io.observe(el)}})();
 // Pages with a + are marked once here (and again by showTab), so the first page has its room too.
 [...SECS].forEach(s=>{if(s.querySelector(':scope>.fab'))s.classList.add('fabbed')});
 {const s=curSec();$('toast').classList.toggle('lift',!!(s&&s.classList.contains('fabbed')))}
@@ -12404,7 +12453,7 @@ function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(to
       ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd" aria-label="Add to the diary"','Add','main dw-add')+'</div></div></div>'}
 const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><button type="button" class="dw-phx" aria-label="Remove the photo">✕</button>':'';
 // bean(): the coffee it's about. done(b): save and redraw.
-function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;
+function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;if(typeof FAB_SHY==='function'){const bar=w.querySelector('.dw-bar');if(bar)FAB_SHY(bar)}
   const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
   w.onclick=e=>{const m=e.target.closest('[data-mom]');
     if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();return}
@@ -14496,7 +14545,7 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
     bcLabel(x,m.quote.label,qx,y+26);x.font='italic 500 33px '+BC.F;x.fillStyle=BC.INK;lines.forEach((l,j)=>x.fillText(l,qx,y+76+j*46));y+=h}
   // Footer: centred mark and line, the link beneath.
   y+=70;const fr=x.createLinearGradient(P,0,W-P,0);fr.addColorStop(0,bcA(0));fr.addColorStop(.5,bcA(.45));fr.addColorStop(1,bcA(0));x.fillStyle=fr;x.fillRect(P,y,IW,1.5);
-  y+=64;x.font='700 26px '+BC.F;const ft=m.footer||'Brewed with The Brew Bench',fw=x.measureText(ft).width;bcBean(x,W/2-fw/2-22,y-9,28,BC.HONEY);
+  y+=64;x.font='700 26px '+BC.F;const ft=bcSsn(m.footer||'Brewed with The Brew Bench'),fw=x.measureText(ft).width;bcBean(x,W/2-fw/2-22,y-9,28,BC.HONEY);
   x.fillStyle=BC.INK;x.textAlign='left';x.fillText(ft,W/2-fw/2+6,y);
   y+=40;x.textAlign='center';x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(SITE_URL.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,y);x.textAlign='left';
   // Trim to what was drawn.
@@ -14705,7 +14754,9 @@ async function beanCardImg(b){const style=Object.assign({},CARD_STYLE),P=b.proce
 function bcHead(x,kicker,date){const W=BC.W,P=BC.PAD;let y=100;bcBean(x,P+16,y-9,32,BC.HONEY);bcLabel(x,kicker,P+44,y);
   x.textAlign='right';x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(date,W-P,y);x.textAlign='left';
   y+=30;const rl=x.createLinearGradient(P,0,W-P,0);rl.addColorStop(0,bcA(.55));rl.addColorStop(1,bcA(0));x.fillStyle=rl;x.fillRect(P,y,W-2*P,1.5);return y}
-function bcFoot(x,c,y,ft){const W=BC.W,P=BC.PAD;y+=70;const fr=x.createLinearGradient(P,0,W-P,0);fr.addColorStop(0,bcA(0));fr.addColorStop(.5,bcA(.45));fr.addColorStop(1,bcA(0));x.fillStyle=fr;x.fillRect(P,y,W-2*P,1.5);
+// In the Seasons look, a card's footer names the season it was made in ("… · Winter 2026").
+function bcSsn(ft){try{const k=typeof ssnKey==='function'&&ssnKey();return k?ft+' · '+SSN_NAME[k]+' '+new Date().getFullYear():ft}catch(e){return ft}}
+function bcFoot(x,c,y,ft){ft=bcSsn(ft);const W=BC.W,P=BC.PAD;y+=70;const fr=x.createLinearGradient(P,0,W-P,0);fr.addColorStop(0,bcA(0));fr.addColorStop(.5,bcA(.45));fr.addColorStop(1,bcA(0));x.fillStyle=fr;x.fillRect(P,y,W-2*P,1.5);
   y+=64;x.font='700 26px '+BC.F;const fw=x.measureText(ft).width;bcBean(x,W/2-fw/2-22,y-9,28,BC.HONEY);x.fillStyle=BC.INK;x.textAlign='left';x.fillText(ft,W/2-fw/2+6,y);
   y+=40;x.textAlign='center';x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(SITE_URL.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,y);x.textAlign='left';
   return bcOut(c,Math.round(W*BC.S),Math.round(Math.round(y+70)*BC.S))}

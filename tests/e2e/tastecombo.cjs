@@ -11,7 +11,7 @@ await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1800);
 const r=await p.evaluate(()=>{const T=(taste,body,o)=>tasteNext(Object.assign({taste,body,g:'zp6',v:56,t:93,ra:16,st:0,prev:null},o||{}));
   const a=T('sour','weak'),b2=T('bitter','strong'),c2=T('good','weak'),d=T('sour','ok'),e=T('good','ok'),f=T(null,'strong'),g=T('sour','weak',{dd:-30});
   const pick=x=>({ch:x.ch,ch2:x.ch2||'',set:x.set,temp:x.temp,ra:x.ra,act:x.act||'',why:x.why});return{a:pick(a),b:pick(b2),c:pick(c2),d:pick(d),e:pick(e),f:pick(f),g:pick(g)}});
-ok('sour and weak: finer and less water, in one line',r.a.ch==='grind'&&r.a.ch2==='ratio'&&r.a.set<56&&r.a.ra===15&&/finer.*, and use a little less water/i.test(r.a.act),r.a);
+ok('sour and weak: finer and less water, in one line',r.a.ch==='grind'&&r.a.ch2==='ratio'&&r.a.set<56&&r.a.ra===15&&/finer.* and use a little less water/i.test(r.a.act),r.a);
 ok('bitter and strong: coarser and more water',r.b.set>56&&r.b.ra===17&&/coarser.*more water/i.test(r.b.act),r.b);
 ok('balanced but weak: the ratio only',r.c.ch==='ratio'&&!r.c.ch2&&r.c.set===56&&r.c.ra===15,r.c);
 ok('sour, just right: the grind only',r.d.ch==='grind'&&!r.d.ch2&&r.d.ra===16,r.d);
@@ -22,7 +22,7 @@ ok('drawdown early, sour and weak: grind from the drawdown, hotter water, less w
 await p.evaluate(()=>{openTimer(RECIPES.findIndex(r=>r.name==='Rao-style V60'))});await p.waitForTimeout(700);
 await p.evaluate(()=>{TM.el=TM.total;done()});await p.waitForTimeout(500);
 await p.evaluate(()=>{document.querySelector('[data-tt="sour"]').click();document.querySelector('[data-tb="weak"]').click()});await p.waitForTimeout(300);
-const w=await p.evaluate(()=>document.querySelector('.tm-why').textContent);ok('the timer says both changes',/finer.*less water/i.test(w),w);
+const w=await p.evaluate(()=>document.querySelector('.tm-why').textContent);ok('the timer says both changes, one row each, and both reasons',/Grind.+finer.*Ratio1:17 → 1:16stronger.*Sour.*Weak/.test(w),w);
 await p.evaluate(()=>document.querySelector('[data-dd="-30"]').click());await p.waitForTimeout(500);
 const s=await p.evaluate(()=>{const g=document.querySelector('.tm-dseg'),gr=g.getBoundingClientRect(),bs=[...g.querySelectorAll('button')].map(x=>x.getBoundingClientRect()),ind=g.querySelector('.seg-ind').getBoundingClientRect();
   return{rows:new Set(bs.map(x=>Math.round(x.top))).size,cut:[...g.querySelectorAll('button')].some(x=>x.scrollWidth>x.clientWidth+1),indIn:ind.left>=gr.left+2&&ind.right<=gr.right-2&&ind.top>=gr.top&&ind.bottom<=gr.bottom}});
