@@ -458,7 +458,7 @@ S.agit=oneOf(S.agit,['low','med','high'],'med');S.roast=oneOf(S.roast,['light','
 const okSBean=b=>{if(!b||typeof b!=='object')return null;const id=/^[a-z0-9]{4,24}$/,o={name:str(b.name,60),roaster:str(b.roaster,50),origin:okOrigin(b.origin),id:id.test(b.id)?b.id:'',scan:id.test(b.scan)?b.scan:''};return o.name?o:null};
 S.bean=okSBean(S.bean);
 S.setting=num(S.setting,56);S.temp=num(S.temp,93);S.ratio=num(S.ratio,15);S.bloom=num(S.bloom,45);if(S.rec!=null&&!RECIPES[S.rec])S.rec=null;
-S.dose=num(S.dose,15,3,120);S.age=Math.round(num(S.age,14,0,90));if(!S.tuned||typeof S.tuned!=='object')S.tuned=null;
+S.dose=num(S.dose,15,3,120);if(!(S.wfix>=30&&S.wfix<=2000))S.wfix=null;S.age=Math.round(num(S.age,14,0,90));if(!S.tuned||typeof S.tuned!=='object')S.tuned=null;
 if(typeof S.variety!=='string'||!vById(S.variety))S.variety='caturra';S.region=(S.region!=='blend'&&okOrigin(S.region))||(S.variety.includes(':')?okOrigin(S.variety.split(':')[1]):'');S.brewer=CANONB(S.brewer);if(!BREWERS[S.brewer]||!BREWERS[S.brewer].model)S.brewer='v60';if(!PROCESSES[S.process])S.process='washed';
 if(S.grinder==='kultra'&&S.setting<30&&S.setting>5&&S.setting%1)S.setting=Math.round(S.setting*10);
 // If the saved grinder is gone or can't do this brewer, move to one of yours and carry the grind across, never the raw click number.
@@ -737,7 +737,9 @@ function renderFit(){const el=$('g-fit'),f=cupFit();
 function tune(msg){if(!dialRec())return;const p=plan(dialCtx());Object.assign(S,p.st);{const B=BREWERS[S.brewer];S.temp=clamp(S.temp,B.temp.min,B.temp.max);S.bloom=clamp(S.bloom,B.bloom.min,B.bloom.max)}S.tuned=Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]]));render();if(msg)toast(msg)}
 // Inputs that change the plan re-tune while you haven't moved the sliders yourself.
 function retuneIfAuto(msg){if(dialRec()&&(isTuned()||!S.tuned))tune(msg);else render()}
-function dialPlan(){const r=dialRec();if(!r)return null;const p=plan(dialCtx()),water=+gfmt(S.dose*S.ratio),ps=planSteps(r,S.dose,water,S.goal),bl=BREWERS[S.brewer].bloom.label==='Bloom'?bloomShift(ps.steps,S.bloom):{steps:ps.steps},sp=steepShift(bl.steps,steepFor(r));
+// Water you typed in stays exactly that (the coffee is rounded to 0.1 g, so coffee × ratio can be a gram off).
+const dialWater=()=>S.wfix&&Math.abs(S.wfix-S.dose*S.ratio)<=S.ratio*0.06+0.5?S.wfix:+gfmt(S.dose*S.ratio);
+function dialPlan(){const r=dialRec();if(!r)return null;const p=plan(dialCtx()),water=dialWater(),ps=planSteps(r,S.dose,water,S.goal),bl=BREWERS[S.brewer].bloom.label==='Bloom'?bloomShift(ps.steps,S.bloom):{steps:ps.steps},sp=steepShift(bl.steps,steepFor(r));
   const st=stepsAtTemp(sp.steps,r.temp,S.temp);return{r,p,water,steps:st,changes:[...ps.changes,...(bl.note?[bl.note]:[]),...(sp.note?[sp.note]:[])]}}
 // The water temperature written into a recipe's steps ("pour 30 g at 96°C") follows the temperature you brew at, so the
 // steps, the timer and the brew card agree with the settings. A second temperature (a recipe that cools part way) stays.
@@ -787,7 +789,7 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
   $('d-recbox').hidden=!r;$('mr-play').hidden=!r;
   if(!r){$('d-recipe').hidden=true;$('d-recipe').innerHTML='';return}
   const dp=dialPlan(),p=dp.p,tuned=isTuned();
-  if(document.activeElement!==$('i-dose'))$('i-dose').value=S.dose;$('v-water').textContent=dp.water+'g';
+  if(document.activeElement!==$('i-dose'))$('i-dose').value=S.dose;if(document.activeElement!==$('i-water'))$('i-water').value=dp.water;
   seg('g-goal',GOALS,()=>S.goal,v=>{S.goal=v;tune()});
   $('g-amtrow').hidden=S.goal==='balance';$('g-gdesc').textContent=GSPEC[S.goal].d;
   seg('g-amt',Object.keys(AMTS).map(k=>[k,AMTS[k].n]),()=>S.amt,v=>{S.amt=v;tune()});
@@ -893,7 +895,7 @@ function render(){schedulePreCard();
   const ti=$('i-temp');ti.min=B.temp.min;ti.max=B.temp.max;ti.value=S.temp;$('v-temp').textContent=S.temp+'°C';
   const ri=$('i-ratio');ri.min=Math.min(B.ratio.min,S.ratio);ri.max=Math.max(B.ratio.max,S.ratio);ri.step=B.ratio.step;ri.value=S.ratio;$('v-ratio').textContent='1:'+rr1(S.ratio);
   {const r=dialRec();$('i-bloom').closest('.field').hidden=!!(r&&B.bloom.label==='Bloom'&&recBloom(r)==null)}{// The steep slider: for a recipe with a steep, from half its own to twice it (fifteen-second steps for long ones).
-    const r=dialRec(),at=r&&steepAt(planSteps(r,S.dose,+gfmt(S.dose*S.ratio),S.goal).steps),f=$('i-steep').closest('.field');f.hidden=!at;
+    const r=dialRec(),at=r&&steepAt(planSteps(r,S.dose,dialWater(),S.goal).steps),f=$('i-steep').closest('.field');f.hidden=!at;
     if(at){const own=at.end-at.start,st=own>=180?15:5,si=$('i-steep'),v=steepFor(r)||own,mm=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
       si.min=Math.max(10,Math.ceil((at.cue-at.start+5)/st)*st,Math.round(own*.5/st)*st);si.max=Math.max(+si.min+st,Math.round(own*2/st)*st);si.step=st;si.value=v;$('v-steep').textContent=mm(Math.round(v))}}
   const bi=$('i-bloom');bi.min=B.bloom.min;bi.max=B.bloom.max;bi.step=B.bloom.max<=20?1:5;bi.value=S.bloom;$('v-bloom').textContent=S.bloom+'s';
@@ -967,15 +969,24 @@ function initDial(){
   $('i-region').innerHTML=regionOptions();
   $('i-grind').oninput=e=>{S.setting=+e.target.value;soon(render)};
   $('i-temp').oninput=e=>{S.temp=+e.target.value;soon(render)};
-  $('i-ratio').oninput=e=>{S.ratio=+e.target.value;soon(render)};
+  $('i-ratio').oninput=e=>{S.ratio=+e.target.value;if(S.wfix)S.dose=Math.round(clamp(S.wfix/S.ratio,3,120)*10)/10;soon(render)};
   $('i-bloom').oninput=e=>{S.bloom=+e.target.value;soon(render)};
   $('i-steep').oninput=e=>{S.steep=+e.target.value;S.steepRec=S.rec;soon(render)};
   $('i-brewer').onchange=e=>{const nb=e.target.value;let g=S.grinder;if(!canGrind(g,nb)){g=capable(nb);toast(gname(S.grinder)+' can\u2019t grind for this brewer, switched to '+gname(g))}
     S.setting=canGrind(S.grinder,S.brewer)&&canGrind(g,nb)?convertSetting(S,g,nb):base(g,nb);S.grinder=g;S.brewer=nb;S.rec=null;S.tuned=null;
     if(S.bean&&S.bean.id)memApplyBrewer(S.bean.id,nb);
+    else{const y=brewerStart(nb);if(y&&GRINDERS[y.g]&&MYG.includes(y.g)&&canGrind(y.g,nb)){S.grinder=y.g;S.setting=roundG(y.g,y.set);const T=BREWERS[nb].temp;if(y.temp)S.temp=clamp(y.temp,T.min,T.max);if(y.ra&&y.ra>=8&&y.ra<=20)S.ratio=+(+y.ra).toFixed(1);toast('From your best '+famName(nb)+' cup: '+gLabel(S.grinder,S.setting)+(y.temp?' · '+S.temp+'°C':''))}}
     const B=BREWERS[nb];if(S.ratio<B.ratio.min||S.ratio>B.ratio.max)S.ratio=B.ratio.def;if(S.bloom<B.bloom.min||S.bloom>B.bloom.max)S.bloom=B.bloom.def;fitRanges();render()};
-  $('i-rec').onchange=e=>{const v=e.target.value;if(v===''){S.rec=null;S.tuned=null;render();return}const r=RECIPES[+v];S.rec=+v;S.dose=r.dose;tune('Tuned '+r.name+' for your coffee')};
-  const setDose=v=>{v=Math.round(clamp(v,3,120)*2)/2;if(v===S.dose){$('i-dose').value=v;return}S.dose=v;retuneIfAuto()};
+  $('i-rec').onchange=e=>{const v=e.target.value;if(v===''){S.rec=null;S.tuned=null;render();return}const r=RECIPES[+v];S.rec=+v;S.dose=r.dose;S.wfix=null;tune('Tuned '+r.name+' for your coffee')};
+  // Coffee and water: set either and the other follows the ratio. The amount you set last stays put when the ratio
+  // changes (water you chose keeps its grams and the coffee follows; otherwise the coffee stays and the water follows),
+  // also when re-tuning for a recipe or target moves the ratio.
+  const fitWater=()=>{if(!S.wfix)return;const d=Math.round(clamp(S.wfix/S.ratio,3,120)*10)/10;if(d!==S.dose){S.dose=d;render()}};
+  const setDose=v=>{v=Math.round(clamp(v,3,120)*2)/2;S.wfix=null;if(v===S.dose){$('i-dose').value=v;return}S.dose=v;retuneIfAuto()};
+  const setWater=v=>{v=Math.round(clamp(v,30,2000));S.wfix=v;const d=Math.round(clamp(v/S.ratio,3,120)*10)/10;if(d===S.dose){render();return}S.dose=d;retuneIfAuto();fitWater()};
+  {const W=()=>dialWater(),ws=w=>w<100?5:10;
+    $('d-wminus').onclick=()=>{const w=W();setWater(Math.ceil(w/ws(w))*ws(w)-ws(w))};$('d-wplus').onclick=()=>{const w=W();setWater(Math.floor(w/ws(w))*ws(w)+ws(w))};
+    $('i-water').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setWater(v);else e.target.value=W()};}
   $('d-dminus').onclick=()=>setDose(S.dose-(S.dose<=10?0.5:1));$('d-dplus').onclick=()=>setDose(S.dose+(S.dose<10?0.5:1));
   $('i-dose').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setDose(v);else e.target.value=S.dose};
   $('d-recbox').onclick=e=>{if(e.target.closest('[data-retune]'))tune('Re-tuned for this coffee and target');const g=e.target.closest('[data-fitgo]');if(g){S.goal=g.dataset.fitgo;tune()}};
@@ -1419,10 +1430,10 @@ function dialNextFor(id,brewer){const x=id&&DIALNEXT[id];if(!(x&&typeof x==='obj
 // Changing the brewer with a coffee picked (or picking a coffee): where to start for this coffee on that brewer, your
 // best brew of it when the last was worse, else the last cup's suggestion, else the last brew (smartStart). The grind,
 // the water, and the ratio and steep when they were part of it; the Brew page says where they came from (S.memFrom).
-function memApplyBrewer(id,b){const y=smartStart(id,b);if(!y||!y.g||!GRINDERS[y.g]||!MYG.includes(y.g)||y.set==null||!canGrind(y.g,b))return false;
+function memApplyBrewer(id,b){const y=smartStart(id,b)||brewerStart(b);if(!y||!y.g||!GRINDERS[y.g]||!MYG.includes(y.g)||y.set==null||!canGrind(y.g,b))return false;
   S.grinder=y.g;S.setting=roundG(y.g,y.set);const B=BREWERS[b];if(y.temp&&B){const T=B.temp;S.temp=clamp(y.temp,T.min,T.max)}
   if(y.ra&&y.ra>=8&&y.ra<=20)S.ratio=+(+y.ra).toFixed(1);if(y.st&&y.recipe&&S.rec!=null&&RECIPES[S.rec]&&RECIPES[S.rec].name===y.recipe){S.steep=y.st;S.steepRec=S.rec}
-  S.memFrom={id,src:y.src,stars:y.stars||0,at:y.at||0,g:S.grinder,set:S.setting,temp:S.temp,ra:y.ra?S.ratio:0,why:y.why||'',taste:y.taste||'',what:y.what||''};return true}
+  S.memFrom={id,src:y.src,stars:y.stars||0,at:y.at||0,g:S.grinder,set:S.setting,temp:S.temp,ra:y.ra?S.ratio:0,why:y.why||'',taste:y.taste||'',what:y.what||'',b,coffee:y.coffee||''};return true}
 const grindMem=id=>!!(dialNextFor(id)||lastBrewFor(id));
 function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,B=BREWERS[b];if(!B)return;
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g&&(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)),t0=+(p?p.temp:r.temp)||0;
@@ -1934,7 +1945,11 @@ function toggleFav(k){if(FAVS.has(k))FAVS.delete(k);else FAVS.add(k);save('bb-fa
   toast(on?'Saved':'Removed from saved');if(BUILT.recipes)afterPaint(()=>{renderRHome();if(RF.includes('fav'))renderRecipes()})}
 // Hearts work anywhere (cards, recipe sheets, champion sheets) without triggering the card underneath.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b){e.stopPropagation();e.preventDefault();toggleFav(b.dataset.fav)}},true);
-function noteRecent(r){if(!r)return;const k=rkey(r);RECENT=[k,...RECENT.filter(x=>x!==k)].slice(0,8);save('bb-recent',RECENT);if(BUILT.recipes)renderRHome()}
+// The Recipes page's recent row is redrawn after the sheet that was opened (the timer) has slid in and the phone is
+// idle, not in the tap: redrawn there, it restyled some 300 elements of the page under the sheet in the opening frame.
+let RHOME_T=0;
+function noteRecent(r){if(!r)return;const k=rkey(r);RECENT=[k,...RECENT.filter(x=>x!==k)].slice(0,8);save('bb-recent',RECENT);
+  if(BUILT.recipes&&!RHOME_T)RHOME_T=setTimeout(()=>{const go=()=>{RHOME_T=0;renderRHome()};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go()},700)}
 // Cup types: a quick way into the recipes by the kind of coffee you want.
 const ICED=r=>BREWERS[r.b].type==='Cold'||/\b(iced|cold|flash)\b|đá/i.test(r.name);
 // Cup-type icons come from the app's own set (the brewer and hub icons): 24-unit paths, round strokes, in a frosted tile.
@@ -1968,6 +1983,8 @@ const COLS=[
   ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150],
   ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450],
   ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced']];
+// The season's collection leads (seasons.js fills it in for the season it is).
+const SCOL=['season','Seasonal','','#8A5A3B',()=>false];COLS.unshift(SCOL);
 const COLBY=Object.fromEntries(COLS.map(c=>[c[0],c]));
 // Brewers that have recipes, in the guide's order, for the brewer shelf and the grouped list.
 const RBREWERS=()=>Object.keys(BREWERS).filter(k=>RFAM(k)===k&&RECIPES.some(r=>RFAM(r.b)===k));
@@ -2163,14 +2180,14 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   d.querySelector('.rscale').onclick=e=>{const b=e.target.closest('[data-rsd]');if(b){RS.d=Math.max(6,Math.min(80,RS.d+(+b.dataset.rsd)));paintRS();return}if(e.target.closest('#rs-ice')){RS.iced=!RS.iced;paintRS()}};
   // Brewed as scaled: the timer gets the scaled steps, the dial-in the scaled dose.
   const scaledAct=e=>{if(RS.d===r.dose&&!RS.iced)return false;const t=e.target.closest('[data-timer],[data-load]');if(!t)return false;const x=rs();d.close();
-    if(t.dataset.load){loadRecipe(i);S.dose=x.dose;retuneIfAuto();return true}
+    if(t.dataset.load){loadRecipe(i);S.dose=x.dose;S.wfix=null;retuneIfAuto();return true}
     const g=MYG.find(q=>settingFor(q,r.b,x.off)!=null);openTimer(i,{r:{dose:x.dose},water:x.water,steps:x.steps,temp:r.temp,grinder:g,set:g?{[g]:settingFor(g,r.b,x.off)}:{}});return true};
   d.querySelector('.vd-head').onclick=e=>{const t=e.target.closest('[data-rshare],[data-redit]');if(!t)return;if(t.dataset.redit)d.close();recipeAct(e)};
   d.querySelector('.vd-body').onclick=e=>{const cm=e.target.closest('[data-rcmp]');if(cm){openComparePick(+cm.dataset.rcmp);return}
     const og=e.target.closest('[data-rorig]');if(og){openCompare(i,+og.dataset.rorig);return}
     const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;const sh=e.target.closest('[data-rshare]');if(!sh)d.close();recipeAct(e)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
-function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
+function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
   showTab('dial');tune('Tuned '+r.name+' for your coffee')}
 const planRecipe=loadRecipe;
 
@@ -2316,7 +2333,7 @@ function openBrewLink(code){let x;try{x=b64u.dec(code)}catch(e){}goTab('dial');
   if(['low','med','high'].includes(x.a))S.agit=x.a;if(ROASTS.includes(x.ro))S.roast=x.ro;if(PROCESSES[x.p])S.process=x.p;if(typeof x.v==='string'&&vById(x.v))S.variety=x.v;
   // A brew shared with its recipe brings the recipe, dose and target too, with the sender's exact settings.
   const t=x.rt&&techList(b).find(([r])=>slug(r.name)===x.rt);S.tuned=null;
-  if(t){S.rec=t[1];S.dose=num(x.d,t[0].dose,3,120);S.goal=goalOf(x.go);S.amt=amtOf(x.am);S.age=Math.round(num(x.age,S.age,0,90));S.tuned=Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]]))}
+  if(t){S.rec=t[1];S.dose=num(x.d,t[0].dose,3,120);S.wfix=null;S.goal=goalOf(x.go);S.amt=amtOf(x.am);S.age=Math.round(num(x.age,S.age,0,90));S.tuned=Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]]))}
   render();const msg='Opened the shared brew'+(g!==x.g&&GRINDERS[x.g]?', converted to your '+gname(g):'');
   // A brew shared from someone's log: one tap starts the timer with it.
   if(x.tm&&S.rec!=null)toastAct(msg,'Start the timer',()=>dialTimer());else toast(msg)}
@@ -3216,8 +3233,11 @@ let LOGL_STALE=true;
 // A coffee's stack opens as a step of its own: back (the gesture, the button or the browser's) returns to the stacks,
 // scrolled to where you were, instead of leaving the Brew log.
 let LST_AT=null;
+// Where the list starts is read before it's redrawn (the layout is still clean then, so reading it is free; after the
+// redraw it made the browser lay the whole page out inside the tap).
 function lstOpen(name){LST_AT={y:scrollY,name};try{history.pushState({lst:1},'',location.hash||'#log')}catch(e){}
-  LF.coffee=[name];saveLF();renderLogList();const L=$('l-list');if(L){const top=L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12;if(scrollY>top)scrollTo(0,Math.max(0,top))}}
+  const L=$('l-list'),top=L?L.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ab-b'))||64)-12:0;
+  LF.coffee=[name];saveLF();renderLogList();if(L&&scrollY>top)scrollTo(0,Math.max(0,top))}
 function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();
   const LL=$('l-list'),stk=LL&&LL.querySelector(':scope>.l-stk.parked'),pk=LST_PARK;LST_PARK=null;
   if(stk&&pk&&pk.gen===LLGEN&&NAV_AT<=pk.t){const d=LL.querySelector(':scope>.l-drl');if(d)d.remove();stk.classList.remove('parked');LLN=+stk.dataset.n||0;renderLogFilter()}
@@ -3278,12 +3298,14 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   {const b=$('lst-back');if(b)b.onclick=lstLeave}
   const c=$('lf-clear');if(c)c.onclick=()=>{LF.q='';const qi=$('lf-q');if(qi)qi.value='';LF.min=0;LF.period='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];saveLF();renderLogList()};
   const tr=$('l-track');
-  const fill=k=>{if(!tr)return;for(let j=Math.max(0,k-2);j<=Math.min(rows.length-1,k+3);j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
+  const fill=(k,near)=>{if(!tr)return;for(let j=Math.max(0,k-(near?0:2));j<=Math.min(rows.length-1,k+(near?1:3));j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
     sl.innerHTML='<h3 class="le-day vh">'+esc(grp(l))+'</h3>'+logEntryHTML(l,i);if(typeof hydrateImgs==='function')hydrateImgs(sl)}};
   const slideAt=()=>tr&&tr.firstElementChild?Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12)):0;
   const dn=$('l-dayn'),day=k=>{if(dn&&rows[k]){const t=grp(rows[k][0]);if(dn.textContent!==t)dn.textContent=t}};
   // A fresh slider starts at its first slide: no need to measure it (that would lay the page out an extra time).
-  if(tr&&keepX)tr.scrollLeft=keepX;const k0=keepX?clamp(slideAt(),0,rows.length-1):0;fill(k0);day(k0);
+  if(tr&&keepX)tr.scrollLeft=keepX;const k0=keepX?clamp(slideAt(),0,rows.length-1):0;fill(k0,1);day(k0);
+  // In the tap only the brew on screen and the next are built; the ones either side follow when the phone is idle.
+  if(tr&&rows.length>2)(window.requestIdleCallback||(f=>setTimeout(f,120)))(()=>{if(tr.isConnected)fill(slideAt())},{timeout:600});
   if(tr&&rows.length>1){const pos=$('l-pos'),[pv,nx]=$('l-list').querySelectorAll('[data-lgo]');let raf=0;
     const at=slideAt;
     tr.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const k=clamp(at(),0,rows.length-1);fill(k);day(k);pos.textContent=(k+1)+' of '+rows.length;pv.disabled=k===0;nx.disabled=k===rows.length-1})};
@@ -3321,7 +3343,7 @@ function renderPalate(){renderPatterns();const el=$('l-palate'),P=palate();el.hi
     '<div class="pal-b">'+flBar(P.fl)+'<div class="chips" style="margin:0">'+flChips(P.fl.slice(0,6))+'</div></div>';
   $('pal-open').onclick=()=>openProfile('Your palate','From '+P.n+(P.n===1?' brew':' brews'),P.fl)}
 $('l-fl').onclick=()=>openNotesPicker();
-const dialLine=dp=>(dp?dp.r.name+(S.goal!=='balance'?' ('+goalLabel(S.goal,S.amt).toLowerCase()+')':'')+', ':'')+gfmt(S.dose)+'g : '+(dp?dp.water:gfmt(S.dose*S.ratio))+'g, '+gLabel(S.grinder,S.setting)+', '+BREWERS[S.brewer].name+', '+S.temp+'°C, 1:'+rr1(S.ratio)+', '+BREWERS[S.brewer].bloom.label.toLowerCase()+' '+S.bloom+'s';
+const dialLine=dp=>(dp?dp.r.name+(S.goal!=='balance'?' ('+goalLabel(S.goal,S.amt).toLowerCase()+')':'')+', ':'')+gfmt(S.dose)+'g : '+(dp?dp.water:dialWater())+'g, '+gLabel(S.grinder,S.setting)+', '+BREWERS[S.brewer].name+', '+S.temp+'°C, 1:'+rr1(S.ratio)+', '+BREWERS[S.brewer].bloom.label.toLowerCase()+' '+S.bloom+'s';
 $('tolog').onclick=()=>{const r=compute(S),dp=dialPlan();if(LEDIT)endEdit();
   // The settings line: the coffee itself is on the bean card and in the brew's snapshot, so it isn't repeated here.
   $('l-settings').value=dialLine(dp);
@@ -4514,7 +4536,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
     if(k==='gear'){setTimeout(()=>openGearPicker('brewers',()=>openChamp(ch)),0);return}
     if(k==='timer')openTimer(ui);else if(k==='plan')planRecipe(ui);else if(k==='match')openMatch(g,r.grind.c);
     else if(k==='load'){const B=BREWERS[useB],gr=MYG.find(h=>setOn(h)!=null)||S.grinder;S.brewer=useB;S.rec=useB===U.b?ui:null;S.grinder=gr;S.setting=setOn(gr)??base(gr,useB);
-      S.temp=clamp(U.temp,B.temp.min,B.temp.max);S.bloom=B.bloom.def;S.agit='med';S.ratio=clamp(Math.round(U.water/U.dose/B.ratio.step)*B.ratio.step,B.ratio.min,B.ratio.max);S.dose=U.dose;S.goal='balance';S.amt='mid';
+      S.temp=clamp(U.temp,B.temp.min,B.temp.max);S.bloom=B.bloom.def;S.agit='med';S.ratio=clamp(Math.round(U.water/U.dose/B.ratio.step)*B.ratio.step,B.ratio.min,B.ratio.max);S.dose=U.dose;S.wfix=null;S.goal='balance';S.amt='mid';
       // The champion's own settings count as the starting point; changing the coffee or target re-tunes from the recipe.
       S.tuned=S.rec!=null?Object.fromEntries(TUNED_KEYS.map(k=>[k,S[k]])):null;render();showTab('dial');toast('Loaded '+ch.who+'’s recipe')}};
   const hx=d.querySelector('.vd-head');hx.onclick=e=>{if(e.target.closest('#vd-x'))d.close()};
@@ -4819,10 +4841,10 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
   // In the Android app the home-screen icon follows the look: the logo in the vibe's colours, light or dark as the
   // app is now. The app swaps it when you next leave it.
   setAppIcon();
-  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon)}
+  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
 // The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
-function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
+function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonCheck()});setInterval(()=>{if(!document.hidden)seasonCheck()},36e5);
 function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe==='seasons'?(liveVibe()==='winter'?'nordic':'roastery'):UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook({accent:accentHex()}).catch(()=>{}))}
 // Auto theme follows the phone, so the icon follows it too.
@@ -4912,7 +4934,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     (!window.Capacitor&&!IOS()?'<div class="setgroup st-one">'+inl('download','#4F8A74','Get the Android app','Widgets, reminders and a timer on your lock screen','<a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a>')+'</div>':'')+
     '<h3 class="rh">Appearance</h3><div class="setgroup">'+
     row(curTheme()==='dark'?'moon':'sun','#5B5F66','Light or dark','','<div class="seg" id="st-mode"></div>')+
-    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons'){const sv=VIBES_ALL.find(v=>v[0]===(SEASONS.includes(UI.season)?UI.season:yearSeason()));L=sv[3];D=sv[4]}return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
+    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(x=>{const P=VIBES_ALL.find(v=>v[0]===x)[curTheme()==='dark'?4:3];return '<i style="--p:'+P.paper+';--s:'+P.surface+';--i:'+P.ink+';--c:'+P.cherry+';--h:'+P.honey+'"><u></u><s></s><em></em></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
     (UI.vibe==='seasons'?row('leaf','var(--leaf)','Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span>','','<div class="seg" id="st-season"></div>'):'')+
     // The accent: a row of colour dots, its name beside the title.
     row('palette','var(--cherry)','Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span>','','<div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div>')+
@@ -5214,7 +5236,7 @@ function welcomeHTML(when){const d=when||new Date(),h=d.getHours(),t=h<5?'night'
   // One line a day, the same all day.
   const nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick||ME||'',day=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),[q,by]=WISDOM[((day*7)%WISDOM.length+WISDOM.length)%WISDOM.length];
   return{t,html:'<div class="wl-top"><span class="wl-ic" aria-hidden="true">'+hi[0]+'</span><span class="wl-date">'+esc(d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'</span></div>'+
-    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+
+    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+seasonTipHTML()+
     '<figure class="wl-qf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5.5C4 8.4 6.4 5.6 10 5l.6 1.9C8.4 7.6 7.4 9 7.3 11H10v7H4zm10 0v-5.5c0-4.1 2.4-6.9 6-7.5l.6 1.9c-2.2.7-3.2 2.1-3.3 4.1H20v7h-6z"/></svg>'+
     '<span class="wl-k">Today\u2019s coffee wisdom</span><blockquote class="wl-q">'+esc(q)+'</blockquote>'+(by?'<figcaption class="wl-by">'+esc(by)+'</figcaption>':'')+'</figure>'}}
 function renderWelcome(){const el=$('welcome');if(!el)return;const w=welcomeHTML();if(el._h!==w.html){el.innerHTML=w.html;el._h=w.html}}

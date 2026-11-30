@@ -1,0 +1,86 @@
+/* ================= SEASONS ================= */
+// With the Seasons look (Settings → Appearance → Vibe), the two big cards (the Brew page's and the Beans header) carry
+// a scene of the season and a few things drifting through it: snow in winter, petals in spring, light in summer,
+// leaves in autumn. Drawn once (an SVG) and moved with transforms only, so the phone's compositor animates them without
+// laying out or repainting the page; they stop while their card is off screen and with reduce motion.
+// (var, not const: applyUI runs before this file at startup.)
+var SSN_ICON={winter:'❄️',spring:'🌸',summer:'☀️',autumn:'🍂'};
+var SSN_NAME={winter:'Winter',spring:'Spring',summer:'Summer',autumn:'Autumn'};
+// Scenes, in the card's own colour (currentColor), drawn into the right-hand side.
+var SSN_SCENE={
+  winter:'<path d="M0 120V96c26-12 52-14 80-6s56 8 84-2c14-5 26-6 36-3v35z" opacity=".45"/><path d="M0 120v-14c40-10 80-10 120-4s56 4 80-2v20z"/>'+
+    '<path d="M138 104l11-30 11 30zm4-12l7-20 7 20zM166 102l8-22 8 22zm3-9l5-15 5 15zM120 106l7-18 7 18z"/><circle cx="168" cy="26" r="9" opacity=".55"/>'+
+    '<circle cx="120" cy="20" r="1.4"/><circle cx="96" cy="34" r="1"/><circle cx="146" cy="44" r="1.2"/>',
+  spring:'<path d="M204 6c-30 6-58 22-84 50-10 11-18 22-24 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M150 30c-8-10-6-22 4-26 4 10 2 20-4 26zM124 52c-12-4-16-14-10-22 8 6 12 14 10 22z" opacity=".7"/>'+
+    '<g><circle cx="168" cy="16" r="5"/><circle cx="176" cy="22" r="5"/><circle cx="172" cy="31" r="5"/><circle cx="162" cy="30" r="5"/><circle cx="160" cy="20" r="5"/></g>'+
+    '<g opacity=".8"><circle cx="134" cy="44" r="4"/><circle cx="141" cy="49" r="4"/><circle cx="138" cy="57" r="4"/><circle cx="130" cy="56" r="4"/><circle cx="128" cy="48" r="4"/></g>'+
+    '<g opacity=".6"><circle cx="106" cy="76" r="3.2"/><circle cx="112" cy="80" r="3.2"/><circle cx="110" cy="86" r="3.2"/><circle cx="103" cy="86" r="3.2"/><circle cx="101" cy="80" r="3.2"/></g>',
+  summer:'<circle cx="164" cy="34" r="16"/><path d="M164 6v8M164 54v8M136 34h8M184 34h8M144 14l6 6M178 48l6 6M184 14l-6 6M150 48l-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M0 104c12-8 24-8 36 0s24 8 36 0 24-8 36 0 24 8 36 0 24-8 36 0 18 6 20 4v16H0z" opacity=".5"/><path d="M0 114c12-6 24-6 36 0s24 6 36 0 24-6 36 0 24 6 36 0 24-6 36 0 18 4 20 3v7H0z"/>',
+  autumn:'<path d="M0 120v-18c34-14 70-16 106-8s62 6 94-4v30z" opacity=".5"/>'+
+    '<path d="M206 8c-24 4-46 14-64 30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
+    '<path d="M178 18c10-8 20-6 24 0-8 6-16 6-24 0zM160 28c4-12 14-14 20-10-4 8-12 12-20 10zM146 40c10-6 18-2 20 4-8 4-14 2-20-4z"/>'+
+    '<path d="M120 70c8-10 18-10 22-4-6 8-14 8-22 4z" opacity=".75"/><path d="M96 90c6-8 14-8 18-3-5 6-12 7-18 3z" opacity=".55"/>'};
+// The drifting things are drawn once into a tile (an SVG picture) on two layers, a near one and a far one, and each
+// layer slides down (in summer, up) by one tile and starts again: two plain transforms per card, which the phone's
+// compositor runs by itself (no work for the page each frame). Fixed positions, so the cards look the same each time.
+var SSN_PTS=[[12,18,1],[58,6,.7],[96,40,.9],[30,74,.6],[118,92,1],[72,120,.8],[16,150,.7],[104,168,.9],[50,190,.6]];
+function ssnTile(k,col,near){const sz=near?1:.7,o=near?.9:.55,pts=near?SSN_PTS:SSN_PTS.map(([x,y,s])=>[(x+64)%140,(y+100)%200,s]);
+  const one=([x,y,s],i)=>{const r=s*sz;
+    if(k==='winter')return '<circle cx="'+x+'" cy="'+y+'" r="'+(2.6*r).toFixed(1)+'"/>';
+    if(k==='spring')return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+(5*r).toFixed(1)+'" ry="'+(3*r).toFixed(1)+'" transform="rotate('+(i*47%180)+' '+x+' '+y+')"/>';
+    if(k==='summer')return '<circle cx="'+x+'" cy="'+y+'" r="'+(3.2*r).toFixed(1)+'" opacity="'+(.5+.5*s).toFixed(2)+'"/>';
+    return '<path transform="translate('+x+' '+y+') rotate('+(i*61%360)+') scale('+r.toFixed(2)+')" d="M-6 0C-3-5 3-5 6 0 3 5-3 5-6 0z" fill="'+['#E39A55','#C7643A','#D9B04A'][i%3]+'"/>'};
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="140" height="200" viewBox="0 0 140 200"><g fill="'+col+'" opacity="'+o+'">'+pts.map(one).join('')+'</g></svg>';
+  return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
+// Their colour: light on the Beans header (a deep card), the season's own on the Brew page.
+function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+  const c=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return {winter:c,spring:'#E58FAE',summer:'#E8A93A',autumn:c}[k]}
+function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
+// The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
+function seasonFX(card){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
+  if(!k){if(fx)fx.remove();return}
+  const light=card.classList.contains('bg-hero'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
+  if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
+  const col=ssnCol(k,light);
+  fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
+  fx.innerHTML='<svg class="sfx-scene" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMax meet">'+SSN_SCENE[k]+'</svg>'+
+    '<b class="sfx-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="sfx-near" style="background-image:'+ssnTile(k,col,true)+'"></b>';
+  if(SSN_GO)fx.classList.add('go');card.prepend(fx);if(SSN_IO)SSN_IO.observe(fx)}
+// Nothing drifts until the app has settled (its pages built ahead, about 5 s after it opens): moving layers leave the
+// phone fewer idle moments, which pushed that building into the first taps.
+var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelectorAll('.sfx').forEach(x=>x.classList.add('go'))};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},5000);
+// Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
+var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
+function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'))}catch(e){}}
+// A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
+var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
+  spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',
+  summer:'Long light and cold glasses. Berries, citrus and ripe mango, a cup that tastes of the sun.',
+  autumn:'Leaves turn and the cup grows rounder. Caramel, baked apple and red fruit, the slow sweetness of harvest.'};
+function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn wl-ssn-'+k+'"><span class="ssn-h"><i aria-hidden="true">'+SSN_ICON[k]+'</i>'+SSN_NAME[k]+'</span><span class="ssn-p">'+esc(SSN_TIP[k])+'</span></p>':''}
+// The season's own collection in Recipes (always there, for the season the calendar, or the Seasons look, is in).
+var SSN_COL={winter:['Winter warmers','Hotter, fuller cups for cold mornings','#3E6E9A',r=>!ICED(r)&&((+r.temp||0)>=94||r.kind==='imm'||/Immersion|Valve/.test((BREWERS[r.b]||{}).type||''))],
+  spring:['Spring brights','Light, floral, clean pour-overs','#B04C70',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],
+  summer:['Summer coolers','Iced and flash brews','#C2571F',r=>ICED(r)],
+  autumn:['Autumn comfort','Rounder, sweeter, more body','#A9481F',r=>!ICED(r)&&/Immersion|Valve|Flat/.test((BREWERS[r.b]||{}).type||'')]};
+function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe():yearSeason(),c=SSN_COL[k];if(!c)return;SCOL[1]=SSN_ICON[k]+' '+c[0];SCOL[2]=c[1];SCOL[3]=c[2];SCOL[4]=c[3]}
+// A new season with Seasons on Auto says so once: "Winter is here".
+function seasonArrive(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const k=liveVibe(),y=new Date().getFullYear(),key=k+(k==='winter'&&new Date().getMonth()<2?y-1:y);
+  let seen='';try{seen=localStorage.getItem('bb-ssn-seen')||''}catch(e){}if(seen===key)return;try{localStorage.setItem('bb-ssn-seen',key)}catch(e){}
+  if(seen)setTimeout(()=>toast(SSN_ICON[k]+' '+SSN_NAME[k]+' is here. The app has its '+SSN_NAME[k].toLowerCase()+' colours on.'),1200)}
+function seasonAll(){seasonColSync();seasonCards();try{renderWelcome()}catch(e){}
+  // The home-screen widgets follow the season too (redrawn when the look changes, once the app's data is in).
+  const k=ssnKey();if(k!==SSN_WK){SSN_WK=k;if(window.BEANS_OK)try{wRefresh()}catch(e){}}}
+var SSN_WK=null;
+seasonAll();seasonArrive();
+
+// A seasonal trophy earned: its mark and name in a small card at the top of the screen, with the season's things
+// (snow, petals, light, leaves) falling past it for a moment. One layer moved by transform, gone after 2.4 s; none
+// with reduce motion (the toast still says it).
+function seasonCelebrate(t){if(RM()||document.querySelector('.sfx-cel'))return;const k=yearSeason(),col={winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+  const el=document.createElement('div');el.className='sfx-cel sfx-'+k;el.setAttribute('aria-hidden','true');
+  el.innerHTML='<b class="sfx-cfall" style="background-image:'+ssnTile(k,col,true)+'"></b><b class="sfx-cfall far" style="background-image:'+ssnTile(k,col,false)+'"></b>'+
+    '<div class="sfx-ccard"><span class="sfx-cic">'+esc(t.ic||SSN_ICON[k])+'</span><span><small>Seasonal trophy</small><b>'+esc(t.n)+'</b></span></div>';
+  document.body.appendChild(el);setTimeout(()=>el.remove(),2600)}

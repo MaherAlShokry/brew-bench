@@ -1505,7 +1505,11 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 /* Dial-in with a recipe: dose, target cup and the adapted steps. */
 .recbox{margin:-4px 0 18px;padding:12px 14px 10px;border-radius:16px;background:color-mix(in srgb,var(--cherry) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--cherry) 25%,var(--line))}
-.dose-row{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;align-items:end}.dose-row .lbl{margin-bottom:4px}
+.dose-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+/* Coffee and water: set either and the other follows the ratio (see setDose / setWater). */
+.dose-row .stepper{width:auto;flex:1 1 auto}
+
+.dose-row .lbl{margin-bottom:4px}
 .dose-w{display:flex;align-items:center;justify-content:center;height:40px;border-radius:12px;background:var(--surface2);font:700 1rem var(--display);font-variant-numeric:tabular-nums}
 .kit{display:grid;gap:14px;margin-bottom:14px}.kit-row+.kit-row{border-top:1px solid var(--line);padding-top:14px}
 .kit-h{display:flex;align-items:center;gap:10px}.kit-h>div{flex:1;min-width:0}.kit-h small{display:block;color:var(--muted);font-size:.8rem}
@@ -1580,10 +1584,53 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 :root[data-vibe="autumn"]{--paper:#F8F2EA;--surface:#FFFCF7;--surface2:#EFE3D3;--ink:#2E2118;--muted:#7A6555;--line:#E5D4C0;--cherry:#A9481F;--leaf:#6E7F2F;--honey:#C0802A;--cherry-ink:#923D19;--leaf-ink:#5E6D28;--honey-ink:#8E5E1E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
 @media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
 :root[data-vibe="autumn"][data-theme="dark"]{--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="winter"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M20 8v24M8 20h24M11.5 11.5l17 17M28.5 11.5l-17 17M17 9l3 3 3-3M17 31l3-3 3 3M9 17l3 3-3 3M31 17l-3 3 3 3'/%3E%3Cpath d='M74 44v14M67 51h14M69 46l10 10M79 46l-10 10'/%3E%3Cpath d='M50 78v10M45 83h10M46.5 79.5l7 7M53.5 79.5l-7 7'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
-:root[data-vibe="spring"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cg transform='translate(22 22)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cg transform='translate(74 56) scale(.7)'%3E%3Ccircle cy='-6' r='4'/%3E%3Ccircle cx='5.7' cy='-1.9' r='4'/%3E%3Ccircle cx='3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-3.5' cy='4.9' r='4'/%3E%3Ccircle cx='-5.7' cy='-1.9' r='4'/%3E%3C/g%3E%3Cellipse cx='48' cy='84' rx='3' ry='5' transform='rotate(35 48 84)'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
-:root[data-vibe="summer"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='white' stroke-width='1.4' stroke-linecap='round'%3E%3Ccircle cx='22' cy='22' r='7'/%3E%3Cpath d='M22 6v5M22 33v5M6 22h5M33 22h5M10.7 10.7l3.5 3.5M29.8 29.8l3.5 3.5M33.3 10.7l-3.5 3.5M14.2 29.8l-3.5 3.5'/%3E%3Ccircle cx='74' cy='58' r='4'/%3E%3Cpath d='M44 84c4-4 8-4 12 0s8 4 12 0'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
-:root[data-vibe="autumn"] :is(.bg-hero,.me-hero,.welcome.hero,#tm-card.fin)::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='white'%3E%3Cpath d='M24 8c8 6 10 16 4 24-2-6-8-8-14-8 2-8 6-13 10-16z'/%3E%3Cpath d='M26 30l-6 8' stroke='white' stroke-width='1.4' fill='none'/%3E%3Cpath d='M74 46c5 4 6 10 2 15-1-4-5-5-9-5 1-5 4-8 7-10z'/%3E%3Cpath d='M46 76c4 3 5 8 1 12-1-3-4-4-7-4 1-4 3-6 6-8z'/%3E%3C/g%3E%3C/svg%3E") right -10px top -6px/110px 110px repeat-y;opacity:.16;-webkit-mask-image:linear-gradient(270deg,#000,transparent 70%);mask-image:linear-gradient(270deg,#000,transparent 70%)}
+
+/* Seasons: a scene in the big cards and a few things drifting through it (seasons.js). Transforms and opacity only,
+   paused off screen (.on) and gone with reduce motion. */
+.bg-hero,header.hero{position:relative}header.hero{overflow:hidden}
+.sfx{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:0;color:color-mix(in srgb,var(--cherry) 70%,var(--ink))}
+.bg-hero>.sfx{color:#fff}.bg-hero>:not(.sfx),header.hero>:not(.sfx){position:relative;z-index:1}
+.sfx-scene{position:absolute;right:0;bottom:0;width:min(80%,320px);height:100%;fill:currentColor;opacity:.17;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}.bg-hero>.sfx .sfx-scene{opacity:.26}
+.sfx>b{-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.sfx>b{position:absolute;left:36%;right:0;top:-200px;bottom:0;background-size:140px 200px;background-repeat:repeat;animation:sfx-down 14s linear infinite;animation-play-state:paused;will-change:transform}
+.sfx>b.sfx-near{animation-duration:9s}.sfx.on.go>b{animation-play-state:running}
+@keyframes sfx-down{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,200px,0)}}
+@keyframes sfx-up{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-200px,0)}}
+.sfx-summer>b{top:0;bottom:-200px;animation-name:sfx-up}.sfx-summer>b.sfx-near{animation-duration:12s}.sfx-summer>b.sfx-far{animation-duration:18s}
+.sfx-autumn>b.sfx-near{animation-duration:11s}
+@media (prefers-reduced-motion:reduce){.sfx>b{animation:none}}:root[data-motion="reduced"] .sfx>b{animation:none}
+/* The season's word on the Brew page, under the greeting. */
+.wl-ssn{position:relative;margin:12px 0 2px;padding:12px 14px 13px 17px;border-radius:14px;background:color-mix(in srgb,var(--cherry) 8%,var(--surface));color:var(--ink)}
+.wl-ssn::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--cherry);opacity:.7}
+.wl-ssn .ssn-h{display:flex;align-items:center;justify-content:flex-start;gap:7px;font:700 .7rem/1 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--cherry);margin-bottom:6px}
+.wl-ssn .ssn-h i{display:inline-flex;font-style:normal;width:14px;height:14px}.wl-ssn .ssn-h i svg{width:14px;height:14px}
+.wl-ssn .ssn-p{display:block;font:italic 400 1rem/1.5 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;color:color-mix(in srgb,var(--ink) 88%,var(--muted));text-wrap:pretty}
+/* The Seasons card in the vibe picker: the four seasons side by side. */
+/* The four seasons side by side, each in the same little picture as the other vibes: its paper, a card with a line of
+   ink and one of accent, and its gold dot. */
+.vb-pv.vb-4{grid-template-columns:repeat(4,1fr)}.vb-4 i{background:var(--p)}
+.vb-4 u{left:5px;right:5px;background:var(--s)}.vb-4 s{left:10px;width:calc(100% - 26px);background:var(--i)}.vb-4 em{left:10px;width:calc(50% - 10px);background:var(--c)}
+.vb-4 i::after{right:auto;left:50%;margin-left:-5px;width:10px;height:10px;bottom:8px;background:var(--h)}
+
+/* New crop arriving (Beans): the origins whose fresh coffee is reaching roasters now, as a row of chips to swipe. */
+.fcrop{contain:layout paint style;margin:16px 0 4px;padding:14px 0 14px;border-radius:var(--card-r);border:var(--card-b);background:linear-gradient(135deg,color-mix(in srgb,var(--leaf) 12%,var(--surface)),var(--surface))}
+.fc-h{display:flex;align-items:center;gap:12px;padding:0 16px 12px}.fc-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--leaf) 18%,var(--surface));font-size:1.05rem}
+.fc-tx{display:flex;flex-direction:column;min-width:0}.fc-tx b{font:700 var(--fs-md)/1.25 var(--display)}.fc-tx small{font-size:var(--fs-xs);color:var(--muted);line-height:1.35;margin-top:2px}
+.fc-row{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 2px;scrollbar-width:none;scroll-padding-inline:16px}.fc-row::-webkit-scrollbar{display:none}
+.fc-o{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 var(--fs-sm) var(--display);cursor:pointer;white-space:nowrap}
+.fc-o:active{transform:scale(.96)}.fc-o.have{border-color:color-mix(in srgb,var(--leaf) 45%,var(--line))}
+.fc-fl{font-size:1.05rem;line-height:1}.fc-c{display:grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--leaf);color:var(--surface);font:700 .7rem var(--display)}
+
+/* A seasonal trophy's moment (seasons.js): the season falling past a small card, then gone. */
+.sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+.sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
+.sfx-cfall.far{animation-duration:2.6s;opacity:.7}
+@keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}
+.sfx-summer .sfx-cfall{animation-name:sfx-crise;inset:0 0 -200px}@keyframes sfx-crise{0%{transform:translate3d(0,60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,-360px,0);opacity:0}}
+.sfx-ccard{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 76px);display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:999px;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--cherry) 35%,var(--line));box-shadow:var(--float,0 10px 30px rgba(0,0,0,.3));animation:sfx-ccard 2.4s cubic-bezier(.2,.8,.3,1) both;will-change:transform,opacity}
+.sfx-cic{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;background:color-mix(in srgb,var(--cherry) 16%,var(--surface))}
+.sfx-ccard small{display:block;font:700 .66rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--cherry-ink,var(--cherry))}.sfx-ccard b{display:block;font:700 var(--fs-md)/1.25 var(--display);white-space:nowrap}
+@keyframes sfx-ccard{0%{transform:translate3d(-50%,-24px,0) scale(.92);opacity:0}12%{transform:translate3d(-50%,0,0) scale(1);opacity:1}82%{transform:translate3d(-50%,0,0) scale(1);opacity:1}100%{transform:translate3d(-50%,-12px,0) scale(.97);opacity:0}}
 /* Coffee colour themes: the accent, with the soft surfaces and lines tinted to match. */
 /* Vibes: whole palettes for light and dark (Settings → Appearance). The colour swatches below still change just the accent. */
 :root[data-vibe="nordic"]{--paper:#F3F6F8;--surface:#FFFFFF;--surface2:#E5EBF0;--ink:#1E2833;--muted:#566375;--line:#DAE1E8;--cherry:#2C5A80;--leaf:#4F7C69;--honey:#9A7A3A;--cherry-ink:#2C5A80;--leaf-ink:#47705F;--honey-ink:#7D632F;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
@@ -2681,7 +2728,9 @@ label[for=i-grind]>span{display:flex;flex-direction:column;align-items:flex-end;
 
 .two.rng-two{grid-template-columns:1fr;gap:0}
 /* Selection controls: one highlight that glides to the picked option. */
-.seg.has-ind.ind-rel{position:relative}
+/* Set before the strip is measured: keyed on has-ind too (added only after), the highlight was placed from the
+   wrong box and showed off its option for a frame, then jumped (the theme strip, opening Settings). */
+.seg.ind-rel{position:relative}
 .seg>button[data-peek]{transition:none!important}
 .seg.has-ind>button{position:relative;z-index:1}
 .seg.has-ind>button[aria-pressed="true"]:not([data-peek]){background:transparent!important;background-image:none!important;box-shadow:none!important}
@@ -3550,6 +3599,8 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .stepper input,.stepper output{height:100%;min-height:0;padding:0;line-height:36px}
 .stepper input:has(+span){text-align:right;padding-right:3px}
 .stepper input+span{flex:1;min-width:0;text-align:left;margin:0;line-height:36px}
+/* Coffee and water boxes are half a phone wide: room for "22.5" and "1000" before the g. */
+.dose-row .stepper input{min-width:calc(4ch + 6px)}.dose-row .stepper{padding:4px 3px;gap:0}.dose-row .stepper button{width:33px}.dose-row .stepper{min-width:0}
 /* The readout beside the coffee stepper (the water) is the same pill, so the two sit level, labels and all. */
 .dose-row{align-items:start}
 .dose-w{height:44px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -3876,7 +3927,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <details class="dstep" data-step="recipe" open><summary><span class="dn">3</span><span class="dst"><b>Recipe and cup</b><small id="ds-recipe"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">      <div class="field"><label for="i-rec">Recipe <span class="hint" id="v-rec"></span></label><select id="i-rec"></select></div>
       <div class="recbox" id="d-recbox" hidden>
         <div class="dose-row"><div><div class="lbl">Coffee</div><div class="stepper"><button type="button" id="d-dminus" aria-label="Less coffee">−</button><input id="i-dose" type="number" inputmode="decimal" min="3" max="120" step="0.5" aria-label="Coffee in grams"><span>g</span><button type="button" id="d-dplus" aria-label="More coffee">+</button></div></div>
-          <div><div class="lbl">Water</div><b class="dose-w" id="v-water"></b></div></div>
+          <div><div class="lbl">Water</div><div class="stepper"><button type="button" id="d-wminus" aria-label="Less water">−</button><input id="i-water" type="number" inputmode="numeric" min="30" max="2000" step="5" aria-label="Water in grams"><span>g</span><button type="button" id="d-wplus" aria-label="More water">+</button></div></div></div>
         <div class="lbl" style="margin-top:12px">Target cup <span class="hint">the recipe adapts to it</span></div><div class="seg filters goalseg" id="g-goal"></div><p class="hint gdesc" id="g-gdesc"></p><div class="amtrow" id="g-amtrow"><span class="lbl">How much</span><div class="seg" id="g-amt"></div></div><div class="fit" id="g-fit" hidden aria-live="polite"></div>
         <p class="hint tuneline" id="d-tuned"></p>
       </div>
