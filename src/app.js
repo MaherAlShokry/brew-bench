@@ -729,7 +729,7 @@ function renderFit(){const el=$('g-fit'),f=cupFit();
   const icon=f.state==='on'?'M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z M17 10h1.5a2.5 2.5 0 0 1 0 5H17 M9 3c-1 1.5 1 2.5 0 4 M13 3c-1 1.5 1 2.5 0 4'
     :f.state==='drift'?'M12 3v10 M12 17v.5 M4.5 20h15L12 4z':'M4 8h14 M15 5l3 3-3 3 M20 16H6 M9 13l-3 3 3 3';
   el.innerHTML='<div class="fit-head"><span class="fit-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icon+'"/></svg></span><b>'+esc(title)+'</b>'+
-    '<span class="fit-pct" title="How close the cup is to '+esc(GOALN[S.goal])+'">'+pct+'% match</span></div><p>'+esc(txt)+'</p>'+
+    duoHTML(pct+'%','match',f.state==='on','fit-pct')+'</div><p>'+esc(txt)+'</p>'+
     '<div class="gauge fit-g" role="meter" aria-label="How close to '+esc(GOALN[S.goal])+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct+'"><i style="left:'+pos.toFixed(1)+'%"></i></div>'+
     '<div class="gscale"><span>Another cup</span><span>Drifting</span><span>On target</span></div>'+
     // The card keeps one size whatever the state, so the page under your finger doesn't jump while you drag a slider.
@@ -1249,7 +1249,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 }
 // Out of the finished screen (Start again, Reset or Brew again): the card goes back to the steps. The cup taken off the
 // bag stays taken (that brew happened); the next finish takes the next one.
-function tmUnfinish(){TM.fin=false;TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c)c.classList.remove('fin');const nx=$('tm-next');if(nx)nx.innerHTML='';
+function tmUnfinish(){TM.fin=false;TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.className='')}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run)}
 // Keep the screen on while a brew timer runs (where the browser supports it).
@@ -1378,13 +1378,22 @@ function quickLog(stars,notes,more){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDia
 // A thank-you to end on: the brew time against the recipe's, and a line to go with the cup.
 const TM_THANKS=['Enjoy it while it’s warm.','Take the first sip slowly: it changes as it cools.','Smell it before you sip. That’s half the flavour.','Good coffee, made by you.','Sit down with it. You earned this one.'];
 function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.total),bean=S.bean&&S.bean.name;
-  const when=Math.abs(d)<5?'Right on the recipe’s time.':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total)+'.':'';
+  const when=Math.abs(d)<5?'Right on the recipe’s time':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total):mmss(d)+' over the recipe’s '+mmss(TM.total),onTime=Math.abs(d)<5;
   // A brew that ends on a waiting step (Open the valve, then it drains) drops that step's look: no flip icon, no wait.
   TM.hold=null;{const c=$('tm-card');c.classList.remove('hold');const v=c.querySelector('.tm-vflip');if(v)v.remove()}
-  $('tm-card').classList.add('fin');$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
-  $('tm-now').innerHTML='<span class="tm-thx">'+TMI('M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3')+'</span><b class="tm-thank">Thank you for brewing</b>'+
+  $('tm-card').classList.add('fin');try{if(ssnKey())seasonFX($('tm-card'))}catch(e){}$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
+  // The finished card's head: a "Brew complete" pill, the timer's ring closed with your time in it, the thank-you, and
+  // how the time compared to the recipe's as a pill (green when on it).
+  $('tm-now').innerHTML='<span class="tm-donep">'+TMI('M5 12.5l4.5 4.5L19 7.5')+'Brew complete</span>'+
+    '<span class="tm-dring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg"/></svg><span><b>'+mmss(TM.el)+'</b><small>brew time</small></span></span>'+
+    '<b class="tm-thank">Thank you for brewing</b>'+
     '<span class="tm-thsub">'+(/^(a|an|the|my|your)\s/i.test(r.name||'')?'':'Your ')+esc(r.name)+(bean?' with '+esc(bean):'')+' is ready. '+TM_THANKS[Math.floor(Math.random()*TM_THANKS.length)]+'</span>'+
-    '<span class="tm-time">Brewed in <b>'+mmss(TM.el)+'</b>'+(when?' · '+when:'')+'</span>';
+    // Your time against the recipe's, as one two-part chip: the verdict (on time, early, over) and the recipe's time.
+    '<span class="tm-onp'+(onTime?' ok':'')+'" role="note" aria-label="'+esc(when)+'"><span class="tm-onl">'+TMI(onTime?'M5 12.5l4.5 4.5L19 7.5':'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2')+(onTime?'On time':d<0?mmss(-d)+' early':mmss(d)+' over')+'</span><span class="tm-onr">Recipe '+mmss(TM.total)+'</span></span>'+
+    (()=>{const p=TM.p,b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g&&(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)),
+      dz=p&&p.r?p.r.dose:r.dose,wt=p?p.water:r.water,tp=+(p?p.temp:r.temp)||0;
+      const cells=[dz?['Coffee',gfmt(dz)+' g']:null,wt?['Water',gfmt(wt)+' g']:null,g&&v!=null?['Grind',dial(g,v)]:null,tp?['Heat',tp+'°C']:null].filter(Boolean);
+      return '<span class="tm-nb tm-yb"><span class="tm-nbg">'+cells.map(([l,x])=>'<span class="tm-nbc"><small>'+l+'</small><b>'+esc(String(x))+'</b></span>').join('')+'</span></span>'})();
   $('tm-barfill').style.transform='none';
   // No buttons of its own: the tick under it logs the brew and the play button brews again (two more round buttons here
   // said the same thing twice).
@@ -1399,7 +1408,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   TM.log=()=>{const p=TM.p,B=BREWERS[r.b];LTASTE=TM.tasteRec&&TM.tasteRec.taste||null;$('timer').close();
     // Already kept with the quick rating: the log opens on that entry, to add the rest.
     if(TM.qlog){const q=TM.qlog;setTimeout(()=>{NAV_FORCE='push';showTab('log');editBrew(q)},250);return}if(p&&'bean' in p){setTimeout(()=>$('tolog').click(),250);return}setTimeout(()=>{NAV_FORCE='push';showTab('log');openLogForm(false);$('l-settings').value=r.name+', '+(p?p.r.dose:r.dose)+'g : '+(p?p.water:r.water)+'g'+((p?p.temp:r.temp)?', '+(p?p.temp:r.temp)+'°C':'');$('l-settings').dataset.brewer=r.b;renderLSet();if(!MQ('(pointer: coarse)'))setTimeout(()=>$('l-coffee').focus({preventScroll:true}),480)},250)};
-  TM.again=()=>{TM.el=0;TM.lastIdx=-1;TM.lastWarn=-1;tmUnfinish();paint();$('tm-go').click()};TM.dd=null;TM.tasteDraw=null;drawCheck();tasteCheck();
+  TM.again=()=>{TM.el=0;TM.lastIdx=-1;TM.lastWarn=-1;tmUnfinish();paint();$('tm-go').click()};TM.dd=null;TM.tasteDraw=null;drawCheck();tasteCheck();tmOrganize();
   // Finished early by a tap: that tap is when the drawdown ended, so the nearest answer is already picked.
   if(d<=-8){const opt=[-30,-15].reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a),bt=document.querySelector('.tm-dseg [data-dd="'+opt+'"]');if(bt)bt.click()}}
 // How long the drawdown took is the most reliable grind signal there is: a dripper that finishes early wants a finer
@@ -1445,20 +1454,56 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   box.innerHTML='<p class="tm-dq">How did it taste?</p><div class="seg tm-tseg" role="group" aria-label="How it tasted"><button type="button" data-tt="sour" aria-pressed="false">Sour</button><button type="button" data-tt="good" aria-pressed="false">Balanced</button><button type="button" data-tt="bitter" aria-pressed="false">Bitter</button></div>'+
     '<div class="seg tm-tseg tm-bseg" role="group" aria-label="How strong"><button type="button" data-tb="weak" aria-pressed="false">Weak</button><button type="button" data-tb="ok" aria-pressed="false">Just right</button><button type="button" data-tb="strong" aria-pressed="false">Strong</button></div>'+
     '<p class="tm-why" aria-live="polite"></p>';
-  $('tm-next').appendChild(box);
+  $('tm-next').appendChild(box);const whyEl=box.querySelector('.tm-why');
   // One change for next time (tasteNext), kept with the coffee under this brewer and used when you next pick it on the
   // Brew page; the card says what and why. The drawdown answer, when given, is the change (it's the surest signal).
   // Both answers count (see tasteNext): sour or bitter and weak or strong are each a change, together one line.
-  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;if(!taste&&!body&&!dd){box.querySelector('.tm-why').textContent='';return}
+  const draw=()=>{const dd=TM.dd!=null&&TM.dd!==0;if(!taste&&!body&&!dd){whyEl.textContent='';return}
     const nx=tasteNext({taste:taste||(body?null:'good'),body,g,v,t:t0,ra:ra0,st:st0,prev,dd:dd?TM.dd:0});
     const t=taste&&taste!=='good'?taste:body&&body!=='ok'?body:taste;
     const rec={brewer:b,recipe:r.name,g:g||'',set:nx.set!=null?nx.set:v,temp:nx.temp||t0||0,ra:nx.ra||0,st:nx.st||0,taste:t||'',body:body||'',ch:nx.ch,ch2:nx.ch2||'',what:nx.what||'',why:nx.why,at:todayISO(),ts:Date.now()};TM.tasteRec=rec;
-    box.querySelector('.tm-why').innerHTML=[nx.note?esc(nx.note):'',nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?esc(nx.why)+'.':''].filter(Boolean).join(' ');
-    if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}};
+    // Next time, as a card: each change on its own line (what, from → to, which way) with what it does to the cup; then
+    // your whole next brew with the changes marked; the reasons; and where it's kept. A cup that needs nothing gets the
+    // same card: the settings to brew again.
+    {const chg=new Set((nx.items||[]).map(i=>i.k)),cells=[g?['grind','Grind',dial(g,rec.set)]:null,rec.temp?['temp','Heat',rec.temp+'°C']:null,(rec.ra||ra0)?['ratio','Ratio','1:'+(+(rec.ra||ra0).toFixed(1))]:null,st0?['steep','Steep',mmss(rec.st||st0)]:null].filter(Boolean);
+      const grid=cells.length?'<span class="tm-nb"><span class="tm-nbh">Your next brew</span><span class="tm-nbg">'+cells.map(([k,l,v])=>'<span class="tm-nbc'+(chg.has(k)?' on':'')+'"><small>'+l+'</small><b>'+esc(v)+'</b></span>').join('')+'</span></span>':'';
+      const keep=gb&&rec.g?'<span class="tm-nk">Saved for '+esc(beanTitle(gb))+': the Brew page starts here next time</span>':'';
+      const good=!nx.ch&&(taste==='good'||body==='ok')&&!(taste&&taste!=='good')&&!(body&&body!=='ok');
+      whyEl.innerHTML=(nx.note?'<span class="tm-nxn">'+esc(nx.note)+'</span>':'')+(nx.ch&&nx.items&&nx.items.length?
+        '<span class="tm-nx"><span class="tm-nxh">Next time</span>'+nx.items.map(i=>'<span class="tm-chg k-'+i.k+'"><span class="tm-cr"><span class="tm-cl">'+esc(i.lab)+'</span><b>'+esc(i.v)+'</b><em>'+esc(i.note)+'</em></span>'+(i.tip?'<span class="tm-ct">'+esc(i.tip)+'</span>':'')+'</span>').join('')+
+        grid+(nx.why2&&nx.why2.length?'<span class="tm-nxw">Why: '+nx.why2.map(esc).join(' · ')+'</span>':'')+keep+'</span>'
+        :good?'<span class="tm-nx tm-nx-ok"><span class="tm-nxh">Next time</span><span class="tm-nxok">'+esc(nx.why)+'.</span>'+grid+keep+'</span>'
+        :nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?'<span class="tm-nxok">'+esc(nx.why)+'.</span>':'')}
+    if(gb&&rec.g){const o=DIALNEXT[gb.id]||{},by=Object.assign({},o.by||{});by[CANONB(b)]=rec;DIALNEXT[gb.id]=Object.assign({},rec,{by});save('bb-dialnext',DIALNEXT)}
+    foldSoon()};
+  // Once every question here is answered (the drawdown, when asked, and both taste rows), they fold into one line of
+  // your answers, a moment after the last tap, so the card is short again; the suggestion stays. A tap on the line opens
+  // them to change one, and they fold again after the next answer.
+  const nxt=$('tm-next');let ft=0;
+  const foldSoon=()=>{clearTimeout(ft);const dq=nxt.querySelector('.tm-draw');if(!(taste&&body&&(!dq||TM.dd!=null)))return;
+    ft=setTimeout(()=>{if(!nxt.isConnected||!box.isConnected)return;let sm=nxt.querySelector('.tm-sum');
+      // Your answers as rows, like the Next time card: what, your answer, and what it means; Change on the panel's head.
+      const dl=dq&&dq.querySelector('[aria-pressed="true"]'),dd=dl?+dl.dataset.dd:null;
+      // Each answer: an icon, what was asked and your answer, and a small scale with where it sat (green in the middle).
+      const SV=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+      const rows=[dl?['dd','Drawdown',dd===0?'On time':(dl.getAttribute('aria-label')||dl.textContent),(dd+30)/60,'Early','Late',dd===0,SV('M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 2 M10 2h4')]:null,
+        ['tt','Taste',TASTEW[taste],{sour:0,good:.5,bitter:1}[taste],'Sour','Bitter',taste==='good',SV('M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z')],
+        ['tb','Strength',{weak:'Weak',ok:'Just right',strong:'Strong'}[body],{weak:0,ok:.5,strong:1}[body],'Weak','Strong',body==='ok',SV('M5 19v-5 M12 19V9 M19 19V5')]].filter(Boolean);
+      if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove()}}
+      sm.setAttribute('aria-label','Your answers: '+rows.map(x=>x[1]+' '+x[2]).join(', ')+'. Change them');
+      sm.innerHTML='<span class="tm-sum-ed">Change</span>'+rows.map(([k,l,v,x,a,b2,good,ic])=>'<span class="tm-sr k-'+k+(good?' ok':' off')+'"><span class="tm-si">'+ic+'</span><span class="tm-st"><small>'+l+'</small><b>'+esc(v)+'</b></span>'+
+        '<span class="tm-sc"><span class="tm-scb"><i style="left:'+(Math.round(x*100))+'%"></i></span><span class="tm-scl"><span>'+a+'</span><span>'+b2+'</span></span></span></span>').join('');
+      nxt.classList.add('tm-folded')},900)};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
     if(bt.dataset.tt){taste=bt.dataset.tt;box.querySelectorAll('[data-tt]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}
     else{body=bt.dataset.tb;box.querySelectorAll('[data-tb]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}draw()}}
+// The finished card in three parts: your cup (the rating), "How did it go?" (the drawdown and taste questions in one
+// panel, folding to your answers once they're in), then Next time (the suggestion) on its own; the bag line last.
+function tmOrganize(){const nx=$('tm-next');if(!nx)return;const d=nx.querySelector(':scope>.tm-draw'),t=nx.querySelector(':scope>.tm-taste');
+  if(d||t){const g=document.createElement('section');g.className='tm-how';g.setAttribute('aria-label','How did it go?');g.innerHTML='<p class="tm-sh">How did it go?</p>';(d||t).before(g);if(d)g.append(d);if(t)g.append(t);
+    const w=t&&t.querySelector('.tm-why');if(w)g.after(w)}
+  const bag=nx.querySelector(':scope>.tm-bag');if(bag)nx.append(bag)}
 function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,B=BREWERS[b];
   if(!B||!['Cone dripper','Flat-bottom dripper'].includes(B.type))return;
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
@@ -3147,6 +3192,14 @@ function logPills(l){const s=window.CARD_OK?okSnap(l.snap):null,out=[];
 // accents, punctuation and the roaster's name aside, or one name inside the other when only one coffee fits), so a
 // brew whose coffee was renamed, or typed a little differently, still shows its photo.
 const lbNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+// The same pieces as the finished brew card, used wherever a brew or a coffee is summed up: a row of small cells (a
+// name over a value), and a two-part chip (the verdict, then what it's measured against; green when good).
+function glanceHTML(cells,cls){cells=cells.filter(c=>c&&c[1]!=null&&c[1]!=='');return cells.length?'<span class="gl'+(cls?' '+cls:'')+'">'+cells.map(([l,v,on])=>'<span class="gl-c'+(on?' on':'')+'"><small>'+esc(l)+'</small><b>'+esc(String(v))+'</b></span>').join('')+'</span>':''}
+function duoHTML(l,r,ok,cls){return '<span class="duo'+(ok?' ok':'')+(cls?' '+cls:'')+'"><span class="duo-l">'+l+'</span><span class="duo-r">'+r+'</span></span>'}
+// A logged brew's settings as cells: coffee, water, grind and heat.
+function brewGlance(l){const s=l&&l.snap&&typeof smSnap==='function'?smSnap(l):null;if(!s)return'';
+  const c=[s.dose?['Coffee',gfmt(s.dose)+' g']:null,s.water?['Water',gfmt(s.water)+' g']:null,s.g&&s.c!=null&&GRINDERS[s.g]?[gname(s.g),dial(s.g,s.c)]:null,s.t?['Heat',s.t+'°C']:null].filter(Boolean);
+  return c.length>=2?glanceHTML(c):''}
 function logBean(l){if(!window.BEANS_OK)return null;const sb=l.snap&&typeof l.snap==='object'&&l.snap.bean,
     id=(sb&&typeof sb.id==='string'&&sb.id)||(typeof l.beanId==='string'&&l.beanId);if(id){const b=beanById(id);if(b)return b}
   const n=lbNorm(l.coffee||(sb&&sb.name));if(!n)return null;
@@ -3158,11 +3211,11 @@ function logThumb(l){const b=logBean(l);
 function logGroup(l){const d=new Date(l.ts||Date.parse(l.date));if(isNaN(d))return'Earlier';const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const n=Math.round((t-dd)/864e5);
   return n<=0?'Today':n===1?'Yesterday':n<7?'This week':n<14?'Last week':d.getFullYear()===t.getFullYear()?new Intl.DateTimeFormat(undefined,{month:'long'}).format(d):new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric'}).format(d)}
 // The bag's photo leads each brew. Your own brews carry just the date; a teammate's brew says whose it is, by name.
-function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),{pills,rest}=logPills(l),who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):l.by===ME)?l.by:'';
+function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),gl=brewGlance(l),lp=logPills(l),rest=lp.rest,pills=gl?lp.pills.filter(([k])=>k==='rec'||k==='brew'):lp.pills,who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):l.by===ME)?l.by:'';
   const rate=st?'<span class="le-stars" role="img" aria-label="'+st+' of 5 beans, '+STARW[st]+'">'+beanRate(st)+'<b>'+st+'</b></span>':'<span class="le-stars none">Not rated</span>';
   return '<article class="logentry le2'+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'"><div class="le-top">'+logThumb(l)+'<div class="le-tt"><b>'+esc(l.coffee||'Untitled')+'</b><div class="le-sub"><span class="le-meta">'+(l===LBEST?'<span class="le-bestb">'+TROPHY_SVG+'Best brew</span>':'')+(who?'<span class="le-who">'+esc(who)+'</span><span aria-hidden="true">·</span>':'')+esc(fmtDate(l))+(l.edited?' · edited':'')+'</span>'+rate+'</div></div></div>'+
     (pills.length?'<div class="le-pills">'+pills.map(([k,t])=>'<span class="le-pill k-'+k+(t.length>17?' wide':'')+'">'+(LSI[k==='ratio'?'water':k]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k==='ratio'?'water':k]+'"/></svg>':'')+esc(t)+'</span>').join('')+'</div>':'')+
-    (rest?'<p class="le-rest">'+esc(rest)+'</p>':'')+(l.pred||TASTEW[l.taste]?'<p class="le-pred">'+[l.pred?'Expected <b>'+esc(l.pred)+'</b>':'',TASTEW[l.taste]?'Tasted <b class="t-'+l.taste+'">'+TASTEW[l.taste]+'</b>':''].filter(Boolean).join(' · ')+'</p>':'')+chgLine(l)+(l.notes?'<blockquote class="le-notes">'+esc(l.notes)+'</blockquote>':'')+flEntry(l,i)+
+    gl+(rest?'<p class="le-rest">'+esc(rest)+'</p>':'')+(l.pred||TASTEW[l.taste]?'<p class="le-pred">'+[TASTEW[l.taste]?duoHTML(TASTEW[l.taste],'Tasted',l.taste==='good','t-'+l.taste):'',l.pred?'<span>Expected <b>'+esc(l.pred)+'</b></span>':''].filter(Boolean).join('')+'</p>':'')+chgLine(l)+(l.notes?'<blockquote class="le-notes">'+esc(l.notes)+'</blockquote>':'')+flEntry(l,i)+
     '<div class="le-act">'+(ag?ib('again','data-again="'+i+'"','Brew this again','main sm le-again'):'')+'<span class="le-acts">'+(flOf(l).length?'':ib('wheel','data-fledit="'+i+'"','Add flavour notes','sm'))+(LOG.length>1?ib('cmp','data-lcmp="'+i+'"','Compare with another brew','sm'):'')+ib('share','data-lshare="'+i+'"','Share this brew','sm')+(canEdit(l)?ib('edit','data-edit="'+i+'"','Edit this brew','sm'):'')+ib('del','data-del="'+i+'"','Delete this brew','sm')+'</span></div></article>'}
 /* Two brews side by side, as two recipes are compared: pick one brew, then another (the same coffee first), and every
    setting, the taste and the rating line up, with what changed between them at the top. */
@@ -5303,6 +5356,14 @@ requestAnimationFrame(()=>{NAV_READY=true});
   // (Where the page is isn't read here: reading it in the middle of a tab change laid the new page out on the spot,
   // inside the tap; the next scroll starts counting from wherever that is.)
   FAB_SHOW=()=>{lastY=null;acc=0;document.querySelectorAll('.fab.away').forEach(f=>f.classList.remove('away'));setNav(false)}}
+// The + steps aside while something you'd tap sits under it: the diary's Add bar near the bottom of the screen, where
+// the + floats (it covered Add). An intersection watch on the bottom band of the screen, so scrolling reads nothing.
+var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;const hits=new Set();
+  const mk=()=>{h=innerHeight;if(io)io.disconnect();io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?hits.add(e.target):hits.delete(e.target);
+    for(const x of [...hits])if(!x.isConnected)hits.delete(x);const on=hits.size>0;document.querySelectorAll('main section>.fab').forEach(f=>{if(f.classList.contains('shy')!==on)f.classList.toggle('shy',on)})},
+    {rootMargin:'-'+Math.max(0,h-220)+'px 0px 0px 0px'})};
+  const all=new Set();addEventListener('resize',()=>{if(Math.abs(innerHeight-h)<60||!io)return;mk();for(const x of [...all])x.isConnected?io.observe(x):all.delete(x)},{passive:true});
+  return el=>{if(!io)mk();for(const x of [...all])if(!x.isConnected){all.delete(x);io.unobserve(x)}all.add(el);io.observe(el)}})();
 // Pages with a + are marked once here (and again by showTab), so the first page has its room too.
 [...SECS].forEach(s=>{if(s.querySelector(':scope>.fab'))s.classList.add('fabbed')});
 {const s=curSec();$('toast').classList.toggle('lift',!!(s&&s.classList.contains('fabbed')))}

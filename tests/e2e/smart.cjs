@@ -35,8 +35,8 @@ const tq=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='The U
   document.querySelector('[data-qs="4"]').click();$('tm-skip').click();await new Promise(r=>setTimeout(r,300));const e=LOG[0];
   return{justSaved:JUST_SAVED===e.id,why,coffee:e.coffee,snap:e.snap&&{b:e.snap.b,g:e.snap.g,c:e.snap.c,rec:e.snap.rec,bean:e.snap.bean&&e.snap.bean.id},secs:e.secs,taste:e.taste,dn:DIALNEXT.sma1234x&&DIALNEXT.sma1234x.ch}});
 // (Stopped a minute in, the drawdown counts as early, and that sets the grind: the surest grind signal.)
-// (Sour too: with the grind set by the drawdown, the taste moves the water's heat, in the same line.)
-ok('the taste card says what to change next time and why',/^Next time: grind a little finer \(.+ → .+\), and use hotter water \(.+°C\)\. The drawdown finished 30 s early\. Sour usually means/.test(tq.why),tq.why);
+// (Sour too: with the grind set by the drawdown, the taste moves the water's heat: one row each, the reasons under them.)
+ok('the taste card says what to change next time and why',/^Next timeGrind.+ → .+finer.+Heat.+ → .+°Chotter.+Your next brewGrind.+Heat.+°CRatio1:.+Why: Drawdown 30 s early · Sour: too little extractedSaved for .+: the Brew page starts here next time$/.test(tq.why),tq.why);
 ok('a brew just saved is marked to settle into place in the log',tq.justSaved,tq);
 ok('a recipe brew is logged with its brewer, grind, recipe, coffee and how long it took',tq.snap&&tq.snap.b==='v60'&&tq.snap.g==='zp6'&&tq.snap.c!=null&&tq.snap.rec==='The Ultimate V60'&&tq.snap.bean==='sma1234x'&&tq.coffee==='Gesha Village'&&tq.secs>=60,tq);
 ok('…with how it tasted, and the suggestion kept for the coffee',tq.taste==='sour'&&tq.dn==='grind',tq);
@@ -47,7 +47,7 @@ const sk=await p.evaluate(async()=>{const s=document.querySelector('#l-list [dat
   out.badge=[...document.querySelectorAll('#l-list .le-slide')].filter(x=>x.querySelector('.le-bestb')).map(x=>+x.dataset.k);out.k=+c.dataset.lbest;
   const tr=$('l-track');out.at=Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12));history.back();await new Promise(r=>setTimeout(r,500));return out});
 ok('a stack shows a rating trend, no settings line',sk.trend&&!sk.line,sk);
-ok('an opened stack starts with your best brew and its settings',/^Your best brew · .*ZP6 Special 5\.0 · 92°C · 1:16\.7/.test(sk.card||''),sk.card);
+ok('an opened stack starts with your best brew and its settings',/^Your best brew · .*Grind5\.0Heat92°CRatio1:16\.7/.test(sk.card||''),sk.card);
 ok('…with how its brews went: rating, grind and temperature',sk.dh&&sk.dh.paths===3&&/Rating/.test(sk.dh.k)&&/Grind 5\.0–5\.8/.test(sk.dh.k)&&/92–\d\d°C/.test(sk.dh.k),sk.dh);
 ok('…a tap goes to that brew, whose card carries the trophy',sk.badge.length===1&&sk.badge[0]===sk.k&&sk.at===sk.k,sk);
 // 5. What changed: the newest seeded brew (3 beans) after the 5-bean one.
