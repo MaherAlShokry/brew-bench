@@ -2,7 +2,8 @@
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const ok=(n,c,x)=>console.log((c?'ok  ':'FAIL')+' '+n+(x!==undefined?'  ('+JSON.stringify(x)+')':''));const D='';
  const c=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,serviceWorkers:'block'});await c.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
- await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(800);
+  // Pinned to an autumn day: the seasonal trophies below run only in their own months.
+ await p.clock.setFixedTime(new Date('2026-11-03T12:00'));await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(800);
  ok('permanent trophies',await p.evaluate(()=>TROPHIES.length),29);
  const at=async iso=>p.evaluate(iso=>seasonNow(new Date(iso+'T12:00')).map(t=>t.id+'('+t.left+'d)').join(' '),iso);
  for(const d of ['2026-11-03','2027-01-15','2027-04-10','2027-07-20','2027-10-01','2026-12-06'])console.log('  running on',d,':',await at(d));

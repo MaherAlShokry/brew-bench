@@ -3727,7 +3727,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="2422ddc9ea40"</script>
+<script>const BUILD_ID="aeed7d5177a9"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8573,12 +8573,15 @@ new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openDiaryPick','openTrophies',
-  'openRoastersNow','openRoasterNow','openOrigin','openBean','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
+  'openRoastersNow','openRoasterNow','openOrigin','openBean','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
   for(const n of names){let f;try{f=eval(n)}catch(e){continue}if(typeof f!=='function')continue;
-    const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(a)}catch(e){return String(Math.random())}})();
+    const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(n==='openCal'?a.slice(0,1):a)}catch(e){return String(Math.random())}})();
+      // (A calendar is the same page whichever door it opens back at.)
       // Drawn again as it is (after an edit) or while stepping back: no new step.
       if(!VD_RESTORING&&d.open&&!d.classList.contains('closing')&&VD_CUR&&k!==VD_KEY){VD_HIST.push({f:VD_CUR,k:VD_KEY,y:d.scrollTop,vb:VD_BACK});VD_BACK=null;vdTurn('fwd');try{history.pushState({dlg:1,vd:1},'',location.hash||'#dial')}catch(e){}}
-      if(!VD_RESTORING){VD_CUR=()=>f.apply(this,a);VD_KEY=k}return f.apply(this,a)};
+      // A sheet's taps are its own: the page before it (a calendar's doors) must not keep catching them.
+      $('vd-in').onclick=null;
+      if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
 function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}DSTACK.push(this);document.body.classList.add('dlg-open');
@@ -13833,9 +13836,12 @@ document.addEventListener('click',e=>{if(e.target.closest('#d-bean [data-dbpick]
 /* ---------- Adding and editing ---------- */
 // pre: details to start from (a scan); its photo comes as a data URL in pre.photo.
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
-function openBeanEditor(b,pre){if(fromTap(()=>openBeanEditorNow(b,pre)))return;openBeanEditorNow(b,pre)}
+function openBeanEditor(b,pre){if(b&&$('vd').open){openBeanEdit(b,pre);return}if(fromTap(()=>openBeanEditorNow(b,pre)))return;openBeanEditorNow(b,pre)}
+// Editing a coffee from its page is a step of its own: back (or Cancel, or Save) returns to the coffee's page.
+function openBeanEdit(b,pre){if(fromTap(()=>openBeanEditorNow(b,pre)))return;openBeanEditorNow(b,pre)}
 function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',roaster:'',origin:'',blend:[],process:'',variety:'',vars:[],roast:'',roastDate:'',tried:'',rating:0,flavours:'',notes:'',img:false,shelf:true,bag:0},b||{},pre||{});
   let photo=null,photoChanged=false,rating=B.rating;const d=$('vd');
+  $('vd-in').onclick=null;
   const opt=(h,none)=>'<option value="">'+none+'</option>'+h;
 
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Bean gallery</span><h2 id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+': add its coffee':'Add a coffee'):'Edit '+esc(beanTitle(B)))+'</h2></div>'+
@@ -13899,7 +13905,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);photoChanged=true;showPhoto(photo);document.querySelector('.be-low')?.remove()}catch(e){toast('Couldn’t open that photo')}};
   $('be-cam').onclick=()=>$('be-camf').click();$('be-pick').onclick=$('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()};
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
-  $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else calBackTo(b)}else d.close()};
+  $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else vdBack(()=>calBackTo(b))}else if(b)vdBack(()=>d.close());else d.close()};
   $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(o=>o.length>1?{origin:'blend',blend:o.map(x=>{const i=OL.indexOf(x),old=RL.find(q=>q.o===x),pc=Math.round(+PL[i]||0);return Object.assign({o:x},old&&old.r?{r:old.r}:{},pc>=1&&pc<=99?{p:pc}:{})})}:{origin:o[0]||''})(pickedOrigins()),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
       roast:B.roast,roastDate:$('be-rdate').value,tried:$('be-tried').value,rating,flavours:TN.val(),notes:$('be-notes').value,img:photoChanged?!!photo:B.img,scan:B.scan||'',ts:b?b.ts:Date.now(),
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
@@ -13911,7 +13917,9 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     // A crowned coffee keeps its podium snapshot up to date.
     for(const t of Object.values(TOP3)){const s=(t.snap||[]).find(x=>x.id===n.id);if(s)Object.assign(s,{name:beanTitle(n),roaster:n.roaster,origin:n.origin,rating:n.rating})}saveTop3();
     // Added from an advent calendar's door: back to the calendar.
-    if(n.cal&&ADVRET===n.cal.id&&calById(n.cal.id)){ADVRET=null;checkTrophies();renderBeans();if(isNew){openCal(n.cal.id,{back:n.cal.d});toast('Door '+n.cal.d+' added'+note)}else{calBackTo(n);toast('Saved'+note)}return}
+    if(n.cal&&ADVRET===n.cal.id&&calById(n.cal.id)){ADVRET=null;checkTrophies();renderBeans();if(isNew){openCal(n.cal.id,{back:n.cal.d});toast('Door '+n.cal.d+' added'+note)}else{vdBack(()=>calBackTo(n));toast('Saved'+note)}return}
+    // Edited from its page: back to the page, showing the changes.
+    if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('on'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 
@@ -14166,14 +14174,15 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);changed=true;show(photo)}catch(e){toast('Couldn’t open that photo')}};
   $('ac-cam').onclick=()=>$('ac-camf').click();$('ac-pick').onclick=$('ac-photo').onclick=e=>{if(e.target.closest('#ac-rm'))return;$('ac-file').click()};
   $('ac-camf').onchange=$('ac-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
-  $('ac-cancel').onclick=()=>{if(c)openCal(c.id);else d.close()};
+  // Saving or cancelling steps back to the calendar (the editor is not left as a step to come back to).
+  $('ac-cancel').onclick=()=>{if(c)vdBack(()=>openCal(c.id));else d.close()};
   $('ac-save').onclick=async()=>{const n=okCal({...(c||{}),id:c?c.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('ac-name').value,roaster:$('ac-roaster').value,year:$('ac-year').value,n:$('ac-n').value,g:$('ac-g').value,img:changed?!!photo:!!(c&&c.img),ts:c?c.ts:Date.now()});
     if(!n.name&&!n.roaster){toast('Add a name or the roastery first');$('ac-name').focus();return}
     if(changed){if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;toast('The photo couldn’t be saved on this device')}}else BIMG.del(n.id)}
     const i=CALS.findIndex(x=>x.id===n.id);if(i>=0)CALS[i]=n;else CALS.unshift(n);saveCals();
     // The roaster of a new box fills in for doors still without one.
     if(c&&c.roaster!==n.roaster){for(const b of BEANS)if(b.cal&&b.cal.id===n.id&&(!b.roaster||b.roaster===c.roaster))b.roaster=n.roaster;saveBeans()}
-    renderBeans();openCal(n.id);toast(isNew?'Calendar added: tap a door to add its coffee':'Saved')};
+    renderBeans();if(c)vdBack(()=>openCal(n.id));else openCal(n.id);toast(isNew?'Calendar added: tap a door to add its coffee':'Saved')};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 
 // Shared as an image, a PDF (the same card) and text: the box, your review, and every door you've opened, in order.
