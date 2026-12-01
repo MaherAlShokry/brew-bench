@@ -1,6 +1,8 @@
 // A calendar door's coffee: its photo can be changed. Choosing a photo in its editor sent a tap down to the calendar
 // page's own tap handler (still on the shared sheet), which drew the coffee page over the editor and lost the photo.
 // Now the editor stays, the new photo saves, and the coffee page shows it; the door tiles still open as before.
+// Back steps out one page at a time: a coffee's editor → the coffee → the calendar → closed (back from an editor skipped
+// the coffee, and saving the calendar's own editor left it as a step to come back to). The calendar's photo changes too.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright'),fs=require('fs'),zlib=require('zlib');
 const png=(r,g,b)=>{const w=40,raw=Buffer.concat(Array.from({length:w},()=>Buffer.concat([Buffer.from([0]),Buffer.from(Array(w).fill([r,g,b]).flat())])));
@@ -37,4 +39,19 @@ ok('opened again later: still the new photo',await heroRed());
 // The calendar's own taps still work: a door opens its coffee.
 await p.evaluate(()=>{openDialogs(1).forEach(d=>d.close())});await p.waitForTimeout(500);await p.evaluate(()=>openCal('cal1'));await p.waitForTimeout(700);
 await p.tap('.adv-door[data-door="1"]');await p.waitForTimeout(1100);ok('the door still opens its coffee',await p.evaluate(()=>!!$('bd-edit')));
+const where=()=>p.evaluate(()=>$('vd').open?($('be-save')?'editor':$('bd-edit')?'coffee':document.querySelector('.adv-door')?'calendar':'other'):'closed');
+const back=async()=>{await p.evaluate(()=>history.back());await p.waitForTimeout(800);return where()};
+await p.tap('#bd-edit');await p.waitForTimeout(800);
+let s=[await where(),await back(),await back(),await back()];
+ok('back: editor → coffee → calendar → closed',s.join()==='editor,coffee,calendar,closed',s);
+await p.evaluate(()=>openCal('cal1'));await p.waitForTimeout(700);await p.tap('.adv-door[data-door="1"]');await p.waitForTimeout(1100);
+await p.tap('#bd-edit');await p.waitForTimeout(800);await p.tap('#be-cancel');await p.waitForTimeout(800);
+s=[await where(),await back(),await back()];ok('Cancel: the coffee again, then the calendar, then closed',s.join()==='coffee,calendar,closed',s);
+// The calendar's own photo.
+await p.evaluate(()=>openCal('cal1'));await p.waitForTimeout(700);await p.tap('#adv-edit');await p.waitForTimeout(700);
+const [fc3]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#ac-pick')]);if(fc3){await fc3.setFiles('advphoto-red.png');await p.waitForTimeout(1200)}
+ok('calendar editor: a photo picked, editor still open',!!fc3&&await p.evaluate(()=>!!$('ac-save')&&!!document.querySelector('#ac-photo img')));
+await p.tap('#ac-save');await p.waitForTimeout(1200);
+ok('saved: the calendar with its new photo',await where()==='calendar'&&await p.evaluate(()=>calById('cal1').img&&!!document.querySelector('#vd-in .adv-hero img')));
+ok('back from the saved calendar closes it (no editor step left)',await back()==='closed');
 ok('no errors',!errs.length,errs);await b.close()})();
