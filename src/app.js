@@ -3430,6 +3430,12 @@ $('l-cancel').onclick=()=>endEdit();
 $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
   if(k>=0){const o=LOG[k],u=Object.assign({},o,{beanId:LBEAN&&!(o.snap&&o.snap.bean&&o.snap.bean.id===LBEAN)?LBEAN:o.beanId,coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||o.brewer||'',edited:Date.now()});
     if(LFL.length)u.fl=LFL.slice();else delete u.fl;
+    // A brew from the dial-in keeps its snapshot in step with the edit (its numbers row, its card, the next brew's advice).
+    if(o.snap){u.snap=snapEdited(o.snap,o.settings,u.settings,LBEAN);if(u.snap.bean&&u.snap.bean.id===LBEAN)delete u.beanId;
+      // New dose or water: the line's ratio says the new one too.
+      if(u.snap.ra&&u.snap.ra!==o.snap.ra&&parseSettings(u.settings).ratio!==u.snap.ra)u.settings=u.settings.replace(/\b1\s*:\s*\d+(?:[.,]\d+)?/,'1:'+rr1(u.snap.ra));
+      // "Expected" left as it was worked out follows the new prediction.
+      const os=okSnap(o.snap),ns=okSnap(u.snap);if(os&&ns&&os.r&&ns.r&&u.pred===o.pred&&o.pred===verdict(os.r.D)[0])u.pred=verdict(ns.r.D)[0]}
     if(!u.coffee&&!u.settings&&!u.notes&&!LFL.length){toast('Add a coffee name or some notes first');return}
     LOG[k]=u;save('bb-log',LOG);wRefresh();if(window.BEANS_OK)checkTrophies();queue('put',u.id,u);endEdit();renderLog();toast(GROUP?'Brew updated and shared':'Brew updated');return}
   if(LEDIT)endEdit();
@@ -5020,7 +5026,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
      inl('bulb','#9A7390','Coffee fact of the day',LEARN.on?'<span class="st-at"><input type="time" id="st-ltime" class="st-time" value="'+LEARN.t+'" aria-label="Fact time"></span>':'',tg('st-learn',LEARN.on,'Coffee fact of the day'))+
      // The brew timer's notification: the app's own design, or Android 16's Live Update (the Now Bar and status chip),
      // which only takes Android's own layout.
-     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar','',tg('st-live',!!UI.live,'Brew timer in the Now Bar')):'')
+     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar',UI.live?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design',tg('st-live',!!UI.live,'Brew timer in the Now Bar')):'')
      :inl('bell','#8A5A3B','Coffee of the day','','<span class="st-tag">In the app</span>')+inl('bulb','#9A7390','Coffee fact of the day','','<span class="st-tag">In the app</span>'))+'</div>'+
    '<h3 class="rh">Your data</h3><div class="setgroup">'+inl('download','#8A5A3B','Back up and restore','<span id="st-lastbak">'+lastBakText()+'</span>',
      '<span class="st-acts">'+ib('ul','id="st-import"','Restore from a file')+ib('dl','id="st-export"','Back up now','main')+'</span><input type="file" id="st-file" accept="application/json,.json" hidden>')+'</div>'+
@@ -5058,7 +5064,7 @@ const SET_SW={'st-resume':on=>{UI.resume=on?'keep':'fresh';saveUI();toast(on?'Th
   'st-views':on=>{UI.views=on?'keep':'reset';saveUI();toast(on?'Your sorts and filters will stay as you set them':'Lists will open in their default order next time')},
   'st-motion':on=>{UI.motion=on?'reduced':'full';saveUI()},
   'st-rep':on=>{UI.reports=on;if(!on){REPORTS=[];saveReports()}saveUI()},
-  'st-live':on=>{UI.live=on;saveUI();tmWidget()},
+  'st-live':on=>{UI.live=on;saveUI();tmWidget();const m=$('st-live')&&$('st-live').closest('.setrow').querySelector('.mt small');if(m)m.textContent=on?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design'},
   'st-remind':on=>setReminder(on),'st-learn':on=>setLearn(on)};
 $('settings-in').addEventListener('click',e=>{if(e.target.closest('#st-tips')){openTips();return}if(e.target.closest('#st-me')){openMe();return}
   if(e.target.closest('#st-install')){askSheet({title:'Add to your home screen',text:'On iPhone, in Safari: tap Share, then Add to Home Screen. On Android, in Chrome: tap the ⋮ menu, then Add to Home screen.',ok:'Got it',solo:true});return}

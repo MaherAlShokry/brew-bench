@@ -3727,7 +3727,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="aeed7d5177a9"</script>
+<script>const BUILD_ID="2facf53644e5"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -10185,6 +10185,12 @@ $('l-cancel').onclick=()=>endEdit();
 $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
   if(k>=0){const o=LOG[k],u=Object.assign({},o,{beanId:LBEAN&&!(o.snap&&o.snap.bean&&o.snap.bean.id===LBEAN)?LBEAN:o.beanId,coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||o.brewer||'',edited:Date.now()});
     if(LFL.length)u.fl=LFL.slice();else delete u.fl;
+    // A brew from the dial-in keeps its snapshot in step with the edit (its numbers row, its card, the next brew's advice).
+    if(o.snap){u.snap=snapEdited(o.snap,o.settings,u.settings,LBEAN);if(u.snap.bean&&u.snap.bean.id===LBEAN)delete u.beanId;
+      // New dose or water: the line's ratio says the new one too.
+      if(u.snap.ra&&u.snap.ra!==o.snap.ra&&parseSettings(u.settings).ratio!==u.snap.ra)u.settings=u.settings.replace(/\b1\s*:\s*\d+(?:[.,]\d+)?/,'1:'+rr1(u.snap.ra));
+      // "Expected" left as it was worked out follows the new prediction.
+      const os=okSnap(o.snap),ns=okSnap(u.snap);if(os&&ns&&os.r&&ns.r&&u.pred===o.pred&&o.pred===verdict(os.r.D)[0])u.pred=verdict(ns.r.D)[0]}
     if(!u.coffee&&!u.settings&&!u.notes&&!LFL.length){toast('Add a coffee name or some notes first');return}
     LOG[k]=u;save('bb-log',LOG);wRefresh();if(window.BEANS_OK)checkTrophies();queue('put',u.id,u);endEdit();renderLog();toast(GROUP?'Brew updated and shared':'Brew updated');return}
   if(LEDIT)endEdit();
@@ -11775,7 +11781,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
      inl('bulb','#9A7390','Coffee fact of the day',LEARN.on?'<span class="st-at"><input type="time" id="st-ltime" class="st-time" value="'+LEARN.t+'" aria-label="Fact time"></span>':'',tg('st-learn',LEARN.on,'Coffee fact of the day'))+
      // The brew timer's notification: the app's own design, or Android 16's Live Update (the Now Bar and status chip),
      // which only takes Android's own layout.
-     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar','',tg('st-live',!!UI.live,'Brew timer in the Now Bar')):'')
+     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar',UI.live?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design',tg('st-live',!!UI.live,'Brew timer in the Now Bar')):'')
      :inl('bell','#8A5A3B','Coffee of the day','','<span class="st-tag">In the app</span>')+inl('bulb','#9A7390','Coffee fact of the day','','<span class="st-tag">In the app</span>'))+'</div>'+
    '<h3 class="rh">Your data</h3><div class="setgroup">'+inl('download','#8A5A3B','Back up and restore','<span id="st-lastbak">'+lastBakText()+'</span>',
      '<span class="st-acts">'+ib('ul','id="st-import"','Restore from a file')+ib('dl','id="st-export"','Back up now','main')+'</span><input type="file" id="st-file" accept="application/json,.json" hidden>')+'</div>'+
@@ -11813,7 +11819,7 @@ const SET_SW={'st-resume':on=>{UI.resume=on?'keep':'fresh';saveUI();toast(on?'Th
   'st-views':on=>{UI.views=on?'keep':'reset';saveUI();toast(on?'Your sorts and filters will stay as you set them':'Lists will open in their default order next time')},
   'st-motion':on=>{UI.motion=on?'reduced':'full';saveUI()},
   'st-rep':on=>{UI.reports=on;if(!on){REPORTS=[];saveReports()}saveUI()},
-  'st-live':on=>{UI.live=on;saveUI();tmWidget()},
+  'st-live':on=>{UI.live=on;saveUI();tmWidget();const m=$('st-live')&&$('st-live').closest('.setrow').querySelector('.mt small');if(m)m.textContent=on?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design'},
   'st-remind':on=>setReminder(on),'st-learn':on=>setLearn(on)};
 $('settings-in').addEventListener('click',e=>{if(e.target.closest('#st-tips')){openTips();return}if(e.target.closest('#st-me')){openMe();return}
   if(e.target.closest('#st-install')){askSheet({title:'Add to your home screen',text:'On iPhone, in Safari: tap Share, then Add to Home Screen. On Android, in Chrome: tap the ⋮ menu, then Add to Home screen.',ok:'Got it',solo:true});return}
@@ -14770,6 +14776,26 @@ function okSnap(s){if(!s||typeof s!=='object')return null;const n=(v,a,b)=>typeo
     steps:(Array.isArray(s.steps)?s.steps:[]).filter(t=>typeof t==='string').map(t=>t.slice(0,160)).slice(0,14),
     r:['D','sweet','acid','body','clarity','bitter'].every(k=>typeof r[k]==='number'&&isFinite(r[k]))?{D:clamp(r.D,-5,5),sweet:clamp(r.sweet,0,10),acid:clamp(r.acid,0,10),body:clamp(r.body,0,10),clarity:clamp(r.clarity,0,10),bitter:clamp(r.bitter,0,10)}:null};
   return o.b?o:null}
+// A logged brew edited by hand: its snapshot follows what changed in the settings line (dose, water, temperature,
+// ratio, grind, brewer) and the coffee picked, so its numbers, its card and what it teaches the next brew read as edited.
+// Only what was changed in the line is taken from it; the rest stays as brewed. The predicted cup is worked out again.
+function snapEdited(s0,old,neu,beanId){if(!s0||typeof s0!=='object')return s0;const s=JSON.parse(JSON.stringify(s0));let moved=false;
+  if((neu||'')!==(old||'')){const a=parseSettings(old||''),q=parseSettings(neu||''),dd=s.dose,ww=s.water;
+    if(q.dose&&q.dose!==a.dose){s.dose=q.dose;moved=true}if(q.water&&q.water!==a.water){s.water=q.water;moved=true}
+    if(q.temp&&q.temp!==a.temp){s.t=q.temp;moved=true}
+    if(q.ratio&&Math.abs(q.ratio-(a.ratio||0))>0.01&&!(q.dose&&q.water)){s.ra=+q.ratio.toFixed(2);if(s.dose)s.water=+gfmt(s.dose*s.ra);moved=true}
+    else if(s.dose&&s.water&&(s.dose!==dd||s.water!==ww))s.ra=+(s.water/s.dose).toFixed(2);
+    if(q.grind&&q.grind!==a.grind){const k=Object.keys(GRINDERS).sort((x,y)=>GRINDERS[y].name.length-GRINDERS[x].name.length).find(k=>q.grind.startsWith(GRINDERS[k].name)),v=q.grind.split(' · ')[1];
+      const c=k&&v?parseDial(k,v.replace(/\s*clicks$/,'')):null;if(c!=null){s.g=k;s.c=c;moved=true}}
+    if(q.brewer&&q.brewer!==a.brewer){const k=Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer);if(k&&k!==s.b){s.b=k;moved=true}}
+    // The pours, at the new dose and water.
+    if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}}
+  if(beanId&&window.BEANS_OK&&!(s.bean&&s.bean.id===beanId)){const b=beanById(beanId);if(b){s.bean={id:b.id,name:beanTitle(b),roaster:b.roaster||'',origin:b.origin||'',scan:''};
+    if(b.variety)s.v=b.variety;if(b.process)s.p=b.process;if(b.roast)s.ro=b.roast;moved=true}}
+  if(moved)try{const rr=snapRecipe(s),r=compute(Object.assign({},S,{grinder:s.g||S.grinder,setting:s.c!=null?s.c:S.setting,brewer:s.b,temp:s.t||S.temp,ratio:s.ra||S.ratio,bloom:s.bl!=null?s.bl:S.bloom,
+      agit:s.ag||'med',dose:s.dose||S.dose,variety:s.v||'',process:s.p||'',roast:s.ro||'',age:s.age!=null?s.age:S.age,rec:rr?RECIPES.indexOf(rr):null}));
+    if(r&&isFinite(r.D))s.r={D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}catch(e){}
+  return s}
 // A brew from the log: what you rated and tasted, with the brew itself when it was logged from the dial-in.
 function logCard(l){return bcBlob(logModel(l))}
 // What a logged brew's card shows (read by the tests too).
@@ -14781,7 +14807,9 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
     footer:'Logged with The Brew Bench'};
   if(s){m.tiles=[['Coffee',s.dose!=null?gfmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
     if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s  ·  '+AGITW[s.ag]+' pours'};
-    if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs}}
+    if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs};
+      // "Expected" typed over by hand: the card says what you wrote.
+      if(l.pred&&l.pred!==vt)m.cup={r:s.r,vt:l.pred,vs:''}}
     // Brews logged before the steps followed the brewing temperature: the recipe's own temperature is put right here.
     const rr=snapRecipe(s);let st=s.steps;
     // Brews logged before a recipe's steps were corrected (Matt Winton's two pours in one step): the card is drawn from
