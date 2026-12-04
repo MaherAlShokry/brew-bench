@@ -301,7 +301,7 @@ final class BrewTimer {
                     big.setOnClickPendingIntent(R.id.nf_b1, BrewWidget.open(ctx, "log", 41));
                     b.setCustomBigContentView(big);
                     b.setStyle(new Notification.DecoratedCustomViewStyle());
-                } catch (Exception ignored) { custom = false; }
+                } catch (Exception ex) { custom = false; fellBack(ctx, ex); }
             }
             if (!custom) {
                 b.addAction(new Notification.Action.Builder(null, "Log this brew", BrewWidget.open(ctx, "log", 41)).build());
@@ -333,7 +333,7 @@ final class BrewTimer {
             if (custom) {
                 b.setShowWhen(false);
                 try { custom(ctx, b, s, e, now, nextAt, c, n, ring, step, nx, run, pause); }
-                catch (Exception ex) { custom = false; }
+                catch (Exception ex) { custom = false; fellBack(ctx, ex); }
             }
             if (!custom) {
                 if (ring != null) b.setLargeIcon(ring);
@@ -365,6 +365,14 @@ final class BrewTimer {
         }
         LAST_POST = t;
         nm.notify(NOTE_ID, b.build());
+    }
+
+    /** The app's layout couldn't be built on this phone: kept for the app's problem report (it showed Android's instead). */
+    static void fellBack(Context ctx, Exception ex) {
+        StackTraceElement[] tr = ex.getStackTrace();
+        String w = ex.toString() + (tr.length > 0 ? " at " + tr[0].getFileName() + ":" + tr[0].getLineNumber() : "");
+        android.util.Log.w("BrewTimer", "app layout failed", ex);
+        BrewWidget.prefs(ctx).edit().putString("t_err", w.length() > 200 ? w.substring(0, 200) : w).apply();
     }
 
     private static final long POST_GAP = 250;

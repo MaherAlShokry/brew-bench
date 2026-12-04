@@ -1299,7 +1299,7 @@ function tmWidget(){const w=plugin('Widget');if(!w||!w.timer||!TM||TM_QUIET)retu
   const nx=TM.ev.find(e=>e.t>el),txt=e=>capS(stepTxt(e.s));
   const state=TM.closed?'stop':TM.fin?'done':TM.run?'run':el>0?'pause':'stop';
   w.timer({state,name:r.name||'Brew',key:RECIPES[TM.idx]?rkey(RECIPES[TM.idx]):'',elapsed:Math.round(el*1000),total:Math.round(TM.total*1000),
-    live:!!UI.live,step:cur>=0?txt(TM.ev[cur]):'Get ready',next:nx?'Next at '+mmss(nx.t)+': '+txt(nx):'Last step',steps:tmSteps(TM.ev),plan:tmPlan()}).catch(()=>{})}catch(e){}}
+    live:TLIVE,step:cur>=0?txt(TM.ev[cur]):'Get ready',next:nx?'Next at '+mmss(nx.t)+': '+txt(nx):'Last step',steps:tmSteps(TM.ev),plan:tmPlan()}).catch(()=>{})}catch(e){}}
 // A button on the notification or the widget changed the brew while the timer is open: the timer follows.
 function tmSync(n){if(!n||!TM||TM.closed||!$('timer').open||!TM.total)return;const el=clamp((+n.elapsed||0)/1000,0,TM.total);
   if(n.state==='done'){if(!TM.fin){TM.el=el;if(TM.run)TM.t0=performance.now()-el*1000;finishBrew()}return}
@@ -3431,7 +3431,7 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
   if(k>=0){const o=LOG[k],u=Object.assign({},o,{beanId:LBEAN&&!(o.snap&&o.snap.bean&&o.snap.bean.id===LBEAN)?LBEAN:o.beanId,coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||o.brewer||'',edited:Date.now()});
     if(LFL.length)u.fl=LFL.slice();else delete u.fl;
     // A brew from the dial-in keeps its snapshot in step with the edit (its numbers row, its card, the next brew's advice).
-    if(o.snap){u.snap=snapEdited(o.snap,o.settings,u.settings,LBEAN);if(u.snap.bean&&u.snap.bean.id===LBEAN)delete u.beanId;
+    if(o.snap){u.snap=snapEdited(o.snap,u.settings,LBEAN,u.brewer);u.snapOk=1;if(u.snap.bean&&u.snap.bean.id===LBEAN)delete u.beanId;
       // New dose or water: the line's ratio says the new one too.
       if(u.snap.ra&&u.snap.ra!==o.snap.ra&&parseSettings(u.settings).ratio!==u.snap.ra)u.settings=u.settings.replace(/\b1\s*:\s*\d+(?:[.,]\d+)?/,'1:'+rr1(u.snap.ra));
       // "Expected" left as it was worked out follows the new prediction.
@@ -5026,7 +5026,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
      inl('bulb','#9A7390','Coffee fact of the day',LEARN.on?'<span class="st-at"><input type="time" id="st-ltime" class="st-time" value="'+LEARN.t+'" aria-label="Fact time"></span>':'',tg('st-learn',LEARN.on,'Coffee fact of the day'))+
      // The brew timer's notification: the app's own design, or Android 16's Live Update (the Now Bar and status chip),
      // which only takes Android's own layout.
-     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar',UI.live?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design',tg('st-live',!!UI.live,'Brew timer in the Now Bar')):'')
+     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar',TLIVE?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design',tg('st-live',TLIVE,'Brew timer in the Now Bar')):'')
      :inl('bell','#8A5A3B','Coffee of the day','','<span class="st-tag">In the app</span>')+inl('bulb','#9A7390','Coffee fact of the day','','<span class="st-tag">In the app</span>'))+'</div>'+
    '<h3 class="rh">Your data</h3><div class="setgroup">'+inl('download','#8A5A3B','Back up and restore','<span id="st-lastbak">'+lastBakText()+'</span>',
      '<span class="st-acts">'+ib('ul','id="st-import"','Restore from a file')+ib('dl','id="st-export"','Back up now','main')+'</span><input type="file" id="st-file" accept="application/json,.json" hidden>')+'</div>'+
@@ -5055,16 +5055,18 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
 // The home-screen widgets after a brew is logged, changed or deleted: what's left in the bag (its ring) and the
 // shelf order move at once, not only when you leave the app. Once, shortly after, however many changes come together.
 function wRefresh(){clearTimeout(wRefresh.t);wRefresh.t=setTimeout(()=>{try{if(plugin('Widget')&&typeof updWidget==='function')updWidget()}catch(e){}},600)}
+// The Now Bar choice belongs to this phone (Settings sync to your other devices): kept apart, off unless chosen here.
+var TLIVE=(()=>{try{return localStorage.getItem('bb-tlive')==='1'}catch(e){return false}})();
 let ANDROID_SDK=(()=>{try{return +localStorage.getItem('bb-sdk')||0}catch(e){return 0}})();
 function androidSdk(){return ANDROID_SDK}
-(()=>{const w=plugin('Widget');if(!w||!w.sdk)return;w.sdk().then(r=>{const v=+(r&&r.sdk)||0;if(!v||v===ANDROID_SDK)return;ANDROID_SDK=v;try{localStorage.setItem('bb-sdk',String(v))}catch(e){}
+(()=>{const w=plugin('Widget');if(!w||!w.sdk)return;w.sdk().then(r=>{if(r&&r.terr)noteProblem('error','Brew timer notification fell back to Android’s layout: '+r.terr);const v=+(r&&r.sdk)||0;if(!v||v===ANDROID_SDK)return;ANDROID_SDK=v;try{localStorage.setItem('bb-sdk',String(v))}catch(e){}
   if($('settings')&&$('settings').classList.contains('on')){SET_H='';renderSettings()}}).catch(()=>{})})();
 // The switches: each flips at once, then does its work.
 const SET_SW={'st-resume':on=>{UI.resume=on?'keep':'fresh';saveUI();toast(on?'The app will remember your last scan and dial-in':'Scan and Brew will start fresh next time')},
   'st-views':on=>{UI.views=on?'keep':'reset';saveUI();toast(on?'Your sorts and filters will stay as you set them':'Lists will open in their default order next time')},
   'st-motion':on=>{UI.motion=on?'reduced':'full';saveUI()},
   'st-rep':on=>{UI.reports=on;if(!on){REPORTS=[];saveReports()}saveUI()},
-  'st-live':on=>{UI.live=on;saveUI();tmWidget();const m=$('st-live')&&$('st-live').closest('.setrow').querySelector('.mt small');if(m)m.textContent=on?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design'},
+  'st-live':on=>{TLIVE=on;try{localStorage.setItem('bb-tlive',on?'1':'0')}catch(e){}if('live' in UI){delete UI.live;saveUI()}tmWidget();const m=$('st-live')&&$('st-live').closest('.setrow').querySelector('.mt small');if(m)m.textContent=on?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design'},
   'st-remind':on=>setReminder(on),'st-learn':on=>setLearn(on)};
 $('settings-in').addEventListener('click',e=>{if(e.target.closest('#st-tips')){openTips();return}if(e.target.closest('#st-me')){openMe();return}
   if(e.target.closest('#st-install')){askSheet({title:'Add to your home screen',text:'On iPhone, in Safari: tap Share, then Add to Home Screen. On Android, in Chrome: tap the ⋮ menu, then Add to Home screen.',ok:'Got it',solo:true});return}

@@ -166,6 +166,10 @@ public class WidgetPlugin extends Plugin {
     public void sdk(PluginCall call) {
         JSObject r = new JSObject();
         r.put("sdk", android.os.Build.VERSION.SDK_INT);
+        // The timer notification's last fallback to Android's layout, once, for the app's problem report.
+        android.content.SharedPreferences p = BrewWidget.prefs(getContext());
+        String err = p.getString("t_err", null);
+        if (err != null) { r.put("terr", err); p.edit().remove("t_err").apply(); }
         call.resolve(r);
     }
 
