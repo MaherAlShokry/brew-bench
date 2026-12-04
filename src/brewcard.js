@@ -577,23 +577,33 @@ function okSnap(s){if(!s||typeof s!=='object')return null;const n=(v,a,b)=>typeo
 // A logged brew edited by hand: its snapshot follows what changed in the settings line (dose, water, temperature,
 // ratio, grind, brewer) and the coffee picked, so its numbers, its card and what it teaches the next brew read as edited.
 // Only what was changed in the line is taken from it; the rest stays as brewed. The predicted cup is worked out again.
-function snapEdited(s0,old,neu,beanId){if(!s0||typeof s0!=='object')return s0;const s=JSON.parse(JSON.stringify(s0));let moved=false;
-  if((neu||'')!==(old||'')){const a=parseSettings(old||''),q=parseSettings(neu||''),dd=s.dose,ww=s.water;
-    if(q.dose&&q.dose!==a.dose){s.dose=q.dose;moved=true}if(q.water&&q.water!==a.water){s.water=q.water;moved=true}
-    if(q.temp&&q.temp!==a.temp){s.t=q.temp;moved=true}
-    if(q.ratio&&Math.abs(q.ratio-(a.ratio||0))>0.01&&!(q.dose&&q.water)){s.ra=+q.ratio.toFixed(2);if(s.dose)s.water=+gfmt(s.dose*s.ra);moved=true}
-    else if(s.dose&&s.water&&(s.dose!==dd||s.water!==ww))s.ra=+(s.water/s.dose).toFixed(2);
-    if(q.grind&&q.grind!==a.grind){const k=Object.keys(GRINDERS).sort((x,y)=>GRINDERS[y].name.length-GRINDERS[x].name.length).find(k=>q.grind.startsWith(GRINDERS[k].name)),v=q.grind.split(' · ')[1];
-      const c=k&&v?parseDial(k,v.replace(/\s*clicks$/,'')):null;if(c!=null){s.g=k;s.c=c;moved=true}}
-    if(q.brewer&&q.brewer!==a.brewer){const k=Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer);if(k&&k!==s.b){s.b=k;moved=true}}
-    // The pours, at the new dose and water.
-    if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}}
+function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s0;const s=JSON.parse(JSON.stringify(s0));let moved=false;
+  const q=parseSettings(line||''),dd=s.dose,ww=s.water,near=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)<0.05;
+  // Measured against the snapshot itself (not the line before the edit), so a brew edited before this read its line
+  // right is put right too.
+  if(q.dose&&!near(q.dose,s.dose)){s.dose=q.dose;moved=true}if(q.water&&!near(q.water,s.water)){s.water=q.water;moved=true}
+  if(q.temp&&!near(q.temp,s.t)){s.t=q.temp;moved=true}
+  if(!(q.dose&&q.water)&&q.ratio&&!(s.ra&&Math.abs(q.ratio-s.ra)<0.06)){s.ra=+q.ratio.toFixed(2);if(s.dose)s.water=+gfmt(s.dose*s.ra);moved=true}
+  else if(s.dose&&s.water&&(s.dose!==dd||s.water!==ww))s.ra=+(s.water/s.dose).toFixed(2);
+  if(q.grind){const k=Object.keys(GRINDERS).sort((x,y)=>GRINDERS[y].name.length-GRINDERS[x].name.length).find(k=>q.grind.startsWith(GRINDERS[k].name)),v=q.grind.split(' · ')[1];
+    const c=k&&v?parseDial(k,v.replace(/\s*clicks$/,'')):null;if(c!=null&&(k!==s.g||c!==s.c)){s.g=k;s.c=c;moved=true}}
+  // The brewer: the one picked in the form, else one named in the line (one only implied by the recipe is left alone).
+  const bk=brewer&&BREWERS[brewer]?brewer:q.brewer&&(line||'').includes(q.brewer.name)?Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer):null;
+  if(bk&&bk!==s.b){s.b=bk;moved=true}
+  // The pours, at the new dose and water.
+  if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}
   if(beanId&&window.BEANS_OK&&!(s.bean&&s.bean.id===beanId)){const b=beanById(beanId);if(b){s.bean={id:b.id,name:beanTitle(b),roaster:b.roaster||'',origin:b.origin||'',scan:''};
     if(b.variety)s.v=b.variety;if(b.process)s.p=b.process;if(b.roast)s.ro=b.roast;moved=true}}
-  if(moved)try{const rr=snapRecipe(s),r=compute(Object.assign({},S,{grinder:s.g||S.grinder,setting:s.c!=null?s.c:S.setting,brewer:s.b,temp:s.t||S.temp,ratio:s.ra||S.ratio,bloom:s.bl!=null?s.bl:S.bloom,
+  if(!moved)return s0;
+  try{const rr=snapRecipe(s),r=compute(Object.assign({},S,{grinder:s.g||S.grinder,setting:s.c!=null?s.c:S.setting,brewer:s.b,temp:s.t||S.temp,ratio:s.ra||S.ratio,bloom:s.bl!=null?s.bl:S.bloom,
       agit:s.ag||'med',dose:s.dose||S.dose,variety:s.v||'',process:s.p||'',roast:s.ro||'',age:s.age!=null?s.age:S.age,rec:rr?RECIPES.indexOf(rr):null}));
     if(r&&isFinite(r.D))s.r={D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}catch(e){}
   return s}
+// Brews edited before their snapshot followed the edit: put right once, on this phone (yours only in a shared log).
+function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&l.by!==ME))continue;
+    const ns=snapEdited(l.snap,l.settings,null,l.brewer);LOG[i]=Object.assign({},l,{snapOk:1},ns!==l.snap?{snap:ns}:{});seen++;if(ns!==l.snap){n++;if(typeof queue==='function'&&GROUP)queue('put',l.id,LOG[i])}}
+  if(seen)save('bb-log',LOG);if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
+addEventListener('load',()=>setTimeout(()=>{try{snapMend()}catch(e){}},2500));
 // A brew from the log: what you rated and tasted, with the brew itself when it was logged from the dial-in.
 function logCard(l){return bcBlob(logModel(l))}
 // What a logged brew's card shows (read by the tests too).

@@ -24,4 +24,14 @@ ok('the card still draws',await p.evaluate(async()=>{const bl=await logCard(LOG[
 // Editing only the notes leaves the brew's numbers alone.
 await p.evaluate(()=>{editBrew(LOG[0]);$('l-notes').value='Juicy';$('l-save').click()});await p.waitForTimeout(600);
 const n=await show();ok('a notes-only edit changes no numbers',n.tiles===s.tiles&&n.grind===s.grind,n);
+// The form with steppers (as on the phone): New Hybrid on the Switch, the grind stepped from 5.2 up to 6.0, saved.
+const f=await p.evaluate(async()=>{const l=LOG[0],G='zp6';l.snap.g=G;l.snap.c=parseDial(G,'5.2');save('bb-log',LOG);
+  editBrew(LOG[0]);await new Promise(r=>setTimeout(r,400));LS.g=G;LS.c=parseDial(G,'6.0');lsWrite();$('l-save').click();await new Promise(r=>setTimeout(r,500));
+  const m=logModel(LOG[0]);return{line:LOG[0].settings,grind:dial(m.grind.g,m.grind.c),glance:brewGlance(LOG[0]).replace(/<[^>]+>/g,' ')}});
+ok('stepped in the form: the card and the numbers row say 6.0',f.grind==='6.0'&&/6\.0/.test(f.glance)&&/ZP6 Special 6\.0/.test(f.line),f);
+// A brew edited before this fix (its line says 6.0, its snapshot still 5.2) is put right when the app starts.
+await p.evaluate(()=>{const l=LOG[0];l.snap.c=parseDial('zp6','5.2');delete l.snapOk;save('bb-log',LOG)});
+await p.reload();await p.waitForTimeout(3500);
+const r=await p.evaluate(()=>{const l=LOG[0],m=logModel(l);return{grind:dial(m.grind.g,m.grind.c),ok:l.snapOk}});
+ok('an older edit is mended on start',r.grind==='6.0'&&r.ok===1,r);
 ok('no errors',!errs.length,errs);await b.close()})();
