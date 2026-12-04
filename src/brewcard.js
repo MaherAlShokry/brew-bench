@@ -574,6 +574,26 @@ function okSnap(s){if(!s||typeof s!=='object')return null;const n=(v,a,b)=>typeo
     steps:(Array.isArray(s.steps)?s.steps:[]).filter(t=>typeof t==='string').map(t=>t.slice(0,160)).slice(0,14),
     r:['D','sweet','acid','body','clarity','bitter'].every(k=>typeof r[k]==='number'&&isFinite(r[k]))?{D:clamp(r.D,-5,5),sweet:clamp(r.sweet,0,10),acid:clamp(r.acid,0,10),body:clamp(r.body,0,10),clarity:clamp(r.clarity,0,10),bitter:clamp(r.bitter,0,10)}:null};
   return o.b?o:null}
+// A logged brew edited by hand: its snapshot follows what changed in the settings line (dose, water, temperature,
+// ratio, grind, brewer) and the coffee picked, so its numbers, its card and what it teaches the next brew read as edited.
+// Only what was changed in the line is taken from it; the rest stays as brewed. The predicted cup is worked out again.
+function snapEdited(s0,old,neu,beanId){if(!s0||typeof s0!=='object')return s0;const s=JSON.parse(JSON.stringify(s0));let moved=false;
+  if((neu||'')!==(old||'')){const a=parseSettings(old||''),q=parseSettings(neu||''),dd=s.dose,ww=s.water;
+    if(q.dose&&q.dose!==a.dose){s.dose=q.dose;moved=true}if(q.water&&q.water!==a.water){s.water=q.water;moved=true}
+    if(q.temp&&q.temp!==a.temp){s.t=q.temp;moved=true}
+    if(q.ratio&&Math.abs(q.ratio-(a.ratio||0))>0.01&&!(q.dose&&q.water)){s.ra=+q.ratio.toFixed(2);if(s.dose)s.water=+gfmt(s.dose*s.ra);moved=true}
+    else if(s.dose&&s.water&&(s.dose!==dd||s.water!==ww))s.ra=+(s.water/s.dose).toFixed(2);
+    if(q.grind&&q.grind!==a.grind){const k=Object.keys(GRINDERS).sort((x,y)=>GRINDERS[y].name.length-GRINDERS[x].name.length).find(k=>q.grind.startsWith(GRINDERS[k].name)),v=q.grind.split(' · ')[1];
+      const c=k&&v?parseDial(k,v.replace(/\s*clicks$/,'')):null;if(c!=null){s.g=k;s.c=c;moved=true}}
+    if(q.brewer&&q.brewer!==a.brewer){const k=Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer);if(k&&k!==s.b){s.b=k;moved=true}}
+    // The pours, at the new dose and water.
+    if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}}
+  if(beanId&&window.BEANS_OK&&!(s.bean&&s.bean.id===beanId)){const b=beanById(beanId);if(b){s.bean={id:b.id,name:beanTitle(b),roaster:b.roaster||'',origin:b.origin||'',scan:''};
+    if(b.variety)s.v=b.variety;if(b.process)s.p=b.process;if(b.roast)s.ro=b.roast;moved=true}}
+  if(moved)try{const rr=snapRecipe(s),r=compute(Object.assign({},S,{grinder:s.g||S.grinder,setting:s.c!=null?s.c:S.setting,brewer:s.b,temp:s.t||S.temp,ratio:s.ra||S.ratio,bloom:s.bl!=null?s.bl:S.bloom,
+      agit:s.ag||'med',dose:s.dose||S.dose,variety:s.v||'',process:s.p||'',roast:s.ro||'',age:s.age!=null?s.age:S.age,rec:rr?RECIPES.indexOf(rr):null}));
+    if(r&&isFinite(r.D))s.r={D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}catch(e){}
+  return s}
 // A brew from the log: what you rated and tasted, with the brew itself when it was logged from the dial-in.
 function logCard(l){return bcBlob(logModel(l))}
 // What a logged brew's card shows (read by the tests too).
@@ -585,7 +605,9 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
     footer:'Logged with The Brew Bench'};
   if(s){m.tiles=[['Coffee',s.dose!=null?gfmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
     if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s  ·  '+AGITW[s.ag]+' pours'};
-    if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs}}
+    if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs};
+      // "Expected" typed over by hand: the card says what you wrote.
+      if(l.pred&&l.pred!==vt)m.cup={r:s.r,vt:l.pred,vs:''}}
     // Brews logged before the steps followed the brewing temperature: the recipe's own temperature is put right here.
     const rr=snapRecipe(s);let st=s.steps;
     // Brews logged before a recipe's steps were corrected (Matt Winton's two pours in one step): the card is drawn from
