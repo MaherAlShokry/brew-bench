@@ -1,3 +1,6 @@
+// The close and tick marks, drawn (the ✕ and ✓ characters came out in the phone's own font, heavier or lighter than
+// the app's icons).
+var XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
 /* ================= FLAVOUR WHEEL ================= */
 // Every word on the wheel becomes a node with an id ("fruity.berry.blueberry"), a depth, a colour and its share of the
 // circle (each note gets the same slice, so a group is as wide as its notes). One layout function places the slices and
@@ -229,12 +232,12 @@ function fwStatic0(fl,col){const [paper,mid]=col||['var(--paper)','var(--surface
 // The notes picker: tap families to open them and notes to add them; set how strong each one was.
 // opts.pre and opts.done: picking for someone else (the timer's quick log), who gets the notes when the sheet closes.
 function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]:entry?flOf(entry):LFL.slice());
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Done">✕</button><span class="pill"><i style="background:#C4473F"></i>Tasting notes</span>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Done">'+XI+'</button><span class="pill"><i style="background:#C4473F"></i>Tasting notes</span>'+
     '<h2 id="vd-title">'+(entry&&entry.coffee?esc(entry.coffee):'What did you taste?')+'</h2></div>'+
     '<div class="vd-body fl-pick"><input type="search" id="fl-q" placeholder="Find a note" aria-label="Find a flavour note" style="width:100%"><div class="chips fw-res" id="fl-res"></div>'+
     '<div class="fw-box" id="fl-box"></div><div class="fl-sel" id="fl-sel"></div><div class="actions"><button type="button" class="btn" id="fl-done">Done</button>'+ib('reset','id="fl-clear"','Clear all')+'</div></div>';
   const list=()=>{$('fl-sel').innerHTML=sel.size?[...sel].map(([id,v])=>{const n=FW.byId[id];return'<div class="fl-selrow"><i style="background:'+n.c+'"></i><span><b>'+esc(n.n)+'</b> <small class="hint">'+esc(n.parent?n.parent.n:'')+'</small></span>'+
-      '<div class="fl-lv" role="group" aria-label="How strong">'+[1,2,3].map(k=>'<button type="button" data-lv="'+k+'" data-id="'+id+'" aria-pressed="'+(v===k)+'">'+FL_LV[k]+'</button>').join('')+'</div><button type="button" class="x" data-rm="'+id+'" aria-label="Remove '+esc(n.n)+'">✕</button></div>'}).join(''):'<p class="hint" style="margin:0">No notes yet.</p>'};
+      '<div class="fl-lv" role="group" aria-label="How strong">'+[1,2,3].map(k=>'<button type="button" data-lv="'+k+'" data-id="'+id+'" aria-pressed="'+(v===k)+'">'+FL_LV[k]+'</button>').join('')+'</div><button type="button" class="x" data-rm="'+id+'" aria-label="Remove '+esc(n.n)+'">'+XI+'</button></div>'}).join(''):'<p class="hint" style="margin:0">No notes yet.</p>'};
   const W=makeWheel($('fl-box'),{mode:'pick',sel,center:'Your cup',hint:sel.size?'tap to add':'tap a colour',label:'Flavour wheel: tap the notes you taste',onChange:()=>list()});list();
   const res=$('fl-res');$('fl-q').oninput=()=>{const q=fold($('fl-q').value.trim());res.innerHTML=q?FW.all.filter(n=>fold(n.n).includes(q)).slice(0,8).map(n=>'<button type="button" class="chip" data-fa="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):''};
   d.querySelector('.vd-body').onclick=e=>{const a=e.target.closest('[data-fa]'),lv=e.target.closest('[data-lv]'),rm=e.target.closest('[data-rm]');
@@ -249,7 +252,7 @@ function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]
   showDlg(d);d.scrollTop=0}
 // A brew's flavour profile, large: zoom into a family to read it, download it as an image.
 function openProfile(title,sub,fl,entry){const d=$('vd');
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#C4473F"></i>Flavour profile</span>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C4473F"></i>Flavour profile</span>'+
     '<h2 id="vd-title">'+esc(title)+'</h2>'+(sub?'<p class="hint" style="margin:0">'+esc(sub)+'</p>':'')+'</div><div class="vd-body"><div class="fw-box" id="fp-box" style="max-width:460px"></div>'+
     flBar(fl)+'<div class="chips" style="margin-top:12px">'+flChips(fl)+'</div><div class="actions ib-row">'+ib('dl','id="fp-dl"','Download the image','main')+(entry?ib('edit','id="fp-edit"','Edit the flavour notes'):'')+'</div></div>';
   makeWheel($('fp-box'),{mode:'profile',sel:flMap(fl),center:'Profile',hint:'tap a family',label:'Flavour profile of '+title});

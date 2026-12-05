@@ -25,7 +25,8 @@ ok('coffee notes open their coffee, fact notes their fact',cab.items.every(x=>/^
 const cb=cab.items.filter(x=>/^bean:/.test(x.open));
 ok('coffee notes carry their layout: a line, facts, Brew it and Open',cb.length>0&&cb.every(x=>x.line&&!x.line.includes(x.title)&&Array.isArray(x.chips)&&x.chips.length<=3&&x.acts&&x.acts[0][1]==='brewbean:'+x.open.slice(5)&&x.acts[1][1]===x.open),cb[0]);
 ok('a diary note puts your note in its panel',cb.filter(x=>x.tag==='From your diary').every(x=>x.note&&/^Your note · /.test(x.noteLabel)),cb.find(x=>x.tag==='From your diary'));
-ok('fact notes carry a topic icon, a label, a short line and the full text',fact.items.every(x=>['book','leaf','globe','flask','drop','hourglass','trophy'].includes(x.icon)&&/^#[0-9a-f]{6}$/i.test(x.tile)&&x.eyebrow&&x.line&&x.line.length<=120&&x.text&&x.tag==='Coffee fact'),fact.items.find(x=>!x.icon||!x.eyebrow));
+ok('fact notes carry a topic icon, a label, a short line and the fact (its hook in the panel, the rest under it)',fact.items.every(x=>['book','leaf','globe','flask','drop','hourglass','trophy'].includes(x.icon)&&/^#[0-9a-f]{6}$/i.test(x.tile)&&x.eyebrow&&x.line&&x.line.length<=120&&x.note&&x.noteLabel&&typeof x.more==='string'&&x.tag==='Coffee fact'),fact.items.find(x=>!x.icon||!x.eyebrow||!x.note));
+ok('an origin fact shows its flag on the tile, with its altitude or harvest and its varieties',fact.items.filter(x=>/"origin"/.test(x.open)).every(x=>x.emoji&&/^Postcard from /.test(x.noteLabel)&&x.chips.length>0),fact.items.filter(x=>/"origin"/.test(x.open)));
 ok('the vibe\'s colour goes with them',/^#[0-9a-f]{6}$/i.test(cab.accent||''),cab.accent);
 await p.evaluate(()=>{window.__look=[];setAppIcon()});await p.waitForTimeout(200);
 ok('changing the look sends the colour',await p.evaluate(()=>window.__look.length>0&&/^#[0-9a-f]{6}$/i.test(window.__look[0].accent)));

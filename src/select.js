@@ -16,9 +16,9 @@ function enhanceSelect(s){if(s.dataset.ui||s.multiple||s.size>1||s.closest('#sel
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openSelect(s){if(fromTap(()=>openSelectNow(s)))return;openSelectNow(s)}
 function openSelectNow(s){const d=$('selsheet'),opts=[...s.options],long=opts.length>=SEL_SEARCH_AT,cur=s.value;
-  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'><span>'+esc(o.textContent)+'</span><i aria-hidden="true">✓</i></button>';
+  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'><span>'+esc(o.textContent)+'</span><i aria-hidden="true">'+TI+'</i></button>';
   let body='';for(const k of s.children){if(k.tagName==='OPTGROUP'){const kids=[...k.children].filter(o=>o.tagName==='OPTION');if(kids.length)body+='<div class="selgrp" role="group" aria-label="'+esc(k.label)+'"><h4><span>'+esc(k.label)+'</span><small>'+kids.length+'</small></h4>'+kids.map(row).join('')+'</div>'}else if(k.tagName==='OPTION')body+=row(k)}
-  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(selLabel(s))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">✕</button></div>'+
+  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(selLabel(s))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
     (long?'<input type="search" id="sel-q" placeholder="Search" aria-label="Search the list" autocomplete="off">':'')+'<div class="sellist" role="listbox" aria-labelledby="sel-title">'+body+'</div><p class="hint selnone" hidden>Nothing matches.</p>';
   const narrow=matchMedia('(max-width:759px)').matches;d.classList.toggle('pop',!narrow);
   if(!narrow){const r=s.getBoundingClientRect(),W=Math.max(r.width,260),below=innerHeight-r.bottom,up=below<320&&r.top>below;
@@ -83,7 +83,7 @@ function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:
       return '<button type="button" class="cm" data-m="'+k+'" aria-pressed="'+(k===m)+'"'+(can?'':' disabled')+'>'+esc(new Date(y,k,1).toLocaleDateString(undefined,{month:'short'}))+'</button>'}).join('')+'</div>'}
     const title=mode==='days'?view.toLocaleDateString(undefined,{month:'long',year:'numeric'}):String(y);
     const prevOk=mode==='days'?(!min||calIso(new Date(y,m,0))>=min):(!min||String(y-1)>=min.slice(0,4)),nextOk=mode==='days'?(!max||calIso(new Date(y,m+1,1))<=max):(!max||String(y+1)<=max.slice(0,4));
-    $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(calLabel(inp))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">✕</button></div>'+
+    $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(calLabel(inp))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
       '<div class="cal"><div class="calnav"><button type="button" class="cn-b" id="cal-p" aria-label="'+(mode==='days'?'Previous month':'Previous year')+'"'+(prevOk?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'+
       '<button type="button" class="cal-t" id="cal-t" aria-label="'+esc(title)+(mode==='days'?', choose a month':', back to the days')+'">'+esc(title)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>'+
       '<button type="button" class="cn-b" id="cal-n" aria-label="'+(mode==='days'?'Next month':'Next year')+'"'+(nextOk?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'+body+

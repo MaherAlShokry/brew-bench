@@ -216,9 +216,45 @@ dialog#vd::backdrop{background:rgba(20,14,10,.55)}
 .vd-head{padding:18px 20px 12px;border-top:6px solid var(--c);position:sticky;top:0;background:var(--surface)}
 .vd-body{padding:0 20px 20px}
 .vd-close{position:absolute;right:12px;top:12px;background:var(--surface2);border:0;border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1.1rem;color:var(--ink)}
+
+svg.xi,svg.ti{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.vd-close{display:inline-grid;place-items:center;padding:0}.vd-close svg.xi{width:18px;height:18px}
+svg.ti{stroke-width:2.6}
 .vd-head h2{margin:.4rem 40px .2rem 0}
 .sub{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--paper)}
 .sub summary{cursor:pointer;font-weight:600}
+
+.vx-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;margin:2px 0 16px;color:var(--ink);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--vc) 30%,var(--surface)) 0%,color-mix(in srgb,var(--vc) 12%,var(--surface)) 55%,var(--surface) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 28%,var(--line))}
+.vx-hero>:not(.sfx){position:relative;z-index:1}
+.vx-art{position:absolute!important;right:-18px;top:-14px;width:132px;height:132px;fill:color-mix(in srgb,var(--vc) 22%,transparent);stroke:color-mix(in srgb,var(--vc) 30%,transparent);transform:rotate(28deg);z-index:0!important}
+.vx-hero:has(>.sfx) .vx-art{display:none}
+.vx-hf{display:grid;gap:12px;padding-right:72px}
+.vx-hr small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--vc) 55%,var(--ink))}
+.vx-hr b{display:block;font-family:var(--display);font-weight:600;font-size:1.02rem;line-height:1.3;margin-top:2px}
+.vx-flags{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--vc) 22%,var(--line))}
+.vx-flags span{font-size:1.25rem;letter-spacing:.14em;line-height:1}.vx-flags small{color:var(--muted);font-weight:600}
+.vx-story p{margin:0;line-height:1.55}
+.vx-more{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;padding:0;background:none;border:0;font:inherit;font-weight:600;font-size:.92rem;color:var(--cherry-ink,var(--cherry));cursor:pointer}
+.vx-rest{margin:8px 0 0!important}
+.vx-card{background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
+.vx-card .chips{margin:0 0 12px}
+.vx-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.vx-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vx-bar small{color:var(--muted);font-size:.86rem}
+.vx-pips{display:flex;gap:4px}.vx-pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.vx-pips i.on{background:color-mix(in srgb,var(--vc,var(--cherry)) 70%,var(--cherry))}
+.vx-note{color:var(--muted);font-size:.92rem;line-height:1.5;margin:12px 0 0}.vx-note b{color:var(--ink);margin-right:4px}
+.vx-brew .gl{margin:0}.vx-brew>.pbtn{margin-top:14px;width:100%;justify-content:center}
+.vx-types{display:grid;gap:8px;margin:8px 0 6px}
+.vx-type{background:var(--surface);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);padding:12px 16px}
+.vx-type summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding-right:26px;position:relative}.vx-type summary::-webkit-details-marker{display:none}
+.vx-type summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.vx-type[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.vx-type summary{flex-direction:row!important;align-items:center!important;gap:12px!important}
+.vx-tt{display:flex;flex-direction:column;gap:2px;min-width:0}.vx-tt small{color:var(--muted);font-size:.86rem;line-height:1.35}
+.vx-tf{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;background:color-mix(in srgb,var(--vc,var(--cherry)) 14%,var(--surface2))}
+.vx-type:not([open])>:not(summary){display:none}
+.vx-type{border-left:4px solid color-mix(in srgb,var(--vc,var(--cherry)) 60%,transparent)}
+.vx-type p{margin:10px 0 0;line-height:1.5}.vx-type>.pbtn{margin-top:12px}
 .sub p{margin:.4rem 0}
 
 
@@ -322,6 +358,12 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 #ts-chips .chip[aria-pressed="true"]{background:var(--cherry);color:var(--surface-ink,var(--surface))}
 #toast{position:fixed;left:50%;bottom:calc(var(--sa-bottom) + 22px);transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-family:var(--display);font-size:.92rem;z-index:50;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.tmed{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 18px 9px 9px}
+#toast .t-medal{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FBE3A6,#E2B866 45%,#A8752A);box-shadow:inset 0 0 0 2px rgba(255,240,200,.55),0 2px 6px rgba(0,0,0,.25)}
+#toast .t-medal svg{width:19px;height:19px;fill:none;stroke:#5A3A10;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#toast.tmed.show .t-medal{animation:tmedal .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tmedal{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#toast.tmed.show .t-medal{animation:none}}
 
 #toast{width:max-content;max-width:min(92vw,440px);text-align:center;line-height:1.4}
 #toast:not(:empty){border-radius:22px}
@@ -1021,6 +1063,19 @@ dialog#selsheet.pop::backdrop{background:transparent;backdrop-filter:none;-webki
 dialog#selsheet.pop .grab,dialog#selsheet.pop .selhead{display:none}
 .selhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 16px 8px;background:var(--surface)}
 .selhead .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%)}
+
+.cvb{background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
+.cvb-top{display:flex;align-items:center;gap:14px}.cvb-w{flex:none;width:86px;height:86px;display:block}.cvb-w>*{width:100%;height:100%}
+.cvb-h{display:flex;flex-direction:column;gap:2px;min-width:0}.cvb-h small{color:var(--muted);font-size:.8rem}.cvb-h b{font-family:var(--display);font-size:1.12rem}.cvb-h span{color:var(--muted);font-size:.9rem;line-height:1.35}
+.cvb-l{margin-top:12px}.cvb-l>small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.cvb-l .chips{margin:0}
+.cvb .chip em{font-style:normal;margin-left:6px;font-weight:700}.cvb-hit em{color:var(--leaf-ink,var(--leaf))}.cvb-near em{color:var(--honey-ink,var(--honey))}.cvb-miss{opacity:.65}.cvb-miss em{color:var(--muted)}
+
+.adv-best{display:grid;gap:8px}.adv-bx{display:flex;align-items:center;gap:10px}.adv-bx>:not(.adv-pl):not(.adv-up){flex:1;min-width:0}
+.adv-pl{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:color-mix(in srgb,var(--honey) 22%,var(--surface2));color:var(--ink)}
+.adv-up{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--surface2);color:var(--ink);cursor:pointer}
+.adv-up svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.adv-tie{margin-top:8px}
+
+.selhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent));pointer-events:none}
 .selhead h3{margin:10px 0 0;flex:1;font-size:1.05rem}
 .selhead .vd-close{position:static;margin-top:8px}
 #sel-in:focus{outline:none}
@@ -1613,6 +1668,25 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 
 .sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+
+main>section.has-ssn{position:relative;isolation:isolate}
+.pg-ssn{position:absolute;left:-16px;right:-16px;top:-8px;height:190px;pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+.pg-ssn>.sfx{border-radius:0}.pg-ssn>.sfx .sfx-scene{opacity:.3;width:min(70%,300px);height:150px;top:0;bottom:auto}
+.ssn-card{position:relative;overflow:hidden}.ssn-card>:not(.sfx){position:relative;z-index:1}.ssn-card>.sfx .sfx-scene{opacity:.13;width:min(55%,220px)}
+:root[data-vibe="winter"],:root[data-vibe="spring"],:root[data-vibe="summer"],:root[data-vibe="autumn"]{--ssn-mark:none}
+:root[data-vibe="winter"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.4 2.6M12 2l2.4 2.6M12 22l-2.4-2.6M12 22l2.4-2.6'/%3E%3C/svg%3E")}
+:root[data-vibe="spring"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23000'%3E%3Ccircle cx='12' cy='6' r='4'/%3E%3Ccircle cx='17.7' cy='10.2' r='4'/%3E%3Ccircle cx='15.5' cy='17' r='4'/%3E%3Ccircle cx='8.5' cy='17' r='4'/%3E%3Ccircle cx='6.3' cy='10.2' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-vibe="summer"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23000'/%3E%3Cpath d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1'/%3E%3C/svg%3E")}
+:root[data-vibe="autumn"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M20 3C10 3 4 8 4 15c0 2 .6 3.6 1.6 4.9L3 22.5l1.4 1.4 2.6-2.7C8.3 22 9.8 22.5 11.5 22.5 17.5 22.5 21 16 20 3z'/%3E%3C/svg%3E")}
+:root[data-vibe="winter"] .rh::before,:root[data-vibe="spring"] .rh::before,:root[data-vibe="summer"] .rh::before,:root[data-vibe="autumn"] .rh::before,
+:root[data-vibe="winter"] .vd-body>h3::before,:root[data-vibe="spring"] .vd-body>h3::before,:root[data-vibe="summer"] .vd-body>h3::before,:root[data-vibe="autumn"] .vd-body>h3::before{
+  content:'';display:inline-block;width:.95em;height:.95em;margin-right:.5em;vertical-align:-.12em;background:var(--cherry);-webkit-mask:var(--ssn-mark) center/contain no-repeat;mask:var(--ssn-mark) center/contain no-repeat}
+:root[data-vibe="autumn"] .rh::before,:root[data-vibe="autumn"] .vd-body>h3::before{background:var(--honey)}
+:root[data-vibe="spring"] .rh::before,:root[data-vibe="spring"] .vd-body>h3::before{background:color-mix(in srgb,var(--cherry) 75%,#fff)}
+
+:root[data-vibe="winter"] main>section>h2,:root[data-vibe="spring"] main>section>h2,:root[data-vibe="summer"] main>section>h2,:root[data-vibe="autumn"] main>section>h2{
+  background:linear-gradient(100deg,var(--cherry),color-mix(in srgb,var(--cherry) 30%,var(--ink)) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
 .sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
 .sfx-cfall.far{animation-duration:2.6s;opacity:.7}
 @keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}
@@ -1830,6 +1904,14 @@ h3.sec{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;ma
 .bph{position:absolute;inset:0;display:grid;place-items:center}.has>.bph{display:none}
 .bph>svg{width:48%;height:48%;transform:rotate(-8deg)}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
 .bfl{position:absolute;right:9%;top:7%;font-size:1.35em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+.bpic.bagged{background:radial-gradient(90% 70% at 25% 12%,rgba(255,250,240,.32) 0%,transparent 65%),linear-gradient(160deg,color-mix(in srgb,var(--rc) 28%,var(--surface)),color-mix(in srgb,var(--rc) 46%,var(--surface2)))}
+.bpic.bagged .bph>svg.bbag{position:absolute;left:50%;bottom:9%;height:76%;width:auto;aspect-ratio:40/52;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 4px 5px rgba(40,20,8,.28));overflow:visible}
+.bpic.hero.bagged .bph>svg.bbag{height:70%;bottom:11%}
+.bbag .bb-b{fill:color-mix(in srgb,var(--rc) 88%,#2a160b)}.bbag .bb-s{fill:rgba(20,10,4,.16)}.bbag .bb-t{fill:color-mix(in srgb,var(--rc) 70%,#1a0d06)}
+.bbag .bb-v{fill:none;stroke:rgba(255,248,236,.6);stroke-width:1}.bbag .bb-l{fill:#FBF4E8}.bbag .bb-n{fill:color-mix(in srgb,var(--rc) 85%,#2a160b)}
+.bbag .bb-c{fill:none;stroke:#FBF4E8;stroke-width:.9;stroke-linecap:round}.bbag .bb-x{stroke:color-mix(in srgb,var(--rc) 45%,#cbb8a2);stroke-width:1.4;stroke-linecap:round}
+.bpic.bagged .bfl{top:6%;right:7%;font-size:1.15em;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));transform:rotate(8deg)}
 .bpic.sm .bfl,.bpic.av .bfl,.bpic.hero .bfl{display:none}
 
 .bglass{position:absolute;z-index:3;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:var(--r-pill);font-family:var(--display);font-weight:800;font-size:.82rem;color:#FFF8EE;
@@ -1905,7 +1987,9 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
   --hero-a:color-mix(in srgb,var(--cherry) var(--hm),#140C0A);--hero-b:color-mix(in srgb,var(--cherry) 18%,#0C0807);
   background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--honey) var(--hh),transparent),transparent 60%),radial-gradient(70% 90% at 0% 100%,color-mix(in srgb,var(--cherry) var(--hr),transparent),transparent 70%),linear-gradient(140deg,var(--hero-a),var(--hero-b));box-shadow:var(--shadow)}
 .bg-hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .8px);background-size:5px 5px;mix-blend-mode:overlay}
-.bgh-tx{position:relative;z-index:1;flex:1;min-width:0}
+.bgh-tx{position:relative;z-index:1;flex:1;min-width:0;padding-right:18px}
+
+.bg-hero h3 em,.bg-hero h3 .nw{display:inline-block}
 .bgh-k{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.75}
 .bg-hero h3{margin:4px 0 0;font-family:var(--display);font-size:1.35rem;line-height:1.15;letter-spacing:-.01em;color:#FFF8EE}.bg-hero h3 em{font-style:normal;color:color-mix(in srgb,var(--honey) 55%,#FFF4DE)}
 .bg-hero p{margin:8px 0 0;font-size:.9rem;opacity:.85;max-width:30ch}
@@ -2109,11 +2193,14 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .adv-door small{font-size:.66rem;font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
 .adv-door.now{border:2px solid var(--honey-ink,var(--honey));background:color-mix(in srgb,var(--honey) 14%,var(--surface));color:var(--honey-ink,var(--honey))}
 .adv-door.lit{border:0}.adv-door .bpic.adv{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
-.adv-door.lit .adv-n{position:absolute;left:6px;top:6px;font-size:.8rem;min-width:22px;height:22px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:rgba(20,12,8,.66);color:#FFF8EE;z-index:2}
-.adv-dr{position:absolute;right:6px;bottom:6px;z-index:2;font-family:var(--display);font-weight:800;font-size:.74rem;padding:2px 7px;border-radius:999px;background:rgba(20,12,8,.66);color:#FFF8EE}
+.adv-door.lit .adv-n{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.72rem;min-width:26px;height:18px;padding:0 7px;border-radius:0 0 9px 9px;display:grid;place-items:center;background:rgba(255,248,238,.94);color:#2B1C14;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.adv-dr{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:.7rem;padding:2px 7px 2px 5px;border-radius:999px;background:rgba(20,12,8,.62);color:#FFF8EE;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.adv-dr svg{width:11px;height:11px;color:color-mix(in srgb,var(--honey) 70%,#fff)}
 .adv-tip{margin:4px 0 8px}
 
 .adv-door{transition:transform .15s var(--ease-out)}
+.vd-snap{position:fixed;z-index:30;overflow:hidden;background:var(--surface);pointer-events:none;will-change:transform}.vd-snap.under{z-index:-1}
+#vd.snap-iso{isolation:isolate}
 .adv-door.opening{animation:adv-press .2s ease-out forwards}
 @keyframes adv-press{0%{transform:scale(1)}55%{transform:scale(.93)}100%{transform:scale(.96);box-shadow:0 0 0 3px color-mix(in srgb,var(--honey) 60%,transparent);background:color-mix(in srgb,var(--honey) 22%,var(--surface))}}
 .adv-door.back{animation:adv-back .7s ease-out}
@@ -3631,6 +3718,26 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:#FFF8EE;pointer-events:none}
 
 .vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
+.vd-head.bd-full{transition:background-color .25s}
+.vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:#FFF8EE;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)}
+.vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:#FFF8EE;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
+.bd-hero.full{margin:calc(-1 * var(--hd-h,76px)) -20px 18px;position:relative}
+.bd-hero.full .bpic.hero{aspect-ratio:auto;height:min(64vh,520px);border-radius:0;box-shadow:none}
+.bd-hero.full::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 55%,var(--surface))}
+.bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:22px;background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,248,238,.12)}
+.bd-hero.full .bd-cap{display:flex;align-items:center;gap:12px;pointer-events:auto}.bd-capt{flex:1;min-width:0}
+.bd-cap .bd-caprate{position:static;flex:none;flex-direction:column;gap:0;padding:8px 12px;border-radius:16px;background:rgba(255,248,238,.14);box-shadow:inset 0 0 0 1px rgba(255,248,238,.16);font-size:1.15rem;line-height:1.1}
+.bd-cap .bd-caprate svg{width:18px;height:18px}.bd-cap .bd-caprate small{margin:2px 0 0;padding:0;border:0;font-size:.7rem;opacity:.85}
+.bd-hero.full .bpic.hero.bagged .bph>svg.bbag{height:52%;bottom:30%}
+.bd-hero.full .bpic.hero>img{animation:bdzoom 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bdzoom{from{transform:scale(1.08)}to{transform:none}}
+
+html.droid .bd-hero.full .bd-cap{background:rgba(32,21,14,.8)}
+html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.droid .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.62)}
+@media (prefers-reduced-motion:reduce){.bd-hero.full .bpic.hero>img{animation:none}}
 .bd-caprl{position:relative;pointer-events:auto;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,248,238,.5);text-underline-offset:3px;cursor:pointer}
 .bd-caprl::before{content:"";position:absolute;inset:-12px -6px}
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
@@ -3727,7 +3834,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="631bfb801b20"</script>
+<script>const BUILD_ID="329285a54723"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6164,6 +6271,9 @@ const LOGO_DATA={
   {"c": [16, 8.4, 0.9], "fill": "paper", "op": 0.7}]}
 }
 ;
+// The close and tick marks, drawn (the ✕ and ✓ characters came out in the phone's own font, heavier or lighter than
+// the app's icons).
+var XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
 /* ================= FLAVOUR WHEEL ================= */
 // Every word on the wheel becomes a node with an id ("fruity.berry.blueberry"), a depth, a colour and its share of the
 // circle (each note gets the same slice, so a group is as wide as its notes). One layout function places the slices and
@@ -6395,12 +6505,12 @@ function fwStatic0(fl,col){const [paper,mid]=col||['var(--paper)','var(--surface
 // The notes picker: tap families to open them and notes to add them; set how strong each one was.
 // opts.pre and opts.done: picking for someone else (the timer's quick log), who gets the notes when the sheet closes.
 function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]:entry?flOf(entry):LFL.slice());
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Done">✕</button><span class="pill"><i style="background:#C4473F"></i>Tasting notes</span>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Done">'+XI+'</button><span class="pill"><i style="background:#C4473F"></i>Tasting notes</span>'+
     '<h2 id="vd-title">'+(entry&&entry.coffee?esc(entry.coffee):'What did you taste?')+'</h2></div>'+
     '<div class="vd-body fl-pick"><input type="search" id="fl-q" placeholder="Find a note" aria-label="Find a flavour note" style="width:100%"><div class="chips fw-res" id="fl-res"></div>'+
     '<div class="fw-box" id="fl-box"></div><div class="fl-sel" id="fl-sel"></div><div class="actions"><button type="button" class="btn" id="fl-done">Done</button>'+ib('reset','id="fl-clear"','Clear all')+'</div></div>';
   const list=()=>{$('fl-sel').innerHTML=sel.size?[...sel].map(([id,v])=>{const n=FW.byId[id];return'<div class="fl-selrow"><i style="background:'+n.c+'"></i><span><b>'+esc(n.n)+'</b> <small class="hint">'+esc(n.parent?n.parent.n:'')+'</small></span>'+
-      '<div class="fl-lv" role="group" aria-label="How strong">'+[1,2,3].map(k=>'<button type="button" data-lv="'+k+'" data-id="'+id+'" aria-pressed="'+(v===k)+'">'+FL_LV[k]+'</button>').join('')+'</div><button type="button" class="x" data-rm="'+id+'" aria-label="Remove '+esc(n.n)+'">✕</button></div>'}).join(''):'<p class="hint" style="margin:0">No notes yet.</p>'};
+      '<div class="fl-lv" role="group" aria-label="How strong">'+[1,2,3].map(k=>'<button type="button" data-lv="'+k+'" data-id="'+id+'" aria-pressed="'+(v===k)+'">'+FL_LV[k]+'</button>').join('')+'</div><button type="button" class="x" data-rm="'+id+'" aria-label="Remove '+esc(n.n)+'">'+XI+'</button></div>'}).join(''):'<p class="hint" style="margin:0">No notes yet.</p>'};
   const W=makeWheel($('fl-box'),{mode:'pick',sel,center:'Your cup',hint:sel.size?'tap to add':'tap a colour',label:'Flavour wheel: tap the notes you taste',onChange:()=>list()});list();
   const res=$('fl-res');$('fl-q').oninput=()=>{const q=fold($('fl-q').value.trim());res.innerHTML=q?FW.all.filter(n=>fold(n.n).includes(q)).slice(0,8).map(n=>'<button type="button" class="chip" data-fa="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):''};
   d.querySelector('.vd-body').onclick=e=>{const a=e.target.closest('[data-fa]'),lv=e.target.closest('[data-lv]'),rm=e.target.closest('[data-rm]');
@@ -6415,7 +6525,7 @@ function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]
   showDlg(d);d.scrollTop=0}
 // A brew's flavour profile, large: zoom into a family to read it, download it as an image.
 function openProfile(title,sub,fl,entry){const d=$('vd');
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#C4473F"></i>Flavour profile</span>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C4473F"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C4473F"></i>Flavour profile</span>'+
     '<h2 id="vd-title">'+esc(title)+'</h2>'+(sub?'<p class="hint" style="margin:0">'+esc(sub)+'</p>':'')+'</div><div class="vd-body"><div class="fw-box" id="fp-box" style="max-width:460px"></div>'+
     flBar(fl)+'<div class="chips" style="margin-top:12px">'+flChips(fl)+'</div><div class="actions ib-row">'+ib('dl','id="fp-dl"','Download the image','main')+(entry?ib('edit','id="fp-edit"','Edit the flavour notes'):'')+'</div></div>';
   makeWheel($('fp-box'),{mode:'profile',sel:flMap(fl),center:'Profile',hint:'tap a family',label:'Flavour profile of '+title});
@@ -6856,7 +6966,14 @@ const EMO_P={
  '🫖':'M5 10h11v4.5a5.5 5.5 0 0 1-5.5 5.5h0A5.5 5.5 0 0 1 5 14.5z M16 11h1.5a2 2 0 0 1 0 4H16 M5 12.5H3 M8.5 10V8.5h4V10 M10.5 6v2.5',
  '🐦':'M4 15c3 0 5.5-2 6.5-5.2C11.6 6.6 14 5 16.5 5.5L21 7l-3 1.8c0 6.3-5 10.7-11.5 10 2-1 3-2.3 3-3.8',
  '📜':'M7 3h10.5A1.5 1.5 0 0 1 19 4.5V18a3 3 0 0 1-3 3H7 M7 3a2 2 0 0 0-2 2v2h4V5a2 2 0 0 0-2-2z M7 21a2 2 0 0 1-2-2V7 M11 8.5h5 M11 12.5h5',
- '📊':'M4 20.5h16 M6.5 20V13 M11 20V8 M15.5 20v-5 M20 20V5'
+ '📊':'M4 20.5h16 M6.5 20V13 M11 20V8 M15.5 20v-5 M20 20V5',
+ '🧳':'M5 8h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 5 8z M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8 M8 8v12 M16 8v12',
+ '🌉':'M2.5 18h19 M5 18V8 M19 18V8 M5 9.5c3 5 11 5 14 0 M9 12.7V18 M12 13.4V18 M15 12.7V18',
+ '🎛':'M6 4v16 M12 4v16 M18 4v16 M4 9h4 M10 15h4 M16 7h4',
+ '🔧':'M14.5 4.5a4.5 4.5 0 0 0-4.3 5.8L4 16.5 7.5 20l6.2-6.2a4.5 4.5 0 0 0 5.8-4.3l-2.7 2.7-3-3 2.7-2.7z',
+ '🤲':'M4 13l3.5 5.5h9L20 13 M4 13V8.5 M20 13V8.5 M7.5 12.5c1.5-1 3-1 4.5 0 1.5-1 3-1 4.5 0',
+ '📈':'M4 20.5h16 M4.5 16l5-5 3.5 3.5 6.5-7 M15.5 7.5h4v4',
+ '🌟':'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z M19 3v3 M17.5 4.5h3'
 };
 const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 const emoSVG=ch=>EMO_P[ch]?'<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>':ch;
@@ -6879,7 +6996,8 @@ const RB_SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+RB_G+'</svg>';
 const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+RB_SVG+'<span class="rbf" style="width:'+f+'%">'+RB_SVG+'</span></span>'}return '<span class="brate'+(cls?' '+cls:'')+'" aria-hidden="true">'+h+'</span>'};
 // A note with a button (Undo, Open) isn't covered by a plain one that comes while it's up (a trophy unlocked by the
 // same save took Open away): the plain one waits and shows once the other has gone.
-let toastT,toastQ=null;function toast(m){const t=$('toast');if(t.classList.contains('act')&&t.classList.contains('show')){toastQ=m;return}t.classList.remove('act');t.innerHTML=emoIc(esc(m));t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+// A trophy's message leads with a small gold medal, like the ones in the cabinet.
+let toastT,toastQ=null;function toast(m,kind){const t=$('toast');if(t.classList.contains('act')&&t.classList.contains('show')){toastQ=[m,kind];return}t.classList.remove('act');t.classList.toggle('tmed',kind==='tro');t.innerHTML=(kind==='tro'?'<i class="t-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></i>':'')+'<span>'+emoIc(esc(m))+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 // Good to know: a short sheet on what's easy to miss (Undo, backups, sharing, the widgets, offline use), shown once,
 // a few minutes into a later visit (never on the very first one, and never over an open sheet), and again from
 // Settings. TIPS_V goes up when there's something new to tell.
@@ -6892,7 +7010,7 @@ function tipsList(){const sync=typeof syncOn==='function'&&syncOn();return[
     :['phone','#9A7390','Works offline','Once opened, the app works without a connection. When a new version is ready, a Reload message appears.'],
   ['leaf','#6B8E4E','Freshness that fits the bag','Each coffee\u2019s freshness line follows its roast, where and how it was grown, how you brew it and when you opened the bag.']].filter(Boolean)}
 function openTips(){const d=$('vd');try{localStorage.setItem('bb-tips',String(TIPS_V))}catch(e){}
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#C9964A"></i>Good to know</span><h2 id="vd-title">A few things worth knowing</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Good to know</span><h2 id="vd-title">A few things worth knowing</h2></div>'+
     '<div class="vd-body"><div class="gk-tips">'+tipsList().map(([ic,c,t,x])=>'<div class="gk-tip">'+ico(ic,c)+'<span><b>'+esc(t)+'</b><small>'+esc(x)+'</small></span></div>').join('')+'</div>'+
     '<div class="actions"><button type="button" class="btn" id="tips-ok">Got it</button></div></div>';
   $('vd-x').onclick=()=>d.close();$('tips-ok').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
@@ -6911,8 +7029,8 @@ try{if(navigator.serviceWorker&&typeof BUILD_ID!=='undefined'){navigator.service
 // Share and Edit are the same round icon button everywhere (with its name for screen readers and on hover).
 function icoBtn(kind,attrs,label){return ib(kind==='edit'?'edit':'share',attrs,label)}
 // A toast with a button, kept up a little longer so there is time to tap it.
-function toastAct(m,label,fn){const t=$('toast');t.textContent='';t.classList.add('act');const sp=document.createElement('span');sp.textContent=m;const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=label;
-  const hide=()=>{t.classList.remove('show');if(toastQ){const q=toastQ;toastQ=null;setTimeout(()=>toast(q),300)}};
+function toastAct(m,label,fn){const t=$('toast');t.textContent='';t.classList.remove('tmed');t.classList.add('act');const sp=document.createElement('span');sp.textContent=m;const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=label;
+  const hide=()=>{t.classList.remove('show');if(toastQ){const q=toastQ;toastQ=null;setTimeout(()=>toast(...[].concat(q)),300)}};
   b.onclick=()=>{hide();fn()};t.append(sp,b);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(hide,6000)}
 // Deleting doesn't ask first; it offers Undo instead. What can't be taken back (photos removed from storage, a delete
 // sent to a shared log) waits until the chance to undo has passed, or the page is closed.
@@ -7244,7 +7362,7 @@ function compute(st){
   const G=GRINDERS[st.grinder],B=BREWERS[st.brewer],P=PROCESSES[st.process],Vp=vParams(st.variety);
   const step=stepsBetween(st.grinder,baseX(st.grinder,st.brewer),st.setting);
   const agit={low:-0.25,med:0,high:0.25}[st.agit], roastE={light:0,medium:0.25,dark:0.6}[st.roast];
-  const rec=st.rec!=null&&RECIPES[st.rec]&&sameFam(RECIPES[st.rec].b,st.brewer)?RECIPES[st.rec]:null;
+  const rec=st.rec!=null&&RECIPES[st.rec]&&(sameFam(RECIPES[st.rec].b,st.brewer)||swV60(RECIPES[st.rec].b,st.brewer))?RECIPES[st.rec]:null;
   // A smaller dose than the recipe's drains faster through a dripper, so the same grind extracts a little less.
   const dadj=0;
   const E=KG*(step-dadj)+(st.temp-B.temp.def)*KT+bloomE(st.bloom,B)+agit+(st.ratio-B.ratio.ref)*B.ratio.k+roastE+(rec?rBias(rec):0)+steepE(st,rec);
@@ -7357,7 +7475,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   const cnt=()=>{const old={};for(const k in dr){const v=o.get(k);old[k]=Array.isArray(v)?[...v]:v;o.set(k,dr[k])}const n=o.count();for(const k in old)o.set(k,old[k]);return n};
   const isOn=(x,v)=>x.multi?(v==='all'?!dr[x.key].length:dr[x.key].includes(v)):String(dr[x.key])===v;
   const anyOn=()=>secs.some(x=>x.multi&&dr[x.key].length);
-  const draw=()=>{$('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">✕</button></div>'+
+  const draw=()=>{$('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
     secs.map(x=>{const lab=esc(x.h||o.title),role=x.multi?'group':'radiogroup',r=x.multi?'checkbox':'radio';
       // Chips may come in groups (brewers by kind): each group under a small label of its own.
       const chip=([v,n])=>'<button type="button" role="'+r+'" class="chip rs-chip" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+isOn(x,String(v))+'">'+esc(n)+'</button>';
@@ -7365,7 +7483,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
       if(grouped){const gs=[];for(const q of x.opts){const g=q[3]||'';let G=gs.find(z=>z[0]===g);if(!G)gs.push(G=[g,[]]);G[1].push(q)}chipsH=gs.map(([g,l])=>'<div class="rs-grp">'+(g?'<span class="rs-sub">'+esc(g)+'</span>':'')+'<div class="rs-chips">'+l.map(chip).join('')+'</div></div>').join('')}
       return '<div class="rs-sec">'+(x.h?'<h4>'+esc(x.h)+'</h4>':'')+(x.chips
         ?(grouped?'<div class="rs-groups" role="'+role+'" aria-label="'+lab+'">'+chipsH+'</div>':'<div class="rs-chips" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(chip).join('')+'</div>')
-        :'<div class="sellist" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(([v,n,h])=>{const on=isOn(x,String(v));return '<button type="button" role="'+r+'" class="selopt'+(x.multi?' multi':'')+'" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+on+'"><span>'+esc(n)+(h?'<small>'+esc(h)+'</small>':'')+'</span><i aria-hidden="true">✓</i></button>'}).join('')+'</div>')+'</div>'}).join('')+
+        :'<div class="sellist" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(([v,n,h])=>{const on=isOn(x,String(v));return '<button type="button" role="'+r+'" class="selopt'+(x.multi?' multi':'')+'" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+on+'"><span>'+esc(n)+(h?'<small>'+esc(h)+'</small>':'')+'</span><i aria-hidden="true">'+TI+'</i></button>'}).join('')+'</div>')+'</div>'}).join('')+
     '<div class="rs-done">'+(secs.some(x=>x.multi)?ib('reset','id="rs-clear"'+(anyOn()?'':' disabled'),'Clear the choices'):'')+'<button type="button" class="btn" id="rs-done">Show '+nOf(cnt(),o.one,o.many)+'</button></div>'};
   draw();
   $('sel-in').onclick=e=>{if(e.target.closest('#sel-x')){d.close();return}
@@ -7381,7 +7499,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
 function askSheet(o){return new Promise(res=>{const d=$('selsheet'),I=o.input;let done=false;
   const pm=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(k<0?'M6 12h12':'M12 6v12M6 12h12')+'"/></svg>';
   const fin=v=>{if(done)return;done=true;res(v);if(d.open)d.close()};
-  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Cancel">✕</button></div>'+
+  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Cancel">'+XI+'</button></div>'+
     '<div class="ask">'+(o.text?'<p class="ask-t">'+esc(o.text)+'</p>':'')+
     (I?'<div class="ask-in"><button type="button" class="ask-b" data-d="-1" aria-label="Less">'+pm(-1)+'</button><label class="ask-f"><input id="ask-v" type="number" inputmode="decimal" min="'+(I.min??0)+'"'+(I.max!=null?' max="'+I.max+'"':'')+' step="any" value="'+esc(I.value==null?'':String(I.value))+'" aria-label="'+esc(I.label||o.title)+'">'+(I.unit?'<span>'+esc(I.unit)+'</span>':'')+'</label><button type="button" class="ask-b" data-d="1" aria-label="More">'+pm(1)+'</button></div>':'')+'</div>'+
     '<div class="rs-done">'+(o.solo?'':'<button type="button" class="btn ghost" id="ask-no">'+esc(o.cancel||'Cancel')+'</button>')+'<button type="button" class="btn'+(o.danger?' danger':'')+'" id="ask-ok">'+esc(o.ok||'OK')+'</button></div>';
@@ -7425,7 +7543,7 @@ function fitRanges(){const B=BREWERS[S.brewer];S.ratio=clamp(S.ratio,B.ratio.min
    Pick a recipe, your dose and the cup you're after: the brew plan tunes grind, water, ratio, bloom and agitation
    for the coffee in front of you, and the steps are rebuilt for your dose and target. Move any slider yourself and the
    dial-in keeps your setting (with a Re-tune button to go back to the tuned one). */
-const dialRec=()=>S.rec!=null&&RECIPES[S.rec]&&(sameFam(RECIPES[S.rec].b,S.brewer)||(RECIPES[S.rec].b==='swi'&&(S.brewer==='sw'||S.brewer==='swneo')))?RECIPES[S.rec]:null;
+const dialRec=()=>S.rec!=null&&RECIPES[S.rec]&&recFits(RECIPES[S.rec].b,S.brewer)?RECIPES[S.rec]:null;
 const dialCtx=()=>({brewer:S.brewer,grinder:S.grinder,tech:S.rec,process:S.process,variety:S.variety,roast:S.roast,age:S.age,goal:S.goal,amt:S.amt,dose:S.dose});
 const TUNED_KEYS=['grinder','setting','temp','ratio','bloom','agit'];
 const isTuned=()=>!!S.tuned&&TUNED_KEYS.every(k=>S.tuned[k]===S[k]);
@@ -7538,7 +7656,7 @@ function steepShift(steps,sec){const at=steepAt(steps),fmt=v=>Math.floor(v/60)+'
   return{steps:steps.map((s,i)=>{const v=tOf(s);return i>=at.i&&v!=null?s.replace(/^(\s*)\d+:\d\d/,'$1'+fmt(Math.max(0,v+d))):s}),
     note:'Steep '+fmt(own+d)+' (the recipe says '+fmt(own)+'): the steps after it move '+Math.abs(d)+' s '+(d>0?'later':'earlier')+'.'}}
 function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
-  const opts='<option value="">No recipe: dial in freely</option>'+tl.map(([x,i])=>'<option value="'+i+'">'+esc(x.name)+(x.b!==S.brewer&&sameFam(x.b,S.brewer)&&!TWIN[x.b]&&!TWIN[S.brewer]?' (for the '+BSHORT[x.b]+')':'')+(x.champ?' (champion)':'')+'</option>').join('');
+  const opts='<option value="">No recipe: dial in freely</option>'+tl.map(([x,i])=>'<option value="'+i+'">'+esc(x.name)+(x.b!==S.brewer&&sameFam(x.b,S.brewer)&&!TWIN[x.b]&&!TWIN[S.brewer]?' (for the '+BSHORT[x.b]+')':'')+(swV60(x.b,S.brewer)?' (V60 recipe, valve open)':'')+(x.champ?' (champion)':'')+'</option>').join('');
   if($('i-rec').dataset.k!==S.brewer+'|'+tl.length){$('i-rec').innerHTML=opts;$('i-rec').dataset.k=S.brewer+'|'+tl.length}
   $('i-rec').value=r?String(S.rec):'';$('v-rec').textContent=r?(r.by||''):tl.length+' for this brewer';
   $('d-recbox').hidden=!r;$('mr-play').hidden=!r;
@@ -7617,7 +7735,7 @@ const setTxt=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
 function renderDBean(){const el=$('d-bean');if(!el||!window.BEANS_OK)return;const b=S.bean,gb=b&&b.id&&beanById(b.id);
   if(b){setHTML(el,'<div class="dbean">'+(gb?beanPic(gb,'xs'):'<span class="bpic xs" style="--rc:'+regCol(b.origin)+'"><span class="bph">'+beanSVG+'</span></span>')+
       '<button type="button" class="dbean-tx" data-dbpick><b>'+esc(b.name)+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · ')||'Tap to change')+'</small></button>'+
-      '<button type="button" class="dbean-x" data-dbclear aria-label="Clear the beans">✕</button></div>'+(S.memFrom&&S.memFrom.id===b.id?'<p class="dbean-from">'+esc(startLine(S.memFrom))+'</p>':''))&&hydrateImgs(el)}
+      '<button type="button" class="dbean-x" data-dbclear aria-label="Clear the beans">'+XI+'</button></div>'+(S.memFrom&&S.memFrom.id===b.id?'<p class="dbean-from">'+esc(startLine(S.memFrom))+'</p>':''))&&hydrateImgs(el)}
   else setHTML(el,BEANS.length?'<button type="button" class="btn ghost dbean-pick" data-dbpick>'+beanSVG+'Pick from your bean gallery</button>':'<p class="hint" style="margin:0">Add coffees under Beans (or scan a bag) and they show here and on your shared brew cards.</p>')}
 // The four steps of the dial-in each fold to a line saying what's set. Which are open is remembered; at first, the
 // gear is folded (it's always set) and your coffee is folded once you've picked one from your gallery.
@@ -7768,7 +7886,11 @@ let LASTSURP=-1;
 const RFAM=b=>b==='swi'?'sw':BFAM(b);
 const BTAG={swi:'Immersion'};
 const BSHORT={v60:'V60',neo:'NEO',sw:'Switch',swneo:'NEO Switch'};
-function techList(b){const all=RECIPES.map((r,i)=>[r,i]);return all.filter(([r])=>r.b===b).concat(all.filter(([r])=>r.b!==b&&sameFam(r.b,b)),all.filter(([r])=>(b==='sw'||b==='swneo')&&r.b==='swi'))}
+// The Switch with its valve open is a V60: every V60 recipe brews on it as written, so they're on its list too (after its own).
+function SWB(b){return b==='sw'||b==='swneo'}
+function swV60(rb,b){return SWB(b)&&(rb==='v60'||rb==='neo')}
+function recFits(rb,b){return sameFam(rb,b)||(SWB(b)&&(rb==='swi'||rb==='v60'||rb==='neo'))}
+function techList(b){const all=RECIPES.map((r,i)=>[r,i]);return all.filter(([r])=>r.b===b).concat(all.filter(([r])=>r.b!==b&&sameFam(r.b,b)),all.filter(([r])=>SWB(b)&&r.b==='swi'),all.filter(([r])=>swV60(r.b,b)))}
 /* Target cup profiles. Each moves the predicted extraction (Dt), the ratio (in brewer steps), the agitation and, for
    Brighter, the water a degree cooler. Recipes that publish their own levers (Kasuya's 4:6) are rebuilt with them. */
 // Each target nudges extraction (Dt), ratio (steps on the brewer's scale), water temperature (dT, °C), bloom or steep
@@ -7809,7 +7931,7 @@ function planSteps(r,dose,water,goal){
 const GRIND_SWAY=Infinity;
 function plan(c){
   const tl=techList(c.brewer);if(!tl.find(([,i])=>i===c.tech))c.tech=tl[0][1];c.goal=goalOf(c.goal);c.amt=amtOf(c.amt);
-  const r=RECIPES[c.tech],bb=sameFam(r.b,c.brewer)?c.brewer:r.b,B=BREWERS[bb],P=PROCESSES[c.process],Vp=vParams(c.variety),Vv=vById(c.variety);
+  const r=RECIPES[c.tech],bb=sameFam(r.b,c.brewer)||swV60(r.b,c.brewer)?c.brewer:r.b,B=BREWERS[bb],P=PROCESSES[c.process],Vp=vParams(c.variety),Vv=vById(c.variety);
   let grinder=GRINDERS[c.grinder]?c.grinder:MYG[0];if(!canGrind(grinder,bb))grinder=capable(bb);
   const why=[];let temp=r.temp;
   if(c.roast==='medium'&&temp>93){temp=93;why.push('Medium roast: water capped at 93°C so roasty notes don\u2019t turn bitter.')}
@@ -8560,6 +8682,8 @@ function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_
 // A sheet header's pill or back button that doesn't fit beside its round buttons moves under them (see .hd-below).
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
 function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
+  // A coffee's page: its picture runs up under the header, by the header's height.
+  if(h.classList.contains('bd-full')){$('vd-in').style.setProperty('--hd-h',h.offsetHeight+'px');bdSolid()}
   if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below');
   // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
   // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
@@ -8568,6 +8692,11 @@ function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.q
   if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
     h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
+// Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
+// under it (read on scroll: one comparison, the class changes only at the crossing).
+function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(!h)return;const hero=document.querySelector('#vd-in .bd-hero.full');
+  const solid=!hero||$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110;if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
+$('vd').addEventListener('scroll',bdSolid,{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
@@ -8580,7 +8709,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
       // Drawn again as it is (after an edit) or while stepping back: no new step.
       if(!VD_RESTORING&&d.open&&!d.classList.contains('closing')&&VD_CUR&&k!==VD_KEY){VD_HIST.push({f:VD_CUR,k:VD_KEY,y:d.scrollTop,vb:VD_BACK});VD_BACK=null;vdTurn('fwd');try{history.pushState({dlg:1,vd:1},'',location.hash||'#dial')}catch(e){}}
       // A sheet's taps are its own: the page before it (a calendar's doors) must not keep catching them.
-      $('vd-in').onclick=null;
+      $('vd-in').onclick=null;delete d.dataset.bean;delete d.dataset.me;
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
@@ -8954,7 +9083,7 @@ function openComparePickNow(i){const d=$('vd'),r=RECIPES[i];let q='';
   const list=()=>RECIPES.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&(!q||(x.name+' '+(x.by||'')+' '+((BREWERS[x.b]||{}).name||'')).toLowerCase().includes(q))).sort((a,b)=>(b[0].b===r.b)-(a[0].b===r.b));
   const rows=()=>{const l=list(),same=l.filter(([x])=>x.b===r.b),rest=l.filter(([x])=>x.b!==r.b),row=([x,k])=>'<button type="button" class="rcp-row" data-rcp="'+k+'"><b>'+esc(x.name)+'</b><small>'+esc([(BREWERS[x.b]||{}).name,x.dose+' g : '+x.water+' g',x.temp?x.temp+'°C':''].filter(Boolean).join(' · '))+'</small></button>';
     return(same.length?'<h3 class="rcp-h">Same brewer</h3>'+same.map(row).join(''):'')+(rest.length?'<h3 class="rcp-h">Other brewers</h3>'+rest.map(row).join(''):'')+(!l.length?'<p class="hint">No recipe matches.</p>':'')};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><button type="button" class="vd-back" id="rcp-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rcp-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
     '<input type="search" id="rcp-q" class="rcp-q" placeholder="Search recipes" aria-label="Search recipes" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="rcp-list">'+rows()+'</div></div>';
   $('rcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('rcp-list').innerHTML=rows()};
   $('rcp-list').onclick=e=>{const b=e.target.closest('[data-rcp]');if(b)openCompare(i,+b.dataset.rcp)};
@@ -8965,7 +9094,7 @@ function openCompareNow(i,j){const d=$('vd'),a=RECIPES[i],b=RECIPES[j],A=recipeF
   const rows=[['Brewer',A.brewer,B.brewer],['Coffee',A.dose+' g',B.dose+' g'],['Water',A.water+' g',B.water+' g'],['Ratio','1:'+A.ratio.toFixed(1),'1:'+B.ratio.toFixed(1)],
     ['Water temp',A.temp?A.temp+'°C'+(A.temp2?' → '+A.temp2+'°C':''):'–',B.temp?B.temp+'°C'+(B.temp2?' → '+B.temp2+'°C':''):'–'],
     ...(A.grind||B.grind?[['Grind'+(A.gname?' · '+A.gname:''),A.grind||'–',B.grind||'–']]:[]),['Pours',A.pours?String(A.pours):'–',B.pours?String(B.pours):'–'],['Total time',rcTime(A.time),rcTime(B.time)]];
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><button type="button" class="vd-back" id="rc-back">‹ '+esc(a.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(a.name)+' <span>vs</span> '+esc(b.name)+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rc-back">‹ '+esc(a.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(a.name)+' <span>vs</span> '+esc(b.name)+'</h2></div>'+
     '<div class="vd-body">'+(sum.length?'<div class="rc-sum"><b>'+esc(b.name)+' uses</b><ul>'+sum.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="rc-sum"><b>The numbers are the same.</b><ul><li>They differ only in how the water goes in: see the steps.</li></ul></div>')+
       '<table class="rc-tab"><thead><tr><th scope="col"><span class="sr">Detail</span></th><th scope="col"><button type="button" class="rc-open" data-rco="'+i+'">'+esc(a.name)+'</button></th><th scope="col"><button type="button" class="rc-open" data-rco="'+j+'">'+esc(b.name)+'</button></th></tr></thead><tbody>'+
       rows.map(([k,x,y])=>'<tr'+(x!==y?' class="diff"':'')+'><th scope="row">'+esc(k)+'</th><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>').join('')+'</tbody></table>'+
@@ -8977,7 +9106,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   // Share and Edit sit in the sheet's header with Save, as on a coffee's page.
   const tools='<span class="vd-tools">'+favBtn(r)+'<button type="button" class="vd-tool" data-rshare="'+i+'" aria-label="Share this recipe" title="Share">'+lIc('share')+'</button>'+
     (r.custom?'<button type="button" class="vd-tool" data-redit="'+esc(r.id)+'" aria-label="Edit this recipe" title="Edit">'+lIc('edit')+'</button>':'')+'</span>';
-  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">\u2715</button>'+tools+'<span class="pill'+(r.champ?' pill-champ':'')+'">'+(r.champ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>':'<i style="background:var(--cherry)"></i>')+(r.custom?(shared?'Shared recipe':'Your recipe'):r.champ?esc(champTag(r)):'Recipe')+'</span><h2 id="vd-title">'+esc(rTitle(r))+'</h2>'+
+  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+tools+'<span class="pill'+(r.champ?' pill-champ':'')+'">'+(r.champ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>':'<i style="background:var(--cherry)"></i>')+(r.custom?(shared?'Shared recipe':'Your recipe'):r.champ?esc(champTag(r)):'Recipe')+'</span><h2 id="vd-title">'+esc(rTitle(r))+'</h2>'+
      '<p class="hint vd-by">'+[shared?'From '+r.author:champNamed(r)?(r.by||'').replace(/^[^,]*,\s*/,'').replace(/^./,c=>c.toUpperCase()):r.by,B&&B.name].filter(Boolean).map(x=>'<span class="vd-by-p">'+esc(x)+'</span>').join('<span aria-hidden="true"> · </span>')+'</p></div>'+
    '<div class="vd-body"><div class="rscale" role="group" aria-label="Scale this recipe">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><b id="rs-d"></b><small id="rs-w"></small></span>'+ib('plus','data-rsd="1"','More coffee','sm')+
      '<button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+lIc('ice')+'</button></div><div id="rs-body"></div>'+'</div>';
@@ -9001,7 +9130,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
     const og=e.target.closest('[data-rorig]');if(og){openCompare(i,+og.dataset.rorig);return}
     const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;const sh=e.target.closest('[data-rshare]');if(!sh)d.close();recipeAct(e)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
-function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
+function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer)&&!swV60(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
   showTab('dial');tune('Tuned '+r.name+' for your coffee')}
 const planRecipe=loadRecipe;
 
@@ -9032,7 +9161,7 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
   // A stepper tile: the number is still typed, the buttons nudge it.
   const tile=(id,lab,unit,v,step)=>'<div class="re-tile"><label for="'+id+'">'+lab+'</label><div class="re-num"><input id="'+id+'" type="number" inputmode="decimal" value="'+v+'"><span>'+unit+'</span></div><div class="re-pms"><button type="button" class="re-pm" data-pm="'+id+'" data-d="-'+step+'" aria-label="Less '+lab.toLowerCase()+'">−</button><button type="button" class="re-pm" data-pm="'+id+'" data-d="'+step+'" aria-label="More '+lab.toLowerCase()+'">+</button></div></div>';
   const card=(n,t,body,hint)=>'<div class="re-card"><h3 class="re-h"><i>'+n+'</i>'+t+(hint?'<small>'+hint+'</small>':'')+'</h3>'+body+'</div>';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>'+(isNew?'New recipe':'Edit recipe')+'</span><h2 id="vd-title">'+(isNew?'Create a recipe':esc(r.name))+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>'+(isNew?'New recipe':'Edit recipe')+'</span><h2 id="vd-title">'+(isNew?'Create a recipe':esc(r.name))+'</h2></div>'+
    '<div class="vd-body recform re2">'+
    card(1,'The basics','<div class="field"><label for="re-name">Name</label><input id="re-name" maxlength="60" value="'+esc(r.name)+'"></div>'+
      '<div class="field"><label for="re-b">Brewer</label><select id="re-b">'+brewerOptions(Object.keys(BREWERS).filter(LISTED))+'</select></div>'+
@@ -9181,7 +9310,7 @@ function openRoute(h){let m;try{h=decodeURIComponent(h)}catch(e){}
   return false}
 function importRecipe(code){let r;try{r=sanRec(b64u.dec(code))}catch(e){r=null}if(!r){toast('That recipe link looks broken');return}
   r.id='r'+Date.now().toString(36);r.ts=Date.now();const B=BREWERS[r.b];
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Shared recipe</span><h2 id="vd-title">'+esc(r.name)+'</h2>'+(r.author?'<p class="hint vd-by">From '+esc(r.author)+'</p>':'')+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Shared recipe</span><h2 id="vd-title">'+esc(r.name)+'</h2>'+(r.author?'<p class="hint vd-by">From '+esc(r.author)+'</p>':'')+
    '<div class="meta"><span>'+esc(B.name)+'</span><span>'+r.dose+'g : '+r.water+'g</span>'+(r.temp?'<span>'+r.temp+'°C</span>':'')+'</div></div><div class="vd-body">'+(r.why?'<p>'+esc(r.why)+'</p>':'')+stepList(r.steps)+tipBox(r.tip)+
    '<div class="meta">'+MYG.map(g=>{const v=settingFor(g,r.b,r.off);return '<span>'+esc(v!=null?gLabel(g,v):gname(g)+': n/a')+'</span>'}).join('')+'</div>'+
    '<div class="actions ib-row">'+ib('plus','id="imp-add"','Add to my recipes','main')+ib('x','id="imp-no"','Not now')+'</div></div>';
@@ -9340,7 +9469,7 @@ function setMyBrewer(b,on){MYB=on?[...new Set([...MYB,b])]:MYB.filter(x=>x!==b);
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openGearPicker(tab,after){if(fromTap(()=>openGearPickerNow(tab,after)))return;openGearPickerNow(tab,after)}
 function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grinders';const d=$('vd');
-  const row=(k,on,title,sub,ic)=>'<button type="button" data-gp="'+k+'" aria-pressed="'+on+'">'+(ic||'')+'<span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><i class="tick" aria-hidden="true">'+(on?'✓':'')+'</i></button>';
+  const row=(k,on,title,sub,ic)=>'<button type="button" data-gp="'+k+'" aria-pressed="'+on+'">'+(ic||'')+'<span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><i class="tick" aria-hidden="true">'+(on?TI:'')+'</i></button>';
   const grow=g=>{const G=GRINDERS[g];return row(g,MYG.includes(g),G.full,(G.brand||gtype(g))+(G.espresso?' · espresso capable':''),gicon(gkind(g)))};
   const brow=b=>row(b,MYB.includes(b),BREWERS[b].name,BREWERS[b].type);
   const m=s=>!q||s.toLowerCase().includes(q);
@@ -9351,14 +9480,14 @@ function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grin
     else{const ks=Object.keys(BREWERS).filter(b=>LISTED(b)&&m(BREWERS[b].name+' '+BREWERS[b].type)),types=[...new Set(ks.map(b=>BREWERS[b].type))];
       h=(MYB.filter(b=>ks.includes(b)).length?'<h4>Your brewers</h4>'+MYB.filter(b=>ks.includes(b)).map(brow).join(''):'')+types.map(ty=>{const r=ks.filter(b=>BREWERS[b].type===ty&&!MYB.includes(b));return r.length?'<h4>'+esc(ty)+'</h4>'+r.map(brow).join(''):''}).join('')}
     return h||'<p class="hint">Nothing matches.</p>'};
-  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
+  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
      '<p class="hint" style="margin:0">Tick what you own. Recipes, settings and championship recipes adapt to it.</p><div class="seg" id="gp-tab" style="margin-top:12px"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
      '<div class="actions"><button type="button" class="btn" id="gp-done">Done</button></div></div>';
     seg('gp-tab',[['grinders','Grinders ('+MYG.length+')'],['brewers','Brewers ('+MYB.length+')']],()=>T,v=>{T=v;q='';draw()});
     $('gp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('gp-list').innerHTML=list()};
     $('gp-list').onclick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;const k=b.dataset.gp;let on;
       if(T==='grinders'){on=!MYG.includes(k);if(!on&&MYG.length<=1){toast('Keep at least one grinder');return}setMine(k,on,true)}else{on=!MYB.includes(k);setMyBrewer(k,on)}
-      b.setAttribute('aria-pressed',on);b.querySelector('.tick').textContent=on?'✓':'';
+      b.setAttribute('aria-pressed',on);b.querySelector('.tick').innerHTML=on?TI:'';
       const tb=document.querySelector('#gp-tab button[data-v="'+T+'"]');if(tb)tb.textContent=T==='grinders'?'Grinders ('+MYG.length+')':'Brewers ('+MYB.length+')'};
     $('gp-done').onclick=$('vd-x').onclick=()=>d.close()};
   draw();
@@ -9435,19 +9564,44 @@ $('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(!m)return;const g=m
 function vbtn(id){const v=VBY[id];if(!v)return'';return'<button type="button" class="vbtn" data-v="'+id+'"><i style="background:'+FAM[v.fam].color+'"></i>'+esc(v.name)+'</button>'}
 function openVariety(id){
   const v=VBY[id];if(!v)return;const f=FAM[v.fam];
-  const grown=v.grown||Object.keys(ALLO()).filter(k=>(ALLO()[k].vars||[]).includes(id));
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">\u2715</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
-   '<span class="pill"><i style="background:'+f.color+'"></i>'+f.name+'</span><h2 id="vd-title">'+esc(v.name)+'</h2>'+
-   '<div class="meta">'+(v.origin?'<span>'+esc(v.origin)+'</span>':'')+(v.year?'<span title="'+esc(v.year)+'">'+esc(v.year)+'</span>':'')+'</div></div>'+
-   '<div class="vd-body">'+(v.parents?'<p class="hint" style="margin-top:0"><b>Parentage:</b> '+esc(v.parents)+'</p>':'')+
-   '<p>'+esc(v.story)+'</p><h3>In the cup</h3><p>'+esc(v.cup)+'</p><div class="chips">'+v.notes.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+
-   '<h3>Brewing it</h3>'+dirTag(v.dir)+'<p>'+esc(v.brew)+'</p>'+
-   (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3>'+v.subs.map(s=>'<details class="sub"><summary>'+esc(s.name)+'</summary><p>'+esc(s.story)+'</p><p><b>Cup:</b> '+esc(s.cup)+'</p>'+pbtn('cup','data-use="'+v.id+':'+s.k+'"','Brew this in the dial-in')+'</details>').join(''):'')+
-   (grown.length?'<h3>Where it grows</h3><div class="chips">'+grown.filter(k=>ALLO()[k]).map(k=>'<button class="chip" data-o="'+k+'">'+(ALLO()[k].flag||'')+' '+esc(originName(k))+'</button>').join('')+'</div>':'')+
-   (v.id!=='arabica'?'<div class="actions ib-row sheet-acts">'+pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+'</div>';
+  const grown=(v.grown||Object.keys(ALLO()).filter(k=>(ALLO()[k].vars||[]).includes(id))).filter(k=>ALLO()[k]);
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
+   '<span class="pill"><i style="background:'+f.color+'"></i>'+f.name+'</span><h2 id="vd-title">'+esc(v.name)+'</h2></div>'+
+   '<div class="vd-body vx" style="--vc:'+(typeof ssnKey==='function'&&ssnKey()?'var(--cherry)':f.color)+'">'+vxHTML(v,f,grown)+'</div>';
+  if(typeof seasonFX==='function')try{seasonFX(document.querySelector('#vd-in .vx-hero'))}catch(e){}
   const d=$('vd');showDlg(d);d.scrollTop=0;
   $('vd-x').onclick=()=>d.close();
 }
+// A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
+// rest a tap away), the cup (its notes as coloured chips and a profile you can read at a glance), brewing it (the grind
+// and the heat as tiles, the tip under them, and the button to brew it), its types and where it grows.
+const VX_P=[['acid','Bright',-2,1.6],['sweet','Sweet',-0.5,1.2],['body','Body',-0.6,1.5],['clarity','Clean',-0.6,1]];
+function vxHeat(t){const m=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(t||'');return m?(m[2]?m[1]+'–'+m[2]:m[1])+'°C':''}
+function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typeof tnColor==='function'?tnColor(n)||f.color:f.color)+'"></i>';
+  const facts=[v.origin?[svgI(ICO.globe),'From',esc(v.origin),'#4F8A74']:null,v.year?[svgI(ICO.hourglass),'Since',esc(v.year.replace(/^Collected\s+/i,'')),'#8A5A3B']:null,
+    v.parents?[svgI(ICO.leaf),'Parentage',esc(v.parents),f.color]:null].filter(Boolean);
+  const parts=sentenceParts(String(v.story||'').replace(/\s+/g,' ').trim()),lede=[];for(const x of parts){if(lede.length&&(lede.join(' ')+' '+x).length>170)break;lede.push(x)}
+  const rest=parts.slice(lede.length).join(' ');
+  const p=vParams(v.id),bars=VX_P.map(([k,n,lo,hi])=>{const x=Math.max(0,Math.min(1,((p[k]||0)-lo)/(hi-lo))),lv=Math.max(1,Math.round(x*5));
+    return '<span class="vx-bar"><small>'+n+'</small><span class="vx-pips" role="img" aria-label="'+n+': '+lv+' of 5">'+[1,2,3,4,5].map(i=>'<i'+(i<=lv?' class="on"':'')+'></i>').join('')+'</span></span>'}).join('');
+  const heat=vxHeat(v.brew),tip=String(v.brew||'').replace(/^[^.]*\d{2}(?:\s*(?:to|-|–)\s*\d{2})?\s*°C[^.]*\.\s*/,'').trim()||v.brew;
+  const dirN=v.dir==='finer'?'Finer':v.dir==='coarser'?'Coarser':'As usual';
+  // The top: a card in the family's colour with where it's from, when and its parents, the flags of where it grows, and
+  // (with the Seasons look) the season's scene drifting through it.
+  const flags=grown.slice(0,6).map(k=>ALLO()[k].flag||'').filter(Boolean).join('');
+  const hero='<div class="vx-hero"><svg class="vx-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 12c22 0 38 22 38 48s-16 48-38 48-38-22-38-48 16-48 38-48z"/><path d="M64 16c-12 14-2 28-8 44s8 32-4 44" fill="none" stroke-width="5" stroke-linecap="round"/></svg>'+
+    (facts.length?'<div class="vx-hf">'+facts.map(([ic,k,val])=>'<div class="vx-hr"><small>'+k+'</small><b>'+val+'</b></div>').join('')+'</div>':'')+
+    (flags?'<div class="vx-flags" aria-label="Grown in '+grown.length+' '+(grown.length===1?'country':'countries')+'"><span>'+flags+'</span>'+(grown.length>6?'<small>+'+(grown.length-6)+'</small>':'')+'</div>':'')+'</div>';
+  const typeFlag=n=>{const k=Object.keys(ALLO()).find(o=>n.includes(originName(o).split(' (')[0]));return k&&ALLO()[k].flag?'<span class="vx-tf" aria-hidden="true">'+ALLO()[k].flag+'</span>':'<span class="vx-tf vx-tf0" aria-hidden="true">🌍</span>'};
+  return hero+
+    (lede.length?'<div class="vx-story"><p>'+esc(lede.join(' '))+'</p>'+(rest?'<p class="vx-rest" hidden>'+esc(rest)+'</p><button type="button" class="vx-more" data-vxmore aria-expanded="false">Read the whole story</button>':'')+'</div>':'')+
+    '<h3>In the cup</h3><div class="vx-card vx-cup">'+(v.notes&&v.notes.length?'<div class="chips">'+v.notes.map(n=>'<span class="chip">'+dot(n)+esc(n)+'</span>').join('')+'</div>':'')+
+      '<div class="vx-bars">'+bars+'</div>'+(v.cup?'<p class="vx-note">'+esc(v.cup)+'</p>':'')+'</div>'+
+    (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+glanceHTML([['Grind',dirN,v.dir==='finer'||v.dir==='coarser'],['Heat',heat]])+(tip?'<p class="vx-note">'+esc(tip)+'</p>':'')+
+      pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+
+    (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vx-types">'+v.subs.map(s=>'<details class="vx-type">'+'<summary>'+typeFlag(s.name)+'<span class="vx-tt"><b>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</b><small>'+esc(sentences(s.cup,70))+'</small></span></summary>'+
+      '<p>'+esc(s.story)+'</p><p class="vx-note"><b>Cup</b> '+esc(s.cup)+'</p>'+pbtn('cup','data-use="'+v.id+':'+s.k+'"','Brew this type')+'</details>').join('')+'</div>':'')+
+    (grown.length?'<h3>Where it grows</h3><div class="chips">'+grown.map(k=>'<button class="chip" data-o="'+k+'">'+(ALLO()[k].flag||'')+' '+esc(originName(k))+'</button>').join('')+'</div>':'')}
 // A sheet's pinned action bar steps aside while you scroll down to read, so it never sits over what you're reading,
 // and comes back as soon as you scroll up, go back near the top or reach the end (where it rests below everything).
 // Like the tab bar: it counts the distance scrolled one way (so a small wobble does nothing) and reads once a frame.
@@ -9457,6 +9611,7 @@ function openVariety(id){
   if(t<60||end||acc<-14){if(off)a.classList.remove('sa-off')}else if(acc>28&&!off)a.classList.add('sa-off')})},{passive:true});
   d.addEventListener('close',()=>{y=0;acc=0})}
 $('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
+  const vm=e.target.closest('[data-vxmore]');if(vm){const r=vm.previousElementSibling;if(r)r.hidden=false;vm.remove();return}
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){d.close();openShare(varietyDoc(vs.dataset.vshare));return}
   const o=e.target.closest('[data-o]');if(o){d.close();showTab('map');selectOrigin(o.dataset.o,true)}});
@@ -9922,9 +10077,11 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
     (bean?'<span class="lb-pic">'+beanPic(bean,'xs')+'</span>':'<span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3"/></svg></span>')+
     '<span class="lb-tx"><small>Your last brew · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
     (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button>'+
-    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button></div>');
+    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button>'+
+    // Brew it again in one tap: the timer opens at these settings, with what the last taste asked for changed.
+    (againPlan(l)?ib('again','id="lb-again"','Brew it again','main'):'')+'</div>');
   if(fresh&&bean&&typeof hydrateImgs==='function')hydrateImgs(el);
-  $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l))}
+  $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}
 /* ---------- The list of brews: search, filters, sort, and each brew as a card ---------- */
 let LF=Object.assign({q:'',who:[],min:0,sort:'new'},VW_KEEP?load('bb-logfilter',{}):{});LF.q='';if(!Array.isArray(LF.who))LF.who=LF.who&&LF.who!=='all'?[LF.who]:[];
 // The log's other filters: coffee, origin, region, brewer, recipe, how it tasted (any picked), and a period.
@@ -9988,7 +10145,7 @@ function openBrewPickNow(i){const d=$('vd'),a=LOG[i];if(!a)return;let q='';const
   const rows=()=>{const ks=LOG.map((l,k)=>k).filter(k=>k!==i&&(!q||(lCoffee(LOG[k])+' '+brewFacts(LOG[k]).rec+' '+fmtDate(LOG[k])).toLowerCase().includes(q)));
     const same=ks.filter(k=>lCoffee(LOG[k]).toLowerCase()===co),rest=ks.filter(k=>lCoffee(LOG[k]).toLowerCase()!==co).slice(0,q?200:40);
     return(same.length?'<h3 class="rcp-h">Same coffee</h3>'+same.map(k=>row(k,true)).join(''):'')+(rest.length?'<h3 class="rcp-h">Other brews</h3>'+rest.map(k=>row(k,false)).join(''):'')+(!ks.length?'<p class="hint">No brew matches.</p>':'')};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
     '<input type="search" id="bcp-q" class="rcp-q" placeholder="Search your brews" aria-label="Search your brews" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBrewCompare(i,+b.dataset.bcp)};
@@ -10007,7 +10164,7 @@ function openBrewCompare(i,j){const d=$('vd'),a=LOG[i],b=LOG[j];if(!a||!b)return
     (f.stars?'<span class="le-stars">'+beanRate(f.stars)+'</span>':'<span class="le-stars none">Not rated</span>')+'</div>';
   const fl=(f,k)=>'<div class="bc-side"><span class="bc-mark sm '+k+'">'+k.toUpperCase()+'</span>'+(f.length?'<span class="bc-chips">'+f.map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>':'<span class="bc-none">None noted</span>')+'</div>';
   const note=(l,k)=>'<div class="bc-side"><span class="bc-mark sm '+k+'">'+k.toUpperCase()+'</span>'+(l.notes?'<p>'+esc(l.notes)+'</p>':'<span class="bc-none">No notes</span>')+'</div>';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><button type="button" class="vd-back" id="bc-back">‹ Pick another</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Two brews</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">‹ Pick another</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Two brews</h2></div>'+
     '<div class="vd-body bc">'+
       '<div class="bc-pair">'+card(a,A,'a')+'<span class="bc-vs" aria-hidden="true">vs</span>'+card(b,B,'b')+'</div>'+
       '<h3 class="bc-h">'+(diff.length?'What changed':'Nothing changed')+'</h3>'+
@@ -10206,12 +10363,14 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
 function againPlan(l){const s=l&&window.CARD_OK?okSnap(l.snap):null;if(!s)return null;const r=snapRecipe(s);if(!r)return null;const idx=RECIPES.indexOf(r),b=s.b||r.b;
   const rb=l.snap.bean,beanId=s.bean&&s.bean.id||l.beanId||(rb&&typeof rb.id==='string'?rb.id:''),dn=dialNextFor(beanId,b),sg=s.g&&canGrind(s.g,b)&&s.c!=null;
   // The grinder and setting it was brewed at; an older entry without one gets your grinder's setting for the recipe.
-  const g=sg?s.g:MYG.find(x=>canGrind(x,b))||null;let set=sg?s.c:g?settingFor(g,b,(r.off||0)+doseOff(r,s.dose)):null,temp=s.t||r.temp,why='';
+  const g=sg?s.g:MYG.find(x=>canGrind(x,b))||null;let set=sg?s.c:g?settingFor(g,b,(r.off||0)+doseOff(r,s.dose)):null,temp=s.t||r.temp,why='',ra=0;
   if(dn&&dn.taste!=='good'){const parts=[];
     if(g&&dn.g===g&&dn.set!=null&&dn.set!==set){set=dn.set;parts.push(gLabel(g,set))}
     if(dn.temp&&dn.temp!==temp){temp=dn.temp;parts.push(temp+'°C')}
+    // A ratio change the last cup asked for: the same coffee, the water moved to it.
+    if(dn.ra&&s.dose&&s.ra&&Math.abs(dn.ra-s.ra)>=0.2){ra=dn.ra;parts.push('1:'+rr1(ra))}
     if(parts.length)why='With your dial-in change: '+parts.join(' and ')}
-  const dose=s.dose||r.dose,water=s.water||r.water,steps=s.steps.length&&s.steps.length<14?s.steps:scaleSteps(r,dose,water);
+  const dose=s.dose||r.dose,water=ra?Math.round(dose*ra):s.water||r.water,steps=!ra&&s.steps.length&&s.steps.length<14?s.steps:scaleSteps(r,dose,water);
   return{idx,why,p:{r:{dose},water,steps,grinder:g||undefined,set:g?{[g]:set}:{},temp,brewer:b,bean:beanId}}}
 function brewAgain(l){const a=againPlan(l);if(!a)return;openTimer(a.idx,a.p);if(a.why)setTimeout(()=>toast(a.why),350)}
 $('l-list').onclick=e=>{
@@ -10794,7 +10953,7 @@ async function openCamera(){
   const d=$('vd');
   d.querySelector('#vd-in').innerHTML='<div class="cam"><div class="cam-view"><video id="cam-v" playsinline muted autoplay></video><div class="cam-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'+
     '<p class="cam-tip">Fill the frame with the label, hold steady</p><p class="cam-msg" id="cam-msg">Starting the camera…</p></div>'+
-    '<div class="cam-bar"><button type="button" class="cam-side" id="cam-x" aria-label="Close camera">✕</button><button type="button" class="cam-shutter" id="cam-shot" aria-label="Take photo" disabled></button><button type="button" class="cam-side" id="cam-lib" aria-label="Choose from photos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.5"/></svg></button></div></div>';
+    '<div class="cam-bar"><button type="button" class="cam-side" id="cam-x" aria-label="Close camera">'+XI+'</button><button type="button" class="cam-shutter" id="cam-shot" aria-label="Take photo" disabled></button><button type="button" class="cam-side" id="cam-lib" aria-label="Choose from photos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1.5"/></svg></button></div></div>';
   d.classList.add('camdlg');showDlg(d)
   const stop=()=>{if(CAM){CAM.getTracks().forEach(t=>t.stop());CAM=null}d.classList.remove('camdlg')};d.addEventListener('close',stop,{once:true});
   $('cam-x').onclick=()=>d.close();$('cam-lib').onclick=()=>{d.close();$('scan-file').click()};
@@ -11132,7 +11291,7 @@ function openShareNow(doc){SHDOC=doc;
   if(doc.card===brewCard&&PRE_CARD&&!doc._cards){try{if(PRE_CARD.key===dialKey(doc))doc._cards=PRE_CARD.cards}catch(e){}}
   // The image follows the app's light or dark look by default (it can still be switched here, for this share).
   CARD_STYLE.mode=curTheme()==='dark'?'dark':'light';loadPDF().catch(()=>{});const pdfOK=true;
-  $('sh-in').innerHTML='<div class="sheet"><div class="grab"></div><button class="vd-close" id="sh-x" aria-label="Close">\u2715</button><h2 id="sh-title" style="margin:0 40px 2px 0">Share</h2><p class="hint" style="margin:0">'+esc(doc.title)+'</p>'+
+  $('sh-in').innerHTML='<div class="sheet"><div class="grab"></div><button class="vd-close" id="sh-x" aria-label="Close">'+XI+'</button><h2 id="sh-title" style="margin:0 40px 2px 0">Share</h2><p class="hint" style="margin:0">'+esc(doc.title)+'</p>'+
    // A brew can also go out as a designed image card: shown first, with a preview drawn as the sheet opens.
    (doc.card?'<div class="shcard"><button type="button" class="shcard-pv" data-sh="img" aria-label="Share the '+esc((doc.cardTitle||'Brew card').toLowerCase())+' image"><span class="shcard-ph">Drawing your '+esc((doc.cardTitle||'Brew card').toLowerCase())+'…</span></button>'+
      '<div class="shcard-tx"><b>'+esc(doc.cardTitle||'Brew card')+'</b><small>'+esc(doc.cardSub||'One image with everything: recipe, numbers, grind dial, the predicted cup and every pour.')+'</small>'+
@@ -11347,7 +11506,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
     :sub?'<p><b>Brew it on your '+esc(brewName(BREWERS[nb].name))+'</b> instead of their '+esc(theirs)+'. '+esc(adaptNote(b,nb,shift))+'</p>'
     :'<p><b>You have the right brewer</b>: brew it on your '+esc(brewName(BREWERS[b].name))+(chDev(ch)&&!BREWERS[b].name.includes(chDev(ch))&&chDev(ch)!=='Espresso machine'?' (they used '+art(chDev(ch))+' '+esc(chDev(ch))+')':'')+'.</p>';
   const R2=U&&BREWERS[useB].model;
-  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+C.color+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+(R?favBtn(R):'')+'<span class="pill"><i style="background:'+C.color+'"></i>'+esc(C.name)+' '+ch.y+'</span>'+
+  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+C.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(R?favBtn(R):'')+'<span class="pill"><i style="background:'+C.color+'"></i>'+esc(C.name)+' '+ch.y+'</span>'+
    '<h2 id="vd-title">'+(FLAGS[ch.from]||'')+' '+esc(ch.who)+'</h2><div class="meta"><span>'+esc(ch.from)+'</span><span>'+esc(ch.city)+'</span></div></div><div class="vd-body">'+
    (ch.coffee?'<p><b>The coffee.</b> '+esc(ch.coffee)+'</p>':'')+
    '<h3>Gear they used</h3>'+(gear.length?'<ul class="chgear">'+gear.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="hint" style="margin-top:0">Not published.</p>')+
@@ -11449,7 +11608,7 @@ function toggleBranch(btn){const i=+btn.dataset.fb,box=btn.parentElement,cur=box
   el.innerHTML='<div class="fbx-h"><b>The '+esc(b.t.toLowerCase())+' path</b></div>'+ptreeHTML(b.tree,0);
   btn.after(el);btn.setAttribute('aria-expanded','true');const r=el.getBoundingClientRect();if(r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}
 function flowSheet(c,pill,title,sub,body){const d=$('vd');
-  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:'+c+'"></i>'+esc(pill)+'</span><h2 id="vd-title">'+esc(title)+'</h2>'+(sub?'<p class="hint" style="margin:0">'+esc(sub)+'</p>':'')+'</div><div class="vd-body flowd">'+body+'</div>';
+  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+c+'"></i>'+esc(pill)+'</span><h2 id="vd-title">'+esc(title)+'</h2>'+(sub?'<p class="hint" style="margin:0">'+esc(sub)+'</p>':'')+'</div><div class="vd-body flowd">'+body+'</div>';
   d.querySelector('.vd-body').onclick=e=>{if(goLink(e)||togglePnode(e))return;const n=e.target.closest('[data-fnav]');if(n)openFlowStep(n.dataset.fnav);const b=e.target.closest('[data-fb]');if(b)openFlowBranch(+b.dataset.fb)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
@@ -11879,7 +12038,7 @@ function gsResults(q){const f=fold(q.trim());if(f.length<2)return[];const rank=(
   take('Coffee words',GLOSSARY.map(g=>({n:g[0],s:String(g[2]||'').slice(0,80),m:g[2],ic:'text',tab:1,go:()=>openWord(g[0])})));return groups}
 function openSearch(){if(fromTap(()=>openSearchNow()))return;openSearchNow()}
 function openSearchNow(){const d=$('vd');delete d.dataset.bean;let G=[];
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Search</span><h2 id="vd-title">Search everything</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Search</span><h2 id="vd-title">Search everything</h2>'+
     '<input type="search" id="gs-q" class="rcp-q gx-q" placeholder="Coffees, recipes, origins, words…" aria-label="Search everything" autocomplete="off"></div><div class="vd-body"><div id="gs-res" role="list"></div></div>';
   const ICS={bag:LI.bag,cup:LI.cup,store:LI.store,log:LI.log,leaf:'M5 19c0-8 5-14 14-14 0 9-6 14-14 14z M5 19l7-7',flask:'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3',text:'M5 6h14 M12 6v13 M9 19h6'};
   const hi=(t,q)=>{const f=fold(q.trim()),i=fold(t).indexOf(f);return i<0||!f?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+f.length))+'</mark>'+esc(t.slice(i+f.length))};
@@ -11900,6 +12059,10 @@ $('ab-back').onclick=()=>history.back();
 // sends the drag (MainActivity: bbBackStart, bbBackMove, bbBackCancel); back itself is bbBack below.
 let BK=null;
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
+  // Back inside a sheet (a door's coffee back to its calendar, a roastery back to its coffee) goes back a page in the
+  // same sheet, not out of it: no shrinking preview of the whole sheet (it showed a faded copy of the page and, let go,
+  // left the page jumping as the preview cleared).
+  if(d&&d.id==='vd'&&(VD_HIST.length||VD_BACK))return null;
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
   const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
   // Back closes the open stack in the Brew log, not the page: no page preview.
@@ -11983,6 +12146,20 @@ function factFor(day){const k=FACT_KINDS[((day%7)+7)%7],round=Math.floor(day/7),
   if(k==='tech'){const t=TECH[pick(TECH.length)];return{k,tag:'Technique',title:t[1],text:trim(t[2]+' '+t[3],230),go:{tab:'tech'}}}
   if(k==='history'){const t=TIMELINE[pick(TIMELINE.length)];return{k,tag:'From history',title:t[1],text:trim(t[0]+'. '+t[2],230),go:{tab:'history'}}}
   const cs=CHAMPS.filter(c=>c.note),c=cs[pick(cs.length)];return{k:'champ',tag:'Champions',title:c.who+', '+COMPS[c.c].short+' '+c.y,text:trim(c.note+(c.coffee?' Brewed with '+c.coffee+'.':''),230),go:{champ:CHAMPS.indexOf(c)}}}
+// A fact's notification with some character: a label that reads like a heading (a postcard from an origin, a plant to
+// meet), the hook in a soft panel and the rest under it, a line of quick facts, coloured chips, and on an origin's (or a
+// variety's homeland's) tile its flag.
+function factExtra(f){const g=f.go||{},dots=a=>a.filter(Boolean).slice(0,3).map(n=>[n,typeof tnColor==='function'?tnColor(n)||'#A59C93':'#A59C93']);
+  try{if(f.k==='origin'&&O[g.origin]){const o=O[g.origin],fl=(ALLO()[g.origin]||{}).flag||'';
+      return{eyebrow:'Coffee atlas · '+(o.reg?o.reg[0].toUpperCase()+o.reg.slice(1):'Origin'),label:'Postcard from '+o.name,emoji:fl,meta:[o.alt?'⛰ '+o.alt:'',o.harvest&&o.harvest!=='Varies'?'🧺 '+o.harvest:''].filter(Boolean).join('  ·  '),
+        chips:(o.vars||[]).slice(0,3).map(v=>[VBY[v]?VBY[v].name.replace(/\s*\(.*\)$/,''):v,'#6B8E4E'])}}
+    if(f.k==='variety'&&VBY[g.variety]){const v=VBY[g.variety],fm=FAM[v.fam],home=(v.grown||[])[0],fl=home&&ALLO()[home]?ALLO()[home].flag:'';
+      return{eyebrow:'Variety · '+(fm?fm.name:''),label:'Meet the plant',emoji:fl,tile:fm&&fm.color,meta:[v.origin||'',v.year||''].filter(Boolean).join('  ·  '),chips:dots(v.notes||[])}}
+    if(f.k==='process'&&PROCESSES[g.process]){const pr=PROCESSES[g.process];return{eyebrow:'Process',label:'From cherry to cup',chips:dots(pr.notes||[])}}
+    if(f.k==='tech')return{eyebrow:'Technique',label:'Try it tomorrow'};
+    if(f.k==='history')return{eyebrow:'From history',label:'From the archives'};
+    if(f.k==='champ'){const c=CHAMPS[g.champ],cp=c&&COMPS[c.c];return{eyebrow:'Champions',label:'Championship moment',emoji:c&&c.from&&ALLO()[c.from]?ALLO()[c.from].flag:'',meta:cp?cp.name+' · '+c.y:''}}
+    return{eyebrow:'Coffee word',label:'Say it like a barista'}}catch(e){return{eyebrow:'Did you know · '+f.tag,label:'Did you know'}}}
 // The top of Explore: one "Today in coffee" card, in the same panel as the rest of the app, with the word of the day and
 // the day's fact (on word days, the word of the day already is one). Each reads in whole sentences and opens in full.
 const FACT_TILE={word:['book','#9A7390'],variety:['leaf','#B5533C'],origin:['globe','#4F8A74'],process:['flask','#D2A04A'],tech:['drop','#6B8E4E'],history:['hourglass','#8A5A3B'],champ:['trophy','#C9964A']};
@@ -12011,7 +12188,9 @@ async function scheduleFacts(){const ln=window.BEANS_OK&&LN();if(!ln)return fals
   if(!LEARN.on)return dailyNotes('fact',[]);const [h,m]=LEARN.t.split(':').map(Number),now=new Date(),list=[];
   for(let i=0;i<14;i++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(at<=now)continue;const day=Math.floor((at-at.getTimezoneOffset()*6e4)/864e5),f=factFor(day);
     const t=FACT_TILE[f.k]||FACT_TILE.word,open='fact:'+JSON.stringify(f.go||null);
-    list.push({id:FIDS[i],at,tag:'Coffee fact',title:f.title,body:f.text,open,line:sentences(f.text,90),eyebrow:f.tag==='From history'?'From history':'Did you know · '+f.tag,text:sentences(f.text,260),icon:t[0],tile:t[1],acts:f.go?[['Read more',open]]:[]})}
+    const x=factExtra(f),pts=sentenceParts(String(f.text||'').replace(/\s+/g,' ').trim()),hook=pts[0]||f.text,more=sentences(pts.slice(1).join(' '),200);
+    list.push(Object.assign({id:FIDS[i],at,tag:'Coffee fact',title:f.title,body:f.text,open,line:x.line||sentences(f.text,90),eyebrow:x.eyebrow,
+      note:hook,noteLabel:x.label,more,meta:x.meta||'',chips:x.chips||[],icon:t[0],tile:x.tile||t[1],acts:f.go?[['Read more',open]]:[]},x.emoji?{emoji:x.emoji}:{}))}
   return dailyNotes('fact',list)}
 async function setLearn(on){const ln=window.BEANS_OK&&LN();
   if(on&&!LEARN.on){if(!ln){toast('Phone reminders work in the Android app');return false}
@@ -12187,7 +12366,7 @@ function spSlide(id){if(!window.requestAnimationFrame||document.hidden)return;le
   requestAnimationFrame(f)}
 function openSpeed(){const d=$('vd');
   const row=x=>'<li class="sp-row"><b class="sp-ms'+(x.d>=200?' bad':x.d>=120?' meh':'')+'">'+x.d+'<small>ms</small></b><span><b>'+esc(x.el||x.k)+'</b><small>'+esc((x.k==='slide'?'Slowest frame of the slide on '+(x.pg||'?')+' · '+x.w+' frame'+(x.w===1?'':'s')+' dropped':x.k+' on '+(x.pg||'?')+' · waited '+x.w+' ms, ran '+x.p+' ms')+' · '+fmtAgo(x.at))+'</small></span></li>';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#4F8A74"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#4F8A74"></i>Speed log</span><h2 id="vd-title">The slowest taps</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#4F8A74"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#4F8A74"></i>Speed log</span><h2 id="vd-title">The slowest taps</h2>'+
     '<p class="hint" style="margin:0">From the tap to the next frame on screen, and the slowest frame while a page slides in, measured by this phone. Under 100 ms feels instant; over 200 ms feels slow. Kept on this phone only.</p></div>'+
     '<div class="vd-body">'+(SPEED.length?'<ol class="sp-list">'+SPEED.map(row).join('')+'</ol>':'<p class="hint">No slow taps yet. Use the app as usual and come back.</p>')+
     '<div class="actions ib-row">'+ib('share','id="sp-share"'+(SPEED.length?'':' disabled'),'Share the list','main')+ib('reset','id="sp-clear"'+(SPEED.length?'':' disabled'),'Clear the list')+'</div></div>';
@@ -12544,7 +12723,7 @@ const DFMT_S=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short'}),ds
 function timelineHTML(items,withBean){if(!items.length)return '';
   return '<ol class="tline">'+items.map(it=>{const b=it.bean,head=withBean&&b?'<button type="button" class="tl-bean" data-bean="'+b.id+'">'+beanPic(b,'xs')+'<b>'+esc(beanTitle(b))+'</b></button>':'';
     const top=(t,d)=>'<div class="tl-row"><b class="tl-t">'+t+'</b><time datetime="'+new Date(d).toISOString().slice(0,10)+'">'+dshort(d)+'</time></div>';
-    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k],x=withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">✕</button>';
+    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k],x=withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">'+XI+'</button>';
       return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><div class="tl-b">'+head+top(n,it.t)+
       (it.e.t||x?'<div class="tl-row tl-r2">'+(it.e.t?'<p class="tl-note">'+esc(it.e.t)+'</p>':'<span></span>')+x+'</div>':'')+
       (it.e.ph?'<button type="button" class="tl-ph" data-dyph="'+it.e.id+'" aria-label="Open the photo"><span class="tl-pic" data-bimg="'+DPH(it.e.id)+'"></span></button>':'')+'</div></li>'}
@@ -12557,7 +12736,7 @@ function timelineHTML(items,withBean){if(!items.length)return '';
 const DPH=id=>'dy:'+id;
 // A photo full screen; a tap anywhere closes it.
 function openPhoto(key){let d=$('phv');if(!d){d=document.createElement('dialog');d.id='phv';d.className='phv';d.setAttribute('aria-label','Photo');document.body.appendChild(d);d.onclick=()=>d.close()}
-  d.innerHTML='<button type="button" class="phv-x" aria-label="Close">✕</button>';const c=BIMG.peek(key)||BIMG.peekThumb(key);
+  d.innerHTML='<button type="button" class="phv-x" aria-label="Close">'+XI+'</button>';const c=BIMG.peek(key)||BIMG.peekThumb(key);
   const add=u=>{d.querySelectorAll('img').forEach(x=>x.remove());const i=new Image();i.alt='';i.src=u;d.appendChild(i)};if(c)add(c);BIMG.get(key).then(u=>{if(u&&u!==c&&d.open)add(u)});d.showModal()}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-dyph]');if(x)openPhoto(DPH(x.dataset.dyph))});
 // The diary's composer, on a coffee's page (bd) and in the Diary view (dy): the moment, a few words, the day and a photo.
@@ -12569,7 +12748,7 @@ function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(to
     '<div class="dw-card"><textarea id="'+p+'-dt" rows="2" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
     '<div class="dw-bar"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
       ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd" aria-label="Add to the diary"','Add','main dw-add')+'</div></div></div>'}
-const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><button type="button" class="dw-phx" aria-label="Remove the photo">✕</button>':'';
+const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><button type="button" class="dw-phx" aria-label="Remove the photo">'+XI+'</button>':'';
 // bean(): the coffee it's about. done(b): save and redraw.
 function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;if(typeof FAB_SHY==='function'){const bar=w.querySelector('.dw-bar');if(bar)FAB_SHY(bar)}
   const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
@@ -12746,7 +12925,7 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
     return '<div class="mk-card"><div class="mk-hero">'+(bean?beanPic(bean,'sm'):'')+'<div class="mk-ht"><b>'+esc(rTitle(r))+(r.champ?rBadge('champ',ICO.trophy,champTag(r)+' champion'):'')+'</b><span>'+esc((st.lib>=0?[beanTitle(bean),BREWERS[r.b].name,r.by]:[beanTitle(bean),BREWERS[st.b].name,cup]).filter(Boolean).join(' · '))+'</span></div></div>'+
       recipeBody(r,-1).replace(/<div class="actions[^"]*">[\s\S]*$/,'').replace(/^<p class="hint"[^>]*>[^<]*<\/p>/,'')+'</div>'};
   const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+pbtn('timer','id="mk-save"'+(st.rec&&!st.busy?'':' disabled'),st.lib>=0?'Brew it':'Save and brew it','main')+(surprise?ib('dice','id="mk-again"','Shuffle'):ib('reset','id="mk-again"','Another version'))+'</div>';
-  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
+  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
       '<div class="vd-body mk"><div class="mk-picks">'+row('bean','Coffee',beanList())+row('b','Brewer',brewers.map(k=>[k,BREWERS[k].name]))+row('goal','Cup',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal]))+'</div>'+
       '<div id="mk-res">'+resHTML()+'</div>'+actsHTML()+'</div>';
     hydrateImgs($('vd-in'));$('vd-x').onclick=()=>d.close();centerPicks()};
@@ -12798,7 +12977,9 @@ function skillStats(ml){const by=new Map();for(let j=ml.length-1;j>=0;j--){const
   return o}
 // A champion's recipe, as named in the recipe list ("Pan Wei (Barista 2026)") or credited to one.
 const CHAMP_REC=/\((Brewers Cup|AeroPress|Barista) \d{4}\)|champion/i;
-const logDay=l=>String(l.date||'').slice(0,10)||(l.ts?new Date(l.ts).toISOString().slice(0,10):'');
+// The local day a brew was made, as 2026-12-04. Brews keep their time (ts); their date text is in the phone's own format
+// (12/4/2026 or 4.12.2026), so it is read only when there is no time, and only when it is already a plain date.
+const logDay=l=>{if(!l)return '';const t=+l.ts||(ISO_D.test(String(l.date||'').slice(0,10))?0:Date.parse(l.date));if(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}const s=String(l.date||'').slice(0,10);return ISO_D.test(s)?s:''};
 // The longest run of days in a row with at least one brew logged.
 function brewStreak(ml=MYLOG()){const ds=[...new Set(ml.map(logDay).filter(d=>ISO_D.test(d)))].sort();let best=0,run=0,prev=null;
   for(const d of ds){run=prev&&Math.round((Date.parse(d)-Date.parse(prev))/864e5)===1?run+1:1;best=Math.max(best,run);prev=d}return best}
@@ -12829,7 +13010,7 @@ const TROPHIES=[
    you do inside the window counts. */
 const CA_O=['guatemala','honduras','elsalvador','nicaragua','costarica','panama','mexico'];
 const inWin=(iso,w)=>!!iso&&iso>=w.from&&iso<=w.to;
-const brewsIn=w=>LOG.filter(l=>inWin(logDay(l),w));
+const brewsIn=w=>MYLOG().filter(l=>inWin(logDay(l),w));
 const addedIn=w=>BEANS.filter(b=>inWin(beanDay(b),w));
 const months=(y,m1,m2)=>{const a=new Date(y,m1-1,1),b=new Date(y,m2,0);return{from:isoOf(a),to:isoOf(b)}};
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -12858,7 +13039,7 @@ function checkTrophies(){const st=cabStats(),first=!TGOT||typeof TGOT!=='object'
   const sn=[];for(const t of seasonNow())if(t.h>=t.need&&!TGOT[t.key]){TGOT[t.key]=todayISO();news.push(t.ic+' '+t.n);sn.push(t)}
   // A seasonal trophy gets its own moment with the Seasons look: the season's things fall past its name (seasons.js).
   if(!first&&sn.length&&UI.vibe==='seasons'&&typeof seasonCelebrate==='function')setTimeout(()=>seasonCelebrate(sn[0]),700);
-  save('bb-trophies',TGOT);if(!first&&news.length)setTimeout(()=>(okBuzz([12,50,12,50,22]),toast((news.length>1?'Trophies unlocked: ':'Trophy unlocked: ')+(news.length>3?news.slice(0,3).join(', ')+' and '+(news.length-3)+' more':news.join(', ')))),600)}
+  save('bb-trophies',TGOT);if(!first&&news.length)setTimeout(()=>(okBuzz([12,50,12,50,22]),toast((news.length>1?'Trophies unlocked: ':'Trophy unlocked: ')+(news.length>3?news.slice(0,3).join(', ')+' and '+(news.length-3)+' more':news.join(', ')),'tro')),600)}
 
 /* ---------- From your cabinet: one coffee a day ---------- */
 // Like the word of the day: a coffee from your cabinet, chosen for the date. A bag that needs you comes first (just at
@@ -13072,7 +13253,7 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Only the large photo on a coffee's page uses the full image; every list uses the small copy.
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow');
-function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');const big=el.classList.contains('hero');
+function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
   // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
   // decodes it while drawing a frame of a scroll.
   const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
@@ -13083,6 +13264,8 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('
   // A tiny picture takes the small copy.
   if(SMALLPIC(el)){const s=BIMG.peekSmall(id);if(s){put(s,true);return}BIMG.small(id).then(u=>{if(u)put(u,false)});return}
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
+// A photo changed: every picture of it already on a page (a list, the log, the last brew…) takes the new one.
+function photoRefresh(id){document.querySelectorAll('.bpic[data-bid="'+id+'"]').forEach(el=>{el.querySelectorAll(':scope>img').forEach(i=>i.remove());el.classList.remove('has');el.dataset.bimg=id;loadImg(el)})}
 const BIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){BIO.unobserve(e.target);loadImg(e.target)}}),{rootMargin:'400px 0px'}):null;
 // Before the Beans tab is first opened, the small photos of its first coffees are read and decoded in the background, one
 // at a time, and put into the page that was built ahead: opening the tab then shows them at once instead of filling in.
@@ -13107,7 +13290,10 @@ const EMPTY_IL={
   bags:'<svg class="il" viewBox="0 0 160 104" aria-hidden="true"><ellipse class="il-sh" cx="80" cy="96" rx="62" ry="6"/><path class="il-b" d="M34 34h40l4 58H30z"/><path class="il-l" d="M34 34l6-10h28l6 10"/><rect class="il-t" x="40" y="52" width="28" height="18" rx="3"/><path class="il-a" d="M84 26h44l5 66H79z"/><path class="il-l" d="M84 26l7-12h30l7 12"/><rect class="il-t" x="92" y="46" width="28" height="20" rx="3"/><ellipse class="il-k" cx="140" cy="88" rx="7" ry="9.5" transform="rotate(-30 140 88)"/></svg>',
   book:'<svg class="il" viewBox="0 0 160 104" aria-hidden="true"><ellipse class="il-sh" cx="80" cy="96" rx="62" ry="6"/><path class="il-b" d="M80 24c-14-8-34-9-52-4v68c18-5 38-4 52 4z"/><path class="il-a" d="M80 24c14-8 34-9 52-4v68c-18-5-38-4-52 4z"/><path class="il-l" d="M80 24v68 M40 38c10-2 22-2 30 2 M40 50c10-2 22-2 30 2 M40 62c10-2 22-2 30 2 M92 40c8-3 20-3 28-1 M92 52c8-3 20-3 28-1"/><ellipse class="il-k" cx="108" cy="70" rx="7" ry="9.5" transform="rotate(-30 108 70)"/></svg>',
   pass:'<svg class="il" viewBox="0 0 160 104" aria-hidden="true"><ellipse class="il-sh" cx="80" cy="96" rx="62" ry="6"/><rect class="il-a" x="46" y="14" width="62" height="80" rx="8"/><circle class="il-t" cx="77" cy="46" r="15"/><path class="il-l" d="M62 46h30 M77 31c-6 8-6 22 0 30 M77 31c6 8 6 22 0 30 M60 74h34"/><circle class="il-s" cx="118" cy="70" r="16"/><path class="il-l il-sw" d="M110 70l6 6 10-12"/></svg>'};
-const beanPic=(b,cls)=>'<span class="bpic'+(cls?' '+cls:'')+'" style="--rc:'+regCol(b.origin)+'"'+(b.img?' data-bimg="'+b.id+'"':'')+'><span class="bph">'+beanSVG+(b.origin?'<span class="bfl">'+flagOf(b.origin)+'</span>':'')+'</span></span>';
+// A coffee with no photo yet: a drawn bag in its region's colour (crimped top, one-way valve, a cream label with a
+// bean), its flag stuck on the corner. The small round pictures keep just the bean.
+const BAG_SVG='<svg class="bbag" viewBox="0 0 40 52" aria-hidden="true"><path class="bb-b" d="M7 11h26l2.6 35.4a2.6 2.6 0 0 1-2.6 2.8H7a2.6 2.6 0 0 1-2.6-2.8z"/><path class="bb-s" d="M26 11h7l2.6 35.4a2.6 2.6 0 0 1-2.6 2.8h-5z"/><path class="bb-t" d="M6.5 11V5.6l2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6V11z"/><circle class="bb-v" cx="20" cy="15.5" r="1.7"/><rect class="bb-l" x="10" y="21" width="20" height="17" rx="3"/><ellipse class="bb-n" cx="20" cy="27.4" rx="2.7" ry="3.6" transform="rotate(30 20 27.4)"/><path class="bb-c" d="M21.2 24.6c-1.4 1.2-.2 2.6-1.4 4s0 2.2-.5 2.8"/><path class="bb-x" d="M14 33.6h12"/></svg>';
+const beanPic=(b,cls)=>{const small=!cls||/\b(xs|sm|av|x)\b/.test(cls);return '<span class="bpic'+(cls?' '+cls:'')+(small?'':' bagged')+'" style="--rc:'+regCol(b.origin)+'"'+(b.img?' data-bimg="'+b.id+'"':'')+'><span class="bph">'+(small?beanSVG:BAG_SVG)+(b.origin?'<span class="bfl">'+flagOf(b.origin)+'</span>':'')+'</span></span>'};
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 
 /* ---------- The Beans page ---------- */
@@ -13222,8 +13408,8 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
     roasters=new Set(BEANS.map(b=>b.roaster.toLowerCase()).filter(Boolean)).size,origins=new Set(BEANS.map(realO).filter(Boolean)).size,
     last=[...BEANS].sort((a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts).slice(0,3);
   const h=$('bg-hero');h.className='bg-hero'+(N?'':' empty');
-  h.innerHTML='<div class="bgh-tx"><span class="bgh-k">'+seasonTag()+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s coffee journal':'Your coffee journal')+'</span>'+
-      (N?'<h3>'+'<i class="rl" data-roll="'+N+'">'+N+'</i>'+' coffee'+(N===1?'':'s')+(origins?' <em>· '+'<i class="rl" data-roll="'+origins+'">'+origins+'</i>'+' origin'+(origins===1?'':'s')+'</em>':'')+'</h3>'+
+  h.innerHTML='<div class="bgh-tx"><span class="bgh-k">'+seasonTag()+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s journal':'Your coffee journal')+'</span>'+
+      (N?'<h3><span class="nw">'+'<i class="rl" data-roll="'+N+'">'+N+'</i>'+' coffee'+(N===1?'':'s')+(origins?' ·':'')+'</span>'+(origins?' <em>'+'<i class="rl" data-roll="'+origins+'">'+origins+'</i>'+' origin'+(origins===1?'':'s')+'</em>':'')+'</h3>'+
         '<div class="bgh-stats"><button type="button" class="bgh-ro" id="bg-ros" aria-label="Your roasteries"><b>'+'<i class="rl" data-roll="'+roasters+'">'+roasters+'</i>'+'</b>'+(roasters===1?'roastery':'roasteries')+'</button><span><b>'+(avg?'<i class="rl" data-roll="'+avg.toFixed(1)+'">'+avg.toFixed(1)+'</i>':'–')+beanSVG+'</b>average</span><span><b>'+'<i class="rl" data-roll="'+BEANS.filter(b=>beanYear(b)===cy).length+'">'+BEANS.filter(b=>beanYear(b)===cy).length+'</i>'+'</b>in '+cy+'</span></div>'
         :'<h3>Start your <em>coffee journal</em></h3><p>Scan a bag or add one by hand, then rate it in beans.</p>')+
       '</div><div class="bgh-fan" aria-hidden="true">'+(last.length?last.map(b=>beanPic(b)).join(''):'<span class="bpic"><span class="bph">'+beanSVG+'</span></span>')+'</div>'+
@@ -13401,7 +13587,7 @@ function renderDiaryList(){vwSet('dyf',DYF);const p=$('dy-list');if(!p)return;co
   if(shown.length>FIRST)afterPaint(()=>{if(tok!==DYTOK||!p.isConnected)return;p.insertAdjacentHTML('beforeend',mk(shown.slice(FIRST),mo(shown[FIRST-1]))+more);hydrateImgs(p)})}
 // All your coffees, to choose which one the entry is about (open bags first).
 function openDiaryPick(){const d=$('vd'),list=[...BEANS].sort((a,c)=>(c.shelf-a.shelf)||beanDay(c).localeCompare(beanDay(a)));
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Your diary</span><h2 id="vd-title">Which coffee is this about?</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your diary</span><h2 id="vd-title">Which coffee is this about?</h2></div>'+
     '<div class="vd-body"><div class="t3list">'+list.map(b=>'<button type="button" class="t3opt" data-dypick="'+b.id+'" style="--m:var(--cherry)">'+beanPic(b,'xs')+'<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.shelf?'On the shelf':'',b.roaster].filter(Boolean).join(' · '))+'</small></span></button>').join('')+'</div></div>';
   hydrateImgs($('vd-in'));$('vd-in').querySelector('.t3list').onclick=e=>{const o=e.target.closest('[data-dypick]');if(o){$('vd').close();setDyBean(o.dataset.dypick)}};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
@@ -13437,7 +13623,7 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},earned=TROPHIES.filter(t=
         (on?'<small>'+new Date(T[id]+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</small>'
           :'<small>'+esc(desc)+'</small><span class="tro-p" role="img" aria-label="'+Math.min(h,need)+' of '+need+'"><i style="width:'+Math.min(100,h/need*100).toFixed(0)+'%"></i></span>')+'</div>'}).join('')+'</div>'}
 function openTrophies(){const d=$('vd'),T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">'+earned+' of '+TROPHIES.length+' earned</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">'+earned+' of '+TROPHIES.length+' earned</h2>'+
     '<p class="hint" style="margin:0">Earned by what you add, brew and buy again. Seasonal ones come round each year.</p></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // What the passport shows, for the page and its share card: the origins you've had (first had first), each region's
@@ -13535,14 +13721,14 @@ function beanCmpFacts(b){const P=b.process&&PROCESSES[b.process],l=beanBrews(b),
 function openBeanCmpPick(id){const d=$('vd'),a=beanById(id);if(!a)return;let q='';
   const rows=()=>{const l=BEANS.filter(x=>x.id!==id&&(!q||(beanTitle(x)+' '+(x.roaster||'')+' '+originName(x.origin||'')).toLowerCase().includes(q)));
     return l.length?l.map(x=>'<button type="button" class="rcp-row" data-bcp="'+x.id+'"><b>'+esc(beanTitle(x))+'</b><small>'+esc([x.roaster,x.origin&&originName(x.origin),x.process&&PROCESSES[x.process]&&PROCESSES[x.process].name.replace(/\s*\(.*\)$/,'')].filter(Boolean).join(' · '))+'</small></button>').join(''):'<p class="hint">No coffee matches.</p>'};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><button type="button" class="vd-back" id="bcp-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bcp-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
     '<input type="search" id="bcp-q" class="rcp-q" placeholder="Search your coffees" aria-label="Search your coffees" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBeanCmp(id,b.dataset.bcp)};
   $('bcp-back').onclick=()=>openBean(id);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)return;const A=beanCmpFacts(a),B=beanCmpFacts(b);
   const notes=x=>x.flavours&&typeof tnSplit==='function'?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><button type="button" class="vd-back" id="bc-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
     '<div class="vd-body"><div class="bc-pics"><button type="button" class="bc-pic" data-bco="'+a.id+'">'+beanPic(a)+'<b>'+esc(beanTitle(a))+'</b></button><button type="button" class="bc-pic" data-bco="'+b.id+'">'+beanPic(b)+'<b>'+esc(beanTitle(b))+'</b></button></div>'+
       '<table class="rc-tab bc-tab"><thead class="sr"><tr><th scope="col">Detail</th><th scope="col">'+esc(beanTitle(a))+'</th><th scope="col">'+esc(beanTitle(b))+'</th></tr></thead><tbody>'+
       Object.keys(A).filter(k=>A[k]!=='–'||B[k]!=='–').map(k=>'<tr'+(A[k]!==B[k]?' class="diff"':'')+'><th scope="row">'+esc(k)+'</th><td>'+esc(A[k])+'</td><td>'+esc(B[k])+'</td></tr>').join('')+'</tbody></table>'+
@@ -13591,7 +13777,7 @@ const roRateHTML=v=>v?'<span class="ro-rate">'+beanSVG+'<b>'+v.toFixed(1)+'</b><
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openRoasters(){if(fromTap(()=>openRoastersNow()))return;openRoastersNow()}
 function openRoastersNow(){const d=$('vd'),all=roasteries();
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Your roasteries</span><h2 id="vd-title">'+all.length+' roaster'+(all.length===1?'y':'ies')+'</h2><p class="hint" style="margin:0">Most coffees first. Tap one to see everything you’ve had from it.</p></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your roasteries</span><h2 id="vd-title">'+all.length+' roaster'+(all.length===1?'y':'ies')+'</h2><p class="hint" style="margin:0">Most coffees first. Tap one to see everything you’ve had from it.</p></div>'+
     '<div class="vd-body">'+(all.length?'<div class="ro-list">'+all.map(r=>'<button type="button" class="ro-row" data-ro="'+esc(r.name)+'">'+roMark(r.name)+'<span class="ro-tx"><b>'+esc(r.name)+'</b><small>'+r.list.length+' coffee'+(r.list.length===1?'':'s')+(r.bags>r.list.length?' · '+r.bags+' bags':'')+'</small></span>'+roRateHTML(r.avg)+'<span class="ro-chev" aria-hidden="true">›</span></button>').join('')+'</div>'
       :'<p class="hint">Add the roastery to your coffees and they’ll gather here.</p>')+'</div>';
   $('vd-in').onclick=e=>{const r=e.target.closest('[data-ro]');if(r)openRoaster(r.dataset.ro,true)};$('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
@@ -13619,7 +13805,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   // At the top, beside Close: your favourite roastery (a star), add a coffee from them, share (and, for a roastery you
   // added with no coffee from it yet, remove it).
   const isFav=roKey(favRo())===roKey(r.name);
-  $('vd-in').innerHTML='<div class="vd-head ro-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+
+  $('vd-in').innerHTML='<div class="vd-head ro-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
       '<span class="vd-tools"><button type="button" class="vd-tool ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
         '<button type="button" class="vd-tool" id="ro-add" aria-label="Add a coffee from '+esc(r.name)+'" title="Add a coffee">'+PLUS_ICO+'</button>'+
         '<button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
@@ -13668,7 +13854,7 @@ function renameRoastery(from,to){to=String(to||'').trim().slice(0,50);const fk=r
   saveBeans();BDIRTY.add('roasteries');if(typeof syncSoon==='function')syncSoon();LOGOV++;return name}
 function openRenameRoastery(name,fromList){const d=$('vd'),r=roFind(name);if(!r)return;
   const others=[...roasteries().map(x=>x.name),...roAdded()].filter((x,i,a)=>roKey(x)!==roKey(r.name)&&a.findIndex(y=>roKey(y)===roKey(x))===i);
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><button type="button" class="vd-back" id="rn-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Rename or merge</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rn-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Rename or merge</h2></div>'+
     '<div class="vd-body ra-body"><div class="field"><label for="rn-name">Name</label><input id="rn-name" maxlength="50" autocomplete="off" value="'+esc(r.name)+'"></div>'+
       '<p class="hint" id="rn-what">'+r.list.length+' coffee'+(r.list.length===1?'':'s')+' move with it.</p>'+
       (others.length?'<h3 class="ro-h">Or merge into</h3><div class="clist rov">'+others.map(n=>'<button type="button" class="crow rov-row" data-into="'+esc(n)+'">'+roMark(n,true)+'<span class="cr-tx"><span class="cr-top"><b>'+esc(n)+'</b></span><small>'+((roFind(n)||{list:[]}).list.length)+' coffees</small></span></button>').join('')+'</div>':'')+
@@ -13693,7 +13879,7 @@ function roasteriesDoc(){const all=roasteries(),n=all.reduce((a,r)=>a+r.list.len
 // Add a roastery: its name and, if you like, its logo. It's offered from then on when you type a roastery.
 function openAddRoastery(){if(fromTap(()=>openAddRoasteryNow()))return;openAddRoasteryNow()}
 function openAddRoasteryNow(){const d=$('vd');let logo='';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Add a roastery</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Add a roastery</h2></div>'+
     '<div class="vd-body ra-body"><button type="button" class="ro-logo-btn ra-logo" id="ra-pick" aria-label="Add a logo"><span id="ra-mark"><span class="ra-ph">'+PLUS_ICO+'<small>Logo</small></span></span><span class="ro-logo-ed" id="ra-ed" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button><input type="file" id="ra-file" accept="image/*" hidden>'+
       '<div class="field"><label for="ra-name">Name</label><input id="ra-name" maxlength="50" autocomplete="off" placeholder="The roastery’s name"></div>'+
       '<div class="actions ib-row">'+pbtn('plus','id="ra-save"','Add this roastery','main')+'</div></div>';
@@ -13706,11 +13892,27 @@ function openAddRoasteryNow(){const d=$('vd');let logo='';
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const list=BEANS.filter(b=>b.origin===k).sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
   const bags=list.reduce((a,b)=>a+buys(b),0),first=list.length?list.map(beanFirst).sort()[0]:'',R=REG[o.reg],rated=list.filter(b=>b.rating),avg=rated.length?rated.reduce((a,b)=>a+b.rating,0)/rated.length:0;
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+(R?R.color:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:'+(R?R.color:'var(--cherry)')+'"></i>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+(R?R.color:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+(R?R.color:'var(--cherry)')+'"></i>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span>'+
     '<h2 id="vd-title"><span class="og-fl">'+flagOf(k)+'</span> '+esc(originName(k))+'</h2><p class="hint" style="margin:0">'+list.length+' coffee'+(list.length===1?'':'s')+(bags>list.length?' · '+bags+' bags':'')+(first?' · since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}):'')+(avg?' · rated '+avg.toFixed(1)+' on average':'')+'</p></div>'+
     '<div class="vd-body"><div class="clist og-list">'+list.map((b,i)=>coffeeRow(b,false,i)).join('')+'</div>'+(k==='blend'?'':'<div class="actions"><button type="button" class="btn ghost" id="og-map">'+esc(originName(k))+' on the map</button></div>')+'</div>';
   hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+// Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
+// marked found (you tasted it), close (you tasted something next to it on the wheel) or not yet, and what else you
+// keep finding that the bag doesn't say.
+function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typeof FW==='undefined')return'';
+  const brews=LOG.filter(l=>l&&((l.snap&&l.snap.bean&&l.snap.bean.id===b.id)||l.beanId===b.id)&&flOf(l).length);if(!brews.length)return'';
+  const sc=new Map();brews.forEach(l=>flOf(l).forEach(([id,v])=>{if(FW.byId[id])sc.set(id,(sc.get(id)||0)+v)}));if(!sc.size)return'';
+  const max=Math.max(...sc.values()),fl=[...sc].sort((a,c)=>c[1]-a[1]).map(([id,v])=>[id,Math.max(1,Math.ceil(3*v/max))]);
+  const grp=id=>{const n=FW.byId[id];return n?(n.path[1]||n.path[0]||{}).n:''},tg=new Set(fl.map(([id])=>grp(id)));
+  const bag=b.flavours?tnSplit(b.flavours):[],bl=bag.map(w=>{const L=tnLeaf(w);return{w,L,st:L&&sc.has(L.id)?'hit':L&&FW.byId[L.id]&&tg.has(grp(L.id))?'near':'miss'}});
+  const bIds=new Set(bl.filter(x=>x.L).map(x=>x.L.id)),bG=new Set(bl.filter(x=>x.L&&FW.byId[x.L.id]).map(x=>grp(x.L.id)));
+  const extra=fl.filter(([id])=>!bIds.has(id)&&!bG.has(grp(id))).slice(0,4),hits=bl.filter(x=>x.st!=='miss').length;
+  const mark={hit:['✓','Found'],near:['≈','Close'],miss:['○','Not yet']};
+  return '<h3>Your cups vs the bag</h3><div class="cvb"><div class="cvb-top"><span class="cvb-w">'+fwStatic(fl)+'</span><span class="cvb-h"><small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small>'+
+      (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
+    (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip cvb-'+x.st+'" title="'+mark[x.st][1]+'"><i class="dot" style="background:'+tnColor(x.w)+'"></i>'+esc(x.w)+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
+    (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+flChips(extra)+'</div></div>':'')+'</div>'}
 function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
@@ -13719,10 +13921,10 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
   const kv=[isBlend(b)?['Blend of',blendParts(b).map(x=>flagOf(x.o)+' '+originName(x.o)+(x.r?' ('+x.r+')':'')+blendPct(x)).join(', ')||'Several origins']:['Origin',b.origin?originName(b.origin):''],['Process',P?P.name.replace(/\s*\(.*\)$/,''):''],[b.vars?'Varieties':'Variety',b.variety?varsName(b):''],['Roast',b.roast?b.roast[0].toUpperCase()+b.roast.slice(1):''],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet'],...(cal?[['Advent','Door '+b.cal.d,calName(cal)]]:[]),['Brewed',ls?ls.n+' time'+(ls.n===1?'':'s'):'']].filter(x=>x[1]);
   const st={mom:'note',ph:null};const g=gramsLeft(b),dose=Math.round(beanDose(b));
   const from=BFROM&&BFROM===b.origin?BFROM:null,calBack=cal&&ADVFROM===cal.id,roBack=!from&&!calBack&&RFROM&&roKey(RFROM.name)===roKey(b.roaster)?RFROM:null;
-  $('vd-in').innerHTML='<div class="vd-head'+(b.img?' has-photo':'')+'" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+(rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees')+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+(b.roaster&&!b.img?'<p class="vd-sub"><button type="button" class="ro-link" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button></p>':'')+
+  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+(rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees')+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'xs')+'</span></div>'+
-    '<div class="vd-body"><div class="bd-hero">'+beanPic(b,'hero')+(b.img?'<div class="bd-cap"><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small></div>':'')+(b.rating?'<span class="bglass">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>'+
+    '<div class="vd-body"><div class="bd-hero full">'+beanPic(b,'hero')+('<div class="bd-cap"><span class="bd-capt"><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small></span>'+(b.rating?'<span class="bglass bd-caprate">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>')+'</div>'+
     // The bag now: how fresh it is, what's left, and finishing it.
     (b.shelf?'<div class="bd-shelf">'+(f?'<div class="bd-f"><div class="bd-fh">'+duoHTML(esc(f.label),'Day '+f.d+' off roast'+(b.frz?' · '+frozenDays(b)+' frozen':''),f.k==='peak'||f.k==='good','bd-fduo')+'<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+freshBar(f)+'<p>'+f.tip+'</p><small class="bd-fw">'+freshWinLine(f)+'</small></div>':'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       (g!=null?'<div class="bd-bag"><div class="bd-bagh">'+bagLine(b)+''+ib('edit','id="bd-left"','Set what’s left','sm')+'</div><div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'+
@@ -13733,7 +13935,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
         // The coffee's facts in one card, two to a row: a coloured icon chip, then the name and the answer.
     // A tile with a second line (the calendar's name under its door) sets it smaller under the answer, whole words only.
     (kv.length?factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]})):'')+
-    (b.flavours?'<h3>Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':'')+
+    (cupsVsBag(b)||(b.flavours?'<h3>Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
     (b.notes?'<h3>Your notes</h3><p>'+esc(b.notes)+'</p>':'')+
     // Your bags: how many times you've bought it (set it for bags from before the app), buying it again when it's
     // finished, and the earlier bags folded away.
@@ -13834,7 +14036,7 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
   const now=list.filter(b=>b.shelf),rest=list.filter(b=>!b.shelf);
   // With both kinds of coffee, each gets a heading; with only one kind, the list stands on its own.
   const grp=(h,l)=>l.length?(now.length&&rest.length?'<div class="bg-gh bp-gh"><b>'+h+'</b><span>'+l.length+'</span></div>':'')+'<div class="t3list">'+l.map(opt).join('')+'</div>':'';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Your beans</span><h2 id="vd-title">'+(pick?'Which coffee did you brew?':'Which coffee are you brewing?')+'</h2><p class="vd-sub">'+(pick?'Its tasting notes show beside what you tasted.':'Its process, variety and roast tune the recipe, and it shows on your brew cards.')+'</p></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your beans</span><h2 id="vd-title">'+(pick?'Which coffee did you brew?':'Which coffee are you brewing?')+'</h2><p class="vd-sub">'+(pick?'Its tasting notes show beside what you tasted.':'Its process, variety and roast tune the recipe, and it shows on your brew cards.')+'</p></div>'+
     '<div class="vd-body" id="bp-body">'+grp('Drinking now',now)+grp('Your other coffees',rest)+'</div>';
   hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
     if(dialRec())tune('Brewing '+beanTitle(b));else{render();toast('Brewing '+beanTitle(b))}};
@@ -13852,7 +14054,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('vd-in').onclick=null;
   const opt=(h,none)=>'<option value="">'+none+'</option>'+h;
 
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Bean gallery</span><h2 id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+': add its coffee':'Add a coffee'):'Edit '+esc(beanTitle(B)))+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Bean gallery</span><h2 id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+': add its coffee':'Add a coffee'):'Edit '+esc(beanTitle(B)))+'</h2></div>'+
    '<div class="vd-body beform"><div class="be-photo" id="be-photo"><span class="bph">'+beanSVG+'<small>Add a photo of the bag</small></span></div>'+
    '<div class="actions two-up"><button type="button" class="btn ghost" id="be-cam">Take a photo</button><button type="button" class="btn ghost" id="be-pick">Choose a photo</button></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
@@ -13906,7 +14108,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // On the shelf: a bag you're drinking now. Off it, the coffee is finished and lives in the cabinet.
   const shelfSeg=()=>seg('be-shelf',[['1','Drinking it'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
   const showPhoto=u=>{const p=$('be-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the coffee';i.src=u;p.prepend(i)}
-    let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo">✕</button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
+    let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo">'+XI+'</button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
   if(pre&&pre.photo){photo=pre.photo;photoChanged=true;showPhoto(photo);
     // Scans from before photos were kept only have a small thumbnail.
     if(pre.lowres)$('be-photo').insertAdjacentHTML('afterend','<p class="hint be-low">This older scan kept only a small photo. Take or choose a new one for a sharper card.</p>')}else if(B.img&&b)BIMG.get(b.id).then(u=>{if(u&&!photoChanged){photo=u;showPhoto(u)}});
@@ -13919,9 +14121,12 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
     if(!n.name&&!n.origin&&!photo){toast('Add a name, an origin or a photo first');$('be-name').focus();return}
     let note='';if(photoChanged){roForget(n.id);if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;note=', but the photo couldn’t be saved on this device'}}else if(!inAnyTop(n.id))BIMG.del(n.id)}
+    if(photoChanged)photoRefresh(n.id);
     // Moved to another year: it leaves the old year's top 3, where it no longer belongs.
     if(b&&beanYear(b)!==beanYear(n)){const t=TOP3[beanYear(b)],k=t?t.ids.indexOf(n.id):-1,h=t?(t.hm||[]).indexOf(n.id):-1;if(k>=0||h>=0){if(k>=0)t.ids[k]='';else (t.hm||[]).splice(h,1);t.snap=(t.snap||[]).filter(x=>x.id!==n.id);if(!t3has(t))delete TOP3[beanYear(b)];note+='. It left your favourites of '+beanYear(b)}}
     const i=BEANS.findIndex(x=>x.id===n.id);if(i>=0)BEANS[i]=n;else BEANS.unshift(n);if(!saveBeans())return;
+    // Renamed (or its roastery or origin changed): its brews in the log say so too.
+    if(b)logFollowBean(n,beanTitle(b));
     // A crowned coffee keeps its podium snapshot up to date.
     for(const t of Object.values(TOP3)){const s=(t.snap||[]).find(x=>x.id===n.id);if(s)Object.assign(s,{name:beanTitle(n),roaster:n.roaster,origin:n.origin,rating:n.rating})}saveTop3();
     // Added from an advent calendar's door: back to the calendar.
@@ -13930,6 +14135,26 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('on'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
+
+// A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
+// for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
+function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);if(!t)return 0;
+  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
+  const linked=LOG.map((l,i)=>[l,i]).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
+  // The names it went by: the one it just had, and those kept with its brews from the dial-in.
+  const was=new Set([old,...linked.map(([l])=>sbOf(l)&&sbOf(l).name)].filter(x=>x&&x!==t));let n=0,shown=0;
+  for(const [l,i] of linked){const sb=sbOf(l),u=Object.assign({},l);let ch=false;
+    if(!l.coffee||was.has(l.coffee)){if(l.coffee!==t){u.coffee=t;ch=true;shown++}}
+    if(sb&&sb.name!==t&&(was.has(sb.name)||!sb.name)){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t})});ch=true}
+    if(ch){LOG[i]=u;n++;if(typeof queue==='function'&&typeof GROUP!=='undefined'&&GROUP)try{queue('put',u.id,u)}catch(e){}}}
+  // Pages are drawn again only when a name you'd see changed (the coffee kept inside a brew isn't shown on them): drawing
+  // the log and Recipes again for nothing, as the app settles, moved the page you were on.
+  // Only what's kept inside brews changed: written quietly, without marking the log changed (which has every page
+  // that reads the log drawn again, and moved the one you were on).
+  if(n&&!shown)try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}
+  if(n&&shown){save('bb-log',LOG);{try{if(typeof renderLog==='function')renderLog()}catch(e){}try{if(typeof renderRHome==='function')renderRHome()}catch(e){}}}return n}
+// Once: brews named after a coffee that has since been renamed take its name now.
+addEventListener('load',()=>setTimeout(()=>{try{if(localStorage.getItem('bb-logname')==='1'||!window.BEANS_OK)return;for(const b of BEANS)logFollowBean(b,null);localStorage.setItem('bb-logname','1')}catch(e){}},3000));
 
 /* ---------- Your favourites of the year: a top 5 and honourable mentions ---------- */
 // Five places across the top: pick a place, then the coffee for it (a coffee already placed swaps places). The second
@@ -13941,7 +14166,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
   const draw=()=>{seg('t3-mode',[['places','Places'],['hm','Mentions'+(hm.length?' · '+hm.length:'')]],()=>mode,v=>{mode=v;draw()});
     $('t3-slots').hidden=mode!=='places';
     $('t3-slots').innerHTML=[0,1,2,3,4].map(i=>{const b=slots[i]&&beanById(slots[i]);return '<div class="t3slot'+(i>2?' sm':'')+(i===act?' act':'')+(b?' full':'')+'" style="--m:'+MEDAL[i+1]+'"><button type="button" class="t3s-main" data-sl="'+i+'" aria-pressed="'+(i===act)+'">'+
-      '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(beanTitle(b)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">✕</button>':'')+'</div>'}).join('');
+      '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(beanTitle(b)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">'+XI+'</button>':'')+'</div>'}).join('');
     // The coffees: built once for each mode, then only the rows a pick changes are updated (each pick used to build all
     // of them again, photos and all: a tenth of a second on a phone with a big gallery).
     const optState=b=>{const r=slots.indexOf(b.id)+1,m=hm.includes(b.id),on=mode==='places'?!!r:m;
@@ -13966,7 +14191,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
     $('t3-msg').innerHTML=mode==='places'?'Choose your <b style="color:color-mix(in srgb,'+MEDAL[act+1]+' 55%,var(--ink))">'+(act<3?MEDALN[act+1].toLowerCase():MEDALN[act+1]+' place')+'</b> coffee'+(slots[act]?', or tap it again to clear the place.':'.')
       :'Tap the coffees that nearly made it. Up to three'+(hm.length?': '+Math.min(hm.length,HM_MAX)+' of 3 chosen'+(hm.length>HM_MAX?'. Remove '+(hm.length-HM_MAX)+' to keep it to three.':'.'):'.');
     hydrateImgs($('t3-slots'))};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2>'+
     '<div class="seg" id="t3-mode" role="group" aria-label="Places or honourable mentions"></div><div class="t3slots five" id="t3-slots"></div><p class="vd-sub" id="t3-msg"></p></div>'+
     '<div class="vd-body"><div class="t3list" id="t3-list"></div><div class="actions"><button class="btn" id="t3-save">Save my favourites</button>'+ib('reset','id="t3-clear"','Clear all')+'</div></div>';
   $('t3-slots').onclick=e=>{const x=e.target.closest('[data-unset]');if(x){slots[+x.dataset.unset]='';act=+x.dataset.unset;draw();return}const s=e.target.closest('[data-sl]');if(s){act=+s.dataset.sl;draw()}};
@@ -14027,21 +14252,33 @@ function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#F8C3D3',summ
   const c=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return {winter:c,spring:'#E58FAE',summer:'#E8A93A',autumn:c}[k]}
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
-function seasonFX(card){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
+function seasonFX(card,still){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
   const light=card.classList.contains('bg-hero'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
+  // A smaller card has the scene only (still): the drifting layers stay on the big cards and the page tops.
   fx.innerHTML='<svg class="sfx-scene" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMax meet">'+SSN_SCENE[k]+'</svg>'+
-    '<b class="sfx-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="sfx-near" style="background-image:'+ssnTile(k,col,true)+'"></b>';
+    (still?'':'<b class="sfx-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="sfx-near" style="background-image:'+ssnTile(k,col,true)+'"></b>');
   if(SSN_GO)fx.classList.add('go');card.prepend(fx);if(SSN_IO)SSN_IO.observe(fx)}
 // Nothing drifts until the app has settled (its pages built ahead, about 5 s after it opens): moving layers leave the
 // phone fewer idle moments, which pushed that building into the first taps.
 var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelectorAll('.sfx').forEach(x=>x.classList.add('go'))};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},5000);
 // Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
 var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
-function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'))}catch(e){}}
+function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'));seasonPages()}catch(e){}}
+// With Seasons the whole app takes the season, not only the two big cards: each page's top has the season's scene and
+// its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
+// "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
+var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
+function seasonPages(only){const k=ssnKey();
+  for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
+    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
+  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
+// Pages draw their cards again as you move around: the season goes back on them after each tab change.
+// Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).
+{const st=showTab;showTab=function(t){const r=st.apply(this,arguments);if(ssnKey()){const one=()=>{try{seasonPages(typeof t==='string'?t:'')}catch(e){}};requestAnimationFrame(one);setTimeout(one,450)}return r}}
 // A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
 var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
   spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',
@@ -14080,7 +14317,7 @@ function seasonCelebrate(t){if(RM()||document.querySelector('.sfx-cel'))return;c
 const okCal=c=>{if(!c||typeof c!=='object'||typeof c.id!=='string'||!BID.test(c.id))return null;
   const y=Math.round(+c.year)||new Date().getFullYear();
   return{id:c.id,name:str(c.name,60),roaster:str(c.roaster,50),year:clamp(y,2000,2100),n:Math.round(clamp(+c.n||24,1,31)),g:Math.round(clamp(+c.g||50,1,500)),
-    img:!!c.img,notes:str(c.notes,600),ts:+c.ts||Date.now()}};
+    img:!!c.img,notes:str(c.notes,600),ts:+c.ts||Date.now(),pick:Array.isArray(c.pick)?c.pick.filter(x=>typeof x==='string'&&BID.test(x)).slice(0,31):[]}};
 let CALS=load('bb-advent',[]);CALS=Array.isArray(CALS)?CALS.map(okCal).filter(Boolean):[];
 const saveCals=()=>{BREV++;save('bb-advent',CALS)};
 const calById=id=>CALS.find(c=>c.id===id);
@@ -14095,20 +14332,47 @@ const calLive=c=>{const t=new Date();return t.getFullYear()===c.year&&t.getMonth
 const calDay=(c,d)=>{const iso=c.year+'-12-'+String(d).padStart(2,'0');return iso<=todayISO()?iso:todayISO()};
 function calStats(c){const doors=calDoors(c),bs=[...doors.values()],rated=bs.filter(b=>b.rating);
   return{doors,open:bs.length,rated:rated.length,avg:rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0,origins:new Set(bs.map(realO).filter(Boolean)).size,
-    best:rated.slice().sort((a,b)=>b.rating-a.rating||a.cal.d-b.cal.d).slice(0,3)}}
+    best:calBest(c,rated)}}
+// The best of the box: the highest rated, three of them, and any more tied with the third. Coffees rated the same go in
+// the order you chose (moved up on the calendar's page), else the earlier door first.
+function calRank(c,rated){const pk=c.pick||[],at=b=>{const i=pk.indexOf(b.id);return i<0?99:i};
+  return rated.slice().sort((a,b)=>b.rating-a.rating||at(a)-at(b)||a.cal.d-b.cal.d)}
+function calBest(c,rated){const r=calRank(c,rated);let n=Math.min(3,r.length);while(n<r.length&&n>0&&r[n].rating===r[n-1].rating)n++;return r.slice(0,n)}
+// Moving a coffee up past one rated the same: the order among equals is yours from then on.
+function calUp(c,id){const s=calStats(c),l=calRank(c,[...s.doors.values()].filter(b=>b.rating)),i=l.findIndex(b=>b.id===id);
+  if(i<1||l[i-1].rating!==l[i].rating)return;[l[i-1],l[i]]=[l[i],l[i-1]];c.pick=l.map(b=>b.id);saveCals()}
 // The calendar's total rating: the average of the coffees you've rated from it.
 function calScore(c,st){const s=st||calStats(c);return{v:s.avg?Math.round(s.avg*10)/10:0,n:s.rated}}
 // Your calendars side by side, best first: how each box (and roastery) did against the others.
 function calRanked(){return CALS.map(c=>({c,sc:calScore(c)})).filter(x=>x.sc.v).sort((a,b)=>b.sc.v-a.sc.v||b.c.year-a.c.year)}
 let ADVFROM=null,ADVRET=null;$('vd').addEventListener('close',()=>{ADVFROM=null;ADVRET=null;VD_BACK=null});
 // A door's coffee again (after editing it), with back still leading to its calendar.
-function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>openCal(b.cal.id,{back:b.cal.d})}
+function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.cal.id,b.cal.d)}
 // Into a door and back out: the door presses in and glows, the page slides across, and on the way back the door you
 // came from glows once so you can see where you were.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
 function calSlide(dir){const v=$('vd-in');if(RM())return;v.classList.remove('adv-fwd','adv-bwd');void v.offsetWidth;v.classList.add(dir>0?'adv-fwd':'adv-bwd')}
-function calEnter(c,n,go){const r=document.querySelector('.adv-door[data-door="'+n+'"]'),run=()=>{go();VD_BACK=()=>openCal(c.id,{back:n});calSlide(1)};
-  if(RM()||!r){run();return}r.classList.add('opening');setTimeout(run,200)}
+function calEnter(c,n,go){const r=document.querySelector('.adv-door[data-door="'+n+'"]'),run=()=>{const rect=r&&r.getBoundingClientRect(),under=calSnap();go();VD_BACK=()=>calBackFX(c.id,n);calGrow(rect,under)};
+  if(RM()||!r){run();return}r.classList.add('opening');setTimeout(run,120)}
+// The door's page zooms out of the door you tapped, over a still picture of the calendar; back, the page zooms down into
+// its door again over the calendar. Transform, clip and opacity only, so the phone's compositor runs them. These replace
+// the sheet's usual sideways page turn here.
+// From a box to a door's square: one scale (no stretching), moved to the door, cut to its shape.
+function calZoom(r,box){const sc=r.width/box.width;return{t:'translate('+(r.left-box.left)+'px,'+(r.top-box.top)+'px) scale('+sc+')',
+  c:'inset(0px 0px '+Math.max(0,box.height-r.height/sc)+'px 0px round '+(16/sc).toFixed(1)+'px)'}}
+function calSnap(){if(RM())return null;const d=$('vd'),box=d.getBoundingClientRect(),o=document.createElement('div');o.className='vd-snap';o.setAttribute('aria-hidden','true');
+  o.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px;height:'+box.height+'px';
+  const k=$('vd-in').cloneNode(true);k.removeAttribute('id');k.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));k.style.transform='translateY('+(-d.scrollTop)+'px)';o.appendChild(k);return o}
+function calGrow(rect,under){VD_TURN=null;const v=$('vd-in');if(RM()||!rect||!v.animate){if(under)under.remove();return}
+  if(under){under.classList.add('under');$('vd').classList.add('snap-iso');$('vd').appendChild(under)}
+  const box=v.getBoundingClientRect(),z=calZoom(rect,box);
+  v.style.transformOrigin='0 0';v.style.background='var(--surface)';
+  const a=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const done=()=>{v.style.transformOrigin='';v.style.background='';if(under)under.remove();$('vd').classList.remove('snap-iso')};a.onfinish=a.oncancel=done;setTimeout(done,800)}
+function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=null;if(!o)return;const d=$('vd'),r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');d.appendChild(o);
+  if(!o.animate||!r){o.remove();return}const box=o.getBoundingClientRect(),z=calZoom(r.getBoundingClientRect(),box);o.style.transformOrigin='0 0';
+  const a=o.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{transform:z.t,clipPath:z.c,opacity:1,offset:.82},{transform:z.t,clipPath:z.c,opacity:0}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'});
+  a.onfinish=a.oncancel=()=>o.remove();setTimeout(()=>o.remove(),800)}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 function advHTML(){const m=new Date().getMonth();
@@ -14127,18 +14391,27 @@ const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 
 // A calendar's page: the box at a glance, your review of it, every door, and the best of what was inside.
 function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;const d=$('vd'),s=calStats(c),t=calToday(c),sc=calScore(c,s),rk=calRanked(),pos=rk.findIndex(x=>x.c.id===c.id),back=o&&o.back;
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+
+  // With its photo the page is laid out as a coffee's is: the name over the photo, the total rating in a glass chip on
+  // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
+  $('vd-in').innerHTML='<div class="vd-head'+(c.img?' has-photo':'')+'" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
     '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+lIc('edit')+'</button></span>'+
-    '<span class="pill"><i style="background:var(--cherry)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2><p class="vd-sub">'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</p></div>'+
-    '<div class="vd-body">'+(c.img?'<div class="bd-hero"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></div>':'')+
+    '<span class="pill"><i style="background:var(--cherry)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+(c.img?'':'<p class="vd-sub">'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</p>')+
+    (c.img?'<span class="bd-mini" aria-hidden="true"><span class="bpic xs" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'')+'</div>'+
+    '<div class="vd-body">'+(c.img?'<div class="bd-hero"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>'+
+      '<div class="bd-cap"><b aria-hidden="true">'+esc(calName(c))+'</b><small>'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</small></div>'+
+      (sc.v?'<span class="bglass">'+beanSVG+sc.v.toFixed(1)+'<small>total</small></span>':'')+'</div>':'')+
     // The total rating: the average of the coffees you've rated from the box, and where it ranks among your calendars.
     '<div class="adv-score"><div class="adv-sh"><span class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'<small>/5</small></span><span class="adv-sl"><b>Total rating</b><small>'+advSub(c,s,sc,rk,pos)+'</small></span></div></div>'+
     '<div class="adv-prog"><div class="adv-ph"><b>'+s.open+' of '+c.n+' opened</b><span>'+(s.open===c.n?'All done':s.origins?s.origins+' origin'+(s.origins===1?'':'s'):'')+'</span></div><span class="bagm"><i style="width:'+(s.open/c.n*100).toFixed(0)+'%"></i></span></div>'+
     '<h3>The doors</h3><div class="adv-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
-      return b?'<button type="button" class="adv-door lit" data-door="'+n+'" aria-label="Door '+n+': '+esc(beanTitle(b))+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+String(b.rating).replace('.5','½')+'</span>':'')+'</button>'
+      // An opened door: its number on a small tab at the top (as a door is numbered) and, if rated, the rating as
+      // everywhere else in the app (a bean and the score) at the bottom, so the two numbers can't be mistaken.
+      return b?'<button type="button" class="adv-door lit" data-door="'+n+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</button>'
         :'<button type="button" class="adv-door'+(n===t?' now':'')+'" data-door="'+n+'" aria-label="Door '+n+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':'')+'</button>'}).join('')+'</div>'+
     '<p class="hint adv-tip">Open the doors in any order: add the coffee behind each, then rate it. The total rating is the average of the ones you’ve rated.</p>'+
-    (s.best.length>1?'<h3>Best of the box</h3><div class="clist">'+s.best.map((b,i)=>coffeeRow(b,false,i)).join('')+'</div>':'')+
+    (s.best.length>1?'<h3>Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
+        return '<div class="adv-bx"><span class="adv-pl">'+(i+1)+'</span>'+coffeeRow(b,false,i)+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
+      (s.best.some((b,i)=>i&&s.best[i-1].rating===b.rating)?'<p class="hint adv-tie">Rated the same? The earlier door comes first, until you move one up with the arrow.</p>':''):'')+
     '<h3>Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     ib('del','id="adv-del"','Remove the calendar','danger')+'</div>';
   hydrateImgs($('vd-in'));
@@ -14151,10 +14424,11 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   $('vd-in').onclick=e=>{const r=e.target.closest('[data-door]');
     if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
-    const bb=e.target.closest('[data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){ADVFROM=c.id;openBean(b.id);VD_BACK=()=>openCal(c.id,{back:b.cal.d});calSlide(1)}}};
+    const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .adv-best');if(t)t.scrollIntoView({block:'center'});return}
+    const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){const rect=bb.getBoundingClientRect(),under=calSnap();ADVFROM=c.id;openBean(b.id);VD_BACK=()=>calBackFX(c.id,b.cal.d);calGrow(rect,under)}}};
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.
-  if(back){calSlide(-1);const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
+  if(back){if(!o.fx)calSlide(-1);const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
   else d.scrollTop=0}
 
 // Under the total: whose number it is and its place among your calendars.
@@ -14163,7 +14437,7 @@ function advSub(c,s,sc,rk,pos){return [sc.n?'Average of the '+sc.n+' coffee'+(sc
 // Adding or editing the box itself.
 function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year:new Date().getMonth()<6?new Date().getFullYear()-1:new Date().getFullYear(),n:24,g:50};
 
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Advent calendar</span><h2 id="vd-title">'+(isNew?'Add an advent calendar':'Edit '+esc(calName(C)))+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Advent calendar</span><h2 id="vd-title">'+(isNew?'Add an advent calendar':'Edit '+esc(calName(C)))+'</h2></div>'+
     '<div class="vd-body beform"><div class="be-photo" id="ac-photo"><span class="bph">'+advBoxSVG+'<small>Add a photo of the box</small></span></div>'+
     '<div class="actions two-up"><button type="button" class="btn ghost" id="ac-cam">Take a photo</button><button type="button" class="btn ghost" id="ac-pick">Choose a photo</button></div>'+
     '<input type="file" id="ac-camf" accept="image/*" capture="environment" hidden><input type="file" id="ac-file" accept="image/*" hidden>'+
@@ -14177,7 +14451,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   {const rows=roasterRows();autoList($('ac-roaster'),$('ac-rsug'),q=>rows(q))}
   let photo=null,changed=false;
   const show=u=>{const p=$('ac-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the calendar';i.src=u;p.prepend(i)}
-    let rm=$('ac-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="ac-rm" aria-label="Remove the photo">✕</button>');$('ac-rm').onclick=e=>{e.stopPropagation();photo=null;changed=true;show(null)}}else if(!u&&rm)rm.remove()};
+    let rm=$('ac-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="ac-rm" aria-label="Remove the photo">'+XI+'</button>');$('ac-rm').onclick=e=>{e.stopPropagation();photo=null;changed=true;show(null)}}else if(!u&&rm)rm.remove()};
   if(c&&c.img)BIMG.get(c.id).then(u=>{if(u&&!changed){photo=u;show(u)}});
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);changed=true;show(photo)}catch(e){toast('Couldn’t open that photo')}};
   $('ac-cam').onclick=()=>$('ac-camf').click();$('ac-pick').onclick=$('ac-photo').onclick=e=>{if(e.target.closest('#ac-rm'))return;$('ac-file').click()};
@@ -14187,6 +14461,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   $('ac-save').onclick=async()=>{const n=okCal({...(c||{}),id:c?c.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('ac-name').value,roaster:$('ac-roaster').value,year:$('ac-year').value,n:$('ac-n').value,g:$('ac-g').value,img:changed?!!photo:!!(c&&c.img),ts:c?c.ts:Date.now()});
     if(!n.name&&!n.roaster){toast('Add a name or the roastery first');$('ac-name').focus();return}
     if(changed){if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;toast('The photo couldn’t be saved on this device')}}else BIMG.del(n.id)}
+    if(changed&&typeof photoRefresh==='function')photoRefresh(n.id);
     const i=CALS.findIndex(x=>x.id===n.id);if(i>=0)CALS[i]=n;else CALS.unshift(n);saveCals();
     // The roaster of a new box fills in for doors still without one.
     if(c&&c.roaster!==n.roaster){for(const b of BEANS)if(b.cal&&b.cal.id===n.id&&(!b.roaster||b.roaster===c.roaster))b.roaster=n.roaster;saveBeans()}
@@ -14806,7 +15081,8 @@ function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s
 // Brews edited before their snapshot followed the edit: put right once, on this phone (yours only in a shared log).
 function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&l.by!==ME))continue;
     const ns=snapEdited(l.snap,l.settings,null,l.brewer);LOG[i]=Object.assign({},l,{snapOk:1},ns!==l.snap?{snap:ns}:{});seen++;if(ns!==l.snap){n++;if(typeof queue==='function'&&GROUP)queue('put',l.id,LOG[i])}}
-  if(seen)save('bb-log',LOG);if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
+  // Only checked (nothing to put right): written quietly, so pages that read the log aren't drawn again for nothing.
+  if(n)save('bb-log',LOG);else if(seen)try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
 addEventListener('load',()=>setTimeout(()=>{try{snapMend()}catch(e){}},2500));
 // A brew from the log: what you rated and tasted, with the brew itself when it was logged from the dial-in.
 function logCard(l){return bcBlob(logModel(l))}
@@ -15161,7 +15437,7 @@ async function shareCard(blob,name,title,save){const file=name+'.jpg';
   if(matchMedia('(pointer:coarse)').matches||!save){cardViewer(blob,file,title);return}
   saveFile(file,blob)}
 function cardViewer(blob,file,title){const d=$('vd'),u=URL.createObjectURL(blob);
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:#C9964A"></i>Brew card</span><h2 id="vd-title">'+esc(title)+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Brew card</span><h2 id="vd-title">'+esc(title)+'</h2></div>'+
     '<div class="vd-body"><img class="cardview" src="'+u+'" alt="'+esc(title)+'"><p class="hint" style="text-align:center">Press and hold the image to save it to your phone, or download it.</p>'+
     '<div class="actions"><a class="btn" id="cv-dl" download="'+esc(file)+'">Download</a>'+(navigator.canShare?icoBtn('share','id="cv-share"','Share this image'):'')+'</div></div>';
   // A data link, not a blob one: it survives the hand-off to the phone's download manager.
@@ -15339,9 +15615,9 @@ function enhanceSelect(s){if(s.dataset.ui||s.multiple||s.size>1||s.closest('#sel
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openSelect(s){if(fromTap(()=>openSelectNow(s)))return;openSelectNow(s)}
 function openSelectNow(s){const d=$('selsheet'),opts=[...s.options],long=opts.length>=SEL_SEARCH_AT,cur=s.value;
-  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'><span>'+esc(o.textContent)+'</span><i aria-hidden="true">✓</i></button>';
+  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'><span>'+esc(o.textContent)+'</span><i aria-hidden="true">'+TI+'</i></button>';
   let body='';for(const k of s.children){if(k.tagName==='OPTGROUP'){const kids=[...k.children].filter(o=>o.tagName==='OPTION');if(kids.length)body+='<div class="selgrp" role="group" aria-label="'+esc(k.label)+'"><h4><span>'+esc(k.label)+'</span><small>'+kids.length+'</small></h4>'+kids.map(row).join('')+'</div>'}else if(k.tagName==='OPTION')body+=row(k)}
-  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(selLabel(s))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">✕</button></div>'+
+  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(selLabel(s))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
     (long?'<input type="search" id="sel-q" placeholder="Search" aria-label="Search the list" autocomplete="off">':'')+'<div class="sellist" role="listbox" aria-labelledby="sel-title">'+body+'</div><p class="hint selnone" hidden>Nothing matches.</p>';
   const narrow=matchMedia('(max-width:759px)').matches;d.classList.toggle('pop',!narrow);
   if(!narrow){const r=s.getBoundingClientRect(),W=Math.max(r.width,260),below=innerHeight-r.bottom,up=below<320&&r.top>below;
@@ -15406,7 +15682,7 @@ function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:
       return '<button type="button" class="cm" data-m="'+k+'" aria-pressed="'+(k===m)+'"'+(can?'':' disabled')+'>'+esc(new Date(y,k,1).toLocaleDateString(undefined,{month:'short'}))+'</button>'}).join('')+'</div>'}
     const title=mode==='days'?view.toLocaleDateString(undefined,{month:'long',year:'numeric'}):String(y);
     const prevOk=mode==='days'?(!min||calIso(new Date(y,m,0))>=min):(!min||String(y-1)>=min.slice(0,4)),nextOk=mode==='days'?(!max||calIso(new Date(y,m+1,1))<=max):(!max||String(y+1)<=max.slice(0,4));
-    $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(calLabel(inp))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">✕</button></div>'+
+    $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(calLabel(inp))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
       '<div class="cal"><div class="calnav"><button type="button" class="cn-b" id="cal-p" aria-label="'+(mode==='days'?'Previous month':'Previous year')+'"'+(prevOk?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'+
       '<button type="button" class="cal-t" id="cal-t" aria-label="'+esc(title)+(mode==='days'?', choose a month':', back to the days')+'">'+esc(title)+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>'+
       '<button type="button" class="cn-b" id="cal-n" aria-label="'+(mode==='days'?'Next month':'Next year')+'"'+(nextOk?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'+body+
@@ -15779,7 +16055,7 @@ const blankAny=()=>profileStats().some(([n])=>+n>0);
 function blankBody(){if(!blankAny())return ACCT?'<div class="me-body">'+accountHTML()+'</div>':'';
   return '<div class="me-body"><section class="me-sec" aria-label="Your coffee so far"><h3 class="me-sh">Your coffee so far</h3>'+figsHTML('me-stats f2',profileStats().map(([n,l],i)=>[['bag','cup','globe','trophy'][i],n,l]))+'</section>'+tasteHTML()+
     (ACCT?accountHTML():'')+'</div>'}
-function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" aria-label="Close">✕</button>';
+function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>';
   if(!p)return '<div class="me-hero blank'+(blankAny()?'':' full')+'">'+x+CUP_SVG+'<span class="me-k">The Brew Bench</span><h2 id="vd-title">Who’s brewing?</h2>'+
       '<p>A nickname, a face and a few words about the cups you love.</p><div class="me-acts"><button type="button" class="btn me-main" id="pf-new">Create your profile</button>'+
       (AUTH_ON&&!ACCT?'<button type="button" class="btn me-ghost" id="pf-signin">I have an account</button>':'')+'</div></div>'+blankBody();
@@ -15811,7 +16087,7 @@ $('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-e
 // opts.welcome: a first Google sign-in, with the profile Google's name and photo started.
 function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew=!PROFILE||!!J||!!opts.welcome,P=Object.assign({nick:'',name:'',brief:'',city:'',style:'',brewer:'',origin:'',av:{e:'',c:AV_COL[0]},photo:'',since:Date.now()},PROFILE||{});delete d.dataset.me;P.av=Object.assign({},P.av);
   const brewerOpts=Object.entries(BREWERS).filter(([k])=>LISTED(k)).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,b])=>'<option value="'+k+'">'+esc(b.name)+'</option>').join('');
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>'+(J?'Join the bench':'Your profile')+'</span><h2 id="vd-title">'+(J?'Set up your account':opts.welcome?'Welcome! Set up your profile':isNew?'Create your profile':'Edit your profile')+'</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>'+(J?'Join the bench':'Your profile')+'</span><h2 id="vd-title">'+(J?'Set up your account':opts.welcome?'Welcome! Set up your profile':isNew?'Create your profile':'Edit your profile')+'</h2>'+
      (J||opts.welcome?'<p class="vd-sub">'+(J?'Choose a password, then make the profile yours. Only a nickname is needed; the rest can wait.':'We started it from your Google account. Change anything you like.')+'</p>':'')+'</div>'+
    '<div class="vd-body beform pform auth">'+(J?'<div class="au-who"><span>'+esc(J.email)+'</span>'+ib('edit','id="au-change"','Change the email','sm')+'</div>'+
      '<div class="field"><label for="au-pw">Password <span class="hint">at least 6 characters</span></label><div class="au-pw"><input id="au-pw" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="linkbtn" id="au-show" aria-pressed="false">Show</button></div></div>'+
@@ -15955,7 +16231,7 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
       (known===null?'<p class="au-hint">New here? Enter the password you’d like and we’ll set up your account next.</p>':'');
     else if(M==='reset')body=who();
     else if(M==='bio')body='<p class="au-hint">Your password stays with you: the phone keeps only a sign-in key, unlocked by your '+bioWord()+'. You can turn it off from your profile.</p><div class="actions"><button type="button" class="btn" id="au-yes">Turn it on</button><button type="button" class="btn ghost" id="au-no">Not now</button></div>';
-    $('vd-in').innerHTML='<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">✕</button>'+CUP_SVG+
+    $('vd-in').innerHTML='<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+CUP_SVG+
        '<span class="me-k">'+h[0]+'</span><h2 id="vd-title">'+h[1]+'</h2>'+(h[2]?'<p>'+h[2]+'</p>':'')+'</div>'+
      '<div class="vd-body beform auth"><form id="au-form" novalidate>'+body+'<p class="au-err" id="au-err" role="alert"'+(note?'':' hidden')+'>'+esc(note)+'</p>'+
       (M==='bio'?'':'<div class="actions"><button class="btn" id="au-go" type="submit">'+{start:'Continue',pw:'Sign in',reset:'Send the link'}[M]+'</button></div>')+'</form>'+

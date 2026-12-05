@@ -220,9 +220,45 @@ dialog#vd::backdrop{background:rgba(20,14,10,.55)}
 .vd-head{padding:18px 20px 12px;border-top:6px solid var(--c);position:sticky;top:0;background:var(--surface)}
 .vd-body{padding:0 20px 20px}
 .vd-close{position:absolute;right:12px;top:12px;background:var(--surface2);border:0;border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1.1rem;color:var(--ink)}
+/* Drawn close and tick marks: the line weight of the app's other icons, centred in their buttons. */
+svg.xi,svg.ti{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}
+.vd-close{display:inline-grid;place-items:center;padding:0}.vd-close svg.xi{width:18px;height:18px}
+svg.ti{stroke-width:2.6}
 .vd-head h2{margin:.4rem 40px .2rem 0}
 .sub{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--paper)}
 .sub summary{cursor:pointer;font-weight:600}
+/* A variety's page: facts, a short story, the cup and brewing in soft cards, types as cards that open. */
+.vx-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;margin:2px 0 16px;color:var(--ink);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--vc) 30%,var(--surface)) 0%,color-mix(in srgb,var(--vc) 12%,var(--surface)) 55%,var(--surface) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 28%,var(--line))}
+.vx-hero>:not(.sfx){position:relative;z-index:1}
+.vx-art{position:absolute!important;right:-18px;top:-14px;width:132px;height:132px;fill:color-mix(in srgb,var(--vc) 22%,transparent);stroke:color-mix(in srgb,var(--vc) 30%,transparent);transform:rotate(28deg);z-index:0!important}
+.vx-hero:has(>.sfx) .vx-art{display:none}
+.vx-hf{display:grid;gap:12px;padding-right:72px}
+.vx-hr small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--vc) 55%,var(--ink))}
+.vx-hr b{display:block;font-family:var(--display);font-weight:600;font-size:1.02rem;line-height:1.3;margin-top:2px}
+.vx-flags{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--vc) 22%,var(--line))}
+.vx-flags span{font-size:1.25rem;letter-spacing:.14em;line-height:1}.vx-flags small{color:var(--muted);font-weight:600}
+.vx-story p{margin:0;line-height:1.55}
+.vx-more{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;padding:0;background:none;border:0;font:inherit;font-weight:600;font-size:.92rem;color:var(--cherry-ink,var(--cherry));cursor:pointer}
+.vx-rest{margin:8px 0 0!important}
+.vx-card{background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
+.vx-card .chips{margin:0 0 12px}
+.vx-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.vx-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vx-bar small{color:var(--muted);font-size:.86rem}
+.vx-pips{display:flex;gap:4px}.vx-pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.vx-pips i.on{background:color-mix(in srgb,var(--vc,var(--cherry)) 70%,var(--cherry))}
+.vx-note{color:var(--muted);font-size:.92rem;line-height:1.5;margin:12px 0 0}.vx-note b{color:var(--ink);margin-right:4px}
+.vx-brew .gl{margin:0}.vx-brew>.pbtn{margin-top:14px;width:100%;justify-content:center}
+.vx-types{display:grid;gap:8px;margin:8px 0 6px}
+.vx-type{background:var(--surface);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);padding:12px 16px}
+.vx-type summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding-right:26px;position:relative}.vx-type summary::-webkit-details-marker{display:none}
+.vx-type summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.vx-type[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.vx-type summary{flex-direction:row!important;align-items:center!important;gap:12px!important}
+.vx-tt{display:flex;flex-direction:column;gap:2px;min-width:0}.vx-tt small{color:var(--muted);font-size:.86rem;line-height:1.35}
+.vx-tf{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;background:color-mix(in srgb,var(--vc,var(--cherry)) 14%,var(--surface2))}
+.vx-type:not([open])>:not(summary){display:none}
+.vx-type{border-left:4px solid color-mix(in srgb,var(--vc,var(--cherry)) 60%,transparent)}
+.vx-type p{margin:10px 0 0;line-height:1.5}.vx-type>.pbtn{margin-top:12px}
 .sub p{margin:.4rem 0}
 
 /* history */
@@ -326,6 +362,12 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 #ts-chips .chip[aria-pressed="true"]{background:var(--cherry);color:var(--surface-ink,var(--surface))}
 #toast{position:fixed;left:50%;bottom:calc(var(--sa-bottom) + 22px);transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;font-family:var(--display);font-size:.92rem;z-index:50;pointer-events:none;transition:opacity .25s,transform .25s;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.tmed{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 18px 9px 9px}
+#toast .t-medal{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FBE3A6,#E2B866 45%,#A8752A);box-shadow:inset 0 0 0 2px rgba(255,240,200,.55),0 2px 6px rgba(0,0,0,.25)}
+#toast .t-medal svg{width:19px;height:19px;fill:none;stroke:#5A3A10;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#toast.tmed.show .t-medal{animation:tmedal .7s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tmedal{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#toast.tmed.show .t-medal{animation:none}}
 /* A long message wraps as a rounded card under a fixed width, never a circle. */
 #toast{width:max-content;max-width:min(92vw,440px);text-align:center;line-height:1.4}
 #toast:not(:empty){border-radius:22px}
@@ -1036,6 +1078,19 @@ dialog#selsheet.pop::backdrop{background:transparent;backdrop-filter:none;-webki
 dialog#selsheet.pop .grab,dialog#selsheet.pop .selhead{display:none}
 .selhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 16px 8px;background:var(--surface)}
 .selhead .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%)}
+/* A coffee's cups against its bag: a small wheel of what you tasted, the bag's notes marked, and what else you find. */
+.cvb{background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
+.cvb-top{display:flex;align-items:center;gap:14px}.cvb-w{flex:none;width:86px;height:86px;display:block}.cvb-w>*{width:100%;height:100%}
+.cvb-h{display:flex;flex-direction:column;gap:2px;min-width:0}.cvb-h small{color:var(--muted);font-size:.8rem}.cvb-h b{font-family:var(--display);font-size:1.12rem}.cvb-h span{color:var(--muted);font-size:.9rem;line-height:1.35}
+.cvb-l{margin-top:12px}.cvb-l>small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.cvb-l .chips{margin:0}
+.cvb .chip em{font-style:normal;margin-left:6px;font-weight:700}.cvb-hit em{color:var(--leaf-ink,var(--leaf))}.cvb-near em{color:var(--honey-ink,var(--honey))}.cvb-miss{opacity:.65}.cvb-miss em{color:var(--muted)}
+/* Best of the box: its place, the coffee, and (rated the same as the one above) an arrow to put it first. */
+.adv-best{display:grid;gap:8px}.adv-bx{display:flex;align-items:center;gap:10px}.adv-bx>:not(.adv-pl):not(.adv-up){flex:1;min-width:0}
+.adv-pl{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:color-mix(in srgb,var(--honey) 22%,var(--surface2));color:var(--ink)}
+.adv-up{flex:none;width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--surface2);color:var(--ink);cursor:pointer}
+.adv-up svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.adv-tie{margin-top:8px}
+/* What scrolls under the sheet's title fades out beneath it (it was cut off in a hard line). */
+.selhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent));pointer-events:none}
 .selhead h3{margin:10px 0 0;flex:1;font-size:1.05rem}
 .selhead .vd-close{position:static;margin-top:8px}
 #sel-in:focus{outline:none}
@@ -1645,6 +1700,26 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 /* A seasonal trophy's moment (seasons.js): the season falling past a small card, then gone. */
 .sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
+/* Seasons across the app: a band behind each page's title with the scene and the season drifting through it, fading
+   out downwards; the season's mark before every section heading; the season's scene on the cards that open a page. */
+main>section.has-ssn{position:relative;isolation:isolate}
+.pg-ssn{position:absolute;left:-16px;right:-16px;top:-8px;height:190px;pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+.pg-ssn>.sfx{border-radius:0}.pg-ssn>.sfx .sfx-scene{opacity:.3;width:min(70%,300px);height:150px;top:0;bottom:auto}
+.ssn-card{position:relative;overflow:hidden}.ssn-card>:not(.sfx){position:relative;z-index:1}.ssn-card>.sfx .sfx-scene{opacity:.13;width:min(55%,220px)}
+:root[data-vibe="winter"],:root[data-vibe="spring"],:root[data-vibe="summer"],:root[data-vibe="autumn"]{--ssn-mark:none}
+:root[data-vibe="winter"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2.4 2.6M12 2l2.4 2.6M12 22l-2.4-2.6M12 22l2.4-2.6'/%3E%3C/svg%3E")}
+:root[data-vibe="spring"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23000'%3E%3Ccircle cx='12' cy='6' r='4'/%3E%3Ccircle cx='17.7' cy='10.2' r='4'/%3E%3Ccircle cx='15.5' cy='17' r='4'/%3E%3Ccircle cx='8.5' cy='17' r='4'/%3E%3Ccircle cx='6.3' cy='10.2' r='4'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-vibe="summer"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23000'/%3E%3Cpath d='M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1'/%3E%3C/svg%3E")}
+:root[data-vibe="autumn"]{--ssn-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M20 3C10 3 4 8 4 15c0 2 .6 3.6 1.6 4.9L3 22.5l1.4 1.4 2.6-2.7C8.3 22 9.8 22.5 11.5 22.5 17.5 22.5 21 16 20 3z'/%3E%3C/svg%3E")}
+:root[data-vibe="winter"] .rh::before,:root[data-vibe="spring"] .rh::before,:root[data-vibe="summer"] .rh::before,:root[data-vibe="autumn"] .rh::before,
+:root[data-vibe="winter"] .vd-body>h3::before,:root[data-vibe="spring"] .vd-body>h3::before,:root[data-vibe="summer"] .vd-body>h3::before,:root[data-vibe="autumn"] .vd-body>h3::before{
+  content:'';display:inline-block;width:.95em;height:.95em;margin-right:.5em;vertical-align:-.12em;background:var(--cherry);-webkit-mask:var(--ssn-mark) center/contain no-repeat;mask:var(--ssn-mark) center/contain no-repeat}
+:root[data-vibe="autumn"] .rh::before,:root[data-vibe="autumn"] .vd-body>h3::before{background:var(--honey)}
+:root[data-vibe="spring"] .rh::before,:root[data-vibe="spring"] .vd-body>h3::before{background:color-mix(in srgb,var(--cherry) 75%,#fff)}
+/* The page titles in the season's colour, fading into the ink. */
+:root[data-vibe="winter"] main>section>h2,:root[data-vibe="spring"] main>section>h2,:root[data-vibe="summer"] main>section>h2,:root[data-vibe="autumn"] main>section>h2{
+  background:linear-gradient(100deg,var(--cherry),color-mix(in srgb,var(--cherry) 30%,var(--ink)) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+
 .sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
 .sfx-cfall.far{animation-duration:2.6s;opacity:.7}
 @keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}
@@ -1866,6 +1941,14 @@ h3.sec{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;ma
 .bph{position:absolute;inset:0;display:grid;place-items:center}.has>.bph{display:none}
 .bph>svg{width:48%;height:48%;transform:rotate(-8deg)}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
 .bfl{position:absolute;right:9%;top:7%;font-size:1.35em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+/* No photo: a drawn bag on a soft backdrop in the region's colour, lit from the top left, standing on a faint shadow. */
+.bpic.bagged{background:radial-gradient(90% 70% at 25% 12%,rgba(255,250,240,.32) 0%,transparent 65%),linear-gradient(160deg,color-mix(in srgb,var(--rc) 28%,var(--surface)),color-mix(in srgb,var(--rc) 46%,var(--surface2)))}
+.bpic.bagged .bph>svg.bbag{position:absolute;left:50%;bottom:9%;height:76%;width:auto;aspect-ratio:40/52;transform:translateX(-50%) rotate(-4deg);filter:drop-shadow(0 4px 5px rgba(40,20,8,.28));overflow:visible}
+.bpic.hero.bagged .bph>svg.bbag{height:70%;bottom:11%}
+.bbag .bb-b{fill:color-mix(in srgb,var(--rc) 88%,#2a160b)}.bbag .bb-s{fill:rgba(20,10,4,.16)}.bbag .bb-t{fill:color-mix(in srgb,var(--rc) 70%,#1a0d06)}
+.bbag .bb-v{fill:none;stroke:rgba(255,248,236,.6);stroke-width:1}.bbag .bb-l{fill:#FBF4E8}.bbag .bb-n{fill:color-mix(in srgb,var(--rc) 85%,#2a160b)}
+.bbag .bb-c{fill:none;stroke:#FBF4E8;stroke-width:.9;stroke-linecap:round}.bbag .bb-x{stroke:color-mix(in srgb,var(--rc) 45%,#cbb8a2);stroke-width:1.4;stroke-linecap:round}
+.bpic.bagged .bfl{top:6%;right:7%;font-size:1.15em;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));transform:rotate(8deg)}
 .bpic.sm .bfl,.bpic.av .bfl,.bpic.hero .bfl{display:none}
 /* Glass rating pill on photos. */
 .bglass{position:absolute;z-index:3;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:var(--r-pill);font-family:var(--display);font-weight:800;font-size:.82rem;color:#FFF8EE;
@@ -1941,7 +2024,9 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
   --hero-a:color-mix(in srgb,var(--cherry) var(--hm),#140C0A);--hero-b:color-mix(in srgb,var(--cherry) 18%,#0C0807);
   background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--honey) var(--hh),transparent),transparent 60%),radial-gradient(70% 90% at 0% 100%,color-mix(in srgb,var(--cherry) var(--hr),transparent),transparent 70%),linear-gradient(140deg,var(--hero-a),var(--hero-b));box-shadow:var(--shadow)}
 .bg-hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .8px);background-size:5px 5px;mix-blend-mode:overlay}
-.bgh-tx{position:relative;z-index:1;flex:1;min-width:0}
+.bgh-tx{position:relative;z-index:1;flex:1;min-width:0;padding-right:18px}
+/* The count and the origins wrap as two pieces, clear of the tilted bags (the left one leans out of its box). */
+.bg-hero h3 em,.bg-hero h3 .nw{display:inline-block}
 .bgh-k{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.75}
 .bg-hero h3{margin:4px 0 0;font-family:var(--display);font-size:1.35rem;line-height:1.15;letter-spacing:-.01em;color:#FFF8EE}.bg-hero h3 em{font-style:normal;color:color-mix(in srgb,var(--honey) 55%,#FFF4DE)}
 .bg-hero p{margin:8px 0 0;font-size:.9rem;opacity:.85;max-width:30ch}
@@ -2146,11 +2231,14 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .adv-door small{font-size:.66rem;font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.04em}
 .adv-door.now{border:2px solid var(--honey-ink,var(--honey));background:color-mix(in srgb,var(--honey) 14%,var(--surface));color:var(--honey-ink,var(--honey))}
 .adv-door.lit{border:0}.adv-door .bpic.adv{position:absolute;inset:0;width:100%;height:100%;border-radius:0}
-.adv-door.lit .adv-n{position:absolute;left:6px;top:6px;font-size:.8rem;min-width:22px;height:22px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:rgba(20,12,8,.66);color:#FFF8EE;z-index:2}
-.adv-dr{position:absolute;right:6px;bottom:6px;z-index:2;font-family:var(--display);font-weight:800;font-size:.74rem;padding:2px 7px;border-radius:999px;background:rgba(20,12,8,.66);color:#FFF8EE}
+.adv-door.lit .adv-n{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:.72rem;min-width:26px;height:18px;padding:0 7px;border-radius:0 0 9px 9px;display:grid;place-items:center;background:rgba(255,248,238,.94);color:#2B1C14;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.adv-dr{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);z-index:2;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:.7rem;padding:2px 7px 2px 5px;border-radius:999px;background:rgba(20,12,8,.62);color:#FFF8EE;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.adv-dr svg{width:11px;height:11px;color:color-mix(in srgb,var(--honey) 70%,#fff)}
 .adv-tip{margin:4px 0 8px}
 /* A tapped door presses in and lights up; the one you come back from glows once. Flat, no 3D: the number stays put. */
 .adv-door{transition:transform .15s var(--ease-out)}
+.vd-snap{position:fixed;z-index:30;overflow:hidden;background:var(--surface);pointer-events:none;will-change:transform}.vd-snap.under{z-index:-1}
+#vd.snap-iso{isolation:isolate}
 .adv-door.opening{animation:adv-press .2s ease-out forwards}
 @keyframes adv-press{0%{transform:scale(1)}55%{transform:scale(.93)}100%{transform:scale(.96);box-shadow:0 0 0 3px color-mix(in srgb,var(--honey) 60%,transparent);background:color-mix(in srgb,var(--honey) 22%,var(--surface))}}
 .adv-door.back{animation:adv-back .7s ease-out}
@@ -3755,6 +3843,28 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:#FFF8EE;pointer-events:none}
 /* With the photo, the name and roastery are on it, not again above it (the title stays for screen readers). */
 .vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* A coffee's page opens on its picture: full width, running up under the header (its height, --hd-h), the page
+   fading up into its foot. Over it the header is clear and its buttons and pill are frosted glass; the name sits on a
+   frosted card. Once the picture has scrolled under it, the header turns solid again (.solid, app.js bdSolid). */
+.vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
+.vd-head.bd-full{transition:background-color .25s}
+.vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:#FFF8EE;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)}
+.vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:#FFF8EE;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
+.bd-hero.full{margin:calc(-1 * var(--hd-h,76px)) -20px 18px;position:relative}
+.bd-hero.full .bpic.hero{aspect-ratio:auto;height:min(64vh,520px);border-radius:0;box-shadow:none}
+.bd-hero.full::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 55%,var(--surface))}
+.bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:22px;background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,248,238,.12)}
+.bd-hero.full .bd-cap{display:flex;align-items:center;gap:12px;pointer-events:auto}.bd-capt{flex:1;min-width:0}
+.bd-cap .bd-caprate{position:static;flex:none;flex-direction:column;gap:0;padding:8px 12px;border-radius:16px;background:rgba(255,248,238,.14);box-shadow:inset 0 0 0 1px rgba(255,248,238,.16);font-size:1.15rem;line-height:1.1}
+.bd-cap .bd-caprate svg{width:18px;height:18px}.bd-cap .bd-caprate small{margin:2px 0 0;padding:0;border:0;font-size:.7rem;opacity:.85}
+.bd-hero.full .bpic.hero.bagged .bph>svg.bbag{height:52%;bottom:30%}
+.bd-hero.full .bpic.hero>img{animation:bdzoom 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bdzoom{from{transform:scale(1.08)}to{transform:none}}
+/* Android draws no blur (see html.droid): the glass is a denser tint there so the name still reads on any photo. */
+html.droid .bd-hero.full .bd-cap{background:rgba(32,21,14,.8)}
+html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.droid .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.62)}
+@media (prefers-reduced-motion:reduce){.bd-hero.full .bpic.hero>img{animation:none}}
 .bd-caprl{position:relative;pointer-events:auto;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,248,238,.5);text-underline-offset:3px;cursor:pointer}
 .bd-caprl::before{content:"";position:absolute;inset:-12px -6px}
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}

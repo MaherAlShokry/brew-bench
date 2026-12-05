@@ -197,6 +197,9 @@ public class DailyNotes extends BroadcastReceiver {
         }
         boolean night = NotifViews.night(ctx);
         int c = NotifViews.color(o.optString("tile", ""), 0xFF8A4B2D);
+        // A fact about a place: its flag, large on the soft tile.
+        String emo = o.optString("emoji", "");
+        if (!emo.isEmpty()) return NotifViews.emojiTile(ctx, NotifViews.soft(c, night), emo, sizeDp);
         String ic = o.optString("icon", "bean");
         if ("bean".equals(ic)) return NotifViews.tile(ctx, c, R.drawable.nfi_bean, 0xFFF3D9B8, sizeDp);
         return NotifViews.tile(ctx, NotifViews.soft(c, night), iconRes(ic), NotifViews.ink(c, night), sizeDp);
@@ -220,7 +223,8 @@ public class DailyNotes extends BroadcastReceiver {
         String meta = o.optString("meta", ""), note = o.optString("note", "");
         boolean layout = o.has("line");
         // An older note: its text under the title, as before.
-        String bodyText = o.has("note") ? "" : o.optString(layout ? "text" : "body", layout ? "" : o.optString("body"));
+        // With a note in the panel, the body holds what follows it (a fact's rest), if anything.
+        String bodyText = o.has("note") ? o.optString("more", "") : o.optString(layout ? "text" : "body", layout ? "" : o.optString("body"));
         text(v, R.id.nf_meta, meta);
         if (note.isEmpty()) v.setViewVisibility(R.id.nf_panel, android.view.View.GONE);
         else { text(v, R.id.nf_note_label, o.optString("noteLabel", "")); v.setTextViewText(R.id.nf_note, note); }
