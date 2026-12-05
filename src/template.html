@@ -6200,6 +6200,61 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 @media (max-width:350px){#vd .ro-pr{grid-template-columns:1fr;justify-items:center}#vd .ro-pl{width:100%}#vd .ro-bar{grid-template-columns:minmax(0,92px) minmax(0,1fr) 22px}}
 #vd .ro-spot{grid-template-columns:92px minmax(0,1fr)!important}
 #vd .ro-sp-rt{align-self:flex-start;margin-top:6px;height:26px!important;font-size:.8rem!important}
+/* The Beans header card, fuller and neater: the season as a chip beside the journal's name on one line, the coffees
+   large with the origins under them, the bags fanned on the right, and the three figures across the foot in an inset
+   strip split by hairlines. */
+#beans .bg-hero:not(.empty){display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tx fan" "st st";align-items:start;gap:0 8px;padding:18px 18px 16px 20px!important}
+#beans .bg-hero:not(.empty) .bgh-tx{grid-area:tx;padding-right:0}
+#beans .bg-hero:not(.empty) .bgh-fan{grid-area:fan;width:116px;height:132px;margin:-4px -4px 0 0}
+#beans .bg-hero:not(.empty) .bgh-fan .bpic{width:70px;height:94px}
+#beans .bgh-k{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 8px;white-space:normal!important;opacity:1!important;letter-spacing:.1em}
+#beans .bgh-ss{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;background:rgba(255,248,238,.14);font-weight:800;letter-spacing:.08em;white-space:nowrap}
+#beans .bgh-ss img,#beans .bgh-ss svg{width:13px;height:13px}
+#beans .bgh-j{opacity:.75;white-space:nowrap}
+#beans .bg-hero:not(.empty) h3{margin-top:14px;font-size:1.9rem!important;line-height:1.02!important;letter-spacing:-.02em}
+#beans .bg-hero:not(.empty) h3 .nw,#beans .bg-hero:not(.empty) h3 em{display:block!important}
+#beans .bg-hero:not(.empty) h3 em{margin-top:3px;font-size:1.35rem}
+#beans .bg-hero:not(.empty) .bgh-stats{grid-area:st;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin:16px 0 0!important;padding:12px 4px;border-radius:20px;background:rgba(255,248,238,.1)}
+#beans .bg-hero .bgh-stats>*{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:4px;opacity:1!important;font:600 .74rem/1.15 var(--body)!important;color:rgba(255,248,238,.72);min-width:0}
+#beans .bg-hero .bgh-stats>*+*{border-left:1px solid rgba(255,248,238,.16)}
+#beans .bg-hero .bgh-stats b{justify-content:center;font-size:1.45rem!important;line-height:1}
+#beans .bg-hero .bgh-stats b svg{width:16px;height:16px}
+#beans .bg-hero:not(.empty) .bgh-stats{background:color-mix(in srgb,#FFF8EE 11%,var(--hero-a))!important;position:relative;z-index:1}
+/* The process ring's middle: the total only. */
+#vd .ro-dc b{font-size:2.2rem!important}
+/* Their coffees, two to a row as the Coffees grid. */
+#vd .ro-cl2.ro-cg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#vd .ro-cg .ro-cw{position:relative;display:flex}
+#vd .rcf2{display:flex!important;flex-direction:column;align-items:stretch;width:100%;margin:0!important;padding:6px 6px 12px!important;border:0!important;border-radius:26px!important;background:var(--surface)!important;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#vd .rcf2::before,#vd .rcf2::after{display:none!important}
+#vd .rcf2-top{position:relative;display:grid;place-items:center;height:112px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--rc) 22%,var(--surface))}
+#vd .rcf2-top .bpic{width:88px!important;height:88px!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:0 12px 22px -14px rgba(0,0,0,.5)!important;background:none!important;overflow:hidden}
+#vd .rcf2-top .bpic .bfl,#vd .rcf2-top .blatte .lt-sh{display:none}
+#vd .rcf2-top .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+#vd .rcf2-rt{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .78rem/1 var(--display)}
+#vd .rcf2-rt svg{width:13px;height:13px;fill:currentColor}
+#vd .rcf2-tx{display:flex;flex-direction:column;gap:3px;padding:10px 8px 0;min-width:0}
+#vd .rcf2-tx>b{font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
+#vd .rcf2-o{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font:600 .78rem/1.2 var(--body);color:var(--ink)}
+#vd .rcf2-o .flg{width:18px!important;height:13px!important;border-radius:3px}
+#vd .rcf2-p{font:500 .76rem/1.25 var(--body);color:var(--muted)}
+#vd .ro-cg .rcf-nt{margin-top:7px}
+#vd .ro-cg .ro-bstar{top:14px!important;left:14px;right:auto!important;transform:none!important;width:34px!important;height:34px!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important}
+#vd .ro-cg .ro-bstar svg{width:16px!important;height:16px!important}
+#vd .ro-cg .ro-bstar:active{transform:scale(.9)!important}
+@media (max-width:340px){#vd .ro-cl2.ro-cg{grid-template-columns:minmax(0,1fr)}}
+/* Their coffees, tidier: the plate lower and smaller so the star and rating sit clear above it, the words close under
+   the tile, and the notes as one quiet line of coloured dots. */
+#vd .rcf2{gap:0!important;justify-content:flex-start!important;min-height:0!important}
+#vd .rcf2-top{height:auto!important;padding:46px 0 14px;place-items:end center!important}
+#vd .rcf2-top .bpic{width:76px!important;height:76px!important}
+#vd .rcf2-tx{padding:10px 8px 2px!important;gap:2px!important}
+#vd .rcf2-o{margin-top:4px!important}
+#vd .ro-cg .rcf-nt{display:flex;flex-wrap:wrap;gap:2px 10px!important;margin-top:8px!important}
+#vd .ro-cg .rcf-nt>span{height:auto!important;padding:0!important;background:none!important;border-radius:0!important;font:600 .74rem/1.3 var(--body)!important;color:var(--muted)!important;gap:5px!important}
+#vd .ro-cg .rcf-nt i{width:7px;height:7px}
+#vd .ro-cg .ro-bstar{top:12px!important;left:12px!important;width:32px!important;height:32px!important}
+#vd .rcf2-rt{top:12px!important;right:12px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

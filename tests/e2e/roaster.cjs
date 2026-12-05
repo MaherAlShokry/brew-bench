@@ -8,13 +8,13 @@ await p.evaluate(()=>goTab('beans'));await p.waitForTimeout(500);
 // From a coffee page.
 const id=await p.evaluate(()=>{const b=BEANS.find(x=>x.roaster==='Spirit Hub');openBean(b.id);return b.id});await p.waitForTimeout(300);
 await p.click('#bd-ro');await p.waitForTimeout(400);
-const pg=await p.evaluate(()=>{const t=$('vd-title').textContent,st=[[...document.querySelectorAll('.ro-tix b')][0].textContent,(+document.querySelector('.hon-rt b').textContent).toFixed(1)],best=document.querySelector('.ro-spot .ro-sp-tx>b').textContent,rows=document.querySelectorAll('.ro-cl2 .rcf').length;
+const pg=await p.evaluate(()=>{const t=$('vd-title').textContent,st=[[...document.querySelectorAll('.ro-tix b')][0].textContent,(+document.querySelector('.hon-rt b').textContent).toFixed(1)],best=document.querySelector('.ro-spot .ro-sp-tx>b').textContent,rows=document.querySelectorAll('.ro-cl2 .rcf2').length;
   const own=BEANS.filter(b=>b.roaster==='Spirit Hub'),rated=own.filter(b=>b.rating),avg=(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1),top=[...own].sort((a,b)=>b.rating-a.rating)[0];
   return{t,st,best,rows,want:{n:String(own.length),avg,top:beanTitle(top)}}});
 ok('a coffee’s roastery opens its page',pg.t==='Spirit Hub',pg.t);
 ok('the counts and average are right, and every coffee is listed',pg.st[0]===pg.want.n&&pg.st[1]===pg.want.avg&&pg.rows===+pg.want.n,pg);
 ok('the favourite is the best rated',pg.best===pg.want.top,pg);
-await p.click('.ro-cl2 .rcf');await p.waitForTimeout(400);
+await p.click('.ro-cl2 .rcf2');await p.waitForTimeout(400);
 const back=await p.evaluate(()=>{const b=$('bd-roback');return b&&b.textContent});ok('a coffee opened from it has Back to the roastery',/Spirit Hub/.test(back||''),back);
 await p.click('#bd-roback');await p.waitForTimeout(300);ok('and Back returns there',await p.evaluate(()=>$('vd-title').textContent==='Spirit Hub'));
 await p.evaluate(()=>$('ro-add').click());await p.waitForTimeout(400);ok('Add starts a coffee from that roastery',await p.evaluate(()=>$('be-roaster').value==='Spirit Hub'));
@@ -40,8 +40,8 @@ ok('every origin and process shows (8 origin bars, 6 processes in the ring and i
 // the next coffee steps back to).
 const bk=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),T=()=>$('vd').open?$('vd-title').textContent:'';
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());await w(400);openRoaster('Archers');await w(600);const ro=T();
-  const ids=[...document.querySelectorAll('#vd .ro-cl2 .rcf')].map(x=>x.dataset.bean);
-  document.querySelector('#vd .ro-cl2 .rcf[data-bean="'+ids[0]+'"]').click();await w(600);history.back();await w(600);
-  document.querySelector('#vd .ro-cl2 .rcf[data-bean="'+ids[1]+'"]').click();await w(600);const second=T();history.back();await w(600);return {ro,second,after:T(),want:beanTitle(beanById(ids[1]))}});
+  const ids=[...document.querySelectorAll('#vd .ro-cl2 .rcf2')].map(x=>x.dataset.bean);
+  document.querySelector('#vd .ro-cl2 .rcf2[data-bean="'+ids[0]+'"]').click();await w(600);history.back();await w(600);
+  document.querySelector('#vd .ro-cl2 .rcf2[data-bean="'+ids[1]+'"]').click();await w(600);const second=T();history.back();await w(600);return {ro,second,after:T(),want:beanTitle(beanById(ids[1]))}});
 ok('back from a second coffee goes to the roastery, not the first coffee',bk.after===bk.ro&&bk.second===bk.want,bk);
 ok('no errors',!errs.length,errs);await b.close()})();

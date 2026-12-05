@@ -1043,14 +1043,16 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
     roasters=new Set(BEANS.map(b=>b.roaster.toLowerCase()).filter(Boolean)).size,origins=new Set(BEANS.map(realO).filter(Boolean)).size,
     last=[...BEANS].sort((a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts).slice(0,3);
   const h=$('bg-hero');h.className='bg-hero'+(N?'':' empty');
-  h.innerHTML='<div class="bgh-tx"><span class="bgh-k">'+seasonTag()+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s journal':'Your coffee journal')+'</span>'+
-      (N?'<h3><span class="nw">'+'<i class="rl" data-roll="'+N+'">'+N+'</i>'+' coffee'+(N===1?'':'s')+(origins?' ·':'')+'</span>'+(origins?' <em>'+'<i class="rl" data-roll="'+origins+'">'+origins+'</i>'+' origin'+(origins===1?'':'s')+'</em>':'')+'</h3>'+
-        '<div class="bgh-stats"><button type="button" class="bgh-ro" id="bg-ros" aria-label="Your roasteries"><b>'+'<i class="rl" data-roll="'+roasters+'">'+roasters+'</i>'+'</b>'+(roasters===1?'roastery':'roasteries')+'</button><span><b>'+(avg?'<i class="rl" data-roll="'+avg.toFixed(1)+'">'+avg.toFixed(1)+'</i>':'–')+beanSVG+'</b>average</span><span><b>'+'<i class="rl" data-roll="'+BEANS.filter(b=>beanYear(b)===cy).length+'">'+BEANS.filter(b=>beanYear(b)===cy).length+'</i>'+'</b>in '+cy+'</span></div>'
+  h.innerHTML='<div class="bgh-tx"><span class="bgh-k"><span class="bgh-ss">'+seasonTag().replace(/ · $/,'')+'</span><span class="bgh-j">'+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s journal':'Your coffee journal')+'</span></span>'+
+      (N?'<h3><span class="nw">'+'<i class="rl" data-roll="'+N+'">'+N+'</i>'+' coffee'+(N===1?'':'s')+'</span>'+(origins?' <em>'+'<i class="rl" data-roll="'+origins+'">'+origins+'</i>'+' origin'+(origins===1?'':'s')+'</em>':'')+'</h3>'+
+        '<div class="bgh-stats"><button type="button" class="bgh-ro" id="bg-ros" aria-label="Your roasteries"><b>'+'<i class="rl" data-roll="'+roasters+'">'+roasters+'</i>'+'</b>'+(roasters===1?'roastery':'roasteries')+'</button><span><b>'+(avg?'<i class="rl" data-roll="'+avg.toFixed(1)+'">'+avg.toFixed(1)+'</i>':'–')+'</b>average</span><span><b>'+'<i class="rl" data-roll="'+BEANS.filter(b=>beanYear(b)===cy).length+'">'+BEANS.filter(b=>beanYear(b)===cy).length+'</i>'+'</b>in '+cy+'</span></div>'
         :'<h3>Start your <em>coffee journal</em></h3><p>Scan a bag or add one by hand, then rate it in beans.</p>')+
       '</div><div class="bgh-fan" aria-hidden="true">'+(last.length?last.map(b=>beanPic(b)).join(''):'<span class="bpic"><span class="bph">'+beanSVG+'</span></span>')+'</div>'+
     // An empty collection gets scan and add right here; once there are coffees the page's + has them (and your scans).
     (N?'':'<div class="bgh-acts"><button type="button" class="bgh-btn main" id="bg-scan" aria-label="Scan a bag" title="Scan a bag">'+SCAN_ICO+'</button><button type="button" class="bgh-btn" id="bg-add" aria-label="Add a coffee" title="Add a coffee">'+PLUS_ICO+'</button>'+
       '</div>');
+  // The figures sit across the card's foot, under the words and the bags.
+  {const st=h.querySelector('.bgh-tx>.bgh-stats');if(st)h.appendChild(st)}
   hydrateImgs(h);rollIn(h);seasonFX(h)}
 // Going from Coffees into another view (Roastery, Diary, Passport, Top 5, your scans) is one step: back returns to
 // Coffees rather than leaving Beans. Moving between the other views replaces that step, so back is still one step.
@@ -1109,7 +1111,7 @@ let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
   if(!list.length){g.innerHTML='<p class="hint">'+(BQ.trim()?'No coffees match that search.':'No coffees here yet.')+'</p>';return}
   const groups=beanGroups(list),later=[];
-  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><span>'+l.length+'</span><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b><span>'+l.length+'</span></div>'):'')+'<div class="clist bccgrid" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return coffeeCard(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
+  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b></div>'):'')+'<div class="clist bccgrid" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return coffeeCard(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
   hydrateImgs(g);if(!later.length)return;
   // The rest follow in small batches, each in its own idle moment, so a long gallery (hundreds of coffees) never holds
   // the phone for one long stretch; a newer drawing of the list stops the old one.
@@ -1164,7 +1166,7 @@ function shelfOrder(){const k=new Map();for(const b of BEANS.filter(x=>x.shelf))
     k.set(b,{s:b.tried||used>0||beanBrews(b).length?1:0,u:used})}
   return [...k.keys()].sort((a,b)=>{const x=k.get(a),y=k.get(b);return (y.s-x.s)||(y.u-x.u)||(a.roaster||'').localeCompare(b.roaster||'',undefined,{sensitivity:'base'})||beanTitle(a).localeCompare(beanTitle(b))})}
 function shelfHTML(){const sh=shelfOrder();
-  return '<div class="shelf-h"><b>Drinking now</b><span>'+(sh.length?sh.length+' open bag'+(sh.length===1?'':'s'):'')+'</span>'+(sh.length?'<button type="button" class="sh-mini ic" data-shelfshare aria-label="Share what you’re drinking" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
+  return '<div class="shelf-h"><b>Drinking now</b>'+(sh.length?'<button type="button" class="sh-mini ic" data-shelfshare aria-label="Share what you’re drinking" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     (sh.length?'<div class="clist now bshelf2">'+sh.map((b,i)=>nowCard(b,i)).join('')+'</div>'
      :'<p class="shelf-empty">The bags you’re drinking now show here, with how fresh they are and what’s left. Mark a coffee as “Drinking it” from its page.</p>')}
 // New crop: the origins whose harvest ended a few months ago, so their fresh coffee is reaching roasters now (from
@@ -1326,7 +1328,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
 const scanBean=s=>{const n=scanTitle(s.sc,s.info).toLowerCase(),r=(scRoaster(s)||'').toLowerCase();return BEANS.find(b=>b.scan&&b.scan===s.id)||BEANS.find(b=>beanTitle(b).toLowerCase()===n&&(b.roaster||'').toLowerCase()===r)};
 function renderBeanScans(){const p=$('bv-scans');if(!p)return;
   const inG=SCANS.filter(s=>scanBean(s)).length;
-  p.innerHTML='<div class="shelf-h"><b>Your scans</b><span>'+(SCANS.length?SCANS.length:'')+'</span><span class="rov-acts">'+(inG?'<button type="button" class="sh-mini ic" id="sc-tidy" aria-label="Clear the '+inG+' scan'+(inG===1?'':'s')+' already in your gallery" title="Clear scans already in your gallery">'+lIc('sweep')+'</button>':'')+'<button type="button" class="sh-mini ic" data-view="coffees" aria-label="Back to your coffees" title="Back to your coffees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>'+
+  p.innerHTML='<div class="shelf-h"><b>Your scans</b><span class="rov-acts">'+(inG?'<button type="button" class="sh-mini ic" id="sc-tidy" aria-label="Clear the '+inG+' scan'+(inG===1?'':'s')+' already in your gallery" title="Clear scans already in your gallery">'+lIc('sweep')+'</button>':'')+'<button type="button" class="sh-mini ic" data-view="coffees" aria-label="Back to your coffees" title="Back to your coffees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></div>'+
     (SCANS.length?'<div class="srows">'+SCANS.map((s,i)=>{const b=scanBean(s);return '<div class="srow"><button type="button" class="srow-main" data-scan="'+i+'" aria-label="Open this scan"><span class="srow-pic">'+(s.t?'<img src="'+s.t+'" alt="">':beanSVG)+'</span>'+
       '<span class="srow-tx"><b>'+esc(scanTitle(s.sc,s.info))+'</b><small>'+esc([scRoaster(s),s.when].filter(Boolean).join(' · '))+'</small></span></button>'+
       '<span class="srow-acts">'+(b?ib('ok','data-bean="'+b.id+'"','In your gallery: open '+beanTitle(b),'sm srow-in'):ib('plus','data-scanadd="'+i+'"','Add to gallery','main sm'))+ib('del','data-scandel="'+i+'"','Delete this scan','sm')+'</span>'+'</div>'}).join('')+'</div>'
@@ -1496,15 +1498,21 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   const pName=k=>{const P=PROCESSES[k];return P?P.name.replace(/\s*\(.*\)$/,''):k},pCol=k=>{const P=PROCESSES[k];return P&&PCOL[P.cat]||'#A59C93'};
   const pRing=prs.length?'<section class="ro-sec"><h3 class="ro-h">Processes</h3><div class="ro-pr"><span class="ro-donut" role="img" aria-label="'+esc(prs.map(([k,n])=>pName(k)+' '+n).join(', '))+'"><svg viewBox="0 0 42 42">'+
       prs.map(([k,n],i)=>{const len=n/ptot*100,gap=prs.length>1?1.2:0,seg='<circle cx="21" cy="21" r="15.9" pathLength="100" stroke="'+pCol(k)+'" stroke-dasharray="'+Math.max(.5,len-gap).toFixed(2)+' '+(100-Math.max(.5,len-gap)).toFixed(2)+'" stroke-dashoffset="'+(25-acc).toFixed(2)+'"/>';acc+=len;return seg}).join('')+
-      '</svg><span class="ro-dc"><b>'+prs[0][1]+'</b><small>'+esc(pName(prs[0][0]))+'</small></span></span>'+
+      '</svg><span class="ro-dc"><b>'+prs.reduce((n,x)=>n+x[1],0)+'</b></span></span>'+
       '<ul class="ro-pl">'+prs.map(([k,n])=>'<li style="--pc:'+pCol(k)+'"><i aria-hidden="true"></i><span>'+esc(pName(k))+'</span><b>'+n+'</b></li>').join('')+'</ul></div></section>':'';
   const RB=[['light','Light','#D9B48A'],['medium','Medium','#9C6A44'],['dark','Dark','#4A3226']];
   const roast=rls.size?'<section class="ro-sec"><h3 class="ro-h">Roast</h3><div class="ro-roast2">'+RB.map(([k,n,c])=>'<span class="'+(rls.get(k)?'on':'')+'" style="--bc:'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c5 0 8 4.3 8 9.5s-3 9.5-8 9.5-8-4.3-8-9.5 3-9.5 8-9.5z"/><path d="M12 3.5c-2.6 3.2 2.6 5.8 0 8.5s2.6 5.8 0 8.5" fill="none" stroke="rgba(255,248,238,.75)" stroke-width="1.5" stroke-linecap="round"/></svg><b>'+(rls.get(k)||0)+'</b><small>'+n+'</small></span>').join('')+'</div></section>':'';
-  const cf=(b,i)=>{const o=b.origin?originName(b.origin):'',P=b.process&&PROCESSES[b.process];
-    return '<div class="ro-cw"><button type="button" class="crow rcf" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'"><span class="rcf-pl" aria-hidden="true">'+beanPic(b,'card')+'</span>'+
-      '<span class="rcf-tx"><b>'+esc(beanTitle(b))+'</b><small>'+(b.rating?'<span class="rcf-rt">'+beanSVG+half(b.rating)+'</span>':'')+(buys(b)>1?'<span class="rcf-bx">'+buys(b)+'×</span>':'')+esc([o?(b.origin?flagOf(b.origin)+' ':'')+o:'',P?P.name.replace(/\s*\(.*\)$/,''):''].filter(Boolean).join(' · '))+'</small>'+
-      (b.flavours?'<span class="rcf-nt">'+tnSplit(b.flavours).slice(0,3).map(f=>'<span style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>').join('')+'</span>':'')+'</span></button>'+
-      '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+(!!best&&best.id===b.id)+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
+  // Their coffees as the Coffees grid's cards, two to a row: the coffee on a plate on a tile in its region's colour, your
+  // rating in the corner and the star (your favourite from them) opposite, then its name, flag and origin · process,
+  // bags bought, and its first two notes.
+  const cf=(b,i)=>{const o=b.origin?originName(b.origin):'',P=b.process&&PROCESSES[b.process],fav=!!best&&best.id===b.id;
+    return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'">'+
+      '<span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+      '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
+        (o?'<small class="rcf2-o">'+(b.origin?flagOf(b.origin)+' ':'')+esc(o)+'</small>':'')+
+        ((P||buys(b)>1)?'<small class="rcf2-p">'+esc(P?P.name.replace(/\s*\(.*\)$/,''):'')+(buys(b)>1?(P?' · ':'')+buys(b)+' bags':'')+'</small>':'')+
+        (b.flavours?'<span class="rcf-nt">'+tnSplit(b.flavours).slice(0,2).map(f=>'<span style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>').join('')+'</span>':'')+'</span></button>'+
+      '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
         (r.list.length?'<button type="button" class="vd-tool" id="ro-share" aria-label="Share this roastery" title="Share">'+lIc('share')+'</button>'
@@ -1516,7 +1524,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
         '<h2 id="vd-title" class="ro-name">'+esc(r.name)+'</h2>'+
         '<button type="button" class="ro-home'+(home?'':' unset')+'" id="ro-home" aria-label="'+(home?'Based in '+esc(ccName(home))+'. Change':'Where are they based?')+'">'+(home?ccFlag(home)+'<span>'+esc(ccName(home))+'</span>':'<i aria-hidden="true">+</i><span>Where are they based?</span>')+'</button></div>'+
       hon+ticket+spot+oBars+pRing+roast+
-      (list.length?'<h3 class="ro-h">Their coffees</h3><div class="ro-cl2">'+list.map(cf).join('')+'</div>'
+      (list.length?'<h3 class="ro-h">Their coffees</h3><div class="ro-cl2 ro-cg">'+list.map(cf).join('')+'</div>'
         :'<div class="bg-empty">'+beanSVG+'<b>No coffees from them yet</b><p>Add one below and it shows here.</p></div>')+
       '<div class="bd-dock ro-dock"><button type="button" class="bd-dk-d ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
         '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b><small>from '+esc(r.name)+'</small></span></button></div>'+
@@ -1822,7 +1830,7 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
   const opt=b=>'<button type="button" class="t3opt'+(S.bean&&S.bean.id===b.id?' lit':'')+'" data-usebean="'+b.id+'" style="--m:var(--cherry)">'+beanPic(b,'xs')+'<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '))+'</small>'+(b.shelf&&pkMeta(b)||beanRow(b.rating,'sm'))+'</span></button>';
   const now=list.filter(b=>b.shelf),rest=list.filter(b=>!b.shelf);
   // With both kinds of coffee, each gets a heading; with only one kind, the list stands on its own.
-  const grp=(h,l)=>l.length?(now.length&&rest.length?'<div class="bg-gh bp-gh"><b>'+h+'</b><span>'+l.length+'</span></div>':'')+'<div class="t3list">'+l.map(opt).join('')+'</div>':'';
+  const grp=(h,l)=>l.length?(now.length&&rest.length?'<div class="bg-gh bp-gh"><b>'+h+'</b></div>':'')+'<div class="t3list">'+l.map(opt).join('')+'</div>':'';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your beans</span><h2 id="vd-title">'+(pick?'Which coffee did you brew?':'Which coffee are you brewing?')+'</h2><p class="vd-sub">'+(pick?'Its tasting notes show beside what you tasted.':'Its process, variety and roast tune the recipe, and it shows on your brew cards.')+'</p></div>'+
     '<div class="vd-body" id="bp-body">'+grp('Drinking now',now)+grp('Your other coffees',rest)+'</div>';
   hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
