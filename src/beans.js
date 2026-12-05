@@ -1029,7 +1029,7 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>';
   const card=(r,i)=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
       '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
-      '<span class="cr-tx"><b>'+esc(r.name)+'</b><span class="rvc-fl">'+flags(r)+'<small>'+cnt2(r)+'</small></span></span></button>';
+      '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small></span></button>';
   const xcard=n=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(n)+'" style="--rc:'+roCol(n)+'"><span class="bcc-top">'+roPlate(n)+'</span><span class="cr-tx"><b>'+esc(n)+'</b><small>No coffees yet</small></span></button>';
   const rest=roSorted(all).filter(r=>!fav||r!==fav);
   p.innerHTML='<div class="shelf-h"><b>Your roasteries</b>'+acts+'</div>'+
@@ -1423,8 +1423,14 @@ const roFavBeans=()=>{const v=roJSON('bb-rofavbean',{});return v&&typeof v==='ob
 function setRoFavBean(name,id){const m=roFavBeans();if(id)m[roKey(name)]=id;else delete m[roKey(name)];save('bb-rofavbean',m);if(typeof syncSoon==='function')syncSoon()}
 // Where each roastery is based: a country (its flag code), set on the roastery's page. Kept on the account.
 const roHomes=()=>{const v=roJSON('bb-rohome',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
-const roHome=name=>roHomes()[roKey(name)]||'';
-function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else delete m[roKey(name)];save('bb-rohome',m);if(typeof syncSoon==='function')syncSoon()}
+// A roastery in the app's list of specialty roasters (by its name or a short form of it) starts with that roaster's
+// country; one you set yourself always wins, and clearing yours goes back to it.
+let RO_KNOWN=null;
+const roKnownHome=name=>{if(typeof ROASTERS==='undefined'||typeof ROASTER_HOME==='undefined')return '';
+  if(!RO_KNOWN){RO_KNOWN=new Map();for(const e of ROASTERS){const [n,...al]=e.split('|'),cc=ROASTER_HOME[n];if(cc)for(const a of [n,...al])RO_KNOWN.set(roKey(a),cc)}}
+  return RO_KNOWN.get(roKey(name))||''};
+const roHome=name=>{const m=roHomes(),k=roKey(name);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:roKnownHome(name)};
+function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else if(roKnownHome(name))m[roKey(name)]='';else delete m[roKey(name)];save('bb-rohome',m);if(typeof syncSoon==='function')syncSoon()}
 const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
 const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="async">':'';
 // Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
@@ -1509,9 +1515,11 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'">'+
       '<span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
       '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
-        (o?'<small class="rcf2-o">'+(b.origin?flagOf(b.origin)+' ':'')+esc(o)+'</small>':'')+
-        ((P||buys(b)>1)?'<small class="rcf2-p">'+esc(P?P.name.replace(/\s*\(.*\)$/,''):'')+(buys(b)>1?(P?' · ':'')+buys(b)+' bags':'')+'</small>':'')+
-        (b.flavours?'<span class="rcf-nt">'+tnSplit(b.flavours).slice(0,2).map(f=>'<span style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>').join('')+'</span>':'')+'</span></button>'+
+        // One line of chips that scrolls sideways: origin, process, variety, then the notes.
+        (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',
+            c=[o?'<span class="rc-ch o">'+(b.origin?flagOf(b.origin):'')+esc(o)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',v?'<span class="rc-ch">'+esc(v)+'</span>':'',
+              ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
+          return c.length?'<span class="rc-chs">'+c.join('')+'</span>':''})()+'</span></button>'+
       '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
