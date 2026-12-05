@@ -12,7 +12,7 @@ const audit=async where=>{await p.waitForTimeout(220);const r=await p.evaluate((
   const vis=e=>{const r=e.getBoundingClientRect();const sec=e.closest('main section');return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&(!sec||sec.classList.contains('on')||!!e.closest('dialog[open]'))};
   for(const s of document.querySelectorAll('.seg')){if(!vis(s))continue;const on=s.querySelector(':scope>button[aria-pressed="true"]'),ind=s.querySelector(':scope>.seg-ind'),id=s.id||s.className;n++;
     if(s.matches('.seg.filters:not(.gtabs)')&&(ind||s.classList.contains('has-ind'))){out.push(id+': chip row has a gliding highlight');continue}
-    if(!on)continue;const showsInd=ind&&getComputedStyle(ind).opacity!=='0';
+    if(!on)continue;const showsInd=ind&&getComputedStyle(ind).opacity!=='0'&&getComputedStyle(ind).display!=='none';
     if(showsInd){const a=ind.getBoundingClientRect(),o=on.getBoundingClientRect(),off=Math.abs(a.left-o.left)+Math.abs(a.top-o.top)+Math.abs(a.width-o.width);if(off>3)out.push(id+': highlight '+Math.round(off)+'px off its pick')}
     else{const bg=getComputedStyle(on).backgroundColor,bi=getComputedStyle(on).backgroundImage,bs=getComputedStyle(on).boxShadow;if(bg==='rgba(0, 0, 0, 0)'&&bi==='none'&&bs==='none'&&!getComputedStyle(on).borderColor.match(/rgb\(/))out.push(id+': picked option shows nothing')}}
   // A highlight whose strip is out of view isn't drawn somewhere else.

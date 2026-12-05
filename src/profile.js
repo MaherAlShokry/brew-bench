@@ -98,10 +98,12 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
     lo&&lo!==o&&[fl(t.likedOrigin.k),'Rated best',lo.name],B&&[tileIc('Brewer'),'Brewer',shortBrewer(B.name)],
     t.roaster&&['🏷','Roastery',t.roaster.k],t.recipe&&['🎯','Recipe',t.recipe.k]].filter(Boolean).slice(0,6);
   if(!rows.length&&!t.families.length)return '';
-  return '<div class="me-taste"><div class="me-th"><b>Your coffee taste</b><small>From all '+BEANS.length+' coffees and '+myCups().length+' cups, all time</small></div>'+
-    (tasteLine(t)?'<p class="me-tl">'+esc(tasteLine(t))+'</p>':'')+
-    (rows.length?factCard(rows.map(([i,k,vv])=>[i,k,esc(vv),TASTE_C[k]]),{cls:'me-tf'}):'')+
-    (t.notes.length?'<div class="me-notes chips">'+t.notes.slice(0,5).map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</div>'}
+  // A bold panel: what your taste comes to in one sentence, big; then each part of it as its own tile (an icon, what
+  // it is, your answer); then the flavours you come back to.
+  return '<section class="me-taste" aria-label="Your coffee taste"><span class="mt-eye">Your coffee taste</span>'+
+    (tasteLine(t)?'<p class="me-tl">'+esc(tasteLine(t))+'</p>':'')+'<small class="mt-from">From all '+BEANS.length+' coffees and '+myCups().length+' cups, all time</small>'+
+    (rows.length?'<div class="mt-tiles">'+rows.map(([i,k,vv])=>'<div class="mt-tile" data-pat="'+patOf(k,vv)+'"><i aria-hidden="true">'+emoIc(i)+'</i><small>'+k+'</small><b>'+esc(vv)+'</b></div>').join('')+'</div>':'')+
+    (t.notes.length?'<div class="me-notes chips">'+t.notes.slice(0,5).map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
@@ -234,17 +236,18 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
     p.origin&&[flagIc(p.origin),'Origin',originName(p.origin),TASTE_C.Origin]].filter(Boolean);
   const bg=bannerBg(p),since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   // A cover strip (your banner), your picture overlapping its edge, and who you are on the page under it.
-  return '<div class="me-hero me-cover'+(bg?' banner':'')+'" style="--c:'+p.av.c+(bg?';background:'+bg:'')+'">'+x+'<button type="button" class="me-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'</button></div>'+
-    // Who you are, kept close together: the name, your role and since when, your words, and your picks as pills.
-    '<div class="me-id" style="--c:'+p.av.c+'">'+avatarHTML(p,88)+'<h2 id="vd-title">'+esc(p.nick)+'</h2>'+
-      '<div class="me-tags"><span class="me-role">'+esc(ROLE[p.style]||'Home brewer')+'</span><small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></div>'+
-      (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
+  // As a coffee's page: your cover full width at the top, the close and edit buttons frosted over it, and who you are
+  // on a frosted card at its foot (your picture, your role as the eyebrow, your name, since when, your picks as tiles).
+  return '<div class="me-hero me-cover me-cover2'+(bg?' banner':'')+'" style="--c:'+p.av.c+(bg?';background:'+bg:'')+'">'+x+'<button type="button" class="me-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'</button>'+
+    '<div class="me-id" style="--c:'+p.av.c+'"><div class="me-idt">'+avatarHTML(p,64)+'<span class="me-idn"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
+      '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></span></div>'+
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
-        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div>'+
+        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div></div>'+
     '<div class="me-body" style="--c:'+p.av.c+'">'+
-      // The numbers: four tiles, each in its own colour.
-      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span style="--tc:'+['#D2793A','#8B5CF6','#14B8A6','#F59E0B'][i]+'"><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
-      journeyHTML()+tasteHTML()+trendsHTML()+accountHTML()+'</div>'}
+      (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
+      // Your numbers in one strip on a filled card: a caramel icon, the number big, what it counts.
+      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
+      tasteHTML()+journeyHTML()+trendsHTML()+accountHTML()+'</div>'}
 $('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}

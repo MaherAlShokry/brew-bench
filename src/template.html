@@ -4033,7 +4033,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 /* The coffee's facts as separate tiles, two to a row: the icon on top, then the label and the answer. */
 .bfacts.bd-tiles{gap:10px;padding:0;margin:0;background:none;box-shadow:none}
 .bfacts.bd-tiles>.bf{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
-.bfacts.bd-tiles>.bf::before,.bfacts.bd-tiles>.bf::after{content:none!important}
+.bfacts.bd-tiles>.bf::before,.bfacts.bd-tiles>.bf:not([data-pat])::after{content:none!important}
 .bfacts.bd-tiles>.bf:nth-child(even){padding-left:16px}
 .bfacts.bd-tiles .bf-i{width:36px;height:36px;border-radius:12px}
 .bfacts.bd-tiles .bf b{font:800 1.02rem/1.2 var(--display)}
@@ -4129,25 +4129,62 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 .le2 .le-acts .ib:not(.main){background:none!important;color:var(--honey-ink);width:40px;height:40px}
 .le2 .le-acts .ib:not(.main) svg{stroke-width:1.8}
 .le2 .le-acts .ib.main{background:var(--pop);color:var(--pop-ink)}
-/* ===== Your profile (espresso edition) =====
-   On the page colour like a coffee's page; the numbers and pills in the one icon family (caramel line icons, filled
-   tiles, no rings); every card filled; Your coffee taste in the bold panel. */
+/* ===== Your profile (espresso edition), built like a coffee's page =====
+   Your cover full width at the top with the buttons frosted over it; who you are on a frosted card at its foot; your
+   words; your numbers in one filled strip; Your coffee taste as a bold panel of separate tiles; your journey; your
+   taste over time. On the page colour; every card filled, no outlines; one caramel icon family. */
 #vd[data-me]{background:var(--paper)}
-#vd[data-me] :is(.me-nums>span,.me-pills li){background:var(--surface)!important;box-shadow:none!important;border:0!important}
-#vd[data-me] :is(.me-nums i,.me-pills i){background:color-mix(in srgb,var(--honey) 16%,var(--surface))!important;color:var(--honey-ink)!important}
-#vd[data-me] :is(.me-nums i,.me-pills i) svg{stroke:var(--honey-ink)!important;color:var(--honey-ink)!important}
-#vd[data-me] .me-nums b{font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em}
-#vd[data-me] :is(.jr-hl,.jr-tl,.jr-list,.me-sec>.bfacts,.trend,.me-trend,.jr){background:var(--surface);box-shadow:none!important;border-color:transparent!important}
+#vd[data-me] .me-cover2{position:relative;height:calc(330px + var(--sa-top,0px));border-radius:0 0 34px 34px;overflow:hidden;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--c,#7a4a2a) 55%,#3a2416),transparent 70%),linear-gradient(160deg,#6b4a33,#2e1e14 70%,#16110E)}
+#vd[data-me] .me-cover2::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(16,10,6,.1),transparent 40%,rgba(16,10,6,.45));pointer-events:none}
+#vd[data-me] .me-cover2 .me-id{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;margin:0;padding:16px;gap:12px;border-radius:26px;background:rgba(36,24,17,.56);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);color:#FFF8EE;box-shadow:0 12px 30px -14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,248,238,.1)}
+html.droid #vd[data-me] .me-cover2 .me-id{background:rgba(32,21,14,.84)}
+#vd[data-me] .me-idt{display:flex;align-items:center;gap:14px;width:100%}
+#vd[data-me] .me-idt .pav{margin:0!important;flex:none;box-shadow:0 0 0 3px rgba(255,248,238,.18)!important}
+#vd[data-me] .me-idn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
+#vd[data-me] .me-eye{font:800 .68rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#E8BE8C;font-style:normal}
+#vd[data-me] .me-idn h2{margin:2px 0 0;font:800 1.75rem/1.05 var(--display);letter-spacing:-.02em;color:#FFF8EE}
+#vd[data-me] .me-idn .me-name{font-size:.84rem;color:rgba(255,248,238,.78)}
+/* Your picks as icon tiles, as on a coffee's photo card. */
+#vd[data-me] .me-pills{display:flex;gap:8px;margin:0;padding:0;list-style:none;width:100%}
+#vd[data-me] .me-pills li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 6px;border-radius:16px;background:rgba(255,248,238,.1)!important;box-shadow:none!important;border:0!important;color:#FFF8EE;font:700 .8rem var(--display);text-align:center}
+#vd[data-me] .me-pills li i{width:34px;height:34px;border-radius:11px;background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;display:grid;place-items:center}
+#vd[data-me] .me-pills li i svg{stroke:#FFF8EE!important;color:#FFF8EE!important;width:18px;height:18px}
+#vd[data-me] .me-pills .mp-v{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vd[data-me] .me-x,#vd[data-me] .me-edit{background:rgba(24,15,10,.42)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+#vd[data-me] .me-body{padding-top:16px}
+#vd[data-me] .me-brief{margin:4px 4px 16px;padding:0 0 0 14px;border-left:3px solid var(--honey);font:600 1.02rem/1.45 var(--display);color:var(--ink)}
+/* Your numbers: one filled strip, a caramel icon over each big number. */
+#vd[data-me] .me-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:14px 6px;border-radius:26px;background:var(--surface)}
+#vd[data-me] .me-nums>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px;background:none!important;box-shadow:none!important;border:0!important}
+#vd[data-me] .me-nums>span{border-radius:0!important}#vd[data-me] .me-nums>span+span{box-shadow:-1px 0 0 color-mix(in srgb,var(--ink) 9%,transparent)!important}
+#vd[data-me] .me-nums i{width:auto;height:auto;margin-bottom:4px;background:none!important;color:var(--honey-ink)!important}
+#vd[data-me] .me-nums i svg{width:22px;height:22px;stroke:var(--honey-ink)!important}
+#vd[data-me] .me-nums b{font:800 1.6rem/1.05 var(--display);letter-spacing:-.02em}
+#vd[data-me] .me-nums small{font-size:.74rem;color:var(--muted)}
+/* Your coffee taste: the bold panel. The sentence big; then a tile for each part of your taste; then your flavours. */
+#vd[data-me] .me-taste{margin:16px 0 0;padding:20px 18px 18px;border-radius:30px;background:var(--pop);color:var(--pop-ink);box-shadow:none;border:0}
+#vd[data-me] .mt-eye{display:block;font:800 .7rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+#vd[data-me] .me-taste .me-tl{margin:8px 0 4px;font:800 1.42rem/1.22 var(--display);letter-spacing:-.015em;color:inherit}
+#vd[data-me] .mt-from{display:block;font-size:.8rem;opacity:.62}
+#vd[data-me] .mt-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+#vd[data-me] .mt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--pop-ink) 9%,var(--pop))}
+#vd[data-me] .mt-tile i{margin-bottom:6px;color:var(--honey);display:grid;font-style:normal;font-size:1.5rem;line-height:1}
+#vd[data-me] .mt-tile i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd[data-me] .mt-tile small{font-size:.76rem;opacity:.62}
+#vd[data-me] .mt-tile b{font:800 1.02rem/1.2 var(--display);overflow-wrap:anywhere}
+#vd[data-me] .me-taste .me-notes{margin-top:14px}
+#vd[data-me] .me-taste .chip{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none;border:0}
+/* Your journey: section label, the graphs on a filled card, highlights as separate tiles, milestones as a list. */
+#vd[data-me] .me-sh{margin:26px 4px 12px;font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#vd[data-me] :is(.jr-gs,.jr-tl,.trend,.me-trend,.mt-panel){background:var(--surface);box-shadow:none!important;border:0!important;border-radius:26px}
+#vd[data-me] .jr-hl{gap:10px;padding:0;margin:10px 0;background:none!important;box-shadow:none!important}
+#vd[data-me] .jr-hl>.bf{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:22px;background:var(--surface);box-shadow:none}
+#vd[data-me] .jr-hl>.bf::before,#vd[data-me] .jr-hl>.bf::after{content:none!important}
+#vd[data-me] .jr-hl>.bf:nth-child(even){padding-left:16px}
+#vd[data-me] .jr-hl .bf-i{width:auto;height:auto;background:none!important}
+#vd[data-me] .jr-hl .bf-i svg{width:24px;height:24px;stroke:var(--honey-ink)!important}
 #vd[data-me] .jr-ic{background:color-mix(in srgb,var(--honey) 16%,var(--surface))!important;color:var(--honey-ink)!important}
 #vd[data-me] .jr-ic svg{stroke:var(--honey-ink)!important}
-#vd[data-me] .me-taste{background:var(--pop);color:var(--pop-ink);border-radius:28px;box-shadow:none;--ink:var(--pop-ink);--muted:color-mix(in srgb,var(--pop-ink) 65%,var(--pop));--line:color-mix(in srgb,var(--pop-ink) 14%,transparent);--surface:var(--pop);--surface2:color-mix(in srgb,var(--pop-ink) 10%,var(--pop))}
-#vd[data-me] .me-taste :is(p,b,span,div){color:inherit}
-#vd[data-me] .me-taste .bf-i{background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important}#vd[data-me] .me-taste .bf-i svg{stroke:var(--pop-ink)!important;color:var(--pop-ink)!important}
-#vd[data-me] .me-taste small{color:inherit;opacity:.7}
-#vd[data-me] .me-taste .bfacts{background:color-mix(in srgb,var(--pop-ink) 8%,var(--pop))!important;--surface:color-mix(in srgb,var(--pop-ink) 8%,var(--pop));--ink:var(--pop-ink);--line:color-mix(in srgb,var(--pop-ink) 14%,transparent);color:var(--pop-ink)}
-#vd[data-me] .me-taste .chip{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none;border:0}
-#vd[data-me] .me-sh,#vd[data-me] .me-sec>h3{font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-#vd[data-me] .me-hero h2,#vd[data-me] .me-name{font-weight:800;letter-spacing:-.02em}
 /* ===== Beans: Drinking now as in the concept =====
    The bag you're on is a big photo card with a frosted strip; the other open bags are cards two to a row, the
    picture on top. */
@@ -4168,6 +4205,58 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 #beans .clist.now>.crow:first-child .cr-end{display:inline-flex}
 #beans .clist.now>.crow:first-child small{opacity:.85}
 html.droid #beans .clist.now>.crow:first-child .cr-tx{background:rgba(32,21,14,.82)}
+/* A coffee without a photo: a latte from above in its saucer, centred on a ground in the region's colour. */
+.bpic.bagged .bph>svg.blatte{position:absolute;left:50%;top:50%;width:auto;height:74%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-8deg);overflow:visible}
+.bpic.hero.bagged .bph>svg.blatte{height:62%;top:44%}
+.blatte .lt-sh{fill:rgba(20,10,4,.28);filter:blur(3px)}.blatte .lt-sc{fill:#F3ECE2}.blatte .lt-sr{fill:#E6DCCE}.blatte .lt-cup{fill:#FBF7F1}
+.blatte .lt-rim{fill:color-mix(in srgb,var(--rc) 35%,#4A2A16)}.blatte .lt-cr{fill:color-mix(in srgb,var(--rc) 20%,#B5773F)}.blatte .lt-ht{fill:#F6E9D6}
+/* Drawn flags (vendor/flags): a flat flag with softly rounded corners, the height of the text it sits in. */
+img.flg{display:inline-block;height:.95em;width:auto;aspect-ratio:4/3;border-radius:.16em;vertical-align:-.12em;object-fit:cover;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+.bf-flag img.flg,.bfacts.bd-tiles .bf-flag img.flg{height:24px;border-radius:5px}
+.mt-tile i img.flg{height:24px;border-radius:5px}
+.bfl img.flg{height:1em;width:auto;aspect-ratio:4/3;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.bpic.xs .bfl{font-size:13px;right:4%;top:4%}.bpic.xs .bfl img.flg{height:13px}
+.bpic>.bph>.bfl img.flg{position:static;inset:auto}
+/* ===== Top bar and view tabs (espresso edition) =====
+   No floating box: the bar is the page itself (its colour fading out at the foot), its buttons filled circles, the
+   logo gone (the page's big title says where you are); the title comes in only once the page's own has scrolled away.
+   Views are separate pills: the one you're on filled in ink, the rest filled tiles, nothing outlined. */
+@media (max-width:759px){
+  :root .appbar{margin:0!important;padding:calc(var(--sa-top) + 10px) 14px 14px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    background:linear-gradient(to bottom,var(--paper) 72%,color-mix(in srgb,var(--paper) 0%,transparent))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;top:0!important}
+  :root .appbar #ab-logo{display:none}
+  :root .appbar .ab-brand{font-size:1.2rem;letter-spacing:-.01em}
+  :root .appbar :is(button,.ab-back):not(#ab-me){width:44px;height:44px;border:0!important;border-radius:50%;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;display:grid;place-items:center}
+  :root .appbar #ab-me{box-shadow:none!important}
+}
+:root #bg-views.seg.bviews,:root .gtabs{gap:8px!important;padding:6px 0 12px!important;border:0!important;border-radius:0!important;box-shadow:0 -14px 0 var(--paper),-14px 0 0 var(--paper),14px 0 0 var(--paper),-14px -14px 0 var(--paper),14px -14px 0 var(--paper)!important;
+  background:var(--paper)!important;scroll-padding-inline:16px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root #bg-views.seg.bviews::before{display:none}
+:root :is(#bg-views,.gtabs) .seg-ind{display:none!important}
+:root :is(#bg-views.seg.bviews,.gtabs)>button{flex:0 0 auto!important;min-height:44px;padding:0 18px!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;font:700 .92rem var(--display)!important;box-shadow:none!important;border:0!important}
+:root :is(#bg-views.seg.bviews,.gtabs)>button[aria-pressed="true"],:root :is(#bg-views.seg.bviews.has-ind,.gtabs.has-ind)>button[aria-pressed="true"]:not([data-peek]){background:var(--ink)!important;color:var(--paper)!important}
+:root :is(#bg-views.seg.bviews,.gtabs)>button i{opacity:.65}
+/* The page's own title: big, with a small caramel eyebrow saying what the page is for. */
+main>section>h2{font:800 2.2rem/1.05 var(--display)!important;letter-spacing:-.025em}
+#beans>h2::before,#log>h2::before,#recipes>h2::before,#explore>h2::before,#settings>h2::before{display:block;margin-bottom:4px;font:800 .7rem/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--honey-ink);-webkit-text-fill-color:var(--honey-ink)}
+#beans>h2::before{content:"Your shelf"}#log>h2::before{content:"Every cup"}#recipes>h2::before{content:"Brew something"}#explore>h2::before{content:"The world of coffee"}#settings>h2::before{content:"Make it yours"}
+/* A fact tile carries a faint pattern that matches what it says (patOf in app.js): contour lines for an origin, the
+   coffee belt for a region, ripples for washed, the sun for natural, honeycomb for honey, bubbles for anaerobic, leaves
+   for a variety, beans for a roast or roastery, drops for a brewer. Drawn in the look's accent, fading to the left. */
+.bf[data-pat],.mt-tile[data-pat]{position:relative;overflow:hidden;isolation:isolate}
+.bf[data-pat]::after,.mt-tile[data-pat]::after{content:""!important;display:block!important;top:0!important;bottom:0!important;right:0!important;width:auto!important;height:auto!important;position:absolute;inset:0 0 0 30%;z-index:-1;background:var(--honey);opacity:.16;pointer-events:none;-webkit-mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to right,transparent,#000 60%);-webkit-mask-composite:source-in;mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to right,transparent,#000 60%);mask-composite:intersect}
+.me-taste .mt-tile[data-pat]::after{background:var(--pop-ink);opacity:.1}
+[data-pat="topo"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M60%2018c26%200%2044%2014%2044%2038s-20%2046-48%2046S14%2084%2016%2058%2034%2018%2060%2018z%22/%3E%3Cpath%20d%3D%22M60%2034c16%200%2028%209%2028%2024s-13%2030-31%2030-29-12-28-28%2015-26%2031-26z%22/%3E%3Cpath%20d%3D%22M59%2050c7%200%2012%204%2012%2010s-6%2012-13%2012-12-5-11-11%205-11%2012-11z%22/%3E%3C/svg%3E")}
+[data-pat="belt"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2290%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M0%2030h90M0%2060h90%22%20stroke-dasharray%3D%226%206%22/%3E%3Cpath%20d%3D%22M45%200c-14%2020-14%2070%200%2090M45%200c14%2020%2014%2070%200%2090%22/%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2245%22%20r%3D%224%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
+[data-pat="wash"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%2012c10-8%2020-8%2030%200s20%208%2030%200%2020-8%2030%200%22/%3E%3Cpath%20d%3D%22M-20%2032c10-8%2020-8%2030%200s20%208%2030%200%2020-8%2030%200%2020-8%2030%200%22/%3E%3C/svg%3E")}
+[data-pat="sun"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2210%22/%3E%3Cpath%20d%3D%22M40%2018v-8M40%2070v-8M18%2040h-8M70%2040h-8M24%2024l-6-6M62%2062l-6-6M24%2056l-6%206M62%2018l-6%206%22/%3E%3C/svg%3E")}
+[data-pat="honey"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2256%22%20height%3D%2297%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M28%202l26%2015v30L28%2062%202%2047V17zM28%2062v35M2%2097V77M54%2097V77%22/%3E%3C/svg%3E")}
+[data-pat="bubble"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2216%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2252%22%20r%3D%2213%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2262%22%20r%3D%225%22/%3E%3C/svg%3E")}
+[data-pat="leaf"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2058c0-22%2016-38%2038-38%200%2022-16%2038-38%2038zM12%2058l22-22%22/%3E%3Cpath%20d%3D%22M50%2074c0-12%209-21%2021-21%200%2012-9%2021-21%2021z%22/%3E%3C/svg%3E")}
+[data-pat="bean"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cg%20transform%3D%22rotate%2835%2022%2024%29%22%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2224%22%20rx%3D%229%22%20ry%3D%2213%22/%3E%3Cpath%20d%3D%22M23%2011c-5%206%203%2012-2%2026%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-30%2054%2054%29%22%3E%3Cellipse%20cx%3D%2254%22%20cy%3D%2254%22%20rx%3D%228%22%20ry%3D%2211%22/%3E%3Cpath%20d%3D%22M55%2043c-4%205%203%2010-2%2022%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-pat="drop"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M18%208c6%208%209%2013%209%2017a9%209%200%200%201-18%200c0-4%203-9%209-17z%22/%3E%3Cpath%20d%3D%22M44%2034c5%206%207%2010%207%2013a7%207%200%200%201-14%200c0-3%202-7%207-13z%22/%3E%3C/svg%3E")}
+[data-pat="star"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2270%22%20height%3D%2270%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%208l3.5%208%208.5%201-6.5%206%202%208.5L20%2027l-7.5%204.5%202-8.5L8%2017l8.5-1z%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2250%22%20r%3D%223%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
+[data-pat="topo"]{--pz:96px}[data-pat="honey"]{--pz:40px}[data-pat="wash"]{--pz:56px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

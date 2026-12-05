@@ -3900,7 +3900,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 
 .bfacts.bd-tiles{gap:10px;padding:0;margin:0;background:none;box-shadow:none}
 .bfacts.bd-tiles>.bf{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
-.bfacts.bd-tiles>.bf::before,.bfacts.bd-tiles>.bf::after{content:none!important}
+.bfacts.bd-tiles>.bf::before,.bfacts.bd-tiles>.bf:not([data-pat])::after{content:none!important}
 .bfacts.bd-tiles>.bf:nth-child(even){padding-left:16px}
 .bfacts.bd-tiles .bf-i{width:36px;height:36px;border-radius:12px}
 .bfacts.bd-tiles .bf b{font:800 1.02rem/1.2 var(--display)}
@@ -3991,21 +3991,57 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 .le2 .le-acts .ib.main{background:var(--pop);color:var(--pop-ink)}
 
 #vd[data-me]{background:var(--paper)}
-#vd[data-me] :is(.me-nums>span,.me-pills li){background:var(--surface)!important;box-shadow:none!important;border:0!important}
-#vd[data-me] :is(.me-nums i,.me-pills i){background:color-mix(in srgb,var(--honey) 16%,var(--surface))!important;color:var(--honey-ink)!important}
-#vd[data-me] :is(.me-nums i,.me-pills i) svg{stroke:var(--honey-ink)!important;color:var(--honey-ink)!important}
-#vd[data-me] .me-nums b{font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em}
-#vd[data-me] :is(.jr-hl,.jr-tl,.jr-list,.me-sec>.bfacts,.trend,.me-trend,.jr){background:var(--surface);box-shadow:none!important;border-color:transparent!important}
+#vd[data-me] .me-cover2{position:relative;height:calc(330px + var(--sa-top,0px));border-radius:0 0 34px 34px;overflow:hidden;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--c,#7a4a2a) 55%,#3a2416),transparent 70%),linear-gradient(160deg,#6b4a33,#2e1e14 70%,#16110E)}
+#vd[data-me] .me-cover2::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(16,10,6,.1),transparent 40%,rgba(16,10,6,.45));pointer-events:none}
+#vd[data-me] .me-cover2 .me-id{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;margin:0;padding:16px;gap:12px;border-radius:26px;background:rgba(36,24,17,.56);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);color:#FFF8EE;box-shadow:0 12px 30px -14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,248,238,.1)}
+html.droid #vd[data-me] .me-cover2 .me-id{background:rgba(32,21,14,.84)}
+#vd[data-me] .me-idt{display:flex;align-items:center;gap:14px;width:100%}
+#vd[data-me] .me-idt .pav{margin:0!important;flex:none;box-shadow:0 0 0 3px rgba(255,248,238,.18)!important}
+#vd[data-me] .me-idn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
+#vd[data-me] .me-eye{font:800 .68rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#E8BE8C;font-style:normal}
+#vd[data-me] .me-idn h2{margin:2px 0 0;font:800 1.75rem/1.05 var(--display);letter-spacing:-.02em;color:#FFF8EE}
+#vd[data-me] .me-idn .me-name{font-size:.84rem;color:rgba(255,248,238,.78)}
+
+#vd[data-me] .me-pills{display:flex;gap:8px;margin:0;padding:0;list-style:none;width:100%}
+#vd[data-me] .me-pills li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 6px;border-radius:16px;background:rgba(255,248,238,.1)!important;box-shadow:none!important;border:0!important;color:#FFF8EE;font:700 .8rem var(--display);text-align:center}
+#vd[data-me] .me-pills li i{width:34px;height:34px;border-radius:11px;background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;display:grid;place-items:center}
+#vd[data-me] .me-pills li i svg{stroke:#FFF8EE!important;color:#FFF8EE!important;width:18px;height:18px}
+#vd[data-me] .me-pills .mp-v{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vd[data-me] .me-x,#vd[data-me] .me-edit{background:rgba(24,15,10,.42)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+#vd[data-me] .me-body{padding-top:16px}
+#vd[data-me] .me-brief{margin:4px 4px 16px;padding:0 0 0 14px;border-left:3px solid var(--honey);font:600 1.02rem/1.45 var(--display);color:var(--ink)}
+
+#vd[data-me] .me-nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:14px 6px;border-radius:26px;background:var(--surface)}
+#vd[data-me] .me-nums>span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px;background:none!important;box-shadow:none!important;border:0!important}
+#vd[data-me] .me-nums>span{border-radius:0!important}#vd[data-me] .me-nums>span+span{box-shadow:-1px 0 0 color-mix(in srgb,var(--ink) 9%,transparent)!important}
+#vd[data-me] .me-nums i{width:auto;height:auto;margin-bottom:4px;background:none!important;color:var(--honey-ink)!important}
+#vd[data-me] .me-nums i svg{width:22px;height:22px;stroke:var(--honey-ink)!important}
+#vd[data-me] .me-nums b{font:800 1.6rem/1.05 var(--display);letter-spacing:-.02em}
+#vd[data-me] .me-nums small{font-size:.74rem;color:var(--muted)}
+
+#vd[data-me] .me-taste{margin:16px 0 0;padding:20px 18px 18px;border-radius:30px;background:var(--pop);color:var(--pop-ink);box-shadow:none;border:0}
+#vd[data-me] .mt-eye{display:block;font:800 .7rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;opacity:.65}
+#vd[data-me] .me-taste .me-tl{margin:8px 0 4px;font:800 1.42rem/1.22 var(--display);letter-spacing:-.015em;color:inherit}
+#vd[data-me] .mt-from{display:block;font-size:.8rem;opacity:.62}
+#vd[data-me] .mt-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+#vd[data-me] .mt-tile{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--pop-ink) 9%,var(--pop))}
+#vd[data-me] .mt-tile i{margin-bottom:6px;color:var(--honey);display:grid;font-style:normal;font-size:1.5rem;line-height:1}
+#vd[data-me] .mt-tile i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd[data-me] .mt-tile small{font-size:.76rem;opacity:.62}
+#vd[data-me] .mt-tile b{font:800 1.02rem/1.2 var(--display);overflow-wrap:anywhere}
+#vd[data-me] .me-taste .me-notes{margin-top:14px}
+#vd[data-me] .me-taste .chip{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none;border:0}
+
+#vd[data-me] .me-sh{margin:26px 4px 12px;font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#vd[data-me] :is(.jr-gs,.jr-tl,.trend,.me-trend,.mt-panel){background:var(--surface);box-shadow:none!important;border:0!important;border-radius:26px}
+#vd[data-me] .jr-hl{gap:10px;padding:0;margin:10px 0;background:none!important;box-shadow:none!important}
+#vd[data-me] .jr-hl>.bf{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:22px;background:var(--surface);box-shadow:none}
+#vd[data-me] .jr-hl>.bf::before,#vd[data-me] .jr-hl>.bf::after{content:none!important}
+#vd[data-me] .jr-hl>.bf:nth-child(even){padding-left:16px}
+#vd[data-me] .jr-hl .bf-i{width:auto;height:auto;background:none!important}
+#vd[data-me] .jr-hl .bf-i svg{width:24px;height:24px;stroke:var(--honey-ink)!important}
 #vd[data-me] .jr-ic{background:color-mix(in srgb,var(--honey) 16%,var(--surface))!important;color:var(--honey-ink)!important}
 #vd[data-me] .jr-ic svg{stroke:var(--honey-ink)!important}
-#vd[data-me] .me-taste{background:var(--pop);color:var(--pop-ink);border-radius:28px;box-shadow:none;--ink:var(--pop-ink);--muted:color-mix(in srgb,var(--pop-ink) 65%,var(--pop));--line:color-mix(in srgb,var(--pop-ink) 14%,transparent);--surface:var(--pop);--surface2:color-mix(in srgb,var(--pop-ink) 10%,var(--pop))}
-#vd[data-me] .me-taste :is(p,b,span,div){color:inherit}
-#vd[data-me] .me-taste .bf-i{background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important}#vd[data-me] .me-taste .bf-i svg{stroke:var(--pop-ink)!important;color:var(--pop-ink)!important}
-#vd[data-me] .me-taste small{color:inherit;opacity:.7}
-#vd[data-me] .me-taste .bfacts{background:color-mix(in srgb,var(--pop-ink) 8%,var(--pop))!important;--surface:color-mix(in srgb,var(--pop-ink) 8%,var(--pop));--ink:var(--pop-ink);--line:color-mix(in srgb,var(--pop-ink) 14%,transparent);color:var(--pop-ink)}
-#vd[data-me] .me-taste .chip{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none;border:0}
-#vd[data-me] .me-sh,#vd[data-me] .me-sec>h3{font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-#vd[data-me] .me-hero h2,#vd[data-me] .me-name{font-weight:800;letter-spacing:-.02em}
 
 #beans .clist.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;background:none!important;overflow:visible}
 #beans .clist.now>.crow{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 10px 12px;border:0!important;border-radius:24px;background:var(--surface);box-shadow:none;min-width:0}
@@ -4024,12 +4060,59 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 #beans .clist.now>.crow:first-child .cr-end{display:inline-flex}
 #beans .clist.now>.crow:first-child small{opacity:.85}
 html.droid #beans .clist.now>.crow:first-child .cr-tx{background:rgba(32,21,14,.82)}
+
+.bpic.bagged .bph>svg.blatte{position:absolute;left:50%;top:50%;width:auto;height:74%;aspect-ratio:1;transform:translate(-50%,-50%) rotate(-8deg);overflow:visible}
+.bpic.hero.bagged .bph>svg.blatte{height:62%;top:44%}
+.blatte .lt-sh{fill:rgba(20,10,4,.28);filter:blur(3px)}.blatte .lt-sc{fill:#F3ECE2}.blatte .lt-sr{fill:#E6DCCE}.blatte .lt-cup{fill:#FBF7F1}
+.blatte .lt-rim{fill:color-mix(in srgb,var(--rc) 35%,#4A2A16)}.blatte .lt-cr{fill:color-mix(in srgb,var(--rc) 20%,#B5773F)}.blatte .lt-ht{fill:#F6E9D6}
+
+img.flg{display:inline-block;height:.95em;width:auto;aspect-ratio:4/3;border-radius:.16em;vertical-align:-.12em;object-fit:cover;box-shadow:0 0 0 .5px rgba(0,0,0,.12)}
+.bf-flag img.flg,.bfacts.bd-tiles .bf-flag img.flg{height:24px;border-radius:5px}
+.mt-tile i img.flg{height:24px;border-radius:5px}
+.bfl img.flg{height:1em;width:auto;aspect-ratio:4/3;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.bpic.xs .bfl{font-size:13px;right:4%;top:4%}.bpic.xs .bfl img.flg{height:13px}
+.bpic>.bph>.bfl img.flg{position:static;inset:auto}
+
+@media (max-width:759px){
+  :root .appbar{margin:0!important;padding:calc(var(--sa-top) + 10px) 14px 14px!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+    background:linear-gradient(to bottom,var(--paper) 72%,color-mix(in srgb,var(--paper) 0%,transparent))!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;top:0!important}
+  :root .appbar #ab-logo{display:none}
+  :root .appbar .ab-brand{font-size:1.2rem;letter-spacing:-.01em}
+  :root .appbar :is(button,.ab-back):not(#ab-me){width:44px;height:44px;border:0!important;border-radius:50%;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;display:grid;place-items:center}
+  :root .appbar #ab-me{box-shadow:none!important}
+}
+:root #bg-views.seg.bviews,:root .gtabs{gap:8px!important;padding:6px 0 12px!important;border:0!important;border-radius:0!important;box-shadow:0 -14px 0 var(--paper),-14px 0 0 var(--paper),14px 0 0 var(--paper),-14px -14px 0 var(--paper),14px -14px 0 var(--paper)!important;
+  background:var(--paper)!important;scroll-padding-inline:16px;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root #bg-views.seg.bviews::before{display:none}
+:root :is(#bg-views,.gtabs) .seg-ind{display:none!important}
+:root :is(#bg-views.seg.bviews,.gtabs)>button{flex:0 0 auto!important;min-height:44px;padding:0 18px!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;font:700 .92rem var(--display)!important;box-shadow:none!important;border:0!important}
+:root :is(#bg-views.seg.bviews,.gtabs)>button[aria-pressed="true"],:root :is(#bg-views.seg.bviews.has-ind,.gtabs.has-ind)>button[aria-pressed="true"]:not([data-peek]){background:var(--ink)!important;color:var(--paper)!important}
+:root :is(#bg-views.seg.bviews,.gtabs)>button i{opacity:.65}
+
+main>section>h2{font:800 2.2rem/1.05 var(--display)!important;letter-spacing:-.025em}
+#beans>h2::before,#log>h2::before,#recipes>h2::before,#explore>h2::before,#settings>h2::before{display:block;margin-bottom:4px;font:800 .7rem/1.2 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--honey-ink);-webkit-text-fill-color:var(--honey-ink)}
+#beans>h2::before{content:"Your shelf"}#log>h2::before{content:"Every cup"}#recipes>h2::before{content:"Brew something"}#explore>h2::before{content:"The world of coffee"}#settings>h2::before{content:"Make it yours"}
+
+.bf[data-pat],.mt-tile[data-pat]{position:relative;overflow:hidden;isolation:isolate}
+.bf[data-pat]::after,.mt-tile[data-pat]::after{content:""!important;display:block!important;top:0!important;bottom:0!important;right:0!important;width:auto!important;height:auto!important;position:absolute;inset:0 0 0 30%;z-index:-1;background:var(--honey);opacity:.16;pointer-events:none;-webkit-mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to right,transparent,#000 60%);-webkit-mask-composite:source-in;mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to right,transparent,#000 60%);mask-composite:intersect}
+.me-taste .mt-tile[data-pat]::after{background:var(--pop-ink);opacity:.1}
+[data-pat="topo"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M60%2018c26%200%2044%2014%2044%2038s-20%2046-48%2046S14%2084%2016%2058%2034%2018%2060%2018z%22/%3E%3Cpath%20d%3D%22M60%2034c16%200%2028%209%2028%2024s-13%2030-31%2030-29-12-28-28%2015-26%2031-26z%22/%3E%3Cpath%20d%3D%22M59%2050c7%200%2012%204%2012%2010s-6%2012-13%2012-12-5-11-11%205-11%2012-11z%22/%3E%3C/svg%3E")}
+[data-pat="belt"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2290%22%20height%3D%2290%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M0%2030h90M0%2060h90%22%20stroke-dasharray%3D%226%206%22/%3E%3Cpath%20d%3D%22M45%200c-14%2020-14%2070%200%2090M45%200c14%2020%2014%2070%200%2090%22/%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2245%22%20r%3D%224%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
+[data-pat="wash"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2240%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M0%2012c10-8%2020-8%2030%200s20%208%2030%200%2020-8%2030%200%22/%3E%3Cpath%20d%3D%22M-20%2032c10-8%2020-8%2030%200s20%208%2030%200%2020-8%2030%200%2020-8%2030%200%22/%3E%3C/svg%3E")}
+[data-pat="sun"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2240%22%20r%3D%2210%22/%3E%3Cpath%20d%3D%22M40%2018v-8M40%2070v-8M18%2040h-8M70%2040h-8M24%2024l-6-6M62%2062l-6-6M24%2056l-6%206M62%2018l-6%206%22/%3E%3C/svg%3E")}
+[data-pat="honey"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2256%22%20height%3D%2297%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M28%202l26%2015v30L28%2062%202%2047V17zM28%2062v35M2%2097V77M54%2097V77%22/%3E%3C/svg%3E")}
+[data-pat="bubble"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2222%22%20r%3D%229%22/%3E%3Ccircle%20cx%3D%2256%22%20cy%3D%2216%22%20r%3D%225%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2252%22%20r%3D%2213%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2262%22%20r%3D%225%22/%3E%3C/svg%3E")}
+[data-pat="leaf"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%2058c0-22%2016-38%2038-38%200%2022-16%2038-38%2038zM12%2058l22-22%22/%3E%3Cpath%20d%3D%22M50%2074c0-12%209-21%2021-21%200%2012-9%2021-21%2021z%22/%3E%3C/svg%3E")}
+[data-pat="bean"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2272%22%20height%3D%2272%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cg%20transform%3D%22rotate%2835%2022%2024%29%22%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2224%22%20rx%3D%229%22%20ry%3D%2213%22/%3E%3Cpath%20d%3D%22M23%2011c-5%206%203%2012-2%2026%22/%3E%3C/g%3E%3Cg%20transform%3D%22rotate%28-30%2054%2054%29%22%3E%3Cellipse%20cx%3D%2254%22%20cy%3D%2254%22%20rx%3D%228%22%20ry%3D%2211%22/%3E%3Cpath%20d%3D%22M55%2043c-4%205%203%2010-2%2022%22/%3E%3C/g%3E%3C/svg%3E")}
+[data-pat="drop"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M18%208c6%208%209%2013%209%2017a9%209%200%200%201-18%200c0-4%203-9%209-17z%22/%3E%3Cpath%20d%3D%22M44%2034c5%206%207%2010%207%2013a7%207%200%200%201-14%200c0-3%202-7%207-13z%22/%3E%3C/svg%3E")}
+[data-pat="star"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2270%22%20height%3D%2270%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%208l3.5%208%208.5%201-6.5%206%202%208.5L20%2027l-7.5%204.5%202-8.5L8%2017l8.5-1z%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2250%22%20r%3D%223%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
+[data-pat="topo"]{--pz:96px}[data-pat="honey"]{--pz:40px}[data-pat="wash"]{--pz:56px}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0b92be068ab2"</script>
+<script>const BUILD_ID="ab229dc7a5a6"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -7174,9 +7257,14 @@ const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]
 const emoSVG=ch=>EMO_P[ch]?'<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>':ch;
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
 const EMO_TEST=new RegExp(EMO_RE.source,'u');
-function emoIc(s){s=String(s??'');if(!EMO_TEST.test(s))return s;let skip=0;
+// Country flags are drawn, not the phone's emoji (which differ from phone to phone and look flat or cartoonish):
+// a flag emoji becomes its flat flag (flag-icons, MIT, bundled in vendor/flags for the coffee origins).
+const FLAG_RE=/([\u{1F1E6}-\u{1F1FF}])([\u{1F1E6}-\u{1F1FF}])/gu,FLAG_TEST=/[\u{1F1E6}-\u{1F1FF}]{2}/u;
+const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn ni mx jm id tl cn in vn pg th mm ss sa om ph la lk np tw cu do ht pr ve zm zw cm ci sl mg re ao bj cf km cg gq ga gh gn lr mu mz ng st sh za tg ae au bd bt kh fj jp my nc ws sb to vu bz gp mq tt ar gf gy py sr no dk gb ie us pl kr gr ch cl at be sk nl fi ro'.split(' '));
+const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="async">':a+b};
+function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
   return s.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>{if(tag){if(/^<(option|textarea|title)\b/i.test(tag))skip++;else if(/^<\/(option|textarea|title)\b/i.test(tag))skip=Math.max(0,skip-1);return tag}
-    return skip?txt:txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
+    if(skip)return txt;if(fl)txt=txt.replace(FLAG_RE,(x,a,b)=>flagImg(a,b));return txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
 // Every bit of HTML the app draws goes through emoIc, so a new screen can't bring emoji back by accident.
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this)},
@@ -11889,11 +11977,17 @@ const FACT_DATE=/^(\d{1,2} )?[A-Z][a-z]{2,8}\.? (\d{1,2}, )?\d{4}$|^[A-Z][a-z]{2
 // A fact tile's drawn icon by its label, the same one the coffee page uses.
 function tileIc(label){const t=tileKey(label);return t?svgI(t[2]):''}
 function flagIc(k){return '<span class="bf-flag">'+flagOf(k)+'</span>'}
+// Which pattern a fact tile carries, from what it is and what it says (see [data-pat] in the stylesheet).
+function patOf(k,v){k=String(k||'');v=String(v||'').toLowerCase();
+  if(/^(origin|rated best|blend of)/i.test(k))return 'topo';if(/^region/i.test(k))return 'belt';
+  if(/^process/i.test(k))return /honey|pulped/.test(v)?'honey':/anaerob|carbonic|ferment|infus/.test(v)?'bubble':/natural|dry/.test(v)?'sun':'wash';
+  if(/^variet/i.test(k))return 'leaf';if(/^(roast|roastery)/i.test(k))return 'bean';if(/^brewer/i.test(k))return 'drop';if(/^(advent|recipe)/i.test(k))return 'star';return ''}
 function factCard(items,opt){opt=opt||{};const cols=opt.cols||2;
   return '<div class="bfacts c'+cols+(opt.num?' num':'')+(opt.top?' top':'')+(opt.cls?' '+opt.cls:'')+'"'+(opt.label?' role="group" aria-label="'+opt.label+'"':'')+'>'+items.map(([ic,k,v,c,at])=>{const tag=at?'button':'div';
     // A date ("Dec 17, 2025", "Oct 2026") stays on one line.
     const b='<b'+(FACT_DATE.test(String(v).replace(/<[^>]*>/g,'').trim())?' class="nw"':'')+'>'+v+'</b>';
-    return '<'+tag+(at?' type="button" '+at:'')+' class="bf" style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i" aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
+    const pt=opt.pat?patOf(k,String(v).replace(/<[^>]*>/g,'')):'';
+    return '<'+tag+(at?' type="button" '+at:'')+' class="bf"'+(pt?' data-pat="'+pt+'"':'')+' style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i" aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
       (at&&cols<3?'<svg class="bf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'')+'</'+tag+'>'}).join('')+'</div>'}
 // Counts (coffees, cups, origins…): the same card, the number first.
 function figsHTML(cls,items,label){const n=items.length;return factCard(items.map(([d,nn,l],i)=>[svgI(FIG[d]||ICO[d]||d),l,nn,FIG_C[i%4]]),{num:true,cols:n===3?3:2,cls,label})}
@@ -13497,10 +13591,12 @@ const EMPTY_IL={
   bags:'<svg class="il" viewBox="0 0 160 104" aria-hidden="true"><ellipse class="il-sh" cx="80" cy="96" rx="62" ry="6"/><path class="il-b" d="M34 34h40l4 58H30z"/><path class="il-l" d="M34 34l6-10h28l6 10"/><rect class="il-t" x="40" y="52" width="28" height="18" rx="3"/><path class="il-a" d="M84 26h44l5 66H79z"/><path class="il-l" d="M84 26l7-12h30l7 12"/><rect class="il-t" x="92" y="46" width="28" height="20" rx="3"/><ellipse class="il-k" cx="140" cy="88" rx="7" ry="9.5" transform="rotate(-30 140 88)"/></svg>',
   book:'<svg class="il" viewBox="0 0 160 104" aria-hidden="true"><ellipse class="il-sh" cx="80" cy="96" rx="62" ry="6"/><path class="il-b" d="M80 24c-14-8-34-9-52-4v68c18-5 38-4 52 4z"/><path class="il-a" d="M80 24c14-8 34-9 52-4v68c-18-5-38-4-52 4z"/><path class="il-l" d="M80 24v68 M40 38c10-2 22-2 30 2 M40 50c10-2 22-2 30 2 M40 62c10-2 22-2 30 2 M92 40c8-3 20-3 28-1 M92 52c8-3 20-3 28-1"/><ellipse class="il-k" cx="108" cy="70" rx="7" ry="9.5" transform="rotate(-30 108 70)"/></svg>',
   pass:'<svg class="il" viewBox="0 0 160 104" aria-hidden="true"><ellipse class="il-sh" cx="80" cy="96" rx="62" ry="6"/><rect class="il-a" x="46" y="14" width="62" height="80" rx="8"/><circle class="il-t" cx="77" cy="46" r="15"/><path class="il-l" d="M62 46h30 M77 31c-6 8-6 22 0 30 M77 31c6 8 6 22 0 30 M60 74h34"/><circle class="il-s" cx="118" cy="70" r="16"/><path class="il-l il-sw" d="M110 70l6 6 10-12"/></svg>'};
-// A coffee with no photo yet: a drawn bag in its region's colour (crimped top, one-way valve, a cream label with a
-// bean), its flag stuck on the corner. The small round pictures keep just the bean.
+// A coffee with no photo yet: the small round pictures keep the bean; the bigger ones a latte from above (below).
 const BAG_SVG='<svg class="bbag" viewBox="0 0 40 52" aria-hidden="true"><path class="bb-b" d="M7 11h26l2.6 35.4a2.6 2.6 0 0 1-2.6 2.8H7a2.6 2.6 0 0 1-2.6-2.8z"/><path class="bb-s" d="M26 11h7l2.6 35.4a2.6 2.6 0 0 1-2.6 2.8h-5z"/><path class="bb-t" d="M6.5 11V5.6l2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6 2.25 1.6 2.25-1.6V11z"/><circle class="bb-v" cx="20" cy="15.5" r="1.7"/><rect class="bb-l" x="10" y="21" width="20" height="17" rx="3"/><ellipse class="bb-n" cx="20" cy="27.4" rx="2.7" ry="3.6" transform="rotate(30 20 27.4)"/><path class="bb-c" d="M21.2 24.6c-1.4 1.2-.2 2.6-1.4 4s0 2.2-.5 2.8"/><path class="bb-x" d="M14 33.6h12"/></svg>';
-const beanPic=(b,cls)=>{const small=!cls||/\b(xs|sm|av|x)\b/.test(cls);return '<span class="bpic'+(cls?' '+cls:'')+(small?'':' bagged')+'" style="--rc:'+regCol(b.origin)+'"'+(b.img?' data-bimg="'+b.id+'"':'')+'><span class="bph">'+(small?beanSVG:BAG_SVG)+(b.origin?'<span class="bfl">'+flagOf(b.origin)+'</span>':'')+'</span></span>'};
+// The bigger pictures without a photo: a latte seen from above, in its saucer (cream saucer and cup, a roasted rim,
+// crema and a milk heart), on a ground in the region's colour.
+const LATTE_SVG='<svg class="blatte" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="47" class="lt-sh"/><circle cx="50" cy="50" r="47" class="lt-sc"/><circle cx="50" cy="50" r="39" class="lt-sr"/><circle cx="50" cy="50" r="33" class="lt-cup"/><circle cx="50" cy="50" r="27.5" class="lt-rim"/><circle cx="50" cy="50" r="24.5" class="lt-cr"/><path class="lt-ht" d="M50 66c-9-6-15-11.5-15-18.2 0-4.6 3.5-8 7.6-8 3.2 0 5.6 1.9 7.4 4.6 1.8-2.7 4.2-4.6 7.4-4.6 4.1 0 7.6 3.4 7.6 8C65 54.5 59 60 50 66z"/></svg>';
+const beanPic=(b,cls)=>{const small=!cls||/\b(xs|sm|av|x)\b/.test(cls);return '<span class="bpic'+(cls?' '+cls:'')+(small?'':' bagged')+'" style="--rc:'+regCol(b.origin)+'"'+(b.img?' data-bimg="'+b.id+'"':'')+'><span class="bph">'+(small?beanSVG:LATTE_SVG)+(b.origin?'<span class="bfl">'+flagOf(b.origin)+'</span>':'')+'</span></span>'};
 const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>';
 
 /* ---------- The Beans page ---------- */
@@ -14153,7 +14249,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
-    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles'}):'')+
+    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles',pat:1}):'')+
     // Your best brew of it, in the bold panel: the grind, heat and ratio to go back to.
     (bb&&GRINDERS[bb.g]?(()=>{const gl=gLabel(bb.g,bb.set),gn=GRINDERS[bb.g].name,num=gl.replace(gn,'').trim()||gl;
       return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+
@@ -16178,10 +16274,12 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
     lo&&lo!==o&&[fl(t.likedOrigin.k),'Rated best',lo.name],B&&[tileIc('Brewer'),'Brewer',shortBrewer(B.name)],
     t.roaster&&['🏷','Roastery',t.roaster.k],t.recipe&&['🎯','Recipe',t.recipe.k]].filter(Boolean).slice(0,6);
   if(!rows.length&&!t.families.length)return '';
-  return '<div class="me-taste"><div class="me-th"><b>Your coffee taste</b><small>From all '+BEANS.length+' coffees and '+myCups().length+' cups, all time</small></div>'+
-    (tasteLine(t)?'<p class="me-tl">'+esc(tasteLine(t))+'</p>':'')+
-    (rows.length?factCard(rows.map(([i,k,vv])=>[i,k,esc(vv),TASTE_C[k]]),{cls:'me-tf'}):'')+
-    (t.notes.length?'<div class="me-notes chips">'+t.notes.slice(0,5).map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</div>'}
+  // A bold panel: what your taste comes to in one sentence, big; then each part of it as its own tile (an icon, what
+  // it is, your answer); then the flavours you come back to.
+  return '<section class="me-taste" aria-label="Your coffee taste"><span class="mt-eye">Your coffee taste</span>'+
+    (tasteLine(t)?'<p class="me-tl">'+esc(tasteLine(t))+'</p>':'')+'<small class="mt-from">From all '+BEANS.length+' coffees and '+myCups().length+' cups, all time</small>'+
+    (rows.length?'<div class="mt-tiles">'+rows.map(([i,k,vv])=>'<div class="mt-tile" data-pat="'+patOf(k,vv)+'"><i aria-hidden="true">'+emoIc(i)+'</i><small>'+k+'</small><b>'+esc(vv)+'</b></div>').join('')+'</div>':'')+
+    (t.notes.length?'<div class="me-notes chips">'+t.notes.slice(0,5).map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
@@ -16314,17 +16412,18 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
     p.origin&&[flagIc(p.origin),'Origin',originName(p.origin),TASTE_C.Origin]].filter(Boolean);
   const bg=bannerBg(p),since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   // A cover strip (your banner), your picture overlapping its edge, and who you are on the page under it.
-  return '<div class="me-hero me-cover'+(bg?' banner':'')+'" style="--c:'+p.av.c+(bg?';background:'+bg:'')+'">'+x+'<button type="button" class="me-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'</button></div>'+
-    // Who you are, kept close together: the name, your role and since when, your words, and your picks as pills.
-    '<div class="me-id" style="--c:'+p.av.c+'">'+avatarHTML(p,88)+'<h2 id="vd-title">'+esc(p.nick)+'</h2>'+
-      '<div class="me-tags"><span class="me-role">'+esc(ROLE[p.style]||'Home brewer')+'</span><small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></div>'+
-      (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
+  // As a coffee's page: your cover full width at the top, the close and edit buttons frosted over it, and who you are
+  // on a frosted card at its foot (your picture, your role as the eyebrow, your name, since when, your picks as tiles).
+  return '<div class="me-hero me-cover me-cover2'+(bg?' banner':'')+'" style="--c:'+p.av.c+(bg?';background:'+bg:'')+'">'+x+'<button type="button" class="me-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'</button>'+
+    '<div class="me-id" style="--c:'+p.av.c+'"><div class="me-idt">'+avatarHTML(p,64)+'<span class="me-idn"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
+      '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></span></div>'+
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
-        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div>'+
+        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div></div>'+
     '<div class="me-body" style="--c:'+p.av.c+'">'+
-      // The numbers: four tiles, each in its own colour.
-      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span style="--tc:'+['#D2793A','#8B5CF6','#14B8A6','#F59E0B'][i]+'"><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
-      journeyHTML()+tasteHTML()+trendsHTML()+accountHTML()+'</div>'}
+      (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
+      // Your numbers in one strip on a filled card: a caramel icon, the number big, what it counts.
+      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
+      tasteHTML()+journeyHTML()+trendsHTML()+accountHTML()+'</div>'}
 $('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}

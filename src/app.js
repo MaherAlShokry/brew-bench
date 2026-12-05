@@ -114,9 +114,14 @@ const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]
 const emoSVG=ch=>EMO_P[ch]?'<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>':ch;
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
 const EMO_TEST=new RegExp(EMO_RE.source,'u');
-function emoIc(s){s=String(s??'');if(!EMO_TEST.test(s))return s;let skip=0;
+// Country flags are drawn, not the phone's emoji (which differ from phone to phone and look flat or cartoonish):
+// a flag emoji becomes its flat flag (flag-icons, MIT, bundled in vendor/flags for the coffee origins).
+const FLAG_RE=/([\u{1F1E6}-\u{1F1FF}])([\u{1F1E6}-\u{1F1FF}])/gu,FLAG_TEST=/[\u{1F1E6}-\u{1F1FF}]{2}/u;
+const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn ni mx jm id tl cn in vn pg th mm ss sa om ph la lk np tw cu do ht pr ve zm zw cm ci sl mg re ao bj cf km cg gq ga gh gn lr mu mz ng st sh za tg ae au bd bt kh fj jp my nc ws sb to vu bz gp mq tt ar gf gy py sr no dk gb ie us pl kr gr ch cl at be sk nl fi ro'.split(' '));
+const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="async">':a+b};
+function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
   return s.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>{if(tag){if(/^<(option|textarea|title)\b/i.test(tag))skip++;else if(/^<\/(option|textarea|title)\b/i.test(tag))skip=Math.max(0,skip-1);return tag}
-    return skip?txt:txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
+    if(skip)return txt;if(fl)txt=txt.replace(FLAG_RE,(x,a,b)=>flagImg(a,b));return txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
 // Every bit of HTML the app draws goes through emoIc, so a new screen can't bring emoji back by accident.
 (()=>{const d=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');if(!d||!d.set)return;
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this)},
@@ -4829,11 +4834,17 @@ const FACT_DATE=/^(\d{1,2} )?[A-Z][a-z]{2,8}\.? (\d{1,2}, )?\d{4}$|^[A-Z][a-z]{2
 // A fact tile's drawn icon by its label, the same one the coffee page uses.
 function tileIc(label){const t=tileKey(label);return t?svgI(t[2]):''}
 function flagIc(k){return '<span class="bf-flag">'+flagOf(k)+'</span>'}
+// Which pattern a fact tile carries, from what it is and what it says (see [data-pat] in the stylesheet).
+function patOf(k,v){k=String(k||'');v=String(v||'').toLowerCase();
+  if(/^(origin|rated best|blend of)/i.test(k))return 'topo';if(/^region/i.test(k))return 'belt';
+  if(/^process/i.test(k))return /honey|pulped/.test(v)?'honey':/anaerob|carbonic|ferment|infus/.test(v)?'bubble':/natural|dry/.test(v)?'sun':'wash';
+  if(/^variet/i.test(k))return 'leaf';if(/^(roast|roastery)/i.test(k))return 'bean';if(/^brewer/i.test(k))return 'drop';if(/^(advent|recipe)/i.test(k))return 'star';return ''}
 function factCard(items,opt){opt=opt||{};const cols=opt.cols||2;
   return '<div class="bfacts c'+cols+(opt.num?' num':'')+(opt.top?' top':'')+(opt.cls?' '+opt.cls:'')+'"'+(opt.label?' role="group" aria-label="'+opt.label+'"':'')+'>'+items.map(([ic,k,v,c,at])=>{const tag=at?'button':'div';
     // A date ("Dec 17, 2025", "Oct 2026") stays on one line.
     const b='<b'+(FACT_DATE.test(String(v).replace(/<[^>]*>/g,'').trim())?' class="nw"':'')+'>'+v+'</b>';
-    return '<'+tag+(at?' type="button" '+at:'')+' class="bf" style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i" aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
+    const pt=opt.pat?patOf(k,String(v).replace(/<[^>]*>/g,'')):'';
+    return '<'+tag+(at?' type="button" '+at:'')+' class="bf"'+(pt?' data-pat="'+pt+'"':'')+' style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i" aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
       (at&&cols<3?'<svg class="bf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'')+'</'+tag+'>'}).join('')+'</div>'}
 // Counts (coffees, cups, origins…): the same card, the number first.
 function figsHTML(cls,items,label){const n=items.length;return factCard(items.map(([d,nn,l],i)=>[svgI(FIG[d]||ICO[d]||d),l,nn,FIG_C[i%4]]),{num:true,cols:n===3?3:2,cls,label})}

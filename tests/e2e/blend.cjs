@@ -19,8 +19,8 @@ await p.click('#be-save');await p.waitForTimeout(700);
 const saved=await p.evaluate(()=>{const b=BEANS.find(x=>x.name==='House Blend');return b&&{origin:b.origin,blend:b.blend,id:b.id}});
 ok('saved as a blend of its three origins',saved&&saved.origin==='blend'&&JSON.stringify(saved.blend)===JSON.stringify([{o:'brazil'},{o:'ethiopia'},{o:'colombia'}]),saved);
 // Shown: flags in the list, parts on its page.
-const shown=await p.evaluate(id=>{renderBeans&&renderBeans();const row=document.querySelector('#beans [data-bean="'+id+'"]');openBean(id);const page=$('vd-in').textContent;$('vd').close();return{row:row&&row.textContent,page}},saved.id);
-ok('the list shows its flags and Blend',/🇧🇷🇪🇹🇨🇴/.test(shown.row||'')&&/Blend/.test(shown.row||''),shown.row);
+const shown=await p.evaluate(id=>{renderBeans&&renderBeans();const row=document.querySelector('#beans [data-bean="'+id+'"]');openBean(id);const page=$('vd-in').textContent;$('vd').close();return{row:row&&row.textContent,flags:row?[...row.querySelectorAll('img.flg')].map(i=>i.getAttribute('src').replace(/.*\//,'').replace('.svg','')).join(''):'',page}},saved.id);
+ok('the list shows its flags and Blend',/bretco/.test(shown.flags||'')&&/Blend/.test(shown.row||''),shown);
 ok('its page lists the origins',/Blend of/.test(shown.page)&&/Brazil/.test(shown.page)&&/Ethiopia/.test(shown.page)&&/Colombia/.test(shown.page),shown.page.slice(0,300));
 // Passport: a Blends region and one stamp; the countries in it don't count as origins.
 const pp=await p.evaluate(()=>{const st=cabStats();renderPassport();const el=$('bv-passport');return{o:st.o.size,regs:st.regs.size,blendReg:(el.querySelector('.pp-blend')||{}).textContent,stamp:!!el.querySelector('[data-ppo="blend"]'),more:/more/.test(el.querySelector('.pp-sum h3').textContent),stampURL:stampURL('blend').slice(0,22)}});

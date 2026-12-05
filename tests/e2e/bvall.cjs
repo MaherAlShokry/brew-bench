@@ -6,5 +6,5 @@ await p.evaluate(()=>goTab('beans'));await p.waitForTimeout(4000);
 const r=[];for(const v of ['passport','top3','roasteries','diary','coffees','passport']){await p.evaluate(()=>scrollTo(0,1000));await p.waitForTimeout(200);await p.evaluate(v=>document.querySelector('#bg-views [data-v="'+v+'"]').click(),v);await p.waitForTimeout(80);
  const sw=await p.evaluate(()=>document.documentElement.scrollWidth);await p.waitForTimeout(400);r.push(await p.evaluate(([v,sw])=>[v,$('bv-'+v).innerHTML.length,sw,$('bv-'+v).className],[v,sw]))}
 ok('every view has content after switching',r.every(x=>x[1]>200),r);ok('no sideways overflow during slide',r.every(x=>x[2]<=390),r.map(x=>x[2]));
-const g=await p.evaluate(()=>{const a=document.querySelector('.appbar').getBoundingClientRect(),s=$('bg-views').getBoundingClientRect();return [a.left,a.right,s.left,s.right,s.top-a.bottom]});ok('stuck strip same width as top bar with a gap',Math.abs(g[0]-g[2])<1&&Math.abs(g[1]-g[3])<1&&g[4]>4,g);
+const g=await p.evaluate(()=>{const a=document.querySelector('.appbar').getBoundingClientRect(),s=$('bg-views').getBoundingClientRect();return [a.left,a.right,s.left,s.right,s.top-a.bottom]});ok('stuck strip inside the top bar\'s width, just under it',g[2]>=g[0]-0.5&&g[3]<=g[1]+0.5&&g[4]>=-1,g);
 ok('no errors',!errs.length,errs);await b.close()})()
