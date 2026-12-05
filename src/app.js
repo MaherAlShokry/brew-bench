@@ -2342,14 +2342,15 @@ function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.b
   const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
   // On the brewer's tile, a glass strip with the water's heat, the ratio and the grind on your grinder (the Brew page's
   // marks); under the name, one dark pill that starts the timer, with the time and the coffee and water it takes.
-  const strip=[r.temp?['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp+'°','Water temperature']:null,m.ratio?['M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01',m.ratio,'Ratio']:null,
-    gv!=null?['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5',String(dial(g,gv)),'Grind on the '+gname(g)]:null].filter(Boolean);
+  const fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1),G=g!=null?GRINDERS[g]:null;
+  const strip=[r.temp?['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp+'°','Water temperature',fr(r.temp,85,100)]:null,m.ratio?['M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01',m.ratio,'Ratio',fr(r.water/r.dose,12,20)]:null,
+    gv!=null?['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5',String(dial(g,gv)),'Grind on the '+gname(g),G?fr(gv,G.min,G.max):.5]:null].filter(Boolean);
   return '<article class="rrow rcard'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rc-top"><span class="rc-art" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
-    (strip.length?'<span class="rc-strip">'+strip.map(([d,v,t])=>'<em title="'+esc(t)+'">'+ic(d)+esc(v)+'</em>').join('')+'</span>':'')+'</span>'+
+    (strip.length?'<span class="rc-strip">'+strip.map(([d,v,t,f])=>'<em title="'+esc(t)+'"><span class="rc-g"><svg viewBox="0 0 40 40" class="rc-ring"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.round(f*100)+' 100" transform="rotate(-90 20 20)"/></svg>'+ic(d)+'</span><b>'+esc(v)+'</b></em>').join('')+'</span>':'')+'</span>'+
     '<span class="rc-tx"><span class="rr-t"><b>'+esc(rTitle(r))+'</b></span><span class="rc-by">'+esc(who)+'</span></span></button>'+
     '<span class="rc-marks">'+marks+'</span>'+favBtn(r)+
     '<button type="button" class="rr-play rc-go" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><span class="rc-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></span>'+
-    '<span class="rc-gt"><b>'+(m.time!=null?mmss(m.time):'Brew')+'</b><small>'+r.dose+' g → '+r.water+' g</small></span></button></article>'}
+    '<span class="rc-gt"><b>'+(m.time!=null?mmss(m.time):'Brew')+'</b><small><span>'+ic('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z')+r.dose+' → '+r.water+' g</span></small></span></button></article>'}
 // The recipe list is long (about 3,000 elements for every recipe): the first dozen rows are drawn at once and the
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.
 const RLZ=new Map();let RLZN=0;

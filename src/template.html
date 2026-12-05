@@ -5579,6 +5579,34 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-go .rc-gt small{font:600 .72rem/1.2 var(--body);color:color-mix(in srgb,var(--paper) 72%,transparent);white-space:nowrap}
 #recipes .rc-top .rc-strip svg{width:12px!important;height:12px!important}
 #recipes .rc-top .rc-strip i{width:auto;height:auto}
+/* Recipe card, refined. The tile: the brewer up top, and along its foot a glass panel of three equal columns, each
+   number's mark inside a ring showing where it sits in its range (the Brew page's ring tiles, small), the number under
+   it. With Seasons, the season's scene drawn faintly in the tile behind the brewer. The pill: the play well, the time
+   big, and the coffee and water under it, each with its mark. */
+#recipes .rc-top{height:158px!important;overflow:hidden;isolation:isolate}
+#recipes .rc-top>.sfx{z-index:0!important}
+#recipes .rc-top>.sfx .sfx-scene{opacity:.28!important;width:100%!important;height:62%!important;top:0!important;bottom:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+#recipes .rc-art{top:10px!important;z-index:1}
+#recipes .rc-art svg{width:64px!important;height:64px!important}
+#recipes .rc-strip{z-index:1;left:6px!important;right:6px!important;bottom:6px!important;height:auto!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;padding:7px 2px 6px!important;border-radius:18px!important;background:color-mix(in srgb,var(--surface) 82%,transparent)!important}
+#recipes .rc-strip em{flex-direction:column;gap:4px!important;justify-content:center;font:800 .78rem/1 var(--display)!important;letter-spacing:-.01em}
+#recipes .rc-strip em b{font:inherit;color:var(--ink)}
+#recipes .rc-g{position:relative;width:28px;height:28px;display:grid;place-items:center}
+#recipes .rc-top .rc-strip .rc-ring{position:absolute;inset:0;width:28px!important;height:28px!important}
+#recipes .rc-ring .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:3.5}
+#recipes .rc-ring .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#recipes .rc-top .rc-strip .rc-g i svg{width:13px!important;height:13px!important}
+/* The pill. */
+#recipes .rc-go .rc-gt small{display:flex;flex-wrap:wrap;gap:2px 8px}
+#recipes .rc-go .rc-gt small>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#recipes .rc-go .rc-gt small i{display:grid;color:var(--accent)}
+#recipes .rc-go .rc-gt small svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-go{gap:9px!important;padding:5px 14px 5px 5px!important}
+#recipes .rc-go .rc-w{width:42px!important;height:42px!important}
+#recipes .rc-go .rc-gt b{font-size:1.18rem!important;letter-spacing:-.01em}
+#recipes .rc-go{padding-right:10px!important;gap:8px!important}
+#recipes .rc-go .rc-gt small{font-size:.7rem!important;letter-spacing:-.01em}
+#recipes .rc-go .rc-gt small>span{gap:2px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
