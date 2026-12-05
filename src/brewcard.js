@@ -602,7 +602,8 @@ function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s
 // Brews edited before their snapshot followed the edit: put right once, on this phone (yours only in a shared log).
 function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&l.by!==ME))continue;
     const ns=snapEdited(l.snap,l.settings,null,l.brewer);LOG[i]=Object.assign({},l,{snapOk:1},ns!==l.snap?{snap:ns}:{});seen++;if(ns!==l.snap){n++;if(typeof queue==='function'&&GROUP)queue('put',l.id,LOG[i])}}
-  if(seen)save('bb-log',LOG);if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
+  // Only checked (nothing to put right): written quietly, so pages that read the log aren't drawn again for nothing.
+  if(n)save('bb-log',LOG);else if(seen)try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
 addEventListener('load',()=>setTimeout(()=>{try{snapMend()}catch(e){}},2500));
 // A brew from the log: what you rated and tasted, with the brew itself when it was logged from the dial-in.
 function logCard(l){return bcBlob(logModel(l))}
