@@ -4984,8 +4984,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   :root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar .me-tx{display:none}
   
   #welcome .wl-hi{display:none}
-  
-  body::after{height:calc(var(--sa-bottom) + 100px)!important}
 
   .bottomnav{display:flex!important;align-items:center;justify-content:space-between;gap:4px!important;left:12px!important;right:12px!important;bottom:calc(12px + var(--sa-bottom))!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none}
   .bottomnav .bn-pill{display:none!important}
@@ -4996,12 +4994,30 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   .bottomnav button[aria-current="true"]>svg{box-sizing:border-box;width:calc(var(--bn) - 8px)!important;height:calc(var(--bn) - 8px)!important;padding:calc((var(--bn) - 32px) / 2);border-radius:50%;background:var(--accent);color:#1E140D;stroke-width:2.1!important}
   .bottomnav button[aria-current="true"]>span{max-width:110px;opacity:1;transition:opacity .25s ease .05s}
 }
+
+@media (max-width:759px){
+  :root .bottomnav{padding:6px!important;gap:4px!important;left:10px!important;right:10px!important;border-radius:999px!important;pointer-events:auto;
+    background:color-mix(in srgb,var(--surface) 58%,transparent)!important;
+    border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
+    box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important}
+  .bottomnav button{--bn:clamp(38px,12vw,50px);box-shadow:0 4px 12px -8px rgba(0,0,0,.35)!important}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}}
+  :root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
+}
+
+#dial .dacts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#dial .dacts button{flex-direction:row!important;justify-content:flex-start!important;align-items:center!important;gap:10px!important;min-height:58px!important;padding:5px 14px 5px 5px!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;text-align:left;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#dial .dacts button svg{box-sizing:border-box;flex:none;width:46px!important;height:46px!important;padding:12px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,var(--surface));stroke:var(--accent-ink)!important}
+#dial .dacts button>span{min-height:0!important;display:block!important;text-align:left!important;font:700 .9rem/1.2 var(--body)!important}
+#dial .dacts button.on{background:var(--ink)!important;color:var(--paper)!important}
+#dial .dacts button.on svg{background:var(--accent)!important;stroke:#1E140D!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1395e9984628"</script>
+<script>const BUILD_ID="8b2d49cb44cd"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
