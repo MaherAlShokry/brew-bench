@@ -295,20 +295,33 @@ function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
   host.innerHTML='<div class="tn-sel" id="tn-sel"></div>'+
     '<div class="acw tn-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="tn-q" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Find or type a note" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tn-list"><div class="acl" id="tn-list" role="listbox" aria-label="Notes" hidden></div></div>'+
     '<div class="tn-sug" id="tn-sug"></div>'+
-    '<div class="tn-lbl">Browse the flavour wheel</div><div class="tn-fams" id="tn-fams">'+tnFams().map(r=>'<button type="button" class="tn-f" data-fam="'+r.id+'" aria-expanded="false" style="--fc:'+r.c+'"><i></i>'+esc(r.n)+'</button>').join('')+'</div>'+
+    '<div class="tn-wheel" id="tn-fams" role="group" aria-label="The flavour wheel"></div>'+
     '<div class="tn-fam" id="tn-fam" hidden></div>';
   const q=$('tn-q'),box=$('tn-list'),has=w=>L.some(x=>tnKey(x)===tnKey(w));
   const chip=(n,on)=>'<button type="button" class="tn-c'+(on?' on':'')+'" data-add="'+esc(n.n)+'" aria-pressed="'+on+'" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</button>';
-  const drawSel=()=>{const wl=L.map(tnLeaf);
+  // The families as petals round a cup, as the flavour wheel: each in its colour, the notes you picked from it
+  // filling it from the middle out, how many on it, and your notes in all at the centre. Tap one to open its notes.
+  const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
+  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
+  const drawWheel=()=>{const N=FAMS.length,C=160,r0=34,r1=128,g=0,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
+    const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
+    const cnt={};for(const w of L){const k=famOf(w);if(k)cnt[k]=(cnt[k]||0)+1}
+    $('tn-fams').innerHTML='<svg viewBox="0 0 320 320" class="tn-wsvg">'+FAMS.map((r,i)=>{const a0=i*360/N+g,a1=(i+1)*360/N-g,am=(a0+a1)/2,n=cnt[r.id]||0,k=n?.34+.2*Math.min(n,3)/3:0,
+        [tx,ty]=P(am,r0+(r1-r0)*.73),[ox,oy]=P(am,16).map(v=>v-C),name=SHORT[r.n]||r.n;
+      return '<g class="tn-pet'+(n?' has':'')+'" data-fam="'+r.id+'" role="button" tabindex="0" aria-expanded="false" aria-label="'+esc(r.n)+(n?', '+n+' picked':'')+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')">'+
+        '<path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+(n?'<path class="tn-pi" d="'+sec(a0,a1,r0,r0+(r1-r0)*k)+'"/>':'')+
+        '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
+      '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'};
+  const drawSel=()=>{const wl=L.map(tnLeaf);drawWheel();
     $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x" style="--fc:'+(n?n.c:'var(--muted)')+'"><i></i>'+esc(n?n.n:w)+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
-      '<p class="tn-empty">What does the bag say, or what do you taste? Pick from below or type your own.</p>')+
+      '')+
       (wl.filter(Boolean).length>1?flBar(wl.filter(Boolean).map(n=>[n.id,2])):'');
     $('tn-n').textContent=L.length?L.length+' of '+TN_MAX:'';drawSug();drawFam()};
   const drawSug=()=>{const s=tnSuggest(ctx()).filter(n=>!has(n.n)).slice(0,8);
     $('tn-sug').innerHTML=s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':''};
   const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;document.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
     if(!f)return;$('tn-fam').style.setProperty('--fc',f.c);
-    $('tn-fam').innerHTML='<p class="tn-fd">'+esc(f.d)+'</p>'+f.kids.map(g=>{const ls=g.leaf?[g]:g.kids.flatMap(k=>k.leaf?[k]:k.kids);return'<div class="tn-g"><small>'+esc(g.n)+'</small><div class="tn-cs">'+ls.map(n=>chip(n,has(n.n))).join('')+'</div></div>'}).join('')};
+    $('tn-fam').innerHTML='<div class="tn-fh"><i style="background:'+f.c+'"></i><b>'+esc(f.n)+'</b></div>'+f.kids.map(g=>{const ls=g.leaf?[g]:g.kids.flatMap(k=>k.leaf?[k]:k.kids);return'<div class="tn-g"><small>'+esc(g.n)+'</small><div class="tn-cs">'+ls.map(n=>chip(n,has(n.n))).join('')+'</div></div>'}).join('')};
   // A chip on the wheel toggles (tap it again to take it off); a note typed or picked from the search never removes
   // one you already have: it's shown as already there.
   const add=(w,toggle)=>{w=String(w).trim().replace(/\s+/g,' ');if(!w)return false;const n=tnLeaf(w);if(n)w=n.n;else w=w[0].toUpperCase()+w.slice(1);
@@ -344,6 +357,7 @@ function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
   host.addEventListener('click',e=>{const a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]'),f=e.target.closest('[data-fam]');
     if(a){add(a.dataset.add,true);return}if(r){L.splice(+r.dataset.rm,1);drawSel();return}
     if(f){fam=fam===f.dataset.fam?null:f.dataset.fam;drawFam();if(fam)$('tn-fam').scrollIntoView({block:'nearest',behavior:'smooth'})}});
+  $('tn-fams').addEventListener('keydown',e=>{const g=e.target.closest('[data-fam]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
   drawSel();
   // Whatever is still in the box when you save counts too.
   return{val:()=>{const t=q.value.trim();if(t&&!has(t))add(t);return L.join(', ')},suggest:drawSug}}
@@ -860,7 +874,7 @@ function beanRow(r,cls){let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5
   return '<span class="beans-r'+(cls?' '+cls:'')+'" role="img" aria-label="'+(r?r+' out of 5 beans':'Not rated')+'">'+h+'</span>'}
 // The rating input: tap the left half of a bean for a half, the right half for a whole one; arrow keys step by halves.
 function beanRateInput(id,get,set){const el=$(id);
-  const draw=()=>{const r=get();el.innerHTML=beanRow(r,'big')+'<span class="br-w">'+(r?r.toString().replace('.5','½')+' · ':'')+rateWord(r)+'</span>';el.setAttribute('aria-valuenow',r);el.setAttribute('aria-valuetext',r?r+' beans, '+rateWord(r):'Not rated')};
+  const draw=()=>{const r=get();el.innerHTML=beanRow(r,'big')+'<span class="br-w">'+(r?'<b>'+r.toString().replace('.5','½')+'</b><small><i class="br-sep"> · </i>':'<small>')+rateWord(r)+'</small></span>';el.setAttribute('aria-valuenow',r);el.setAttribute('aria-valuetext',r?r+' beans, '+rateWord(r):'Not rated')};
   el.setAttribute('role','slider');el.tabIndex=0;el.setAttribute('aria-valuemin','0');el.setAttribute('aria-valuemax','5');el.setAttribute('aria-label','Your rating');
   el.onclick=e=>{const rb=e.target.closest('.rb');if(!rb)return;const i=[...el.querySelectorAll('.beans-r>.rb')].indexOf(rb)+1,box=rb.getBoundingClientRect();
     let v=e.clientX-box.left<box.width/2?i-0.5:i;if(v===get())v=v===i?i-0.5:0;set(v);draw();
@@ -1984,26 +1998,45 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('vd-in').onclick=null;
   const opt=(h,none)=>'<option value="">'+none+'</option>'+h;
 
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Bean gallery</span><h2 id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+': add its coffee':'Add a coffee'):'Edit '+esc(beanTitle(B)))+'</h2></div>'+
-   '<div class="vd-body beform"><div class="be-photo" id="be-photo"><span class="bph">'+beanSVG+'<small>Add a photo of the bag</small></span></div>'+
-   '<div class="actions two-up"><button type="button" class="btn ghost" id="be-cam">Take a photo</button><button type="button" class="btn ghost" id="be-pick">Choose a photo</button></div>'+
+  // The form as a coffee's spec sheet. At the top the bag (its photo, or a bed of beans), its name, roastery and what
+  // it is written large over it as on a bag's label; beneath, a cream sheet of rows, each a small capital label and its
+  // value or slider; the flavour families as a wheel of petals; and one full-width button to add it.
+  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const row=(lab,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'">'+(id?'<span class="lbl bf3-l" id="'+id+'">'+lab+'</span>':'<span class="bf3-l">'+lab+'</span>')+ctl+'</div>';
+  const plus=(id,lab)=>'<button type="button" class="bv-plus bf3-add" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>';
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="be-cancel" aria-label="Cancel" title="Cancel">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3">'+
+   '<div class="bf3-hero">'+
+     '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph bf3-beds" aria-hidden="true"></span></div>'+
+     '<div class="bf3-pbs"><button type="button" class="bf3-pb" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I('M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z')+'</button>'+
+       '<button type="button" class="bf3-pb" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'</button></div>'+
+     '<div class="bf3-lab"><h2 class="bf3-k" id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
+       '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
+       '<div class="acw bf3-ro"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div>'+
+       '<span class="bf3-sub" id="bf3-sub" aria-hidden="true"></span></div></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
-   '<div class="field"><div class="lbl">Your rating</div><div class="beanrate" id="be-rate"></div></div>'+
-   '<div class="two stackm"><div class="field"><label for="be-name">Coffee name</label><input id="be-name" maxlength="60" value="'+esc(B.name)+'" autocomplete="off"></div>'+
-   '<div class="field"><label for="be-roaster">Roastery</label><div class="acw"><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div></div>'+
-   '<div class="field"><div class="bv-head"><span class="lbl" id="be-olbl">Origin</span><button type="button" class="bv-plus" id="be-addo" aria-label="Add another origin" title="Add another origin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button></div><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div><p class="hint bpct-note" id="be-opct" hidden></p>'+
-   // A second origin makes it a blend (up to four), the same way varieties are added.
-   '</div>'+
-   '<div class="field"><label for="be-process">Process</label><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></div>'+
-   '<div class="field"><div class="bv-head"><span class="lbl" id="be-vlbl">Variety</span><button type="button" class="bv-plus" id="be-addv" aria-label="Add another variety" title="Add another variety"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button></div><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+
-   '</div>'+
-   '<div class="field"><div class="lbl">Roast</div><div class="seg" id="be-roast"></div></div>'+
-   '<div class="two"><div class="field"><label for="be-rdate">Roasted on</label><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div><div class="field"><label for="be-tried">Tried on</label><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div></div>'+
-   '<div class="two bagrow"><div class="field"><label for="be-bag">Bag size <span class="hint">grams</span></label><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'"></div>'+
-   '<div class="field"><div class="lbl">On the shelf</div><div class="seg" id="be-shelf"></div></div></div>'+
-   '<div class="field tn"><div class="tn-head"><label for="tn-q">Tasting notes</label><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
-   '<div class="field"><label for="be-notes">Your notes</label><textarea id="be-notes" rows="3" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div>'+
-   '<div class="actions"><button class="btn" id="be-save">'+(isNew?'Add to the gallery':'Save changes')+'</button><button class="btn ghost" id="be-cancel">Cancel</button></div></div>';
+   '<div class="bf3-sheet">'+
+     '<div class="bf3-grp">'+
+       row('Roast','<div class="bf3-sl"><div class="seg bf3-roast" id="be-roast"></div><span class="bf3-ends" aria-hidden="true"><i>Light</i><i>Dark</i></span></div><b class="bf3-v" id="bf3-roastv" aria-hidden="true"></b>','bf3-rr')+
+       row('Rating','<div class="beanrate bf3-rate" id="be-rate"></div>','bf3-rr')+
+       row('Bag','<div class="bf3-sl"><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'"></div><span class="bf3-v bf3-unit"><label class="vh" for="be-bag">Bag size in grams</label><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span>','bf3-rr')+
+       row('Shelf','<div class="seg bf3-shelf" id="be-shelf"></div>','bf3-rr')+'</div>'+
+     '<div class="bf3-grp">'+
+       row('Origin','<div class="bf3-vs"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p>','bf3-pick','be-olbl')+
+       row('<label for="be-process">Process</label>','<div class="bf3-vs"><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></div>','bf3-pick')+
+       row('Variety','<div class="bf3-vs"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>','bf3-pick','be-vlbl')+'</div>'+
+     '<div class="bf3-grp">'+
+       row('<label for="be-rdate">Roasted</label>','<div class="bf3-vs"><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>','bf3-pick')+
+       row('<label for="be-tried">Tried</label>','<div class="bf3-vs"><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>','bf3-pick')+'</div>'+
+     '<div class="bf3-grp field tn"><div class="bf3-hd"><label class="bf3-l" for="tn-q">Tasting notes</label><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
+     '<div class="bf3-grp field"><div class="bf3-hd"><label class="bf3-l" for="be-notes">Your notes</label></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
+     '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i>'+(isNew?'Add to the gallery':'Save changes')+'</button></div>'+
+   '</div></div>';
+  // The name grows onto more lines as you type (never cut); Enter finishes it.
+  {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
+    n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
+  // The bag's slider and its grams stay together.
+  $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||''});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0)});
   $('be-process').value=B.process;
   {const rows=roasterRows();autoList($('be-roaster'),$('be-rsug'),q=>rows(q))}
   // Origins: one picker to start; adding a second makes the coffee a blend (up to four), each removable.
@@ -2015,7 +2048,10 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const pctNote=()=>{const n=$('be-opct');if(!n)return;const t=pctSum();n.hidden=OL.length<2||!t||t===100;n.textContent='The shares add up to '+t+'%, not 100%.'};
   const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
-  drawOrigins();
+  // Under the name, as on a bag: where it's from, how it was processed, its roast.
+  const band=()=>{readOrigins();const os=OL.filter(Boolean),P=$('be-process').value,el=$('bf3-sub');if(!el)return;
+    el.innerHTML=[os.length?os.map(o=>flagOf(o)+' '+esc(originName(o))).join(' · '):'',P&&PROCESSES[P]?esc(PROCESSES[P].name):'',B.roast?({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'')+' roast':''].filter(Boolean).join('<i>·</i>')};
+  drawOrigins();band();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(band)));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};
   $('be-origins').onclick=e=>{const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
   $('be-origins').addEventListener('input',e=>{if(e.target.matches('[data-op]')){readOrigins();pctNote()}});
@@ -2033,12 +2069,12 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('be-addv').onclick=()=>{readVars();VL.push('');drawVars();const l=$('be-vars').querySelectorAll('select');l[l.length-1].focus()};
   $('be-vars').onclick=e=>{const x=e.target.closest('[data-vx]');if(!x)return;readVars();VL.splice(+x.dataset.vx,1);if(!VL.length)VL=[''];drawVars()};
   // Tapping the chosen roast again clears it: not every bag says.
-  const roastSeg=()=>seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg()});roastSeg();
+  const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv)rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'–');$('be-roast').dataset.v=B.roast||''};roastSeg();
   beanRateInput('be-rate',()=>rating,v=>rating=v);
   // On the shelf: a bag you're drinking now. Off it, the coffee is finished and lives in the cabinet.
-  const shelfSeg=()=>seg('be-shelf',[['1','Drinking it'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
+  const shelfSeg=()=>seg('be-shelf',[['1','Drinking'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
   const showPhoto=u=>{const p=$('be-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the coffee';i.src=u;p.prepend(i)}
-    let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo">'+XI+'</button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
+    let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo" title="Remove the photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12 M10.5 11v5 M13.5 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
   if(pre&&pre.photo){photo=pre.photo;photoChanged=true;showPhoto(photo);
     // Scans from before photos were kept only have a small thumbnail.
     if(pre.lowres)$('be-photo').insertAdjacentHTML('afterend','<p class="hint be-low">This older scan kept only a small photo. Take or choose a new one for a sharper card.</p>')}else if(B.img&&b)BIMG.get(b.id).then(u=>{if(u&&!photoChanged){photo=u;showPhoto(u)}});
@@ -2064,7 +2100,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     // Edited from its page: back to the page, showing the changes.
     if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('on'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
-  showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
+  showDlg(d);d.scrollTop=0}
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.

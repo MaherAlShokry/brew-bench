@@ -45,7 +45,7 @@ await p.evaluate(()=>openBeanEditor(null));await p.waitForTimeout(700);
 await p.click('#be-roaster');await p.type('#be-roaster','ku');await p.waitForTimeout(300);
 const dd=await p.evaluate(()=>[...document.querySelectorAll('#be-rsug .aco')].map(o=>o.querySelector('b').textContent+'|'+o.querySelector('small').textContent));
 ok('typing shows your roastery first, with how many coffees',dd[0]==='Kuf Roastery|2 coffees',dd);
-const wide=await p.evaluate(()=>{const l=$('be-rsug').getBoundingClientRect(),r=$('be-roaster').closest('.two').getBoundingClientRect();return Math.abs(l.width-r.width)<2});
+const wide=await p.evaluate(()=>{const l=$('be-rsug').getBoundingClientRect(),r=$('be-roaster').closest('.two,.bf3-ro').getBoundingClientRect();return Math.abs(l.width-r.width)<2});
 ok('the list is as wide as the row',wide);
 await p.tap('#be-rsug [data-i="0"]');await p.waitForTimeout(200);ok('tapping one fills it in',await p.evaluate(()=>$('be-roaster').value==='Kuf Roastery'));
 await p.fill('#be-roaster','');await p.type('#be-roaster','spec');await p.waitForTimeout(300);
