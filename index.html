@@ -5467,7 +5467,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 
 #vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh .bd-fring{display:none!important}
 #vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh{display:block!important;padding:16px!important}
-#vd[data-bean] .bd-dock{gap:6px!important;padding:6px!important;border-radius:999px!important;background:color-mix(in srgb,#1C130D 94%,transparent)!important;border:0!important}
+#vd[data-bean] .bd-dock{gap:6px!important;padding:6px!important;border-radius:999px!important;background:#1C130D!important;border:0!important}
 #vd[data-bean] .bd-dock .bd-dk-b{display:flex!important;align-items:center;gap:10px;height:54px!important;padding:5px 18px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;font:800 1rem/1 var(--body)!important;white-space:nowrap}
 #vd[data-bean] .bd-dock .bd-dk-b>i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#1E140D}
 #vd[data-bean] .bd-dock .bd-dk-b>i svg{width:18px;height:18px;fill:currentColor;stroke:none;margin-left:2px}
@@ -5753,12 +5753,15 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .fr2-chip svg{stroke-width:2.2!important}
 #vd .fr2 .bd-fw.fr2-chips{margin-top:26px!important}
 #vd .fr2 .fr2-meta{margin-top:16px}
+
+#vd .fr2-line{margin-top:44px!important}
+#vd .fr2-today{position:absolute;bottom:calc(100% + 14px);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:var(--paper);font:800 .7rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="3933f05ae99a"</script>
+<script>const BUILD_ID="0d1d4892c39b"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16223,7 +16226,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
-          '<b class="fr2-now" style="left:'+Math.min(97,Math.max(3,+pc(f.d)))+'%"></b><span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
+          (()=>{const x=Math.min(97,Math.max(3,+pc(f.d)));return '<b class="fr2-now" style="left:'+x+'%"></b><span class="fr2-today" aria-hidden="true" style="left:'+x+'%;transform:translateX('+(x<14?'-14px':x>86?'calc(-100% + 14px)':'-50%')+')">Today</span>'})()+'<span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
         (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+ic('M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4')+frozenDays(b)+' days frozen</span></div>':'')+
         '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+

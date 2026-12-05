@@ -5709,7 +5709,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
    the dock matches the recipe page's: a dark pill, Brew it as a cream pill with play in an accent well. */
 #vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh .bd-fring{display:none!important}
 #vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh{display:block!important;padding:16px!important}
-#vd[data-bean] .bd-dock{gap:6px!important;padding:6px!important;border-radius:999px!important;background:color-mix(in srgb,#1C130D 94%,transparent)!important;border:0!important}
+#vd[data-bean] .bd-dock{gap:6px!important;padding:6px!important;border-radius:999px!important;background:#1C130D!important;border:0!important}
 #vd[data-bean] .bd-dock .bd-dk-b{display:flex!important;align-items:center;gap:10px;height:54px!important;padding:5px 18px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;font:800 1rem/1 var(--body)!important;white-space:nowrap}
 #vd[data-bean] .bd-dock .bd-dk-b>i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#1E140D}
 #vd[data-bean] .bd-dock .bd-dk-b>i svg{width:18px;height:18px;fill:currentColor;stroke:none;margin-left:2px}
@@ -6008,6 +6008,9 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .fr2-chip svg{stroke-width:2.2!important}
 #vd .fr2 .bd-fw.fr2-chips{margin-top:26px!important}
 #vd .fr2 .fr2-meta{margin-top:16px}
+/* Today on the freshness line: a small dark tag over the marker, so where the coffee is reads at a glance. */
+#vd .fr2-line{margin-top:44px!important}
+#vd .fr2-today{position:absolute;bottom:calc(100% + 14px);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:var(--paper);font:800 .7rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
