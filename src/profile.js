@@ -49,7 +49,11 @@ function profileChanged(){renderMe();if(typeof renderShare==='function')renderSh
 // from another phone) redraws it in place, once per burst of saves, keeping where you had scrolled to.
 var ME_T=0;function meSoon(){clearTimeout(ME_T);ME_T=setTimeout(()=>{const d=$('vd');if(!d.open||!d.dataset.me||d.classList.contains('closing'))return;const y=d.scrollTop;openMe(true);d.scrollTop=y},120)}
 // Your face in the top bar (phones) and at the end of the tab bar (larger screens). It opens your profile.
-function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?32:30);
+// The top bar's profile pill: your picture, the time of day's greeting and your name (a way to make a profile until
+// there is one). The greeting is kept current as the day goes on (meGreet, from the Brew page's welcome).
+function meGreetText(){const h=new Date().getHours();return h<5?'Late-night brew':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Late-night brew'}
+function meGreet(){const s=document.querySelector('#ab-me .me-tx small');if(s&&s.textContent!==meGreetText())s.textContent=meGreetText()}
+function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx" aria-hidden="true"><small>'+meGreetText()+'</small><b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span>':'');
   b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
 function openMe(again){const d=$('vd');$('vd-in').innerHTML=meHTML();d.dataset.me=1;$('vd-x').onclick=()=>d.close();
   if(!again){showDlg(d);d.scrollTop=0;d.addEventListener('close',()=>{delete d.dataset.me},{once:true})}}

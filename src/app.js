@@ -5588,7 +5588,7 @@ function welcomeHTML(when){const d=when||new Date(),h=d.getHours(),t=h<5?'night'
     wis:'<figure class="wl-qf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5.5C4 8.4 6.4 5.6 10 5l.6 1.9C8.4 7.6 7.4 9 7.3 11H10v7H4zm10 0v-5.5c0-4.1 2.4-6.9 6-7.5l.6 1.9c-2.2.7-3.2 2.1-3.3 4.1H20v7h-6z"/></svg>'+
     '<span class="wl-k">Today\u2019s coffee wisdom</span><blockquote class="wl-q">'+esc(q)+'</blockquote>'+(by?'<figcaption class="wl-by">'+esc(by)+'</figcaption>':'')+'</figure>'}}
 // The greeting, its question and (with Seasons) the season's line head the page.
-function renderWelcome(){const el=$('welcome');if(!el)return;const w=welcomeHTML();if(el._h!==w.html){el.innerHTML=w.html;el._h=w.html}}
+function renderWelcome(){try{meGreet()}catch(e){}const el=$('welcome');if(!el)return;const w=welcomeHTML();if(el._h!==w.html){el.innerHTML=w.html;el._h=w.html}}
 renderWelcome();
 // The small result bar floats in only while you're changing settings (the setup, the knobs or the sliders are on
 // screen) and the cup and its verdict have scrolled up out of sight; elsewhere it would sit on the page's headings.

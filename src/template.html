@@ -5172,6 +5172,41 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .dacts button>span{display:flex;align-items:center;justify-content:center;min-height:2.5em;line-height:1.2;text-align:center}
 /* The cup is the clearing on the hero: the season's scene drawn large round it. */
 #dial .dcup>.sfx .sfx-scene{width:100%!important;height:100%!important;opacity:.32!important;-webkit-mask-image:none!important;mask-image:none!important}
+/* =====================================================================================================
+   TOP BAR AND TAB BAR. On the five main pages the top bar opens with your profile as a pill (your picture, the
+   greeting, your name) and round buttons on the right; inside a page, a round Back and the page's name instead, your
+   picture moving to the right. The tab bar floats: the page you're on is a dark pill with its mark in an accent circle
+   and its name; the others are round buttons with their marks.
+   ===================================================================================================== */
+@media (max-width:759px){
+  :root .appbar{min-height:64px;padding-top:calc(var(--sa-top) + 10px)!important;padding-bottom:8px!important;gap:8px!important}
+  :root .appbar :is(button,.ab-back):not(#ab-me){width:46px!important;height:46px!important;box-shadow:0 6px 18px -12px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+  :root .appbar :is(button,.ab-back):not(#ab-me) svg{width:21px;height:21px}
+  :root .appbar #ab-me{order:-1;flex:none;display:flex!important;align-items:center;gap:10px;width:auto!important;height:52px!important;max-width:62%;margin:0 auto 0 -4px!important;padding:5px 18px 5px 5px!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink);text-align:left;box-shadow:0 6px 18px -12px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+  :root .appbar #ab-me .pav{box-shadow:none!important;margin:0!important}
+  .me-tx{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+  .me-tx small{font:500 .74rem/1.2 var(--body);color:var(--muted);white-space:nowrap}
+  .me-tx b{font:800 .98rem/1.15 var(--display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* The five main pages: the pill leads, with no title (each page has its own) and no Back (the tabs are right there). */
+  :root:is([data-tab="dial"],[data-tab="recipes"],[data-tab="beans"],[data-tab="explore"],[data-tab="settings"]) .appbar :is(.ab-brand,#ab-back){display:none!important}
+  /* Inside a page: Back and the title lead, and the profile is just its picture on the right. */
+  :root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar #ab-me{order:0;width:46px!important;height:46px!important;padding:0!important;margin:0 0 0 0!important;background:none!important;box-shadow:none!important;justify-content:center}
+  :root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar #ab-me .pav{--s:40px!important;width:40px;height:40px}
+  :root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar .me-tx{display:none}
+  /* The greeting lives in the top bar now; the Brew page opens straight on its question. */
+  #welcome .wl-hi{display:none}
+  /* Pages scroll away softly under the floating tabs. */
+  body::after{height:calc(var(--sa-bottom) + 100px)!important}
+
+  .bottomnav{display:flex!important;align-items:center;justify-content:space-between;gap:4px!important;left:12px!important;right:12px!important;bottom:calc(12px + var(--sa-bottom))!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none}
+  .bottomnav .bn-pill{display:none!important}
+  .bottomnav button{--bn:clamp(40px,12.6vw,52px);pointer-events:auto;flex:none;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:0!important;width:var(--bn);height:var(--bn);min-height:0!important;padding:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 10px 26px -12px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important;transition:background-color .2s,color .2s,transform .16s var(--ease-out)!important}
+  .bottomnav button>svg{width:23px!important;height:23px!important;stroke-width:1.9!important;transform:none!important;flex:none}
+  .bottomnav button>span{max-width:0;overflow:hidden;opacity:0;white-space:nowrap;font:700 .86rem/1 var(--body)!important;letter-spacing:0!important}
+  .bottomnav button[aria-current="true"]{width:auto;padding:4px 16px 4px 4px!important;gap:8px!important;background:var(--ink)!important;color:var(--paper)!important}
+  .bottomnav button[aria-current="true"]>svg{box-sizing:border-box;width:calc(var(--bn) - 8px)!important;height:calc(var(--bn) - 8px)!important;padding:calc((var(--bn) - 32px) / 2);border-radius:50%;background:var(--accent);color:#1E140D;stroke-width:2.1!important}
+  .bottomnav button[aria-current="true"]>span{max-width:110px;opacity:1;transition:opacity .25s ease .05s}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
