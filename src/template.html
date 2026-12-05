@@ -6360,6 +6360,74 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .rv-fav .rv-nm .bnc-m:not(.rv-home){font-size:.86rem!important}
 #beans .rv-mid{gap:8px!important}
 @media (max-width:350px){#beans .rv-lr{margin-right:18px!important;width:88px!important;height:70px!important}#beans .rv-lr b{font-size:1.5rem!important}}
+/* ---------- The diary, redesigned ----------
+   The timeline: a line down the left with each moment's mark in an accent ring on it, and each moment a flat card
+   beside it: the coffee on its plate (in the Diary view), the moment's name with the date on the right, the words
+   or the brew (the brewer drawn, dose and recipe as chips) with your rating as the gold pill. */
+.tline{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex;flex-direction:column;gap:10px;position:relative}
+.tline::before{content:"";display:block!important;position:absolute;left:21px;top:22px;bottom:22px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.tl-e{position:relative;display:grid!important;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:10px!important;padding:0!important;border:0!important;background:none!important}
+.tl-e+.tl-e{border-top:0!important}
+.tl-e .tl-ic{position:relative;z-index:1;width:44px!important;height:44px!important;margin-top:8px!important;border-radius:50%;display:grid;place-items:center;background:var(--paper)!important;color:var(--accent-ink,var(--accent))!important;box-shadow:inset 0 0 0 2.5px var(--accent)!important;font-size:0}
+.tl-e .tl-ic .mic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tl-e.k-best .tl-ic{background:#E2B866!important;box-shadow:none!important;color:#2A1A0E!important}
+.tl-e .tl-b{padding:14px 14px 13px!important;border-radius:22px!important;background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#vd .tl-e .tl-b,#beans .tl-e .tl-b{box-shadow:none!important;border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+.tl-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tl-t{font:800 1rem/1.2 var(--display)!important;overflow-wrap:anywhere}
+.tl-row time{flex:none;font:600 .78rem/1 var(--body);color:var(--muted)}
+.tl-r2{margin-top:8px;align-items:flex-end}
+.tl-note{margin:0;font:500 .9rem/1.45 var(--body);color:var(--ink)}
+.tl-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.tl-ch{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--surface2);font:700 .76rem/1 var(--body);color:var(--ink);white-space:nowrap}
+.tl-ch.art{width:28px;padding:0;justify-content:center;background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.tl-ch.art svg{width:22px;height:22px}
+.tl-rt{flex:none;display:inline-flex!important;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .8rem/1 var(--display)}
+.tl-rt svg{width:13px;height:13px;fill:currentColor}
+.tl-bean{display:flex!important;align-items:center;gap:10px;width:100%;margin:0 0 10px!important;padding:0 0 10px!important;border:0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 12%,transparent)!important;background:none!important;color:var(--ink);text-align:left;cursor:pointer}
+.tl-pl{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--rc) 26%,var(--surface))}
+.tl-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:none!important}
+.tl-pl .bpic .bfl,.tl-pl .blatte .lt-sh{display:none}
+.tl-pl .blatte{width:118%!important;height:118%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+.tl-bean b{flex:1;min-width:0;font:800 .92rem/1.2 var(--display)!important;overflow-wrap:anywhere}
+.tl-fl{flex:none;line-height:0}.tl-fl .flg{width:20px!important;height:14px!important;border-radius:3px}
+.tl-e .tl-x{flex:none}
+/* Month headings as quiet labels on the line. */
+#beans .dy-m{margin:18px 0 10px!important;padding-left:56px;font:800 .78rem/1 var(--body)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important}
+/* The ticket at the top of the Diary view. */
+#beans .dy-tix{margin:4px 0 14px!important}
+/* Writing in the diary: one flat card; the coffee as round plates with their names, the moment as pills (the chosen
+   one the dark pill with its mark in an accent circle), the words, and the date, photo and Add. */
+#beans .dwrite{padding:16px!important;border-radius:26px!important;background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important}
+#beans .dw-lab{margin:0 0 10px!important;font:800 .74rem/1 var(--body)!important;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important}
+#beans .dbeans{gap:12px!important;margin-bottom:16px!important}
+#beans .dbeans button{flex-direction:column;align-items:center;gap:6px!important;width:76px;max-width:none!important;padding:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:700 .74rem/1.2 var(--body)!important;white-space:normal!important;text-align:center}
+#beans .dbeans button>span:not(.dyb-pl){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#beans .dyb-pl{position:relative;display:block;width:60px;height:60px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--rc) 26%,var(--surface));box-shadow:0 0 0 2px var(--surface),0 0 0 4px transparent;transition:box-shadow .15s}
+#beans .dbeans button[aria-pressed="true"] .dyb-pl{box-shadow:0 0 0 3px var(--surface),0 0 0 5.5px var(--accent)}
+#beans .dyb-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:none!important}
+#beans .dyb-pl .bpic .bfl,#beans .dyb-pl .blatte .lt-sh{display:none}
+#beans .dyb-pl .blatte{width:116%!important;height:116%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+#beans .dbeans button[data-dyb="more"]{width:auto;align-self:center;height:36px;padding:0 14px!important;border-radius:999px;background:var(--surface2)!important}
+.dw-moms button{gap:8px!important;height:40px;min-height:40px!important;padding:0 14px 0 5px!important;border-radius:999px!important;background:var(--surface2)!important;color:var(--ink)!important;font:700 .84rem/1 var(--body)!important;box-shadow:none!important}
+.dw-moms button>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface);color:var(--accent-ink,var(--accent))}
+.dw-moms button .mic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dw-moms button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+.dw-moms button[aria-pressed="true"]>span{background:var(--accent);color:#1E140D}
+#beans .dw-card{border-radius:20px!important;background:var(--paper)!important;box-shadow:none!important}
+#beans .dw-card textarea{background:none!important}
+.tl-chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);padding-right:12px}
+.tl-chips::-webkit-scrollbar{display:none}
+.tl-ch{flex:none}
+.tl-e .tl-ic.art{background:color-mix(in srgb,var(--accent) 14%,var(--paper))!important}
+.tl-e .tl-ic.art svg{width:30px;height:30px}
+#beans .dbeans button,#beans .dbeans button *{white-space:normal!important}
+#beans .dbeans button{flex:none!important;width:72px!important;min-width:0!important;overflow:visible}
+#beans .dbeans button>span:not(.dyb-pl){width:100%;overflow-wrap:anywhere;line-height:1.2}
+#beans .dbeans{padding-top:6px!important;padding-bottom:4px!important;align-items:flex-start}
+/* Names wrap, never cut: the moment's title, and the date in the composer on narrow phones. */
+.tl-t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@media (max-width:350px){.dw-bar .dateinp{font-size:.8rem!important;padding-left:10px!important;padding-right:6px!important;min-width:118px}.dw-bar{gap:6px!important}.dw-bar .dw-add{padding-left:12px!important;padding-right:14px!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

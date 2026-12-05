@@ -44,6 +44,11 @@ const daysAgo=iso=>Math.round((Date.parse(todayISO()+'T12:00')-Date.parse(iso+'T
 const MOMENTS={opened:['Opened the bag','📦','First impressions: the smell of the bag, the dry grounds…'],note:['Note','✍️','What did you notice in the cup today?'],
   dial:['Dialled in','🎯','The recipe and grind that finally clicked…'],best:['Best cup','🏆','What made this one special?'],shared:['Shared it','🤝','Who did you brew it for, and what did they think?'],
   last:['Last cup','🏁','How it ended, and would you buy it again?']};
+// The moments and a brew as line marks, drawn like the app's other icons.
+const MOM_IC=(()=>{const P={opened:'M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9',note:'M5 19h4L19 9l-4-4L5 15z M13.5 6.5l4 4',dial:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z M12 11.2v1.6',
+  best:'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a2.5 2.5 0 0 0 3 4 M16 6h3a2.5 2.5 0 0 1-3 4 M12 13v4 M8.5 20h7 M10 17h4',shared:'M3.5 10h7v3.5a3.5 3.5 0 0 1-7 0z M13.5 10h7v3.5a3.5 3.5 0 0 1-7 0z M7 6.5c0-1 1-1.5 1-2.5 M17 6.5c0-1 1-1.5 1-2.5',
+  last:'M6 21V4 M6 4h11l-2.5 4L17 12H6',brew:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'};
+  const o={};for(const k in P)o[k]='<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[k]+'"/></svg>';return o})();
 const okEntry=e=>{if(!e||typeof e!=='object')return null;const k=MOMENTS[e.k]?e.k:'note',t=str(e.t,600),ph=e.ph===true;if(!t&&k==='note'&&!ph)return null;
   return{id:typeof e.id==='string'&&BID.test(e.id)?e.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),d:ISO_D.test(e.d)?e.d:todayISO(),k,t,...(ph?{ph}:{})}};
 const gramsOrNull=v=>v==null||v===''||!isFinite(+v)?null:Math.round(clamp(+v,0,5000));
@@ -350,15 +355,17 @@ const DFMT_I=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year
 // the details with the rating (or the delete button) on the right, so every row reads the same way.
 const DFMT_S=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short'}),dshort=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()===new Date().getFullYear()?DFMT_S.format(d):dfmt(t)};
 function timelineHTML(items,withBean){if(!items.length)return '';
-  return '<ol class="tline">'+items.map(it=>{const b=it.bean,head=withBean&&b?'<button type="button" class="tl-bean" data-bean="'+b.id+'">'+beanPic(b,'xs')+'<b>'+esc(beanTitle(b))+'</b></button>':'';
+  return '<ol class="tline">'+items.map(it=>{const b=it.bean,head=withBean&&b?'<button type="button" class="tl-bean" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+'"><span class="tl-pl">'+beanPic(b,'card')+'</span><b>'+esc(beanTitle(b))+'</b>'+(b.origin?'<span class="tl-fl">'+flagOf(b.origin)+'</span>':'')+'</button>':'';
     const top=(t,d)=>'<div class="tl-row"><b class="tl-t">'+t+'</b><time datetime="'+new Date(d).toISOString().slice(0,10)+'">'+dshort(d)+'</time></div>';
     if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k],x=withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">'+XI+'</button>';
-      return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+ic+'</span><div class="tl-b">'+head+top(n,it.t)+
+      return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+(MOM_IC[it.e.k]||ic)+'</span><div class="tl-b">'+head+top(n,it.t)+
       (it.e.t||x?'<div class="tl-row tl-r2">'+(it.e.t?'<p class="tl-note">'+esc(it.e.t)+'</p>':'<span></span>')+x+'</div>':'')+
       (it.e.ph?'<button type="button" class="tl-ph" data-dyph="'+it.e.id+'" aria-label="Open the photo"><span class="tl-pic" data-bimg="'+DPH(it.e.id)+'"></span></button>':'')+'</div></li>'}
     const l=it.l,sn=l.snap||{},B=BREWERS[sn.b||l.brewer],st=+l.stars||0,dz=brewDose(l);
-    return '<li class="tl-e k-brew"><span class="tl-ic" aria-hidden="true">☕</span><div class="tl-b">'+head+top('Brewed'+(B?' on '+esc(B.name):''),it.t)+
-      '<div class="tl-row tl-r2"><span class="tl-meta">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(esc).join(' · ')+'</span>'+(st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st,'sm')+'</span>':'')+'</div>'+
+    // A brew: the brewer drawn, then the dose and the recipe as chips, and your rating as the gold pill.
+    return '<li class="tl-e k-brew"><span class="tl-ic'+(B?' art':'')+'" aria-hidden="true">'+(B?brewArt(sn.b||l.brewer):MOM_IC.brew)+'</span><div class="tl-b">'+head+top('Brewed'+(B?' on '+esc(B.name):''),it.t)+
+      '<div class="tl-row tl-r2"><span class="tl-meta tl-chips">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(x=>'<span class="tl-ch">'+esc(x)+'</span>').join('')+'</span>'+
+        (st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+String(st).replace('.5','½')+'</span>':'')+'</div>'+
       (l.notes?'<p class="tl-note">'+esc(l.notes)+'</p>':'')+'</div></li>'}).join('')+'</ol>'}
 
 // A diary photo is kept with the coffee photos, under its entry's id.
@@ -373,7 +380,7 @@ document.addEventListener('click',e=>{const x=e.target.closest('[data-dyph]');if
 // Writing in the diary: the coffee (in the Diary view) and the kind of moment, each a row of named chips that scrolls
 // sideways, then one card holding the words, and under them a slim bar: the date, a photo, and Add.
 function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(top?'<p class="dw-lab">Coffee</p>'+top+'<p class="dw-lab">Moment</p>':'')+'<div class="dmoms dw-moms" role="group" aria-label="What kind of moment">'+
-    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+ic+'</span>'+n+'</button>').join('')+'</div>'+
+    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+(MOM_IC[k]||ic)+'</span>'+n+'</button>').join('')+'</div>'+
     '<div class="dw-card"><textarea id="'+p+'-dt" rows="2" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
     '<div class="dw-bar"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
       ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd" aria-label="Add to the diary"','Add','main dw-add')+'</div></div></div>'}
@@ -1219,7 +1226,7 @@ const dyKeep=(it,f)=>f==='all'||(f==='brews'?it.kind==='brew':f==='best'?(it.kin
 const dyBeanOrder=()=>[...BEANS].sort((a,c)=>(c.shelf-a.shelf)||beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
 // Which coffee you're writing about: the open bags first, the rest a tap away.
 function dyBeansHTML(){const list=dyBeanOrder();if(!beanById(DYB))DYB=list[0].id;const sel=beanById(DYB);let l=list.slice(0,8);if(!l.includes(sel))l=[sel,...l.slice(0,7)];
-  return '<div class="dmoms dbeans" id="dy-beans" role="group" aria-label="Which coffee">'+l.map(b=>'<button type="button" data-dyb="'+b.id+'" aria-pressed="'+(b.id===DYB)+'">'+beanPic(b,'xs')+'<span>'+esc(beanTitle(b))+'</span></button>').join('')+
+  return '<div class="dmoms dbeans" id="dy-beans" role="group" aria-label="Which coffee">'+l.map(b=>'<button type="button" data-dyb="'+b.id+'" aria-pressed="'+(b.id===DYB)+'" style="--rc:'+regCol(b.origin)+'"><span class="dyb-pl">'+beanPic(b,'card')+'</span><span>'+esc(beanTitle(b))+'</span></button>').join('')+
     (list.length>8?'<button type="button" data-dyb="more">All coffees…</button>':'')+'</div>'}
 function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyBeansHTML();hydrateImgs($('dy-write'))}
 // A memory: what you wrote on this day in an earlier year, or else a month ago today.
@@ -1234,8 +1241,10 @@ function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(
 function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
   for(const b of BEANS)for(const it of beanTimeline(b))items.push(Object.assign(it,{bean:b}));items.sort((x,y)=>y.t-x.t);DYI=items;
   const n=items.filter(i=>i.kind==='entry').length,fs=DYFILTERS.filter(([f])=>f==='all'||items.some(it=>dyKeep(it,f)));DYF=DYF.filter(f=>fs.some(([x])=>x===f));
-  p.innerHTML='<div class="diary-h"><div><span class="crown-k">Your coffee diary</span><h3>'+(n?n+' entr'+(n===1?'y':'ies')+' <em>· '+(items.length-n)+' brew'+(items.length-n===1?'':'s')+'</em>':'Every bag has a story')+'</h3>'+
-      (BEANS.length?'':'<p>Add a coffee to your gallery, then keep its story here.</p>')+'</div></div>'+
+  // Your diary in figures, on a ticket as in the Roastery view: entries, brews and the coffees they're about.
+  const nb=items.length-n,nc=new Set(items.map(i=>i.bean.id)).size,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
+  p.innerHTML=(BEANS.length?'<div class="ro-tix rv-tix dy-tix" role="group" aria-label="Your diary">'+tk(n,n===1?'Entry':'Entries')+'<i aria-hidden="true"></i>'+tk(nb,nb===1?'Brew':'Brews')+'<i aria-hidden="true"></i>'+tk(nc,nc===1?'Coffee':'Coffees')+'</div>'
+      :'<div class="diary-h"><div><span class="crown-k">Your coffee diary</span><h3>Every bag has a story</h3><p>Add a coffee to your gallery, then keep its story here.</p></div></div>')+
     onThisDayHTML(items)+(BEANS.length?dwriteHTML('dy',DYST,dyBeansHTML()):'')+
     (fs.length>2?ltHTML('dy-lt',{filter:true}):'')+'<div id="dy-list"></div>';
   dySync();
@@ -1245,7 +1254,7 @@ function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
 // The diary's filter: the same button and sheet as every list, with what it's showing beside it.
 const dyAny=it=>!DYF.length||DYF.some(f=>dyKeep(it,f));
 const dyName=()=>selName(DYF,f=>(DYFILTERS.find(x=>x[0]===f)||[,f])[1],'Everything');
-function dySync(){const n=DYI.filter(dyAny).length;ltSync('dy-lt',{on:DYF.length>0,filter:dyName(),k:dyName()+' · '+nOf(n,'item')})}
+function dySync(){const n=DYI.filter(dyAny).length;ltSync('dy-lt',{on:DYF.length>0,filter:dyName(),k:dyName()})}
 function openDiaryFilter(){openChoices({title:'Filter the diary',one:'item',get:()=>DYF,count:()=>DYI.filter(dyAny).length,
   set:(k,v)=>{DYF=v},render:()=>{DLIM=40;dySync();renderDiaryList()},secs:()=>[{key:'dyf',multi:true,opts:DYFILTERS.filter(([f])=>f==='all'||DYI.some(it=>dyKeep(it,f))).map(([f,n])=>[f,f==='all'?'Everything':n])}]})}
 // The first dozen rows are drawn at once; the rest of the page's 40 follow a frame later, so the view opens at once.
