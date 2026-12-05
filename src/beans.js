@@ -1998,40 +1998,49 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('vd-in').onclick=null;
   const opt=(h,none)=>'<option value="">'+none+'</option>'+h;
 
-  // The form as a coffee's spec sheet. At the top the bag (its photo, or a bed of beans), its name, roastery and what
-  // it is written large over it as on a bag's label; beneath, a cream sheet of rows, each a small capital label and its
-  // value or slider; the flavour families as a wheel of petals; and one full-width button to add it.
-  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-  const row=(lab,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'">'+(id?'<span class="lbl bf3-l" id="'+id+'">'+lab+'</span>':'<span class="bf3-l">'+lab+'</span>')+ctl+'</div>';
+  // The form in the app's own pieces: the coffee page's band with the cup on its plate breaking out of it (tap it for a
+  // photo), the name beneath and the roastery with its mark; then the details on a roastery ticket, each row a mark
+  // and its name with the value or slider at the right; the flavour families as a wheel of petals; the dock to add it.
+  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',MK={
+    roast:'M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z',bag:'M7 7.5h10l1.5 12.5h-13z M9.5 7.5V6a2.5 2.5 0 0 1 5 0v1.5',
+    shelf:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',pin:'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+    drop:'M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z',leaf:'M5 19c0-8 5-13 14-14-1 9-6 14-14 14z M5 19l8-8',cal:'M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4',
+    tried:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8.5 4.5v2 M11 3.5v3 M13.5 4.5v2',rate:'M12 3.5c4 0 6.5 3.8 6.5 8.5S16 20.5 12 20.5 5.5 16.7 5.5 12 8 3.5 12 3.5z M12 4c-2 4 2 12 0 16',
+    cam:'M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z',pic:'M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01',
+    store:'M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5',wheel:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17',pen:'M5 19l1-4L16 5l3 3L9 18z M14 7l3 3'};
+  const lab=(k,txt)=>'<i class="bf3-mk">'+I(MK[k])+'</i><span>'+txt+'</span>';
+  const row=(k,txt,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'"><span class="lbl bf3-l"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>'+ctl+'</div>';
+  const perf='<i class="bf3-perf" aria-hidden="true"></i>';
   const plus=(id,lab)=>'<button type="button" class="bv-plus bf3-add" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="be-cancel" aria-label="Cancel" title="Cancel">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3">'+
-   '<div class="bf3-hero">'+
-     '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph bf3-beds" aria-hidden="true"></span></div>'+
-     '<div class="bf3-pbs"><button type="button" class="bf3-pb" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I('M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z')+'</button>'+
-       '<button type="button" class="bf3-pb" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'</button></div>'+
-     '<div class="bf3-lab"><h2 class="bf3-k" id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
-       '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
-       '<div class="acw bf3-ro"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div>'+
-       '<span class="bf3-sub" id="bf3-sub" aria-hidden="true"></span></div></div>'+
+   '<div class="bf3-hero"><span class="bf3-band" id="bf3-band" aria-hidden="true"></span>'+
+     '<div class="bf3-pbs"><button type="button" class="bf3-pb" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I(MK.cam)+'</button>'+
+       '<button type="button" class="bf3-pb" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I(MK.pic)+'</button></div>'+
+     '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph">'+LATTE_SVG+'</span></div></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
+   '<div class="bf3-lab"><h2 class="bf3-k" id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
+     '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
+     '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
+     '<span class="bf3-sub" id="bf3-sub" aria-hidden="true"></span></div>'+
    '<div class="bf3-sheet">'+
-     '<div class="bf3-grp">'+
-       row('Roast','<div class="bf3-sl"><div class="seg bf3-roast" id="be-roast"></div><span class="bf3-ends" aria-hidden="true"><i>Light</i><i>Dark</i></span></div><b class="bf3-v" id="bf3-roastv" aria-hidden="true"></b>','bf3-rr')+
-       row('Rating','<div class="beanrate bf3-rate" id="be-rate"></div>','bf3-rr')+
-       row('Bag','<div class="bf3-sl"><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'"></div><span class="bf3-v bf3-unit"><label class="vh" for="be-bag">Bag size in grams</label><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span>','bf3-rr')+
-       row('Shelf','<div class="seg bf3-shelf" id="be-shelf"></div>','bf3-rr')+'</div>'+
-     '<div class="bf3-grp">'+
-       row('Origin','<div class="bf3-vs"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p>','bf3-pick','be-olbl')+
-       row('<label for="be-process">Process</label>','<div class="bf3-vs"><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></div>','bf3-pick')+
-       row('Variety','<div class="bf3-vs"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>','bf3-pick','be-vlbl')+'</div>'+
-     '<div class="bf3-grp">'+
-       row('<label for="be-rdate">Roasted</label>','<div class="bf3-vs"><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>','bf3-pick')+
-       row('<label for="be-tried">Tried</label>','<div class="bf3-vs"><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>','bf3-pick')+'</div>'+
-     '<div class="bf3-grp field tn"><div class="bf3-hd"><label class="bf3-l" for="tn-q">Tasting notes</label><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
-     '<div class="bf3-grp field"><div class="bf3-hd"><label class="bf3-l" for="be-notes">Your notes</label></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
-     '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i>'+(isNew?'Add to the gallery':'Save changes')+'</button></div>'+
+     '<div class="bf3-tix">'+
+       row('roast','Roast','<div class="bf3-sl"><div class="seg bf3-roast" id="be-roast"></div><span class="bf3-ends" aria-hidden="true"><i>Light</i><i>Dark</i></span></div><b class="bf3-v" id="bf3-roastv" aria-hidden="true"></b>','bf3-rr')+
+       row('rate','Rating','<div class="beanrate bf3-rate" id="be-rate"></div>','bf3-rr')+
+       row('bag','Bag','<div class="bf3-sl"><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'"></div><span class="bf3-v bf3-unit"><label class="vh" for="be-bag">Bag size in grams</label><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span>','bf3-rr')+
+       row('shelf','Shelf','<div class="seg bf3-shelf" id="be-shelf"></div>','bf3-rr')+perf+
+       row('pin','Origin','<div class="bf3-vs"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p>','bf3-pick','be-olbl')+
+       row('drop','<label for="be-process">Process</label>','<div class="bf3-vs"><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></div>','bf3-pick')+
+       row('leaf','Variety','<div class="bf3-vs"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>','bf3-pick','be-vlbl')+perf+
+       row('cal','<label for="be-rdate">Roasted</label>','<div class="bf3-vs"><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>','bf3-pick')+
+       row('tried','<label for="be-tried">Tried</label>','<div class="bf3-vs"><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>','bf3-pick')+'</div>'+
+     '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
+     '<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
+     '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i><span class="bf3-gt"><b>'+(isNew?'Add to the gallery':'Save changes')+'</b></span></button></div>'+
    '</div></div>';
+  // The roastery's mark beside its name (a shop until one is typed).
+  const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
+  $('be-roaster').addEventListener('input',romk);$('be-roaster').addEventListener('change',romk);
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
@@ -2049,8 +2058,9 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
-  const band=()=>{readOrigins();const os=OL.filter(Boolean),P=$('be-process').value,el=$('bf3-sub');if(!el)return;
-    el.innerHTML=[os.length?os.map(o=>flagOf(o)+' '+esc(originName(o))).join(' · '):'',P&&PROCESSES[P]?esc(PROCESSES[P].name):'',B.roast?({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'')+' roast':''].filter(Boolean).join('<i>·</i>')};
+  const band=()=>{readOrigins();const os=OL.filter(Boolean),P=$('be-process').value,el=$('bf3-sub'),bd=$('bf3-band');if(!el)return;
+    if(bd){const o=os[0]||'';bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
+    el.innerHTML=[os.length?os.map(o=>flagOf(o)+' '+esc(originName(o))).join(' · '):'',P&&PROCESSES[P]?esc(PROCESSES[P].name):'',B.roast?({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'')+' roast':''].filter(Boolean).map(x=>'<span class="bf3-chip">'+x+'</span>').join('')};
   drawOrigins();band();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(band)));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};
   $('be-origins').onclick=e=>{const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
