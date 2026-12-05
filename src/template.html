@@ -4148,6 +4148,26 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 #vd[data-me] .me-taste .chip{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none;border:0}
 #vd[data-me] .me-sh,#vd[data-me] .me-sec>h3{font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 #vd[data-me] .me-hero h2,#vd[data-me] .me-name{font-weight:800;letter-spacing:-.02em}
+/* ===== Beans: Drinking now as in the concept =====
+   The bag you're on is a big photo card with a frosted strip; the other open bags are cards two to a row, the
+   picture on top. */
+#beans .clist.now{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0;background:none!important;overflow:visible}
+#beans .clist.now>.crow{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:10px 10px 12px;border:0!important;border-radius:24px;background:var(--surface);box-shadow:none;min-width:0}
+#beans .clist.now>.crow::before,#beans .clist.now>.crow::after{display:none}
+#beans .clist.now>.crow .bpic{width:100%!important;height:auto!important;aspect-ratio:4/3;border-radius:18px}
+#beans .clist.now>.crow .cr-tx{min-width:0;padding:0 4px}
+#beans .clist.now>.crow .cr-top b{font:800 1rem/1.2 var(--display)}
+#beans .clist.now>.crow .cr-end{display:none}
+#beans .clist.now>.crow .cr-bar{display:none}
+#beans .clist.now>.crow .cr-now{flex-wrap:wrap}
+#beans .clist.now>.crow:first-child{grid-column:1/-1;position:relative;padding:0;overflow:hidden;border-radius:30px}
+#beans .clist.now>.crow:first-child .bpic{aspect-ratio:auto;height:230px!important;border-radius:0}
+#beans .clist.now>.crow:first-child .cr-tx{position:absolute;left:10px;right:10px;bottom:10px;padding:12px 16px;border-radius:22px;background:rgba(36,24,17,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#FFF8EE}
+#beans .clist.now>.crow:first-child .cr-tx *{color:inherit}
+#beans .clist.now>.crow:first-child .cr-top b{font-size:1.3rem}
+#beans .clist.now>.crow:first-child .cr-end{display:inline-flex}
+#beans .clist.now>.crow:first-child small{opacity:.85}
+html.droid #beans .clist.now>.crow:first-child .cr-tx{background:rgba(32,21,14,.82)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
