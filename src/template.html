@@ -223,6 +223,38 @@ dialog#vd::backdrop{background:rgba(20,14,10,.55)}
 .vd-head h2{margin:.4rem 40px .2rem 0}
 .sub{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--paper)}
 .sub summary{cursor:pointer;font-weight:600}
+/* A variety's page: facts, a short story, the cup and brewing in soft cards, types as cards that open. */
+.vx-hero{position:relative;overflow:hidden;border-radius:26px;padding:18px 18px 16px;margin:2px 0 16px;color:var(--ink);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--vc) 30%,var(--surface)) 0%,color-mix(in srgb,var(--vc) 12%,var(--surface)) 55%,var(--surface) 100%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vc) 28%,var(--line))}
+.vx-hero>:not(.sfx){position:relative;z-index:1}
+.vx-art{position:absolute!important;right:-18px;top:-14px;width:132px;height:132px;fill:color-mix(in srgb,var(--vc) 22%,transparent);stroke:color-mix(in srgb,var(--vc) 30%,transparent);transform:rotate(28deg);z-index:0!important}
+.vx-hero:has(>.sfx) .vx-art{display:none}
+.vx-hf{display:grid;gap:12px;padding-right:72px}
+.vx-hr small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:color-mix(in srgb,var(--vc) 55%,var(--ink))}
+.vx-hr b{display:block;font-family:var(--display);font-weight:600;font-size:1.02rem;line-height:1.3;margin-top:2px}
+.vx-flags{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--vc) 22%,var(--line))}
+.vx-flags span{font-size:1.25rem;letter-spacing:.14em;line-height:1}.vx-flags small{color:var(--muted);font-weight:600}
+.vx-story p{margin:0;line-height:1.55}
+.vx-more{display:inline-flex;align-items:center;min-height:36px;margin-top:4px;padding:0;background:none;border:0;font:inherit;font-weight:600;font-size:.92rem;color:var(--cherry-ink,var(--cherry));cursor:pointer}
+.vx-rest{margin:8px 0 0!important}
+.vx-card{background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
+.vx-card .chips{margin:0 0 12px}
+.vx-bars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px}
+.vx-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.vx-bar small{color:var(--muted);font-size:.86rem}
+.vx-pips{display:flex;gap:4px}.vx-pips i{width:14px;height:6px;border-radius:3px;background:var(--line)}.vx-pips i.on{background:color-mix(in srgb,var(--vc,var(--cherry)) 70%,var(--cherry))}
+.vx-note{color:var(--muted);font-size:.92rem;line-height:1.5;margin:12px 0 0}.vx-note b{color:var(--ink);margin-right:4px}
+.vx-brew .gl{margin:0}.vx-brew>.pbtn{margin-top:14px;width:100%;justify-content:center}
+.vx-types{display:grid;gap:8px;margin:8px 0 6px}
+.vx-type{background:var(--surface);border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);padding:12px 16px}
+.vx-type summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding-right:26px;position:relative}.vx-type summary::-webkit-details-marker{display:none}
+.vx-type summary::after{content:'';position:absolute;right:4px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s}
+.vx-type[open] summary::after{transform:translateY(-30%) rotate(225deg)}
+.vx-type summary{flex-direction:row!important;align-items:center!important;gap:12px!important}
+.vx-tt{display:flex;flex-direction:column;gap:2px;min-width:0}.vx-tt small{color:var(--muted);font-size:.86rem;line-height:1.35}
+.vx-tf{flex:none;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;background:color-mix(in srgb,var(--vc,var(--cherry)) 14%,var(--surface2))}
+.vx-type:not([open])>:not(summary){display:none}
+.vx-type{border-left:4px solid color-mix(in srgb,var(--vc,var(--cherry)) 60%,transparent)}
+.vx-type p{margin:10px 0 0;line-height:1.5}.vx-type>.pbtn{margin-top:12px}
 .sub p{margin:.4rem 0}
 
 /* history */

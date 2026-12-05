@@ -2680,19 +2680,44 @@ $('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(!m)return;const g=m
 function vbtn(id){const v=VBY[id];if(!v)return'';return'<button type="button" class="vbtn" data-v="'+id+'"><i style="background:'+FAM[v.fam].color+'"></i>'+esc(v.name)+'</button>'}
 function openVariety(id){
   const v=VBY[id];if(!v)return;const f=FAM[v.fam];
-  const grown=v.grown||Object.keys(ALLO()).filter(k=>(ALLO()[k].vars||[]).includes(id));
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">\u2715</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
-   '<span class="pill"><i style="background:'+f.color+'"></i>'+f.name+'</span><h2 id="vd-title">'+esc(v.name)+'</h2>'+
-   '<div class="meta">'+(v.origin?'<span>'+esc(v.origin)+'</span>':'')+(v.year?'<span title="'+esc(v.year)+'">'+esc(v.year)+'</span>':'')+'</div></div>'+
-   '<div class="vd-body">'+(v.parents?'<p class="hint" style="margin-top:0"><b>Parentage:</b> '+esc(v.parents)+'</p>':'')+
-   '<p>'+esc(v.story)+'</p><h3>In the cup</h3><p>'+esc(v.cup)+'</p><div class="chips">'+v.notes.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+
-   '<h3>Brewing it</h3>'+dirTag(v.dir)+'<p>'+esc(v.brew)+'</p>'+
-   (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3>'+v.subs.map(s=>'<details class="sub"><summary>'+esc(s.name)+'</summary><p>'+esc(s.story)+'</p><p><b>Cup:</b> '+esc(s.cup)+'</p>'+pbtn('cup','data-use="'+v.id+':'+s.k+'"','Brew this in the dial-in')+'</details>').join(''):'')+
-   (grown.length?'<h3>Where it grows</h3><div class="chips">'+grown.filter(k=>ALLO()[k]).map(k=>'<button class="chip" data-o="'+k+'">'+(ALLO()[k].flag||'')+' '+esc(originName(k))+'</button>').join('')+'</div>':'')+
-   (v.id!=='arabica'?'<div class="actions ib-row sheet-acts">'+pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+'</div>';
+  const grown=(v.grown||Object.keys(ALLO()).filter(k=>(ALLO()[k].vars||[]).includes(id))).filter(k=>ALLO()[k]);
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
+   '<span class="pill"><i style="background:'+f.color+'"></i>'+f.name+'</span><h2 id="vd-title">'+esc(v.name)+'</h2></div>'+
+   '<div class="vd-body vx" style="--vc:'+(typeof ssnKey==='function'&&ssnKey()?'var(--cherry)':f.color)+'">'+vxHTML(v,f,grown)+'</div>';
+  if(typeof seasonFX==='function')try{seasonFX(document.querySelector('#vd-in .vx-hero'))}catch(e){}
   const d=$('vd');showDlg(d);d.scrollTop=0;
   $('vd-x').onclick=()=>d.close();
 }
+// A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
+// rest a tap away), the cup (its notes as coloured chips and a profile you can read at a glance), brewing it (the grind
+// and the heat as tiles, the tip under them, and the button to brew it), its types and where it grows.
+const VX_P=[['acid','Bright',-2,1.6],['sweet','Sweet',-0.5,1.2],['body','Body',-0.6,1.5],['clarity','Clean',-0.6,1]];
+function vxHeat(t){const m=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(t||'');return m?(m[2]?m[1]+'–'+m[2]:m[1])+'°C':''}
+function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typeof tnColor==='function'?tnColor(n)||f.color:f.color)+'"></i>';
+  const facts=[v.origin?[svgI(ICO.globe),'From',esc(v.origin),'#4F8A74']:null,v.year?[svgI(ICO.hourglass),'Since',esc(v.year.replace(/^Collected\s+/i,'')),'#8A5A3B']:null,
+    v.parents?[svgI(ICO.leaf),'Parentage',esc(v.parents),f.color]:null].filter(Boolean);
+  const parts=sentenceParts(String(v.story||'').replace(/\s+/g,' ').trim()),lede=[];for(const x of parts){if(lede.length&&(lede.join(' ')+' '+x).length>170)break;lede.push(x)}
+  const rest=parts.slice(lede.length).join(' ');
+  const p=vParams(v.id),bars=VX_P.map(([k,n,lo,hi])=>{const x=Math.max(0,Math.min(1,((p[k]||0)-lo)/(hi-lo))),lv=Math.max(1,Math.round(x*5));
+    return '<span class="vx-bar"><small>'+n+'</small><span class="vx-pips" role="img" aria-label="'+n+': '+lv+' of 5">'+[1,2,3,4,5].map(i=>'<i'+(i<=lv?' class="on"':'')+'></i>').join('')+'</span></span>'}).join('');
+  const heat=vxHeat(v.brew),tip=String(v.brew||'').replace(/^[^.]*\d{2}(?:\s*(?:to|-|–)\s*\d{2})?\s*°C[^.]*\.\s*/,'').trim()||v.brew;
+  const dirN=v.dir==='finer'?'Finer':v.dir==='coarser'?'Coarser':'As usual';
+  // The top: a card in the family's colour with where it's from, when and its parents, the flags of where it grows, and
+  // (with the Seasons look) the season's scene drifting through it.
+  const flags=grown.slice(0,6).map(k=>ALLO()[k].flag||'').filter(Boolean).join('');
+  const hero='<div class="vx-hero"><svg class="vx-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 12c22 0 38 22 38 48s-16 48-38 48-38-22-38-48 16-48 38-48z"/><path d="M64 16c-12 14-2 28-8 44s8 32-4 44" fill="none" stroke-width="5" stroke-linecap="round"/></svg>'+
+    (facts.length?'<div class="vx-hf">'+facts.map(([ic,k,val])=>'<div class="vx-hr"><small>'+k+'</small><b>'+val+'</b></div>').join('')+'</div>':'')+
+    (flags?'<div class="vx-flags" aria-label="Grown in '+grown.length+' '+(grown.length===1?'country':'countries')+'"><span>'+flags+'</span>'+(grown.length>6?'<small>+'+(grown.length-6)+'</small>':'')+'</div>':'')+'</div>';
+  const typeFlag=n=>{const k=Object.keys(ALLO()).find(o=>n.includes(originName(o).split(' (')[0]));return k&&ALLO()[k].flag?'<span class="vx-tf" aria-hidden="true">'+ALLO()[k].flag+'</span>':'<span class="vx-tf vx-tf0" aria-hidden="true">🌍</span>'};
+  return hero+
+    (lede.length?'<div class="vx-story"><p>'+esc(lede.join(' '))+'</p>'+(rest?'<p class="vx-rest" hidden>'+esc(rest)+'</p><button type="button" class="vx-more" data-vxmore aria-expanded="false">Read the whole story</button>':'')+'</div>':'')+
+    '<h3>In the cup</h3><div class="vx-card vx-cup">'+(v.notes&&v.notes.length?'<div class="chips">'+v.notes.map(n=>'<span class="chip">'+dot(n)+esc(n)+'</span>').join('')+'</div>':'')+
+      '<div class="vx-bars">'+bars+'</div>'+(v.cup?'<p class="vx-note">'+esc(v.cup)+'</p>':'')+'</div>'+
+    (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+glanceHTML([['Grind',dirN,v.dir==='finer'||v.dir==='coarser'],['Heat',heat]])+(tip?'<p class="vx-note">'+esc(tip)+'</p>':'')+
+      pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+
+    (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vx-types">'+v.subs.map(s=>'<details class="vx-type">'+'<summary>'+typeFlag(s.name)+'<span class="vx-tt"><b>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</b><small>'+esc(sentences(s.cup,70))+'</small></span></summary>'+
+      '<p>'+esc(s.story)+'</p><p class="vx-note"><b>Cup</b> '+esc(s.cup)+'</p>'+pbtn('cup','data-use="'+v.id+':'+s.k+'"','Brew this type')+'</details>').join('')+'</div>':'')+
+    (grown.length?'<h3>Where it grows</h3><div class="chips">'+grown.map(k=>'<button class="chip" data-o="'+k+'">'+(ALLO()[k].flag||'')+' '+esc(originName(k))+'</button>').join('')+'</div>':'')}
 // A sheet's pinned action bar steps aside while you scroll down to read, so it never sits over what you're reading,
 // and comes back as soon as you scroll up, go back near the top or reach the end (where it rests below everything).
 // Like the tab bar: it counts the distance scrolled one way (so a small wobble does nothing) and reads once a frame.
@@ -2702,6 +2727,7 @@ function openVariety(id){
   if(t<60||end||acc<-14){if(off)a.classList.remove('sa-off')}else if(acc>28&&!off)a.classList.add('sa-off')})},{passive:true});
   d.addEventListener('close',()=>{y=0;acc=0})}
 $('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
+  const vm=e.target.closest('[data-vxmore]');if(vm){const r=vm.previousElementSibling;if(r)r.hidden=false;vm.remove();return}
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){d.close();openShare(varietyDoc(vs.dataset.vshare));return}
   const o=e.target.closest('[data-o]');if(o){d.close();showTab('map');selectOrigin(o.dataset.o,true)}});

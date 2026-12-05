@@ -9,7 +9,7 @@ ok(await p.evaluate(ids=>ids.every(i=>new RegExp('value="'+i+'"').test(varietyOp
 await p.evaluate(()=>goTab('variety'));await p.waitForTimeout(700);
 ok(await p.evaluate(()=>/Udaini/.test(document.querySelector('main section.on').textContent)&&/Tufahi/.test(document.querySelector('main section.on').textContent)),'listed on Varieties');
 await p.evaluate(()=>openVariety('udaini'));await p.waitForTimeout(600);
-ok(await p.evaluate(()=>/Udayn/.test(document.getElementById('vd-in').innerText)),'Udaini sheet opens with its story');
+ok(await p.evaluate(()=>{const m=document.querySelector('#vd-in [data-vxmore]');if(m)m.click();return /Udayn/.test(document.getElementById('vd-in').innerText)}),'Udaini sheet opens with its story (the whole of it a tap away)');
 await (await p.$('#vd-in')).screenshot({path:'shots/udaini.png'});
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 // scanner recognises spellings
