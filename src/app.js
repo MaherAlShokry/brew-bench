@@ -3394,12 +3394,14 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
   // brewed sit on frosted glass at its foot, with Brew it again as a round play button.
   const ag=againPlan(l);
   const fresh=setHTML(el,'<div class="lb-photo" aria-hidden="true">'+(bean?beanPic(bean,'hero'):'<span class="lb-ph">'+(()=>{try{return LATTE_SVG}catch(e){return ''}})()+'</span>')+'</div>'+
-    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button></div>'+
     '<div class="lb-glass"><button type="button" class="lb-open" id="lb-open" aria-label="Open your brew log">'+
-    '<span class="lb-tx"><small>'+(ag?'Brew again':'Your last brew')+' · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
-    (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button>'+
-    // Brew it again in one tap: the timer opens at these settings, with what the last taste asked for changed.
-    (ag?'<button type="button" class="lb-play" id="lb-again" aria-label="Brew it again" title="Brew it again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>':'')+'</div>');
+    '<span class="lb-tx"><small>Your last brew · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
+    (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button></div>'+
+    icoBtn('share','id="lb-share"','Share this brew')+
+    // Its two ways on, as pills like the shortcuts above: brew it again in one tap (the timer opens at these settings,
+    // with what the last taste asked for changed), or the whole log.
+    '<div class="lb-row">'+(ag?'<button type="button" class="lb-pill go" id="lb-again" aria-label="Brew it again"><span class="lb-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></span><span>Brew again</span></button>':'')+
+    '<button type="button" class="lb-pill" id="lb-all"><span class="lb-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h10M9 12h10M9 17.5h10M4.8 6.5h.01M4.8 12h.01M4.8 17.5h.01"/></svg></span><span>All '+n+' brew'+(n===1?'':'s')+'</span></button></div>');
   el.classList.toggle('has-bean',!!bean);
   if(fresh&&bean&&typeof hydrateImgs==='function')hydrateImgs(el);
   $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}

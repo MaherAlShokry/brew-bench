@@ -5224,6 +5224,24 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .dacts button>span{min-height:0!important;display:block!important;text-align:left!important;font:700 .9rem/1.2 var(--body)!important}
 #dial .dacts button.on{background:var(--ink)!important;color:var(--paper)!important}
 #dial .dacts button.on svg{background:var(--accent)!important;stroke:#1E140D!important}
+/* Your last brew: its picture, name and how it was made, a small round Share in the corner, then its two ways on as
+   pills (Brew again dark with an accent well, like Log this brew; All brews light). No divider, nothing boxed in. */
+#dial .lastbrew{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"pic txt sh" "row row row"!important;column-gap:12px!important;row-gap:14px!important;align-items:center;padding:14px!important;border-radius:30px!important}
+#dial .lastbrew .lb-photo{grid-area:pic;width:64px!important;height:64px!important;border-radius:20px!important}
+#dial .lastbrew #lb-share{grid-area:sh;align-self:start;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--tile)!important;color:var(--ink)!important;display:grid;place-items:center}
+#dial .lastbrew #lb-share svg{width:18px;height:18px}
+#dial .lastbrew .lb-row{grid-area:row;display:flex;gap:10px}
+#dial .lastbrew .lb-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;min-height:54px;padding:4px 14px 4px 4px;border:0;border-radius:999px;background:var(--tile);color:var(--ink);font:700 .9rem/1.2 var(--body);text-align:left;cursor:pointer}
+#dial .lastbrew .lb-w{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--surface);color:var(--accent-ink)}
+#dial .lastbrew .lb-w svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dial .lastbrew .lb-pill.go{background:var(--ink);color:var(--paper)}
+#dial .lastbrew .lb-pill.go .lb-w{background:var(--accent);color:#1E140D}
+#dial .lastbrew .lb-pill.go .lb-w svg{fill:currentColor;stroke:none;margin-left:2px}
+#dial .lastbrew .lb-pill:active{transform:scale(.97)}
+#dial .lastbrew .lb-row{gap:8px}
+#dial .lastbrew .lb-pill{gap:8px;padding:4px 12px 4px 4px;font-size:.88rem}
+#dial .lastbrew .lb-w{width:42px;height:42px}
+#dial .lastbrew .lb-w svg{stroke-width:2.2}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

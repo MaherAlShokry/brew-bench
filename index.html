@@ -5012,12 +5012,29 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .dacts button>span{min-height:0!important;display:block!important;text-align:left!important;font:700 .9rem/1.2 var(--body)!important}
 #dial .dacts button.on{background:var(--ink)!important;color:var(--paper)!important}
 #dial .dacts button.on svg{background:var(--accent)!important;stroke:#1E140D!important}
+
+#dial .lastbrew{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"pic txt sh" "row row row"!important;column-gap:12px!important;row-gap:14px!important;align-items:center;padding:14px!important;border-radius:30px!important}
+#dial .lastbrew .lb-photo{grid-area:pic;width:64px!important;height:64px!important;border-radius:20px!important}
+#dial .lastbrew #lb-share{grid-area:sh;align-self:start;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:var(--tile)!important;color:var(--ink)!important;display:grid;place-items:center}
+#dial .lastbrew #lb-share svg{width:18px;height:18px}
+#dial .lastbrew .lb-row{grid-area:row;display:flex;gap:10px}
+#dial .lastbrew .lb-pill{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:10px;min-height:54px;padding:4px 14px 4px 4px;border:0;border-radius:999px;background:var(--tile);color:var(--ink);font:700 .9rem/1.2 var(--body);text-align:left;cursor:pointer}
+#dial .lastbrew .lb-w{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--surface);color:var(--accent-ink)}
+#dial .lastbrew .lb-w svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dial .lastbrew .lb-pill.go{background:var(--ink);color:var(--paper)}
+#dial .lastbrew .lb-pill.go .lb-w{background:var(--accent);color:#1E140D}
+#dial .lastbrew .lb-pill.go .lb-w svg{fill:currentColor;stroke:none;margin-left:2px}
+#dial .lastbrew .lb-pill:active{transform:scale(.97)}
+#dial .lastbrew .lb-row{gap:8px}
+#dial .lastbrew .lb-pill{gap:8px;padding:4px 12px 4px 4px;font-size:.88rem}
+#dial .lastbrew .lb-w{width:42px;height:42px}
+#dial .lastbrew .lb-w svg{stroke-width:2.2}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="8b2d49cb44cd"</script>
+<script>const BUILD_ID="b691ad336ba8"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -11465,12 +11482,14 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
   // brewed sit on frosted glass at its foot, with Brew it again as a round play button.
   const ag=againPlan(l);
   const fresh=setHTML(el,'<div class="lb-photo" aria-hidden="true">'+(bean?beanPic(bean,'hero'):'<span class="lb-ph">'+(()=>{try{return LATTE_SVG}catch(e){return ''}})()+'</span>')+'</div>'+
-    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button></div>'+
     '<div class="lb-glass"><button type="button" class="lb-open" id="lb-open" aria-label="Open your brew log">'+
-    '<span class="lb-tx"><small>'+(ag?'Brew again':'Your last brew')+' · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
-    (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button>'+
-    // Brew it again in one tap: the timer opens at these settings, with what the last taste asked for changed.
-    (ag?'<button type="button" class="lb-play" id="lb-again" aria-label="Brew it again" title="Brew it again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>':'')+'</div>');
+    '<span class="lb-tx"><small>Your last brew · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
+    (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button></div>'+
+    icoBtn('share','id="lb-share"','Share this brew')+
+    // Its two ways on, as pills like the shortcuts above: brew it again in one tap (the timer opens at these settings,
+    // with what the last taste asked for changed), or the whole log.
+    '<div class="lb-row">'+(ag?'<button type="button" class="lb-pill go" id="lb-again" aria-label="Brew it again"><span class="lb-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></span><span>Brew again</span></button>':'')+
+    '<button type="button" class="lb-pill" id="lb-all"><span class="lb-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h10M9 12h10M9 17.5h10M4.8 6.5h.01M4.8 12h.01M4.8 17.5h.01"/></svg></span><span>All '+n+' brew'+(n===1?'':'s')+'</span></button></div>');
   el.classList.toggle('has-bean',!!bean);
   if(fresh&&bean&&typeof hydrateImgs==='function')hydrateImgs(el);
   $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}
