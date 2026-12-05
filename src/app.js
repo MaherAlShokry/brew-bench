@@ -1990,7 +1990,9 @@ new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{chi
 // Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
 // under it (read on scroll: one comparison, the class changes only at the crossing).
 function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(!h)return;const hero=document.querySelector('#vd-in .bd-hero.full');
-  const solid=!hero||$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110;if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
+  // With a full-width photo the bar turns solid as the photo's foot passes under it.
+  const band=hero&&hero.classList.contains('has-ph')&&hero.querySelector('.bp-band'),
+    solid=!hero||(band?$('vd').scrollTop>band.offsetTop+band.offsetHeight-h.offsetHeight-24:$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110);if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
 $('vd').addEventListener('scroll',bdSolid,{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});

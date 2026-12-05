@@ -6367,12 +6367,19 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:330px!important;position:relative;z-index:2}
 #vd[data-bean] .bp-hero.has-ph .bp-band{z-index:0}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:372px!important;z-index:3}
+
+#vd[data-bean] .bp-hero.has-ph .bp-band{border-radius:0 0 40px 40px!important;box-shadow:0 18px 30px -22px rgba(0,0,0,.6)}
+#vd[data-bean] .bp-hero.has-ph .bp-band::after{height:42%!important;background:linear-gradient(to bottom,rgba(20,16,12,0),rgba(20,16,12,.55) 55%,rgba(20,16,12,.92))!important}
+#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:392px!important}
+
+#vd[data-bean] .bd-mtitle{top:calc(32px + var(--cut-top,0px))!important;transform:translateY(-50%);line-height:1.1!important;max-width:calc(100% - 72px - 216px)!important}
+#vd[data-bean] .bp-hero.has-ph .bp-band::after{height:30%!important;background:linear-gradient(to bottom,rgba(20,16,12,0),rgba(20,16,12,.45) 60%,rgba(20,16,12,.8))!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="6b8ee2fea9d4"</script>
+<script>const BUILD_ID="1e018f6214f9"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -11472,7 +11479,9 @@ new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{chi
 // Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
 // under it (read on scroll: one comparison, the class changes only at the crossing).
 function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(!h)return;const hero=document.querySelector('#vd-in .bd-hero.full');
-  const solid=!hero||$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110;if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
+  // With a full-width photo the bar turns solid as the photo's foot passes under it.
+  const band=hero&&hero.classList.contains('has-ph')&&hero.querySelector('.bp-band'),
+    solid=!hero||(band?$('vd').scrollTop>band.offsetTop+band.offsetHeight-h.offsetHeight-24:$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110);if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
 $('vd').addEventListener('scroll',bdSolid,{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});

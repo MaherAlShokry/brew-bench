@@ -6638,6 +6638,14 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:330px!important;position:relative;z-index:2}
 #vd[data-bean] .bp-hero.has-ph .bp-band{z-index:0}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:372px!important;z-index:3}
+/* The photo's 3D look: it fades into a deep band at its foot (not the page), so the bright bags stand off it; the band
+   ends in the page's rounded edge, a soft shadow under it. */
+#vd[data-bean] .bp-hero.has-ph .bp-band{border-radius:0 0 40px 40px!important;box-shadow:0 18px 30px -22px rgba(0,0,0,.6)}
+#vd[data-bean] .bp-hero.has-ph .bp-band::after{height:42%!important;background:linear-gradient(to bottom,rgba(20,16,12,0),rgba(20,16,12,.55) 55%,rgba(20,16,12,.92))!important}
+#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:392px!important}
+/* The pinned bar: the coffee's name centred on the line of its picture and the buttons. */
+#vd[data-bean] .bd-mtitle{top:calc(32px + var(--cut-top,0px))!important;transform:translateY(-50%);line-height:1.1!important;max-width:calc(100% - 72px - 216px)!important}
+#vd[data-bean] .bp-hero.has-ph .bp-band::after{height:30%!important;background:linear-gradient(to bottom,rgba(20,16,12,0),rgba(20,16,12,.45) 60%,rgba(20,16,12,.8))!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
