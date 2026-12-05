@@ -6480,6 +6480,20 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .dyp-lines textarea{resize:none!important}
 #beans .dyp-date .datew{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;opacity:0!important;z-index:2;cursor:pointer}
 #beans .dyp-date>b{min-width:.6em}
+#beans .dyp-lines textarea{min-height:206px!important;overflow:hidden}
+#beans .dyp-lines{margin-top:20px!important}
+/* The moments: one even row, each circle the same size with a one-line name centred under it. */
+#beans .dyp-moms{gap:0!important;justify-content:space-between}
+#beans .dyp-moms button{width:62px!important;gap:8px!important}
+#beans .dyp-moms button>b{display:block;width:100%;font:700 .72rem/1 var(--body);white-space:nowrap;text-align:center}
+#beans .dyp-moms button>span{width:50px!important;height:50px!important;display:grid!important;place-items:center}
+#beans .dyp-moms button .mic{width:23px!important;height:23px!important;stroke-width:1.7!important}
+/* All six moments on one even grid, no scrolling. */
+#beans .dyp-moms{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:0!important;overflow:visible!important;margin:18px 0 0!important;padding:0!important}
+#beans .dyp-moms button{width:auto!important;min-width:0!important}
+#beans .dyp-moms button>span{width:clamp(40px,12.6vw,52px)!important;height:clamp(40px,12.6vw,52px)!important}
+#beans .dyp-moms button .mic{width:clamp(19px,6vw,24px)!important;height:clamp(19px,6vw,24px)!important}
+#beans .dyp-moms button>b{font-size:clamp(.6rem,2.85vw,.74rem)!important;overflow:visible}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

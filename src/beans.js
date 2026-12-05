@@ -45,9 +45,13 @@ const MOMENTS={opened:['Opened the bag','📦','First impressions: the smell of 
   dial:['Dialled in','🎯','The recipe and grind that finally clicked…'],best:['Best cup','🏆','What made this one special?'],shared:['Shared it','🤝','Who did you brew it for, and what did they think?'],
   last:['Last cup','🏁','How it ended, and would you buy it again?']};
 // The moments and a brew as line marks, drawn like the app's other icons.
-const MOM_IC=(()=>{const P={opened:'M4 8l8-4 8 4v9l-8 4-8-4z M4 8l8 4 8-4 M12 12v9',note:'M5 19h4L19 9l-4-4L5 15z M13.5 6.5l4 4',dial:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z M12 11.2v1.6',
-  best:'M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a2.5 2.5 0 0 0 3 4 M16 6h3a2.5 2.5 0 0 1-3 4 M12 13v4 M8.5 20h7 M10 17h4',shared:'M3.5 10h7v3.5a3.5 3.5 0 0 1-7 0z M13.5 10h7v3.5a3.5 3.5 0 0 1-7 0z M7 6.5c0-1 1-1.5 1-2.5 M17 6.5c0-1 1-1.5 1-2.5',
-  last:'M6 21V4 M6 4h11l-2.5 4L17 12H6',brew:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'};
+const MOM_IC=(()=>{const P={opened:'M7 8.5h10l1.2 12H5.8z M7 8.5l1-4 1.6 1.6L11 4l1.4 2L14 4l1.4 2.1L17 4.5l-.0 4 M12 13.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',
+  note:'M6.5 3.5h9l3 3v14h-12z M15.5 3.5v3h3 M9.5 10.5h6 M9.5 14h6 M9.5 17.5h3.5',
+  dial:'M12 3.8a8.2 8.2 0 1 1 0 16.4 8.2 8.2 0 0 1 0-16.4z M12 12l3.2-3.6 M12 5.8v1.4 M18.2 12h-1.4 M5.8 12h1.4 M7.6 7.6l1 1 M16.4 7.6l-1 1',
+  best:'M6 11h10v4.5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 12h1.5a2.5 2.5 0 0 1 0 5H16 M11 2.8l1.1 2.3 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z',
+  shared:'M3.5 9.5h6.5v4a3.25 3.25 0 0 1-6.5 0z M14 9.5h6.5v4a3.25 3.25 0 0 1-6.5 0z M6.75 16.8V20 M17.25 16.8V20 M5 20h3.5 M15.5 20H19 M12 3.5v3 M9.6 4.6l1.2 1.6 M14.4 4.6l-1.2 1.6',
+  last:'M6 21V3.5 M6 4h12v8H6 M6 4h4v4H6z M10 8h4v4h-4z M14 4h4v4h-4z',
+  brew:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'};
   const o={};for(const k in P)o[k]='<svg class="mic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[k]+'"/></svg>';return o})();
 const okEntry=e=>{if(!e||typeof e!=='object')return null;const k=MOMENTS[e.k]?e.k:'note',t=str(e.t,600),ph=e.ph===true;if(!t&&k==='note'&&!ph)return null;
   return{id:typeof e.id==='string'&&BID.test(e.id)?e.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),d:ISO_D.test(e.d)?e.d:todayISO(),k,t,...(ph?{ph}:{})}};
@@ -1238,8 +1242,8 @@ function dyPageHTML(st){const d=new Date((st.d||todayISO())+'T12:00');
     '<div class="dyp-head"><label class="dyp-date"><b id="dy-day">'+d.getDate()+'</b><span><em id="dy-wd">'+d.toLocaleDateString(undefined,{weekday:'long'})+'</em><small id="dy-my">'+d.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</small></span>'+
       '<input type="date" id="dy-dd" class="dyp-din" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required></label></div>'+
     dyBeansHTML()+
-    '<div class="dmoms dw-moms dyp-moms" role="group" aria-label="What kind of moment">'+Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+(MOM_IC[k]||ic)+'</span>'+n+'</button>').join('')+'</div>'+
-    '<div class="dyp-lines"><textarea id="dy-dt" rows="4" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="dy-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div></div>'+
+    '<div class="dmoms dw-moms dyp-moms" role="group" aria-label="What kind of moment">'+Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'" aria-label="'+esc(n)+'"><span aria-hidden="true">'+(MOM_IC[k]||ic)+'</span><b aria-hidden="true">'+({opened:'Opened',shared:'Shared',last:'Last cup'}[k]||n)+'</b></button>').join('')+'</div>'+
+    '<div class="dyp-lines"><textarea id="dy-dt" rows="6" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="dy-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div></div>'+
     '<div class="dw-bar dyp-bar"><input type="file" accept="image/*" id="dy-ph" hidden>'+ib('cam','id="dy-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+
       '<button type="button" class="dyp-add" id="dy-dadd"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add to the diary</button></div></div>'}
 function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyBeansHTML();hydrateImgs($('dy-write'))}
@@ -1263,6 +1267,8 @@ function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
     (fs.length>2?ltHTML('dy-lt',{filter:true}):'')+'<div id="dy-list"></div>';
   dySync();
   if(BEANS.length)wireDwrite('dy',DYST,()=>beanById(DYB),(b,msg)=>{saveBeans();checkTrophies();renderBeans();toast(msg)});
+  // The lines grow with what you write, so the whole entry stays in view.
+  if(BEANS.length&&$('dy-dt')){const ta=$('dy-dt'),fit=()=>{ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,206)+'px'};ta.addEventListener('input',fit);fit()}
   if(BEANS.length&&$('dy-dd'))$('dy-dd').addEventListener('change',e=>{const d=new Date((e.target.value||todayISO())+'T12:00');$('dy-day').textContent=d.getDate();$('dy-wd').textContent=d.toLocaleDateString(undefined,{weekday:'long'});$('dy-my').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'})});
   renderDiaryList();hydrateImgs(p)}
 // The timeline under the filters, by month; the newest 40 first and the rest a tap away, so a long diary opens at once.
