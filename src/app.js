@@ -957,6 +957,22 @@ const DS_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="non
   recipe:w('<path d="M14 8h28l8 8v40H14z" '+f+'/><path d="M14 8h28l8 8v40H14z M42 8v8h8 M20 46l7-8 6 4 11-14" '+L+'/><circle cx="20" cy="46" r="2.4" fill="currentColor"/><circle cx="44" cy="28" r="2.4" fill="currentColor"/><path d="M20 20h14" '+L+'/>'),
   grinder:w('<path d="M20 22h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" '+f+'/><path d="M20 22h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z M18 22h28 M20 30h24 M32 22v-8 M32 14h16 M48 14v-4 M44 10h8 M27 40h10 M27 46h10" '+L+'/><circle cx="32" cy="14" r="2.6" fill="currentColor"/>'),
   bean:w('<ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" '+f+'/><ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" '+L+'/><path d="M38 14c-8 7-2 15-8 22-4 5-1 10-4 14" '+L+'/>')}})();
+// Each list tile's picked option as plain text (it wraps; a list's own box would cut a long name), with its picture:
+// the process by its method (washed a drop of water, natural the sun, honey a drop of honey, anaerobic a sealed
+// tank, experimental a flask), the variety a coffee leaf, the brewer and recipe their drawings.
+const PROC_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>';
+  return{washed:w('<path d="M32 8c10 13 16 22 16 30a16 16 0 0 1-32 0c0-8 6-17 16-30z" '+f+'/><path d="M32 8c10 13 16 22 16 30a16 16 0 0 1-32 0c0-8 6-17 16-30z M24 40a8 8 0 0 0 8 8" '+L+'/>'),
+  natural:w('<circle cx="32" cy="32" r="11" '+f+'/><circle cx="32" cy="32" r="11" '+L+'/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4" '+L+'/>'),
+  honey:w('<path d="M32 12c9 12 14 20 14 27a14 14 0 0 1-28 0c0-7 5-15 14-27z" '+f+'/><path d="M32 12c9 12 14 20 14 27a14 14 0 0 1-28 0c0-7 5-15 14-27z M14 12h12 M20 6v6" '+L+'/><path d="M26 40h12M28 46h8" '+L+'/>'),
+  anaerobic:w('<path d="M20 18h24v34a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" '+f+'/><path d="M20 18h24v34a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z M16 18h32 M26 10h12v8H26z M28 34a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M34 44a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0" '+L+'/>'),
+  other:w('<path d="M26 8h12 M28 8v16L16 50a4 4 0 0 0 4 6h24a4 4 0 0 0 4-6L36 24V8" '+L+'/><path d="M20 42h24l4 8a4 4 0 0 1-4 6H20a4 4 0 0 1-4-6z" '+f+'/>'),
+  leaf:w('<path d="M14 50C12 28 26 12 52 12c0 26-16 40-38 38z" '+f+'/><path d="M14 50C12 28 26 12 52 12c0 26-16 40-38 38z M14 50l26-26 M28 36h10 M34 30v-8" '+L+'/>')}})();
+function procArt(k){const n=String((PROCESSES[k]||{}).name||k).toLowerCase();return /anaerob|carbonic|thermal|ferment|co-?ferm|yeast|lactic/.test(n)?PROC_ART.anaerobic:/honey/.test(n)?PROC_ART.honey:/natural|dry/.test(n)?PROC_ART.natural:/wash|wet|pulp/.test(n)?PROC_ART.washed:PROC_ART.other}
+function tileVals(){document.querySelectorAll('#dial .ftile:not(.freg):not(.fage)').forEach(t=>{const sel=t.querySelector('select'),v=t.querySelector('.ft-val');if(!sel||!v)return;
+  const o=sel.options[sel.selectedIndex],x=o?o.textContent.trim():'';if(v.textContent!==x)v.textContent=x;
+  const ic=t.querySelector('.ft-ic');if(!ic)return;const id=sel.id,B=BREWERS[S.brewer]||{},h=id==='i-process'?procArt(S.process):id==='i-variety'?PROC_ART.leaf:id==='i-brewer'?(DS_ART[B.type]||DS_ART['Cone dripper']):id==='i-rec'?DS_ART.recipe:'';
+  if(ic._h!==h){ic.innerHTML=h;ic._h=h}})}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#dial .ftile'))tileVals()});
 function regionTile(){const k=S.region,o=k?oInfo(k):null,reg=o&&RG_ART[o.reg]?o.reg:'none',v=$('rg-val'),a=$('rg-art');if(!v||!a)return;
   const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):'',fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
   if(fl&&fl._h!==fh){fl.innerHTML=fh;fl._h=fh;v.closest('.freg').classList.toggle('has-flag',!!fh)}
@@ -997,15 +1013,9 @@ function render(){schedulePreCard();
   const bi=$('i-bloom');bi.min=B.bloom.min;bi.max=B.bloom.max;bi.step=B.bloom.max<=20?1:5;bi.value=S.bloom;$('v-bloom').textContent=S.bloom+'s';
   document.querySelector('label[for="i-bloom"]').firstChild.textContent=B.bloom.label+' ';
   renderDialRecipe();renderDBean();
-  $('i-brewer').value=S.brewer;$('i-process').value=S.process;$('i-variety').value=S.variety.split(':')[0];$('i-region').value=S.region;regionTile();$('i-age').value=S.age;$('v-age').textContent=S.age+' days';
+  $('i-brewer').value=S.brewer;$('i-process').value=S.process;$('i-variety').value=S.variety.split(':')[0];$('i-region').value=S.region;regionTile();tileVals();$('i-age').value=S.age;$('v-age').textContent=S.age+' days';
   const [vt,vs]=verdict(r.D);$('o-verdict').textContent=vt;$('mr-v').textContent=vt;$('mr-g').textContent=gLabel(S.grinder,S.setting)+', '+S.temp+'°C, 1:'+rr1(S.ratio);$('mr-m').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';$('o-summary').textContent=vs+' '+strength(S)+'.';
   $('o-marker').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';heroCup(r);renderKnobs();
-  {// The grind as a ring round the dial's range, with how it sits against what this brewer usually takes.
-    const og=$('o-grind');if(og){const f=clamp((S.setting-G.min)/Math.max(1,G.max-G.min),0,1),bx=baseX(S.grinder,S.brewer),off=bx==null?0:stepsBetween(S.grinder,bx,S.setting),a=Math.abs(off),
-      w=a<.5?'Right where '+art(brewName(B.name))+' '+brewName(B.name)+' likes it':(a<1.5?'A touch ':'')+(off>0?'finer':'coarser')+(a<1.5?' than usual':' than usual for '+art(brewName(B.name))+' '+brewName(B.name)),
-      dv=String(dial(S.grinder,S.setting)),h='<span class="og-ring" aria-hidden="true"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="31" class="og-t"/><circle cx="38" cy="38" r="31" class="og-a" pathLength="100" style="stroke-dasharray:'+Math.max(2,Math.round(f*100))+' 100"/></svg><b'+(dv.length>4?' class="sm"':'')+'>'+esc(dv)+'</b></span>'+
-      '<span class="og-tx"><small>Grind · '+esc(G.name)+'</small><b>'+esc(w[0].toUpperCase()+w.slice(1))+'</b><span>'+esc(vt)+'</span></span>';
-    if(og._h!==h){og.innerHTML=h;og._h=h}}}
   $('o-bars').innerHTML=[['Sweetness',r.sweet,'sweet'],['Acidity',r.acid,'acid'],['Body',r.body,'body'],['Clarity',r.clarity,'clar'],['Bitterness',r.bitter,'bitt']]
     .map(([n,v,c])=>'<div class="bar tbar t-'+c+(c==='bitt'?' bitter':'')+'"><i class="tdot" aria-hidden="true"></i><span>'+n+'</span><div class="t"><b style="width:'+(v*10)+'%"></b></div><span class="num">'+v.toFixed(1)+'</span></div>').join('');
   drawCup(r);
@@ -2478,6 +2488,11 @@ fabMenu('b-fab',()=>[['scan','Scan a bag','scan',()=>{showTab('scan');newScan();
 // Brew: log or keep this brew, write a recipe, or scan a bag to brew.
 fabMenu('d-fab',()=>[['log','Log this brew','log',()=>$('tolog').click()],['save','Save as a recipe','mark',()=>$('tosave').click()],
   ['recipe','Create a recipe','edit',()=>openRecipeEditor(null)],['scan','Scan a bag','scan',()=>{showTab('scan');newScan();scrollTo(0,0)}]]);
+// On a phone the same four are a row under the verdict instead of a floating +, which sat on the page's controls.
+// (Filled in once the whole script has run: its icons are defined further on.)
+function initDacts(){const D={log:['Log this brew','log',()=>$('tolog').click()],save:['Save as recipe','mark',()=>$('tosave').click()],recipe:['New recipe','edit',()=>openRecipeEditor(null)],scan:['Scan a bag','scan',()=>{showTab('scan');newScan();scrollTo(0,0)}]};
+  document.querySelectorAll('#dacts [data-dact]').forEach(b=>{const [t,ic]=D[b.dataset.dact];b.innerHTML=lIc(ic)+'<span>'+t+'</span>'});
+  $('dacts').onclick=e=>{const b=e.target.closest('[data-dact]');if(b)D[b.dataset.dact][2]()}}
 // Save the current dial-in as a starting recipe.
 $('tosave').onclick=()=>{const dp=dialPlan();
   if(dp){const off=Math.round(stepsBetween(S.grinder,baseX(S.grinder,S.brewer),S.setting)*10)/10;
@@ -5586,9 +5601,7 @@ var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;c
     {rootMargin:'-'+Math.max(0,h-220)+'px 0px 0px 0px'})};
   const all=new Set();addEventListener('resize',()=>{if(Math.abs(innerHeight-h)<60||!io)return;mk();for(const x of [...all])x.isConnected?io.observe(x):all.delete(x)},{passive:true});
   return el=>{if(!io)mk();for(const x of [...all])if(!x.isConnected){all.delete(x);io.unobserve(x)}all.add(el);io.observe(el)}})();
-// On the Brew page the + steps aside wherever there are controls near the bottom of the screen (the setup, the knobs,
-// the recipe and its dock), so it never sits on a tile or a button; it shows over the cup at the top.
-for(const sel of ['#dial .dsetup','#dknobs','#dial .dtune','#dial .dincup','#d-recipe'])document.querySelectorAll(sel).forEach(el=>FAB_SHY(el));
+initDacts();
 // Pages with a + are marked once here (and again by showTab), so the first page has its room too.
 [...SECS].forEach(s=>{if(s.querySelector(':scope>.fab'))s.classList.add('fabbed')});
 {const s=curSec();$('toast').classList.toggle('lift',!!(s&&s.classList.contains('fabbed')))}

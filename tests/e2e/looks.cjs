@@ -17,14 +17,14 @@ ok('four logos: the bean, the Bench, the dripper and the cherries',JSON.stringif
 ok('a retired logo falls back to the bean',offer.cur[0]==='bean',offer.cur);
 ok('no Liquid glass setting',!offer.glassRow);
 // Back with the + menu open (the Android back asks bbBack first): it closes the menu and stays in the app.
-await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(600);await p.click('#d-fab .fab-main');await p.waitForTimeout(300);
+await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(600);await p.click('#b-fab .fab-main');await p.waitForTimeout(300);
 const r=await p.evaluate(()=>window.bbBack());await p.waitForTimeout(400);
-ok('back closes the + menu and stays in the app',r===true&&await p.evaluate(()=>$('d-fab').querySelector('.fab-menu').hidden&&$('dial').classList.contains('on')));
+ok('back closes the + menu and stays in the app',r===true&&await p.evaluate(()=>$('b-fab').querySelector('.fab-menu').hidden&&$('beans').classList.contains('on')));
 // Log this brew rises in as a page (not a slide across to Settings).
-await p.click('#d-fab .fab-main');await p.waitForTimeout(300);
+await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(500);
 const nav=p.evaluate(()=>new Promise(res=>{const o=new MutationObserver(()=>{const n=document.documentElement.dataset.nav;if(n){o.disconnect();res(n)}});o.observe(document.documentElement,{attributes:true,attributeFilter:['data-nav']});setTimeout(()=>res(document.documentElement.dataset.nav),2000)}));
 await p.evaluate(()=>{document.documentElement.dataset.nav=''});
-await p.click('.fab-mi[data-fab="log"]');const kind=await nav;await p.waitForTimeout(700);
+await p.click('#dacts [data-dact="log"]');const kind=await nav;await p.waitForTimeout(700);
 ok('Log this brew opens the log as a page rising in',kind==='push'&&await p.evaluate(()=>$('log').classList.contains('on')),kind);
 // A ranked coffee opened as a full page has no coloured rule across the top (it sat under the status bar).
 const rule=await p.evaluate(async()=>{showTab('beans');openBean(BEANS[0].id);await new Promise(r=>setTimeout(r,500));const h=document.querySelector('#vd .vd-head'),w=getComputedStyle(h).borderTopWidth;$('vd').close();return w});
