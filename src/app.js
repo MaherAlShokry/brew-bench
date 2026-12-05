@@ -826,7 +826,7 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
       [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind',fr(S.setting,G.min,G.max)],
       [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label,fr(S.bloom,B.bloom.min,B.bloom.max)]];
   $('d-recipe').innerHTML='<div class="dr-band"><span class="dr-art" aria-hidden="true">'+brewArt(S.brewer)+'</span>'+
-      '<div class="dr-top"><p class="dr-eye">'+(r.champ?'Champion recipe':'Your recipe')+' · '+esc(goalLabel(S.goal,S.amt))+'</p><button type="button" class="dr-orig" data-dfull aria-label="The recipe as its author wrote it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z M12 6.5v13"/></svg>As written</button></div>'+
+      '<div class="dr-top"><p class="dr-eye">'+(r.champ?'Champion recipe':'Your recipe')+' · '+esc(goalLabel(S.goal,S.amt))+'</p></div>'+
       '<h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
       '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+'</div></div>'+
     '<div class="dr-stats">'+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
@@ -1156,7 +1156,7 @@ function initDial(){
   $('i-dose').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setDose(v);else e.target.value=S.dose};
   $('d-recbox').onclick=e=>{if(e.target.closest('[data-retune]'))tune('Re-tuned for this coffee and target');const g=e.target.closest('[data-fitgo]');if(g){S.goal=g.dataset.fitgo;tune()}};
   $('d-recipe').onclick=e=>{const cu=e.target.closest('[data-dcups]');if(cu){const r=dialRec();if(!r)return;const n=Math.max(1,Math.round(S.dose/r.dose))+(+cu.dataset.dcups);if(n<1||r.dose*n>120)return;S.dose=r.dose*n;S.wfix=null;retuneIfAuto();tapBuzz();return}
-    if(e.target.closest('[data-dtimer]'))dialTimer();else if(e.target.closest('[data-dfull]'))openRecipe(S.rec);else if(e.target.closest('[data-dshare]'))openShare(dialDoc())};
+    if(e.target.closest('[data-dtimer]'))dialTimer();else if(e.target.closest('[data-dshare]'))openShare(dialDoc())};
   $('mr-play').onclick=dialTimer;
   $('i-age').oninput=e=>{S.age=+e.target.value;$('v-age').textContent=S.age+' days';clearTimeout($('i-age')._t);$('i-age')._t=setTimeout(()=>retuneIfAuto(),250)};
   $('i-process').onchange=e=>{S.process=e.target.value;retuneIfAuto()};

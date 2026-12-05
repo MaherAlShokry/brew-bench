@@ -4959,8 +4959,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
    a small link at the top of the recipe card. */
 #dial .dr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #dial .dr-top .dr-eye{margin:0!important}
-#dial .dr-orig{display:inline-flex;align-items:center;gap:1px;padding:6px 6px 6px 12px;border:0;border-radius:999px;background:var(--tile);color:var(--ink);font:700 .76rem/1 var(--body);cursor:pointer;flex:none}
-#dial .dr-orig svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #dial .dr-dock{display:flex!important;flex-direction:column;gap:12px!important;padding:14px!important;border-radius:28px!important;background:var(--pop)!important;color:var(--pop-ink)!important}
 #dial .drd-line{margin:2px 4px 0;text-align:center;font-size:.86rem;line-height:1.35;color:color-mix(in srgb,var(--pop-ink) 72%,var(--pop))}
 #dial .drd-line b{color:var(--pop-ink);font-weight:700}
@@ -4983,7 +4981,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .dr-band .dr-top{position:relative}
 #dial .dr-band h2{margin:6px 0 0!important;max-width:78%;font:800 1.75rem/1.05 var(--display)!important;letter-spacing:-.025em;text-wrap:balance}
 #dial .dr-band .dr-by{max-width:78%}
-#dial .dr-band .dr-orig{background:var(--surface)!important}
 #dial .dr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-width:80%}
 #dial .dr-tags span{padding:6px 11px;border-radius:999px;background:var(--surface);font:700 .76rem/1 var(--body);color:var(--ink)}
 #dial .dr-tags span.ch{background:var(--accent);color:#1E140D}
@@ -4997,7 +4994,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .drd-line{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
 #dial .drd-cups button{width:36px!important;height:36px!important}
 #dial .drd-go{white-space:nowrap;min-width:0;font-size:1rem!important}
-#dial .dr-orig{font:700 .72rem/1 var(--body)!important;padding:6px 6px 6px 11px!important}
 #dial .dr-tags span{font:700 .74rem/1 var(--body)!important}
 /* Likely in the cup: flavour swatches. Two to a row, the most likely across the whole row; each tinted in its own
    colour with a round swatch of it, lit like a drop. */
@@ -5022,7 +5018,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .dr-band h2{font-size:1.6rem!important}
 #dial .dr-tags{max-width:calc(100% - 92px)!important;gap:6px!important}
 #dial .dr-tags span{padding:6px 10px!important;font-size:.74rem!important}
-#dial .dr-orig{font-size:.72rem!important}
 #dial .dr-stats{gap:8px!important;margin:14px 16px 0!important}
 #dial .drs{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:6px;row-gap:4px;align-items:center;min-height:0!important;padding:10px 10px 11px!important;border-radius:16px!important}
 #dial .drs>i{grid-row:2;grid-column:1;width:auto!important;height:auto!important;margin:0!important;background:none!important}
@@ -5148,11 +5143,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .drs-g>i svg{width:25px!important;height:25px!important;stroke-width:1.8!important}
 #dial .drs>b,#dial .drs>small{justify-self:center;text-align:center}
 #dial .dr-tags{justify-content:safe center!important}
-/* "As written": opens the recipe as its author wrote it (the card shows it tuned to your coffee). A clear outlined
-   button with a book mark, sitting level with the eyebrow, not another pill like the tags. */
-#dial .dr-orig{gap:6px!important;height:34px;padding:0 13px 0 10px!important;background:transparent!important;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent)!important;color:var(--ink)!important;font:700 .76rem/1 var(--body)!important}
-#dial .dr-orig svg{width:17px!important;height:17px!important;stroke-width:1.9!important;stroke-linejoin:round;color:var(--accent-ink)}
-#dial .dr-orig:active{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
 /* With Seasons, the brewer stands in a clearing of the scene: a disc in the card's own colour, ringed faintly in the
    season's colour, so the leaves, snow or sun go round the drawing and never through it. */
 #dial .dr-band{--bandc:color-mix(in srgb,var(--accent) 16%,var(--surface))}
@@ -5161,12 +5151,27 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rfeat{--bandc:color-mix(in srgb,var(--bc) 80%,var(--accent))}
 #recipes .rfeat.ssn-deck .rf-art{opacity:1!important;border-radius:50%;background:var(--bandc);box-shadow:0 0 0 10px var(--bandc),0 0 0 11.5px rgba(255,255,255,.22)}
 #recipes .rfeat.ssn-deck .rf-art svg{opacity:.9}
-#dial .dr-band.ssn-deck{min-height:224px!important}
-#dial .dr-band.ssn-deck .dr-art{top:72px!important;right:22px!important;width:80px!important;height:80px!important;padding:7px;box-sizing:border-box}
 /* The scene drawn big enough to wrap round the brewer's clearing, fading out under the words. */
 #dial .dr-band.ssn-deck>.sfx .sfx-scene{height:100%!important;width:100%!important;opacity:.3!important;-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000 62%)!important;mask-image:linear-gradient(90deg,transparent 30%,#000 62%)!important}
-#dial .dr-band.ssn-deck .dr-orig{background:var(--bandc)!important}
 #recipes .rfeat.ssn-deck .rf-art{top:18px!important;right:30px!important;width:82px!important;height:82px!important;padding:8px;box-sizing:border-box}
+/* The recipe card laid out on a grid, not by hand: the words in one column, the brewer in its own column centred
+   against them (with Seasons, in its clearing of the scene, the halo clear of every edge), then the pills in one
+   centred row across the foot. However long the name, nothing overlaps and the clearing stays round. */
+#dial .dr-band{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"eye art" "ttl art" "by art" "tags tags";column-gap:14px;align-items:start;min-height:0!important;padding:18px 16px 16px!important}
+#dial .dr-band>.dr-top{grid-area:eye;display:block!important}
+#dial .dr-band>h2{grid-area:ttl;max-width:none!important}
+#dial .dr-band>.dr-by{grid-area:by;max-width:none!important}
+#dial .dr-band>.dr-tags{grid-area:tags;margin-top:18px!important;padding-top:0!important}
+#dial .dr-band>.dr-art{grid-area:art;align-self:center!important;justify-self:end;transform:none!important;position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;width:84px!important;height:84px!important;margin:4px 2px 4px 0}
+#dial .dr-band.ssn-deck>.dr-art{width:80px!important;height:80px!important;padding:7px;box-sizing:border-box;margin:12px 12px 12px 6px}
+#dial .dr-band.ssn-deck>.sfx .sfx-scene{height:100%!important;width:100%!important}
+/* Under / Sweet spot / Over: one quiet track with the sweet spot marked in the accent, not a scale of roast colours. */
+.gauge:not(.fit-g){background:linear-gradient(90deg,color-mix(in srgb,var(--ink) 14%,transparent) 0 40%,var(--accent) 40% 60%,color-mix(in srgb,var(--ink) 14%,transparent) 60%)!important}
+/* The shortcuts: every icon on one line, every name in the same two-line space under it. */
+#dial .dacts button{justify-content:flex-start!important;padding:14px 4px 10px!important}
+#dial .dacts button>span{display:flex;align-items:center;justify-content:center;min-height:2.5em;line-height:1.2;text-align:center}
+/* The cup is the clearing on the hero: the season's scene drawn large round it. */
+#dial .dcup>.sfx .sfx-scene{width:100%!important;height:100%!important;opacity:.32!important;-webkit-mask-image:none!important;mask-image:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
