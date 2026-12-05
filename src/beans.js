@@ -1749,7 +1749,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
     // its facts as icon tiles.
-    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
+    // With a photo of the bag, the photo itself is the top of the page, full width (the plate steps aside).
+    '<div class="vd-body"><div class="bd-hero full bp-hero'+(b.img?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+(b.img?'<span class="bp-ph">'+beanPic(b,'hero')+'</span>':bpScene(b.origin,'bp-scene'))+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
       '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+

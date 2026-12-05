@@ -6625,6 +6625,19 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .og-dock{margin-top:16px!important}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .og-band{background:color-mix(in srgb,var(--cherry) 62%,#0B0F14)!important}
 #vd .og-band.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:52%!important;height:80%!important}
+/* A coffee with a photo: the photo fills the top of the page edge to edge, fading into the page at its foot; the
+   bar over it stays clear until you scroll; the plate steps aside and the name sits under the photo. */
+#vd[data-bean]:has(.bp-hero.has-ph) .vd-head.bd-full:not(.solid){background:transparent!important}
+#vd[data-bean] .bp-hero.has-ph .bp-band{top:calc(-64px - var(--cut-top,0px))!important;height:calc(470px + var(--cut-top,0px))!important;border-radius:0!important;background:#14100C!important}
+#vd[data-bean] .bp-hero.has-ph .bp-ph,#vd[data-bean] .bp-hero.has-ph .bp-ph .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;box-shadow:none!important;background:none!important;transform:none!important}
+#vd[data-bean] .bp-hero.has-ph .bp-ph img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+#vd[data-bean] .bp-hero.has-ph .bp-ph .bfl,#vd[data-bean] .bp-hero.has-ph .bp-ph .bph{display:none}
+#vd[data-bean] .bp-hero.has-ph .bp-band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,transparent,var(--paper))}
+#vd[data-bean] .bp-hero.has-ph .bp-band>.sfx{display:none}
+#vd[data-bean] .bp-hero.has-ph .bp-plate{visibility:hidden;height:0!important;margin:0!important}
+#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:330px!important;position:relative;z-index:2}
+#vd[data-bean] .bp-hero.has-ph .bp-band{z-index:0}
+#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:372px!important;z-index:3}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

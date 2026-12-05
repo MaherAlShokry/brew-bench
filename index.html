@@ -6355,12 +6355,24 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .og-dock{margin-top:16px!important}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .og-band{background:color-mix(in srgb,var(--cherry) 62%,#0B0F14)!important}
 #vd .og-band.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:52%!important;height:80%!important}
+
+#vd[data-bean]:has(.bp-hero.has-ph) .vd-head.bd-full:not(.solid){background:transparent!important}
+#vd[data-bean] .bp-hero.has-ph .bp-band{top:calc(-64px - var(--cut-top,0px))!important;height:calc(470px + var(--cut-top,0px))!important;border-radius:0!important;background:#14100C!important}
+#vd[data-bean] .bp-hero.has-ph .bp-ph,#vd[data-bean] .bp-hero.has-ph .bp-ph .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;box-shadow:none!important;background:none!important;transform:none!important}
+#vd[data-bean] .bp-hero.has-ph .bp-ph img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+#vd[data-bean] .bp-hero.has-ph .bp-ph .bfl,#vd[data-bean] .bp-hero.has-ph .bp-ph .bph{display:none}
+#vd[data-bean] .bp-hero.has-ph .bp-band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,transparent,var(--paper))}
+#vd[data-bean] .bp-hero.has-ph .bp-band>.sfx{display:none}
+#vd[data-bean] .bp-hero.has-ph .bp-plate{visibility:hidden;height:0!important;margin:0!important}
+#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:330px!important;position:relative;z-index:2}
+#vd[data-bean] .bp-hero.has-ph .bp-band{z-index:0}
+#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:372px!important;z-index:3}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b37b5bd2b09f"</script>
+<script>const BUILD_ID="6b8ee2fea9d4"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16987,7 +16999,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
     // its facts as icon tiles.
-    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
+    // With a photo of the bag, the photo itself is the top of the page, full width (the plate steps aside).
+    '<div class="vd-body"><div class="bd-hero full bp-hero'+(b.img?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+(b.img?'<span class="bp-ph">'+beanPic(b,'hero')+'</span>':bpScene(b.origin,'bp-scene'))+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
       '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
