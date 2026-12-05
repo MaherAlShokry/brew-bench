@@ -5764,12 +5764,27 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .fr2-key{margin:14px 0 16px!important}
 #vd .fr2-chip i{color:#1E140D!important}
 #vd .fr2-chip svg{stroke-width:2.2!important}
+
+#vd .fr2-line{margin:6px 0 0!important}
+#vd .fr2-bar{height:36px!important;border-radius:14px!important}
+#vd .fr2-bar i{display:flex!important;align-items:center;justify-content:center;min-width:0;overflow:hidden}
+#vd .fr2-bar i em{font:800 .8rem/1 var(--body);font-style:normal;white-space:nowrap;color:var(--ink)}
+#vd .fr2-bar .s-peak em{color:#1E140D}
+#vd .fr2-bar .s-peak{border-radius:0}
+#vd .fr2-now{width:8px!important;height:50px!important;margin:-25px 0 0 -4px!important;border-radius:999px!important;background:var(--ink)!important;box-shadow:0 0 0 3px var(--surface)!important}
+#vd .fr2-now span{display:none}
+#vd .fr2 .bd-fw.fr2-chips{margin-top:18px!important}
+#vd .fr2 .fr2-meta{margin-top:16px}
+#vd .fr2-bar{height:40px!important;padding:4px;box-sizing:border-box;border-radius:16px!important;gap:3px;background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+#vd .fr2-bar i{border-radius:11px!important}
+#vd .fr2-bar .s-rest,#vd .fr2-bar .s-fade{flex-shrink:1}
+#vd .fr2-now{width:6px!important;height:52px!important;margin:-26px 0 0 -3px!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="20a0697915a1"</script>
+<script>const BUILD_ID="2a7e97412757"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16233,10 +16248,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
       return '<div class="bd-fresh bd-f fr2 f-'+f.k+'"><div class="bd-fh"><span class="fr2-st"><i aria-hidden="true"></i><b>'+esc(f.label)+'</b></span><span class="fr2-day">Day '+f.d+'</span>'+
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
-          '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
-          '<b class="fr2-now" style="left:'+pc(f.d)+'%"></b></div>'+
-        '<div class="fr2-key"><span><i class="s-peak"></i><b>Peak</b><small>Day '+w0+'–'+w1+'</small></span><span><i class="s-good"></i><b>Lovely</b><small>To day '+w2+'</small></span></div>'+
-        '<div class="fr2-tip">'+ic('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z')+'<p>'+f.tip+'</p></div>'+
+          '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%">'+(pc(w1)-pc(w0)>=17?'<em>Peak</em>':'')+'</i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%">'+(pc(w2)-pc(w1)>=19?'<em>Lovely</em>':'')+'</i><i class="s-fade"></i></span>'+
+          '<b class="fr2-now" style="left:'+Math.min(97,Math.max(3,+pc(f.d)))+'%"></b></div>'+
         (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+ic('M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4')+frozenDays(b)+' days frozen</span></div>':'')+
         '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
