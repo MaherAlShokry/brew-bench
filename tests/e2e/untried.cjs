@@ -15,7 +15,7 @@ const r=await p.evaluate(id=>{const b=beanById(id);return{year:beanYear(b),day:b
 await p.reload();await p.waitForTimeout(800);ok(await p.evaluate(()=>BEANS.find(b=>b.name==='Untried Test').tried)==='','still empty after reload');
 // all bean views render
 for(const v of [1,2,3,4,5]){await p.evaluate(()=>goTab('beans'));await p.waitForTimeout(300);await p.evaluate(v=>document.querySelector('#bg-views button:nth-child('+v+')').click(),v);await p.waitForTimeout(300)}
-await p.evaluate(id=>{openBean(id);bdPane('about')},bn.id);await p.waitForTimeout(500);const txt=await p.evaluate(()=>document.querySelector('dialog[open]').innerText);ok(/Tried\s*\n?\s*Not yet/.test(txt),'detail says Not yet');
+await p.evaluate(id=>openBean(id),bn.id);await p.waitForTimeout(500);const txt=await p.evaluate(()=>document.querySelector('dialog[open]').innerText);ok(/Tried\s*\n?\s*Not yet/.test(txt),'detail says Not yet');
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.evaluate(id=>openBeanEditor(beanById(id)),bn.id);await p.waitForTimeout(400);ok(await p.$eval('#be-tried',e=>e.value===''),'edit keeps it empty');
 await p.evaluate(()=>{$('be-tried').parentElement.querySelector('button')?.click()||$('be-tried').click()});await p.waitForTimeout(400);

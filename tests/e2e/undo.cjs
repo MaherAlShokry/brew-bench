@@ -22,7 +22,7 @@ await p.waitForTimeout(7000);ok('coffee: photo kept after undo',await p.evaluate
 await p.evaluate(id=>{openBean(id)},id);await p.waitForTimeout(500);await p.evaluate(()=>$('bd-del').click());await p.waitForTimeout(7200);
 ok('coffee: stays gone and its photo is cleared',await p.evaluate(id=>!beanById(id)&&BIMG.get(id).then(v=>!v),id));
 // A diary entry
-const bid=await p.evaluate(()=>{const b=BEANS.find(x=>(x.diary||[]).length>=2);openBean(b.id);return b.id});await p.waitForTimeout(600);
+const bid=await p.evaluate(()=>{const b=BEANS.find(x=>(x.diary||[]).length>=2);openBeanDiary(b.id);return b.id});await p.waitForTimeout(600);
 const d0=await p.evaluate(id=>beanById(id).diary.length,bid);
 await p.evaluate(()=>document.querySelector('#bd-tl [data-deldiary]').click());await p.waitForTimeout(400);
 ok('diary: removed at once, no question',!await asked()&&await p.evaluate(([id,n])=>beanById(id).diary.length===n-1,[bid,d0]));

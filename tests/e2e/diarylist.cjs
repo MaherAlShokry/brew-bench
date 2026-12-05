@@ -7,7 +7,7 @@ const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+J
 for(const W of [360,412]){const c=await b.newContext({viewport:{width:W,height:800},isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
   await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seedbig.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});
-  await p.evaluate(()=>{const b=BEANS.slice().sort((x,y)=>(y.diary||[]).length-(x.diary||[]).length)[0];showTab('beans');openBean(b.id)});await p.waitForTimeout(900);
+  await p.evaluate(()=>{const b=BEANS.slice().sort((x,y)=>(y.diary||[]).length-(x.diary||[]).length)[0];showTab('beans');openBeanDiary(b.id)});await p.waitForTimeout(900);
   const s=await p.evaluate(()=>{const rows=[...document.querySelectorAll('#bd-tl .tl-e')],R=x=>Math.round(x.getBoundingClientRect().right),L=x=>Math.round(x.getBoundingClientRect().left);
     const times=rows.map(r=>R(r.querySelector('time'))),rates=rows.map(r=>r.querySelector('.tl-rt')).filter(Boolean).map(R),icons=rows.map(r=>L(r.querySelector('.tl-ic')));
     const out=rows.filter(r=>{const q=r.getBoundingClientRect();return [...r.querySelectorAll('*')].some(e=>{const x=e.getBoundingClientRect();return x.width&&(x.right>q.right+1||x.left<q.left-1)})}).length;

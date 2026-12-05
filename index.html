@@ -6,8 +6,8 @@
 <script>/* Test aid, off unless the bb-rodebug flag is set (the Android app-flows test sets it): says which watched element a resize loop came from. */try{if(localStorage.getItem("bb-rodebug")&&window.ResizeObserver){var RO0=ResizeObserver,ROA=new Map(),RN=0;window.__rodbg=[];var nm=function(t){return (t.id?"#"+t.id:"")+"."+String(t.className&&t.className.baseVal!=null?t.className.baseVal:t.className).split(" ").slice(0,2).join(".")+" in "+((t.closest&&t.closest("section,dialog"))||{}).id};
 window.ResizeObserver=function(cb){var me=++RN,st=((new Error).stack||"").split("\n").slice(2,3).join("").trim().slice(0,90);var o=new RO0(function(es,ob){es.forEach(function(e){var z=e.borderBoxSize&&e.borderBoxSize[0];ROA.set(e.target,[me+" ("+st+")",z?z.inlineSize:e.contentRect.width,z?z.blockSize:e.contentRect.height])});cb(es,ob)});var ob=o.observe.bind(o);o.observe=function(t,p){if(!ROA.has(t))ROA.set(t,[me,-1,-1]);return ob(t,p)};return o};
 addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return;ROA.forEach(function(v,t){if(!t.isConnected)return;var r=t.getBoundingClientRect();if(v[1]<0||Math.abs(r.height-v[2])>2)__rodbg.length<60&&__rodbg.push("skipped? RO"+v[0]+" "+nm(t)+" "+Math.round(v[2])+">"+Math.round(r.height))})})}}catch(e){}</script>
-<meta name="theme-color" content="#FBF7F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1F1814" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F5EDE2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16110E" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Brew Bench">
@@ -25,26 +25,28 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
   
   --sa-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px),var(--cut-top,0px));
   --sa-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
-  --paper:#FBF7F0; --surface:#FFFDF9; --surface2:#F3EADC; --ink:#3B2A20; --muted:#7A6656;
-  --line:#E7DBC9; --cherry:#8A5A3B; --leaf:#6B8E4E; --honey:#C9964A;
-  --cherry-ink:#6E4328; --leaf-ink:#4B6B34; --honey-ink:#8A621F;
+  --paper:#F5EDE2; --surface:#FFFBF5; --surface2:#EBDFCE; --ink:#22190F; --muted:#6E5B4B;
+  --line:#E2D4C1; --cherry:#7A4A2A; --leaf:#5E7F45; --honey:#C0874A;
+  --cherry-ink:#64391E; --leaf-ink:#476634; --honey-ink:#8A5E28;
+  
+  --pop:var(--ink); --pop-ink:var(--paper); --pop-soft:color-mix(in srgb,var(--paper) 14%,var(--ink));
   --ocean:#EDF2EA; --land:#E8DCC9; --belt:rgba(201,150,74,.10);
   --shadow:0 1px 0 rgba(92,64,40,.04),0 8px 24px rgba(92,64,40,.07);
   
-  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
-  --body:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
+  --display:"Bricolage Grotesque","Inter",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
+  --body:"Inter",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;
   box-sizing:border-box;
   padding-top:var(--sa-top); padding-bottom:var(--sa-bottom);
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
-  --paper:#1F1814; --surface:#2A211B; --surface2:#362A22; --ink:#F3EADF; --muted:#C2B09E;
-  --line:#45372D; --cherry:#D9A06B; --leaf:#A7C084; --honey:#E2B866;
-  --cherry-ink:#D9A06B; --leaf-ink:#A7C084; --honey-ink:#E2B866;
+  --paper:#16110E; --surface:#211A16; --surface2:#2C231E; --ink:#F1E7DA; --muted:#BFAF9E;
+  --line:#3A2E27; --cherry:#E2B07E; --leaf:#A7C084; --honey:#E2B07E;
+  --cherry-ink:#E2B07E; --leaf-ink:#A7C084; --honey-ink:#E8BE8C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}}
 :root[data-theme="dark"]{
-  --paper:#1F1814; --surface:#2A211B; --surface2:#362A22; --ink:#F3EADF; --muted:#C2B09E;
-  --line:#45372D; --cherry:#D9A06B; --leaf:#A7C084; --honey:#E2B866;
-  --cherry-ink:#D9A06B; --leaf-ink:#A7C084; --honey-ink:#E2B866;
+  --paper:#16110E; --surface:#211A16; --surface2:#2C231E; --ink:#F1E7DA; --muted:#BFAF9E;
+  --line:#3A2E27; --cherry:#E2B07E; --leaf:#A7C084; --honey:#E2B07E;
+  --cherry-ink:#E2B07E; --leaf-ink:#A7C084; --honey-ink:#E8BE8C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
@@ -3729,8 +3731,6 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero.full::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 55%,var(--surface))}
 .bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:22px;background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,248,238,.12)}
 .bd-hero.full .bd-cap{display:flex;align-items:center;gap:12px;pointer-events:auto}.bd-capt{flex:1;min-width:0}
-.bd-cap .bd-caprate{position:static;flex:none;flex-direction:column;gap:0;padding:8px 12px;border-radius:16px;background:rgba(255,248,238,.14);box-shadow:inset 0 0 0 1px rgba(255,248,238,.16);font-size:1.15rem;line-height:1.1}
-.bd-cap .bd-caprate svg{width:18px;height:18px}.bd-cap .bd-caprate small{margin:2px 0 0;padding:0;border:0;font-size:.7rem;opacity:.85}
 .bd-hero.full .bpic.hero.bagged .bph>svg.bbag{height:52%;bottom:30%}
 .bd-hero.full .bpic.hero>img{animation:bdzoom 1.1s cubic-bezier(.2,.7,.2,1) both}
 @keyframes bdzoom{from{transform:scale(1.08)}to{transform:none}}
@@ -3830,24 +3830,86 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface2:#3A2D24;--line:#4A3B30;--muted:#CDBBA8}}
 :root[data-theme="dark"]{--surface2:#3A2D24;--line:#4A3B30;--muted:#CDBBA8}
 
-.bd-tabs{position:sticky;top:calc(var(--hd-h,76px) + 4px);z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 16px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--surface2) 94%,transparent);box-shadow:inset 0 0 0 1px var(--line),0 8px 20px -14px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
-.bd-tabs>button{min-height:40px;border:0;border-radius:999px;background:none;color:var(--muted);font:700 .92rem var(--display);cursor:pointer;transition:background-color .2s,color .2s,box-shadow .2s}
-.bd-tabs>button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 1px var(--line)}
-html.droid .bd-tabs{background:var(--surface2)}
-.bd-pane{animation:bdpane .28s cubic-bezier(.32,.72,0,1)}
-@keyframes bdpane{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.bd-pane{animation:none}}
-.bd-pane>.bfacts:first-child,.bd-pane>.bd-shelf:first-child{margin-top:0}
-.bd-end[hidden]{display:none}
-.bd-dock{position:sticky;bottom:calc(10px + var(--sa-bottom,0px));z-index:3;display:flex;gap:8px;margin:18px 0 0;padding:7px;border-radius:999px;background:color-mix(in srgb,var(--surface2) 92%,transparent);box-shadow:0 10px 28px -10px rgba(0,0,0,.45),inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.bd-dock .pbtn{flex:1 1 auto;min-width:0;margin:0;white-space:nowrap}.bd-dock .pbtn.main{flex:1.6 1 auto}.bd-dock .ib{flex:none}
-html.droid .bd-dock{background:var(--surface2)}
+.bd-cap .bd-eye{display:block;font:800 .68rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:#E8BE8C;font-style:normal;margin-bottom:3px}
+.bd-hero.full .bd-cap{align-items:flex-end}
+.bd-cap .bd-caprate{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:.84rem;color:rgba(255,248,238,.82)}
+.bd-cap .bd-caprate svg{width:15px;height:15px}.bd-cap .bd-caprate b{font:800 1rem var(--display);color:#FFF8EE}
+.bd-cts{display:flex;gap:10px;flex:none}
+.bd-ct{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.72rem;color:rgba(255,248,238,.85);max-width:62px;text-align:center;line-height:1.15}
+.bd-ct i{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,248,238,.13);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)}
+.bd-ct i svg{width:20px;height:20px;fill:none;stroke:#FFF8EE;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bd-ct small{font-size:inherit;font-weight:600}
+
+.bd-fresh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin:0 0 12px;padding:16px;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.bd-fring{position:relative;width:104px;height:104px;display:grid;place-items:center;align-content:center;text-align:center}
+.bd-fring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.bd-fring .fr-m{fill:var(--surface);stroke:var(--ink);stroke-width:3.2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.bd-fring b{font:800 2rem/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.bd-fring small{display:block;margin-top:3px;font-size:.56rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.15;max-width:60px}
+.bd-ft{min-width:0}.bd-ft .bd-fh{display:flex;align-items:center;gap:8px}.bd-ft .bd-fh>b{font:800 1.3rem/1.15 var(--display);letter-spacing:-.01em}
+.bd-ft .bd-frz{margin-left:auto;flex:none}
+.bd-ft p{margin:6px 0 0;font-size:.9rem;line-height:1.42;color:color-mix(in srgb,var(--ink) 82%,var(--muted))}
+.bd-froast{display:block;margin-top:6px;font:700 .82rem var(--display);color:var(--honey-ink)}.bd-froast:empty{display:none}
+.bd-fresh .bd-fw{grid-column:1/-1;margin-top:8px;font-size:.76rem;color:var(--muted);line-height:1.4}
+.bd-addrd{margin:0 0 12px}
+
+.pop{background:var(--pop);color:var(--pop-ink);border-radius:28px}
+.pop .ib,.pop .bd-step button{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none}
+.pop .ib.main{background:var(--pop-ink);color:var(--pop)}
+.bd-bagp{margin:0 0 22px;padding:16px 18px 12px}
+.bd-bagt{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.bd-bagt>span small{display:block;font:800 .68rem/1.3 var(--display);letter-spacing:.12em;text-transform:uppercase;opacity:.7}
+.bd-bagt>span b{display:block;font:800 1.75rem/1.1 var(--display);letter-spacing:-.02em}.bd-bagt>span b span{font:500 .88rem var(--body);opacity:.75;letter-spacing:0}
+.bd-bagt0{margin:0 0 4px;font-size:.9rem;opacity:.8}
+.bd-bagp .bagm{display:block;height:10px;margin:12px 0 4px;border-radius:5px;background:color-mix(in srgb,var(--pop-ink) 14%,var(--pop));overflow:hidden}
+.bd-bagp .bagm i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--honey),color-mix(in srgb,var(--honey) 60%,var(--pop-ink)))}
+.bd-bagp .bd-cupr{margin-top:10px}.bd-bagp .bd-cupl{color:inherit;opacity:.72}
+.bd-bagp .bd-step{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pop-ink) 22%,transparent)}
+.bd-bagp .bd-done{width:100%;margin:10px 0 0;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pop-ink) 22%,transparent)}
+
+.bd-sh{margin:22px 2px 10px;font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.vd-body>.bd-sh:first-child{margin-top:4px}
+
+.bd-best{margin:14px 0 0;padding:16px 18px}
+.bd-besth{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.bd-besth b{font:800 1.25rem var(--display)}.bd-besth small{font:700 .82rem var(--display);opacity:.7}
+.bd-bestg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;text-align:center}
+.bd-bestg span+span{border-left:1px solid color-mix(in srgb,var(--pop-ink) 16%,transparent)}
+.bd-bestg b{display:block;font:800 1.7rem/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.bd-bestg small{display:block;margin-top:2px;font-size:.74rem;opacity:.7}
+.bd-best p{margin:10px 0 0;font-size:.86rem;opacity:.8}.bd-best p:empty{display:none}
+.bd-notes{margin:0;font-size:.95rem;line-height:1.5}
+
+.bd-more{padding:6px 14px 14px;border-radius:24px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.bd-more .bd-buys{margin:0;padding:8px 0 0;background:none;box-shadow:none;border:0;border-radius:0}
+.bd-more .bd-end{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.bd-more .bd-end .pbtn{margin:0}
+
+.bd-dock{position:sticky;bottom:calc(10px + var(--sa-bottom,0px));z-index:3;display:flex;align-items:center;gap:8px;margin:22px 0 0;padding:7px;border-radius:999px;background:var(--pop);color:var(--pop-ink);box-shadow:0 14px 30px -12px rgba(0,0,0,.55)}
+.bd-dock button{border:0;cursor:pointer;font:inherit;color:inherit}
+.bd-dk-d{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important}
+.bd-dk-d svg,.bd-dk-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bd-dk-n{flex:none;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))}
+.bd-dk-n button{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--pop-ink) 16%,var(--pop))!important;font:600 1.15rem/1 var(--display)!important}
+.bd-dk-n button:disabled{opacity:.4}
+.bd-dk-n b{min-width:52px;text-align:center;font:800 .92rem var(--display);white-space:nowrap}
+.bd-dk-b{flex:1;min-width:0;height:52px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--pop-ink)!important;color:var(--pop)!important;font:800 1.02rem var(--display)!important;white-space:nowrap}
+.bd-dock button:active{transform:scale(.95)}
+.bd-diaryp .bd-sh{margin-top:24px}
+.bd-cap .bd-caprate small{font-size:.8rem;margin:0;padding:0;border:0;opacity:1}
+
+.vd-head.bd-full:not(.solid)>.pill{visibility:hidden}
+
+.bfacts.bd-tiles{gap:10px;padding:0;margin:0;background:none;box-shadow:none}
+.bfacts.bd-tiles>.bf{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px;border-radius:22px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.bfacts.bd-tiles>.bf::before,.bfacts.bd-tiles>.bf::after{content:none!important}
+.bfacts.bd-tiles>.bf:nth-child(even){padding-left:16px}
+.bfacts.bd-tiles .bf-i{width:36px;height:36px;border-radius:12px}
+.bfacts.bd-tiles .bf b{font:800 1.02rem/1.2 var(--display)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="3e80a45b7837"</script>
+<script>const BUILD_ID="dfabc3483ecf"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6698,7 +6760,7 @@ function brewsOf(id,brewer){if(!id)return[];const cb=brewer&&CANONB(brewer),x=DI
 // The best you've brewed it: the most beans (four or more), the newest of those on a tie, with a grind to go back to.
 function bestBrewFor(id,brewer){let best=null,bs=0;
   for(const l of brewsOf(id,brewer)){const st=smStars(l),s=smSnap(l);if(st<4||!s||!s.g||s.c==null)continue;if(st>bs){best={l,s};bs=st}}
-  return best?{g:best.s.g,set:best.s.c,temp:best.s.t,ra:best.s.ra,st:best.s.st,brewer:best.s.b,at:best.l.ts,stars:bs,src:'best'}:null}
+  return best?{g:best.s.g,set:best.s.c,temp:best.s.t,ra:best.s.ra,st:best.s.st,brewer:best.s.b,rec:best.s.rec||'',at:best.l.ts,stars:bs,src:'best'}:null}
 /* Where the Brew page starts for a coffee you've brewed before, on the brewer you've chosen:
    - your best brew of it, when the last one was worse (go back to what worked);
    - else what the last cup's taste suggested (one change from it, see tasteNext);
@@ -8715,7 +8777,7 @@ new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openDiaryPick','openTrophies',
-  'openRoastersNow','openRoasterNow','openOrigin','openBean','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
+  'openRoastersNow','openRoasterNow','openOrigin','openBean','openBeanDiary','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
   for(const n of names){let f;try{f=eval(n)}catch(e){continue}if(typeof f!=='function')continue;
     const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(n==='openCal'?a.slice(0,1):a)}catch(e){return String(Math.random())}})();
       // (A calendar is the same page whichever door it opens back at.)
@@ -10100,7 +10162,7 @@ let LF=Object.assign({q:'',who:[],min:0,sort:'new'},VW_KEEP?load('bb-logfilter',
 // The log's other filters: coffee, origin, region, brewer, recipe, how it tasted (any picked), and a period.
 for(const k of ['coffee','origin','region','brewer','recipe','taste'])if(!Array.isArray(LF[k]))LF[k]=[];if(typeof LF.period!=='string')LF.period='';
 const LOG_SORTS=[['new','Newest'],['old','Oldest'],['top','Highest rated'],['az','Coffee A–Z']];
-const LI={lock:'M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M5.5 11h13v9.5h-13z M12 15v2',unlock:'M7.5 11V8a4.5 4.5 0 0 1 8.7-1.6 M5.5 11h13v9.5h-13z M12 15v2',dice:'M5.5 4h13a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4z M8.6 8.6h.01 M15.4 8.6h.01 M12 12h.01 M8.6 15.4h.01 M15.4 15.4h.01',phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2',again:'M8 5v14l11-7z',share:'M12 4v11 M7.5 8.5L12 4l4.5 4.5 M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',edit:'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',del:'M5 7h14 M10 7V4.8h4V7 M7 7l.8 12.2a1.6 1.6 0 0 0 1.6 1.5h5.2a1.6 1.6 0 0 0 1.6-1.5L17 7',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4',plus:'M12 5v14 M5 12h14',dl:'M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14',ul:'M12 15V4 M7.5 8.5L12 4l4.5 4.5 M5 19.5h14',mark:'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',log:'M6 4h11a1 1 0 0 1 1 1v15H8a2 2 0 0 1-2-2z M12 8v6 M9 11h6',cam:'M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',reset:'M4 12a8 8 0 1 0 2.3-5.6 M4 4v5h5',swap:'M7 7h13 M16 3l4 4-4 4 M17 17H4 M8 13l-4 4 4 4',cmp:'M9 4H5v16h4 M15 4h4v16h-4 M12 2v20',bulb:'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',open:'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',x:'M6 6l12 12 M18 6L6 18',minus:'M5 12h14',chev:'M9 6l6 6-6 6',bag:'M6 8h12l-1.2 12H7.2z M9 8V6.5a3 3 0 0 1 6 0V8',gift:'M4 11h16v9H4z M3 7.5h18V11H3z M12 7.5V20 M12 7.5C10.5 4 7 4 7 6s3 1.5 5 1.5 M12 7.5C13.5 4 17 4 17 6s-3 1.5-5 1.5',store:'M4 10l1.5-5h13L20 10 M5 10v9h14v-9 M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0 M10 19v-4h4v4',wheel:'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 3.5v8.5l7.4 4.2M12 12l-7.4 4.2',sweep:'M20 4l-8.5 8.5 M13.5 14.5l-4-4-2.5 1.5c-1.5 1-3 3.5-3.5 8.5 5-.5 7.5-2 8.5-3.5z M7 17l2-2',ice:'M12 3v18 M4.2 7.5l15.6 9 M4.2 16.5l15.6-9 M9.5 4.5L12 7l2.5-2.5 M9.5 19.5L12 17l2.5 2.5',info:'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 11v5 M12 8h.01',ok:'M5 12.5l4.5 4.5L19 7.5',flag:'M5 21V4 M5 4h12l-2.5 4 2.5 4H5',timer:'M12 9v4l2.5 1.5 M9.5 2.5h5 M12 21a8 8 0 1 0 0-16a8 8 0 1 0 0 16z',scan:'M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M12 8.5c2 0 3.5 1.6 3.5 3.5S14 15.5 12 15.5 8.5 14 8.5 12 10 8.5 12 8.5z',cup:'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h2a2 2 0 0 1 0 4h-2 M9 3v3 M12 3v3'};
+const LI={book:'M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1.5v-14A1.5 1.5 0 0 1 6 3.5z M8.5 3.5v17 M11.5 8h4.5 M11.5 11.5h3',lock:'M7.5 11V8a4.5 4.5 0 0 1 9 0v3 M5.5 11h13v9.5h-13z M12 15v2',unlock:'M7.5 11V8a4.5 4.5 0 0 1 8.7-1.6 M5.5 11h13v9.5h-13z M12 15v2',dice:'M5.5 4h13a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-13A1.5 1.5 0 0 1 5.5 4z M8.6 8.6h.01 M15.4 8.6h.01 M12 12h.01 M8.6 15.4h.01 M15.4 15.4h.01',phone:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2',again:'M8 5v14l11-7z',share:'M12 4v11 M7.5 8.5L12 4l4.5 4.5 M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',edit:'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',del:'M5 7h14 M10 7V4.8h4V7 M7 7l.8 12.2a1.6 1.6 0 0 0 1.6 1.5h5.2a1.6 1.6 0 0 0 1.6-1.5L17 7',search:'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4',plus:'M12 5v14 M5 12h14',dl:'M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14',ul:'M12 15V4 M7.5 8.5L12 4l4.5 4.5 M5 19.5h14',mark:'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',log:'M6 4h11a1 1 0 0 1 1 1v15H8a2 2 0 0 1-2-2z M12 8v6 M9 11h6',cam:'M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',reset:'M4 12a8 8 0 1 0 2.3-5.6 M4 4v5h5',swap:'M7 7h13 M16 3l4 4-4 4 M17 17H4 M8 13l-4 4 4 4',cmp:'M9 4H5v16h4 M15 4h4v16h-4 M12 2v20',bulb:'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z',open:'M14 4h6v6 M20 4l-9 9 M18 14v6H4V6h6',x:'M6 6l12 12 M18 6L6 18',minus:'M5 12h14',chev:'M9 6l6 6-6 6',bag:'M6 8h12l-1.2 12H7.2z M9 8V6.5a3 3 0 0 1 6 0V8',gift:'M4 11h16v9H4z M3 7.5h18V11H3z M12 7.5V20 M12 7.5C10.5 4 7 4 7 6s3 1.5 5 1.5 M12 7.5C13.5 4 17 4 17 6s-3 1.5-5 1.5',store:'M4 10l1.5-5h13L20 10 M5 10v9h14v-9 M4 10a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0 M10 19v-4h4v4',wheel:'M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 3.5v8.5l7.4 4.2M12 12l-7.4 4.2',sweep:'M20 4l-8.5 8.5 M13.5 14.5l-4-4-2.5 1.5c-1.5 1-3 3.5-3.5 8.5 5-.5 7.5-2 8.5-3.5z M7 17l2-2',ice:'M12 3v18 M4.2 7.5l15.6 9 M4.2 16.5l15.6-9 M9.5 4.5L12 7l2.5-2.5 M9.5 19.5L12 17l2.5 2.5',info:'M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 11v5 M12 8h.01',ok:'M5 12.5l4.5 4.5L19 7.5',flag:'M5 21V4 M5 4h12l-2.5 4 2.5 4H5',timer:'M12 9v4l2.5 1.5 M9.5 2.5h5 M12 21a8 8 0 1 0 0-16a8 8 0 1 0 0 16z',scan:'M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M12 8.5c2 0 3.5 1.6 3.5 3.5S14 15.5 12 15.5 8.5 14 8.5 12 10 8.5 12 8.5z',cup:'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h2a2 2 0 0 1 0 4h-2 M9 3v3 M12 3v3'};
 // Every action is a round icon (adding, filtering, sharing, deleting…): what it does is its label, read out and shown on
 // hover, not a word on the button. A form's own Save keeps its word. cls: 'main' for the one to press, 'danger' to delete.
 // A labelled pill (an icon and a word) for an action an icon alone wouldn't make clear.
@@ -11783,7 +11845,7 @@ function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%G
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
-const VIBES_ALL=[["roastery","Roastery","The house look: cream and roasted brown",{"paper":"#FBF7F0","surface":"#FFFDF9","surface2":"#F3EADC","ink":"#3B2A20","cherry":"#8A5A3B","honey":"#C9964A","leaf":"#6B8E4E"},{"paper":"#1F1814","surface":"#2A211B","surface2":"#362A22","ink":"#F3EADF","cherry":"#D9A06B","honey":"#E2B866","leaf":"#A7C084"}],["oat","Oat latte","Soft, milky and calm",{"paper":"#F6F0E8","surface":"#FFFCF7","surface2":"#EDE3D6","ink":"#3A3029","cherry":"#855735","honey":"#B98A3E","leaf":"#5F7F49"},{"paper":"#2F2A26","surface":"#3C3631","surface2":"#4A433D","ink":"#F5EFE8","cherry":"#E9C29E","honey":"#EDCB91","leaf":"#BCD1A6"}],["matcha","Matcha café","Fresh greens, easy on the eyes",{"paper":"#F1F5EB","surface":"#FCFEF8","surface2":"#E1E9D4","ink":"#24301D","cherry":"#3F6E2E","honey":"#9C7A26","leaf":"#4E7A3A"},{"paper":"#0D2216","surface":"#143020","surface2":"#1C3F2B","ink":"#E6F4E3","cherry":"#9FDB82","honey":"#E3CF7C","leaf":"#9FDB82"}],["blossom","Coffee blossom","Pink like the flowers on the tree",{"paper":"#FBF3F3","surface":"#FFFBFB","surface2":"#F4E0E2","ink":"#3D2328","cherry":"#A8324F","honey":"#B47E3A","leaf":"#5E8A5A"},{"paper":"#2A0D1D","surface":"#3A1429","surface2":"#4B1D36","ink":"#FCE9F0","cherry":"#FF93B6","honey":"#F3C98A","leaf":"#B4DDA8"}],["nordic","Nordic roast","Cool, light and minimal",{"paper":"#F3F6F8","surface":"#FFFFFF","surface2":"#E5EBF0","ink":"#1E2833","cherry":"#2C5A80","honey":"#9A7A3A","leaf":"#4F7C69"},{"paper":"#0A1A2E","surface":"#11253F","surface2":"#19324F","ink":"#E5EEF8","cherry":"#8FC4F2","honey":"#E3C68D","leaf":"#93D1B8"}],["desert","Desert mocha","Sand and terracotta, Yemen at dusk",{"paper":"#F8F0E3","surface":"#FFFAF1","surface2":"#EEDEC6","ink":"#3A2618","cherry":"#9A4522","honey":"#B87E25","leaf":"#6E7F3E"},{"paper":"#2E140A","surface":"#3E1D0F","surface2":"#4F2715","ink":"#FBE9D8","cherry":"#FFA06E","honey":"#F5C77A","leaf":"#CFD593"}],["neon","Neon espresso","Late-night café, a little loud",{"paper":"#F6F2FF","surface":"#FFFFFF","surface2":"#EBE3FF","ink":"#24183A","cherry":"#6A30D6","honey":"#C2357E","leaf":"#13896A"},{"paper":"#130A33","surface":"#1E1250","surface2":"#2A1B66","ink":"#F3EEFF","cherry":"#D0A5FF","honey":"#FF8BD0","leaf":"#5FF0BE"}],["caramel","Caramel pop","Warm, sweet and sunny",{"paper":"#FFF5EA","surface":"#FFFDF8","surface2":"#FBE4CC","ink":"#3B2412","cherry":"#9C4913","honey":"#B97A15","leaf":"#5E8040"},{"paper":"#2A1A06","surface":"#3A250B","surface2":"#4A3012","ink":"#FFF0DC","cherry":"#FFB061","honey":"#FFD27A","leaf":"#C3DA93"}],["pure","Pure","Crisp white by day, true black by night",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F2F2F4","ink":"#0B0B0C","cherry":"#141416","honey":"#8A6A2C","leaf":"#2F7A45"},{"paper":"#000000","surface":"#0E0E10","surface2":"#1A1A1D","ink":"#FFFFFF","cherry":"#F4F4F5","honey":"#E3C17E","leaf":"#7FD08F"}],["black","Black coffee","White or pitch black, with a crema accent",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F4F1EE","ink":"#121212","cherry":"#7A4A2C","honey":"#9A6B1F","leaf":"#4E7A3A"},{"paper":"#000000","surface":"#0F0D0C","surface2":"#1C1916","ink":"#FFFFFF","cherry":"#E2A877","honey":"#F0C477","leaf":"#A5CC86"}],["glass","Liquid glass","Frosted glass over soft colour, light and clear",{"paper":"#EDEFF5","surface":"#F9FAFD","surface2":"#E4E8F1","ink":"#15171C","cherry":"#A8612E","honey":"#B7832A","leaf":"#2F7D52"},{"paper":"#0A0B10","surface":"#1C1E26","surface2":"#262934","ink":"#F2F3F7","cherry":"#F0B27A","honey":"#F2C46B","leaf":"#86D9A8"}]];
+const VIBES_ALL=[["roastery","Roastery","The house look: espresso, cream and caramel",{"paper":"#F5EDE2","surface":"#FFFBF5","surface2":"#EBDFCE","ink":"#22190F","cherry":"#7A4A2A","honey":"#C0874A","leaf":"#5E7F45"},{"paper":"#16110E","surface":"#211A16","surface2":"#2C231E","ink":"#F1E7DA","cherry":"#E2B07E","honey":"#E2B07E","leaf":"#A7C084"}],["oat","Oat latte","Soft, milky and calm",{"paper":"#F6F0E8","surface":"#FFFCF7","surface2":"#EDE3D6","ink":"#3A3029","cherry":"#855735","honey":"#B98A3E","leaf":"#5F7F49"},{"paper":"#2F2A26","surface":"#3C3631","surface2":"#4A433D","ink":"#F5EFE8","cherry":"#E9C29E","honey":"#EDCB91","leaf":"#BCD1A6"}],["matcha","Matcha café","Fresh greens, easy on the eyes",{"paper":"#F1F5EB","surface":"#FCFEF8","surface2":"#E1E9D4","ink":"#24301D","cherry":"#3F6E2E","honey":"#9C7A26","leaf":"#4E7A3A"},{"paper":"#0D2216","surface":"#143020","surface2":"#1C3F2B","ink":"#E6F4E3","cherry":"#9FDB82","honey":"#E3CF7C","leaf":"#9FDB82"}],["blossom","Coffee blossom","Pink like the flowers on the tree",{"paper":"#FBF3F3","surface":"#FFFBFB","surface2":"#F4E0E2","ink":"#3D2328","cherry":"#A8324F","honey":"#B47E3A","leaf":"#5E8A5A"},{"paper":"#2A0D1D","surface":"#3A1429","surface2":"#4B1D36","ink":"#FCE9F0","cherry":"#FF93B6","honey":"#F3C98A","leaf":"#B4DDA8"}],["nordic","Nordic roast","Cool, light and minimal",{"paper":"#F3F6F8","surface":"#FFFFFF","surface2":"#E5EBF0","ink":"#1E2833","cherry":"#2C5A80","honey":"#9A7A3A","leaf":"#4F7C69"},{"paper":"#0A1A2E","surface":"#11253F","surface2":"#19324F","ink":"#E5EEF8","cherry":"#8FC4F2","honey":"#E3C68D","leaf":"#93D1B8"}],["desert","Desert mocha","Sand and terracotta, Yemen at dusk",{"paper":"#F8F0E3","surface":"#FFFAF1","surface2":"#EEDEC6","ink":"#3A2618","cherry":"#9A4522","honey":"#B87E25","leaf":"#6E7F3E"},{"paper":"#2E140A","surface":"#3E1D0F","surface2":"#4F2715","ink":"#FBE9D8","cherry":"#FFA06E","honey":"#F5C77A","leaf":"#CFD593"}],["neon","Neon espresso","Late-night café, a little loud",{"paper":"#F6F2FF","surface":"#FFFFFF","surface2":"#EBE3FF","ink":"#24183A","cherry":"#6A30D6","honey":"#C2357E","leaf":"#13896A"},{"paper":"#130A33","surface":"#1E1250","surface2":"#2A1B66","ink":"#F3EEFF","cherry":"#D0A5FF","honey":"#FF8BD0","leaf":"#5FF0BE"}],["caramel","Caramel pop","Warm, sweet and sunny",{"paper":"#FFF5EA","surface":"#FFFDF8","surface2":"#FBE4CC","ink":"#3B2412","cherry":"#9C4913","honey":"#B97A15","leaf":"#5E8040"},{"paper":"#2A1A06","surface":"#3A250B","surface2":"#4A3012","ink":"#FFF0DC","cherry":"#FFB061","honey":"#FFD27A","leaf":"#C3DA93"}],["pure","Pure","Crisp white by day, true black by night",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F2F2F4","ink":"#0B0B0C","cherry":"#141416","honey":"#8A6A2C","leaf":"#2F7A45"},{"paper":"#000000","surface":"#0E0E10","surface2":"#1A1A1D","ink":"#FFFFFF","cherry":"#F4F4F5","honey":"#E3C17E","leaf":"#7FD08F"}],["black","Black coffee","White or pitch black, with a crema accent",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F4F1EE","ink":"#121212","cherry":"#7A4A2C","honey":"#9A6B1F","leaf":"#4E7A3A"},{"paper":"#000000","surface":"#0F0D0C","surface2":"#1C1916","ink":"#FFFFFF","cherry":"#E2A877","honey":"#F0C477","leaf":"#A5CC86"}],["glass","Liquid glass","Frosted glass over soft colour, light and clear",{"paper":"#EDEFF5","surface":"#F9FAFD","surface2":"#E4E8F1","ink":"#15171C","cherry":"#A8612E","honey":"#B7832A","leaf":"#2F7D52"},{"paper":"#0A0B10","surface":"#1C1E26","surface2":"#262934","ink":"#F2F3F7","cherry":"#F0B27A","honey":"#F2C46B","leaf":"#86D9A8"}]];
 VIBES_ALL.push(["winter", "Winter", "Frost blue and snow white", {"paper": "#F2F5F9", "surface": "#FFFFFF", "surface2": "#E4EAF2", "ink": "#1A2533", "cherry": "#2F6496", "honey": "#A07A3E", "leaf": "#3F7F73"}, {"paper": "#0B1119", "surface": "#121A25", "surface2": "#1B2533", "ink": "#E6EDF6", "cherry": "#A9CBEE", "honey": "#E2C590", "leaf": "#8FD0C0"}],["spring", "Spring", "Blossom pink and fresh green", {"paper": "#FBF6F5", "surface": "#FFFFFF", "surface2": "#F3E8E8", "ink": "#2C2124", "cherry": "#B04C70", "honey": "#B98A2E", "leaf": "#4F8F4C"}, {"paper": "#150F12", "surface": "#1E161A", "surface2": "#291E24", "ink": "#F7ECEF", "cherry": "#F2A5C0", "honey": "#ECC67D", "leaf": "#A3D69A"}],["summer", "Summer", "Sunny apricot and gold", {"paper": "#FBF8EF", "surface": "#FFFFFF", "surface2": "#F3EDDB", "ink": "#2A2417", "cherry": "#C2571F", "honey": "#C99A12", "leaf": "#2F8A5E"}, {"paper": "#13100A", "surface": "#1C1810", "surface2": "#272116", "ink": "#FAF3E2", "cherry": "#FFAA72", "honey": "#F3CB5E", "leaf": "#84D6AA"}],["autumn", "Autumn", "Rust, olive and harvest gold", {"paper": "#F8F2EA", "surface": "#FFFCF7", "surface2": "#EFE3D3", "ink": "#2E2118", "cherry": "#A9481F", "honey": "#C0802A", "leaf": "#6E7F2F"}, {"paper": "#16100B", "surface": "#201812", "surface2": "#2B2119", "ink": "#F6ECE1", "cherry": "#EC9562", "honey": "#EAB866", "leaf": "#BCCB7C"}]);
 // Seasons: the look follows the time of year (northern-hemisphere seasons, as the seasonal trophies: December to
 // February is winter), or the season you pick. Its card in the picker shows the season it's in now.
@@ -12110,7 +12172,7 @@ $('hist-share').onclick=()=>openShare(historyDoc());
 function curTheme(){return document.documentElement.getAttribute('data-theme')||(MQ('(prefers-color-scheme: dark)')?'dark':'light')}
 function syncThemeBtn(){const t=curTheme();$('themebtn').textContent=t==='dark'?'Light':'Dark';
   // Once a theme is chosen by hand, the browser bar follows it rather than the system setting.
-  if(document.documentElement.hasAttribute('data-theme'))document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=t==='dark'?'#1F1814':'#FBF7F0')}
+  if(document.documentElement.hasAttribute('data-theme'))document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=t==='dark'?'#16110E':'#F5EDE2')}
 $('themebtn').onclick=()=>{lookSwap(()=>{themeSwap();const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('bb-theme',n)}catch(e){}syncThemeBtn();setAppIcon()})};
 syncThemeBtn();
 
@@ -12604,6 +12666,13 @@ const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};
+// A coffee's freshness as a dial: the stages (resting, at its peak, still lovely, fading) round a ring open at the
+// foot, the stage it's in bright and the rest faint, a marker on today, the day in the middle.
+const freshRing=f=>{const [a,b,c]=f.w,S=c+15,sw=75,r=40,t=Math.min(1,f.d/S),z=f.d<a?0:f.d<=b?1:f.d<=c?2:3;
+  const arc=(i,p0,p1,col)=>'<circle r="'+r+'" pathLength="100" stroke="'+col+'"'+(i===z?'':' opacity=".28"')+' stroke-dasharray="'+Math.max(0,(p1-p0)*sw-1.4).toFixed(2)+' 100" stroke-dashoffset="'+(-p0*sw).toFixed(2)+'"/>';
+  const ang=(135+t*270)*Math.PI/180,mx=(r*Math.cos(ang)).toFixed(1),my=(r*Math.sin(ang)).toFixed(1);
+  return '<span class="bd-fring" role="img" aria-label="Day '+f.d+' off roast: '+esc(f.label)+'"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(135)" fill="none" stroke-width="7" stroke-linecap="round">'+
+    arc(0,0,a/S,'#B8AFA6')+arc(1,a/S,(b+1)/S,'#6FA273')+arc(2,(b+1)/S,c/S,'#D9A35A')+arc(3,c/S,1,'#C2573F')+'</g><circle class="fr-m" cx="'+mx+'" cy="'+my+'" r="6.5"/></svg><b>'+f.d+'</b><small>days off roast</small></span>'};
 const freshPill=f=>'<span class="fpill f-'+f.k+'">'+f.label+' · day '+f.d+'</span>';
 const bagLine=b=>{const g=gramsLeft(b);if(g==null)return '';const pct=b.bag?clamp(g/b.bag*100,0,100):null;
   return '<span class="bagl">'+(pct!=null?'<span class="bagm"><i style="width:'+pct.toFixed(0)+'%"></i></span>':'')+'<small>'+(g?g+' g left'+(b.bag?' of '+b.bag+' g':''):'Bag empty')+'</small></span>'};
@@ -13926,42 +13995,52 @@ function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typ
       (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
     (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip cvb-'+x.st+'" title="'+mark[x.st][1]+'"><i class="dot" style="background:'+tnColor(x.w)+'"></i>'+esc(x.w)+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
     (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+flChips(extra)+'</div></div>':'')+'</div>'}
-const BD_PANES=[['bag','Bag'],['about','About'],['diary','Diary']];let BDP={id:'',p:''};
-// Shows one part of a coffee's page; the bar stays where it is, the page goes back to just under it if it was further.
-function bdPane(k){const tabs=document.querySelector('#vd-in .bd-tabs');if(!tabs)return;BDP.p=k;
-  for(const t of tabs.querySelectorAll('[data-bdp]'))t.setAttribute('aria-selected',t.dataset.bdp===k);
-  for(const p of document.querySelectorAll('#vd-in .bd-pane'))p.hidden=p.dataset.pane!==k;
-  {const pn=document.querySelector('#vd-in .bd-pane[data-pane="'+k+'"]');if(pn&&typeof fitFacts==='function')fitFacts(pn)}
-  const end=document.querySelector('#vd-in .bd-end');if(end)end.hidden=k!=='about';
-  const d=$('vd'),y=tabs.offsetTop-(parseFloat(getComputedStyle($('vd-in')).getPropertyValue('--hd-h'))||0);if(d.scrollTop>y)d.scrollTop=y}
-function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.id;
+function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
   const cal=b.cal&&calById(b.cal.id);
   const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
   const kv=[isBlend(b)?['Blend of',blendParts(b).map(x=>flagOf(x.o)+' '+originName(x.o)+(x.r?' ('+x.r+')':'')+blendPct(x)).join(', ')||'Several origins']:['Origin',b.origin?originName(b.origin):''],['Process',P?P.name.replace(/\s*\(.*\)$/,''):''],[b.vars?'Varieties':'Variety',b.variety?varsName(b):''],['Roast',b.roast?b.roast[0].toUpperCase()+b.roast.slice(1):''],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet'],...(cal?[['Advent','Door '+b.cal.d,calName(cal)]]:[]),['Brewed',ls?ls.n+' time'+(ls.n===1?'':'s'):'']].filter(x=>x[1]);
   const st={mom:'note',ph:null};const g=gramsLeft(b),dose=Math.round(beanDose(b));
-  // The part shown: the one you were on for this coffee (it's drawn again after each change), else its bag while you're
-  // drinking it and its facts after; writing in its diary opens the diary.
-  const pane=write?'diary':BDP.id===b.id&&BD_PANES.some(x=>x[0]===BDP.p)?BDP.p:b.shelf?'bag':'about';BDP={id:b.id,p:pane};
+
   const from=BFROM&&BFROM===b.origin?BFROM:null,calBack=cal&&ADVFROM===cal.id,roBack=!from&&!calBack&&RFROM&&roKey(RFROM.name)===roKey(b.roaster)?RFROM:null;
-  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+(rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees')+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
+  // The status in the pinned header and as the eyebrow on the photo's card.
+  const status=rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees';
+  const bb=typeof bestBrewFor==='function'?bestBrewFor(b.id):null,nBrews=beanBrews(b).length,cl=cupsLeft(b);
+  // Two of its facts as icon tiles on the photo's card, as on a café's menu board: how it was processed and its variety.
+  const capTiles=[['Process',P?shortName(P.name.replace(/\s*\(.*\)$/,'')):''],['Variety',b.variety?(b.vars?varsName(b):VBY&&VBY[b.variety]?shortName(VBY[b.variety].name):''):'']].filter(x=>x[1]).map(([k,v])=>{const m=tileKey(k,v);
+    return '<span class="bd-ct"><i aria-hidden="true">'+svgI(m?m[2]:'M12 7v6 M12 16.5v.5')+'</i><small>'+esc(v.length>11?v.slice(0,10)+'…':v)+'</small></span>'}).join('');
+  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'xs')+'</span></div>'+
-    '<div class="vd-body"><div class="bd-hero full">'+beanPic(b,'hero')+('<div class="bd-cap"><span class="bd-capt"><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small></span>'+(b.rating?'<span class="bglass bd-caprate">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>')+'</div>'+
-    // The page in three parts, one at a time under a bar that stays below the header: the bag (freshness, what's left,
-    // finishing it, buying it again), the coffee (its facts, tasting notes, your notes) and its diary.
-    '<div class="seg bd-tabs" role="tablist" aria-label="This coffee">'+BD_PANES.map(([k,n])=>'<button type="button" role="tab" data-bdp="'+k+'" aria-selected="'+(k===pane)+'">'+n+'</button>').join('')+'</div>'+
-    '<div class="bd-pane" data-pane="bag"'+(pane==='bag'?'':' hidden')+'>'+
-    // The bag now: how fresh it is, what's left, and finishing it.
-    (b.shelf?'<div class="bd-shelf">'+(f?'<div class="bd-f"><div class="bd-fh">'+duoHTML(esc(f.label),'Day '+f.d+' off roast'+(b.frz?' · '+frozenDays(b)+' frozen':''),f.k==='peak'||f.k==='good','bd-fduo')+'<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+freshBar(f)+'<p>'+f.tip+'</p><small class="bd-fw">'+freshWinLine(f)+'</small></div>':'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
-      (g!=null?'<div class="bd-bag"><div class="bd-bagh">'+bagLine(b)+''+ib('edit','id="bd-left"','Set what’s left','sm')+'</div><div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'+
-        '</div>'
-        :'<p class="hint" style="margin:8px 0 0">Add the bag size in Edit to see what’s left as you log brews.</p>')+
-      pbtn('flag','id="bd-done"','Finish this bag','quiet bd-done')+'</div>'
+    // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
+    // its facts as icon tiles.
+    '<div class="vd-body"><div class="bd-hero full">'+beanPic(b,'hero')+'<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small>'+
+      (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
+      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
+    // How fresh it is: a dial with the stages round it and the day in the middle, the stage and what to do beside it.
+    (b.shelf?(f?'<div class="bd-fresh bd-f">'+freshRing(f)+'<div class="bd-ft"><div class="bd-fh"><b>'+esc(f.label)+'</b><span class="vh"> · Day '+f.d+' off roast</span>'+
+        '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
+        '<p>'+f.tip+'</p><span class="bd-froast">'+(b.roastDate?'Roasted '+fmtD(b.roastDate):'')+(b.frz?' · '+frozenDays(b)+' days frozen':'')+'</span></div><small class="bd-fw">'+freshWinLine(f)+'</small></div>'
+      :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
+      // The bag, in the bold panel: what's left and about how many cups, a cup taken off by hand, finishing it.
+      '<div class="bd-bagp pop">'+(g!=null?'<div class="bd-bagt"><span><small>In the bag</small><b>'+gfmt(g)+' g<span> '+(b.bag?'of '+b.bag+' g':'')+(cl!=null&&g?(b.bag?' · ':'')+'about '+cl+' cup'+(cl===1?'':'s'):'')+'</span></b></span>'+ib('edit','id="bd-left"','Set what’s left','sm')+'</div>'+
+        (b.bag?'<span class="bagm" aria-hidden="true"><i style="width:'+clamp(g/b.bag*100,0,100).toFixed(0)+'%"></i></span>':'')+
+        '<div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'
+        :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+
+        pbtn('flag','id="bd-done"','Finish this bag','quiet bd-done')+'</div>'
      :'')+
-    // Your bags: how many times you've bought it (set it for bags from before the app), buying it again when it's
-    // finished, and the earlier bags folded away.
+    // The coffee: its facts as tiles, two to a row.
+    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles'}):'')+
+    // Your best brew of it, in the bold panel: the grind, heat and ratio to go back to.
+    (bb&&GRINDERS[bb.g]?(()=>{const gl=gLabel(bb.g,bb.set),gn=GRINDERS[bb.g].name,num=gl.replace(gn,'').trim()||gl;
+      return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+
+        '<span><b>'+esc(num)+'</b><small>'+esc(shortName(gn))+'</small></span>'+(bb.temp?'<span><b>'+bb.temp+'°</b><small>Heat</small></span>':'')+(bb.ra?'<span><b>1:'+(+bb.ra.toFixed(1))+'</b><small>Ratio</small></span>':'')+'</div>'+
+        '<p>'+esc([bb.rec,BREWERS[bb.brewer]?'on the '+BREWERS[bb.brewer].name:''].filter(Boolean).join(' '))+'</p></div>'})():'')+
+    (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
+    (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
+    // The rest, quietly at the foot: times bought (and buying it again), a recipe from it, the widget, removing it.
+    '<h3 class="bd-sh">More</h3><div class="bd-more">'+
     '<div class="bd-buys"><div class="bd-bh"><span class="bd-bi" aria-hidden="true">🛍️</span><span class="bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b>'+(b.prior?'<small>Including '+b.prior+' before the app</small>':'<small hidden></small>')+'</small></span>'+
       '<span class="stepper bd-bst"><button type="button" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><output id="bd-bn" aria-live="polite">'+buys(b)+'</output><button type="button" id="bd-bp" aria-label="One more time bought">+</button></span></div>'+
       (b.shelf?'':'<div class="bd-rbrow"><button type="button" class="btn ghost" id="bd-rbopen" aria-expanded="false">Bought it again</button><button type="button" class="btn ghost" id="bd-shelf">Back on the shelf</button></div>'+
@@ -13969,23 +14048,15 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
         '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
         pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
       (b.bags&&b.bags.length?'<details class="bd-bagsd"><summary>Earlier bags ('+b.bags.length+')</summary><ol class="bd-bags">'+b.bags.slice().reverse().map((x,i)=>'<li><b>'+ordinal(b.bags.length-i)+' bag</b><span>'+[x.rd?'Roasted '+fmtD(x.rd):'',x.g?x.g+' g':'',x.off?'finished '+fmtD(x.off):''].filter(Boolean).join(' · ')+'</span></li>').join('')+'</ol></details>':'')+'</div>'+
-    '</div><div class="bd-pane" data-pane="about"'+(pane==='about'?'':' hidden')+'>'+
-        // The coffee's facts in one card, two to a row: a coloured icon chip, then the name and the answer.
-    // A tile with a second line (the calendar's name under its door) sets it smaller under the answer, whole words only.
-    (kv.length?factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]})):'')+
-    (cupsVsBag(b)||(b.flavours?'<h3>Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
-    (b.notes?'<h3>Your notes</h3><p>'+esc(b.notes)+'</p>':'')+
-    '</div><div class="bd-pane" data-pane="diary"'+(pane==='diary'?'':' hidden')+'>'+
-    // Its diary: a moment, a few words, the day.
-    '<h3 id="bd-dh" class="vh">Diary</h3>'+dwriteHTML('bd',st)+
-    '<div id="bd-tl">'+timelineHTML(beanTimeline(b),false)+'</div></div>'+
-    // Android: keep this coffee on the Drinking now widget instead of the one brewed most recently.
-    '<div class="bd-end"'+(pane==='about'?'':' hidden')+'>'+(plugin('Widget')&&b.shelf?pbtn('phone','id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"',wPinned()===b.id?'Unpin from widget':'Pin to widget','bd-wpin'):'')+
-    pbtn('del','id="bd-del" aria-label="Remove from the gallery"','Remove','quiet danger')+'</div>'+
-    // Brewing it is always one tap away: a bar pinned to the foot of the page.
-    '<div class="bd-dock">'+pbtn('cup','id="bd-brew"','Brew it','main')+pbtn('mark','id="bd-mkrec"','New recipe')+(grindMem(b.id)?ib('reset','id="bd-greset"','Reset grind'):'')+'</div></div>';
+    '<div class="bd-end">'+pbtn('mark','id="bd-mkrec"','New recipe')+(grindMem(b.id)?pbtn('reset','id="bd-greset"','Reset grind'):'')+
+      // Android: keep this coffee on the Drinking now widget instead of the one brewed most recently.
+      (plugin('Widget')&&b.shelf?pbtn('phone','id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"',wPinned()===b.id?'Unpin from widget':'Pin to widget','bd-wpin'):'')+
+      pbtn('del','id="bd-del" aria-label="Remove from the gallery"','Remove','quiet danger')+'</div></div>'+
+    // Pinned to the foot: its diary, how many cups, and Brew it.
+    '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
+      '<span class="bd-dk-n" role="group" aria-label="Cups to brew"><button type="button" id="bd-km" aria-label="One cup less">−</button><b id="bd-kn">1 cup</b><button type="button" id="bd-kp" aria-label="One cup more">+</button></span>'+
+      '<button type="button" class="bd-dk-b" id="bd-brew">Brew it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>';
   hydrateImgs($('vd-in'));
-  document.querySelector('#vd-in .bd-tabs').onclick=e=>{const t=e.target.closest('[data-bdp]');if(t)bdPane(t.dataset.bdp)};
   if($('bd-wpin'))$('bd-wpin').onclick=()=>{const on=wPinned()!==b.id;try{on?localStorage.setItem('bb-wbean',b.id):localStorage.removeItem('bb-wbean')}catch(e){}updWidget();
     $('bd-wpin').lastChild.textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
   const refresh=(msg)=>{saveBeans();checkTrophies();renderBeans();openBean(b.id);if(msg)toast(msg)};
@@ -13998,7 +14069,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
   if($('bd-greset'))$('bd-greset').onclick=()=>{const prev=DIALNEXT[b.id];DIALNEXT[b.id]={reset:Date.now()};save('bb-dialnext',DIALNEXT);$('bd-greset').remove();
     undoToast('Grind reset for this coffee',()=>{if(prev)DIALNEXT[b.id]=prev;else delete DIALNEXT[b.id];save('bb-dialnext',DIALNEXT);if($('vd').open&&$('vd').dataset.bean===b.id)openBean(b.id)})};
   $('bd-brew').onclick=()=>{useBean(b);d.close();showTab('dial');
-    if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}};
+    if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}
+    const n=BD_CUPS();if(n>1){S.dose=Math.round(clamp(S.dose*n,3,120)*2)/2;S.wfix=null;render();toast(n+' cups of '+beanTitle(b))}};
   // Tapping the chosen answer again clears it.
   // A cup brewed without logging it: you set the grams (it starts at your usual dose) and it comes off the bag.
   let cupG=dose;const cupShow=()=>{$('bd-cg').textContent=gfmt(cupG)+' g'};
@@ -14015,15 +14087,28 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
   if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
     if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}
     rebuyBean(b,rd,g>=50&&g<=5000?Math.round(g):0);refresh('New bag on the shelf: it’s in Drinking now')};
-  wireDwrite('bd',st,()=>b,(_,msg)=>{refresh(msg);setTimeout(()=>{const h=$('bd-dh');if(h)h.scrollIntoView({block:'start'})},50)});
-  $('bd-tl').onclick=e=>{const x=e.target.closest('[data-deldiary]');if(!x)return;const id=x.dataset.deldiary;const was=b.diary,gone=was.filter(en=>en.id===id);b.diary=was.filter(en=>en.id!==id);refresh();
-    undoToast('Diary entry deleted',()=>{const cur=BEANS.find(x=>x.id===b.id);if(!cur)return;cur.diary=was;saveBeans();checkTrophies();renderBeans();if($('vd').open&&$('bd-tl')&&$('vd').dataset.bean===b.id)openBean(b.id)},()=>dropDiaryPhotos(gone))};
   $('bd-del').onclick=()=>{const inTop=inAnyTop(b.id);
     const i=BEANS.findIndex(x=>x.id===b.id);if(i<0)return;BEANS=BEANS.filter(x=>x.id!==b.id);saveBeans();d.close();renderBeans();
     undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();renderBeans()},
       ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[])})};
   showDlg(d);$('vd-x').onclick=()=>d.close();if($('vd-back'))$('vd-back').onclick=()=>vdBack(()=>openOrigin(from));if($('bd-advback'))$('bd-advback').onclick=()=>vdBack(()=>openCal(cal.id,{back:b.cal.d}));if($('bd-roback'))$('bd-roback').onclick=()=>vdBack(()=>openRoaster(roBack.name,roBack.list));if($('bd-ro'))$('bd-ro').onclick=()=>openRoaster(b.roaster);
-  if(write)setTimeout(()=>{const h=$('bd-dh');if(h){h.scrollIntoView({block:'start'});$('bd-dt').focus({preventScroll:true})}},80)}
+  // How many cups Brew it sets the Brew page up for (its dose times that), and the diary on its own page.
+  let cups=1;const cupsShow=()=>{$('bd-kn').textContent=cups+' cup'+(cups===1?'':'s');$('bd-km').disabled=cups<2};cupsShow();
+  $('bd-km').onclick=()=>{cups=Math.max(1,cups-1);cupsShow()};$('bd-kp').onclick=()=>{cups=Math.min(6,cups+1);cupsShow()};BD_CUPS=()=>cups;
+  $('bd-diary').onclick=()=>openBeanDiary(b.id)}
+let BD_CUPS=()=>1;
+// A coffee's diary, a page of its own (back goes to the coffee): a moment, a few words and the day, then everything so far.
+function openBeanDiary(id,focus){const b=beanById(id);if(!b)return;const d=$('vd'),st={mom:'note',ph:null};$('vd').dataset.bean=b.id;if(d.scrollTop)d.scrollTop=0;
+  $('vd-in').innerHTML='<div class="vd-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bd-dback">‹ '+esc(beanTitle(b))+'</button>'+
+    '<span class="pill"><i style="background:var(--cherry)"></i>Diary</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2></div>'+
+    '<div class="vd-body bd-diaryp"><h3 id="bd-dh" class="vh">Diary</h3>'+dwriteHTML('bd',st)+'<h3 class="bd-sh">This bag so far</h3><div id="bd-tl">'+timelineHTML(beanTimeline(b),false)+'</div></div>';
+  hydrateImgs($('vd-in'));
+  const refresh=msg=>{saveBeans();checkTrophies();renderBeans();openBeanDiary(b.id);if(msg)toast(msg)};
+  wireDwrite('bd',st,()=>b,(_,msg)=>refresh(msg));
+  $('bd-tl').onclick=e=>{const x=e.target.closest('[data-deldiary]');if(!x)return;const id=x.dataset.deldiary;const was=b.diary,gone=was.filter(en=>en.id===id);b.diary=was.filter(en=>en.id!==id);refresh();
+    undoToast('Diary entry deleted',()=>{const cur=BEANS.find(x=>x.id===b.id);if(!cur)return;cur.diary=was;saveBeans();checkTrophies();renderBeans();if($('vd').open&&$('bd-tl')&&$('vd').dataset.bean===b.id)openBeanDiary(b.id)},()=>dropDiaryPhotos(gone))};
+  showDlg(d);$('vd-x').onclick=()=>d.close();$('bd-dback').onclick=()=>vdBack(()=>openBean(b.id));
+  if(focus)setTimeout(()=>{const t=$('bd-dt');if(t)t.focus({preventScroll:true})},80)}
 function beanDoc(b){const P=b.process&&PROCESSES[b.process];
   return{title:beanTitle(b),sub:(b.roaster?b.roaster+' | ':'')+'Rated '+(b.rating||'–')+' of 5',file:'coffee-'+beanTitle(b),
     card:()=>beanCardImg(b),cardTheme:()=>originTheme(b.origin),cardName:'coffee-card',cardTitle:'Coffee card',cardSub:'This coffee as one image: the bag, your rating in beans, where it’s from and what you tasted.',

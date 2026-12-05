@@ -19,7 +19,7 @@ function brewsOf(id,brewer){if(!id)return[];const cb=brewer&&CANONB(brewer),x=DI
 // The best you've brewed it: the most beans (four or more), the newest of those on a tie, with a grind to go back to.
 function bestBrewFor(id,brewer){let best=null,bs=0;
   for(const l of brewsOf(id,brewer)){const st=smStars(l),s=smSnap(l);if(st<4||!s||!s.g||s.c==null)continue;if(st>bs){best={l,s};bs=st}}
-  return best?{g:best.s.g,set:best.s.c,temp:best.s.t,ra:best.s.ra,st:best.s.st,brewer:best.s.b,at:best.l.ts,stars:bs,src:'best'}:null}
+  return best?{g:best.s.g,set:best.s.c,temp:best.s.t,ra:best.s.ra,st:best.s.st,brewer:best.s.b,rec:best.s.rec||'',at:best.l.ts,stars:bs,src:'best'}:null}
 /* Where the Brew page starts for a coffee you've brewed before, on the brewer you've chosen:
    - your best brew of it, when the last one was worse (go back to what worked);
    - else what the last cup's taste suggested (one change from it, see tasteNext);

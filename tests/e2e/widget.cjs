@@ -20,7 +20,7 @@ await p.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,config
 ok('sends again when leaving the app',(await p.evaluate(()=>window.__w.sent.length))>=2);
 // A tap while running: open the coffee
 await p.evaluate(id=>{window.__w.open='bean:'+id;window.bbWidget()},want.id);await p.waitForTimeout(1200);
-ok('tap opens that coffee',await p.evaluate(id=>$('vd').open&&$('vd').dataset.bean===id&&!!$('bd-tl'),want.id));
+ok('tap opens that coffee',await p.evaluate(id=>$('vd').open&&$('vd').dataset.bean===id&&!!$('bd-del'),want.id));
 await p.evaluate(id=>{window.__w.open='log:'+id;window.bbWidget()},want.id);await p.waitForTimeout(1200);
 ok('Log brew opens the form with that coffee',await p.evaluate(id=>document.querySelector('main section.on').id==='log'&&LBEAN===id&&!$('vd').open,want.id));
 ok('no errors',!errs.length,errs);

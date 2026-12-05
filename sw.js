@@ -1,10 +1,11 @@
 // Offline support. The app opens straight from its saved copy, so it starts at once even on a weak signal, and the
 // saved copy is refreshed in the background. When a newer version has been saved, open pages are told, so they can
 // offer to reload. events.json (upcoming finals) is the one file that tries the network first, since it is live news.
-const CACHE = 'brew-bench-v6';
+const CACHE = 'brew-bench-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/icon-maskable-512.png',
   './vendor/fonts.css', './vendor/jspdf.umd.min.js', './vendor/world-map.json',
-  './vendor/fonts/inter-latin-opsz-normal.woff2', './vendor/fonts/inter-latin-ext-opsz-normal.woff2'];
+  './vendor/fonts/inter-latin-opsz-normal.woff2', './vendor/fonts/inter-latin-ext-opsz-normal.woff2',
+  './vendor/fonts/bricolage-grotesque-latin-opsz-normal.woff2', './vendor/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 

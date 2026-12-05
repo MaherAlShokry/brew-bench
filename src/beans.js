@@ -212,6 +212,13 @@ const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};
+// A coffee's freshness as a dial: the stages (resting, at its peak, still lovely, fading) round a ring open at the
+// foot, the stage it's in bright and the rest faint, a marker on today, the day in the middle.
+const freshRing=f=>{const [a,b,c]=f.w,S=c+15,sw=75,r=40,t=Math.min(1,f.d/S),z=f.d<a?0:f.d<=b?1:f.d<=c?2:3;
+  const arc=(i,p0,p1,col)=>'<circle r="'+r+'" pathLength="100" stroke="'+col+'"'+(i===z?'':' opacity=".28"')+' stroke-dasharray="'+Math.max(0,(p1-p0)*sw-1.4).toFixed(2)+' 100" stroke-dashoffset="'+(-p0*sw).toFixed(2)+'"/>';
+  const ang=(135+t*270)*Math.PI/180,mx=(r*Math.cos(ang)).toFixed(1),my=(r*Math.sin(ang)).toFixed(1);
+  return '<span class="bd-fring" role="img" aria-label="Day '+f.d+' off roast: '+esc(f.label)+'"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(135)" fill="none" stroke-width="7" stroke-linecap="round">'+
+    arc(0,0,a/S,'#B8AFA6')+arc(1,a/S,(b+1)/S,'#6FA273')+arc(2,(b+1)/S,c/S,'#D9A35A')+arc(3,c/S,1,'#C2573F')+'</g><circle class="fr-m" cx="'+mx+'" cy="'+my+'" r="6.5"/></svg><b>'+f.d+'</b><small>days off roast</small></span>'};
 const freshPill=f=>'<span class="fpill f-'+f.k+'">'+f.label+' · day '+f.d+'</span>';
 const bagLine=b=>{const g=gramsLeft(b);if(g==null)return '';const pct=b.bag?clamp(g/b.bag*100,0,100):null;
   return '<span class="bagl">'+(pct!=null?'<span class="bagm"><i style="width:'+pct.toFixed(0)+'%"></i></span>':'')+'<small>'+(g?g+' g left'+(b.bag?' of '+b.bag+' g':''):'Bag empty')+'</small></span>'};
@@ -1534,42 +1541,52 @@ function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typ
       (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
     (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip cvb-'+x.st+'" title="'+mark[x.st][1]+'"><i class="dot" style="background:'+tnColor(x.w)+'"></i>'+esc(x.w)+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
     (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+flChips(extra)+'</div></div>':'')+'</div>'}
-const BD_PANES=[['bag','Bag'],['about','About'],['diary','Diary']];let BDP={id:'',p:''};
-// Shows one part of a coffee's page; the bar stays where it is, the page goes back to just under it if it was further.
-function bdPane(k){const tabs=document.querySelector('#vd-in .bd-tabs');if(!tabs)return;BDP.p=k;
-  for(const t of tabs.querySelectorAll('[data-bdp]'))t.setAttribute('aria-selected',t.dataset.bdp===k);
-  for(const p of document.querySelectorAll('#vd-in .bd-pane'))p.hidden=p.dataset.pane!==k;
-  {const pn=document.querySelector('#vd-in .bd-pane[data-pane="'+k+'"]');if(pn&&typeof fitFacts==='function')fitFacts(pn)}
-  const end=document.querySelector('#vd-in .bd-end');if(end)end.hidden=k!=='about';
-  const d=$('vd'),y=tabs.offsetTop-(parseFloat(getComputedStyle($('vd-in')).getPropertyValue('--hd-h'))||0);if(d.scrollTop>y)d.scrollTop=y}
-function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.id;
+function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
   const cal=b.cal&&calById(b.cal.id);
   const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
   const kv=[isBlend(b)?['Blend of',blendParts(b).map(x=>flagOf(x.o)+' '+originName(x.o)+(x.r?' ('+x.r+')':'')+blendPct(x)).join(', ')||'Several origins']:['Origin',b.origin?originName(b.origin):''],['Process',P?P.name.replace(/\s*\(.*\)$/,''):''],[b.vars?'Varieties':'Variety',b.variety?varsName(b):''],['Roast',b.roast?b.roast[0].toUpperCase()+b.roast.slice(1):''],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet'],...(cal?[['Advent','Door '+b.cal.d,calName(cal)]]:[]),['Brewed',ls?ls.n+' time'+(ls.n===1?'':'s'):'']].filter(x=>x[1]);
   const st={mom:'note',ph:null};const g=gramsLeft(b),dose=Math.round(beanDose(b));
-  // The part shown: the one you were on for this coffee (it's drawn again after each change), else its bag while you're
-  // drinking it and its facts after; writing in its diary opens the diary.
-  const pane=write?'diary':BDP.id===b.id&&BD_PANES.some(x=>x[0]===BDP.p)?BDP.p:b.shelf?'bag':'about';BDP={id:b.id,p:pane};
+
   const from=BFROM&&BFROM===b.origin?BFROM:null,calBack=cal&&ADVFROM===cal.id,roBack=!from&&!calBack&&RFROM&&roKey(RFROM.name)===roKey(b.roaster)?RFROM:null;
-  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+(rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees')+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
+  // The status in the pinned header and as the eyebrow on the photo's card.
+  const status=rk?placeShort(rk,beanYear(b)):beanMention(b)?'Mentioned in '+beanYear(b):b.shelf?'Drinking now':'Your coffees';
+  const bb=typeof bestBrewFor==='function'?bestBrewFor(b.id):null,nBrews=beanBrews(b).length,cl=cupsLeft(b);
+  // Two of its facts as icon tiles on the photo's card, as on a café's menu board: how it was processed and its variety.
+  const capTiles=[['Process',P?shortName(P.name.replace(/\s*\(.*\)$/,'')):''],['Variety',b.variety?(b.vars?varsName(b):VBY&&VBY[b.variety]?shortName(VBY[b.variety].name):''):'']].filter(x=>x[1]).map(([k,v])=>{const m=tileKey(k,v);
+    return '<span class="bd-ct"><i aria-hidden="true">'+svgI(m?m[2]:'M12 7v6 M12 16.5v.5')+'</i><small>'+esc(v.length>11?v.slice(0,10)+'…':v)+'</small></span>'}).join('');
+  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'xs')+'</span></div>'+
-    '<div class="vd-body"><div class="bd-hero full">'+beanPic(b,'hero')+('<div class="bd-cap"><span class="bd-capt"><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small></span>'+(b.rating?'<span class="bglass bd-caprate">'+beanSVG+b.rating.toString().replace('.5','½')+'<small>'+rateWord(b.rating)+'</small></span>':'')+'</div>')+'</div>'+
-    // The page in three parts, one at a time under a bar that stays below the header: the bag (freshness, what's left,
-    // finishing it, buying it again), the coffee (its facts, tasting notes, your notes) and its diary.
-    '<div class="seg bd-tabs" role="tablist" aria-label="This coffee">'+BD_PANES.map(([k,n])=>'<button type="button" role="tab" data-bdp="'+k+'" aria-selected="'+(k===pane)+'">'+n+'</button>').join('')+'</div>'+
-    '<div class="bd-pane" data-pane="bag"'+(pane==='bag'?'':' hidden')+'>'+
-    // The bag now: how fresh it is, what's left, and finishing it.
-    (b.shelf?'<div class="bd-shelf">'+(f?'<div class="bd-f"><div class="bd-fh">'+duoHTML(esc(f.label),'Day '+f.d+' off roast'+(b.frz?' · '+frozenDays(b)+' frozen':''),f.k==='peak'||f.k==='good','bd-fduo')+'<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+freshBar(f)+'<p>'+f.tip+'</p><small class="bd-fw">'+freshWinLine(f)+'</small></div>':'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
-      (g!=null?'<div class="bd-bag"><div class="bd-bagh">'+bagLine(b)+''+ib('edit','id="bd-left"','Set what’s left','sm')+'</div><div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'+
-        '</div>'
-        :'<p class="hint" style="margin:8px 0 0">Add the bag size in Edit to see what’s left as you log brews.</p>')+
-      pbtn('flag','id="bd-done"','Finish this bag','quiet bd-done')+'</div>'
+    // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
+    // its facts as icon tiles.
+    '<div class="vd-body"><div class="bd-hero full">'+beanPic(b,'hero')+'<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small>'+
+      (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
+      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
+    // How fresh it is: a dial with the stages round it and the day in the middle, the stage and what to do beside it.
+    (b.shelf?(f?'<div class="bd-fresh bd-f">'+freshRing(f)+'<div class="bd-ft"><div class="bd-fh"><b>'+esc(f.label)+'</b><span class="vh"> · Day '+f.d+' off roast</span>'+
+        '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
+        '<p>'+f.tip+'</p><span class="bd-froast">'+(b.roastDate?'Roasted '+fmtD(b.roastDate):'')+(b.frz?' · '+frozenDays(b)+' days frozen':'')+'</span></div><small class="bd-fw">'+freshWinLine(f)+'</small></div>'
+      :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
+      // The bag, in the bold panel: what's left and about how many cups, a cup taken off by hand, finishing it.
+      '<div class="bd-bagp pop">'+(g!=null?'<div class="bd-bagt"><span><small>In the bag</small><b>'+gfmt(g)+' g<span> '+(b.bag?'of '+b.bag+' g':'')+(cl!=null&&g?(b.bag?' · ':'')+'about '+cl+' cup'+(cl===1?'':'s'):'')+'</span></b></span>'+ib('edit','id="bd-left"','Set what’s left','sm')+'</div>'+
+        (b.bag?'<span class="bagm" aria-hidden="true"><i style="width:'+clamp(g/b.bag*100,0,100).toFixed(0)+'%"></i></span>':'')+
+        '<div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'
+        :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+
+        pbtn('flag','id="bd-done"','Finish this bag','quiet bd-done')+'</div>'
      :'')+
-    // Your bags: how many times you've bought it (set it for bags from before the app), buying it again when it's
-    // finished, and the earlier bags folded away.
+    // The coffee: its facts as tiles, two to a row.
+    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles'}):'')+
+    // Your best brew of it, in the bold panel: the grind, heat and ratio to go back to.
+    (bb&&GRINDERS[bb.g]?(()=>{const gl=gLabel(bb.g,bb.set),gn=GRINDERS[bb.g].name,num=gl.replace(gn,'').trim()||gl;
+      return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+
+        '<span><b>'+esc(num)+'</b><small>'+esc(shortName(gn))+'</small></span>'+(bb.temp?'<span><b>'+bb.temp+'°</b><small>Heat</small></span>':'')+(bb.ra?'<span><b>1:'+(+bb.ra.toFixed(1))+'</b><small>Ratio</small></span>':'')+'</div>'+
+        '<p>'+esc([bb.rec,BREWERS[bb.brewer]?'on the '+BREWERS[bb.brewer].name:''].filter(Boolean).join(' '))+'</p></div>'})():'')+
+    (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
+    (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
+    // The rest, quietly at the foot: times bought (and buying it again), a recipe from it, the widget, removing it.
+    '<h3 class="bd-sh">More</h3><div class="bd-more">'+
     '<div class="bd-buys"><div class="bd-bh"><span class="bd-bi" aria-hidden="true">🛍️</span><span class="bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b>'+(b.prior?'<small>Including '+b.prior+' before the app</small>':'<small hidden></small>')+'</small></span>'+
       '<span class="stepper bd-bst"><button type="button" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><output id="bd-bn" aria-live="polite">'+buys(b)+'</output><button type="button" id="bd-bp" aria-label="One more time bought">+</button></span></div>'+
       (b.shelf?'':'<div class="bd-rbrow"><button type="button" class="btn ghost" id="bd-rbopen" aria-expanded="false">Bought it again</button><button type="button" class="btn ghost" id="bd-shelf">Back on the shelf</button></div>'+
@@ -1577,23 +1594,15 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
         '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
         pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
       (b.bags&&b.bags.length?'<details class="bd-bagsd"><summary>Earlier bags ('+b.bags.length+')</summary><ol class="bd-bags">'+b.bags.slice().reverse().map((x,i)=>'<li><b>'+ordinal(b.bags.length-i)+' bag</b><span>'+[x.rd?'Roasted '+fmtD(x.rd):'',x.g?x.g+' g':'',x.off?'finished '+fmtD(x.off):''].filter(Boolean).join(' · ')+'</span></li>').join('')+'</ol></details>':'')+'</div>'+
-    '</div><div class="bd-pane" data-pane="about"'+(pane==='about'?'':' hidden')+'>'+
-        // The coffee's facts in one card, two to a row: a coloured icon chip, then the name and the answer.
-    // A tile with a second line (the calendar's name under its door) sets it smaller under the answer, whole words only.
-    (kv.length?factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]})):'')+
-    (cupsVsBag(b)||(b.flavours?'<h3>Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
-    (b.notes?'<h3>Your notes</h3><p>'+esc(b.notes)+'</p>':'')+
-    '</div><div class="bd-pane" data-pane="diary"'+(pane==='diary'?'':' hidden')+'>'+
-    // Its diary: a moment, a few words, the day.
-    '<h3 id="bd-dh" class="vh">Diary</h3>'+dwriteHTML('bd',st)+
-    '<div id="bd-tl">'+timelineHTML(beanTimeline(b),false)+'</div></div>'+
-    // Android: keep this coffee on the Drinking now widget instead of the one brewed most recently.
-    '<div class="bd-end"'+(pane==='about'?'':' hidden')+'>'+(plugin('Widget')&&b.shelf?pbtn('phone','id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"',wPinned()===b.id?'Unpin from widget':'Pin to widget','bd-wpin'):'')+
-    pbtn('del','id="bd-del" aria-label="Remove from the gallery"','Remove','quiet danger')+'</div>'+
-    // Brewing it is always one tap away: a bar pinned to the foot of the page.
-    '<div class="bd-dock">'+pbtn('cup','id="bd-brew"','Brew it','main')+pbtn('mark','id="bd-mkrec"','New recipe')+(grindMem(b.id)?ib('reset','id="bd-greset"','Reset grind'):'')+'</div></div>';
+    '<div class="bd-end">'+pbtn('mark','id="bd-mkrec"','New recipe')+(grindMem(b.id)?pbtn('reset','id="bd-greset"','Reset grind'):'')+
+      // Android: keep this coffee on the Drinking now widget instead of the one brewed most recently.
+      (plugin('Widget')&&b.shelf?pbtn('phone','id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"',wPinned()===b.id?'Unpin from widget':'Pin to widget','bd-wpin'):'')+
+      pbtn('del','id="bd-del" aria-label="Remove from the gallery"','Remove','quiet danger')+'</div></div>'+
+    // Pinned to the foot: its diary, how many cups, and Brew it.
+    '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
+      '<span class="bd-dk-n" role="group" aria-label="Cups to brew"><button type="button" id="bd-km" aria-label="One cup less">−</button><b id="bd-kn">1 cup</b><button type="button" id="bd-kp" aria-label="One cup more">+</button></span>'+
+      '<button type="button" class="bd-dk-b" id="bd-brew">Brew it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>';
   hydrateImgs($('vd-in'));
-  document.querySelector('#vd-in .bd-tabs').onclick=e=>{const t=e.target.closest('[data-bdp]');if(t)bdPane(t.dataset.bdp)};
   if($('bd-wpin'))$('bd-wpin').onclick=()=>{const on=wPinned()!==b.id;try{on?localStorage.setItem('bb-wbean',b.id):localStorage.removeItem('bb-wbean')}catch(e){}updWidget();
     $('bd-wpin').lastChild.textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
   const refresh=(msg)=>{saveBeans();checkTrophies();renderBeans();openBean(b.id);if(msg)toast(msg)};
@@ -1606,7 +1615,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
   if($('bd-greset'))$('bd-greset').onclick=()=>{const prev=DIALNEXT[b.id];DIALNEXT[b.id]={reset:Date.now()};save('bb-dialnext',DIALNEXT);$('bd-greset').remove();
     undoToast('Grind reset for this coffee',()=>{if(prev)DIALNEXT[b.id]=prev;else delete DIALNEXT[b.id];save('bb-dialnext',DIALNEXT);if($('vd').open&&$('vd').dataset.bean===b.id)openBean(b.id)})};
   $('bd-brew').onclick=()=>{useBean(b);d.close();showTab('dial');
-    if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}};
+    if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}
+    const n=BD_CUPS();if(n>1){S.dose=Math.round(clamp(S.dose*n,3,120)*2)/2;S.wfix=null;render();toast(n+' cups of '+beanTitle(b))}};
   // Tapping the chosen answer again clears it.
   // A cup brewed without logging it: you set the grams (it starts at your usual dose) and it comes off the bag.
   let cupG=dose;const cupShow=()=>{$('bd-cg').textContent=gfmt(cupG)+' g'};
@@ -1623,15 +1633,28 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
   if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
     if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}
     rebuyBean(b,rd,g>=50&&g<=5000?Math.round(g):0);refresh('New bag on the shelf: it’s in Drinking now')};
-  wireDwrite('bd',st,()=>b,(_,msg)=>{refresh(msg);setTimeout(()=>{const h=$('bd-dh');if(h)h.scrollIntoView({block:'start'})},50)});
-  $('bd-tl').onclick=e=>{const x=e.target.closest('[data-deldiary]');if(!x)return;const id=x.dataset.deldiary;const was=b.diary,gone=was.filter(en=>en.id===id);b.diary=was.filter(en=>en.id!==id);refresh();
-    undoToast('Diary entry deleted',()=>{const cur=BEANS.find(x=>x.id===b.id);if(!cur)return;cur.diary=was;saveBeans();checkTrophies();renderBeans();if($('vd').open&&$('bd-tl')&&$('vd').dataset.bean===b.id)openBean(b.id)},()=>dropDiaryPhotos(gone))};
   $('bd-del').onclick=()=>{const inTop=inAnyTop(b.id);
     const i=BEANS.findIndex(x=>x.id===b.id);if(i<0)return;BEANS=BEANS.filter(x=>x.id!==b.id);saveBeans();d.close();renderBeans();
     undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();renderBeans()},
       ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[])})};
   showDlg(d);$('vd-x').onclick=()=>d.close();if($('vd-back'))$('vd-back').onclick=()=>vdBack(()=>openOrigin(from));if($('bd-advback'))$('bd-advback').onclick=()=>vdBack(()=>openCal(cal.id,{back:b.cal.d}));if($('bd-roback'))$('bd-roback').onclick=()=>vdBack(()=>openRoaster(roBack.name,roBack.list));if($('bd-ro'))$('bd-ro').onclick=()=>openRoaster(b.roaster);
-  if(write)setTimeout(()=>{const h=$('bd-dh');if(h){h.scrollIntoView({block:'start'});$('bd-dt').focus({preventScroll:true})}},80)}
+  // How many cups Brew it sets the Brew page up for (its dose times that), and the diary on its own page.
+  let cups=1;const cupsShow=()=>{$('bd-kn').textContent=cups+' cup'+(cups===1?'':'s');$('bd-km').disabled=cups<2};cupsShow();
+  $('bd-km').onclick=()=>{cups=Math.max(1,cups-1);cupsShow()};$('bd-kp').onclick=()=>{cups=Math.min(6,cups+1);cupsShow()};BD_CUPS=()=>cups;
+  $('bd-diary').onclick=()=>openBeanDiary(b.id)}
+let BD_CUPS=()=>1;
+// A coffee's diary, a page of its own (back goes to the coffee): a moment, a few words and the day, then everything so far.
+function openBeanDiary(id,focus){const b=beanById(id);if(!b)return;const d=$('vd'),st={mom:'note',ph:null};$('vd').dataset.bean=b.id;if(d.scrollTop)d.scrollTop=0;
+  $('vd-in').innerHTML='<div class="vd-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bd-dback">‹ '+esc(beanTitle(b))+'</button>'+
+    '<span class="pill"><i style="background:var(--cherry)"></i>Diary</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2></div>'+
+    '<div class="vd-body bd-diaryp"><h3 id="bd-dh" class="vh">Diary</h3>'+dwriteHTML('bd',st)+'<h3 class="bd-sh">This bag so far</h3><div id="bd-tl">'+timelineHTML(beanTimeline(b),false)+'</div></div>';
+  hydrateImgs($('vd-in'));
+  const refresh=msg=>{saveBeans();checkTrophies();renderBeans();openBeanDiary(b.id);if(msg)toast(msg)};
+  wireDwrite('bd',st,()=>b,(_,msg)=>refresh(msg));
+  $('bd-tl').onclick=e=>{const x=e.target.closest('[data-deldiary]');if(!x)return;const id=x.dataset.deldiary;const was=b.diary,gone=was.filter(en=>en.id===id);b.diary=was.filter(en=>en.id!==id);refresh();
+    undoToast('Diary entry deleted',()=>{const cur=BEANS.find(x=>x.id===b.id);if(!cur)return;cur.diary=was;saveBeans();checkTrophies();renderBeans();if($('vd').open&&$('bd-tl')&&$('vd').dataset.bean===b.id)openBeanDiary(b.id)},()=>dropDiaryPhotos(gone))};
+  showDlg(d);$('vd-x').onclick=()=>d.close();$('bd-dback').onclick=()=>vdBack(()=>openBean(b.id));
+  if(focus)setTimeout(()=>{const t=$('bd-dt');if(t)t.focus({preventScroll:true})},80)}
 function beanDoc(b){const P=b.process&&PROCESSES[b.process];
   return{title:beanTitle(b),sub:(b.roaster?b.roaster+' | ':'')+'Rated '+(b.rating||'–')+' of 5',file:'coffee-'+beanTitle(b),
     card:()=>beanCardImg(b),cardTheme:()=>originTheme(b.origin),cardName:'coffee-card',cardTitle:'Coffee card',cardSub:'This coffee as one image: the bag, your rating in beans, where it’s from and what you tasted.',
