@@ -5469,6 +5469,25 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .rp-body .rscale .rs-wr small{flex:1;min-width:0;display:block;font:700 .92rem/1.2 var(--body)!important;color:var(--ink)!important}
 #vd .rp-body .rscale .rs-r{flex:none;height:34px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface2);font:800 .84rem/1 var(--display);color:var(--ink)}
 #vd .rp-body .rscale .rs-ice{width:34px!important;height:34px!important;background:var(--surface2)!important}
+/* Recipe cards, rebuilt: a white card with a small inset tile holding the brewer (bookmark and trophy as matching
+   round buttons in its corners), the full name and who it's from under it with even spacing, and the time and ratio
+   on the card's foot beside the play button, all on the same 14px edge. */
+#recipes .rcgrid{gap:10px!important;align-items:stretch}
+#recipes .rcard{padding:6px!important;border-radius:26px!important}
+#recipes .rcard .rr-open{flex:1 1 auto;display:flex!important;flex-direction:column!important}
+#recipes .rc-top{height:108px!important;border-radius:20px!important;background:color-mix(in srgb,var(--accent) 14%,var(--surface))!important}
+#recipes .rc-top svg{width:72px!important;height:72px!important}
+#recipes .rc-tx{display:flex!important;flex-direction:column;gap:4px!important;padding:12px 8px 0 8px!important}
+#recipes .rcard .rr-t,#recipes .rcard .rr-t b{display:block!important;min-height:0!important;margin:0!important;white-space:normal!important;overflow:visible!important;-webkit-line-clamp:unset!important;text-overflow:clip!important}
+#recipes .rcard .rr-t b{font:800 1rem/1.2 var(--display)!important;overflow-wrap:break-word!important;hyphens:auto}
+#recipes .rc-by{display:block;margin:0!important;font:500 .78rem/1.3 var(--body)!important;white-space:normal!important}
+#recipes .rcard .favbtn,#recipes .rc-marks .rr-badge{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important;aspect-ratio:1}
+#recipes .rcard .favbtn{left:14px!important;top:14px!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important;box-shadow:none!important}
+#recipes .rc-marks{right:14px!important;top:14px!important}
+#recipes .rc-f{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;margin-top:auto!important;padding:12px 2px 2px 8px!important}
+#recipes .rc-n{display:block;min-width:0;text-align:left!important;margin:0!important}
+#recipes .rc-n b{font-size:1.1rem!important}
+#recipes .rcard .rr-play{width:44px!important;height:44px!important;padding:0!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
