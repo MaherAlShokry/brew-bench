@@ -1068,6 +1068,8 @@ dialog#selsheet.pop::backdrop{background:transparent;backdrop-filter:none;-webki
 dialog#selsheet.pop .grab,dialog#selsheet.pop .selhead{display:none}
 .selhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 16px 8px;background:var(--surface)}
 .selhead .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%)}
+/* What scrolls under the sheet's title fades out beneath it (it was cut off in a hard line). */
+.selhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent));pointer-events:none}
 .selhead h3{margin:10px 0 0;flex:1;font-size:1.05rem}
 .selhead .vd-close{position:static;margin-top:8px}
 #sel-in:focus{outline:none}
@@ -1973,7 +1975,9 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
   --hero-a:color-mix(in srgb,var(--cherry) var(--hm),#140C0A);--hero-b:color-mix(in srgb,var(--cherry) 18%,#0C0807);
   background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--honey) var(--hh),transparent),transparent 60%),radial-gradient(70% 90% at 0% 100%,color-mix(in srgb,var(--cherry) var(--hr),transparent),transparent 70%),linear-gradient(140deg,var(--hero-a),var(--hero-b));box-shadow:var(--shadow)}
 .bg-hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .8px);background-size:5px 5px;mix-blend-mode:overlay}
-.bgh-tx{position:relative;z-index:1;flex:1;min-width:0}
+.bgh-tx{position:relative;z-index:1;flex:1;min-width:0;padding-right:18px}
+/* The count and the origins wrap as two pieces, clear of the tilted bags (the left one leans out of its box). */
+.bg-hero h3 em,.bg-hero h3 .nw{display:inline-block}
 .bgh-k{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;opacity:.75}
 .bg-hero h3{margin:4px 0 0;font-family:var(--display);font-size:1.35rem;line-height:1.15;letter-spacing:-.01em;color:#FFF8EE}.bg-hero h3 em{font-style:normal;color:color-mix(in srgb,var(--honey) 55%,#FFF4DE)}
 .bg-hero p{margin:8px 0 0;font-size:.9rem;opacity:.85;max-width:30ch}
