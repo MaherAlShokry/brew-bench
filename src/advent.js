@@ -5,7 +5,7 @@
 const okCal=c=>{if(!c||typeof c!=='object'||typeof c.id!=='string'||!BID.test(c.id))return null;
   const y=Math.round(+c.year)||new Date().getFullYear();
   return{id:c.id,name:str(c.name,60),roaster:str(c.roaster,50),year:clamp(y,2000,2100),n:Math.round(clamp(+c.n||24,1,31)),g:Math.round(clamp(+c.g||50,1,500)),
-    img:!!c.img,notes:str(c.notes,600),ts:+c.ts||Date.now()}};
+    img:!!c.img,notes:str(c.notes,600),ts:+c.ts||Date.now(),pick:Array.isArray(c.pick)?c.pick.filter(x=>typeof x==='string'&&BID.test(x)).slice(0,31):[]}};
 let CALS=load('bb-advent',[]);CALS=Array.isArray(CALS)?CALS.map(okCal).filter(Boolean):[];
 const saveCals=()=>{BREV++;save('bb-advent',CALS)};
 const calById=id=>CALS.find(c=>c.id===id);
@@ -20,7 +20,15 @@ const calLive=c=>{const t=new Date();return t.getFullYear()===c.year&&t.getMonth
 const calDay=(c,d)=>{const iso=c.year+'-12-'+String(d).padStart(2,'0');return iso<=todayISO()?iso:todayISO()};
 function calStats(c){const doors=calDoors(c),bs=[...doors.values()],rated=bs.filter(b=>b.rating);
   return{doors,open:bs.length,rated:rated.length,avg:rated.length?rated.reduce((s,b)=>s+b.rating,0)/rated.length:0,origins:new Set(bs.map(realO).filter(Boolean)).size,
-    best:rated.slice().sort((a,b)=>b.rating-a.rating||a.cal.d-b.cal.d).slice(0,3)}}
+    best:calBest(c,rated)}}
+// The best of the box: the highest rated, three of them, and any more tied with the third. Coffees rated the same go in
+// the order you chose (moved up on the calendar's page), else the earlier door first.
+function calRank(c,rated){const pk=c.pick||[],at=b=>{const i=pk.indexOf(b.id);return i<0?99:i};
+  return rated.slice().sort((a,b)=>b.rating-a.rating||at(a)-at(b)||a.cal.d-b.cal.d)}
+function calBest(c,rated){const r=calRank(c,rated);let n=Math.min(3,r.length);while(n<r.length&&n>0&&r[n].rating===r[n-1].rating)n++;return r.slice(0,n)}
+// Moving a coffee up past one rated the same: the order among equals is yours from then on.
+function calUp(c,id){const s=calStats(c),l=calRank(c,[...s.doors.values()].filter(b=>b.rating)),i=l.findIndex(b=>b.id===id);
+  if(i<1||l[i-1].rating!==l[i].rating)return;[l[i-1],l[i]]=[l[i],l[i-1]];c.pick=l.map(b=>b.id);saveCals()}
 // The calendar's total rating: the average of the coffees you've rated from it.
 function calScore(c,st){const s=st||calStats(c);return{v:s.avg?Math.round(s.avg*10)/10:0,n:s.rated}}
 // Your calendars side by side, best first: how each box (and roastery) did against the others.
@@ -63,7 +71,9 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       return b?'<button type="button" class="adv-door lit" data-door="'+n+'" aria-label="Door '+n+': '+esc(beanTitle(b))+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+String(b.rating).replace('.5','½')+'</span>':'')+'</button>'
         :'<button type="button" class="adv-door'+(n===t?' now':'')+'" data-door="'+n+'" aria-label="Door '+n+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':'')+'</button>'}).join('')+'</div>'+
     '<p class="hint adv-tip">Open the doors in any order: add the coffee behind each, then rate it. The total rating is the average of the ones you’ve rated.</p>'+
-    (s.best.length>1?'<h3>Best of the box</h3><div class="clist">'+s.best.map((b,i)=>coffeeRow(b,false,i)).join('')+'</div>':'')+
+    (s.best.length>1?'<h3>Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
+        return '<div class="adv-bx"><span class="adv-pl">'+(i+1)+'</span>'+coffeeRow(b,false,i)+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
+      (s.best.some((b,i)=>i&&s.best[i-1].rating===b.rating)?'<p class="hint adv-tie">Rated the same? The earlier door comes first, until you move one up with the arrow.</p>':''):'')+
     '<h3>Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     ib('del','id="adv-del"','Remove the calendar','danger')+'</div>';
   hydrateImgs($('vd-in'));
@@ -76,6 +86,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   $('vd-in').onclick=e=>{const r=e.target.closest('[data-door]');
     if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
+    const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .adv-best');if(t)t.scrollIntoView({block:'center'});return}
     const bb=e.target.closest('[data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){ADVFROM=c.id;openBean(b.id);VD_BACK=()=>openCal(c.id,{back:b.cal.d});calSlide(1)}}};
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.
