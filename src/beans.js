@@ -1225,9 +1225,23 @@ const DYFILTERS=[['all','All'],['written','Written'],['photos','Photos'],['brews
 const dyKeep=(it,f)=>f==='all'||(f==='brews'?it.kind==='brew':f==='best'?(it.kind==='entry'?it.e.k==='best':+it.l.stars===5):it.kind==='entry'&&(f==='written'?!!it.e.t:f==='photos'?!!it.e.ph:it.e.k===f));
 const dyBeanOrder=()=>[...BEANS].sort((a,c)=>(c.shelf-a.shelf)||beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
 // Which coffee you're writing about: the open bags first, the rest a tap away.
-function dyBeansHTML(){const list=dyBeanOrder();if(!beanById(DYB))DYB=list[0].id;const sel=beanById(DYB);let l=list.slice(0,8);if(!l.includes(sel))l=[sel,...l.slice(0,7)];
-  return '<div class="dmoms dbeans" id="dy-beans" role="group" aria-label="Which coffee">'+l.map(b=>'<button type="button" data-dyb="'+b.id+'" aria-pressed="'+(b.id===DYB)+'" style="--rc:'+regCol(b.origin)+'"><span class="dyb-pl">'+beanPic(b,'card')+'</span><span>'+esc(beanTitle(b))+'</span></button>').join('')+
-    (list.length>8?'<button type="button" data-dyb="more">All coffees…</button>':'')+'</div>'}
+function dyBeansHTML(){const list=dyBeanOrder();if(!beanById(DYB))DYB=list[0].id;const sel=beanById(DYB),o=sel.origin?originName(sel.origin):'';
+  // The coffee you're writing about, on its plate (tap to choose any coffee), and your other open bags beside it to switch.
+  const others=list.filter(b=>b.id!==DYB&&b.shelf).slice(0,3);
+  return '<div class="dyp-cof" id="dy-beans" role="group" aria-label="Which coffee"><button type="button" class="dyp-sel" data-dyb="more" style="--rc:'+regCol(sel.origin)+'" aria-label="Writing about '+esc(beanTitle(sel))+'. Choose another coffee">'+
+      '<span class="dyb-pl">'+beanPic(sel,'card')+'</span><span class="dyp-st"><small>About</small><b>'+esc(beanTitle(sel))+'</b>'+(o?'<em>'+(sel.origin?flagOf(sel.origin):'')+esc(o)+'</em>':'')+'</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>'+
+    (others.length?'<span class="dyp-alt">'+others.map(b=>'<button type="button" data-dyb="'+b.id+'" style="--rc:'+regCol(b.origin)+'" aria-label="Write about '+esc(beanTitle(b))+'"><span class="dyb-pl">'+beanPic(b,'card')+'</span></button>').join('')+'</span>':'')+'</div>'}
+// The Diary view's page to write on: today's date set large as a diary's heading (tap to change it), the coffee, the
+// moment as marks in circles, ruled lines to write on, and a photo and Add at the foot. No card: it's the page itself.
+function dyPageHTML(st){const d=new Date((st.d||todayISO())+'T12:00');
+  return '<div class="dwrite dypage" id="dy-write">'+
+    '<div class="dyp-head"><label class="dyp-date"><b id="dy-day">'+d.getDate()+'</b><span><em id="dy-wd">'+d.toLocaleDateString(undefined,{weekday:'long'})+'</em><small id="dy-my">'+d.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</small></span>'+
+      '<input type="date" id="dy-dd" class="dyp-din" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required></label></div>'+
+    dyBeansHTML()+
+    '<div class="dmoms dw-moms dyp-moms" role="group" aria-label="What kind of moment">'+Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+(MOM_IC[k]||ic)+'</span>'+n+'</button>').join('')+'</div>'+
+    '<div class="dyp-lines"><textarea id="dy-dt" rows="4" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="dy-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div></div>'+
+    '<div class="dw-bar dyp-bar"><input type="file" accept="image/*" id="dy-ph" hidden>'+ib('cam','id="dy-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+
+      '<button type="button" class="dyp-add" id="dy-dadd"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add to the diary</button></div></div>'}
 function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyBeansHTML();hydrateImgs($('dy-write'))}
 // A memory: what you wrote on this day in an earlier year, or else a month ago today.
 function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(it=>it.kind==='entry');
@@ -1245,10 +1259,11 @@ function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
   const nb=items.length-n,nc=new Set(items.map(i=>i.bean.id)).size,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
   p.innerHTML=(BEANS.length?'<div class="ro-tix rv-tix dy-tix" role="group" aria-label="Your diary">'+tk(n,n===1?'Entry':'Entries')+'<i aria-hidden="true"></i>'+tk(nb,nb===1?'Brew':'Brews')+'<i aria-hidden="true"></i>'+tk(nc,nc===1?'Coffee':'Coffees')+'</div>'
       :'<div class="diary-h"><div><span class="crown-k">Your coffee diary</span><h3>Every bag has a story</h3><p>Add a coffee to your gallery, then keep its story here.</p></div></div>')+
-    onThisDayHTML(items)+(BEANS.length?dwriteHTML('dy',DYST,dyBeansHTML()):'')+
+    onThisDayHTML(items)+(BEANS.length?dyPageHTML(DYST):'')+
     (fs.length>2?ltHTML('dy-lt',{filter:true}):'')+'<div id="dy-list"></div>';
   dySync();
   if(BEANS.length)wireDwrite('dy',DYST,()=>beanById(DYB),(b,msg)=>{saveBeans();checkTrophies();renderBeans();toast(msg)});
+  if(BEANS.length&&$('dy-dd'))$('dy-dd').addEventListener('change',e=>{const d=new Date((e.target.value||todayISO())+'T12:00');$('dy-day').textContent=d.getDate();$('dy-wd').textContent=d.toLocaleDateString(undefined,{weekday:'long'});$('dy-my').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'})});
   renderDiaryList();hydrateImgs(p)}
 // The timeline under the filters, by month; the newest 40 first and the rest a tap away, so a long diary opens at once.
 // The diary's filter: the same button and sheet as every list, with what it's showing beside it.

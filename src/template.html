@@ -6428,6 +6428,58 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 /* Names wrap, never cut: the moment's title, and the date in the composer on narrow phones. */
 .tl-t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 @media (max-width:350px){.dw-bar .dateinp{font-size:.8rem!important;padding-left:10px!important;padding-right:6px!important;min-width:118px}.dw-bar{gap:6px!important}.dw-bar .dw-add{padding-left:12px!important;padding-right:14px!important}}
+/* ---------- The Diary view's page to write on (no card: the page itself) ---------- */
+#beans .dypage{padding:6px 0 4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#beans .dyp-head{display:flex;align-items:center;justify-content:space-between}
+#beans .dyp-date{position:relative;display:inline-flex;align-items:center;gap:12px;cursor:pointer}
+#beans .dyp-date>b{font:800 3.6rem/.9 var(--display);letter-spacing:-.04em;color:var(--accent-ink,var(--accent))}
+#beans .dyp-date>span{display:flex;flex-direction:column;gap:3px}
+#beans .dyp-date em{font:800 1.25rem/1 var(--display);font-style:normal;color:var(--ink)}
+#beans .dyp-date small{font:600 .84rem/1 var(--body);color:var(--muted)}
+#beans .dyp-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
+/* The coffee: chosen one on a plate with its name and origin; your other open bags as small plates to switch. */
+#beans .dyp-cof{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:14px 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+#beans .dyp-sel{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+#beans .dyp-sel .dyb-pl{width:52px!important;height:52px!important;box-shadow:0 0 0 2.5px var(--accent)!important}
+#beans .dyp-st{display:flex;flex-direction:column;gap:2px;min-width:0}
+#beans .dyp-st small{font:800 .66rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#beans .dyp-st b{font:800 1.05rem/1.2 var(--display);overflow-wrap:anywhere}
+#beans .dyp-st em{display:inline-flex;align-items:center;gap:5px;font:600 .8rem/1.2 var(--body);font-style:normal;color:var(--muted)}
+#beans .dyp-st .flg{width:16px!important;height:11px!important;border-radius:2px}
+#beans .dyp-sel>i{font-style:normal;font-size:1.4rem;color:var(--muted);margin-left:auto;padding:0 4px}
+#beans .dyp-alt{display:flex;flex:none}
+#beans .dyp-alt button{padding:0;border:0;background:none;cursor:pointer}
+#beans .dyp-alt button+button{margin-left:-10px}
+#beans .dyp-alt .dyb-pl{width:38px!important;height:38px!important;box-shadow:0 0 0 2.5px var(--paper)!important;opacity:.85}
+/* The moment: a mark in a circle with its name under it, the chosen one the dark circle with an accent mark. */
+#beans .dyp-moms{display:flex!important;gap:4px!important;margin:16px -4px 0!important;padding:0 4px!important;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none!important;mask-image:none!important}
+#beans .dyp-moms::-webkit-scrollbar{display:none}
+#beans .dyp-moms button{flex:none!important;flex-direction:column!important;align-items:center!important;gap:7px!important;width:64px;height:auto!important;min-height:0!important;padding:0!important;background:none!important;color:var(--muted)!important;font:700 .7rem/1.15 var(--body)!important;white-space:normal!important;text-align:center}
+#beans .dyp-moms button>span{width:48px!important;height:48px!important;border-radius:50%;background:var(--surface)!important;color:var(--accent-ink,var(--accent))!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+#beans .dyp-moms button .mic{width:20px!important;height:20px!important}
+#beans .dyp-moms button[aria-pressed="true"]{color:var(--ink)!important;background:none!important}
+#beans .dyp-moms button[aria-pressed="true"]>span{background:var(--ink)!important;color:var(--accent)!important;box-shadow:none}
+/* Ruled lines to write on, with a margin rule in the accent. */
+#beans .dyp-lines{position:relative;margin-top:16px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+#beans .dyp-lines textarea{display:block;width:100%;min-height:136px;margin:0;padding:2px 0 0;border:0;border-radius:0;resize:vertical;outline:none;color:var(--ink);font:500 1rem/34px var(--body);
+  background:repeating-linear-gradient(to bottom,transparent 0 33px,color-mix(in srgb,var(--ink) 11%,transparent) 33px 34px)!important;background-attachment:local!important}
+#beans .dyp-lines textarea::placeholder{color:var(--muted);opacity:.8}
+#beans .dyp-lines .dw-ph{margin-top:10px}
+/* The foot: a photo and Add to the diary (the dark pill, its mark in an accent circle). */
+#beans .dyp-bar{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:0!important;background:none!important;border:0!important}
+#beans .dyp-bar .dw-cam{width:48px;height:48px;border-radius:50%;background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+#beans .dyp-add{display:inline-flex;align-items:center;gap:10px;height:52px;padding:5px 18px 5px 5px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font:800 .95rem/1 var(--display);cursor:pointer}
+#beans .dyp-add>i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--accent);color:#1E140D}
+#beans .dyp-add>i svg{width:20px;height:20px}
+#beans .dyp-add:active{transform:scale(.97)}
+#beans .dypage+.lt,#beans .dypage~.lt{margin-top:22px}
+#beans .dyp-date .dyp-din{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;margin:0!important;padding:0!important;border:0!important;background:none!important;cursor:pointer}
+#beans .dyp-add>i svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#beans .dyp-sel>i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--surface);flex:none}
+#beans .dyp-sel>i svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#beans .dyp-lines textarea{resize:none!important}
+#beans .dyp-date .datew{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;opacity:0!important;z-index:2;cursor:pointer}
+#beans .dyp-date>b{min-width:.6em}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
