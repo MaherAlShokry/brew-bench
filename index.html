@@ -5376,7 +5376,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="979bebec6eaa"</script>
+<script>const BUILD_ID="f065fe46785b"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -9269,7 +9269,7 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
     fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1),
     st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'),gfmt(S.dose)+' g','Coffee',fr(S.dose,5,45)],
       [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),dp.water+' g','Water',fr(dp.water,100,750)],
-      [di('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),'1:'+rr1(S.ratio),'Ratio',fr(S.ratio,12,20)],
+      [di('M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z'),'1:'+rr1(S.ratio),'Ratio',fr(S.ratio,12,20)],
       [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat',fr(S.temp,85,100)],
       [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind',fr(S.setting,G.min,G.max)],
       [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label,fr(S.bloom,B.bloom.min,B.bloom.max)]];
@@ -10308,7 +10308,7 @@ function navOut(L,kind,y){const el=L.el;if(el._out)clearTimeout(el._out);el.styl
 addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main section.nav-out');if(!out)return;
   e.preventDefault();e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;if(out._end)out._end();
   const u=document.elementFromPoint(x,y);if(u&&!u.closest('main section.nav-out'))u.click()},true);
-function showTab(id,fromHistory,pure){NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
+function showTab(id,fromHistory,pure){if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
   // place is read here, before anything changes, while it is still laid out (no extra layout).
   let LV=null;if(NAV_READY&&!RM()){const lv=curSec();if(lv&&lv.id!==id){const dr=lv.classList.contains('bk-drag');if(dr)lv.classList.remove('bk-drag');const r=lv.getBoundingClientRect(),cs=getComputedStyle(lv);if(dr)lv.classList.add('bk-drag');LV={el:lv,top:r.top,left:r.left+scrollX,w:r.width,pt:cs.paddingTop}}}
@@ -10591,7 +10591,7 @@ function rpStats(r,m){const fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1)
     di=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',
     st=[['M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',r.dose+' g','Coffee',fr(r.dose,5,45)],
       ['M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z',r.water+' g',r.iced?'Hot water':'Water',fr(r.water,100,750)],
-      ['M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01',r.iced?'1:'+Math.round(r.total/r.dose*10)/10:m.ratio||'–',r.iced?'Ratio, iced':'Ratio',fr(q,12,20)],
+      ['M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z',r.iced?'1:'+Math.round(r.total/r.dose*10)/10:m.ratio||'–',r.iced?'Ratio, iced':'Ratio',fr(q,12,20)],
       ['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp?r.temp+'°'+(r.temp2?'→'+r.temp2+'°':''):'–','Heat',fr(r.temp||0,85,100)],
       ['M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',m.time!=null?mmss(m.time):'By eye','Time',m.time!=null?fr(m.time,60,300):0],
       ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 13.5l3.2-4.2 M7.2 13.5h1.3 M15.5 13.5h1.3 M12 7v1.2',m.level,m.pours?m.pours+(m.pours===1?' pour':' pours'):'Level',{Easy:.34,Medium:.67,Advanced:1}[m.level]||.5]];
@@ -10787,11 +10787,11 @@ function rrow(r,i,o={}){const m=rmeta(r),lv={Easy:'e',Medium:'i',Advanced:'a'}[m
 // play button. The whole card opens the recipe.
 function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.by.split(/,\s*/)[0].replace(/\s*\([^)]*\)\s*$/,''):(o.brewer?famName(r.b):m.level);
   const marks=(r.champ?rBadge('champ',ICO.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6',r.author&&r.author!==ME?'From '+r.author:'Your recipe'):'');
-  const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
+  const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=[S.grinder,...MYG].find(q=>GRINDERS[q]&&settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
   // On the brewer's tile, a glass strip with the water's heat, the ratio and the grind on your grinder (the Brew page's
   // marks); under the name, one dark pill that starts the timer, with the time and the coffee and water it takes.
   const fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1),G=g!=null?GRINDERS[g]:null;
-  const strip=[r.temp?['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp+'°','Water temperature',fr(r.temp,85,100)]:null,m.ratio?['M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01',m.ratio,'Ratio',fr(r.water/r.dose,12,20)]:null,
+  const strip=[r.temp?['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp+'°','Water temperature',fr(r.temp,85,100)]:null,m.ratio?['M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z',m.ratio,'Ratio',fr(r.water/r.dose,12,20)]:null,
     gv!=null?['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5',String(dial(g,gv)),'Grind on the '+gname(g),G?fr(gv,G.min,G.max):.5]:null].filter(Boolean);
   return '<article class="rrow rcard'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rc-top"><span class="rc-art" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
     (strip.length?'<span class="rc-strip">'+strip.map(([d,v,t,f])=>'<em title="'+esc(t)+'"><span class="rc-g"><svg viewBox="0 0 40 40" class="rc-ring"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.round(f*100)+' 100" transform="rotate(-90 20 20)"/></svg>'+ic(d)+'</span><b>'+esc(v)+'</b></em>').join('')+'</span>':'')+'</span>'+
@@ -10807,7 +10807,8 @@ function lzRows(rows,o){let h='';for(let k=0;k<rows.length;k+=10){const blk=rows
   const id=RLZ.size+1;RLZ.set(id,[blk,o]);h+='<div class="rlz" data-lz="'+id+'" style="height:'+Math.ceil(blk.length/2)*262+'px"></div>'}return '<div class="rcgrid">'+h+'</div>'}
 function lzFill(el){const v=RLZ.get(+el.dataset.lz);if(!v){el.remove();return}RLZ.delete(+el.dataset.lz);if(RLZ_IO)RLZ_IO.unobserve(el);el.insertAdjacentHTML('afterend',v[0].map(([r,i])=>rcard(r,i,v[1])).join(''));el.remove()}
 const RLZ_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)lzFill(e.target)}),{rootMargin:'1600px 0px'}):null;
-function renderRecipes(){
+let RGRIND='';
+function renderRecipes(){RGRIND=S.grinder;
   RF=RF.filter(k=>k==='mine'?CREC.length:k==='fav'?favCount():k==='champ'||(k.startsWith('b:')&&BREWERS[k.slice(2)])||(k.startsWith('col:')&&COLBY[k.slice(4)])||(k.startsWith('cup:')&&CUPBY[k.slice(4)]));vwSet('rf',RF);
   const bs=RF.filter(k=>k.startsWith('b:')),rb=bs.length===1?bs[0].slice(2):null;
   {const fb=$('rfiltbtn'),on=RF.length>0;fb.setAttribute('aria-pressed',on);fb.setAttribute('aria-label','Filter recipes: '+RF_NAME());fb.title='Filter: '+RF_NAME()}

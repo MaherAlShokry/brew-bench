@@ -19,12 +19,14 @@ for(const vibe of ['roastery','pure','black','nordic'])for(const theme of ['ligh
     // [glyph element, chip element]
     const pairs=[...root.querySelectorAll('.bf-i .di')].map(g=>[g,g.closest('.bf-i'),'color'])
       .concat([...root.querySelectorAll(':is(.specs,.rstats,.stats)>div.tl .st-ic')].map(g=>[g,g,'stroke']))
-      .concat([...root.querySelectorAll('.fig-ic svg')].map(g=>[g,g.closest('.fig-ic'),'stroke'])).concat([...root.querySelectorAll('.bf-i svg:not(.di)')].map(g=>[g,g.closest('.bf-i'),'stroke']));
+      .concat([...root.querySelectorAll('.fig-ic svg')].map(g=>[g,g.closest('.fig-ic'),'stroke'])).concat([...root.querySelectorAll('.bf-i svg:not(.di)')].map(g=>[g,g.closest('.bf-i'),'stroke']))
+      // The recipe page's ring tiles: the mark inside its ring, read against the tile.
+      .concat([...root.querySelectorAll('.rps-g>i svg')].map(g=>[g,g.closest('.rps'),'stroke']));
     for(let [g,c,prop] of pairs){if(!g.getClientRects().length)continue;
       // A coffee's fact tiles draw their icon straight on the tile (no chip): it is read against the tile.
       if(c.closest('.bfacts,.bd-tiles,.me-nums,.jr-hl')&&/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor))c=c.closest('.bf,.me-nums>span,.me-nums')||c;// An icon without a chip of its own (the design draws them plain) is read against whatever it sits on.
       while(c.parentElement&&/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor)&&!c.matches('dialog,body'))c=c.parentElement;const gc=getComputedStyle(g)[prop],bc=getComputedStyle(c).backgroundColor;if(/rgba\(0, 0, 0, 0\)|transparent/.test(bc)){out.push({tile:(c.textContent||'').trim().slice(0,24),chip:'none'});continue}const r=cr(rgb(gc),rgb(bc));
-      const t=g.getBoundingClientRect(),tile=c.closest('.yic-t,.me-sq>div,.me-tiles>div,div.tl,.figs>span,.bf')||c,tr=tile.getBoundingClientRect();
+      const t=g.getBoundingClientRect(),tile=c.closest('.yic-t,.me-sq>div,.me-tiles>div,div.tl,.figs>span,.bf,.rps')||c,tr=tile.getBoundingClientRect();
       const inside=t.left>=tr.left-1&&t.right<=tr.right+1&&t.top>=tr.top-1&&t.bottom<=tr.bottom+1;
       if(r<3||!inside)out.push({tile:(tile.textContent||'').trim().slice(0,24),contrast:+r.toFixed(2),inside})}
     const glow=[...root.querySelectorAll('.bfacts,.bf')].filter(e=>/-1[0-9]px/.test(getComputedStyle(e).boxShadow)).length;
