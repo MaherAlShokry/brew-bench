@@ -817,17 +817,19 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
   const G=GRINDERS[S.grinder],B=BREWERS[S.brewer],di=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',
     tsec=dp.steps.map(x=>{const m=/^(\d+):(\d\d)/.exec(String(x));return m?+m[1]*60+ +m[2]:null}).filter(x=>x!=null),tend=tsec.length?Math.max(...tsec):0,
     npour=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,
-    st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'),gfmt(S.dose)+' g','Coffee'],
-      [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),dp.water+' g','Water'],
-      [di('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),'1:'+rr1(S.ratio),'Ratio'],
-      [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat'],
-      [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind'],
-      [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label]];
-  $('d-recipe').innerHTML='<div class="dr-band"><span class="dr-art" aria-hidden="true">'+(DS_ART[B.type]||DS_ART['Cone dripper'])+'</span>'+
-      '<div class="dr-top"><p class="dr-eye">Your recipe · '+esc(goalLabel(S.goal,S.amt))+'</p><button type="button" class="dr-orig" data-dfull>Original<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
+    // Each number with where it sits in its usual range (a ring round its mark), as the knobs above show theirs.
+    fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1),
+    st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'),gfmt(S.dose)+' g','Coffee',fr(S.dose,5,45)],
+      [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),dp.water+' g','Water',fr(dp.water,100,750)],
+      [di('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),'1:'+rr1(S.ratio),'Ratio',fr(S.ratio,12,20)],
+      [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat',fr(S.temp,85,100)],
+      [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind',fr(S.setting,G.min,G.max)],
+      [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label,fr(S.bloom,B.bloom.min,B.bloom.max)]];
+  $('d-recipe').innerHTML='<div class="dr-band"><span class="dr-art" aria-hidden="true">'+brewArt(S.brewer)+'</span>'+
+      '<div class="dr-top"><p class="dr-eye">'+(r.champ?'Champion recipe':'Your recipe')+' · '+esc(goalLabel(S.goal,S.amt))+'</p><button type="button" class="dr-orig" data-dfull aria-label="The recipe as its author wrote it"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z M12 6.5v13"/></svg>As written</button></div>'+
       '<h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
-      '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+(r.champ?'<span class="ch">Champion</span>':'')+'</div></div>'+
-    '<div class="dr-stats">'+st.map(([ic,v,k])=>'<div class="drs">'+ic+'<b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div>'+
+      '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+'</div></div>'+
+    '<div class="dr-stats">'+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
     '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+pourGraph(dp.steps,dp.water)+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
     '<div class="dr-why"><h3 style="margin-top:0">Tuned for this coffee</h3><ul class="why">'+(notes.length?notes.map(w=>'<li>'+w+'</li>').join(''):'<li>The recipe as written suits this coffee.</li>')+'</ul></div></div>'+
     dockHTML(dp)}
@@ -919,7 +921,7 @@ function dialSteps(){const r=dialRec(),sb=S.bean,B=BREWERS[S.brewer],gb=sb&&sb.i
   // (Both icon sets are defined further on in the script; the first render can come before them.)
   const tz=f=>{try{return f()}catch(e){return ''}};
   const card={coffee:[gb?beanPic(gb,'xs'):'<span class="ds-ic">'+DS_ART.bean+'</span>',sb?'Coffee · day '+S.age:'Coffee',sb?sb.name:cap(S.roast)+' · '+shortName(PROCESSES[S.process].name)],
-    gear:['<span class="ds-ic">'+(DS_ART[B.type]||DS_ART['Cone dripper'])+'</span>','Brewer',B.name],
+    gear:['<span class="ds-ic">'+brewArt(S.brewer)+'</span>','Brewer',B.name],
     grinder:['<span class="ds-ic">'+DS_ART.grinder+'</span>','Grinder · '+dial(S.grinder,S.setting),gname(S.grinder)],
     recipe:['<span class="ds-ic">'+DS_ART.recipe+'</span>',r?'Recipe'+(pours?' · '+pours+(pours===1?' pour':' pours'):''):'Recipe',r?rTitle(r):'Brew freely']};
   for(const k of [...DS_SETUP,'grinder']){const [pic,kk,vv]=card[k];if(setHTML($('dsp-'+k),pic)&&gb&&k==='coffee'&&typeof hydrateImgs==='function')hydrateImgs($('dsp-'+k));
@@ -946,10 +948,8 @@ function heroCup(r){const art=$('dc-art');if(!art)return;const D=clamp(r.D,-2.5,
     k=D<0?1-D*.09:1-D*.12,c=base.map(x=>Math.round(clamp(x*k,0,255))),hex=a=>'#'+a.map(x=>x.toString(16).padStart(2,'0')).join(''),mid=hex(c),deep=hex(c.map(x=>Math.round(x*.45))),hi=hex(c.map(x=>Math.round(Math.min(255,x*1.5+20)))),
     key=mid+'|'+S.roast;
   if(art._k===key)return;art._k=key;
-  art.innerHTML='<defs><radialGradient id="dcf" cx="44%" cy="40%"><stop offset="0" stop-color="'+hi+'"/><stop offset=".55" stop-color="'+mid+'"/><stop offset="1" stop-color="'+deep+'"/></radialGradient>'+
-    '<radialGradient id="dcr" cx="50%" cy="50%"><stop offset=".74" stop-color="'+hi+'" stop-opacity="0"/><stop offset=".92" stop-color="'+hi+'" stop-opacity=".8"/><stop offset="1" stop-color="'+deep+'"/></radialGradient></defs>'+
-    '<ellipse cx="199" cy="298" rx="122" ry="13" class="dc-sh"/><circle cx="195" cy="160" r="126" class="dc-saucer"/><path d="M314 130a40 40 0 0 1 0 60" class="dc-hdl"/>'+
-    '<circle cx="195" cy="160" r="104" class="dc-rim"/><circle cx="195" cy="160" r="96" fill="url(#dcf)"/><circle cx="195" cy="160" r="96" fill="url(#dcr)"/>'+
+  art.innerHTML='<ellipse cx="199" cy="298" rx="122" ry="13" class="dc-sh"/><circle cx="195" cy="160" r="126" class="dc-saucer"/><path d="M314 130a40 40 0 0 1 0 60" class="dc-hdl"/>'+
+    '<circle cx="195" cy="160" r="104" class="dc-rim"/><circle cx="195" cy="160" r="96" fill="'+mid+'"/><circle cx="195" cy="160" r="90" fill="none" stroke="'+hi+'" stroke-opacity=".7" stroke-width="10"/>'+
     '<path d="M152 136c30-30 74-28 90 6" class="dc-lit"/><path d="M170 190c20 14 46 12 60-6" class="dc-lit sm"/>'}
 // The four knobs: the setting as a ring round its range, its value, and steps either way (they move the sliders below).
 // The region tile's picture: each coffee region as a small flat scene in its own colour, two tones of it and the paper.
@@ -989,9 +989,42 @@ const PROC_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="n
 function procArt(k){const n=String((PROCESSES[k]||{}).name||k).toLowerCase();return /anaerob|carbonic|thermal|ferment|co-?ferm|yeast|lactic/.test(n)?PROC_ART.anaerobic:/honey/.test(n)?PROC_ART.honey:/natural|dry/.test(n)?PROC_ART.natural:/wash|wet|pulp/.test(n)?PROC_ART.washed:PROC_ART.other}
 function tileVals(){document.querySelectorAll('#dial .ftile:not(.freg):not(.fage)').forEach(t=>{const sel=t.querySelector('select'),v=t.querySelector('.ft-val');if(!sel||!v)return;
   const o=sel.options[sel.selectedIndex],x=o?o.textContent.trim():'';if(v.textContent!==x)v.textContent=x;
-  const ic=t.querySelector('.ft-ic');if(!ic)return;const id=sel.id,B=BREWERS[S.brewer]||{},h=id==='i-process'?procArt(S.process):id==='i-variety'?PROC_ART.leaf:id==='i-brewer'?(DS_ART[B.type]||DS_ART['Cone dripper']):id==='i-rec'?DS_ART.recipe:'';
+  const ic=t.querySelector('.ft-ic');if(!ic)return;const id=sel.id,B=BREWERS[S.brewer]||{},h=id==='i-process'?procArt(S.process):id==='i-variety'?PROC_ART.leaf:id==='i-brewer'?brewArt(S.brewer):id==='i-rec'?DS_ART.recipe:'';
   if(ic._h!==h){ic.innerHTML=h;ic._h=h}})}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#dial .ftile'))tileVals()});
+// Each brewer drawn as itself (same two tones): the V60's spiral-ribbed cone, the Origami's pleats, the Chemex's
+// hourglass and wooden collar, the Kalita's waved walls, the Switch on its valve base, the AeroPress's plunger…
+// A brewer without its own drawing uses its kind's (DS_ART).
+const BREW_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
+  w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>',
+  mug=sh('M20 46h24v3a7 7 0 0 1-7 7h-10a7 7 0 0 1-7-7z')+ln('M44 47.5h2a3 3 0 0 1 0 6h-2');
+  const v60=w(sh('M12 10h40L35 36h-6z')+ln('M20 16l8 14 M28 14l6 14 M36 14l2 12 M52 14h4a3 3 0 0 1 0 6h-6')+ln('M29 36v4h6v-4')+mug),
+    wedge=w(sh('M12 10h40l-8 26H20z')+ln('M28 36v4h8v-4 M24 18h16')+mug);
+  return{v60,neo:v60,mugen:v60,
+  origami:w(sh('M10 10h44L36 36h-8z')+ln('M10 10l3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 M19 14l10 22 M27 14l3 22 M37 14l-3 22 M45 14l-10 22')+ln('M29 36v4h6v-4')+mug),
+  kono:w(sh('M12 10h40L35 36h-6z')+ln('M26 28l3 6 M38 28l-3 6')+ln('M29 36v4h6v-4')+mug),
+  cafec:w(sh('M12 10h40L35 36h-6z')+ln('M17 13c3 6 3 10 0 14 M47 13c-3 6-3 10 0 14 M24 12c3 8 3 14 2 20 M40 12c-3 8-3 14-2 20')+ln('M29 36v4h6v-4')+mug),
+  deep27:w(sh('M16 6h32L35 38h-6z')+ln('M22 14h20 M25 22h14')+ln('M29 38v4h6v-4')+mug),
+  melitta:wedge,beehouse:wedge,
+  chemex:w(sh('M18 6h28L36 28l12 26H16l12-26z')+ln('M26 24h12l-2 8h-8z')+ln('M30 32l-4 6 M34 32l4 6')+'<circle cx="32" cy="30" r="2" fill="currentColor"/>'),
+  kalita:w(sh('M10 12h44l-8 22H18z')+ln('M14 14c2 4 2 8 4 12 M22 14c2 4 2 8 3 12 M31 14v14 M42 14c-2 4-2 8-3 12 M50 14c-2 4-2 8-4 12')+ln('M24 34v4h16v-4')+mug),
+  orea:w(sh('M6 16h52l-10 16H16z')+ln('M14 20l6 10 M24 20l3 10 M40 20l-3 10 M50 20l-6 10')+ln('M24 32v5h16v-5')+mug),
+  april:w(sh('M8 16h48l-8 18H16z')+ln('M14 22h36')+ln('M24 34v4h16v-4')+mug),
+  pulsar:w(sh('M18 12h28v26H18z')+ln('M16 12h32 M24 6h16v6H24z M32 38v4 M30 42h4')+ln('M22 20h20 M22 28h20')+mug),
+  tricolate:w(sh('M20 6h24l-2 34H22z')+ln('M24 16h16 M26 26h12')+ln('M30 40v2h4v-2')+mug),
+  sw:w(sh('M12 8h40L35 30h-6z')+ln('M20 14l8 12 M36 14l-4 12')+sh('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z')+ln('M45 38h7 M29 30v4h6v-4')),
+  clever:w(sh('M12 8h40l-6 26H18z')+ln('M20 16h24 M22 24h20')+sh('M24 34h16v6H24z')+ln('M16 44h32 M20 44v8h24v-8')),
+  aeropress:w(sh('M22 4h20v8H22z')+sh('M20 12h24v30H20z')+ln('M24 20h16 M24 26h16 M24 32h16 M16 42h32')+mug),
+  frenchpress:w(sh('M16 14h28v40a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z')+ln('M14 14h32 M30 4v10 M26 4h8 M44 22h6v20h-6 M16 30h28')),
+  siphon:w(sh('M20 6h24v20a12 12 0 0 1-24 0z')+sh('M32 42a10 10 0 1 1 0 .1z')+ln('M32 32v6 M14 58h36 M20 58l4-8 M44 58l-4-8')),
+  espresso:w(sh('M10 8h44v14H10z')+ln('M10 22v30h44V22 M20 30h24 M32 30v6 M24 44h16v8H24z M16 14h6')),
+  moka:w(sh('M20 30h24l-4 24H24z')+sh('M22 8h20l-2 20H24z')+ln('M18 29h28 M42 12l8 4v8l-8 2 M30 4h4')),
+  phin:w(sh('M18 22h28v10H18z')+ln('M14 32h36 M24 16h16v6 M30 12h4')+sh('M22 36h20l-2 20H24z')),
+  cezve:w(sh('M18 24h22l-2 28a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z')+ln('M16 24h26 M40 28l18-8')),
+  dallah:w(sh('M22 22h18l4 30H18z')+ln('M26 22c0-8 10-8 10 0 M30 12v-4 M40 30c8-2 12-10 16-16 M20 30c-6 2-8 10-4 14 M16 52h32')),
+  cold:w(sh('M18 10h28v44a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z')+ln('M16 6h32v4H16z M24 22l6 6M34 18l6 6M26 38l6 6M36 34l4 4')),
+  batch:w(sh('M12 8h40v12H12z')+ln('M12 20v34h40V20 M20 28h24l-4 16H24z M18 14h8'))}})();
+const brewArt=k=>BREW_ART[k]||DS_ART[(BREWERS[k]||{}).type]||DS_ART['Cone dripper'];
 function regionTile(){const k=S.region,o=k?oInfo(k):null,reg=o&&RG_ART[o.reg]?o.reg:'none',v=$('rg-val'),a=$('rg-art');if(!v||!a)return;
   const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):'',fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
   if(fl&&fl._h!==fh){fl.innerHTML=fh;fl._h=fh;v.closest('.freg').classList.toggle('has-flag',!!fh)}
@@ -1363,7 +1396,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
     if(e.h)return '<circle cx="'+(110+96*Math.cos(a)).toFixed(1)+'" cy="'+(110+96*Math.sin(a)).toFixed(1)+'" r="6" class="tm-tickh"/>';return '<line x1="'+(110+86*Math.cos(a)).toFixed(1)+'" y1="'+(110+86*Math.sin(a)).toFixed(1)+'" x2="'+(110+106*Math.cos(a)).toFixed(1)+'" y2="'+(110+106*Math.sin(a)).toFixed(1)+'" class="tm-tick"/>'}).join(''):'';
   const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   $('tm-in').innerHTML='<div class="tm2"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2></div>'+cueBtns()+'</div><div class="tm-meta">'+meta.map(([k,m])=>'<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k]+'"/></svg>'+esc(m)+'</span>').join('')+'</div>'+tmBestOffer(r0,p)+
-   (total?'<div class="tm-ringwrap"><svg class="tm-ring" viewBox="0 0 220 220"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--honey)"/><stop offset="1" stop-color="var(--cherry)"/></linearGradient></defs><circle cx="110" cy="110" r="96" class="tm-track"/><circle id="tm-arc" cx="110" cy="110" r="96" class="tm-arc" transform="rotate(-90 110 110)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/>'+ticks+'</svg>'+
+   (total?'<div class="tm-ringwrap"><svg class="tm-ring" viewBox="0 0 220 220"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cherry)"/><stop offset="1" stop-color="var(--cherry)"/></linearGradient></defs><circle cx="110" cy="110" r="96" class="tm-track"/><circle id="tm-arc" cx="110" cy="110" r="96" class="tm-arc" transform="rotate(-90 110 110)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/>'+ticks+'</svg>'+
       '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of">of '+mmss(total)+'</div></div></div>'+
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
@@ -2160,12 +2193,12 @@ const ICED=r=>BREWERS[r.b].type==='Cold'||/\b(iced|cold|flash)\b|đá/i.test(r.n
 // Cup-type icons come from the app's own set (the brewer and hub icons): 24-unit paths, round strokes, in a frosted tile.
 const CI=p=>'<span class="cuptile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></span>';
 const CUPS=[
-  ['pour','Pour-over','Clean, bright, layered','linear-gradient(135deg,#D8A15A,#8A5A3B)',r=>['Cone dripper','Flat-bottom dripper','Machine'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Cone dripper'])],
-  ['imm','Immersion','Presses, switches, siphons','linear-gradient(135deg,#9C7A5B,#4F3A2A)',r=>(BREWERS[r.b].type==='Valve and hybrid'||['frenchpress','siphon'].includes(r.b))&&!ICED(r),()=>CI(BT_ICON['Immersion and pressure'])],
-  ['aero','AeroPress','Quick, punchy, travel-ready','linear-gradient(135deg,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>CI('M8 3h8v3H8z M7 6h10v11H7z M10 10h4 M9 17h6v2H9z M5 21h14')],
-  ['esp','Espresso-like','Strong and concentrated','linear-gradient(135deg,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Espresso and stovetop'])],
-  ['iced','Iced and cold','Flash brews and cold brews','linear-gradient(135deg,#8EB6D0,#4C7390)',ICED,()=>CI(BT_ICON['Cold'])],
-  ['champ','Champions','Recipes that won world titles','linear-gradient(135deg,#E2B866,#9A6A1E)',r=>!!r.champ,()=>CI(ICO.trophy)]];
+  ['pour','Pour-over','Clean, bright, layered','color-mix(in srgb,#D8A15A,#8A5A3B)',r=>['Cone dripper','Flat-bottom dripper','Machine'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Cone dripper'])],
+  ['imm','Immersion','Presses, switches, siphons','color-mix(in srgb,#9C7A5B,#4F3A2A)',r=>(BREWERS[r.b].type==='Valve and hybrid'||['frenchpress','siphon'].includes(r.b))&&!ICED(r),()=>CI(BT_ICON['Immersion and pressure'])],
+  ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>CI('M8 3h8v3H8z M7 6h10v11H7z M10 10h4 M9 17h6v2H9z M5 21h14')],
+  ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Espresso and stovetop'])],
+  ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>CI(BT_ICON['Cold'])],
+  ['champ','Champions','Recipes that won world titles','color-mix(in srgb,#E2B866,#9A6A1E)',r=>!!r.champ,()=>CI(ICO.trophy)]];
 const CUPBY=Object.fromEntries(CUPS.map(c=>[c[0],c]));
 /* What a recipe asks of you, worked out from its steps: how long it takes, how many pours, and how hard it is. */
 // A pour adds water: not a press that ends "and pour", the cup poured out at the end, "the pour should end about here"
@@ -2212,13 +2245,13 @@ function renderRHome(){const QI=(c,p)=>'<span class="qi ic t-'+({'#2F80ED':'h','
     '<button type="button" data-q="mine" aria-pressed="'+(RF.length===1&&RF[0]==='mine')+'">Yours</button>'+
     '<button type="button" data-q="fav" aria-pressed="'+(RF.length===1&&RF[0]==='fav')+'">Saved</button>'+
     '<button type="button" data-q="surprise" class="rp-sur">'+QI('#2F80ED','M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z')+'Surprise me</button></div>'+
-    (fr?'<div class="rfeat" style="--bc:'+(fr.champ?'#5E4130':'#3E5A4A')+'"><span class="rf-art" aria-hidden="true">'+bIcon((BREWERS[fr.b]||{}).type)+'</span>'+
+    (fr?'<div class="rfeat" style="--bc:'+(fr.champ?'#5E4130':'#3E5A4A')+'"><span class="rf-art" aria-hidden="true">'+brewArt(CANONB(fr.b))+'</span>'+
       '<span class="rf-tag">'+(again.length?'Brew again':fr.champ?'A champion’s recipe':'Start with this')+'</span>'+
       '<div class="rf-glass"><button type="button" class="rf-open" data-rfopen="'+fi+'"><b>'+esc(rTitle(fr))+'</b><small>'+esc([famName(fr.b),pours?pours+(pours===1?' pour':' pours'):'',fm&&fm.time!=null?mmss(fm.time):''].filter(Boolean).join(' · '))+'</small></button>'+
       '<button type="button" class="rf-play" data-ftimer="'+fi+'" aria-label="Start the timer for '+esc(fr.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></div></div>':'')+
     (again.length>1?'<h3 class="rh">Brew again</h3><div class="again">'+again.slice(1).map(i=>'<button type="button" data-again="'+i+'"><span class="ag-ic" aria-hidden="true">'+bIcon((BREWERS[RECIPES[i].b]||{}).type)+'</span><b>'+esc(RECIPES[i].name)+'</b><small>'+esc(famName(RECIPES[i].b))+'</small></button>').join('')+'</div>':'')+
     '<h3 class="rh">By brewer</h3><div class="bshelf">'+RBREWERS().map(k=>{const B=BREWERS[k],n=RECIPES.filter(r=>RFAM(r.b)===k).length;
-      return '<button type="button" data-rb="'+k+'" aria-pressed="'+RF.includes('b:'+k)+'"><span class="bs-top"><span class="bi">'+bIcon(B.type)+'</span>'+HC_ARR+'</span><span class="bs-tx"><b>'+esc(famName(k))+'</b><small>'+esc(B.type)+'</small></span></button>'}).join('')+'</div>'+
+      return '<button type="button" data-rb="'+k+'" aria-pressed="'+RF.includes('b:'+k)+'"><span class="bs-top"><span class="bi">'+brewArt(k)+'</span>'+HC_ARR+'</span><span class="bs-tx"><b>'+esc(famName(k))+'</b><small>'+esc(B.type)+'</small></span></button>'}).join('')+'</div>'+
     '<h3 class="rh">Collections</h3><div class="colshelf">'+COLS.map(([k,n,d,c,f])=>'<button type="button" data-col="'+k+'" aria-pressed="'+RF.includes('col:'+k)+'" style="--cc:'+c+'"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'+
     '<h3 class="rh">Cup types</h3><div class="cups">'+CUPS.map(([k,n,d,g,f,ic])=>'<button type="button" class="cupcard" data-cup="'+k+'" aria-pressed="'+RF.includes('cup:'+k)+'"><span class="cupart" style="--g:'+g+'">'+ic()+'</span><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'}
 // A random recipe for the brewers you have (a family counts), never the last pick twice running.
@@ -2305,7 +2338,7 @@ function renderRecipes(){
   let html='';RLZ.clear();RLZN=0;
   if(RSORT==='brewer'&&!rb){const groups=new Map();for(const x of list){const k=RFAM(x[0].b);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
     for(const [k,g] of groups){const B=BREWERS[k];
-      html+='<div class="rgrp"><h4><span class="bi">'+bIcon(B.type)+'</span><span>'+esc(famName(k))+'</span><small>'+g.length+'</small></h4>'+lzRows(g,{})+'</div>'}}
+      html+='<div class="rgrp"><h4><span class="bi">'+brewArt(k)+'</span><span>'+esc(famName(k))+'</span><small>'+g.length+'</small></h4>'+lzRows(g,{})+'</div>'}}
   else if(RSORT==='level'){const groups=new Map();for(const x of list){const k=rmeta(x[0]).level;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
     for(const [k,g] of groups){const lv={Easy:'e',Medium:'i',Advanced:'a'}[k];
       html+='<div class="rgrp"><h4><span class="bi lvbi lv-'+lv+'" aria-hidden="true"><i></i></span><span>'+k+'</span><small>'+g.length+'</small></h4>'+lzRows(g,{lv:false,brewer:!rb})+'</div>'}}
@@ -3054,7 +3087,7 @@ function drawTree(){
     bands+='<rect class="band'+(k%2?' alt':'')+'" x="'+x0+'" y="0" width="'+(x1-x0)+'" height="'+H+'"/>'+
       '<g class="th"><circle cx="'+(x+9)+'" cy="24" r="9"/><text class="thn" x="'+(x+9)+'" y="28">'+(k+1)+'</text><text x="'+(x+24)+'" y="28">'+esc(lab)+'</text></g>'});
   TREE.edges.forEach(([a,b],k)=>{const p=pos[a],c=pos[b],x1=p.x+p.w,y1=p.y+p.h/2,x2=c.x,y2=c.y+c.h/2,mx=x1+(x2-x1)*0.5;
-    defs+='<linearGradient id="tg'+k+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="0" x2="'+x2+'" y2="0"><stop offset="0" stop-color="'+p.c+'"/><stop offset="1" stop-color="'+c.c+'"/></linearGradient>';
+    defs+='<linearGradient id="tg'+k+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="0" x2="'+x2+'" y2="0"><stop offset="0" stop-color="'+c.c+'"/><stop offset="1" stop-color="'+c.c+'"/></linearGradient>';
     e+='<path class="e" pathLength="1" style="--i:'+k+'" stroke="url(#tg'+k+')" data-a="'+a+'" data-b="'+b+'" d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"/>'});
   for(const id in pos){const p=pos[id],cy=p.y+p.h/2,bx=p.x+(p.big?17:15);
     n+='<g class="n'+(p.big?' big':'')+'" data-id="'+id+'" tabindex="0" role="button" aria-label="'+esc(p.lab)+'" style="--c:'+p.c+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="'+p.h/2+'"/>'+

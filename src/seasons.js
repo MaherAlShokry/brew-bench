@@ -54,7 +54,7 @@ function seasonFX(card,still){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCE
 var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelectorAll('.sfx').forEach(x=>x.classList.add('go'))};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},5000);
 // Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
 var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
-function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'));seasonPages()}catch(e){}}
+function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'));seasonPages();seasonWatch()}catch(e){}}
 // With Seasons the whole app takes the season, not only the two big cards: each page's top has the season's scene and
 // its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
 // "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
@@ -63,6 +63,15 @@ function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
+// The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
+// top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
+// still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
+var SSN_DECK='#d-recipe .dr-band,#dial .lastbrew,#recipes .rfeat,.crown,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
+var SSN_MO=null,SSN_RAF=0;
+function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});
+    for(const el of [document.querySelector('main'),document.getElementById('vd')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}
+  else if(!on&&SSN_MO){SSN_MO.disconnect();SSN_MO=null}try{seasonDeck()}catch(e){}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 // Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).
 {const st=showTab;showTab=function(t){const r=st.apply(this,arguments);if(ssnKey()){const one=()=>{try{seasonPages(typeof t==='string'?t:'')}catch(e){}};requestAnimationFrame(one);setTimeout(one,450)}return r}}

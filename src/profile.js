@@ -22,13 +22,13 @@ const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const svgBg=(w,h,body)=>"url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>').replace(/'/g,'%27')+"')";
 const BEAN=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><ellipse rx="7" ry="10"/><path d="M0-9c-3.5 5 3.5 13 0 18"/></g>';
 const BANNERS={
-  crema:{name:'Crema',bg:'radial-gradient(120% 90% at 20% 0%,#E2A867 0%,transparent 55%),linear-gradient(160deg,#B8743E,#5E3219 65%,#2A160C)'},
-  beans:{name:'Beans',bg:svgBg(72,72,'<g fill="none" stroke="#F3E3C8" stroke-opacity=".2" stroke-width="1.8">'+BEAN(18,20,-30)+BEAN(54,54,28)+BEAN(52,14,70)+BEAN(16,58,-80)+'</g>')+' 0 0/72px 72px,linear-gradient(160deg,#4A2E20,#1E120C)'},
-  farm:{name:'Farm',bg:'radial-gradient(90% 70% at 85% 10%,#A9C27A 0%,transparent 60%),linear-gradient(165deg,#5E7F45,#2E4426 60%,#18210F)'},
-  sunrise:{name:'Harvest sun',bg:'radial-gradient(60% 55% at 50% 78%,#FFD58A 0%,transparent 60%),linear-gradient(175deg,#7A3B26,#C2643A 55%,#F0A65A)'},
-  cherry:{name:'Cherries',bg:svgBg(80,80,'<g fill="#E0473B" fill-opacity=".55"><circle cx="20" cy="22" r="7"/><circle cx="31" cy="27" r="6"/><circle cx="60" cy="58" r="7"/><circle cx="50" cy="63" r="6"/></g><g fill="none" stroke="#9FC27A" stroke-opacity=".6" stroke-width="1.6"><path d="M20 15c2-6 8-9 14-8M31 21c1-5 2-9 3-14M60 51c2-6 8-9 14-8M50 57c0-5 2-9 4-14"/></g>')+' 0 0/80px 80px,linear-gradient(160deg,#7A1F1A,#3A0E0C)'},
-  night:{name:'Late night',bg:'radial-gradient(1.2px 1.2px at 12% 22%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 72% 14%,#FFF8EE 98%,transparent),radial-gradient(1.4px 1.4px at 38% 60%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 88% 66%,#FFF8EE 98%,transparent),radial-gradient(1.2px 1.2px at 58% 36%,#FFF8EE 98%,transparent),radial-gradient(60% 50% at 80% 0%,#4F5F8F 0%,transparent 70%),linear-gradient(165deg,#2B3352,#151827 65%,#0E0C14)'},
-  latte:{name:'Latte',bg:'radial-gradient(circle at 102% 50%,rgba(243,227,200,.5) 0 22px,transparent 23px 31px,rgba(243,227,200,.4) 32px 42px,transparent 43px 52px,rgba(243,227,200,.3) 53px 64px,transparent 65px 75px,rgba(243,227,200,.2) 76px 88px,transparent 89px),linear-gradient(160deg,#C8925F,#7A4A2A 70%,#4A2A18)'}};
+  crema:{name:'Crema',bg:'#8A5030'},
+  beans:{name:'Beans',bg:svgBg(72,72,'<g fill="none" stroke="#F3E3C8" stroke-opacity=".2" stroke-width="1.8">'+BEAN(18,20,-30)+BEAN(54,54,28)+BEAN(52,14,70)+BEAN(16,58,-80)+'</g>')+' 0 0/72px 72px,#2E1C14'},
+  farm:{name:'Farm',bg:'#3E5C33'},
+  sunrise:{name:'Harvest sun',bg:'#C2643A'},
+  cherry:{name:'Cherries',bg:svgBg(80,80,'<g fill="#E0473B" fill-opacity=".55"><circle cx="20" cy="22" r="7"/><circle cx="31" cy="27" r="6"/><circle cx="60" cy="58" r="7"/><circle cx="50" cy="63" r="6"/></g><g fill="none" stroke="#9FC27A" stroke-opacity=".6" stroke-width="1.6"><path d="M20 15c2-6 8-9 14-8M31 21c1-5 2-9 3-14M60 51c2-6 8-9 14-8M50 57c0-5 2-9 4-14"/></g>')+' 0 0/80px 80px,#5A1613'},
+  night:{name:'Late night',bg:'radial-gradient(1.2px 1.2px at 12% 22%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 72% 14%,#FFF8EE 98%,transparent),radial-gradient(1.4px 1.4px at 38% 60%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 88% 66%,#FFF8EE 98%,transparent),radial-gradient(1.2px 1.2px at 58% 36%,#FFF8EE 98%,transparent),#1E2338'},
+  latte:{name:'Latte',bg:'radial-gradient(circle at 102% 50%,rgba(243,227,200,.5) 0 22px,transparent 23px 31px,rgba(243,227,200,.4) 32px 42px,transparent 43px 52px,rgba(243,227,200,.3) 53px 64px,transparent 65px 75px,rgba(243,227,200,.2) 76px 88px,transparent 89px),#7A4A2A'}};
 const okBanner=v=>typeof v==='string'&&(BANNERS.hasOwnProperty(v)||(v.length<300000&&PHOTO_RE.test(v)))?v:'';
 // The banner as a CSS background, darkened at the foot so your name stays readable on any picture. '' is the
 // standard roast, tinted with your colour.

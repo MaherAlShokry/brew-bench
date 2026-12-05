@@ -72,7 +72,7 @@ function pourGraph(steps,water,opt){opt=opt||{};const c=pourCurve(steps,water);i
   const dots=c.dots.filter((d,i)=>i||/^\s*\d+:\d\d/.test(steps[0])).map(d=>'<circle class="pg-d k-'+d.k+'" cx="'+X(d.t).toFixed(1)+'" cy="'+Y(d.g).toFixed(1)+'" r="4"/>').join('');
   const goal=water&&Math.abs(c.lvl-water)>2?'<line class="pg-goal" x1="'+px+'" x2="'+(W-px)+'" y1="'+Y(water).toFixed(1)+'" y2="'+Y(water).toFixed(1)+'"/>':'';
   return '<figure class="pgraph"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Water over time: '+c.lvl+' g by '+mmss(c.end)+'">'+
-    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cherry)" stop-opacity=".32"/><stop offset="1" stop-color="var(--cherry)" stop-opacity="0"/></linearGradient></defs>'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cherry)" stop-opacity=".14"/><stop offset="1" stop-color="var(--cherry)" stop-opacity=".14"/></linearGradient></defs>'+
     goal+'<path class="pg-a" d="'+area+'" fill="url(#'+gid+')"/><path class="pg-l" d="'+line+'"/>'+dots+'</svg>'+
     '<figcaption><span>0:00</span><b>'+c.lvl+' g</b><span>'+(c.est?'~':'')+mmss(c.end)+'</span></figcaption></figure>'}
 

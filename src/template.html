@@ -5048,6 +5048,111 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* The brewer drawing sits on the chips' line at the band's right edge; the tiles' marks a size up. */
 #dial .dr-art{top:auto!important;bottom:12px!important;right:14px!important;width:80px!important;height:80px!important}
 #dial .drs>i svg{width:16px!important;height:16px!important}
+/* The recipe's numbers as small gauges: the name at the top left, the mark in a ring at the top right that fills to
+   where the value sits in its usual range, the value large along the bottom. Every tile on the same grid. */
+#dial .drs{display:grid!important;grid-template-columns:minmax(0,1fr) 40px!important;grid-template-rows:40px auto!important;column-gap:6px!important;row-gap:6px!important;align-items:center!important;padding:12px!important;min-height:0!important}
+#dial .drs>small{grid-row:1!important;grid-column:1!important;align-self:start;padding-top:3px;font:600 .74rem/1.15 var(--body)!important;color:var(--muted)!important;white-space:normal!important;overflow:visible!important}
+#dial .drs-g{grid-row:1;grid-column:2;position:relative;width:40px;height:40px;display:grid;place-items:center;color:var(--accent-ink)}
+#dial .drs-g>svg{position:absolute;inset:0;width:40px;height:40px}
+#dial .drs-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#dial .drs-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#dial .drs-g>i{position:static!important;display:grid!important;place-items:center;width:auto!important;height:auto!important;margin:0!important;background:none!important;grid-row:auto!important;grid-column:auto!important}
+#dial .drs-g>i svg{width:17px!important;height:17px!important}
+#dial .drs>b{grid-row:2!important;grid-column:1/-1!important;font:800 1.25rem/1.05 var(--display)!important;letter-spacing:-.02em;white-space:nowrap}
+/* The gauge marks drawn as lines in the accent; the names never cut. */
+#dial .drs-g>i svg{fill:none!important;stroke:currentColor!important;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dial .drs>small{text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block!important;line-height:1.25!important}
+/* =====================================================================================================
+   FLAT COLOUR. No colour washes anywhere: every card, cover, medal and badge is one flat colour (the colour it used to
+   fade from), and scales read as steps. Only fades that hide a scroll edge, and the shade under a photo's caption, stay.
+   ===================================================================================================== */
+.herowrap{background:var(--paper)!important}
+.vx-hero{background:color-mix(in srgb,var(--vc) 20%,var(--surface))!important}
+.cd{background:color-mix(in srgb,var(--c) 12%,var(--surface))!important}
+#toast .t-medal,.tro.lit .tro-ic,.ssn.lit .ssn-ic{background:#E2B866!important}
+.grindtrack{background:var(--surface2)!important}
+.sp-glow,:is(.sp-bench,.sp-benchtop) .sp-glow,.crown::before,.me-hero::after,.bg-hero::after{background:none!important}
+:is(.sp-bench,.sp-benchtop) .sp-word b::after{background:var(--cherry)!important}
+.colshelf button{background:var(--cc)!important}
+.fcrop{background:color-mix(in srgb,var(--leaf) 10%,var(--surface))!important}
+:root[data-vibe] main>section>h2{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:var(--ink)!important}
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) main>section>h2{color:var(--cherry-ink,var(--cherry))!important}
+.me-hero,.pf-cover,.pf-banners [data-b=""] i{background:color-mix(in srgb,var(--c,var(--honey)) 34%,#2A1A12)!important}
+.logopick .lg-tile{background:var(--surface2)!important}
+.bpic{background:color-mix(in srgb,var(--rc) 70%,#2a1a10)!important}
+.bpic.bagged{background:color-mix(in srgb,var(--rc) 34%,var(--surface))!important}
+.t3s-n,.pm-rk,.t3opt.lit .t3o-r{background:var(--m)!important}
+.bg-hero{background:var(--hero-a)!important}
+.crown{background:#22150E!important}
+.crown-btn{background:#E2B866!important}
+.t3tile{background:#5A3826!important}
+.cday,.diary-h,.season,.lst-bestc{background:color-mix(in srgb,var(--honey) 13%,var(--surface))!important}
+.bagm i{background:#A8753F!important}
+.bd-bagp .bagm i{background:var(--honey)!important}
+.pp-cover{background:repeating-radial-gradient(circle at 104% -6%,transparent 0 6px,rgba(226,184,102,.075) 6px 7px),#2A1912!important}
+.pp-pages{background:radial-gradient(var(--pp-dot) 1px,transparent 1.4px) 0 0/16px 16px,var(--pp-p1)!important}
+.pp-sum h3 b{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:#E2B866!important}
+.be-photo{background:var(--surface2)!important}
+.shcard{background:color-mix(in srgb,var(--sa) 9%,var(--surface2))!important}
+.cupprof{background:color-mix(in srgb,var(--cherry) 7%,var(--surface2))!important}
+.mt-bar i{background:var(--cherry)!important}
+.rov-hero{background:#3A2216!important}
+#vd[data-me] .me-cover2{background:color-mix(in srgb,var(--c,#7a4a2a) 40%,#2e1e14)!important}
+#recipes .rfeat{background:color-mix(in srgb,var(--bc) 80%,var(--accent))!important}
+:is(#explore,#settings) .hubgrid>.hubcard{background:var(--hc)!important}
+.card.xcard{background:color-mix(in srgb,var(--c) 11%,var(--surface))!important}
+#vd .vd-head.og-head{background:color-mix(in srgb,var(--c) 16%,var(--paper))!important}
+#settings .bfacts.qtools>.bf{background:color-mix(in srgb,var(--tc) 82%,#120B07)!important}
+#vd .beform .be-photo{background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important}
+#dial .dr-band{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important}
+#dial #o-chips .chip.cnote .dot{background:var(--nc)!important}
+/* Scales in steps, not washes. */
+.gauge:not(.fit-g){background:linear-gradient(90deg,#D9B35A 0 20%,#C98A3E 20% 40%,#7A4524 40% 60%,#4A2A18 60% 80%,#1E120B 80%)!important}
+.ls-bar{background:linear-gradient(90deg,#4A2A18 0 25%,#7A4524 25% 50%,#C98A3E 50% 75%,#E8C987 75%)!important}
+.fit .gauge.fit-g{background:linear-gradient(90deg,#A8432F 0 22%,#C9964A 22% 72%,var(--cherry) 72%)!important}
+.tm-scb{background:var(--line)!important}
+
+/* SEASONS ON THE CARDS. With Seasons on, the feature cards carry the season's scene, faint, behind their words. */
+.ssn-deck{isolation:isolate}
+.ssn-deck:not(.dr-band){position:relative}
+.ssn-deck>.sfx{z-index:-1}
+.ssn-deck>.sfx .sfx-scene{opacity:.2;width:min(78%,300px)}
+:is(.hubcard,.qtools>.bf,.rfeat,.crown).ssn-deck>.sfx{color:#fff}
+:is(.hubcard,.qtools>.bf,.rfeat,.crown).ssn-deck>.sfx .sfx-scene{opacity:.22}
+/* The recipe: the scene along the card's foot, behind the brewer. */
+#dial .dr-band.ssn-deck>.sfx .sfx-scene{opacity:.24;width:100%;height:58%;-webkit-mask-image:linear-gradient(90deg,transparent 8%,#000 55%);mask-image:linear-gradient(90deg,transparent 8%,#000 55%)}
+/* The recipe's numbers, read top to bottom: the gauge (its mark inside a ring showing where the number sits in its
+   usual range), the number, then its name under it. Nothing beside anything, so nothing crowds and names never cut. */
+#dial .drs{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;row-gap:0!important;align-items:start!important;justify-items:start;padding:12px 12px 13px!important}
+#dial .drs-g{grid-row:1!important;grid-column:1!important;width:44px!important;height:44px!important;margin:0 0 10px -2px}
+#dial .drs-g>svg{width:44px!important;height:44px!important}
+#dial .drs-g>i{position:absolute!important;inset:0!important;width:44px!important;height:44px!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;background:none!important;border:0!important;box-shadow:none!important}
+#dial .drs-g>i svg{width:19px!important;height:19px!important}
+#dial .drs>b{grid-row:2!important;grid-column:1!important;margin:0!important}
+#dial .drs>small{grid-row:3!important;grid-column:1!important;padding:3px 0 0!important;align-self:auto!important;max-width:100%!important}
+/* Each brewer drawn as itself on the Recipes page too; the small chips draw it with a bolder line. */
+#recipes .bshelf .bi svg{width:34px!important;height:34px!important}
+#recipes .bshelf .bi svg path{stroke-width:4}
+/* The recipe card: the brewer drawn beside the name (under Original), and its shape (brewer, pours, time) as one
+   straight row of pills along the card's foot, full width. */
+#dial .dr-band{display:flex!important;flex-direction:column;min-height:206px!important}
+#dial .dr-art{top:58px!important;bottom:auto!important;right:14px!important;width:84px!important;height:84px!important}
+#dial .dr-band h2,#dial .dr-band .dr-by{max-width:calc(100% - 96px)!important}
+#dial .dr-band .dr-by{margin-bottom:0}
+#dial .dr-tags{flex-wrap:nowrap!important;max-width:none!important;width:100%;margin-top:auto!important;padding-top:16px;gap:6px!important}
+#dial .dr-tags span{flex:none;white-space:nowrap;padding:7px 12px!important;font-size:.78rem!important}
+/* The numbers centred in their tiles, the gauge and its mark larger. */
+#dial .drs{justify-items:center!important;text-align:center}
+#dial .drs-g{width:54px!important;height:54px!important;margin:0 0 10px!important}
+#dial .drs-g>svg,#dial .drs-g>i{width:54px!important;height:54px!important}
+#dial .drs-g>i svg{width:25px!important;height:25px!important;stroke-width:1.8!important}
+#dial .drs>b,#dial .drs>small{justify-self:center;text-align:center}
+#dial .dr-tags{justify-content:safe center!important}
+/* "As written": opens the recipe as its author wrote it (the card shows it tuned to your coffee). A clear outlined
+   button with a book mark, sitting level with the eyebrow, not another pill like the tags. */
+#dial .dr-orig{gap:6px!important;height:34px;padding:0 13px 0 10px!important;background:transparent!important;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent)!important;color:var(--ink)!important;font:700 .76rem/1 var(--body)!important}
+#dial .dr-orig svg{width:17px!important;height:17px!important;stroke-width:1.9!important;stroke-linejoin:round;color:var(--accent-ink)}
+#dial .dr-orig:active{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
