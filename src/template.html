@@ -6559,6 +6559,72 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .pp-map .pm-o:not(.on){fill:rgba(255,248,238,.17)!important}
 #beans .pp-map .pm-o.on{stroke:none!important}
 #beans .pp-map .pm-pin{r:6}
+/* The cover's summary, fuller: a larger ring beside the count, then three facts across the cover. */
+#beans .pp-sum2{gap:18px!important;margin-top:6px!important}
+#beans .pp-ring2{width:108px!important;height:108px!important}
+#beans .pp-ring2 circle{stroke-width:7!important}
+#beans .pp-ring2>b{font-size:1.75rem!important}
+#beans .pp-sum2-tx>b{font-size:3rem!important}
+#beans .pp-sum2-tx>small{font-size:.9rem!important}
+#beans .pp-facts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;padding:12px 4px;border-radius:20px;background:rgba(255,248,238,.1)}
+#beans .pp-facts>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-width:0;padding:0 6px}
+#beans .pp-facts>span+span{border-left:1px solid rgba(255,248,238,.14)}
+#beans .pp-facts b{font:800 1.3rem/1 var(--display);color:#FFF8EE}
+#beans .pp-facts b small{font:700 .78rem var(--body);opacity:.65}
+#beans .pp-facts b.t{display:inline-flex;align-items:center;gap:5px;font-size:.9rem;line-height:1.15;overflow-wrap:anywhere}
+#beans .pp-facts b.t .flg{width:18px!important;height:13px!important;border-radius:2px;flex:none}
+#beans .pp-facts>span>small{font:700 .66rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,248,238,.6)}
+/* Region tiles, a clear layout: the name with a ring in the corner, the count large, then the flags (or None yet). */
+#beans .pp-rt{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;min-height:118px!important;padding:12px 12px 12px 14px!important;background:color-mix(in srgb,var(--rc) 34%,var(--surface))!important}
+#beans .pp-rt-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#beans .pp-rt-top em{font:800 .9rem/1.15 var(--display);font-style:normal;color:var(--ink);overflow-wrap:anywhere}
+#beans .pp-rt-g{width:32px!important;height:32px!important}
+#beans .pp-rt-g .gt{stroke:color-mix(in srgb,var(--rc) 30%,transparent)!important;stroke-width:5!important}
+#beans .pp-rt-g .ga{stroke-width:5!important}
+#beans .pp-rt-n{position:relative;z-index:1;font:800 1.9rem/1 var(--display);color:var(--ink);letter-spacing:-.02em}
+#beans .pp-rt-n small{font:700 .9rem var(--body);color:var(--muted);margin-left:2px;letter-spacing:0}
+#beans .pp-rt-fl{position:relative;z-index:1;margin-top:auto!important}
+#beans .pp-rt-none{position:relative;z-index:1;align-self:flex-start;margin-top:auto;height:22px;padding:0 9px;display:inline-flex;align-items:center;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);font:700 .7rem/1 var(--body);color:var(--muted)}
+#beans .pp-rt-art{opacity:.32!important;width:56%!important;height:64%!important}
+:root[data-theme="dark"] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 30%,var(--surface))!important}
+/* The region scenes span the tile, fading in from the left so no edge shows. */
+#beans .pp-rt-art{left:0!important;right:0!important;bottom:0!important;width:100%!important;height:68%!important;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 55%);mask-image:linear-gradient(90deg,transparent 0,#000 55%)}
+/* The cover's title as on a passport: a gold emblem, the name in the display type, the holder and year under it. */
+#beans .pp-k2{display:flex!important;align-items:center;gap:12px;letter-spacing:0!important;text-transform:none!important}
+#beans .pp-em{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#E2B866;box-shadow:inset 0 0 0 2px #E2B866,inset 0 0 0 5px transparent,inset 0 0 0 6px rgba(226,184,102,.45)}
+#beans .pp-em svg{width:24px!important;height:24px!important;margin:0!important}
+#beans .pp-kt{display:flex;flex-direction:column;gap:3px}
+#beans .pp-kt b{font:800 1.35rem/1 var(--display);letter-spacing:-.01em;color:#E2B866}
+#beans .pp-kt small{font:600 .76rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,248,238,.62)}
+#beans .pp-rt-art{opacity:.24!important;height:58%!important}
+#beans .pp-rt-fl.todo .flg{filter:grayscale(1);opacity:.55;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--surface) 60%,transparent)!important}
+#beans .pp-facts b.t{flex-direction:column;gap:4px!important;overflow-wrap:normal!important;word-break:normal!important;font-size:clamp(.76rem,3.4vw,.9rem)!important}
+#beans .pp-kt b{font-size:clamp(1.1rem,5.4vw,1.35rem)!important;white-space:nowrap}
+#beans .pp-facts b{font-size:clamp(1.1rem,5vw,1.3rem)}
+/* The cover's facts, each with its mark in a gold circle above its value. */
+#beans .pp-facts{padding:14px 4px!important}
+#beans .pp-facts>span{gap:6px!important}
+#beans .pf-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(226,184,102,.18);color:#E2B866;font-style:normal}
+#beans .pf-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#beans .pf-ic.fl{background:none;width:auto}
+#beans .pf-ic.fl .flg{width:30px!important;height:21px!important;border-radius:4px;box-shadow:0 0 0 2px rgba(255,248,238,.2)}
+#beans .pp-facts b.t{flex-direction:row!important}
+/* Stamps: larger, pressed at varied angles, each name with its flag. */
+#beans .pp-st img{width:min(96px,100%)!important}
+#beans .pp-st b{display:inline-flex;align-items:center;gap:5px;justify-content:center}
+#beans .pp-st b .flg{width:16px!important;height:11px!important;border-radius:2px}
+/* A stamp's page (an origin), as a roastery's: band, the stamp on its plate, name and region, ticket, coffees, dock. */
+#vd .og-band{height:130px!important}
+#vd .og-band .og-scene{position:absolute;inset:0;width:100%;height:100%;color:#FFF8EE;opacity:.2;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 50%);mask-image:linear-gradient(90deg,transparent 0,#000 50%)}
+#vd .og-plate{display:grid!important;place-items:center;background:#FFFBF5!important;cursor:default}
+#vd .og-plate img{width:84%;height:84%;object-fit:contain;transform:rotate(-8deg)}
+#vd .og-reg{cursor:default}
+#vd .og-tix{grid-template-columns:1fr auto 1fr auto 1fr auto 1fr!important;margin-top:18px!important}
+#vd .og-tix b{font-size:1.35rem!important}
+#vd .og-dock{margin-top:16px!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .og-band{background:color-mix(in srgb,var(--cherry) 62%,#0B0F14)!important}
+#vd .og-band.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:52%!important;height:80%!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

@@ -1349,12 +1349,13 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Each region as a tile in its colour: its landscape drawn behind, its name, how many of its origins you have, and a
   // ring filling to that share. Blends get a tile of their own, counted in coffees.
   const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
-  const tile=(name,have,of,col,art,lab,fl)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
-      (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
-      '<span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/>'+(have?'<circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span>'+
-      '<span class="pp-rt-tx"><b>'+have+(of?'<small>/'+of+'</small>':'')+'</b><em>'+esc(name)+'</em>'+(fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':'')+'</span></span>';
+  const tile=(name,have,of,col,art,lab,fl,todo)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
+      (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
+      '<span class="pp-rt-top"><em>'+esc(name)+'</em><span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="gt"/>'+(have?'<circle cx="20" cy="20" r="15" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span></span>'+
+      '<b class="pp-rt-n">'+have+(of?'<small>/'+of+'</small>':'')+'</b>'+
+      (fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</span>';
   const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
-    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk))}).join('');
+    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk),all.filter(k=>!got.includes(k)))}).join('');
   const nbl=(by.blend||[]).length;
   const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl).replace('class="pp-rt"','class="pp-rt pp-blend"');
   // A few origins still to collect, different each day.
@@ -1363,15 +1364,22 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   const onMap=got.filter(k=>ALLO()[k]).length,T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
   // A leather cover (how far you are, by region) over cream pages holding the stamps.
   const pct=total?Math.round(onMap/total*100):0,off=got.filter(k=>k!=='blend').length-onMap;
-  p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k">'+PP_GLOBE+'Coffee passport</span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
+  p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k pp-k2"><span class="pp-em" aria-hidden="true">'+PP_GLOBE+'</span><span class="pp-kt"><b>Coffee passport</b><small>'+esc([window.PROFILE_OK&&PROFILE&&PROFILE.nick?PROFILE.nick:'',got.length?'Since '+first(got[0]).slice(0,4):''].filter(Boolean).join(' · ')||'Your origins')+'</small></span></span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     // The coffee belt as a map, your origins lit in their regions' colours (drawn once the map's shapes are in).
     '<div class="pp-map" id="pp-map" aria-hidden="true"></div>'+
     // The ring on the left with the share it shows, the count beside it, and your latest stamp.
     '<div class="pp-sum2"><span class="pp-ring2" role="img" aria-label="'+pct+'% of origins collected"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" pathLength="100" class="t"/>'+(pct?'<circle class="on" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+Math.max(3,pct)+' 100" transform="rotate(-90 32 32)"/>':'')+'</svg><b>'+pct+'<small>%</small></b></span>'+
       '<span class="pp-sum2-tx"><b><i class="rl" data-roll="'+onMap+'">'+onMap+'</i><em> of '+total+'</em></b><small>origins collected'+(off>0?' · +'+off+' more':'')+'</small>'+
-      (got.length?(()=>{const k=got[got.length-1];return '<span class="pp-last">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'<span>Latest · '+esc(originName(k))+'</span></span>'})():'')+'</span></div>'+
+      '</span></div>'+
+    // Three facts across the cover: regions explored, where most of your stamps are from, and the latest one.
+    (()=>{const rk=Object.keys(REG),hit=rk.filter(r=>got.some(k=>ALLO()[k]&&ALLO()[k].reg===r)),cnt=r=>got.filter(k=>ALLO()[k]&&ALLO()[k].reg===r).length,
+        top=hit.slice().sort((a,b)=>cnt(b)-cnt(a))[0],k=got[got.length-1],nm=r=>REG[r].name.replace(' and Caribbean','').replace(' and Pacific','');
+      const fi=d=>'<i class="pf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>';
+      return got.length?'<div class="pp-facts"><span>'+fi('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M3.5 12h17 M12 3.5c2.6 2.7 3.8 5.5 3.8 8.5s-1.2 5.8-3.8 8.5c-2.6-2.7-3.8-5.5-3.8-8.5s1.2-5.8 3.8-8.5z')+'<b>'+hit.length+'<small>/'+rk.length+'</small></b><small>Regions</small></span>'+
+        '<span>'+fi('M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')+'<b class="t">'+esc(top?nm(top):'–')+'</b><small>Most from</small></span>'+
+        '<span><i class="pf-ic fl" aria-hidden="true">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'</i><b class="t">'+esc(originName(k))+'</b><small>Latest</small></span></div>':''})()+
 '</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
-    (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%15)-7)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
+    (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+EMPTY_IL.pass+'<b>No stamps yet</b><p>Your first stamp arrives with your first coffee, one for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
@@ -1671,10 +1679,26 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
     // The origin's page: a band in its region's colour with the flag drawn large, what you've had from there as tiles,
   // then the coffees, and the map.
   const since=first?new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}):'';
-  $('vd-in').innerHTML='<div class="vd-head og-head" style="--c:'+(R?R.color:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+(R?R.color:'var(--cherry)')+'"></i>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span>'+
-    '<h2 id="vd-title"><span class="og-big" aria-hidden="true">'+flagOf(k)+'</span><span class="og-fl">'+flagOf(k)+'</span> '+esc(originName(k))+'</h2><p class="hint vh">'+list.length+' coffee'+(list.length===1?'':'s')+(bags>list.length?' · '+bags+' bags':'')+(since?' · since '+since:'')+(avg?' · rated '+avg.toFixed(1)+' on average':'')+'</p></div>'+
-    '<div class="vd-body">'+factCard([[svgI(FIG.bean),'Coffees',String(list.length)],[svgI(FIG.bag),'Bags',String(bags)],since?[svgI('M5 6h14v14H5z M5 10h14 M9 4v4 M15 4v4'),'Since',esc(since)]:null,avg?[svgI('M12 3l2.6 5.6 6 .6-4.5 4.1 1.3 6L12 16.3 6.6 19.3l1.3-6L3.4 9.2l6-.6z'),'Average',avg.toFixed(1)]:null].filter(Boolean),{cls:'og-facts'})+
-    '<h3 class="rh">Your coffees from here</h3><div class="clist og-list">'+list.map((b,i)=>coffeeRow(b,false,i)).join('')+'</div>'+(k==='blend'?'':'<div class="actions"><button type="button" class="btn ghost" id="og-map">'+esc(originName(k))+' on the map</button></div>')+'</div>';
+  // The stamp's page, as a roastery's: a band in the region's colour with its landscape (the season's with Seasons on),
+  // the stamp on a round plate breaking out of it, the country with its flag and region; a ticket of coffees, bags,
+  // since and average; your coffees from there as cards; and the map in the dock.
+  const col=R?R.color:'#4F8A74',half=v=>String(Math.round(v*2)/2).replace('.5','½'),tk=(v,l)=>'<span><b>'+v+'</b><small>'+l+'</small></span>',sep='<i aria-hidden="true"></i>';
+  const art=typeof RG_ART!=='undefined'&&RG_ART[o.reg]?'<svg class="og-scene" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'+RG_ART[o.reg]+'</svg>':'';
+  const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process],c=[b.roaster?'<span class="rc-ch">'+esc(b.roaster)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',
+      ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
+    return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+      '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+(c.length?'<span class="rc-chs">'+c.join('')+'</span>':'')+'</span></button></div>'};
+  $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+    '<div class="vd-body">'+
+      '<div class="ro-hero og-hero" style="--rc:'+col+'"><div class="ro-band og-band" aria-hidden="true">'+art+'</div>'+
+        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+(STAMPS.get(k)||STAMP_WAIT)+'"></span>'+
+        '<h2 id="vd-title" class="ro-name">'+esc(originName(k))+'</h2>'+
+        '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
+      (list.length?'<div class="ro-tix og-tix" role="group" aria-label="From '+esc(originName(k))+'">'+tk(list.length,list.length===1?'Coffee':'Coffees')+sep+tk(bags,bags===1?'Bag':'Bags')+sep+tk(first?first.slice(0,4):'–',first?'Since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short'}):'Since')+(avg?sep+tk(half(avg),'Average'):'')+'</div>':'')+
+      '<h3 class="ro-h">Your coffees from here</h3><div class="ro-cl2 ro-cg og-list">'+list.map(cf).join('')+'</div>'+
+      (k==='blend'?'':'<div class="bd-dock ro-dock og-dock"><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2-6-2z M9 4.5v13 M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span></button></div>')+
+    '</div>';
+  if(typeof fillStamps==='function')fillStamps($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
   hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each

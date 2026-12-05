@@ -24,7 +24,7 @@ ok('the list shows its flags and Blend',/bretco/.test(shown.flags||'')&&/Blend/.
 ok('its page lists the origins',/Blend of/.test(shown.page)&&/Brazil/.test(shown.page)&&/Ethiopia/.test(shown.page)&&/Colombia/.test(shown.page),shown.page.slice(0,300));
 // Passport: a Blends region and one stamp; the countries in it don't count as origins.
 const pp=await p.evaluate(()=>{const st=cabStats();renderPassport();const el=$('bv-passport');return{o:st.o.size,regs:st.regs.size,blendReg:(el.querySelector('.pp-blend')||{}).textContent,stamp:!!el.querySelector('[data-ppo="blend"]'),more:/more/.test(el.querySelector('.pp-sum2-tx').textContent),stampURL:stampURL('blend').slice(0,22)}});
-ok('the passport has a Blends region with the count',/1\s*Blends/.test((pp.blendReg||'').replace(/\s+/g,' ')),pp.blendReg);
+ok('the passport has a Blends region with the count',/(Blends\s*1|1\s*Blends)/.test((pp.blendReg||'').replace(/\s+/g,' ')),pp.blendReg);
 ok('one universal blend stamp, drawn',pp.stamp&&pp.stampURL.startsWith('data:image/png'),pp);
 ok('a blend doesn’t add origins or regions to the count',pp.o===before.o&&pp.regs===before.regs,{before,pp});
 const prof=await p.evaluate(()=>profileStats().find(x=>/origin/i.test(x[1]))[0]);ok('nor to the profile’s origins',prof===before.prof,{before:before.prof,prof});
