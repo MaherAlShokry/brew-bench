@@ -4823,6 +4823,25 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .freg.has-flag>label{left:78px!important;top:24px!important}
 #dial .freg.has-flag .ft-val{left:78px;top:44px}
 #dial .freg .ft-val{top:42px}
+/* The setup cards' pictures, large: two-tone drawings in the accent on a soft tile. */
+#dial .ds-pic{height:84px!important}
+#dial .ds-ic svg{width:58px!important;height:58px!important;fill:initial;stroke:none}
+#dial .ds-card[aria-expanded="true"] .ds-ic{color:var(--pop-ink)}
+/* Four setup cards, two to a row: coffee, brewer, grinder, recipe. */
+#dial .dstrip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#dial .ds-card{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 12px 10px 10px!important;border-radius:24px}
+#dial .ds-card .ds-pic{grid-row:1/3;width:70px;height:70px!important;margin:0!important;border-radius:18px}
+#dial .ds-card small{align-self:end;font-size:.74rem}
+#dial .ds-card b{align-self:start;font-size:1rem}
+#dial .ds-ic svg{width:50px!important;height:50px!important}
+#dial .ds-card{display:flex!important;flex-direction:column;align-items:stretch;gap:2px;padding:10px 10px 12px!important}
+#dial .ds-card .ds-pic{width:auto;height:76px!important;margin:0 0 8px!important}
+#dial .ds-card small{padding:0 4px}
+#dial .ds-card b{padding:0 4px;font-size:1.02rem}
+#dial .ds-card small,#dial .ds-card b{align-self:stretch!important;text-align:left}
+#dial .ds-card .ds-ic svg{width:60px!important;height:60px!important}
+/* A fact tile never grows past its column: its words stay inside, and a long date steps down to fit (fitCard). */
+.bfacts>.bf{min-width:0}.bfacts>.bf>*{min-width:0!important;max-width:100%!important}.bfacts>.bf b.nw{max-width:100%}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -5037,10 +5056,11 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   </div>
   <div class="dmain">
   <div class="lastbrew" id="lastbrew" hidden></div>
-  <div class="dsec"><h3>Your setup</h3><span>Tap one to change it</span></div>
+  <div class="dsec"><h3>Your setup</h3></div>
   <div class="dstrip" id="dstrip">
     <button type="button" class="ds-card" data-dsopen="coffee" aria-expanded="false"><span class="ds-pic" id="dsp-coffee"></span><small id="dsk-coffee">Coffee</small><b id="dsv-coffee"></b></button>
     <button type="button" class="ds-card" data-dsopen="gear" aria-expanded="false"><span class="ds-pic" id="dsp-gear"></span><small id="dsk-gear">Brewer</small><b id="dsv-gear"></b></button>
+    <button type="button" class="ds-card" data-dsopen="gear" data-dsk="grinder" aria-expanded="false"><span class="ds-pic" id="dsp-grinder"></span><small id="dsk-grinder">Grinder</small><b id="dsv-grinder"></b></button>
     <button type="button" class="ds-card" data-dsopen="recipe" aria-expanded="false"><span class="ds-pic" id="dsp-recipe"></span><small id="dsk-recipe">Recipe</small><b id="dsv-recipe"></b></button>
   </div>
   <div class="dsetup">
@@ -5063,7 +5083,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
       </div>
 </div></details>
   </div>
-  <div class="dsec"><h3>Tune it</h3><span id="dk-note"></span></div>
+  <div class="dsec"><h3>Tune it</h3></div>
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
@@ -5083,7 +5103,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
         <div class="actions"><button class="btn ghost" id="calreset">Reset to defaults</button></div>
 </div></div></div></details>
   </div>
-  <div class="dsec"><h3>In the cup</h3><span>An estimate</span></div>
+  <div class="dsec"><h3>In the cup</h3></div>
   <div class="dincup">
     <div class="bars" id="o-bars"></div>
     <div class="notes"><div id="o-cup"><h3 class="o-k">Likely in the cup</h3><div class="chips" id="o-chips"></div></div><div id="o-tips"></div></div>

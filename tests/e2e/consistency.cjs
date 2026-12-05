@@ -35,10 +35,11 @@ for(const [name,[open,root]] of Object.entries(FORMS)){await p.evaluate(()=>docu
     const sig=(e,kind,withH=true)=>{const s=getComputedStyle(e),r=e.getBoundingClientRect();return[kind,(withH?'h'+Math.round(r.height)+' ':'')+'r'+s.borderTopLeftRadius+' '+s.fontSize+' '+s.fontWeight,(e.textContent||e.placeholder||e.id||'').trim().slice(0,24)]};
     // Main and secondary buttons in the forms' own rows (small chips, link-style buttons and the last brew's row of
     // icon buttons are their own kinds). Only what's on screen: not the inside of a closed panel.
-    R.querySelectorAll('button.btn:not(.mini):not(.sm):not(.linkbtn)').forEach(e=>vis(e)&&!e.closest('.ls-t,.hero,.herowrap,.rhome,.lb-act')&&out.push(sig(e,e.classList.contains('ghost')?'secondary button':'main button')));
+    R.querySelectorAll('button.btn:not(.mini):not(.sm):not(.linkbtn)').forEach(e=>vis(e)&&!e.closest('.ls-t,.hero,.herowrap,.rhome,.lb-act,.beform>.actions')&&out.push(sig(e,e.classList.contains('ghost')?'secondary button':'main button')));
     // Text boxes (the timeline's compact step rows and the dial tiles' numbers are their own kinds).
     R.querySelectorAll('input[type=text],input[type=date],input[type=search],input:not([type]),textarea').forEach(e=>vis(e)&&!e.closest('.se-row,.re-num,.tl')&&out.push(sig(e.closest('.lf-q')||e,e.tagName==='TEXTAREA'?'text area':e.closest('.lf-q')?'search bar':'text box',e.tagName!=='TEXTAREA')));
-    R.querySelectorAll('.field>label,.two>.field>label,label.fl').forEach(e=>vis(e)&&out.push(sig(e,'field label',false)));
+    // (The Brew page's setup tiles and the add-coffee form's photo and save bars are their own kinds.)
+    R.querySelectorAll('.field>label,.two>.field>label,label.fl').forEach(e=>vis(e)&&!e.closest('.ftile')&&out.push(sig(e,'field label',false)));
     return out},root);
   for(const [k,sg,t] of r){(looks[k]=looks[k]||{});(looks[k][sg]=looks[k][sg]||[]).push(name+':'+t)}}
 for(const k of Object.keys(looks).sort()){const v=Object.entries(looks[k]).sort((a,b)=>b[1].length-a[1].length);

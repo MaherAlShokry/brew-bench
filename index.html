@@ -4631,12 +4631,31 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .freg.has-flag>label{left:78px!important;top:24px!important}
 #dial .freg.has-flag .ft-val{left:78px;top:44px}
 #dial .freg .ft-val{top:42px}
+
+#dial .ds-pic{height:84px!important}
+#dial .ds-ic svg{width:58px!important;height:58px!important;fill:initial;stroke:none}
+#dial .ds-card[aria-expanded="true"] .ds-ic{color:var(--pop-ink)}
+
+#dial .dstrip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#dial .ds-card{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:10px 12px 10px 10px!important;border-radius:24px}
+#dial .ds-card .ds-pic{grid-row:1/3;width:70px;height:70px!important;margin:0!important;border-radius:18px}
+#dial .ds-card small{align-self:end;font-size:.74rem}
+#dial .ds-card b{align-self:start;font-size:1rem}
+#dial .ds-ic svg{width:50px!important;height:50px!important}
+#dial .ds-card{display:flex!important;flex-direction:column;align-items:stretch;gap:2px;padding:10px 10px 12px!important}
+#dial .ds-card .ds-pic{width:auto;height:76px!important;margin:0 0 8px!important}
+#dial .ds-card small{padding:0 4px}
+#dial .ds-card b{padding:0 4px;font-size:1.02rem}
+#dial .ds-card small,#dial .ds-card b{align-self:stretch!important;text-align:left}
+#dial .ds-card .ds-ic svg{width:60px!important;height:60px!important}
+
+.bfacts>.bf{min-width:0}.bfacts>.bf>*{min-width:0!important;max-width:100%!important}.bfacts>.bf b.nw{max-width:100%}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="bed03b7de10c"</script>
+<script>const BUILD_ID="b7a9494e0073"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -4849,10 +4868,11 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   </div>
   <div class="dmain">
   <div class="lastbrew" id="lastbrew" hidden></div>
-  <div class="dsec"><h3>Your setup</h3><span>Tap one to change it</span></div>
+  <div class="dsec"><h3>Your setup</h3></div>
   <div class="dstrip" id="dstrip">
     <button type="button" class="ds-card" data-dsopen="coffee" aria-expanded="false"><span class="ds-pic" id="dsp-coffee"></span><small id="dsk-coffee">Coffee</small><b id="dsv-coffee"></b></button>
     <button type="button" class="ds-card" data-dsopen="gear" aria-expanded="false"><span class="ds-pic" id="dsp-gear"></span><small id="dsk-gear">Brewer</small><b id="dsv-gear"></b></button>
+    <button type="button" class="ds-card" data-dsopen="gear" data-dsk="grinder" aria-expanded="false"><span class="ds-pic" id="dsp-grinder"></span><small id="dsk-grinder">Grinder</small><b id="dsv-grinder"></b></button>
     <button type="button" class="ds-card" data-dsopen="recipe" aria-expanded="false"><span class="ds-pic" id="dsp-recipe"></span><small id="dsk-recipe">Recipe</small><b id="dsv-recipe"></b></button>
   </div>
   <div class="dsetup">
@@ -4875,7 +4895,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
       </div>
 </div></details>
   </div>
-  <div class="dsec"><h3>Tune it</h3><span id="dk-note"></span></div>
+  <div class="dsec"><h3>Tune it</h3></div>
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
@@ -4895,7 +4915,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
         <div class="actions"><button class="btn ghost" id="calreset">Reset to defaults</button></div>
 </div></div></div></details>
   </div>
-  <div class="dsec"><h3>In the cup</h3><span>An estimate</span></div>
+  <div class="dsec"><h3>In the cup</h3></div>
   <div class="dincup">
     <div class="bars" id="o-bars"></div>
     <div class="notes"><div id="o-cup"><h3 class="o-k">Likely in the cup</h3><div class="chips" id="o-chips"></div></div><div id="o-tips"></div></div>
@@ -8585,10 +8605,11 @@ function dialSteps(){const r=dialRec(),sb=S.bean,B=BREWERS[S.brewer],gb=sb&&sb.i
   const pours=r?(planSteps(r,S.dose,dialWater(),S.goal).steps||[]).filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length:0;
   // (Both icon sets are defined further on in the script; the first render can come before them.)
   const tz=f=>{try{return f()}catch(e){return ''}};
-  const card={coffee:[gb?beanPic(gb,'xs'):'<span class="ds-ic">'+tz(()=>beanSVG)+'</span>',sb?'Coffee · day '+S.age:'Coffee',sb?sb.name:cap(S.roast)+' · '+shortName(PROCESSES[S.process].name)],
-    gear:['<span class="ds-ic">'+tz(()=>bIcon(B.type))+'</span>','Brewer · '+gname(S.grinder),B.name],
-    recipe:['<span class="ds-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h10l3 3v13H6z M9 10h7 M9 14h7 M9 18h4"/></svg></span>',r?'Recipe'+(pours?' · '+pours+(pours===1?' pour':' pours'):''):'Recipe',r?rTitle(r):'Brew freely']};
-  for(const k of DS_SETUP){const [pic,kk,vv]=card[k];if(setHTML($('dsp-'+k),pic)&&gb&&k==='coffee'&&typeof hydrateImgs==='function')hydrateImgs($('dsp-'+k));
+  const card={coffee:[gb?beanPic(gb,'xs'):'<span class="ds-ic">'+DS_ART.bean+'</span>',sb?'Coffee · day '+S.age:'Coffee',sb?sb.name:cap(S.roast)+' · '+shortName(PROCESSES[S.process].name)],
+    gear:['<span class="ds-ic">'+(DS_ART[B.type]||DS_ART['Cone dripper'])+'</span>','Brewer',B.name],
+    grinder:['<span class="ds-ic">'+DS_ART.grinder+'</span>','Grinder · '+dial(S.grinder,S.setting),gname(S.grinder)],
+    recipe:['<span class="ds-ic">'+DS_ART.recipe+'</span>',r?'Recipe'+(pours?' · '+pours+(pours===1?' pour':' pours'):''):'Recipe',r?rTitle(r):'Brew freely']};
+  for(const k of [...DS_SETUP,'grinder']){const [pic,kk,vv]=card[k];if(setHTML($('dsp-'+k),pic)&&gb&&k==='coffee'&&typeof hydrateImgs==='function')hydrateImgs($('dsp-'+k));
     if($('dsk-'+k).textContent!==kk)$('dsk-'+k).textContent=kk;if($('dsv-'+k).textContent!==vv)$('dsv-'+k).textContent=vv}
   document.body.classList.toggle('dial-ready',!!r)}
 function syncStrip(){document.querySelectorAll('#dstrip [data-dsopen]').forEach(b=>{const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');b.setAttribute('aria-expanded',String(!!(d&&d.open)))})}
@@ -8626,6 +8647,22 @@ const RG_ART={
   south:'<path d="M0 80l26-46 16 20 22-38 24 40 14-16 18 26v14z" fill="currentColor" opacity=".55"/><path d="M64 16l-8 14 6-3 4 4 4-5 5 3z" fill="var(--tile)"/><path d="M26 34l-6 10 5-2 3 3 4-4z" fill="var(--tile)" opacity=".8"/><path d="M0 80V68c40-6 80-2 120-6v18z" fill="currentColor"/>',
   asia:'<path d="M0 80V58c20-2 34-10 52-10s30 6 68 4v28z" fill="currentColor" opacity=".35"/><path d="M0 80V66h40v-4h34v-4h46v22z" fill="currentColor" opacity=".6"/><g transform="translate(-18 4)"><path d="M92 58c-2-14 0-28 4-36" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M96 22c-8-6-20-4-24 2 8-1 16 0 24-2zM96 22c6-8 18-8 22-2-8 0-15 0-22 2zM96 22c-2-9 4-16 10-16-2 6-5 11-10 16zM96 22c-10 2-14 10-12 16 4-6 7-11 12-16z" fill="currentColor"/></g><path d="M0 80V72h120v8z" fill="currentColor"/>',
   none:'<path d="M20 70c20-10 44-30 70-56" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="currentColor"><circle cx="52" cy="46" r="7"/><circle cx="62" cy="40" r="7" opacity=".7"/><circle cx="74" cy="30" r="6"/></g><path d="M40 56c-4-10 2-18 12-18-2 9-6 14-12 18zM84 24c2-10 10-14 18-10-6 6-11 9-18 10z" fill="currentColor" opacity=".55"/>'};
+// The setup cards' pictures: each kind of brewer drawn in two tones (a soft fill of the accent under a firm line),
+// the recipe as a card with its pour curve, a coffee bean when there's no bag.
+const DS_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
+  mug='<path d="M20 44h24v4a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" '+f+'/><path d="M20 44h24v4a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z M44 46h2.5a3.5 3.5 0 0 1 0 7H44" '+L+'/>';
+  const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>';
+  return{'Cone dripper':w('<path d="M12 12h40L38 34H26z" '+f+'/><path d="M12 12h40L38 34H26z M18 18h28 M24 24h16 M29 34v5h6v-5" '+L+'/>'+mug),
+  'Flat-bottom dripper':w('<path d="M12 12h40l-7 22H19z" '+f+'/><path d="M12 12h40l-7 22H19z M15 19h34 M17 26h30 M28 34v5h8v-5" '+L+'/>'+mug),
+  'Valve and hybrid':w('<path d="M12 10h40L38 30H26z" '+f+'/><path d="M12 10h40L38 30H26z M18 16h28 M25 30h14v7H25z M39 33h5" '+L+'/>'+mug),
+  'Immersion and pressure':w('<path d="M22 14h20v32H22z" '+f+'/><path d="M20 10h24 M32 4v6 M22 14h20v32H22z M22 24h20 M16 50h32 M24 46l-2 4 M40 46l2 4" '+L+'/>'),
+  'Espresso and stovetop':w('<path d="M20 30h24l-4 24H24z" '+f+'/><path d="M22 10h20l-2 18H24z M20 30h24l-4 24H24z M18 29h28 M42 14l8 4v8l-8 2 M30 6h4" '+L+'/>'),
+  'Boiled':w('<path d="M16 26c0-6 4-10 10-10h4c6 0 10 4 10 10v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" '+f+'/><path d="M16 26c0-6 4-10 10-10h4c6 0 10 4 10 10v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z M12 16h8 M40 30l14-6" '+L+'/>'),
+  'Cold':w('<path d="M18 14h28v38a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" '+f+'/><path d="M16 10h32 M18 14h28v38a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z M24 26l6 6M34 22l6 6M26 40l6 6" '+L+'/>'),
+  'Machine':w('<path d="M14 10h36v12H14z" '+f+'/><path d="M14 10h36v12H14z M14 22v32h36V22 M22 30h20l-4 18H26z M20 16h6" '+L+'/>'),
+  recipe:w('<path d="M14 8h28l8 8v40H14z" '+f+'/><path d="M14 8h28l8 8v40H14z M42 8v8h8 M20 46l7-8 6 4 11-14" '+L+'/><circle cx="20" cy="46" r="2.4" fill="currentColor"/><circle cx="44" cy="28" r="2.4" fill="currentColor"/><path d="M20 20h14" '+L+'/>'),
+  grinder:w('<path d="M20 22h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" '+f+'/><path d="M20 22h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z M18 22h28 M20 30h24 M32 22v-8 M32 14h16 M48 14v-4 M44 10h8 M27 40h10 M27 46h10" '+L+'/><circle cx="32" cy="14" r="2.6" fill="currentColor"/>'),
+  bean:w('<ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" '+f+'/><ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" '+L+'/><path d="M38 14c-8 7-2 15-8 22-4 5-1 10-4 14" '+L+'/>')}})();
 function regionTile(){const k=S.region,o=k?oInfo(k):null,reg=o&&RG_ART[o.reg]?o.reg:'none',v=$('rg-val'),a=$('rg-art');if(!v||!a)return;
   const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):'',fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
   if(fl&&fl._h!==fh){fl.innerHTML=fh;fl._h=fh;v.closest('.freg').classList.toggle('has-flag',!!fh)}
@@ -8640,8 +8677,7 @@ function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brew
     box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;
     const [m,p]=box.querySelectorAll('[data-kstep]');m.dataset.inp=p.dataset.inp=id;m.setAttribute('aria-label',n+': '+lo);p.setAttribute('aria-label',n+': '+hi);m.disabled=+inp.value<=+inp.min;p.disabled=+inp.value>=+inp.max});
   // The same four, around the cup.
-  const o=ks.map(x=>x[4]);$('dc-g').textContent=o[0];$('dc-gl').textContent=shortName(G.name);$('dc-t').textContent=o[1];$('dc-r').textContent=o[2];$('dc-b').textContent=o[3];$('dc-bl').textContent=ks[3][2].toLowerCase();
-  const tn=$('dk-note');if(tn){const t=isTuned()?'Tuned for this coffee':'Set by you';if(tn.textContent!==t)tn.textContent=t}}
+  const o=ks.map(x=>x[4]);$('dc-g').textContent=o[0];$('dc-gl').textContent=shortName(G.name);$('dc-t').textContent=o[1];$('dc-r').textContent=o[2];$('dc-b').textContent=o[3];$('dc-bl').textContent=ks[3][2].toLowerCase()}
 let PLAN=null;
 // Which sweet-spot option works for you: when you apply one and then log the brew (within half a day), its rating
 // counts for that kind of change. The one with the better average comes first next time, once both have been tried.
@@ -13252,13 +13288,13 @@ requestAnimationFrame(()=>{NAV_READY=true});
 // the + floats (it covered Add). An intersection watch on the bottom band of the screen, so scrolling reads nothing.
 var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;const hits=new Set();
   const mk=()=>{h=innerHeight;if(io)io.disconnect();io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?hits.add(e.target):hits.delete(e.target);
-    for(const x of [...hits])if(!x.isConnected)hits.delete(x);const on=hits.size>0;document.querySelectorAll('main section>.fab').forEach(f=>{if(f.classList.contains('shy')!==on)f.classList.toggle('shy',on)})},
+    for(const x of [...hits])if(!x.isConnected)hits.delete(x);const on=hits.size>0;document.querySelectorAll('main section.on>.fab').forEach(f=>{if(f.classList.contains('shy')!==on)f.classList.toggle('shy',on)})},
     {rootMargin:'-'+Math.max(0,h-220)+'px 0px 0px 0px'})};
   const all=new Set();addEventListener('resize',()=>{if(Math.abs(innerHeight-h)<60||!io)return;mk();for(const x of [...all])x.isConnected?io.observe(x):all.delete(x)},{passive:true});
   return el=>{if(!io)mk();for(const x of [...all])if(!x.isConnected){all.delete(x);io.unobserve(x)}all.add(el);io.observe(el)}})();
 // On the Brew page the + steps aside wherever there are controls near the bottom of the screen (the setup, the knobs,
 // the recipe and its dock), so it never sits on a tile or a button; it shows over the cup at the top.
-for(const sel of ['#lastbrew','#dstrip','#dial .dsetup','#dknobs','#dial .dtune','#dial .dincup','#d-recipe'])document.querySelectorAll(sel).forEach(el=>FAB_SHY(el));
+for(const sel of ['#dial .dsetup','#dknobs','#dial .dtune','#dial .dincup','#d-recipe'])document.querySelectorAll(sel).forEach(el=>FAB_SHY(el));
 // Pages with a + are marked once here (and again by showTab), so the first page has its room too.
 [...SECS].forEach(s=>{if(s.querySelector(':scope>.fab'))s.classList.add('fabbed')});
 {const s=curSec();$('toast').classList.toggle('lift',!!(s&&s.classList.contains('fabbed')))}
