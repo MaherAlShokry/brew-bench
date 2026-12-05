@@ -5207,6 +5207,17 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   .bottomnav button[aria-current="true"]>svg{box-sizing:border-box;width:calc(var(--bn) - 8px)!important;height:calc(var(--bn) - 8px)!important;padding:calc((var(--bn) - 32px) / 2);border-radius:50%;background:var(--accent);color:#1E140D;stroke-width:2.1!important}
   .bottomnav button[aria-current="true"]>span{max-width:110px;opacity:1;transition:opacity .25s ease .05s}
 }
+/* The tabs sit on a frosted-glass tray: the page shows through it softly blurred, with a fine light edge. */
+@media (max-width:759px){
+  :root .bottomnav{padding:6px!important;gap:4px!important;left:10px!important;right:10px!important;border-radius:999px!important;pointer-events:auto;
+    background:color-mix(in srgb,var(--surface) 58%,transparent)!important;
+    border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
+    box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important}
+  .bottomnav button{--bn:clamp(38px,12vw,50px);box-shadow:0 4px 12px -8px rgba(0,0,0,.35)!important}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}}
+  :root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
