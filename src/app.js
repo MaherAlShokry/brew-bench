@@ -1817,6 +1817,8 @@ function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_
 // A sheet header's pill or back button that doesn't fit beside its round buttons moves under them (see .hd-below).
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
 function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
+  // A coffee's page: its picture runs up under the header, by the header's height.
+  if(h.classList.contains('bd-full')){$('vd-in').style.setProperty('--hd-h',h.offsetHeight+'px');bdSolid()}
   if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below');
   // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
   // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
@@ -1825,6 +1827,11 @@ function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.q
   if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
     h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
+// Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
+// under it (read on scroll: one comparison, the class changes only at the crossing).
+function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(!h)return;const hero=document.querySelector('#vd-in .bd-hero.full');
+  const solid=!hero||$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110;if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
+$('vd').addEventListener('scroll',bdSolid,{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;

@@ -3843,6 +3843,28 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:#FFF8EE;pointer-events:none}
 /* With the photo, the name and roastery are on it, not again above it (the title stays for screen readers). */
 .vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* A coffee's page opens on its picture: full width, running up under the header (its height, --hd-h), the page
+   fading up into its foot. Over it the header is clear and its buttons and pill are frosted glass; the name sits on a
+   frosted card. Once the picture has scrolled under it, the header turns solid again (.solid, app.js bdSolid). */
+.vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
+.vd-head.bd-full{transition:background-color .25s}
+.vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:#FFF8EE;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)}
+.vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:#FFF8EE;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
+.bd-hero.full{margin:calc(-1 * var(--hd-h,76px)) -20px 18px;position:relative}
+.bd-hero.full .bpic.hero{aspect-ratio:auto;height:min(64vh,520px);border-radius:0;box-shadow:none}
+.bd-hero.full::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 55%,var(--surface))}
+.bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:22px;background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,248,238,.12)}
+.bd-hero.full .bd-cap{display:flex;align-items:center;gap:12px;pointer-events:auto}.bd-capt{flex:1;min-width:0}
+.bd-cap .bd-caprate{position:static;flex:none;flex-direction:column;gap:0;padding:8px 12px;border-radius:16px;background:rgba(255,248,238,.14);box-shadow:inset 0 0 0 1px rgba(255,248,238,.16);font-size:1.15rem;line-height:1.1}
+.bd-cap .bd-caprate svg{width:18px;height:18px}.bd-cap .bd-caprate small{margin:2px 0 0;padding:0;border:0;font-size:.7rem;opacity:.85}
+.bd-hero.full .bpic.hero.bagged .bph>svg.bbag{height:52%;bottom:30%}
+.bd-hero.full .bpic.hero>img{animation:bdzoom 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes bdzoom{from{transform:scale(1.08)}to{transform:none}}
+/* Android draws no blur (see html.droid): the glass is a denser tint there so the name still reads on any photo. */
+html.droid .bd-hero.full .bd-cap{background:rgba(32,21,14,.8)}
+html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.droid .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.62)}
+@media (prefers-reduced-motion:reduce){.bd-hero.full .bpic.hero>img{animation:none}}
 .bd-caprl{position:relative;pointer-events:auto;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:rgba(255,248,238,.5);text-underline-offset:3px;cursor:pointer}
 .bd-caprl::before{content:"";position:absolute;inset:-12px -6px}
 .bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
