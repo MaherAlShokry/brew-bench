@@ -1025,12 +1025,19 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   // A few of its coffees as small overlapping plates (their photos when you have them), and how many more.
   const pics=(r,k)=>{const l=[...r.list].sort((a,b)=>(!!b.img)-(!!a.img)||beanDay(b).localeCompare(beanDay(a))),sh=l.slice(0,k),more=l.length-sh.length;
     return sh.length?'<span class="rvc-pics" aria-hidden="true">'+sh.map(b=>'<span class="rvc-pic" style="--rc:'+regCol(b.origin)+'">'+beanPic(b,'card')+'</span>').join('')+(more>0?'<em>+'+more+'</em>':'')+'</span>':''};
-  const favCard=r=>'<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+  // The leading roastery, filled: its home country's scene behind (the season's with Seasons on), its mark on the plate,
+  // the chip, name and where it's based, its average in a laurel on the right, and at the foot a stack of its coffees
+  // with the best of them named, and the arrow.
+  const favCard=r=>{const h=roHome(r.name),hO=h&&typeof oInfo==='function'&&oInfo(ccName(h).toLowerCase())?ccName(h).toLowerCase():'',
+      top=[...r.list].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)))[0];
+    return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+      '<span class="rv-bg" aria-hidden="true">'+(hO?bpScene(hO,'rv-scene'):'')+'</span>'+
       '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
       '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
-      '<b class="bnc-n">'+esc(r.name)+'</b><small class="bnc-m">'+(roHome(r.name)?'<span class="rvc-fl">'+flags(r,1)+'</span><span aria-hidden="true">·</span>':'')+cnt2(r)+'</small>'+
-      '<span class="bnc-f">'+pics(r,4)+'<span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
-      '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>';
+      '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
+        (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
+      '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
+      '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>'};
   const star=(n,on)=>'<button type="button" class="rv-star" data-rvfav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Your favourite roastery: '+esc(n)+'. Tap to clear':'Make '+esc(n)+' your favourite roastery')+'">'+RO_STAR+'</button>';
   const card=(r,i)=>'<div class="rv-cw"><button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
       '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
@@ -1043,7 +1050,7 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
     (()=>{const o=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),av=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
       return '<div class="ro-tix rv-tix" role="group" aria-label="Your roasteries">'+tk(all.length,all.length===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'})()+
     '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
-  hydrateImgs(p)}
+  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck()}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
 // With the Seasons look, the season it shows (one you picked included).
 const seasonTag=()=>{const k=UI.vibe==='seasons'?liveVibe():yearSeason();return {winter:'❄️ Winter',spring:'🌱 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn'}[k]+' · '};

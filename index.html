@@ -6048,12 +6048,37 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .rv-card .bcc-top{height:auto!important;padding:48px 0 14px;place-items:end center!important}
 #beans .rv-card .bcc-top .ro-plate{width:78px!important;height:78px!important}
 #beans .rv-card .bcc-top .ro-plate b{font-size:1.75rem}
+
+#beans .rv-fav{isolation:isolate}
+#beans .rv-fav>:not(.rv-bg):not(.sfx){position:relative;z-index:1}
+#beans .rv-fav>.bnc-pl{position:absolute;z-index:2}
+#beans .rv-bg{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+#beans .rv-bg .rv-scene{position:absolute;right:0;bottom:0;width:62%;height:62%;color:#FFF8EE;opacity:.16;--tile:color-mix(in srgb,var(--rc) 55%,#24150D)}
+#beans .rv-bg .rv-scene svg{width:100%;height:100%}
+#beans .rv-fav.ssn-deck .rv-bg{display:none}
+#beans .rv-fav.ssn-deck>.sfx{z-index:0;border-radius:30px}
+#beans .rv-fav.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:64%!important;height:58%!important;top:auto!important;bottom:0!important;right:0!important;left:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #beans .rv-fav{background:color-mix(in srgb,var(--cherry) 58%,#0B0F14)!important}
+#beans .rv-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin-top:10px}
+#beans .rv-nm{display:flex;flex-direction:column;min-width:0}
+#beans .rv-nm .bnc-n{margin-top:0!important}
+#beans .rv-lr{position:relative;display:grid;place-items:center;width:92px;height:72px;flex:none;color:#E2B866}
+#beans .rv-lr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
+#beans .rv-lr b{position:relative;margin-top:-6px;font:800 1.45rem/1 var(--display);color:#FFF8EE}
+#beans .rv-best{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:10px}
+#beans .rv-best small{font:700 .66rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+#beans .rv-best b{font:800 .92rem/1.2 var(--display);overflow-wrap:anywhere}
+#beans .rv-fav .rvc-pics{margin-right:12px!important}
+#beans .rv-fav .bnc-f{align-items:center}
+#beans .rv-fav>.bnc-pl{position:absolute!important;top:-50px!important;left:50%!important;transform:translateX(-50%)!important}
+#beans .rv-nm .rv-home{margin-top:6px!important;opacity:1!important;font-weight:700!important}
+#beans .rv-nm .bnc-m+.bnc-m{margin-top:3px!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0cb69a7ef797"</script>
+<script>const BUILD_ID="227cf7c09a20"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15956,12 +15981,19 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   // A few of its coffees as small overlapping plates (their photos when you have them), and how many more.
   const pics=(r,k)=>{const l=[...r.list].sort((a,b)=>(!!b.img)-(!!a.img)||beanDay(b).localeCompare(beanDay(a))),sh=l.slice(0,k),more=l.length-sh.length;
     return sh.length?'<span class="rvc-pics" aria-hidden="true">'+sh.map(b=>'<span class="rvc-pic" style="--rc:'+regCol(b.origin)+'">'+beanPic(b,'card')+'</span>').join('')+(more>0?'<em>+'+more+'</em>':'')+'</span>':''};
-  const favCard=r=>'<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+  // The leading roastery, filled: its home country's scene behind (the season's with Seasons on), its mark on the plate,
+  // the chip, name and where it's based, its average in a laurel on the right, and at the foot a stack of its coffees
+  // with the best of them named, and the arrow.
+  const favCard=r=>{const h=roHome(r.name),hO=h&&typeof oInfo==='function'&&oInfo(ccName(h).toLowerCase())?ccName(h).toLowerCase():'',
+      top=[...r.list].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)))[0];
+    return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+      '<span class="rv-bg" aria-hidden="true">'+(hO?bpScene(hO,'rv-scene'):'')+'</span>'+
       '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
       '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
-      '<b class="bnc-n">'+esc(r.name)+'</b><small class="bnc-m">'+(roHome(r.name)?'<span class="rvc-fl">'+flags(r,1)+'</span><span aria-hidden="true">·</span>':'')+cnt2(r)+'</small>'+
-      '<span class="bnc-f">'+pics(r,4)+'<span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
-      '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>';
+      '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
+        (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
+      '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
+      '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>'};
   const star=(n,on)=>'<button type="button" class="rv-star" data-rvfav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Your favourite roastery: '+esc(n)+'. Tap to clear':'Make '+esc(n)+' your favourite roastery')+'">'+RO_STAR+'</button>';
   const card=(r,i)=>'<div class="rv-cw"><button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
       '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
@@ -15974,7 +16006,7 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
     (()=>{const o=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),av=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
       return '<div class="ro-tix rv-tix" role="group" aria-label="Your roasteries">'+tk(all.length,all.length===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'})()+
     '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
-  hydrateImgs(p)}
+  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck()}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
 // With the Seasons look, the season it shows (one you picked included).
 const seasonTag=()=>{const k=UI.vibe==='seasons'?liveVibe():yearSeason();return {winter:'❄️ Winter',spring:'🌱 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn'}[k]+' · '};
@@ -17021,7 +17053,7 @@ function seasonPages(only){const k=ssnKey();
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
-var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.crown,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.crown,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});

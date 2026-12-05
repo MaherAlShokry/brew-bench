@@ -6310,6 +6310,32 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .rv-card .bcc-top{height:auto!important;padding:48px 0 14px;place-items:end center!important}
 #beans .rv-card .bcc-top .ro-plate{width:78px!important;height:78px!important}
 #beans .rv-card .bcc-top .ro-plate b{font-size:1.75rem}
+/* The leading roastery card, filled: a scene behind (its country's, or the season's), the average in a laurel on the
+   right, the best coffee named at the foot. */
+#beans .rv-fav{isolation:isolate}
+#beans .rv-fav>:not(.rv-bg):not(.sfx){position:relative;z-index:1}
+#beans .rv-fav>.bnc-pl{position:absolute;z-index:2}
+#beans .rv-bg{position:absolute;inset:0;z-index:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+#beans .rv-bg .rv-scene{position:absolute;right:0;bottom:0;width:62%;height:62%;color:#FFF8EE;opacity:.16;--tile:color-mix(in srgb,var(--rc) 55%,#24150D)}
+#beans .rv-bg .rv-scene svg{width:100%;height:100%}
+#beans .rv-fav.ssn-deck .rv-bg{display:none}
+#beans .rv-fav.ssn-deck>.sfx{z-index:0;border-radius:30px}
+#beans .rv-fav.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:64%!important;height:58%!important;top:auto!important;bottom:0!important;right:0!important;left:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #beans .rv-fav{background:color-mix(in srgb,var(--cherry) 58%,#0B0F14)!important}
+#beans .rv-mid{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;margin-top:10px}
+#beans .rv-nm{display:flex;flex-direction:column;min-width:0}
+#beans .rv-nm .bnc-n{margin-top:0!important}
+#beans .rv-lr{position:relative;display:grid;place-items:center;width:92px;height:72px;flex:none;color:#E2B866}
+#beans .rv-lr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
+#beans .rv-lr b{position:relative;margin-top:-6px;font:800 1.45rem/1 var(--display);color:#FFF8EE}
+#beans .rv-best{display:flex;flex-direction:column;gap:2px;min-width:0;margin-right:10px}
+#beans .rv-best small{font:700 .66rem/1 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+#beans .rv-best b{font:800 .92rem/1.2 var(--display);overflow-wrap:anywhere}
+#beans .rv-fav .rvc-pics{margin-right:12px!important}
+#beans .rv-fav .bnc-f{align-items:center}
+#beans .rv-fav>.bnc-pl{position:absolute!important;top:-50px!important;left:50%!important;transform:translateX(-50%)!important}
+#beans .rv-nm .rv-home{margin-top:6px!important;opacity:1!important;font-weight:700!important}
+#beans .rv-nm .bnc-m+.bnc-m{margin-top:3px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
