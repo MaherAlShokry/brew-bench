@@ -4631,6 +4631,47 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .og-head>.pill{position:relative}
 #vd .og-facts{margin-bottom:6px}
 #vd .og-list~.actions .btn{width:100%;min-height:52px;border-radius:999px!important;background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important;font:800 1rem/1 var(--display)}
+/* =====================================================================================================
+   SETTINGS. You at the top as a bold card; your tools (gear, brew log, guide) as tiles in their own colours; the
+   Android app as an accent card; every row's icon a filled tile in its own colour, so each group reads at a glance.
+   ===================================================================================================== */
+#settings .st-me{background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important;box-shadow:none!important;border-radius:30px!important;padding:18px!important;gap:14px}
+#settings .st-me .mt b{font:800 1.35rem/1.15 var(--display)!important;color:var(--pop-ink)!important}
+#settings .st-me .mt small{color:color-mix(in srgb,var(--pop-ink) 70%,var(--pop))!important}
+#settings .st-me .setchev{background:color-mix(in srgb,var(--pop-ink) 14%,var(--pop));border-radius:50%;width:36px;height:36px;display:grid;place-items:center;color:var(--pop-ink)}
+#settings .st-me .setchev svg{stroke:var(--pop-ink)!important}
+#settings .bfacts.qtools{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#settings .bfacts.qtools>.bf{grid-column:auto!important;min-height:116px;border-radius:24px!important;color:#fff!important;justify-content:space-between;
+  background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--tc) 60%,#fff),transparent 60%),linear-gradient(155deg,var(--tc),color-mix(in srgb,var(--tc) 50%,#120B07))!important}
+#settings .bfacts.qtools .bf-i{width:38px!important;height:38px!important;border-radius:13px!important;background:rgba(255,255,255,.22)!important;display:grid!important;place-items:center}
+#settings .bfacts.qtools .bf-i svg{stroke:#fff!important;color:#fff!important;width:20px!important;height:20px!important}
+#settings .bfacts.qtools b{color:#fff!important;font:800 1.05rem/1.15 var(--display)!important}
+#settings .bfacts.qtools small{color:rgba(255,255,255,.85)!important}
+#settings .bfacts.qtools .bf-go{display:none}
+#settings .st-one{background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important}
+#settings .setgroup{border-radius:28px!important;padding:6px 14px!important}
+#settings .setrow .sl>.ic{width:36px!important;height:36px!important;border-radius:12px!important;background:var(--tc)!important;box-shadow:none!important}
+#settings .setrow .sl>.ic svg{stroke:#fff!important;color:#fff!important;width:19px!important;height:19px!important}
+#settings .setrow .mt b{font:700 1rem/1.25 var(--display)}
+#settings .bfacts.qtools>.bf{background-color:var(--tc)!important}
+:is(#explore,#settings) .hubgrid>.hubcard{background-color:var(--hc)!important}
+/* =====================================================================================================
+   ADDING A COFFEE. The bag's photo as a big rounded card (a drawn bean on the accent until there is one) with the
+   two ways to add it as frosted pills across its foot; the fields filled and rounded; Add as a bold bar.
+   ===================================================================================================== */
+#vd .beform .be-photo{border-radius:30px!important;border:0!important;box-shadow:none!important;min-height:230px;
+  background:radial-gradient(120% 90% at 85% 0%,color-mix(in srgb,var(--accent) 45%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--accent) 30%,var(--surface)),color-mix(in srgb,var(--accent) 10%,var(--surface)))!important}
+#vd .beform .be-photo .bph{color:var(--accent-ink)}
+#vd .beform .be-photo .bph svg{width:64px;height:64px;opacity:.85}
+#vd .beform .be-photo .bph small{font:800 1rem/1.2 var(--display);color:var(--accent-ink);margin-top:8px}
+#vd .beform>.actions.two-up{position:relative;z-index:2;margin:-62px 12px 22px!important;display:flex;gap:8px}
+#vd .beform>.actions.two-up .btn{flex:1;min-height:46px;border-radius:999px!important;border:0!important;box-shadow:none!important;background:rgba(24,15,10,.55)!important;color:#FBF3E8!important;font:800 .9rem/1 var(--display)}
+@supports (backdrop-filter:blur(1px)){html:not(.droid) #vd .beform>.actions.two-up .btn{background:rgba(24,15,10,.4)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}}
+#vd .beform>.actions:last-child{display:flex;gap:8px;padding:8px;border-radius:999px;background:var(--pop);margin-top:18px!important}
+#vd .beform>.actions:last-child .btn{min-height:52px;border-radius:999px!important;border:0!important;box-shadow:none!important;font:800 1rem/1 var(--display)}
+#vd .beform>.actions:last-child #be-save{flex:1;background:var(--pop-ink)!important;color:var(--pop)!important}
+#vd .beform>.actions:last-child #be-cancel{flex:none;padding:0 20px;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important;color:var(--pop-ink)!important}
+#vd .beform .beanrate{padding:10px 14px;border-radius:22px;background:var(--surface)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
