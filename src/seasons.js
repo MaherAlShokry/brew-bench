@@ -4,7 +4,7 @@
 // leaves in autumn. Drawn once (an SVG) and moved with transforms only, so the phone's compositor animates them without
 // laying out or repainting the page; they stop while their card is off screen and with reduce motion.
 // (var, not const: applyUI runs before this file at startup.)
-var SSN_ICON={winter:'❄️',spring:'🌸',summer:'☀️',autumn:'🍂'};
+var SSN_ICON={winter:'❄️',spring:'🌱',summer:'☀️',autumn:'🍂'};
 var SSN_NAME={winter:'Winter',spring:'Spring',summer:'Summer',autumn:'Autumn'};
 // Scenes, in the card's own colour (currentColor), drawn into the right-hand side.
 var SSN_SCENE={
@@ -13,9 +13,9 @@ var SSN_SCENE={
     '<circle cx="120" cy="20" r="1.4"/><circle cx="96" cy="34" r="1"/><circle cx="146" cy="44" r="1.2"/>',
   spring:'<path d="M204 6c-30 6-58 22-84 50-10 11-18 22-24 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
     '<path d="M150 30c-8-10-6-22 4-26 4 10 2 20-4 26zM124 52c-12-4-16-14-10-22 8 6 12 14 10 22z" opacity=".7"/>'+
-    '<g><circle cx="168" cy="16" r="5"/><circle cx="176" cy="22" r="5"/><circle cx="172" cy="31" r="5"/><circle cx="162" cy="30" r="5"/><circle cx="160" cy="20" r="5"/></g>'+
-    '<g opacity=".8"><circle cx="134" cy="44" r="4"/><circle cx="141" cy="49" r="4"/><circle cx="138" cy="57" r="4"/><circle cx="130" cy="56" r="4"/><circle cx="128" cy="48" r="4"/></g>'+
-    '<g opacity=".6"><circle cx="106" cy="76" r="3.2"/><circle cx="112" cy="80" r="3.2"/><circle cx="110" cy="86" r="3.2"/><circle cx="103" cy="86" r="3.2"/><circle cx="101" cy="80" r="3.2"/></g>',
+    '<path d="M172 14c10-8 22-8 26-2-8 8-18 8-26 2zM166 24c-4-12 0-22 8-24 4 10 0 18-8 24z"/>'+
+    '<path d="M138 46c10-6 20-4 22 2-8 6-16 4-22-2zM132 54c-6-10-4-20 4-22 4 9 2 16-4 22z" opacity=".8"/>'+
+    '<path d="M108 80c8-4 16-2 17 3-7 4-13 2-17-3zM104 86c-5-8-3-15 3-17 3 7 2 12-3 17z" opacity=".6"/>',
   summer:'<circle cx="164" cy="34" r="16"/><path d="M164 6v8M164 54v8M136 34h8M184 34h8M144 14l6 6M178 48l6 6M184 14l-6 6M150 48l-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+
     '<path d="M0 104c12-8 24-8 36 0s24 8 36 0 24-8 36 0 24 8 36 0 24-8 36 0 18 6 20 4v16H0z" opacity=".5"/><path d="M0 114c12-6 24-6 36 0s24 6 36 0 24-6 36 0 24 6 36 0 24-6 36 0 18 4 20 3v7H0z"/>',
   autumn:'<path d="M0 120v-18c34-14 70-16 106-8s62 6 94-4v30z" opacity=".5"/>'+
@@ -35,8 +35,8 @@ function ssnTile(k,col,near){const sz=near?1:.7,o=near?.9:.55,pts=near?SSN_PTS:S
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="140" height="200" viewBox="0 0 140 200"><g fill="'+col+'" opacity="'+o+'">'+pts.map(one).join('')+'</g></svg>';
   return 'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'}
 // Their colour: light on the Beans header (a deep card), the season's own on the Brew page.
-function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
-  const c=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return {winter:c,spring:'#E58FAE',summer:'#E8A93A',autumn:c}[k]}
+function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#CDE9B5',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+  const c=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return {winter:c,spring:'#6FB46A',summer:'#E8A93A',autumn:c}[k]}
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 function seasonFX(card,still){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
@@ -74,7 +74,7 @@ var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier c
 function seasonTipHTML(){if(!SSN_TIP)return '';const k=ssnKey();return k?'<p class="wl-ssn wl-ssn-'+k+'"><span class="ssn-h"><i aria-hidden="true">'+SSN_ICON[k]+'</i>'+SSN_NAME[k]+'</span><span class="ssn-p">'+esc(SSN_TIP[k])+'</span></p>':''}
 // The season's own collection in Recipes (always there, for the season the calendar, or the Seasons look, is in).
 var SSN_COL={winter:['Winter warmers','Hotter, fuller cups for cold mornings','#3E6E9A',r=>!ICED(r)&&((+r.temp||0)>=94||r.kind==='imm'||/Immersion|Valve/.test((BREWERS[r.b]||{}).type||''))],
-  spring:['Spring brights','Light, floral, clean pour-overs','#B04C70',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],
+  spring:['Spring brights','Light, floral, clean pour-overs','#3E8A4F',r=>POUR(r)&&(+r.temp||96)<=94&&rmeta(r).level!=='Advanced'],
   summer:['Summer coolers','Iced and flash brews','#C2571F',r=>ICED(r)],
   autumn:['Autumn comfort','Rounder, sweeter, more body','#A9481F',r=>!ICED(r)&&/Immersion|Valve|Flat/.test((BREWERS[r.b]||{}).type||'')]};
 function seasonColSync(){if(!SSN_COL)return;const k=UI.vibe==='seasons'?liveVibe():yearSeason(),c=SSN_COL[k];if(!c)return;SCOL[1]=SSN_ICON[k]+' '+c[0];SCOL[2]=c[1];SCOL[3]=c[2];SCOL[4]=c[3]}
@@ -91,7 +91,7 @@ seasonAll();seasonArrive();
 // A seasonal trophy earned: its mark and name in a small card at the top of the screen, with the season's things
 // (snow, petals, light, leaves) falling past it for a moment. One layer moved by transform, gone after 2.4 s; none
 // with reduce motion (the toast still says it).
-function seasonCelebrate(t){if(RM()||document.querySelector('.sfx-cel'))return;const k=yearSeason(),col={winter:'#FFFFFF',spring:'#F8C3D3',summer:'#FFE7A3',autumn:'#E39A55'}[k];
+function seasonCelebrate(t){if(RM()||document.querySelector('.sfx-cel'))return;const k=yearSeason(),col={winter:'#FFFFFF',spring:'#CDE9B5',summer:'#FFE7A3',autumn:'#E39A55'}[k];
   const el=document.createElement('div');el.className='sfx-cel sfx-'+k;el.setAttribute('aria-hidden','true');
   el.innerHTML='<b class="sfx-cfall" style="background-image:'+ssnTile(k,col,true)+'"></b><b class="sfx-cfall far" style="background-image:'+ssnTile(k,col,false)+'"></b>'+
     '<div class="sfx-ccard"><span class="sfx-cic">'+esc(t.ic||SSN_ICON[k])+'</span><span><small>Seasonal trophy</small><b>'+esc(t.n)+'</b></span></div>';
