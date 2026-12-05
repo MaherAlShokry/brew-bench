@@ -489,7 +489,7 @@ function compute(st){
   const G=GRINDERS[st.grinder],B=BREWERS[st.brewer],P=PROCESSES[st.process],Vp=vParams(st.variety);
   const step=stepsBetween(st.grinder,baseX(st.grinder,st.brewer),st.setting);
   const agit={low:-0.25,med:0,high:0.25}[st.agit], roastE={light:0,medium:0.25,dark:0.6}[st.roast];
-  const rec=st.rec!=null&&RECIPES[st.rec]&&sameFam(RECIPES[st.rec].b,st.brewer)?RECIPES[st.rec]:null;
+  const rec=st.rec!=null&&RECIPES[st.rec]&&(sameFam(RECIPES[st.rec].b,st.brewer)||swV60(RECIPES[st.rec].b,st.brewer))?RECIPES[st.rec]:null;
   // A smaller dose than the recipe's drains faster through a dripper, so the same grind extracts a little less.
   const dadj=0;
   const E=KG*(step-dadj)+(st.temp-B.temp.def)*KT+bloomE(st.bloom,B)+agit+(st.ratio-B.ratio.ref)*B.ratio.k+roastE+(rec?rBias(rec):0)+steepE(st,rec);
@@ -670,7 +670,7 @@ function fitRanges(){const B=BREWERS[S.brewer];S.ratio=clamp(S.ratio,B.ratio.min
    Pick a recipe, your dose and the cup you're after: the brew plan tunes grind, water, ratio, bloom and agitation
    for the coffee in front of you, and the steps are rebuilt for your dose and target. Move any slider yourself and the
    dial-in keeps your setting (with a Re-tune button to go back to the tuned one). */
-const dialRec=()=>S.rec!=null&&RECIPES[S.rec]&&(sameFam(RECIPES[S.rec].b,S.brewer)||(RECIPES[S.rec].b==='swi'&&(S.brewer==='sw'||S.brewer==='swneo')))?RECIPES[S.rec]:null;
+const dialRec=()=>S.rec!=null&&RECIPES[S.rec]&&recFits(RECIPES[S.rec].b,S.brewer)?RECIPES[S.rec]:null;
 const dialCtx=()=>({brewer:S.brewer,grinder:S.grinder,tech:S.rec,process:S.process,variety:S.variety,roast:S.roast,age:S.age,goal:S.goal,amt:S.amt,dose:S.dose});
 const TUNED_KEYS=['grinder','setting','temp','ratio','bloom','agit'];
 const isTuned=()=>!!S.tuned&&TUNED_KEYS.every(k=>S.tuned[k]===S[k]);
@@ -783,7 +783,7 @@ function steepShift(steps,sec){const at=steepAt(steps),fmt=v=>Math.floor(v/60)+'
   return{steps:steps.map((s,i)=>{const v=tOf(s);return i>=at.i&&v!=null?s.replace(/^(\s*)\d+:\d\d/,'$1'+fmt(Math.max(0,v+d))):s}),
     note:'Steep '+fmt(own+d)+' (the recipe says '+fmt(own)+'): the steps after it move '+Math.abs(d)+' s '+(d>0?'later':'earlier')+'.'}}
 function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
-  const opts='<option value="">No recipe: dial in freely</option>'+tl.map(([x,i])=>'<option value="'+i+'">'+esc(x.name)+(x.b!==S.brewer&&sameFam(x.b,S.brewer)&&!TWIN[x.b]&&!TWIN[S.brewer]?' (for the '+BSHORT[x.b]+')':'')+(x.champ?' (champion)':'')+'</option>').join('');
+  const opts='<option value="">No recipe: dial in freely</option>'+tl.map(([x,i])=>'<option value="'+i+'">'+esc(x.name)+(x.b!==S.brewer&&sameFam(x.b,S.brewer)&&!TWIN[x.b]&&!TWIN[S.brewer]?' (for the '+BSHORT[x.b]+')':'')+(swV60(x.b,S.brewer)?' (V60 recipe, valve open)':'')+(x.champ?' (champion)':'')+'</option>').join('');
   if($('i-rec').dataset.k!==S.brewer+'|'+tl.length){$('i-rec').innerHTML=opts;$('i-rec').dataset.k=S.brewer+'|'+tl.length}
   $('i-rec').value=r?String(S.rec):'';$('v-rec').textContent=r?(r.by||''):tl.length+' for this brewer';
   $('d-recbox').hidden=!r;$('mr-play').hidden=!r;
@@ -1013,7 +1013,11 @@ let LASTSURP=-1;
 const RFAM=b=>b==='swi'?'sw':BFAM(b);
 const BTAG={swi:'Immersion'};
 const BSHORT={v60:'V60',neo:'NEO',sw:'Switch',swneo:'NEO Switch'};
-function techList(b){const all=RECIPES.map((r,i)=>[r,i]);return all.filter(([r])=>r.b===b).concat(all.filter(([r])=>r.b!==b&&sameFam(r.b,b)),all.filter(([r])=>(b==='sw'||b==='swneo')&&r.b==='swi'))}
+// The Switch with its valve open is a V60: every V60 recipe brews on it as written, so they're on its list too (after its own).
+function SWB(b){return b==='sw'||b==='swneo'}
+function swV60(rb,b){return SWB(b)&&(rb==='v60'||rb==='neo')}
+function recFits(rb,b){return sameFam(rb,b)||(SWB(b)&&(rb==='swi'||rb==='v60'||rb==='neo'))}
+function techList(b){const all=RECIPES.map((r,i)=>[r,i]);return all.filter(([r])=>r.b===b).concat(all.filter(([r])=>r.b!==b&&sameFam(r.b,b)),all.filter(([r])=>SWB(b)&&r.b==='swi'),all.filter(([r])=>swV60(r.b,b)))}
 /* Target cup profiles. Each moves the predicted extraction (Dt), the ratio (in brewer steps), the agitation and, for
    Brighter, the water a degree cooler. Recipes that publish their own levers (Kasuya's 4:6) are rebuilt with them. */
 // Each target nudges extraction (Dt), ratio (steps on the brewer's scale), water temperature (dT, °C), bloom or steep
@@ -1054,7 +1058,7 @@ function planSteps(r,dose,water,goal){
 const GRIND_SWAY=Infinity;
 function plan(c){
   const tl=techList(c.brewer);if(!tl.find(([,i])=>i===c.tech))c.tech=tl[0][1];c.goal=goalOf(c.goal);c.amt=amtOf(c.amt);
-  const r=RECIPES[c.tech],bb=sameFam(r.b,c.brewer)?c.brewer:r.b,B=BREWERS[bb],P=PROCESSES[c.process],Vp=vParams(c.variety),Vv=vById(c.variety);
+  const r=RECIPES[c.tech],bb=sameFam(r.b,c.brewer)||swV60(r.b,c.brewer)?c.brewer:r.b,B=BREWERS[bb],P=PROCESSES[c.process],Vp=vParams(c.variety),Vv=vById(c.variety);
   let grinder=GRINDERS[c.grinder]?c.grinder:MYG[0];if(!canGrind(grinder,bb))grinder=capable(bb);
   const why=[];let temp=r.temp;
   if(c.roast==='medium'&&temp>93){temp=93;why.push('Medium roast: water capped at 93°C so roasty notes don\u2019t turn bitter.')}
@@ -2246,7 +2250,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
     const og=e.target.closest('[data-rorig]');if(og){openCompare(i,+og.dataset.rorig);return}
     const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;const sh=e.target.closest('[data-rshare]');if(!sh)d.close();recipeAct(e)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
-function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
+function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer)&&!swV60(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
   showTab('dial');tune('Tuned '+r.name+' for your coffee')}
 const planRecipe=loadRecipe;
 
