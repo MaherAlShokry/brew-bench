@@ -212,7 +212,7 @@ const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(
 // Under the freshness tip, only what the line can't show: when the bag was opened (it shortens the window) and, with no
 // roast set, that it's read as a light roast.
 const freshChips=f=>{const op=(f.why||[]).find(x=>/^opened /.test(x)),c=(d,t)=>'<span class="fr2-chip"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>'+esc(t)+'</span>';
-  return (op?c('M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','Opened '+op.slice(7)):'')+(f.roast?'':c('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','Read as a light roast'))};
+  return (op?c('M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','Opened '+op.slice(7)):'')+(f.roast?'':c('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','Light roast assumed'))};
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};

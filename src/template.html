@@ -6024,6 +6024,15 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd[data-bean] .bd-dock .bd-dk-b{height:auto!important;min-height:56px}
 #vd[data-bean] .bd-dock .dk-tx small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 @media (max-width:350px){#vd[data-bean] .bd-dock .dk-art{width:40px;height:40px}#vd[data-bean] .bd-dock .dk-art svg{width:30px;height:30px}#vd[data-bean] .bd-dock .bd-dk-b{gap:9px!important}}
+/* The freshness chips on one line: compact, side by side; on the narrowest phones a chip's words wrap inside it. */
+#vd .fr2 .bd-fw.fr2-chips{flex-wrap:nowrap!important;gap:6px!important}
+#vd .fr2-chip{flex:0 1 auto;min-width:0;height:auto!important;min-height:32px;padding:4px 11px 4px 4px!important;gap:6px!important;font-size:.76rem!important;line-height:1.15!important}
+#vd .fr2-chip i{flex:none;width:24px!important;height:24px!important}
+#vd .fr2-chip svg{width:13px!important;height:13px!important}
+#vd .fr2 .bd-fw.fr2-chips{gap:5px!important}
+#vd .fr2-chip{font-size:.72rem!important;padding:4px 9px 4px 4px!important;gap:5px!important}
+#vd .fr2-chip i{width:22px!important;height:22px!important}
+@media (min-width:351px){#vd .fr2-chip{white-space:nowrap;flex:none}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

@@ -5769,12 +5769,21 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd[data-bean] .bd-dock .bd-dk-b{height:auto!important;min-height:56px}
 #vd[data-bean] .bd-dock .dk-tx small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 @media (max-width:350px){#vd[data-bean] .bd-dock .dk-art{width:40px;height:40px}#vd[data-bean] .bd-dock .dk-art svg{width:30px;height:30px}#vd[data-bean] .bd-dock .bd-dk-b{gap:9px!important}}
+
+#vd .fr2 .bd-fw.fr2-chips{flex-wrap:nowrap!important;gap:6px!important}
+#vd .fr2-chip{flex:0 1 auto;min-width:0;height:auto!important;min-height:32px;padding:4px 11px 4px 4px!important;gap:6px!important;font-size:.76rem!important;line-height:1.15!important}
+#vd .fr2-chip i{flex:none;width:24px!important;height:24px!important}
+#vd .fr2-chip svg{width:13px!important;height:13px!important}
+#vd .fr2 .bd-fw.fr2-chips{gap:5px!important}
+#vd .fr2-chip{font-size:.72rem!important;padding:4px 9px 4px 4px!important;gap:5px!important}
+#vd .fr2-chip i{width:22px!important;height:22px!important}
+@media (min-width:351px){#vd .fr2-chip{white-space:nowrap;flex:none}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4108d3cb9f7e"</script>
+<script>const BUILD_ID="6842e4e8a505"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -14826,7 +14835,7 @@ const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(
 // Under the freshness tip, only what the line can't show: when the bag was opened (it shortens the window) and, with no
 // roast set, that it's read as a light roast.
 const freshChips=f=>{const op=(f.why||[]).find(x=>/^opened /.test(x)),c=(d,t)=>'<span class="fr2-chip"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>'+esc(t)+'</span>';
-  return (op?c('M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','Opened '+op.slice(7)):'')+(f.roast?'':c('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','Read as a light roast'))};
+  return (op?c('M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','Opened '+op.slice(7)):'')+(f.roast?'':c('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','Light roast assumed'))};
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};
