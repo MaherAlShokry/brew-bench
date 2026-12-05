@@ -954,28 +954,43 @@ function beanGroups(l){if(BSORT==='rated')return [['',l]];const g=new Map();
   return [...g]}
 const beanYears=()=>[...new Set([...BEANS.map(beanYear),...Object.keys(TOP3).filter(y=>t3has(TOP3[y])).map(Number)])].sort((a,b)=>b-a);
 const t3name=(t,id)=>{const b=beanById(id),s=(t.snap||[]).find(x=>x.id===id)||{};return b?beanTitle(b):s.name||'A coffee'};
-// The year's top 3 as a showcase: three tall photo cards, the winner raised in the middle with a gold sheen.
-// An open place is a button: tap it to choose the coffee for that place.
-function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).length,cy=new Date().getFullYear(),has=t3has(t);
-  const slot=i=>{const id=t&&t.ids[i];
-    if(!id)return '<button type="button" class="pm pm'+(i+1)+' empty" style="--m:'+MEDAL[i+1]+'"'+(n?' data-top3="'+y+'" data-slot="'+i+'"':' disabled')+'><span class="pm-card"><span class="pm-ph">'+CROWN+(n?'<small>Tap to crown</small>':'')+'</span></span><span class="pm-rk">'+(i+1)+'</span><b>'+MEDALN[i+1]+'</b><small>Open</small></button>';
-    const b=beanById(id),s=(t.snap||[]).find(x=>x.id===id)||{},v=b||Object.assign({id,img:true,origin:''},s);
-    return '<button type="button" class="pm pm'+(i+1)+'" style="--m:'+MEDAL[i+1]+'"'+(b?' data-bean="'+id+'"':' data-top3="'+y+'" data-slot="'+i+'"')+'><span class="pm-card">'+beanPic(Object.assign({},v,{img:b?b.img:true}))+(i===0?'<span class="pm-sheen"></span>':'')+'</span>'+
-      '<span class="pm-rk">'+(i===0?CROWN:'')+(i+1)+'</span><b>'+esc(t3name(t,id))+'</b><small>'+esc((b?b.roaster:s.roaster)||'')+'</small></button>'};
-  const yrs=[...new Set([cy,...years])].sort((a,b)=>b-a);
-  return '<div class="crown-h"><div><span class="crown-k">'+(y===cy?'This year’s favourites':'Your history')+'</span><h3>Top 5 of '+y+'</h3></div>'+
-    '<div class="crown-acts">'+(t&&t.ids.some(Boolean)?'<button type="button" class="sh-mini ic" data-t5share="'+y+'" aria-label="Share your top 5 of '+y+'" title="Share">'+SH_ICO+'</button>':'')+(n?ib(has?'edit':'plus','data-top3="'+y+'" data-slot="0"',has?'Change your top 5 of '+y:'Pick your top 5 of '+y,'crown-btn'):'')+'</div></div>'+
+// The year's top five on a podium: the first three coffees on their plates standing on gold, silver and bronze steps
+// (the winner crowned, highest, in the middle), their names on the steps. Fourth and fifth beneath in laurels, then the
+// five in figures, your honourable mentions, and earlier years. An open place is a button: tap it to crown a coffee.
+const t5v=(t,id)=>{const b=beanById(id),s=(t.snap||[]).find(x=>x.id===id)||{},o=(b?b.origin:s.origin)||'';
+  return {b,v:Object.assign({},b||Object.assign({id,origin:''},s),{img:b?b.img:true}),name:t3name(t,id),ro:(b?b.roaster:s.roaster)||'',o,
+    fl:b&&isBlend(b)&&(b.blend||[]).length?flagOf(b.blend[0].o):o&&o!=='blend'?flagOf(o):''}};
+const t5pl=(x,cls)=>'<span class="t5-plt'+(cls?' '+cls:'')+'" style="--rc:'+regCol(x.o)+'" aria-hidden="true"><span class="t5-pi">'+beanPic(x.v,'card')+'</span>'+(x.fl?'<span class="t5-fl">'+x.fl+'</span>':'')+'</span>';
+const T5_PLUS='<span class="t5-plt t5-open" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>';
+function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).length,cy=new Date().getFullYear(),has=t3has(t),ORDS=['','1st','2nd','3rd','4th','5th'];
+  const at=i=>{const id=t&&t.ids[i];return id?t5v(t,id):null};
+  const open=(i,lab)=>(n?' data-top3="'+y+'" data-slot="'+i+'" aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': crown a coffee of '+y+'"':' disabled aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': open"');
+  const go=(x,i)=>x.b?' data-bean="'+x.b.id+'"':' data-top3="'+y+'" data-slot="'+i+'"';
+  const col=i=>{const x=at(i),rk=i+1,cr=rk===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>':'';
+    return '<button type="button" class="t5-col t5-c'+rk+(x?'':' empty')+'" style="--m:'+MEDAL[rk]+'"'+(x?go(x,i):open(i))+'><span class="t5-sp" aria-hidden="true"></span>'+cr+
+      (x?t5pl(x):T5_PLUS)+'<span class="t5-blk"><b class="t5-nm">'+(x?esc(x.name):n?'Crown a coffee':'Open')+'</b>'+(x&&x.ro?'<small>'+esc(x.ro)+'</small>':'')+'<em class="t5-no" aria-hidden="true">'+rk+'</em></span></button>'};
+  const run=i=>{const x=at(i),rk=i+1,lr='<span class="t5-lr" aria-hidden="true">'+LAUREL+'<b>'+ORDS[rk]+'</b></span>';
+    if(!x)return '<button type="button" class="t5-run empty"'+open(i)+'>'+lr+T5_PLUS+'<span class="t5-rt"><b>'+(n?'Crown a coffee':'Open')+'</b></span></button>';
+    const o=x.o&&x.o!=='blend'?originName(x.o):'';
+    return '<button type="button" class="t5-run"'+go(x,i)+'>'+lr+t5pl(x)+'<span class="t5-rt"><b>'+esc(x.name)+'</b>'+(x.ro||o?'<small>'+esc([x.ro,o].filter(Boolean).join(' · '))+'</small>':'')+'</span>'+
+      '<i class="t5-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>'};
+  // The five in figures, on a ticket as on a roastery's page.
+  const tix=()=>{const bs=(t?t.ids:[]).filter(Boolean).map(beanById).filter(Boolean);if(!bs.length)return '';
+    const o=new Set(bs.map(realO).filter(Boolean)).size,r=new Set(bs.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,rt=bs.filter(b=>b.rating),av=rt.length?rt.reduce((s,b)=>s+b.rating,0)/rt.length:0,
+      tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
+    return '<div class="ro-tix t5-tix" role="group" aria-label="Your top 5 in figures">'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(r,r===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'};
+  const yrs=[...new Set([cy,...years])].sort((a,b)=>b-a),w=at(0)||at(1)||at(2);
+  const hm=t?hmOf(t):[];
+  return '<div class="shelf-h crown-h"><b>Top 5 of '+y+'</b><span class="rov-acts">'+(t&&t.ids.some(Boolean)?'<button type="button" class="sh-mini ic" data-t5share="'+y+'" aria-label="Share your top 5 of '+y+'" title="Share">'+SH_ICO+'</button>':'')+
+      (n?'<button type="button" class="sh-mini ic" data-top3="'+y+'" data-slot="0" aria-label="'+(has?'Change your top 5 of '+y:'Pick your top 5 of '+y)+'" title="'+(has?'Change':'Pick')+'">'+lIc(has?'edit':'plus')+'</button>':'')+'</span></div>'+
     (yrs.length>1?'<div class="crown-yrs" role="group" aria-label="Year">'+yrs.map(x=>'<button type="button" data-py="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join('')+'</div>':'')+
-    '<div class="podium">'+[1,0,2].map(slot).join('')+'</div>'+
-    // 4th and 5th beneath the podium, then the honourable mentions.
-    (n>3||(t&&(t.ids[3]||t.ids[4]))?'<div class="t45">'+[3,4].map(i=>{const id=t&&t.ids[i];if(!id)return '<button type="button" class="t45c empty" data-top3="'+y+'" data-slot="'+i+'"><span class="t45n">'+(i+1)+'</span><span class="t45t"><b>'+MEDALN[i+1]+' place</b><small>Tap to add</small></span></button>';
-      const b=beanById(id),s=(t.snap||[]).find(x=>x.id===id)||{},v=b||Object.assign({id,img:true,origin:''},s);
-      return '<button type="button" class="t45c" '+(b?'data-bean="'+id+'"':'data-top3="'+y+'" data-slot="'+i+'"')+'><span class="t45n">'+(i+1)+'</span>'+beanPic(Object.assign({},v,{img:b?b.img:true}),'xs')+'<span class="t45t"><b>'+esc(t3name(t,id))+'</b><small>'+esc((b?b.roaster:s.roaster)||'')+'</small></span></button>'}).join('')+'</div>':'')+
-    (t&&(t.hm||[]).length||n>3?'<div class="t3hm"><div class="t3hm-h"><span>'+HM_SVG+' Honourable mentions</span>'+(n?'<button type="button" class="linkbtn" data-top3="'+y+'" data-slot="hm">'+(t&&(t.hm||[]).length?'Change':'Add')+'</button>':'')+'</div>'+
-      (t&&(t.hm||[]).length?'<div class="t3hm-l">'+hmOf(t).map(id=>{const b=beanById(id),s=(t.snap||[]).find(x=>x.id===id)||{},v=b||Object.assign({id,img:true,origin:''},s);
-        return '<button type="button" class="t3hm-i" '+(b?'data-bean="'+id+'"':'')+'>'+beanPic(Object.assign({},v,{img:b?b.img:true}),'av')+'<small>'+esc(t3name(t,id))+'</small></button>'}).join('')+'</div>'
-       :'<p class="t3hm-e">The ones that nearly made it: coffees you want to remember.</p>')+'</div>':'')+
-    (has?'':'<p class="crown-empty">'+(n?'Tap a place to crown a coffee of '+y+'. Your picks stay in your history after the year ends.':'Add the coffees you drink in '+y+', then crown your favourites here.')+'</p>')}
+    '<div class="t5-stage" style="--rc:'+regCol(w?w.o:'')+'"><span class="t5-bg" aria-hidden="true">'+(w&&w.o?bpScene(w.o,'t5-scene'):'')+'</span>'+
+      '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+
+    (n>3||(t&&(t.ids[3]||t.ids[4]))?'<div class="t5-runs">'+[3,4].map(run).join('')+'</div>':'')+tix()+
+    (hm.length||n>3?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b>'+(n&&hm.length?'<button type="button" class="t5-chg" data-top3="'+y+'" data-slot="hm">Change</button>':'')+'</div>'+
+      '<div class="t3hm-l">'+hm.map(id=>{const x=t5v(t,id);return '<button type="button" class="t3hm-i"'+(x.b?' data-bean="'+id+'"':'')+'>'+t5pl(x)+'<small>'+esc(x.name)+'</small></button>'}).join('')+
+        (n&&hm.length<HM_MAX?'<button type="button" class="t5-hmadd" data-top3="'+y+'" data-slot="hm" aria-label="Add an honourable mention">'+T5_PLUS+'<small>Add</small></button>':'')+'</div></div>':'')+
+    (n?'':'<p class="crown-empty">Add the coffees you drink in '+y+', then crown your favourites here.</p>')}
 const SCAN_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M12 8.5c2 0 3.5 1.6 3.5 3.5S14 15.5 12 15.5 8.5 14 8.5 12 10 8.5 12 8.5z"/></svg>',
   PLUS_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 // The view switch sticks just under the app bar, whose height follows the text size.
@@ -1218,10 +1233,11 @@ function trophyRowHTML(){const got=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]);
     (got.length?got.map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join(''):'<em>Your first comes with your first coffee</em>')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b></button>'}
 function renderTop3View(){const p=$('bv-top3'),years=beanYears(),cy=new Date().getFullYear();if(BPOD==null||!(years.includes(BPOD)||BPOD===cy))BPOD=cy;
   const hist=Object.keys(TOP3).map(Number).filter(y=>y!==BPOD&&t3has(TOP3[y])).sort((a,b)=>b-a);
-  p.innerHTML='<div class="crown">'+podiumHTML(BPOD,years)+'</div>'+
-    (hist.length?'<h3 class="rh">Your favourites, year by year</h3><div class="t3hist">'+hist.map(y=>{const t=TOP3[y],ids=t.ids.filter(Boolean);return '<button type="button" class="t3tile" data-py="'+y+'"><span class="t3y">'+y+'</span><span class="t3av">'+
-      ids.map(id=>{const b=beanById(id),s=(t.snap||[]).find(x=>x.id===id)||{};return beanPic(b||Object.assign({id,img:true,origin:''},s),'av')}).join('')+'</span><small>'+CROWN+esc(t3name(t,ids[0]))+'</small></button>'}).join('')+'</div>':'');
-  hydrateImgs(p)}
+  p.innerHTML='<div class="t5">'+podiumHTML(BPOD,years)+
+    (hist.length?'<h3 class="rh t5-ph">Earlier years</h3><div class="t3hist t5-hist">'+hist.map(y=>{const t=TOP3[y],ids=t.ids.filter(Boolean),w=t5v(t,ids[0]);
+      return '<button type="button" class="t3tile" data-py="'+y+'" aria-label="Top 5 of '+y+'"><span class="t3y">'+y+'</span><span class="t3av">'+ids.map(id=>t5pl(t5v(t,id))).join('')+'</span>'+
+        '<span class="t5-hw"><i aria-hidden="true">'+CROWN+'</i><b>'+esc(w.name)+'</b></span></button>'}).join('')+'</div>':'')+'</div>';
+  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck()}
 /* ---------- The diary: every coffee's story in one timeline ---------- */
 let DLIM=40,DYF=vwGet('dyf',[],vwStrs),DYB=null,DYI=[];const DYST={mom:'note',ph:null,t:'',d:''};
 const DYFILTERS=[['all','All'],['written','Written'],['photos','Photos'],['brews','Brews'],['best','Best cups'],['dial','Dialled in']];

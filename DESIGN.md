@@ -23,6 +23,7 @@ Brewers are drawn as themselves with `brewArt(id)` (64×64, two tones), never a 
 - **Round buttons**: 44–46 px circles for tools (search, share, bookmark, close); glass circles over dark heroes.
 - **Cards**: rounded 26–30 px, flat colour (no gradients), an inset tinted tile for art, everything on one 14–16 px edge.
 - **Honours**: a place in the year's top five sits in a laurel (gold, silver, bronze, else the accent); a rating sits over a row of five beans filled to the score. Both share one flat card, split by a hairline.
+- **Podium**: the year's top three on their plates standing on gold, silver and bronze steps (the winner crowned, highest, in the middle, under a faint beam), names on the steps; fourth and fifth beneath in laurels.
 - **Hero**: dark top with the subject on a big round plate breaking out of it (recipe page).
 - **Timelines**: a line with a ring per step, the first step a dark card, the finish an accent card with a check.
 - **Charts**: line charts in the accent, ringed dots, values on the dots, times on the axis.
