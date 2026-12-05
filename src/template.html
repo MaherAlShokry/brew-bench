@@ -2781,11 +2781,11 @@ details.card>summary,#gcustom>summary{flex-wrap:wrap}details.card>summary .hint{
 .wl-by{display:block;margin-top:4px;font-size:.8rem;color:var(--muted)}
 .bprof{margin-top:6px}.bp-head{margin:0 0 12px;font:600 1.05rem/1.4 var(--display);color:var(--ink)}
 /* The cup profile: a cup from above whose crema is the coffee's shape; each trait keeps its own colour, from citrus to cocoa. */
-.bprof,.tvars{--t-acid:#D4A72C;--t-sweet:#D9894A;--t-body:#9C6444;--t-clar:#4E9C97;--t-ferm:#A6527C;--t-bitt:#8E3B2C;--w-bitt:#7A2E21;
+.bprof,.tvars,.dincup{--t-acid:#D4A72C;--t-sweet:#D9894A;--t-body:#9C6444;--t-clar:#4E9C97;--t-ferm:#A6527C;--t-bitt:#8E3B2C;--w-bitt:#7A2E21;
   /* The words take a deeper (light theme) or paler (dark theme) shade of the same colour, for 4.5:1 or better. */
   --w-acid:#765A06;--w-sweet:#8A4614;--w-body:#6E4128;--w-clar:#1F5F5B;--w-ferm:#7E2D57}
-:root[data-theme="dark"] :is(.bprof,.tvars){--t-body:#C08A63;--t-bitt:#C46A52;--w-bitt:#F0AE9C;--w-acid:#F2D27A;--w-sweet:#F7BE92;--w-body:#E8BE9C;--w-clar:#9ED9D3;--w-ferm:#EBAACB}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.bprof,.tvars){--t-body:#C08A63;--t-bitt:#C46A52;--w-bitt:#F0AE9C;--w-acid:#F2D27A;--w-sweet:#F7BE92;--w-body:#E8BE9C;--w-clar:#9ED9D3;--w-ferm:#EBAACB}}
+:root[data-theme="dark"] :is(.bprof,.tvars,.dincup){--t-body:#C08A63;--t-bitt:#C46A52;--w-bitt:#F0AE9C;--w-acid:#F2D27A;--w-sweet:#F7BE92;--w-body:#E8BE9C;--w-clar:#9ED9D3;--w-ferm:#EBAACB}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.bprof,.tvars,.dincup){--t-body:#C08A63;--t-bitt:#C46A52;--w-bitt:#F0AE9C;--w-acid:#F2D27A;--w-sweet:#F7BE92;--w-body:#E8BE9C;--w-clar:#9ED9D3;--w-ferm:#EBAACB}}
 .t-acid{--t:var(--t-acid);--tw:var(--w-acid)}.t-sweet{--t:var(--t-sweet);--tw:var(--w-sweet)}.t-body{--t:var(--t-body);--tw:var(--w-body)}.t-clar{--t:var(--t-clar);--tw:var(--w-clar)}.t-ferm{--t:var(--t-ferm);--tw:var(--w-ferm)}.t-bitt{--t:var(--t-bitt);--tw:var(--w-bitt)}
 /* The dial-in's predicted cup, in the same style: a compact cup, then one row per trait with its colour as the legend. */
 .tvars .cup{max-width:208px;margin:4px auto 6px;overflow:visible;transform:translateX(7px)}
@@ -4876,6 +4876,85 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .ftile:not(.wide):not(.fage)>label{grid-row:2;grid-column:1}
 #dial .ftile:not(.wide):not(.fage)>.ft-val{grid-row:3;grid-column:1}
 #dial .ftile:not(.wide):not(.fage)::after{top:28px!important;margin-top:0!important}
+/* In the cup: the five measures as columns in their own colours, filled to their value; the likely notes as chips
+   tinted in theirs; the advice as cards with an accent mark; the small print last. */
+#dial .dincup{padding:16px!important}
+#dial .dincup .bars{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important}
+#dial .ccol{position:relative;height:132px;border-radius:18px;overflow:hidden;background:var(--tile);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 2px 10px;isolation:isolate}
+#dial .ccol>i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--v) * 100%);background:color-mix(in srgb,var(--t) 42%,var(--tile));z-index:-1;border-radius:0 0 18px 18px;transition:height .35s ease}
+#dial .ccol>i::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--t)}
+#dial .ccol b{font:800 1.1rem/1 var(--display);color:var(--ink)}
+#dial .ccol small{margin-top:4px;font:700 .66rem/1.1 var(--sans,inherit);color:color-mix(in srgb,var(--ink) 72%,transparent);text-align:center}
+#dial .dincup .notes{margin-top:18px!important;padding:0!important;border:0!important}
+#dial #o-chips .chip{min-height:38px;padding:0 14px 0 10px;border-radius:999px!important;border:0!important;background:var(--tile)!important;font-weight:700;gap:8px}
+#dial #o-chips .chip .dot{width:12px;height:12px}
+#dial .onotes{display:grid;gap:8px;margin-top:14px}
+#dial .onote{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--tile)!important;border:0!important;margin:0!important}
+#dial .onote>i{flex:none;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#dial .onote>i svg{width:18px;height:18px;stroke:currentColor;fill:none}
+#dial .onote>span{font-size:.92rem;line-height:1.35}
+#dial .dincup .o-disc{display:block;margin:14px 2px 0!important;font-size:.74rem;line-height:1.4;color:var(--muted)}
+#dial .dincup .o-disc svg{display:none}
+/* The recipe's head: what it is over its name, then its numbers as tiles. */
+#dial .drecipe .dr-eye{margin:0 0 4px;font:700 .8rem/1.2 var(--sans,inherit);color:var(--accent-ink)}
+#dial .drecipe .dr-by{margin:4px 0 0;font-size:.86rem;color:var(--muted)}
+#dial .dr-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+#dial .drs{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--tile);min-width:0}
+#dial .drs.wide{grid-column:1/-1}
+#dial .drs>i{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--surface);color:var(--accent-ink)}
+#dial .drs>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#dial .drs>span{display:flex;flex-direction:column;min-width:0}
+#dial .drs b{font:800 1.05rem/1.15 var(--display);overflow-wrap:anywhere}
+#dial .drs small{font-size:.72rem;color:var(--muted)}
+/* The timer dock: a heading with the original recipe at its side, the numbers as tiles, one big Start. */
+#dial .dr-dock{padding:14px!important;gap:12px!important}
+#dial .drd-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dial .drd-h>span{font:800 1rem/1.2 var(--display)}
+#dial .drd-orig{display:inline-flex;align-items:center;gap:2px;padding:6px 8px 6px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop));color:var(--pop-ink);font:700 .78rem/1 var(--sans,inherit);cursor:pointer}
+#dial .drd-orig svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#dial .drd-n{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#dial .drd-n span{align-items:center;padding:10px 4px;border-radius:16px;background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop))}
+#dial .drd-n b{font:800 1.2rem/1.1 var(--display)!important;overflow-wrap:anywhere;text-align:center}
+#dial .drd-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;padding:0 18px 0 8px;border:0;border-radius:999px;background:var(--accent);color:#1E140D;font:800 1.08rem/1 var(--display);cursor:pointer}
+#dial .drd-go>i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#1E140D;color:var(--accent);margin-right:auto}
+#dial .drd-go>i svg{width:18px;height:18px;fill:currentColor;margin-left:2px}
+#dial .drd-go>span{margin-right:auto;transform:translateX(-21px)}
+#dial .drd-go:active{transform:scale(.98)}
+#dial #o-chips .chip{display:inline-flex!important;align-items:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
+/* In the cup, refined: each measure its value on top, a slim track filled in its colour, its name beneath, all on
+   one baseline; the notes as even chips; the advice and small print aligned to the card's edge. */
+#dial .dincup{padding:18px 16px 16px!important}
+#dial .dincup .bars{gap:10px!important;align-items:end}
+#dial .ccol{height:auto!important;background:none!important;padding:0!important;border-radius:0!important;overflow:visible!important;gap:8px;justify-content:flex-end}
+#dial .ccol>b{font:800 1.15rem/1 var(--display)!important;color:var(--ink)}
+#dial .ccol .cc-t{position:relative;display:block;width:100%;max-width:46px;height:104px;border-radius:14px;background:var(--tile);overflow:hidden}
+#dial .ccol .cc-t>i{position:absolute;left:0;right:0;bottom:0;height:calc(var(--v) * 100%);min-height:8px;border-radius:14px;background:var(--t);transition:height .35s ease}
+#dial .ccol>i{display:none!important}
+#dial .ccol>small{margin:0!important;font:600 .72rem/1.1 var(--sans,inherit)!important;color:var(--muted)!important;white-space:nowrap}
+#dial .dincup .notes{margin-top:20px!important;padding-top:16px!important;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+#dial .dincup .o-k{font:800 1rem/1.2 var(--display)!important;margin:0 0 10px!important}
+#dial #o-chips{display:flex;flex-wrap:wrap;gap:8px}
+#dial #o-chips .chip{min-height:36px!important;padding:0 14px 0 12px!important;gap:7px!important;font:600 .9rem/1 var(--sans,inherit)!important;margin:0!important}
+#dial #o-chips .chip .dot{width:10px!important;height:10px!important;margin:0!important;flex:none}
+#dial .onotes{margin-top:16px!important}
+#dial .onote{padding:12px!important;gap:12px!important;border-radius:18px!important}
+#dial .onote>i{width:36px!important;height:36px!important}
+#dial .onote>span{font-size:.9rem!important}
+#dial .dincup .o-disc{margin:12px 0 0!important;padding:0!important;font-size:.74rem!important}
+#dial .drecipe .dr-eye{font:800 .74rem/1.2 var(--display)!important;letter-spacing:.02em;text-transform:none;margin:0 0 6px!important}
+/* The dock, refined: the header on one line with a small link, three even tiles whose values fit, Start centred. */
+#dial .dr-dock{padding:16px 14px 14px!important;gap:14px!important;border-radius:26px!important}
+#dial .drd-h{padding:0 2px}
+#dial .drd-h>span{font:800 1.05rem/1.2 var(--display)!important}
+#dial .drd-orig{padding:7px 8px 7px 12px!important;font:700 .74rem/1 var(--sans,inherit)!important;letter-spacing:0}
+#dial .drd-orig svg{width:14px!important;height:14px!important}
+#dial .drd-n{gap:8px!important}
+#dial .drd-n span{padding:12px 6px!important;border-radius:16px!important;justify-content:center;min-height:70px}
+#dial .drd-n b{font:800 clamp(.95rem,4.4vw,1.25rem)/1.1 var(--display)!important;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:clip}
+#dial .drd-n small{margin-top:3px;font-size:.72rem!important}
+#dial .drd-go{position:relative;justify-content:center!important;padding:0 56px!important;min-height:56px!important}
+#dial .drd-go>i{position:absolute;left:7px;top:50%;transform:translateY(-50%);margin:0!important;width:42px!important;height:42px!important}
+#dial .drd-go>span{margin:0!important;transform:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
