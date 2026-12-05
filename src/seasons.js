@@ -39,21 +39,32 @@ function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#F8C3D3',summ
   const c=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return {winter:c,spring:'#E58FAE',summer:'#E8A93A',autumn:c}[k]}
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
-function seasonFX(card){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
+function seasonFX(card,still){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
   const light=card.classList.contains('bg-hero'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
+  // A smaller card has the scene only (still): the drifting layers stay on the big cards and the page tops.
   fx.innerHTML='<svg class="sfx-scene" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMax meet">'+SSN_SCENE[k]+'</svg>'+
-    '<b class="sfx-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="sfx-near" style="background-image:'+ssnTile(k,col,true)+'"></b>';
+    (still?'':'<b class="sfx-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="sfx-near" style="background-image:'+ssnTile(k,col,true)+'"></b>');
   if(SSN_GO)fx.classList.add('go');card.prepend(fx);if(SSN_IO)SSN_IO.observe(fx)}
 // Nothing drifts until the app has settled (its pages built ahead, about 5 s after it opens): moving layers leave the
 // phone fewer idle moments, which pushed that building into the first taps.
 var SSN_GO=false;setTimeout(()=>{const go=()=>{SSN_GO=true;document.querySelectorAll('.sfx').forEach(x=>x.classList.add('go'))};window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},5000);
 // Drifting only while the card is on screen (a card scrolled away or on a hidden page costs nothing).
 var SSN_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'40px'}):null;
-function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'))}catch(e){}}
+function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||document.querySelector('header.hero'));seasonFX($('bg-hero'));seasonPages()}catch(e){}}
+// With Seasons the whole app takes the season, not only the two big cards: each page's top has the season's scene and
+// its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
+// "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
+var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
+function seasonPages(){const k=ssnKey();
+  for(const id of SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
+    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
+  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
+// Pages draw their cards again as you move around: the season goes back on them after each tab change.
+{const st=showTab;showTab=function(){const r=st.apply(this,arguments);if(ssnKey()){requestAnimationFrame(()=>{try{seasonPages()}catch(e){}});setTimeout(()=>{try{seasonPages()}catch(e){}},450)}return r}}
 // A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
 var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
   spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',
