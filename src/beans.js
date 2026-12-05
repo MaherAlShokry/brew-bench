@@ -1349,12 +1349,12 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Each region as a tile in its colour: its landscape drawn behind, its name, how many of its origins you have, and a
   // ring filling to that share. Blends get a tile of their own, counted in coffees.
   const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
-  const tile=(name,have,of,col,art,lab)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
+  const tile=(name,have,of,col,art,lab,fl)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
       (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
       '<span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/>'+(have?'<circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span>'+
-      '<span class="pp-rt-tx"><b>'+have+(of?'<small>/'+of+'</small>':'')+'</b><em>'+esc(name)+'</em></span></span>';
+      '<span class="pp-rt-tx"><b>'+have+(of?'<small>/'+of+'</small>':'')+'</b><em>'+esc(name)+'</em>'+(fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':'')+'</span></span>';
   const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
-    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length)}).join('');
+    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk))}).join('');
   const nbl=(by.blend||[]).length;
   const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl).replace('class="pp-rt"','class="pp-rt pp-blend"');
   // A few origins still to collect, different each day.
@@ -1364,14 +1364,23 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // A leather cover (how far you are, by region) over cream pages holding the stamps.
   const pct=total?Math.round(onMap/total*100):0,off=got.filter(k=>k!=='blend').length-onMap;
   p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k">'+PP_GLOBE+'Coffee passport</span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
-    '<div class="pp-sum"><h3><b>'+'<i class="rl" data-roll="'+onMap+'">'+onMap+'</i>'+'</b><em>of '+total+' origins'+(off>0?' · +'+off+' more':'')+'</em></h3>'+
-    '<span class="pp-ring" role="img" aria-label="'+pct+'% of origins collected"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" pathLength="100"/>'+(pct?'<circle class="on" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+pct+' 100"/>':'')+'</svg><b>'+'<i class="rl" data-roll="'+pct+'">'+pct+'</i>'+'<small>%</small></b></span></div>'+
-    '</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
+    // The coffee belt as a map, your origins lit in their regions' colours (drawn once the map's shapes are in).
+    '<div class="pp-map" id="pp-map" aria-hidden="true"></div>'+
+    // The ring on the left with the share it shows, the count beside it, and your latest stamp.
+    '<div class="pp-sum2"><span class="pp-ring2" role="img" aria-label="'+pct+'% of origins collected"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" pathLength="100" class="t"/>'+(pct?'<circle class="on" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+Math.max(3,pct)+' 100" transform="rotate(-90 32 32)"/>':'')+'</svg><b>'+pct+'<small>%</small></b></span>'+
+      '<span class="pp-sum2-tx"><b><i class="rl" data-roll="'+onMap+'">'+onMap+'</i><em> of '+total+'</em></b><small>origins collected'+(off>0?' · +'+off+' more':'')+'</small>'+
+      (got.length?(()=>{const k=got[got.length-1];return '<span class="pp-last">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'<span>Latest · '+esc(originName(k))+'</span></span>'})():'')+'</span></div>'+
+'</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
     (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%15)-7)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+EMPTY_IL.pass+'<b>No stamps yet</b><p>Your first stamp arrives with your first coffee, one for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
-      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck()}
+      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck();
+  if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got),y0=M.tropics[0]-62,h=M.tropics[1]-M.tropics[0]+124;
+    let g='<svg viewBox="0 '+y0.toFixed(0)+' 1000 '+h.toFixed(0)+'" preserveAspectRatio="xMidYMid slice"><path d="'+M.bg+'" class="pm-land"/>';
+    for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
+    for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
+    el.innerHTML=g+'</svg>'}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
    the same name and roastery. */

@@ -6517,6 +6517,41 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .pp-rt-tx b{font:800 1.3rem/1 var(--display)}
 #beans .pp-rt-tx b small{font:700 .8rem var(--body);color:var(--muted);margin-left:1px}
 #beans .pp-rt-tx em{font:600 .76rem/1.15 var(--body);font-style:normal;color:var(--muted);overflow-wrap:anywhere}
+/* The passport cover, full: the coffee belt as a map with your origins lit, then the ring (left) with the count and
+   your latest stamp beside it. The season's scene stays in the corner behind. */
+#beans .pp-map{position:relative;height:140px;margin:14px -4px 4px;border-radius:18px;overflow:hidden;background:rgba(255,248,238,.05)}
+#beans .pp-map svg{position:absolute;inset:0;width:100%;height:100%}
+#beans .pp-map .pm-land{fill:rgba(255,248,238,.12)}
+#beans .pp-map .pm-o{fill:rgba(255,248,238,.22)}
+#beans .pp-map .pm-o.on{stroke:#FFF8EE;stroke-width:.8}
+#beans .pp-map .pm-pin{fill:#FFF8EE;stroke-width:3.5}
+#beans .pp-sum2{display:flex;align-items:center;gap:16px;margin-top:14px}
+#beans .pp-ring2{position:relative;flex:none;width:96px;height:96px;display:grid;place-items:center}
+#beans .pp-ring2 svg{position:absolute;inset:0;width:100%;height:100%}
+#beans .pp-ring2 circle{fill:none;stroke-width:6;stroke-linecap:round}
+#beans .pp-ring2 .t{stroke:rgba(255,248,238,.14)}
+#beans .pp-ring2 .on{stroke:#E2B866}
+#beans .pp-ring2>b{position:relative;font:800 1.55rem/1 var(--display);color:#FFF8EE}
+#beans .pp-ring2>b small{font:700 .78rem var(--body);opacity:.7;margin-left:1px}
+#beans .pp-sum2-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+#beans .pp-sum2-tx>b{font:800 2.6rem/1 var(--display);letter-spacing:-.03em;color:#E2B866}
+#beans .pp-sum2-tx>b i{font-style:normal}
+#beans .pp-sum2-tx>b em{font:700 1.05rem var(--display);font-style:normal;color:rgba(255,248,238,.75);letter-spacing:0}
+#beans .pp-sum2-tx>small{font:600 .84rem/1.2 var(--body);color:rgba(255,248,238,.72)}
+#beans .pp-last{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:6px;height:30px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,248,238,.12);color:#FFF8EE;font:700 .78rem/1 var(--body)}
+#beans .pp-last .flg{width:20px!important;height:14px!important;border-radius:3px}
+#beans .pp-cover.ssn-deck>.sfx .sfx-scene{width:42%!important;height:46%!important;opacity:.18!important}
+/* Region tiles, fuller: richer colour, the scene clearer, and the flags you've collected there. */
+#beans .pp-rt{min-height:96px!important;align-items:flex-start!important;padding:12px!important;background:color-mix(in srgb,var(--rc) 30%,var(--surface))!important}
+#beans .pp-rt-art{opacity:.3!important;width:62%!important;height:70%!important}
+#beans .pp-rt-g{width:40px!important;height:40px!important}
+#beans .pp-rt-fl{display:flex;align-items:center;gap:3px;margin-top:5px}
+#beans .pp-rt-fl .flg{width:18px!important;height:13px!important;border-radius:2.5px;box-shadow:0 0 0 1.5px var(--surface)}
+#beans .pp-rt-fl i{font:800 .68rem var(--body);font-style:normal;color:var(--muted);margin-left:2px}
+:root[data-theme="dark"] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 26%,var(--surface))!important}
+/* Stamps pressed at a slight angle each, as in a real passport. */
+#beans .pp-st img{transform:rotate(var(--r,0deg));transition:transform .2s}
+#beans .pp-st:active img{transform:rotate(0deg) scale(.96)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

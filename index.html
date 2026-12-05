@@ -6248,12 +6248,46 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .pp-rt-tx b{font:800 1.3rem/1 var(--display)}
 #beans .pp-rt-tx b small{font:700 .8rem var(--body);color:var(--muted);margin-left:1px}
 #beans .pp-rt-tx em{font:600 .76rem/1.15 var(--body);font-style:normal;color:var(--muted);overflow-wrap:anywhere}
+
+#beans .pp-map{position:relative;height:140px;margin:14px -4px 4px;border-radius:18px;overflow:hidden;background:rgba(255,248,238,.05)}
+#beans .pp-map svg{position:absolute;inset:0;width:100%;height:100%}
+#beans .pp-map .pm-land{fill:rgba(255,248,238,.12)}
+#beans .pp-map .pm-o{fill:rgba(255,248,238,.22)}
+#beans .pp-map .pm-o.on{stroke:#FFF8EE;stroke-width:.8}
+#beans .pp-map .pm-pin{fill:#FFF8EE;stroke-width:3.5}
+#beans .pp-sum2{display:flex;align-items:center;gap:16px;margin-top:14px}
+#beans .pp-ring2{position:relative;flex:none;width:96px;height:96px;display:grid;place-items:center}
+#beans .pp-ring2 svg{position:absolute;inset:0;width:100%;height:100%}
+#beans .pp-ring2 circle{fill:none;stroke-width:6;stroke-linecap:round}
+#beans .pp-ring2 .t{stroke:rgba(255,248,238,.14)}
+#beans .pp-ring2 .on{stroke:#E2B866}
+#beans .pp-ring2>b{position:relative;font:800 1.55rem/1 var(--display);color:#FFF8EE}
+#beans .pp-ring2>b small{font:700 .78rem var(--body);opacity:.7;margin-left:1px}
+#beans .pp-sum2-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+#beans .pp-sum2-tx>b{font:800 2.6rem/1 var(--display);letter-spacing:-.03em;color:#E2B866}
+#beans .pp-sum2-tx>b i{font-style:normal}
+#beans .pp-sum2-tx>b em{font:700 1.05rem var(--display);font-style:normal;color:rgba(255,248,238,.75);letter-spacing:0}
+#beans .pp-sum2-tx>small{font:600 .84rem/1.2 var(--body);color:rgba(255,248,238,.72)}
+#beans .pp-last{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;margin-top:6px;height:30px;padding:0 12px 0 8px;border-radius:999px;background:rgba(255,248,238,.12);color:#FFF8EE;font:700 .78rem/1 var(--body)}
+#beans .pp-last .flg{width:20px!important;height:14px!important;border-radius:3px}
+#beans .pp-cover.ssn-deck>.sfx .sfx-scene{width:42%!important;height:46%!important;opacity:.18!important}
+
+#beans .pp-rt{min-height:96px!important;align-items:flex-start!important;padding:12px!important;background:color-mix(in srgb,var(--rc) 30%,var(--surface))!important}
+#beans .pp-rt-art{opacity:.3!important;width:62%!important;height:70%!important}
+#beans .pp-rt-g{width:40px!important;height:40px!important}
+#beans .pp-rt-fl{display:flex;align-items:center;gap:3px;margin-top:5px}
+#beans .pp-rt-fl .flg{width:18px!important;height:13px!important;border-radius:2.5px;box-shadow:0 0 0 1.5px var(--surface)}
+#beans .pp-rt-fl i{font:800 .68rem var(--body);font-style:normal;color:var(--muted);margin-left:2px}
+:root[data-theme="dark"] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 26%,var(--surface))!important}
+
+#beans .pp-st img{transform:rotate(var(--r,0deg));transition:transform .2s}
+#beans .pp-st:active img{transform:rotate(0deg) scale(.96)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="8805a68c7508"</script>
+<script>const BUILD_ID="48f911cbc65a"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16480,12 +16514,12 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Each region as a tile in its colour: its landscape drawn behind, its name, how many of its origins you have, and a
   // ring filling to that share. Blends get a tile of their own, counted in coffees.
   const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
-  const tile=(name,have,of,col,art,lab)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
+  const tile=(name,have,of,col,art,lab,fl)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
       (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
       '<span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/>'+(have?'<circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span>'+
-      '<span class="pp-rt-tx"><b>'+have+(of?'<small>/'+of+'</small>':'')+'</b><em>'+esc(name)+'</em></span></span>';
+      '<span class="pp-rt-tx"><b>'+have+(of?'<small>/'+of+'</small>':'')+'</b><em>'+esc(name)+'</em>'+(fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':'')+'</span></span>';
   const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
-    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length)}).join('');
+    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk))}).join('');
   const nbl=(by.blend||[]).length;
   const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl).replace('class="pp-rt"','class="pp-rt pp-blend"');
   // A few origins still to collect, different each day.
@@ -16495,14 +16529,23 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // A leather cover (how far you are, by region) over cream pages holding the stamps.
   const pct=total?Math.round(onMap/total*100):0,off=got.filter(k=>k!=='blend').length-onMap;
   p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k">'+PP_GLOBE+'Coffee passport</span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
-    '<div class="pp-sum"><h3><b>'+'<i class="rl" data-roll="'+onMap+'">'+onMap+'</i>'+'</b><em>of '+total+' origins'+(off>0?' · +'+off+' more':'')+'</em></h3>'+
-    '<span class="pp-ring" role="img" aria-label="'+pct+'% of origins collected"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" pathLength="100"/>'+(pct?'<circle class="on" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+pct+' 100"/>':'')+'</svg><b>'+'<i class="rl" data-roll="'+pct+'">'+pct+'</i>'+'<small>%</small></b></span></div>'+
-    '</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
+    // The coffee belt as a map, your origins lit in their regions' colours (drawn once the map's shapes are in).
+    '<div class="pp-map" id="pp-map" aria-hidden="true"></div>'+
+    // The ring on the left with the share it shows, the count beside it, and your latest stamp.
+    '<div class="pp-sum2"><span class="pp-ring2" role="img" aria-label="'+pct+'% of origins collected"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" pathLength="100" class="t"/>'+(pct?'<circle class="on" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+Math.max(3,pct)+' 100" transform="rotate(-90 32 32)"/>':'')+'</svg><b>'+pct+'<small>%</small></b></span>'+
+      '<span class="pp-sum2-tx"><b><i class="rl" data-roll="'+onMap+'">'+onMap+'</i><em> of '+total+'</em></b><small>origins collected'+(off>0?' · +'+off+' more':'')+'</small>'+
+      (got.length?(()=>{const k=got[got.length-1];return '<span class="pp-last">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'<span>Latest · '+esc(originName(k))+'</span></span>'})():'')+'</span></div>'+
+'</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
     (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%15)-7)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+EMPTY_IL.pass+'<b>No stamps yet</b><p>Your first stamp arrives with your first coffee, one for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
-      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck()}
+      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck();
+  if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got),y0=M.tropics[0]-62,h=M.tropics[1]-M.tropics[0]+124;
+    let g='<svg viewBox="0 '+y0.toFixed(0)+' 1000 '+h.toFixed(0)+'" preserveAspectRatio="xMidYMid slice"><path d="'+M.bg+'" class="pm-land"/>';
+    for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
+    for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
+    el.innerHTML=g+'</svg>'}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
    the same name and roastery. */
