@@ -3197,9 +3197,11 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
     (bean?'<span class="lb-pic">'+beanPic(bean,'xs')+'</span>':'<span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3"/></svg></span>')+
     '<span class="lb-tx"><small>Your last brew · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
     (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button>'+
-    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button></div>');
+    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button>'+
+    // Brew it again in one tap: the timer opens at these settings, with what the last taste asked for changed.
+    (againPlan(l)?ib('again','id="lb-again"','Brew it again','main'):'')+'</div>');
   if(fresh&&bean&&typeof hydrateImgs==='function')hydrateImgs(el);
-  $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l))}
+  $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}
 /* ---------- The list of brews: search, filters, sort, and each brew as a card ---------- */
 let LF=Object.assign({q:'',who:[],min:0,sort:'new'},VW_KEEP?load('bb-logfilter',{}):{});LF.q='';if(!Array.isArray(LF.who))LF.who=LF.who&&LF.who!=='all'?[LF.who]:[];
 // The log's other filters: coffee, origin, region, brewer, recipe, how it tasted (any picked), and a period.
@@ -3481,12 +3483,14 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
 function againPlan(l){const s=l&&window.CARD_OK?okSnap(l.snap):null;if(!s)return null;const r=snapRecipe(s);if(!r)return null;const idx=RECIPES.indexOf(r),b=s.b||r.b;
   const rb=l.snap.bean,beanId=s.bean&&s.bean.id||l.beanId||(rb&&typeof rb.id==='string'?rb.id:''),dn=dialNextFor(beanId,b),sg=s.g&&canGrind(s.g,b)&&s.c!=null;
   // The grinder and setting it was brewed at; an older entry without one gets your grinder's setting for the recipe.
-  const g=sg?s.g:MYG.find(x=>canGrind(x,b))||null;let set=sg?s.c:g?settingFor(g,b,(r.off||0)+doseOff(r,s.dose)):null,temp=s.t||r.temp,why='';
+  const g=sg?s.g:MYG.find(x=>canGrind(x,b))||null;let set=sg?s.c:g?settingFor(g,b,(r.off||0)+doseOff(r,s.dose)):null,temp=s.t||r.temp,why='',ra=0;
   if(dn&&dn.taste!=='good'){const parts=[];
     if(g&&dn.g===g&&dn.set!=null&&dn.set!==set){set=dn.set;parts.push(gLabel(g,set))}
     if(dn.temp&&dn.temp!==temp){temp=dn.temp;parts.push(temp+'°C')}
+    // A ratio change the last cup asked for: the same coffee, the water moved to it.
+    if(dn.ra&&s.dose&&s.ra&&Math.abs(dn.ra-s.ra)>=0.2){ra=dn.ra;parts.push('1:'+rr1(ra))}
     if(parts.length)why='With your dial-in change: '+parts.join(' and ')}
-  const dose=s.dose||r.dose,water=s.water||r.water,steps=s.steps.length&&s.steps.length<14?s.steps:scaleSteps(r,dose,water);
+  const dose=s.dose||r.dose,water=ra?Math.round(dose*ra):s.water||r.water,steps=!ra&&s.steps.length&&s.steps.length<14?s.steps:scaleSteps(r,dose,water);
   return{idx,why,p:{r:{dose},water,steps,grinder:g||undefined,set:g?{[g]:set}:{},temp,brewer:b,bean:beanId}}}
 function brewAgain(l){const a=againPlan(l);if(!a)return;openTimer(a.idx,a.p);if(a.why)setTimeout(()=>toast(a.why),350)}
 $('l-list').onclick=e=>{
