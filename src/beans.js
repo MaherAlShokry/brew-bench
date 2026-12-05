@@ -1624,8 +1624,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
       return '<div class="bd-fresh bd-f fr2 f-'+f.k+'"><div class="bd-fh"><span class="fr2-st"><i aria-hidden="true"></i><b>'+esc(f.label)+'</b></span><span class="fr2-day">Day '+f.d+'</span>'+
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
-          '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%">'+(pc(w1)-pc(w0)>=17?'<em>Peak</em>':'')+'</i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%">'+(pc(w2)-pc(w1)>=19?'<em>Lovely</em>':'')+'</i><i class="s-fade"></i></span>'+
-          '<b class="fr2-now" style="left:'+Math.min(97,Math.max(3,+pc(f.d)))+'%"></b></div>'+
+          '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
+          '<b class="fr2-now" style="left:'+Math.min(97,Math.max(3,+pc(f.d)))+'%"></b><span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
         (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+ic('M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4')+frozenDays(b)+' days frozen</span></div>':'')+
         '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
