@@ -54,6 +54,27 @@ final class NotifViews {
         return bm;
     }
 
+    /** A soft tile with an emoji (a country's flag) drawn large in the middle. */
+    static Bitmap emojiTile(Context ctx, int bg, String emoji, int sizeDp) {
+        String key = "e" + bg + ":" + emoji + ":" + sizeDp;
+        Bitmap hit = CACHE.get(key);
+        if (hit != null) return hit;
+        int z = px(ctx, sizeDp);
+        Bitmap bm = Bitmap.createBitmap(z, z, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(bg);
+        float r = z * 0.3f;
+        c.drawRoundRect(new RectF(0, 0, z, z), r, r, p);
+        Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
+        t.setTextSize(z * 0.52f);
+        t.setTextAlign(Paint.Align.CENTER);
+        Paint.FontMetrics fm = t.getFontMetrics();
+        c.drawText(emoji, z / 2f, z / 2f - (fm.ascent + fm.descent) / 2f, t);
+        CACHE.put(key, bm);
+        return bm;
+    }
+
     /** A tasting note's coloured dot. */
     static Bitmap dot(Context ctx, int color) {
         String key = "d" + color;

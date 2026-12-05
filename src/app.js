@@ -5258,6 +5258,20 @@ function factFor(day){const k=FACT_KINDS[((day%7)+7)%7],round=Math.floor(day/7),
   if(k==='tech'){const t=TECH[pick(TECH.length)];return{k,tag:'Technique',title:t[1],text:trim(t[2]+' '+t[3],230),go:{tab:'tech'}}}
   if(k==='history'){const t=TIMELINE[pick(TIMELINE.length)];return{k,tag:'From history',title:t[1],text:trim(t[0]+'. '+t[2],230),go:{tab:'history'}}}
   const cs=CHAMPS.filter(c=>c.note),c=cs[pick(cs.length)];return{k:'champ',tag:'Champions',title:c.who+', '+COMPS[c.c].short+' '+c.y,text:trim(c.note+(c.coffee?' Brewed with '+c.coffee+'.':''),230),go:{champ:CHAMPS.indexOf(c)}}}
+// A fact's notification with some character: a label that reads like a heading (a postcard from an origin, a plant to
+// meet), the hook in a soft panel and the rest under it, a line of quick facts, coloured chips, and on an origin's (or a
+// variety's homeland's) tile its flag.
+function factExtra(f){const g=f.go||{},dots=a=>a.filter(Boolean).slice(0,3).map(n=>[n,typeof tnColor==='function'?tnColor(n)||'#A59C93':'#A59C93']);
+  try{if(f.k==='origin'&&O[g.origin]){const o=O[g.origin],fl=(ALLO()[g.origin]||{}).flag||'';
+      return{eyebrow:'Coffee atlas · '+(o.reg?o.reg[0].toUpperCase()+o.reg.slice(1):'Origin'),label:'Postcard from '+o.name,emoji:fl,meta:[o.alt?'⛰ '+o.alt:'',o.harvest&&o.harvest!=='Varies'?'🧺 '+o.harvest:''].filter(Boolean).join('  ·  '),
+        chips:(o.vars||[]).slice(0,3).map(v=>[VBY[v]?VBY[v].name.replace(/\s*\(.*\)$/,''):v,'#6B8E4E'])}}
+    if(f.k==='variety'&&VBY[g.variety]){const v=VBY[g.variety],fm=FAM[v.fam],home=(v.grown||[])[0],fl=home&&ALLO()[home]?ALLO()[home].flag:'';
+      return{eyebrow:'Variety · '+(fm?fm.name:''),label:'Meet the plant',emoji:fl,tile:fm&&fm.color,meta:[v.origin||'',v.year||''].filter(Boolean).join('  ·  '),chips:dots(v.notes||[])}}
+    if(f.k==='process'&&PROCESSES[g.process]){const pr=PROCESSES[g.process];return{eyebrow:'Process',label:'From cherry to cup',chips:dots(pr.notes||[])}}
+    if(f.k==='tech')return{eyebrow:'Technique',label:'Try it tomorrow'};
+    if(f.k==='history')return{eyebrow:'From history',label:'From the archives'};
+    if(f.k==='champ'){const c=CHAMPS[g.champ],cp=c&&COMPS[c.c];return{eyebrow:'Champions',label:'Championship moment',emoji:c&&c.from&&ALLO()[c.from]?ALLO()[c.from].flag:'',meta:cp?cp.name+' · '+c.y:''}}
+    return{eyebrow:'Coffee word',label:'Say it like a barista'}}catch(e){return{eyebrow:'Did you know · '+f.tag,label:'Did you know'}}}
 // The top of Explore: one "Today in coffee" card, in the same panel as the rest of the app, with the word of the day and
 // the day's fact (on word days, the word of the day already is one). Each reads in whole sentences and opens in full.
 const FACT_TILE={word:['book','#9A7390'],variety:['leaf','#B5533C'],origin:['globe','#4F8A74'],process:['flask','#D2A04A'],tech:['drop','#6B8E4E'],history:['hourglass','#8A5A3B'],champ:['trophy','#C9964A']};
@@ -5286,7 +5300,9 @@ async function scheduleFacts(){const ln=window.BEANS_OK&&LN();if(!ln)return fals
   if(!LEARN.on)return dailyNotes('fact',[]);const [h,m]=LEARN.t.split(':').map(Number),now=new Date(),list=[];
   for(let i=0;i<14;i++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(at<=now)continue;const day=Math.floor((at-at.getTimezoneOffset()*6e4)/864e5),f=factFor(day);
     const t=FACT_TILE[f.k]||FACT_TILE.word,open='fact:'+JSON.stringify(f.go||null);
-    list.push({id:FIDS[i],at,tag:'Coffee fact',title:f.title,body:f.text,open,line:sentences(f.text,90),eyebrow:f.tag==='From history'?'From history':'Did you know · '+f.tag,text:sentences(f.text,260),icon:t[0],tile:t[1],acts:f.go?[['Read more',open]]:[]})}
+    const x=factExtra(f),pts=sentenceParts(String(f.text||'').replace(/\s+/g,' ').trim()),hook=pts[0]||f.text,more=sentences(pts.slice(1).join(' '),200);
+    list.push(Object.assign({id:FIDS[i],at,tag:'Coffee fact',title:f.title,body:f.text,open,line:x.line||sentences(f.text,90),eyebrow:x.eyebrow,
+      note:hook,noteLabel:x.label,more,meta:x.meta||'',chips:x.chips||[],icon:t[0],tile:x.tile||t[1],acts:f.go?[['Read more',open]]:[]},x.emoji?{emoji:x.emoji}:{}))}
   return dailyNotes('fact',list)}
 async function setLearn(on){const ln=window.BEANS_OK&&LN();
   if(on&&!LEARN.on){if(!ln){toast('Phone reminders work in the Android app');return false}
