@@ -22,4 +22,10 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  await p.evaluate(()=>[...document.querySelectorAll('#bg-views button')].find(b=>b.textContent.startsWith('Passport')).click());await p.waitForTimeout(500);
  console.log('PP:',await p.evaluate(()=>{const e=document.getElementById('bv-passport');return e.hidden+' '+e.innerText.slice(0,200).replace(/\n/g,' | ')}));await p.evaluate(()=>openTrophies());await p.waitForTimeout(600);ok('Trophies page shows the season, seasonal trophies and all trophies',await p.evaluate(()=>{const t=document.querySelector('#vd-in').innerText;return /This season/i.test(t)&&/Seasonal trophies/i.test(t)&&/Trophies/i.test(t)}));
  await p.evaluate(()=>document.querySelector('#vd .season').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await p.screenshot({path:D+'season-passport.png'});
+ // The app saves a brew's date in the phone's own format (12/4/2026, 4.12.2026): winter brews still count, and the
+ // day-in-a-row count still reads them.
+ const wr=await p.evaluate(()=>{const w=seasonNow(new Date('2026-12-06T12:00')).find(t=>t.id==='winter');const keep=LOG.slice();
+   LOG.length=0;for(let i=0;i<4;i++){const t=new Date(2026,11,5-i,9).getTime();LOG.push({id:'wl'+i,ts:t,date:new Date(t).toLocaleDateString('en-US'),coffee:'x'})}
+   LOG.push({id:'wl9',date:'2026-12-02',coffee:'x'});LOG.push({id:'wlo',ts:new Date(2026,10,28,9).getTime(),date:'11/28/2026',coffee:'x'});
+   const h=brewsIn(w.w).length,st=brewStreak();LOG.length=0;LOG.push(...keep);return h===5&&st===4?true:[h,st]});ok('winter counts brews dated in the phone format',wr===true,wr);
  ok('no errors',!errs.length,errs);await b.close()})();

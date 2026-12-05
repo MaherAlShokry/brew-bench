@@ -59,12 +59,13 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 // its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
 // "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
 var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
-function seasonPages(){const k=ssnKey();
-  for(const id of SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
+function seasonPages(only){const k=ssnKey();
+  for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
-{const st=showTab;showTab=function(){const r=st.apply(this,arguments);if(ssnKey()){requestAnimationFrame(()=>{try{seasonPages()}catch(e){}});setTimeout(()=>{try{seasonPages()}catch(e){}},450)}return r}}
+// Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).
+{const st=showTab;showTab=function(t){const r=st.apply(this,arguments);if(ssnKey()){const one=()=>{try{seasonPages(typeof t==='string'?t:'')}catch(e){}};requestAnimationFrame(one);setTimeout(one,450)}return r}}
 // A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
 var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
   spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',

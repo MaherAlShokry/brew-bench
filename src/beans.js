@@ -598,7 +598,9 @@ function skillStats(ml){const by=new Map();for(let j=ml.length-1;j>=0;j--){const
   return o}
 // A champion's recipe, as named in the recipe list ("Pan Wei (Barista 2026)") or credited to one.
 const CHAMP_REC=/\((Brewers Cup|AeroPress|Barista) \d{4}\)|champion/i;
-const logDay=l=>String(l.date||'').slice(0,10)||(l.ts?new Date(l.ts).toISOString().slice(0,10):'');
+// The local day a brew was made, as 2026-12-04. Brews keep their time (ts); their date text is in the phone's own format
+// (12/4/2026 or 4.12.2026), so it is read only when there is no time, and only when it is already a plain date.
+const logDay=l=>{if(!l)return '';const t=+l.ts||(ISO_D.test(String(l.date||'').slice(0,10))?0:Date.parse(l.date));if(t){const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}const s=String(l.date||'').slice(0,10);return ISO_D.test(s)?s:''};
 // The longest run of days in a row with at least one brew logged.
 function brewStreak(ml=MYLOG()){const ds=[...new Set(ml.map(logDay).filter(d=>ISO_D.test(d)))].sort();let best=0,run=0,prev=null;
   for(const d of ds){run=prev&&Math.round((Date.parse(d)-Date.parse(prev))/864e5)===1?run+1:1;best=Math.max(best,run);prev=d}return best}
@@ -629,7 +631,7 @@ const TROPHIES=[
    you do inside the window counts. */
 const CA_O=['guatemala','honduras','elsalvador','nicaragua','costarica','panama','mexico'];
 const inWin=(iso,w)=>!!iso&&iso>=w.from&&iso<=w.to;
-const brewsIn=w=>LOG.filter(l=>inWin(logDay(l),w));
+const brewsIn=w=>MYLOG().filter(l=>inWin(logDay(l),w));
 const addedIn=w=>BEANS.filter(b=>inWin(beanDay(b),w));
 const months=(y,m1,m2)=>{const a=new Date(y,m1-1,1),b=new Date(y,m2,0);return{from:isoOf(a),to:isoOf(b)}};
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
