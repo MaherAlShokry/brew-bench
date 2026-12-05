@@ -26,7 +26,7 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
   --sa-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px),var(--cut-top,0px));
   --sa-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
   --paper:#F5EDE2; --surface:#FFFBF5; --surface2:#EBDFCE; --ink:#22190F; --muted:#6E5B4B;
-  --line:#E2D4C1; --cherry:#7A4A2A; --leaf:#5E7F45; --honey:#C0874A;
+  --line:#E2D4C1; --cherry:#8B4A22; --leaf:#4F8A3C; --honey:#C9823F;
   --cherry-ink:#64391E; --leaf-ink:#476634; --honey-ink:#8A5E28;
   
   --pop:var(--ink); --pop-ink:var(--paper); --pop-soft:color-mix(in srgb,var(--paper) 14%,var(--ink));
@@ -40,13 +40,13 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
   --paper:#16110E; --surface:#211A16; --surface2:#2C231E; --ink:#F1E7DA; --muted:#BFAF9E;
-  --line:#3A2E27; --cherry:#E2B07E; --leaf:#A7C084; --honey:#E2B07E;
-  --cherry-ink:#E2B07E; --leaf-ink:#A7C084; --honey-ink:#E8BE8C;
+  --line:#3A2E27; --cherry:#EBA868; --leaf:#A9CF7E; --honey:#EBA868;
+  --cherry-ink:#EBA868; --leaf-ink:#A9CF7E; --honey-ink:#F0B57C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}}
 :root[data-theme="dark"]{
   --paper:#16110E; --surface:#211A16; --surface2:#2C231E; --ink:#F1E7DA; --muted:#BFAF9E;
-  --line:#3A2E27; --cherry:#E2B07E; --leaf:#A7C084; --honey:#E2B07E;
-  --cherry-ink:#E2B07E; --leaf-ink:#A7C084; --honey-ink:#E8BE8C;
+  --line:#3A2E27; --cherry:#EBA868; --leaf:#A9CF7E; --honey:#EBA868;
+  --cherry-ink:#EBA868; --leaf-ink:#A9CF7E; --honey-ink:#F0B57C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
@@ -1621,18 +1621,18 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .mapbar.seg.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mapbar.seg.filters::-webkit-scrollbar{display:none}.mapbar.seg.filters button{flex:0 0 auto;padding-inline:14px}
 
 
-:root[data-vibe="winter"]{--paper:#F2F5F9;--surface:#FFFFFF;--surface2:#E4EAF2;--ink:#1A2533;--muted:#556274;--line:#D5DDE7;--cherry:#2F6496;--leaf:#3F7F73;--honey:#A07A3E;--cherry-ink:#285A88;--leaf-ink:#36705F;--honey-ink:#7E5F2E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="winter"]:not([data-theme="light"]){--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="winter"][data-theme="dark"]{--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="spring"]{--paper:#FBF6F5;--surface:#FFFFFF;--surface2:#F3E8E8;--ink:#2C2124;--muted:#76626A;--line:#EBDCDD;--cherry:#B04C70;--leaf:#4F8F4C;--honey:#B98A2E;--cherry-ink:#9A3E60;--leaf-ink:#427A40;--honey-ink:#8D6A22;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="spring"]:not([data-theme="light"]){--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="spring"][data-theme="dark"]{--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="summer"]{--paper:#FBF8EF;--surface:#FFFFFF;--surface2:#F3EDDB;--ink:#2A2417;--muted:#6E654E;--line:#E9DFC4;--cherry:#C2571F;--leaf:#2F8A5E;--honey:#C99A12;--cherry-ink:#A84A18;--leaf-ink:#287750;--honey-ink:#8F6D0C;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="summer"]:not([data-theme="light"]){--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="summer"][data-theme="dark"]{--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="autumn"]{--paper:#F8F2EA;--surface:#FFFCF7;--surface2:#EFE3D3;--ink:#2E2118;--muted:#7A6555;--line:#E5D4C0;--cherry:#A9481F;--leaf:#6E7F2F;--honey:#C0802A;--cherry-ink:#923D19;--leaf-ink:#5E6D28;--honey-ink:#8E5E1E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="autumn"][data-theme="dark"]{--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="winter"]{--paper:#EAF2FB;--surface:#FFFFFF;--surface2:#DCE8F6;--ink:#0E1C33;--muted:#52627A;--line:#CFDDEE;--cherry:#1E66D0;--leaf:#1F8A86;--honey:#2E8FE0;--cherry-ink:#1A57B0;--leaf-ink:#18736F;--honey-ink:#1866B8;--pop:#0E2A55;--pop-ink:#EAF4FF;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="winter"]:not([data-theme="light"]){--paper:#08111F;--surface:#0F1C30;--surface2:#172840;--ink:#EAF3FF;--muted:#9DB2CC;--line:#213654;--cherry:#7CC4FF;--leaf:#7FE0D2;--honey:#8FD0FF;--cherry-ink:#7CC4FF;--leaf-ink:#7FE0D2;--honey-ink:#9AD6FF;--pop:#DDEEFF;--pop-ink:#08111F;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="winter"][data-theme="dark"]{--paper:#08111F;--surface:#0F1C30;--surface2:#172840;--ink:#EAF3FF;--muted:#9DB2CC;--line:#213654;--cherry:#7CC4FF;--leaf:#7FE0D2;--honey:#8FD0FF;--cherry-ink:#7CC4FF;--leaf-ink:#7FE0D2;--honey-ink:#9AD6FF;--pop:#DDEEFF;--pop-ink:#08111F;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+:root[data-vibe="spring"]{--paper:#FFF1F5;--surface:#FFFFFF;--surface2:#FBE0EA;--ink:#2E1420;--muted:#7A5A68;--line:#F2D3DF;--cherry:#D9387A;--leaf:#3E9A4E;--honey:#E5578F;--cherry-ink:#B42A64;--leaf-ink:#2F7D3D;--honey-ink:#B42A64;--pop:#3A1027;--pop-ink:#FFE9F1;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="spring"]:not([data-theme="light"]){--paper:#1A0B14;--surface:#26111E;--surface2:#331829;--ink:#FFEAF2;--muted:#D0A6B8;--line:#47223A;--cherry:#FF8DBA;--leaf:#9BE39F;--honey:#FF9EC4;--cherry-ink:#FF8DBA;--leaf-ink:#9BE39F;--honey-ink:#FFA8CA;--pop:#FFE3EE;--pop-ink:#1A0B14;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="spring"][data-theme="dark"]{--paper:#1A0B14;--surface:#26111E;--surface2:#331829;--ink:#FFEAF2;--muted:#D0A6B8;--line:#47223A;--cherry:#FF8DBA;--leaf:#9BE39F;--honey:#FF9EC4;--cherry-ink:#FF8DBA;--leaf-ink:#9BE39F;--honey-ink:#FFA8CA;--pop:#FFE3EE;--pop-ink:#1A0B14;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+:root[data-vibe="summer"]{--paper:#FFF6E6;--surface:#FFFFFF;--surface2:#FDE8C4;--ink:#2B1A05;--muted:#7A6142;--line:#F4DDB4;--cherry:#E26A12;--leaf:#2E9A63;--honey:#F09A1A;--cherry-ink:#B4550A;--leaf-ink:#237A4E;--honey-ink:#B4600A;--pop:#3A1F00;--pop-ink:#FFF2DA;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="summer"]:not([data-theme="light"]){--paper:#170F04;--surface:#231709;--surface2:#30200D;--ink:#FFF3DE;--muted:#D6BC92;--line:#45300F;--cherry:#FFAE45;--leaf:#7FE0A6;--honey:#FFC24A;--cherry-ink:#FFAE45;--leaf-ink:#7FE0A6;--honey-ink:#FFC85C;--pop:#FFEAC2;--pop-ink:#170F04;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="summer"][data-theme="dark"]{--paper:#170F04;--surface:#231709;--surface2:#30200D;--ink:#FFF3DE;--muted:#D6BC92;--line:#45300F;--cherry:#FFAE45;--leaf:#7FE0A6;--honey:#FFC24A;--cherry-ink:#FFAE45;--leaf-ink:#7FE0A6;--honey-ink:#FFC85C;--pop:#FFEAC2;--pop-ink:#170F04;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+:root[data-vibe="autumn"]{--paper:#FBEFE4;--surface:#FFFBF6;--surface2:#F3DCC6;--ink:#2C1509;--muted:#7B5A45;--line:#EBCFB5;--cherry:#C2461A;--leaf:#6E8A1F;--honey:#D9741F;--cherry-ink:#A33A12;--leaf-ink:#566C14;--honey-ink:#A3500E;--pop:#3A1406;--pop-ink:#FFEBDC;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#170B06;--surface:#24120A;--surface2:#301A0F;--ink:#FFEDE0;--muted:#D2AE96;--line:#452616;--cherry:#FF8A4C;--leaf:#C7D96B;--honey:#FFA35A;--cherry-ink:#FF8A4C;--leaf-ink:#C7D96B;--honey-ink:#FFAD6B;--pop:#FFE5D2;--pop-ink:#170B06;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="autumn"][data-theme="dark"]{--paper:#170B06;--surface:#24120A;--surface2:#301A0F;--ink:#FFEDE0;--muted:#D2AE96;--line:#452616;--cherry:#FF8A4C;--leaf:#C7D96B;--honey:#FFA35A;--cherry-ink:#FF8A4C;--leaf-ink:#C7D96B;--honey-ink:#FFAD6B;--pop:#FFE5D2;--pop-ink:#170B06;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
 
 
 .bg-hero,header.hero{position:relative}header.hero{overflow:hidden}
@@ -4107,12 +4107,106 @@ main>section>h2{font:800 2.2rem/1.05 var(--display)!important;letter-spacing:-.0
 [data-pat="drop"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M18%208c6%208%209%2013%209%2017a9%209%200%200%201-18%200c0-4%203-9%209-17z%22/%3E%3Cpath%20d%3D%22M44%2034c5%206%207%2010%207%2013a7%207%200%200%201-14%200c0-3%202-7%207-13z%22/%3E%3C/svg%3E")}
 [data-pat="star"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2270%22%20height%3D%2270%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%208l3.5%208%208.5%201-6.5%206%202%208.5L20%2027l-7.5%204.5%202-8.5L8%2017l8.5-1z%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2250%22%20r%3D%223%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
 [data-pat="topo"]{--pz:96px}[data-pat="honey"]{--pz:40px}[data-pat="wash"]{--pz:56px}
+
+
+:root{--r-card:24px;--r-tile:20px;--accent:var(--honey);--accent-ink:var(--honey-ink);--tint:color-mix(in srgb,var(--honey) 15%,var(--surface))}
+
+:is(.card,.panel,.tro,.chwin,.cupcard,.ro-row,.fstep,.fphase,.fbr,.re-card,.ls-row,.oplan-o,.qopt,.crow,.hovercard,.stepper,.tn-f,.fc-o,.cday,.st-me,.mapname,.mapseason,.season,.fcrop,.today,.welcome,.lastbrew,.minires,.setgroup,.hubgrid,.qlinks,.rgrp,.logentry,.clist,.lf-q,.chcomp,.pcard,.vcard,.wcard,.tcard,.pmapcard,.scroll,.bars,.bg-hero,.cuptile,.ro-mark,.tro-ic,.bd-buys){box-shadow:none!important;border-color:transparent!important;outline:0}
+:is(.card,.panel,.chwin,.fstep,.fphase,.re-card,.cday,.today,.welcome,.lastbrew,.setgroup,.hubgrid,.qlinks,.rgrp,.clist,.chcomp,.pcard,.vcard,.wcard,.tcard,.pmapcard,.ls-row,.qopt,.fbr,.oplan-o,.season,.fcrop):not(.pop){background:var(--surface);border-radius:var(--r-card)}
+.tro{background:var(--surface);border-radius:var(--r-tile)}
+
+.bfacts:not(.me-tf){display:grid;gap:10px!important;padding:0!important;margin:12px 0;background:none!important;box-shadow:none!important;border:0!important;align-items:stretch}
+.bfacts:not(.me-tf)>.bf{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-width:0;padding:14px 16px!important;border-radius:var(--r-tile);background:var(--surface);box-shadow:none!important}
+.bfacts.num>.bf,.bfacts.top>.bf{align-items:flex-start}
+.bfacts:not(.me-tf)>.bf::before,.bfacts:not(.me-tf)>.bf:not([data-pat])::after{content:none!important;display:none!important}
+.bfacts:not(.me-tf)>.bf:last-child:nth-child(odd){grid-column:auto}
+.bfacts.c1>.bf{flex-direction:row;align-items:center}
+.bfacts:not(.me-tf) .bf-i{width:auto!important;height:auto!important;border-radius:0;background:none!important;overflow:visible}
+.bfacts:not(.me-tf) .bf-i svg{width:22px!important;height:22px!important;stroke:var(--accent-ink)!important;color:var(--accent-ink)!important}
+.bfacts:not(.me-tf) .bf-i .di{width:22px;height:22px;color:var(--accent-ink)!important}
+.bfacts:not(.me-tf) .bf small{font-size:.78rem;color:var(--muted)}
+.bfacts:not(.me-tf) .bf b{font-family:var(--display);font-weight:800}
+.pop .bfacts>.bf{background:color-mix(in srgb,var(--pop-ink) 9%,var(--pop))}
+
+h3.rh{font:800 .74rem/1.25 var(--display)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--muted)!important;margin-top:26px}
+h3.rh small,h3.rh span{letter-spacing:0;text-transform:none;font-weight:600}
+.vd-head>.pill{background:none!important;padding:0!important;min-height:0;gap:0;box-shadow:none!important;font:800 .7rem/1.3 var(--display)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)!important}
+.vd-head>.pill>i,.vd-head>.pill>svg{display:none!important}
+#vd-title,#tm-title{font-family:var(--display)!important;font-weight:800!important;letter-spacing:-.02em}
+.vd-head:not(.bd-full) #vd-title{font-size:1.85rem!important;line-height:1.08}
+.vd-body>h3:not(.bd-sh):not(.vh){font:800 .74rem/1.25 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:24px 2px 10px}
+
+.card .pill,.pill.fam,.pill.cat,.rr-it,.dir,.meta span,.vtag,.mine-tag,.le-pill{background:var(--tint)!important;color:var(--accent-ink)!important;box-shadow:none!important;border:0!important;border-radius:999px}
+.card .pill>i,.pill.fam>i,.pill.cat>i{background:var(--accent-ink)!important}
+.chip{background:color-mix(in srgb,var(--ink) 7%,var(--surface));box-shadow:none!important;border:0!important}
+
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs){gap:6px;padding:5px;border:0!important;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--paper))!important;box-shadow:none!important}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button{border:0!important;border-radius:999px!important;box-shadow:none!important;font-family:var(--display);font-weight:700}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-pressed="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-checked="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs).has-ind>button[aria-pressed="true"]:not([data-peek]){background:var(--ink)!important;color:var(--paper)!important}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs) .seg-ind{display:none!important}
+.seg.filters>button,.chips>button.chip,.filters>button{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:999px}
+.seg.filters>button[aria-pressed="true"],.filters>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+
+.btn:not(.ghost):not(.danger){background:var(--accent)!important;color:#1E140C!important;border:0!important;box-shadow:none!important;border-radius:999px;font-family:var(--display);font-weight:800}
+.btn.ghost{background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;border-radius:999px}
+.pbtn:not(.main):not(.danger){background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+.pbtn.main{background:var(--accent)!important;color:#1E140C!important;border:0!important;box-shadow:none!important}
+.ib:not(.main),.sh-mini,.icobtn,.vd-tool,.vd-close,.le-arr{background:var(--surface)!important;border:0!important;box-shadow:none!important}
+.ib.main{background:var(--accent)!important;color:#1E140C!important}
+.linkbtn{color:var(--accent-ink)!important}
+
+:is(select,input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],input[type=password],textarea):not([type=range]){border:0!important;border-radius:16px!important;background:var(--surface)!important;color:var(--ink);box-shadow:none!important;min-height:48px;padding:12px 14px;font-family:var(--body)}
+.dw-moms,.dwrite textarea,.re-card textarea{border:0!important}
+:is(select,input,textarea):focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+input[type=range]{accent-color:var(--accent)}
+.field label,.field .lbl,.lbl{font-family:var(--display);font-weight:700;color:var(--ink)}
+
+input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(0,0,0,.35)!important;border:0!important}
+
+.stepper{background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;border-radius:999px}
+.stepper button{background:var(--surface)!important;border:0!important;box-shadow:none!important}
+
+:is(.vibe,.swatch,.logopick,.lg-tile)[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)!important;border-color:transparent!important}
+
+.hubgrid .hc-ic,.setgroup .ic,.st-ic,.hc-ic{background:var(--tint)!important;color:var(--accent-ink)!important;box-shadow:none!important;border-radius:14px}
+.hubgrid .hc-ic svg,.setgroup .ic svg,.st-ic svg,.hc-ic svg{stroke:var(--accent-ink)!important;color:var(--accent-ink)!important}
+
+.bottomnav{background:var(--surface)!important;border:0!important;box-shadow:0 14px 34px -14px rgba(0,0,0,.5)!important}
+.bottomnav .bn-pill{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;box-shadow:none!important}
+.bottomnav button[aria-current="page"],.bottomnav button.on{color:var(--accent-ink)!important}
+.bottomnav button>*{position:relative;z-index:1}
+
+dialog#vd,dialog#timer,dialog#selsheet,dialog#sharesheet{background:var(--paper)!important}
+dialog#vd .vd-head:not(.bd-full),dialog#vd .vd-head.solid{background:var(--paper)!important}
+.vd-head:not(.bd-full) #vd-title{margin-top:18px}
+
+dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),dialog#vd .me-cover :is(.me-x,.me-edit){background:rgba(24,15,10,.58)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.62)!important}
+
+.bfacts:not(.me-tf)>.bf:last-child:nth-child(odd){grid-column:1/-1!important}
+.bfacts.c3>.bf:last-child:nth-child(odd){grid-column:auto!important}
+
+@media (max-width:759px){
+  .herowrap{padding:12px 14px 0}
+  header.hero{margin:0;border-radius:30px;background:var(--pop)!important;color:var(--pop-ink);box-shadow:none!important;border:0!important;
+    --surface:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));--surface2:color-mix(in srgb,var(--pop-ink) 14%,var(--pop));--ink:var(--pop-ink);--paper:var(--pop)}
+  header.hero h1{color:var(--pop-ink)!important;font:800 2rem/1.02 var(--display)!important;letter-spacing:-.025em}
+  header.hero p{color:color-mix(in srgb,var(--pop-ink) 75%,var(--pop))!important}
+}
+.welcome .wl-hi{font:800 1.75rem/1.1 var(--display)!important;letter-spacing:-.02em}
+.welcome .wl-hi em{color:var(--accent-ink)!important}
+.welcome .wl-qf{background:var(--tint)!important}
+
+:is(.card,.panel,.season,.yic,.today,.welcome,.lastbrew,.re-card,.pcard,.vcard) .bfacts>.bf{background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important}
+.gl-c{border-radius:14px!important;background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important;box-shadow:none!important}
+.gl-c.on{background:var(--accent,var(--cherry))!important;color:var(--accent-ink,#1a1410)!important;box-shadow:none!important}
+.gl-c.on small{color:inherit!important;opacity:.75}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ab229dc7a5a6"</script>
+<script>const BUILD_ID="3c343d9a632f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -12067,8 +12161,8 @@ function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%G
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
-const VIBES_ALL=[["roastery","Roastery","The house look: espresso, cream and caramel",{"paper":"#F5EDE2","surface":"#FFFBF5","surface2":"#EBDFCE","ink":"#22190F","cherry":"#7A4A2A","honey":"#C0874A","leaf":"#5E7F45"},{"paper":"#16110E","surface":"#211A16","surface2":"#2C231E","ink":"#F1E7DA","cherry":"#E2B07E","honey":"#E2B07E","leaf":"#A7C084"}],["oat","Oat latte","Soft, milky and calm",{"paper":"#F6F0E8","surface":"#FFFCF7","surface2":"#EDE3D6","ink":"#3A3029","cherry":"#855735","honey":"#B98A3E","leaf":"#5F7F49"},{"paper":"#2F2A26","surface":"#3C3631","surface2":"#4A433D","ink":"#F5EFE8","cherry":"#E9C29E","honey":"#EDCB91","leaf":"#BCD1A6"}],["matcha","Matcha café","Fresh greens, easy on the eyes",{"paper":"#F1F5EB","surface":"#FCFEF8","surface2":"#E1E9D4","ink":"#24301D","cherry":"#3F6E2E","honey":"#9C7A26","leaf":"#4E7A3A"},{"paper":"#0D2216","surface":"#143020","surface2":"#1C3F2B","ink":"#E6F4E3","cherry":"#9FDB82","honey":"#E3CF7C","leaf":"#9FDB82"}],["blossom","Coffee blossom","Pink like the flowers on the tree",{"paper":"#FBF3F3","surface":"#FFFBFB","surface2":"#F4E0E2","ink":"#3D2328","cherry":"#A8324F","honey":"#B47E3A","leaf":"#5E8A5A"},{"paper":"#2A0D1D","surface":"#3A1429","surface2":"#4B1D36","ink":"#FCE9F0","cherry":"#FF93B6","honey":"#F3C98A","leaf":"#B4DDA8"}],["nordic","Nordic roast","Cool, light and minimal",{"paper":"#F3F6F8","surface":"#FFFFFF","surface2":"#E5EBF0","ink":"#1E2833","cherry":"#2C5A80","honey":"#9A7A3A","leaf":"#4F7C69"},{"paper":"#0A1A2E","surface":"#11253F","surface2":"#19324F","ink":"#E5EEF8","cherry":"#8FC4F2","honey":"#E3C68D","leaf":"#93D1B8"}],["desert","Desert mocha","Sand and terracotta, Yemen at dusk",{"paper":"#F8F0E3","surface":"#FFFAF1","surface2":"#EEDEC6","ink":"#3A2618","cherry":"#9A4522","honey":"#B87E25","leaf":"#6E7F3E"},{"paper":"#2E140A","surface":"#3E1D0F","surface2":"#4F2715","ink":"#FBE9D8","cherry":"#FFA06E","honey":"#F5C77A","leaf":"#CFD593"}],["neon","Neon espresso","Late-night café, a little loud",{"paper":"#F6F2FF","surface":"#FFFFFF","surface2":"#EBE3FF","ink":"#24183A","cherry":"#6A30D6","honey":"#C2357E","leaf":"#13896A"},{"paper":"#130A33","surface":"#1E1250","surface2":"#2A1B66","ink":"#F3EEFF","cherry":"#D0A5FF","honey":"#FF8BD0","leaf":"#5FF0BE"}],["caramel","Caramel pop","Warm, sweet and sunny",{"paper":"#FFF5EA","surface":"#FFFDF8","surface2":"#FBE4CC","ink":"#3B2412","cherry":"#9C4913","honey":"#B97A15","leaf":"#5E8040"},{"paper":"#2A1A06","surface":"#3A250B","surface2":"#4A3012","ink":"#FFF0DC","cherry":"#FFB061","honey":"#FFD27A","leaf":"#C3DA93"}],["pure","Pure","Crisp white by day, true black by night",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F2F2F4","ink":"#0B0B0C","cherry":"#141416","honey":"#8A6A2C","leaf":"#2F7A45"},{"paper":"#000000","surface":"#0E0E10","surface2":"#1A1A1D","ink":"#FFFFFF","cherry":"#F4F4F5","honey":"#E3C17E","leaf":"#7FD08F"}],["black","Black coffee","White or pitch black, with a crema accent",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F4F1EE","ink":"#121212","cherry":"#7A4A2C","honey":"#9A6B1F","leaf":"#4E7A3A"},{"paper":"#000000","surface":"#0F0D0C","surface2":"#1C1916","ink":"#FFFFFF","cherry":"#E2A877","honey":"#F0C477","leaf":"#A5CC86"}],["glass","Liquid glass","Frosted glass over soft colour, light and clear",{"paper":"#EDEFF5","surface":"#F9FAFD","surface2":"#E4E8F1","ink":"#15171C","cherry":"#A8612E","honey":"#B7832A","leaf":"#2F7D52"},{"paper":"#0A0B10","surface":"#1C1E26","surface2":"#262934","ink":"#F2F3F7","cherry":"#F0B27A","honey":"#F2C46B","leaf":"#86D9A8"}]];
-VIBES_ALL.push(["winter", "Winter", "Frost blue and snow white", {"paper": "#F2F5F9", "surface": "#FFFFFF", "surface2": "#E4EAF2", "ink": "#1A2533", "cherry": "#2F6496", "honey": "#A07A3E", "leaf": "#3F7F73"}, {"paper": "#0B1119", "surface": "#121A25", "surface2": "#1B2533", "ink": "#E6EDF6", "cherry": "#A9CBEE", "honey": "#E2C590", "leaf": "#8FD0C0"}],["spring", "Spring", "Blossom pink and fresh green", {"paper": "#FBF6F5", "surface": "#FFFFFF", "surface2": "#F3E8E8", "ink": "#2C2124", "cherry": "#B04C70", "honey": "#B98A2E", "leaf": "#4F8F4C"}, {"paper": "#150F12", "surface": "#1E161A", "surface2": "#291E24", "ink": "#F7ECEF", "cherry": "#F2A5C0", "honey": "#ECC67D", "leaf": "#A3D69A"}],["summer", "Summer", "Sunny apricot and gold", {"paper": "#FBF8EF", "surface": "#FFFFFF", "surface2": "#F3EDDB", "ink": "#2A2417", "cherry": "#C2571F", "honey": "#C99A12", "leaf": "#2F8A5E"}, {"paper": "#13100A", "surface": "#1C1810", "surface2": "#272116", "ink": "#FAF3E2", "cherry": "#FFAA72", "honey": "#F3CB5E", "leaf": "#84D6AA"}],["autumn", "Autumn", "Rust, olive and harvest gold", {"paper": "#F8F2EA", "surface": "#FFFCF7", "surface2": "#EFE3D3", "ink": "#2E2118", "cherry": "#A9481F", "honey": "#C0802A", "leaf": "#6E7F2F"}, {"paper": "#16100B", "surface": "#201812", "surface2": "#2B2119", "ink": "#F6ECE1", "cherry": "#EC9562", "honey": "#EAB866", "leaf": "#BCCB7C"}]);
+const VIBES_ALL=[["roastery","Roastery","The house look: espresso, cream and caramel",{"paper":"#F5EDE2","surface":"#FFFBF5","surface2":"#EBDFCE","ink":"#22190F","cherry":"#8B4A22","honey":"#C9823F","leaf":"#4F8A3C"},{"paper":"#16110E","surface":"#211A16","surface2":"#2C231E","ink":"#F1E7DA","cherry":"#EBA868","honey":"#EBA868","leaf":"#A9CF7E"}],["oat","Oat latte","Soft, milky and calm",{"paper":"#F6F0E8","surface":"#FFFCF7","surface2":"#EDE3D6","ink":"#3A3029","cherry":"#855735","honey":"#B98A3E","leaf":"#5F7F49"},{"paper":"#2F2A26","surface":"#3C3631","surface2":"#4A433D","ink":"#F5EFE8","cherry":"#E9C29E","honey":"#EDCB91","leaf":"#BCD1A6"}],["matcha","Matcha café","Fresh greens, easy on the eyes",{"paper":"#F1F5EB","surface":"#FCFEF8","surface2":"#E1E9D4","ink":"#24301D","cherry":"#3F6E2E","honey":"#9C7A26","leaf":"#4E7A3A"},{"paper":"#0D2216","surface":"#143020","surface2":"#1C3F2B","ink":"#E6F4E3","cherry":"#9FDB82","honey":"#E3CF7C","leaf":"#9FDB82"}],["blossom","Coffee blossom","Pink like the flowers on the tree",{"paper":"#FBF3F3","surface":"#FFFBFB","surface2":"#F4E0E2","ink":"#3D2328","cherry":"#A8324F","honey":"#B47E3A","leaf":"#5E8A5A"},{"paper":"#2A0D1D","surface":"#3A1429","surface2":"#4B1D36","ink":"#FCE9F0","cherry":"#FF93B6","honey":"#F3C98A","leaf":"#B4DDA8"}],["nordic","Nordic roast","Cool, light and minimal",{"paper":"#F3F6F8","surface":"#FFFFFF","surface2":"#E5EBF0","ink":"#1E2833","cherry":"#2C5A80","honey":"#9A7A3A","leaf":"#4F7C69"},{"paper":"#0A1A2E","surface":"#11253F","surface2":"#19324F","ink":"#E5EEF8","cherry":"#8FC4F2","honey":"#E3C68D","leaf":"#93D1B8"}],["desert","Desert mocha","Sand and terracotta, Yemen at dusk",{"paper":"#F8F0E3","surface":"#FFFAF1","surface2":"#EEDEC6","ink":"#3A2618","cherry":"#9A4522","honey":"#B87E25","leaf":"#6E7F3E"},{"paper":"#2E140A","surface":"#3E1D0F","surface2":"#4F2715","ink":"#FBE9D8","cherry":"#FFA06E","honey":"#F5C77A","leaf":"#CFD593"}],["neon","Neon espresso","Late-night café, a little loud",{"paper":"#F6F2FF","surface":"#FFFFFF","surface2":"#EBE3FF","ink":"#24183A","cherry":"#6A30D6","honey":"#C2357E","leaf":"#13896A"},{"paper":"#130A33","surface":"#1E1250","surface2":"#2A1B66","ink":"#F3EEFF","cherry":"#D0A5FF","honey":"#FF8BD0","leaf":"#5FF0BE"}],["caramel","Caramel pop","Warm, sweet and sunny",{"paper":"#FFF5EA","surface":"#FFFDF8","surface2":"#FBE4CC","ink":"#3B2412","cherry":"#9C4913","honey":"#B97A15","leaf":"#5E8040"},{"paper":"#2A1A06","surface":"#3A250B","surface2":"#4A3012","ink":"#FFF0DC","cherry":"#FFB061","honey":"#FFD27A","leaf":"#C3DA93"}],["pure","Pure","Crisp white by day, true black by night",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F2F2F4","ink":"#0B0B0C","cherry":"#141416","honey":"#8A6A2C","leaf":"#2F7A45"},{"paper":"#000000","surface":"#0E0E10","surface2":"#1A1A1D","ink":"#FFFFFF","cherry":"#F4F4F5","honey":"#E3C17E","leaf":"#7FD08F"}],["black","Black coffee","White or pitch black, with a crema accent",{"paper":"#FFFFFF","surface":"#FFFFFF","surface2":"#F4F1EE","ink":"#121212","cherry":"#7A4A2C","honey":"#9A6B1F","leaf":"#4E7A3A"},{"paper":"#000000","surface":"#0F0D0C","surface2":"#1C1916","ink":"#FFFFFF","cherry":"#E2A877","honey":"#F0C477","leaf":"#A5CC86"}],["glass","Liquid glass","Frosted glass over soft colour, light and clear",{"paper":"#EDEFF5","surface":"#F9FAFD","surface2":"#E4E8F1","ink":"#15171C","cherry":"#A8612E","honey":"#B7832A","leaf":"#2F7D52"},{"paper":"#0A0B10","surface":"#1C1E26","surface2":"#262934","ink":"#F2F3F7","cherry":"#F0B27A","honey":"#F2C46B","leaf":"#86D9A8"}]];
+VIBES_ALL.push(["winter", "Winter", "Frost blue and snow white", {"paper": "#EAF2FB", "surface": "#FFFFFF", "surface2": "#DCE8F6", "ink": "#0E1C33", "cherry": "#1E66D0", "honey": "#2E8FE0", "leaf": "#1F8A86"}, {"paper": "#08111F", "surface": "#0F1C30", "surface2": "#172840", "ink": "#EAF3FF", "cherry": "#7CC4FF", "honey": "#8FD0FF", "leaf": "#7FE0D2"}],["spring", "Spring", "Blossom pink and fresh green", {"paper": "#FFF1F5", "surface": "#FFFFFF", "surface2": "#FBE0EA", "ink": "#2E1420", "cherry": "#D9387A", "honey": "#E5578F", "leaf": "#3E9A4E"}, {"paper": "#1A0B14", "surface": "#26111E", "surface2": "#331829", "ink": "#FFEAF2", "cherry": "#FF8DBA", "honey": "#FF9EC4", "leaf": "#9BE39F"}],["summer", "Summer", "Sunny apricot and gold", {"paper": "#FFF6E6", "surface": "#FFFFFF", "surface2": "#FDE8C4", "ink": "#2B1A05", "cherry": "#E26A12", "honey": "#F09A1A", "leaf": "#2E9A63"}, {"paper": "#170F04", "surface": "#231709", "surface2": "#30200D", "ink": "#FFF3DE", "cherry": "#FFAE45", "honey": "#FFC24A", "leaf": "#7FE0A6"}],["autumn", "Autumn", "Rust, olive and harvest gold", {"paper": "#FBEFE4", "surface": "#FFFBF6", "surface2": "#F3DCC6", "ink": "#2C1509", "cherry": "#C2461A", "honey": "#D9741F", "leaf": "#6E8A1F"}, {"paper": "#170B06", "surface": "#24120A", "surface2": "#301A0F", "ink": "#FFEDE0", "cherry": "#FF8A4C", "honey": "#FFA35A", "leaf": "#C7D96B"}]);
 // Seasons: the look follows the time of year (northern-hemisphere seasons, as the seasonal trophies: December to
 // February is winter), or the season you pick. Its card in the picker shows the season it's in now.
 const SEASONS=['winter','spring','summer','autumn'];
@@ -14249,7 +14343,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
-    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles',pat:1}):'')+
+    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(((f=>f.length%2&&kv.find(x=>x[0]==='Roasted')?[...f,kv.find(x=>x[0]==='Roasted')]:f.length%2&&kv.find(x=>x[0]==='Brewed')?[...f,kv.find(x=>x[0]==='Brewed')]:f)(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)))).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles',pat:1}):'')+
     // Your best brew of it, in the bold panel: the grind, heat and ratio to go back to.
     (bb&&GRINDERS[bb.g]?(()=>{const gl=gLabel(bb.g,bb.set),gn=GRINDERS[bb.g].name,num=gl.replace(gn,'').trim()||gl;
       return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+

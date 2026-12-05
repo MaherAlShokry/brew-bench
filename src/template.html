@@ -25,7 +25,7 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
   --sa-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px),var(--cut-top,0px));
   --sa-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));
   --paper:#F5EDE2; --surface:#FFFBF5; --surface2:#EBDFCE; --ink:#22190F; --muted:#6E5B4B;
-  --line:#E2D4C1; --cherry:#7A4A2A; --leaf:#5E7F45; --honey:#C0874A;
+  --line:#E2D4C1; --cherry:#8B4A22; --leaf:#4F8A3C; --honey:#C9823F;
   --cherry-ink:#64391E; --leaf-ink:#476634; --honey-ink:#8A5E28;
   /* The bold panels (a coffee's bag, the timer's foot, Brew it): the page's ink as their ground, so cream on espresso
      by night and espresso on cream by day, in every look and season. */
@@ -40,13 +40,13 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
 }
 @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
   --paper:#16110E; --surface:#211A16; --surface2:#2C231E; --ink:#F1E7DA; --muted:#BFAF9E;
-  --line:#3A2E27; --cherry:#E2B07E; --leaf:#A7C084; --honey:#E2B07E;
-  --cherry-ink:#E2B07E; --leaf-ink:#A7C084; --honey-ink:#E8BE8C;
+  --line:#3A2E27; --cherry:#EBA868; --leaf:#A9CF7E; --honey:#EBA868;
+  --cherry-ink:#EBA868; --leaf-ink:#A9CF7E; --honey-ink:#F0B57C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}}
 :root[data-theme="dark"]{
   --paper:#16110E; --surface:#211A16; --surface2:#2C231E; --ink:#F1E7DA; --muted:#BFAF9E;
-  --line:#3A2E27; --cherry:#E2B07E; --leaf:#A7C084; --honey:#E2B07E;
-  --cherry-ink:#E2B07E; --leaf-ink:#A7C084; --honey-ink:#E8BE8C;
+  --line:#3A2E27; --cherry:#EBA868; --leaf:#A9CF7E; --honey:#EBA868;
+  --cherry-ink:#EBA868; --leaf-ink:#A9CF7E; --honey-ink:#F0B57C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none!important}
@@ -1652,18 +1652,18 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 /* Seasons (Settings → Appearance → Vibe: Seasons): a whole palette for each season, light and dark, that the app
    follows through the year (or the season you pick). Every page takes its colours from these, the heroes included. */
-:root[data-vibe="winter"]{--paper:#F2F5F9;--surface:#FFFFFF;--surface2:#E4EAF2;--ink:#1A2533;--muted:#556274;--line:#D5DDE7;--cherry:#2F6496;--leaf:#3F7F73;--honey:#A07A3E;--cherry-ink:#285A88;--leaf-ink:#36705F;--honey-ink:#7E5F2E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="winter"]:not([data-theme="light"]){--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="winter"][data-theme="dark"]{--paper:#0B1119;--surface:#121A25;--surface2:#1B2533;--ink:#E6EDF6;--muted:#A0AEC0;--line:#263345;--cherry:#A9CBEE;--leaf:#8FD0C0;--honey:#E2C590;--cherry-ink:#A9CBEE;--leaf-ink:#8FD0C0;--honey-ink:#E2C590;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="spring"]{--paper:#FBF6F5;--surface:#FFFFFF;--surface2:#F3E8E8;--ink:#2C2124;--muted:#76626A;--line:#EBDCDD;--cherry:#B04C70;--leaf:#4F8F4C;--honey:#B98A2E;--cherry-ink:#9A3E60;--leaf-ink:#427A40;--honey-ink:#8D6A22;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="spring"]:not([data-theme="light"]){--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="spring"][data-theme="dark"]{--paper:#150F12;--surface:#1E161A;--surface2:#291E24;--ink:#F7ECEF;--muted:#C7AFB8;--line:#3A2B32;--cherry:#F2A5C0;--leaf:#A3D69A;--honey:#ECC67D;--cherry-ink:#F2A5C0;--leaf-ink:#A3D69A;--honey-ink:#ECC67D;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="summer"]{--paper:#FBF8EF;--surface:#FFFFFF;--surface2:#F3EDDB;--ink:#2A2417;--muted:#6E654E;--line:#E9DFC4;--cherry:#C2571F;--leaf:#2F8A5E;--honey:#C99A12;--cherry-ink:#A84A18;--leaf-ink:#287750;--honey-ink:#8F6D0C;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="summer"]:not([data-theme="light"]){--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="summer"][data-theme="dark"]{--paper:#13100A;--surface:#1C1810;--surface2:#272116;--ink:#FAF3E2;--muted:#C9BD9E;--line:#393022;--cherry:#FFAA72;--leaf:#84D6AA;--honey:#F3CB5E;--cherry-ink:#FFAA72;--leaf-ink:#84D6AA;--honey-ink:#F3CB5E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-:root[data-vibe="autumn"]{--paper:#F8F2EA;--surface:#FFFCF7;--surface2:#EFE3D3;--ink:#2E2118;--muted:#7A6555;--line:#E5D4C0;--cherry:#A9481F;--leaf:#6E7F2F;--honey:#C0802A;--cherry-ink:#923D19;--leaf-ink:#5E6D28;--honey-ink:#8E5E1E;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
-@media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}}
-:root[data-vibe="autumn"][data-theme="dark"]{--paper:#16100B;--surface:#201812;--surface2:#2B2119;--ink:#F6ECE1;--muted:#CEB9A4;--line:#3D3025;--cherry:#EC9562;--leaf:#BCCB7C;--honey:#EAB866;--cherry-ink:#EC9562;--leaf-ink:#BCCB7C;--honey-ink:#EAB866;--ocean:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 12%,transparent)}
+:root[data-vibe="winter"]{--paper:#EAF2FB;--surface:#FFFFFF;--surface2:#DCE8F6;--ink:#0E1C33;--muted:#52627A;--line:#CFDDEE;--cherry:#1E66D0;--leaf:#1F8A86;--honey:#2E8FE0;--cherry-ink:#1A57B0;--leaf-ink:#18736F;--honey-ink:#1866B8;--pop:#0E2A55;--pop-ink:#EAF4FF;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="winter"]:not([data-theme="light"]){--paper:#08111F;--surface:#0F1C30;--surface2:#172840;--ink:#EAF3FF;--muted:#9DB2CC;--line:#213654;--cherry:#7CC4FF;--leaf:#7FE0D2;--honey:#8FD0FF;--cherry-ink:#7CC4FF;--leaf-ink:#7FE0D2;--honey-ink:#9AD6FF;--pop:#DDEEFF;--pop-ink:#08111F;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="winter"][data-theme="dark"]{--paper:#08111F;--surface:#0F1C30;--surface2:#172840;--ink:#EAF3FF;--muted:#9DB2CC;--line:#213654;--cherry:#7CC4FF;--leaf:#7FE0D2;--honey:#8FD0FF;--cherry-ink:#7CC4FF;--leaf-ink:#7FE0D2;--honey-ink:#9AD6FF;--pop:#DDEEFF;--pop-ink:#08111F;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+:root[data-vibe="spring"]{--paper:#FFF1F5;--surface:#FFFFFF;--surface2:#FBE0EA;--ink:#2E1420;--muted:#7A5A68;--line:#F2D3DF;--cherry:#D9387A;--leaf:#3E9A4E;--honey:#E5578F;--cherry-ink:#B42A64;--leaf-ink:#2F7D3D;--honey-ink:#B42A64;--pop:#3A1027;--pop-ink:#FFE9F1;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="spring"]:not([data-theme="light"]){--paper:#1A0B14;--surface:#26111E;--surface2:#331829;--ink:#FFEAF2;--muted:#D0A6B8;--line:#47223A;--cherry:#FF8DBA;--leaf:#9BE39F;--honey:#FF9EC4;--cherry-ink:#FF8DBA;--leaf-ink:#9BE39F;--honey-ink:#FFA8CA;--pop:#FFE3EE;--pop-ink:#1A0B14;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="spring"][data-theme="dark"]{--paper:#1A0B14;--surface:#26111E;--surface2:#331829;--ink:#FFEAF2;--muted:#D0A6B8;--line:#47223A;--cherry:#FF8DBA;--leaf:#9BE39F;--honey:#FF9EC4;--cherry-ink:#FF8DBA;--leaf-ink:#9BE39F;--honey-ink:#FFA8CA;--pop:#FFE3EE;--pop-ink:#1A0B14;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+:root[data-vibe="summer"]{--paper:#FFF6E6;--surface:#FFFFFF;--surface2:#FDE8C4;--ink:#2B1A05;--muted:#7A6142;--line:#F4DDB4;--cherry:#E26A12;--leaf:#2E9A63;--honey:#F09A1A;--cherry-ink:#B4550A;--leaf-ink:#237A4E;--honey-ink:#B4600A;--pop:#3A1F00;--pop-ink:#FFF2DA;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="summer"]:not([data-theme="light"]){--paper:#170F04;--surface:#231709;--surface2:#30200D;--ink:#FFF3DE;--muted:#D6BC92;--line:#45300F;--cherry:#FFAE45;--leaf:#7FE0A6;--honey:#FFC24A;--cherry-ink:#FFAE45;--leaf-ink:#7FE0A6;--honey-ink:#FFC85C;--pop:#FFEAC2;--pop-ink:#170F04;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="summer"][data-theme="dark"]{--paper:#170F04;--surface:#231709;--surface2:#30200D;--ink:#FFF3DE;--muted:#D6BC92;--line:#45300F;--cherry:#FFAE45;--leaf:#7FE0A6;--honey:#FFC24A;--cherry-ink:#FFAE45;--leaf-ink:#7FE0A6;--honey-ink:#FFC85C;--pop:#FFEAC2;--pop-ink:#170F04;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+:root[data-vibe="autumn"]{--paper:#FBEFE4;--surface:#FFFBF6;--surface2:#F3DCC6;--ink:#2C1509;--muted:#7B5A45;--line:#EBCFB5;--cherry:#C2461A;--leaf:#6E8A1F;--honey:#D9741F;--cherry-ink:#A33A12;--leaf-ink:#566C14;--honey-ink:#A3500E;--pop:#3A1406;--pop-ink:#FFEBDC;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
+@media (prefers-color-scheme:dark){:root[data-vibe="autumn"]:not([data-theme="light"]){--paper:#170B06;--surface:#24120A;--surface2:#301A0F;--ink:#FFEDE0;--muted:#D2AE96;--line:#452616;--cherry:#FF8A4C;--leaf:#C7D96B;--honey:#FFA35A;--cherry-ink:#FF8A4C;--leaf-ink:#C7D96B;--honey-ink:#FFAD6B;--pop:#FFE5D2;--pop-ink:#170B06;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}}
+:root[data-vibe="autumn"][data-theme="dark"]{--paper:#170B06;--surface:#24120A;--surface2:#301A0F;--ink:#FFEDE0;--muted:#D2AE96;--line:#452616;--cherry:#FF8A4C;--leaf:#C7D96B;--honey:#FFA35A;--cherry-ink:#FF8A4C;--leaf-ink:#C7D96B;--honey-ink:#FFAD6B;--pop:#FFE5D2;--pop-ink:#170B06;--ocean:color-mix(in srgb,var(--cherry) 8%,var(--paper));--land:var(--surface2);--belt:color-mix(in srgb,var(--honey) 14%,transparent)}
 
 /* Seasons: a scene in the big cards and a few things drifting through it (seasons.js). Transforms and opacity only,
    paused off screen (.on) and gone with reduce motion. */
@@ -4257,6 +4257,111 @@ main>section>h2{font:800 2.2rem/1.05 var(--display)!important;letter-spacing:-.0
 [data-pat="drop"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2260%22%20height%3D%2260%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M18%208c6%208%209%2013%209%2017a9%209%200%200%201-18%200c0-4%203-9%209-17z%22/%3E%3Cpath%20d%3D%22M44%2034c5%206%207%2010%207%2013a7%207%200%200%201-14%200c0-3%202-7%207-13z%22/%3E%3C/svg%3E")}
 [data-pat="star"]{--pat:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2270%22%20height%3D%2270%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%208l3.5%208%208.5%201-6.5%206%202%208.5L20%2027l-7.5%204.5%202-8.5L8%2017l8.5-1z%22/%3E%3Ccircle%20cx%3D%2252%22%20cy%3D%2250%22%20r%3D%223%22%20fill%3D%22%23000%22/%3E%3C/svg%3E")}
 [data-pat="topo"]{--pz:96px}[data-pat="honey"]{--pz:40px}[data-pat="wash"]{--pz:56px}
+
+/* =====================================================================================================================
+   THE DESIGN SYSTEM (espresso edition). One set of pieces for the whole app, after every older rule, so no screen keeps
+   the old look:
+   - Cards are filled tiles on the page (surface on paper), rounded 24px, with no outlines or rings.
+   - Fact cards are separate tiles, two (or three) to a row, all the same height: a plain accent icon, a small label,
+     the answer in bold.
+   - Section labels are small, spaced capitals; sheet headers are an accent eyebrow over a big title, as on the pages.
+   - Tags are soft accent-tinted pills; chips are filled; choices are pills, the picked one filled in ink.
+   - Buttons: the main one in the accent (caramel, or the season's colour), the others filled; icon buttons filled
+     circles. Inputs and dropdowns are filled, rounded, with no border.
+   - Selection in pickers (a vibe, a colour, a logo) is the one place a ring stays: a 2px accent ring.
+   ================================================================================================================== */
+:root{--r-card:24px;--r-tile:20px;--accent:var(--honey);--accent-ink:var(--honey-ink);--tint:color-mix(in srgb,var(--honey) 15%,var(--surface))}
+/* Cards. */
+:is(.card,.panel,.tro,.chwin,.cupcard,.ro-row,.fstep,.fphase,.fbr,.re-card,.ls-row,.oplan-o,.qopt,.crow,.hovercard,.stepper,.tn-f,.fc-o,.cday,.st-me,.mapname,.mapseason,.season,.fcrop,.today,.welcome,.lastbrew,.minires,.setgroup,.hubgrid,.qlinks,.rgrp,.logentry,.clist,.lf-q,.chcomp,.pcard,.vcard,.wcard,.tcard,.pmapcard,.scroll,.bars,.bg-hero,.cuptile,.ro-mark,.tro-ic,.bd-buys){box-shadow:none!important;border-color:transparent!important;outline:0}
+:is(.card,.panel,.chwin,.fstep,.fphase,.re-card,.cday,.today,.welcome,.lastbrew,.setgroup,.hubgrid,.qlinks,.rgrp,.clist,.chcomp,.pcard,.vcard,.wcard,.tcard,.pmapcard,.ls-row,.qopt,.fbr,.oplan-o,.season,.fcrop):not(.pop){background:var(--surface);border-radius:var(--r-card)}
+.tro{background:var(--surface);border-radius:var(--r-tile)}
+/* Fact cards everywhere: separate, equal tiles. */
+.bfacts:not(.me-tf){display:grid;gap:10px!important;padding:0!important;margin:12px 0;background:none!important;box-shadow:none!important;border:0!important;align-items:stretch}
+.bfacts:not(.me-tf)>.bf{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-width:0;padding:14px 16px!important;border-radius:var(--r-tile);background:var(--surface);box-shadow:none!important}
+.bfacts.num>.bf,.bfacts.top>.bf{align-items:flex-start}
+.bfacts:not(.me-tf)>.bf::before,.bfacts:not(.me-tf)>.bf:not([data-pat])::after{content:none!important;display:none!important}
+.bfacts:not(.me-tf)>.bf:last-child:nth-child(odd){grid-column:auto}
+.bfacts.c1>.bf{flex-direction:row;align-items:center}
+.bfacts:not(.me-tf) .bf-i{width:auto!important;height:auto!important;border-radius:0;background:none!important;overflow:visible}
+.bfacts:not(.me-tf) .bf-i svg{width:22px!important;height:22px!important;stroke:var(--accent-ink)!important;color:var(--accent-ink)!important}
+.bfacts:not(.me-tf) .bf-i .di{width:22px;height:22px;color:var(--accent-ink)!important}
+.bfacts:not(.me-tf) .bf small{font-size:.78rem;color:var(--muted)}
+.bfacts:not(.me-tf) .bf b{font-family:var(--display);font-weight:800}
+.pop .bfacts>.bf{background:color-mix(in srgb,var(--pop-ink) 9%,var(--pop))}
+/* Section labels and sheet headers. */
+h3.rh{font:800 .74rem/1.25 var(--display)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--muted)!important;margin-top:26px}
+h3.rh small,h3.rh span{letter-spacing:0;text-transform:none;font-weight:600}
+.vd-head>.pill{background:none!important;padding:0!important;min-height:0;gap:0;box-shadow:none!important;font:800 .7rem/1.3 var(--display)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink)!important}
+.vd-head>.pill>i,.vd-head>.pill>svg{display:none!important}
+#vd-title,#tm-title{font-family:var(--display)!important;font-weight:800!important;letter-spacing:-.02em}
+.vd-head:not(.bd-full) #vd-title{font-size:1.85rem!important;line-height:1.08}
+.vd-body>h3:not(.bd-sh):not(.vh){font:800 .74rem/1.25 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:24px 2px 10px}
+/* Tags and chips. */
+.card .pill,.pill.fam,.pill.cat,.rr-it,.dir,.meta span,.vtag,.mine-tag,.le-pill{background:var(--tint)!important;color:var(--accent-ink)!important;box-shadow:none!important;border:0!important;border-radius:999px}
+.card .pill>i,.pill.fam>i,.pill.cat>i{background:var(--accent-ink)!important}
+.chip{background:color-mix(in srgb,var(--ink) 7%,var(--surface));box-shadow:none!important;border:0!important}
+/* Choices: pills, the picked one in ink. */
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs){gap:6px;padding:5px;border:0!important;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--paper))!important;box-shadow:none!important}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button{border:0!important;border-radius:999px!important;box-shadow:none!important;font-family:var(--display);font-weight:700}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-pressed="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-checked="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs).has-ind>button[aria-pressed="true"]:not([data-peek]){background:var(--ink)!important;color:var(--paper)!important}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs) .seg-ind{display:none!important}
+.seg.filters>button,.chips>button.chip,.filters>button{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:999px}
+.seg.filters>button[aria-pressed="true"],.filters>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+/* Buttons. */
+.btn:not(.ghost):not(.danger){background:var(--accent)!important;color:#1E140C!important;border:0!important;box-shadow:none!important;border-radius:999px;font-family:var(--display);font-weight:800}
+.btn.ghost{background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;border-radius:999px}
+.pbtn:not(.main):not(.danger){background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+.pbtn.main{background:var(--accent)!important;color:#1E140C!important;border:0!important;box-shadow:none!important}
+.ib:not(.main),.sh-mini,.icobtn,.vd-tool,.vd-close,.le-arr{background:var(--surface)!important;border:0!important;box-shadow:none!important}
+.ib.main{background:var(--accent)!important;color:#1E140C!important}
+.linkbtn{color:var(--accent-ink)!important}
+/* Inputs and dropdowns. */
+:is(select,input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],input[type=password],textarea):not([type=range]){border:0!important;border-radius:16px!important;background:var(--surface)!important;color:var(--ink);box-shadow:none!important;min-height:48px;padding:12px 14px;font-family:var(--body)}
+.dw-moms,.dwrite textarea,.re-card textarea{border:0!important}
+:is(select,input,textarea):focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+input[type=range]{accent-color:var(--accent)}
+.field label,.field .lbl,.lbl{font-family:var(--display);font-weight:700;color:var(--ink)}
+/* Sliders, if drawn by the app: an accent fill, a cream thumb. */
+input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(0,0,0,.35)!important;border:0!important}
+/* Steppers: a filled pill. */
+.stepper{background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;border-radius:999px}
+.stepper button{background:var(--surface)!important;border:0!important;box-shadow:none!important}
+/* Pickers: the picked one keeps a ring, in the accent. */
+:is(.vibe,.swatch,.logopick,.lg-tile)[aria-pressed="true"]{box-shadow:0 0 0 2px var(--accent)!important;border-color:transparent!important}
+/* Lists of rows (Explore, Settings): each row's icon on its own tinted tile, the accent's colour. */
+.hubgrid .hc-ic,.setgroup .ic,.st-ic,.hc-ic{background:var(--tint)!important;color:var(--accent-ink)!important;box-shadow:none!important;border-radius:14px}
+.hubgrid .hc-ic svg,.setgroup .ic svg,.st-ic svg,.hc-ic svg{stroke:var(--accent-ink)!important;color:var(--accent-ink)!important}
+/* Bottom bar: a filled pill, the page you're on in the accent. */
+.bottomnav{background:var(--surface)!important;border:0!important;box-shadow:0 14px 34px -14px rgba(0,0,0,.5)!important}
+.bottomnav .bn-pill{background:color-mix(in srgb,var(--accent) 22%,transparent)!important;box-shadow:none!important}
+.bottomnav button[aria-current="page"],.bottomnav button.on{color:var(--accent-ink)!important}
+.bottomnav button>*{position:relative;z-index:1}
+/* Every sheet sits on the page colour, like the pages, so its cards stand out as tiles. */
+dialog#vd,dialog#timer,dialog#selsheet,dialog#sharesheet{background:var(--paper)!important}
+dialog#vd .vd-head:not(.bd-full),dialog#vd .vd-head.solid{background:var(--paper)!important}
+.vd-head:not(.bd-full) #vd-title{margin-top:18px}
+/* Over a coffee's photo (and your cover) the header's buttons stay frosted glass, in every look and season. */
+dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),dialog#vd .me-cover :is(.me-x,.me-edit){background:rgba(24,15,10,.58)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.62)!important}
+/* An odd tile at the end of a fact card takes the whole row, so the grid stays even. */
+.bfacts:not(.me-tf)>.bf:last-child:nth-child(odd){grid-column:1/-1!important}
+.bfacts.c3>.bf:last-child:nth-child(odd){grid-column:auto!important}
+/* The Brew page's banner: the bold panel (cream by night, espresso by day, the season's own colours with Seasons). */
+@media (max-width:759px){
+  .herowrap{padding:12px 14px 0}
+  header.hero{margin:0;border-radius:30px;background:var(--pop)!important;color:var(--pop-ink);box-shadow:none!important;border:0!important;
+    --surface:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));--surface2:color-mix(in srgb,var(--pop-ink) 14%,var(--pop));--ink:var(--pop-ink);--paper:var(--pop)}
+  header.hero h1{color:var(--pop-ink)!important;font:800 2rem/1.02 var(--display)!important;letter-spacing:-.025em}
+  header.hero p{color:color-mix(in srgb,var(--pop-ink) 75%,var(--pop))!important}
+}
+.welcome .wl-hi{font:800 1.75rem/1.1 var(--display)!important;letter-spacing:-.02em}
+.welcome .wl-hi em{color:var(--accent-ink)!important}
+.welcome .wl-qf{background:var(--tint)!important}
+/* Tiles inside a card (2026 in coffee, a season card, a recipe's specs in a panel) sit one step deeper than the card. */
+:is(.card,.panel,.season,.yic,.today,.welcome,.lastbrew,.re-card,.pcard,.vcard) .bfacts>.bf{background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important}
+.gl-c{border-radius:14px!important;background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important;box-shadow:none!important}
+.gl-c.on{background:var(--accent,var(--cherry))!important;color:var(--accent-ink,#1a1410)!important;box-shadow:none!important}
+.gl-c.on small{color:inherit!important;opacity:.75}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
