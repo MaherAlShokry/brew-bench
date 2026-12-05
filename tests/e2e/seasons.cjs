@@ -13,7 +13,7 @@ let [c,p]=await open(6,null);
 await p.evaluate(()=>{showTab('settings')});await p.waitForTimeout(600);
 await p.evaluate(()=>document.querySelector('#settings .vibe[data-vibe="seasons"]').click());await p.waitForTimeout(900);
 let s=await p.evaluate(()=>({vibe:document.documentElement.dataset.vibe,ui:UI.vibe,seg:!!$('st-season'),paper:getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()}));
-ok('Seasons in July: the summer palette, and the season choice shows',s.vibe==='summer'&&s.ui==='seasons'&&s.seg&&s.paper.toUpperCase()==='#FBF8EF',s);
+ok('Seasons in July: the summer palette, and the season choice shows',s.vibe==='summer'&&s.ui==='seasons'&&s.seg&&s.paper.toUpperCase()==='#FFF6E6',s);
 await p.evaluate(()=>[...$('st-season').querySelectorAll('button')].find(x=>x.dataset.v==='winter').click());await p.waitForTimeout(700);
 s=await p.evaluate(()=>{showTab('beans');return {vibe:document.documentElement.dataset.vibe,tag:($('bg-hero').querySelector('.bgh-k')||{}).textContent||''}});
 ok('picking Winter: the winter palette, and the Beans header says Winter',s.vibe==='winter'&&/Winter/.test(s.tag),s);

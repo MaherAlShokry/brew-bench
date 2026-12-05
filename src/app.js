@@ -1845,7 +1845,9 @@ function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.q
   // in the header's corner it sat on the close button.
   const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');
   if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
-    h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
+    const bk=h.querySelector(':scope>.vd-back'),bkR=bk&&bk.offsetWidth&&Math.abs((bk.offsetTop+bk.offsetHeight/2)-(pl.offsetTop+pl.offsetHeight/2))<44?bk.offsetLeft+bk.offsetWidth+8:0;
+    // Clear of a back button on the same row (‹ Calendar).
+    h.style.setProperty('--mini-l',Math.max(pl.offsetLeft,bkR)+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 // Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
 // under it (read on scroll: one comparison, the class changes only at the crossing).

@@ -4142,8 +4142,10 @@ h3.rh small,h3.rh span{letter-spacing:0;text-transform:none;font-weight:600}
 
 .seg:not(.bviews):not(.gtabs):not(.bd-tabs){gap:6px;padding:5px;border:0!important;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,var(--paper))!important;box-shadow:none!important}
 .seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button{border:0!important;border-radius:999px!important;box-shadow:none!important;font-family:var(--display);font-weight:700}
-.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-pressed="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-checked="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs).has-ind>button[aria-pressed="true"]:not([data-peek]){background:var(--ink)!important;color:var(--paper)!important}
-.seg:not(.bviews):not(.gtabs):not(.bd-tabs) .seg-ind{display:none!important}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-pressed="true"],.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>button[aria-checked="true"]{background:var(--ink)!important;color:var(--paper)!important}
+
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs)>.seg-ind{background:var(--ink)!important;border-radius:999px!important;box-shadow:none!important;border:0!important}
+.seg:not(.bviews):not(.gtabs):not(.bd-tabs).has-ind>button[aria-pressed="true"]:not([data-peek]),.seg:not(.bviews):not(.gtabs):not(.bd-tabs).has-ind>button[aria-checked="true"]:not([data-peek]){background:transparent!important;color:var(--paper)!important}
 .seg.filters>button,.chips>button.chip,.filters>button{background:var(--surface)!important;border:0!important;box-shadow:none!important;border-radius:999px}
 .seg.filters>button[aria-pressed="true"],.filters>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
 
@@ -4178,7 +4180,7 @@ input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(0,0,0,.35)!imp
 
 dialog#vd,dialog#timer,dialog#selsheet,dialog#sharesheet{background:var(--paper)!important}
 dialog#vd .vd-head:not(.bd-full),dialog#vd .vd-head.solid{background:var(--paper)!important}
-.vd-head:not(.bd-full) #vd-title{margin-top:18px}
+.vd-head:not(.bd-full) #vd-title{margin-top:26px}
 
 dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),dialog#vd .me-cover :is(.me-x,.me-edit){background:rgba(24,15,10,.58)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
 html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.62)!important}
@@ -4295,12 +4297,14 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 @media (max-width:759px){#dial .minires{position:fixed!important;left:12px;right:12px;top:calc(var(--sa-top,0px) + 70px)!important;margin:0!important;z-index:30;
   opacity:0;transform:translateY(-14px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .3s var(--spring,ease);box-shadow:0 10px 30px rgba(0,0,0,.25)!important}
   #dial .minires.mr-show{opacity:1;transform:none;pointer-events:auto}}
+
+.bfacts>.bf{min-width:0}.bfacts>.bf>*{min-width:0;max-width:100%}.bfacts>.bf b.nw{max-width:100%}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="81bd6ad79ebc"</script>
+<script>const BUILD_ID="904b65fbfeb5"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -9178,7 +9182,9 @@ function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.q
   // in the header's corner it sat on the close button.
   const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');
   if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
-    h.style.setProperty('--mini-l',pl.offsetLeft+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
+    const bk=h.querySelector(':scope>.vd-back'),bkR=bk&&bk.offsetWidth&&Math.abs((bk.offsetTop+bk.offsetHeight/2)-(pl.offsetTop+pl.offsetHeight/2))<44?bk.offsetLeft+bk.offsetWidth+8:0;
+    // Clear of a back button on the same row (‹ Calendar).
+    h.style.setProperty('--mini-l',Math.max(pl.offsetLeft,bkR)+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 // Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
 // under it (read on scroll: one comparison, the class changes only at the crossing).

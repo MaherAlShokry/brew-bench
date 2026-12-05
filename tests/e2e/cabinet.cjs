@@ -14,7 +14,7 @@ const mine=puts.filter(x=>/\/cabinet\//.test(x.u)).map(x=>({u:x.u,b:JSON.parse(x
 const shelf=await p.evaluate(()=>BEANS.filter(b=>b.shelf).length);
 ok('your shelf is shared, one record under your name, with only the bag details',mine.length>=1&&/\/groups\/ABCD-2345\/cabinet\/sam\.json/.test(mine[0].u)&&mine[0].b.by==='Sam'&&mine[0].b.beans.length===Math.min(8,shelf)&&mine[0].b.beans.every(x=>Object.keys(x).sort().join()==='f,n,o,p,r'),mine[0]);
 const r=await p.evaluate(async()=>{applyRemote({log:{},recipes:{},cabinet:{sam:{by:'Sam',ts:1,beans:[{n:'Mine',r:'',o:'kenya',p:'washed',f:''}]},alex:{by:'Alex',ts:2,beans:[{n:'Halo Hartume',r:'Onyx',o:'ethiopia',p:'natural',f:'blueberry'},{n:'<img src=x onerror=alert(1)>',r:'',o:'nowhere',p:'',f:''}]}}});
-  goTab('log');await new Promise(r=>setTimeout(r,500));const el=document.querySelector('#sh-cab');return{text:el&&el.textContent,img:!!(el&&el.querySelector('img')),cards:el?el.querySelectorAll('.sh-cb').length:0}});
+  goTab('log');await new Promise(r=>setTimeout(r,500));const el=document.querySelector('#sh-cab');return{text:el&&el.textContent,img:!!(el&&el.querySelector('img:not(.flg)')),cards:el?el.querySelectorAll('.sh-cb').length:0}});
 ok('friends\' shelves show under On their shelves, not yours',/On their shelves/.test(r.text||'')&&/Alex/.test(r.text)&&/Halo Hartume/.test(r.text)&&/Onyx/.test(r.text)&&!/Mine/.test(r.text)&&r.cards===2,r);
 ok('what comes from others is shown as text only',!r.img,r);
 const n0=puts.length;await p.evaluate(()=>{BEANS[0].name=BEANS[0].name+' X';saveBeans()});await p.waitForTimeout(2200);

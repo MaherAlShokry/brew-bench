@@ -9,7 +9,7 @@ for(const scheme of ['light','dark']){const c=await b.newContext({viewport:{widt
   await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
   await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(2500);
   await p.evaluate(()=>{window.__log=[];const f=()=>{for(const s of document.querySelectorAll('main section.on .seg,dialog[open] .seg')){const r0=s.getBoundingClientRect();if(r0.bottom<0||r0.top>innerHeight||!r0.width)continue;
-    const on=s.querySelector(':scope>button[aria-pressed="true"]'),ind=s.querySelector(':scope>.seg-ind');if(!on||!ind)continue;const cs=getComputedStyle(ind);if(+cs.opacity<.5)continue;
+    const on=s.querySelector(':scope>button[aria-pressed="true"]'),ind=s.querySelector(':scope>.seg-ind');if(!on||!ind)continue;const cs=getComputedStyle(ind);if(+cs.opacity<.5||cs.display==='none')continue;
     const a=on.getBoundingClientRect(),q=ind.getBoundingClientRect(),d=Math.max(Math.abs(a.left-q.left),Math.abs(a.top-q.top),Math.abs(a.width-q.width),Math.abs(a.height-q.height));
     if(d>1.5)__log.push((s.id||s.className)+' off '+Math.round(d))}requestAnimationFrame(f)};requestAnimationFrame(f)});
   const bad=[];
