@@ -941,7 +941,8 @@ const RG_ART={
   asia:'<path d="M0 80V58c20-2 34-10 52-10s30 6 68 4v28z" fill="currentColor" opacity=".35"/><path d="M0 80V66h40v-4h34v-4h46v22z" fill="currentColor" opacity=".6"/><g transform="translate(-18 4)"><path d="M92 58c-2-14 0-28 4-36" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M96 22c-8-6-20-4-24 2 8-1 16 0 24-2zM96 22c6-8 18-8 22-2-8 0-15 0-22 2zM96 22c-2-9 4-16 10-16-2 6-5 11-10 16zM96 22c-10 2-14 10-12 16 4-6 7-11 12-16z" fill="currentColor"/></g><path d="M0 80V72h120v8z" fill="currentColor"/>',
   none:'<path d="M20 70c20-10 44-30 70-56" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="currentColor"><circle cx="52" cy="46" r="7"/><circle cx="62" cy="40" r="7" opacity=".7"/><circle cx="74" cy="30" r="6"/></g><path d="M40 56c-4-10 2-18 12-18-2 9-6 14-12 18zM84 24c2-10 10-14 18-10-6 6-11 9-18 10z" fill="currentColor" opacity=".55"/>'};
 function regionTile(){const k=S.region,o=k?oInfo(k):null,reg=o&&RG_ART[o.reg]?o.reg:'none',v=$('rg-val'),a=$('rg-art');if(!v||!a)return;
-  const h=(o&&o.flag?esc(o.flag)+' ':'')+esc(o?o.name:'Not sure');if(v._h!==h){v.innerHTML=h;v._h=h}
+  const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):'',fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
+  if(fl&&fl._h!==fh){fl.innerHTML=fh;fl._h=fh;v.closest('.freg').classList.toggle('has-flag',!!fh)}
   if(a.dataset.r!==reg){a.dataset.r=reg;a.innerHTML='<svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+RG_ART[reg]+'</svg>'}
   const col=o&&typeof REG!=='undefined'&&REG[o.reg]?REG[o.reg].color:'';a.closest('.freg').style.setProperty('--rc',col||'var(--accent)')}
 function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brewer],G=GRINDERS[S.grinder],bl=B.bloom.label,showB=!$('i-bloom').closest('.field').hidden,showS=!$('i-steep').closest('.field').hidden;
