@@ -90,13 +90,17 @@ public class AppFlowsTest {
     }
 
     private void flows() throws Exception {
-        try (ActivityScenario<MainActivity> sc = ActivityScenario.launch(MainActivity.class)) {
-            sc.onActivity(a -> act = a);
+        // Seeded in one launch, then the app is closed and opened again with the data in place. Reloading the page in
+        // the running WebView instead crashed Android 12's WebView (a null pointer inside it, about half the runs).
+        try (ActivityScenario<MainActivity> s0 = ActivityScenario.launch(MainActivity.class)) {
+            s0.onActivity(a -> act = a);
             step("launched");
             waitFor("window.BEANS_OK", 60000);
             assertEquals("ok", js(SEED));
-            step("seeded, reloading");
-            js("(location.reload(),1)");
+            step("seeded, restarting");
+        }
+        try (ActivityScenario<MainActivity> sc = ActivityScenario.launch(MainActivity.class)) {
+            sc.onActivity(a -> act = a);
             Thread.sleep(1500);
             waitFor("window.BEANS_OK&&document.querySelector('main section.on')", 60000);
             js("(window.__errs=[],addEventListener('error',function(e){__errs.push(String(e.message))}),window.__lf=[],(function(){try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){__lf.push(e.duration)})}).observe({type:'long-animation-frame'})}catch(e){}})(),1)");
