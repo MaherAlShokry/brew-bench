@@ -6013,8 +6013,17 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .fr2-today{position:absolute;bottom:calc(100% + 14px);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:var(--paper);font:800 .7rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 /* The dock: the diary and Brew it, which takes the rest of the row (the cup count is set on Brew's dial). */
 #vd[data-bean] .bd-dock .bd-dk-b{flex:1 1 auto!important;justify-content:center;min-width:0}
-#vd[data-bean] .bd-dock .bd-dk-b>i{position:absolute;left:5px;top:50%;transform:translateY(-50%)}
-#vd[data-bean] .bd-dock .bd-dk-b{position:relative;height:52px;padding:0 50px!important}
+/* Brew it, full: the play well, what it brews with under the label, and the brewer drawn on the right. */
+#vd[data-bean] .bd-dock .bd-dk-b{justify-content:flex-start!important;gap:11px!important;height:56px;padding:5px 6px 5px 5px!important;text-align:left}
+#vd[data-bean] .bd-dock .bd-dk-b>i{width:46px!important;height:46px!important;flex:none}
+#vd[data-bean] .bd-dock .dk-tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+#vd[data-bean] .bd-dock .dk-tx b{font:800 1.02rem/1.05 var(--display)}
+#vd[data-bean] .bd-dock .dk-tx small{font:600 .74rem/1.2 var(--body);color:color-mix(in srgb,currentColor 62%,transparent)}
+#vd[data-bean] .bd-dock .dk-art{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,#F3E9DC)}
+#vd[data-bean] .bd-dock .dk-art svg{width:34px;height:34px}
+#vd[data-bean] .bd-dock .bd-dk-b{height:auto!important;min-height:56px}
+#vd[data-bean] .bd-dock .dk-tx small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@media (max-width:350px){#vd[data-bean] .bd-dock .dk-art{width:40px;height:40px}#vd[data-bean] .bd-dock .dk-art svg{width:30px;height:30px}#vd[data-bean] .bd-dock .bd-dk-b{gap:9px!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

@@ -5758,14 +5758,23 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .fr2-today{position:absolute;bottom:calc(100% + 14px);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:var(--paper);font:800 .7rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
 
 #vd[data-bean] .bd-dock .bd-dk-b{flex:1 1 auto!important;justify-content:center;min-width:0}
-#vd[data-bean] .bd-dock .bd-dk-b>i{position:absolute;left:5px;top:50%;transform:translateY(-50%)}
-#vd[data-bean] .bd-dock .bd-dk-b{position:relative;height:52px;padding:0 50px!important}
+
+#vd[data-bean] .bd-dock .bd-dk-b{justify-content:flex-start!important;gap:11px!important;height:56px;padding:5px 6px 5px 5px!important;text-align:left}
+#vd[data-bean] .bd-dock .bd-dk-b>i{width:46px!important;height:46px!important;flex:none}
+#vd[data-bean] .bd-dock .dk-tx{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+#vd[data-bean] .bd-dock .dk-tx b{font:800 1.02rem/1.05 var(--display)}
+#vd[data-bean] .bd-dock .dk-tx small{font:600 .74rem/1.2 var(--body);color:color-mix(in srgb,currentColor 62%,transparent)}
+#vd[data-bean] .bd-dock .dk-art{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,#F3E9DC)}
+#vd[data-bean] .bd-dock .dk-art svg{width:34px;height:34px}
+#vd[data-bean] .bd-dock .bd-dk-b{height:auto!important;min-height:56px}
+#vd[data-bean] .bd-dock .dk-tx small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+@media (max-width:350px){#vd[data-bean] .bd-dock .dk-art{width:40px;height:40px}#vd[data-bean] .bd-dock .dk-art svg{width:30px;height:30px}#vd[data-bean] .bd-dock .bd-dk-b{gap:9px!important}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b331853b45a0"</script>
+<script>const BUILD_ID="0db9258a1bcf"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16282,7 +16291,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<button type="button" class="bd-row bd-rdel" id="bd-del" aria-label="Remove from the gallery"><i class="bd-ri" aria-hidden="true">'+lIc('del')+'</i><span>Remove</span></button></div>'+
     // Pinned to the foot: its diary, how many cups, and Brew it.
     '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
-      '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i>Brew it</button></div></div>';
+      '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span class="dk-tx"><b>Brew it</b><small>'+esc((BREWERS[S.brewer]||{}).name||'Your brewer')+' · '+(bestBrewFor(b.id,S.brewer)?'your best brew':'its recipe')+'</small></span><span class="dk-art" aria-hidden="true">'+brewArt(S.brewer)+'</span></button></div></div>';
   // The Origin tile carries its region's scene, as the Brew page's region tile does.
   {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend',bpScene(b.origin,'bf-scene'))}}
   // With Seasons the dark top carries the season's scene too.
