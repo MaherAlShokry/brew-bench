@@ -2098,11 +2098,20 @@ const BT_ICON={'Cone dripper':'M4.5 4.5h15 M6 4.5l4 6.5h4l4-6.5 M9.6 7.6h4.8 M12
 const bIcon=t=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(BT_ICON[t]||BT_ICON['Cone dripper'])+'"/></svg>';
 function renderRHome(){const QI=(c,p)=>'<span class="qi ic t-'+({'#2F80ED':'h','#C8741F':'c','#E0445A':'l'})[c]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+p+'"/></svg></span>';
   const again=RECENT.map(rByKey).filter(i=>i>=0).slice(0,6);
-  $('rhome').innerHTML='<div class="qlinks">'+
-    '<button type="button" data-q="surprise">'+QI('#2F80ED','M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z')+'<b>Surprise me</b></button>'+
-    '<button type="button" data-q="mine">'+QI('#C8741F','M4 20h4L19 9l-4-4L4 16z M13 7l4 4')+'<b>Your recipes</b></button>'+
-    '<button type="button" data-q="fav">'+QI('#E0445A','M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.2a.6.6 0 0 1-.95.5L12 16.8l-5.55 3.9a.6.6 0 0 1-.95-.5V5A1.5 1.5 0 0 1 7 3.5z')+'<b>Saved</b></button></div>'+
-    (again.length?'<h3 class="rh">Brew again</h3><div class="again">'+again.map(i=>'<button type="button" data-again="'+i+'"><b>'+esc(RECIPES[i].name)+'</b><small>'+esc(famName(RECIPES[i].b))+'</small></button>').join('')+'</div>':'')+
+  // The one to brew now: the recipe you brewed last, or (before any) a champion's recipe for a brewer you have.
+  const mineB=RECIPES.map((r,i)=>i).filter(i=>MYB.some(b=>RFAM(b)===RFAM(RECIPES[i].b))),fi=again.length?again[0]:(mineB.find(i=>RECIPES[i].champ)??mineB[0]??RECIPES.findIndex(r=>r.champ)),fr=RECIPES[fi];
+  const fm=fr&&rmeta(fr),pours=fr?(fr.steps||[]).filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length:0;
+  $('rhome').innerHTML='<div class="seg filters rpills" role="group" aria-label="Show">'+
+    '<button type="button" data-q="all" aria-pressed="'+(!RF.length)+'">All</button>'+
+    '<button type="button" data-q="champ" aria-pressed="'+(RF.length===1&&RF[0]==='champ')+'">Champions</button>'+
+    '<button type="button" data-q="mine" aria-pressed="'+(RF.length===1&&RF[0]==='mine')+'">Yours</button>'+
+    '<button type="button" data-q="fav" aria-pressed="'+(RF.length===1&&RF[0]==='fav')+'">Saved</button>'+
+    '<button type="button" data-q="surprise" class="rp-sur">'+QI('#2F80ED','M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z')+'Surprise me</button></div>'+
+    (fr?'<div class="rfeat" style="--bc:'+(fr.champ?'#5E4130':'#3E5A4A')+'"><span class="rf-art" aria-hidden="true">'+bIcon((BREWERS[fr.b]||{}).type)+'</span>'+
+      '<span class="rf-tag">'+(again.length?'Brew again':fr.champ?'A champion’s recipe':'Start with this')+'</span>'+
+      '<div class="rf-glass"><button type="button" class="rf-open" data-again="'+fi+'"><b>'+esc(rTitle(fr))+'</b><small>'+esc([famName(fr.b),pours?pours+(pours===1?' pour':' pours'):'',fm&&fm.time!=null?mmss(fm.time):''].filter(Boolean).join(' · '))+'</small></button>'+
+      '<button type="button" class="rf-play" data-ftimer="'+fi+'" aria-label="Start the timer for '+esc(fr.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></div></div>':'')+
+    (again.length>1?'<h3 class="rh">Brew again</h3><div class="again">'+again.slice(1).map(i=>'<button type="button" data-again="'+i+'"><span class="ag-ic" aria-hidden="true">'+bIcon((BREWERS[RECIPES[i].b]||{}).type)+'</span><b>'+esc(RECIPES[i].name)+'</b><small>'+esc(famName(RECIPES[i].b))+'</small></button>').join('')+'</div>':'')+
     '<h3 class="rh">By brewer</h3><div class="bshelf">'+RBREWERS().map(k=>{const B=BREWERS[k],n=RECIPES.filter(r=>RFAM(r.b)===k).length;
       return '<button type="button" data-rb="'+k+'" aria-pressed="'+RF.includes('b:'+k)+'"><span class="bs-top"><span class="bi">'+bIcon(B.type)+'</span>'+HC_ARR+'</span><span class="bs-tx"><b>'+esc(famName(k))+'</b><small>'+esc(B.type)+'</small></span></button>'}).join('')+'</div>'+
     '<h3 class="rh">Collections</h3><div class="colshelf">'+COLS.map(([k,n,d,c,f])=>'<button type="button" data-col="'+k+'" aria-pressed="'+RF.includes('col:'+k)+'" style="--cc:'+c+'"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'+
@@ -2113,10 +2122,11 @@ function surpriseRecipe(){const mine=RECIPES.map((r,i)=>i).filter(i=>MYB.some(b=
     if(!mine.length)toast(MYB.length?'No recipes for your brewers yet, so this is from all of them':'Add your brewers in Gear and Surprise me picks from those');}
 // A filter change only moves which shelf card is picked: the home's cards keep their elements.
 function markRHome(){const h=$('rhome');if(!h.firstChild){renderRHome();return}
+  h.querySelectorAll('.rpills [data-q]').forEach(b=>{const q=b.dataset.q;if(q==='surprise')return;const on=String(q==='all'?!RF.length:RF.length===1&&RF[0]===q);if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)});
   h.querySelectorAll('[data-rb],[data-col],[data-cup]').forEach(b=>{const k=b.dataset.rb?'b:'+b.dataset.rb:b.dataset.col?'col:'+b.dataset.col:'cup:'+b.dataset.cup;const on=String(RF.includes(k));if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)})}
 function showRecipeList(){renderRecipes();markRHome();requestAnimationFrame(()=>$('rall').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'}))}
 $('rhome').onclick=e=>{const q=e.target.closest('[data-q]'),a=e.target.closest('[data-again]'),c=e.target.closest('[data-cup]'),bb=e.target.closest('[data-rb]'),co=e.target.closest('[data-col]');
-  if(a){openRecipe(+a.dataset.again);return}
+  if(a){openRecipe(+a.dataset.again);return}{const ft=e.target.closest('[data-ftimer]');if(ft){openTimer(+ft.dataset.ftimer);return}}
   const pick=k=>{RF=RF.length===1&&RF[0]===k?[]:[k];RQ='';$('rsearch').value='';showRecipeList()};
   if(c){pick('cup:'+c.dataset.cup);return}if(bb){pick('b:'+bb.dataset.rb);return}if(co){pick('col:'+co.dataset.col);return}
   if(!q)return;const k=q.dataset.q;
@@ -2126,6 +2136,7 @@ $('rhome').onclick=e=>{const q=e.target.closest('[data-q]'),a=e.target.closest('
   if(k==='surprise'){if(window.BEANS_OK&&BEANS.length)openMakeRecipe(null,true);else surpriseRecipe();return}
   if(k==='mine'){if(!CREC.length){openRecipeEditor(null);return}RF=['mine']}
   if(k==='fav'){if(!favCount()){toast('Tap the bookmark on any recipe to save it here');return}RF=['fav']}
+  if(k==='all')RF=[];if(k==='champ')RF=RF.length===1&&RF[0]==='champ'?[]:['champ'];
   RQ='';$('rsearch').value='';showRecipeList()};
 $('rsearch').oninput=e=>{RQ=e.target.value;if(RQ.trim()&&RF.length){RF=[];markRHome()}soon(renderRecipes)}; // a search looks through every recipe
 // Two levels of order: a main one and a second one within it ("Brewer, then Level"). Brewer and Level also group the
@@ -2162,17 +2173,17 @@ function rrow(r,i,o={}){const m=rmeta(r),lv={Easy:'e',Medium:'i',Advanced:'a'}[m
   const marks=(r.champ?rBadge('champ',ICO.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6',r.author&&r.author!==ME?'From '+r.author:'Your recipe'):'');
   const st=['<span class="rr-dose">'+r.dose+'<i aria-hidden="true">→</i>'+r.water+'<em>g</em></span>',m.ratio?'<span>'+m.ratio+'</span>':'',
     m.time!=null?'<span>'+RR_IC.time+mmss(m.time)+'</span>':'',r.temp?'<span>'+RR_IC.temp+r.temp+'°</span>':''].filter(Boolean).join('');
-  return '<article class="rrow'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'">'+
+  return '<article class="rrow'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rr-ic" aria-hidden="true">'+(r.kind==='46'?'<b>4:6</b>':bIcon((BREWERS[r.b]||{}).type))+'</span><span class="rr-tx">'+
     '<span class="rr-t"><b>'+esc(rTitle(r))+'</b>'+marks+'</span>'+
     '<span class="rr-by"><span class="rr-ln">'+(tags?'<span class="rr-it ns">'+tags+'</span>':'')+[o.lv===false?'':'<span class="lv lv-'+lv+'"><i aria-hidden="true"></i>'+m.level+'</span>',o.brewer?'<span class="rr-bw">'+esc(famName(r.b))+'</span>':'',who?'<span class="rr-who">'+esc(who)+'</span>':''].filter(Boolean).map(x=>'<span class="rr-it">'+x+'</span>').join('')+'</span></span>'+
-    '<span class="rr-m" aria-label="'+esc([r.dose+' g coffee, '+r.water+' g water',m.ratio,m.time!=null?mmss(m.time):'',r.temp?r.temp+'°C':''].filter(Boolean).join(', '))+'">'+st+'</span></button>'+
+    '<span class="rr-m" aria-label="'+esc([r.dose+' g coffee, '+r.water+' g water',m.ratio,m.time!=null?mmss(m.time):'',r.temp?r.temp+'°C':''].filter(Boolean).join(', '))+'">'+st+'</span></span></button>'+
     '<div class="rr-side">'+favBtn(r)+'<button type="button" class="rr-play" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button></div></article>'}
 // The recipe list is long (about 3,000 elements for every recipe): the first dozen rows are drawn at once and the
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.
 const RLZ=new Map();let RLZN=0;
 function lzRows(rows,o){let h='';for(let k=0;k<rows.length;k+=10){const blk=rows.slice(k,k+10);
   if(RLZN<12){h+=blk.map(([r,i])=>rrow(r,i,o)).join('');RLZN+=blk.length;continue}
-  const id=RLZ.size+1;RLZ.set(id,[blk,o]);h+='<div class="rlz" data-lz="'+id+'" style="height:'+blk.length*118+'px"></div>'}return h}
+  const id=RLZ.size+1;RLZ.set(id,[blk,o]);h+='<div class="rlz" data-lz="'+id+'" style="height:'+blk.length*92+'px"></div>'}return h}
 function lzFill(el){const v=RLZ.get(+el.dataset.lz);if(!v){el.remove();return}RLZ.delete(+el.dataset.lz);if(RLZ_IO)RLZ_IO.unobserve(el);el.insertAdjacentHTML('afterend',v[0].map(([r,i])=>rrow(r,i,v[1])).join(''));el.remove()}
 const RLZ_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)lzFill(e.target)}),{rootMargin:'1600px 0px'}):null;
 function renderRecipes(){
@@ -2263,7 +2274,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   // Share and Edit sit in the sheet's header with Save, as on a coffee's page.
   const tools='<span class="vd-tools">'+favBtn(r)+'<button type="button" class="vd-tool" data-rshare="'+i+'" aria-label="Share this recipe" title="Share">'+lIc('share')+'</button>'+
     (r.custom?'<button type="button" class="vd-tool" data-redit="'+esc(r.id)+'" aria-label="Edit this recipe" title="Edit">'+lIc('edit')+'</button>':'')+'</span>';
-  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+tools+'<span class="pill'+(r.champ?' pill-champ':'')+'">'+(r.champ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>':'<i style="background:var(--cherry)"></i>')+(r.custom?(shared?'Shared recipe':'Your recipe'):r.champ?esc(champTag(r)):'Recipe')+'</span><h2 id="vd-title">'+esc(rTitle(r))+'</h2>'+
+  d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+tools+'<span class="pill'+(r.champ?' pill-champ':'')+'">'+(r.champ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>':'<i style="background:var(--cherry)"></i>')+(B&&!r.champ?esc(famName(r.b))+' · ':'')+(r.custom?(shared?'Shared recipe':'Your recipe'):r.champ?esc(champTag(r)):'Recipe')+'</span><h2 id="vd-title">'+esc(rTitle(r))+'</h2>'+
      '<p class="hint vd-by">'+[shared?'From '+r.author:champNamed(r)?(r.by||'').replace(/^[^,]*,\s*/,'').replace(/^./,c=>c.toUpperCase()):r.by,B&&B.name].filter(Boolean).map(x=>'<span class="vd-by-p">'+esc(x)+'</span>').join('<span aria-hidden="true"> · </span>')+'</p></div>'+
    '<div class="vd-body"><div class="rscale" role="group" aria-label="Scale this recipe">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><b id="rs-d"></b><small id="rs-w"></small></span>'+ib('plus','data-rsd="1"','More coffee','sm')+
      '<button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+lIc('ice')+'</button></div><div id="rs-body"></div>'+'</div>';
@@ -2479,7 +2490,7 @@ let TC=[],TQ='';const TCOL={bloom:'#C9964A',pour:'#8A5A3B',bed:'#6B8E4E',structu
 function renderTech(){
   ltSync('tlt',{on:TC.length>0,filter:selName(TC,k=>TCAT[k],'All techniques')});
   const q=TQ.toLowerCase();const list=TECH.filter(t=>inSel(TC,t[0])&&(!q||t.join(' ').toLowerCase().includes(q)));
-  $('tgrid').innerHTML=list.length?list.map(t=>'<button type="button" class="card tcard hovercard" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="pill cat"><i style="background:'+TCOL[t[0]]+'"></i>'+TCAT[t[0]]+'</span><h3>'+esc(t[1])+'</h3><p style="margin:0">'+esc(t[2])+'</p><p class="more"><b>Why and when.</b> '+esc(t[3])+'</p></button>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
+  $('tgrid').innerHTML=list.length?list.map(t=>'<button type="button" class="card tcard hovercard xcard" data-pat="drop" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="pill cat"><i style="background:'+TCOL[t[0]]+'"></i>'+TCAT[t[0]]+'</span><h3>'+esc(t[1])+'</h3><p style="margin:0">'+esc(t[2])+'</p><p class="more"><b>Why and when.</b> '+esc(t[3])+'</p></button>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
 }
 $('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(c)c.setAttribute('aria-expanded',c.getAttribute('aria-expanded')!=='true')};
 $('tsearch').oninput=e=>{TQ=e.target.value;soon(renderTech)};
@@ -2494,7 +2505,7 @@ let PQ='';const pKeep=p=>inSel(PC,p.cat)&&(!PQ||(p.name+' '+PCAT[p.cat]+' '+p.ch
 function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLowerCase();
   {const n=Object.values(PROCESSES).filter(pKeep).length;{const nm=selName(PC,k=>PCAT[k],'All processes');ltSync('plt',{on:PC.length>0,filter:nm,k:(PQ||PC.length?n+' of '+Object.keys(PROCESSES).length:n)+' processes'})}}
   const pl=Object.entries(PROCESSES).filter(([,p])=>pKeep(p));
-  $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(!pl.length){}else $('pgrid').innerHTML=pl.map(([k,p])=>'<article class="card pcard" id="pc-'+k+'"><span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span><h3>'+esc(p.name)+'</h3>'+dirTag(p.dir)+'<p>'+esc(p.char)+'</p><p><b>Brewing it well.</b> '+esc(p.brew)+'</p><div class="chips">'+p.notes.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+pbtn('cup','data-usep="'+k+'"','Brew with this process')+'</article>').join('');
+  $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(!pl.length){}else $('pgrid').innerHTML=pl.map(([k,p])=>'<article class="card pcard xcard" data-pat="'+patOf('Process',p.name)+'" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span><h3>'+esc(p.name)+'</h3>'+dirTag(p.dir)+'<p>'+esc(p.char)+'</p><p><b>Brewing it well.</b> '+esc(p.brew)+'</p><div class="chips">'+p.notes.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+pbtn('cup','data-usep="'+k+'"','Brew with this process')+'</article>').join('');
   const W=640,H=300,px=f=>60+f/1.7*540,py=a=>150-a/1.6*120;
   let h='<rect x="60" y="20" width="540" height="250" rx="14" fill="var(--paper)"/><line x1="60" y1="150" x2="600" y2="150" stroke="var(--line)"/><line x1="330" y1="20" x2="330" y2="270" stroke="var(--line)"/>'+
    '<text class="ax" x="64" y="292">Clean</text><text class="ax" x="596" y="292" text-anchor="end">Wild and fruity</text>'+
@@ -2790,7 +2801,7 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
   const list=V.filter(v=>vfKeep(v)&&(!q||(v.name+' '+(v.origin||'')+' '+FAM[v.fam].name+' '+v.cup+' '+v.notes.join(' ')+' '+(v.grown||[]).map(originName).join(' ')+' '+(v.subs||[]).map(s=>s.name).join(' ')).toLowerCase().includes(q)));
-  $('vgrid').innerHTML=(list.length?list.map(v=>'<div class="card vcard" data-v="'+v.id+'" style="--c:'+FAM[v.fam].color+'">'+ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+'<span class="pill fam"><i style="background:'+FAM[v.fam].color+'"></i>'+FAM[v.fam].name+'</span><h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
+  $('vgrid').innerHTML=(list.length?list.map(v=>'<div class="card vcard xcard" data-pat="leaf" data-v="'+v.id+'" style="--c:'+FAM[v.fam].color+'">'+ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+'<span class="pill fam"><i style="background:'+FAM[v.fam].color+'"></i>'+FAM[v.fam].name+'</span><h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
     '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+(v.subs?'<span>'+v.subs.length+' types</span>':'')+'</div>'+
     '<p>'+esc(v.cup)+'</p>'+dirTag(v.dir)+'</div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   renderCompare();
@@ -4944,7 +4955,8 @@ const hubItem=k=>[...SHEETS.explore,...SHEETS.more].find(x=>x[0]===k);
 // No count badges on cards (Recipes, Explore and the rest): the number shows once you open the section.
 // A row in a grouped list: its icon in a solid square of its colour, the name and what's inside, and an arrow.
 const HC_ARR='<svg class="hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-const hubCard=k=>{const [,n,d,c,ic]=hubItem(k);return '<button type="button" class="hubcard" data-go="'+k+'" style="--hc:'+c+'"><span class="hc-top">'+ico(ic,HUB_C[k]||c)+HC_ARR+'</span><span class="hc-tx"><b>'+n+'</b><small>'+d+'</small></span></button>'};
+// Each place is a bold tile in its own colour, its icon drawn large and faint across the corner.
+const hubCard=k=>{const [,n,d,c,ic]=hubItem(k);return '<button type="button" class="hubcard" data-go="'+k+'" style="--hc:'+(HUB_C[k]||c)+'"><span class="hc-big" aria-hidden="true">'+ico(ic,'currentColor')+'</span><span class="hc-top">'+ico(ic,HUB_C[k]||c)+HC_ARR+'</span><span class="hc-tx"><b>'+n+'</b><small>'+d+'</small></span></button>'};
 function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
   if(setHTML($('explore-in'),todayCard(day,w)+(window.BEANS_OK?cabinetDayHTML():'')+
     HUB.explore.map(([h,ks])=>'<h3 class="rh">'+h+'</h3><div class="hubgrid">'+ks.map(hubCard).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}

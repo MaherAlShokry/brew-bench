@@ -4465,6 +4465,163 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* A fact tile never grows past its column: its words stay inside, and a long date steps down to fit (fitCard). */
 .bfacts>.bf{min-width:0}.bfacts>.bf>*{min-width:0;max-width:100%}.bfacts>.bf b.nw{max-width:100%}
 #dial .lastbrew[hidden]{display:none!important}
+/* =====================================================================================================
+   RECIPES. Pills to choose what shows; the recipe to brew now as a big card with its brewer drawn large and a
+   frosted caption with a play button; the shelves; then every recipe as a row: brewer tile, name, one line of
+   who and how, one line of numbers, a bookmark and a play button.
+   ===================================================================================================== */
+#recipes .rpills{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:8px;margin:2px -14px 14px!important;padding:0 14px!important;background:none!important}
+#recipes .rpills::-webkit-scrollbar{display:none}
+#recipes .rpills>button{flex:none;min-height:42px;padding:0 18px;border-radius:999px!important;font:700 .9rem/1 var(--display);display:inline-flex;align-items:center;gap:6px;
+  background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important}
+#recipes .rpills>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#recipes .rpills .qi{width:18px;height:18px;background:none!important;padding:0;color:var(--accent-ink)}
+#recipes .rpills .qi svg{width:18px;height:18px}
+#recipes .rfeat{position:relative;height:214px;border-radius:30px;overflow:hidden;margin:0 0 18px;isolation:isolate;
+  background:radial-gradient(120% 90% at 85% 0%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--bc) 85%,var(--accent)),#22160F)}
+#recipes .rf-art{position:absolute;right:18px;top:16px;width:128px;height:128px;color:#F6ECDF;opacity:.9;z-index:-1}
+#recipes .rf-art svg{width:100%;height:100%;stroke-width:1}
+#recipes .rf-tag{position:absolute;top:16px;left:16px;padding:7px 13px;border-radius:999px;background:var(--accent);color:#1E140D;font:800 .76rem/1 var(--display)}
+#recipes .rf-glass{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:14px 12px 14px 16px;border-radius:24px;background:rgba(40,28,20,.74);color:#FBF3E8}
+@supports (backdrop-filter:blur(1px)){html:not(.droid) #recipes .rf-glass{background:rgba(58,44,36,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}}
+#recipes .rf-open{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding:0;border:0;background:none;color:inherit;text-align:left}
+#recipes .rf-open b{font:800 1.3rem/1.1 var(--display);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#recipes .rf-open small{font-size:.84rem;color:rgba(251,243,232,.78)}
+#recipes .rf-play{flex:none;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:#FBF3E8;color:#1E140D}
+#recipes .rf-play svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+#recipes .again>button{display:grid!important;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border-radius:22px!important;padding:12px 14px!important}
+#recipes .again .ag-ic{grid-row:1/3;width:40px;height:40px;border-radius:14px;background:var(--tint);color:var(--accent-ink);display:grid;place-items:center}
+#recipes .again .ag-ic svg{width:22px;height:22px}
+/* The rows */
+#recipes .rgrp{padding:6px!important;border-radius:28px!important}
+#recipes .rgrp>h4{padding:12px 12px 6px!important;margin:0!important}
+#recipes .rrow{display:flex!important;align-items:center;gap:10px;padding:10px!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:20px!important;position:relative}
+#recipes .rrow+.rrow::before{content:"";position:absolute;left:70px;right:12px;top:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#recipes .rr-open{flex:1;min-width:0;display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px;padding:0!important;text-align:left}
+#recipes .rr-ic{flex:none;width:50px;height:50px;border-radius:16px;background:var(--tint);color:var(--accent-ink);display:grid;place-items:center}
+#recipes .rr-ic svg{width:24px;height:24px}
+#recipes .rr-ic b{font:800 1rem/1 var(--display)}
+#recipes .rr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#recipes .rr-t b{font:700 1.02rem/1.2 var(--display)!important}
+#recipes .rr-by{font-size:.8rem}
+#recipes .rr-it{background:none!important;padding:0!important;color:var(--muted)!important}
+#recipes .rr-m{display:flex!important;flex-wrap:wrap;gap:0 10px;background:none!important;padding:0!important;margin:0!important}
+#recipes .rr-m>span{background:none!important;padding:0!important;border:0!important;font:700 .8rem/1.3 var(--display)!important;color:var(--ink);display:inline-flex;align-items:center;gap:3px;min-height:0!important}
+#recipes .rr-m svg{width:13px;height:13px;stroke:var(--accent-ink)}
+#recipes .rr-side{flex:none;display:flex!important;flex-direction:row!important;align-items:center;gap:6px}
+#recipes .rr-side .favbtn{width:38px;height:38px;min-height:0;background:none!important;box-shadow:none!important}
+#recipes .rr-play{width:42px!important;height:42px!important;border-radius:50%!important;background:var(--accent)!important;color:#1E140D!important;border:0!important;box-shadow:none!important}
+#recipes .rr-play svg{fill:currentColor;width:17px;height:17px;margin-left:2px}
+/* =====================================================================================================
+   A RECIPE. The brewer in the eyebrow; the numbers as compact tiles, three to a row; the steps as a timeline (the
+   step's mark on a line down the left, what to do, its time at the right); the actions in a bold bar at the foot.
+   ===================================================================================================== */
+#vd .rscale{border-radius:999px!important;padding:6px!important;background:var(--surface)!important;box-shadow:none!important;border:0!important}
+#vd .rscale .rs-v b{font:800 1.15rem/1.1 var(--display)}
+#vd .bfacts.rfacts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#vd .bfacts.rfacts>.bf{grid-column:auto!important;flex-direction:column!important;align-items:center!important;text-align:center;padding:14px 6px 12px!important;gap:4px!important;min-height:0!important;border-radius:20px!important}
+#vd .bfacts.rfacts>.bf>span{align-items:center!important;text-align:center}
+#vd .bfacts.rfacts .bf-i{margin:0 0 2px!important}
+#vd .bfacts.rfacts .bf-i svg{width:20px!important;height:20px!important}
+#vd .bfacts.rfacts b{font:800 1.12rem/1.15 var(--display)!important;order:-1}
+#vd .bfacts.rfacts small{font-size:.72rem!important;order:0}
+#vd .bfacts.rfacts .bf-sub{font-size:.7rem!important}
+/* steps as a timeline */
+#vd .steps.tl{position:relative;padding:4px 0!important;margin:10px 0!important}
+#vd .steps.tl>li{display:grid!important;grid-template-columns:30px minmax(0,1fr) auto;column-gap:12px;align-items:start;position:relative;padding:0 0 16px!important;margin:0!important;background:none!important;border:0!important}
+#vd .steps.tl>li:not(:last-child)::after{content:"";position:absolute;left:14px;top:32px;bottom:2px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#vd .steps.tl>li>.tk{grid-column:1;grid-row:1;margin:0!important;width:30px!important;height:30px!important;border-radius:50%!important;background:var(--tint)!important;color:var(--accent-ink)!important;box-shadow:none!important}
+#vd .steps.tl>li:first-child>.tk{background:var(--accent)!important;color:#1E140D!important}
+#vd .steps.tl>li>.sx{grid-column:2;grid-row:1;padding-top:4px;font-size:.96rem;line-height:1.4}
+#vd .steps.tl>li>.t{grid-column:3;grid-row:1;margin:0!important;padding:4px 0 0!important;background:none!important;box-shadow:none!important;border:0!important;min-width:0!important;width:auto!important;height:auto!important;
+  font:800 1rem/1.3 var(--display)!important;color:var(--ink)!important;text-align:right}
+#vd .steps.tl>li>.t.prep,#vd .steps.tl>li>.t.est{color:var(--muted)!important;font-weight:700!important;font-size:.82rem!important}
+#vd .steps.tl>li>.t.dot{display:none!important}
+#vd .steps.tl>li>.t.you{color:var(--accent-ink)!important}
+/* the action bar */
+#vd .sheet-acts{left:12px!important;right:12px!important;width:auto!important;max-width:560px;margin:0 auto!important;padding:8px!important;gap:8px!important;border-radius:999px!important;
+  background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important;box-shadow:0 14px 34px rgba(0,0,0,.28)!important;justify-content:flex-start!important}
+#vd .sheet-acts .pbtn.main{flex:1;min-height:52px;border-radius:999px!important;background:var(--pop-ink)!important;color:var(--pop)!important;font:800 1rem/1 var(--display)!important;justify-content:center;box-shadow:none!important}
+#vd .sheet-acts .pbtn.main svg{stroke:currentColor}
+#vd .sheet-acts>.ib{width:52px!important;height:52px!important;border-radius:50%!important;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important;color:var(--pop-ink)!important;border:0!important;box-shadow:none!important}
+#vd .sheet-acts>.ib svg{stroke:currentColor}
+/* =====================================================================================================
+   EXPLORE (and the tool tiles in Settings). Today in coffee as a bold panel; every place to explore as a tile in its
+   own colour, two to a row, its icon drawn large and faint across the corner and its name set big at the foot.
+   ===================================================================================================== */
+#explore .today{background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important;box-shadow:none!important;border-radius:30px!important;padding:18px 16px 8px!important;
+  --ink:var(--pop-ink);--muted:color-mix(in srgb,var(--pop-ink) 68%,var(--pop));--line:color-mix(in srgb,var(--pop-ink) 14%,var(--pop))}
+#explore .today .td-head h2{font:800 1.35rem/1.1 var(--display)!important;color:var(--pop-ink)!important}
+#explore .today .td-head span{color:color-mix(in srgb,var(--pop-ink) 68%,var(--pop))}
+#explore .today .td-row{border-color:color-mix(in srgb,var(--pop-ink) 14%,var(--pop))!important;background:none!important}
+#explore .today .td-row .ic{background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important;color:var(--pop-ink)!important}
+#explore .today .td-row .ic svg{stroke:var(--pop-ink)!important}
+#explore .today .td-t small{color:var(--accent)!important}
+#explore .today .td-t b{font:800 1.25rem/1.15 var(--display)!important;color:var(--pop-ink)!important}
+#explore .today .td-t span{color:color-mix(in srgb,var(--pop-ink) 78%,var(--pop))!important}
+#explore .today .td-go{stroke:var(--pop-ink)!important}
+:is(#explore,#settings) .hubgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important}
+:is(#explore,#settings) .hubgrid>.hubcard{position:relative;overflow:hidden;isolation:isolate;display:flex!important;flex-direction:column!important;justify-content:space-between;align-items:stretch!important;
+  min-height:156px;padding:14px 16px 16px!important;border-radius:26px!important;border:0!important;box-shadow:none!important;text-align:left;
+  background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--hc) 70%,#fff) 0%,transparent 55%),linear-gradient(155deg,var(--hc),color-mix(in srgb,var(--hc) 45%,#120B07))!important;color:#fff!important}
+:is(#explore,#settings) .hubgrid>.hubcard:last-child:nth-child(odd){grid-column:1/-1;min-height:120px}
+:is(#explore,#settings) .hubcard::before,:is(#explore,#settings) .hubcard::after{display:none!important}
+:is(#explore,#settings) .hubcard .hc-big{position:absolute;right:-22px;bottom:-26px;width:132px;height:132px;opacity:.2;z-index:-1;color:#fff;pointer-events:none}
+:is(#explore,#settings) .hubcard .hc-big .ic{width:100%!important;height:100%!important;background:none!important;padding:0!important;box-shadow:none!important}
+:is(#explore,#settings) .hubcard .hc-big svg{width:100%!important;height:100%!important;stroke:#fff!important;stroke-width:1.2!important}
+:is(#explore,#settings) .hubcard .hc-top{display:flex;align-items:center;justify-content:space-between;width:100%}
+:is(#explore,#settings) .hubcard .hc-top>.ic{width:44px!important;height:44px!important;border-radius:15px!important;background:rgba(255,255,255,.22)!important;box-shadow:none!important}
+:is(#explore,#settings) .hubcard .hc-top>.ic svg{stroke:#fff!important;width:22px!important;height:22px!important}
+:is(#explore,#settings) .hubcard .hc-top>svg{stroke:#fff!important;opacity:.85}
+:is(#explore,#settings) .hubcard .hc-tx{display:flex;flex-direction:column;gap:3px;margin-top:14px}
+:is(#explore,#settings) .hubcard .hc-tx b{font:800 1.2rem/1.1 var(--display)!important;letter-spacing:-.015em;color:#fff!important}
+:is(#explore,#settings) .hubcard .hc-tx small{font-size:.78rem!important;line-height:1.3;color:rgba(255,255,255,.86)!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* =====================================================================================================
+   EXPLORE'S PAGES: every variety, process and technique card wears its family's colour: a wash from the top
+   corner, the family pill filled in that colour, and a pattern that matches it (leaves, the process's own, drops).
+   ===================================================================================================== */
+.card.xcard{position:relative;overflow:hidden;isolation:isolate;border-radius:26px!important;padding:16px 16px 16px!important;
+  background:radial-gradient(130% 70% at 100% 0%,color-mix(in srgb,var(--c) 26%,transparent),transparent 62%),var(--surface)!important}
+.card.xcard[data-pat]::after{content:"";position:absolute;right:0;top:0;width:58%;height:120px;z-index:-1;background:var(--c);opacity:.22;pointer-events:none;
+  -webkit-mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to left,#000,transparent),linear-gradient(to bottom,#000,transparent);-webkit-mask-composite:source-in,source-in;
+  mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to left,#000,transparent),linear-gradient(to bottom,#000,transparent);mask-composite:intersect}
+.card.xcard>.pill:first-of-type,.card.xcard>.pill.fam,.card.xcard>.pill.cat{background:var(--c)!important;color:#fff!important;font-weight:800}
+.card.xcard>.pill i{background:#fff!important;opacity:.85}
+.card.xcard h3{font:800 1.3rem/1.15 var(--display)!important;letter-spacing:-.015em;margin:.5rem 0 .2rem!important}
+.card.xcard h3 .vopen{font:inherit;color:inherit}
+.card.xcard .meta span{background:none!important;padding:0!important;color:color-mix(in srgb,var(--c) 60%,var(--ink))!important;font-weight:700}
+.card.xcard .meta span+span::before{content:"· ";color:var(--muted)}
+.card.xcard>p{color:color-mix(in srgb,var(--ink) 82%,var(--surface))}
+.card.vcard>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card.xcard .addcmp{background:color-mix(in srgb,var(--c) 16%,var(--surface))!important}
+/* =====================================================================================================
+   LOGGING A BREW (after How did it taste?). Each part a borderless card under a numbered accent chip; the rating as
+   five tiles (the ones you give filled in the accent, the one you picked in ink) with its word big beneath; tasted
+   notes as pills; and Save as a bold bar.
+   ===================================================================================================== */
+#l-form{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#l-form .re-card{border:0!important;box-shadow:none!important;border-radius:28px!important;padding:18px 16px!important;background:var(--surface)!important;margin:0 0 12px!important}
+#l-form .re-h{display:flex;align-items:center;gap:10px;font:800 1.2rem/1.2 var(--display)!important;letter-spacing:-.01em;margin:0 0 14px!important}
+#l-form .re-h i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D;font:800 .9rem/1 var(--display);font-style:normal}
+#l-form #l-stars{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}
+#l-form #l-stars>button{height:58px;width:auto!important;border-radius:18px!important;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;display:grid;place-items:center;border:0!important;box-shadow:none!important;color:color-mix(in srgb,var(--ink) 35%,var(--surface))}
+#l-form #l-stars>button.lit{background:color-mix(in srgb,var(--accent) 28%,var(--surface))!important;color:var(--accent-ink)}
+#l-form #l-stars>button[aria-checked="true"]{background:var(--accent)!important;color:#1E140D}
+#l-form #l-stars>button svg{width:24px;height:24px}
+#l-form .l-starword{text-align:center;font:800 1.25rem/1.2 var(--display)!important;margin:12px 0 0!important;color:var(--ink)}
+#l-form .l-starword.none{font:600 .9rem/1.3 inherit!important;color:var(--muted)}
+#l-form .l-sub{font:800 .72rem/1.2 var(--display)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+#l-form #l-flchips .chip{min-height:42px;padding:0 16px;border-radius:999px!important;font-weight:700}
+#l-form .fl-add{border-radius:999px!important;min-height:46px;background:var(--tint)!important;color:var(--accent-ink)!important;border:0!important}
+#l-form>.actions{display:flex;gap:8px;padding:8px;border-radius:999px;background:var(--pop);margin:4px 0 18px}
+#l-form>.actions .btn{flex:1;min-height:52px;border-radius:999px!important;border:0!important;box-shadow:none!important;font:800 1rem/1 var(--display)}
+#l-form>.actions #l-save{background:var(--pop-ink)!important;color:var(--pop)!important}
+#l-form>.actions #l-cancel{flex:none;padding:0 20px;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important;color:var(--pop-ink)!important}
+#vd .steps.tl>li::before{display:none!important}
+#recipes .rr-side{flex-direction:column!important;gap:2px!important}
+#recipes .rr-side .favbtn{width:34px!important;height:34px!important}
+#recipes .rgrp>h4{background:none!important;border:0!important;box-shadow:none!important;font:800 1.05rem/1.2 var(--display)!important}
+#recipes .rgrp>h4 .bi{background:var(--accent)!important;color:#1E140D!important;border-radius:12px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
