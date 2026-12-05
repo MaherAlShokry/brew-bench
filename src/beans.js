@@ -1231,12 +1231,9 @@ function seasonCardHTML(full){const now=seasonNow(),nx=seasonNext();if(!now.leng
 function trophyRowHTML(){const got=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]);
   return '<button type="button" class="tshelf" data-tro="1" aria-label="Trophies: '+got.length+' of '+TROPHIES.length+'. Open your trophies"><span class="ts-k">Trophies</span><span class="ts-row">'+
     (got.length?got.map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join(''):'<em>Your first comes with your first coffee</em>')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b></button>'}
+// The year buttons under the title reach every earlier year, so no list of them below.
 function renderTop3View(){const p=$('bv-top3'),years=beanYears(),cy=new Date().getFullYear();if(BPOD==null||!(years.includes(BPOD)||BPOD===cy))BPOD=cy;
-  const hist=Object.keys(TOP3).map(Number).filter(y=>y!==BPOD&&t3has(TOP3[y])).sort((a,b)=>b-a);
-  p.innerHTML='<div class="t5">'+podiumHTML(BPOD,years)+
-    (hist.length?'<h3 class="rh t5-ph">Earlier years</h3><div class="t3hist t5-hist">'+hist.map(y=>{const t=TOP3[y],ids=t.ids.filter(Boolean),w=t5v(t,ids[0]);
-      return '<button type="button" class="t3tile" data-py="'+y+'" aria-label="Top 5 of '+y+'"><span class="t3y">'+y+'</span><span class="t3av">'+ids.map(id=>t5pl(t5v(t,id))).join('')+'</span>'+
-        '<span class="t5-hw"><i aria-hidden="true">'+CROWN+'</i><b>'+esc(w.name)+'</b></span></button>'}).join('')+'</div>':'')+'</div>';
+  p.innerHTML='<div class="t5">'+podiumHTML(BPOD,years)+'</div>';
   hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck()}
 /* ---------- The diary: every coffee's story in one timeline ---------- */
 let DLIM=40,DYF=vwGet('dyf',[],vwStrs),DYB=null,DYI=[];const DYST={mom:'note',ph:null,t:'',d:''};
