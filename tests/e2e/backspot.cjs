@@ -11,7 +11,9 @@ const back=async()=>{await p.evaluate(()=>window.bbBack());await p.waitForTimeou
 // Explore, scrolled down a little, then the word of the day.
 await p.click('[data-bn="explore"]');await p.waitForTimeout(600);await p.evaluate(()=>scrollTo(0,140));await p.waitForTimeout(200);
 await p.evaluate(()=>document.querySelector('#explore-in [data-word]').click());await p.waitForTimeout(900);let a=await at();
-ok('the word of the day opens Coffee words, scrolled to the word',a.tab==='words'&&a.y>80,a);
+// (Scrolled to it: the word's card is open and on screen. Some days it is the first word, at the top.)
+const wv=await p.evaluate(()=>{const c=document.querySelector('#wlist .wcard.open');if(!c)return null;const r=c.getBoundingClientRect();return{top:Math.round(r.top),bottom:Math.round(r.bottom),h:innerHeight}});
+ok('the word of the day opens Coffee words, scrolled to the word',a.tab==='words'&&wv&&wv.top>=0&&wv.top<wv.h-60,{a,wv});
 await back();a=await at();ok('one back returns to Explore, where it was',a.tab==='explore'&&Math.abs(a.y-140)<4,a);
 // A section from Explore's list, scrolled further down.
 await p.evaluate(()=>scrollTo(0,900));await p.waitForTimeout(200);const y0=await p.evaluate(()=>Math.round(scrollY));

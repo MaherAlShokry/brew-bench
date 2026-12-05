@@ -1659,7 +1659,7 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 .sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
 
-main>section:has(>.pg-ssn){position:relative;isolation:isolate}
+main>section.has-ssn{position:relative;isolation:isolate}
 .pg-ssn{position:absolute;left:-16px;right:-16px;top:-8px;height:190px;pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 .pg-ssn>.sfx{border-radius:0}.pg-ssn>.sfx .sfx-scene{opacity:.3;width:min(70%,300px);height:150px;top:0;bottom:auto}
 .ssn-card{position:relative;overflow:hidden}.ssn-card>:not(.sfx){position:relative;z-index:1}.ssn-card>.sfx .sfx-scene{opacity:.13;width:min(55%,220px)}
@@ -1677,11 +1677,6 @@ main>section:has(>.pg-ssn){position:relative;isolation:isolate}
 :root[data-vibe="winter"] main>section>h2,:root[data-vibe="spring"] main>section>h2,:root[data-vibe="summer"] main>section>h2,:root[data-vibe="autumn"] main>section>h2{
   background:linear-gradient(100deg,var(--cherry),color-mix(in srgb,var(--cherry) 30%,var(--ink)) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
-:root[data-vibe="winter"] main>section>h2::after,:root[data-vibe="spring"] main>section>h2::after,:root[data-vibe="summer"] main>section>h2::after,:root[data-vibe="autumn"] main>section>h2::after{
-  display:inline-block;margin-left:10px;vertical-align:.35em;padding:3px 10px;border-radius:999px;font-family:var(--body);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  -webkit-text-fill-color:var(--cherry-ink,var(--cherry));color:var(--cherry-ink,var(--cherry));background:color-mix(in srgb,var(--cherry) 14%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cherry) 26%,transparent)}
-:root[data-vibe="winter"] main>section>h2::after{content:'❄️ Winter'}:root[data-vibe="spring"] main>section>h2::after{content:'🌸 Spring'}
-:root[data-vibe="summer"] main>section>h2::after{content:'☀️ Summer'}:root[data-vibe="autumn"] main>section>h2::after{content:'🍂 Autumn'}
 .sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
 .sfx-cfall.far{animation-duration:2.6s;opacity:.7}
 @keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}
@@ -3798,7 +3793,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="a489cbbd024c"</script>
+<script>const BUILD_ID="8bf561304102"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8655,7 +8650,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
       // Drawn again as it is (after an edit) or while stepping back: no new step.
       if(!VD_RESTORING&&d.open&&!d.classList.contains('closing')&&VD_CUR&&k!==VD_KEY){VD_HIST.push({f:VD_CUR,k:VD_KEY,y:d.scrollTop,vb:VD_BACK});VD_BACK=null;vdTurn('fwd');try{history.pushState({dlg:1,vd:1},'',location.hash||'#dial')}catch(e){}}
       // A sheet's taps are its own: the page before it (a calendar's doors) must not keep catching them.
-      $('vd-in').onclick=null;
+      $('vd-in').onclick=null;delete d.dataset.bean;delete d.dataset.me;
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
@@ -12005,6 +12000,10 @@ $('ab-back').onclick=()=>history.back();
 // sends the drag (MainActivity: bbBackStart, bbBackMove, bbBackCancel); back itself is bbBack below.
 let BK=null;
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
+  // Back inside a sheet (a door's coffee back to its calendar, a roastery back to its coffee) goes back a page in the
+  // same sheet, not out of it: no shrinking preview of the whole sheet (it showed a faded copy of the page and, let go,
+  // left the page jumping as the preview cleared).
+  if(d&&d.id==='vd'&&(VD_HIST.length||VD_BACK))return null;
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
   const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
   // Back closes the open stack in the Brew log, not the page: no page preview.
@@ -14075,12 +14074,14 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
-function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);let n=0;
-  for(let i=0;i<LOG.length;i++){const l=LOG[i],sb=l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;if(!l||!((sb&&sb.id===b.id)||l.beanId===b.id))continue;
-    if(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME)continue;
-    const was=[old,sb&&sb.name].filter(Boolean),u=Object.assign({},l);let ch=false;
-    if(t&&(!l.coffee||was.includes(l.coffee))&&l.coffee!==t){u.coffee=t;ch=true}
-    if(sb&&(sb.name!==t||sb.roaster!==(b.roaster||'')||sb.origin!==(b.origin||''))){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t,roaster:b.roaster||'',origin:b.origin||''})});ch=true}
+function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);if(!t)return 0;
+  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
+  const linked=LOG.map((l,i)=>[l,i]).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
+  // The names it went by: the one it just had, and those kept with its brews from the dial-in.
+  const was=new Set([old,...linked.map(([l])=>sbOf(l)&&sbOf(l).name)].filter(x=>x&&x!==t));let n=0;
+  for(const [l,i] of linked){const sb=sbOf(l),u=Object.assign({},l);let ch=false;
+    if(!l.coffee||was.has(l.coffee)){if(l.coffee!==t){u.coffee=t;ch=true}}
+    if(sb&&sb.name!==t&&(was.has(sb.name)||!sb.name)){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t})});ch=true}
     if(ch){LOG[i]=u;n++;if(typeof queue==='function'&&typeof GROUP!=='undefined'&&GROUP)try{queue('put',u.id,u)}catch(e){}}}
   if(n){save('bb-log',LOG);try{if(typeof renderLog==='function')renderLog()}catch(e){}try{if(typeof renderRHome==='function')renderRHome()}catch(e){}}return n}
 // Once: brews named after a coffee that has since been renamed take its name now.
@@ -14204,7 +14205,7 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
 function seasonPages(){const k=ssnKey();
   for(const id of SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
-    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
+    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 {const st=showTab;showTab=function(){const r=st.apply(this,arguments);if(ssnKey()){requestAnimationFrame(()=>{try{seasonPages()}catch(e){}});setTimeout(()=>{try{seasonPages()}catch(e){}},450)}return r}}
@@ -14328,7 +14329,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
     const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .adv-best');if(t)t.scrollIntoView({block:'center'});return}
-    const bb=e.target.closest('[data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){ADVFROM=c.id;openBean(b.id);VD_BACK=()=>openCal(c.id,{back:b.cal.d});calSlide(1)}}};
+    const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){ADVFROM=c.id;openBean(b.id);VD_BACK=()=>openCal(c.id,{back:b.cal.d});calSlide(1)}}};
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.
   if(back){calSlide(-1);const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}

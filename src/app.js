@@ -1829,7 +1829,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
       // Drawn again as it is (after an edit) or while stepping back: no new step.
       if(!VD_RESTORING&&d.open&&!d.classList.contains('closing')&&VD_CUR&&k!==VD_KEY){VD_HIST.push({f:VD_CUR,k:VD_KEY,y:d.scrollTop,vb:VD_BACK});VD_BACK=null;vdTurn('fwd');try{history.pushState({dlg:1,vd:1},'',location.hash||'#dial')}catch(e){}}
       // A sheet's taps are its own: the page before it (a calendar's doors) must not keep catching them.
-      $('vd-in').onclick=null;
+      $('vd-in').onclick=null;delete d.dataset.bean;delete d.dataset.me;
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
@@ -5179,6 +5179,10 @@ $('ab-back').onclick=()=>history.back();
 // sends the drag (MainActivity: bbBackStart, bbBackMove, bbBackCancel); back itself is bbBack below.
 let BK=null;
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
+  // Back inside a sheet (a door's coffee back to its calendar, a roastery back to its coffee) goes back a page in the
+  // same sheet, not out of it: no shrinking preview of the whole sheet (it showed a faded copy of the page and, let go,
+  // left the page jumping as the preview cleared).
+  if(d&&d.id==='vd'&&(VD_HIST.length||VD_BACK))return null;
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
   const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
   // Back closes the open stack in the Brew log, not the page: no page preview.

@@ -1754,12 +1754,14 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
-function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);let n=0;
-  for(let i=0;i<LOG.length;i++){const l=LOG[i],sb=l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;if(!l||!((sb&&sb.id===b.id)||l.beanId===b.id))continue;
-    if(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME)continue;
-    const was=[old,sb&&sb.name].filter(Boolean),u=Object.assign({},l);let ch=false;
-    if(t&&(!l.coffee||was.includes(l.coffee))&&l.coffee!==t){u.coffee=t;ch=true}
-    if(sb&&(sb.name!==t||sb.roaster!==(b.roaster||'')||sb.origin!==(b.origin||''))){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t,roaster:b.roaster||'',origin:b.origin||''})});ch=true}
+function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);if(!t)return 0;
+  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
+  const linked=LOG.map((l,i)=>[l,i]).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
+  // The names it went by: the one it just had, and those kept with its brews from the dial-in.
+  const was=new Set([old,...linked.map(([l])=>sbOf(l)&&sbOf(l).name)].filter(x=>x&&x!==t));let n=0;
+  for(const [l,i] of linked){const sb=sbOf(l),u=Object.assign({},l);let ch=false;
+    if(!l.coffee||was.has(l.coffee)){if(l.coffee!==t){u.coffee=t;ch=true}}
+    if(sb&&sb.name!==t&&(was.has(sb.name)||!sb.name)){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t})});ch=true}
     if(ch){LOG[i]=u;n++;if(typeof queue==='function'&&typeof GROUP!=='undefined'&&GROUP)try{queue('put',u.id,u)}catch(e){}}}
   if(n){save('bb-log',LOG);try{if(typeof renderLog==='function')renderLog()}catch(e){}try{if(typeof renderRHome==='function')renderRHome()}catch(e){}}return n}
 // Once: brews named after a coffee that has since been renamed take its name now.

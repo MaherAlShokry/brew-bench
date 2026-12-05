@@ -1692,7 +1692,7 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 .sfx-cel{position:fixed;inset:0;z-index:2147483000;pointer-events:none;overflow:hidden}
 /* Seasons across the app: a band behind each page's title with the scene and the season drifting through it, fading
    out downwards; the season's mark before every section heading; the season's scene on the cards that open a page. */
-main>section:has(>.pg-ssn){position:relative;isolation:isolate}
+main>section.has-ssn{position:relative;isolation:isolate}
 .pg-ssn{position:absolute;left:-16px;right:-16px;top:-8px;height:190px;pointer-events:none;z-index:-1;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 .pg-ssn>.sfx{border-radius:0}.pg-ssn>.sfx .sfx-scene{opacity:.3;width:min(70%,300px);height:150px;top:0;bottom:auto}
 .ssn-card{position:relative;overflow:hidden}.ssn-card>:not(.sfx){position:relative;z-index:1}.ssn-card>.sfx .sfx-scene{opacity:.13;width:min(55%,220px)}
@@ -1709,12 +1709,7 @@ main>section:has(>.pg-ssn){position:relative;isolation:isolate}
 /* The page titles in the season's colour, fading into the ink. */
 :root[data-vibe="winter"] main>section>h2,:root[data-vibe="spring"] main>section>h2,:root[data-vibe="summer"] main>section>h2,:root[data-vibe="autumn"] main>section>h2{
   background:linear-gradient(100deg,var(--cherry),color-mix(in srgb,var(--cherry) 30%,var(--ink)) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
-/* Beside each page's title, the season by name in a small pill. */
-:root[data-vibe="winter"] main>section>h2::after,:root[data-vibe="spring"] main>section>h2::after,:root[data-vibe="summer"] main>section>h2::after,:root[data-vibe="autumn"] main>section>h2::after{
-  display:inline-block;margin-left:10px;vertical-align:.35em;padding:3px 10px;border-radius:999px;font-family:var(--body);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-  -webkit-text-fill-color:var(--cherry-ink,var(--cherry));color:var(--cherry-ink,var(--cherry));background:color-mix(in srgb,var(--cherry) 14%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cherry) 26%,transparent)}
-:root[data-vibe="winter"] main>section>h2::after{content:'❄️ Winter'}:root[data-vibe="spring"] main>section>h2::after{content:'🌸 Spring'}
-:root[data-vibe="summer"] main>section>h2::after{content:'☀️ Summer'}:root[data-vibe="autumn"] main>section>h2::after{content:'🍂 Autumn'}
+
 .sfx-cfall{position:absolute;inset:-200px 0 0;background-size:140px 200px;animation:sfx-cfall 2.4s cubic-bezier(.3,.1,.5,1) both;will-change:transform,opacity}
 .sfx-cfall.far{animation-duration:2.6s;opacity:.7}
 @keyframes sfx-cfall{0%{transform:translate3d(0,-60px,0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translate3d(0,360px,0);opacity:0}}

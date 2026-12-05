@@ -61,7 +61,7 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
 function seasonPages(){const k=ssnKey();
   for(const id of SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
-    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
+    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 {const st=showTab;showTab=function(){const r=st.apply(this,arguments);if(ssnKey()){requestAnimationFrame(()=>{try{seasonPages()}catch(e){}});setTimeout(()=>{try{seasonPages()}catch(e){}},450)}return r}}
