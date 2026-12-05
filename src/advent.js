@@ -81,7 +81,7 @@ const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;const d=$('vd'),s=calStats(c),t=calToday(c),sc=calScore(c,s),rk=calRanked(),pos=rk.findIndex(x=>x.c.id===c.id),back=o&&o.back;
   // With its photo the page is laid out as a coffee's is: the name over the photo, the total rating in a glass chip on
   // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
-  $('vd-in').innerHTML='<div class="vd-head'+(c.img?' has-photo':'')+'" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button>'+
+  $('vd-in').innerHTML='<div class="vd-head'+(c.img?' has-photo':'')+'" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
     '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+lIc('edit')+'</button></span>'+
     '<span class="pill"><i style="background:var(--cherry)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+(c.img?'':'<p class="vd-sub">'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</p>')+
     (c.img?'<span class="bd-mini" aria-hidden="true"><span class="bpic xs" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'')+'</div>'+
@@ -125,7 +125,7 @@ function advSub(c,s,sc,rk,pos){return [sc.n?'Average of the '+sc.n+' coffee'+(sc
 // Adding or editing the box itself.
 function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year:new Date().getMonth()<6?new Date().getFullYear()-1:new Date().getFullYear(),n:24,g:50};
 
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">✕</button><span class="pill"><i style="background:var(--cherry)"></i>Advent calendar</span><h2 id="vd-title">'+(isNew?'Add an advent calendar':'Edit '+esc(calName(C)))+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Advent calendar</span><h2 id="vd-title">'+(isNew?'Add an advent calendar':'Edit '+esc(calName(C)))+'</h2></div>'+
     '<div class="vd-body beform"><div class="be-photo" id="ac-photo"><span class="bph">'+advBoxSVG+'<small>Add a photo of the box</small></span></div>'+
     '<div class="actions two-up"><button type="button" class="btn ghost" id="ac-cam">Take a photo</button><button type="button" class="btn ghost" id="ac-pick">Choose a photo</button></div>'+
     '<input type="file" id="ac-camf" accept="image/*" capture="environment" hidden><input type="file" id="ac-file" accept="image/*" hidden>'+
@@ -139,7 +139,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   {const rows=roasterRows();autoList($('ac-roaster'),$('ac-rsug'),q=>rows(q))}
   let photo=null,changed=false;
   const show=u=>{const p=$('ac-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the calendar';i.src=u;p.prepend(i)}
-    let rm=$('ac-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="ac-rm" aria-label="Remove the photo">✕</button>');$('ac-rm').onclick=e=>{e.stopPropagation();photo=null;changed=true;show(null)}}else if(!u&&rm)rm.remove()};
+    let rm=$('ac-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="ac-rm" aria-label="Remove the photo">'+XI+'</button>');$('ac-rm').onclick=e=>{e.stopPropagation();photo=null;changed=true;show(null)}}else if(!u&&rm)rm.remove()};
   if(c&&c.img)BIMG.get(c.id).then(u=>{if(u&&!changed){photo=u;show(u)}});
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);changed=true;show(photo)}catch(e){toast('Couldn’t open that photo')}};
   $('ac-cam').onclick=()=>$('ac-camf').click();$('ac-pick').onclick=$('ac-photo').onclick=e=>{if(e.target.closest('#ac-rm'))return;$('ac-file').click()};
