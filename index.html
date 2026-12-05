@@ -6010,12 +6010,32 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ro-cg .ro-bstar{top:18px!important;left:18px!important;width:30px!important;height:30px!important}
 #vd .ro-cg .ro-bstar svg{width:15px!important;height:15px!important}
 #vd .rcf2-rt{top:12px!important;right:12px!important;height:30px!important;padding:0 11px!important;font-size:.82rem!important}
+
+#beans .rv-tix{position:relative;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;margin:14px 0 2px;padding:16px 8px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#beans .rv-tix>span{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+#beans .rv-tix b{font:800 1.7rem/1 var(--display);letter-spacing:-.02em}
+#beans .rv-tix small{margin-top:5px;font:600 .74rem/1.15 var(--body);color:var(--muted)}
+#beans .rv-tix>i{position:relative;align-self:stretch;width:0;margin:-16px 0;border-left:2px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+#beans .rv-tix>i::before,#beans .rv-tix>i::after{content:"";position:absolute;left:-9px;width:16px;height:16px;border-radius:50%;background:var(--paper)}
+#beans .rv-tix>i::before{top:-8px}#beans .rv-tix>i::after{bottom:-8px}
+#beans .rvc-pics{display:flex;align-items:center;margin-top:10px}
+#beans .rvc-pic{position:relative;width:34px;height:34px;flex:none;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--rc) 30%,var(--surface));box-shadow:0 0 0 2.5px var(--surface)}
+#beans .rvc-pic+.rvc-pic{margin-left:-9px}
+#beans .rvc-pic .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:none!important}
+#beans .rvc-pic .bpic .bfl,#beans .rvc-pic .blatte .lt-sh{display:none}
+#beans .rvc-pic .blatte{width:118%!important;height:118%!important;top:50%!important;transform:translate(-50%,-50%)!important}
+#beans .rvc-pics em{margin-left:6px;height:26px;padding:0 8px;display:inline-flex;align-items:center;border-radius:999px;background:var(--surface2);color:var(--ink);font:800 .72rem/1 var(--display);font-style:normal}
+#beans .rv-fav .rvc-pics{margin:0 10px 0 0}
+#beans .rv-fav .rvc-pic{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--rc) 55%,#24150D)}
+#beans .rv-fav .rvc-pics em{background:rgba(255,248,238,.16);color:#FFF8EE}
+#beans .rv-fav .bnc-f{justify-content:flex-start!important}
+#beans .rv-fav .bnc-go{margin-left:auto}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ea710cd47c10"</script>
+<script>const BUILD_ID="4347cb2b6606"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15913,20 +15933,26 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   // the name and its origins' flags under it). The Beans header already counts roasteries and the average, so no figures.
   // Where the roastery is based (set on its page): its flag, and on the favourite card its country's name too.
   const flags=(r,full)=>{const h=roHome(r.name);return h?'<span class="rvc-f" title="'+esc(ccName(h))+'">'+ccFlag(h)+'</span>'+(full?'<span class="rvc-cn">'+esc(ccName(h))+'</span>':''):''};
-  const cnt2=r=>cnt(r.list.length,'coffee');
+  const nO=r=>new Set(r.list.map(realO).filter(Boolean)).size,cnt2=r=>cnt(r.list.length,'coffee')+(nO(r)?' · '+cnt(nO(r),'origin'):'');
+  // A few of its coffees as small overlapping plates (their photos when you have them), and how many more.
+  const pics=(r,k)=>{const l=[...r.list].sort((a,b)=>(!!b.img)-(!!a.img)||beanDay(b).localeCompare(beanDay(a))),sh=l.slice(0,k),more=l.length-sh.length;
+    return sh.length?'<span class="rvc-pics" aria-hidden="true">'+sh.map(b=>'<span class="rvc-pic" style="--rc:'+regCol(b.origin)+'">'+beanPic(b,'card')+'</span>').join('')+(more>0?'<em>+'+more+'</em>':'')+'</span>':''};
   const favCard=r=>'<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
       '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
       '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
       '<b class="bnc-n">'+esc(r.name)+'</b><small class="bnc-m">'+(roHome(r.name)?'<span class="rvc-fl">'+flags(r,1)+'</span><span aria-hidden="true">·</span>':'')+cnt2(r)+'</small>'+
-      '<span class="bnc-f"><span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
+      '<span class="bnc-f">'+pics(r,4)+'<span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>';
   const card=(r,i)=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
       '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
-      '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small></span></button>';
+      '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small>'+pics(r,3)+'</span></button>';
   const xcard=n=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(n)+'" style="--rc:'+roCol(n)+'"><span class="bcc-top">'+roPlate(n)+'</span><span class="cr-tx"><b>'+esc(n)+'</b><small>No coffees yet</small></span></button>';
   const rest=roSorted(all).filter(r=>!fav||r!==fav);
   p.innerHTML='<div class="shelf-h"><b>Your roasteries</b>'+acts+'</div>'+
     (fav?'<div class="rv-lead">'+favCard(fav)+'</div>':'')+
+    // Your roasteries in figures, on a ticket as on a roastery's page.
+    (()=>{const o=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),av=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
+      return '<div class="ro-tix rv-tix" role="group" aria-label="Your roasteries">'+tk(all.length,all.length===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'})()+
     '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
   hydrateImgs(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).

@@ -1020,20 +1020,26 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   // the name and its origins' flags under it). The Beans header already counts roasteries and the average, so no figures.
   // Where the roastery is based (set on its page): its flag, and on the favourite card its country's name too.
   const flags=(r,full)=>{const h=roHome(r.name);return h?'<span class="rvc-f" title="'+esc(ccName(h))+'">'+ccFlag(h)+'</span>'+(full?'<span class="rvc-cn">'+esc(ccName(h))+'</span>':''):''};
-  const cnt2=r=>cnt(r.list.length,'coffee');
+  const nO=r=>new Set(r.list.map(realO).filter(Boolean)).size,cnt2=r=>cnt(r.list.length,'coffee')+(nO(r)?' · '+cnt(nO(r),'origin'):'');
+  // A few of its coffees as small overlapping plates (their photos when you have them), and how many more.
+  const pics=(r,k)=>{const l=[...r.list].sort((a,b)=>(!!b.img)-(!!a.img)||beanDay(b).localeCompare(beanDay(a))),sh=l.slice(0,k),more=l.length-sh.length;
+    return sh.length?'<span class="rvc-pics" aria-hidden="true">'+sh.map(b=>'<span class="rvc-pic" style="--rc:'+regCol(b.origin)+'">'+beanPic(b,'card')+'</span>').join('')+(more>0?'<em>+'+more+'</em>':'')+'</span>':''};
   const favCard=r=>'<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
       '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
       '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
       '<b class="bnc-n">'+esc(r.name)+'</b><small class="bnc-m">'+(roHome(r.name)?'<span class="rvc-fl">'+flags(r,1)+'</span><span aria-hidden="true">·</span>':'')+cnt2(r)+'</small>'+
-      '<span class="bnc-f"><span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
+      '<span class="bnc-f">'+pics(r,4)+'<span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>';
   const card=(r,i)=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
       '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
-      '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small></span></button>';
+      '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small>'+pics(r,3)+'</span></button>';
   const xcard=n=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(n)+'" style="--rc:'+roCol(n)+'"><span class="bcc-top">'+roPlate(n)+'</span><span class="cr-tx"><b>'+esc(n)+'</b><small>No coffees yet</small></span></button>';
   const rest=roSorted(all).filter(r=>!fav||r!==fav);
   p.innerHTML='<div class="shelf-h"><b>Your roasteries</b>'+acts+'</div>'+
     (fav?'<div class="rv-lead">'+favCard(fav)+'</div>':'')+
+    // Your roasteries in figures, on a ticket as on a roastery's page.
+    (()=>{const o=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),av=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
+      return '<div class="ro-tix rv-tix" role="group" aria-label="Your roasteries">'+tk(all.length,all.length===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'})()+
     '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
   hydrateImgs(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
