@@ -5607,6 +5607,80 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-go{padding-right:10px!important;gap:8px!important}
 #recipes .rc-go .rc-gt small{font-size:.7rem!important;letter-spacing:-.01em}
 #recipes .rc-go .rc-gt small>span{gap:2px!important}
+/* =====================================================================================================
+   BEANS. Drinking now as a shelf of tall cards to swipe (each coffee on a round plate breaking out of its top), and
+   every coffee as cards two to a row, like the Recipes page.
+   ===================================================================================================== */
+#beans .clist.bshelf2{display:flex!important;flex-direction:row!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px!important;padding:62px 16px 8px!important;background:none!important;border:0!important;box-shadow:none!important}
+#beans .clist.bshelf2::-webkit-scrollbar{display:none}
+#beans .bnc{position:relative;flex:none;width:min(66vw,250px)!important;scroll-snap-align:start;display:flex!important;flex-direction:column;align-items:flex-start;gap:0!important;padding:86px 16px 16px!important;margin:0!important;border:0!important;border-radius:30px!important;background:color-mix(in srgb,var(--rc) 55%,#24150D)!important;color:#FFF8EE!important;text-align:left;cursor:pointer;box-shadow:none!important;aspect-ratio:auto!important;overflow:visible!important}
+#beans .bnc::before,#beans .bnc::after{display:none!important}
+#beans .bnc-pl{position:absolute;left:50%;top:-54px;transform:translateX(-50%);width:132px;height:132px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 18px 30px -16px rgba(0,0,0,.55),0 0 0 5px var(--surface)}
+#beans .bnc-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:var(--surface)!important}
+#beans .bnc-pl .bpic .bfl{display:none}
+#beans .bnc-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,248,238,.16);font:700 .74rem/1 var(--body);white-space:nowrap}
+#beans .bnc-chip i{width:7px;height:7px;border-radius:50%;background:#E2B866}
+#beans .bnc-chip.f-peak i,#beans .bnc-chip.f-good i{background:#7FD08E}
+#beans .bnc-chip.f-fade i,#beans .bnc-chip.f-old i{background:#E58A6B}
+#beans .bnc-n{display:block;margin-top:10px;font:800 1.3rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+#beans .bnc-m{display:block;margin-top:4px;font:500 .82rem/1.3 var(--body);opacity:.78}
+#beans .bnc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;padding-top:14px}
+#beans .bnc-left{font:500 .82rem/1.2 var(--body);opacity:.92}
+#beans .bnc-left b{font:800 1rem var(--display)}
+#beans .bnc-go{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+#beans .bnc-go svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+/* All coffees. */
+#beans .clist.bccgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#beans .bcc{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;min-width:0;padding:6px 6px 12px!important;margin:0!important;border:0!important;border-radius:26px!important;background:var(--surface)!important;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#beans .bcc::before,#beans .bcc::after{display:none!important}
+#beans .bcc-top{position:relative;display:grid;place-items:center;height:118px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--rc) 22%,var(--surface))}
+#beans .bcc-top .bpic{width:96px!important;height:96px!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:0 12px 22px -14px rgba(0,0,0,.5)!important;background:var(--surface)!important}
+#beans .bcc-top .bpic .bfl{display:none}
+#beans .bcc-top .bpic:has(img){width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important}
+#beans .bcc-rate{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .78rem/1 var(--display)}
+#beans .bcc-rate svg{width:13px;height:13px;fill:currentColor}
+#beans .bcc-open{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 .72rem/1 var(--body)}
+#beans .bcc .cr-tx{display:flex!important;flex-direction:column;gap:2px;padding:10px 8px 0!important;min-width:0}
+#beans .bcc .cr-tx>b{font:800 1rem/1.2 var(--display)!important;overflow-wrap:anywhere;white-space:normal!important}
+#beans .bcc .cr-tx>small{font:500 .78rem/1.3 var(--body);color:var(--muted)}
+#beans .bcc-o{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font:600 .78rem/1.2 var(--body);color:var(--ink)}
+#beans .bcc-fl{font-size:1rem;line-height:1}
+@media (max-width:340px){#beans .clist.bccgrid{grid-template-columns:minmax(0,1fr)}}
+/* A coffee's page: the bag as ring tiles (the recipe page's). */
+#vd .bp-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#vd .bp-rings .rps{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 13px;border-radius:22px;background:var(--surface2);min-width:0}
+#vd .bp-rings .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink)}
+#vd .bp-rings .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+#vd .bp-rings .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#vd .bp-rings .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#vd .bp-rings .rps-g>i{display:grid;place-items:center}
+#vd .bp-rings .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd .bp-rings .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+#vd .bp-rings .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#vd .bp-rings{margin:14px 0 4px}
+/* A coffee's page: a dark top in its region's colour, the coffee on a big round plate breaking out of it, then its
+   status, name, roastery and origin centred under it, and its rating as a chip. */
+#vd[data-bean] .bd-hero.bp-hero{position:relative;display:block!important;height:auto!important;aspect-ratio:auto!important;margin:0 -20px!important;padding:calc(112px + var(--cut-top,0px)) 20px 0!important;border-radius:0!important;overflow:visible!important;background:none!important}
+#vd[data-bean] .bp-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(206px + var(--cut-top,0px));border-radius:0 0 40px 40px;background:color-mix(in srgb,var(--rc) 50%,#24150D)}
+#vd[data-bean] .bp-hero::after{display:none!important}
+#vd[data-bean] .bp-plate{position:relative;z-index:1;display:block;width:172px;height:172px;margin:0 auto;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)}
+#vd[data-bean] .bp-plate .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:var(--surface)!important}
+#vd[data-bean] .bp-plate .bpic .bfl{display:none}
+#vd[data-bean] .bp-hero .bd-cap{position:static!important;display:flex!important;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important}
+#vd[data-bean] .bp-hero .bd-capt{display:flex!important;flex-direction:column;align-items:center;gap:4px;color:var(--ink)!important}
+#vd[data-bean] .bp-hero .bd-eye{order:-2;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--surface2);color:var(--ink)!important;font:700 .78rem/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;font-style:normal}
+#vd[data-bean] .bp-hero .bd-capt>b{font:800 1.9rem/1.08 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important;text-wrap:balance}
+#vd[data-bean] .bp-hero .bd-capt>small{font:500 .92rem/1.3 var(--body)!important;color:var(--muted)!important}
+#vd[data-bean] .bp-hero .bd-caprl{color:var(--ink)!important;font-weight:700}
+#vd[data-bean] .bp-hero .bd-caprate{order:-1;position:static!important;display:inline-flex!important;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:999px;background:#E2B866!important;color:#2A1A0E!important;font:800 .8rem/1 var(--display)!important;margin:0!important}
+#vd[data-bean] .bp-hero .bd-caprate svg{width:14px;height:14px}
+#vd[data-bean] .bp-hero .bd-caprate small{font:600 .74rem var(--body)!important;color:#2A1A0E!important;opacity:.8}
+#vd[data-bean] .bp-hero .bd-caprate b{font:inherit!important;color:inherit!important}
+#vd[data-bean] .bp-hero .bd-cts{display:flex!important;gap:8px;position:static!important}
+#vd[data-bean] .bp-hero .bd-ct{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;height:34px;padding:0 12px 0 6px;border-radius:999px;background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;width:auto!important}
+#vd[data-bean] .bp-hero .bd-ct i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
+#vd[data-bean] .bp-hero .bd-ct i svg{width:14px;height:14px}
+#vd[data-bean] .bp-hero .bd-ct small{font:700 .8rem/1 var(--body)!important;color:var(--ink)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
