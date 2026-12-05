@@ -2010,7 +2010,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     store:'M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5',wheel:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17',pen:'M5 19l1-4L16 5l3 3L9 18z M14 7l3 3'};
   const lab=(k,txt)=>'<i class="bf3-mk">'+I(MK[k])+'</i><span>'+txt+'</span>';
   const row=(k,txt,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'"><span class="lbl bf3-l"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>'+ctl+'</div>';
-  const perf='<i class="bf3-perf" aria-hidden="true"></i>';
+  const th=(k,txt,id)=>'<span class="lbl bf4-h"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>';
+  const tile=(k,txt,ctl,cls)=>'<div class="field bf4-t '+cls+'">'+th(k,txt)+ctl+'</div>';
   const plus=(id,lab)=>'<button type="button" class="bv-plus bf3-add" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="be-cancel" aria-label="Cancel" title="Cancel">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3">'+
@@ -2024,16 +2025,20 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
      '<span class="bf3-sub" id="bf3-sub" aria-hidden="true"></span></div>'+
    '<div class="bf3-sheet">'+
-     '<div class="bf3-tix">'+
-       row('roast','Roast','<div class="bf3-sl"><div class="seg bf3-roast" id="be-roast"></div><span class="bf3-ends" aria-hidden="true"><i>Light</i><i>Dark</i></span></div><b class="bf3-v" id="bf3-roastv" aria-hidden="true"></b>','bf3-rr')+
-       row('rate','Rating','<div class="beanrate bf3-rate" id="be-rate"></div>','bf3-rr')+
-       row('bag','Bag','<div class="bf3-sl"><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'"></div><span class="bf3-v bf3-unit"><label class="vh" for="be-bag">Bag size in grams</label><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span>','bf3-rr')+
-       row('shelf','Shelf','<div class="seg bf3-shelf" id="be-shelf"></div>','bf3-rr')+perf+
-       row('pin','Origin','<div class="bf3-vs"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p>','bf3-pick','be-olbl')+
-       row('drop','<label for="be-process">Process</label>','<div class="bf3-vs"><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></div>','bf3-pick')+
-       row('leaf','Variety','<div class="bf3-vs"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>','bf3-pick','be-vlbl')+perf+
-       row('cal','<label for="be-rdate">Roasted</label>','<div class="bf3-vs"><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>','bf3-pick')+
-       row('tried','<label for="be-tried">Tried</label>','<div class="bf3-vs"><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>','bf3-pick')+'</div>'+
+     // The details as tiles, two to a row, as the coffee page's: each its mark and name, then its value large. The
+     // origin runs the full width in its region's colour with its scene; the dates are two calendar pages.
+     '<div class="bf4">'+
+       tile('roast','Roast','<div class="seg bf4-roast" id="be-roast"></div><b class="bf4-v" id="bf3-roastv" aria-hidden="true"></b>','t-roast')+
+       tile('rate','Rating','<div class="beanrate bf4-rate" id="be-rate"></div>','t-rate')+
+       '<div class="field bf4-t t-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span>'+th('pin','Origin','be-olbl')+plus('be-addo','Add another origin')+
+         '<div class="bf4-orow"><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div></div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+
+       tile('drop','<label for="be-process">Process</label>','<select id="be-process">'+opt(processOptions(),'Not sure')+'</select>','t-pick')+
+       '<div class="field bf4-t t-pick t-var">'+th('leaf','Variety','be-vlbl')+plus('be-addv','Add another variety')+'<div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div></div>'+
+       '<div class="field bf4-t t-cal">'+th('cal','<label for="be-rdate">Roasted</label>')+'<div class="bf4-page" id="bf4-rd" aria-hidden="true"></div><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>'+
+       '<div class="field bf4-t t-cal">'+th('tried','<label for="be-tried">Tried</label>')+'<div class="bf4-page" id="bf4-td" aria-hidden="true"></div><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>'+
+       tile('bag','<label for="be-bag">Bag</label>','<span class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'">','t-bag')+
+       tile('shelf','Shelf','<div class="seg bf4-shelf" id="be-shelf"></div>','t-shelf')+
+     '</div>'+
      '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
      '<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
      '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i><span class="bf3-gt"><b>'+(isNew?'Add to the gallery':'Save changes')+'</b></span></button></div>'+
@@ -2044,6 +2049,9 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
+  // The dates as calendar pages: the day large, the month beneath; a + until one is picked.
+  const page=(inp,el)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00');$(el).innerHTML='<span class="bf4-rings"><i></i><i></i></span>'+(d?'<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short',year:'numeric'})+'</small>':'<b class="bf4-pl">+</b><small>Pick a day</small>');$(el).classList.toggle('set',!!d)};
+  [['be-rdate','bf4-rd'],['be-tried','bf4-td']].forEach(([i,e])=>{page(i,e);['change','input'].forEach(k=>$(i).addEventListener(k,()=>page(i,e)))});
   // The bag's slider and its grams stay together.
   $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||''});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0)});
   $('be-process').value=B.process;
@@ -2059,7 +2067,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),P=$('be-process').value,el=$('bf3-sub'),bd=$('bf3-band');if(!el)return;
-    if(bd){const o=os[0]||'';bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
+    {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
+      const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.map(x=>'<span>'+flagOf(x)+'</span>').join('')}}
     el.innerHTML=[os.length?os.map(o=>flagOf(o)+' '+esc(originName(o))).join(' · '):'',P&&PROCESSES[P]?esc(PROCESSES[P].name):'',B.roast?({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'')+' roast':''].filter(Boolean).map(x=>'<span class="bf3-chip">'+x+'</span>').join('')};
   drawOrigins();band();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(band)));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};

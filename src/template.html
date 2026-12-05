@@ -7038,6 +7038,81 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf3-ro .acw{position:static!important}
 #vd .bf3 .bf3-ro .acl{left:0!important;right:0!important;width:auto!important;top:calc(100% + 6px)!important;text-align:left}
 #vd .bf3 .bf3-ro::before{content:"";flex:none;width:32px}
+
+/* The details as tiles, two to a row. */
+#vd .bf3 .bf4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#vd .bf3 .bf4-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;margin:0!important;padding:12px 12px 14px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden;isolation:isolate}
+#vd .bf3 .bf4-h{display:flex;align-items:center;gap:8px;margin:0!important;min-height:32px;font:700 .9rem/1.15 var(--display)!important;color:color-mix(in srgb,var(--ink) 72%,transparent)!important;letter-spacing:0!important;text-transform:none!important}
+#vd .bf3 .bf4-h label{margin:0!important;font:inherit!important;color:inherit!important;text-transform:none!important;letter-spacing:0!important}
+#vd .bf3 .bf4-h .bf3-mk{width:32px;height:32px}
+#vd .bf3 .bf4-h .bf3-mk svg{width:18px;height:18px}
+#vd .bf3 .bf4-t select{width:100%!important;min-height:0!important;height:auto!important;padding:2px 24px 2px 0!important;border:0!important;border-radius:8px!important;background-color:transparent!important;box-shadow:none!important;
+  font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important;text-align:left;white-space:normal;background-position:right 0 center!important}
+#vd .bf3 .bf4-t .bvars{display:flex;flex-direction:column;gap:4px;width:100%}
+#vd .bf3 .bf4-t .bvar{display:flex;align-items:center;gap:6px;width:100%;margin:0!important}
+#vd .bf3 .bf4-t .bvar select{flex:1 1 auto;min-width:0}
+#vd .bf3 .bf4-t .bpct input{width:3.4ch;min-height:32px!important;padding:0 4px!important;border:0!important;border-radius:10px!important;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;text-align:right;font:800 .9rem var(--display)}
+#vd .bf3 .bf4-t .bvar-x{flex:none;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important}
+#vd .bf3 .bf4-t .bf3-add{position:absolute;top:12px;right:12px;width:32px;height:32px;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center;z-index:2}
+#vd .bf3 .bf4-t .bf3-add[hidden]{display:none!important}
+#vd .bf3 .bf4-t .bf3-add span{display:none}
+#vd .bf3 .bf4-t .bf3-add svg{width:15px;height:15px;margin:0!important}
+#vd .bf3 .bf4-t .bpct-note{margin:0!important}
+/* Origin: the full width, in its region's colour with its scene, the flag and country large. */
+#vd .bf3 .t-orig{grid-column:1/-1;--rc:var(--accent);background:color-mix(in srgb,var(--rc) 16%,var(--surface));min-height:104px}
+#vd .bf3 .t-orig .bf4-sc{position:absolute;right:0;bottom:0;width:52%;height:100%;z-index:-1;color:var(--rc);opacity:.32;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 50%);mask-image:linear-gradient(to right,transparent,#000 50%)}
+#vd .bf3 .t-orig .bf4-sc .bf4-scene,#vd .bf3 .t-orig .bf4-sc svg{display:block;width:100%;height:100%}
+#vd .bf3 .t-orig select{font-size:1.4rem!important;width:auto!important;max-width:100%}
+#vd .bf3 .t-orig .bf3-mk{background:color-mix(in srgb,var(--rc) 22%,var(--surface));color:color-mix(in srgb,var(--rc) 70%,var(--ink))}
+/* Roast: three beans in their roast's colours. */
+#vd .bf3 .seg.bf4-roast{display:flex!important;gap:6px;padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#vd .bf3 .seg.bf4-roast>button{flex:none!important;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:transparent!important;background:none!important;box-shadow:none!important;border:0!important;display:grid!important;place-items:center}
+#vd .bf3 .seg.bf4-roast>button::after{content:"";width:18px;height:25px;border-radius:50%;background:var(--sw);transform:rotate(28deg);box-shadow:inset -3px 0 0 rgba(0,0,0,.18);transition:transform .2s}
+#vd .bf3 .seg.bf4-roast>button:nth-child(1){--sw:#D2A06A}#vd .bf3 .seg.bf4-roast>button:nth-child(2){--sw:#8E5631}#vd .bf3 .seg.bf4-roast>button:nth-child(3){--sw:#3D2215}
+#vd .bf3 .seg.bf4-roast>button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink)!important}
+#vd .bf3 .seg.bf4-roast>button[aria-pressed="true"]::after{transform:rotate(28deg) scale(1.12)}
+#vd .bf3 .bf4-v{font:800 1.12rem/1 var(--display);color:var(--ink)}
+/* Rating: the score large, the beans beneath. */
+#vd .bf3 .bf4-rate{display:flex!important;flex-direction:column-reverse!important;align-items:flex-start!important;gap:8px!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;border:0!important;width:100%}
+#vd .bf3 .bf4-rate .beans-r.big{font-size:clamp(17px,5vw,22px)!important;gap:3px!important;margin:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+#vd .bf3 .bf4-rate .br-w{display:flex;align-items:baseline;gap:6px;margin:0!important;white-space:nowrap}
+#vd .bf3 .bf4-rate .br-w b{font:800 1.12rem/1 var(--display)}
+#vd .bf3 .bf4-rate .br-w small{font:700 .78rem/1 var(--body);color:var(--muted)}
+#vd .bf3 .bf4-rate .br-sep{display:none}
+/* Dates: calendar pages, laid over by their (invisible) pickers. */
+#vd .bf3 .t-cal .datew{position:absolute!important;inset:0!important;opacity:0!important;z-index:3;width:auto!important;height:auto!important;min-height:0!important;cursor:pointer}
+#vd .bf3 .bf4-page{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%}
+#vd .bf3 .bf4-page b{grid-row:1/3;display:grid;place-items:center;width:52px;height:56px;padding-top:10px;border-radius:12px;background:var(--paper);box-shadow:inset 0 12px 0 var(--accent),0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);font:800 1.45rem/1 var(--display);color:var(--ink)}
+#vd .bf3 .bf4-page b.bf4-pl{font-size:1.3rem;color:var(--muted)}
+#vd .bf3 .bf4-page small{font:700 .82rem/1.2 var(--body);color:var(--muted)}
+#vd .bf3 .bf4-page.set small{font:800 .95rem/1.2 var(--display);color:var(--ink)}
+#vd .bf3 .bf4-rings{position:absolute;left:0;top:-4px;width:52px;display:flex;justify-content:space-between;padding:0 13px;z-index:1;pointer-events:none}
+#vd .bf3 .bf4-rings i{width:5px;height:10px;border-radius:3px;background:var(--ink)}
+/* Bag: the grams large, a slider beneath. */
+#vd .bf3 .bf4-unit{display:flex;align-items:baseline;gap:3px}
+#vd .bf3 .bf4-unit input{width:4.6ch!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:800 1.45rem/1 var(--display)!important;color:var(--ink);-moz-appearance:textfield}
+#vd .bf3 .bf4-unit input::-webkit-inner-spin-button,#vd .bf3 .bf4-unit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#vd .bf3 .bf4-unit i{font-style:normal;font:700 .9rem/1 var(--body);color:var(--muted)}
+#vd .bf3 .t-bag .bf3-range{height:28px}
+/* Shelf: a small switch. */
+#vd .bf3 .seg.bf4-shelf{display:flex!important;width:100%;gap:2px;padding:3px!important;min-height:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;border:0!important;box-shadow:none!important}
+#vd .bf3 .seg.bf4-shelf>button{flex:1 1 0!important;min-width:0;min-height:36px!important;padding:0 6px!important;border-radius:999px!important;font:800 .8rem/1 var(--display)!important;background:none!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
+#vd .bf3 .seg.bf4-shelf>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#vd .bf3 .bf4+.bf3-card{margin-top:10px}
+
+#vd .bf3 .bf4-orow{display:flex;align-items:center;gap:10px;width:100%}
+#vd .bf3 .bf4-fl{display:flex;flex-direction:column;gap:6px;flex:none}
+#vd .bf3 .bf4-fl:empty{display:none}
+#vd .bf3 .bf4-fl span{display:flex;width:34px;height:24px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 3px 8px -4px rgba(0,0,0,.4);font-size:1.4rem;line-height:24px;justify-content:center}
+#vd .bf3 .bf4-fl img{width:100%!important;height:100%!important;object-fit:cover;margin:0!important;border-radius:0!important}
+#vd .bf3 .t-orig .bvars{flex:1 1 auto;min-width:0}
+#vd .bf3 .t-orig .bvar select{flex:0 1 auto!important}
+#vd .bf3 .t-var .bf3-add{top:auto!important;bottom:12px!important}
+#vd .bf3 .t-var .bvars{padding-right:36px}
+#vd .bf3 .seg.bf4-shelf{flex-direction:column!important;border-radius:16px!important}
+#vd .bf3 .seg.bf4-shelf>button{border-radius:13px!important;flex:none!important;width:100%;font-size:.86rem!important}
+#vd .bf3 .bf4-unit input{field-sizing:content;width:auto!important;min-width:2ch}
+#vd .bf3 .seg.bf4-roast>button::after{box-shadow:inset -3px 0 0 rgba(0,0,0,.18),0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

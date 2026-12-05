@@ -24,7 +24,7 @@ Brewers are drawn as themselves with `brewArt(id)` (64×64, two tones), never a 
 - **Cards**: rounded 26–30 px, flat colour (no gradients), an inset tinted tile for art, everything on one 14–16 px edge.
 - **Honours**: a place in the year's top five sits in a laurel (gold, silver, bronze, else the accent); a rating sits over a row of five beans filled to the score. Both share one flat card, split by a hairline.
 - **Podium**: the year's top three on their plates standing on gold, silver and bronze steps (the winner crowned, highest, in the middle, under a faint beam), names on the steps; fourth and fifth beneath in laurels.
-- **Forms** (Add a coffee): the coffee page's band with the cup on its plate (tap for a photo), the name large beneath; the details on a roastery ticket (dashed perforations, notches), each row its mark, name and value, a slider or switch beneath; flavour families as a wheel of petals; the dock's cream pill to save.
+- **Forms** (Add a coffee): the coffee page's band with the cup on its plate (tap for a photo), the name large beneath; the details as tiles two to a row (roast as three beans in their colours, the rating's score over its beans, the origin the full width in its region's colour with its flag and scene, the dates as calendar pages, the bag's grams with a slider, the shelf switch); flavour families as a wheel of petals; the dock's cream pill to save.
 - **Hero**: dark top with the subject on a big round plate breaking out of it (recipe page).
 - **Timelines**: a line with a ring per step, the first step a dark card, the finish an accent card with a check.
 - **Charts**: line charts in the accent, ringed dots, values on the dots, times on the axis.

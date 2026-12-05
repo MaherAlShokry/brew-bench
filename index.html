@@ -6763,12 +6763,87 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf3-ro .acw{position:static!important}
 #vd .bf3 .bf3-ro .acl{left:0!important;right:0!important;width:auto!important;top:calc(100% + 6px)!important;text-align:left}
 #vd .bf3 .bf3-ro::before{content:"";flex:none;width:32px}
+
+
+#vd .bf3 .bf4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#vd .bf3 .bf4-t{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;margin:0!important;padding:12px 12px 14px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden;isolation:isolate}
+#vd .bf3 .bf4-h{display:flex;align-items:center;gap:8px;margin:0!important;min-height:32px;font:700 .9rem/1.15 var(--display)!important;color:color-mix(in srgb,var(--ink) 72%,transparent)!important;letter-spacing:0!important;text-transform:none!important}
+#vd .bf3 .bf4-h label{margin:0!important;font:inherit!important;color:inherit!important;text-transform:none!important;letter-spacing:0!important}
+#vd .bf3 .bf4-h .bf3-mk{width:32px;height:32px}
+#vd .bf3 .bf4-h .bf3-mk svg{width:18px;height:18px}
+#vd .bf3 .bf4-t select{width:100%!important;min-height:0!important;height:auto!important;padding:2px 24px 2px 0!important;border:0!important;border-radius:8px!important;background-color:transparent!important;box-shadow:none!important;
+  font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important;text-align:left;white-space:normal;background-position:right 0 center!important}
+#vd .bf3 .bf4-t .bvars{display:flex;flex-direction:column;gap:4px;width:100%}
+#vd .bf3 .bf4-t .bvar{display:flex;align-items:center;gap:6px;width:100%;margin:0!important}
+#vd .bf3 .bf4-t .bvar select{flex:1 1 auto;min-width:0}
+#vd .bf3 .bf4-t .bpct input{width:3.4ch;min-height:32px!important;padding:0 4px!important;border:0!important;border-radius:10px!important;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;text-align:right;font:800 .9rem var(--display)}
+#vd .bf3 .bf4-t .bvar-x{flex:none;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important}
+#vd .bf3 .bf4-t .bf3-add{position:absolute;top:12px;right:12px;width:32px;height:32px;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center;z-index:2}
+#vd .bf3 .bf4-t .bf3-add[hidden]{display:none!important}
+#vd .bf3 .bf4-t .bf3-add span{display:none}
+#vd .bf3 .bf4-t .bf3-add svg{width:15px;height:15px;margin:0!important}
+#vd .bf3 .bf4-t .bpct-note{margin:0!important}
+
+#vd .bf3 .t-orig{grid-column:1/-1;--rc:var(--accent);background:color-mix(in srgb,var(--rc) 16%,var(--surface));min-height:104px}
+#vd .bf3 .t-orig .bf4-sc{position:absolute;right:0;bottom:0;width:52%;height:100%;z-index:-1;color:var(--rc);opacity:.32;pointer-events:none;-webkit-mask-image:linear-gradient(to right,transparent,#000 50%);mask-image:linear-gradient(to right,transparent,#000 50%)}
+#vd .bf3 .t-orig .bf4-sc .bf4-scene,#vd .bf3 .t-orig .bf4-sc svg{display:block;width:100%;height:100%}
+#vd .bf3 .t-orig select{font-size:1.4rem!important;width:auto!important;max-width:100%}
+#vd .bf3 .t-orig .bf3-mk{background:color-mix(in srgb,var(--rc) 22%,var(--surface));color:color-mix(in srgb,var(--rc) 70%,var(--ink))}
+
+#vd .bf3 .seg.bf4-roast{display:flex!important;gap:6px;padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#vd .bf3 .seg.bf4-roast>button{flex:none!important;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:transparent!important;background:none!important;box-shadow:none!important;border:0!important;display:grid!important;place-items:center}
+#vd .bf3 .seg.bf4-roast>button::after{content:"";width:18px;height:25px;border-radius:50%;background:var(--sw);transform:rotate(28deg);box-shadow:inset -3px 0 0 rgba(0,0,0,.18);transition:transform .2s}
+#vd .bf3 .seg.bf4-roast>button:nth-child(1){--sw:#D2A06A}#vd .bf3 .seg.bf4-roast>button:nth-child(2){--sw:#8E5631}#vd .bf3 .seg.bf4-roast>button:nth-child(3){--sw:#3D2215}
+#vd .bf3 .seg.bf4-roast>button[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink)!important}
+#vd .bf3 .seg.bf4-roast>button[aria-pressed="true"]::after{transform:rotate(28deg) scale(1.12)}
+#vd .bf3 .bf4-v{font:800 1.12rem/1 var(--display);color:var(--ink)}
+
+#vd .bf3 .bf4-rate{display:flex!important;flex-direction:column-reverse!important;align-items:flex-start!important;gap:8px!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;border:0!important;width:100%}
+#vd .bf3 .bf4-rate .beans-r.big{font-size:clamp(17px,5vw,22px)!important;gap:3px!important;margin:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+#vd .bf3 .bf4-rate .br-w{display:flex;align-items:baseline;gap:6px;margin:0!important;white-space:nowrap}
+#vd .bf3 .bf4-rate .br-w b{font:800 1.12rem/1 var(--display)}
+#vd .bf3 .bf4-rate .br-w small{font:700 .78rem/1 var(--body);color:var(--muted)}
+#vd .bf3 .bf4-rate .br-sep{display:none}
+
+#vd .bf3 .t-cal .datew{position:absolute!important;inset:0!important;opacity:0!important;z-index:3;width:auto!important;height:auto!important;min-height:0!important;cursor:pointer}
+#vd .bf3 .bf4-page{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;width:100%}
+#vd .bf3 .bf4-page b{grid-row:1/3;display:grid;place-items:center;width:52px;height:56px;padding-top:10px;border-radius:12px;background:var(--paper);box-shadow:inset 0 12px 0 var(--accent),0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);font:800 1.45rem/1 var(--display);color:var(--ink)}
+#vd .bf3 .bf4-page b.bf4-pl{font-size:1.3rem;color:var(--muted)}
+#vd .bf3 .bf4-page small{font:700 .82rem/1.2 var(--body);color:var(--muted)}
+#vd .bf3 .bf4-page.set small{font:800 .95rem/1.2 var(--display);color:var(--ink)}
+#vd .bf3 .bf4-rings{position:absolute;left:0;top:-4px;width:52px;display:flex;justify-content:space-between;padding:0 13px;z-index:1;pointer-events:none}
+#vd .bf3 .bf4-rings i{width:5px;height:10px;border-radius:3px;background:var(--ink)}
+
+#vd .bf3 .bf4-unit{display:flex;align-items:baseline;gap:3px}
+#vd .bf3 .bf4-unit input{width:4.6ch!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:800 1.45rem/1 var(--display)!important;color:var(--ink);-moz-appearance:textfield}
+#vd .bf3 .bf4-unit input::-webkit-inner-spin-button,#vd .bf3 .bf4-unit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#vd .bf3 .bf4-unit i{font-style:normal;font:700 .9rem/1 var(--body);color:var(--muted)}
+#vd .bf3 .t-bag .bf3-range{height:28px}
+
+#vd .bf3 .seg.bf4-shelf{display:flex!important;width:100%;gap:2px;padding:3px!important;min-height:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;border:0!important;box-shadow:none!important}
+#vd .bf3 .seg.bf4-shelf>button{flex:1 1 0!important;min-width:0;min-height:36px!important;padding:0 6px!important;border-radius:999px!important;font:800 .8rem/1 var(--display)!important;background:none!important;color:var(--ink)!important;box-shadow:none!important;border:0!important}
+#vd .bf3 .seg.bf4-shelf>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#vd .bf3 .bf4+.bf3-card{margin-top:10px}
+
+#vd .bf3 .bf4-orow{display:flex;align-items:center;gap:10px;width:100%}
+#vd .bf3 .bf4-fl{display:flex;flex-direction:column;gap:6px;flex:none}
+#vd .bf3 .bf4-fl:empty{display:none}
+#vd .bf3 .bf4-fl span{display:flex;width:34px;height:24px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 3px 8px -4px rgba(0,0,0,.4);font-size:1.4rem;line-height:24px;justify-content:center}
+#vd .bf3 .bf4-fl img{width:100%!important;height:100%!important;object-fit:cover;margin:0!important;border-radius:0!important}
+#vd .bf3 .t-orig .bvars{flex:1 1 auto;min-width:0}
+#vd .bf3 .t-orig .bvar select{flex:0 1 auto!important}
+#vd .bf3 .t-var .bf3-add{top:auto!important;bottom:12px!important}
+#vd .bf3 .t-var .bvars{padding-right:36px}
+#vd .bf3 .seg.bf4-shelf{flex-direction:column!important;border-radius:16px!important}
+#vd .bf3 .seg.bf4-shelf>button{border-radius:13px!important;flex:none!important;width:100%;font-size:.86rem!important}
+#vd .bf3 .bf4-unit input{field-sizing:content;width:auto!important;min-width:2ch}
+#vd .bf3 .seg.bf4-roast>button::after{box-shadow:inset -3px 0 0 rgba(0,0,0,.18),0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="77e69a81afa9"</script>
+<script>const BUILD_ID="98baeb49e759"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17660,7 +17735,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     store:'M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5',wheel:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17',pen:'M5 19l1-4L16 5l3 3L9 18z M14 7l3 3'};
   const lab=(k,txt)=>'<i class="bf3-mk">'+I(MK[k])+'</i><span>'+txt+'</span>';
   const row=(k,txt,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'"><span class="lbl bf3-l"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>'+ctl+'</div>';
-  const perf='<i class="bf3-perf" aria-hidden="true"></i>';
+  const th=(k,txt,id)=>'<span class="lbl bf4-h"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>';
+  const tile=(k,txt,ctl,cls)=>'<div class="field bf4-t '+cls+'">'+th(k,txt)+ctl+'</div>';
   const plus=(id,lab)=>'<button type="button" class="bv-plus bf3-add" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="be-cancel" aria-label="Cancel" title="Cancel">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3">'+
@@ -17674,16 +17750,20 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
      '<span class="bf3-sub" id="bf3-sub" aria-hidden="true"></span></div>'+
    '<div class="bf3-sheet">'+
-     '<div class="bf3-tix">'+
-       row('roast','Roast','<div class="bf3-sl"><div class="seg bf3-roast" id="be-roast"></div><span class="bf3-ends" aria-hidden="true"><i>Light</i><i>Dark</i></span></div><b class="bf3-v" id="bf3-roastv" aria-hidden="true"></b>','bf3-rr')+
-       row('rate','Rating','<div class="beanrate bf3-rate" id="be-rate"></div>','bf3-rr')+
-       row('bag','Bag','<div class="bf3-sl"><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'"></div><span class="bf3-v bf3-unit"><label class="vh" for="be-bag">Bag size in grams</label><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span>','bf3-rr')+
-       row('shelf','Shelf','<div class="seg bf3-shelf" id="be-shelf"></div>','bf3-rr')+perf+
-       row('pin','Origin','<div class="bf3-vs"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p>','bf3-pick','be-olbl')+
-       row('drop','<label for="be-process">Process</label>','<div class="bf3-vs"><select id="be-process">'+opt(processOptions(),'Not sure')+'</select></div>','bf3-pick')+
-       row('leaf','Variety','<div class="bf3-vs"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>','bf3-pick','be-vlbl')+perf+
-       row('cal','<label for="be-rdate">Roasted</label>','<div class="bf3-vs"><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>','bf3-pick')+
-       row('tried','<label for="be-tried">Tried</label>','<div class="bf3-vs"><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>','bf3-pick')+'</div>'+
+     // The details as tiles, two to a row, as the coffee page's: each its mark and name, then its value large. The
+     // origin runs the full width in its region's colour with its scene; the dates are two calendar pages.
+     '<div class="bf4">'+
+       tile('roast','Roast','<div class="seg bf4-roast" id="be-roast"></div><b class="bf4-v" id="bf3-roastv" aria-hidden="true"></b>','t-roast')+
+       tile('rate','Rating','<div class="beanrate bf4-rate" id="be-rate"></div>','t-rate')+
+       '<div class="field bf4-t t-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span>'+th('pin','Origin','be-olbl')+plus('be-addo','Add another origin')+
+         '<div class="bf4-orow"><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div></div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+
+       tile('drop','<label for="be-process">Process</label>','<select id="be-process">'+opt(processOptions(),'Not sure')+'</select>','t-pick')+
+       '<div class="field bf4-t t-pick t-var">'+th('leaf','Variety','be-vlbl')+plus('be-addv','Add another variety')+'<div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div></div>'+
+       '<div class="field bf4-t t-cal">'+th('cal','<label for="be-rdate">Roasted</label>')+'<div class="bf4-page" id="bf4-rd" aria-hidden="true"></div><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>'+
+       '<div class="field bf4-t t-cal">'+th('tried','<label for="be-tried">Tried</label>')+'<div class="bf4-page" id="bf4-td" aria-hidden="true"></div><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>'+
+       tile('bag','<label for="be-bag">Bag</label>','<span class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'">','t-bag')+
+       tile('shelf','Shelf','<div class="seg bf4-shelf" id="be-shelf"></div>','t-shelf')+
+     '</div>'+
      '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
      '<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
      '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i><span class="bf3-gt"><b>'+(isNew?'Add to the gallery':'Save changes')+'</b></span></button></div>'+
@@ -17694,6 +17774,9 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
+  // The dates as calendar pages: the day large, the month beneath; a + until one is picked.
+  const page=(inp,el)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00');$(el).innerHTML='<span class="bf4-rings"><i></i><i></i></span>'+(d?'<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short',year:'numeric'})+'</small>':'<b class="bf4-pl">+</b><small>Pick a day</small>');$(el).classList.toggle('set',!!d)};
+  [['be-rdate','bf4-rd'],['be-tried','bf4-td']].forEach(([i,e])=>{page(i,e);['change','input'].forEach(k=>$(i).addEventListener(k,()=>page(i,e)))});
   // The bag's slider and its grams stay together.
   $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||''});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0)});
   $('be-process').value=B.process;
@@ -17709,7 +17792,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),P=$('be-process').value,el=$('bf3-sub'),bd=$('bf3-band');if(!el)return;
-    if(bd){const o=os[0]||'';bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
+    {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
+      const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.map(x=>'<span>'+flagOf(x)+'</span>').join('')}}
     el.innerHTML=[os.length?os.map(o=>flagOf(o)+' '+esc(originName(o))).join(' · '):'',P&&PROCESSES[P]?esc(PROCESSES[P].name):'',B.roast?({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'')+' roast':''].filter(Boolean).map(x=>'<span class="bf3-chip">'+x+'</span>').join('')};
   drawOrigins();band();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(band)));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};
