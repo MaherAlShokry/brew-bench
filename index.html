@@ -4997,13 +4997,13 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 
 @media (max-width:759px){
   :root .bottomnav{padding:6px!important;gap:4px!important;left:10px!important;right:10px!important;border-radius:999px!important;pointer-events:auto;
-    background:color-mix(in srgb,var(--surface) 58%,transparent)!important;
+    background:color-mix(in srgb,var(--surface) 86%,transparent)!important;
     border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
     box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important;
-    -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important}
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .bottomnav button{--bn:clamp(38px,12vw,50px);box-shadow:0 4px 12px -8px rgba(0,0,0,.35)!important}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}}
-  :root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}}
+  :root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
 }
 
 #dial .dacts{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
@@ -5371,12 +5371,179 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-go{padding-right:10px!important;gap:8px!important}
 #recipes .rc-go .rc-gt small{font-size:.7rem!important;letter-spacing:-.01em}
 #recipes .rc-go .rc-gt small>span{gap:2px!important}
+
+#beans .clist.bshelf2{display:flex!important;flex-direction:row!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px!important;padding:62px 16px 8px!important;background:none!important;border:0!important;box-shadow:none!important}
+#beans .clist.bshelf2::-webkit-scrollbar{display:none}
+#beans .bnc{position:relative;flex:none;width:min(66vw,250px)!important;scroll-snap-align:start;display:flex!important;flex-direction:column;align-items:flex-start;gap:0!important;padding:86px 16px 16px!important;margin:0!important;border:0!important;border-radius:30px!important;background:color-mix(in srgb,var(--rc) 55%,#24150D)!important;color:#FFF8EE!important;text-align:left;cursor:pointer;box-shadow:none!important;aspect-ratio:auto!important;overflow:visible!important}
+#beans .bnc::before,#beans .bnc::after{display:none!important}
+#beans .bnc-pl{position:absolute;left:50%;top:-54px;transform:translateX(-50%);width:132px;height:132px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 18px 30px -16px rgba(0,0,0,.55),0 0 0 5px var(--surface)}
+#beans .bnc-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:var(--surface)!important}
+#beans .bnc-pl .bpic .bfl{display:none}
+#beans .bnc-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,248,238,.16);font:700 .74rem/1 var(--body);white-space:nowrap}
+#beans .bnc-chip i{width:7px;height:7px;border-radius:50%;background:#E2B866}
+#beans .bnc-chip.f-peak i,#beans .bnc-chip.f-good i{background:#7FD08E}
+#beans .bnc-chip.f-fade i,#beans .bnc-chip.f-old i{background:#E58A6B}
+#beans .bnc-n{display:block;margin-top:10px;font:800 1.3rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+#beans .bnc-m{display:block;margin-top:4px;font:500 .82rem/1.3 var(--body);opacity:.78}
+#beans .bnc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;padding-top:14px}
+#beans .bnc-left{font:500 .82rem/1.2 var(--body);opacity:.92}
+#beans .bnc-left b{font:800 1rem var(--display)}
+#beans .bnc-go{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+#beans .bnc-go svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+
+#beans .clist.bccgrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#beans .bcc{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;min-width:0;padding:6px 6px 12px!important;margin:0!important;border:0!important;border-radius:26px!important;background:var(--surface)!important;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#beans .bcc::before,#beans .bcc::after{display:none!important}
+#beans .bcc-top{position:relative;display:grid;place-items:center;height:118px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--rc) 22%,var(--surface))}
+#beans .bcc-top .bpic{width:96px!important;height:96px!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:0 12px 22px -14px rgba(0,0,0,.5)!important;background:var(--surface)!important}
+#beans .bcc-top .bpic .bfl{display:none}
+#beans .bcc-rate{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .78rem/1 var(--display)}
+#beans .bcc-rate svg{width:13px;height:13px;fill:currentColor}
+#beans .bcc-open{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 .72rem/1 var(--body)}
+#beans .bcc .cr-tx{display:flex!important;flex-direction:column;gap:2px;padding:10px 8px 0!important;min-width:0}
+#beans .bcc .cr-tx>b{font:800 1rem/1.2 var(--display)!important;overflow-wrap:anywhere;white-space:normal!important}
+#beans .bcc .cr-tx>small{font:500 .78rem/1.3 var(--body);color:var(--muted)}
+#beans .bcc-o{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font:600 .78rem/1.2 var(--body);color:var(--ink)}
+#beans .bcc-fl{font-size:1rem;line-height:1}
+@media (max-width:340px){#beans .clist.bccgrid{grid-template-columns:minmax(0,1fr)}}
+
+#vd .bp-rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#vd .bp-rings .rps{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 13px;border-radius:22px;background:var(--surface2);min-width:0}
+#vd .bp-rings .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink)}
+#vd .bp-rings .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+#vd .bp-rings .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#vd .bp-rings .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#vd .bp-rings .rps-g>i{display:grid;place-items:center}
+#vd .bp-rings .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd .bp-rings .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+#vd .bp-rings .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#vd .bp-rings{margin:14px 0 4px}
+
+#vd[data-bean] .bd-hero.bp-hero{position:relative;display:block!important;height:auto!important;aspect-ratio:auto!important;margin:0 -20px!important;padding:calc(112px + var(--cut-top,0px)) 20px 0!important;border-radius:0!important;overflow:visible!important;background:none!important}
+#vd[data-bean] .bp-hero::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(206px + var(--cut-top,0px));border-radius:0 0 40px 40px;background:color-mix(in srgb,var(--rc) 50%,#24150D)}
+#vd[data-bean] .bp-hero::after{display:none!important}
+#vd[data-bean] .bp-plate{position:relative;z-index:1;display:block;width:172px;height:172px;margin:0 auto;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)}
+#vd[data-bean] .bp-plate .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:var(--surface)!important}
+#vd[data-bean] .bp-plate .bpic .bfl{display:none}
+#vd[data-bean] .bp-hero .bd-cap{position:static!important;display:flex!important;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important}
+#vd[data-bean] .bp-hero .bd-capt{display:flex!important;flex-direction:column;align-items:center;gap:4px;color:var(--ink)!important}
+#vd[data-bean] .bp-hero .bd-eye{order:-2;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--surface2);color:var(--ink)!important;font:700 .78rem/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;font-style:normal}
+#vd[data-bean] .bp-hero .bd-capt>b{font:800 1.9rem/1.08 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important;text-wrap:balance}
+#vd[data-bean] .bp-hero .bd-capt>small{font:500 .92rem/1.3 var(--body)!important;color:var(--muted)!important}
+#vd[data-bean] .bp-hero .bd-caprl{color:var(--ink)!important;font-weight:700}
+#vd[data-bean] .bp-hero .bd-caprate{order:-1;position:static!important;display:inline-flex!important;align-items:center;gap:5px;height:28px;padding:0 12px;border-radius:999px;background:#E2B866!important;color:#2A1A0E!important;font:800 .8rem/1 var(--display)!important;margin:0!important}
+#vd[data-bean] .bp-hero .bd-caprate svg{width:14px;height:14px}
+#vd[data-bean] .bp-hero .bd-caprate small{font:600 .74rem var(--body)!important;color:#2A1A0E!important;opacity:.8}
+#vd[data-bean] .bp-hero .bd-caprate b{font:inherit!important;color:inherit!important}
+#vd[data-bean] .bp-hero .bd-cts{display:flex!important;gap:8px;position:static!important}
+#vd[data-bean] .bp-hero .bd-ct{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;height:34px;padding:0 12px 0 6px;border-radius:999px;background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;width:auto!important}
+#vd[data-bean] .bp-hero .bd-ct i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
+#vd[data-bean] .bp-hero .bd-ct i svg{width:14px;height:14px}
+#vd[data-bean] .bp-hero .bd-ct small{font:700 .8rem/1 var(--body)!important;color:var(--ink)!important}
+
+#beans .bnc{contain:none!important;content-visibility:visible!important}
+#beans .clist.bshelf2{padding-top:58px!important;margin-top:-6px!important}
+#beans .bnc-chip{align-self:flex-start}
+#beans .bnc-pl,#vd[data-bean] .bp-plate{background:none!important}
+#beans .bnc-pl{box-shadow:0 18px 30px -16px rgba(0,0,0,.55)!important}
+:is(#beans .bnc-pl,#beans .bcc-top,#vd[data-bean] .bp-plate) .bpic{background:none!important;box-shadow:none!important;overflow:hidden}
+:is(#beans .bnc-pl,#beans .bcc-top,#vd[data-bean] .bp-plate) .bpic .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+:is(#beans .bnc-pl,#beans .bcc-top,#vd[data-bean] .bp-plate) .blatte .lt-sh{display:none}
+#beans .bcc-top .bpic{width:100px!important;height:100px!important}
+#beans .bcc-top .bpic:has(img),#beans .bnc-pl .bpic:has(img),#vd[data-bean] .bp-plate .bpic:has(img){box-shadow:0 0 0 4px var(--surface)!important}
+
+#vd[data-bean] .vd-head.bd-full{background:color-mix(in srgb,var(--rc) 50%,#24150D)!important;border:0!important;box-shadow:none!important}
+#vd[data-bean] .bp-hero::before{top:-1px!important;height:calc(150px + var(--cut-top,0px))!important}
+#vd[data-bean] .bd-hero.bp-hero{padding-top:calc(56px + var(--cut-top,0px))!important}
+#vd[data-bean] .bp-plate{box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)!important}
+#vd[data-bean] .bp-hero .bd-capt{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:6px!important}
+#vd[data-bean] .bp-hero .bd-capt>b,#vd[data-bean] .bp-hero .bd-capt>small{flex-basis:100%;text-shadow:none!important}
+#vd[data-bean] .bp-hero .bd-capt>b{margin-top:6px}
+#vd[data-bean] .bp-hero .bd-cts{gap:8px!important;justify-content:center}
+#vd[data-bean] .bp-hero .bd-ct{flex:none!important;max-width:none!important;min-width:max-content;gap:7px!important;padding:0 14px 0 5px!important}
+#vd[data-bean] .bp-hero .bd-ct i{flex:none;opacity:1!important;color:var(--accent-ink)!important}
+#vd[data-bean] .bp-hero .bd-ct i svg{stroke:currentColor;fill:none;opacity:1}
+#beans .clist.now.bshelf2>.crow.bnc .bnc-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important}
+
+#vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh .bd-fring{display:none!important}
+#vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh{display:block!important;padding:16px!important}
+#vd[data-bean] .bd-dock{gap:6px!important;padding:6px!important;border-radius:999px!important;background:color-mix(in srgb,#1C130D 94%,transparent)!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-b{display:flex!important;align-items:center;gap:10px;height:54px!important;padding:5px 18px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;font:800 1rem/1 var(--body)!important;white-space:nowrap}
+#vd[data-bean] .bd-dock .bd-dk-b>i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#1E140D}
+#vd[data-bean] .bd-dock .bd-dk-b>i svg{width:18px;height:18px;fill:currentColor;stroke:none;margin-left:2px}
+#vd[data-bean] .bd-dock .bd-dk-n{background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-n b{color:#FFF8EE!important}
+#vd[data-bean] .bd-dock .bd-dk-n button{background:rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-d{background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-b>i{flex:none}
+#vd[data-bean] .bd-dock .bd-dk-b{flex:none!important}
+#vd[data-bean] .bp-o{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+#vd[data-bean] .bp-o img.flg{height:16px!important;border-radius:3px}
+#vd[data-bean] .bd-dock{display:flex!important;align-items:center}
+#vd[data-bean] .bd-dock .bd-dk-n{flex:1 1 auto!important;min-width:0;width:auto!important;justify-content:space-between}
+#vd[data-bean] .bd-dock .bd-dk-n button{width:40px!important;height:40px!important;flex:none}
+#vd[data-bean] .bd-dock .bd-dk-n b{white-space:nowrap;font-size:.9rem}
+#vd[data-bean] .bd-dock .bd-dk-d{flex:none;width:48px!important;height:48px!important}
+#vd[data-bean] .bd-dock .bd-dk-b{padding-right:16px!important;gap:8px!important}
+
+#vd[data-bean] .bp-hero::before{display:none!important}
+#vd[data-bean] .bp-band{position:absolute;left:0;right:0;top:-1px;height:calc(150px + var(--cut-top,0px));border-radius:0 0 40px 40px;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--rc) 50%,#24150D)}
+#vd[data-bean] .bp-band .bp-scene{position:absolute;left:0;right:auto;top:auto;bottom:0;width:46%;height:72%;color:#FFF8EE;opacity:.2;--tile:color-mix(in srgb,var(--rc) 50%,#24150D)}
+#vd[data-bean] .bp-band .bp-scene svg{position:static;width:100%;height:100%;transform:scaleX(-1)}
+#vd[data-bean] .bp-band>.sfx{z-index:0}
+#vd[data-bean] .bp-band>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.24!important;width:52%!important;height:80%!important;-webkit-mask-image:none!important;mask-image:none!important}
+#vd[data-bean] .bp-plate{z-index:1}
+
+#vd .bf.bf-reg{position:relative;overflow:hidden;isolation:isolate}
+#vd .bf.bf-reg>:not(.bf-scene){position:relative;z-index:1}
+#vd .bf-scene{position:absolute;right:0;bottom:6px;width:64%;height:72%;z-index:0;color:var(--rc);opacity:.6;--tile:var(--surface);pointer-events:none}
+#vd .bf-scene svg{width:100%;height:100%;display:block}
+#vd .bf.bf-reg::after{content:""!important;display:block!important;position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--rc);z-index:1;top:auto;width:auto;border-radius:0}
+#vd .bf.bf-reg::before{display:none!important}
+
+#vd .bp-rings .rps{padding:14px 6px 12px!important;border-radius:24px!important}
+#vd .bp-rings .rps-g{width:58px!important;height:58px!important}
+#vd .bp-rings .rps-g>svg{width:58px!important;height:58px!important}
+#vd .bp-rings .rps-g .gt,#vd .bp-rings .rps-g .ga{stroke-width:3!important}
+#vd .bp-rings .rps-g>i{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+#vd .bp-rings .rps-g>i svg{width:20px!important;height:20px!important}
+#vd .bp-rings .rps>b{font-size:1.35rem!important}
+#vd .bp-rings .rps>small{font-size:.74rem!important}
+#vd .bp-rings .rps-sub{margin-top:7px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:var(--surface);font:700 .7rem/1 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
+#vd .bp-rings .rps.f-peak .rps-sub,#vd .bp-rings .rps.f-good .rps-sub{background:#DDF0D9;color:#24502C}
+#vd .bp-rings .rps.f-fade .rps-sub{background:#F6DCCF;color:#7A2E17}
+#vd .bp-rings .rps.f-rest .rps-sub{background:#F3E6C4;color:#6A4A10}
+#vd .bf.bf-reg{background-image:none!important}
+#vd .bf-scene{width:56%!important;height:64%!important;-webkit-mask:linear-gradient(to right,transparent 6%,#000 46%);mask:linear-gradient(to right,transparent 6%,#000 46%)}
+
+#vd .bd-bagp{padding:18px!important;border-radius:28px!important}
+#vd .bag2{display:flex!important;align-items:center;gap:18px!important}
+#vd .bg2-art{flex:none;width:86px;height:112px}
+#vd .bg2-art svg{width:100%;height:100%;overflow:visible}
+#vd .bg2-b{fill:color-mix(in srgb,currentColor 10%,transparent);stroke:color-mix(in srgb,currentColor 55%,transparent);stroke-width:2}
+#vd .bg2-f{fill:var(--accent)}
+#vd .bg2-t{fill:color-mix(in srgb,currentColor 30%,transparent)}
+#vd .bg2-v{fill:currentColor;opacity:.5}
+#vd .bg2-tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+#vd .bg2-tx>small{font:700 .72rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#vd .bg2-tx>b{font:800 2.4rem/1 var(--display);letter-spacing:-.02em}
+#vd .bg2-tx>b em{font:700 1rem var(--body);font-style:normal;opacity:.75}
+#vd .bg2-of{font:500 .84rem/1.3 var(--body);opacity:.8}
+#vd .bg2-cups{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-width:190px}
+#vd .bg2-cups i{width:9px;height:12px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent);transform:rotate(25deg)}
+#vd .bg2-cups i.on{background:var(--accent)}
+#vd .bg2-set{display:inline-flex;align-items:center;gap:7px;height:36px;margin-top:10px;padding:0 14px 0 10px;border:0;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;font:700 .82rem/1 var(--body);cursor:pointer}
+#vd .bg2-set svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd[data-bean] .bp-band,
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd[data-bean] .vd-head.bd-full{background:color-mix(in srgb,var(--cherry) 62%,#0B0F14)!important}
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd[data-bean] .bp-band .bp-scene{--tile:color-mix(in srgb,var(--cherry) 62%,#0B0F14)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="f065fe46785b"</script>
+<script>const BUILD_ID="d1d37363593e"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15093,7 +15260,8 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Photos not yet read load as they come near the screen, so a long gallery (or a view you haven't opened) costs nothing.
 // Only the large photo on a coffee's page uses the full image; every list uses the small copy.
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
-const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow');
+// The shelf's big plates (Drinking now) need the sharper copy; every other card and row the small one.
+const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow:not(.bnc)');
 function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
   // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
   // decodes it while drawing a frame of a scroll.
@@ -15317,14 +15485,36 @@ let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
   if(!list.length){g.innerHTML='<p class="hint">'+(BQ.trim()?'No coffees match that search.':'No coffees here yet.')+'</p>';return}
   const groups=beanGroups(list),later=[];
-  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><span>'+l.length+'</span><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b><span>'+l.length+'</span></div>'):'')+'<div class="clist" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return coffeeRow(b,false,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
+  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><span>'+l.length+'</span><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b><span>'+l.length+'</span></div>'):'')+'<div class="clist bccgrid" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return coffeeCard(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
   hydrateImgs(g);if(!later.length)return;
   // The rest follow in small batches, each in its own idle moment, so a long gallery (hundreds of coffees) never holds
   // the phone for one long stretch; a newer drawing of the list stops the old one.
   let at=0;const step=()=>{if(gen!==GRID_GEN)return;const part=later.slice(at,at+40);at+=part.length;const by=new Map();
-    for(const [gi,b,i] of part){if(!by.has(gi))by.set(gi,'');by.set(gi,by.get(gi)+coffeeRow(b,false,i))}
+    for(const [gi,b,i] of part){if(!by.has(gi))by.set(gi,'');by.set(gi,by.get(gi)+coffeeCard(b,i))}
     for(const [gi,h] of by){const c=g.querySelector('.clist[data-g="'+gi+'"]');if(c)c.insertAdjacentHTML('beforeend',emoIc(h))}hydrateImgs(g);if(at<later.length)whenIdle(step)};
   whenIdle(step)}
+// A coffee's region as a small flat scene (the Brew page's region tile pictures): an acacia on the savannah for
+// Africa, mountains for the Andes, terraces for Asia...
+function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typeof oInfo==='function'?oInfo(o):null,r=i&&RG_ART[i.reg]?i.reg:'none';
+  return '<span class="'+cls+'" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+RG_ART[r]+'</svg></span>'}
+// The Beans page's cards, in the app's design language.
+// A bag you're drinking now: a tall card in a deep shade of its region's colour, the coffee on a round plate breaking
+// out of its top, how fresh it is as a chip, its name, roastery and origin, and at its foot what's left and a round
+// button that brews it.
+function nowCard(b,i){const f=fresh(b),g=gramsLeft(b),rk=beanRank(b),isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);
+  const o=b.origin?originName(b.origin):'',fl=b.origin?flagOf(b.origin):'';
+  return '<article class="crow now bnc'+(isNew?' enter':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'" role="button" tabindex="0">'+
+    '<span class="bnc-pl" aria-hidden="true">'+beanPic(b,'card')+'</span>'+
+    '<span class="bnc-chip f-'+(f?f.k:'none')+'"><i aria-hidden="true"></i>'+(f?'Day '+f.d+' · '+esc(f.label):'No roast date')+'</span>'+
+    '<b class="bnc-n">'+esc(beanTitle(b))+'</b><small class="bnc-m">'+esc([b.roaster,o?(fl?fl+' ':'')+o:''].filter(Boolean).join(' · '))+'</small>'+
+    '<span class="bnc-f"><span class="bnc-left">'+(g!=null?(g?'<b>'+g+' g</b> left':'<b>Bag empty</b>'):(b.rating?'<b>'+String(b.rating).replace('.5','½')+'</b> beans':''))+'</span>'+
+    '<button type="button" class="bnc-go" data-bnbrew="'+b.id+'" aria-label="Brew '+esc(beanTitle(b))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></span></article>'}
+// Any coffee in the gallery: a card, two to a row, its picture on a tile tinted in its region's colour with your rating
+// in the corner, then its name, roastery, and flag and origin.
+function coffeeCard(b,i){const isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);const o=b.origin?originName(b.origin):'',fl=b.origin?flagOf(b.origin):'',rk=beanRank(b);
+  return '<button type="button" class="crow bcc'+(isNew?' enter':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'">'+
+    '<span class="bcc-top">'+beanPic(b,'card')+(b.rating?'<span class="bcc-rate">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+(b.shelf?'<span class="bcc-open">Open</span>':'')+'</span>'+
+    '<span class="cr-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc(b.roaster||'')+'</small>'+(o?'<span class="bcc-o">'+(fl?'<span class="bcc-fl">'+fl+'</span>':'')+esc(o)+'</span>':'')+'</span></button>'}
 // One coffee as a row: the bag, its name, where it's from, and your rating. Bags you're drinking now (now=true) also
 // show how fresh they are and what's left.
 function coffeeRow(b,now,i,opt){const rk=beanRank(b),f=now&&fresh(b),g=now?gramsLeft(b):null,isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);
@@ -15351,7 +15541,7 @@ function shelfOrder(){const k=new Map();for(const b of BEANS.filter(x=>x.shelf))
   return [...k.keys()].sort((a,b)=>{const x=k.get(a),y=k.get(b);return (y.s-x.s)||(y.u-x.u)||(a.roaster||'').localeCompare(b.roaster||'',undefined,{sensitivity:'base'})||beanTitle(a).localeCompare(beanTitle(b))})}
 function shelfHTML(){const sh=shelfOrder();
   return '<div class="shelf-h"><b>Drinking now</b><span>'+(sh.length?sh.length+' open bag'+(sh.length===1?'':'s'):'')+'</span>'+(sh.length?'<button type="button" class="sh-mini ic" data-shelfshare aria-label="Share what you’re drinking" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
-    (sh.length?'<div class="clist now">'+sh.map((b,i)=>coffeeRow(b,true,i)).join('')+'</div>'
+    (sh.length?'<div class="clist now bshelf2">'+sh.map((b,i)=>nowCard(b,i)).join('')+'</div>'
      :'<p class="shelf-empty">The bags you’re drinking now show here, with how fresh they are and what’s left. Mark a coffee as “Drinking it” from its page.</p>')}
 // New crop: the origins whose harvest ended a few months ago, so their fresh coffee is reaching roasters now (from
 // each origin's harvest months, as the map's In season). The ones already in your gallery say how many you have.
@@ -15546,6 +15736,7 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   {const sd=e.target.closest('[data-scandel]');if(sd){const x=SCANS[+sd.dataset.scandel];if(x)dropScans([x],'Scan deleted');return}}
   if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in your gallery');return}
   const sc=e.target.closest('[data-scan]');if(sc){openSavedScan(+sc.dataset.scan);return}
+  {const nb=e.target.closest('[data-bnbrew]');if(nb){const x=beanById(nb.dataset.bnbrew);if(x){useBean(x);showTab('dial');if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(x));else render()}return}}
   const b=e.target.closest('[data-bean]');if(b){const id=b.dataset.bean;tapOpen(b,()=>openBean(id))}});
 
 /* ---------- One coffee ---------- */
@@ -15775,21 +15966,34 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   // Two of its facts as icon tiles on the photo's card, as on a café's menu board: how it was processed and its variety.
   const capTiles=[['Process',P?shortName(P.name.replace(/\s*\(.*\)$/,'')):''],['Variety',b.variety?(b.vars?varsName(b):VBY&&VBY[b.variety]?shortName(VBY[b.variety].name):''):'']].filter(x=>x[1]).map(([k,v])=>{const m=tileKey(k,v);
     return '<span class="bd-ct"><i aria-hidden="true">'+svgI(m?m[2]:'M12 7v6 M12 16.5v.5')+'</i><small>'+esc(v.length>11?v.slice(0,10)+'…':v)+'</small></span>'}).join('');
-  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--rc:'+regCol(b.origin)+';--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+lIc('edit')+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+lIc('cmp')+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'xs')+'</span></div>'+
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
     // its facts as icon tiles.
-    '<div class="vd-body"><div class="bd-hero full">'+beanPic(b,'hero')+'<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?esc(originName(b.origin)):'')+'</small>'+
+    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span><div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+(b.roaster&&b.origin?'<span aria-hidden="true"> · </span>':'')+(b.origin?'<span class="bp-o">'+(flagOf(b.origin)||'')+' '+esc(originName(b.origin))+'</span>':'')+'</small>'+
       (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
       (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
+    // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
+    // grams left and cups left (their rings how much of the bag is left).
+    (b.shelf?(()=>{const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',fr=x=>Math.max(0,Math.min(1,x)),full=b.bag>0?Math.floor(b.bag/beanDose(b)):null,
+      t=[f?['M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',String(f.d),'Days off roast',fr(f.d/(f.w[2]||35)),f.label,'f-'+f.k]:null,g!=null?['M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',String(g),'Grams left',b.bag>0?fr(g/b.bag):1,b.bag>0?'of '+b.bag+' g':'','']:null,
+        cl!=null?['M6 10h10v4.5a4.5 4.5 0 0 1-4.5 4.5h-1A4.5 4.5 0 0 1 6 14.5z M16 11h1.5a2.5 2.5 0 0 1 0 5H16 M9 4.5c0 1 1 1.3 1 2.3 M12.5 4.5c0 1 1 1.3 1 2.3',String(cl),cl===1?'Cup left':'Cups left',full?fr(cl/full):1,beanDose(b)?'at '+Math.round(beanDose(b))+' g':'','']:null].filter(Boolean);
+      return t.length?'<div class="rps-grid bp-rings" role="group" aria-label="The bag">'+t.map(([d,v,k,q,sub,c])=>'<div class="rps '+(c||'')+'"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.round(q*100)+' 100" transform="rotate(-90 20 20)"/></svg>'+ic(d)+'</span><b>'+esc(v)+'</b><small>'+esc(k)+'</small>'+(sub?'<em class="rps-sub">'+esc(sub)+'</em>':'')+'</div>').join('')+'</div>':''})():'')+
     // How fresh it is: a dial with the stages round it and the day in the middle, the stage and what to do beside it.
     (b.shelf?(f?'<div class="bd-fresh bd-f">'+freshRing(f)+'<div class="bd-ft"><div class="bd-fh"><b>'+esc(f.label)+'</b><span class="vh"> · Day '+f.d+' off roast</span>'+
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<p>'+f.tip+'</p><span class="bd-froast">'+(b.roastDate?'Roasted '+fmtD(b.roastDate):'')+(b.frz?' · '+frozenDays(b)+' days frozen':'')+'</span></div><small class="bd-fw">'+freshWinLine(f)+'</small></div>'
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       // The bag, in the bold panel: what's left and about how many cups.
-      '<div class="bd-bagp pop">'+(g!=null?'<div class="bd-bagt"><span><small>In the bag</small><b>'+gfmt(g)+' g<span> '+(b.bag?'of '+b.bag+' g':'')+(cl!=null&&g?(b.bag?' · ':'')+'about '+cl+' cup'+(cl===1?'':'s'):'')+'</span></b></span>'+ib('edit','id="bd-left"','Set what’s left','sm')+'</div>'
+      // The bag drawn, filled to what's left; beside it the grams, a row of cups (one bean per cup left, the cups
+      // already brewed faint) and a pill to set what's left.
+      '<div class="bd-bagp pop">'+(g!=null?(()=>{const full=b.bag>0?Math.max(1,Math.round(b.bag/beanDose(b))):Math.max(cl||0,1),lv=b.bag>0?Math.max(0,Math.min(1,g/b.bag)):1,n=Math.min(full,24),on=Math.round(n*(b.bag>0?g/b.bag:1));
+        return '<div class="bd-bagt bag2"><span class="bg2-art" aria-hidden="true" style="--lv:'+lv.toFixed(3)+'"><svg viewBox="0 0 60 78"><defs><clipPath id="bg2c"><path d="M8 16h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></clipPath></defs><path class="bg2-b" d="M8 16h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/>'+
+          '<g clip-path="url(#bg2c)"><rect class="bg2-f" x="0" y="'+(78-lv*62).toFixed(1)+'" width="60" height="78"/></g><path class="bg2-t" d="M7 16V7l4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3V16z"/><circle class="bg2-v" cx="30" cy="23" r="2"/></svg></span>'+
+          '<span class="bg2-tx"><small>In the bag</small><b>'+gfmt(g)+'<em> g</em></b><span class="bg2-of">'+(b.bag?'of '+b.bag+' g · ':'')+(cl!=null?'about '+cl+' cup'+(cl===1?'':'s'):'')+'</span>'+
+          '<span class="bg2-cups" role="img" aria-label="'+(cl!=null?cl+' cups left':'')+'">'+Array.from({length:n},(x,k)=>'<i class="'+(k<on?'on':'')+'"></i>').join('')+'</span>'+
+          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>Set what’s left</button></span></div>'})()
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
@@ -15822,7 +16026,11 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     // Pinned to the foot: its diary, how many cups, and Brew it.
     '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
       '<span class="bd-dk-n" role="group" aria-label="Cups to brew"><button type="button" id="bd-km" aria-label="One cup less">−</button><b id="bd-kn">1 cup</b><button type="button" id="bd-kp" aria-label="One cup more">+</button></span>'+
-      '<button type="button" class="bd-dk-b" id="bd-brew">Brew it<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>';
+      '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i>Brew it</button></div></div>';
+  // The Origin tile carries its region's scene, as the Brew page's region tile does.
+  {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend',bpScene(b.origin,'bf-scene'))}}
+  // With Seasons the dark top carries the season's scene too.
+  try{if(typeof seasonDeck==='function')seasonDeck()}catch(e){}
   hydrateImgs($('vd-in'));
   if($('bd-wpin'))$('bd-wpin').onclick=()=>{const on=wPinned()!==b.id;try{on?localStorage.setItem('bb-wbean',b.id):localStorage.removeItem('bb-wbean')}catch(e){}updWidget();
     $('bd-wpin').lastChild.textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
@@ -16163,7 +16371,7 @@ function seasonPages(only){const k=ssnKey();
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
-var SSN_DECK='#d-recipe .dr-band,#recipes .rc-top,#recipes .rfeat,.crown,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#recipes .rc-top,#recipes .rfeat,.crown,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});

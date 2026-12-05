@@ -5208,13 +5208,13 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* The tabs sit on a frosted-glass tray: the page shows through it softly blurred, with a fine light edge. */
 @media (max-width:759px){
   :root .bottomnav{padding:6px!important;gap:4px!important;left:10px!important;right:10px!important;border-radius:999px!important;pointer-events:auto;
-    background:color-mix(in srgb,var(--surface) 58%,transparent)!important;
+    background:color-mix(in srgb,var(--surface) 86%,transparent)!important;
     border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
     box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important;
-    -webkit-backdrop-filter:blur(18px) saturate(1.6)!important;backdrop-filter:blur(18px) saturate(1.6)!important}
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   .bottomnav button{--bn:clamp(38px,12vw,50px);box-shadow:0 4px 12px -8px rgba(0,0,0,.35)!important}
-  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}}
-  :root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,var(--surface) 52%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bottomnav{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}}
+  :root[data-theme="dark"] .bottomnav{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent)!important}
 }
 /* The Brew page's shortcuts in the tab bar's language: pills, each with its mark in a round well and its name beside
    it, two to a row. Log this brew, the main one, is the dark pill with an accent well, like the open tab. */
@@ -5636,7 +5636,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #beans .bcc-top{position:relative;display:grid;place-items:center;height:118px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--rc) 22%,var(--surface))}
 #beans .bcc-top .bpic{width:96px!important;height:96px!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:0 12px 22px -14px rgba(0,0,0,.5)!important;background:var(--surface)!important}
 #beans .bcc-top .bpic .bfl{display:none}
-#beans .bcc-top .bpic:has(img){width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important}
 #beans .bcc-rate{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .78rem/1 var(--display)}
 #beans .bcc-rate svg{width:13px;height:13px;fill:currentColor}
 #beans .bcc-open{position:absolute;left:8px;top:8px;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--paper);font:700 .72rem/1 var(--body)}
@@ -5681,6 +5680,108 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd[data-bean] .bp-hero .bd-ct i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
 #vd[data-bean] .bp-hero .bd-ct i svg{width:14px;height:14px}
 #vd[data-bean] .bp-hero .bd-ct small{font:700 .8rem/1 var(--body)!important;color:var(--ink)!important}
+/* Beans fixes: the plates are the coffee itself (the latte drawing has its own saucer, a photo is cropped round), never
+   a plate on a plate; nothing clips the shelf's plates; the coffee page's top runs to the screen's top. */
+#beans .bnc{contain:none!important;content-visibility:visible!important}
+#beans .clist.bshelf2{padding-top:58px!important;margin-top:-6px!important}
+#beans .bnc-chip{align-self:flex-start}
+#beans .bnc-pl,#vd[data-bean] .bp-plate{background:none!important}
+#beans .bnc-pl{box-shadow:0 18px 30px -16px rgba(0,0,0,.55)!important}
+:is(#beans .bnc-pl,#beans .bcc-top,#vd[data-bean] .bp-plate) .bpic{background:none!important;box-shadow:none!important;overflow:hidden}
+:is(#beans .bnc-pl,#beans .bcc-top,#vd[data-bean] .bp-plate) .bpic .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+:is(#beans .bnc-pl,#beans .bcc-top,#vd[data-bean] .bp-plate) .blatte .lt-sh{display:none}
+#beans .bcc-top .bpic{width:100px!important;height:100px!important}
+#beans .bcc-top .bpic:has(img),#beans .bnc-pl .bpic:has(img),#vd[data-bean] .bp-plate .bpic:has(img){box-shadow:0 0 0 4px var(--surface)!important}
+/* The coffee page's top. */
+#vd[data-bean] .vd-head.bd-full{background:color-mix(in srgb,var(--rc) 50%,#24150D)!important;border:0!important;box-shadow:none!important}
+#vd[data-bean] .bp-hero::before{top:-1px!important;height:calc(150px + var(--cut-top,0px))!important}
+#vd[data-bean] .bd-hero.bp-hero{padding-top:calc(56px + var(--cut-top,0px))!important}
+#vd[data-bean] .bp-plate{box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)!important}
+#vd[data-bean] .bp-hero .bd-capt{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:6px!important}
+#vd[data-bean] .bp-hero .bd-capt>b,#vd[data-bean] .bp-hero .bd-capt>small{flex-basis:100%;text-shadow:none!important}
+#vd[data-bean] .bp-hero .bd-capt>b{margin-top:6px}
+#vd[data-bean] .bp-hero .bd-cts{gap:8px!important;justify-content:center}
+#vd[data-bean] .bp-hero .bd-ct{flex:none!important;max-width:none!important;min-width:max-content;gap:7px!important;padding:0 14px 0 5px!important}
+#vd[data-bean] .bp-hero .bd-ct i{flex:none;opacity:1!important;color:var(--accent-ink)!important}
+#vd[data-bean] .bp-hero .bd-ct i svg{stroke:currentColor;fill:none;opacity:1}
+#beans .clist.now.bshelf2>.crow.bnc .bnc-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important}
+/* A coffee's page, lower down: the freshness card keeps its stage and advice (the days are in the ring tile above), and
+   the dock matches the recipe page's: a dark pill, Brew it as a cream pill with play in an accent well. */
+#vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh .bd-fring{display:none!important}
+#vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh{display:block!important;padding:16px!important}
+#vd[data-bean] .bd-dock{gap:6px!important;padding:6px!important;border-radius:999px!important;background:color-mix(in srgb,#1C130D 94%,transparent)!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-b{display:flex!important;align-items:center;gap:10px;height:54px!important;padding:5px 18px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;font:800 1rem/1 var(--body)!important;white-space:nowrap}
+#vd[data-bean] .bd-dock .bd-dk-b>i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#1E140D}
+#vd[data-bean] .bd-dock .bd-dk-b>i svg{width:18px;height:18px;fill:currentColor;stroke:none;margin-left:2px}
+#vd[data-bean] .bd-dock .bd-dk-n{background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-n b{color:#FFF8EE!important}
+#vd[data-bean] .bd-dock .bd-dk-n button{background:rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-d{background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;border:0!important}
+#vd[data-bean] .bd-dock .bd-dk-b>i{flex:none}
+#vd[data-bean] .bd-dock .bd-dk-b{flex:none!important}
+#vd[data-bean] .bp-o{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+#vd[data-bean] .bp-o img.flg{height:16px!important;border-radius:3px}
+#vd[data-bean] .bd-dock{display:flex!important;align-items:center}
+#vd[data-bean] .bd-dock .bd-dk-n{flex:1 1 auto!important;min-width:0;width:auto!important;justify-content:space-between}
+#vd[data-bean] .bd-dock .bd-dk-n button{width:40px!important;height:40px!important;flex:none}
+#vd[data-bean] .bd-dock .bd-dk-n b{white-space:nowrap;font-size:.9rem}
+#vd[data-bean] .bd-dock .bd-dk-d{flex:none;width:48px!important;height:48px!important}
+#vd[data-bean] .bd-dock .bd-dk-b{padding-right:16px!important;gap:8px!important}
+/* The coffee page's dark top as its own band, holding its region's scene (and with Seasons, the season's). */
+#vd[data-bean] .bp-hero::before{display:none!important}
+#vd[data-bean] .bp-band{position:absolute;left:0;right:0;top:-1px;height:calc(150px + var(--cut-top,0px));border-radius:0 0 40px 40px;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--rc) 50%,#24150D)}
+#vd[data-bean] .bp-band .bp-scene{position:absolute;left:0;right:auto;top:auto;bottom:0;width:46%;height:72%;color:#FFF8EE;opacity:.2;--tile:color-mix(in srgb,var(--rc) 50%,#24150D)}
+#vd[data-bean] .bp-band .bp-scene svg{position:static;width:100%;height:100%;transform:scaleX(-1)}
+#vd[data-bean] .bp-band>.sfx{z-index:0}
+#vd[data-bean] .bp-band>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.24!important;width:52%!important;height:80%!important;-webkit-mask-image:none!important;mask-image:none!important}
+#vd[data-bean] .bp-plate{z-index:1}
+/* The Origin tile with its region. */
+#vd .bf.bf-reg{position:relative;overflow:hidden;isolation:isolate}
+#vd .bf.bf-reg>:not(.bf-scene){position:relative;z-index:1}
+#vd .bf-scene{position:absolute;right:0;bottom:6px;width:64%;height:72%;z-index:0;color:var(--rc);opacity:.6;--tile:var(--surface);pointer-events:none}
+#vd .bf-scene svg{width:100%;height:100%;display:block}
+#vd .bf.bf-reg::after{content:""!important;display:block!important;position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--rc);z-index:1;top:auto;width:auto;border-radius:0}
+#vd .bf.bf-reg::before{display:none!important}
+/* The bag tiles: a slimmer ring with its mark on an accent disc, the number with its unit, its name, and a small pill
+   that says more (the freshness stage, of how much, at what dose). */
+#vd .bp-rings .rps{padding:14px 6px 12px!important;border-radius:24px!important}
+#vd .bp-rings .rps-g{width:58px!important;height:58px!important}
+#vd .bp-rings .rps-g>svg{width:58px!important;height:58px!important}
+#vd .bp-rings .rps-g .gt,#vd .bp-rings .rps-g .ga{stroke-width:3!important}
+#vd .bp-rings .rps-g>i{width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+#vd .bp-rings .rps-g>i svg{width:20px!important;height:20px!important}
+#vd .bp-rings .rps>b{font-size:1.35rem!important}
+#vd .bp-rings .rps>small{font-size:.74rem!important}
+#vd .bp-rings .rps-sub{margin-top:7px;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;background:var(--surface);font:700 .7rem/1 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
+#vd .bp-rings .rps.f-peak .rps-sub,#vd .bp-rings .rps.f-good .rps-sub{background:#DDF0D9;color:#24502C}
+#vd .bp-rings .rps.f-fade .rps-sub{background:#F6DCCF;color:#7A2E17}
+#vd .bp-rings .rps.f-rest .rps-sub{background:#F3E6C4;color:#6A4A10}
+#vd .bf.bf-reg{background-image:none!important}
+#vd .bf-scene{width:56%!important;height:64%!important;-webkit-mask:linear-gradient(to right,transparent 6%,#000 46%);mask:linear-gradient(to right,transparent 6%,#000 46%)}
+/* In the bag: the bag drawn and filled to what's left, the grams big, a row of beans one per cup left, and a pill to set
+   what's left. On the dark panel; the fill and beans in the accent. */
+#vd .bd-bagp{padding:18px!important;border-radius:28px!important}
+#vd .bag2{display:flex!important;align-items:center;gap:18px!important}
+#vd .bg2-art{flex:none;width:86px;height:112px}
+#vd .bg2-art svg{width:100%;height:100%;overflow:visible}
+#vd .bg2-b{fill:color-mix(in srgb,currentColor 10%,transparent);stroke:color-mix(in srgb,currentColor 55%,transparent);stroke-width:2}
+#vd .bg2-f{fill:var(--accent)}
+#vd .bg2-t{fill:color-mix(in srgb,currentColor 30%,transparent)}
+#vd .bg2-v{fill:currentColor;opacity:.5}
+#vd .bg2-tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+#vd .bg2-tx>small{font:700 .72rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+#vd .bg2-tx>b{font:800 2.4rem/1 var(--display);letter-spacing:-.02em}
+#vd .bg2-tx>b em{font:700 1rem var(--body);font-style:normal;opacity:.75}
+#vd .bg2-of{font:500 .84rem/1.3 var(--body);opacity:.8}
+#vd .bg2-cups{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-width:190px}
+#vd .bg2-cups i{width:9px;height:12px;border-radius:50%;background:color-mix(in srgb,currentColor 22%,transparent);transform:rotate(25deg)}
+#vd .bg2-cups i.on{background:var(--accent)}
+#vd .bg2-set{display:inline-flex;align-items:center;gap:7px;height:36px;margin-top:10px;padding:0 14px 0 10px;border:0;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit;font:700 .82rem/1 var(--body);cursor:pointer}
+#vd .bg2-set svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* With Seasons, the coffee page's top band (and its pinned header) takes the season's colour. */
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd[data-bean] .bp-band,
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd[data-bean] .vd-head.bd-full{background:color-mix(in srgb,var(--cherry) 62%,#0B0F14)!important}
+:root:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd[data-bean] .bp-band .bp-scene{--tile:color-mix(in srgb,var(--cherry) 62%,#0B0F14)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
