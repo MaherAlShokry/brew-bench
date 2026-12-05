@@ -6254,7 +6254,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .pp-map .pm-land{fill:rgba(255,248,238,.12)}
 #beans .pp-map .pm-o{fill:rgba(255,248,238,.22)}
 #beans .pp-map .pm-o.on{stroke:#FFF8EE;stroke-width:.8}
-#beans .pp-map .pm-pin{fill:#FFF8EE;stroke-width:3.5}
+#beans .pp-map .pm-pin{fill:#FFF8EE}
 #beans .pp-sum2{display:flex;align-items:center;gap:16px;margin-top:14px}
 #beans .pp-ring2{position:relative;flex:none;width:96px;height:96px;display:grid;place-items:center}
 #beans .pp-ring2 svg{position:absolute;inset:0;width:100%;height:100%}
@@ -6392,7 +6392,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .vd-head.bd-full.named .bd-mini{opacity:1!important;transform:none!important;visibility:visible!important}
 #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{opacity:1!important;animation:none!important}
 
-#beans .pp-map .pm-fly{fill:none;stroke:#E2B866;stroke-width:2.2;stroke-dasharray:6 6;stroke-linecap:round;opacity:.9;animation:pmfly 1s ease-out both}
+#beans .pp-map .pm-fly{fill:none;stroke:#E2B866;stroke-linecap:round;opacity:.9;animation:pmfly 1s ease-out both}
 @keyframes pmfly{from{opacity:0}to{opacity:.9}}
 #beans .pp-map .pm-plane circle{fill:#E2B866}
 #beans .pp-map .pm-plane path{fill:#2A1912}
@@ -6431,12 +6431,26 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .passport .pp-regs2{padding-bottom:12px}
 #beans .passport .pp-pass{margin-top:-2px!important}
 #beans .passport .pp-regs2,#beans .passport .pp-regs2+.pp-pass{box-shadow:none}
+
+#vd[data-bean] .bp-hero.has-ph .bd-cap,#vd[data-bean] .bp-hero.has-ph .bd-cap .bd-capt{align-items:center!important;text-align:center!important}
+#vd[data-bean] .bp-hero.has-ph .bd-cap b{text-align:center!important}
+#vd[data-bean] .bp-hero.has-ph .bd-cap small{justify-content:center!important;display:flex!important}
+#vd[data-bean] .bd-caprl{display:inline-flex!important;align-items:center;gap:8px}
+#vd[data-bean] .bd-romk{position:relative;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,248,238,.5)}
+#vd[data-bean] .bd-romk .ro-plate{box-shadow:inset 0 0 0 2px hsl(var(--h) 30% 88%)!important}
+#vd[data-bean] .bd-romk .ro-plate b{font-size:.72rem!important;color:hsl(var(--h) 45% 32%)!important;text-shadow:none!important;margin:0!important}
+#vd[data-bean] .bp-hero:not(.has-ph) .bd-romk{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 12%,transparent)}
+#vd[data-bean] .bp-hero.has-ph .bd-cap .bd-romk .ro-plate b,#vd[data-bean] .bp-hero .bd-cap .bd-romk .ro-plate b{color:hsl(var(--h) 45% 32%)!important;font:800 .72rem/1 var(--display)!important;text-align:center!important}
+
+#vd[data-bean] .bd-caprl,#vd[data-bean] .bd-caprl *{text-decoration:none!important;border-bottom:0!important;box-shadow:none}
+#vd[data-bean] .bd-caprl .bd-romk{box-shadow:0 0 0 2px rgba(255,248,238,.5)!important}
+#vd[data-bean] .bp-hero:not(.has-ph) .bd-caprl .bd-romk{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 12%,transparent)!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0ab0b39ce84c"</script>
+<script>const BUILD_ID="5fa34877933c"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16716,15 +16730,26 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
       return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck();
-  if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got),y0=M.tropics[0]-62,h=M.tropics[1]-M.tropics[0]+124;
-    let g='<svg viewBox="0 '+y0.toFixed(0)+' 1000 '+h.toFixed(0)+'" preserveAspectRatio="xMidYMid slice"><path d="'+M.bg+'" class="pm-land"/>';
+  if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got);
+    // The map frames your stamps: the countries you've collected with room around them, widening as you add origins
+    // further afield (Asia included) and closing in when they sit together; with none yet, the whole coffee belt.
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const k of have){const bb=M.bbox[k],c=M.cent[k];if(bb){x0=Math.min(x0,bb[0][0]);y0=Math.min(y0,bb[0][1]);x1=Math.max(x1,bb[1][0]);y1=Math.max(y1,bb[1][1])}else if(c){x0=Math.min(x0,c[0]);y0=Math.min(y0,c[1]);x1=Math.max(x1,c[0]);y1=Math.max(y1,c[1])}}
+    if(x0>x1){x0=0;x1=1000;y0=M.tropics[0]-40;y1=M.tropics[1]+40}
+    const pad=70;x0-=pad;x1+=pad;y0-=pad*.8;y1+=pad*.8;
+    {const mw=300,cx=(x0+x1)/2;if(x1-x0<mw){x0=cx-mw/2;x1=cx+mw/2}}
+    // Match the card's shape, then keep within the world.
+    {const ar=(el.clientWidth||320)/(el.clientHeight||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
+    {const w=x1-x0,h=y1-y0;if(w>1000){x0=0;x1=1000}else{if(x0<0){x1-=x0;x0=0}if(x1>1000){x0-=x1-1000;x1=1000}}if(h<=520){if(y0<0){y1-=y0;y0=0}if(y1>520){y0-=y1-520;y1=520}}}
+    let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land"/>';
     for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
     // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
     const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
     for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
       g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(i*.18).toFixed(2)+'s"/>'}
-    for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
-    if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
+    // Pins, paths and the plane keep one size on screen however close the map is framed.
+    const z=Math.max(.45,Math.min(1.4,(x1-x0)/560));g=g.replace(/class="pm-fly"/g,'class="pm-fly" stroke-width="'+(2.2*z).toFixed(2)+'" stroke-dasharray="'+(6*z).toFixed(1)+' '+(6*z).toFixed(1)+'"');
+    for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(7*z).toFixed(1)+'" stroke-width="'+(3.5*z).toFixed(1)+'" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
+    if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22*z).toFixed(1)+') scale('+z.toFixed(2)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
     el.innerHTML=g+'</svg>'}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
@@ -17090,7 +17115,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<div class="vd-body"><div class="bd-hero full bp-hero'+(b.img?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+(b.img?'<span class="bp-ph">'+beanPic(b,'hero')+'</span>':bpScene(b.origin,'bp-scene'))+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
-      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
+      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
       (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
       (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div>'+bpHonours(b,rk,nBrews)+'</div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
