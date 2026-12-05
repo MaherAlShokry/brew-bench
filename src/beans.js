@@ -1722,6 +1722,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     // Moved to another year: it leaves the old year's top 3, where it no longer belongs.
     if(b&&beanYear(b)!==beanYear(n)){const t=TOP3[beanYear(b)],k=t?t.ids.indexOf(n.id):-1,h=t?(t.hm||[]).indexOf(n.id):-1;if(k>=0||h>=0){if(k>=0)t.ids[k]='';else (t.hm||[]).splice(h,1);t.snap=(t.snap||[]).filter(x=>x.id!==n.id);if(!t3has(t))delete TOP3[beanYear(b)];note+='. It left your favourites of '+beanYear(b)}}
     const i=BEANS.findIndex(x=>x.id===n.id);if(i>=0)BEANS[i]=n;else BEANS.unshift(n);if(!saveBeans())return;
+    // Renamed (or its roastery or origin changed): its brews in the log say so too.
+    if(b)logFollowBean(n,beanTitle(b));
     // A crowned coffee keeps its podium snapshot up to date.
     for(const t of Object.values(TOP3)){const s=(t.snap||[]).find(x=>x.id===n.id);if(s)Object.assign(s,{name:beanTitle(n),roaster:n.roaster,origin:n.origin,rating:n.rating})}saveTop3();
     // Added from an advent calendar's door: back to the calendar.
@@ -1730,6 +1732,19 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('on'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
+
+// A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
+// for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
+function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);let n=0;
+  for(let i=0;i<LOG.length;i++){const l=LOG[i],sb=l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;if(!l||!((sb&&sb.id===b.id)||l.beanId===b.id))continue;
+    if(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME)continue;
+    const was=[old,sb&&sb.name].filter(Boolean),u=Object.assign({},l);let ch=false;
+    if(t&&(!l.coffee||was.includes(l.coffee))&&l.coffee!==t){u.coffee=t;ch=true}
+    if(sb&&(sb.name!==t||sb.roaster!==(b.roaster||'')||sb.origin!==(b.origin||''))){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t,roaster:b.roaster||'',origin:b.origin||''})});ch=true}
+    if(ch){LOG[i]=u;n++;if(typeof queue==='function'&&typeof GROUP!=='undefined'&&GROUP)try{queue('put',u.id,u)}catch(e){}}}
+  if(n){save('bb-log',LOG);try{if(typeof renderLog==='function')renderLog()}catch(e){}try{if(typeof renderRHome==='function')renderRHome()}catch(e){}}return n}
+// Once: brews named after a coffee that has since been renamed take its name now.
+addEventListener('load',()=>setTimeout(()=>{try{if(localStorage.getItem('bb-logname')==='1'||!window.BEANS_OK)return;for(const b of BEANS)logFollowBean(b,null);localStorage.setItem('bb-logname','1')}catch(e){}},3000));
 
 /* ---------- Your favourites of the year: a top 5 and honourable mentions ---------- */
 // Five places across the top: pick a place, then the coffee for it (a coffee already placed swaps places). The second
