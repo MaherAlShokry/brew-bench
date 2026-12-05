@@ -35,6 +35,13 @@ await p.evaluate(()=>openAddRoastery());await p.waitForTimeout(700);await p.fill
 ok('an added roastery is listed',await p.evaluate(()=>[...document.querySelectorAll('#bv-roasteries [data-ro]')].some(x=>x.dataset.ro==='Bonanza Coffee')));
 ok('and offered in the roastery picklist',await p.evaluate(()=>roasterRows()('bonan').some(x=>x.v==='Bonanza Coffee')));
 ok('the stars and added roasteries go to the account',await p.evaluate(()=>['bb-favro','bb-roasteries','bb-rofavbean','bb-rohome'].every(k=>SYNC_KEYS.includes(k))));
+// The star on a roastery's card makes it your favourite (it then leads the view); its star there clears it.
+{await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.evaluate(()=>{setFavRo('');renderRoasteriesView()});await p.waitForTimeout(300);
+  const n=await p.evaluate(()=>document.querySelector('#bv-roasteries .rv-cw [data-rvfav]').dataset.rvfav);
+  await p.evaluate(n=>document.querySelector('#bv-roasteries .rv-cw [data-rvfav="'+n+'"]').click(),n);await p.waitForTimeout(400);
+  ok('a card\u2019s star makes it your favourite, leading the view',await p.evaluate(n=>favRo()===n&&document.querySelector('.rv-fav .bnc-n').textContent===n&&document.querySelector('.rv-lead .rv-star').getAttribute('aria-pressed')==='true'&&!$('vd').open,n));
+  await p.evaluate(()=>document.querySelector('.rv-lead .rv-star').click());await p.waitForTimeout(400);
+  ok('and its star on the leading card clears it',await p.evaluate(()=>favRo()===''));}
 // Where a roastery is based: picked on its page, its flag on the page and in the view.
 {await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));const n=await p.evaluate(()=>roasteries()[0].name);
   await p.evaluate(n=>openRoasterNow(n),n);await p.waitForTimeout(500);await p.evaluate(()=>$('ro-home').click());await p.waitForTimeout(400);
