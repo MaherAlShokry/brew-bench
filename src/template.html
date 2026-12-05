@@ -6552,6 +6552,13 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 /* Stamps pressed at a slight angle each, as in a real passport. */
 #beans .pp-st img{transform:rotate(var(--r,0deg));transition:transform .2s}
 #beans .pp-st:active img{transform:rotate(0deg) scale(.96)}
+/* The map part of the cover, not a box on it: no frame, its edges fading into the cover, the land a quiet tint. */
+#beans .pp-map{height:150px!important;margin:8px -16px 0!important;border-radius:0!important;background:none!important;
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 55%,transparent 100%)}
+#beans .pp-map .pm-land{fill:rgba(255,248,238,.09)!important}
+#beans .pp-map .pm-o:not(.on){fill:rgba(255,248,238,.17)!important}
+#beans .pp-map .pm-o.on{stroke:none!important}
+#beans .pp-map .pm-pin{r:6}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

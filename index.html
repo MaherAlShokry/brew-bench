@@ -6282,12 +6282,19 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 
 #beans .pp-st img{transform:rotate(var(--r,0deg));transition:transform .2s}
 #beans .pp-st:active img{transform:rotate(0deg) scale(.96)}
+
+#beans .pp-map{height:150px!important;margin:8px -16px 0!important;border-radius:0!important;background:none!important;
+  -webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 62% 58% at 50% 50%,#000 55%,transparent 100%)}
+#beans .pp-map .pm-land{fill:rgba(255,248,238,.09)!important}
+#beans .pp-map .pm-o:not(.on){fill:rgba(255,248,238,.17)!important}
+#beans .pp-map .pm-o.on{stroke:none!important}
+#beans .pp-map .pm-pin{r:6}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="48f911cbc65a"</script>
+<script>const BUILD_ID="a1a7ec53687d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
