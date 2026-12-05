@@ -1511,6 +1511,22 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
     '<div class="vd-body"><div class="clist og-list">'+list.map((b,i)=>coffeeRow(b,false,i)).join('')+'</div>'+(k==='blend'?'':'<div class="actions"><button type="button" class="btn ghost" id="og-map">'+esc(originName(k))+' on the map</button></div>')+'</div>';
   hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+// Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
+// marked found (you tasted it), close (you tasted something next to it on the wheel) or not yet, and what else you
+// keep finding that the bag doesn't say.
+function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typeof FW==='undefined')return'';
+  const brews=LOG.filter(l=>l&&((l.snap&&l.snap.bean&&l.snap.bean.id===b.id)||l.beanId===b.id)&&flOf(l).length);if(!brews.length)return'';
+  const sc=new Map();brews.forEach(l=>flOf(l).forEach(([id,v])=>{if(FW.byId[id])sc.set(id,(sc.get(id)||0)+v)}));if(!sc.size)return'';
+  const max=Math.max(...sc.values()),fl=[...sc].sort((a,c)=>c[1]-a[1]).map(([id,v])=>[id,Math.max(1,Math.ceil(3*v/max))]);
+  const grp=id=>{const n=FW.byId[id];return n?(n.path[1]||n.path[0]||{}).n:''},tg=new Set(fl.map(([id])=>grp(id)));
+  const bag=b.flavours?tnSplit(b.flavours):[],bl=bag.map(w=>{const L=tnLeaf(w);return{w,L,st:L&&sc.has(L.id)?'hit':L&&FW.byId[L.id]&&tg.has(grp(L.id))?'near':'miss'}});
+  const bIds=new Set(bl.filter(x=>x.L).map(x=>x.L.id)),bG=new Set(bl.filter(x=>x.L&&FW.byId[x.L.id]).map(x=>grp(x.L.id)));
+  const extra=fl.filter(([id])=>!bIds.has(id)&&!bG.has(grp(id))).slice(0,4),hits=bl.filter(x=>x.st!=='miss').length;
+  const mark={hit:['✓','Found'],near:['≈','Close'],miss:['○','Not yet']};
+  return '<h3>Your cups vs the bag</h3><div class="cvb"><div class="cvb-top"><span class="cvb-w">'+fwStatic(fl)+'</span><span class="cvb-h"><small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small>'+
+      (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
+    (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip cvb-'+x.st+'" title="'+mark[x.st][1]+'"><i class="dot" style="background:'+tnColor(x.w)+'"></i>'+esc(x.w)+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
+    (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+flChips(extra)+'</div></div>':'')+'</div>'}
 function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
@@ -1533,7 +1549,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;$('vd').dataset.be
         // The coffee's facts in one card, two to a row: a coloured icon chip, then the name and the answer.
     // A tile with a second line (the calendar's name under its door) sets it smaller under the answer, whole words only.
     (kv.length?factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]})):'')+
-    (b.flavours?'<h3>Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':'')+
+    (cupsVsBag(b)||(b.flavours?'<h3>Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
     (b.notes?'<h3>Your notes</h3><p>'+esc(b.notes)+'</p>':'')+
     // Your bags: how many times you've bought it (set it for bags from before the app), buying it again when it's
     // finished, and the earlier bags folded away.

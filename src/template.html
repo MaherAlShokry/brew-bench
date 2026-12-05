@@ -1068,6 +1068,12 @@ dialog#selsheet.pop::backdrop{background:transparent;backdrop-filter:none;-webki
 dialog#selsheet.pop .grab,dialog#selsheet.pop .selhead{display:none}
 .selhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 16px 8px;background:var(--surface)}
 .selhead .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%)}
+/* A coffee's cups against its bag: a small wheel of what you tasted, the bag's notes marked, and what else you find. */
+.cvb{background:var(--surface);border-radius:22px;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
+.cvb-top{display:flex;align-items:center;gap:14px}.cvb-w{flex:none;width:86px;height:86px;display:block}.cvb-w>*{width:100%;height:100%}
+.cvb-h{display:flex;flex-direction:column;gap:2px;min-width:0}.cvb-h small{color:var(--muted);font-size:.8rem}.cvb-h b{font-family:var(--display);font-size:1.12rem}.cvb-h span{color:var(--muted);font-size:.9rem;line-height:1.35}
+.cvb-l{margin-top:12px}.cvb-l>small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}.cvb-l .chips{margin:0}
+.cvb .chip em{font-style:normal;margin-left:6px;font-weight:700}.cvb-hit em{color:var(--leaf-ink,var(--leaf))}.cvb-near em{color:var(--honey-ink,var(--honey))}.cvb-miss{opacity:.65}.cvb-miss em{color:var(--muted)}
 /* Best of the box: its place, the coffee, and (rated the same as the one above) an arrow to put it first. */
 .adv-best{display:grid;gap:8px}.adv-bx{display:flex;align-items:center;gap:10px}.adv-bx>:not(.adv-pl):not(.adv-up){flex:1;min-width:0}
 .adv-pl{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;background:color-mix(in srgb,var(--honey) 22%,var(--surface2));color:var(--ink)}
