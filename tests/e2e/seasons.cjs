@@ -20,7 +20,7 @@ ok('picking Winter: the winter palette, and the Beans header says Winter',s.vibe
 // The season's touches: its scene in the Beans header and the Brew page, its word under the greeting, its collection
 // leading the Recipes shelf; reduce motion stops the drifting.
 await p.waitForTimeout(600);
-s=await p.evaluate(()=>{showTab('dial');return {bean:!!document.querySelector('#bg-hero>.sfx.sfx-winter'),brew:!!document.querySelector('header.hero>.sfx.sfx-winter'),tip:(document.querySelector('.wl-ssn')||{}).textContent||'',col:COLS[0][1]}});
+s=await p.evaluate(()=>{showTab('dial');return {bean:!!document.querySelector('#bg-hero>.sfx.sfx-winter'),brew:!!document.querySelector('#dial .hero>.sfx.sfx-winter'),tip:(document.querySelector('.wl-ssn')||{}).textContent||'',col:COLS[0][1]}});
 ok('winter scene on both cards, its word on the Brew page, Winter warmers first in Collections',s.bean&&s.brew&&/^Winter/.test(s.tip)&&!/coarser|finer|hotter|cooler|degree/.test(s.tip)&&/Winter warmers/.test(s.col),s);
 s=await p.evaluate(()=>{document.documentElement.setAttribute('data-motion','reduced');const b=document.querySelector('.sfx>b');const r=getComputedStyle(b).animationName;document.documentElement.removeAttribute('data-motion');return r});
 ok('reduce motion: nothing drifts',s==='none',s);

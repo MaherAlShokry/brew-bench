@@ -8,12 +8,12 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  const r=await p.evaluate(()=>({banner:getComputedStyle(document.querySelector('.herowrap')).display,steps:[...document.querySelectorAll('#dial .dstep')].map(d=>d.dataset.step+(d.open?'+':'-')+': '+d.querySelector('small').textContent),h:document.documentElement.scrollHeight,shares:[...document.querySelectorAll('#dial button')].filter(b=>b.offsetParent&&/^Share/.test(b.textContent.trim())).length}));
  console.log(JSON.stringify(r,null,1));
  if(m==='light'){ok('banner hidden once a recipe is picked',r.banner==='none');ok('no duplicate Share buttons on the page',r.shares<=1,r.shares);
-  await p.click('#dial .dstep[data-step="gear"] summary');ok('tap a step to open it',await p.evaluate(()=>document.querySelector('#dial .dstep[data-step="gear"]').open));
+  await p.click('#dstrip [data-dsopen="gear"]');ok('tap a setup card to open its settings',await p.evaluate(()=>document.querySelector('#dial .dstep[data-step="gear"]').open));
   // The open step is saved on the toggle event, which comes just after the click; let it land before reloading, and
   // give a slower machine time to set the page up again.
   await p.waitForFunction(()=>{try{return JSON.parse(localStorage.getItem('bb-dsteps')||'{}').gear===true}catch(e){return false}},null,{timeout:5000}).catch(()=>{});
   await p.reload();ok('open steps are remembered',await p.waitForFunction(()=>{const d=document.querySelector('#dial .dstep[data-step="gear"]');return d&&d.open},null,{timeout:6000}).then(()=>true,()=>false));
-  await p.click('#dial .dstep[data-step="gear"] summary');
+  await p.click('#dstrip [data-dsopen="gear"]');
   await p.evaluate(()=>{const e=document.getElementById('i-temp');e.value=95;e.dispatchEvent(new Event('input',{bubbles:true}))});await p.waitForTimeout(200);ok('fine-tune summary follows the sliders',await p.evaluate(()=>{document.querySelector('#dial .dstep[data-step="tune"]').open=false;return document.getElementById('ds-tune').textContent.includes('95°C')}));
   await p.evaluate(()=>document.querySelector('#dial .dstep[data-step="tune"]').open=true)}
  await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(300);await p.screenshot({path:D+'dial-steps-'+m+'.png'});

@@ -10,7 +10,7 @@ const watch=()=>p.evaluate(()=>{window.__f=null;addEventListener('click',e=>{con
 const run=async(name,sel,done)=>{await p.waitForTimeout(500);const el=await p.$(sel);if(!el){ok(name+': button there',false,sel);return}await el.scrollIntoViewIfNeeded();await watch();await el.tap();await p.waitForTimeout(900);
   const f=await p.evaluate(()=>window.__f),d=await p.evaluate(done);ok(name+': pressed in the first frame',f&&f.pressed,f);ok(name+': then it opens',d,d);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(x=>x.close()))};
 await p.evaluate(()=>loadRecipe(0));await p.waitForTimeout(600);
-await run('start timer','#mr-play',()=>!!document.querySelector('dialog[open]'));
+await run('start timer','#d-recipe [data-dtimer]',()=>!!document.querySelector('dialog[open]'));
 await run('share','#ab-share',()=>$('sharesheet').open);
 await p.evaluate(()=>goTab('explore'));await run('explore tile','#explore [data-go="map"]',()=>$('map').classList.contains('on'));
 // From code it still opens at once.
