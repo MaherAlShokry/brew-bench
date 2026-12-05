@@ -2146,7 +2146,7 @@ function rpStats(r,m){const fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1)
       ['M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01',r.iced?'1:'+Math.round(r.total/r.dose*10)/10:m.ratio||'–',r.iced?'Ratio, iced':'Ratio',fr(q,12,20)],
       ['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp?r.temp+'°'+(r.temp2?'→'+r.temp2+'°':''):'–','Heat',fr(r.temp||0,85,100)],
       ['M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',m.time!=null?mmss(m.time):'By eye','Time',m.time!=null?fr(m.time,60,300):0],
-      ['M4 17a8 8 0 0 1 16 0 M12 17l4-5',m.level,m.pours?m.pours+(m.pours===1?' pour':' pours'):'Level',{Easy:.34,Medium:.67,Advanced:1}[m.level]||.5]];
+      ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 13.5l3.2-4.2 M7.2 13.5h1.3 M15.5 13.5h1.3 M12 7v1.2',m.level,m.pours?m.pours+(m.pours===1?' pour':' pours'):'Level',{Easy:.34,Medium:.67,Advanced:1}[m.level]||.5]];
   return '<div class="rps-grid" role="group" aria-label="The recipe in numbers">'+st.map(([ic,v,k,f])=>'<div class="rps"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.round(f*100)+' 100" transform="rotate(-90 20 20)"/></svg>'+di(ic)+'</span><b>'+esc(String(v))+'</b><small>'+esc(k)+'</small></div>').join('')+'</div>'}
 function recipeBody(r,i,compact,inSheet){const B=BREWERS[r.b],sc=compact?{dose:r.dose,water:r.water,steps:r.steps,off:r.off,ratio:r.water/r.dose}:scaled(r);const gs=MYG.map(g=>[g,settingFor(g,r.b,sc.off)]);
   const m=rmeta(r);
@@ -2445,8 +2445,9 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   const rm=rmeta(r),rpCh=[r.champ?champTag(r)+' champion':'',rm.level,rm.pours?rm.pours+(rm.pours===1?' pour':' pours'):'',rm.time!=null?mmss(rm.time):''].filter(Boolean);
   d.querySelector('#vd-in').innerHTML='<div class="vd-head rp-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+tools+'<span class="rp-plate" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span><span class="rp-chips">'+rpCh.map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>'+'<span class="pill'+(r.champ?' pill-champ':'')+'">'+(r.champ?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>':'<i style="background:var(--cherry)"></i>')+(B&&!r.champ?esc(famName(r.b))+' · ':'')+(r.custom?(shared?'Shared recipe':'Your recipe'):r.champ?esc(champTag(r)):'Recipe')+'</span><h2 id="vd-title">'+esc(rTitle(r))+'</h2>'+
      '<p class="hint vd-by">'+[shared?'From '+r.author:champNamed(r)?(r.by||'').replace(/^[^,]*,\s*/,'').replace(/^./,c=>c.toUpperCase()):r.by,B&&B.name].filter(Boolean).map(x=>'<span class="vd-by-p">'+esc(x)+'</span>').join('<span aria-hidden="true"> · </span>')+'</p></div>'+
-   '<div class="vd-body rp-body"><div class="rscale" role="group" aria-label="Scale this recipe"><span class="rs-k">Your brew</span>'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><b id="rs-d"></b><small id="rs-w"></small></span>'+ib('plus','data-rsd="1"','More coffee','sm')+
-     '<button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+lIc('ice')+'</button></div><div id="rs-body"></div>'+'</div>';
+   '<div class="vd-body rp-body"><div class="rscale" role="group" aria-label="Scale this recipe">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><span class="rs-k">Your brew</span><b id="rs-d"></b></span>'+ib('plus','data-rsd="1"','More coffee','sm')+
+     // Under it, in one inner pill: the water it takes, the ratio, and the iced switch.
+     '<span class="rs-wr"><small id="rs-w"></small><span class="rs-r" id="rs-r"></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+lIc('ice')+'</button></span></div><div id="rs-body"></div>'+'</div>';
   // Scale it: the coffee in 1 g steps (the water, pours and pour chart follow at the recipe's ratio; in a dripper the
   // grind and the pour times follow too, see doseOff),
   // and Iced brews the same coffee with 60 % of the water hot, straight onto the rest as ice.
@@ -2454,7 +2455,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   const rs=()=>{const w=Math.round(RS.d*r.water/r.dose),hot=RS.iced?Math.round(w*.6):w,ice=w-hot;let steps=scaleSteps(r,RS.d,hot);
     if(RS.iced)steps=['Put '+ice+' g of ice in the server, then brew onto it'].concat(steps);
     return Object.assign({},r,{dose:RS.d,water:hot,steps,ice,iced:RS.iced,total:w,off:(r.off||0)+doseOff(r,RS.d)})};
-  const paintRS=()=>{const x=rs();$('rs-d').innerHTML=x.dose+'<em> g coffee</em>';$('rs-w').textContent=x.iced?x.water+' g hot + '+x.ice+' g ice':x.water+' g water';
+  const paintRS=()=>{const x=rs();$('rs-d').innerHTML=x.dose+'<em> g coffee</em>';$('rs-r').textContent='1:'+Math.round((x.iced?x.total:x.water)/x.dose*10)/10;$('rs-w').textContent=x.iced?x.water+' g hot + '+x.ice+' g ice':x.water+' g water';
     $('rs-body').innerHTML=recipeBody(x,i,false,true);{const row=$('rs-body').querySelector('.ib-row');if(row){const bi=x.custom&&x.base?rByKey(x.base):-1;row.insertAdjacentHTML('beforeend',(bi>=0?ib('cmp','data-rorig="'+bi+'"','Compare with the original'):ib('cmp','data-rcmp="'+i+'"','Compare with another recipe'))+(x.custom?'':ib('edit','data-rmine="'+i+'"','Make it yours')))}}$('rs-ice').setAttribute('aria-pressed',RS.iced)};
   paintRS();
   d.querySelector('.rscale').onclick=e=>{const b=e.target.closest('[data-rsd]');if(b){RS.d=Math.max(6,Math.min(80,RS.d+(+b.dataset.rsd)));paintRS();return}if(e.target.closest('#rs-ice')){RS.iced=!RS.iced;paintRS()}};

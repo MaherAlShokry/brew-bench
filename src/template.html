@@ -5454,6 +5454,21 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .rp-body .rscale .rs-v small{display:inline-flex!important;align-items:center;height:28px;margin-top:8px!important;padding:0 12px;border-radius:999px;background:var(--surface);color:var(--ink)!important;font:700 .8rem/1 var(--body)!important}
 #vd .rp-body .rscale [data-rsd]{width:54px!important;height:54px!important}
 #vd .rp-body .rscale [data-rsd="-1"]{background:var(--surface)!important;color:var(--ink)!important}
+/* Your brew on one row: − and + either side, and between them, centred, its name, the coffee, and the water pill with
+   the iced snowflake beside it. */
+#vd .rp-body .rscale{grid-template-areas:"m v p"!important;grid-template-rows:auto!important;align-items:center!important;padding:16px 14px!important;column-gap:8px!important}
+#vd .rp-body .rscale .rs-v{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+#vd .rp-body .rscale .rs-k{font-size:.7rem}
+#vd .rp-body .rscale .rs-wr{display:flex;align-items:center;justify-content:center;gap:6px}
+#vd .rp-body .rscale .rs-v small{margin-top:0!important;height:34px}
+#vd .rp-body .rscale .rs-ice{width:34px!important;height:34px!important;min-height:0!important;flex:none}
+#vd .rp-body .rscale .rs-ice svg{width:17px;height:17px}
+/* Your brew, fuller: − coffee + on top, and an inner pill across the card with the water, the ratio and the iced switch. */
+#vd .rp-body .rscale{grid-template-areas:"m v p" "w w w"!important;row-gap:12px!important;padding:16px 14px 14px!important}
+#vd .rp-body .rscale .rs-wr{grid-area:w;display:flex!important;align-items:center;gap:6px;padding:5px 5px 5px 16px;border-radius:999px;background:var(--surface)}
+#vd .rp-body .rscale .rs-wr small{flex:1;min-width:0;display:block;font:700 .92rem/1.2 var(--body)!important;color:var(--ink)!important}
+#vd .rp-body .rscale .rs-r{flex:none;height:34px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface2);font:800 .84rem/1 var(--display);color:var(--ink)}
+#vd .rp-body .rscale .rs-ice{width:34px!important;height:34px!important;background:var(--surface2)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
