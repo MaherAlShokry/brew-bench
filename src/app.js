@@ -821,7 +821,7 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
       [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),dp.water+' g','Water'],
       [di('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),'1:'+rr1(S.ratio),'Ratio'],
       [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat'],
-      [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),shortName(G.name)],
+      [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind'],
       [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label]];
   $('d-recipe').innerHTML='<div class="dr-band"><span class="dr-art" aria-hidden="true">'+(DS_ART[B.type]||DS_ART['Cone dripper'])+'</span>'+
       '<div class="dr-top"><p class="dr-eye">Your recipe · '+esc(goalLabel(S.goal,S.amt))+'</p><button type="button" class="dr-orig" data-dfull>Original<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
