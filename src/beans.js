@@ -1153,7 +1153,7 @@ function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typ
 // out of its top, how fresh it is as a chip, its name, roastery and origin, and at its foot what's left and a round
 // button that brews it.
 function nowCard(b,i){const f=fresh(b),g=gramsLeft(b),rk=beanRank(b),isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);
-  const o=b.origin?originName(b.origin):'',fl=b.origin?flagOf(b.origin):'';
+  const o=b.origin?originName(b.origin):'',fl=isBlend(b)&&(b.blend||[]).length?b.blend.map(x=>flagOf(x.o)).join(''):b.origin?flagOf(b.origin):'';
   return '<article class="crow now bnc'+(isNew?' enter':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'" role="button" tabindex="0">'+
     '<span class="bnc-pl" aria-hidden="true">'+beanPic(b,'card')+'</span>'+
     '<span class="bnc-chip f-'+(f?f.k:'none')+'"><i aria-hidden="true"></i>'+(f?'Day '+f.d+' · '+esc(f.label):'No roast date')+'</span>'+
@@ -1162,7 +1162,7 @@ function nowCard(b,i){const f=fresh(b),g=gramsLeft(b),rk=beanRank(b),isNew=!BSEE
     '<button type="button" class="bnc-go" data-bnbrew="'+b.id+'" aria-label="Brew '+esc(beanTitle(b))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></span></article>'}
 // Any coffee in the gallery: a card, two to a row, its picture on a tile tinted in its region's colour with your rating
 // in the corner, then its name, roastery, and flag and origin.
-function coffeeCard(b,i){const isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);const o=b.origin?originName(b.origin):'',fl=b.origin?flagOf(b.origin):'',rk=beanRank(b);
+function coffeeCard(b,i){const isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);const o=b.origin?originName(b.origin):'',fl=isBlend(b)&&(b.blend||[]).length?b.blend.map(x=>flagOf(x.o)).join(''):b.origin?flagOf(b.origin):'',rk=beanRank(b);
   return '<button type="button" class="crow bcc'+(isNew?' enter':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'">'+
     '<span class="bcc-top">'+beanPic(b,'card')+(b.rating?'<span class="bcc-rate">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+(b.shelf?'<span class="bcc-open">Open</span>':'')+'</span>'+
     '<span class="cr-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc(b.roaster||'')+'</small>'+(o?'<span class="bcc-o">'+(fl?'<span class="bcc-fl">'+fl+'</span>':'')+esc(o)+'</span>':'')+'</span></button>'}
@@ -1346,26 +1346,32 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Every bag counts, bought-again ones included; "since" is the first of them.
   const nBags=k=>by[k].reduce((a,b)=>a+buys(b),0);
   const first=k=>by[k].map(beanFirst).sort()[0],got=Object.keys(by).sort((a,b)=>first(a).localeCompare(first(b)));
-  const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length;
-    return '<span class="pp-reg"><small>'+esc(r.name.replace(' and Caribbean','').replace(' and Pacific',''))+'</small><span class="pp-rb"><i style="width:'+Math.min(100,have/all.length*100).toFixed(0)+'%;background:'+r.color+'"></i></span><b>'+have+'<small>/'+all.length+'</small></b></span>'}).join('');
-  // Blends: a region of their own, counted in coffees (one universal stamp for all of them).
+  // Each region as a tile in its colour: its landscape drawn behind, its name, how many of its origins you have, and a
+  // ring filling to that share. Blends get a tile of their own, counted in coffees.
+  const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
+  const tile=(name,have,of,col,art,lab)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
+      (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
+      '<span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/>'+(have?'<circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span>'+
+      '<span class="pp-rt-tx"><b>'+have+(of?'<small>/'+of+'</small>':'')+'</b><em>'+esc(name)+'</em></span></span>';
+  const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
+    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length)}).join('');
   const nbl=(by.blend||[]).length;
-  const blendReg='<span class="pp-reg pp-blend"><small>Blends</small><span class="pp-rb"><i style="width:'+(nbl?100:0)+'%;background:#4F8A74"></i></span><b>'+nbl+'</b></span>';
+  const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl).replace('class="pp-rt"','class="pp-rt pp-blend"');
   // A few origins still to collect, different each day.
   const todo=Object.keys(ALLO()).filter(k=>!by[k]),seed=Math.floor(Date.now()/864e5),next=[];for(let i=0;i<Math.min(6,todo.length);i++)next.push(todo[(seed*7+i*11)%todo.length]);
   // The count is of the map's origins; countries off the map still get a stamp, counted on their own.
   const onMap=got.filter(k=>ALLO()[k]).length,T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
   // A leather cover (how far you are, by region) over cream pages holding the stamps.
   const pct=total?Math.round(onMap/total*100):0,off=got.filter(k=>k!=='blend').length-onMap;
-  p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k">'+PP_GLOBE+'Coffee passport</span>'+(got.length?'<button type="button" class="sh-mini ic pp-share" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
+  p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k">'+PP_GLOBE+'Coffee passport</span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     '<div class="pp-sum"><h3><b>'+'<i class="rl" data-roll="'+onMap+'">'+onMap+'</i>'+'</b><em>of '+total+' origins'+(off>0?' · +'+off+' more':'')+'</em></h3>'+
     '<span class="pp-ring" role="img" aria-label="'+pct+'% of origins collected"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" pathLength="100"/>'+(pct?'<circle class="on" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+pct+' 100"/>':'')+'</svg><b>'+'<i class="rl" data-roll="'+pct+'">'+pct+'</i>'+'<small>%</small></b></span></div>'+
-    '<div class="pp-regs">'+regs+blendReg+'</div></div><div class="pp-pages">'+
-    (got.length?'<div class="pp-ph"><span>Stamps</span><b>'+got.length+'</b></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%15)-7)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
+    '</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
+    (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%15)-7)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+EMPTY_IL.pass+'<b>No stamps yet</b><p>Your first stamp arrives with your first coffee, one for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
-      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p)}
+      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck()}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
    the same name and roastery. */

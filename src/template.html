@@ -6495,6 +6495,28 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .dyp-moms button .mic{width:clamp(19px,6vw,24px)!important;height:clamp(19px,6vw,24px)!important}
 #beans .dyp-moms button>b{font-size:clamp(.6rem,2.85vw,.74rem)!important;overflow:visible}
 #beans .dyp-moms button .mic{width:clamp(22px,7vw,27px)!important;height:clamp(22px,7vw,27px)!important;stroke-width:1.8!important}
+/* ---------- The Passport, redesigned ----------
+   The cover: flat dark (the season's colour with Seasons on, its scene in the corner), a glass share button; then the
+   regions as tiles in their colours with their landscapes, a ring each; then the stamp pages. */
+#beans .pp-cover{background:#2A1912!important;border-radius:30px 30px 0 0;isolation:isolate}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #beans .pp-cover{background:color-mix(in srgb,var(--cherry) 58%,#0B0F14)!important}
+#beans .pp-cover>:not(.sfx){position:relative;z-index:1}
+#beans .pp-cover.ssn-deck>.sfx{z-index:0}
+#beans .pp-cover.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.2!important;width:50%!important;height:70%!important;right:0!important;left:auto!important;bottom:0!important;top:auto!important;-webkit-mask-image:none!important;mask-image:none!important}
+#beans .pp-share2{width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,248,238,.14);color:#FFF8EE;cursor:pointer}
+#beans .pp-share2 svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#beans .pp-cover{padding-bottom:22px!important}
+#beans .pp-regs2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;background:var(--surface2)}
+#beans .pp-rt{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:72px;padding:10px 12px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--rc) 22%,var(--surface));color:var(--ink)}
+#beans .pp-rt-art{position:absolute;right:-4px;bottom:0;width:58%;height:80%;color:color-mix(in srgb,var(--rc) 70%,var(--ink));opacity:.2;--tile:color-mix(in srgb,var(--rc) 22%,var(--surface))}
+#beans .pp-rt-g{position:relative;z-index:1;flex:none;width:42px;height:42px}
+#beans .pp-rt-g svg{width:100%;height:100%}
+#beans .pp-rt-g .gt{fill:none;stroke:color-mix(in srgb,var(--rc) 25%,transparent);stroke-width:4}
+#beans .pp-rt-g .ga{fill:none;stroke:var(--rc);stroke-width:4;stroke-linecap:round}
+#beans .pp-rt-tx{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+#beans .pp-rt-tx b{font:800 1.3rem/1 var(--display)}
+#beans .pp-rt-tx b small{font:700 .8rem var(--body);color:var(--muted);margin-left:1px}
+#beans .pp-rt-tx em{font:600 .76rem/1.15 var(--body);font-style:normal;color:var(--muted);overflow-wrap:anywhere}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
