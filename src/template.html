@@ -5922,17 +5922,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* Rank and rating with character: a medal with ribbon tails pinned to the plate's left, a gold seal on its right. The
    chips under the plate give way to them. */
 #vd[data-bean] .bp-hero :is(.bd-eye,.bd-caprate){display:none!important}
-#vd[data-bean] .bp-medal,#vd[data-bean] .bp-seal{position:absolute;z-index:2;top:calc(56px + var(--cut-top,0px) + 112px);display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;text-align:center;box-shadow:0 10px 20px -10px rgba(0,0,0,.55)}
-#vd[data-bean] .bp-medal{left:calc(50% - 128px);background:var(--m);color:#FFF8EE;transform:rotate(-8deg);border:3px solid color-mix(in srgb,#fff 45%,var(--m));outline:2px dashed color-mix(in srgb,#fff 55%,transparent);outline-offset:-9px}
-#vd[data-bean] .bp-medal::before,#vd[data-bean] .bp-medal::after{content:"";position:absolute;top:58px;width:20px;height:30px;background:color-mix(in srgb,var(--m) 75%,#000);z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
-#vd[data-bean] .bp-medal::before{left:12px;transform:rotate(14deg)}
-#vd[data-bean] .bp-medal::after{right:12px;transform:rotate(-14deg)}
-#vd[data-bean] .bp-medal b{font:800 1.3rem/1 var(--display);letter-spacing:-.02em}
-#vd[data-bean] .bp-medal small{margin-top:1px;font:700 .62rem/1.1 var(--body);opacity:.9;max-width:56px}
-#vd[data-bean] .bp-seal{right:calc(50% - 128px);background:#E2B866;color:#2A1A0E;transform:rotate(8deg);border:3px solid #F3D58F;outline:2px dashed rgba(42,26,14,.35);outline-offset:-9px}
-#vd[data-bean] .bp-seal svg{width:13px;height:13px;margin-bottom:1px}
-#vd[data-bean] .bp-seal b{font:800 1.25rem/1 var(--display)}
-#vd[data-bean] .bp-seal small{margin-top:1px;font:700 .62rem/1.1 var(--body);opacity:.85}
 #vd[data-bean] .bp-hero .bd-cap{margin-top:18px!important}
 /* The bag card, complete: the bag and how full it is side by side, the level as a bar, brewed / left / bag in three
    cells, and Set what's left across the foot. */
@@ -5948,9 +5937,55 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .bg2-st small{font:700 .7rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.65}
 #vd .bg2-st b{font:800 1.05rem/1 var(--display)}
 #vd .bag2 .bg2-set{grid-area:set;justify-content:center;width:100%;height:46px;margin:0!important;font-size:.9rem}
-/* Room under the medal's ribbons. */
-#vd[data-bean] .bp-hero .bd-cap{margin-top:40px!important}
 #vd .bg2-st{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+/* The coffee's honours: one flat card under its name, its place in a laurel (medal colour) beside its rating over five
+   beans, split by a hairline. With Seasons on the card takes the season's colour and its scene runs along the foot. */
+#vd .bp-hon{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;margin:16px 0 0;padding:16px 12px;border-radius:26px;background:var(--surface2);color:var(--ink);isolation:isolate}
+#vd .bp-hon.two{grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr)}
+#vd .bp-hon>.hon{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:76px;min-width:0}
+#vd .bp-hon .hon-dv{align-self:stretch;margin:6px 0;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#vd .bp-hon .hon b{font:800 1.75rem/1 var(--display);letter-spacing:-.02em}
+#vd .bp-hon .hon small{margin-top:6px;font:700 .7rem/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#vd .bp-hon .hon-rk{color:var(--m)}
+#vd .bp-hon .hon-w{position:relative;display:grid;place-items:center;width:92px;height:72px;margin-top:-4px}
+#vd .bp-hon .hon-rk .hon-lr{position:absolute;inset:0;width:100%;height:100%;color:var(--m)}
+#vd .bp-hon .hon-rk b{position:relative;color:var(--ink);font-size:1.45rem;margin-top:-6px}
+#vd .bp-hon .hon-rk small{margin-top:0}
+#vd .bp-hon .hon-bn{position:relative;display:inline-block;margin-top:7px;line-height:0}
+#vd .bp-hon .hon-bn>span{display:inline-flex;gap:3px;white-space:nowrap}
+#vd .bp-hon .hon-bn>span+span{position:absolute;left:0;top:0;width:var(--p);overflow:hidden;color:var(--accent)}
+#vd .bp-hon .hon-bn>span:first-child{color:color-mix(in srgb,var(--ink) 16%,transparent)}
+#vd .bp-hon .hon-bn svg{flex:none;width:15px;height:15px}
+#vd .bp-hon .hon-rt small{margin-top:6px}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon{background:color-mix(in srgb,var(--cherry) 18%,var(--surface));padding-bottom:30px}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon .hon-dv{background:color-mix(in srgb,var(--cherry) 40%,transparent)}
+#vd .bp-hon.ssn-deck>.sfx{z-index:0;color:var(--cherry)}
+#vd .bp-hon.ssn-deck>.sfx .sfx-scene{opacity:.32!important;width:100%!important;height:34px!important;top:auto!important;bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+/* The bag's two tiles: ring and figures centred as one group, a lighter ring on a visible track, names that wrap. */
+#vd .bp-rings:is(.n1,.n2) .rps{justify-content:center;column-gap:12px!important;padding:14px 12px!important;min-height:84px}
+#vd .bp-rings:is(.n1,.n2) .rps-g,#vd .bp-rings:is(.n1,.n2) .rps-g>svg{width:50px!important;height:50px!important}
+#vd .bp-rings:is(.n1,.n2) .rps-g .gt{stroke:color-mix(in srgb,var(--accent) 22%,transparent)!important}
+#vd .bp-rings:is(.n1,.n2) .rps-g .gt,#vd .bp-rings:is(.n1,.n2) .rps-g .ga{stroke-width:3.4!important}
+#vd .bp-rings:is(.n1,.n2) .rps-g>i{width:34px!important;height:34px!important;background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important}
+#vd .bp-rings:is(.n1,.n2) .rps-g>i svg{width:18px!important;height:18px!important}
+#vd .bp-rings:is(.n1,.n2) .rps>b{font-size:1.5rem!important}
+#vd .bp-rings:is(.n1,.n2) .rps>small{white-space:normal!important;font-size:.76rem!important;line-height:1.15!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-rings .rps{background:color-mix(in srgb,var(--cherry) 12%,var(--surface2))!important}
+#vd .bp-rings .rps>b em{font:700 .8rem var(--body);font-style:normal;margin-left:3px;color:var(--muted);letter-spacing:0}
+#vd .bp-rings:is(.n1,.n2) .rps>small{font-size:.8rem!important}
+#vd .bp-hon.ssn-deck>.sfx .sfx-scene{height:42px!important}
+#vd .bp-rings .rps>b{white-space:nowrap;overflow-wrap:normal!important}
+#vd .bp-rings .rps>small{overflow-wrap:normal!important}
+/* Narrow phones: the bag's tiles stack ring, figure and name, centred, so nothing breaks mid-word; the pinned title
+   gives way to the picture where the tools leave it no room. */
+@media (max-width:350px){
+  #vd .bp-rings:is(.n1,.n2) .rps{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:14px 8px!important}
+  #vd .bp-rings:is(.n1,.n2) .rps-g{margin:0 0 8px!important}
+  #vd .bp-rings:is(.n1,.n2) .rps>:is(b,small,.rps-g){align-self:center!important}
+  #vd .bp-rings:is(.n1,.n2) .rps>small{margin-top:4px}
+  #vd[data-bean] .bd-mtitle{display:none!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

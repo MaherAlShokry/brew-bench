@@ -1568,6 +1568,18 @@ function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typ
       (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
     (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip cvb-'+x.st+'" title="'+mark[x.st][1]+'"><i class="dot" style="background:'+tnColor(x.w)+'"></i>'+esc(x.w)+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
     (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+flChips(extra)+'</div></div>':'')+'</div>'}
+// The coffee's honours under its name, in one card: its place in the year's top five inside a laurel in the medal's
+// colour, and its rating over a row of five beans with how many brews it comes from.
+const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180),cy+r*Math.sin(t*Math.PI/180)],f=n=>n.toFixed(1);let l='';
+  const leaf=(t,d,rx,ry)=>{const [x,y]=P(t,R),a=t+d,ax=x+rx*.95*Math.cos(a*Math.PI/180),ay=y+rx*.95*Math.sin(a*Math.PI/180);
+    l+='<ellipse cx="'+f(ax)+'" cy="'+f(ay)+'" rx="'+rx+'" ry="'+ry+'" transform="rotate('+f(a)+' '+f(ax)+' '+f(ay)+')"/>'};
+  for(let i=0;i<7;i++){const t=122+i*16;leaf(t,48,5.4,2.1);if(i<6)leaf(t+6,132,4.2,1.7)}leaf(230,90,5,2)
+  const [x0,y0]=P(108,R),[x1,y1]=P(230,R),side='<path d="M'+f(x0)+' '+f(y0)+'A'+R+' '+R+' 0 0 1 '+f(x1)+' '+f(y1)+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor">'+l+'</g>';
+  return '<svg class="hon-lr" viewBox="0 0 80 64" aria-hidden="true"><g>'+side+'</g><g transform="matrix(-1 0 0 1 80 0)">'+side+'</g></svg>'})();
+function bpHonours(b,rk,n){if(!rk&&!b.rating)return '';const ORD=['','1st','2nd','3rd','4th','5th'];
+  const rkC=rk?'<div class="hon hon-rk" style="--m:'+(rk<4?MEDAL[rk]:'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><span class="hon-w">'+LAUREL+'<b>'+ORD[rk]+'</b></span><small>Top 5 · '+esc(String(beanYear(b)))+'</small></div>':'';
+  const bn='<span>'+beanSVG.repeat(5)+'</span>',rtC=b.rating?'<div class="hon hon-rt" role="img" aria-label="Rated '+b.rating+' of 5'+(n?' from '+n+' brews':'')+'"><b>'+String(b.rating).replace('.5','½')+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span><small>'+(n?n+' brew'+(n===1?'':'s'):esc(rateWord(b.rating)))+'</small></div>':'';
+  return '<div class="bp-hon'+(rkC&&rtC?' two':'')+'">'+rkC+(rkC&&rtC?'<i class="hon-dv" aria-hidden="true"></i>':'')+rtC+'</div>'}
 function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
@@ -1591,16 +1603,15 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
-      (rk?(()=>{const m=/^(\S+)\s+(?:in\s+)?(.*)$/.exec(placeShort(rk,beanYear(b)))||[0,placeShort(rk,beanYear(b)),''];return '<span class="bp-medal" style="--m:'+(MEDAL[rk]||'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><b>'+esc(m[1])+'</b><small>'+esc(m[2])+'</small></span>'})():'')+
-      (b.rating?'<span class="bp-seal" role="img" aria-label="Rated '+b.rating+' of 5'+(nBrews?' from '+nBrews+' brews':'')+'">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
+      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
       (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
-      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
+      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div>'+bpHonours(b,rk,nBrews)+'</div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
     // grams left and cups left (their rings how much of the bag is left).
     (b.shelf?(()=>{const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',fr=x=>Math.max(0,Math.min(1,x)),full=b.bag>0?Math.floor(b.bag/beanDose(b)):null,
-      t=[f?['M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',String(f.d),'Days off roast',fr(f.d/(f.w[2]||35)),'','']:null,g!=null?['M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',String(g),'Grams left',b.bag>0?fr(g/b.bag):1,b.bag>0?'of '+b.bag+' g':'','']:null,
+      t=[f?['M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z',String(f.d)+'\u2009'+(f.d===1?'day':'days'),'Off roast',fr(f.d/(f.w[2]||35)),'','']:null,g!=null?['M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',String(g)+'\u2009g','Left',b.bag>0?fr(g/b.bag):1,b.bag>0?'of '+b.bag+' g':'','']:null,
 ].filter(Boolean);
-      return t.length?'<div class="rps-grid bp-rings n'+t.length+'" role="group" aria-label="The bag">'+t.map(([d,v,k,q,sub,c])=>'<div class="rps '+(c||'')+'"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.round(q*100)+' 100" transform="rotate(-90 20 20)"/></svg>'+ic(d)+'</span><b>'+esc(v)+'</b><small>'+esc(k)+'</small>'+(sub?'<em class="rps-sub">'+esc(sub)+'</em>':'')+'</div>').join('')+'</div>':''})():'')+
+      return t.length?'<div class="rps-grid bp-rings n'+t.length+'" role="group" aria-label="The bag">'+t.map(([d,v,k,q,sub,c])=>'<div class="rps '+(c||'')+'"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.round(q*100)+' 100" transform="rotate(-90 20 20)"/></svg>'+ic(d)+'</span><b>'+esc(v).replace(/\u2009(\S+)$/,'<em>$1</em>')+'</b><small>'+esc(k)+'</small>'+(sub?'<em class="rps-sub">'+esc(sub)+'</em>':'')+'</div>').join('')+'</div>':''})():'')+
     // How fresh it is: a dial with the stages round it and the day in the middle, the stage and what to do beside it.
     // How fresh it is: its stage as a coloured pill (and the freezer as a round button), its window drawn as a line
     // from roast to tired with today marked on it, what to do in a tip row, and when it was roasted.
