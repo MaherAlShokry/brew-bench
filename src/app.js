@@ -541,7 +541,9 @@ function cupNotes(st,r){if(!tnReady())return[];const P=PROCESSES[st.process]||{}
   return[...sc.values()].map(x=>({w:x.w,v:x.v*(mul[CUP_LEAN[x.c]]||1)*(light&&x.c==='Roasted'?0.5:1)})).sort((a,b)=>b.v-a.v).map(x=>x.w).slice(0,5)}
 // The cup's notes need the tasting-note helpers, so beans.js paints them again once it has loaded.
 function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!cn.length;
-  $('o-chips').innerHTML=cn.map(c=>'<span class="chip"><i class="dot" style="background:'+tnColor(c)+'"></i>'+esc(c)+'</span>').join('');LASTR=r}
+  // The likely notes as swatches, strongest first: each a tile tinted in its own colour with a round swatch of it (a
+  // small highlight, like a drop) and its name; the first one, the most likely, across the whole row.
+  $('o-chips').innerHTML=cn.map((c,i)=>'<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'"><i class="dot" aria-hidden="true"></i><span><b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(i===0?'<small>Most likely</small>':'')+'</span></span>').join('');LASTR=r}
 let LASTR=null;
 function verdict(D){
   if(D<-1.2)return['Under-extracted','Sour, thin and hollow. The flavours feel unfinished.'];

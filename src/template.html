@@ -4999,6 +4999,21 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .drd-go{white-space:nowrap;min-width:0;font-size:1rem!important}
 #dial .dr-orig{font:700 .72rem/1 var(--sans,inherit)!important;padding:6px 6px 6px 11px!important}
 #dial .dr-tags span{font:700 .74rem/1 var(--sans,inherit)!important}
+/* Likely in the cup: flavour swatches. Two to a row, the most likely across the whole row; each tinted in its own
+   colour with a round swatch of it, lit like a drop. */
+#dial #o-chips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+#dial #o-chips .chip.cnote{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;padding:8px 12px 8px 8px!important;border-radius:18px!important;
+  background:color-mix(in srgb,var(--nc) 16%,var(--tile))!important;color:var(--ink)!important;font:inherit!important;white-space:normal}
+#dial #o-chips .chip.cnote .dot{flex:none;width:36px!important;height:36px!important;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,#fff 55%,var(--nc)) 0 18%,var(--nc) 46%,color-mix(in srgb,#000 22%,var(--nc)) 100%)!important;
+  box-shadow:0 4px 10px -4px color-mix(in srgb,var(--nc) 70%,transparent)}
+#dial #o-chips .chip.cnote>span{display:flex;flex-direction:column;min-width:0}
+#dial #o-chips .chip.cnote b{font:700 .92rem/1.2 var(--display);overflow-wrap:anywhere}
+#dial #o-chips .chip.cnote small{font-size:.7rem;color:color-mix(in srgb,var(--ink) 62%,transparent);margin-top:1px}
+#dial #o-chips .chip.cnote.lead{grid-column:1/-1;min-height:62px;background:color-mix(in srgb,var(--nc) 24%,var(--tile))!important}
+#dial #o-chips .chip.cnote.lead .dot{width:44px!important;height:44px!important}
+#dial #o-chips .chip.cnote.lead b{font-size:1.08rem}
+#dial #o-chips .chip.cnote:not(.lead):nth-child(even):last-child{grid-column:1/-1}
+#dial #o-chips .chip.cnote small{margin-left:0!important;padding:0!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

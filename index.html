@@ -4805,12 +4805,26 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .drd-go{white-space:nowrap;min-width:0;font-size:1rem!important}
 #dial .dr-orig{font:700 .72rem/1 var(--sans,inherit)!important;padding:6px 6px 6px 11px!important}
 #dial .dr-tags span{font:700 .74rem/1 var(--sans,inherit)!important}
+
+#dial #o-chips{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+#dial #o-chips .chip.cnote{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;padding:8px 12px 8px 8px!important;border-radius:18px!important;
+  background:color-mix(in srgb,var(--nc) 16%,var(--tile))!important;color:var(--ink)!important;font:inherit!important;white-space:normal}
+#dial #o-chips .chip.cnote .dot{flex:none;width:36px!important;height:36px!important;border-radius:50%;background:radial-gradient(circle at 34% 30%,color-mix(in srgb,#fff 55%,var(--nc)) 0 18%,var(--nc) 46%,color-mix(in srgb,#000 22%,var(--nc)) 100%)!important;
+  box-shadow:0 4px 10px -4px color-mix(in srgb,var(--nc) 70%,transparent)}
+#dial #o-chips .chip.cnote>span{display:flex;flex-direction:column;min-width:0}
+#dial #o-chips .chip.cnote b{font:700 .92rem/1.2 var(--display);overflow-wrap:anywhere}
+#dial #o-chips .chip.cnote small{font-size:.7rem;color:color-mix(in srgb,var(--ink) 62%,transparent);margin-top:1px}
+#dial #o-chips .chip.cnote.lead{grid-column:1/-1;min-height:62px;background:color-mix(in srgb,var(--nc) 24%,var(--tile))!important}
+#dial #o-chips .chip.cnote.lead .dot{width:44px!important;height:44px!important}
+#dial #o-chips .chip.cnote.lead b{font-size:1.08rem}
+#dial #o-chips .chip.cnote:not(.lead):nth-child(even):last-child{grid-column:1/-1}
+#dial #o-chips .chip.cnote small{margin-left:0!important;padding:0!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ba80bbbe6e1a"</script>
+<script>const BUILD_ID="236f242e9f62"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8405,7 +8419,9 @@ function cupNotes(st,r){if(!tnReady())return[];const P=PROCESSES[st.process]||{}
   return[...sc.values()].map(x=>({w:x.w,v:x.v*(mul[CUP_LEAN[x.c]]||1)*(light&&x.c==='Roasted'?0.5:1)})).sort((a,b)=>b.v-a.v).map(x=>x.w).slice(0,5)}
 // The cup's notes need the tasting-note helpers, so beans.js paints them again once it has loaded.
 function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!cn.length;
-  $('o-chips').innerHTML=cn.map(c=>'<span class="chip"><i class="dot" style="background:'+tnColor(c)+'"></i>'+esc(c)+'</span>').join('');LASTR=r}
+  // The likely notes as swatches, strongest first: each a tile tinted in its own colour with a round swatch of it (a
+  // small highlight, like a drop) and its name; the first one, the most likely, across the whole row.
+  $('o-chips').innerHTML=cn.map((c,i)=>'<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'"><i class="dot" aria-hidden="true"></i><span><b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(i===0?'<small>Most likely</small>':'')+'</span></span>').join('');LASTR=r}
 let LASTR=null;
 function verdict(D){
   if(D<-1.2)return['Under-extracted','Sour, thin and hollow. The flavours feel unfinished.'];
