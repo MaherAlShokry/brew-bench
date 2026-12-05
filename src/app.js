@@ -810,24 +810,33 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
   $('d-tuned').innerHTML=tuned?'Grind, water, ratio, '+BREWERS[S.brewer].bloom.label.toLowerCase()+' and agitation are tuned for this coffee and target.':'You’ve adjusted the settings yourself. <button type="button" class="linkbtn" data-retune>Re-tune</button>';
   const notes=[...dp.changes,...p.tw,...p.why];
   $('d-recipe').hidden=false;
-  // The recipe: what it is (and the cup you're after) over its name, then its numbers as tiles, each with its mark.
-  const G=GRINDERS[S.grinder],di=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',
-    st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M9 3c-1 1 1 2 0 3 M12.5 3c-1 1 1 2 0 3'),gfmt(S.dose)+' g → '+dp.water+' g','Coffee to water','wide'],
+  // The recipe: a band with its brewer drawn large, what it is and the cup you're after, its name, who wrote it and
+  // its shape (brewer, pours, time); then its six numbers as even tiles, two full rows of three.
+  const G=GRINDERS[S.grinder],B=BREWERS[S.brewer],di=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',
+    tsec=dp.steps.map(x=>{const m=/^(\d+):(\d\d)/.exec(String(x));return m?+m[1]*60+ +m[2]:null}).filter(x=>x!=null),tend=tsec.length?Math.max(...tsec):0,
+    npour=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,
+    st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'),gfmt(S.dose)+' g','Coffee'],
+      [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),dp.water+' g','Water'],
       [di('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),'1:'+rr1(S.ratio),'Ratio'],
-      [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?' → '+r.temp2+'°':''),'Water'],
-      [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),'Grind · '+G.name],
-      [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),S.bloom+'s',BREWERS[S.brewer].bloom.label]];
-  $('d-recipe').innerHTML='<p class="dr-eye">Your recipe · '+esc(goalLabel(S.goal,S.amt))+'</p><h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
-    '<div class="dr-stats">'+st.map(([ic,v,k,w])=>'<div class="drs'+(w?' wide':'')+'">'+ic+'<span><b>'+esc(v)+'</b><small>'+esc(k)+'</small></span></div>').join('')+'</div>'+
+      [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat'],
+      [di('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(S.grinder,S.setting)),shortName(G.name)],
+      [di('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),S.bloom+'s',B.bloom.label]];
+  $('d-recipe').innerHTML='<div class="dr-band"><span class="dr-art" aria-hidden="true">'+(DS_ART[B.type]||DS_ART['Cone dripper'])+'</span>'+
+      '<div class="dr-top"><p class="dr-eye">Your recipe · '+esc(goalLabel(S.goal,S.amt))+'</p><button type="button" class="dr-orig" data-dfull>Original<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
+      '<h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
+      '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+(r.champ?'<span class="ch">Champion</span>':'')+'</div></div>'+
+    '<div class="dr-stats">'+st.map(([ic,v,k])=>'<div class="drs">'+ic+'<b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div>'+
     '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+pourGraph(dp.steps,dp.water)+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
     '<div class="dr-why"><h3 style="margin-top:0">Tuned for this coffee</h3><ul class="why">'+(notes.length?notes.map(w=>'<li>'+w+'</li>').join(''):'<li>The recipe as written suits this coffee.</li>')+'</ul></div></div>'+
     dockHTML(dp)}
 // The foot of the recipe: how long it takes, how many pours, the cup you're after, then the timer.
 function dockHTML(dp){const ts=dp.steps.map(x=>{const m=/^(\d+):(\d\d)/.exec(String(x));return m?+m[1]*60+ +m[2]:null}).filter(x=>x!=null),end=ts.length?Math.max(...ts):0,
     pours=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,cells=[end?[mmssS(end),'Total time']:null,pours?[String(pours),pours===1?'Pour':'Pours']:null,[GOALN[S.goal]||'Balanced','The cup']].filter(Boolean);
-  return '<div class="dr-dock"><div class="drd-h"><span>Ready to brew</span><button type="button" class="drd-orig" data-dfull>Original recipe<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'+
-    '<div class="drd-n">'+cells.map(([v,k])=>'<span><b>'+esc(v)+'</b><small>'+k+'</small></span>').join('')+'</div>'+
-    '<button type="button" class="drd-go" data-dtimer><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span>Start the timer</span></button></div>'}
+  // One line saying what you're brewing, then how many cups beside Start (cups scale the recipe's coffee and water).
+  const r=dialRec(),n=r?Math.max(1,Math.round(S.dose/r.dose)):1,sb=S.bean;
+  return '<div class="dr-dock"><p class="drd-line">'+(sb?'With <b>'+esc(sb.name)+'</b> · ':'')+cells.filter(c=>c[1]!=='The cup').map(([v,k])=>k==='Total time'?esc(v):esc(v)+' '+k.toLowerCase()).join(' · ')+'</p>'+
+    '<div class="drd-row"><div class="drd-cups" role="group" aria-label="Cups"><button type="button" data-dcups="-1" aria-label="One cup fewer"'+(n<=1?' disabled':'')+'>−</button><b>'+n+'×</b><button type="button" data-dcups="1" aria-label="One cup more"'+(r&&r.dose*(n+1)>120?' disabled':'')+'>+</button></div>'+
+    '<button type="button" class="drd-go" data-dtimer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg>Start brewing</button></div></div>'}
 function mmssS(x){return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function dialTimer(){const dp=dialPlan();if(!dp)return;openTimer(S.rec,{brewer:S.brewer,grinder:S.grinder,set:{[S.grinder]:S.setting},r:{dose:S.dose},water:dp.water,temp:S.temp,steps:dp.steps,bean:S.bean&&S.bean.id||null})}
 // The Beans row under Your coffee: the coffee you picked, or a way to pick one from the gallery.
@@ -1111,7 +1120,8 @@ function initDial(){
   $('d-dminus').onclick=()=>setDose(S.dose-(S.dose<=10?0.5:1));$('d-dplus').onclick=()=>setDose(S.dose+(S.dose<10?0.5:1));
   $('i-dose').onchange=e=>{const v=parseFloat(e.target.value);if(v>0)setDose(v);else e.target.value=S.dose};
   $('d-recbox').onclick=e=>{if(e.target.closest('[data-retune]'))tune('Re-tuned for this coffee and target');const g=e.target.closest('[data-fitgo]');if(g){S.goal=g.dataset.fitgo;tune()}};
-  $('d-recipe').onclick=e=>{if(e.target.closest('[data-dtimer]'))dialTimer();else if(e.target.closest('[data-dfull]'))openRecipe(S.rec);else if(e.target.closest('[data-dshare]'))openShare(dialDoc())};
+  $('d-recipe').onclick=e=>{const cu=e.target.closest('[data-dcups]');if(cu){const r=dialRec();if(!r)return;const n=Math.max(1,Math.round(S.dose/r.dose))+(+cu.dataset.dcups);if(n<1||r.dose*n>120)return;S.dose=r.dose*n;S.wfix=null;retuneIfAuto();tapBuzz();return}
+    if(e.target.closest('[data-dtimer]'))dialTimer();else if(e.target.closest('[data-dfull]'))openRecipe(S.rec);else if(e.target.closest('[data-dshare]'))openShare(dialDoc())};
   $('mr-play').onclick=dialTimer;
   $('i-age').oninput=e=>{S.age=+e.target.value;$('v-age').textContent=S.age+' days';clearTimeout($('i-age')._t);$('i-age')._t=setTimeout(()=>retuneIfAuto(),250)};
   $('i-process').onchange=e=>{S.process=e.target.value;retuneIfAuto()};
