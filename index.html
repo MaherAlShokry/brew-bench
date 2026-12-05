@@ -6077,12 +6077,24 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .rv-lr{width:104px!important;height:82px!important;margin-right:26px}
 #beans .rv-lr b{font-size:1.75rem!important;margin-top:-8px!important}
 @media (max-width:350px){#beans .rv-lr{margin-right:8px;width:96px!important;height:76px!important}#beans .rv-lr b{font-size:1.6rem!important}}
+
+#beans .rv-fav{padding-top:92px!important}
+#beans .rv-mid{margin-top:4px!important}
+#beans .rv-fav .rv-nm .bnc-n{font-size:1.85rem!important;line-height:1.05!important;letter-spacing:-.02em}
+#beans .rv-fav .rv-nm .rv-home{margin-top:10px!important;font-size:.98rem!important}
+#beans .rv-fav .rv-home .flg,#beans .rv-fav .rv-home img{width:24px!important;height:17px!important}
+#beans .rv-fav .rv-nm .bnc-m:not(.rv-home){font-size:.92rem!important;margin-top:5px!important}
+#beans .rv-fav .bnc-f{padding-top:18px!important}
+#beans .rv-fav .rvc-pic{width:42px!important;height:42px!important}
+#beans .rv-fav .rvc-pic+.rvc-pic{margin-left:-11px!important}
+#beans .rv-fav .rv-best small{font-size:.7rem!important}
+#beans .rv-fav .rv-best b{font-size:1.05rem!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b01f42453378"</script>
+<script>const BUILD_ID="64aa167411ec"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15990,10 +16002,9 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   // with the best of them named, and the arrow.
   const favCard=r=>{const h=roHome(r.name),hO=h&&typeof oInfo==='function'&&oInfo(ccName(h).toLowerCase())?ccName(h).toLowerCase():'',
       top=[...r.list].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)))[0];
-    return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+    return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" aria-label="'+(picked?'Your favourite roastery':'Your top rated roastery')+': '+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
       '<span class="rv-bg" aria-hidden="true">'+(hO?bpScene(hO,'rv-scene'):'')+'</span>'+
       '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
-      '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
       '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
         (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
       '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+

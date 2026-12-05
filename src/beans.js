@@ -1030,10 +1030,9 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   // with the best of them named, and the arrow.
   const favCard=r=>{const h=roHome(r.name),hO=h&&typeof oInfo==='function'&&oInfo(ccName(h).toLowerCase())?ccName(h).toLowerCase():'',
       top=[...r.list].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)))[0];
-    return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+    return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" aria-label="'+(picked?'Your favourite roastery':'Your top rated roastery')+': '+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
       '<span class="rv-bg" aria-hidden="true">'+(hO?bpScene(hO,'rv-scene'):'')+'</span>'+
       '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
-      '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
       '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
         (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
       '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
