@@ -17,6 +17,7 @@ let s=await p.evaluate(()=>{const t=[...document.querySelectorAll('#vd-in .bf')]
   return{main:v&&v.firstChild.textContent,sub:sub&&sub.textContent,broken}});
 ok('Advent tile: "Door 1", the calendar name under it, no word broken',s.main==='Door 1'&&s.sub==='INSPIRATION COFFEE'&&!s.broken,s);
 // The moments: named chips in one sideways row, as the coffee row is: each one scrolls into view whole, its name in full.
+await p.click('[data-bdp="diary"]');await p.waitForTimeout(300);
 s=await p.evaluate(()=>{const w=$('bd-write'),row=w.querySelector('.dw-moms');return [...row.querySelectorAll('[data-mom]')].map(x=>{x.scrollIntoView({inline:'nearest',block:'nearest'});const r=x.getBoundingClientRect(),q=row.getBoundingClientRect();
   return{k:x.dataset.mom,in:r.left>=q.left-1&&r.right<=q.right+1,cut:x.scrollWidth>x.clientWidth+1,label:x.textContent.trim(),top:Math.round(r.top-q.top)}})});
 ok('all six moments, each named in full, reachable in one sideways row, none cut',s.length===6&&s.every(x=>x.in&&!x.cut&&x.label.length>3)&&new Set(s.map(x=>x.top)).size===1&&s[0].label==='Opened the bag',s);

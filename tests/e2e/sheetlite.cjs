@@ -12,7 +12,8 @@ const a=await p.evaluate(()=>{const d=$('vd');openBean(BEANS[0].id);const kids=[
   return{lite:d.classList.contains('vd-lite'),first:getComputedStyle(kids[0]).contentVisibility,later:kids.slice(2).every(k=>getComputedStyle(k).contentVisibility==='auto'),n:kids.length}});
 ok('a coffee slides in with only its first sections drawn',a.lite&&a.first==='visible'&&a.later&&a.n>3,a);
 await p.waitForTimeout(1000);
-const c=await p.evaluate(()=>{const d=$('vd');const kids=[...d.querySelectorAll('.vd-body>*')];const f=d.querySelector('.bfacts');
+// The facts are under About: opening it fits them.
+const c=await p.evaluate(()=>{bdPane('about');const d=$('vd');const kids=[...d.querySelectorAll('.vd-body>*')];const f=d.querySelector('.bfacts');
   const fitted=f?f.style.getPropertyValue('--bfs')!=='':true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
 ok('once it is in, every section is drawn and the fact tiles are fitted',!c.lite&&c.all&&c.fitted,c);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);

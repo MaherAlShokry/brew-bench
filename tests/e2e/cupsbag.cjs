@@ -9,12 +9,12 @@ await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');if(!localSt
    {id:'cvb2xxxx',name:'Other',roaster:'R',flavours:'Cherry',tried:'2026-12-01',bag:250,shelf:true,diary:[],ts:Date.now()}]));
  localStorage.setItem('bb-log',JSON.stringify([{id:'c1',ts:Date.now(),date:'',coffee:'Kochere',stars:4,beanId:'cvb1xxxx',fl:[['floral.floral.jasmine',3],['fruity.citrus-fruit.lemon',2],['nutty-cocoa.cocoa.dark-chocolate',2]]},
    {id:'c2',ts:Date.now()-1e3,date:'',coffee:'Kochere',stars:3,snap:{b:'v60',bean:{id:'cvb1xxxx',name:'Kochere'}},fl:[['floral.floral.jasmine',2],['sweet.brown-sugar.honey',2]]}]))}});
-await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>{showTab('beans');openBean('cvb1xxxx')});await p.waitForTimeout(900);
+await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>{showTab('beans');openBean('cvb1xxxx');bdPane('about')});await p.waitForTimeout(900);
 const r=await p.evaluate(()=>{const e=document.querySelector('#vd-in .cvb');return e&&{t:e.innerText.replace(/\s+/g,' '),wheel:!!e.querySelector('.cvb-w>*'),
   st:[...e.querySelectorAll('.cvb-l')[0].querySelectorAll('.chip')].map(c=>c.className.replace(/.*cvb-/,''))}});
 ok('the card counts brews from both kinds of link and draws a wheel',r&&/From 2 brews/.test(r.t)&&r.wheel,r);
 ok('bag notes: jasmine and honey found, orange close (lemon), peach not yet',r&&r.st.join()==='hit,near,miss,hit',r);
 ok('what else you taste: dark chocolate',r&&/Also in your cup Dark chocolate/i.test(r.t),r);
-await p.evaluate(()=>{openDialogs(1).forEach(d=>d.close());openBean('cvb2xxxx')});await p.waitForTimeout(800);
+await p.evaluate(()=>{openDialogs(1).forEach(d=>d.close());openBean('cvb2xxxx');bdPane('about')});await p.waitForTimeout(800);
 ok('a coffee with no tasted brews keeps its plain tasting notes',await p.evaluate(()=>!document.querySelector('#vd-in .cvb')&&/Tasting notes/i.test($('vd-in').innerText)));
 ok('no errors',!errs.length,errs);await b.close()})();
