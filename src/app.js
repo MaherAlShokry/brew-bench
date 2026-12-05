@@ -3435,7 +3435,15 @@ function renderLog(){renderShare();renderLastBrew();
   const cnt={};LOG.forEach(l=>{if(l.brewer)cnt[l.brewer]=(cnt[l.brewer]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const best=rated.slice().sort((a,b)=>b.stars-a.stars||b.ts-a.ts)[0];
   const stat=(k,v,small)=>{const t=tileKey(k,v);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,v+(small?'<em class="bf-sub">'+small+'</em>':''),t&&t[1]]};
-  $('l-stats').innerHTML=LOG.length?factCard([stat('Brews logged',LOG.length),stat('Average rating',avg,rated.length?'Out of 5':'No ratings yet'),...(fav?[stat('Favourite brewer',esc(BREWERS[fav[0]]?BREWERS[fav[0]].name:fav[0]))]:[]),...(best?[stat('Top coffee',esc(best.coffee||'Untitled'))]:[])]):'';
+  // Your numbers: a ring for the average cup (out of five), the counts beside it, and the coffee you rated highest in
+  // a bold strip under them (its picture, tapping it opens it).
+  const coffees=new Set(LOG.map(l=>(l.snap&&l.snap.bean&&l.snap.bean.id)||String(l.coffee||'').trim().toLowerCase()).filter(Boolean)).size;
+  const ctry=new Set(LOG.map(l=>typeof lOrigin==='function'?lOrigin(l):'').filter(Boolean)).size,streak=(()=>{try{return brewStreak()}catch(e){return 0}})();
+  const bb=(()=>{try{return best&&best.snap&&best.snap.bean?beanById(best.snap.bean.id):null}catch(e){return null}})(),av=rated.length?+avg:0,R=40,C=2*Math.PI*R;
+  $('l-stats').innerHTML=LOG.length?'<div class="lg-sum"><div class="lg-ring" role="img" aria-label="Average rating '+avg+' out of 5"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="lg-rt"/><circle cx="50" cy="50" r="'+R+'" class="lg-ra" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*av/5).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+avg+'</b><small>'+(rated.length?'average':'no ratings')+'</small></div>'+
+    '<div class="lg-nums">'+[[LOG.length,'brews'],[coffees,'coffees'],[ctry,'countries'],[streak?streak+' d':'–','best streak']].map(([v,k])=>'<span><b>'+v+'</b><small>'+k+'</small></span>').join('')+'</div></div>'+
+    (best?'<button type="button" class="lg-top pop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':''):'';
+  {const t=$('l-stats').querySelector('.lg-top[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
   $('l-csv').hidden=!LOG.length;
 }
 // Flavour notes: a little profile wheel on each brew, and the notes as chips.

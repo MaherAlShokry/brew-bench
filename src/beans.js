@@ -212,13 +212,10 @@ const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};
-// A coffee's freshness as a dial: the stages (resting, at its peak, still lovely, fading) round a ring open at the
-// foot, the stage it's in bright and the rest faint, a marker on today, the day in the middle.
-const freshRing=f=>{const [a,b,c]=f.w,S=c+15,sw=75,r=40,t=Math.min(1,f.d/S),z=f.d<a?0:f.d<=b?1:f.d<=c?2:3;
-  const arc=(i,p0,p1,col)=>'<circle r="'+r+'" pathLength="100" stroke="'+col+'"'+(i===z?'':' opacity=".28"')+' stroke-dasharray="'+Math.max(0,(p1-p0)*sw-1.4).toFixed(2)+' 100" stroke-dashoffset="'+(-p0*sw).toFixed(2)+'"/>';
-  const ang=(135+t*270)*Math.PI/180,mx=(r*Math.cos(ang)).toFixed(1),my=(r*Math.sin(ang)).toFixed(1);
-  return '<span class="bd-fring" role="img" aria-label="Day '+f.d+' off roast: '+esc(f.label)+'"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g transform="rotate(135)" fill="none" stroke-width="7" stroke-linecap="round">'+
-    arc(0,0,a/S,'#B8AFA6')+arc(1,a/S,(b+1)/S,'#6FA273')+arc(2,(b+1)/S,c/S,'#D9A35A')+arc(3,c/S,1,'#C2573F')+'</g><circle class="fr-m" cx="'+mx+'" cy="'+my+'" r="6.5"/></svg><b>'+f.d+'</b><small>days off roast</small></span>'};
+// A coffee's freshness as a dial: fine ticks all round, a caramel arc from roast day to today (a full ring is the end of
+// its lovely weeks), the day in the middle.
+const freshRing=f=>{const [,,c]=f.w,S=c+15,t=Math.min(1,f.d/S),R=42,C=2*Math.PI*R;
+  return '<span class="bd-fring f-'+f.k+'" role="img" aria-label="Day '+f.d+' off roast: '+esc(f.label)+'"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="fr-t"/><circle cx="50" cy="50" r="'+R+'" class="fr-a" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*t).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+f.d+'</b><small>days off roast</small></span>'};
 const freshPill=f=>'<span class="fpill f-'+f.k+'">'+f.label+' · day '+f.d+'</span>';
 const bagLine=b=>{const g=gramsLeft(b);if(g==null)return '';const pct=b.bag?clamp(g/b.bag*100,0,100):null;
   return '<span class="bagl">'+(pct!=null?'<span class="bagm"><i style="width:'+pct.toFixed(0)+'%"></i></span>':'')+'<small>'+(g?g+' g left'+(b.bag?' of '+b.bag+' g':''):'Bag empty')+'</small></span>'};
@@ -1569,15 +1566,12 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<p>'+f.tip+'</p><span class="bd-froast">'+(b.roastDate?'Roasted '+fmtD(b.roastDate):'')+(b.frz?' · '+frozenDays(b)+' days frozen':'')+'</span></div><small class="bd-fw">'+freshWinLine(f)+'</small></div>'
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
-      // The bag, in the bold panel: what's left and about how many cups, a cup taken off by hand, finishing it.
-      '<div class="bd-bagp pop">'+(g!=null?'<div class="bd-bagt"><span><small>In the bag</small><b>'+gfmt(g)+' g<span> '+(b.bag?'of '+b.bag+' g':'')+(cl!=null&&g?(b.bag?' · ':'')+'about '+cl+' cup'+(cl===1?'':'s'):'')+'</span></b></span>'+ib('edit','id="bd-left"','Set what’s left','sm')+'</div>'+
-        (b.bag?'<span class="bagm" aria-hidden="true"><i style="width:'+clamp(g/b.bag*100,0,100).toFixed(0)+'%"></i></span>':'')+
-        '<div class="bd-cupr"><span class="bd-cupl">Brewed a cup with</span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>'
-        :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+
-        pbtn('flag','id="bd-done"','Finish this bag','quiet bd-done')+'</div>'
+      // The bag, in the bold panel: what's left and about how many cups.
+      '<div class="bd-bagp pop">'+(g!=null?'<div class="bd-bagt"><span><small>In the bag</small><b>'+gfmt(g)+' g<span> '+(b.bag?'of '+b.bag+' g':'')+(cl!=null&&g?(b.bag?' · ':'')+'about '+cl+' cup'+(cl===1?'':'s'):'')+'</span></b></span>'+ib('edit','id="bd-left"','Set what’s left','sm')+'</div>'
+        :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
-    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles'}):'')+
+    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):svgI(m?m[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles'}):'')+
     // Your best brew of it, in the bold panel: the grind, heat and ratio to go back to.
     (bb&&GRINDERS[bb.g]?(()=>{const gl=gLabel(bb.g,bb.set),gn=GRINDERS[bb.g].name,num=gl.replace(gn,'').trim()||gl;
       return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+
@@ -1586,18 +1580,23 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="chips">'+tnSplit(b.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':''))+
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
     // The rest, quietly at the foot: times bought (and buying it again), a recipe from it, the widget, removing it.
+    // The rest, as one list: each row an icon on its own tile, what it is, and its control on the right.
     '<h3 class="bd-sh">More</h3><div class="bd-more">'+
-    '<div class="bd-buys"><div class="bd-bh"><span class="bd-bi" aria-hidden="true">🛍️</span><span class="bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b>'+(b.prior?'<small>Including '+b.prior+' before the app</small>':'<small hidden></small>')+'</small></span>'+
-      '<span class="stepper bd-bst"><button type="button" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><output id="bd-bn" aria-live="polite">'+buys(b)+'</output><button type="button" id="bd-bp" aria-label="One more time bought">+</button></span></div>'+
-      (b.shelf?'':'<div class="bd-rbrow"><button type="button" class="btn ghost" id="bd-rbopen" aria-expanded="false">Bought it again</button><button type="button" class="btn ghost" id="bd-shelf">Back on the shelf</button></div>'+
-        '<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
-        '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
-        pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
-      (b.bags&&b.bags.length?'<details class="bd-bagsd"><summary>Earlier bags ('+b.bags.length+')</summary><ol class="bd-bags">'+b.bags.slice().reverse().map((x,i)=>'<li><b>'+ordinal(b.bags.length-i)+' bag</b><span>'+[x.rd?'Roasted '+fmtD(x.rd):'',x.g?x.g+' g':'',x.off?'finished '+fmtD(x.off):''].filter(Boolean).join(' · ')+'</span></li>').join('')+'</ol></details>':'')+'</div>'+
-    '<div class="bd-end">'+pbtn('mark','id="bd-mkrec"','New recipe')+(grindMem(b.id)?pbtn('reset','id="bd-greset"','Reset grind'):'')+
-      // Android: keep this coffee on the Drinking now widget instead of the one brewed most recently.
-      (plugin('Widget')&&b.shelf?pbtn('phone','id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"',wPinned()===b.id?'Unpin from widget':'Pin to widget','bd-wpin'):'')+
-      pbtn('del','id="bd-del" aria-label="Remove from the gallery"','Remove','quiet danger')+'</div></div>'+
+    (b.shelf&&g!=null?'<div class="bd-row bd-cupr"><i class="bd-ri" aria-hidden="true">'+lIc('cup')+'</i><span class="bd-cupl"><b>Brewed</b><small>off the bag</small></span><span class="bd-step"><button type="button" id="bd-cm" aria-label="Less coffee">−</button><b id="bd-cg">'+dose+' g</b><button type="button" id="bd-cp" aria-label="More coffee">+</button></span>'+ib('ok','id="bd-cup"','Take it off the bag','main sm')+'</div>':'')+
+    '<div class="bd-row bd-buys"><i class="bd-ri" aria-hidden="true">'+lIc('bag')+'</i><span class="bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b>'+(b.prior?'<small>Including '+b.prior+' before the app</small>':'<small hidden></small>')+'</span>'+
+      '<span class="bd-step bd-bst"><button type="button" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><output id="bd-bn" aria-live="polite">'+buys(b)+'</output><button type="button" id="bd-bp" aria-label="One more time bought">+</button></span></div>'+
+    (b.shelf?'':'<button type="button" class="bd-row" id="bd-rbopen" aria-expanded="false"><i class="bd-ri" aria-hidden="true">'+lIc('plus')+'</i><span>Bought it again</span><i class="bd-rc" aria-hidden="true">'+lIc('chev')+'</i></button>'+
+      '<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
+      '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
+      pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>'+
+      '<button type="button" class="bd-row" id="bd-shelf"><i class="bd-ri" aria-hidden="true">'+lIc('again')+'</i><span>Back on the shelf</span><i class="bd-rc" aria-hidden="true">'+lIc('chev')+'</i></button>')+
+    (b.bags&&b.bags.length?'<details class="bd-bagsd"><summary class="bd-row"><i class="bd-ri" aria-hidden="true">'+lIc('log')+'</i><span>Earlier bags ('+b.bags.length+')</span><i class="bd-rc" aria-hidden="true">'+lIc('chev')+'</i></summary><ol class="bd-bags">'+b.bags.slice().reverse().map((x,i)=>'<li><b>'+ordinal(b.bags.length-i)+' bag</b><span>'+[x.rd?'Roasted '+fmtD(x.rd):'',x.g?x.g+' g':'',x.off?'finished '+fmtD(x.off):''].filter(Boolean).join(' · ')+'</span></li>').join('')+'</ol></details>':'')+
+    (b.shelf?'<button type="button" class="bd-row bd-done" id="bd-done"><i class="bd-ri" aria-hidden="true">'+lIc('flag')+'</i><span>Finish this bag</span><i class="bd-rc" aria-hidden="true">'+lIc('chev')+'</i></button>':'')+
+    '<button type="button" class="bd-row" id="bd-mkrec"><i class="bd-ri" aria-hidden="true">'+lIc('mark')+'</i><span>New recipe from it</span><i class="bd-rc" aria-hidden="true">'+lIc('chev')+'</i></button>'+
+    (grindMem(b.id)?'<button type="button" class="bd-row" id="bd-greset"><i class="bd-ri" aria-hidden="true">'+lIc('reset')+'</i><span>Reset its grind</span><i class="bd-rc" aria-hidden="true">'+lIc('chev')+'</i></button>':'')+
+    // Android: keep this coffee on the Drinking now widget instead of the one brewed most recently.
+    (plugin('Widget')&&b.shelf?'<button type="button" class="bd-row bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"><i class="bd-ri" aria-hidden="true">'+lIc('phone')+'</i><span>'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'</span></button>':'')+
+    '<button type="button" class="bd-row bd-rdel" id="bd-del" aria-label="Remove from the gallery"><i class="bd-ri" aria-hidden="true">'+lIc('del')+'</i><span>Remove</span></button></div>'+
     // Pinned to the foot: its diary, how many cups, and Brew it.
     '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
       '<span class="bd-dk-n" role="group" aria-label="Cups to brew"><button type="button" id="bd-km" aria-label="One cup less">−</button><b id="bd-kn">1 cup</b><button type="button" id="bd-kp" aria-label="One cup more">+</button></span>'+

@@ -4037,6 +4037,80 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 .bfacts.bd-tiles>.bf:nth-child(even){padding-left:16px}
 .bfacts.bd-tiles .bf-i{width:36px;height:36px;border-radius:12px}
 .bfacts.bd-tiles .bf b{font:800 1.02rem/1.2 var(--display)}
+/* ===== The brew timer (espresso edition) =====
+   The ring: fine ticks all round, the caramel arc of the brew so far over them; the step on a card; the controls in a
+   bold bar at the foot (the page's ink as its ground, like a coffee's Brew it bar). */
+#timer .tm-track{stroke:color-mix(in srgb,var(--ink) 16%,transparent);stroke-width:14;stroke-dasharray:1.4 5.2}
+#timer .tm-arc{stroke:var(--honey);stroke-width:14}
+#timer .tm-tick{stroke:var(--paper);stroke-width:4}
+#timer #tm-big{font-weight:800;letter-spacing:-.04em}
+#timer .tm-of{font:700 .8rem var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#timer .tm-now{background:var(--surface);border-radius:28px;box-shadow:inset 0 0 0 1px var(--line);padding:18px 20px}
+#timer .tm-step{font:800 .72rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--honey-ink)}
+#timer .tm-meta span{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+#timer .tm-ctl{position:sticky;bottom:calc(10px + var(--sa-bottom,0px));z-index:3;width:max-content;max-width:100%;margin:14px auto 0;gap:14px;padding:8px;border-radius:999px;background:var(--pop);color:var(--pop-ink);box-shadow:0 14px 30px -12px rgba(0,0,0,.55)}
+#timer .tm-ctl .tm-ic.big{background:color-mix(in srgb,var(--pop-ink) 13%,var(--pop));color:var(--pop-ink);box-shadow:none}
+#timer .tm-ctl .tm-play{width:72px;height:72px;background:var(--pop-ink);color:var(--pop);box-shadow:none}
+#timer .tm-ctl .tm-play svg{width:30px;height:30px}
+#timer .tm-now.hold~.tm-ctl #tm-skip{background:var(--honey);color:#22190F}
+/* Coffee page, closer to the concept: filled cards with no outline, plain caramel line icons on their own tiles. */
+.bd-fresh,.bd-more,.bfacts.bd-tiles>.bf{box-shadow:none!important;background:var(--surface)}
+.bfacts.bd-tiles .bf-i{width:auto;height:auto;background:none!important;color:var(--honey);border-radius:0}
+.bfacts.bd-tiles .bf-i svg{width:24px;height:24px;stroke:var(--honey)}
+.bfacts.bd-tiles .bf-flag{font-size:1.6rem;line-height:1}
+.bfacts.bd-tiles small{color:var(--muted);font-size:.8rem}
+.bd-fring .fr-t{fill:none;stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:7;stroke-dasharray:1.3 3.2}
+.bd-fring .fr-a{fill:none;stroke:var(--honey);stroke-width:7;stroke-linecap:round}
+.bd-fring svg{inset:0}
+.bd-bagp{padding:18px 20px}
+.bd-bagt>span b{font-size:2rem}
+.bd-more .bd-cupr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:10px 0}
+.bd-more .bd-done{width:100%;margin:4px 0 6px}
+/* The foot bar as drawn: a cream (or espresso) pill, the cups in a darker pill inside it, Brew it dark. */
+.bd-dk-n{background:var(--pop-ink)!important;color:var(--pop)}
+.bd-dk-n button{background:color-mix(in srgb,var(--pop) 18%,var(--pop-ink))!important;color:var(--pop)!important}
+.bd-dk-d{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop))!important}
+/* A coffee's pages sit on the page colour (espresso by night, cream by day) so their filled cards stand out. */
+#vd[data-bean]{background:var(--paper)}
+#vd[data-bean] .vd-head:is(.solid,:not(.bd-full)){background:var(--paper)}
+#vd[data-bean] .bd-hero.full::after{background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--paper) 55%,transparent) 55%,var(--paper))}
+/* ===== Brew log (espresso edition) =====
+   Your numbers: a ring for the average cup, the counts beside it on a filled card; the top coffee in a bold strip. */
+.lg-sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;padding:18px;border-radius:28px;background:var(--surface)}
+.lg-ring{position:relative;width:104px;height:104px;display:grid;place-items:center;align-content:center;text-align:center}
+.lg-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.lg-rt{fill:none;stroke:color-mix(in srgb,var(--ink) 18%,transparent);stroke-width:8;stroke-dasharray:1.3 3.2}
+.lg-ra{fill:none;stroke:var(--honey);stroke-width:8;stroke-linecap:round}
+.lg-ring b{font:800 1.9rem/1 var(--display);letter-spacing:-.03em}.lg-ring small{font:800 .58rem var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.lg-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+.lg-nums span{display:flex;flex-direction:column}.lg-nums b{font:800 1.45rem/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.lg-nums small{font-size:.78rem;color:var(--muted)}
+.lg-top{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:10px 16px 10px 10px;border:0;text-align:left;cursor:pointer;font:inherit}
+.lg-top .bpic{flex:none;width:44px;height:44px;border-radius:14px}
+.lg-topi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))}
+.lg-topi svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.lg-top>span{flex:1;min-width:0}.lg-top small{display:block;font:800 .66rem var(--display);letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+.lg-top b{display:block;font:800 1.08rem var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-top em{font:800 1.3rem var(--display);font-style:normal}.lg-top em small{display:inline;font-size:.7rem;letter-spacing:0;opacity:.6}
+#l-stats{margin:14px 0 6px}
+/* More, as one list of rows: a plain caramel icon on its own filled tile, the label, the control on the right; thin
+   rules between rows; nothing outlined. */
+.bd-more{padding:4px 14px;border-radius:24px;background:var(--surface)}
+.bd-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;background:none;color:var(--ink);font:700 .96rem var(--display);text-align:left;cursor:pointer;list-style:none}
+.bd-more>.bd-row+.bd-row,.bd-more>.bd-row+details>.bd-row,.bd-more>details+.bd-row,.bd-more>.bd-rbform+.bd-row{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.bd-row>span{flex:1;min-width:0}.bd-row::-webkit-details-marker{display:none}
+.bd-ri{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--honey) 16%,var(--surface));color:var(--honey-ink)}
+.bd-ri svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bd-rc{flex:none;display:grid;color:var(--muted)}.bd-rc svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bd-more .bd-cupl b{display:block;font:700 .96rem var(--display)}.bd-more .bd-cupl small{display:block;font:500 .76rem var(--body);color:var(--muted)}
+.bd-row .bd-step{flex:none;background:color-mix(in srgb,var(--ink) 6%,var(--surface));box-shadow:none;padding:3px}
+.bd-row .bd-step button{width:34px;height:34px;background:var(--surface);box-shadow:none}
+.bd-row .bd-step b,.bd-row .bd-step output{min-width:44px;text-align:center;font:800 .92rem var(--display)}
+.bd-row .ib.main{width:40px;height:40px;background:var(--pop);color:var(--pop-ink);box-shadow:none}
+.bd-more .bd-cupr{display:flex;grid-template-columns:none}.bd-more .bd-cupl{font:700 .96rem var(--display);color:var(--ink)}
+.bd-bt{flex:1;min-width:0}.bd-bt b{display:block;font:700 .96rem var(--display)}.bd-bt small{display:block;font:500 .78rem var(--body);color:var(--muted)}
+.bd-rdel,.bd-rdel .bd-ri{color:#C2573F}.bd-rdel .bd-ri{background:color-mix(in srgb,#C2573F 14%,var(--surface))}
+.bd-more .bd-rbform{padding:4px 0 12px}
+.bd-more .bd-bags{margin:0 0 10px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

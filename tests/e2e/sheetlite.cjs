@@ -13,7 +13,7 @@ const a=await p.evaluate(()=>{const d=$('vd');openBean(BEANS[0].id);const kids=[
 ok('a coffee slides in with only its first sections drawn',a.lite&&a.first==='visible'&&a.later&&a.n>3,a);
 await p.waitForTimeout(1000);
 const c=await p.evaluate(()=>{const d=$('vd');const kids=[...d.querySelectorAll('.vd-body>*')];const f=d.querySelector('.bfacts');
-  const fitted=f?f.style.getPropertyValue('--bfs')!=='':true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
+  const fitted=f?(!f.querySelector('b.nw')||f.style.getPropertyValue('--bfs')!==''):true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
 ok('once it is in, every section is drawn and the fact tiles are fitted',!c.lite&&c.all&&c.fitted,c);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 const r=await p.evaluate(()=>{const lines=['Tetsu Kasuya 4:6, 20g : 320g, 92°C','Hoffmann 1 cup (V60), 15 g : 250 g, 1:16.7, 94 °C, Comandante C40 24 clicks','18g/300g Kalita Wave',''];
