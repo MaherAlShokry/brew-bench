@@ -6658,6 +6658,12 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 @media (prefers-reduced-motion:reduce){#vd[data-bean] .bp-hero.has-ph .bp-ph img{animation:none}}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{position:relative!important;z-index:3!important;background:rgba(36,24,17,.86)!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.55)!important;align-items:flex-start!important;margin-top:calc(min(64vh,520px) - 118px)!important}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{left:auto!important;right:auto!important;inset:auto!important;border-radius:22px!important;margin-left:0!important;margin-right:0!important;align-self:stretch}
+/* The bar's picture and name wait until the page's own name is fully under the bar, then fade in. */
+#vd[data-bean] .vd-head.bd-full .bd-mini,#vd[data-bean] .vd-head.bd-full .bd-mtitle{transition:opacity .2s ease,transform .2s ease}
+#vd[data-bean] .vd-head.bd-full:not(.named) .bd-mini{opacity:0!important;transform:scale(.85)!important}
+#vd[data-bean] .vd-head.bd-full:not(.named) .bd-mtitle{opacity:0!important}
+#vd[data-bean] .vd-head.bd-full.named .bd-mini{opacity:1!important;transform:none!important;visibility:visible!important}
+#vd[data-bean] .vd-head.bd-full.named .bd-mtitle{opacity:1!important;animation:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

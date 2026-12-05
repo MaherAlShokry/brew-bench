@@ -1992,7 +1992,9 @@ new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{chi
 function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(!h)return;const hero=document.querySelector('#vd-in .bd-hero.full');
   // With a full-width photo the bar turns solid as the photo's foot passes under it.
   const band=hero&&hero.classList.contains('has-ph')&&hero.querySelector('.bp-band'),
-    solid=!hero||(band?$('vd').scrollTop>band.offsetTop+band.offsetHeight-h.offsetHeight-24:$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110);if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
+    solid=!hero||(band?$('vd').scrollTop>band.offsetTop+band.offsetHeight-h.offsetHeight-24:$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110);if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid);
+  // The bar's picture and name come in only once the page's own name has gone under the bar.
+  const nm=hero&&hero.querySelector('.bd-capt>b'),named=solid&&(!nm||nm.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom);if(h.classList.contains('named')!==named)h.classList.toggle('named',named)}
 $('vd').addEventListener('scroll',bdSolid,{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});

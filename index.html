@@ -6385,12 +6385,18 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 @media (prefers-reduced-motion:reduce){#vd[data-bean] .bp-hero.has-ph .bp-ph img{animation:none}}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{position:relative!important;z-index:3!important;background:rgba(36,24,17,.86)!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.55)!important;align-items:flex-start!important;margin-top:calc(min(64vh,520px) - 118px)!important}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{left:auto!important;right:auto!important;inset:auto!important;border-radius:22px!important;margin-left:0!important;margin-right:0!important;align-self:stretch}
+
+#vd[data-bean] .vd-head.bd-full .bd-mini,#vd[data-bean] .vd-head.bd-full .bd-mtitle{transition:opacity .2s ease,transform .2s ease}
+#vd[data-bean] .vd-head.bd-full:not(.named) .bd-mini{opacity:0!important;transform:scale(.85)!important}
+#vd[data-bean] .vd-head.bd-full:not(.named) .bd-mtitle{opacity:0!important}
+#vd[data-bean] .vd-head.bd-full.named .bd-mini{opacity:1!important;transform:none!important;visibility:visible!important}
+#vd[data-bean] .vd-head.bd-full.named .bd-mtitle{opacity:1!important;animation:none!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="3bd1780953db"</script>
+<script>const BUILD_ID="cdbe2ef0e9fc"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -11492,7 +11498,9 @@ new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{chi
 function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(!h)return;const hero=document.querySelector('#vd-in .bd-hero.full');
   // With a full-width photo the bar turns solid as the photo's foot passes under it.
   const band=hero&&hero.classList.contains('has-ph')&&hero.querySelector('.bp-band'),
-    solid=!hero||(band?$('vd').scrollTop>band.offsetTop+band.offsetHeight-h.offsetHeight-24:$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110);if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
+    solid=!hero||(band?$('vd').scrollTop>band.offsetTop+band.offsetHeight-h.offsetHeight-24:$('vd').scrollTop>hero.offsetHeight-h.offsetHeight-110);if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid);
+  // The bar's picture and name come in only once the page's own name has gone under the bar.
+  const nm=hero&&hero.querySelector('.bd-capt>b'),named=solid&&(!nm||nm.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom);if(h.classList.contains('named')!==named)h.classList.toggle('named',named)}
 $('vd').addEventListener('scroll',bdSolid,{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
