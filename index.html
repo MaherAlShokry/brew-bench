@@ -5668,12 +5668,42 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .bp-rings:is(.n1,.n2) .rps-g>i{width:36px;height:36px}
 #vd .bp-rings:is(.n1,.n2) .rps{column-gap:10px;padding:12px!important}
 #vd .bp-rings:is(.n1,.n2) .rps>small{white-space:nowrap}
+
+#vd[data-bean] .bp-hero :is(.bd-eye,.bd-caprate){display:none!important}
+#vd[data-bean] .bp-medal,#vd[data-bean] .bp-seal{position:absolute;z-index:2;top:calc(56px + var(--cut-top,0px) + 112px);display:flex;flex-direction:column;align-items:center;justify-content:center;width:74px;height:74px;border-radius:50%;text-align:center;box-shadow:0 10px 20px -10px rgba(0,0,0,.55)}
+#vd[data-bean] .bp-medal{left:calc(50% - 128px);background:var(--m);color:#FFF8EE;transform:rotate(-8deg);border:3px solid color-mix(in srgb,#fff 45%,var(--m));outline:2px dashed color-mix(in srgb,#fff 55%,transparent);outline-offset:-9px}
+#vd[data-bean] .bp-medal::before,#vd[data-bean] .bp-medal::after{content:"";position:absolute;top:58px;width:20px;height:30px;background:color-mix(in srgb,var(--m) 75%,#000);z-index:-1;clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+#vd[data-bean] .bp-medal::before{left:12px;transform:rotate(14deg)}
+#vd[data-bean] .bp-medal::after{right:12px;transform:rotate(-14deg)}
+#vd[data-bean] .bp-medal b{font:800 1.3rem/1 var(--display);letter-spacing:-.02em}
+#vd[data-bean] .bp-medal small{margin-top:1px;font:700 .62rem/1.1 var(--body);opacity:.9;max-width:56px}
+#vd[data-bean] .bp-seal{right:calc(50% - 128px);background:#E2B866;color:#2A1A0E;transform:rotate(8deg);border:3px solid #F3D58F;outline:2px dashed rgba(42,26,14,.35);outline-offset:-9px}
+#vd[data-bean] .bp-seal svg{width:13px;height:13px;margin-bottom:1px}
+#vd[data-bean] .bp-seal b{font:800 1.25rem/1 var(--display)}
+#vd[data-bean] .bp-seal small{margin-top:1px;font:700 .62rem/1.1 var(--body);opacity:.85}
+#vd[data-bean] .bp-hero .bd-cap{margin-top:18px!important}
+
+#vd .bag2{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tx" "bar bar" "st st" "set set";align-items:center;column-gap:18px!important;row-gap:14px!important}
+#vd .bag2 .bg2-art{grid-area:art;width:78px!important;height:104px!important}
+#vd .bag2 .bg2-tx{grid-area:tx}
+#vd .bag2 .bg2-tx>b{font-size:3rem!important}
+#vd .bag2 .bg2-tx>b em{font:800 1.4rem var(--display)!important;margin-left:2px;opacity:.7}
+#vd .bg2-bar{grid-area:bar;display:block;height:10px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden}
+#vd .bg2-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+#vd .bg2-st{grid-area:st;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#vd .bg2-st>span{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,currentColor 8%,transparent)}
+#vd .bg2-st small{font:700 .7rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+#vd .bg2-st b{font:800 1.05rem/1 var(--display)}
+#vd .bag2 .bg2-set{grid-area:set;justify-content:center;width:100%;height:46px;margin:0!important;font-size:.9rem}
+
+#vd[data-bean] .bp-hero .bd-cap{margin-top:40px!important}
+#vd .bg2-st{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="219a00419110"</script>
+<script>const BUILD_ID="a56fcbf30634"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16101,7 +16131,11 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
     // its facts as icon tiles.
-    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span><div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
+    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
+      // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
+      // right, each tilted a touch, like stickers on a bag.
+      (rk?(()=>{const m=/^(\S+)\s+(?:in\s+)?(.*)$/.exec(placeShort(rk,beanYear(b)))||[0,placeShort(rk,beanYear(b)),''];return '<span class="bp-medal" style="--m:'+(MEDAL[rk]||'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><b>'+esc(m[1])+'</b><small>'+esc(m[2])+'</small></span>'})():'')+
+      (b.rating?'<span class="bp-seal" role="img" aria-label="Rated '+b.rating+' of 5'+(nBrews?' from '+nBrews+' brews':'')+'">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
       (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
       (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
@@ -16135,9 +16169,12 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         return '<div class="bd-bagt bag2"><span class="bg2-art" aria-hidden="true"><svg viewBox="0 0 60 80"><defs><clipPath id="bg2c"><path d="M8 18h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></clipPath></defs>'+
           '<path class="bg2-b" d="M8 18h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><g clip-path="url(#bg2c)"><rect class="bg2-f" x="0" y="'+(76-lv*58).toFixed(1)+'" width="60" height="80"/><g class="bg2-bn">'+bx.join('')+'</g></g>'+
           '<path class="bg2-t" d="M7 18V8l4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3V18z"/><rect class="bg2-l" x="16" y="28" width="28" height="18" rx="4"/><path class="bg2-lb" d="M30 32.5c-2.6 2-2.6 5.6 0 7.6 2.6-2 2.6-5.6 0-7.6z"/></svg></span>'+
-          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>% full</em></b><span class="bg2-of">'+(used!=null?(used?gfmt(used)+' g brewed from '+b.bag+' g':'Not opened yet · '+b.bag+' g'):'')+'</span>'+
-          '<span class="bg2-cups" role="img" aria-label="'+(n-on)+' cups brewed, '+on+' to go">'+Array.from({length:n},(x,k)=>'<i class="'+(k<n-on?'':'on')+'"><svg viewBox="0 0 24 24"><path d="M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg></i>').join('')+'</span>'+
-          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>Set what’s left</button></span></div>'})()
+          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':'full · not opened yet')+'</span></span>'+
+          // Under it, the bag's level as a bar, then what's gone into your cups and its size side by side, and the way to set
+          // what's left as a full-width pill.
+          '<span class="bg2-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
+          '<span class="bg2-st"><span><small>Brewed</small><b>'+(used!=null?gfmt(used)+' g':'–')+'</b></span><span><small>Bag</small><b>'+(b.bag?b.bag+' g':'–')+'</b></span></span>'+
+          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>Set what’s left</button></div>'})()
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.

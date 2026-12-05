@@ -1588,7 +1588,11 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
     // its facts as icon tiles.
-    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span><div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
+    '<div class="vd-body"><div class="bd-hero full bp-hero" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+bpScene(b.origin,'bp-scene')+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
+      // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
+      // right, each tilted a touch, like stickers on a bag.
+      (rk?(()=>{const m=/^(\S+)\s+(?:in\s+)?(.*)$/.exec(placeShort(rk,beanYear(b)))||[0,placeShort(rk,beanYear(b)),''];return '<span class="bp-medal" style="--m:'+(MEDAL[rk]||'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><b>'+esc(m[1])+'</b><small>'+esc(m[2])+'</small></span>'})():'')+
+      (b.rating?'<span class="bp-seal" role="img" aria-label="Rated '+b.rating+' of 5'+(nBrews?' from '+nBrews+' brews':'')+'">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro">'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
       (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
       (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
@@ -1622,9 +1626,12 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         return '<div class="bd-bagt bag2"><span class="bg2-art" aria-hidden="true"><svg viewBox="0 0 60 80"><defs><clipPath id="bg2c"><path d="M8 18h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></clipPath></defs>'+
           '<path class="bg2-b" d="M8 18h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><g clip-path="url(#bg2c)"><rect class="bg2-f" x="0" y="'+(76-lv*58).toFixed(1)+'" width="60" height="80"/><g class="bg2-bn">'+bx.join('')+'</g></g>'+
           '<path class="bg2-t" d="M7 18V8l4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3V18z"/><rect class="bg2-l" x="16" y="28" width="28" height="18" rx="4"/><path class="bg2-lb" d="M30 32.5c-2.6 2-2.6 5.6 0 7.6 2.6-2 2.6-5.6 0-7.6z"/></svg></span>'+
-          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>% full</em></b><span class="bg2-of">'+(used!=null?(used?gfmt(used)+' g brewed from '+b.bag+' g':'Not opened yet · '+b.bag+' g'):'')+'</span>'+
-          '<span class="bg2-cups" role="img" aria-label="'+(n-on)+' cups brewed, '+on+' to go">'+Array.from({length:n},(x,k)=>'<i class="'+(k<n-on?'':'on')+'"><svg viewBox="0 0 24 24"><path d="M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg></i>').join('')+'</span>'+
-          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>Set what’s left</button></span></div>'})()
+          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':'full · not opened yet')+'</span></span>'+
+          // Under it, the bag's level as a bar, then what's gone into your cups and its size side by side, and the way to set
+          // what's left as a full-width pill.
+          '<span class="bg2-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
+          '<span class="bg2-st"><span><small>Brewed</small><b>'+(used!=null?gfmt(used)+' g':'–')+'</b></span><span><small>Bag</small><b>'+(b.bag?b.bag+' g':'–')+'</b></span></span>'+
+          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>Set what’s left</button></div>'})()
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
