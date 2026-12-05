@@ -1578,7 +1578,7 @@ const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180)
   return '<svg class="hon-lr" viewBox="0 0 80 64" aria-hidden="true"><g>'+side+'</g><g transform="matrix(-1 0 0 1 80 0)">'+side+'</g></svg>'})();
 function bpHonours(b,rk,n){if(!rk&&!b.rating)return '';const ORD=['','1st','2nd','3rd','4th','5th'];
   const rkC=rk?'<div class="hon hon-rk" style="--m:'+(rk<4?MEDAL[rk]:'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><span class="hon-w">'+LAUREL+'<b>'+ORD[rk]+'</b></span><small>Top 5 · '+esc(String(beanYear(b)))+'</small></div>':'';
-  const bn='<span>'+beanSVG.repeat(5)+'</span>',rtC=b.rating?'<div class="hon hon-rt" role="img" aria-label="Rated '+b.rating+' of 5'+(n?' from '+n+' brews':'')+'"><b>'+String(b.rating).replace('.5','½')+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span><small>'+(n?n+' brew'+(n===1?'':'s'):esc(rateWord(b.rating)))+'</small></div>':'';
+  const bn='<span>'+beanSVG.repeat(5)+'</span>',rtC=b.rating?'<div class="hon hon-rt" role="img" aria-label="Rated '+b.rating+' of 5"><b>'+String(b.rating).replace('.5','½')+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></div>':'';
   return '<div class="bp-hon'+(rkC&&rtC?' two':'')+'">'+rkC+(rkC&&rtC?'<i class="hon-dv" aria-hidden="true"></i>':'')+rtC+'</div>'}
 function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.

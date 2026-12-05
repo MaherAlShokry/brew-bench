@@ -5703,7 +5703,8 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .bp-hon .hon-bn>span+span{position:absolute;left:0;top:0;width:var(--p);overflow:hidden;color:var(--accent)}
 #vd .bp-hon .hon-bn>span:first-child{color:color-mix(in srgb,var(--ink) 16%,transparent)}
 #vd .bp-hon .hon-bn svg{flex:none;width:15px;height:15px}
-#vd .bp-hon .hon-rt small{margin-top:6px}
+#vd .bp-hon .hon-rt .hon-bn{margin-top:12px}
+#vd .bp-hon .hon-bn svg{width:17px!important;height:17px!important}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon{background:color-mix(in srgb,var(--cherry) 18%,var(--surface));padding-bottom:30px}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon .hon-dv{background:color-mix(in srgb,var(--cherry) 40%,transparent)}
 #vd .bp-hon.ssn-deck>.sfx{z-index:0;color:var(--cherry)}
@@ -5736,7 +5737,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e9d4a501f17e"</script>
+<script>const BUILD_ID="d9e1c3146d24"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16154,7 +16155,7 @@ const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180)
   return '<svg class="hon-lr" viewBox="0 0 80 64" aria-hidden="true"><g>'+side+'</g><g transform="matrix(-1 0 0 1 80 0)">'+side+'</g></svg>'})();
 function bpHonours(b,rk,n){if(!rk&&!b.rating)return '';const ORD=['','1st','2nd','3rd','4th','5th'];
   const rkC=rk?'<div class="hon hon-rk" style="--m:'+(rk<4?MEDAL[rk]:'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><span class="hon-w">'+LAUREL+'<b>'+ORD[rk]+'</b></span><small>Top 5 · '+esc(String(beanYear(b)))+'</small></div>':'';
-  const bn='<span>'+beanSVG.repeat(5)+'</span>',rtC=b.rating?'<div class="hon hon-rt" role="img" aria-label="Rated '+b.rating+' of 5'+(n?' from '+n+' brews':'')+'"><b>'+String(b.rating).replace('.5','½')+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span><small>'+(n?n+' brew'+(n===1?'':'s'):esc(rateWord(b.rating)))+'</small></div>':'';
+  const bn='<span>'+beanSVG.repeat(5)+'</span>',rtC=b.rating?'<div class="hon hon-rt" role="img" aria-label="Rated '+b.rating+' of 5"><b>'+String(b.rating).replace('.5','½')+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></div>':'';
   return '<div class="bp-hon'+(rkC&&rtC?' two':'')+'">'+rkC+(rkC&&rtC?'<i class="hon-dv" aria-hidden="true"></i>':'')+rtC+'</div>'}
 function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
