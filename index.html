@@ -6545,12 +6545,29 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #bv-top3 .t5-beam{position:absolute;z-index:0;top:0;left:50%;width:44%;height:72%;transform:translateX(-50%);pointer-events:none;color:#FFF1D6;opacity:.09}
 #bv-top3 .t5-beam svg{display:block;width:100%;height:100%}
 #bv-top3 .t5-hm .t3hm-i .bpic,#bv-top3 .t5-hist .bpic{width:100%!important;height:100%!important;box-shadow:none!important}
+
+
+:root #bg-views.seg.bviews{z-index:19!important;margin-left:-10px!important;margin-right:-10px!important;padding-left:10px!important;padding-right:10px!important;scroll-padding-inline:10px;
+  box-shadow:0 -16px 0 var(--paper),0 10px 12px -2px var(--paper)!important;gap:8px!important}
+:root #bg-views.seg.bviews>button{min-height:42px;padding:0 18px!important}
+:root #bg-views.seg.bviews>button:not([aria-pressed="true"]){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important}
+
+
+:root{--feat-m:52%;--feat:color-mix(in srgb,var(--cherry) var(--feat-m),#140C0A)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--feat-m:32%}:root[data-vibe="pure"]:not([data-theme="light"]){--feat-m:16%}}
+:root[data-theme="dark"]{--feat-m:32%}:root[data-vibe="pure"][data-theme="dark"]{--feat-m:16%}
+#bv-top3 .t5-stage{--stg:var(--feat)!important}
+#beans .pp-cover,:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #beans .pp-cover{background:var(--feat)!important}
+
+.passport{--pp-p1:color-mix(in srgb,var(--cherry) 9%,#F7F1E8)!important;--pp-dot:color-mix(in srgb,var(--cherry) 20%,transparent)!important}
+:root[data-theme="dark"] .passport{--pp-p1:color-mix(in srgb,var(--cherry) 14%,#E4DACB)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .passport{--pp-p1:color-mix(in srgb,var(--cherry) 14%,#E4DACB)!important}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b300fb79f170"</script>
+<script>const BUILD_ID="600c20e5ad85"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
