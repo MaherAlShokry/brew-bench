@@ -4111,6 +4111,43 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 .bd-rdel,.bd-rdel .bd-ri{color:#C2573F}.bd-rdel .bd-ri{background:color-mix(in srgb,#C2573F 14%,var(--surface))}
 .bd-more .bd-rbform{padding:4px 0 12px}
 .bd-more .bd-bags{margin:0 0 10px}
+/* ===== No outlines (espresso edition) =====
+   As in the concepts, cards are filled tiles on the page and icon buttons are filled circles: no rings round them. */
+:is(.welcome,.lastbrew,.minires,.panel,.oplan,.qlinks,.rgrp,.clist,.fcrop,.season,.bfacts,.lf-q,.hubgrid,.setgroup,.logentry,.today):not(.vb-pv){box-shadow:none!important;border-color:transparent!important}
+:is(.ib,.sh-mini,.le-arr,.vd-tool,.vd-close,.icobtn):not(.main){box-shadow:none!important;border-color:transparent!important}
+.ib.main{box-shadow:0 8px 20px -10px rgba(0,0,0,.45)!important}
+/* One icon family: every tinted icon tile takes the look's accent (caramel by night, roasted brown by day; each
+   season's own colour with Seasons), not a rainbow of its own colours. */
+:root:not([data-vibe]){--tk-amt:0%}
+:root[data-vibe="winter"],:root[data-vibe="spring"],:root[data-vibe="summer"],:root[data-vibe="autumn"]{--tk-amt:12%}
+/* A brew in the log: a filled card, a bigger picture, the coffee in bold; its actions as plain caramel icons with
+   Brew again the one bold button. */
+.logentry.le2{background:var(--surface);border-radius:28px;padding:16px 16px 10px}
+.le-top .bpic{width:56px;height:64px;border-radius:16px}
+.le-top b,.le-top .le-tt{font:800 1.08rem/1.2 var(--display)}
+.le2 .le-pill{background:color-mix(in srgb,var(--ink) 6%,var(--surface));box-shadow:none!important;border:0}
+.le2 .le-acts .ib:not(.main){background:none!important;color:var(--honey-ink);width:40px;height:40px}
+.le2 .le-acts .ib:not(.main) svg{stroke-width:1.8}
+.le2 .le-acts .ib.main{background:var(--pop);color:var(--pop-ink)}
+/* ===== Your profile (espresso edition) =====
+   On the page colour like a coffee's page; the numbers and pills in the one icon family (caramel line icons, filled
+   tiles, no rings); every card filled; Your coffee taste in the bold panel. */
+#vd[data-me]{background:var(--paper)}
+#vd[data-me] :is(.me-nums>span,.me-pills li){background:var(--surface)!important;box-shadow:none!important;border:0!important}
+#vd[data-me] :is(.me-nums i,.me-pills i){background:color-mix(in srgb,var(--honey) 16%,var(--surface))!important;color:var(--honey-ink)!important}
+#vd[data-me] :is(.me-nums i,.me-pills i) svg{stroke:var(--honey-ink)!important;color:var(--honey-ink)!important}
+#vd[data-me] .me-nums b{font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em}
+#vd[data-me] :is(.jr-hl,.jr-tl,.jr-list,.me-sec>.bfacts,.trend,.me-trend,.jr){background:var(--surface);box-shadow:none!important;border-color:transparent!important}
+#vd[data-me] .jr-ic{background:color-mix(in srgb,var(--honey) 16%,var(--surface))!important;color:var(--honey-ink)!important}
+#vd[data-me] .jr-ic svg{stroke:var(--honey-ink)!important}
+#vd[data-me] .me-taste{background:var(--pop);color:var(--pop-ink);border-radius:28px;box-shadow:none;--ink:var(--pop-ink);--muted:color-mix(in srgb,var(--pop-ink) 65%,var(--pop));--line:color-mix(in srgb,var(--pop-ink) 14%,transparent);--surface:var(--pop);--surface2:color-mix(in srgb,var(--pop-ink) 10%,var(--pop))}
+#vd[data-me] .me-taste :is(p,b,span,div){color:inherit}
+#vd[data-me] .me-taste .bf-i{background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important}#vd[data-me] .me-taste .bf-i svg{stroke:var(--pop-ink)!important;color:var(--pop-ink)!important}
+#vd[data-me] .me-taste small{color:inherit;opacity:.7}
+#vd[data-me] .me-taste .bfacts{background:color-mix(in srgb,var(--pop-ink) 8%,var(--pop))!important;--surface:color-mix(in srgb,var(--pop-ink) 8%,var(--pop));--ink:var(--pop-ink);--line:color-mix(in srgb,var(--pop-ink) 14%,transparent);color:var(--pop-ink)}
+#vd[data-me] .me-taste .chip{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop));color:var(--pop-ink);box-shadow:none;border:0}
+#vd[data-me] .me-sh,#vd[data-me] .me-sec>h3{font:800 .72rem/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#vd[data-me] .me-hero h2,#vd[data-me] .me-name{font-weight:800;letter-spacing:-.02em}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
