@@ -1378,7 +1378,21 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
       return got.length?'<div class="pp-facts"><span>'+fi('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M3.5 12h17 M12 3.5c2.6 2.7 3.8 5.5 3.8 8.5s-1.2 5.8-3.8 8.5c-2.6-2.7-3.8-5.5-3.8-8.5s1.2-5.8 3.8-8.5z')+'<b>'+hit.length+'<small>/'+rk.length+'</small></b><small>Regions</small></span>'+
         '<span>'+fi('M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')+'<b class="t">'+esc(top?nm(top):'–')+'</b><small>Most from</small></span>'+
         '<span><i class="pf-ic fl" aria-hidden="true">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'</i><b class="t">'+esc(originName(k))+'</b><small>Latest</small></span></div>':''})()+
-'</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
+    // The passport's coded line, as printed at the foot of a real one: your name and your origins.
+    (()=>{const nm=((window.PROFILE_OK&&PROFILE&&PROFILE.nick)||'Coffee').toUpperCase().replace(/[^A-Z]/g,'').slice(0,12),os=got.filter(k=>k!=='blend').map(k=>originName(k).toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)).join('<');
+      const pad=t=>(t+'<'.repeat(44)).slice(0,44);return '<div class="pp-mrz" aria-hidden="true"><span>'+esc(pad('P<BREW<<'+nm+'<<PASSPORT'))+'</span><span>'+esc(pad(os+'<<'+String(got.length).padStart(2,'0')+'<<'+(got.length?first(got[0]).slice(0,4):'')))+'</span></div>'})()+
+'</div><div class="pp-regs2">'+regs+blendReg+'</div>'+
+    // Your next stop as a boarding pass: from your latest origin to one you haven't had, one whose new crop is arriving now if any.
+    (()=>{const mo=new Date().getMonth(),ins=typeof seasonList==='function'?seasonList('arriving',mo).filter(k=>!by[k]):[],pool=ins.length?ins:todo;if(!pool.length||!got.length)return '';
+      const to=pool[seed%pool.length],fr=got[got.length-1],O=ALLO()[to]||{},R=REG[O.reg]||{},code=k=>(originName(k).replace(/[^A-Za-z]/g,'').slice(0,3)||'COF').toUpperCase();
+      return '<button type="button" class="pp-pass" data-o="'+to+'" style="--rc:'+(R.color||'#4F8A74')+'" aria-label="Next stop: '+esc(originName(to))+'. See it on the map">'+
+        '<span class="pp-pass-l"><span class="pp-pass-k">Next stop'+(ins.length?'<em>New crop arriving</em>':'')+'</span>'+
+          '<span class="pp-route"><span><b>'+code(fr)+'</b><small>'+(fr==='blend'?BLEND_O.flag:flagOf(fr))+esc(originName(fr))+'</small></span>'+
+          '<i aria-hidden="true"><svg viewBox="0 0 60 12"><path d="M2 6h48" stroke-dasharray="3 4"/><path d="M48 2l8 4-8 4z" class="f"/></svg></i>'+
+          '<span class="to"><b>'+code(to)+'</b><small>'+flagOf(to)+esc(originName(to))+'</small></span></span>'+
+          '<span class="pp-pass-f"><span><small>Region</small><b>'+esc((R.name||'').replace(' and Caribbean','').replace(' and Pacific',''))+'</b></span>'+(O.harvest?'<span><small>Harvest</small><b>'+esc(O.harvest)+'</b></span>':'')+(O.alt?'<span><small>Altitude</small><b>'+esc(O.alt.replace(/ to /,'–'))+'</b></span>':'')+'</span></span>'+
+        '<span class="pp-pass-r" aria-hidden="true"><span class="pp-bar"></span><b>'+code(to)+'</b></span></button>'})()+
+    '<div class="pp-pages">'+
     (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+EMPTY_IL.pass+'<b>No stamps yet</b><p>Your first stamp arrives with your first coffee, one for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
@@ -1387,7 +1401,12 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got),y0=M.tropics[0]-62,h=M.tropics[1]-M.tropics[0]+124;
     let g='<svg viewBox="0 '+y0.toFixed(0)+' 1000 '+h.toFixed(0)+'" preserveAspectRatio="xMidYMid slice"><path d="'+M.bg+'" class="pm-land"/>';
     for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
+    // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
+    const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
+    for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
+      g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(i*.18).toFixed(2)+'s"/>'}
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
+    if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
     el.innerHTML=g+'</svg>'}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has

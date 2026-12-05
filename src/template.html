@@ -6664,6 +6664,46 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .vd-head.bd-full:not(.named) .bd-mtitle{opacity:0!important}
 #vd[data-bean] .vd-head.bd-full.named .bd-mini{opacity:1!important;transform:none!important;visibility:visible!important}
 #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{opacity:1!important;animation:none!important}
+/* Your journey on the map: gold dashed flight paths drawn in, in the order you collected, a plane at the latest. */
+#beans .pp-map .pm-fly{fill:none;stroke:#E2B866;stroke-width:2.2;stroke-dasharray:6 6;stroke-linecap:round;opacity:.9;animation:pmfly 1s ease-out both}
+@keyframes pmfly{from{opacity:0}to{opacity:.9}}
+#beans .pp-map .pm-plane circle{fill:#E2B866}
+#beans .pp-map .pm-plane path{fill:#2A1912}
+@media (prefers-reduced-motion:reduce){#beans .pp-map .pm-fly{animation:none}}
+/* The coded line at the cover's foot, as on a real passport. */
+#beans .pp-mrz{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;margin:16px 0 0;padding-top:12px;border-top:1px dashed rgba(255,248,238,.16);font:600 clamp(.56rem,2.55vw,.7rem)/1.25 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.14em;color:rgba(255,248,238,.42);white-space:nowrap;overflow:hidden}
+/* Next stop: a boarding pass, the stub torn off at the right with a barcode, the route in big airport codes. */
+#beans .pp-pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 62px;width:calc(100% - 24px);margin:0 12px 12px;padding:0;border:0;border-radius:22px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 12px 24px -18px rgba(0,0,0,.4);overflow:hidden}
+#beans .pp-regs2+.pp-pass{margin-top:0}
+#beans .pp-pass-l{display:flex;flex-direction:column;gap:12px;padding:14px 14px 14px 16px;border-left:6px solid var(--rc);min-width:0}
+#beans .pp-pass-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 .68rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#beans .pp-pass-k em{font-style:normal;letter-spacing:.04em;text-transform:none;font-size:.7rem;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--rc) 20%,var(--surface));color:var(--ink)}
+#beans .pp-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+#beans .pp-route>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+#beans .pp-route>span.to{align-items:flex-end;text-align:right}
+#beans .pp-route b{font:800 1.9rem/1 var(--display);letter-spacing:.02em}
+#beans .pp-route>span.to b{color:var(--rc)}
+#beans .pp-route small{display:inline-flex;align-items:center;gap:5px;font:600 .74rem/1.15 var(--body);color:var(--muted)}
+#beans .pp-route small .flg{width:16px!important;height:11px!important;border-radius:2px}
+#beans .pp-route>i svg{width:100%;height:12px}
+#beans .pp-route>i path{fill:none;stroke:var(--muted);stroke-width:1.6}
+#beans .pp-route>i path.f{fill:var(--rc);stroke:none}
+#beans .pp-pass-f{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#beans .pp-pass-f>span{display:flex;flex-direction:column;gap:3px}
+#beans .pp-pass-f small{font:700 .62rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#beans .pp-pass-f b{font:800 .82rem/1.1 var(--display)}
+#beans .pp-pass-r{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0;background:color-mix(in srgb,var(--rc) 14%,var(--surface));border-left:2px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+#beans .pp-pass-r::before,#beans .pp-pass-r::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--surface2)}
+#beans .pp-pass-r::before{top:-9px}#beans .pp-pass-r::after{bottom:-9px}
+#beans .pp-bar{width:30px;flex:1;max-height:84px;background:repeating-linear-gradient(to bottom,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px);opacity:.75}
+#beans .pp-pass-r>b{margin-top:8px;font:800 .78rem/1 var(--display);letter-spacing:.08em;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--rc)}
+#beans .pp-pass-k{white-space:nowrap}
+#beans .pp-pass-k em{white-space:nowrap;font-size:clamp(.6rem,2.7vw,.7rem)!important}
+#beans .pp-route b{font-size:clamp(1.5rem,7.6vw,1.9rem)!important}
+#beans .pp-pass{background:var(--surface)!important}
+#beans .passport .pp-regs2{padding-bottom:12px}
+#beans .passport .pp-pass{margin-top:-2px!important}
+#beans .passport .pp-regs2,#beans .passport .pp-regs2+.pp-pass{box-shadow:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

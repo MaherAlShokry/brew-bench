@@ -6391,12 +6391,52 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .vd-head.bd-full:not(.named) .bd-mtitle{opacity:0!important}
 #vd[data-bean] .vd-head.bd-full.named .bd-mini{opacity:1!important;transform:none!important;visibility:visible!important}
 #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{opacity:1!important;animation:none!important}
+
+#beans .pp-map .pm-fly{fill:none;stroke:#E2B866;stroke-width:2.2;stroke-dasharray:6 6;stroke-linecap:round;opacity:.9;animation:pmfly 1s ease-out both}
+@keyframes pmfly{from{opacity:0}to{opacity:.9}}
+#beans .pp-map .pm-plane circle{fill:#E2B866}
+#beans .pp-map .pm-plane path{fill:#2A1912}
+@media (prefers-reduced-motion:reduce){#beans .pp-map .pm-fly{animation:none}}
+
+#beans .pp-mrz{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;margin:16px 0 0;padding-top:12px;border-top:1px dashed rgba(255,248,238,.16);font:600 clamp(.56rem,2.55vw,.7rem)/1.25 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.14em;color:rgba(255,248,238,.42);white-space:nowrap;overflow:hidden}
+
+#beans .pp-pass{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 62px;width:calc(100% - 24px);margin:0 12px 12px;padding:0;border:0;border-radius:22px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent),0 12px 24px -18px rgba(0,0,0,.4);overflow:hidden}
+#beans .pp-regs2+.pp-pass{margin-top:0}
+#beans .pp-pass-l{display:flex;flex-direction:column;gap:12px;padding:14px 14px 14px 16px;border-left:6px solid var(--rc);min-width:0}
+#beans .pp-pass-k{display:flex;align-items:center;justify-content:space-between;gap:8px;font:800 .68rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#beans .pp-pass-k em{font-style:normal;letter-spacing:.04em;text-transform:none;font-size:.7rem;padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--rc) 20%,var(--surface));color:var(--ink)}
+#beans .pp-route{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+#beans .pp-route>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+#beans .pp-route>span.to{align-items:flex-end;text-align:right}
+#beans .pp-route b{font:800 1.9rem/1 var(--display);letter-spacing:.02em}
+#beans .pp-route>span.to b{color:var(--rc)}
+#beans .pp-route small{display:inline-flex;align-items:center;gap:5px;font:600 .74rem/1.15 var(--body);color:var(--muted)}
+#beans .pp-route small .flg{width:16px!important;height:11px!important;border-radius:2px}
+#beans .pp-route>i svg{width:100%;height:12px}
+#beans .pp-route>i path{fill:none;stroke:var(--muted);stroke-width:1.6}
+#beans .pp-route>i path.f{fill:var(--rc);stroke:none}
+#beans .pp-pass-f{display:flex;flex-wrap:wrap;gap:6px 16px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#beans .pp-pass-f>span{display:flex;flex-direction:column;gap:3px}
+#beans .pp-pass-f small{font:700 .62rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#beans .pp-pass-f b{font:800 .82rem/1.1 var(--display)}
+#beans .pp-pass-r{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0;background:color-mix(in srgb,var(--rc) 14%,var(--surface));border-left:2px dashed color-mix(in srgb,var(--ink) 16%,transparent)}
+#beans .pp-pass-r::before,#beans .pp-pass-r::after{content:"";position:absolute;left:-10px;width:18px;height:18px;border-radius:50%;background:var(--surface2)}
+#beans .pp-pass-r::before{top:-9px}#beans .pp-pass-r::after{bottom:-9px}
+#beans .pp-bar{width:30px;flex:1;max-height:84px;background:repeating-linear-gradient(to bottom,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 13px);opacity:.75}
+#beans .pp-pass-r>b{margin-top:8px;font:800 .78rem/1 var(--display);letter-spacing:.08em;writing-mode:vertical-rl;transform:rotate(180deg);color:var(--rc)}
+#beans .pp-pass-k{white-space:nowrap}
+#beans .pp-pass-k em{white-space:nowrap;font-size:clamp(.6rem,2.7vw,.7rem)!important}
+#beans .pp-route b{font-size:clamp(1.5rem,7.6vw,1.9rem)!important}
+#beans .pp-pass{background:var(--surface)!important}
+#beans .passport .pp-regs2{padding-bottom:12px}
+#beans .passport .pp-pass{margin-top:-2px!important}
+#beans .passport .pp-regs2,#beans .passport .pp-regs2+.pp-pass{box-shadow:none}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="cdbe2ef0e9fc"</script>
+<script>const BUILD_ID="0ab0b39ce84c"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16656,7 +16696,21 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
       return got.length?'<div class="pp-facts"><span>'+fi('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M3.5 12h17 M12 3.5c2.6 2.7 3.8 5.5 3.8 8.5s-1.2 5.8-3.8 8.5c-2.6-2.7-3.8-5.5-3.8-8.5s1.2-5.8 3.8-8.5z')+'<b>'+hit.length+'<small>/'+rk.length+'</small></b><small>Regions</small></span>'+
         '<span>'+fi('M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')+'<b class="t">'+esc(top?nm(top):'–')+'</b><small>Most from</small></span>'+
         '<span><i class="pf-ic fl" aria-hidden="true">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'</i><b class="t">'+esc(originName(k))+'</b><small>Latest</small></span></div>':''})()+
-'</div><div class="pp-regs2">'+regs+blendReg+'</div><div class="pp-pages">'+
+    // The passport's coded line, as printed at the foot of a real one: your name and your origins.
+    (()=>{const nm=((window.PROFILE_OK&&PROFILE&&PROFILE.nick)||'Coffee').toUpperCase().replace(/[^A-Z]/g,'').slice(0,12),os=got.filter(k=>k!=='blend').map(k=>originName(k).toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)).join('<');
+      const pad=t=>(t+'<'.repeat(44)).slice(0,44);return '<div class="pp-mrz" aria-hidden="true"><span>'+esc(pad('P<BREW<<'+nm+'<<PASSPORT'))+'</span><span>'+esc(pad(os+'<<'+String(got.length).padStart(2,'0')+'<<'+(got.length?first(got[0]).slice(0,4):'')))+'</span></div>'})()+
+'</div><div class="pp-regs2">'+regs+blendReg+'</div>'+
+    // Your next stop as a boarding pass: from your latest origin to one you haven't had, one whose new crop is arriving now if any.
+    (()=>{const mo=new Date().getMonth(),ins=typeof seasonList==='function'?seasonList('arriving',mo).filter(k=>!by[k]):[],pool=ins.length?ins:todo;if(!pool.length||!got.length)return '';
+      const to=pool[seed%pool.length],fr=got[got.length-1],O=ALLO()[to]||{},R=REG[O.reg]||{},code=k=>(originName(k).replace(/[^A-Za-z]/g,'').slice(0,3)||'COF').toUpperCase();
+      return '<button type="button" class="pp-pass" data-o="'+to+'" style="--rc:'+(R.color||'#4F8A74')+'" aria-label="Next stop: '+esc(originName(to))+'. See it on the map">'+
+        '<span class="pp-pass-l"><span class="pp-pass-k">Next stop'+(ins.length?'<em>New crop arriving</em>':'')+'</span>'+
+          '<span class="pp-route"><span><b>'+code(fr)+'</b><small>'+(fr==='blend'?BLEND_O.flag:flagOf(fr))+esc(originName(fr))+'</small></span>'+
+          '<i aria-hidden="true"><svg viewBox="0 0 60 12"><path d="M2 6h48" stroke-dasharray="3 4"/><path d="M48 2l8 4-8 4z" class="f"/></svg></i>'+
+          '<span class="to"><b>'+code(to)+'</b><small>'+flagOf(to)+esc(originName(to))+'</small></span></span>'+
+          '<span class="pp-pass-f"><span><small>Region</small><b>'+esc((R.name||'').replace(' and Caribbean','').replace(' and Pacific',''))+'</b></span>'+(O.harvest?'<span><small>Harvest</small><b>'+esc(O.harvest)+'</b></span>':'')+(O.alt?'<span><small>Altitude</small><b>'+esc(O.alt.replace(/ to /,'–'))+'</b></span>':'')+'</span></span>'+
+        '<span class="pp-pass-r" aria-hidden="true"><span class="pp-bar"></span><b>'+code(to)+'</b></span></button>'})()+
+    '<div class="pp-pages">'+
     (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+EMPTY_IL.pass+'<b>No stamps yet</b><p>Your first stamp arrives with your first coffee, one for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
@@ -16665,7 +16719,12 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got),y0=M.tropics[0]-62,h=M.tropics[1]-M.tropics[0]+124;
     let g='<svg viewBox="0 '+y0.toFixed(0)+' 1000 '+h.toFixed(0)+'" preserveAspectRatio="xMidYMid slice"><path d="'+M.bg+'" class="pm-land"/>';
     for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
+    // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
+    const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
+    for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
+      g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(i*.18).toFixed(2)+'s"/>'}
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="7" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
+    if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
     el.innerHTML=g+'</svg>'}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
