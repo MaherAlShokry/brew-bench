@@ -36,7 +36,7 @@ await p.evaluate(async()=>{goTab('beans');const c=document.createElement('canvas
 const lg=await p.evaluate(()=>({mark:/ro-mark logo/.test(roMark('Kuf Roastery')),plain:/ro-mark logo/.test(roMark('Julith Coffee'))}));
 ok('a roastery with a logo shows it, one without keeps its initials',lg.mark&&!lg.plain,lg);
 await p.evaluate(()=>openRoasterNow('Kuf Roastery'));await p.waitForTimeout(500);
-const rp=await p.evaluate(()=>({btn:!!$('ro-logo'),img:!!document.querySelector('.ro-title .ro-mark.logo img'),rm:!!$('ro-logo-rm')}));
+const rp=await p.evaluate(()=>({btn:!!$('ro-logo'),img:!!document.querySelector('.ro-pbtn .ro-plate img'),rm:!!$('ro-logo-rm')}));
 ok('its page shows the logo, to change or remove',rp.btn&&rp.img&&rp.rm,rp);
 ok('Remove sits in the pen\u2019s menu, not on the page',await p.evaluate(()=>$('ro-logo-menu').hidden&&!!$('ro-logo-menu').contains($('ro-logo-rm'))));await p.evaluate(()=>$('ro-logo').click());await p.waitForTimeout(150);ok('the pen opens it',await p.evaluate(()=>!$('ro-logo-menu').hidden));await p.evaluate(()=>$('ro-logo-rm').click());await p.waitForTimeout(500);ok('removing it brings back the initials',await p.evaluate(()=>!/ro-mark logo/.test(roMark('Kuf Roastery'))&&!document.querySelector('.ro-title .ro-mark.logo')));
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(400);

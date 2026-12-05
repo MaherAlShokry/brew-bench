@@ -1014,24 +1014,27 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
   const coffees=all.reduce((n,r)=>n+r.list.length,0),top=all.filter(r=>r.avg).sort((a,b)=>b.avg-a.avg||b.list.length-a.list.length)[0],pick=favRo(),
     picked=pick&&all.find(r=>roKey(r.name)===roKey(pick)),fav=picked||top;
   const half=v=>String(Math.round(v*2)/2).replace('.5','½');
-  // Each roastery in plain words: how many coffees and how many origins, no flags or names.
-  const cnt=(n,w)=>n+' '+w+(n===1?'':'s'),line=r=>{const o=new Set(r.list.map(realO).filter(Boolean)).size;return cnt(r.list.length,'coffee')+(o?' · '+cnt(o,'origin'):'')};
-  const row=(r,i)=>{const
-      pics=r.list.filter(b=>b.img).slice(0,4),more=r.list.length-pics.length;
-    return '<button type="button" class="crow rov-row" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+'">'+roMark(r.name,true)+
-      '<span class="cr-tx"><span class="cr-top"><b>'+esc(r.name)+'</b>'+(r.avg?'<span class="cr-end"><span class="cr-rate">'+beanSVG+half(r.avg)+'</span></span>':'')+'</span>'+
-      '<small>'+line(r)+'</small>'+
-      (pics.length?'<span class="rov-bags">'+pics.map(b=>beanPic(b,'rw')).join('')+(more>0?'<span class="rov-more">+'+more+'</span>':'')+'</span>':'')+
-      '</span></button>'};
-  const origins=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),avg=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0;
-  const ic=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
-  // Your favourite roastery leads, on the dark card the Beans page opens with; three small figures follow.
-  p.innerHTML='<div class="shelf-h"><b>Your roasteries</b><span>'+coffees+' coffee'+(coffees===1?'':'s')+'</span>'+acts+'</div>'+
-    // Your favourite (starred on its page, else the best rated) leads, on the dark card; it opens the roastery.
-    (fav?'<button type="button" class="rov-hero" data-ro="'+esc(fav.name)+'">'+roMark(fav.name,true)+'<span class="rov-h-tx"><span class="rov-h-k">'+ic('M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z')+'Favourite roastery</span><b>'+esc(fav.name)+'</b>'+
-        '<small>'+line(fav)+'</small></span>'+(fav.avg?'<span class="rov-h-rate">'+beanSVG+half(fav.avg)+'</span>':'')+'</button>':'')+
-    figsHTML('rov-figs',[['roastery',all.length,'roaster'+(all.length===1?'y':'ies')],['globe',origins,'origin'+(origins===1?'':'s')],['bean',avg?half(avg):'–','average']])+
-    '<div class="clist rov">'+roSorted(all).map(row).join('')+extra.map(xrow).join('')+'</div>';
+  const cnt=(n,w)=>n+' '+w+(n===1?'':'s');
+  // Your favourite roastery leads, as the Coffees view's Drinking now card: its mark on a round plate breaking out of a
+  // card in its colour, then the rest as the Coffees grid's cards (mark on a tinted tile, coffees and rating as chips,
+  // the name and its origins' flags under it). The Beans header already counts roasteries and the average, so no figures.
+  // Where the roastery is based (set on its page): its flag, and on the favourite card its country's name too.
+  const flags=(r,full)=>{const h=roHome(r.name);return h?'<span class="rvc-f" title="'+esc(ccName(h))+'">'+ccFlag(h)+'</span>'+(full?'<span class="rvc-cn">'+esc(ccName(h))+'</span>':''):''};
+  const cnt2=r=>cnt(r.list.length,'coffee');
+  const favCard=r=>'<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
+      '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
+      '<span class="bnc-chip"><i aria-hidden="true"></i>'+(picked?'Favourite roastery':'Top rated roastery')+'</span>'+
+      '<b class="bnc-n">'+esc(r.name)+'</b><small class="bnc-m">'+(roHome(r.name)?'<span class="rvc-fl">'+flags(r,1)+'</span><span aria-hidden="true">·</span>':'')+cnt2(r)+'</small>'+
+      '<span class="bnc-f"><span class="bnc-left">'+(r.avg?'<b>'+half(r.avg)+'</b> average':'Not rated yet')+'</span>'+
+      '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>';
+  const card=(r,i)=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
+      '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
+      '<span class="cr-tx"><b>'+esc(r.name)+'</b><span class="rvc-fl">'+flags(r)+'<small>'+cnt2(r)+'</small></span></span></button>';
+  const xcard=n=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(n)+'" style="--rc:'+roCol(n)+'"><span class="bcc-top">'+roPlate(n)+'</span><span class="cr-tx"><b>'+esc(n)+'</b><small>No coffees yet</small></span></button>';
+  const rest=roSorted(all).filter(r=>!fav||r!==fav);
+  p.innerHTML='<div class="shelf-h"><b>Your roasteries</b>'+acts+'</div>'+
+    (fav?'<div class="rv-lead">'+favCard(fav)+'</div>':'')+
+    '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
   hydrateImgs(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
 // With the Seasons look, the season it shows (one you picked included).
@@ -1416,6 +1419,25 @@ function roFind(name){const k=roKey(name),r=roasteries().find(x=>roKey(x.name)==
 // Your favourite coffee from each roastery: the one you starred on its page (else its best rated). Kept on the account.
 const roFavBeans=()=>{const v=roJSON('bb-rofavbean',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
 function setRoFavBean(name,id){const m=roFavBeans();if(id)m[roKey(name)]=id;else delete m[roKey(name)];save('bb-rofavbean',m);if(typeof syncSoon==='function')syncSoon()}
+// Where each roastery is based: a country (its flag code), set on the roastery's page. Kept on the account.
+const roHomes=()=>{const v=roJSON('bb-rohome',{});return v&&typeof v==='object'&&!Array.isArray(v)?v:{}};
+const roHome=name=>roHomes()[roKey(name)]||'';
+function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else delete m[roKey(name)];save('bb-rohome',m);if(typeof syncSoon==='function')syncSoon()}
+const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
+const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="async">':'';
+// Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
+function openRoHome(name,fromList){const d=$('vd'),cur=roHome(name),L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));let q='';
+  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;
+    return l.length?l.map(([c,n])=>'<button type="button" class="rh-c'+(c===cur?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cur?'<i aria-hidden="true">✓</i>':'')+'</button>').join(''):'<p class="rh-none">No country by that name.</p>'};
+  $('vd-in').innerHTML='<div class="vd-head rh-head"><button type="button" class="vd-back" id="rh-back">‹ '+esc(name)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
+      '<h2 id="vd-title">Where are they based?</h2></div><div class="vd-body"><input type="search" class="rh-q" id="rh-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off">'+
+      (cur?'<button type="button" class="rh-clear" id="rh-clear">Clear '+esc(ccName(cur))+'</button>':'')+'<div class="rh-list" id="rh-list">'+list()+'</div></div>';
+  const back=()=>openRoasterNow(name,fromList);
+  $('rh-q').oninput=e=>{q=e.target.value;$('rh-list').innerHTML=list()};
+  $('vd-in').onclick=e=>{const c=e.target.closest('[data-cc]');if(c){setRoHome(name,c.dataset.cc);BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);toast(name+' · '+ccName(c.dataset.cc));back();return}
+    if(e.target.closest('#rh-clear')){setRoHome(name,'');BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);back();return}
+    if(e.target.closest('#rh-back')){back();return}};
+  $('vd-x').onclick=()=>d.close();d.scrollTop=0}
 // A roastery's initials and colour (its mark without a logo), the same every time.
 function roIni(name){return name.replace(/&/g,' ').split(/\s+/).filter(w=>/^[\p{L}\p{N}]/u.test(w)&&!/^(coffee|roasters?|roastery|roasting|co\.?|the|and|of)$/i.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('')||name[0].toUpperCase()}
 function roHue(name){let h=0;for(const ch of roKey(name))h=(h*31+ch.charCodeAt(0))%360;return h}
@@ -1428,6 +1450,9 @@ function setRoLogo(name,url){const k=roKey(name);if(!k)return Promise.resolve(fa
 // A roastery's mark: its logo when you've added one, else its initials on a colour taken from its name, the same every time.
 function roMark(name,big){const lg=roLogo(name);if(lg)return '<span class="ro-mark logo'+(big?' big':'')+'" aria-hidden="true"><img alt="" src="'+lg+'"></span>';const h=roHue(name),ini=roIni(name);
   return '<span class="ro-mark'+(big?' big':'')+'" style="--h:'+h+'" aria-hidden="true">'+esc(ini)+'</span>'}
+// A roastery's colour (from its name, as its mark) and its mark on a round plate, as a coffee sits on its plate.
+const roCol=name=>'hsl('+roHue(name)+' 42% 42%)';
+function roPlate(name){const lg=roLogo(name);return '<span class="ro-plate" style="--h:'+roHue(name)+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':'<b>'+esc(roIni(name))+'</b>')+'</span>'}
 const roRateHTML=v=>v?'<span class="ro-rate">'+beanSVG+'<b>'+v.toFixed(1)+'</b></span>':'<span class="ro-rate none">Not rated</span>';
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openRoasters(){if(fromTap(()=>openRoastersNow()))return;openRoastersNow()}
@@ -1439,45 +1464,64 @@ function openRoastersNow(){const d=$('vd'),all=roasteries();
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openRoaster(name,fromList){if(fromTap(()=>openRoasterNow(name,fromList)))return;openRoasterNow(name,fromList)}
 const RO_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>';
-function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){openRoasters();return}
+function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){openRoasters();return}delete d.dataset.bean;
   RFROM={name:r.name,list:!!fromList};
   // Your favourite from them: the coffee you starred, else the best rated.
   const list=[...r.list].sort((a,b)=>(b.rating||0)-(a.rating||0)||beanDay(b).localeCompare(beanDay(a))),pid=roFavBeans()[roKey(r.name)],best=list.find(b=>b.id===pid)||list.find(b=>b.rating)||null;
-  const count=(f)=>{const m=new Map();for(const b of r.list)for(const v of f(b))if(v)m.set(v,(m.get(v)||0)+1);return [...m].sort((a,b)=>b[1]-a[1])};
-  const ors=count(b=>isBlend(b)?['blend']:[b.origin]),prs=count(b=>[b.process]),rls=count(b=>[b.roast]);
-  const nO=new Set(r.list.map(realO).filter(Boolean)).size,onShelf=r.list.filter(b=>b.shelf).length;
-  // What they roast for you: every origin and every process, each as one bar split by share (largest first) with a key
-  // of coloured pills under it, and the roast on a light-to-dark scale. Origins take a palette in order; processes the
-  // colour of their kind (classic, honey, fermented…), as on the process map.
-  const mix=(lab,l)=>{if(!l.length)return '';const sum=l.reduce((a,x)=>a+x[2],0);
-    return '<section class="ro-mix"><div class="ro-mh"><b>'+lab+'</b><span>'+l.length+'</span></div>'+
-      '<div class="ro-stack" role="img" aria-label="'+esc(lab+': '+l.map(x=>x[1]+' '+x[2]).join(', '))+'">'+l.map(x=>'<i style="flex:'+x[2]+';background:'+x[3]+'"></i>').join('')+'</div>'+
-      '<ul class="ro-keys'+(l.some(x=>x[1].length>15)?' one':'')+'">'+l.map(x=>'<li class="ro-key"><i style="background:'+x[3]+'" aria-hidden="true"></i><span>'+x[0]+'</span><em>'+x[2]+'</em></li>').join('')+'</ul></section>'};
-  const OPAL=['#8A5A3B','#4F8A74','#C9964A','#6E8FA8','#B5533C','#9A7390','#6B8E4E','#D2A04A','#5C6FA6','#C2785B'];
-  const roastMix=l=>{if(!l.length)return '';const m=new Map(l),K=[['light','Light','#D9B48A'],['medium','Medium','#9C6A44'],['dark','Dark','#4A3226']];
-    return '<section class="ro-mix"><div class="ro-mh"><b>Roast</b></div><div class="ro-roast">'+K.map(([k,n,c])=>'<span class="'+(m.get(k)?'on':'')+'" style="--rc:'+c+'"><b>'+(m.get(k)||0)+'</b><small>'+n+'</small></span>').join('')+'</div></section>'};
   const tot=r.list.length;
-  // At the top, beside Close: your favourite roastery (a star), add a coffee from them, share (and, for a roastery you
-  // added with no coffee from it yet, remove it).
   const isFav=roKey(favRo())===roKey(r.name);
-  $('vd-in').innerHTML='<div class="vd-head ro-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
-      '<span class="vd-tools"><button type="button" class="vd-tool ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
-        '<button type="button" class="vd-tool" id="ro-add" aria-label="Add a coffee from '+esc(r.name)+'" title="Add a coffee">'+PLUS_ICO+'</button>'+
-        '<button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
+  // The page, as the coffee page: a flat band in the roastery's colour (the season's colour with Seasons on; its home
+  // country's scene when that's a coffee origin) with its mark on a round plate breaking out of it (tap to add or change
+  // the logo), the name and where it's based (tap to set);
+  // its honours (its place among your roasteries in a laurel, its average over five beans), the bag tiles (coffees,
+  // bags bought), then its coffees, and a dock: your favourite roastery (star) and Add a coffee from them.
+  const ALL=roasteries(),rank=[...ALL].sort((x,y)=>(y.avg||0)-(x.avg||0)||y.list.length-x.list.length).findIndex(x=>roKey(x.name)===roKey(r.name))+1;
+  const ORD=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
+  const home=roHome(r.name),homeO=home&&typeof oInfo==='function'&&oInfo(ccName(home).toLowerCase())?ccName(home).toLowerCase():'';
+  const half=v=>String(Math.round(v*2)/2).replace('.5','½'),bn='<span>'+beanSVG.repeat(5)+'</span>';
+  const hon=(rank&&ALL.length>1&&r.avg)||r.avg?'<div class="bp-hon'+(rank&&ALL.length>1&&r.avg?' two':'')+'">'+
+      (rank&&ALL.length>1&&r.avg?'<div class="hon hon-rk" style="--m:'+(rank<4?MEDAL[rank]:'var(--accent)')+'" role="img" aria-label="'+ORD(rank)+' of your '+ALL.length+' roasteries"><span class="hon-w">'+LAUREL+'<b>'+ORD(rank)+'</b></span><small>of '+ALL.length+' roasteries</small></div><i class="hon-dv" aria-hidden="true"></i>':'')+
+      '<div class="hon hon-rt" role="img" aria-label="Average '+r.avg.toFixed(1)+' of 5"><b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b><span class="hon-bn" style="--p:'+(r.avg/5*100)+'%">'+bn+bn+'</span></div></div>':'';
+  // Below the honours: the figures on one ticket (coffees · bags bought · origins), your favourite from them in a
+  // spotlight card, then what they roast for you: origins as a ranked bar chart, processes as a ring, roast as three beans.
+  const cntBy=f=>{const m=new Map();for(const b of r.list)for(const v of f(b))if(v)m.set(v,(m.get(v)||0)+1);return [...m].sort((x,y)=>y[1]-x[1])};
+  const ors=cntBy(b=>isBlend(b)?['blend']:[b.origin]),prs=cntBy(b=>[b.process]),rls=new Map(cntBy(b=>[b.roast])),nO=new Set(r.list.map(realO).filter(Boolean)).size;
+  const tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
+  const ticket=tot?'<div class="ro-tix" role="group" aria-label="From them">'+tk(tot,tot===1?'Coffee':'Coffees')+'<i aria-hidden="true"></i>'+tk(r.bags||0,'Bags bought')+'<i aria-hidden="true"></i>'+tk(nO,nO===1?'Origin':'Origins')+'</div>':'';
+  const spot=best?'<button type="button" class="ro-spot" data-bean="'+best.id+'" style="--rc:'+regCol(best.origin)+'"><span class="ro-sp-pl" aria-hidden="true">'+beanPic(best,'card')+'</span>'+
+      '<span class="ro-sp-tx"><span class="ro-sp-k">'+RO_STAR+'Your favourite</span><b>'+esc(beanTitle(best))+'</b><small>'+esc([beanOrigin(best),best.process&&PROCESSES[best.process]?PROCESSES[best.process].name.replace(/\s*\(.*\)$/,''):''].filter(Boolean).join(' · '))+'</small>'+(best.rating?'<span class="ro-sp-rt">'+beanSVG+half(best.rating)+'</span>':'')+'</span></button>':'';
+  const mx=ors.length?ors[0][1]:1;
+  const oBars=ors.length?'<section class="ro-sec"><h3 class="ro-h">Origins</h3><div class="ro-bars">'+ors.map(([o,n])=>'<div class="ro-bar" style="--rc:'+(o==='blend'?'#8A5A3B':regCol(o))+';--w:'+Math.max(8,Math.round(n/mx*100))+'%"><span class="ro-bl">'+(o==='blend'?BLEND_O.flag:flagOf(o))+'<span>'+esc(originName(o))+'</span></span><span class="ro-bt"><i></i></span><b>'+n+'</b></div>').join('')+'</div></section>':'';
+  const ptot=prs.reduce((n,x)=>n+x[1],0)||1;let acc=0;
+  const pName=k=>{const P=PROCESSES[k];return P?P.name.replace(/\s*\(.*\)$/,''):k},pCol=k=>{const P=PROCESSES[k];return P&&PCOL[P.cat]||'#A59C93'};
+  const pRing=prs.length?'<section class="ro-sec"><h3 class="ro-h">Processes</h3><div class="ro-pr"><span class="ro-donut" role="img" aria-label="'+esc(prs.map(([k,n])=>pName(k)+' '+n).join(', '))+'"><svg viewBox="0 0 42 42">'+
+      prs.map(([k,n],i)=>{const len=n/ptot*100,gap=prs.length>1?1.2:0,seg='<circle cx="21" cy="21" r="15.9" pathLength="100" stroke="'+pCol(k)+'" stroke-dasharray="'+Math.max(.5,len-gap).toFixed(2)+' '+(100-Math.max(.5,len-gap)).toFixed(2)+'" stroke-dashoffset="'+(25-acc).toFixed(2)+'"/>';acc+=len;return seg}).join('')+
+      '</svg><span class="ro-dc"><b>'+prs[0][1]+'</b><small>'+esc(pName(prs[0][0]))+'</small></span></span>'+
+      '<ul class="ro-pl">'+prs.map(([k,n])=>'<li style="--pc:'+pCol(k)+'"><i aria-hidden="true"></i><span>'+esc(pName(k))+'</span><b>'+n+'</b></li>').join('')+'</ul></div></section>':'';
+  const RB=[['light','Light','#D9B48A'],['medium','Medium','#9C6A44'],['dark','Dark','#4A3226']];
+  const roast=rls.size?'<section class="ro-sec"><h3 class="ro-h">Roast</h3><div class="ro-roast2">'+RB.map(([k,n,c])=>'<span class="'+(rls.get(k)?'on':'')+'" style="--bc:'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c5 0 8 4.3 8 9.5s-3 9.5-8 9.5-8-4.3-8-9.5 3-9.5 8-9.5z"/><path d="M12 3.5c-2.6 3.2 2.6 5.8 0 8.5s2.6 5.8 0 8.5" fill="none" stroke="rgba(255,248,238,.75)" stroke-width="1.5" stroke-linecap="round"/></svg><b>'+(rls.get(k)||0)+'</b><small>'+n+'</small></span>').join('')+'</div></section>':'';
+  const cf=(b,i)=>{const o=b.origin?originName(b.origin):'',P=b.process&&PROCESSES[b.process];
+    return '<div class="ro-cw"><button type="button" class="crow rcf" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'"><span class="rcf-pl" aria-hidden="true">'+beanPic(b,'card')+'</span>'+
+      '<span class="rcf-tx"><b>'+esc(beanTitle(b))+'</b><small>'+(b.rating?'<span class="rcf-rt">'+beanSVG+half(b.rating)+'</span>':'')+(buys(b)>1?'<span class="rcf-bx">'+buys(b)+'×</span>':'')+esc([o?(b.origin?flagOf(b.origin)+' ':'')+o:'',P?P.name.replace(/\s*\(.*\)$/,''):''].filter(Boolean).join(' · '))+'</small>'+
+      (b.flavours?'<span class="rcf-nt">'+tnSplit(b.flavours).slice(0,3).map(f=>'<span style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>').join('')+'</span>':'')+'</span></button>'+
+      '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+(!!best&&best.id===b.id)+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
+  $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
+      '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
         (r.list.length?'<button type="button" class="vd-tool" id="ro-share" aria-label="Share this roastery" title="Share">'+lIc('share')+'</button>'
-          :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+lIc('del')+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+
-      '<span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><div class="ro-title"><button type="button" class="ro-logo-btn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+roMark(r.name,true)+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden><span><h2 id="vd-title">'+esc(r.name)+'</h2></span>'+(roLogo(r.name)?'<div class="ro-logo-menu" id="ro-logo-menu" role="menu" hidden><button type="button" role="menuitem" id="ro-logo-ch">Change logo</button><button type="button" role="menuitem" class="danger" id="ro-logo-rm">Remove logo</button></div>':'')+'</div></div>'+
+          :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+lIc('del')+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+
     '<div class="vd-body">'+
-      figsHTML('ro-stats f2',[['bag',tot,'coffee'+(tot===1?'':'s')],['bean',r.avg?r.avg.toFixed(1):'–','average'],['buy',r.bags,'bag'+(r.bags===1?'':'s')+' bought'],['globe',nO,'origin'+(nO===1?'':'s')]])+
-      (best?'<button type="button" class="ro-best rov-hero" data-bean="'+best.id+'">'+beanPic(best)+'<span class="rov-h-tx"><span class="rov-h-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Your favourite</span><b>'+esc(beanTitle(best))+'</b><small>'+esc([beanOrigin(best),best.process&&PROCESSES[best.process]?PROCESSES[best.process].name:''].filter(Boolean).join(' · '))+'</small></span>'+(best.rating?'<span class="rov-h-rate">'+beanSVG+best.rating.toFixed(1)+'</span>':'')+'</button>':'')+
-      ((ors.length||prs.length)?'<h3 class="ro-h">What they roast for you</h3><div class="ro-dists">'+mix('Origins',ors.map(([o,n],i)=>[esc((o==='blend'?BLEND_O.flag:flagOf(o))+' '+originName(o)),originName(o),n,OPAL[i]||'#A59C93']))+
-        mix('Processes',prs.map(([p,n])=>{const P=PROCESSES[p],nm=P?P.name.replace(/\s*\(.*\)$/,''):p;return [esc(nm),nm,n,P&&PCOL[P.cat]||'#A59C93']}))+roastMix(rls)+'</div>':'')+
-      // Each coffee with a star: tap one to make it your favourite from them.
-      (list.length?'<h3 class="ro-h">Your coffees <span class="hint">'+(onShelf?onShelf+' on the shelf':'best rated first')+'</span></h3><div class="clist ro-cl">'+list.map((b,i)=>'<div class="ro-cw">'+coffeeRow(b,false,i,{noRoaster:1})+
-        '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+(!!best&&best.id===b.id)+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>').join('')+'</div>'
-        :'<div class="bg-empty">'+beanSVG+'<b>No coffees from them yet</b><p>Add one with the plus at the top and it shows here.</p></div>')+
+      '<div class="ro-hero" style="--rc:'+roCol(r.name)+'"><div class="ro-band" aria-hidden="true">'+(homeO?bpScene(homeO,'bp-scene'):'')+'</div>'+
+        '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+roPlate(r.name)+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+
+        (roLogo(r.name)?'<div class="ro-logo-menu" id="ro-logo-menu" role="menu" hidden><button type="button" role="menuitem" id="ro-logo-ch">Change logo</button><button type="button" role="menuitem" class="danger" id="ro-logo-rm">Remove logo</button></div>':'')+
+        '<h2 id="vd-title" class="ro-name">'+esc(r.name)+'</h2>'+
+        '<button type="button" class="ro-home'+(home?'':' unset')+'" id="ro-home" aria-label="'+(home?'Based in '+esc(ccName(home))+'. Change':'Where are they based?')+'">'+(home?ccFlag(home)+'<span>'+esc(ccName(home))+'</span>':'<i aria-hidden="true">+</i><span>Where are they based?</span>')+'</button></div>'+
+      hon+ticket+spot+oBars+pRing+roast+
+      (list.length?'<h3 class="ro-h">Their coffees</h3><div class="ro-cl2">'+list.map(cf).join('')+'</div>'
+        :'<div class="bg-empty">'+beanSVG+'<b>No coffees from them yet</b><p>Add one below and it shows here.</p></div>')+
+      '<div class="bd-dock ro-dock"><button type="button" class="bd-dk-d ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
+        '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b><small>from '+esc(r.name)+'</small></span></button></div>'+
     '</div>';
-  hydrateImgs($('vd-in'));
+  hydrateImgs($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
   $('vd-in').onclick=e=>{const b=e.target.closest('#vd-in [data-bean]');if(b){RFROM={name:r.name,list:!!fromList};openBean(b.dataset.bean);return}
     if(e.target.closest('#ro-add')){openBeanEditor(null,{roaster:r.name});return}
     {const f=e.target.closest('#ro-fav');if(f){const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);setFavRo(on?r.name:'');toast(on?r.name+' is your favourite roastery':'Favourite roastery cleared');return}}
@@ -1487,6 +1531,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
     if(e.target.closest('#ro-drop')){dropRoastery(r.name);setRoLogo(r.name,'');d.close();BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);toast(r.name+' removed');return}
     if(e.target.closest('#ro-back')){vdBack(openRoasters);return}
     if(e.target.closest('#ro-ren')){openRenameRoastery(r.name,fromList);return}
+    if(e.target.closest('#ro-home')){openRoHome(r.name,fromList);return}
     // With a logo, the pen opens a small menu (change or remove); without one, it goes straight to the picture.
     if(e.target.closest('#ro-logo')){const m=$('ro-logo-menu');if(m){m.hidden=!m.hidden;$('ro-logo').setAttribute('aria-expanded',!m.hidden)}else $('ro-logo-f').click();return}
     if(e.target.closest('#ro-logo-ch')){$('ro-logo-menu').hidden=true;$('ro-logo-f').click();return}
@@ -1506,6 +1551,7 @@ function renameRoastery(from,to){to=String(to||'').trim().slice(0,50);const fk=r
   const lg=RO_LOGOS.get(fk);if(lg&&tk!==fk){if(!RO_LOGOS.has(tk))setRoLogo(name,lg);RO_LOGOS.delete(fk);BIMG.del('logo:'+fk)}
   if(roKey(favRo())===fk)save('bb-favro',name);
   const m=roFavBeans();if(m[fk]&&tk!==fk){if(!m[tk])m[tk]=m[fk];delete m[fk];save('bb-rofavbean',m)}
+  {const h=roHomes();if(h[fk]&&tk!==fk){if(!h[tk])h[tk]=h[fk];delete h[fk];save('bb-rohome',h)}}
   saveBeans();BDIRTY.add('roasteries');if(typeof syncSoon==='function')syncSoon();LOGOV++;return name}
 function openRenameRoastery(name,fromList){const d=$('vd'),r=roFind(name);if(!r)return;
   const others=[...roasteries().map(x=>x.name),...roAdded()].filter((x,i,a)=>roKey(x)!==roKey(r.name)&&a.findIndex(y=>roKey(y)===roKey(x))===i);
