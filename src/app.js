@@ -814,7 +814,13 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
     '<div class="dr-meta"><span class="gl">'+esc(goalLabel(S.goal,S.amt))+'</span><span>'+S.dose+'g : '+dp.water+'g · 1:'+rr1(S.ratio)+'</span><span>'+S.temp+'°C'+(r.temp2?' then '+r.temp2+'°C':'')+'</span><span>'+esc(gLabel(S.grinder,S.setting))+'</span><span>'+BREWERS[S.brewer].bloom.label+' '+S.bloom+'s</span></div>'+
     '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+pourGraph(dp.steps,dp.water)+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
     '<div><h3 style="margin-top:0">What changed and why</h3><ul class="why">'+(notes.length?notes.map(w=>'<li>'+w+'</li>').join(''):'<li>The recipe as written suits this coffee.</li>')+'</ul></div></div>'+
-    '<div class="actions"><button type="button" class="btn" data-dtimer>Start brew timer</button><button type="button" class="btn ghost" data-dfull>Original recipe</button></div>'}
+    dockHTML(dp)}
+// The foot of the recipe: how long it takes, how many pours, the cup you're after, then the timer.
+function dockHTML(dp){const ts=dp.steps.map(x=>{const m=/^(\d+):(\d\d)/.exec(String(x));return m?+m[1]*60+ +m[2]:null}).filter(x=>x!=null),end=ts.length?Math.max(...ts):0,
+    pours=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,cells=[end?[mmssS(end),'Total time']:null,pours?[String(pours),pours===1?'Pour':'Pours']:null,[GOALN[S.goal]||'Balanced','The cup']].filter(Boolean);
+  return '<div class="dr-dock"><div class="drd-n">'+cells.map(([v,k])=>'<span><b>'+esc(v)+'</b><small>'+k+'</small></span>').join('')+'</div>'+
+    '<div class="drd-b"><button type="button" class="btn ghost" data-dfull>Original</button><button type="button" class="btn" data-dtimer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Start the timer</button></div></div>'}
+function mmssS(x){return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function dialTimer(){const dp=dialPlan();if(!dp)return;openTimer(S.rec,{brewer:S.brewer,grinder:S.grinder,set:{[S.grinder]:S.setting},r:{dose:S.dose},water:dp.water,temp:S.temp,steps:dp.steps,bean:S.bean&&S.bean.id||null})}
 // The Beans row under Your coffee: the coffee you picked, or a way to pick one from the gallery.
 // The coffee you picked from your gallery drives the dial-in: its process, variety, roast and region follow the coffee
@@ -885,9 +891,12 @@ function dialSteps(){const r=dialRec(),sb=S.bean;
     coffee:[sb?sb.name:'',S.roast[0].toUpperCase()+S.roast.slice(1),shortName(PROCESSES[S.process].name),vName(S.variety)!=='Arabica'?shortName(vName(S.variety)):'',S.age+' days'].filter(Boolean).join(' · '),
     recipe:r?r.name+' · '+(GOALN[S.goal]||'')+' · '+gfmt(S.dose)+'g':'No recipe: brewing freely',
     tune:gLabel(S.grinder,S.setting)+' · '+S.temp+'°C · 1:'+(Math.round(S.ratio*10)/10)};
-  for(const k in sum){const el=$('ds-'+k);if(el)el.textContent=sum[k]}
+  // Each step folds to a tile: what's set in bold, the rest under it.
+  const big={gear:BREWERS[S.brewer].name,coffee:sb?sb.name:S.roast[0].toUpperCase()+S.roast.slice(1)+' roast',recipe:r?gfmt(S.dose)+' g → '+dialWater()+' g':'Brew freely',tune:S.temp+'° · 1:'+(Math.round(S.ratio*10)/10)},
+    rest={gear:gname(S.grinder),coffee:[sb?S.roast[0].toUpperCase()+S.roast.slice(1):'',shortName(PROCESSES[S.process].name),S.age+' d'].filter(Boolean).join(' · '),recipe:r?r.name+' · '+(GOALN[S.goal]||''):'No recipe yet',tune:gLabel(S.grinder,S.setting)};
+  for(const k in sum){const el=$('ds-'+k);if(el){const h='<em>'+esc(big[k])+'</em><span>'+esc(rest[k])+'</span><span class="vh">'+esc(sum[k])+'</span>';if(el._h!==h){el.innerHTML=h;el._h=h}}}
   document.body.classList.toggle('dial-ready',!!r)}
-function initSteps(){const def={gear:false,coffee:!S.bean,recipe:true,tune:true},st=Object.assign(def,DSTEPS||{});
+function initSteps(){const def={gear:false,coffee:!S.bean,recipe:true,tune:false},st=Object.assign(def,DSTEPS||{});
   document.querySelectorAll('#dial .dstep').forEach(d=>{d.open=!!st[d.dataset.step];d.addEventListener('toggle',()=>{DSTEPS=Object.assign({},def,DSTEPS||{},{[d.dataset.step]:d.open});save('bb-dsteps',DSTEPS)})})}
 let PLAN=null;
 // Which sweet-spot option works for you: when you apply one and then log the brew (within half a day), its rating
@@ -917,6 +926,12 @@ function render(){schedulePreCard();
   $('i-brewer').value=S.brewer;$('i-process').value=S.process;$('i-variety').value=S.variety.split(':')[0];$('i-region').value=S.region;$('i-age').value=S.age;$('v-age').textContent=S.age+' days';
   const [vt,vs]=verdict(r.D);$('o-verdict').textContent=vt;$('mr-v').textContent=vt;$('mr-g').textContent=gLabel(S.grinder,S.setting)+', '+S.temp+'°C, 1:'+rr1(S.ratio);$('mr-m').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';$('o-summary').textContent=vs+' '+strength(S)+'.';
   $('o-marker').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';
+  {// The grind as a ring round the dial's range, with how it sits against what this brewer usually takes.
+    const og=$('o-grind');if(og){const f=clamp((S.setting-G.min)/Math.max(1,G.max-G.min),0,1),bx=baseX(S.grinder,S.brewer),off=bx==null?0:stepsBetween(S.grinder,bx,S.setting),a=Math.abs(off),
+      w=a<.5?'Right where '+art(brewName(B.name))+' '+brewName(B.name)+' likes it':(a<1.5?'A touch ':'')+(off>0?'finer':'coarser')+(a<1.5?' than usual':' than usual for '+art(brewName(B.name))+' '+brewName(B.name)),
+      dv=String(dial(S.grinder,S.setting)),h='<span class="og-ring" aria-hidden="true"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="31" class="og-t"/><circle cx="38" cy="38" r="31" class="og-a" pathLength="100" style="stroke-dasharray:'+Math.max(2,Math.round(f*100))+' 100"/></svg><b'+(dv.length>4?' class="sm"':'')+'>'+esc(dv)+'</b></span>'+
+      '<span class="og-tx"><small>Grind · '+esc(G.name)+'</small><b>'+esc(w[0].toUpperCase()+w.slice(1))+'</b><span>'+esc(vt)+'</span></span>';
+    if(og._h!==h){og.innerHTML=h;og._h=h}}}
   $('o-bars').innerHTML=[['Sweetness',r.sweet,'sweet'],['Acidity',r.acid,'acid'],['Body',r.body,'body'],['Clarity',r.clarity,'clar'],['Bitterness',r.bitter,'bitt']]
     .map(([n,v,c])=>'<div class="bar tbar t-'+c+(c==='bitt'?' bitter':'')+'"><i class="tdot" aria-hidden="true"></i><span>'+n+'</span><div class="t"><b style="width:'+(v*10)+'%"></b></div><span class="num">'+v.toFixed(1)+'</span></div>').join('');
   drawCup(r);
@@ -3213,13 +3228,17 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
   // The full coffee name, then how it was brewed in one line, with the bag's picture when the brew is tied to one.
   const q=typeof parseSettings==='function'?parseSettings(l.settings||''):{},bk=CANONB((l.snap&&l.snap.b)||l.brewer||''),bean=logBean(l);
   const how=[BREWERS[bk]?famName(bk):(q.brewer||''),(l.snap&&l.snap.dose)||q.dose?((l.snap&&l.snap.dose)||q.dose)+' g'+(q.water?' : '+q.water+' g':''):'',q.temp?q.temp+'°C':''].filter(Boolean);
-  const fresh=setHTML(el,'<button type="button" class="lb-open" id="lb-open" aria-label="Open your brew log">'+
-    (bean?'<span class="lb-pic">'+beanPic(bean,'xs')+'</span>':'<span class="lb-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3c-1 1 1 2 0 3 M11.5 3c-1 1 1 2 0 3"/></svg></span>')+
-    '<span class="lb-tx"><small>Your last brew · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
+  // The bag's photo fills the card (or a drawn cup when the brew isn't tied to a bag); the coffee and how it was
+  // brewed sit on frosted glass at its foot, with Brew it again as a round play button.
+  const ag=againPlan(l);
+  const fresh=setHTML(el,'<div class="lb-photo" aria-hidden="true">'+(bean?beanPic(bean,'hero'):'<span class="lb-ph">'+(()=>{try{return LATTE_SVG}catch(e){return ''}})()+'</span>')+'</div>'+
+    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button></div>'+
+    '<div class="lb-glass"><button type="button" class="lb-open" id="lb-open" aria-label="Open your brew log">'+
+    '<span class="lb-tx"><small>'+(ag?'Brew again':'Your last brew')+' · '+esc(fmtDate(l))+'</small><b>'+esc(l.coffee||'A brew')+'</b>'+(how.length?'<span class="lb-how">'+esc(how.join(' · '))+'</span>':'')+
     (st?'<i class="st" role="img" aria-label="'+st+' of 5 beans">'+beanRate(st)+'</i>':'')+'</span></button>'+
-    '<div class="lb-act">'+icoBtn('share','id="lb-share"','Share this brew')+'<button type="button" class="btn ghost" id="lb-all">All '+n+' brew'+(n===1?'':'s')+'</button>'+
     // Brew it again in one tap: the timer opens at these settings, with what the last taste asked for changed.
-    (againPlan(l)?ib('again','id="lb-again"','Brew it again','main'):'')+'</div>');
+    (ag?'<button type="button" class="lb-play" id="lb-again" aria-label="Brew it again" title="Brew it again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>':'')+'</div>');
+  el.classList.toggle('has-bean',!!bean);
   if(fresh&&bean&&typeof hydrateImgs==='function')hydrateImgs(el);
   $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}
 /* ---------- The list of brews: search, filters, sort, and each brew as a card ---------- */
@@ -5398,12 +5417,16 @@ function welcomeHTML(when){const d=when||new Date(),h=d.getHours(),t=h<5?'night'
   const hi={morning:['☀️','Good morning'],day:['☕','Good afternoon'],evening:['🌙','Good evening'],night:['✨','Late-night brew']}[t];
   // One line a day, the same all day.
   const nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick||ME||'',day=Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5),[q,by]=WISDOM[((day*7)%WISDOM.length+WISDOM.length)%WISDOM.length];
+  // A small greeting, then the question of the moment as the page's title.
+  const ask={morning:'What are we brewing today?',day:'What’s in the cup this afternoon?',evening:'What are we brewing tonight?',night:'One more cup, made well?'}[t];
   return{t,html:'<div class="wl-top"><span class="wl-ic" aria-hidden="true">'+hi[0]+'</span><span class="wl-date">'+esc(d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}))+'</span></div>'+
-    '<h2 class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</h2>'+seasonTipHTML()+
+    '<p class="wl-hi">'+hi[1]+(nick?', <em>'+esc(nick)+'</em>':'')+'</p><h2 class="wl-ask">'+ask+'</h2>'+seasonTipHTML()+
     '<figure class="wl-qf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v-5.5C4 8.4 6.4 5.6 10 5l.6 1.9C8.4 7.6 7.4 9 7.3 11H10v7H4zm10 0v-5.5c0-4.1 2.4-6.9 6-7.5l.6 1.9c-2.2.7-3.2 2.1-3.3 4.1H20v7h-6z"/></svg>'+
     '<span class="wl-k">Today\u2019s coffee wisdom</span><blockquote class="wl-q">'+esc(q)+'</blockquote>'+(by?'<figcaption class="wl-by">'+esc(by)+'</figcaption>':'')+'</figure>'}}
 function renderWelcome(){const el=$('welcome');if(!el)return;const w=welcomeHTML();if(el._h!==w.html){el.innerHTML=w.html;el._h=w.html}}
 renderWelcome();
+// The small result bar floats in under the top bar only once Dial it in has scrolled up out of sight.
+{const mr=$('minires'),hd=document.querySelector('#dial .dk-head');if(mr&&hd&&'IntersectionObserver' in window)new IntersectionObserver(es=>{for(const e of es)mr.classList.toggle('mr-show',!e.isIntersecting&&e.boundingClientRect.top<0)},{rootMargin:'-90px 0px 0px 0px'}).observe(hd)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderWelcome()});
 /* ================= INIT ================= */
 // Drawings that loop (the pour on the Dial-in page) pause while they're out of sight, so the phone isn't redrawing
