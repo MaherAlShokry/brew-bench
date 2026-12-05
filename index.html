@@ -5694,9 +5694,9 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .bp-hon .hon b{font:800 1.75rem/1 var(--display);letter-spacing:-.02em}
 #vd .bp-hon .hon small{margin-top:6px;font:700 .7rem/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #vd .bp-hon .hon-rk{color:var(--m)}
-#vd .bp-hon .hon-w{position:relative;display:grid;place-items:center;width:92px;height:72px;margin-top:-4px}
+#vd .bp-hon .hon-w{position:relative;display:grid;place-items:center;width:118px;height:92px;margin-top:-4px}
 #vd .bp-hon .hon-rk .hon-lr{position:absolute;inset:0;width:100%;height:100%;color:var(--m)}
-#vd .bp-hon .hon-rk b{position:relative;color:var(--ink);font-size:1.45rem;margin-top:-6px}
+#vd .bp-hon .hon-rk b{position:relative;color:var(--ink);font-size:1.9rem;margin-top:-8px}
 #vd .bp-hon .hon-rk small{margin-top:0}
 #vd .bp-hon .hon-bn{position:relative;display:inline-block;margin-top:7px;line-height:0}
 #vd .bp-hon .hon-bn>span{display:inline-flex;gap:3px;white-space:nowrap}
@@ -5732,12 +5732,44 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   #vd .bp-rings:is(.n1,.n2) .rps>small{margin-top:4px}
   #vd[data-bean] .bd-mtitle{display:none!important}
 }
+
+#vd .bp-hon{padding:16px 10px!important}
+#vd .bp-hon>.hon{min-height:120px}
+#vd .bp-hon .hon-rt b{font-size:2.6rem!important}
+#vd .bp-hon .hon small{font-size:.78rem!important}
+#vd .bp-hon .hon-rt .hon-bn{margin-top:14px!important}
+#vd .bp-hon .hon-bn>span{gap:5px!important}
+#vd .bp-hon .hon-bn svg{width:22px!important;height:22px!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon{padding-bottom:28px!important}
+
+#vd .fr2-tk em{display:flex!important;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;color:var(--ink)!important;font-weight:800!important}
+#vd .fr2-tk em small{font:600 .7rem/1 var(--body);color:var(--muted)}
+#vd .fr2-line{margin-bottom:34px!important}
+#vd .fr2 .bd-fw.fr2-chips{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:12px}
+#vd .fr2 .bd-fw.fr2-chips:empty{display:none!important}
+#vd .fr2-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font:700 .8rem/1 var(--body);color:var(--ink)}
+#vd .fr2-chip i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+#vd .fr2-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#vd .fr2-tk{display:none!important}
+#vd .fr2-line{margin-bottom:0!important}
+#vd .fr2-key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 2px}
+#vd .fr2-key>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#vd .fr2-key i{width:12px;height:12px;border-radius:4px;background:var(--accent)}
+#vd .fr2-key i.s-good{background:color-mix(in srgb,var(--accent) 40%,transparent)}
+#vd .fr2-key b{font:800 .84rem/1 var(--body);color:var(--ink)}
+#vd .fr2-key small{font:600 .8rem/1 var(--body);color:var(--muted)}
+#vd .bp-hon .hon-bn svg{width:clamp(15px,5.2vw,22px)!important;height:clamp(15px,5.2vw,22px)!important}
+#vd .bp-hon .hon-bn>span{gap:clamp(3px,1.1vw,5px)!important}
+#vd .fr2-key{margin:14px 0 16px!important}
+#vd .fr2-chip i{color:#1E140D!important}
+#vd .fr2-chip svg{stroke-width:2.2!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d9e1c3146d24"</script>
+<script>const BUILD_ID="20a0697915a1"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -14786,6 +14818,10 @@ function fresh(b){if(!b.roastDate)return null;const d=daysAgo(b.roastDate)-(b.fr
 // can be set.
 const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(1)+' roast':'',...f.why].filter(Boolean),lead=by.length?by.join(', ').replace(/^./,c=>c.toUpperCase())+': best':'Best';
   return (f.roast?'':'Taken as light roast. ')+lead+' from day '+f.w[0]+' to '+f.w[1]+', still lovely to day '+f.w[2]};
+// Under the freshness tip, only what the line can't show: when the bag was opened (it shortens the window) and, with no
+// roast set, that it's read as a light roast.
+const freshChips=f=>{const op=(f.why||[]).find(x=>/^opened /.test(x)),c=(d,t)=>'<span class="fr2-chip"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>'+esc(t)+'</span>';
+  return (op?c('M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','Opened '+op.slice(7)):'')+(f.roast?'':c('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','Read as a light roast'))};
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};
@@ -16198,10 +16234,11 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
-          '<b class="fr2-now" style="left:'+pc(f.d)+'%"></b><span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
+          '<b class="fr2-now" style="left:'+pc(f.d)+'%"></b></div>'+
+        '<div class="fr2-key"><span><i class="s-peak"></i><b>Peak</b><small>Day '+w0+'–'+w1+'</small></span><span><i class="s-good"></i><b>Lovely</b><small>To day '+w2+'</small></span></div>'+
         '<div class="fr2-tip">'+ic('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z')+'<p>'+f.tip+'</p></div>'+
         (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+ic('M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4')+frozenDays(b)+' days frozen</span></div>':'')+
-        '<small class="bd-fw">'+freshWinLine(f)+'</small></div>'})()
+        '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       // The bag, in the bold panel: what's left and about how many cups.
       // The bag drawn, filled to what's left; beside it the grams, a row of cups (one bean per cup left, the cups

@@ -5948,9 +5948,9 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .bp-hon .hon b{font:800 1.75rem/1 var(--display);letter-spacing:-.02em}
 #vd .bp-hon .hon small{margin-top:6px;font:700 .7rem/1.2 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #vd .bp-hon .hon-rk{color:var(--m)}
-#vd .bp-hon .hon-w{position:relative;display:grid;place-items:center;width:92px;height:72px;margin-top:-4px}
+#vd .bp-hon .hon-w{position:relative;display:grid;place-items:center;width:118px;height:92px;margin-top:-4px}
 #vd .bp-hon .hon-rk .hon-lr{position:absolute;inset:0;width:100%;height:100%;color:var(--m)}
-#vd .bp-hon .hon-rk b{position:relative;color:var(--ink);font-size:1.45rem;margin-top:-6px}
+#vd .bp-hon .hon-rk b{position:relative;color:var(--ink);font-size:1.9rem;margin-top:-8px}
 #vd .bp-hon .hon-rk small{margin-top:0}
 #vd .bp-hon .hon-bn{position:relative;display:inline-block;margin-top:7px;line-height:0}
 #vd .bp-hon .hon-bn>span{display:inline-flex;gap:3px;white-space:nowrap}
@@ -5987,6 +5987,38 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
   #vd .bp-rings:is(.n1,.n2) .rps>small{margin-top:4px}
   #vd[data-bean] .bd-mtitle{display:none!important}
 }
+/* Honours, larger: the laurel and place, the score and its beans fill the card. */
+#vd .bp-hon{padding:16px 10px!important}
+#vd .bp-hon>.hon{min-height:120px}
+#vd .bp-hon .hon-rt b{font-size:2.6rem!important}
+#vd .bp-hon .hon small{font-size:.78rem!important}
+#vd .bp-hon .hon-rt .hon-bn{margin-top:14px!important}
+#vd .bp-hon .hon-bn>span{gap:5px!important}
+#vd .bp-hon .hon-bn svg{width:22px!important;height:22px!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon{padding-bottom:28px!important}
+/* Freshness, tidied: each stretch's days under its name on the line, and the paragraph replaced by small chips. */
+#vd .fr2-tk em{display:flex!important;flex-direction:column;align-items:center;gap:4px;white-space:nowrap;color:var(--ink)!important;font-weight:800!important}
+#vd .fr2-tk em small{font:600 .7rem/1 var(--body);color:var(--muted)}
+#vd .fr2-line{margin-bottom:34px!important}
+#vd .fr2 .bd-fw.fr2-chips{display:flex!important;flex-wrap:wrap;gap:8px;margin-top:12px}
+#vd .fr2 .bd-fw.fr2-chips:empty{display:none!important}
+#vd .fr2-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 6px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font:700 .8rem/1 var(--body);color:var(--ink)}
+#vd .fr2-chip i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink)}
+#vd .fr2-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* The freshness key under the line: a swatch per stretch with its name and days, side by side (wrapping if narrow). */
+#vd .fr2-tk{display:none!important}
+#vd .fr2-line{margin-bottom:0!important}
+#vd .fr2-key{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 2px}
+#vd .fr2-key>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+#vd .fr2-key i{width:12px;height:12px;border-radius:4px;background:var(--accent)}
+#vd .fr2-key i.s-good{background:color-mix(in srgb,var(--accent) 40%,transparent)}
+#vd .fr2-key b{font:800 .84rem/1 var(--body);color:var(--ink)}
+#vd .fr2-key small{font:600 .8rem/1 var(--body);color:var(--muted)}
+#vd .bp-hon .hon-bn svg{width:clamp(15px,5.2vw,22px)!important;height:clamp(15px,5.2vw,22px)!important}
+#vd .bp-hon .hon-bn>span{gap:clamp(3px,1.1vw,5px)!important}
+#vd .fr2-key{margin:14px 0 16px!important}
+#vd .fr2-chip i{color:#1E140D!important}
+#vd .fr2-chip svg{stroke-width:2.2!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

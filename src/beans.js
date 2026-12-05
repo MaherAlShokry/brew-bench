@@ -209,6 +209,10 @@ function fresh(b){if(!b.roastDate)return null;const d=daysAgo(b.roastDate)-(b.fr
 // can be set.
 const freshWinLine=f=>{const by=[f.roast?f.roast[0].toUpperCase()+f.roast.slice(1)+' roast':'',...f.why].filter(Boolean),lead=by.length?by.join(', ').replace(/^./,c=>c.toUpperCase())+': best':'Best';
   return (f.roast?'':'Taken as light roast. ')+lead+' from day '+f.w[0]+' to '+f.w[1]+', still lovely to day '+f.w[2]};
+// Under the freshness tip, only what the line can't show: when the bag was opened (it shortens the window) and, with no
+// roast set, that it's read as a light roast.
+const freshChips=f=>{const op=(f.why||[]).find(x=>/^opened /.test(x)),c=(d,t)=>'<span class="fr2-chip"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>'+esc(t)+'</span>';
+  return (op?c('M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','Opened '+op.slice(7)):'')+(f.roast?'':c('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','Read as a light roast'))};
 // The freshness line: its four stretches coloured in proportion (with a little room past "still lovely"), a marker on today.
 const freshBar=f=>{const [a,b,c]=f.w,S=c+15,pc=n=>(n/S*100).toFixed(1)+'%';
   return '<span class="fbar" role="img" aria-label="Day '+f.d+' off roast: '+f.label+'"><i class="fz1" style="width:'+pc(a)+'"></i><i class="fz2" style="width:'+pc(b-a+1)+'"></i><i class="fz3" style="width:'+pc(c-b)+'"></i><i class="fz4"></i><b style="left:'+Math.min(100,f.d/S*100).toFixed(1)+'%"></b></span>'};
@@ -1621,10 +1625,11 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+lIc('ice')+'</button></div>'+
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
-          '<b class="fr2-now" style="left:'+pc(f.d)+'%"></b><span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
+          '<b class="fr2-now" style="left:'+pc(f.d)+'%"></b></div>'+
+        '<div class="fr2-key"><span><i class="s-peak"></i><b>Peak</b><small>Day '+w0+'–'+w1+'</small></span><span><i class="s-good"></i><b>Lovely</b><small>To day '+w2+'</small></span></div>'+
         '<div class="fr2-tip">'+ic('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z')+'<p>'+f.tip+'</p></div>'+
         (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+ic('M5 6.5h14v13H5z M5 10.5h14 M9 4v4 M15 4v4')+frozenDays(b)+' days frozen</span></div>':'')+
-        '<small class="bd-fw">'+freshWinLine(f)+'</small></div>'})()
+        '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       // The bag, in the bold panel: what's left and about how many cups.
       // The bag drawn, filled to what's left; beside it the grams, a row of cups (one bean per cup left, the cups
