@@ -5499,6 +5499,36 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-s em{display:inline-flex;align-items:center;gap:4px;font:600 .76rem/1.2 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
 #recipes .rc-s em small{font-weight:500;color:var(--muted);font-size:.72rem}
 #recipes .rc-tx{padding-bottom:12px!important}
+/* The foot pill kept to the old foot's size: the time on one line, ratio, heat and grind on one line under it. */
+#recipes .rc-f{padding:6px 5px 6px 10px!important;border-radius:999px!important;min-height:0}
+#recipes .rc-n{gap:3px!important}
+#recipes .rc-n b{font-size:1rem!important}
+#recipes .rc-n b i svg{width:14px!important;height:14px!important}
+#recipes .rc-s{flex-wrap:nowrap!important;gap:0 6px!important}
+#recipes .rc-s em{font-size:.68rem!important;gap:2px!important}
+#recipes .rc-s em i svg{width:11px!important;height:11px!important}
+#recipes .rcard .rr-play{width:40px!important;height:40px!important}
+/* The foot pill's numbers two by two: time and heat, ratio and grind. */
+#recipes .rc-n{display:grid!important;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:3px 10px!important;flex-direction:unset}
+#recipes .rc-n em{display:inline-flex;align-items:center;gap:3px;font:600 .72rem/1.15 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
+#recipes .rc-n em.t{font:800 .98rem/1 var(--display)}
+#recipes .rc-n em i svg{width:12px;height:12px}
+#recipes .rc-n em.t i svg{width:14px;height:14px}
+#recipes .rc-f{gap:4px!important;padding:5px 5px 5px 9px!important}
+#recipes .rc-n{gap:3px 7px!important}
+#recipes .rc-n em.t{font-size:.92rem}
+#recipes .rcard .rr-play{width:36px!important;height:36px!important}
+#recipes .rcard .rr-play svg{width:15px!important;height:15px!important}
+@media (max-width:350px){#recipes .rcgrid{grid-template-columns:minmax(0,1fr)!important}}
+/* The foot panel: the time big beside the play button, then a thin line, then ratio, heat and grind spread evenly. */
+#recipes .rc-f{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t p" "s s";align-items:center!important;gap:0!important;padding:6px 6px 8px 12px!important;border-radius:20px!important}
+#recipes .rc-f>em.t{grid-area:t;display:inline-flex;align-items:center;gap:5px;font:800 1.08rem/1 var(--display);font-style:normal;color:var(--ink)}
+#recipes .rc-f>em.t i{display:grid;color:var(--accent-ink)}
+#recipes .rc-f>em.t i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-f>.rr-play{grid-area:p}
+#recipes .rc-f>.rc-n{grid-area:s;display:flex!important;justify-content:space-between;gap:4px!important;margin-top:6px!important;padding:7px 6px 0 0;border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+#recipes .rc-f>.rc-n em{font-size:.74rem!important;gap:3px!important}
+#recipes .rc-f>.rr-play{justify-self:end;align-self:center;width:38px!important;height:38px!important;min-width:38px!important;max-width:38px!important;padding:0!important;border-radius:50%!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
