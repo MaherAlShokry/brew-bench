@@ -1677,7 +1677,6 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<button type="button" class="bd-row bd-rdel" id="bd-del" aria-label="Remove from the gallery"><i class="bd-ri" aria-hidden="true">'+lIc('del')+'</i><span>Remove</span></button></div>'+
     // Pinned to the foot: its diary, how many cups, and Brew it.
     '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
-      '<span class="bd-dk-n" role="group" aria-label="Cups to brew"><button type="button" id="bd-km" aria-label="One cup less">−</button><b id="bd-kn">1 cup</b><button type="button" id="bd-kp" aria-label="One cup more">+</button></span>'+
       '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i>Brew it</button></div></div>';
   // The Origin tile carries its region's scene, as the Brew page's region tile does.
   {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend',bpScene(b.origin,'bf-scene'))}}
@@ -1696,8 +1695,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if($('bd-greset'))$('bd-greset').onclick=()=>{const prev=DIALNEXT[b.id];DIALNEXT[b.id]={reset:Date.now()};save('bb-dialnext',DIALNEXT);$('bd-greset').remove();
     undoToast('Grind reset for this coffee',()=>{if(prev)DIALNEXT[b.id]=prev;else delete DIALNEXT[b.id];save('bb-dialnext',DIALNEXT);if($('vd').open&&$('vd').dataset.bean===b.id)openBean(b.id)})};
   $('bd-brew').onclick=()=>{useBean(b);d.close();showTab('dial');
-    if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}
-    const n=BD_CUPS();if(n>1){S.dose=Math.round(clamp(S.dose*n,3,120)*2)/2;S.wfix=null;render();toast(n+' cups of '+beanTitle(b))}};
+    if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}};
   // Tapping the chosen answer again clears it.
   // A cup brewed without logging it: you set the grams (it starts at your usual dose) and it comes off the bag.
   let cupG=dose;const cupShow=()=>{$('bd-cg').textContent=gfmt(cupG)+' g'};
@@ -1720,10 +1718,9 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
       ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[])})};
   showDlg(d);$('vd-x').onclick=()=>d.close();if($('vd-back'))$('vd-back').onclick=()=>vdBack(()=>openOrigin(from));if($('bd-advback'))$('bd-advback').onclick=()=>vdBack(()=>openCal(cal.id,{back:b.cal.d}));if($('bd-roback'))$('bd-roback').onclick=()=>vdBack(()=>openRoaster(roBack.name,roBack.list));if($('bd-ro'))$('bd-ro').onclick=()=>openRoaster(b.roaster);
   // How many cups Brew it sets the Brew page up for (its dose times that), and the diary on its own page.
-  let cups=1;const cupsShow=()=>{$('bd-kn').textContent=cups+' cup'+(cups===1?'':'s');$('bd-km').disabled=cups<2};cupsShow();
-  $('bd-km').onclick=()=>{cups=Math.max(1,cups-1);cupsShow()};$('bd-kp').onclick=()=>{cups=Math.min(6,cups+1);cupsShow()};BD_CUPS=()=>cups;
+  // No cup count on the dock: the dial on Brew scales the recipe.
   $('bd-diary').onclick=()=>openBeanDiary(b.id)}
-let BD_CUPS=()=>1;
+
 // A coffee's diary, a page of its own (back goes to the coffee): a moment, a few words and the day, then everything so far.
 function openBeanDiary(id,focus){const b=beanById(id);if(!b)return;const d=$('vd'),st={mom:'note',ph:null};$('vd').dataset.bean=b.id;if(d.scrollTop)d.scrollTop=0;
   $('vd-in').innerHTML='<div class="vd-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bd-dback">‹ '+esc(beanTitle(b))+'</button>'+

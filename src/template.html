@@ -6011,6 +6011,10 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* Today on the freshness line: a small dark tag over the marker, so where the coffee is reads at a glance. */
 #vd .fr2-line{margin-top:44px!important}
 #vd .fr2-today{position:absolute;bottom:calc(100% + 14px);height:22px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;background:var(--ink);color:var(--paper);font:800 .7rem/1 var(--body);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+/* The dock: the diary and Brew it, which takes the rest of the row (the cup count is set on Brew's dial). */
+#vd[data-bean] .bd-dock .bd-dk-b{flex:1 1 auto!important;justify-content:center;min-width:0}
+#vd[data-bean] .bd-dock .bd-dk-b>i{position:absolute;left:5px;top:50%;transform:translateY(-50%)}
+#vd[data-bean] .bd-dock .bd-dk-b{position:relative;height:52px;padding:0 50px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
