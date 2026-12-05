@@ -872,7 +872,7 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Only the large photo on a coffee's page uses the full image; every list uses the small copy.
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow');
-function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');const big=el.classList.contains('hero');
+function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
   // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
   // decodes it while drawing a frame of a scroll.
   const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
@@ -883,6 +883,8 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('
   // A tiny picture takes the small copy.
   if(SMALLPIC(el)){const s=BIMG.peekSmall(id);if(s){put(s,true);return}BIMG.small(id).then(u=>{if(u)put(u,false)});return}
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
+// A photo changed: every picture of it already on a page (a list, the log, the last brew…) takes the new one.
+function photoRefresh(id){document.querySelectorAll('.bpic[data-bid="'+id+'"]').forEach(el=>{el.querySelectorAll(':scope>img').forEach(i=>i.remove());el.classList.remove('has');el.dataset.bimg=id;loadImg(el)})}
 const BIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){BIO.unobserve(e.target);loadImg(e.target)}}),{rootMargin:'400px 0px'}):null;
 // Before the Beans tab is first opened, the small photos of its first coffees are read and decoded in the background, one
 // at a time, and put into the page that was built ahead: opening the tab then shows them at once instead of filling in.
@@ -1735,6 +1737,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
     if(!n.name&&!n.origin&&!photo){toast('Add a name, an origin or a photo first');$('be-name').focus();return}
     let note='';if(photoChanged){roForget(n.id);if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;note=', but the photo couldn’t be saved on this device'}}else if(!inAnyTop(n.id))BIMG.del(n.id)}
+    if(photoChanged)photoRefresh(n.id);
     // Moved to another year: it leaves the old year's top 3, where it no longer belongs.
     if(b&&beanYear(b)!==beanYear(n)){const t=TOP3[beanYear(b)],k=t?t.ids.indexOf(n.id):-1,h=t?(t.hm||[]).indexOf(n.id):-1;if(k>=0||h>=0){if(k>=0)t.ids[k]='';else (t.hm||[]).splice(h,1);t.snap=(t.snap||[]).filter(x=>x.id!==n.id);if(!t3has(t))delete TOP3[beanYear(b)];note+='. It left your favourites of '+beanYear(b)}}
     const i=BEANS.findIndex(x=>x.id===n.id);if(i>=0)BEANS[i]=n;else BEANS.unshift(n);if(!saveBeans())return;
