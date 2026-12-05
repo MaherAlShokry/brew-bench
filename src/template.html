@@ -5894,6 +5894,12 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* No repetition: the tiles say days, grams and cups; the bag card says how full and what's been brewed. */
 #vd .bp-rings .rps-sub,#vd .bg2-cups{display:none!important}
 #vd .bag2{align-items:center!important}
+/* The rank and rating chips: one height, one line, centred together. */
+#vd[data-bean] .bp-hero .bd-capt{align-items:center!important}
+#vd[data-bean] .bp-hero :is(.bd-eye,.bd-caprate){box-sizing:border-box;height:34px!important;min-height:0!important;margin:0!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;align-self:center!important;vertical-align:middle;line-height:1!important;font:800 .84rem/1 var(--display)!important;text-shadow:none!important;box-shadow:none!important;transform:none!important}
+#vd[data-bean] .bp-hero .bd-caprate *{text-shadow:none!important;line-height:1!important;margin:0!important;padding:0!important;transform:none!important}
+#vd[data-bean] .bp-hero .bd-caprate{gap:6px!important}
+#vd[data-bean] .bp-hero .bd-caprate small{font:600 .8rem/1 var(--body)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
