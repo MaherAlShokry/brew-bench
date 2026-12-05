@@ -5558,6 +5558,27 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-dw{gap:3px 8px!important}
 #recipes .rc-dw>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 #recipes .rc-dw i{margin:0!important}
+/* =====================================================================================================
+   RECIPE CARDS, rethought: the brewer on a tinted tile with a glass strip of numbers along its foot (heat, ratio and
+   grind, each with the app's mark), trophy and bookmark in its top corners; the name and who it's from; and one dark
+   pill that starts the timer (an accent well with play, the time big, the coffee to water under it).
+   ===================================================================================================== */
+#recipes .rc-top{position:relative;display:block!important;height:136px!important;padding:0!important}
+#recipes .rc-art{position:absolute;left:0;right:0;top:14px;display:grid;place-items:center;color:var(--accent-ink)}
+#recipes .rc-art svg{width:66px!important;height:66px!important}
+#recipes .rc-strip{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;justify-content:space-around;gap:2px;height:30px;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+#recipes .rc-strip em{display:inline-flex;align-items:center;gap:3px;font:700 .72rem/1 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
+#recipes .rc-strip i{display:grid;color:var(--accent-ink)}
+#recipes .rc-strip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-tx{padding:12px 8px 12px!important}
+#recipes .rcard .rc-go{position:static!important;display:flex!important;align-items:center;gap:10px;width:auto!important;height:auto!important;min-height:0!important;margin:auto 0 0!important;padding:5px 12px 5px 5px!important;border:0!important;border-radius:999px!important;background:var(--ink)!important;color:var(--paper)!important;text-align:left;box-shadow:none!important}
+#recipes .rc-go .rc-w{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#1E140D}
+#recipes .rc-go .rc-w svg{width:17px!important;height:17px!important;fill:currentColor!important;margin-left:2px}
+#recipes .rc-go .rc-gt{display:flex;flex-direction:column;gap:3px;min-width:0}
+#recipes .rc-go .rc-gt b{font:800 1.08rem/1 var(--display);color:inherit}
+#recipes .rc-go .rc-gt small{font:600 .72rem/1.2 var(--body);color:color-mix(in srgb,var(--paper) 72%,transparent);white-space:nowrap}
+#recipes .rc-top .rc-strip svg{width:12px!important;height:12px!important}
+#recipes .rc-top .rc-strip i{width:auto;height:auto}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

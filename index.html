@@ -5329,12 +5329,29 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-dw{gap:3px 8px!important}
 #recipes .rc-dw>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 #recipes .rc-dw i{margin:0!important}
+
+#recipes .rc-top{position:relative;display:block!important;height:136px!important;padding:0!important}
+#recipes .rc-art{position:absolute;left:0;right:0;top:14px;display:grid;place-items:center;color:var(--accent-ink)}
+#recipes .rc-art svg{width:66px!important;height:66px!important}
+#recipes .rc-strip{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;justify-content:space-around;gap:2px;height:30px;padding:0 4px;border-radius:999px;background:color-mix(in srgb,var(--surface) 80%,transparent)}
+#recipes .rc-strip em{display:inline-flex;align-items:center;gap:3px;font:700 .72rem/1 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
+#recipes .rc-strip i{display:grid;color:var(--accent-ink)}
+#recipes .rc-strip svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-tx{padding:12px 8px 12px!important}
+#recipes .rcard .rc-go{position:static!important;display:flex!important;align-items:center;gap:10px;width:auto!important;height:auto!important;min-height:0!important;margin:auto 0 0!important;padding:5px 12px 5px 5px!important;border:0!important;border-radius:999px!important;background:var(--ink)!important;color:var(--paper)!important;text-align:left;box-shadow:none!important}
+#recipes .rc-go .rc-w{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#1E140D}
+#recipes .rc-go .rc-w svg{width:17px!important;height:17px!important;fill:currentColor!important;margin-left:2px}
+#recipes .rc-go .rc-gt{display:flex;flex-direction:column;gap:3px;min-width:0}
+#recipes .rc-go .rc-gt b{font:800 1.08rem/1 var(--display);color:inherit}
+#recipes .rc-go .rc-gt small{font:600 .72rem/1.2 var(--body);color:color-mix(in srgb,var(--paper) 72%,transparent);white-space:nowrap}
+#recipes .rc-top .rc-strip svg{width:12px!important;height:12px!important}
+#recipes .rc-top .rc-strip i{width:auto;height:auto}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="f3a94d238833"</script>
+<script>const BUILD_ID="1bf173ad96d4"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -10745,19 +10762,17 @@ function rrow(r,i,o={}){const m=rmeta(r),lv={Easy:'e',Medium:'i',Advanced:'a'}[m
 // play button. The whole card opens the recipe.
 function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.by.split(/,\s*/)[0].replace(/\s*\([^)]*\)\s*$/,''):(o.brewer?famName(r.b):m.level);
   const marks=(r.champ?rBadge('champ',ICO.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6',r.author&&r.author!==ME?'From '+r.author:'Your recipe'):'');
-  return '<article class="rrow rcard'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rc-top" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
+  const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
+  // On the brewer's tile, a glass strip with the water's heat, the ratio and the grind on your grinder (the Brew page's
+  // marks); under the name, one dark pill that starts the timer, with the time and the coffee and water it takes.
+  const strip=[r.temp?['M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',r.temp+'°','Water temperature']:null,m.ratio?['M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01',m.ratio,'Ratio']:null,
+    gv!=null?['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5',String(dial(g,gv)),'Grind on the '+gname(g)]:null].filter(Boolean);
+  return '<article class="rrow rcard'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rc-top"><span class="rc-art" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
+    (strip.length?'<span class="rc-strip">'+strip.map(([d,v,t])=>'<em title="'+esc(t)+'">'+ic(d)+esc(v)+'</em>').join('')+'</span>':'')+'</span>'+
     '<span class="rc-tx"><span class="rr-t"><b>'+esc(rTitle(r))+'</b></span><span class="rc-by">'+esc(who)+'</span></span></button>'+
     '<span class="rc-marks">'+marks+'</span>'+favBtn(r)+
-    // Its numbers in a pill at the foot, each with its mark: the time big, then the ratio and heat, then the grind on
-    // your grinder; the play button at the pill's end.
-    (()=>{const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
-      const it=[m.time!=null?['t',ic('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),mmss(m.time),'Time']:null,r.temp?['',ic('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),r.temp+'°','Water temperature']:null,
-        m.ratio?['',ic('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),m.ratio,'Ratio']:null,gv!=null?['',ic('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(g,gv)),'Grind on the '+gname(g)]:null].filter(Boolean);
-      const em=([k,i2,v,t])=>'<em class="'+k+'" title="'+esc(t)+'">'+i2+esc(v)+'</em>';
-      // Beside the time: the coffee and water it takes.
-      const top=(it[0]&&it[0][0]==='t'?it.shift():null);
-      return '<div class="rc-f"><span class="rc-tt">'+(top?em(top):'')+'<span class="rc-dw"><span>'+ic('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16')+r.dose+' g</span><span>'+ic('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z')+r.water+' g</span></span></span><span class="rc-n">'+it.map(em).join('')+'</span>'})()+
-    '<button type="button" class="rr-play" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></div></article>'}
+    '<button type="button" class="rr-play rc-go" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><span class="rc-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></span>'+
+    '<span class="rc-gt"><b>'+(m.time!=null?mmss(m.time):'Brew')+'</b><small>'+r.dose+' g → '+r.water+' g</small></span></button></article>'}
 // The recipe list is long (about 3,000 elements for every recipe): the first dozen rows are drawn at once and the
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.
 const RLZ=new Map();let RLZN=0;
