@@ -5532,6 +5532,32 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 /* The champion's trophy in the tile's top-left corner, the bookmark in the top-right. */
 #recipes .rcard .favbtn{left:auto!important;right:14px!important}
 #recipes .rc-marks{right:auto!important;left:14px!important}
+/* The foot panel filled: the time with the coffee and water under it beside the play button, and each number's mark
+   in a small round well in the accent, like the ring tiles on the Brew page and the recipe page. */
+#recipes .rc-tt{grid-area:t;display:flex;flex-direction:column;gap:4px;min-width:0}
+#recipes .rc-tt>em.t{display:inline-flex;align-items:center;gap:6px;font:800 1.12rem/1 var(--display);font-style:normal;color:var(--ink)}
+#recipes .rc-dw{display:inline-flex;align-items:center;gap:3px;font:600 .72rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#recipes .rc-dw i{display:grid;color:var(--accent-ink)}
+#recipes .rc-dw i+i,#recipes .rc-dw i:not(:first-child){margin-left:5px}
+#recipes .rc-dw i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-f i{flex:none}
+#recipes .rc-f em>i{width:20px;height:20px;border-radius:50%;display:grid!important;place-items:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-ink)}
+#recipes .rc-f em.t>i{width:24px;height:24px}
+#recipes .rc-f em>i svg{width:12px!important;height:12px!important;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-f em.t>i svg{width:14px!important;height:14px!important}
+#recipes .rc-f>.rc-n em{gap:4px!important}
+/* Under the line: ratio, heat and grind as three equal columns, each mark in its well over its number. */
+#recipes .rc-f>.rc-n{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px!important;padding:8px 0 0!important}
+#recipes .rc-f>.rc-n em{flex-direction:column;gap:3px!important;justify-content:center;font-size:.74rem!important;text-align:center}
+#recipes .rc-f>.rc-n em>i{width:24px;height:24px}
+#recipes .rc-f>.rc-n em>i svg{width:13px!important;height:13px!important}
+#recipes .rc-f{column-gap:6px!important}
+#recipes .rc-dw{flex-wrap:wrap;row-gap:3px;white-space:normal}
+#recipes .rc-dw>i{margin-left:0!important}
+#recipes .rc-dw>i~i{margin-left:4px!important}
+#recipes .rc-dw{gap:3px 8px!important}
+#recipes .rc-dw>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#recipes .rc-dw i{margin:0!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

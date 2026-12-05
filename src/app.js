@@ -2345,10 +2345,12 @@ function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.b
     // Its numbers in a pill at the foot, each with its mark: the time big, then the ratio and heat, then the grind on
     // your grinder; the play button at the pill's end.
     (()=>{const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
-      const it=[m.time!=null?['t',ic('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),mmss(m.time),'Time']:null,r.temp?['',ic('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z'),r.temp+'°','Water temperature']:null,
+      const it=[m.time!=null?['t',ic('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),mmss(m.time),'Time']:null,r.temp?['',ic('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),r.temp+'°','Water temperature']:null,
         m.ratio?['',ic('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),m.ratio,'Ratio']:null,gv!=null?['',ic('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(g,gv)),'Grind on the '+gname(g)]:null].filter(Boolean);
       const em=([k,i2,v,t])=>'<em class="'+k+'" title="'+esc(t)+'">'+i2+esc(v)+'</em>';
-      return '<div class="rc-f">'+(it[0]&&it[0][0]==='t'?em(it.shift()):'<em class="t"></em>')+'<span class="rc-n">'+it.map(em).join('')+'</span>'})()+
+      // Beside the time: the coffee and water it takes.
+      const top=(it[0]&&it[0][0]==='t'?it.shift():null);
+      return '<div class="rc-f"><span class="rc-tt">'+(top?em(top):'')+'<span class="rc-dw"><span>'+ic('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16')+r.dose+' g</span><span>'+ic('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z')+r.water+' g</span></span></span><span class="rc-n">'+it.map(em).join('')+'</span>'})()+
     '<button type="button" class="rr-play" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></div></article>'}
 // The recipe list is long (about 3,000 elements for every recipe): the first dozen rows are drawn at once and the
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.

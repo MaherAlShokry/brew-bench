@@ -5304,12 +5304,37 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 
 #recipes .rcard .favbtn{left:auto!important;right:14px!important}
 #recipes .rc-marks{right:auto!important;left:14px!important}
+
+#recipes .rc-tt{grid-area:t;display:flex;flex-direction:column;gap:4px;min-width:0}
+#recipes .rc-tt>em.t{display:inline-flex;align-items:center;gap:6px;font:800 1.12rem/1 var(--display);font-style:normal;color:var(--ink)}
+#recipes .rc-dw{display:inline-flex;align-items:center;gap:3px;font:600 .72rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#recipes .rc-dw i{display:grid;color:var(--accent-ink)}
+#recipes .rc-dw i+i,#recipes .rc-dw i:not(:first-child){margin-left:5px}
+#recipes .rc-dw i svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-f i{flex:none}
+#recipes .rc-f em>i{width:20px;height:20px;border-radius:50%;display:grid!important;place-items:center;background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-ink)}
+#recipes .rc-f em.t>i{width:24px;height:24px}
+#recipes .rc-f em>i svg{width:12px!important;height:12px!important;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-f em.t>i svg{width:14px!important;height:14px!important}
+#recipes .rc-f>.rc-n em{gap:4px!important}
+
+#recipes .rc-f>.rc-n{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2px!important;padding:8px 0 0!important}
+#recipes .rc-f>.rc-n em{flex-direction:column;gap:3px!important;justify-content:center;font-size:.74rem!important;text-align:center}
+#recipes .rc-f>.rc-n em>i{width:24px;height:24px}
+#recipes .rc-f>.rc-n em>i svg{width:13px!important;height:13px!important}
+#recipes .rc-f{column-gap:6px!important}
+#recipes .rc-dw{flex-wrap:wrap;row-gap:3px;white-space:normal}
+#recipes .rc-dw>i{margin-left:0!important}
+#recipes .rc-dw>i~i{margin-left:4px!important}
+#recipes .rc-dw{gap:3px 8px!important}
+#recipes .rc-dw>span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+#recipes .rc-dw i{margin:0!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="faed390ca6d8"</script>
+<script>const BUILD_ID="f3a94d238833"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -10726,10 +10751,12 @@ function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.b
     // Its numbers in a pill at the foot, each with its mark: the time big, then the ratio and heat, then the grind on
     // your grinder; the play button at the pill's end.
     (()=>{const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
-      const it=[m.time!=null?['t',ic('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),mmss(m.time),'Time']:null,r.temp?['',ic('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z'),r.temp+'°','Water temperature']:null,
+      const it=[m.time!=null?['t',ic('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'),mmss(m.time),'Time']:null,r.temp?['',ic('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),r.temp+'°','Water temperature']:null,
         m.ratio?['',ic('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01'),m.ratio,'Ratio']:null,gv!=null?['',ic('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5'),String(dial(g,gv)),'Grind on the '+gname(g)]:null].filter(Boolean);
       const em=([k,i2,v,t])=>'<em class="'+k+'" title="'+esc(t)+'">'+i2+esc(v)+'</em>';
-      return '<div class="rc-f">'+(it[0]&&it[0][0]==='t'?em(it.shift()):'<em class="t"></em>')+'<span class="rc-n">'+it.map(em).join('')+'</span>'})()+
+      // Beside the time: the coffee and water it takes.
+      const top=(it[0]&&it[0][0]==='t'?it.shift():null);
+      return '<div class="rc-f"><span class="rc-tt">'+(top?em(top):'')+'<span class="rc-dw"><span>'+ic('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16')+r.dose+' g</span><span>'+ic('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z')+r.water+' g</span></span></span><span class="rc-n">'+it.map(em).join('')+'</span>'})()+
     '<button type="button" class="rr-play" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></div></article>'}
 // The recipe list is long (about 3,000 elements for every recipe): the first dozen rows are drawn at once and the
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.
