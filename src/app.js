@@ -2342,7 +2342,12 @@ function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.b
   return '<article class="rrow rcard'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rc-top" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
     '<span class="rc-tx"><span class="rr-t"><b>'+esc(rTitle(r))+'</b></span><span class="rc-by">'+esc(who)+'</span></span></button>'+
     '<span class="rc-marks">'+marks+'</span>'+favBtn(r)+
-    '<div class="rc-f"><span class="rc-n"><b>'+(m.time!=null?mmss(m.time):m.ratio)+'</b><small>'+[m.time!=null?m.ratio:'',r.temp?r.temp+'°':''].filter(Boolean).join(' · ')+'</small></span>'+
+    // Its numbers in a pill at the foot, each with its mark: the time big, then the ratio and heat, then the grind on
+    // your grinder; the play button at the pill's end.
+    (()=>{const ic=d=>'<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>',g=MYG.find(q=>settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
+      return '<div class="rc-f"><span class="rc-n">'+(m.time!=null?'<b>'+ic('M12 6v6l4 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z')+mmss(m.time)+'</b>':'')+
+        '<span class="rc-s">'+(m.ratio?'<em>'+ic('M5 19L19 5 M7.5 7.5a2 2 0 1 0 0-.01 M16.5 16.5a2 2 0 1 0 0-.01')+m.ratio+'</em>':'')+(r.temp?'<em>'+ic('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z')+r.temp+'°</em>':'')+'</span>'+
+        (gv!=null?'<span class="rc-s"><em title="'+esc(gname(g))+'">'+ic('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5')+esc(String(dial(g,gv)))+'<small> '+esc(gname(g).split(' ')[0])+'</small></em></span>':'')+'</span>'})()+
     '<button type="button" class="rr-play" data-timer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></div></article>'}
 // The recipe list is long (about 3,000 elements for every recipe): the first dozen rows are drawn at once and the
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.

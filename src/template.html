@@ -5488,6 +5488,17 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #recipes .rc-n{display:block;min-width:0;text-align:left!important;margin:0!important}
 #recipes .rc-n b{font-size:1.1rem!important}
 #recipes .rcard .rr-play{width:44px!important;height:44px!important;padding:0!important}
+/* The card's foot as an inner pill: time, ratio and heat, and grind, each with its mark, and the play button at its end. */
+#recipes .rc-f{margin:auto 0 0!important;padding:10px 6px 10px 12px!important;border-radius:20px;background:var(--surface2);align-items:center!important}
+#recipes .rc-n{display:flex!important;flex-direction:column;gap:4px;min-width:0}
+#recipes .rc-n b{display:flex!important;align-items:center;gap:5px;font:800 1.1rem/1 var(--display)!important;color:var(--ink)}
+#recipes .rc-n i{display:grid;place-items:center;flex:none;color:var(--accent-ink)}
+#recipes .rc-n i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rc-n b i svg{width:16px;height:16px}
+#recipes .rc-s{display:flex;flex-wrap:wrap;gap:2px 8px}
+#recipes .rc-s em{display:inline-flex;align-items:center;gap:4px;font:600 .76rem/1.2 var(--body);font-style:normal;color:var(--ink);white-space:nowrap}
+#recipes .rc-s em small{font-weight:500;color:var(--muted);font-size:.72rem}
+#recipes .rc-tx{padding-bottom:12px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
