@@ -62,6 +62,24 @@ function pourCurve(steps,water){const pts=[[0,0]],dots=[];let lvl=0,any=false,t=
   const at=x=>{for(let j=1;j<pts.length;j++){const [t0,g0]=pts[j-1],[t1,g1]=pts[j];if(x<=t1)return t1>t0?g0+(g1-g0)*Math.max(0,x-t0)/(t1-t0):g1}return lvl};
   dots.forEach(d=>{d.g=at(d.t)});
   return{pts,dots,end:Math.max(end,1),top:Math.max(lvl,water||0,1),lvl,est}}
+// The recipe page's pour chart: the water rising as a line, pour by pour, over a soft fill. Each pour ends on a ringed
+// dot with its grams above it and its start time on the axis under it (labels that would touch are left out), faint
+// guides drop from each dot, and the brew ends on a round check at the finish time.
+function pourBars(steps,water){const c=pourCurve(steps,water);if(!c)return '';const P=[];
+  for(let j=1;j<c.pts.length;j++){const [t0,g0]=c.pts[j-1],[t1,g1]=c.pts[j];if(g1>g0)P.push({t0,t1,g:g1})}
+  if(!P.length)return '';const W=320,H=150,L=14,R=22,T=30,B=26,top=Math.max(c.lvl,water||0,1),
+    X=t=>L+t/c.end*(W-L-R),Y=g=>H-B-g/top*(H-T-B),f=n=>n.toFixed(1),est=c.est?'~':'';
+  const line=c.pts.map(([t,g],k)=>(k?'L':'M')+f(X(t))+' '+f(Y(g))).join(' '),area=line+' L'+f(X(c.end))+' '+(H-B)+' L'+f(X(0))+' '+(H-B)+'Z';
+  let lastLab=-99,lastT=-99,lab='',tim='',dots='',gd='';
+  P.forEach((q,n)=>{const x=X(q.t1),y=Y(q.g),tx0=X(q.t0),y0=Y(n?P[n-1].g:0);if(n)gd+='<line class="pl-gd" x1="'+f(tx0)+'" x2="'+f(tx0)+'" y1="'+f(y0)+'" y2="'+(H-B)+'"/>';
+    dots+='<circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
+    if(x-lastLab>=34){lab+='<text class="pl-g" x="'+f(Math.min(W-R-14,Math.max(L+12,x)))+'" y="'+f(y-11)+'">'+q.g+' g</text>';lastLab=x}
+    const tx=X(q.t0);if(tx-lastT>=34&&X(c.end)-tx>=40){tim+='<text class="pl-t" x="'+f(Math.max(L+10,tx))+'" y="'+(H-6)+'">'+(n?est:'')+mmss(q.t0)+'</text>';lastT=tx}});
+  const ex=X(c.end),ey=Y(c.lvl);
+  return '<figure class="pgraph pline"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+P.length+(P.length===1?' pour':' pours')+', '+c.lvl+' g by '+mmss(c.end)+'">'+
+    '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'"/><path class="pl-l" d="'+line+'"/>'+dots+lab+tim+
+    '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" d="M'+f(ex-4.5)+' '+f(ey+.5)+'l3 3 6-6.5"/>'+
+    '<text class="pl-t end" x="'+f(Math.min(ex,W-R))+'" y="'+(H-6)+'">'+est+mmss(c.end)+'</text></svg></figure>'}
 // The curve as a small chart: the water rising pour by pour, a dot for each step coloured by its kind.
 // Each chart's gradient gets its own id: several can be on screen at once (the dial-in and an open recipe).
 let PGN=0;

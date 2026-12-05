@@ -2194,7 +2194,7 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .vd-tool{width:40px;height:40px;border-radius:999px;border:0;background:var(--surface2);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .vd-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vd-tool:active{transform:scale(.94)}
-@media (max-width:759px){html dialog#vd:not(.camdlg) .vd-head .vd-tools{top:calc(12px + var(--sa-top,0px))}}
+@media (max-width:759px){html dialog#vd:not(.camdlg) .vd-head .vd-tools{top:calc(12px + var(--cut-top,0px))}}
 .vd-head:has(.vd-tools) .pill{max-width:calc(100% - 170px);overflow:hidden;text-overflow:ellipsis;display:block;width:max-content;line-height:1.9}.vd-head:has(.vd-tools) .pill>i{display:inline-block;vertical-align:middle;margin:-2px 6px 0 0}
 /* The pill stops short of the buttons, however many there are (each 40px, 8px apart). */
 .vd-head:has(.vd-tools>:nth-child(3)) .pill{max-width:calc(100% - 186px)}.vd-head:has(.vd-tools>:nth-child(4)) .pill{max-width:calc(100% - 234px)}
@@ -2574,7 +2574,7 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 .gs-list{display:grid;gap:8px;padding-bottom:12px}.gs-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .gs-n{min-width:0;font-size:.9rem;display:flex;flex-direction:column}.gs-n small{color:var(--muted);font-size:.74rem}.gs-row.own .gs-n{font-weight:600}
 .gs-row .stepper{width:144px;flex:none}.gs-each .actions{padding-bottom:12px}
-.gtabs{position:sticky;top:calc(var(--sa-top,0px) + 64px);z-index:5;margin:14px 0 6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px;border-radius:var(--r-pill)}
+.gtabs{position:sticky;top:calc(var(--cut-top,0px) + 64px);z-index:5;margin:14px 0 6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:6px;border-radius:var(--r-pill)}
 .gpanel{padding-top:6px}.gpanel>.gsec:first-child,.gpanel>#st-grind:first-child{margin-top:8px}
 .gs-shortcut .btn{white-space:nowrap}
 /* The dial-in in four steps that fold to a one-line summary. */
@@ -2948,7 +2948,7 @@ button[aria-pressed]:active{transform:scale(.95)}
 @media (min-width:760px){.le-slide{flex-basis:min(440px,calc(100% - 28px))}.le-track{margin:0;padding:0 0 6px;scroll-padding-inline:0}}
 /* Profile, restructured: a cover strip, the picture over its edge, who you are on the page; then the numbers as one
    bar, About (your words and three squares), your coffee taste and the account. */
-.me-cover{height:calc(128px + var(--sa-top,0px));padding:0!important;display:block!important}
+.me-cover{height:calc(128px + var(--cut-top,0px));padding:0!important;display:block!important}
 .me-id{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:-46px;padding:0 20px}
 .me-id .pav{box-shadow:0 0 0 4px var(--surface),0 8px 24px -10px rgba(0,0,0,.45);margin-bottom:10px}
 .me-id .me-k{color:var(--cherry);font-size:.68rem}
@@ -3208,9 +3208,9 @@ dialog.dlg-pre[open]::backdrop{animation:none!important;opacity:0}
   html dialog#vd:not(.camdlg){position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;border:0;box-shadow:none;will-change:transform}
   html dialog#vd:not(.camdlg)::backdrop{background:rgba(15,10,6,.3)}
   /* No coloured rule across the top: on a full page it sits under the status bar and reads as a stray line. */
-  html dialog#vd:not(.camdlg) .vd-head{padding-top:calc(18px + var(--sa-top,0px));border-top:0}
-  html dialog#vd:not(.camdlg) .vd-close{top:calc(12px + var(--sa-top,0px))}
-  html dialog#vd:not(.camdlg) .me-edit{top:calc(12px + var(--sa-top,0px))!important}
+  html dialog#vd:not(.camdlg) .vd-head{padding-top:calc(18px + var(--cut-top,0px));border-top:0}
+  html dialog#vd:not(.camdlg) .vd-close{top:calc(12px + var(--cut-top,0px))}
+  html dialog#vd:not(.camdlg) .me-edit{top:calc(12px + var(--cut-top,0px))!important}
 }
 .ask{padding:2px 20px 6px}.ask-t{margin:0 0 14px;color:var(--muted);font-size:.95rem;line-height:1.45}
 .ask-in{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:10px;margin:4px 0 8px}
@@ -3278,7 +3278,7 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
    shows for keyboard focus, not when the page opens. */
 .vd-head .vd-close,.vd-head .favbtn{width:40px;height:40px;top:12px}.vd-head .vd-close{right:14px}.vd-head .favbtn{right:62px}
 .vd-close:focus:not(:focus-visible),.favbtn:focus:not(:focus-visible){outline:none;box-shadow:none}
-@media (max-width:759px){html dialog#vd:not(.camdlg) .vd-head .vd-close,html dialog#vd:not(.camdlg) .vd-head .favbtn,html dialog#vd:not(.camdlg) .vd-head .vd-back{top:calc(12px + var(--sa-top,0px))}}
+@media (max-width:759px){html dialog#vd:not(.camdlg) .vd-head .vd-close,html dialog#vd:not(.camdlg) .vd-head .favbtn,html dialog#vd:not(.camdlg) .vd-head .vd-back{top:calc(12px + var(--cut-top,0px))}}
 .vd-head .pill+h2{margin-top:10px}
 /* Every page moves the same way: a page you open (a coffee, a recipe, the timer, or a page inside Explore such as the
    map) slides in from the right over the one you were on, which eases a little to the left; going back is the reverse.
@@ -4134,7 +4134,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
    words; your numbers in one filled strip; Your coffee taste as a bold panel of separate tiles; your journey; your
    taste over time. On the page colour; every card filled, no outlines; one caramel icon family. */
 #vd[data-me]{background:var(--paper)}
-#vd[data-me] .me-cover2{position:relative;height:calc(330px + var(--sa-top,0px));border-radius:0 0 34px 34px;overflow:hidden;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--c,#7a4a2a) 55%,#3a2416),transparent 70%),linear-gradient(160deg,#6b4a33,#2e1e14 70%,#16110E)}
+#vd[data-me] .me-cover2{position:relative;height:calc(330px + var(--cut-top,0px));border-radius:0 0 34px 34px;overflow:hidden;background:radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--c,#7a4a2a) 55%,#3a2416),transparent 70%),linear-gradient(160deg,#6b4a33,#2e1e14 70%,#16110E)}
 #vd[data-me] .me-cover2::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(16,10,6,.1),transparent 40%,rgba(16,10,6,.45));pointer-events:none}
 #vd[data-me] .me-cover2 .me-id{position:absolute;left:14px;right:14px;bottom:14px;z-index:2;margin:0;padding:16px;gap:12px;border-radius:26px;background:rgba(36,24,17,.56);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);color:#FFF8EE;box-shadow:0 12px 30px -14px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,248,238,.1)}
 html.droid #vd[data-me] .me-cover2 .me-id{background:rgba(32,21,14,.84)}
@@ -4707,7 +4707,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .drd-b .btn.ghost{flex:none;padding:0 18px;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important;color:var(--pop-ink)!important}
 #dial .stepper input{padding:0 2px!important;min-height:0!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center}
 #dial .seg.filters{background:none!important;padding:0!important;box-shadow:none!important;border:0!important;flex-wrap:wrap;gap:8px}
-@media (max-width:759px){#dial .minires{position:fixed!important;left:12px;right:12px;top:calc(var(--sa-top,0px) + 70px)!important;margin:0!important;z-index:30;border-radius:999px!important;padding:8px 8px 8px 18px!important;
+@media (max-width:759px){#dial .minires{position:fixed!important;left:12px;right:12px;top:calc(var(--cut-top,0px) + 70px)!important;margin:0!important;z-index:30;border-radius:999px!important;padding:8px 8px 8px 18px!important;
   background:var(--pop)!important;color:var(--pop-ink);border:0!important;opacity:0;transform:translateY(-14px) scale(.97);pointer-events:none;transition:opacity .22s ease,transform .3s var(--spring,ease);box-shadow:0 10px 30px rgba(0,0,0,.25)!important}
   #dial .minires.mr-show{opacity:1;transform:none;pointer-events:auto}
   #dial .minires b{color:var(--pop-ink)!important}#dial .minires span{color:color-mix(in srgb,var(--pop-ink) 72%,var(--pop))!important}
@@ -5242,6 +5242,218 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .lastbrew .lb-pill{gap:8px;padding:4px 12px 4px 4px;font-size:.88rem}
 #dial .lastbrew .lb-w{width:42px;height:42px}
 #dial .lastbrew .lb-w svg{stroke-width:2.2}
+/* =====================================================================================================
+   RECIPES. Pills for what to show and for your brewers (the picked one dark, like the open tab), a shelf of tall
+   cards to swipe with the brewer on a round plate breaking out of the top, round wells for the kinds of brew, then
+   every recipe as cards two to a row.
+   ===================================================================================================== */
+#recipes .rpills{display:flex!important;flex-wrap:nowrap!important;gap:8px!important;overflow-x:auto;scrollbar-width:none;margin:14px -16px 0!important;padding:2px 16px!important;background:none!important;border:0!important;box-shadow:none!important}
+#recipes .rpills::-webkit-scrollbar,#recipes .bshelf::-webkit-scrollbar,#recipes .rshelf::-webkit-scrollbar,#recipes .cups::-webkit-scrollbar{display:none}
+#recipes .rpills button{flex:none!important;height:44px;min-height:0!important;padding:0 18px!important;border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;font:700 .88rem/1 var(--body)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important;display:flex;align-items:center;gap:8px}
+#recipes .rpills button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#recipes .rpills .seg-ind,#recipes .rpills::before,#recipes .rpills::after{display:none!important}
+#recipes .rpills .qi{width:22px;height:22px;background:none!important;color:var(--accent-ink)!important}
+#recipes .bshelf{display:flex!important;gap:8px!important;overflow-x:auto;scrollbar-width:none;margin:10px -16px 0!important;padding:2px 16px 4px!important;grid-auto-flow:unset!important}
+#recipes .bshelf button{flex:none!important;width:auto!important;min-width:0!important;height:52px!important;min-height:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:3px 18px 3px 3px!important;border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important}
+#recipes .bshelf .bi{width:46px!important;height:46px!important;margin:0!important;border-radius:50%!important;background:var(--surface2)!important;color:var(--accent-ink)!important;display:grid!important;place-items:center!important}
+#recipes .bshelf .bi svg{width:32px!important;height:32px!important}
+#recipes .bshelf .bi svg path{stroke-width:3.4}
+#recipes .bshelf .bs-tx b{font:700 .9rem/1 var(--body)!important;white-space:nowrap}
+#recipes .bshelf .bs-tx small,#recipes .bshelf .bs-top>:not(.bi){display:none!important}
+#recipes .bshelf button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#recipes .bshelf button[aria-pressed="true"] .bi{background:var(--accent)!important;color:#1E140D!important}
+/* The shelf. */
+#recipes .rshelf{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:8px -16px 0;padding:58px 16px 6px}
+#recipes .rsh{position:relative;flex:none;width:min(66vw,250px);scroll-snap-align:start;display:flex;flex-direction:column;padding:88px 16px 16px;border-radius:30px;background:var(--t);color:#FFF8EE}
+#recipes .rsh-art{position:absolute;left:50%;top:-50px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;background:var(--surface);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 18px 30px -16px rgba(0,0,0,.55);pointer-events:none}
+#recipes .rsh-art svg{width:88px;height:88px}
+#recipes .rsh-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.16);font:700 .74rem/1 var(--body)}
+#recipes .rsh-chip.ch{background:#E2B866;color:#2A1A0E}
+#recipes .rsh-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#recipes .rsh-open{display:block;margin-top:10px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+#recipes .rsh-open b{display:block;font:800 1.3rem/1.1 var(--display);letter-spacing:-.01em}
+#recipes .rsh-open small{display:block;margin-top:3px;font:500 .82rem/1.3 var(--body);opacity:.75}
+#recipes .rsh-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:14px}
+#recipes .rsh-f>span{font:600 .8rem/1.2 var(--body);opacity:.9}
+#recipes .rsh-play{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+#recipes .rsh-play svg{width:20px;height:20px;fill:currentColor;margin-left:2px}
+/* Brew by kind: round wells, their names under. */
+#recipes .cups{display:flex!important;gap:14px!important;overflow-x:auto;scrollbar-width:none;margin:0 -16px!important;padding:2px 16px 4px!important;grid-template-columns:none!important}
+#recipes .cupcard{flex:none!important;width:72px!important;min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;overflow:visible!important}
+#recipes .cupcard .cupart{position:static!important;width:64px!important;height:64px!important;margin:0!important;border-radius:50%!important;background:var(--g)!important;display:grid!important;place-items:center!important;inset:auto!important}
+#recipes .cupcard .cupart .cuptile{background:none!important;width:auto!important;height:auto!important;box-shadow:none!important;color:#fff!important}
+#recipes .cupcard .cupart svg{width:28px!important;height:28px!important}
+#recipes .cupcard b{position:static!important;font:700 .76rem/1.2 var(--body)!important;text-align:center;color:inherit!important;padding:0!important;background:none!important}
+#recipes .cupcard small{display:none!important}
+#recipes .cupcard[aria-pressed="true"]{color:var(--ink)!important}
+#recipes .cupcard[aria-pressed="true"] .cupart{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--ink)!important}
+/* Every recipe: cards two to a row. */
+#recipes .rgrp{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+#recipes .rgrp>h4{margin:18px 0 10px!important}
+#recipes .rcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#recipes .rcgrid>.rlz{grid-column:1/-1}
+#recipes .rcard{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;min-width:0;padding:0!important;margin:0!important;border:0!important;border-radius:26px!important;background:var(--surface)!important;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#recipes .rcard::before,#recipes .rcard::after{display:none!important}
+#recipes .rcard .rr-open{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;border:0!important;background:none!important;text-align:left;color:inherit;width:100%;min-width:0}
+#recipes .rc-top{display:grid;place-items:center;height:104px;border-radius:26px 26px 40px 0;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent-ink)}
+#recipes .rc-top svg{width:76px;height:76px}
+#recipes .rc-tx{display:flex;flex-direction:column;gap:2px;padding:12px 12px 0 14px;min-width:0}
+#recipes .rcard .rr-t{display:block!important}
+#recipes .rcard .rr-t b{display:block;font:800 .98rem/1.18 var(--display)!important;letter-spacing:-.005em;color:var(--ink);overflow-wrap:anywhere}
+#recipes .rc-by{font:500 .76rem/1.3 var(--body);color:var(--muted)}
+#recipes .rc-marks{position:absolute;right:10px;top:10px;display:flex;gap:4px;pointer-events:none}
+#recipes .rc-marks .rr-badge{width:30px!important;height:30px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#E2B866!important;color:#2A1A0E!important;margin:0!important}
+#recipes .rc-marks .rr-badge.ours{background:var(--surface)!important;color:var(--accent-ink)!important}
+#recipes .rc-marks .rr-badge svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#recipes .rcard .favbtn{position:absolute!important;left:8px;top:8px;width:36px!important;height:36px!important;min-height:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--surface) 80%,transparent)!important;display:grid!important;place-items:center!important}
+#recipes .rcard .favbtn svg{width:18px!important;height:18px!important}
+#recipes .rc-f{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:auto;padding:10px 10px 10px 14px}
+#recipes .rc-n b{display:block;font:800 1.05rem/1.1 var(--display);color:var(--ink)}
+#recipes .rc-n small{display:block;font:500 .72rem/1.3 var(--body);color:var(--muted)}
+#recipes .rcard .rr-play{position:static!important;flex:none;width:42px!important;height:42px!important;min-height:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:var(--ink)!important;color:var(--paper)!important;display:grid!important;place-items:center!important;box-shadow:none!important}
+#recipes .rcard .rr-play svg{width:18px!important;height:18px!important;fill:currentColor!important;margin-left:2px}
+#recipes .rcard:active{transform:scale(.98)}
+#recipes :is(.rpills,.bshelf,.rshelf,.cups){scroll-padding-inline:16px}
+#recipes .cupcard .cupart::before,#recipes .cupcard .cupart::after,#recipes .cupcard::before,#recipes .cupcard::after{display:none!important}
+/* =====================================================================================================
+   THE RECIPE PAGE. A dark top with Close and the recipe's tools as glass circles, the brewer on a big round plate
+   breaking out of it, the recipe's shape as chips, then its name; the coffee as a pill stepper, the numbers as tiles,
+   the steps as pills, and Start timer as a cream pill on a dark dock.
+   ===================================================================================================== */
+.vd-head.rp-head{position:relative!important;top:auto!important;display:flow-root!important;padding:0 20px 6px!important;border-top:0!important;background:none!important;text-align:center;animation:none!important;box-shadow:none!important}
+.rp-head::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(220px + var(--cut-top,0px));border-radius:0 0 40px 40px;background:color-mix(in srgb,var(--accent) 34%,#24170F)}
+.rp-head>.vd-close{position:absolute!important;left:14px!important;top:calc(14px + var(--cut-top,0px))!important;right:auto!important;z-index:2}
+.rp-head>.vd-tools{position:absolute!important;right:14px!important;top:calc(14px + var(--cut-top,0px))!important;z-index:2;display:flex;gap:8px}
+.rp-head>.vd-close,.rp-head>.vd-tools>*{width:44px!important;height:44px!important;min-height:0!important;margin:0!important;border-radius:50%!important;background:rgba(255,248,238,.14)!important;border:1px solid rgba(255,255,255,.22)!important;color:#FFF8EE!important;display:grid!important;place-items:center!important;box-shadow:none!important}
+.rp-head>.vd-tools svg,.rp-head>.vd-close svg{width:20px!important;height:20px!important;color:#FFF8EE;stroke:#FFF8EE}
+.rp-head>.pill{position:absolute!important;left:50%;top:calc(78px + var(--cut-top,0px));transform:translateX(-50%);z-index:1;max-width:calc(100% - 40px);background:rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important;white-space:nowrap}
+.rp-head>.pill i{display:none}
+.rp-head>.pill.pill-champ{background:#E2B866!important;color:#2A1A0E!important}
+.rp-head .rp-plate{position:relative;z-index:1;display:grid;place-items:center;width:168px;height:168px;margin:calc(126px + var(--cut-top,0px)) auto 0;border-radius:50%;background:var(--surface);color:var(--accent-ink);box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--surface)}
+.rp-head .rp-plate svg{width:112px;height:112px}
+.rp-head .rp-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:16px}
+.rp-head .rp-chips span{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--surface2);font:700 .78rem/1 var(--body);color:var(--ink)}
+.rp-head #vd-title{margin:10px 0 2px!important;text-align:center;font:800 1.9rem/1.08 var(--display)!important;letter-spacing:-.02em}
+.rp-head .vd-by{display:flex;flex-wrap:wrap;justify-content:center;margin:0!important;text-align:center}
+.rp-body .rscale{display:flex!important;align-items:center;gap:8px;margin:14px 0 0!important;padding:5px!important;border-radius:999px!important;background:var(--surface2)!important;border:0!important;box-shadow:none!important}
+.rp-body .rscale .ib{width:44px!important;height:44px!important;min-height:0!important;border-radius:50%!important;background:var(--surface)!important;border:0!important;flex:none}
+.rp-body .rscale .rs-v{flex:1;text-align:center}
+.rp-body .rscale .rs-v b{display:block;font:800 1.05rem/1.15 var(--display)}
+.rp-body .rscale .rs-v small{font:500 .78rem/1.2 var(--body);color:var(--muted)}
+.rp-body .rscale .rs-ice[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+.rp-body .rfacts{margin-top:12px!important}
+.rp-body .rfacts>.bf{border-radius:22px!important;border:0!important;background:var(--surface2)!important;box-shadow:none!important}
+#vd .rp-body .steps.tl>li{margin:0 0 6px!important;padding:8px 12px 8px 8px!important;border-radius:22px!important;background:var(--surface2)!important}
+#vd .rp-body .steps.tl>li::before,#vd .rp-body .steps.tl>li::after{display:none!important}
+.rp-body .sheet-acts{gap:8px!important;padding:6px!important;border-radius:999px!important;background:color-mix(in srgb,#1C130D 92%,transparent)!important;border:0!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.6)!important}
+.rp-body .sheet-acts>.btn.main,.rp-body .sheet-acts>button.main{flex:1;display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px!important;height:56px!important;padding:5px 18px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;font:800 1rem/1 var(--body)!important}
+.rp-body .sheet-acts>.main svg{box-sizing:border-box;flex:none;width:46px!important;height:46px!important;padding:12px;border-radius:50%;background:var(--accent);color:#1E140D;stroke:#1E140D}
+.rp-body .sheet-acts>.ib:not(.main){width:56px!important;height:56px!important;min-height:0!important;border-radius:50%!important;border:0!important;background:rgba(255,248,238,.12)!important;color:#FFF8EE!important}
+#vd .rp-body .sheet-acts>.main{white-space:nowrap}
+#vd .rp-body .sheet-acts>.ib:not(.main){width:50px!important;height:50px!important;flex:none}
+#vd .rp-body .sheet-acts>.main{min-width:0;font-size:.95rem!important;padding-right:14px!important;height:54px!important}
+#vd .rp-body .sheet-acts>.main svg{width:44px!important;height:44px!important}
+.rp-head .vd-by{gap:0 6px}
+.rp-head .rp-plate{box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)}
+#vd .rp-body .sheet-acts{gap:6px!important}
+#vd .rp-body .sheet-acts>.ib:not(.main){width:46px!important;height:46px!important}
+#vd .rp-body .sheet-acts>.main{gap:8px!important;padding-right:12px!important;overflow:visible}
+@media (max-width:340px){#vd .rp-body .sheet-acts>.ib:not(.main){width:40px!important;height:40px!important}
+  #vd .rp-body .sheet-acts>.main{font-size:.84rem!important;padding-right:10px!important;gap:6px!important}
+  #vd .rp-body .sheet-acts>.main svg{width:38px!important;height:38px!important;padding:10px}}
+/* The recipe page's numbers: the Brew page's ring tiles. */
+.rp-body .rps-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rp-body .rps{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 6px 13px;border-radius:22px;background:var(--surface2);min-width:0}
+.rp-body .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink)}
+.rp-body .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+.rp-body .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+.rp-body .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+.rp-body .rps-g>i{display:grid;place-items:center}
+.rp-body .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rp-body .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere}
+.rp-body .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+/* Grind settings as quiet pills. */
+.rp-body .meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.rp-body .meta>span{height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;background:var(--surface2);font:700 .8rem/1 var(--body);color:var(--ink)}
+/* Steps: a heading with the total, the pour graph on its own card, then a timeline: a line with a ring at each step;
+   the first step a dark card; each step's kind as its title, the time on the right, the words under it. */
+.rp-body .rp-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px!important;font:800 1.25rem/1.1 var(--display)!important}
+.rp-body .rp-h small{font:600 .82rem/1 var(--body);color:var(--muted)}
+.rp-body .pgraph{margin:0 0 16px!important;padding:12px 12px 8px!important;border-radius:24px!important;background:var(--surface2)!important;border:0!important}
+#vd .rp-body ol.steps.tl{position:relative;list-style:none;margin:0!important;padding:0 0 0 30px!important}
+
+#vd .rp-body .steps.tl>li{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k t" "x x";align-items:baseline;column-gap:10px;row-gap:3px;margin:0 0 4px!important;padding:12px 14px 14px!important;border-radius:22px!important;background:none!important;border:0!important;box-shadow:none!important}
+#vd .rp-body .steps.tl>li::before{content:attr(data-k)!important;display:block!important;grid-area:k;position:static!important;width:auto!important;height:auto!important;background:none!important;border:0!important;font:800 1.02rem/1.2 var(--display);color:var(--ink)}
+#vd .rp-body .steps.tl>li>.tk{position:absolute!important;left:-28px!important;top:14px!important;width:18px!important;height:18px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent)!important;background:var(--paper)!important;box-shadow:0 0 0 3px var(--paper)!important}
+#vd .rp-body .steps.tl>li>.tk svg{display:none!important}
+#vd .rp-body .steps.tl>li>.t{grid-area:t;position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;font:700 .84rem/1 var(--body)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important;justify-self:end}
+#vd .rp-body .steps.tl>li>.t.you svg{width:18px;height:18px}
+#vd .rp-body .steps.tl>li>.sx{grid-area:x;font:500 .9rem/1.4 var(--body);color:var(--muted)}
+#vd .rp-body .steps.tl>li:first-child{background:var(--ink)!important}
+#vd .rp-body .steps.tl>li:first-child::before,#vd .rp-body .steps.tl>li:first-child>.t{color:var(--paper)!important}
+#vd .rp-body .steps.tl>li:first-child>.sx{color:color-mix(in srgb,var(--paper) 72%,transparent)}
+#vd .rp-body .steps.tl>li:first-child>.tk{background:var(--ink)!important;border-color:var(--ink)!important}
+#vd .rp-body .steps.tl>li.k-end>.tk{background:var(--accent)!important;border-color:var(--accent)!important}
+#vd .rp-body .steps.tl>li>.t.prep{display:none!important}
+/* The recipe page: the brewer's name is in the line under the title and a champion's win is a chip, so no pill. Close
+   and the tools stay in reach as you scroll, on a darker glass that reads over the page too. */
+.rp-head>.pill{display:none!important}
+@media (max-width:759px){
+  .rp-head>.vd-close,.rp-head>.vd-tools{position:fixed!important}
+  .rp-head>.vd-close,.rp-head>.vd-tools>*{background:rgba(30,20,14,.5)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
+.rp-head .rp-chips span:first-child:not(:only-child){}
+/* The pour chart: a line rising pour by pour over a soft fill, grams on the dots, times on the axis, a round check. */
+.rp-body .pline{margin:0 0 18px!important;padding:12px 10px 6px!important;border-radius:24px!important;background:var(--surface2)!important;border:0!important}
+.rp-body .pline svg{display:block;width:100%;height:auto;overflow:visible}
+.rp-body .pline .pl-base{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1.5}
+.rp-body .pline .pl-gd{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1.2;stroke-dasharray:2 4}
+.rp-body .pline .pl-a{fill:color-mix(in srgb,var(--accent) 18%,transparent)}
+.rp-body .pline .pl-l{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rp-body .pline .pl-d{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+.rp-body .pline .pl-g{font:800 11px var(--display);fill:var(--ink);text-anchor:middle}
+.rp-body .pline .pl-t{font:600 10px var(--body);fill:var(--muted);text-anchor:middle}
+.rp-body .pline .pl-t.end{text-anchor:end;fill:var(--ink);font-weight:700}
+.rp-body .pline .pl-end{fill:var(--ink)}
+.rp-body .pline .pl-ck{fill:none;stroke:var(--paper);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* The timeline line drawn step to step, from each ring to the next; it ends at Finish. */
+#vd .rp-body .steps.tl>li:not(:last-child)::after{content:""!important;display:block!important;position:absolute;left:-6px;top:32px;bottom:-18px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+/* Finish: its own card in the accent's tint, a filled ring with a check. */
+#vd .rp-body .steps.tl>li.k-end:last-child{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important}
+#vd .rp-body .steps.tl>li.k-end:last-child::before{color:var(--accent-ink)!important}
+#vd .rp-body .steps.tl>li.k-end:last-child>.t{color:var(--accent-ink)!important}
+#vd .rp-body .steps.tl>li.k-end:last-child>.sx{color:var(--ink)}
+#vd .rp-body .steps.tl>li.k-end>.tk{width:24px!important;height:24px!important;left:-31px!important;top:12px!important;background:var(--accent)!important;border-color:var(--accent)!important;display:grid!important;place-items:center!important;color:#1E140D}
+#vd .rp-body .steps.tl>li.k-end>.tk svg{display:block!important;width:15px!important;height:15px!important;fill:none!important;stroke:#1E140D!important;stroke-width:3!important}
+/* The tip as a card in the same family as the steps. */
+.rp-body .rtip{margin:16px 0 0!important;padding:14px!important;border-radius:22px!important;background:var(--surface2)!important;border:0!important;box-shadow:none!important}
+/* Your brew: a card, its name in the corner, the coffee big between round − and +, the water under it, and Iced as
+   its own pill below that lights up when on. */
+#vd .rp-body .rscale{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"k k k" "m v p" "i i i";align-items:center;gap:10px 10px!important;margin:16px 0 0!important;padding:14px!important;border-radius:26px!important;background:var(--surface2)!important}
+#vd .rp-body .rscale .rs-k{grid-area:k;font:700 .76rem/1 var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#vd .rp-body .rscale [data-rsd="-1"]{grid-area:m}
+#vd .rp-body .rscale [data-rsd="1"]{grid-area:p;background:var(--ink)!important;color:var(--paper)!important}
+#vd .rp-body .rscale [data-rsd]{width:52px!important;height:52px!important}
+#vd .rp-body .rscale [data-rsd] svg{width:22px;height:22px;stroke-width:2.4}
+#vd .rp-body .rscale .rs-v{grid-area:v;text-align:center}
+#vd .rp-body .rscale .rs-v b{font:800 1.7rem/1.05 var(--display)!important;letter-spacing:-.02em}
+#vd .rp-body .rscale .rs-v small{display:block;margin-top:3px;font:600 .84rem/1.2 var(--body)!important}
+#vd .rp-body .rscale .rs-ice{grid-area:i;width:100%!important;height:46px!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;gap:8px;background:var(--surface)!important;color:var(--ink)!important;font:700 .9rem/1 var(--body)}
+#vd .rp-body .rscale .rs-ice svg{width:20px;height:20px;color:var(--accent-ink)}
+#vd .rp-body .rscale .rs-ice[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#vd .rp-body .rscale .rs-ice[aria-pressed="true"] svg{color:var(--accent)}
+#vd .rp-body .steps.tl>li>.tk{z-index:1}
+/* Your brew, refined: its name and the iced switch (just the snowflake, a round button that lights up) on one line; the
+   coffee as a big number with its unit small, the water as a pill under it, between round − and +. */
+#vd .rp-body .rscale{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"k k i" "m v p"!important;row-gap:8px!important;padding:14px 14px 16px 18px!important}
+#vd .rp-body .rscale .rs-k{align-self:center}
+#vd .rp-body .rscale .rs-ice{grid-area:i;justify-self:end;width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;justify-content:center}
+#vd .rp-body .rscale .rs-ice svg{width:20px;height:20px}
+#vd .rp-body .rscale .rs-v b{font-size:2.3rem!important;line-height:1!important}
+#vd .rp-body .rscale .rs-v b em{font:700 .95rem/1 var(--body);font-style:normal;letter-spacing:0;color:var(--muted)}
+#vd .rp-body .rscale .rs-v small{display:inline-flex!important;align-items:center;height:28px;margin-top:8px!important;padding:0 12px;border-radius:999px;background:var(--surface);color:var(--ink)!important;font:700 .8rem/1 var(--body)!important}
+#vd .rp-body .rscale [data-rsd]{width:54px!important;height:54px!important}
+#vd .rp-body .rscale [data-rsd="-1"]{background:var(--surface)!important;color:var(--ink)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
