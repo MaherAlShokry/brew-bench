@@ -6837,6 +6837,13 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 .passport{--pp-p1:color-mix(in srgb,var(--cherry) 9%,#F7F1E8)!important;--pp-dot:color-mix(in srgb,var(--cherry) 20%,transparent)!important}
 :root[data-theme="dark"] .passport{--pp-p1:color-mix(in srgb,var(--cherry) 14%,#E4DACB)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .passport{--pp-p1:color-mix(in srgb,var(--cherry) 14%,#E4DACB)!important}}
+
+/* The podium's sky scene and beam melt into the card: no hard bottom line, no square end at the side. */
+#bv-top3 .t5-bg,#bv-top3 .t5-stage.ssn-deck>.sfx .sfx-scene{right:0!important;width:40%!important;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 45%,transparent 92%)!important;-webkit-mask-composite:source-in!important;
+  mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 45%,transparent 92%)!important;mask-composite:intersect!important}
+#bv-top3 .t5-beam{-webkit-mask-image:linear-gradient(to bottom,#000 30%,transparent);mask-image:linear-gradient(to bottom,#000 30%,transparent)}
+#bv-top3 .t5-beam svg{filter:blur(3px)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
