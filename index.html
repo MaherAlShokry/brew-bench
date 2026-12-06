@@ -7277,12 +7277,49 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lgs .lg-det .le-top .bpic{width:100%!important;height:120px!important;aspect-ratio:auto!important;border-radius:16px!important;margin:0!important}
 #log .lgs .lg-det .le-top>*:not(.bpic):not(.le-tt){width:100%}
 #log .lgs .lg-det .le-top.nopic{display:none!important}
+
+
+#log .l-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;margin:14px 0 4px;padding:4px!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--paper))!important;border:0!important;box-shadow:none!important}
+#log .l-tabs::before,#log .l-tabs .seg-ind{display:none!important}
+#log .l-tabs>button{min-height:46px!important;border-radius:999px!important;border:0!important;background:transparent!important;color:color-mix(in srgb,var(--ink) 72%,var(--paper))!important;font:700 .95rem/1 var(--display)!important;box-shadow:none!important;cursor:pointer}
+#log .l-tabs>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#log[data-lt="hi"] :is(#l-stats,#l-palate,#l-patterns){display:none!important}
+#log[data-lt="ov"] :is(#l-head,#l-filter,#l-list){display:none!important}
+#log[data-lt="ov"] #l-stats>.lgc:first-child{margin-top:12px}
+
+#log .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
+  background:color-mix(in srgb,var(--rc) 50%,#24150D);color:#FFF8EE;isolation:isolate;-webkit-tap-highlight-color:transparent}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lg-fav{background:var(--feat)}
+#log .lg-fav:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#log .lg-fbg{position:absolute;inset:0;border-radius:30px;overflow:hidden;z-index:-1;pointer-events:none}
+#log .lg-fbg .lg-fsc{position:absolute;right:0;top:0;width:46%;height:60%;color:#FFF8EE;opacity:.2;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);mask-composite:intersect}
+#log .lg-fbg .lg-fsc svg{width:100%;height:100%}
+#log .lg-fav.ssn-deck .lg-fbg{display:none}
+#log .lg-fav>.sfx{z-index:-1;border-radius:30px}
+#log .lg-fav>.sfx .sfx-scene{width:46%!important;height:60%!important;top:0!important;bottom:auto!important;opacity:.24!important}
+#log .lg-fpl{position:absolute;left:50%;top:-56px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 0 0 5px var(--paper),0 18px 30px -16px rgba(0,0,0,.55)}
+#log .lg-fpl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;background:none!important}
+#log .lg-fpl .bpic .bfl,#log .lg-fpl .blatte .lt-sh{display:none}
+#log .lg-fpl .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+#log .lg-fn{font:800 1.5rem/1.15 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
+#log .lg-fm{margin-top:6px;font:600 .88rem/1.3 var(--body);color:rgba(255,248,238,.75)}
+#log .lg-fm img.flg{width:18px;height:13px;border-radius:2px;vertical-align:-2px}
+#log .lg-ff{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;width:100%;margin-top:16px;padding:10px 8px;border-radius:20px;background:rgba(255,248,238,.1)}
+#log .lg-flr{position:relative;width:74px;height:58px;display:grid;place-items:center;color:#E2B866}
+#log .lg-flr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
+#log .lg-flr b{position:relative;font:800 1.35rem/1 var(--display);color:#FFF8EE;margin-top:-4px}
+#log .lg-fs{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border-left:1px dashed rgba(255,248,238,.22)}
+#log .lg-fs b{font:800 1.05rem/1.1 var(--display);overflow-wrap:anywhere}
+#log .lg-fs small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#log #l-head{margin-top:10px!important}
+#log #l-head>b{visibility:hidden}
+#log #l-head>b::after{visibility:hidden}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="2046c009bb78"</script>
+<script>const BUILD_ID="8ff7a2627ec0"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -7803,7 +7840,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 </section>
 
 <!-- LOG -->
-<section id="log">
+<section id="log" data-lt="hi">
   <h2>Brew log</h2>
   <!-- Like the other sections: what you do here first (log a brew), then your numbers, then the history. The form opens
        in place under its button; the shared log is a small button beside it, its panel opening under it the same way. -->
@@ -7827,6 +7864,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
     </div>
     <div class="actions"><button class="btn" id="l-save">Save to my log</button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
   </div>
+  <div class="seg bviews l-tabs" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false">Overview</button><button type="button" data-lt="hi" aria-pressed="true">History</button></div>
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
   <div class="lpat" id="l-patterns" hidden></div>
@@ -14061,6 +14099,12 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
 let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
+// The log in two tabs, to keep it short: Overview (the month, your figures, the week, your top coffee, your palate) and
+// History (search, filters and every brew). The tab you were on is remembered; History first.
+let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi');
+function logTab(k){if(k)LG_TAB=k;vwSet('ltab',LG_TAB);const s=$('log');if(s)s.dataset.lt=LG_TAB;
+  document.querySelectorAll('#l-tabs [data-lt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lt===LG_TAB))}
+document.addEventListener('click',e=>{const b=e.target.closest('#l-tabs [data-lt]');if(b){logTab(b.dataset.lt);const t=$('l-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}});
 // Each friend keeps one colour in the shared log, from their name.
 const WHO_C=['#3E8A6E','#3E6E9A','#B5527A','#8A6BBE','#C2571F','#7A8B2E','#2E8A9A','#A9481F'];
 const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return WHO_C[h%WHO_C.length]};
@@ -14068,7 +14112,7 @@ const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCo
 function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 $('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
-function renderLog(){renderShare();renderLastBrew();
+function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();
   renderPalate();
   const rated=LOG.filter(l=>+l.stars>0),avg=rated.length?(rated.reduce((a,l)=>a+ +l.stars,0)/rated.length).toFixed(1):'–';
@@ -14111,10 +14155,20 @@ function renderLog(){renderShare();renderLastBrew();
     wk.map((x,k)=>x.n?'<circle cx="'+X(k).toFixed(1)+'" cy="'+Y(x.n).toFixed(1)+'" r="5.5" class="lgch-d'+(k===6?' now':'')+'"/><text x="'+X(k).toFixed(1)+'" y="'+(Y(x.n)-12).toFixed(1)+'" class="lgch-v">'+x.n+'</text>':'').join('')+'</svg>'+
     '<div class="lgch-x">'+wk.map((x,k)=>'<span'+(k===6?' class="now"':'')+'>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</span>').join('')+'</div></div>';
   $('l-stats').innerHTML=LOG.length?cal+tiles+week+
-    (best?'<button type="button" class="lg-top lgtop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':''):'';
+    // Your top coffee, as the favourite roastery's card: the coffee on its plate breaking out of a card in its region's
+    // colour, its region drawn behind (the season's scene with Seasons on), its name, roastery and origin, and at the
+    // foot your rating in a laurel, how many times you've brewed it and when last.
+    (best?(()=>{const o=bb&&bb.origin&&bb.origin!=='blend'?bb.origin:(typeof lOrigin==='function'?lOrigin(best):''),nm=lCoffee(best),mine=LOG.filter(l=>lCoffee(l)===nm),
+        last=mine.reduce((a,l)=>tsOf(l)>tsOf(a)?l:a,mine[0]),meta=[bb&&bb.roaster?esc(bb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean);
+      return '<h3 class="lg-sec"><span>Top coffee</span></h3><button type="button" class="lg-fav" style="--rc:'+regCol(o)+'"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+
+        '<span class="lg-fbg" aria-hidden="true">'+(o&&typeof bpScene==='function'?bpScene(o,'lg-fsc'):'')+'</span>'+
+        '<span class="lg-fpl" aria-hidden="true">'+(bb?beanPic(bb,'card'):'<span class="bpic card" style="--rc:'+regCol(o)+'"><span class="bph">'+LATTE_SVG+'</span></span>')+'</span>'+
+        '<b class="lg-fn">'+esc(best.coffee||'Untitled')+'</b>'+(meta.length?'<small class="lg-fm">'+meta.join(' · ')+'</small>':'')+
+        '<span class="lg-ff"><span class="lg-flr" role="img" aria-label="Rated '+best.stars+' of 5">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b>'+String(best.stars).replace('.5','½')+'</b></span>'+
+          '<span class="lg-fs"><b>'+mine.length+'</b><small>'+(mine.length===1?'brew':'brews')+'</small></span><span class="lg-fs"><b>'+esc(fmtDate(last))+'</b><small>last brewed</small></span></span></button>'})():''):'';
   $('l-stats').onclick=e=>{const m=e.target.closest('[data-lmon]');if(m){LG_MON=Math.min(0,LG_MON+ +m.dataset.lmon);renderLog();return}
-    const d=e.target.closest('[data-lday]');if(d){const i=+d.dataset.lday;if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true)}};
-  {const t=$('l-stats').querySelector('.lg-top[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
+    const d=e.target.closest('[data-lday]');if(d){logTab('hi');const i=+d.dataset.lday;if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true)}};
+  {const t=$('l-stats').querySelector('.lg-fav[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
   $('l-csv').hidden=!LOG.length;
 }
 // Flavour notes: a little profile wheel on each brew, and the notes as chips.
@@ -18494,7 +18548,7 @@ function seasonPages(only){const k=ssnKey();
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
-var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lgc,#beans .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lgc,#log .lg-fav,#beans .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});

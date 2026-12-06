@@ -80,6 +80,6 @@ await p.evaluate(()=>{const now=Date.now(),B=JSON.parse(localStorage.getItem('bb
   const L=[];for(let i=0;i<8;i++){const v=i%2===0;L.push({id:'pp'+i,ts:now-(i+10)*864e5,coffee:i<4?'Washed One':'Washed Two',stars:v?5:3,snap:{b:v?'v60':'sw',g:'zp6',c:50,t:v?92:95,dose:15,water:250,rec:v?'Tetsu Kasuya 4:6':'Standard hybrid',bean:{id:i<4?'pata1234':'patb1234'}}})}
   localStorage.setItem('bb-log',JSON.stringify(L))});
 await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(600);
-const pat=await p.evaluate(()=>{showTab('log');const el=$('l-patterns');return{hidden:el.hidden,items:[...el.querySelectorAll('.bf')].map(x=>x.textContent)}});
+const pat=await p.evaluate(()=>{showTab('log');logTab('ov');const el=$('l-patterns');return{hidden:el.hidden,items:[...el.querySelectorAll('.bf')].map(x=>x.textContent)}});
 ok('the Brew log says what works for you across coffees',!pat.hidden&&pat.items.some(x=>/^Washed coffees: best brewerHario V60\+2\.0★ over the Hario Switch \(5\.0★ vs 3\.0★\)$/.test(x))&&pat.items.some(x=>/^Washed coffees: best water91–93°C\+2\.0★ over 94°C or hotter/.test(x))&&pat.items.some(x=>/^Your best recipeTetsu Kasuya 4:6\+1\.0★ over your average/.test(x)),pat);
 ok('no page errors',!errs.length,errs);await b.close()})();

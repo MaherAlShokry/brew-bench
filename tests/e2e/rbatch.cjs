@@ -34,7 +34,7 @@ const cl=await p.evaluate(()=>{const bn=Object.assign({},BEANS[0],{roast:'medium
 ok('Clearer: the normal grind, a longer ratio and hotter water',cl.a[0]===cl.c[0]&&cl.a[1]>cl.c[1]&&cl.a[2]>cl.c[2],cl);
 // 5. Palate by group
 const pal=await p.evaluate(()=>{LOG.unshift({id:'pg1',ts:Date.now(),date:'',coffee:'X',settings:'',stars:4,fl:[['fruity.tropical-fruit.mango',3],['fruity.tropical-fruit.passion-fruit',3]]});
-  const P=palate();goTab('log');renderPalate();const el=document.querySelector('#l-palate .pal-g');return{g:P.groups.map(g=>g.n),c:P.groups[0].c,shown:el&&el.textContent,dot:el&&getComputedStyle(el.querySelector('i')).backgroundColor}});
+  const P=palate();goTab('log');logTab('ov');renderPalate();const el=document.querySelector('#l-palate .pal-g');return{g:P.groups.map(g=>g.n),c:P.groups[0].c,shown:el&&el.textContent,dot:el&&getComputedStyle(el.querySelector('i')).backgroundColor}});
 ok('your palate leans by flavour group, in its colour',/tropical/i.test(pal.g[0])&&/tropical/i.test(pal.shown)&&pal.dot&&pal.dot!=='rgba(0, 0, 0, 0)',pal);
 // 6. Share card note colours
 const nc=await p.evaluate(()=>{const n=bcNote('Mango'),g=FW.byId[tnLeaf('Mango').id];return{c:n.c,hue:g.hue,unknown:bcNote('Zzqx').c}});

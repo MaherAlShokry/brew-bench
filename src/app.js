@@ -3670,6 +3670,12 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
 let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
+// The log in two tabs, to keep it short: Overview (the month, your figures, the week, your top coffee, your palate) and
+// History (search, filters and every brew). The tab you were on is remembered; History first.
+let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi');
+function logTab(k){if(k)LG_TAB=k;vwSet('ltab',LG_TAB);const s=$('log');if(s)s.dataset.lt=LG_TAB;
+  document.querySelectorAll('#l-tabs [data-lt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lt===LG_TAB))}
+document.addEventListener('click',e=>{const b=e.target.closest('#l-tabs [data-lt]');if(b){logTab(b.dataset.lt);const t=$('l-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}});
 // Each friend keeps one colour in the shared log, from their name.
 const WHO_C=['#3E8A6E','#3E6E9A','#B5527A','#8A6BBE','#C2571F','#7A8B2E','#2E8A9A','#A9481F'];
 const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return WHO_C[h%WHO_C.length]};
@@ -3677,7 +3683,7 @@ const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCo
 function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 $('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
-function renderLog(){renderShare();renderLastBrew();
+function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();
   renderPalate();
   const rated=LOG.filter(l=>+l.stars>0),avg=rated.length?(rated.reduce((a,l)=>a+ +l.stars,0)/rated.length).toFixed(1):'–';
@@ -3720,10 +3726,20 @@ function renderLog(){renderShare();renderLastBrew();
     wk.map((x,k)=>x.n?'<circle cx="'+X(k).toFixed(1)+'" cy="'+Y(x.n).toFixed(1)+'" r="5.5" class="lgch-d'+(k===6?' now':'')+'"/><text x="'+X(k).toFixed(1)+'" y="'+(Y(x.n)-12).toFixed(1)+'" class="lgch-v">'+x.n+'</text>':'').join('')+'</svg>'+
     '<div class="lgch-x">'+wk.map((x,k)=>'<span'+(k===6?' class="now"':'')+'>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</span>').join('')+'</div></div>';
   $('l-stats').innerHTML=LOG.length?cal+tiles+week+
-    (best?'<button type="button" class="lg-top lgtop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':''):'';
+    // Your top coffee, as the favourite roastery's card: the coffee on its plate breaking out of a card in its region's
+    // colour, its region drawn behind (the season's scene with Seasons on), its name, roastery and origin, and at the
+    // foot your rating in a laurel, how many times you've brewed it and when last.
+    (best?(()=>{const o=bb&&bb.origin&&bb.origin!=='blend'?bb.origin:(typeof lOrigin==='function'?lOrigin(best):''),nm=lCoffee(best),mine=LOG.filter(l=>lCoffee(l)===nm),
+        last=mine.reduce((a,l)=>tsOf(l)>tsOf(a)?l:a,mine[0]),meta=[bb&&bb.roaster?esc(bb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean);
+      return '<h3 class="lg-sec"><span>Top coffee</span></h3><button type="button" class="lg-fav" style="--rc:'+regCol(o)+'"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+
+        '<span class="lg-fbg" aria-hidden="true">'+(o&&typeof bpScene==='function'?bpScene(o,'lg-fsc'):'')+'</span>'+
+        '<span class="lg-fpl" aria-hidden="true">'+(bb?beanPic(bb,'card'):'<span class="bpic card" style="--rc:'+regCol(o)+'"><span class="bph">'+LATTE_SVG+'</span></span>')+'</span>'+
+        '<b class="lg-fn">'+esc(best.coffee||'Untitled')+'</b>'+(meta.length?'<small class="lg-fm">'+meta.join(' · ')+'</small>':'')+
+        '<span class="lg-ff"><span class="lg-flr" role="img" aria-label="Rated '+best.stars+' of 5">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b>'+String(best.stars).replace('.5','½')+'</b></span>'+
+          '<span class="lg-fs"><b>'+mine.length+'</b><small>'+(mine.length===1?'brew':'brews')+'</small></span><span class="lg-fs"><b>'+esc(fmtDate(last))+'</b><small>last brewed</small></span></span></button>'})():''):'';
   $('l-stats').onclick=e=>{const m=e.target.closest('[data-lmon]');if(m){LG_MON=Math.min(0,LG_MON+ +m.dataset.lmon);renderLog();return}
-    const d=e.target.closest('[data-lday]');if(d){const i=+d.dataset.lday;if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true)}};
-  {const t=$('l-stats').querySelector('.lg-top[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
+    const d=e.target.closest('[data-lday]');if(d){logTab('hi');const i=+d.dataset.lday;if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true)}};
+  {const t=$('l-stats').querySelector('.lg-fav[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
   $('l-csv').hidden=!LOG.length;
 }
 // Flavour notes: a little profile wheel on each brew, and the notes as chips.
