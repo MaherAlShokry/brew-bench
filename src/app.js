@@ -5596,7 +5596,7 @@ let UI=Object.assign({accent:'classic',vibe:'roastery',season:'auto',logo:'bean'
 // Liquid glass is gone: whoever had it keeps their vibe, without the glass.
 delete UI.glass;delete UI.glassAmt;
 if(!VIBES.some(v=>v[0]===UI.vibe))UI.vibe='roastery';
-const ACCENTS=[['classic','Vibe’s own','#8A5A3B'],['espresso','Espresso','#5E3B2A'],['cascara','Cascara','#A3392E'],['kenya','Kenya','#7B2D4E'],['honey','Honey','#A8741C'],['leaf','Coffee leaf','#4F7A45'],['coldbrew','Cold brew','#2E5C7A'],['geisha','Geisha','#76588C']];
+const ACCENTS=[['classic','Vibe’s own','#8A5A3B'],['espresso','Espresso','#4B2E1F'],['cascara','Cascara','#C0492F'],['kenya','Kenya','#94365E'],['honey','Honey','#C68A2A'],['leaf','Coffee leaf','#4F8A5B'],['coldbrew','Cold brew','#2F6E8A'],['geisha','Geisha','#7C5FA8']];
 // Your phone's colours (Android 12 and later, from the wallpaper), kept from the last start so the look is right at once.
 const HEX6=/^#[0-9a-f]{6}$/i,okPhoneAcc=o=>o&&HEX6.test(o.l)&&HEX6.test(o.d)&&HEX6.test(o.i)?{l:o.l,d:o.d,i:o.i}:null;
 let PHONE_ACC=(()=>{try{return okPhoneAcc(JSON.parse(localStorage.getItem('bb-phoneacc')||'null'))}catch(e){return null}})();
@@ -5704,12 +5704,15 @@ try{if(sessionStorage.getItem('bb-movedin')){sessionStorage.removeItem('bb-moved
 // "Vibe's own" shows the chosen vibe's accent in the current light or dark mode, so it is worked out again whenever
 // the settings update in place or the theme changes.
 function ownAccent(){return vibeOf()[curTheme()==='dark'?4:3].cherry}
-function settingsSync(){const an=$('st-accn');if(an)an.textContent=(ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1];const own=document.querySelector('#settings-in .swatch[data-accent="classic"] i');if(own)own.style.background=ownAccent();const ico0=$('st-mode')&&$('st-mode').closest('.setrow').querySelector('.sl').firstElementChild;
+function settingsSync(){const an=$('st-accn');if(an)an.textContent=(ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1];const own=document.querySelector('#settings-in .swatch[data-accent="classic"] i');if(own)own.style.background=ownAccent();const r0=$('st-mode')&&$('st-mode').closest('.setrow'),ico0=r0&&r0.querySelector('.sl').firstElementChild;
   if(ico0)ico0.outerHTML=ico(curTheme()==='dark'?'moon':'sun','#5B5F66');
   const pr=(sel,k,v)=>document.querySelectorAll('#settings-in '+sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[k]===v)));
   pr('.vibe[data-vibe]','vibe',UI.vibe);pr('.swatch[data-accent]','accent',UI.accent);pr('.logopick[data-logo]','logo',UI.logo);
   if($('st-rtime'))$('st-rtime').disabled=!REMIND.on;if($('st-ltime'))$('st-ltime').disabled=!LEARN.on}
 let SET_H='';
+// A picker option in Settings: its picture in a round, its name under it. The tabs' pictures come from the bottom bar.
+const SPK=(d,l)=>'<i class="st-pi" aria-hidden="true"><svg viewBox="0 0 24 24">'+(d[0]==='<'?d:'<path d="'+d+'"/>')+'</svg></i><span>'+l+'</span>';
+const BNI=k=>{const v=document.querySelector('.bottomnav [data-bn="'+k+'"] svg');return v?v.innerHTML:''};
 // The Android app's version card: its version, whether a newer one is out, update and check buttons.
 const appverHTML=()=>(appVersion()?'<div class="appver'+(updLatest()?' new':'')+'">'+ico('download','#4F8A74')+'<span class="av-tx"><b>Brew Bench '+esc(appVersion())+'</b><small>'+esc(updNote())+'</small></span>'+
       '<div class="av-btns">'+(updLatest()?pbtn('dl','id="st-updgo"','Update now','main'):'')+pbtn('reset','id="st-upd"',updLatest()?'Check again':'Check for updates',updLatest()?'quiet':'')+'</div></div>':'');
@@ -5724,6 +5727,8 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // A row with its control at the end of its line (a switch, a tag or small buttons), and anything more under it.
   const inl=(icon,bg,title,sub,end,below)=>'<div class="setrow inl"><div class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(end||'')+'</div>'+(below||'')+'</div>';
   const tg=(id,on,label)=>'<button type="button" class="tgl" role="switch" id="'+id+'" aria-checked="'+!!on+'" aria-label="'+esc(label)+'"></button>';
+  // A reminder tile: its picture big at the top, its title with its switch, and its time (or a tag) under them.
+  const remT=(icon,c,title,sw,below)=>'<div class="st-rem" style="--rc:'+c+'"><span class="st-rem-i">'+svgI(ICO[icon])+'</span><div class="sl"><span class="mt"><b>'+title+'</b></span>'+sw+'</div>'+(below?'<div class="st-rem-b">'+below+'</div>':'')+'</div>';
   // A row that opens a page on the website.
   const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('open')+'</i></span></a>';
   const qt=(k,n,d)=>[svgI(ICO[hubItem(k)[4]]),esc(d),n,HUB_C[k],'data-go="'+k+'"'];
@@ -5739,51 +5744,53 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
-    (!window.Capacitor&&!IOS()?'<div class="setgroup st-one">'+inl('download','#4F8A74','Get the Android app','Widgets, reminders and a timer on your lock screen','<a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a>')+'</div>':'')+
-    '<h3 class="rh">Appearance</h3><div class="setgroup">'+
-    row(curTheme()==='dark'?'moon':'sun','#5B5F66','Light or dark','','<div class="seg" id="st-mode"></div>')+
-    row('drop','var(--cherry)','Vibe','','<div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(x=>{const P=VIBES_ALL.find(v=>v[0]===x)[curTheme()==='dark'?4:3];return '<i style="--p:'+P.paper+';--s:'+P.surface+';--i:'+P.ink+';--c:'+P.cherry+';--h:'+P.honey+'"><u></u><s></s><em></em></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div>')+
-    (UI.vibe==='seasons'?row('leaf','var(--leaf)','Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span>','','<div class="seg" id="st-season"></div>'):'')+
-    // The accent: a row of colour dots, its name beside the title.
-    row('palette','var(--cherry)','Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span>','','<div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div>')+
-    row('leaf','#6B8E4E','App logo','','<div class="logos">'+Object.entries(LOGOS).map(([k,[n]])=>'<button type="button" class="logopick" data-logo="'+k+'" aria-pressed="'+(UI.logo===k)+'"><span class="lg-tile">'+logoSVG(k,36)+'</span>'+n+'</button>').join('')+'</div>')+
-    row('text','#C9964A','Text size','','<div class="seg" id="st-text"></div>')+'</div>'+
-    // How the app behaves: where it opens, and the on/off choices as switches.
-    '<h3 class="rh">App</h3><div class="setgroup">'+
-    row('globe','#4F8A74','Open the app on','','<div class="seg" id="st-start"></div>')+
-    inl('hourglass','#8A5A3B','Pick up where I left off','Your last scan and dial-in',tg('st-resume',UI.resume==='keep','Pick up where I left off'))+
+    // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
+    (!window.Capacitor&&!IOS()?'<div class="st-apk"><span class="st-apk-i">'+svgI(ICO.phone)+'</span><b>Get the Android app</b><a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a></div>':'')+
+    // Appearance: light, dark or auto on frosted glass over the vibe's own colours; then the vibes as a swipe of
+    // cards, the accent dots, the app logos and the text size, each under its small heading (not boxed in a card).
+    '<h3 class="rh">Appearance</h3><div class="st-look"><div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div class="st-glass"><div class="seg ntab st-pk st-modes" id="st-mode" role="group" aria-label="Light or dark"></div></div></div>'+
+    '<div class="st-blk"><h4 class="st-h">Vibe</h4><div class="vibes">'+VIBES.map(([k,n,d,L,D])=>{if(k==='seasons')return '<button type="button" class="vibe" data-vibe="seasons" aria-pressed="'+(UI.vibe==='seasons')+'"><span class="vb-pv vb-4" aria-hidden="true">'+SEASONS.map(x=>{const P=VIBES_ALL.find(v=>v[0]===x)[curTheme()==='dark'?4:3];return '<i style="--p:'+P.paper+';--s:'+P.surface+';--i:'+P.ink+';--c:'+P.cherry+';--h:'+P.honey+'"><u></u><s></s><em></em></i>'}).join('')+'</span><b>'+n+'</b></button>';return '<button type="button" class="vibe" data-vibe="'+k+'" aria-pressed="'+(UI.vibe===k)+'" style="--l-p:'+L.paper+';--l-s:'+L.surface+';--l-i:'+L.ink+';--l-c:'+L.cherry+';--l-h:'+L.honey+';--d-p:'+D.paper+';--d-s:'+D.surface+';--d-i:'+D.ink+';--d-c:'+D.cherry+';--d-h:'+D.honey+'"><span class="vb-pv" aria-hidden="true"><i class="vb-l"><u></u><s></s><em></em></i><i class="vb-d"><u></u><s></s><em></em></i></span><b>'+n+'</b></button>'}).join('')+'</div></div>'+
+    (UI.vibe==='seasons'?'<div class="st-blk"><h4 class="st-h">Season<span class="st-val">'+(SEASONS.includes(UI.season)?'Your pick':yearSeason().replace(/^./,c=>c.toUpperCase())+' now')+'</span></h4><div class="seg ntab st-pk st-seasons" id="st-season" role="group" aria-label="Season"></div></div>':'')+
+    '<div class="st-blk"><h4 class="st-h">Accent<span class="st-val" id="st-accn">'+esc((ACCENTS.find(x=>x[0]===UI.accent)||ACCENTS[0])[1])+'</span></h4><div class="swatches" style="--n:'+ACCENTS.length+'">'+ACCENTS.map(([k,n,c])=>'<button type="button" class="swatch" data-accent="'+k+'" aria-pressed="'+(UI.accent===k)+'" aria-label="'+esc(n)+'" title="'+esc(n)+'"><i style="background:'+(k==='classic'?ownAccent():c)+'"></i></button>').join('')+'</div></div>'+
+    '<div class="st-blk"><h4 class="st-h">App logo</h4><div class="logos">'+Object.entries(LOGOS).map(([k,[n]])=>'<button type="button" class="logopick" data-logo="'+k+'" aria-pressed="'+(UI.logo===k)+'"><span class="lg-tile">'+logoSVG(k,36)+'</span>'+n+'</button>').join('')+'</div></div>'+
+    '<div class="st-blk"><h4 class="st-h">Text size</h4><div class="seg ntab st-pk st-sizes" id="st-text" role="group" aria-label="Text size"></div></div>'+
+    // How the app behaves: where it opens as four tiles with the tabs' own icons, then the switches as a plain list.
+    '<h3 class="rh">App</h3><div class="st-blk"><h4 class="st-h">Open the app on</h4><div class="seg ntab st-pk st-starts" id="st-start" role="group" aria-label="Open the app on"></div></div>'+
+    '<div class="st-list">'+
+    inl('hourglass','#8A5A3B','Pick up where I left off','',tg('st-resume',UI.resume==='keep','Pick up where I left off'))+
     inl('sliders','#4F8A74','Remember sorts and filters','',tg('st-views',(UI.views||'keep')==='keep','Remember sorts and filters'))+
     inl('motion','#6E8FA8','Reduce motion','',tg('st-motion',UI.motion==='reduced','Reduce motion'))+'</div>'+
-   // The coffee of the day and the fact of the day: in the Android app, a switch and a time each; on the website, where
-   // there are no notifications, a word that they're in the app.
-   '<h3 class="rh">Reminders</h3><div class="setgroup">'+(window.BEANS_OK&&LN()?
-     inl('bell','#8A5A3B','Coffee of the day',REMIND.on?'<span class="st-at"><input type="time" id="st-rtime" class="st-time" value="'+REMIND.t+'" aria-label="Reminder time"></span>':'',tg('st-remind',REMIND.on,'Coffee of the day'))+
-     inl('bulb','#9A7390','Coffee fact of the day',LEARN.on?'<span class="st-at"><input type="time" id="st-ltime" class="st-time" value="'+LEARN.t+'" aria-label="Fact time"></span>':'',tg('st-learn',LEARN.on,'Coffee fact of the day'))+
+   // The coffee of the day and the fact of the day as two coloured tiles: in the Android app, a switch and a time each;
+   // on the website, where there are no notifications, a word that they're in the app.
+   '<h3 class="rh">Reminders</h3><div class="st-duo">'+(window.BEANS_OK&&LN()?
+     remT('bell','#B8763E','Coffee of the day',tg('st-remind',REMIND.on,'Coffee of the day'),REMIND.on?'<input type="time" id="st-rtime" class="st-time" value="'+REMIND.t+'" aria-label="Reminder time">':'')+
+     remT('bulb','#6F7FA0','Coffee fact of the day',tg('st-learn',LEARN.on,'Coffee fact of the day'),LEARN.on?'<input type="time" id="st-ltime" class="st-time" value="'+LEARN.t+'" aria-label="Fact time">':'')
+     :remT('bell','#B8763E','Coffee of the day','','<span class="st-tag">In the app</span>')+remT('bulb','#6F7FA0','Coffee fact of the day','','<span class="st-tag">In the app</span>'))+'</div>'+
      // The brew timer's notification: the app's own design, or Android 16's Live Update (the Now Bar and status chip),
      // which only takes Android's own layout.
-     (plugin('Widget')&&androidSdk()>=36?inl('timer','#B5533C','Brew timer in the Now Bar',TLIVE?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design',tg('st-live',TLIVE,'Brew timer in the Now Bar')):'')
-     :inl('bell','#8A5A3B','Coffee of the day','','<span class="st-tag">In the app</span>')+inl('bulb','#9A7390','Coffee fact of the day','','<span class="st-tag">In the app</span>'))+'</div>'+
-   '<h3 class="rh">Your data</h3><div class="setgroup">'+inl('download','#8A5A3B','Back up and restore','<span id="st-lastbak">'+lastBakText()+'</span>',
-     '<span class="st-acts">'+ib('ul','id="st-import"','Restore from a file')+ib('dl','id="st-export"','Back up now','main')+'</span><input type="file" id="st-file" accept="application/json,.json" hidden>')+'</div>'+
-   '<h3 class="rh">About</h3><div class="setgroup">'+
+     (window.BEANS_OK&&LN()&&plugin('Widget')&&androidSdk()>=36?'<div class="st-list">'+inl('timer','#B5533C','Brew timer in the Now Bar',TLIVE?'On: Android’s plain timer, in the Now Bar':'Off: the app’s own timer design',tg('st-live',TLIVE,'Brew timer in the Now Bar'))+'</div>':'')+
+   // Your data: one espresso panel, the last backup under its title, Restore and Back up as two buttons.
+   '<h3 class="rh">Your data</h3><div class="st-bak"><span class="st-bak-i">'+lIc('dl')+'</span><span class="mt"><b>Back up and restore</b><small id="st-lastbak">'+lastBakText()+'</small></span>'+
+     '<span class="st-acts"><button type="button" class="st-bb" id="st-import">'+lIc('ul')+'<span>Restore</span></button><button type="button" class="st-bb main" id="st-export">'+lIc('dl')+'<span>Back up</span></button></span><input type="file" id="st-file" accept="application/json,.json" hidden></div>'+
+   '<h3 class="rh">About</h3><div class="st-list">'+
      (installed()?'':linkRow('id="st-install"','phone','#9A7390','Add to your home screen'))+
      linkRow('id="st-tips"','bulb','#C9964A','Good to know')+
-     inl('flag','#B5533C','Problem reports',UI.reports?'Kept on this phone until you send them':'',tg('st-rep',UI.reports,'Problem reports'),
+     inl('flag','#B5533C','Problem reports','',tg('st-rep',UI.reports,'Problem reports'),
        UI.reports?'<div class="setbtns">'+pbtn('share','id="st-repsend"','Send report'+((REPORTS||[]).length?' ('+REPORTS.length+')':''))+'</div>':'')+
      aRow(SITE_URL+'privacy.html','info','#8A5A3B','Privacy policy')+aRow(SITE_URL+'delete-account.html','trash','#A8432F','Delete your account','danger')+
      '</div><p class="st-foot">'+logoSVG(UI.logo,22)+'<span>The Brew Bench<small>'+esc((()=>{try{return verTag()}catch(e){return ''}})())+'</small></span></p>';
     // Built each visit, but only put in when something changed: redrawing the whole page on every visit laid it out again.
     if(h!==SET_H||!$('st-mode')){$('settings-in').innerHTML=h;SET_H=h}}
-  seg('st-mode',[['light','Light'],['dark','Dark'],['auto','Auto']],()=>t,v=>lookSwap(()=>setMode(v)));
+  seg('st-mode',[['light',SPK(ICO.sun,'Light')],['dark',SPK(ICO.moon,'Dark')],['auto',SPK('M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 3v18 M12 7.5h4.5 M12 12h6 M12 16.5h4.5','Auto')]],()=>t,v=>lookSwap(()=>setMode(v)));
   const setMode=v=>{themeSwap();if(v==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('bb-theme')}catch(e){}}
     else{document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}syncThemeBtn();applyUI();renderSettings(1)};
-  seg('st-text',[['s','Small'],['m','Standard'],['l','Large'],['xl','Larger']],()=>UI.text,v=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
+  seg('st-text',[['s','<i class="st-aa" style="--z:.85" aria-hidden="true">Aa</i><span>Small</span>'],['m','<i class="st-aa" style="--z:1.1" aria-hidden="true">Aa</i><span>Standard</span>'],['l','<i class="st-aa" style="--z:1.35" aria-hidden="true">Aa</i><span>Large</span>'],['xl','<i class="st-aa" style="--z:1.6" aria-hidden="true">Aa</i><span>Larger</span>']],()=>UI.text,v=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
     // New text size: the strip you tapped stays under your finger, and every highlight (strips and the nav bar) is measured again.
     scrollBy(0,st.getBoundingClientRect().top-y0);PILLPOS.clear();movePill();document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
   $('st-rtime')&&($('st-rtime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){REMIND.t=e.target.value;save('bb-remind',REMIND);await scheduleReminders();toast('Your coffee of the day arrives at '+REMIND.t)}});
   $('st-ltime')&&($('st-ltime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){LEARN.t=e.target.value;save('bb-learn',LEARN);await scheduleFacts();toast('Your coffee fact arrives at '+LEARN.t)}});
-  if($('st-season'))seg('st-season',[['auto','Auto'],...SEASONS.map(k=>[k,k.replace(/^./,c=>c.toUpperCase())])],()=>SEASONS.includes(UI.season)?UI.season:'auto',v=>lookSwap(()=>{UI.season=v;saveUI();applyUI();renderSettings(1);if(window.renderBeanHero)try{renderBeanHero()}catch(e){}}));
-  seg('st-start',[['dial','Brew'],['recipes','Recipes'],['beans','Beans'],['explore','Explore']],()=>UI.start,v=>{UI.start=v;saveUI();renderSettings(1);toast('The app will open on '+TABNAMES[v])});
+  if($('st-season'))seg('st-season',[['auto',SPK('M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 3v18 M12 7.5h4.5 M12 12h6 M12 16.5h4.5','Auto')],...SEASONS.map(k=>[k,SPK({winter:'M12 3v18 M4.2 7.5l15.6 9 M4.2 16.5l15.6-9 M9.5 4.5L12 7l2.5-2.5 M9.5 19.5L12 17l2.5 2.5',spring:'M12 3.5a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 1 1 0-5.2z M12 15.3a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 1 1 0-5.2z M3.5 12a2.6 2.6 0 1 1 5.2 0 2.6 2.6 0 1 1-5.2 0z M15.3 12a2.6 2.6 0 1 1 5.2 0 2.6 2.6 0 1 1-5.2 0z M12 10.6a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 1 1 0-2.8z',summer:ICO.sun,autumn:ICO.leaf}[k]||ICO.leaf,k.replace(/^./,c=>c.toUpperCase()))])],()=>SEASONS.includes(UI.season)?UI.season:'auto',v=>lookSwap(()=>{UI.season=v;saveUI();applyUI();renderSettings(1);if(window.renderBeanHero)try{renderBeanHero()}catch(e){}}));
+  seg('st-start',[['dial',SPK(BNI('dial'),'Brew')],['recipes',SPK(BNI('recipes'),'Recipes')],['beans',SPK(BNI('beans'),'Beans')],['explore',SPK(BNI('explore'),'Explore')]],()=>UI.start,v=>{UI.start=v;saveUI();renderSettings(1);toast('The app will open on '+TABNAMES[v])});
 }
 // The phone's Android version (the Now Bar switch is only for Android 16 and later). Kept from the last start, so
 // Settings is right at once; asked again each start, and Settings redrawn if it changed.
