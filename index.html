@@ -7890,12 +7890,46 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-grid .adv-door.lit .adv-n{top:8px!important}
 
 #vd .ab-grid .adv-door{border-radius:50% 50% 14px 14px / 36% 36% 14px 14px!important}
+
+
+#vd .ab-grid .adv-door{aspect-ratio:1!important;border-radius:22px!important;padding:0!important;justify-content:center!important;overflow:hidden!important;
+  background:color-mix(in srgb,var(--surface) 62%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 55%,transparent),inset 0 1px 0 rgba(255,255,255,.7),0 8px 18px -14px rgba(0,0,0,.45)!important}
+:root:not(.droid) #vd .ab-grid .adv-door{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+#vd .ab-grid .adv-door::after{display:none!important}
+#vd .ab-grid .adv-door:not(.lit){padding-top:0!important;gap:3px}
+#vd .ab-grid .adv-door:not(.lit) .adv-n{font:800 1.6rem/1 var(--display)!important;color:var(--ink)!important}
+#vd .ab-grid .adv-door:not(.lit) small,#vd .ab-grid .adv-door:not(.lit) .ab-plus{margin:0!important}
+#vd .ab-grid .adv-door.fut{background:color-mix(in srgb,var(--surface) 38%,transparent)!important}
+#vd .ab-grid .adv-door.fut .adv-n{color:color-mix(in srgb,var(--ink) 40%,transparent)!important}
+#vd .ab-grid .adv-door.now{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;box-shadow:inset 0 0 0 2.5px var(--accent),0 10px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent)!important}
+#vd .ab-grid .adv-door.lit{background:color-mix(in srgb,var(--rc) 30%,var(--surface))!important;justify-content:flex-end!important;padding:0 0 8px!important}
+#vd .ab-grid .adv-door.lit>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+#vd .ab-grid .adv-door.lit>.bpic .bfl{display:none}
+#vd .ab-grid .adv-door.lit .adv-n{position:absolute!important;left:50%!important;top:0!important;transform:translateX(-50%)!important;z-index:2;min-width:34px!important;height:26px!important;padding:0 9px!important;border-radius:0 0 12px 12px!important;display:grid;place-items:center;background:#FFF8EE!important;color:#1E140D!important;font:800 .9rem/1 var(--display)!important;box-shadow:0 2px 6px -2px rgba(0,0,0,.25)!important}
+#vd .ab-grid .adv-dr{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;z-index:2;margin:0!important;padding:4px 9px!important;background:rgba(30,20,13,.62)!important;color:#FFF8EE!important;box-shadow:none!important}
+:root:not(.droid) #vd .ab-grid .adv-dr{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#vd .ab-grid .adv-dr svg .bo{fill:#E2B866!important}
+#vd .ab-grid .adv-dr svg .bc{stroke:#6B3E26!important}
+#vd .ab-grid .adv-dr.none{background:rgba(255,248,238,.85)!important;color:var(--ink)!important}
+
+#vd .ab-grid .adv-door:not(.lit){justify-content:center!important;padding:0!important}
+#vd .ab-grid .adv-door.lit .bpic.bagged .bph>svg.blatte{height:54%!important;top:50%!important}
+
+#vd .ab-grid .adv-door.lit .adv-n{min-width:28px!important;height:21px!important;padding:0 7px!important;border-radius:0 0 10px 10px!important;font-size:.76rem!important}
+#vd .ab-grid .adv-door.lit{padding:0 0 6px!important}
+#vd .ab-grid .adv-dr{padding:3px 7px!important;font-size:.66rem!important;gap:3px!important}
+#vd .ab-grid .adv-dr svg{width:9px!important;height:9px!important}
+#vd .ab-grid .adv-door.lit .bpic.bagged .bph>svg.blatte{height:46%!important;top:47%!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .ab-grid .adv-door{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px -14px rgba(0,0,0,.6)!important}}
+:root[data-theme="dark"] #vd .ab-grid .adv-door{box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08),0 8px 18px -14px rgba(0,0,0,.6)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .ab-grid .adv-door.now{box-shadow:inset 0 0 0 2.5px var(--accent),0 10px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent)!important}}
+:root[data-theme="dark"] #vd .ab-grid .adv-door.now{box-shadow:inset 0 0 0 2.5px var(--accent),0 10px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent)!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ea0256e1e077"</script>
+<script>const BUILD_ID="d7679f1303ec"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19437,7 +19471,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     // tab and the rating under it; today's door glows; the ones still to come show their day; the ones you skipped wait
     // with a plus.
     '<h3 class="ab-h">The doors</h3><div class="adv-grid ab-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
-      if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'"><span class="adv-n">'+n+'</span><span class="ab-pl">'+beanPic(b,'xs')+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'<span class="adv-dr none">Rate</span>')+'</button>';
+      if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'<span class="adv-dr none">Rate</span>')+'</button>';
       const fut=t&&n>t,past=calLive(c)?n<t:true;
       return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
     (s.best.length>1?'<h3 class="ab-h">Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
