@@ -4092,8 +4092,8 @@ img.flg{display:inline-block;height:.95em;width:auto;aspect-ratio:4/3;border-rad
 :root :is(#bg-views.seg.bviews,.gtabs)>button i{opacity:.65}
 
 main>section>h2{font:800 2.2rem/1.05 var(--display)!important;letter-spacing:-.025em}
-#beans>h2::before,#log>h2::before,#recipes>h2::before,#explore>h2::before,#settings>h2::before{display:block;margin-bottom:4px;font:800 .82rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--honey-ink);-webkit-text-fill-color:var(--honey-ink)}
-#beans>h2::before{content:"Your shelf"}#log>h2::before{content:"Every cup"}#recipes>h2::before{content:"Brew something"}#explore>h2::before{content:"The world of coffee"}#settings>h2::before{content:"Make it yours"}
+#beans>h2::before,#log>h2::before,#recipes>h2::before,#explore>h2::before,#settings>h2::before,#scan>h2::before{display:block;margin-bottom:4px;font:800 .82rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--honey-ink);-webkit-text-fill-color:var(--honey-ink)}
+#beans>h2::before{content:"Your shelf"}#log>h2::before{content:"Every cup"}#recipes>h2::before{content:"Brew something"}#explore>h2::before{content:"The world of coffee"}#settings>h2::before{content:"Make it yours"}#scan>h2::before{content:"From the bag"}
 
 .bf[data-pat],.mt-tile[data-pat]{position:relative;overflow:hidden;isolation:isolate}
 .bf[data-pat]::after,.mt-tile[data-pat]::after{content:""!important;display:block!important;top:0!important;bottom:0!important;right:0!important;width:auto!important;height:auto!important;position:absolute;inset:0 0 0 30%;z-index:-1;background:var(--honey);opacity:.16;pointer-events:none;-webkit-mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to right,transparent,#000 60%);-webkit-mask-composite:source-in;mask:var(--pat) right top/var(--pz,64px) repeat,linear-gradient(to right,transparent,#000 60%);mask-composite:intersect}
@@ -11524,12 +11524,23 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 }
 
 :root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li em{color:#FFF3E3!important}
+
+
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button>span{font-family:var(--display)!important;font-weight:700!important}
+
+:root:root:root :is(.rpills,.bshelf)>button,:root:root:root :is(.rpills,.bshelf)>button b{font-family:var(--display)!important;font-weight:700!important}
+:root:root:root #c-pre.seg{display:flex!important;gap:8px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;overflow-x:auto;scrollbar-width:none}
+:root:root:root #c-pre.seg::before,:root:root:root #c-pre .seg-ind{display:none!important}
+:root:root:root #c-pre.seg>button{flex:none!important;min-height:44px;padding:0 18px!important;border-radius:999px!important;border:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;color:var(--ink)!important;font:700 .92rem/1.2 var(--display)!important;box-shadow:none!important}
+:root:root:root #c-pre.seg>button[aria-pressed="true"]{background:#1C130D!important;color:#FFF3E3!important}
+:root:root:root[data-theme="dark"] #c-pre.seg>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]) #c-pre.seg>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4893f0e3fd5c"</script>
+<script>const BUILD_ID="1a1d3fe692bf"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -20161,11 +20172,11 @@ const HUB={explore:[['Where coffee comes from',['map','variety','process','flow'
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People'],['@Test yourself','Quiz']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
   champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
-  scan:[['@Coffee details','Coffee details'],['@Coffee profile','Profile']],
+  scan:[['scan-drop','Scan'],['@Coffee profile','Profile'],['@Coffee details','Details']],
   settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
 // Drawn as the app's tab strip: each part a round icon, the one you are on showing its name.
 const JICO={'Family tree':ICO.leaf,'Species':FICO.sprout,'Timeline':ICO.hourglass,'People':ICO.text,'Quiz':ICO.bulb,'Ratio calculator':ICO.drop,'Fix the taste':FICO.cup,'Bloom':FICO.flower,'Extraction':ICO.flask,'Grinders and brewers':ICO.cog,'Troubleshoot':ICO.bulb,
-  'Coffee details':ICO.clipboard,'Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':ICO.flag,'Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
+  'Coffee details':ICO.clipboard,'Details':ICO.clipboard,'Scan':'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z','Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':ICO.flag,'Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
 for(const [sec,items] of Object.entries(JUMPS)){const s=$(sec);if(!s)continue;const at=s.querySelector('.lede')||s.querySelector('h2');
   at.insertAdjacentHTML('afterend','<div class="seg scrollrow ntab jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n],i)=>'<button type="button" data-jump="'+esc(t)+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(JICO[n]||ICO.info)+'"/></svg><span>'+esc(n)+'</span></button>').join('')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=b.dataset.jump,sec=b.closest('section');

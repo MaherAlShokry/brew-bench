@@ -5565,11 +5565,11 @@ const HUB={explore:[['Where coffee comes from',['map','variety','process','flow'
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People'],['@Test yourself','Quiz']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
   champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
-  scan:[['@Coffee details','Coffee details'],['@Coffee profile','Profile']],
+  scan:[['scan-drop','Scan'],['@Coffee profile','Profile'],['@Coffee details','Details']],
   settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
 // Drawn as the app's tab strip: each part a round icon, the one you are on showing its name.
 const JICO={'Family tree':ICO.leaf,'Species':FICO.sprout,'Timeline':ICO.hourglass,'People':ICO.text,'Quiz':ICO.bulb,'Ratio calculator':ICO.drop,'Fix the taste':FICO.cup,'Bloom':FICO.flower,'Extraction':ICO.flask,'Grinders and brewers':ICO.cog,'Troubleshoot':ICO.bulb,
-  'Coffee details':ICO.clipboard,'Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':ICO.flag,'Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
+  'Coffee details':ICO.clipboard,'Details':ICO.clipboard,'Scan':'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z','Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':ICO.flag,'Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
 for(const [sec,items] of Object.entries(JUMPS)){const s=$(sec);if(!s)continue;const at=s.querySelector('.lede')||s.querySelector('h2');
   at.insertAdjacentHTML('afterend','<div class="seg scrollrow ntab jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n],i)=>'<button type="button" data-jump="'+esc(t)+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(JICO[n]||ICO.info)+'"/></svg><span>'+esc(n)+'</span></button>').join('')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=b.dataset.jump,sec=b.closest('section');

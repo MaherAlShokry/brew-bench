@@ -4240,8 +4240,8 @@ img.flg{display:inline-block;height:.95em;width:auto;aspect-ratio:4/3;border-rad
 :root :is(#bg-views.seg.bviews,.gtabs)>button i{opacity:.65}
 /* The page's own title: big, with a small caramel eyebrow saying what the page is for. */
 main>section>h2{font:800 2.2rem/1.05 var(--display)!important;letter-spacing:-.025em}
-#beans>h2::before,#log>h2::before,#recipes>h2::before,#explore>h2::before,#settings>h2::before{display:block;margin-bottom:4px;font:800 .82rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--honey-ink);-webkit-text-fill-color:var(--honey-ink)}
-#beans>h2::before{content:"Your shelf"}#log>h2::before{content:"Every cup"}#recipes>h2::before{content:"Brew something"}#explore>h2::before{content:"The world of coffee"}#settings>h2::before{content:"Make it yours"}
+#beans>h2::before,#log>h2::before,#recipes>h2::before,#explore>h2::before,#settings>h2::before,#scan>h2::before{display:block;margin-bottom:4px;font:800 .82rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--honey-ink);-webkit-text-fill-color:var(--honey-ink)}
+#beans>h2::before{content:"Your shelf"}#log>h2::before{content:"Every cup"}#recipes>h2::before{content:"Brew something"}#explore>h2::before{content:"The world of coffee"}#settings>h2::before{content:"Make it yours"}#scan>h2::before{content:"From the bag"}
 /* A fact tile carries a faint pattern that matches what it says (patOf in app.js): contour lines for an origin, the
    coffee belt for a region, ripples for washed, the sun for natural, honeycomb for honey, bubbles for anaerobic, leaves
    for a variety, beans for a roast or roastery, drops for a brewer. Drawn in the look's accent, fading to the left. */
@@ -11903,6 +11903,17 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 }
 
 :root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li em{color:#FFF3E3!important}
+
+/* every round-icon strip names its part in the display face */
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button>span{font-family:var(--display)!important;font-weight:700!important}
+/* the last pill strips: chips in the display face, no track behind them */
+:root:root:root :is(.rpills,.bshelf)>button,:root:root:root :is(.rpills,.bshelf)>button b{font-family:var(--display)!important;font-weight:700!important}
+:root:root:root #c-pre.seg{display:flex!important;gap:8px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;overflow-x:auto;scrollbar-width:none}
+:root:root:root #c-pre.seg::before,:root:root:root #c-pre .seg-ind{display:none!important}
+:root:root:root #c-pre.seg>button{flex:none!important;min-height:44px;padding:0 18px!important;border-radius:999px!important;border:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;color:var(--ink)!important;font:700 .92rem/1.2 var(--display)!important;box-shadow:none!important}
+:root:root:root #c-pre.seg>button[aria-pressed="true"]{background:#1C130D!important;color:#FFF3E3!important}
+:root:root:root[data-theme="dark"] #c-pre.seg>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]) #c-pre.seg>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
