@@ -385,45 +385,27 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   const SS=BC.SS||{feat:'#3A2418'},CR='#FFF8EE',HN='#E2B866',D=BC.D,F=BC.F,PAPER='#F6ECDD',INK='#2A1A0E',BG=T.bg[1];
   const tv=k=>{const t=(m.tiles||[]).find(([kk])=>String(kk).toLowerCase()===k);return t&&t[1]&&t[1]!=='–'?t[1]:null};
   const lead=(x0,y0,x1,y1)=>{x.save();x.setLineDash([3,7]);x.lineWidth=2.5;x.lineCap='round';x.strokeStyle='rgba(226,184,102,.7)';x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();x.restore();x.beginPath();x.arc(x1,y1,7,0,TAU);x.fillStyle=HN;x.fill()};
-  // ---- The brew, drawn: the kettle's stream into a cone of coffee over a cup, each number pointing at its part. Under it,
-  // the grind on a ruler from fine to coarse.
+  // ---- Your cup: one deep card, everything on a three-column grid. The numbers large, the coffee under them, the ratio on
+  // its scale from strong to light, the grind on its scale from fine to coarse.
   const isBrew=tv('coffee')&&tv('water');
-  if(isBrew){const hasG=m.grind&&GRINDERS[m.grind.g],H=640+(hasG?150:0),cx=W/2;bcStage(x,36,y,W-72,H,48,false);
-    const top=y+50,cT=top+120,cB=top+300,cw0=150,cw1=34,cupT=top+352,cupB=top+540,cupW=132;
-    // The stream.
-    x.save();x.lineCap='round';x.strokeStyle='rgba(190,220,255,.75)';x.lineWidth=10;x.beginPath();x.moveTo(cx-6,top);x.bezierCurveTo(cx-6,top+40,cx+4,top+70,cx,cT+40);x.stroke();
-    x.fillStyle='rgba(190,220,255,.35)';for(const [dx,dy,r] of [[-26,cT+50,7],[24,cT+44,6],[-8,cT+30,5]]){x.beginPath();x.arc(cx+dx,dy,r,0,TAU);x.fill()}x.restore();
-    // The cone and the bed of coffee in it.
-    const cone=()=>{x.beginPath();x.moveTo(cx-cw0,cT);x.lineTo(cx+cw0,cT);x.lineTo(cx+cw1,cB);x.lineTo(cx-cw1,cB);x.closePath()};
-    x.save();cone();x.clip();x.fillStyle='rgba(255,248,238,.1)';x.fillRect(cx-cw0,cT,cw0*2,cB-cT);const bedT=cT+(cB-cT)*.5,bg=x.createLinearGradient(0,bedT,0,cB);bg.addColorStop(0,'#8A5A3B');bg.addColorStop(1,'#4A2A18');x.fillStyle=bg;
-      x.beginPath();x.moveTo(cx-cw0,bedT+10);x.quadraticCurveTo(cx,bedT-22,cx+cw0,bedT+10);x.lineTo(cx+cw0,cB);x.lineTo(cx-cw0,cB);x.closePath();x.fill();
-      x.fillStyle='rgba(255,236,190,.35)';for(let i=0;i<14;i++){x.beginPath();x.arc(cx-70+((i*37)%140),bedT+16+((i*23)%60),3,0,TAU);x.fill()}x.restore();
-    cone();x.lineWidth=7;x.lineJoin='round';x.strokeStyle=CR;x.stroke();bcRound(x,cx-cw0-22,cT-14,(cw0+22)*2,16,8);x.fillStyle=CR;x.fill();
-    x.beginPath();x.moveTo(cx+cw0+8,cT+10);x.quadraticCurveTo(cx+cw0+70,cT+20,cx+cw0+40,cT+80);x.lineWidth=7;x.strokeStyle=CR;x.stroke();
-    // The drip and the cup.
-    x.fillStyle='#C98A3E';for(const [dy,r] of [[22,6],[40,5]]){x.beginPath();x.arc(cx,cB+dy,r,0,TAU);x.fill()}
-    x.save();x.beginPath();x.moveTo(cx-cupW,cupT);x.lineTo(cx+cupW,cupT);x.lineTo(cx+cupW-12,cupB-30);x.quadraticCurveTo(cx+cupW-16,cupB,cx+cupW-46,cupB);x.lineTo(cx-cupW+46,cupB);x.quadraticCurveTo(cx-cupW+16,cupB,cx-cupW+12,cupB-30);x.closePath();
-      x.fillStyle=CR;x.fill();x.clip();const lq=x.createLinearGradient(0,cupT+40,0,cupB);lq.addColorStop(0,'#A0643A');lq.addColorStop(1,'#5A3220');x.fillStyle=lq;x.fillRect(cx-cupW,cupT+34,cupW*2,cupB-cupT);
-      x.fillStyle='rgba(241,207,162,.55)';x.fillRect(cx-cupW,cupT+34,cupW*2,10);x.restore();
-    x.beginPath();x.arc(cx+cupW+4,cupT+80,36,-Math.PI/2,Math.PI/2);x.lineWidth=14;x.strokeStyle=CR;x.stroke();
-    x.beginPath();x.ellipse(cx,cupB+8,cupW+50,16,0,0,TAU);x.fillStyle='rgba(255,248,238,.22)';x.fill();
-    if(tv('ratio')){x.textAlign='center';x.font='800 50px '+D;x.fillStyle=CR;x.fillText(tv('ratio'),cx,cupT+130);x.font='700 20px '+F;x.fillStyle='rgba(255,248,238,.8)';x.fillText('ratio',cx,cupT+160);x.textAlign='left'}
-    // The numbers, pointing at their parts.
-    const L=(X,Y,k,v,sub,al)=>{x.textAlign=al;x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(k,X,Y);x.font='800 62px '+D;x.fillStyle=HN;x.fillText(v,X,Y+62);
-      if(sub){x.font='600 23px '+F;x.fillStyle=CR;bcWrap(x,sub,250,2).forEach((l,j)=>x.fillText(l,X,Y+98+j*30))}x.textAlign='left'};
-    const coffeeSub=(m.coffee||[]).map(c=>c[1]).filter(v=>v&&v!=='–').slice(0,3).join(' · ');
-    L(P+4,cT-6,'Coffee',tv('coffee'),coffeeSub,'left');lead(P+230,cT+30,cx-cw0*0.62,bedT+30);
-    L(W-P-4,top+4,'Water',tv('water'),'','right');lead(W-P-200,top+40,cx+8,top+60);
-    if(tv('temp')){L(W-P-4,cB-20,'Temp',tv('temp'),'','right');lead(W-P-200,cB+16,cx+cupW+20,cupT+20)}
-    if(hasG){const G=GRINDERS[m.grind.g],st=m.grind.c,dv=dial(m.grind.g,st);L(P+4,cupT+60,'Grind',dv,G.name,'left');lead(P+200,cupT+96,cx-cw1-6,cB-10);
-      // The ruler: fine to coarse, the setting marked.
-      const ry=y+H-110,rx=P+20,rw=IW-40,lo=G.min||0,hi=G.max||100,fr=clamp((st-lo)/((hi-lo)||1),0,1);
-      const rg=x.createLinearGradient(rx,0,rx+rw,0);rg.addColorStop(0,'rgba(255,248,238,.08)');rg.addColorStop(1,'rgba(255,248,238,.22)');bcRound(x,rx,ry,rw,18,9);x.fillStyle=rg;x.fill();
-      for(let i=0;i<=40;i++){const tx=rx+rw*i/40,big=i%10===0;x.fillStyle='rgba(255,248,238,'+(big?.6:.28)+')';x.fillRect(tx-1,ry+24,2,big?18:10)}
-      for(let i=0;i<9;i++){x.beginPath();x.arc(rx+rw*(i+.5)/9,ry+9,1.5+i*.45,0,TAU);x.fillStyle='rgba(255,248,238,.45)';x.fill()}
-      const mx=rx+rw*fr;x.beginPath();x.moveTo(mx,ry-6);x.lineTo(mx-12,ry-24);x.lineTo(mx+12,ry-24);x.closePath();x.fillStyle=HN;x.fill();
-      x.font='800 26px '+D;const bw=x.measureText(dv).width+30;bcRound(x,clamp(mx-bw/2,rx,rx+rw-bw),ry-66,bw,40,20);x.fillStyle=HN;x.fill();x.fillStyle='#24160E';x.textAlign='center';x.fillText(dv,clamp(mx,rx+bw/2,rx+rw-bw/2),ry-37);
-      x.font='600 21px '+F;x.fillStyle='rgba(255,248,238,.7)';x.textAlign='left';x.fillText('Fine',rx,ry+70);x.textAlign='right';x.fillText('Coarse',rx+rw,ry+70);x.textAlign='left'}
+  if(isBrew){const hasG=m.grind&&GRINDERS[m.grind.g],cof=(m.coffee||[]).filter(([k,v])=>v&&v!=='–'&&!/beans/i.test(k)).slice(0,3),rv=parseFloat(String(tv('ratio')||'').replace(/^1:/,''));
+    const H=40+150+(cof.length?40+110:0)+(isFinite(rv)?40+200:0)+(hasG?40+200:0)+30;bcStage(x,36,y,W-72,H,48,false);
+    const gx=P+12,gw=IW-24,cw=gw/3;let ty=y+40;
+    const hair=yy=>{x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx,yy,gw,2)};
+    const cell=(i,k,v,big)=>{const X=gx+i*cw+(i?28:0);if(i){x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx+i*cw,ty+10,2,big?120:80)}
+      x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(k,X,ty+30);let fs=big?66:32;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-40&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=big?HN:CR;x.fillText(v,X,ty+(big?104:74))};
+    [['Coffee',tv('coffee')],['Water',tv('water')],['Temp',tv('temp')||'–']].forEach(([k,v],i)=>cell(i,k,v,true));ty+=150;
+    if(cof.length){hair(ty);ty+=40;cof.forEach(([k,v],i)=>cell(i,bcCap(k),v,false));ty+=110}
+    // A scale: a track, its ticks and labels, the value marked with a pill above.
+    const scale=(lab,val,sub,fr,ticks,l0,l1,grad)=>{hair(ty);ty+=40;x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(lab,gx,ty+30);
+      x.font='800 52px '+D;x.fillStyle=CR;x.fillText(val,gx,ty+90);const vw=x.measureText(val).width;if(sub){x.font='600 24px '+F;x.fillStyle=HN;x.fillText(sub,gx+vw+18,ty+88)}
+      const sy=ty+140,sx=gx,sw=gw;const g=x.createLinearGradient(sx,0,sx+sw,0);g.addColorStop(0,grad[0]);g.addColorStop(1,grad[1]);bcRound(x,sx,sy,sw,10,5);x.fillStyle=g;x.fill();
+      ticks.forEach(([t,l])=>{const tx=sx+sw*t;x.fillStyle='rgba(255,248,238,.35)';x.fillRect(tx-1,sy+16,2,10);if(l){x.textAlign=t<=0?'left':t>=1?'right':'center';x.font='600 18px '+F;x.fillStyle='rgba(255,248,238,.55)';x.fillText(l,tx,sy+48);x.textAlign='left'}});
+      const mx=sx+sw*clamp(fr,0,1);x.beginPath();x.arc(mx,sy+5,15,0,TAU);x.fillStyle=CR;x.fill();x.lineWidth=5;x.strokeStyle=HN;x.stroke();
+      x.font='600 19px '+F;x.fillStyle='rgba(255,248,238,.55)';x.textAlign='right';x.fillText(l1,sx+sw,ty+30);x.textAlign='left';x.fillText(l0,sx+sw-x.measureText(l1).width-x.measureText(l0+'   →   ').width,ty+30);x.fillText('   →   ',sx+sw-x.measureText(l1+'   →   ').width,ty+30);ty+=200};
+    if(isFinite(rv))scale('Ratio',tv('ratio'),typeof lsWord==='function'?lsWord(rv):'',(rv-12)/7,[12,13,14,15,16,17,18,19].map(v=>[(v-12)/7,'1:'+v]),'Stronger','Lighter',['#7A4524','#F1CFA2']);
+    if(hasG){const G=GRINDERS[m.grind.g],st=m.grind.c,lo=G.min||0,hi=G.max||100,dv=dial(m.grind.g,st);
+      scale('Grind',dv,[G.fmt==='rot'?Math.round(st)+' clicks':'',G.name].filter(Boolean).join('  ·  '),(st-lo)/((hi-lo)||1),Array.from({length:11},(_,i)=>[i/10,'']),'Fine','Coarse',['rgba(255,248,238,.14)','rgba(255,248,238,.4)'])}
     y+=H+28;bcBrk(y-14)}
   else if(m.tiles&&m.tiles.length){const r=m.tiles.filter(([,v])=>v&&v!=='–'),hasJ=r.some(([k])=>/roasted|tried/i.test(k));
     if(hasJ){// The bag's journey: where it grew, when it was roasted, when you tried it, the days between on the line.
@@ -461,30 +443,22 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   // ---- Words to keep, as a pull quote: a honey bar and the words large.
   for(const tb of m.text||[]){if(!tb.body)continue;y+=40;x.font='600 34px '+D;const lines=bcWrap(x,tb.body,IW-60,8);x.fillStyle=BC.HONEY;bcRound(x,P,y,8,34+lines.length*46,4);x.fill();
     x.font='700 22px '+F;x.fillStyle=BC.HONEY;x.fillText(bcCap(tb.label),P+36,y+22);x.font='600 34px '+D;x.fillStyle=BC.INK;lines.forEach((l,j)=>x.fillText(l,P+36,y+70+j*46));y+=34+lines.length*46+36}
-  // ---- The pours: a glass server filling as you pour, each pour a layer, its time and what to do at its waterline.
+  // ---- The pours: a row each on one card, the time, what to do, and on the right the water in so far with its bar.
   const steps=m.steps||[];
-  if(steps.length){const ev=parseSteps(steps),tot=clockTotal(steps,ev);let acc=0;const pours=[],other=[];
+  if(steps.length){const ev=parseSteps(steps),tot=clockTotal(steps,ev);let acc=0;const rows=[];
     steps.forEach((s,i)=>{const mm=/^(\d+:\d\d)\s*(.*)$/.exec(s),e=ev[i],t=mm?mm[1]:e&&e.e?'~'+mmss(e.t):'',d=bcCap(mm?mm[2]:s),to=/to\s+(\d+)\s*g/i.exec(s),g=/(\d+)\s*g\b/i.exec(s);
-      if(to||(g&&/pour|bloom|add|fill/i.test(s))){const g0=acc;acc=to?+to[1]:acc+ +g[1];pours.push({t,d,g0,g1:acc})}else other.push({t,d})});
-    y+=50;bcLabel(x,'The pours',P,y);if(tot>0){x.font='600 23px '+F;x.fillStyle=BC.MUTED;x.textAlign='right';x.fillText('Done by '+mmss(tot),W-P,y);x.textAlign='left'}y+=24;
-    if(pours.length){const RH=76,H=Math.max(600,pours.length*RH+other.length*RH+180);bcStage(x,36,y,W-72,H,48,false);
-      const sx=P+40,sw=230,sT=y+90,sB=y+H-60,inT=sT+30,gm=Math.max(...pours.map(p=>p.g1))||1,lvl=g=>sB-(g/gm)*(sB-inT);
-      const shape=()=>{x.beginPath();x.moveTo(sx+18,sT);x.lineTo(sx+sw-18,sT);x.quadraticCurveTo(sx+sw,sT+40,sx+sw,sT+90);x.lineTo(sx+sw,sB-30);x.quadraticCurveTo(sx+sw,sB,sx+sw-30,sB);x.lineTo(sx+30,sB);x.quadraticCurveTo(sx,sB,sx,sB-30);x.lineTo(sx,sT+90);x.quadraticCurveTo(sx,sT+40,sx+18,sT);x.closePath()};
-      x.save();shape();x.clip();x.fillStyle='rgba(255,248,238,.06)';x.fillRect(sx,sT,sw,sB-sT);
-        pours.forEach((p,i)=>{const t=pours.length>1?i/(pours.length-1):1;x.fillStyle=mixHex('#D9A55A','#5A3220',1-t*.75);x.fillRect(sx,lvl(p.g1),sw,lvl(p.g0)-lvl(p.g1)+1);x.fillStyle='rgba(255,236,190,.5)';x.fillRect(sx,lvl(p.g1),sw,3)});
-        x.fillStyle='rgba(255,255,255,.12)';x.fillRect(sx+22,sT+70,12,sB-sT-110);x.restore();
-      shape();x.lineWidth=6;x.strokeStyle=CR;x.stroke();x.beginPath();x.moveTo(sx+18,sT);x.quadraticCurveTo(sx-24,sT-10,sx-30,sT+14);x.stroke();
-      // Labels at their waterlines, kept clear of each other.
-      const lx=sx+sw+60;let ys=pours.map(p=>lvl(p.g1));for(let i=ys.length-2;i>=0;i--)if(ys[i]<ys[i+1]+RH)ys[i]=ys[i+1]+RH;for(let i=ys.length-1;i>=0;i--)ys[i]=Math.min(ys[i],sB-10-(i===0?0:0));
-      for(let i=0;i<ys.length-1;i++)if(ys[i+1]>ys[i]-RH)ys[i+1]=ys[i]-RH;
-      pours.forEach((p,i)=>{const wy=lvl(p.g1),ly=ys[i];x.save();x.setLineDash([3,7]);x.lineWidth=2;x.strokeStyle='rgba(226,184,102,.65)';x.beginPath();x.moveTo(sx+sw+6,wy);x.lineTo(lx-20,ly);x.stroke();x.restore();
-        x.beginPath();x.arc(sx+sw+6,wy,6,0,TAU);x.fillStyle=HN;x.fill();
-        x.font='800 30px '+D;x.fillStyle=HN;x.fillText(p.g1+' g',lx,ly-4);const gw=x.measureText(p.g1+' g').width;if(p.t){x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(p.t,lx+gw+16,ly-6)}
-        x.font='500 24px '+F;x.fillStyle=CR;x.fillText(bcWrap(x,p.d,W-P-lx-10,1)[0],lx,ly+28)});
-      let oy=Math.min(...ys)-RH-6;other.forEach(o=>{oy=Math.max(oy,y+70);x.beginPath();x.arc(lx-24,oy-12,13,0,TAU);x.lineWidth=3;x.strokeStyle=HN;x.stroke();x.beginPath();x.moveTo(lx-30,oy-12);x.lineTo(lx-25,oy-7);x.lineTo(lx-17,oy-17);x.stroke();
-        x.font='700 24px '+F;x.fillStyle=CR;x.fillText(bcWrap(x,(o.t?o.t+'  ':'')+o.d,W-P-lx-10,1)[0],lx,oy-4);oy-=RH});
-      y+=H+20}
-    else{other.forEach(o=>{x.font='500 27px '+F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,(o.t?o.t+'  ':'')+o.d,IW,1)[0],P,y+30);y+=46})}}
+      const pour=!!(to||(g&&/pour|bloom|add|fill/i.test(s)));if(pour)acc=to?+to[1]:acc+ +g[1];rows.push({t,d,g:pour?acc:null})});
+    const gm=Math.max(1,...rows.map(r=>r.g||0)),np=rows.filter(r=>r.g!=null).length;
+    y+=50;bcLabel(x,'The pours',P,y);x.font='600 23px '+F;x.fillStyle=BC.MUTED;x.textAlign='right';x.fillText([np?gm+' g in '+np+' pour'+(np===1?'':'s'):'',tot>0?'done by '+mmss(tot):''].filter(Boolean).join('  ·  '),W-P,y);x.textAlign='left';y+=26;
+    const RH=88,show=rows.slice(0,12),H=show.length*RH+24;bcPane(x,P,y,IW,H,34);const tx=P+150,bx=W-P-230;
+    x.fillStyle=bcA(.3);x.fillRect(P+122,y+12+RH/2,2,(show.length-1)*RH);
+    show.forEach((r,i)=>{const cy=y+12+i*RH+RH/2;if(i){x.fillStyle=bcI(.07);x.fillRect(tx,cy-RH/2,W-P-28-tx,1.5)}
+      x.font='800 26px '+D;x.fillStyle=BC.HONEY;x.fillText(r.t||'',P+28,cy+9);
+      x.beginPath();x.arc(P+123,cy,r.g!=null?9:7,0,TAU);x.fillStyle=r.g!=null?BC.HONEY:T.bg[1];x.fill();if(r.g==null){x.lineWidth=3;x.strokeStyle=BC.HONEY;x.stroke()}
+      x.font='500 27px '+F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,r.d,bx-tx-30,1)[0],tx,cy+9);
+      if(r.g!=null){x.font='800 26px '+D;x.fillStyle=BC.INK;x.textAlign='right';x.fillText(r.g+' g',W-P-28,cy-4);x.textAlign='left';
+        const bw=170,bX=W-P-28-bw;bcRound(x,bX,cy+12,bw,8,4);x.fillStyle=bcI(.1);x.fill();bcRound(x,bX,cy+12,Math.max(8,bw*r.g/gm),8,4);x.fillStyle=BC.HONEY;x.fill()}});
+    y+=H;if(rows.length>show.length){y+=40;x.font='500 23px '+F;x.fillStyle=BC.MUTED;x.fillText('+ '+(rows.length-show.length)+' more in the app',P+24,y)}}
   // ---- Notes as bubbles in their family's colours, the stronger ones larger.
   if(m.expect&&m.expect.items.length){y+=50;bcLabel(x,m.expect.label,P,y);y+=36;y=bcBubbles(x,m.expect.items,y);bcBrk(y)}
   // ---- Your latest cups, seen from above: each a cup on its saucer, its rating in the crema, the coffee and day beneath.
@@ -497,11 +471,11 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
       x.textAlign='center';if(it.s){x.font='800 40px '+D;x.fillStyle='#FFF8EE';x.fillText(String(it.s).replace('.5','½'),cx,cy+14)}
       x.font='800 26px '+D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,it.t,cw-20,1)[0],cx,ty+228);x.font='500 21px '+F;x.fillStyle=BC.MUTED;x.fillText(it.d,cx,ty+258);x.textAlign='left';
       if(i%cols===cols-1)bcBrk(ty+RH)});y+=Math.ceil(Math.min(9,m.list.items.length)/cols)*RH}
-  // ---- Your own words: a sticky note pinned at a slight angle.
-  if(m.quote&&m.quote.text){y+=60;x.font='italic 600 34px '+F;const lines=bcWrap(x,m.quote.text,IW-200,6),h=130+lines.length*48,nw=IW-80,nx=W/2;
-    x.save();x.translate(nx,y+h/2);x.rotate(-0.025);x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.shadowOffsetY=14;x.fillStyle='#F3D58E';x.fillRect(-nw/2,-h/2,nw,h);x.shadowColor='transparent';
-      x.fillStyle='rgba(255,255,255,.16)';x.fillRect(-nw/2,-h/2,nw,44);x.save();x.rotate(0.06);x.fillStyle='rgba(255,248,238,.6)';x.fillRect(-90,-h/2-22,180,44);x.restore();
-      x.font='700 22px '+F;x.fillStyle='#8A5A3B';x.fillText(bcCap(m.quote.label),-nw/2+40,-h/2+76);x.font='italic 600 34px '+F;x.fillStyle=INK;lines.forEach((l,j)=>x.fillText(l,-nw/2+40,-h/2+124+j*48));x.restore();y+=h+30}
+  // ---- Your own words: a card with a honey edge, the quote mark large.
+  if(m.quote&&m.quote.text){y+=50;x.font='italic 500 33px '+F;const lines=bcWrap(x,m.quote.text,IW-150,6),h=110+lines.length*47;
+    bcPane(x,P,y,IW,h,34);x.save();bcRound(x,P,y,IW,h,34);x.clip();x.fillStyle=BC.HONEY;x.fillRect(P,y,8,h);x.restore();
+    x.font='800 120px Georgia,serif';x.fillStyle=bcA(.45);x.fillText('“',P+36,y+112);x.font='700 23px '+F;x.fillStyle=BC.HONEY;x.fillText(bcCap(m.quote.label),P+118,y+54);
+    x.font='italic 500 33px '+F;x.fillStyle=BC.INK;lines.forEach((l,j)=>x.fillText(l,P+118,y+102+j*47));y+=h+10}
   // Footer: centred mark and line, the link beneath.
   y+=70;const fr=x.createLinearGradient(P,0,W-P,0);fr.addColorStop(0,bcA(0));fr.addColorStop(.5,bcA(.45));fr.addColorStop(1,bcA(0));x.fillStyle=fr;x.fillRect(P,y,IW,1.5);
   y+=64;x.font='700 26px '+BC.D;const ft=bcSsn(m.footer||'Brewed with The Brew Bench'),fw=x.measureText(ft).width;bcBean(x,W/2-fw/2-22,y-9,28,BC.HONEY);
@@ -821,31 +795,25 @@ function bcBubbles(x,items,y){const W=BC.W,IW=W-2*BC.PAD,D=BC.D;const its=items.
       row.forEach((b,i)=>{const cx=X+b.r,cy=y+rh/2+(i%2?14:-14);x.save();x.beginPath();x.arc(cx,cy,b.r,0,TAU);x.fillStyle=b.c;x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=8;x.fill();x.restore();
         x.beginPath();x.arc(cx-b.r*.35,cy-b.r*.4,b.r*.22,0,TAU);x.fillStyle='rgba(255,255,255,.18)';x.fill();
         x.textAlign='center';x.font='800 26px '+D;x.fillStyle='#FFF8EE';x.fillText(b.t,cx,cy+9);x.textAlign='left';X+=2*b.r+8});y+=rh+20});return y}
-// Coffee bags standing on wooden planks, three to a plank: each bag in its origin's colour, the coffee on its label, filled to
-// what's left in it; under the plank its name, where it's from, how fresh it is and your rating. Returns the height used.
-function bcShelf(x,Y,shown,imgs){const W=BC.W,P=BC.PAD,IW=W-2*P;
-    const cols=3,cw=IW/cols,bw=220,bh=300,RH=bh+40+170,rr=Math.ceil(shown.length/cols);
-    for(let r=0;r<rr;r++){const ry=Y+r*RH,pl=ry+bh+30;
-      x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=26;x.shadowOffsetY=14;const wg=x.createLinearGradient(0,pl,0,pl+30);wg.addColorStop(0,'#B07A4E');wg.addColorStop(1,'#7A4A2E');bcRound(x,P-30,pl,IW+60,30,6);x.fillStyle=wg;x.fill();x.restore();
-      x.fillStyle='rgba(255,236,200,.35)';x.fillRect(P-26,pl+2,IW+52,3);x.fillStyle='rgba(60,30,14,.28)';for(let k=0;k<6;k++)x.fillRect(P-20+k*170,pl+12+(k%2)*6,120,2);
-      x.fillStyle='#5A3420';x.fillRect(P-10,pl+30,26,30);x.fillRect(W-P-16,pl+30,26,30)}
-    shown.forEach((b,i)=>{const cx=P+cw*(i%cols)+cw/2,ty=Y+Math.floor(i/cols)*RH+30,X=cx-bw/2,Th=originTheme(b.origin),col=mixHex((Th&&Th.acc)||'#8A5A3B','#2A1A0E',.25),pale=mixHex(col,'#FFF8EE',.62),g=gramsLeft(b),fr=g!=null&&b.bag>0?clamp(g/b.bag,0,1):1,f=fresh(b);
-      const bag=()=>{x.beginPath();x.moveTo(X+14,ty);x.lineTo(X+bw-14,ty);x.lineTo(X+bw-6,ty+44);x.quadraticCurveTo(X+bw+6,ty+70,X+bw,ty+110);x.lineTo(X+bw,ty+bh-26);x.quadraticCurveTo(X+bw,ty+bh,X+bw-26,ty+bh);x.lineTo(X+26,ty+bh);x.quadraticCurveTo(X,ty+bh,X,ty+bh-26);x.lineTo(X,ty+110);x.quadraticCurveTo(X-6,ty+70,X+6,ty+44);x.closePath()};
-      x.save();x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=22;x.shadowOffsetY=8;bag();x.fillStyle=pale;x.fill();x.restore();
-      x.save();bag();x.clip();const lv=ty+44+(bh-44)*(1-fr);x.fillStyle=col;x.fillRect(X-10,lv,bw+20,ty+bh-lv+10);
-        if(fr<1){x.fillStyle='rgba(255,248,238,.5)';x.fillRect(X-10,lv-2,bw+20,4)}
-        x.fillStyle='rgba(0,0,0,.14)';x.fillRect(X-10,ty,bw+20,44);for(let k=0;k<10;k++){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(X+8+k*21,ty+8,10,28)}
-        x.fillStyle='rgba(255,255,255,.1)';x.fillRect(X+16,ty+60,10,bh-90);x.restore();
-      x.beginPath();x.arc(X+bw-30,ty+66,9,0,TAU);x.fillStyle='rgba(255,248,238,.55)';x.fill();
-      bcPlate(x,cx,ty+150,58,imgs[i],b.origin);
-      if(g!=null&&b.bag>0){x.textAlign='center';x.font='800 24px '+BC.D;x.fillStyle=fr>.25?'#FFF8EE':'#2A1A0E';x.fillText(gfmt(g)+' g left',cx,ty+bh-26);x.textAlign='left'}
-      const ny=ty+bh+100;x.textAlign='center';x.font='800 28px '+BC.D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,beanTitle(b),cw-20,1)[0],cx,ny);
-      x.font='500 21px '+BC.F;x.fillStyle=BC.MUTED;const meta=[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · ');if(meta)x.fillText(bcWrap(x,meta,cw-20,1)[0],cx,ny+30);
-      const tag=f?'Day '+f.d+' · '+f.label:'No roast date',fc=f?BC_FRESH[f.k]:bcI(.4);x.font='700 20px '+BC.F;const tw=x.measureText(tag).width+22,rt=b.rating?String(b.rating).replace('.5','½'):'',rw=rt?(x.measureText(rt).width+30):0,sx=cx-(tw+rw)/2;
-      x.textAlign='left';x.beginPath();x.arc(sx+6,ny+57,6,0,TAU);x.fillStyle=fc;x.fill();x.fillStyle=BC.MUTED;x.fillText(tag,sx+18,ny+64);
-      if(rt){bcBean(x,sx+tw+12,ny+57,16,BC.HONEY);x.font='800 21px '+BC.F;x.fillStyle=BC.HONEY;x.fillText(rt,sx+tw+24,ny+64)}
-      if(i%cols===cols-1||i===shown.length-1)bcBrk(ty-30+RH)});
-  return rr*RH}
+// A coffee as a card: on its plate, its name and rating, where it's from with its flag, what it is, and two gauges: how
+// fresh it is (resting, at its best, still good, fading, with the day marked) and how much is left in the bag.
+function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,D=BC.D,CH=250,gp=16;
+  list.forEach((b,i)=>{const y=Y+i*(CH+gp),pr=76,pcx=P+30+pr,pcy=y+CH/2,tx=P+30+2*pr+40,tr=W-P-30,tw=tr-tx;
+    bcRound(x,P,y,IW,CH,34);x.fillStyle=bcI(.06);x.fill();bcPlate(x,pcx,pcy,pr,imgs[i],b.origin);
+    if(o.pid&&b.id===o.pid){x.beginPath();x.arc(pcx+pr*.74,pcy-pr*.74,22,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.font='800 24px '+D;x.fillStyle='#24160E';x.textAlign='center';x.fillText('★',pcx+pr*.74,pcy-pr*.74+9);x.textAlign='left'}
+    const pw=b.rating?(x.font='800 22px '+F,x.measureText(String(b.rating).replace('.5','½')).width+44):0;
+    x.font='800 32px '+D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,beanTitle(b),tw-pw-16,1)[0],tx,y+60);if(b.rating)bcHPill(x,b.rating,tr,y+50,true);
+    let lx=tx;const fl=flags&&flags[i];if(fl){x.drawImage(fl,lx,y+78,30,22);lx+=40}x.font='500 23px '+F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join('  ·  '),tr-lx,1)[0],lx,y+97);
+    const P2=b.process&&PROCESSES[b.process],what=[b.variety&&typeof vName==='function'?bcShort(vName(b.variety)):'',P2?bcShort(P2.name):'',b.roast?bcCap(b.roast)+' roast':'',b.roastDate?'':'No roast date'].filter(Boolean).join('  ·  ');
+    if(what){x.font='600 21px '+F;x.fillStyle=BC.HONEY;x.fillText(bcWrap(x,what,tw,1)[0],tx,y+132)}
+    // The gauges.
+    const gy=y+CH-74,half=(tw-30)/2,f=fresh(b),g=gramsLeft(b),hasBag=g!=null&&b.bag>0;
+    const gauge=(X,w,lab,val)=>{x.font='600 20px '+F;x.fillStyle=BC.MUTED;x.fillText(lab,X,gy);x.font='800 21px '+F;x.fillStyle=BC.INK;x.textAlign='right';x.fillText(val,X+w,gy);x.textAlign='left'};
+    if(f&&typeof freshWin==='function'){const w=freshWin(b).w,end=Math.max(w[2]*1.3,f.d+3),segs=[[0,w[0],BC_FRESH.rest],[w[0],w[1],BC_FRESH.peak],[w[1],w[2],BC_FRESH.good],[w[2],end,BC_FRESH.fade]],X=tx,bw=hasBag?half:tw;
+      gauge(X,bw,'Freshness','Day '+f.d+' · '+f.label);segs.forEach(([a,c,col],k)=>{const s0=X+bw*a/end,s1=X+bw*c/end;bcRound(x,s0+(k?2:0),gy+18,Math.max(2,s1-s0-(k?2:0)),10,5);x.fillStyle=hexA(col,.75);x.fill()});
+      const mx=X+bw*clamp(f.d/end,0,1);x.beginPath();x.arc(mx,gy+23,11,0,TAU);x.fillStyle='#FFF8EE';x.fill();x.lineWidth=4;x.strokeStyle=BC_FRESH[f.k];x.stroke()}
+    if(hasBag){const X=f?tx+half+30:tx,bw=f?half:tw,fr=clamp(g/b.bag,0,1);gauge(X,bw,'In the bag',gfmt(g)+' of '+gfmt(b.bag)+' g');bcRound(x,X,gy+18,bw,10,5);x.fillStyle=bcI(.12);x.fill();bcRound(x,X,gy+18,Math.max(10,bw*fr),10,5);x.fillStyle=BC.HONEY;x.fill()}
+    bcBrk(y+CH+gp/2)});return list.length*(CH+gp)-gp}
 // A coffee on its plate, as the app shows it: a cream (or medal) rim with a soft shadow, the photo or the origin's tile.
 function bcPlate(x,cx,cy,r,img,origin,rim){x.save();x.beginPath();x.arc(cx,cy,r+Math.max(5,r*.09),0,TAU);x.fillStyle=rim||'#FFF8EE';x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=r*.35;x.shadowOffsetY=r*.12;x.fill();x.restore();bcPic(x,img,origin,cx-r,cy-r,r*2,r*2,r)}
 // A deep panel in the season's colour (espresso without Seasons) with its drifting things: the stage the best stand on.
@@ -930,12 +898,11 @@ async function shelfCardImg(){const style=Object.assign({},CARD_STYLE),sh=shelfO
   const many=sh.length>12,shown=many?sh.slice(0,11):sh,more=sh.length-shown.length,imgs=await Promise.all(shown.map(async b=>b.img?bcLoad(await BIMG.get(b.id)):null));
   const ros=new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors=new Set(sh.map(realO).filter(Boolean)).size;
   const notes=[];sh.forEach(b=>(b.flavours||'').split(/\s*[,;·]\s*/).filter(Boolean).forEach(f=>{if(!notes.some(q=>q.toLowerCase()===f.toLowerCase()))notes.push(f)}));
-  const rhS=shown.length<=3?200:176,minH=900+Math.ceil(shown.length/3)*510+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;
+  const rhS=shown.length<=3?200:176,minH=900+shown.length*266+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;const flags=await Promise.all(shown.map(b=>bcLoadPx(bcFlagSrc(b.origin),64,48)));
   return bcBlob({style,theme:originTheme(sh[0]&&sh[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,rh=rhS;
     let Y=bcHeroCard(x,{pic:imgs[0]?{img:imgs[0]}:null,tag:nick?'On '+nick+'’s shelf':'On my shelf',title:'Drinking',hl:'now',stats:[[sh.length,sh.length===1?'bag open':'bags open'],[ros,ros===1?'roastery':'roasteries'],[ors,ors===1?'origin':'origins']]});Y+=60;
-    const RH=510,rr=Math.ceil(shown.length/3);bcShelf(x,Y,shown,imgs);
-    const ph=rr*RH+(more?64:0);
-    if(more){const my=Y+rr*RH;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+more+' more bag'+(more===1?'':'s')+' on the shelf',W/2,my+30);x.textAlign='left'}
+    const ph=bcCoffeeCards(x,Y,shown,imgs,flags)+(more?64:0);
+    if(more){const my=Y+ph-64;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+more+' more bag'+(more===1?'':'s')+' on the shelf',W/2,my+30);x.textAlign='left'}
     Y+=ph;
     if(notes.length){Y+=70;bcLabel(x,'In my cups',P,Y);Y=bcBubbles(x,notes,Y+36)}
     return bcFoot(x,c,Y,'From my bean gallery')}})}
@@ -952,11 +919,11 @@ async function roasteryCardImg(name){const r=roFind(name);if(!r)return null;cons
   const many=list.length>10,shown=many?list.slice(0,9):list,more=list.length-shown.length;
   const [logo,...imgs]=await Promise.all([bcLoad(roLogo(r.name)),...shown.map(async b=>b.img?bcLoad(BIMG.peekThumb(b.id)||await BIMG.thumb(b.id)):null)]);
   const ors=new Set(list.map(realO).filter(Boolean)).size,notes=[];list.forEach(b=>(b.flavours||'').split(/\s*[,;·]\s*/).filter(Boolean).forEach(f=>{if(notes.length<12&&!notes.some(q=>q.toLowerCase()===f.toLowerCase()))notes.push(f)}));
-  const rh=170,minH=900+Math.ceil(shown.length/3)*510+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;
+  const rh=170,minH=900+shown.length*266+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;const flags=await Promise.all(shown.map(b=>bcLoadPx(bcFlagSrc(b.origin),64,48)));
   return bcBlob({style,theme:originTheme(list[0]&&list[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P;
     let Y=bcHeroCard(x,{pic:{draw:(x,cx,cy,R)=>bcRoMark(x,logo,r.name,cx-R*.72,cy-R*.72,R*1.44)},tag:nick?'From '+nick+'’s roasteries':'From my roasteries',title:r.name,rating:r.avg||0,stats:[[list.length,list.length===1?'coffee':'coffees'],[ors,ors===1?'origin':'origins'],[r.bags,r.bags===1?'bag':'bags']]});Y+=60;
     // Its coffees on the shelf, your favourite first.
-    const rr=Math.ceil(shown.length/3),ph=bcShelf(x,Y,shown,imgs)+(more?64:0);
+    const ph=bcCoffeeCards(x,Y,shown,imgs,flags,{pid})+(more?64:0);
     if(more){const my=Y+ph-64;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+bcCount(more,'more coffee'),W/2,my+30);x.textAlign='left'}
     Y+=ph;if(notes.length){Y+=70;bcLabel(x,'In their coffees',P,Y);Y=bcBubbles(x,notes,Y+36)}
     return bcFoot(x,c,Y,'From my bean gallery')}})}
