@@ -8,7 +8,7 @@ const p=await b.newPage({viewport:{width:360,height:800}});const errs=[];p.on('p
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={};goTab('settings');await w(500);
-  const me=$('st-me');o.me={first:$('settings-in').firstElementChild===me,name:me&&me.textContent.includes(PROFILE.nick)};
+  const me=$('st-me');o.me={first:$('settings-in').firstElementChild===me||$('settings-in').firstElementChild.firstElementChild===me,name:me&&me.textContent.includes(PROFILE.nick)};
   o.sw=[...document.querySelectorAll('#settings-in .tgl')].map(t=>t.id);
   o.inline=[...document.querySelectorAll('#settings-in .tgl')].every(t=>{const a=t.getBoundingClientRect(),b=t.closest('.sl').querySelector('b').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<14&&a.right<=innerWidth});
   const sw=$('st-motion'),before=sw.getAttribute('aria-checked');sw.click();await w(50);o.flip={before,after:$('st-motion').getAttribute('aria-checked'),motion:UI.motion};$('st-motion').click();await w(50);o.flip.back=UI.motion;

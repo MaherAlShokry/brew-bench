@@ -5711,7 +5711,7 @@ const appverHTML=()=>(appVersion()?'<div class="appver'+(updLatest()?' new':'')+
       '<div class="av-btns">'+(updLatest()?pbtn('dl','id="st-updgo"','Update now','main'):'')+pbtn('reset','id="st-upd"',updLatest()?'Check again':'Check for updates',updLatest()?'quiet':'')+'</div></div>':'');
 // Settings opens with you: your picture and name, a tap from your profile (or a start on one).
 function meRowHTML(){let p=null,a=null,av='';try{p=PROFILE;a=ACCT;av=avatarHTML(p,52)}catch(e){}
-  return '<button type="button" class="st-me" id="st-me">'+av+'<span class="mt"><b>'+(p?esc(p.nick):'Create your profile')+'</b><small>'+(p?(a?'Signed in · ':'')+'Profile, taste and account':'A name, a face and your coffee taste')+'</small></span><i class="setchev" aria-hidden="true">'+lIc('chev')+'</i></button>'}
+  return '<button type="button" class="st-me" id="st-me">'+av+'<span class="mt"><small>'+(typeof meGreetText==='function'?meGreetText():'Hello')+'</small><b>'+(p?esc(p.nick):'Create your profile')+'</b></span><i class="setchev" aria-hidden="true">'+lIc('chev')+'</i></button>'}
 function renderSettings(soft){const t=document.documentElement.getAttribute('data-theme')||'auto',fresh=!(soft&&$('st-mode'));
   // Each row is its title and its controls: no description under the title.
   const row=(icon,bg,title,sub,body)=>'<div class="setrow"><div class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span></div>'+(body||'')+'</div>';
@@ -5723,7 +5723,11 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // A row that opens a page on the website.
   const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('open')+'</i></span></a>';
   const qt=(k,n,d)=>[svgI(ICO[hubItem(k)[4]]),esc(d),n,HUB_C[k],'data-go="'+k+'"'];
-  if(!fresh)settingsSync();else{const h=meRowHTML()+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
+  // The top, as a wallet's: one dark panel with you (your face, the greeting and your name, to your profile), your cups
+  // as the big figure, Gear, Brew log and Guide as round buttons under it, and your coffees and trophies as two tiles.
+  let ps=[];try{ps=profileStats()}catch(e){}const fig=(ps[1]||[LOG.length])[0],fi=(d,l,v)=>'<div><span class="st-ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+l+'</span><b>'+v+'</b></div>';
+  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'</b></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
+    '<div class="st-two">'+fi(LI.bag,'Coffees',(ps[0]||[0])[0])+fi(ICO.trophy,'Trophies',(ps[3]||[0])[0])+'</div></div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.

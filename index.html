@@ -10731,12 +10731,38 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root #vd .mx .me-pills{flex-wrap:nowrap!important;gap:5px!important}
 :root:root:root #vd .mx .me-pills>li{flex:0 1 auto!important;min-width:0;padding:6px 10px 6px 7px!important;gap:5px!important}
 @media (max-width:359px){:root:root:root #vd .mx .mx-card{padding:18px 14px 16px!important}:root:root:root #vd .mx .me-pills>li{padding:5px 8px 5px 6px!important;font-size:.74rem!important}}
+
+:root:root:root:root #settings .st-top{margin:0 0 6px;padding:16px 14px 14px;border-radius:32px;background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--honey) 22%,transparent),transparent 70%),var(--x-esp);box-shadow:var(--x-esp-sh);color:#FFF8EE}
+:root:root:root:root #settings .st-top #st-me{display:flex!important;align-items:center;gap:12px;width:100%;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left}
+:root:root:root:root #settings .st-top #st-me .pav{width:46px!important;height:46px!important;box-shadow:0 0 0 2px rgba(255,248,238,.8)!important}
+:root:root:root:root #settings .st-top #st-me .mt{flex:1;min-width:0}
+:root:root:root:root #settings .st-top #st-me small{display:block;font:600 .8rem/1.2 var(--body)!important;color:rgba(255,248,238,.62)!important}
+:root:root:root:root #settings .st-top #st-me b{display:block;font:800 1.05rem/1.2 var(--display)!important;color:#FFF8EE!important}
+:root:root:root:root #settings .st-top #st-me .setchev{display:grid!important;place-items:center;width:40px!important;height:40px!important;border-radius:50%!important;background:rgba(255,248,238,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+:root:root:root:root #settings .st-top #st-me .setchev svg{stroke:#FFF8EE!important}
+:root:root:root:root #settings .st-big{margin:26px 0 22px;text-align:center}
+:root:root:root:root #settings .st-big small{display:block;font:600 .82rem/1.2 var(--body);color:rgba(255,248,238,.6)}
+:root:root:root:root #settings .st-big b{display:block;margin-top:6px;font:800 3rem/1 var(--display);letter-spacing:-.03em;color:#FFF8EE}
+:root:root:root:root #settings .st-top .qtools{display:flex!important;justify-content:center;gap:26px!important;margin:0 0 20px!important;padding:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root #settings .st-top .qtools>.bf{flex:0 0 auto!important;width:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:center}
+:root:root:root:root #settings .st-top .qtools .bf-i{width:54px!important;height:54px!important;border-radius:50%!important;background:rgba(255,248,238,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+:root:root:root:root #settings .st-top .qtools .bf-i svg{width:22px!important;height:22px!important;stroke:#FFF8EE!important}
+:root:root:root:root #settings .st-top .qtools>.bf:nth-child(2) .bf-i{background:#FFF8EE!important}
+:root:root:root:root #settings .st-top .qtools>.bf:nth-child(2) .bf-i svg{stroke:#1C130D!important}
+:root:root:root:root #settings .st-top .qtools .bf span{display:flex;flex-direction:column;align-items:center}
+:root:root:root:root #settings .st-top .qtools .bf b{font:800 .84rem/1.2 var(--display)!important;color:#FFF8EE!important}
+:root:root:root:root #settings .st-top .qtools .bf small{display:none!important}
+:root:root:root:root #settings .st-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:root:root:root:root #settings .st-two>div{padding:14px;border-radius:22px;background:rgba(255,248,238,.08);box-shadow:inset 0 1px 0 rgba(255,248,238,.14),inset 0 0 0 1px rgba(255,248,238,.06)}
+:root:root:root:root #settings .st-ti{display:flex;align-items:center;gap:8px;font:700 .8rem/1.2 var(--display);color:rgba(255,248,238,.66)}
+:root:root:root:root #settings .st-ti svg{flex:none;width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;background:rgba(226,184,102,.18);fill:none;stroke:#E2B866;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root #settings .st-two b{display:block;margin-top:12px;font:800 1.5rem/1 var(--display);color:#FFF8EE}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="5c9b87236a25"</script>
+<script>const BUILD_ID="84f67e6027c6"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19595,7 +19621,7 @@ const appverHTML=()=>(appVersion()?'<div class="appver'+(updLatest()?' new':'')+
       '<div class="av-btns">'+(updLatest()?pbtn('dl','id="st-updgo"','Update now','main'):'')+pbtn('reset','id="st-upd"',updLatest()?'Check again':'Check for updates',updLatest()?'quiet':'')+'</div></div>':'');
 // Settings opens with you: your picture and name, a tap from your profile (or a start on one).
 function meRowHTML(){let p=null,a=null,av='';try{p=PROFILE;a=ACCT;av=avatarHTML(p,52)}catch(e){}
-  return '<button type="button" class="st-me" id="st-me">'+av+'<span class="mt"><b>'+(p?esc(p.nick):'Create your profile')+'</b><small>'+(p?(a?'Signed in · ':'')+'Profile, taste and account':'A name, a face and your coffee taste')+'</small></span><i class="setchev" aria-hidden="true">'+lIc('chev')+'</i></button>'}
+  return '<button type="button" class="st-me" id="st-me">'+av+'<span class="mt"><small>'+(typeof meGreetText==='function'?meGreetText():'Hello')+'</small><b>'+(p?esc(p.nick):'Create your profile')+'</b></span><i class="setchev" aria-hidden="true">'+lIc('chev')+'</i></button>'}
 function renderSettings(soft){const t=document.documentElement.getAttribute('data-theme')||'auto',fresh=!(soft&&$('st-mode'));
   // Each row is its title and its controls: no description under the title.
   const row=(icon,bg,title,sub,body)=>'<div class="setrow"><div class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span></div>'+(body||'')+'</div>';
@@ -19607,7 +19633,11 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // A row that opens a page on the website.
   const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('open')+'</i></span></a>';
   const qt=(k,n,d)=>[svgI(ICO[hubItem(k)[4]]),esc(d),n,HUB_C[k],'data-go="'+k+'"'];
-  if(!fresh)settingsSync();else{const h=meRowHTML()+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
+  // The top, as a wallet's: one dark panel with you (your face, the greeting and your name, to your profile), your cups
+  // as the big figure, Gear, Brew log and Guide as round buttons under it, and your coffees and trophies as two tiles.
+  let ps=[];try{ps=profileStats()}catch(e){}const fig=(ps[1]||[LOG.length])[0],fi=(d,l,v)=>'<div><span class="st-ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+l+'</span><b>'+v+'</b></div>';
+  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'</b></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
+    '<div class="st-two">'+fi(LI.bag,'Coffees',(ps[0]||[0])[0])+fi(ICO.trophy,'Trophies',(ps[3]||[0])[0])+'</div></div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
