@@ -3025,6 +3025,7 @@ const vfOk=k=>{const t=vfKind(k),x=k.slice(2);return t==='f'?!!FAM[k]:t==='g'?V.
 const vfKeep=v=>{const by=t=>VF.filter(k=>vfKind(k)===t).map(k=>t==='f'?k:k.slice(2));
   return inSel(by('f'),v.fam)&&(!by('g').length||by('g').some(o=>(v.grown||[]).includes(o)))&&inSel(by('c'),vCup(v))&&inSel(by('d'),v.dir||'baseline')};
 // A cup line as up to three short notes (see the origin cards): the lead-in dropped, split at commas and "and".
+const vNotesOf=v=>v.notes&&v.notes.length?v.notes.slice(0,3).map(x=>x.charAt(0).toUpperCase()+x.slice(1)):vNotes(v.cup);
 const vNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
 // A variety's card shows its plant, drawn from what the variety is like: tall plants with long gaps between the nodes,
 // dwarf and compact ones short and crowded with cherries; leaves in opposite pairs, long and narrow (Geisha, Java),
@@ -3073,7 +3074,7 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
       vPlant(v)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
-      (vNotes(v.cup).length?'<span class="oc-notes vc-notes">'+vNotes(v.cup).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</div>'};
+      (vNotesOf(v).length?'<span class="oc-notes vc-notes">'+vNotesOf(v).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</div>'};
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
   $('vgrid').innerHTML=(list.length?fams.map(f=>'<div class="vfam" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+list.filter(v=>v.fam===f).map(card).join('')+'</div></div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   renderCompare();
@@ -3256,10 +3257,11 @@ function buildTree(){
   // built in the background, that frame still laid the whole hidden page out (60 ms on a phone, in a quiet moment you
   // could tap in).
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();edge()}});io.observe(box)}else requestAnimationFrame(edge);
-  $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];return'<button type="button" class="card vcard" data-v="'+id+'" style="--c:'+FAM.species.color+'"><span class="fam">'+esc(v.origin)+'</span><h3>'+esc(v.name)+'</h3><p>'+esc(v.cup)+'</p></button>'}).join('');
+  $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
+    return'<button type="button" class="card vcard spcard" data-v="'+id+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="oc-notes">'+vNotesOf(v).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
   $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
   $('timeline').innerHTML=TIMELINE.map(([w,t,d])=>'<li><span class="when">'+esc(w)+'</span><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></li>').join('');
-  $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard"><h3>'+esc(n)+'</h3><p class="hint" style="margin:0 0 .3rem">'+esc(r)+'</p><p style="margin:0">'+esc(d)+'</p></div>').join('');
+  $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard pcard2"><span class="pp-pl" aria-hidden="true">'+esc(n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).slice(0,2).map(w=>w[0]).join(''))+'</span><h3>'+esc(n)+'</h3><p class="hint pp-r">'+esc(r)+'</p><p class="pp-d">'+esc(d)+'</p></div>').join('');
   // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
   // restyle every list item in the app the moment this page was built.
   if('IntersectionObserver' in window&&!RM()){$('timeline').classList.add('js-anim');const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$('timeline').querySelectorAll('li').forEach(li=>io.observe(li))}
@@ -5202,7 +5204,7 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const pool=CHAMPS.filter(x=>inSel(CHF,x.c)),devs=[...new Set(pool.map(chDev).filter(Boolean))].sort((a,b)=>pool.filter(x=>chDev(x)===b).length-pool.filter(x=>chDev(x)===a).length);
   CHB=CHB.filter(b=>b==='mine'||devs.includes(b));vwSet('chf',CHF);vwSet('chb',CHB);
   {const nm=selName([...CHF.map(k=>COMPS[k].short),...CHB.map(b=>b==='mine'?'My brewers':b)],x=>x,'All champions');
-   ltSync('chlt',{on:CHF.length+CHB.length>0,filter:nm,k:nm+' · '+CHAMPS.filter(chMatch).length});
+   ltSync('chlt',{on:CHF.length+CHB.length>0,filter:nm,k:nm});
    $('chlt-f').onclick=()=>openChoices({title:'Filter champions',one:'champion',get:k=>k==='comp'?CHF:CHB,set:(k,v)=>{if(k==='comp')CHF=v;else CHB=v},render:renderChamps,count:()=>CHAMPS.filter(chMatch).length,
      secs:()=>{const pl=CHAMPS,dv=[...new Set(pl.map(chDev).filter(Boolean))].sort((a,b)=>pl.filter(x=>chDev(x)===b).length-pl.filter(x=>chDev(x)===a).length);
        return [{h:'Competition',key:'comp',multi:true,opts:[['all','All competitions']].concat(Object.entries(COMPS).map(([k,c])=>[k,c.name]))},{h:'Brewer',key:'dev',multi:true,chips:1,opts:[['all','Any brewer']].concat(MYB.length?[['mine','With my brewers']]:[],dv.map(d=>[d,d]))}]}})}

@@ -10668,6 +10668,116 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 }
 :root:root #vd .vx .gl{background:none!important;padding:0!important;box-shadow:none!important}
 :root:root #vd .vx .gl-c.on b{color:#1C130D!important}
+/* Explore's inner pages in one system: espresso cards (--x-esp, cream text, honey accents), frosted glass panels
+   (--x-fr), honey year pills and a line of honey dots for timelines, the "on this page" strip as frosted chips. */
+:root{--x-esp:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 50%,#140C0A),color-mix(in srgb,var(--cherry) 32%,#0C0807));--x-esp-sh:0 18px 30px -22px rgba(20,10,5,.75);
+  --x-fr:rgba(255,255,255,.62);--x-fr-sh:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -24px rgba(40,20,10,.5);--x-fr2:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root[data-theme="dark"]{--x-esp:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 26%,#140C0A),color-mix(in srgb,var(--cherry) 14%,#0C0807));--x-esp-sh:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8);--x-fr:rgba(255,248,238,.06);--x-fr-sh:inset 0 0 0 1px rgba(255,248,238,.1);--x-fr2:rgba(255,248,238,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--x-esp:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 26%,#140C0A),color-mix(in srgb,var(--cherry) 14%,#0C0807));--x-esp-sh:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8);--x-fr:rgba(255,248,238,.06);--x-fr-sh:inset 0 0 0 1px rgba(255,248,238,.1);--x-fr2:rgba(255,248,238,.07)}}
+
+/* On this page: frosted chips in a strip */
+:root:root :is(#history,#champs) .jumpnav{display:flex!important;gap:6px!important;margin:4px 0 14px!important;padding:5px!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root :is(#history,#champs) .jumpnav::before,:root:root :is(#history,#champs) .jumpnav .seg-ind{display:none!important}
+:root:root :is(#history,#champs) .jumpnav button{flex:none!important;min-height:36px!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:800 .8rem/1 var(--display)!important}
+:root:root :is(#history,#champs) .jumpnav button:first-child{background:#1C130D!important;color:#FFF8EE!important}
+:root:root[data-theme="dark"] :is(#history,#champs) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
+:root:root :is(#history,#champs) :is(h3.sec,section>h3){margin:26px 2px 12px!important;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+:root:root :is(#history,#champs) .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+:root:root :is(#history,#champs) .sec-h h3.sec{margin:26px 2px 12px!important}
+
+/* History: the tree on a frosted panel, its legend as frosted chips, the DNA notes with honey numbers */
+:root:root #history #treelegend{gap:6px!important;margin:0 0 10px!important}
+:root:root #history #treelegend>*{border:0!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;font:700 .74rem/1.2 var(--display)!important}
+:root:root #history .treewrap{border:0!important;border-radius:26px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;overflow:hidden}
+:root:root #history .treenotes{margin:12px 0 0!important;padding:14px 16px!important;border:0!important;border-radius:22px!important;background:var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:rgba(255,248,238,.8)!important}
+:root:root #history .treenotes li{color:rgba(255,248,238,.8)!important}
+:root:root #history .treenotes b{color:#FFF8EE!important}
+:root:root #history .treenotes .tn-k{background:#E2B866!important;color:#1C130D!important;border:0!important}
+:root:root #history p.hint{margin:0 2px 10px!important}
+/* species and people: rows of espresso cards to swipe */
+:root:root #history :is(#species,#people){display:flex!important;gap:12px!important;overflow-x:auto;margin:0 -16px!important;padding:4px 16px 14px!important;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;grid-template-columns:none!important}
+:root:root #history :is(#species,#people)::-webkit-scrollbar{display:none}
+:root:root #history .spcard,:root:root #history .pcard2{flex:none;width:min(230px,64vw);box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch;gap:0;margin:0!important;padding:6px 6px 14px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;text-align:left;background:var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:#FFF8EE!important;content-visibility:visible!important}
+:root:root #history :is(.spcard,.pcard2)::before,:root:root #history :is(.spcard,.pcard2)::after{display:none!important}
+:root:root #history .sp-top{position:relative;display:block;height:104px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 55%,rgba(255,248,238,.18),transparent 62%),linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#2A1A12),color-mix(in srgb,var(--c) 30%,#140C0A))}
+:root:root #history .sp-top .vc-plant{position:absolute;inset:4px 2px 0;width:calc(100% - 4px);height:calc(100% - 4px)}
+#history .sp-top .vc-plant .st{fill:none;stroke:#EADCC6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#history .sp-top .vc-plant .lf{fill:#FFF3E3;opacity:.95}#history .sp-top .vc-plant .lb{opacity:.8}#history .sp-top .vc-plant .tp{fill:var(--tip)}
+#history .sp-top .vc-plant .vn{fill:none;stroke:color-mix(in srgb,var(--c) 50%,#2A1A12);stroke-width:.9;opacity:.55}
+:root:root #history .spcard h3,:root:root #history .pcard2 h3{margin:12px 8px 4px!important;font:800 1.02rem/1.2 var(--display)!important;color:#FFF8EE!important}
+:root:root #history .spcard .fam{display:block;margin:0 8px 8px!important;padding:0!important;background:none!important;font:700 .74rem/1.35 var(--display)!important;color:#E2B866!important;text-transform:none!important;letter-spacing:0!important}
+:root:root #history .spcard p{margin:0 8px!important;color:rgba(255,248,238,.74)!important;font-size:.82rem!important}
+#history .spcard .oc-notes{display:flex;flex-wrap:wrap;gap:5px;margin:0 8px}
+#history .spcard .oc-notes i{padding:4px 9px;border-radius:999px;background:rgba(255,248,238,.12);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);font:700 .7rem/1.2 var(--display);font-style:normal;color:#FFF8EE}
+:root:root #history .pcard2{width:min(250px,70vw);padding:16px 16px 16px!important}
+:root:root #history .pp-pl{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#FFF8EE;color:color-mix(in srgb,var(--cherry) 70%,#140C0A);font:800 1.1rem/1 var(--display);box-shadow:0 0 0 5px rgba(255,248,238,.16)}
+:root:root #history .pcard2 h3{margin:14px 0 2px!important}
+:root:root #history .pp-r{margin:0 0 8px!important;font:700 .76rem/1.35 var(--display)!important;color:#E2B866!important}
+:root:root #history .pp-d{margin:0!important;font:500 .84rem/1.5 var(--body)!important;color:rgba(255,248,238,.78)!important}
+:root:root #history .twocol{display:block!important}
+/* the timeline (history and championships): a honey line of dots, the year as a honey pill */
+:root:root :is(#history,#champs) .timeline{position:relative;margin:0!important;padding:0 0 0 26px!important;list-style:none;border:0!important}
+:root:root :is(#history,#champs) .timeline::before{content:""!important;position:absolute;left:8px;top:10px;bottom:10px;width:2px;border-radius:2px;background:color-mix(in srgb,#E2B866 55%,transparent)!important;display:block!important}
+:root:root :is(#history,#champs) .timeline>li{position:relative;margin:0 0 12px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+:root:root :is(#history,#champs) .timeline>li::before{content:""!important;position:absolute!important;left:-23px!important;top:8px!important;width:12px!important;height:12px!important;border-radius:50%!important;background:#E2B866!important;box-shadow:0 0 0 4px var(--paper)!important;border:0!important;display:block!important;transform:none!important}
+:root:root :is(#history,#champs) .timeline>li::after{display:none!important}
+:root:root :is(#history,#champs) .timeline .when{display:inline-block!important;margin:0 0 8px!important;padding:5px 12px!important;border-radius:999px!important;background:#E2B866!important;color:#1C130D!important;font:800 .76rem/1 var(--display)!important;position:static!important}
+:root:root #history #timeline>li{padding:14px 16px 16px!important;border-radius:22px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root #history #timeline>li::before{left:-23px!important;top:20px!important}
+:root:root #history #timeline h3{margin:0 0 4px!important;font:800 1rem/1.25 var(--display)!important}
+:root:root #history #timeline p{margin:0!important;font:500 .86rem/1.5 var(--body)!important;color:var(--muted)!important}
+/* the quiz: an espresso card, the answers as frosted rows */
+:root:root #history #quiz{border:0!important;border-radius:26px!important;padding:18px!important;background:var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:#FFF8EE!important}
+:root:root #history #quiz :is(h3,b){color:#FFF8EE!important}
+:root:root #history #quiz .hint{color:rgba(255,248,238,.7)!important}
+:root:root #history #quiz .qprog{color:#E2B866!important}
+:root:root #history #quiz .qprog *{color:#E2B866!important}
+:root:root #history #quiz .qopt{border:0!important;border-radius:16px!important;background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE!important;font:700 .9rem/1.3 var(--display)!important}
+:root:root #history #quiz .qopt:is(.ok,.right,.good,[data-ok="1"]){background:#E2B866!important;color:#1C130D!important}
+
+/* Championships: the live final as an espresso hero, the next finals as frosted tiles, the competitions as a row of
+   espresso cards, the champions on the honey timeline as frosted cards with round flags and an espresso recipe bar */
+:root:root #champs #ch-next .cd{border:0!important;border-radius:28px!important;padding:18px!important;background:var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:#FFF8EE!important}
+:root:root #champs #ch-next .cd :is(h3,b){color:#FFF8EE!important}
+:root:root #champs #ch-next .cd .hint{color:rgba(255,248,238,.72)!important}
+:root:root #champs #ch-next .cd .pill,:root:root #champs .chcomp .pill{background:rgba(255,248,238,.14)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important}
+:root:root #champs #ch-next .cdclock{border:0!important;border-radius:18px!important;background:rgba(255,248,238,.1)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.18)!important;color:#FFF8EE!important}
+:root:root #champs #ch-next .cdclock *{color:#FFF8EE!important}
+:root:root #champs #ch-next .cdlive i{background:#E2B866!important}
+:root:root #champs .cdnext{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;margin-top:12px!important}
+:root:root #champs .cdnext>div{margin:0!important;padding:14px!important;border:0!important;border-radius:22px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root #champs .cdnext .pill{border:0!important;background:var(--x-fr2)!important}
+:root:root #champs .cdnext b{display:block;margin-top:8px;font:800 1rem/1.2 var(--display)!important}
+:root:root #champs .cdnext small{color:var(--muted)!important}
+:root:root #champs #ch-about{display:flex!important;gap:12px!important;overflow-x:auto;margin:0 -16px!important;padding:4px 16px 14px!important;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;grid-template-columns:none!important}
+:root:root #champs #ch-about::-webkit-scrollbar{display:none}
+:root:root #champs .chcomp{flex:none;width:min(250px,70vw);box-sizing:border-box;margin:0!important;padding:16px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;background:var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:#FFF8EE!important;display:flex!important;flex-direction:column}
+:root:root #champs .chcomp::before,:root:root #champs .chcomp::after{display:none!important}
+:root:root #champs .chcomp h3{margin:12px 0 6px!important;font:800 1.08rem/1.2 var(--display)!important;color:#FFF8EE!important}
+:root:root #champs .chcomp .hint{color:rgba(255,248,238,.74)!important;font-size:.84rem!important}
+:root:root #champs .chcomp .chcount{margin:auto 0 0!important;padding-top:10px;color:#E2B866!important;font:800 .86rem/1 var(--display)!important}
+:root:root #champs .chrow{display:flex!important;flex-direction:column;gap:10px}
+:root:root #champs .chwin{margin:0!important;padding:14px 16px 14px!important;border:0!important;border-radius:22px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root #champs .chwin .pill{border:0!important;background:var(--x-fr2)!important;box-shadow:none!important}
+:root:root #champs .chwin .chdev{background:color-mix(in srgb,#E2B866 30%,transparent)!important}
+:root:root #champs .chname{display:flex;align-items:center;gap:10px;margin:10px 0 4px!important}
+:root:root #champs .chname .flag{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 2px #FFF8EE,0 6px 10px -6px rgba(0,0,0,.5);font-size:1.3rem}
+:root:root #champs .chname .flag .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+:root:root #champs .chname b{font:800 1.05rem/1.2 var(--display)!important}
+:root:root #champs .chcoffee{margin:8px 0 4px!important;font:600 .88rem/1.45 var(--body)!important}
+:root:root #champs .chbtn{display:flex!important;flex-direction:row-reverse;justify-content:space-between!important;align-items:center;width:100%;min-height:46px!important;margin:12px 0 0!important;padding:4px 4px 4px 16px!important;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF8EE!important;font:800 .86rem/1 var(--display)!important}
+:root:root #champs .chbtn svg{width:38px!important;height:38px!important;padding:9px!important;box-sizing:border-box;border-radius:50%;background:#E2B866!important;stroke:#1C130D!important}
+:root:root[data-theme="dark"] #champs .chbtn{background:#FFF8EE!important;color:#1C130D!important}
+:root:root[data-theme="dark"] #champs .chname .flag{box-shadow:0 0 0 2px var(--surface)}
+:root:root #champs #chlt{margin:22px 0 6px!important}
+@media (prefers-color-scheme:dark){
+:root:root:not([data-theme="light"]) :is(#history,#champs) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
+:root:root:not([data-theme="light"]) #champs .chbtn{background:#FFF8EE!important;color:#1C130D!important}
+:root:root:not([data-theme="light"]) #champs .chname .flag{box-shadow:0 0 0 2px var(--surface)}
+}
+:root:root #champs #ch-next #cd-clock{background:rgba(255,248,238,.1)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.18),inset 0 0 0 1px rgba(255,248,238,.08)!important;color:#FFF8EE!important}
+:root:root #champs #ch-next #cd-clock *{color:#FFF8EE!important;-webkit-text-fill-color:#FFF8EE}
+:root:root #champs #ch-next #cd-clock .cdlive{background:transparent!important;box-shadow:none!important;border:0!important;font:800 1rem/1.3 var(--display)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -11111,7 +11221,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
   <div class="treewrap"><div class="treebox"><svg id="tree" role="group" aria-label="Coffee variety family tree"></svg></div></div><ul class="treenotes" id="treenotes" aria-label="Notes on the tree" hidden></ul>
 
   <h3 style="margin-top:2rem">The coffee species</h3>
-  <p class="hint">More than 130 species of Coffea exist. These are the ones that matter in your cup.</p>
   <div class="grid" id="species"></div>
 
   <div class="twocol" style="margin-top:2rem">
