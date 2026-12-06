@@ -10509,6 +10509,55 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #explore #explore-in .xc-foot .xc-tag{white-space:nowrap;min-width:0}
 @media (max-width:359px){#explore #explore-in .xc-foot .xc-tag{padding:4px 8px;font-size:.62rem;gap:5px}#explore #explore-in .xc-foot .xc-go{width:28px;height:28px}}
 #explore #explore-in .xc-tag::before{flex:none}
+/* Explore's pages in the Coffees page's look: every card (varieties, processes, techniques, origins, the processing
+   paths) is an espresso card in the vibe's deep shade, its top a frosted glass pane holding a cream plate (the flag,
+   or the line icon), its tags frosted with the family's colour as a dot, the grind in honey, its buttons in cream. */
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr){--rc:50%;background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) var(--rc),#140C0A),color-mix(in srgb,var(--cherry) calc(var(--rc) - 16%),#0C0807))!important;color:#FFF8EE!important;box-shadow:0 18px 30px -22px rgba(20,10,5,.75)!important;border:0!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr):nth-child(4n+2){--rc:40%}:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr):nth-child(4n+3){--rc:58%}:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr):nth-child(4n+4){--rc:34%}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-top,.pc-top,.tc-top,.oc-top,.fbr-top){background:linear-gradient(180deg,rgba(255,248,238,.14),rgba(255,248,238,.05))!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.22),inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-leaf,.pc-drop,.oc-m){display:none!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-top,.pc-top,.tc-top,.oc-top,.fbr-top)::before{display:none!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl){background:#FFF8EE!important;box-shadow:0 0 0 5px rgba(255,248,238,.16),0 12px 20px -12px rgba(0,0,0,.6)!important;color:color-mix(in srgb,var(--cherry) 70%,#140C0A)}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg{fill:none!important;stroke:color-mix(in srgb,var(--cherry) 70%,#140C0A)!important;stroke-width:1.6!important;stroke-linecap:round;stroke-linejoin:round}
+#process .psq .pc-top{position:relative;align-items:center!important;justify-content:center!important}
+#process .psq .pc-pl{display:grid;place-items:center;width:56px;height:56px;border-radius:50%}
+#process .psq .pc-pl svg{width:26px;height:26px}
+#process .psq .pc-top>.pill{position:absolute;left:10px;top:10px}
+#process .psq .pc-top>.dir{position:absolute;left:10px;bottom:10px}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.pill,.oc-alt){background:rgba(255,248,238,.16)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .dir{background:#E2B866!important;color:#1C130D!important;border:0!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .dir.coarse{background:#FFF8EE!important;color:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(h3,h3 button,.vopen,b,.fbr>b,.ocard>b){color:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(p,small,.tc-w,.pc-c,.fbr>small){color:rgba(255,248,238,.74)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .meta span{background:none!important;color:#E2B866!important;padding:0!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .meta{color:rgba(255,248,238,.6)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .chip{background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;box-shadow:none!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp{background:rgba(255,248,238,.16)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp svg{stroke:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp[aria-pressed="true"]{background:#E2B866!important;color:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pbtn{background:#FFF8EE!important;color:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pbtn svg{background:#E2B866!important;stroke:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.more,.pc-b){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:rgba(255,248,238,.85)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.more,.pc-b) b{color:#E2B866!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .fbr-more{color:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr)>em{background:rgba(255,248,238,.14)!important;color:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr)[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #E2B866,0 18px 30px -22px rgba(20,10,5,.75)!important}
+:root:root[data-theme="dark"] :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr){background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) calc(var(--rc) * .5),#140C0A),color-mix(in srgb,var(--cherry) calc(var(--rc) * .3),#0C0807))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8)!important}
+:root:root[data-theme="dark"] :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg{stroke:#5A3A2A!important}
+@media (prefers-color-scheme:dark){
+:root:root:not([data-theme="light"]) :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr){background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) calc(var(--rc) * .5),#140C0A),color-mix(in srgb,var(--cherry) calc(var(--rc) * .3),#0C0807))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8)!important}
+:root:root:not([data-theme="light"]) :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg{stroke:#5A3A2A!important}
+}
+#variety .vsq p{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+/* The process cards no longer repeat their family, which the row's heading already names. */
+#process .psq .pc-top>.pill{display:none!important}
+#process .psq .pc-top>.dir{display:none!important}
+#process .psq .pc-c{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+/* Brew with this, in the new look: a frosted bar on the espresso card, its words in cream on the left and a round
+   cream button with the cup on the right, as the arrows on Explore's cards. */
+:root:root #process .psq .pbtn{display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:space-between!important;width:auto!important;min-height:44px!important;height:44px!important;padding:4px 4px 4px 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,248,238,.12)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.2),inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE!important;font:800 .84rem/1 var(--display)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root:root #process .psq .pbtn svg{width:36px!important;height:36px!important;padding:9px!important;box-sizing:border-box;border-radius:50%;background:#FFF8EE!important;stroke:#1C130D!important;fill:none!important;stroke-width:1.9!important;box-shadow:0 6px 12px -6px rgba(0,0,0,.6)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

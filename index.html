@@ -10172,12 +10172,58 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #explore #explore-in .xc-foot .xc-tag{white-space:nowrap;min-width:0}
 @media (max-width:359px){#explore #explore-in .xc-foot .xc-tag{padding:4px 8px;font-size:.62rem;gap:5px}#explore #explore-in .xc-foot .xc-go{width:28px;height:28px}}
 #explore #explore-in .xc-tag::before{flex:none}
+
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr){--rc:50%;background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) var(--rc),#140C0A),color-mix(in srgb,var(--cherry) calc(var(--rc) - 16%),#0C0807))!important;color:#FFF8EE!important;box-shadow:0 18px 30px -22px rgba(20,10,5,.75)!important;border:0!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr):nth-child(4n+2){--rc:40%}:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr):nth-child(4n+3){--rc:58%}:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr):nth-child(4n+4){--rc:34%}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-top,.pc-top,.tc-top,.oc-top,.fbr-top){background:linear-gradient(180deg,rgba(255,248,238,.14),rgba(255,248,238,.05))!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.22),inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-leaf,.pc-drop,.oc-m){display:none!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-top,.pc-top,.tc-top,.oc-top,.fbr-top)::before{display:none!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl){background:#FFF8EE!important;box-shadow:0 0 0 5px rgba(255,248,238,.16),0 12px 20px -12px rgba(0,0,0,.6)!important;color:color-mix(in srgb,var(--cherry) 70%,#140C0A)}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg{fill:none!important;stroke:color-mix(in srgb,var(--cherry) 70%,#140C0A)!important;stroke-width:1.6!important;stroke-linecap:round;stroke-linejoin:round}
+#process .psq .pc-top{position:relative;align-items:center!important;justify-content:center!important}
+#process .psq .pc-pl{display:grid;place-items:center;width:56px;height:56px;border-radius:50%}
+#process .psq .pc-pl svg{width:26px;height:26px}
+#process .psq .pc-top>.pill{position:absolute;left:10px;top:10px}
+#process .psq .pc-top>.dir{position:absolute;left:10px;bottom:10px}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.pill,.oc-alt){background:rgba(255,248,238,.16)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .dir{background:#E2B866!important;color:#1C130D!important;border:0!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .dir.coarse{background:#FFF8EE!important;color:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(h3,h3 button,.vopen,b,.fbr>b,.ocard>b){color:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(p,small,.tc-w,.pc-c,.fbr>small){color:rgba(255,248,238,.74)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .meta span{background:none!important;color:#E2B866!important;padding:0!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .meta{color:rgba(255,248,238,.6)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .chip{background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;box-shadow:none!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp{background:rgba(255,248,238,.16)!important;color:#FFF8EE!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp svg{stroke:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp[aria-pressed="true"]{background:#E2B866!important;color:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pbtn{background:#FFF8EE!important;color:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pbtn svg{background:#E2B866!important;stroke:#1C130D!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.more,.pc-b){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:rgba(255,248,238,.85)!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.more,.pc-b) b{color:#E2B866!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .fbr-more{color:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr)>em{background:rgba(255,248,238,.14)!important;color:#FFF8EE!important}
+:root:root :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr)[aria-expanded="true"]{box-shadow:inset 0 0 0 2px #E2B866,0 18px 30px -22px rgba(20,10,5,.75)!important}
+:root:root[data-theme="dark"] :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr){background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) calc(var(--rc) * .5),#140C0A),color-mix(in srgb,var(--cherry) calc(var(--rc) * .3),#0C0807))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8)!important}
+:root:root[data-theme="dark"] :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg{stroke:#5A3A2A!important}
+@media (prefers-color-scheme:dark){
+:root:root:not([data-theme="light"]) :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr){background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) calc(var(--rc) * .5),#140C0A),color-mix(in srgb,var(--cherry) calc(var(--rc) * .3),#0C0807))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8)!important}
+:root:root:not([data-theme="light"]) :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg{stroke:#5A3A2A!important}
+}
+#variety .vsq p{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+
+#process .psq .pc-top>.pill{display:none!important}
+#process .psq .pc-top>.dir{display:none!important}
+#process .psq .pc-c{display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important}
+
+:root:root #process .psq .pbtn{display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:space-between!important;width:auto!important;min-height:44px!important;height:44px!important;padding:4px 4px 4px 16px!important;border-radius:999px!important;border:0!important;
+  background:rgba(255,248,238,.12)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.2),inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE!important;font:800 .84rem/1 var(--display)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+:root:root #process .psq .pbtn svg{width:36px!important;height:36px!important;padding:9px!important;box-sizing:border-box;border-radius:50%;background:#FFF8EE!important;stroke:#1C130D!important;fill:none!important;stroke-width:1.9!important;box-shadow:0 6px 12px -6px rgba(0,0,0,.6)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="6663c76126a1"</script>
+<script>const BUILD_ID="2206f36288c2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16054,7 +16100,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     // large and faint and the grind it wants; then the name, what it is in three lines, its notes and Brew with it. A tap
     // opens the card wider to show all of it and how to brew it well.
     const DROP='<svg class="pc-drop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.3 4.3 5.5 7.1 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.1 8.7 7.3 12 3z"/></svg>';
-    const card=([k,p])=>'<article class="card pcard psq" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="pc-top">'+DROP+'<span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span>'+dirTag(p.dir)+'</span>'+
+    const card=([k,p])=>'<article class="card pcard psq" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="pc-top"><span class="pc-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.flask+'"/></svg></span><span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span>'+dirTag(p.dir)+'</span>'+
       '<h3>'+esc(p.name)+'</h3><p class="pc-c">'+esc(p.char)+'</p><p class="pc-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><div class="chips">'+p.notes.slice(0,3).map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+pbtn('cup','data-usep="'+k+'"','Brew with this')+'</article>';
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
@@ -16359,12 +16405,12 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   // the name, where from, the cup in a line or two and the grind it wants.
   const LEAF='<svg class="vc-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>';
   const card=v=>{const g=(v.grown||[])[0],fl=g&&typeof flagOf==='function'?flagOf(g):'',c=FAM[v.fam].color;
-    return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+'<span class="pill fam"><i style="background:'+c+'"></i>'+esc(FAM[v.fam].name)+'</span>'+
+    return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
       ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
       '<span class="vc-pl">'+(fl?'<span class="vc-fl">'+fl+'</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>')+'</span></span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
-      '<p>'+esc(v.cup)+'</p>'+dirTag(v.dir)+'</div>'};
+      '<p>'+esc(v.cup)+'</p></div>'};
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
   $('vgrid').innerHTML=(list.length?fams.map(f=>'<div class="vfam" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+list.filter(v=>v.fam===f).map(card).join('')+'</div></div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   renderCompare();

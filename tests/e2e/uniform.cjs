@@ -13,7 +13,8 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   goTab('gear');await w(300);const bb=[...document.querySelectorAll('#gear button')].find(b=>b.textContent.trim()==='Brewers');bb&&bb.click();await w(400);stripes('gear brewers');
   openVariety('bourbon');await w(500);stripes('variety sheet');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   goTab('variety');await w(400);const c=document.querySelector('#vgrid .vcard');
-  o.cmp=!!c.querySelector('.ib.addcmp svg')&&!!c.querySelector('.pill.fam i');
+  // The family is named once, by the row's heading with its dot; each card keeps its round compare button.
+  o.cmp=!!c.querySelector('.ib.addcmp svg')&&!!(c.closest('.vfam')&&c.closest('.vfam').querySelector('.vfam-h i'));
   goTab('process');await w(400);o.proc=!!document.querySelector('#pgrid .pcard .pill i')&&!!document.querySelector('#pgrid .pcard .pbtn[data-usep]');
   goTab('words');await w(400);o.wh=getComputedStyle(document.querySelector('.wgroup>h3')).textTransform;
   const st=document.querySelector('.stepper');if(st){const s=getComputedStyle(st),bt=getComputedStyle(st.querySelector('button'));o.step=s.borderTopLeftRadius+' '+bt.borderTopLeftRadius}
@@ -26,7 +27,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   goTab('beans');await w(500);const yi=document.querySelector('.yic-f');o.tasteIc=yi?['Variety','Process'].map(k=>icon(yi,k)):null;
   return o});
 ok('no coloured edge stripes on cards',!r.stripes.length,r.stripes);
-ok('varieties: family dot pill and a round compare button',r.cmp);
+ok('varieties: family dot on the row heading and a round compare button',r.cmp);
 ok('processes: type dot pill and an icon pill to brew',r.proc);
 ok('coffee words: group headings match the app’s section labels (sentence case)',r.wh==='none',r.wh);
 ok('steppers are pills with round buttons',!r.step||/^999px 50%$/.test(r.step),r.step);
