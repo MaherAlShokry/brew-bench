@@ -3818,6 +3818,9 @@ let FR_N=12;
 // The Friends tab in two views: Brews (each of you, everyone's brews) or Advent calendar (the box, and the brews from its
 // doors). Remembered.
 let FR_V=vwGet('frv','br',v=>v==='br'||v==='adv');
+// Everyone's brews, kept short: whose (everyone, you, one friend, or those you haven't rated yet), and how (latest, under
+// day headings, or by coffee, one line per coffee that opens to its brews). The order is remembered.
+let FR_WHO='',FR_G=vwGet('frg','day',v=>v==='day'||v==='coffee');const FR_OPEN=new Set();
 function renderFriends(){const el=$('l-friends');if(!el)return;
   const mine=LOG.filter(l=>!fWho(l)),theirs=LOG.filter(l=>fWho(l));
   const adv=fAdventHTML();
@@ -3848,12 +3851,27 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
       (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate it')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
       '</article>'};
   const seg=!!(adv&&theirs.length),V=seg?FR_V:(adv&&!theirs.length?'adv':'br'),src=LOG.map((l,i)=>[l,i]).filter(([l])=>V!=='adv'||lAdv(l));
-  const feed=src.slice(0,FR_N).map(([l,i])=>brew(l,i)).join('');
+  // Whose brews: a chip each, with how many; "To rate" when friends' brews wait for your beans.
+  const rated=l=>fRaters(l).some(x=>x.n===ME),toRate=src.filter(([l])=>fWho(l)&&canRate&&!rated(l));
+  const whoK=[['','Everyone',src.length],['me','You',src.filter(([l])=>!fWho(l)).length],...[...ppl.keys()].filter(Boolean).map(n=>[n,n,src.filter(([l])=>fWho(l)===n).length]),...(toRate.length?[['rate','To rate',toRate.length]]:[])];
+  if(FR_WHO&&!whoK.some(([k])=>k===FR_WHO))FR_WHO='';
+  const list=FR_WHO==='rate'?toRate:FR_WHO==='me'?src.filter(([l])=>!fWho(l)):FR_WHO?src.filter(([l])=>fWho(l)===FR_WHO):src;
+  const ctl='<div class="lgf-ctl"><div class="lgf-whos" role="group" aria-label="Whose brews">'+whoK.map(([k,t,n])=>'<button type="button" data-fwho="'+esc(k)+'" aria-pressed="'+(FR_WHO===k)+'">'+(k&&k!=='rate'?fgAv(k==='me'?'':k):k==='rate'?'<i class="lgf-wi">'+beanSVG+'</i>':'')+'<span>'+esc(t)+'</span><em>'+n+'</em></button>').join('')+'</div>'+
+    '<div class="lgf-gs" role="group" aria-label="Order">'+[['day','Latest'],['coffee','By coffee']].map(([k,t])=>'<button type="button" data-fg="'+k+'" aria-pressed="'+(FR_G===k)+'">'+t+'</button>').join('')+'</div></div>';
+  let feed='',more=0;
+  if(FR_G==='coffee'){const gm=new Map();for(const e of list){const k=lCoffee(e[0]).toLowerCase();if(!gm.has(k))gm.set(k,[]);gm.get(k).push(e)}const gs=[...gm.entries()];more=gs.length>FR_N;
+    feed=gs.slice(0,FR_N).map(([k,es])=>{const l0=es[0][0],o=lOrigin(l0),on=FR_OPEN.has(k),by=new Map();for(const [l] of es){const w=fWho(l);if(!by.has(w))by.set(w,[]);by.get(w).push(+l.stars||0)}
+      return '<div class="lgf-cg'+(on?' open':'')+'" style="--rc:'+regCol(o)+'"><button type="button" class="lgf-cgh" data-fcg="'+esc(k)+'" aria-expanded="'+on+'"><span class="lgf-pl2">'+logThumb(l0)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l0))+'</b><small>'+es.length+(es.length===1?' brew':' brews')+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small></span>'+
+        '<span class="lgf-cgr">'+[...by.entries()].slice(0,4).map(([w,ss])=>{const r=ss.filter(Boolean),av=r.length?(r.reduce((a,b)=>a+b,0)/r.length):0;return '<span class="lgf-cgp">'+fgAv(w)+(av?'<em>'+(Math.round(av*10)/10)+'</em>':'')+'</span>'}).join('')+'</span><i class="lgf-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>'+
+        (on?'<div class="lgf-cgb">'+es.map(([l,i])=>brew(l,i)).join('')+'</div>':'')+'</div>'}).join('')}
+  else{more=list.length>FR_N;let prev='';feed=list.slice(0,FR_N).map(([l,i])=>{const g=logGroup(l),h=g!==prev?'<h4 class="lgf-day">'+esc(g)+'</h4>':'';prev=g;return h+brew(l,i)}).join('')}
+  if(!list.length)feed='<p class="lgf-none">No brews here yet.</p>';
+  const moreB=more?'<button type="button" class="lgf-more" data-fmore>Show more '+(FR_G==='coffee'?'coffees':'brews')+'</button>':'';
   const sw=seg?'<div class="lgf-seg" role="tablist" aria-label="Friends view">'+[['br','Brews','M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'],['adv','Advent','']].map(([k,t,d])=>
     '<button type="button" role="tab" data-frv="'+k+'" aria-selected="'+(V===k)+'"><i aria-hidden="true">'+(d?'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>':advBoxSVG)+'</i><span>'+t+'</span></button>').join('')+'</div>':'';
-  el.innerHTML=sw+(V==='adv'?(adv?(seg?'':'<h3 class="lg-sec"><span>Advent calendar</span></h3>')+adv:'')+(theirs.length&&src.length?'<h3 class="lg-sec"><span>From the box</span></h3><div class="lgf-feed">'+feed+'</div>'+(src.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):''):'')+
+  el.innerHTML=sw+(V==='adv'?(adv?(seg?'':'<h3 class="lg-sec"><span>Advent calendar</span></h3>')+adv:'')+(theirs.length&&src.length?'<h3 class="lg-sec"><span>From the box</span></h3>'+ctl+'<div class="lgf-feed">'+feed+'</div>'+moreB:''):'')+
     (V==='adv'&&theirs.length?'':theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps lgf-glass" style="--pn:'+Math.min(ppl.size,6)+'"><span class="lgf-blob a" aria-hidden="true"></span><span class="lgf-blob b" aria-hidden="true"></span>'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
-      '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(src.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
+      '<h3 class="lg-sec"><span>Everyone’s brews</span></h3>'+ctl+'<div class="lgf-feed">'+feed+'</div>'+moreB:
       '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span><b>Brew with friends</b><p>See each other’s brews and rate them.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
 document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('#log [data-advopen]'))){openCal(b.dataset.advopen);return}
@@ -3861,6 +3879,9 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('#l-friends [data-frate]'))){const s=b.dataset.frate,k=s.lastIndexOf(':');rateFriend(s.slice(0,k),+s.slice(k+1));return}
   if((b=t.closest('#l-friends [data-fopen]'))){const i=+b.dataset.fopen;logTab('hi');if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true);return}
   if(t.closest('#l-friends [data-fmore]')){FR_N+=12;renderFriends();return}
+  if((b=t.closest('#l-friends [data-fwho]'))){FR_WHO=b.dataset.fwho;FR_N=12;renderFriends();return}
+  if((b=t.closest('#l-friends [data-fg]'))){FR_G=b.dataset.fg;vwSet('frg',FR_G);FR_N=12;renderFriends();return}
+  if((b=t.closest('#l-friends [data-fcg]'))){const k=b.dataset.fcg;if(FR_OPEN.has(k))FR_OPEN.delete(k);else FR_OPEN.add(k);renderFriends();return}
   if((b=t.closest('#l-friends [data-frv]'))){FR_V=b.dataset.frv;vwSet('frv',FR_V);FR_N=12;renderFriends();return}
   if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});
 function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();

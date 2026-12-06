@@ -31,6 +31,14 @@ ok('the advent calendar: every door, the opened ones filled, dots for who brewed
 ok('each of you at a glance',a.people.includes('You')&&a.people.includes('Lina')&&a.people.includes('Omar'),a.people);
 ok('everyone\'s brews, each friend\'s with your rating to give, advent coffees marked',a.feed>=10&&a.rateRows===2&&a.advChip>=3&&a.tastes.includes('Balanced')&&a.tastes.includes('Sour'),a);
 const cl=await p.evaluate(()=>[...document.querySelectorAll('#l-friends *')].filter(e=>e.children.length===0&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.className));
+// Everyone's brews, kept short: whose (a friend, or those you haven't rated) and by coffee (a line each, opening to its brews).
+const fl=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),f=$('l-friends'),c=s=>f.querySelector(s);
+  c('[data-fwho="Lina"]').click();await w(100);const lina=[...f.querySelectorAll('.lgf-feed .lgf-b')].map(b=>b.querySelector('.lgf-bw').textContent);
+  c('[data-fwho="rate"]').click();await w(100);const rate=f.querySelectorAll('.lgf-feed .lgf-b .lgf-me').length===f.querySelectorAll('.lgf-feed .lgf-b').length&&f.querySelectorAll('.lgf-feed .lgf-b').length;
+  c('[data-fwho=""]').click();await w(100);c('[data-fg="coffee"]').click();await w(100);const groups=f.querySelectorAll('.lgf-cg').length,shut=f.querySelectorAll('.lgf-feed .lgf-b').length;
+  c('.lgf-cgh').click();await w(100);const opened=f.querySelectorAll('.lgf-cg.open .lgf-b').length,kept=VW.frg;c('[data-fg="day"]').click();await w(100);
+  return{lina,rate,groups,shut,opened,kept,days:f.querySelectorAll('.lgf-day').length}});
+ok('whose brews and by coffee keep a long feed short',fl.lina.length===1&&fl.lina[0]==='Lina'&&fl.rate===2&&fl.groups===3&&fl.shut===0&&fl.opened>=2&&fl.kept==='coffee'&&fl.days>=2,fl);
 ok('nothing cut at 320 px',!cl.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=320),cl);
 await p.click('#l-friends .lgf-b .lgf-me [data-frate$=":4"]');await p.waitForTimeout(300);
 const rt=await p.evaluate(()=>{const l=LOG.find(x=>x.by==='Lina');const pd=JSON.parse(localStorage.getItem('bb-pending')||'[]');
