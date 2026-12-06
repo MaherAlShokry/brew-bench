@@ -11333,6 +11333,20 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root[data-theme="dark"] #vd #vd-in.ed-on :is(.au-who,.ed-card .linkbtn){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important}
 @media (prefers-color-scheme:dark){:root:root:root:root:root:not([data-theme="light"]) #vd #vd-in.ed-on :is(.au-who,.ed-card .linkbtn){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important}}
 :root:root:root:root:root #vd .au-hero{padding-top:calc(296px + var(--cut-top,0px))!important}
+/* profile fixes: the symbol whole above the card; coffees aligned with the card's text, flag top-left, name clear */
+:root:root:root:root:root #vd .me-hero.mx:not(.photo){padding-top:calc(270px + var(--cut-top,0px))!important}
+:root:root:root:root:root #vd .mx .mx-art{padding-top:calc(64px + var(--cut-top,0px))!important}
+:root:root:root:root:root #vd .mx .mx-art i,:root:root:root:root:root #vd .mx .mx-art b{font-size:11.5rem!important;line-height:1!important}
+:root:root:root:root:root #vd .mx .mx-art i{font-size:10rem!important}
+:root:root:root:root:root #vd .mx .mx-shelf{margin:18px -18px 0!important;padding:2px 18px 4px!important;scroll-padding:0 18px}
+:root:root:root:root:root #vd .mx .mx-fl{inset:auto!important;left:10px!important;top:10px!important;right:auto!important;bottom:auto!important}
+:root:root:root:root:root #vd .mx .mx-bean{width:126px!important;height:150px!important}
+:root:root:root:root:root #vd .mx .mx-bn{left:12px!important;right:12px!important;bottom:12px!important}
+:root:root:root:root:root #vd .mx .mx-bn b{font-size:.86rem!important;line-height:1.2!important}
+/* journey figures: readable lines under each figure, the figure sized to fit */
+:root:root:root:root:root #vd .me-jr .jr-hl b{font-size:1.2rem!important;line-height:1.15!important}
+:root:root:root:root:root #vd .me-jr .jr-hl small{color:rgba(255,248,238,.66)!important}
+:root:root:root:root:root #vd .me-jr .jr-hl span>small:last-child,:root:root:root:root:root #vd .me-jr .jr-hl .bf span small+b+small{color:rgba(255,248,238,.55)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
