@@ -2703,9 +2703,14 @@ let TC=[],TQ='';const TCOL={bloom:'#C9964A',pour:'#8A5A3B',bed:'#6B8E4E',structu
 function renderTech(){
   ltSync('tlt',{on:TC.length>0,filter:selName(TC,k=>TCAT[k],'All techniques')});
   const q=TQ.toLowerCase();const list=TECH.filter(t=>inSel(TC,t[0])&&(!q||t.join(' ').toLowerCase().includes(q)));
-  $('tgrid').innerHTML=list.length?list.map(t=>'<button type="button" class="card tcard hovercard xcard" data-pat="drop" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="pill cat"><i style="background:'+TCOL[t[0]]+'"></i>'+TCAT[t[0]]+'</span><h3>'+esc(t[1])+'</h3><p style="margin:0">'+esc(t[2])+'</p><p class="more"><b>Why and when.</b> '+esc(t[3])+'</p></button>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
+  // Each group a row you swipe, its techniques as square cards: a tile in the group's colour with its icon on a plate and
+  // rings spreading behind it, then the name and what it is. A tap opens the card wider to add why and when.
+  const TICO={bloom:FICO.flower,pour:ICO.drop,bed:ICO.motion,structure:ICO.flask,temp:FICO.flame,cold:ICO.moon,espresso:FICO.cup,taste:ICO.wheel};
+  const card=t=>'<button type="button" class="card tcard tsq" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="tc-top" aria-hidden="true"><span class="tc-pl"><svg viewBox="0 0 24 24"><path d="'+TICO[t[0]]+'"/></svg></span></span><h3>'+esc(t[1])+'</h3><p class="tc-w">'+esc(t[2])+'</p><p class="more"><b>Why and when</b>'+esc(t[3])+'</p></button>';
+  const cats=Object.keys(TCAT).filter(c=>list.some(t=>t[0]===c));
+  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(TCAT[c])+'</h3><div class="vrow trow">'+list.filter(t=>t[0]===c).map(card).join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
 }
-$('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(c)c.setAttribute('aria-expanded',c.getAttribute('aria-expanded')!=='true')};
+$('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;const on=c.getAttribute('aria-expanded')!=='true';c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM()?'auto':'smooth'}))};
 $('tsearch').oninput=e=>{TQ=e.target.value;soon(renderTech)};
 $('tlt-f').onclick=()=>pickOne('Filter techniques','technique',[['all','All techniques'],...Object.entries(TCAT)],()=>TC,v=>{TC=v},renderTech,()=>TECH.filter(t=>inSel(TC,t[0])&&(!TQ||t.join(' ').toLowerCase().includes(TQ.toLowerCase()))).length);
 
