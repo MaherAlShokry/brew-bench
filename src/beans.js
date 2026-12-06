@@ -1196,10 +1196,11 @@ function renderBeanSort(){vwSet('bsort',BSORT);vwSet('byear',BYEAR);vwSet('bf',B
 const BQF=[['all','All'],['open','Open'],['done','Finished'],['advent','Advent'],['top','Top rated']];
 function renderQuickF(){const t=document.querySelector('#bv-coffees .bg-tools');if(!t)return;let r=$('bg-qf');
   const fs=BQF.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));if(fs.length<3){if(r)r.remove();return}
-  if(!r){t.insertAdjacentHTML('beforeend','<div class="bq-chips" id="bg-qf" role="group" aria-label="Show"></div>');r=$('bg-qf');
+  if(!r){t.insertAdjacentHTML('beforeend','<div class="seg scrollrow ntab bq-chips" id="bg-qf" role="group" aria-label="Show"></div>');r=$('bg-qf');
     r.onclick=e=>{const b=e.target.closest('[data-bqf]');if(!b)return;const f=b.dataset.bqf;BF=f==='all'||(BF.length===1&&BF[0]===f)?[]:[f];renderBeanSort()}}
   const cur=!BF.length?'all':BF.length===1?BF[0]:'';
-  r.innerHTML=fs.map(([f,n])=>'<button type="button" data-bqf="'+f+'" aria-pressed="'+(cur===f)+'">'+n+'</button>').join('')}
+  const BQI={all:'M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z',open:LI.bag,done:LI.ok,advent:LI.gift,top:'M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z'};
+  r.innerHTML=fs.map(([f,n])=>'<button type="button" data-bqf="'+f+'" aria-pressed="'+(cur===f)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+BQI[f]+'"/></svg><span>'+n+'</span></button>').join('')}
 function openBeanFilter(){const years=beanYears(),fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));
   openChoices({title:'Filter coffees',one:'coffee',get:k=>k==='bf'?BF:BYEAR,set:(k,v)=>{if(k==='bf')BF=v;else BYEAR=v},render:renderBeanSort,count:()=>beanList().length,
     secs:()=>[fs.length>1?{h:'Show',key:'bf',multi:true,opts:fs.map(([f,n])=>[f,f==='all'?'All coffees':n])}:null,years.length>1?{h:'Year',key:'year',multi:true,chips:1,opts:[['all','All years'],...years.map(y=>[String(y),String(y)])]}:null]})}
