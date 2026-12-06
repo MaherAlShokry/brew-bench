@@ -10933,6 +10933,19 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root #vd .chsheet .ghead h3{margin:0!important}
 :root:root:root[data-theme="dark"] :is(#history #timeline>li.cur,#history #timeline:not(:has(>li.cur))>li:first-child,#champs #ch-tl .chwin.cur,#champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child)::before,:root:root:root[data-theme="dark"] #flow .sc-row:has(.fstep.key) .sc-dot{background:#E2B866!important;border-color:#E2B866!important}
 @media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]) :is(#history #timeline>li.cur,#history #timeline:not(:has(>li.cur))>li:first-child,#champs #ch-tl .chwin.cur,#champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child)::before,:root:root:root:not([data-theme="light"]) #flow .sc-row:has(.fstep.key) .sc-dot{background:#E2B866!important;border-color:#E2B866!important}}
+/* The countdown on the espresso card: four frosted tiles, the numbers in cream, the seconds in honey; while a final is
+   live, a frosted strip under it counts down to the next one. */
+:root:root:root #champs #ch-next .cdclock:not(:has(.cdlive)){display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;padding:0!important;background:none!important;box-shadow:none!important}
+:root:root:root #champs #ch-next .cdclock>div:not(.cdlive){padding:10px 4px 8px!important;border-radius:16px!important;background:rgba(255,248,238,.1)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.18),inset 0 0 0 1px rgba(255,248,238,.06)!important;text-align:center}
+:root:root:root #champs #ch-next .cdclock>div b{display:block;font:800 1.7rem/1.1 var(--display)!important;font-variant-numeric:tabular-nums;color:#FFF8EE!important;-webkit-text-fill-color:#FFF8EE}
+:root:root:root #champs #ch-next .cdclock>div:last-child b{color:#E2B866!important;-webkit-text-fill-color:#E2B866}
+:root:root:root #champs #ch-next .cdclock>div small{display:block;margin-top:2px;font:700 .7rem/1.2 var(--display)!important;color:rgba(255,248,238,.62)!important;-webkit-text-fill-color:rgba(255,248,238,.62)}
+:root:root:root #champs #ch-next .cd-nx{margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,248,238,.12)}
+:root:root:root #champs #ch-next .cd-nxk{display:inline-flex;align-items:center;gap:7px;margin-bottom:10px;font:800 .76rem/1.2 var(--display);color:#E2B866}
+:root:root:root #champs #ch-next .cd-nxk::before{content:"";width:6px;height:6px;border-radius:50%;background:#E2B866}
+:root:root:root #champs #ch-next .cdc2{margin-top:0!important}
+@media (max-width:359px){:root:root:root #champs #ch-next .cdclock>div b{font-size:1.4rem!important}}
+:root:root:root #champs .cdnext>div:only-child{grid-column:1/-1}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

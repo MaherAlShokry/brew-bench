@@ -5184,21 +5184,24 @@ const upcoming=()=>EVENTS.filter(e=>e.end>Date.now());
 // The countdown to the next final, ticking every second while the page is open.
 let CDT=null;
 function renderCountdown(){const ev=upcoming().filter(e=>inSel(CHF,e.c)),box=$('ch-next');if(!ev.length){box.innerHTML='';return}
-  const [n,...rest]=ev,C=COMPS[n.c],live=Date.now()>=n.start,day=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
+  const [n,...rest]=ev,C=COMPS[n.c],live=Date.now()>=n.start,nx=live?rest[0]:null,rest2=nx?rest.slice(1):rest,day=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
   // A final already under way says so, with the days it runs.
   const when=n.sd===n.ed?day(n.sd):day(n.sd)+' to '+day(n.ed);
   box.innerHTML='<div class="cd" style="--c:'+C.color+'"><span class="pill"><i style="background:'+C.color+'"></i>'+(live?'World final happening now':'Next world final')+'</span><h3>'+esc(C.name)+' '+n.y+'</h3>'+
    '<p class="hint" style="margin:0">'+esc(n.city)+(n.venue?' · '+esc(n.venue):'')+' · '+when+'</p>'+
-   '<div class="cdclock" id="cd-clock" aria-live="off"></div>'+(n.note?'<p class="hint" style="margin:.4rem 0 0">'+esc(n.note)+'</p>':'')+'</div>'+
-   (rest.length?'<div class="cdnext">'+rest.map(e=>'<div><span class="pill"><i style="background:'+COMPS[e.c].color+'"></i>'+COMPS[e.c].short+' '+e.y+'</span><b>'+esc(e.city)+'</b><small>'+new Date(e.sd+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' · in '+Math.max(0,Math.ceil((e.start-Date.now())/864e5))+' days</small></div>').join('')+'</div>':'');
+   '<div class="cdclock" id="cd-clock" aria-live="off"></div>'+(n.note?'<p class="hint" style="margin:.4rem 0 0">'+esc(n.note)+'</p>':'')+
+   // While a final is under way, the clock counts down to the one after it.
+   (live&&nx?'<div class="cd-nx"><span class="cd-nxk">Next final · '+esc(COMPS[nx.c].short)+' '+nx.y+' · '+esc(nx.city.split(',')[0])+'</span><div class="cdclock cdc2" id="cd-clock2" aria-live="off"></div></div>':'')+'</div>'+
+   (rest2.length?'<div class="cdnext">'+rest2.map(e=>'<div><span class="pill"><i style="background:'+COMPS[e.c].color+'"></i>'+COMPS[e.c].short+' '+e.y+'</span><b>'+esc(e.city)+'</b><small>'+new Date(e.sd+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' · in '+Math.max(0,Math.ceil((e.start-Date.now())/864e5))+' days</small></div>').join('')+'</div>':'');
   // The clock is drawn at once, even while the page is still opening; it stops ticking once you leave the page.
   let first=true;const tick=()=>{const el=$('cd-clock');if(!el||(!first&&!document.getElementById('champs').classList.contains('on'))){if(el)el.classList.remove('tick');clearInterval(CDT);CDT=null;return}
     // The seconds pulse only while the clock ticks (the page open), not on a hidden page.
     if(first||!el.classList.contains('tick'))el.classList.add('tick');first=false;
     const now=Date.now();if(now>=n.end){clearInterval(CDT);CDT=null;renderCountdown();return}
-    if(now>=n.start){el.innerHTML='<div class="cdlive"><i></i>Happening now in '+esc(n.city.split(',')[0])+'</div>';return}
-    let s=Math.floor((n.start-now)/1e3);const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
-    el.innerHTML=[[d,'days'],[h,'hours'],[m,'min'],[s,'sec']].map(([v,l])=>'<div><b>'+String(v).padStart(l==='days'?1:2,'0')+'</b><small>'+l+'</small></div>').join('')};
+    const clock=t=>{let s=Math.max(0,Math.floor((t-now)/1e3));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;
+      return [[d,'days'],[h,'hours'],[m,'min'],[s,'sec']].map(([v,l])=>'<div><b>'+String(v).padStart(l==='days'?1:2,'0')+'</b><small>'+l+'</small></div>').join('')};
+    if(now>=n.start){if(!el.querySelector('.cdlive'))el.innerHTML='<div class="cdlive"><i></i>Happening now in '+esc(n.city.split(',')[0])+'</div>';const c2=$('cd-clock2');if(c2&&nx){c2.innerHTML=clock(nx.start);c2.classList.add('tick')}return}
+    el.innerHTML=clock(n.start)};
   tick();clearInterval(CDT);CDT=setInterval(tick,1000)}
 // Which brewer each champion used; espresso for the Barista Championship.
 const chDev=ch=>ch.dev&&ch.dev!=='Not published'?ch.dev:null;
