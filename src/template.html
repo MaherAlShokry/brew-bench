@@ -12661,6 +12661,78 @@ svg){width:100%;height:100%;object-fit:cover}
 @keyframes fabDrop{from{opacity:0;transform:translateY(-10px) scale(.86)}}@keyframes fabDropOut{to{opacity:0;transform:translateY(-10px) scale(.86)}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu:not(.closing){animation-name:fabDrop}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu.closing{animation-name:fabDropOut}
+/* Small pop-ups, new look. Questions: a floating frosted card (the page blurred behind), the icon on a small plate,
+   title and line centred, the answers side by side as pills: frosted Cancel, espresso OK, a flat red for removing. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0 10px calc(var(--sa-bottom,0px) + 10px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){border-radius:30px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 50%,transparent),0 24px 50px -24px rgba(20,10,5,.55);overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:relative;justify-content:flex-end;min-height:0;padding:10px 12px 0!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px 6px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-ic{display:grid;place-items:center;width:60px;height:60px;margin:-6px 0 14px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 10px color-mix(in srgb,var(--honey,#E2B866) 20%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-ic svg{width:26px;height:26px;fill:none;stroke:color-mix(in srgb,var(--cherry) 70%,var(--ink));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2.dz .ask-ic{box-shadow:0 0 0 10px rgba(179,64,46,.14)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2.dz .ask-ic svg{stroke:#B3402E}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 h3#sel-title{margin:0 0 6px;font:800 1.3rem/1.2 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-t{max-width:32ch;margin:0 0 14px;font-size:.95rem;line-height:1.4;color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-in{width:100%;margin:2px 0 6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-b{width:50px;height:50px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f{background:var(--paper);border-radius:22px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b{position:static;display:flex;gap:10px;padding:12px 16px 16px!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b .btn{flex:1;min-height:52px;border:0!important;border-radius:999px!important;font:800 1rem/1.2 var(--display)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b #ask-no{background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b #ask-ok{background:#1C130D!important;color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b #ask-ok.danger{background:#B3402E!important;color:#FFF6F0!important}
+
+/* Toasts: a frosted pill over the page with a small round icon in the season's colour; Undo as an espresso pill. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast{display:flex;align-items:center;gap:10px;padding:7px 18px 7px 7px;border-radius:999px!important;background:color-mix(in srgb,var(--surface) 82%,transparent)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 45%,transparent),0 16px 34px -18px rgba(20,10,5,.55);font:700 .92rem/1.3 var(--display);text-align:left}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .t-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--honey,#E2B866) 26%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .t-ic svg{width:18px;height:18px;fill:none;stroke:color-mix(in srgb,var(--cherry) 70%,var(--ink));stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .t-medal{background:#E2B866!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .tact{margin-left:4px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#1C130D;color:#FFF3E3;font:800 .9rem/1 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast.act{padding-right:7px}
+
+/* Good to know: tips as cards to swipe, each with its icon on a plate in its own colour, the title and one line;
+   dots under them; Got it as an espresso pill. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2{display:flex!important;gap:12px;overflow-x:auto;margin:0 -20px;padding:4px 20px 8px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tip{flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:220px;padding:20px 18px!important;border-radius:28px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-pl{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 10px color-mix(in srgb,var(--gc) 18%,transparent);margin:10px 0 6px 10px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-pl .ic{width:40px!important;height:40px!important;border-radius:50%!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-pl .ic svg{width:22px!important;height:22px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tx{display:flex;flex-direction:column;gap:6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tip b{font:800 1.15rem/1.25 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tip small{font-size:.95rem!important;line-height:1.4!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 18px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk-dots i{width:7px;height:7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .25s,background .25s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk-dots i.on{width:22px;background:var(--cherry)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2-h ~ .vd-body #tips-ok{width:100%;min-height:54px;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF3E3!important;font:800 1.02rem/1.2 var(--display)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in:has(.ask2){box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 24px 50px -24px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2-b #ask-ok{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2-b #ask-ok.danger{background:#D2604A!important;color:#FFF6F0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2 .ask-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2.dz .ask-ic svg{stroke:#F08A75}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #toast{box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 16px 34px -18px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #toast .t-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #toast .tact{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gk2-h ~ .vd-body #tips-ok{background:#F3E4CC!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in:has(.ask2){box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 24px 50px -24px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2-b #ask-ok{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2-b #ask-ok.danger{background:#D2604A!important;color:#FFF6F0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2 .ask-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2.dz .ask-ic svg{stroke:#F08A75}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #toast{box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 16px 34px -18px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #toast .t-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #toast .tact{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gk2-h ~ .vd-body #tips-ok{background:#F3E4CC!important;color:#1C130D!important}
+}
+/* Question card: beats the older sheet colour and header band; the close button floats in the corner. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){position:relative}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:absolute!important;top:10px;right:10px;left:auto;width:auto;min-height:0;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::after{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2{padding-top:30px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-ic{margin-top:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f input{background:transparent!important;box-shadow:none!important;border:0!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

@@ -12278,12 +12278,82 @@ svg){width:100%;height:100%;object-fit:cover}
 @keyframes fabDrop{from{opacity:0;transform:translateY(-10px) scale(.86)}}@keyframes fabDropOut{to{opacity:0;transform:translateY(-10px) scale(.86)}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu:not(.closing){animation-name:fabDrop}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu.closing{animation-name:fabDropOut}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0 10px calc(var(--sa-bottom,0px) + 10px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){border-radius:30px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 50%,transparent),0 24px 50px -24px rgba(20,10,5,.55);overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:relative;justify-content:flex-end;min-height:0;padding:10px 12px 0!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px 6px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-ic{display:grid;place-items:center;width:60px;height:60px;margin:-6px 0 14px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 10px color-mix(in srgb,var(--honey,#E2B866) 20%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-ic svg{width:26px;height:26px;fill:none;stroke:color-mix(in srgb,var(--cherry) 70%,var(--ink));stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2.dz .ask-ic{box-shadow:0 0 0 10px rgba(179,64,46,.14)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2.dz .ask-ic svg{stroke:#B3402E}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 h3#sel-title{margin:0 0 6px;font:800 1.3rem/1.2 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-t{max-width:32ch;margin:0 0 14px;font-size:.95rem;line-height:1.4;color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-in{width:100%;margin:2px 0 6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-b{width:50px;height:50px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f{background:var(--paper);border-radius:22px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b{position:static;display:flex;gap:10px;padding:12px 16px 16px!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b .btn{flex:1;min-height:52px;border:0!important;border-radius:999px!important;font:800 1rem/1.2 var(--display)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b #ask-no{background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b #ask-ok{background:#1C130D!important;color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b #ask-ok.danger{background:#B3402E!important;color:#FFF6F0!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast{display:flex;align-items:center;gap:10px;padding:7px 18px 7px 7px;border-radius:999px!important;background:color-mix(in srgb,var(--surface) 82%,transparent)!important;color:var(--ink)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 45%,transparent),0 16px 34px -18px rgba(20,10,5,.55);font:700 .92rem/1.3 var(--display);text-align:left}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .t-ic{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--honey,#E2B866) 26%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .t-ic svg{width:18px;height:18px;fill:none;stroke:color-mix(in srgb,var(--cherry) 70%,var(--ink));stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .t-medal{background:#E2B866!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast .tact{margin-left:4px;min-height:36px;padding:0 16px;border:0;border-radius:999px;background:#1C130D;color:#FFF3E3;font:800 .9rem/1 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #toast.act{padding-right:7px}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2{display:flex!important;gap:12px;overflow-x:auto;margin:0 -20px;padding:4px 20px 8px;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tip{flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:220px;padding:20px 18px!important;border-radius:28px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-pl{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 10px color-mix(in srgb,var(--gc) 18%,transparent);margin:10px 0 6px 10px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-pl .ic{width:40px!important;height:40px!important;border-radius:50%!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-pl .ic svg{width:22px!important;height:22px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tx{display:flex;flex-direction:column;gap:6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tip b{font:800 1.15rem/1.25 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2 .gk-tip small{font-size:.95rem!important;line-height:1.4!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 18px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk-dots i{width:7px;height:7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .25s,background .25s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk-dots i.on{width:22px;background:var(--cherry)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gk2-h ~ .vd-body #tips-ok{width:100%;min-height:54px;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF3E3!important;font:800 1.02rem/1.2 var(--display)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in:has(.ask2){box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 24px 50px -24px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2-b #ask-ok{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2-b #ask-ok.danger{background:#D2604A!important;color:#FFF6F0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2 .ask-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sel-in .ask2.dz .ask-ic svg{stroke:#F08A75}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #toast{box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 16px 34px -18px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #toast .t-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #toast .tact{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gk2-h ~ .vd-body #tips-ok{background:#F3E4CC!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in:has(.ask2){box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 24px 50px -24px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2-b #ask-ok{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2-b #ask-ok.danger{background:#D2604A!important;color:#FFF6F0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2 .ask-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sel-in .ask2.dz .ask-ic svg{stroke:#F08A75}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #toast{box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 16px 34px -18px rgba(0,0,0,.7)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #toast .t-ic svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #toast .tact{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gk2-h ~ .vd-body #tips-ok{background:#F3E4CC!important;color:#1C130D!important}
+}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){position:relative}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:absolute!important;top:10px;right:10px;left:auto;width:auto;min-height:0;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::after{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2{padding-top:30px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-ic{margin-top:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f input{background:transparent!important;box-shadow:none!important;border:0!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ee9a58f135a1"</script>
+<script>const BUILD_ID="f184eaeeab01"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15493,22 +15563,27 @@ const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.
 // A note with a button (Undo, Open) isn't covered by a plain one that comes while it's up (a trophy unlocked by the
 // same save took Open away): the plain one waits and shows once the other has gone.
 // A trophy's message leads with a small gold medal, like the ones in the cabinet.
-let toastT,toastQ=null;function toast(m,kind){const t=$('toast');if(t.classList.contains('act')&&t.classList.contains('show')){toastQ=[m,kind];return}t.classList.remove('act');t.classList.toggle('tmed',kind==='tro');t.innerHTML=(kind==='tro'?'<i class="t-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></i>':'')+'<span>'+emoIc(esc(m))+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+let toastT,toastQ=null;function toast(m,kind){const t=$('toast');if(t.classList.contains('act')&&t.classList.contains('show')){toastQ=[m,kind];return}t.classList.remove('act');t.classList.toggle('tmed',kind==='tro');t.innerHTML=(kind==='tro'?'<i class="t-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></i>':'<i class="t-ic" aria-hidden="true">'+lIc('ok')+'</i>')+'<span>'+emoIc(esc(m))+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 // Good to know: a short sheet on what's easy to miss (Undo, backups, sharing, the widgets, offline use), shown once,
 // a few minutes into a later visit (never on the very first one, and never over an open sheet), and again from
 // Settings. TIPS_V goes up when there's something new to tell.
 const TIPS_V=1;
 function tipsList(){const sync=typeof syncOn==='function'&&syncOn();return[
-  ['pencil','#8A5A3B','Changed your mind? Tap Undo','Deleting a brew, a coffee, a diary entry or a recipe happens at once, with Undo on the message at the bottom for a few seconds.'],
-  ['download','#4F8A74',sync?'Your coffees follow your account':'Keep a backup',sync?'Signed in, everything you save syncs to your account. A backup file (Settings, Your data) is still handy to keep.':'Everything stays on this phone. Save a backup file, photos included, from Settings, Your data; a reminder comes if it\u2019s been a month.'],
-  ['share','#C9964A','Share as an image or a PDF','Every Share has a designed image in the look you pick, and a PDF in the app\u2019s own look.'],
-  NATIVE?['phone','#9A7390','Brew Bench on your home screen','Touch and hold your home screen, then Widgets, Brew Bench: Drinking now, Your shelf, Quick brew and the coffee word of the day.']
-    :['phone','#9A7390','Works offline','Once opened, the app works without a connection. When a new version is ready, a Reload message appears.'],
-  ['leaf','#6B8E4E','Freshness that fits the bag','Each coffee\u2019s freshness line follows its roast, where and how it was grown, how you brew it and when you opened the bag.']].filter(Boolean)}
+  ['pencil','#8A5A3B','Changed your mind? Tap Undo','Deleting happens at once, with Undo at the bottom for a few seconds.'],
+  ['download','#4F8A74',sync?'Your coffees follow your account':'Keep a backup',sync?'Signed in, everything you save syncs to your account.':'Everything stays on this phone. Save a backup in Settings, Your data.'],
+  ['share','#C9964A','Share as an image or a PDF','Every Share makes a designed image in the look you pick, or a PDF.'],
+  NATIVE?['phone','#9A7390','Brew Bench on your home screen','Touch and hold your home screen, then Widgets, Brew Bench.']
+    :['phone','#9A7390','Works offline','Once opened, the app works without a connection.'],
+  ['leaf','#6B8E4E','Freshness that fits the bag','Each coffee\u2019s freshness follows its roast, its origin and how you brew it.']].filter(Boolean)}
 function openTips(){const d=$('vd');try{localStorage.setItem('bb-tips',String(TIPS_V))}catch(e){}
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Good to know</span><h2 id="vd-title">A few things worth knowing</h2></div>'+
-    '<div class="vd-body"><div class="gk-tips">'+tipsList().map(([ic,c,t,x])=>'<div class="gk-tip">'+ico(ic,c)+'<span><b>'+esc(t)+'</b><small>'+esc(x)+'</small></span></div>').join('')+'</div>'+
+  // One tip to a card, side by side to swipe through: its icon on a plate in its own colour, the title and one line.
+  const T=tipsList();
+  $('vd-in').innerHTML='<div class="vd-head gk2-h" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Good to know</span><h2 id="vd-title">A few things worth knowing</h2></div>'+
+    '<div class="vd-body"><div class="gk-tips gk2" tabindex="0" aria-label="Tips">'+T.map(([ic,c,t,x])=>'<div class="gk-tip" style="--gc:'+c+'"><span class="gk-pl">'+ico(ic,c)+'</span><span class="gk-tx"><b>'+esc(t)+'</b><small>'+esc(x)+'</small></span></div>').join('')+'</div>'+
+    '<div class="gk-dots" aria-hidden="true">'+T.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</div>'+
     '<div class="actions"><button type="button" class="btn" id="tips-ok">Got it</button></div></div>';
+  const row=d.querySelector('.gk2'),dots=[...d.querySelectorAll('.gk-dots i')];
+  row.addEventListener('scroll',()=>{const c=row.firstElementChild;if(!c)return;const k=Math.round(row.scrollLeft/(c.offsetWidth+12));dots.forEach((x,i)=>x.classList.toggle('on',i===k))},{passive:true});
   $('vd-x').onclick=()=>d.close();$('tips-ok').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Once: on a visit after the first (the first is for brewing), after a few minutes, when nothing else is open.
 (()=>{let seen=0,first=false;try{seen=+localStorage.getItem('bb-tips')||0;first=!localStorage.getItem('bb-visits');localStorage.setItem('bb-visits',String((+localStorage.getItem('bb-visits')||0)+1))}catch(e){return}
@@ -15525,7 +15600,7 @@ try{if(navigator.serviceWorker&&typeof BUILD_ID!=='undefined'){navigator.service
 // Share and Edit are the same round icon button everywhere (with its name for screen readers and on hover).
 function icoBtn(kind,attrs,label){return ib(kind==='edit'?'edit':'share',attrs,label)}
 // A toast with a button, kept up a little longer so there is time to tap it.
-function toastAct(m,label,fn){const t=$('toast');t.textContent='';t.classList.remove('tmed');t.classList.add('act');const sp=document.createElement('span');sp.textContent=m;const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=label;
+function toastAct(m,label,fn){const t=$('toast');t.textContent='';t.classList.remove('tmed');t.classList.add('act');const sp=document.createElement('span');sp.textContent=m;const ti=document.createElement('i');ti.className='t-ic';ti.setAttribute('aria-hidden','true');ti.innerHTML=lIc(/undo/i.test(label)?'del':'ok');t.append(ti);const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=label;
   const hide=()=>{t.classList.remove('show');if(toastQ){const q=toastQ;toastQ=null;setTimeout(()=>toast(...[].concat(q)),300)}};
   b.onclick=()=>{hide();fn()};t.append(sp,b);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(hide,6000)}
 // Deleting doesn't ask first; it offers Undo instead. What can't be taken back (photos removed from storage, a delete
@@ -16003,10 +16078,13 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
 function askSheet(o){return new Promise(res=>{const d=$('selsheet'),I=o.input;let done=false;
   const pm=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(k<0?'M6 12h12':'M12 6v12M6 12h12')+'"/></svg>';
   const fin=v=>{if(done)return;done=true;res(v);if(d.open)d.close()};
-  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Cancel">'+XI+'</button></div>'+
-    '<div class="ask">'+(o.text?'<p class="ask-t">'+esc(o.text)+'</p>':'')+
+  // A floating frosted card: the question's icon on a small plate, the title and a short line centred, then the
+  // number (if it asks for one) and the two answers side by side.
+  const aic=o.icon||(o.danger?'del':I?'edit':o.solo?'info':'ok');
+  $('sel-in').innerHTML='<div class="selhead ask2-h"><div class="grab"></div><button type="button" class="vd-close" id="sel-x" aria-label="Cancel">'+XI+'</button></div>'+
+    '<div class="ask ask2'+(o.danger?' dz':'')+'"><span class="ask-ic" aria-hidden="true">'+lIc(aic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3>'+(o.text?'<p class="ask-t">'+esc(o.text)+'</p>':'')+
     (I?'<div class="ask-in"><button type="button" class="ask-b" data-d="-1" aria-label="Less">'+pm(-1)+'</button><label class="ask-f"><input id="ask-v" type="number" inputmode="decimal" min="'+(I.min??0)+'"'+(I.max!=null?' max="'+I.max+'"':'')+' step="any" value="'+esc(I.value==null?'':String(I.value))+'" aria-label="'+esc(I.label||o.title)+'">'+(I.unit?'<span>'+esc(I.unit)+'</span>':'')+'</label><button type="button" class="ask-b" data-d="1" aria-label="More">'+pm(1)+'</button></div>':'')+'</div>'+
-    '<div class="rs-done">'+(o.solo?'':'<button type="button" class="btn ghost" id="ask-no">'+esc(o.cancel||'Cancel')+'</button>')+'<button type="button" class="btn'+(o.danger?' danger':'')+'" id="ask-ok">'+esc(o.ok||'OK')+'</button></div>';
+    '<div class="rs-done ask2-b">'+(o.solo?'':'<button type="button" class="btn ghost" id="ask-no">'+esc(o.cancel||'Cancel')+'</button>')+'<button type="button" class="btn'+(o.danger?' danger':'')+'" id="ask-ok">'+esc(o.ok||'OK')+'</button></div>';
   const val=()=>{const n=parseFloat($('ask-v').value);return isFinite(n)?n:null};
   $('sel-in').onclick=e=>{if(e.target.closest('#sel-x,#ask-no')){fin(I?null:false);return}
     if(e.target.closest('#ask-ok')){if(!I){fin(true);return}const n=val();if(n==null||n<(I.min??0)||(I.max!=null&&n>I.max)){toast('Enter a number'+(I.unit?' of '+I.unit.trim():''));$('ask-v').focus();return}fin(n);return}
@@ -21131,9 +21209,9 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   const wk=LOG.filter(l=>l&&(!l.by||l.by===ME)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
     nT=window.BEANS_OK&&typeof TROPHIES!=='undefined'?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
   if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
-    '<div class="st-two">'+fi(LI.bag,'Coffees',(ps[0]||[0])[0],open+' on the shelf',nB?open/nB:null)+fi(ICO.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
+    '<div class="st-two">'+fi(LI.bag,'Coffees',(ps[0]||[0])[0],open+' on the shelf',nB?open/nB:null)+fi(ICO.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     (!window.Capacitor&&!IOS()?'<div class="st-apk"><span class="st-apk-i">'+svgI(ICO.phone)+'</span><b>Get the Android app</b><a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a></div>':'')+
