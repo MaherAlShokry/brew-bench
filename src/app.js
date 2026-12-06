@@ -3391,6 +3391,8 @@ function renderLSet(){LS=lsParse($('l-settings').value);drawLSet()}
 // the ratio and what it tastes like; then four rings, one per number, each filled as far as it sits in its usual range.
 // Tap a ring and the big − value + under them sets it. The stub below says what changed since your last brew.
 let LDIAL='dose';
+// A name with its arrow: the last word and the arrow never part across lines.
+const tkNw=(t,ch)=>{const i=t.lastIndexOf(' ');return esc(i<0?'':t.slice(0,i+1))+'<span class="tk-nw">'+esc(i<0?t:t.slice(i+1))+ch+'</span>'};
 function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g];drawCupLine();
   const bl=[...new Set([...(o.b?[o.b]:[]),...MYB,...Object.keys(BREWERS).filter(LISTED)])];
   const recs=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!o.b||r.b===o.b||(BREWERS[r.b]&&BREWERS[r.b].of===o.b)||r===o.rec);
@@ -3411,11 +3413,10 @@ function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o
   const sub=LDIAL==='grind'&&(G||gl.length)?'<label class="tk-gsel"><span>'+esc(G?G.name:gname(gl[0]))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-g" aria-label="Grinder">'+gl.map(g=>'<option value="'+g+'"'+(g===o.g?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'</select></label>':'<span class="tk-sl">'+sd.l+'</span>';
   const chev='<svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
   el.innerHTML='<div class="tk-h"><span class="tk-art" aria-hidden="true">'+brewArt(o.b||'v60')+'</span><div class="tk-pk">'+
-      '<label class="tk-b'+(B?'':' none')+'"><b>'+esc(B?B.name:'Choose a brewer')+chev+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
-      '<label class="tk-r"><span>'+esc(o.rec?o.rec.name:'Your own recipe')+chev+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
-      '</div>'+
+      '<label class="tk-b'+(B?'':' none')+'"><b>'+tkNw(B?B.name:'Choose a brewer',chev)+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
+      '<label class="tk-r"><span>'+tkNw(o.rec?o.rec.name:'Your own recipe',chev)+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
+      '<span class="tk-ra'+(ra?'':' empty')+'" aria-label="Ratio 1 to '+rr1(rv)+', '+lsWord(rv)+'"><b>1:'+rr1(rv)+'</b><small>'+lsWord(rv)+'</small></span></div>'+
     '<div class="tk-ds" role="group" aria-label="Your numbers">'+['dose','water','temp','grind'].map(ring).join('')+'</div>'+
-    '<p class="tk-ra'+(ra?'':' empty')+'"><span>Ratio</span><b>1:'+rr1(rv)+'</b><em>'+lsWord(rv)+'</em></p>'+
     '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'">−</button>'+
       '<span class="tk-sv"><b class="ls-v">'+(sx!=null?esc(String(sd.f(sx))):'–')+(sd.u?'<small>'+sd.u+'</small>':'')+'</b>'+sub+'</span>'+
       '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'">+</button></div>'+
@@ -3431,6 +3432,11 @@ function drawCupLine(){const o=LS,G=o.g&&GRINDERS[o.g],cg=$('l-cupchg');if(!cg)r
   if(!d.length&&same<2&&!pv.stars){cg.hidden=true;return}
   cg.hidden=false;setHTML(cg,d.length?'<b>Since your last brew</b> '+esc(d.join(' · ')):same>=2?'<b>Same as your last brew</b> of this coffee'+(pv.stars?', which you rated '+pv.stars+' of 5':''):'<b>Last time</b> you rated this coffee '+pv.stars+' of 5')}
 $('lset').addEventListener('click',e=>{const d=e.target.closest('[data-dial]');if(!d)return;LDIAL=d.dataset.dial;drawLSet()});
+// Hold − or + and it keeps going, faster the longer you hold (the tap itself is the first step).
+{let t=null,n=0;const stop=()=>{clearTimeout(t);t=null;n=0};
+  $('lset').addEventListener('pointerdown',e=>{const bt=e.target.closest('.tk-st [data-ls]');if(!bt)return;const k=bt.dataset.ls,d=bt.dataset.d;stop();
+    const go=()=>{const b2=$('lset').querySelector('.tk-st [data-ls="'+k+'"][data-d="'+d+'"]');if(!b2)return stop();b2.click();n++;t=setTimeout(go,n<6?140:n<20?70:35)};t=setTimeout(go,420)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('lset').addEventListener(ev,stop));$('lsheet').addEventListener('close',stop)}
 function lsDefault(k){const o=LS,r=o.rec;
   if(k==='dose')return r?r.dose:15;if(k==='water')return r?r.water:Math.round((o.dose||15)*16);if(k==='temp')return r&&r.temp?r.temp:93;return null}
 $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if(!bt)return;const k=bt.dataset.ls,d=+bt.dataset.d,o=LS;

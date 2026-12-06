@@ -8507,12 +8507,54 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #lsheet p.tk-ra{flex-direction:row!important}
 #lsheet #l-form .lf-tk .tk-sv .ls-v{color:#FFF8EE!important;-webkit-text-fill-color:#FFF8EE}
 #lsheet #l-form .lf-tk .tk-st.empty .tk-sv .ls-v{color:rgba(255,248,238,.45)!important;-webkit-text-fill-color:rgba(255,248,238,.45)}
+
+#lsheet .tk-h{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:start;gap:4px 12px}
+#lsheet .tk-art{grid-row:span 1}
+#lsheet .tk-pk{padding-top:2px}
+#lsheet span.tk-ra{display:flex!important;flex-direction:column!important;align-items:flex-end;gap:3px;padding:7px 11px 7px 12px;border-radius:18px;background:rgba(226,184,102,.14);text-align:right;max-width:110px}
+#lsheet span.tk-ra b{font:800 1.25rem/1 var(--display);color:#E2B866;letter-spacing:-.02em;white-space:nowrap}
+#lsheet span.tk-ra small{font:600 .7rem/1.15 var(--body);color:rgba(255,248,238,.75)}
+#lsheet span.tk-ra.empty{background:rgba(255,248,238,.06)}
+#lsheet span.tk-ra.empty b{color:rgba(226,184,102,.5)}
+#lsheet .tk-d .tk-ar{filter:drop-shadow(0 0 4px rgba(226,184,102,.35))}
+#lsheet .tk-d.empty .tk-ar{filter:none}
+
+#lsheet #l-form .lf-tk .tk-x{position:relative;margin-top:16px!important;padding-top:14px!important;overflow:visible}
+#lsheet .lf-tk .lset{position:relative}
+#lsheet .lf-tk .lset::before,#lsheet .lf-tk .lset::after{content:"";position:absolute;bottom:calc(var(--tkx,38px) - 11px);width:22px;height:22px;border-radius:50%;background:var(--paper);z-index:1}
+#lsheet .lf-tk .lset::before{left:-25px}
+#lsheet .lf-tk .lset::after{right:-25px}
+
+#lsheet #l-form .lf-tt{transition:background .35s}
+#lsheet #l-form .lf-tt:has(.cp-sour[aria-pressed="true"]){background:radial-gradient(circle at 12% 50%,color-mix(in srgb,#D9A441 34%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-bitter[aria-pressed="true"]){background:radial-gradient(circle at 88% 50%,color-mix(in srgb,#8A4B32 32%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-weak[aria-pressed="true"]){background:radial-gradient(circle at 50% 12%,color-mix(in srgb,#9AA3A8 38%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-strong[aria-pressed="true"]){background:radial-gradient(circle at 50% 88%,color-mix(in srgb,#5A3B2E 34%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-good[aria-pressed="true"]){background:radial-gradient(circle at 50% 50%,color-mix(in srgb,#4E9A6A 30%,var(--surface)) 0,var(--surface2) 60%)}
+#lsheet #l-form .lf-tt .cp-good[aria-pressed="true"] i{background:#6BBF8A}
+#lsheet #l-form .lf-tip{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:var(--surface2)}
+#lsheet #l-form .lf-tip::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#E2B866}
+
+#lsheet #l-form .lf-hb #l-stars>button.pop svg{animation:lfpop .45s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*45ms) both}
+@keyframes lfpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#lsheet #l-form .lf-hb #l-stars>button.pop svg{animation:none}#lsheet #l-form .lf-hb::before{transition:none}}
+#lsheet .tk-h{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"art b ra" "art r r";align-items:center;gap:6px 12px}
+#lsheet .tk-pk{display:contents}
+#lsheet .tk-art{grid-area:art;align-self:start}
+#lsheet .tk-b{grid-area:b;align-self:center}
+#lsheet .tk-r{grid-area:r;justify-self:start}
+#lsheet span.tk-ra{grid-area:ra;align-self:start;max-width:98px;padding:6px 10px;border-radius:16px}
+#lsheet span.tk-ra b{font-size:1.15rem}
+#lsheet span.tk-ra small{font-size:.68rem}
+@media (max-width:359px){#lsheet .tk-art{width:42px;height:42px;border-radius:14px}#lsheet .tk-art svg{width:28px;height:28px}#lsheet .tk-h{column-gap:10px}}
+#lsheet .tk-nw{white-space:nowrap}
+@media (max-width:359px){#lsheet .tk-b b{font-size:1rem}#lsheet span.tk-ra{max-width:90px;padding:6px 9px}#lsheet span.tk-ra b{font-size:1.05rem}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="722106cac4d7"</script>
+<script>const BUILD_ID="3677ccf05af2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15016,6 +15058,8 @@ function renderLSet(){LS=lsParse($('l-settings').value);drawLSet()}
 // the ratio and what it tastes like; then four rings, one per number, each filled as far as it sits in its usual range.
 // Tap a ring and the big − value + under them sets it. The stub below says what changed since your last brew.
 let LDIAL='dose';
+// A name with its arrow: the last word and the arrow never part across lines.
+const tkNw=(t,ch)=>{const i=t.lastIndexOf(' ');return esc(i<0?'':t.slice(0,i+1))+'<span class="tk-nw">'+esc(i<0?t:t.slice(i+1))+ch+'</span>'};
 function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g];drawCupLine();
   const bl=[...new Set([...(o.b?[o.b]:[]),...MYB,...Object.keys(BREWERS).filter(LISTED)])];
   const recs=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!o.b||r.b===o.b||(BREWERS[r.b]&&BREWERS[r.b].of===o.b)||r===o.rec);
@@ -15036,11 +15080,10 @@ function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o
   const sub=LDIAL==='grind'&&(G||gl.length)?'<label class="tk-gsel"><span>'+esc(G?G.name:gname(gl[0]))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-g" aria-label="Grinder">'+gl.map(g=>'<option value="'+g+'"'+(g===o.g?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'</select></label>':'<span class="tk-sl">'+sd.l+'</span>';
   const chev='<svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
   el.innerHTML='<div class="tk-h"><span class="tk-art" aria-hidden="true">'+brewArt(o.b||'v60')+'</span><div class="tk-pk">'+
-      '<label class="tk-b'+(B?'':' none')+'"><b>'+esc(B?B.name:'Choose a brewer')+chev+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
-      '<label class="tk-r"><span>'+esc(o.rec?o.rec.name:'Your own recipe')+chev+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
-      '</div>'+
+      '<label class="tk-b'+(B?'':' none')+'"><b>'+tkNw(B?B.name:'Choose a brewer',chev)+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
+      '<label class="tk-r"><span>'+tkNw(o.rec?o.rec.name:'Your own recipe',chev)+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
+      '<span class="tk-ra'+(ra?'':' empty')+'" aria-label="Ratio 1 to '+rr1(rv)+', '+lsWord(rv)+'"><b>1:'+rr1(rv)+'</b><small>'+lsWord(rv)+'</small></span></div>'+
     '<div class="tk-ds" role="group" aria-label="Your numbers">'+['dose','water','temp','grind'].map(ring).join('')+'</div>'+
-    '<p class="tk-ra'+(ra?'':' empty')+'"><span>Ratio</span><b>1:'+rr1(rv)+'</b><em>'+lsWord(rv)+'</em></p>'+
     '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'">−</button>'+
       '<span class="tk-sv"><b class="ls-v">'+(sx!=null?esc(String(sd.f(sx))):'–')+(sd.u?'<small>'+sd.u+'</small>':'')+'</b>'+sub+'</span>'+
       '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'">+</button></div>'+
@@ -15056,6 +15099,11 @@ function drawCupLine(){const o=LS,G=o.g&&GRINDERS[o.g],cg=$('l-cupchg');if(!cg)r
   if(!d.length&&same<2&&!pv.stars){cg.hidden=true;return}
   cg.hidden=false;setHTML(cg,d.length?'<b>Since your last brew</b> '+esc(d.join(' · ')):same>=2?'<b>Same as your last brew</b> of this coffee'+(pv.stars?', which you rated '+pv.stars+' of 5':''):'<b>Last time</b> you rated this coffee '+pv.stars+' of 5')}
 $('lset').addEventListener('click',e=>{const d=e.target.closest('[data-dial]');if(!d)return;LDIAL=d.dataset.dial;drawLSet()});
+// Hold − or + and it keeps going, faster the longer you hold (the tap itself is the first step).
+{let t=null,n=0;const stop=()=>{clearTimeout(t);t=null;n=0};
+  $('lset').addEventListener('pointerdown',e=>{const bt=e.target.closest('.tk-st [data-ls]');if(!bt)return;const k=bt.dataset.ls,d=bt.dataset.d;stop();
+    const go=()=>{const b2=$('lset').querySelector('.tk-st [data-ls="'+k+'"][data-d="'+d+'"]');if(!b2)return stop();b2.click();n++;t=setTimeout(go,n<6?140:n<20?70:35)};t=setTimeout(go,420)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('lset').addEventListener(ev,stop));$('lsheet').addEventListener('close',stop)}
 function lsDefault(k){const o=LS,r=o.rec;
   if(k==='dose')return r?r.dose:15;if(k==='water')return r?r.water:Math.round((o.dose||15)*16);if(k==='temp')return r&&r.temp?r.temp:93;return null}
 $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if(!bt)return;const k=bt.dataset.ls,d=+bt.dataset.d,o=LS;

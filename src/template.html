@@ -8790,6 +8790,48 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #lsheet p.tk-ra{flex-direction:row!important}
 #lsheet #l-form .lf-tk .tk-sv .ls-v{color:#FFF8EE!important;-webkit-text-fill-color:#FFF8EE}
 #lsheet #l-form .lf-tk .tk-st.empty .tk-sv .ls-v{color:rgba(255,248,238,.45)!important;-webkit-text-fill-color:rgba(255,248,238,.45)}
+/* Masterpiece pass: header with the ratio top right, ticket notches, compass glow */
+#lsheet .tk-h{grid-template-columns:auto minmax(0,1fr) auto!important;align-items:start;gap:4px 12px}
+#lsheet .tk-art{grid-row:span 1}
+#lsheet .tk-pk{padding-top:2px}
+#lsheet span.tk-ra{display:flex!important;flex-direction:column!important;align-items:flex-end;gap:3px;padding:7px 11px 7px 12px;border-radius:18px;background:rgba(226,184,102,.14);text-align:right;max-width:110px}
+#lsheet span.tk-ra b{font:800 1.25rem/1 var(--display);color:#E2B866;letter-spacing:-.02em;white-space:nowrap}
+#lsheet span.tk-ra small{font:600 .7rem/1.15 var(--body);color:rgba(255,248,238,.75)}
+#lsheet span.tk-ra.empty{background:rgba(255,248,238,.06)}
+#lsheet span.tk-ra.empty b{color:rgba(226,184,102,.5)}
+#lsheet .tk-d .tk-ar{filter:drop-shadow(0 0 4px rgba(226,184,102,.35))}
+#lsheet .tk-d.empty .tk-ar{filter:none}
+/* The perforation, cut in from both edges like a ticket */
+#lsheet #l-form .lf-tk .tk-x{position:relative;margin-top:16px!important;padding-top:14px!important;overflow:visible}
+#lsheet .lf-tk .lset{position:relative}
+#lsheet .lf-tk .lset::before,#lsheet .lf-tk .lset::after{content:"";position:absolute;bottom:calc(var(--tkx,38px) - 11px);width:22px;height:22px;border-radius:50%;background:var(--paper);z-index:1}
+#lsheet .lf-tk .lset::before{left:-25px}
+#lsheet .lf-tk .lset::after{right:-25px}
+/* The compass: the side you picked glows in its colour */
+#lsheet #l-form .lf-tt{transition:background .35s}
+#lsheet #l-form .lf-tt:has(.cp-sour[aria-pressed="true"]){background:radial-gradient(circle at 12% 50%,color-mix(in srgb,#D9A441 34%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-bitter[aria-pressed="true"]){background:radial-gradient(circle at 88% 50%,color-mix(in srgb,#8A4B32 32%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-weak[aria-pressed="true"]){background:radial-gradient(circle at 50% 12%,color-mix(in srgb,#9AA3A8 38%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-strong[aria-pressed="true"]){background:radial-gradient(circle at 50% 88%,color-mix(in srgb,#5A3B2E 34%,var(--surface)) 0,var(--surface2) 58%)}
+#lsheet #l-form .lf-tt:has(.cp-good[aria-pressed="true"]){background:radial-gradient(circle at 50% 50%,color-mix(in srgb,#4E9A6A 30%,var(--surface)) 0,var(--surface2) 60%)}
+#lsheet #l-form .lf-tt .cp-good[aria-pressed="true"] i{background:#6BBF8A}
+#lsheet #l-form .lf-tip{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:var(--surface2)}
+#lsheet #l-form .lf-tip::before{content:"";flex:none;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#E2B866}
+/* The rating bar: the beans settle as it fills */
+#lsheet #l-form .lf-hb #l-stars>button.pop svg{animation:lfpop .45s cubic-bezier(.3,1.6,.5,1) calc(var(--i)*45ms) both}
+@keyframes lfpop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#lsheet #l-form .lf-hb #l-stars>button.pop svg{animation:none}#lsheet #l-form .lf-hb::before{transition:none}}
+#lsheet .tk-h{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"art b ra" "art r r";align-items:center;gap:6px 12px}
+#lsheet .tk-pk{display:contents}
+#lsheet .tk-art{grid-area:art;align-self:start}
+#lsheet .tk-b{grid-area:b;align-self:center}
+#lsheet .tk-r{grid-area:r;justify-self:start}
+#lsheet span.tk-ra{grid-area:ra;align-self:start;max-width:98px;padding:6px 10px;border-radius:16px}
+#lsheet span.tk-ra b{font-size:1.15rem}
+#lsheet span.tk-ra small{font-size:.68rem}
+@media (max-width:359px){#lsheet .tk-art{width:42px;height:42px;border-radius:14px}#lsheet .tk-art svg{width:28px;height:28px}#lsheet .tk-h{column-gap:10px}}
+#lsheet .tk-nw{white-space:nowrap}
+@media (max-width:359px){#lsheet .tk-b b{font-size:1rem}#lsheet span.tk-ra{max-width:90px;padding:6px 9px}#lsheet span.tk-ra b{font-size:1.05rem}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
