@@ -19,7 +19,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   goTab('map');await w(600);if(typeof emptyInfo==='function')emptyInfo();o.map={text:$('info').textContent,chips:$('info').querySelectorAll('[data-o]').length};
   goTab('log');openLogForm(false);await w(500);const rows=[...document.querySelectorAll('#lset .ls-t')];
   o.log={rows:rows.map(t=>t.dataset.k),vals:rows.map(t=>t.querySelector('.ls-v').textContent),capsules:rows.every(t=>t.querySelector('.ls-row')&&t.querySelectorAll('.ls-row button').length===2),
-    oneLine:rows.every(t=>{const a=t.querySelector('.ls-th').getBoundingClientRect(),c=t.querySelector('.ls-row').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(c.top+c.bottom)/2)<6}),
+    oneLine:rows.every(t=>t.querySelector('.ls-row').getBoundingClientRect().top>=t.querySelector('.ls-th').getBoundingClientRect().bottom-1)&&Math.abs(rows[0].getBoundingClientRect().top-rows[1].getBoundingClientRect().top)<2&&Math.abs(rows[2].getBoundingClientRect().top-rows[3].getBoundingClientRect().top)<2,
     grinderUnder:!!rows.find(t=>t.dataset.k==='grind').querySelector('.ls-tt .ls-gsel'),grinderFull:(()=>{const s=document.querySelector('#lset .ls-gsel span');return s&&s.scrollWidth<=s.clientWidth+1})(),
     cut:rows.some(t=>{const n=t.querySelector('.ls-n');return n.scrollWidth>n.clientWidth+1})};
   const plus=document.querySelector('#lset [data-ls="dose"][data-d="1"]'),before=o.log.vals[0];plus.click();await w(100);
@@ -29,7 +29,7 @@ ok('the search narrows the list, the map and the count',r.p.n>0&&r.p.n<r.p.all&&
 ok('no match says so',/No processes match/.test(r.none),r.none);
 ok('Varieties: Surprise me is a round button by the search, no instruction line, and it opens a variety',r.v.dice&&!r.v.hint&&r.v.opened,r.v);
 ok('Origins map before a pick: where coffee began, three origins, no instructions',/Where coffee began/.test(r.map.text)&&r.map.chips===3&&!/Tap a coloured|Feeling curious/.test(r.map.text),r.map);
-ok('brew log: a row each, − value + in a capsule, on one line at 360px',JSON.stringify(r.log.rows)==='["dose","water","temp","grind"]'&&r.log.capsules&&r.log.oneLine&&!r.log.cut,r.log);
+ok('brew log: tiles two to a row, − value + under each name, at 360px',JSON.stringify(r.log.rows)==='["dose","water","temp","grind"]'&&r.log.capsules&&r.log.oneLine&&!r.log.cut,r.log);
 ok('no bare dashes: the likely value shows, and the first tap sets it',r.log.vals.every(v=>!/^[–-]$/.test(v.trim()))&&r.log.firstTap===r.log.before,r.log);
 ok('the grinder is a subtitle under Grind, in full',r.log.grinderUnder&&r.log.grinderFull,r.log);
 const lk=await p.evaluate(()=>[...document.querySelectorAll('.linkbtn')].map(e=>{const c=getComputedStyle(e);return{t:e.textContent.trim().slice(0,30),u:c.textDecorationLine,r:parseFloat(c.borderRadius)}}).filter(x=>x.u!=='none'||x.r<16));

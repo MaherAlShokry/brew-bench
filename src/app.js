@@ -3343,10 +3343,14 @@ const STARW=['Tap a bean to rate','Not for me','Just okay','A good cup','Lovely'
 function renderLBean(){renderLSet();const el=$('l-bean'),b=lBean();
   // Each part is written only when it changed (setHTML, setTxt): the log redraws these on every visit, and writing the
   // same thing again made the browser restyle the page you were opening.
-  if(b){if($('l-coffee').value!==beanTitle(b))$('l-coffee').value=beanTitle(b);if(setHTML(el,'<div class="l-beancard">'+beanPic(b,'xs')+'<span class="lb-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '))+'</small></span>'+ib('edit','id="l-beanchg"','Change the coffee','sm')+'</div>'))hydrateImgs(el);$('l-coffee-f').hidden=true}
+  // The coffee as the Add a coffee form shows it: on its plate, breaking out of a band in the season's colour with its
+  // region drawn behind, its name and where it's from under it, a pencil to change it.
+  if(b){if($('l-coffee').value!==beanTitle(b))$('l-coffee').value=beanTitle(b);const o=b.origin&&b.origin!=='blend'?b.origin:'';
+    if(setHTML(el,'<div class="l-beancard lf-hero" style="--rc:'+regCol(b.origin)+'"><span class="lf-band">'+(o&&typeof bpScene==='function'?bpScene(o,'lf-scene'):'')+'</span><span class="lf-pl">'+beanPic(b,'card')+'</span>'+ib('edit','id="l-beanchg"','Change the coffee','sm')+
+      '<span class="lb-tx"><b>'+esc(beanTitle(b))+'</b><small>'+[b.roaster?esc(b.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></div>'))hydrateImgs(el);$('l-coffee-f').hidden=true}
   else{const n=window.BEANS_OK?BEANS.length:0;
     // No bean picked: one tile, shaped like the bean card it turns into, and the name box below as the other way in.
-    setHTML(el,n?'<button type="button" class="l-pickbean" id="l-beanchg"><span class="lp-ic">'+beanSVG+'</span><span class="lb-tx"><b>Pick from your beans</b><small>'+n+' coffee'+(n===1?'':'s')+' in your gallery</small></span><svg class="lp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>':'');
+    setHTML(el,n?'<button type="button" class="l-pickbean lf-hero lf-empty" id="l-beanchg"><span class="lf-band"></span><span class="lf-pl lf-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></span><span class="lb-tx"><b>Pick a coffee</b><small>'+n+' coffee'+(n===1?'':'s')+' in your gallery</small></span></button>':'');
     setTxt($('l-coffee-lab'),n?'Or type its name':'Coffee');$('l-coffee-f').hidden=false}
   const ch=$('l-beanchg');if(ch)ch.onclick=()=>openBeanPick(b=>{LBEAN=b.id;renderLBean();renderFlForm()});
   const nm=b?beanTitle(b):$('l-coffee').value.trim();setTxt($('l-howq'),nm?'How was your '+nm+'?':'How was it?')}
@@ -3413,7 +3417,7 @@ function renderPred(){const v=$('l-pred').value.trim(),el=$('l-predshow');el.hid
 $('l-coffee').addEventListener('input',()=>{const nm=$('l-coffee').value.trim();$('l-howq').textContent=nm?'How was your '+nm+'?':'How was it?'});
 function editBrew(l){LEDIT=l.id;LBEAN=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId||null;$('l-coffee').value=l.coffee||'';$('l-settings').value=l.settings||'';$('l-pred').value=l.pred||'';$('l-notes').value=l.notes||'';
   $('l-settings').dataset.brewer=l.brewer||'';STAR=+l.stars||0;LFL=flOf(l).map(x=>Array.isArray(x)?x.slice():x);renderStars();renderFlForm();renderLBean();renderPred();
-  $('l-editing').hidden=false;$('l-editing').textContent='Editing \u201c'+(l.coffee||'Untitled')+'\u201d from '+fmtDate(l);$('l-save').textContent='Update entry';$('l-cancel').hidden=false;
+  $('l-editing').hidden=false;$('l-editing').textContent='Editing \u201c'+(l.coffee||'Untitled')+'\u201d from '+fmtDate(l);$('l-savel').textContent='Update entry';$('l-cancel').hidden=false;
   openLogForm(false);setTimeout(()=>$('l-coffee').focus({preventScroll:true}),350)}
 // The form is folded away under its button until you log or edit a brew (folded, the page doesn't draw it at all).
 var LSH_OPEN=false;
@@ -3424,7 +3428,7 @@ function closeLogForm(){const f=$('l-form'),b=$('l-new');if(f.hidden)return;f.hi
 $('l-new').onclick=()=>{if($('l-form').hidden)openLogForm(true);else{if(LEDIT)endEdit();closeLogForm()}};
 $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
 function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];renderStars();renderFlForm();renderLBean();renderPred();
-  $('l-editing').hidden=true;$('l-save').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
+  $('l-editing').hidden=true;$('l-savel').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
 // The Brew tab's last-brew card: your latest result, shared in one tap, and the way into the whole log.
 function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(x=>x&&(!x.by||x.by===ME));
   // Before your first brew the card is a way in: pick a recipe, and the page dials it in for your coffee.

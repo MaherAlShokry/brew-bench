@@ -8146,12 +8146,93 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-vd{width:100%!important;max-width:120px!important;height:auto!important;aspect-ratio:4/5!important;flex:none}
 #vd .ab-vd .adv-dr{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;margin:0!important}
 #vd .ab-vm{align-self:center;margin:0 0 26px}
+
+
+#log #l-form.panel{background:none!important;border:0!important;box-shadow:none!important;padding:4px 0 0!important}
+#log #l-form .re-card{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 26px!important}
+#log #l-form .re-h{display:block!important;margin:0 0 12px!important;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:-.01em!important}
+#log #l-form .re-h>i{display:none!important}
+#log #l-form .lf-h1{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+#log .lf-hero{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding-top:150px;margin-bottom:18px;text-align:center;cursor:default}
+#log .lf-band{position:absolute;left:0;right:0;top:0;height:120px;border-radius:30px;overflow:hidden;isolation:isolate;background:var(--feat)}
+#log .lf-band .lf-scene{position:absolute;right:0;bottom:0;width:46%;height:80%;color:#FFF8EE;opacity:.2}
+#log .lf-band .lf-scene svg{width:100%;height:100%}
+#log .lf-band.ssn-deck .lf-scene{display:none}
+#log .lf-band>.sfx .sfx-scene{opacity:.26!important}
+#log .lf-pl{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:124px;height:124px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 5px var(--paper),0 0 0 7.5px color-mix(in srgb,var(--rc) 55%,transparent),0 18px 30px -16px rgba(0,0,0,.55)}
+#log .lf-pl>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;overflow:hidden;box-shadow:none!important}
+#log .lf-pl>.bpic .bfl{display:none}
+#log .lf-pl .bpic.bagged .bph>svg.blatte{height:100%!important;width:100%!important}
+#log .lf-hero #l-beanchg{position:absolute;left:calc(50% + 34px);top:122px;z-index:2;width:40px!important;height:40px!important;min-height:0!important;border-radius:50%!important;background:var(--accent)!important;color:#1E140D!important;border:0!important;box-shadow:0 0 0 3px var(--paper)!important}
+#log .lf-hero #l-beanchg svg{width:18px;height:18px}
+#log .lf-hero .lb-tx{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:22px;max-width:100%}
+#log .lf-hero .lb-tx b{font:800 1.45rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+#log .lf-hero .lb-tx small{font:600 .9rem/1.3 var(--body);color:var(--muted)}
+#log .lf-hero .lb-tx img.flg{width:18px;height:13px;border-radius:2px;vertical-align:-1px}
+#log .lf-empty{cursor:pointer}
+#log .lf-plus{display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--surface));--rc:var(--accent)}
+#log .lf-plus svg{width:40px;height:40px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+#log .lf-empty:focus-visible .lf-pl{outline:3px solid var(--accent);outline-offset:4px}
+#log #l-coffee-f{margin:0 0 6px}
+
+#log #l-form .ls-f>.lbl{display:block;margin:0 0 12px;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+#log #lset .ls-pick{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+#log #lset .ls-sel{position:relative;display:grid!important;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:2px;align-items:center;min-height:0!important;padding:12px 12px!important;border-radius:22px!important;background:var(--surface)!important;border:0!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#log #lset .ls-sel .ls-ic{grid-row:1/3;width:40px!important;height:40px!important;border-radius:50%!important;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important;color:var(--ink)!important;border:0!important}
+#log #lset .ls-sel .ls-ic svg{width:21px;height:21px}
+#log #lset .ls-sel .ls-l{font:700 .72rem/1.1 var(--body)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
+#log #lset .ls-sel b{min-width:0;font:800 .95rem/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:anywhere}
+#log #lset .ls-sel .ls-chev{position:absolute;right:10px;top:10px;width:16px;height:16px}
+#log #lset .ls-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important}
+#log #lset .ls-t{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;border-radius:22px!important;background:var(--surface)!important;border:0!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important;min-height:0!important}
+#log #lset .ls-t+.ls-t{border-top:0!important}
+#log #lset .ls-th{display:flex;align-items:center;gap:8px;min-width:0}
+#log #lset .ls-th .ls-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid!important;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}
+#log #lset .ls-th .ls-ic svg{width:17px;height:17px}
+#log #lset .ls-tt{display:flex;flex-direction:column;min-width:0}
+#log #lset .ls-n{font:800 .9rem/1.15 var(--display)!important;color:var(--ink)!important}
+#log #lset .ls-gsel{font:600 .72rem/1.2 var(--body)!important}
+#log #lset .ls-row{display:grid!important;grid-template-columns:34px 1fr 34px;align-items:center;gap:4px;width:100%!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#log #lset .ls-row button{width:34px!important;height:34px!important;min-height:0!important;border-radius:50%!important;padding:0!important;background:var(--surface2)!important;color:var(--ink)!important;border:0!important;font:700 1.1rem/1 var(--body)!important;box-shadow:none!important}
+#log #lset .ls-v{text-align:center;font:800 1.35rem/1 var(--display)!important;color:var(--ink)!important;white-space:nowrap}
+#log #lset .ls-v small{font:700 .72rem/1 var(--body)!important;color:var(--muted)!important;margin-left:2px}
+#log #lset .ls-t.empty .ls-v{color:color-mix(in srgb,var(--ink) 38%,transparent)!important}
+#log #lset .ls-ratio{margin-top:8px!important;padding:14px 16px!important;border-radius:22px!important;background:var(--feat)!important;color:#FFF8EE;border:0!important;box-shadow:none!important}
+#log #lset .ls-ratio .ls-l{font:700 .78rem/1 var(--body)!important;color:rgba(255,248,238,.7)!important;text-transform:none!important;letter-spacing:0!important}
+#log #lset .ls-ratio .ls-rv b{font:800 1.3rem/1 var(--display)!important;color:#E2B866!important}
+#log #lset .ls-ratio .ls-rv em{color:rgba(255,248,238,.85)!important;font-style:normal}
+#log #lset .ls-ratio .ls-ends{color:rgba(255,248,238,.6)!important}
+#log #lset .ls-ratio .ls-bar i{background:#FFF8EE!important;box-shadow:0 0 0 3px #E2B866!important}
+#log #lset .ls-x{margin-top:8px!important;border-radius:999px!important;background:var(--surface)!important;border:0!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+
+#log #l-form .l-rate{padding:6px 0 0!important}
+#log #l-form #l-stars{display:flex!important;justify-content:center;gap:10px!important}
+#log #l-form #l-stars>button{width:52px!important;height:52px!important;border-radius:50%!important;background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important;color:color-mix(in srgb,var(--ink) 30%,transparent)}
+#log #l-form #l-stars>button svg{width:28px!important;height:28px!important}
+#log #l-form #l-stars>button.lit{background:#E2B866!important;box-shadow:none!important;color:#6B3E26}
+#log #l-form #l-stars>button[aria-checked="true"]{background:#E2B866!important;box-shadow:0 0 0 3px var(--paper),0 0 0 5px #E2B866!important}
+#log #l-form .l-starword{margin:12px 0 0!important;font:800 1.5rem/1 var(--display)!important;color:var(--ink)!important}
+#log #l-form .l-starword.none{font:600 .9rem/1.2 var(--body)!important;color:var(--muted)!important}
+
+#log #l-form .l-sub{font:700 .8rem/1.2 var(--body)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important;margin:0 0 8px!important}
+#log #l-form .fl-add{display:inline-flex!important;align-items:center;gap:10px;min-height:0!important;padding:5px 18px 5px 5px!important;border-radius:999px!important;background:var(--ink)!important;color:var(--paper)!important;border:0!important;font:700 .92rem/1 var(--body)!important;box-shadow:none!important}
+#log #l-form .fl-add svg{flex:none;width:40px;height:40px;padding:10px;box-sizing:border-box;border-radius:50%;background:var(--accent);stroke:#1E140D;fill:none;stroke-width:1.9}
+#log #l-form .field>label[for="l-notes"]{display:block;margin:18px 0 8px;font:800 1rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+#log #l-form #l-notes{border:0!important;border-left:2px solid color-mix(in srgb,var(--accent) 55%,transparent)!important;border-radius:0!important;background:repeating-linear-gradient(transparent 0 29px,color-mix(in srgb,var(--ink) 10%,transparent) 29px 30px)!important;padding:4px 0 4px 14px!important;font:500 1rem/30px var(--body)!important;box-shadow:none!important;min-height:96px}
+
+#log #l-form .lf-dock{display:flex!important;flex-direction:column;align-items:center;gap:8px;margin:8px 0 18px!important;padding:0!important;background:none!important;border:0!important}
+#log #l-form .lf-dock .pbtn.main{display:inline-flex!important;align-items:center;gap:12px;height:58px!important;padding:5px 24px 5px 5px!important;border-radius:999px!important;background:var(--ink)!important;color:var(--paper)!important;font:800 1rem/1 var(--display)!important;border:0!important}
+#log #l-form .lf-dock .pbtn.main svg{flex:none;width:48px!important;height:48px!important;padding:12px;box-sizing:border-box;border-radius:50%;background:var(--accent);stroke:#1E140D!important;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+#log #lset .ls-t{justify-content:space-between!important}
+#log #lset .ls-th{min-height:36px}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="5a2b5edc6a24"</script>
+<script>const BUILD_ID="175401ff9350"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8681,20 +8762,20 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
   <div class="panel l-fold" id="l-form" hidden>
     <p class="hint l-editing" id="l-editing" hidden></p>
     <div class="logform re2">
-      <div class="re-card"><h3 class="re-h"><i>1</i>The brew</h3>
+      <div class="re-card"><h3 class="re-h lf-h1">The brew</h3>
       <div class="l-bean" id="l-bean"></div>
       <div class="field" id="l-coffee-f"><label for="l-coffee" id="l-coffee-lab">Coffee</label><input id="l-coffee" autocomplete="off"></div>
       <div class="field ls-f"><div class="lbl">How you brewed it</div><div class="lset" id="lset"></div><textarea id="l-settings" rows="1" hidden></textarea></div></div>
-      <div class="re-card"><h3 class="re-h"><i>2</i><span id="l-howq">How was it?</span></h3>
+      <div class="re-card"><h3 class="re-h"><span id="l-howq">How was it?</span></h3>
       <div class="l-rate"><div class="stars" id="l-stars" role="radiogroup" aria-label="Rating"></div><p class="l-starword" id="l-starword" aria-live="polite"></p></div>
       <p class="l-pred" id="l-predshow" hidden></p><input type="hidden" id="l-pred"></div>
-      <div class="re-card"><h3 class="re-h"><i>3</i>What you tasted</h3>
+      <div class="re-card"><h3 class="re-h">What you tasted</h3>
       <div class="l-bag" id="l-bag" hidden></div>
       <div class="l-mine"><div class="l-sub">In your cup</div><div class="chips" id="l-flchips"></div>
       <button type="button" class="btn ghost fl-add" id="l-fl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.8 4.5M12 12l-7.8 4.5"/></svg><span>Find it on the flavour wheel</span></button></div>
-      <div class="field" style="margin-top:12px"><label for="l-notes">In your words</label><textarea id="l-notes" rows="3"></textarea></div></div>
+      <div class="field" style="margin-top:12px"><label for="l-notes">In your words</label><textarea id="l-notes" rows="3" placeholder="What stood out, what you’d change next time…"></textarea></div></div>
     </div>
-    <div class="actions"><button class="btn" id="l-save">Save to my log</button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
+    <div class="actions lf-dock"><button class="pbtn main" id="l-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="l-savel">Save to my log</span></button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
   </div>
   <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg><span>History</span></button><button type="button" data-lt="fr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg><span>Friends</span></button></div>
   <div id="l-friends"></div>
@@ -14605,10 +14686,14 @@ const STARW=['Tap a bean to rate','Not for me','Just okay','A good cup','Lovely'
 function renderLBean(){renderLSet();const el=$('l-bean'),b=lBean();
   // Each part is written only when it changed (setHTML, setTxt): the log redraws these on every visit, and writing the
   // same thing again made the browser restyle the page you were opening.
-  if(b){if($('l-coffee').value!==beanTitle(b))$('l-coffee').value=beanTitle(b);if(setHTML(el,'<div class="l-beancard">'+beanPic(b,'xs')+'<span class="lb-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '))+'</small></span>'+ib('edit','id="l-beanchg"','Change the coffee','sm')+'</div>'))hydrateImgs(el);$('l-coffee-f').hidden=true}
+  // The coffee as the Add a coffee form shows it: on its plate, breaking out of a band in the season's colour with its
+  // region drawn behind, its name and where it's from under it, a pencil to change it.
+  if(b){if($('l-coffee').value!==beanTitle(b))$('l-coffee').value=beanTitle(b);const o=b.origin&&b.origin!=='blend'?b.origin:'';
+    if(setHTML(el,'<div class="l-beancard lf-hero" style="--rc:'+regCol(b.origin)+'"><span class="lf-band">'+(o&&typeof bpScene==='function'?bpScene(o,'lf-scene'):'')+'</span><span class="lf-pl">'+beanPic(b,'card')+'</span>'+ib('edit','id="l-beanchg"','Change the coffee','sm')+
+      '<span class="lb-tx"><b>'+esc(beanTitle(b))+'</b><small>'+[b.roaster?esc(b.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></div>'))hydrateImgs(el);$('l-coffee-f').hidden=true}
   else{const n=window.BEANS_OK?BEANS.length:0;
     // No bean picked: one tile, shaped like the bean card it turns into, and the name box below as the other way in.
-    setHTML(el,n?'<button type="button" class="l-pickbean" id="l-beanchg"><span class="lp-ic">'+beanSVG+'</span><span class="lb-tx"><b>Pick from your beans</b><small>'+n+' coffee'+(n===1?'':'s')+' in your gallery</small></span><svg class="lp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>':'');
+    setHTML(el,n?'<button type="button" class="l-pickbean lf-hero lf-empty" id="l-beanchg"><span class="lf-band"></span><span class="lf-pl lf-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></span><span class="lb-tx"><b>Pick a coffee</b><small>'+n+' coffee'+(n===1?'':'s')+' in your gallery</small></span></button>':'');
     setTxt($('l-coffee-lab'),n?'Or type its name':'Coffee');$('l-coffee-f').hidden=false}
   const ch=$('l-beanchg');if(ch)ch.onclick=()=>openBeanPick(b=>{LBEAN=b.id;renderLBean();renderFlForm()});
   const nm=b?beanTitle(b):$('l-coffee').value.trim();setTxt($('l-howq'),nm?'How was your '+nm+'?':'How was it?')}
@@ -14675,7 +14760,7 @@ function renderPred(){const v=$('l-pred').value.trim(),el=$('l-predshow');el.hid
 $('l-coffee').addEventListener('input',()=>{const nm=$('l-coffee').value.trim();$('l-howq').textContent=nm?'How was your '+nm+'?':'How was it?'});
 function editBrew(l){LEDIT=l.id;LBEAN=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId||null;$('l-coffee').value=l.coffee||'';$('l-settings').value=l.settings||'';$('l-pred').value=l.pred||'';$('l-notes').value=l.notes||'';
   $('l-settings').dataset.brewer=l.brewer||'';STAR=+l.stars||0;LFL=flOf(l).map(x=>Array.isArray(x)?x.slice():x);renderStars();renderFlForm();renderLBean();renderPred();
-  $('l-editing').hidden=false;$('l-editing').textContent='Editing \u201c'+(l.coffee||'Untitled')+'\u201d from '+fmtDate(l);$('l-save').textContent='Update entry';$('l-cancel').hidden=false;
+  $('l-editing').hidden=false;$('l-editing').textContent='Editing \u201c'+(l.coffee||'Untitled')+'\u201d from '+fmtDate(l);$('l-savel').textContent='Update entry';$('l-cancel').hidden=false;
   openLogForm(false);setTimeout(()=>$('l-coffee').focus({preventScroll:true}),350)}
 // The form is folded away under its button until you log or edit a brew (folded, the page doesn't draw it at all).
 var LSH_OPEN=false;
@@ -14686,7 +14771,7 @@ function closeLogForm(){const f=$('l-form'),b=$('l-new');if(f.hidden)return;f.hi
 $('l-new').onclick=()=>{if($('l-form').hidden)openLogForm(true);else{if(LEDIT)endEdit();closeLogForm()}};
 $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
 function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];renderStars();renderFlForm();renderLBean();renderPred();
-  $('l-editing').hidden=true;$('l-save').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
+  $('l-editing').hidden=true;$('l-savel').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
 // The Brew tab's last-brew card: your latest result, shared in one tap, and the way into the whole log.
 function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(x=>x&&(!x.by||x.by===ME));
   // Before your first brew the card is a way in: pick a recipe, and the page dials it in for your coffee.
@@ -19546,7 +19631,7 @@ function seasonPages(only){const k=ssnKey();
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
-var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#bv-coffees .yfav,#vd .ab-best1,#vd .ab-band:not(.ph),#beans .t5-stage,#vd .ab-t5 .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#log .lf-band,#bv-coffees .yfav,#vd .ab-best1,#vd .ab-band:not(.ph),#beans .t5-stage,#vd .ab-t5 .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});
