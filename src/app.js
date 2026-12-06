@@ -3821,27 +3821,32 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
   // Each of you: cups this month, average rating, and how the brews tasted.
   const mo=new Date();mo.setDate(1);mo.setHours(0,0,0,0);
   const ppl=new Map([['',mine]]);for(const l of theirs){const w=fWho(l);if(!ppl.has(w))ppl.set(w,[]);ppl.get(w).push(l)}
-  const card=([n,ls])=>{const cm=ls.filter(l=>(l.ts||0)>=+mo).length,r=ls.filter(l=>+l.stars>0),av=r.length?(r.reduce((a,l)=>a+ +l.stars,0)/r.length).toFixed(1):'–';
+  // Each of you as a column on one frosted strip: your initial ringed by your average rating (in your colour), your name,
+  // cups this month, and how your brews mostly tasted.
+  const card=([n,ls])=>{const cm=ls.filter(l=>(l.ts||0)>=+mo).length,r=ls.filter(l=>+l.stars>0),avn=r.length?r.reduce((a,l)=>a+ +l.stars,0)/r.length:0,av=avn?avn.toFixed(1):'–';
     const tc={sour:0,good:0,bitter:0};ls.slice(0,30).forEach(l=>{if(l.taste in tc)tc[l.taste]++});const tn=tc.sour+tc.good+tc.bitter,lead=tn?Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]:'';
-    return '<div class="lgf-p"><div class="lgf-ph">'+fgAv(n)+'<b>'+esc(n||'You')+'</b></div><div class="lgf-pn"><span><b>'+cm+'</b><small>cups this month</small></span><span><b>'+av+'</b><small>average</small></span></div>'+
-      '<div class="lgf-bar" role="img" aria-label="'+(tn?'Tasted '+Object.keys(tc).filter(k=>tc[k]).map(k=>tc[k]+' '+TASTEW[k].toLowerCase()).join(', '):'No tastes noted yet')+'">'+(tn?Object.keys(tc).filter(k=>tc[k]).map(k=>'<i style="flex:'+tc[k]+';--tc:'+FTASTE_C[k]+'"></i>').join(''):'<i class="none"></i>')+'</div>'+
-      '<small class="lgf-pl">'+(tn?'Mostly '+TASTEW[lead].toLowerCase():'No tastes yet')+'</small></div>'};
+    return '<div class="lgf-p" style="--wc:'+(n?whoCol(n):'var(--accent)')+'"><span class="lgf-ring" role="img" aria-label="Average '+av+' of 5"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" class="tr"/><circle cx="32" cy="32" r="28" class="ar" pathLength="100" stroke-dasharray="'+(avn/5*100).toFixed(1)+' 100"/></svg>'+fgAv(n)+'<em>'+av+'</em></span>'+
+      '<b>'+esc(n||'You')+'</b><small>'+cm+(cm===1?' cup':' cups')+' this month</small>'+
+      '<span class="lgf-pl">'+(tn?'<i style="--tc:'+FTASTE_C[lead]+'"></i>Mostly '+TASTEW[lead].toLowerCase():'No tastes yet')+'</span></div>'};
   // Everyone's brews, newest first: who brewed it, the coffee, what they brewed, then each of your ratings side by side,
   // and on a friend's brew, yours to give in one tap.
   const canRate=!!(GROUP&&ME&&SYNC_DB);
   const brew=(l,i)=>{const w=fWho(l),f=brewFacts(l),sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5),lb=logBean(l),o=lOrigin(l),a=lAdv(l),rs=fRaters(l);
     const myR=w?rs.find(x=>x.n===ME):null,others=rs.filter(x=>!(w&&x.n===ME));
-    const rp=(n,s,lab)=>'<span class="lgf-rp">'+fgAv(n)+'<span class="lgf-rpt"><small>'+esc(lab)+'</small>'+fgRate(s)+'</span></span>';
-    return '<article class="lgf-b'+(a?' lg-adv':'')+'" style="--rc:'+regCol(o)+'">'+
-      '<div class="lgf-bh">'+fgAv(w)+'<span class="lgf-bw"><b>'+esc(w||'You')+'</b><small>'+esc(fmtDate(l))+'</small></span>'+(a?'<span class="lg-chadv lgf-adc">'+advBoxSVG+'Door '+a.d+'</span>':'')+'</div>'+
-      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-pl2">'+logThumb(l)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b><small>'+[lb&&lb.roaster?esc(lb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></button>'+
+    // A line, no card: the coffee on its plate with whose brew it is as a badge, the coffee, who and when, the brewer, dose
+    // and taste as quiet chips, the rating large on the right (others' ratings as small faces under it), and on a friend's
+    // brew a slim row of beans to give yours.
+    const fr=others.filter(x=>x.s);
+    return '<article class="lgf-b lgf-ln'+(a?' lg-adv':'')+'" style="--rc:'+regCol(o)+';--wc:'+(w?whoCol(w):'var(--accent)')+'">'+
+      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-pl2">'+logThumb(l)+fgAv(w,'lgf-who')+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b>'+
+        '<small><em class="lgf-wn lgf-bw">'+esc(w||'You')+'</em> · '+esc(fmtDate(l))+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small>'+(a?'<span class="lg-chadv lgf-adc">'+advBoxSVG+'Door '+a.d+'</span>':'')+'</span>'+
+        '<span class="lgf-sc">'+(st?'<b>'+beanSVG+st+'</b>':'<b class="none">–</b>')+(fr.length?'<span class="lgf-fs">'+fr.slice(0,3).map(x=>fgAv(x.n===ME?'':x.n)).join('')+'</span>':'')+'</span></button>'+
       '<span class="lg-chs">'+(B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span>'+
-      '<div class="lgf-rs">'+rp(w,st,w?'Their rating':'Your rating')+others.map(x=>rp(x.n,x.s,x.n===ME?'You':x.n)).join('')+'</div>'+
-      (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate their brew')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
+      (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate it')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
       '</article>'};
   const feed=LOG.slice(0,FR_N).map((l,i)=>brew(l,i)).join('');
   el.innerHTML=(adv?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+adv:'')+
-    (theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
+    (theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps lgf-glass" style="--pn:'+Math.min(ppl.size,6)+'"><span class="lgf-blob a" aria-hidden="true"></span><span class="lgf-blob b" aria-hidden="true"></span>'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
       '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(LOG.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
       '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span><b>Brew with friends</b><p>See each other’s brews and rate them.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
 document.addEventListener('click',e=>{const t=e.target;let b;

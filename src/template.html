@@ -9231,6 +9231,69 @@ html.droid #vd .bch .bch-glass{background:rgba(255,255,255,.72)}
 #vd .bch .bch-qn .bc-mark.b{background:var(--hb);color:#1E140D}
 :root[data-theme="dark"] #vd .bch :is(.bch-flc.a,.bch-q.a,.bch-qn) .bc-mark.a{color:#1C130D}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .bch :is(.bch-flc.a,.bch-q.a,.bch-qn) .bc-mark.a{color:#1C130D}}
+/* Friends: everyone side by side on one frosted strip (each ringed by their average, cups this month, how their brews
+   mostly tasted), then everyone's brews as plain lines, no cards. */
+#l-friends .lgf-glass{position:relative;display:grid!important;grid-template-columns:repeat(min(var(--pn),3),minmax(0,1fr));gap:18px 8px;margin:0 0 6px;padding:20px 10px 18px;border-radius:30px;overflow:hidden;isolation:isolate;
+  background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 18px 36px -28px rgba(40,20,10,.45);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3)}
+#l-friends .lgf-blob{position:absolute;z-index:-1;width:60%;aspect-ratio:1;border-radius:50%;filter:blur(40px);opacity:.4;pointer-events:none}
+#l-friends .lgf-blob.a{left:-15%;top:-30%;background:var(--accent)}
+#l-friends .lgf-blob.b{right:-15%;bottom:-40%;background:#3E8A6E}
+#l-friends .lgf-glass .lgf-p{display:flex!important;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:center}
+#l-friends .lgf-ring{position:relative;display:grid;place-items:center;width:78px;height:78px;margin-bottom:6px}
+#l-friends .lgf-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#l-friends .lgf-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+#l-friends .lgf-ring .tr{stroke:color-mix(in srgb,var(--ink) 10%,transparent)}
+#l-friends .lgf-ring .ar{stroke:var(--wc)}
+#l-friends .lgf-ring .lgf-av{width:56px;height:56px;font-size:1.3rem}
+#l-friends .lgf-ring em{position:absolute;right:-6px;bottom:-4px;min-width:30px;height:24px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font:800 .76rem/1 var(--display);font-style:normal;background:var(--wc);color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+#l-friends .lgf-glass .lgf-p>b{font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#l-friends .lgf-glass .lgf-p>small{font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#l-friends .lgf-glass .lgf-pl{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font:700 .76rem/1.2 var(--display);color:var(--ink)}
+#l-friends .lgf-glass .lgf-pl i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tc)}
+#l-friends .lgf-feed{display:flex;flex-direction:column;gap:0}
+#l-friends .lgf-ln{display:block!important;margin:0!important;padding:14px 0 14px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#l-friends .lgf-ln::before{display:none!important}
+#l-friends .lgf-ln+.lgf-ln{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+#l-friends .lgf-ln .lgf-bc{display:flex!important;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+#l-friends .lgf-ln .lgf-pl2{position:relative;flex:none;width:56px;height:56px;border-radius:50%;box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 35%,transparent)}
+#l-friends .lgf-ln .lgf-pl2>:first-child{width:100%!important;height:100%!important;max-width:none!important;border-radius:50%!important;margin:0!important;overflow:hidden}
+#l-friends .lgf-ln .lgf-who{position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;font-size:.7rem;box-shadow:0 0 0 2.5px var(--paper)}
+#l-friends .lgf-ln .lgf-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#l-friends .lgf-ln .lgf-ct b{font:800 1.02rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#l-friends .lgf-ln .lgf-ct small{font:600 .8rem/1.3 var(--body);color:var(--muted);overflow-wrap:anywhere}
+#l-friends .lgf-ln .lgf-wn{font-style:normal;font-weight:800;color:var(--wc)}
+#l-friends .lgf-ln .lgf-sc{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#l-friends .lgf-ln .lgf-sc>b{display:inline-flex;align-items:center;gap:4px;font:800 1.5rem/1 var(--display);color:var(--ink)}
+#l-friends .lgf-ln .lgf-sc>b svg{width:16px;height:16px;fill:var(--accent)}
+#l-friends .lgf-ln .lgf-sc>b.none{color:var(--muted);font-size:1.1rem}
+#l-friends .lgf-ln .lgf-fs{display:flex}
+#l-friends .lgf-ln .lgf-fs .lgf-av{width:20px;height:20px;font-size:.6rem;margin-left:-5px;box-shadow:0 0 0 2px var(--paper)}
+#l-friends .lgf-ln .lg-chs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0 68px}
+#l-friends .lgf-ln .lg-ch{min-height:30px;padding:0 10px;font-size:.8rem;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#l-friends .lgf-ln .lgf-me{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0 68px;padding:0!important;border:0!important;background:none!important}
+#l-friends .lgf-ln .lgf-me small{font:700 .82rem/1.2 var(--display);color:var(--muted)}
+#l-friends .lgf-ln .lgf-bt{display:flex;gap:2px}
+#l-friends .lgf-ln .lgf-bt button{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#l-friends .lgf-ln .lgf-bt button.on{background:var(--accent)}
+:root[data-theme="dark"] #l-friends .lgf-glass{background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 18px 36px -28px rgba(0,0,0,.7)}
+:root[data-theme="dark"] #l-friends .lgf-ring em{box-shadow:0 0 0 3px rgba(20,14,10,.8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends .lgf-glass{background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 18px 36px -28px rgba(0,0,0,.7)}
+ :root:not([data-theme="light"]) #l-friends .lgf-ring em{box-shadow:0 0 0 3px rgba(20,14,10,.8)}}
+html.droid #l-friends .lgf-glass{background:rgba(255,255,255,.7)}
+#l-friends .lgf-ring .lgf-av svg{width:26px;height:26px}
+#l-friends .lgf-ln .lgf-adc{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin-top:3px;padding:0;min-height:0;border-radius:0;background:none!important;color:#C2413A;font:800 .78rem/1.2 var(--display);box-shadow:none}
+#l-friends .lgf-ln .lgf-adc svg{width:14px;height:14px}
+#l-friends .lgf-ln .lg-ch{min-height:28px;padding:0 10px;font-size:.78rem}
+#l-friends .lgf-ln .lg-ch svg{width:16px;height:16px}
+#l-friends .lgf-ln .lgf-ct small .flg{vertical-align:-2px}
+#l-friends .lgf-ring .lgf-av{position:relative!important;display:grid!important;place-items:center;inset:auto!important;margin:0!important}
+#l-friends .lgf-ring .lgf-av svg{position:static!important;width:26px!important;height:26px!important;inset:auto!important;transform:none!important}
+#l-friends .lgf-ln .lgf-adc{opacity:1!important;color:#C2413A!important;filter:none!important}
+#l-friends .lgf-ln .lgf-adc svg{opacity:1;stroke:currentColor}
+#l-friends .lgf-glass .lgf-pl{display:block;text-align:center}
+#l-friends .lgf-glass .lgf-pl i{display:inline-block;margin-right:5px;vertical-align:1px}
+:root[data-theme="dark"] #l-friends .lgf-ln .lgf-adc{color:#F08A80!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends .lgf-ln .lgf-adc{color:#F08A80!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
