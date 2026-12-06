@@ -795,25 +795,32 @@ function bcBubbles(x,items,y){const W=BC.W,IW=W-2*BC.PAD,D=BC.D;const its=items.
       row.forEach((b,i)=>{const cx=X+b.r,cy=y+rh/2+(i%2?14:-14);x.save();x.beginPath();x.arc(cx,cy,b.r,0,TAU);x.fillStyle=b.c;x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=8;x.fill();x.restore();
         x.beginPath();x.arc(cx-b.r*.35,cy-b.r*.4,b.r*.22,0,TAU);x.fillStyle='rgba(255,255,255,.18)';x.fill();
         x.textAlign='center';x.font='800 26px '+D;x.fillStyle='#FFF8EE';x.fillText(b.t,cx,cy+9);x.textAlign='left';X+=2*b.r+8});y+=rh+20});return y}
-// A coffee as a card: on its plate, its name and rating, where it's from with its flag, what it is, and two gauges: how
-// fresh it is (resting, at its best, still good, fading, with the day marked) and how much is left in the bag.
-function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,D=BC.D,CH=250,gp=16;
-  list.forEach((b,i)=>{const y=Y+i*(CH+gp),pr=76,pcx=P+30+pr,pcy=y+CH/2,tx=P+30+2*pr+40,tr=W-P-30,tw=tr-tx;
-    bcRound(x,P,y,IW,CH,34);x.fillStyle=bcI(.06);x.fill();bcPlate(x,pcx,pcy,pr,imgs[i],b.origin);
-    if(o.pid&&b.id===o.pid){x.beginPath();x.arc(pcx+pr*.74,pcy-pr*.74,22,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.font='800 24px '+D;x.fillStyle='#24160E';x.textAlign='center';x.fillText('★',pcx+pr*.74,pcy-pr*.74+9);x.textAlign='left'}
-    const pw=b.rating?(x.font='800 22px '+F,x.measureText(String(b.rating).replace('.5','½')).width+44):0;
-    x.font='800 32px '+D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,beanTitle(b),tw-pw-16,1)[0],tx,y+60);if(b.rating)bcHPill(x,b.rating,tr,y+50,true);
-    let lx=tx;const fl=flags&&flags[i];if(fl){x.drawImage(fl,lx,y+78,30,22);lx+=40}x.font='500 23px '+F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join('  ·  '),tr-lx,1)[0],lx,y+97);
-    const P2=b.process&&PROCESSES[b.process],what=[b.variety&&typeof vName==='function'?bcShort(vName(b.variety)):'',P2?bcShort(P2.name):'',b.roast?bcCap(b.roast)+' roast':'',b.roastDate?'':'No roast date'].filter(Boolean).join('  ·  ');
-    if(what){x.font='600 21px '+F;x.fillStyle=BC.HONEY;x.fillText(bcWrap(x,what,tw,1)[0],tx,y+132)}
-    // The gauges.
-    const gy=y+CH-74,half=(tw-30)/2,f=fresh(b),g=gramsLeft(b),hasBag=g!=null&&b.bag>0;
-    const gauge=(X,w,lab,val)=>{x.font='600 20px '+F;x.fillStyle=BC.MUTED;x.fillText(lab,X,gy);x.font='800 21px '+F;x.fillStyle=BC.INK;x.textAlign='right';x.fillText(val,X+w,gy);x.textAlign='left'};
-    if(f&&typeof freshWin==='function'){const w=freshWin(b).w,end=Math.max(w[2]*1.3,f.d+3),segs=[[0,w[0],BC_FRESH.rest],[w[0],w[1],BC_FRESH.peak],[w[1],w[2],BC_FRESH.good],[w[2],end,BC_FRESH.fade]],X=tx,bw=hasBag?half:tw;
-      gauge(X,bw,'Freshness','Day '+f.d+' · '+f.label);segs.forEach(([a,c,col],k)=>{const s0=X+bw*a/end,s1=X+bw*c/end;bcRound(x,s0+(k?2:0),gy+18,Math.max(2,s1-s0-(k?2:0)),10,5);x.fillStyle=hexA(col,.75);x.fill()});
-      const mx=X+bw*clamp(f.d/end,0,1);x.beginPath();x.arc(mx,gy+23,11,0,TAU);x.fillStyle='#FFF8EE';x.fill();x.lineWidth=4;x.strokeStyle=BC_FRESH[f.k];x.stroke()}
-    if(hasBag){const X=f?tx+half+30:tx,bw=f?half:tw,fr=clamp(g/b.bag,0,1);gauge(X,bw,'In the bag',gfmt(g)+' of '+gfmt(b.bag)+' g');bcRound(x,X,gy+18,bw,10,5);x.fillStyle=bcI(.12);x.fill();bcRound(x,X,gy+18,Math.max(10,bw*fr),10,5);x.fillStyle=BC.HONEY;x.fill()}
-    bcBrk(y+CH+gp/2)});return list.length*(CH+gp)-gp}
+// The coffees as the Coffees page shows them: two across, each a square card in its origin's colour with the coffee on its
+// plate breaking out of the top; how fresh it is, its name and rating, where it's from with its flag, what it is, and
+// what's left in the bag as a figure and a bar.
+function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,D=BC.D,CR='#FFF8EE',gp=22,cw=(IW-gp)/2,CH=cw*1.02,OV=80,RH=OV+CH+gp+10;
+  list.forEach((b,i)=>{const X=P+(i%2)*(cw+gp),y=Y+Math.floor(i/2)*RH,top=y+OV,cx=X+cw/2,pr=96,f=fresh(b),g=gramsLeft(b),hasBag=g!=null&&b.bag>0;
+    const base=typeof regCol==='function'?regCol(b.origin):'#8A5A3B',col=/^#/.test(base)?mixHex(base,'#1E120B',.2):base;
+    x.save();x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=30;x.shadowOffsetY=14;bcRound(x,X,top,cw,CH,44);x.fillStyle=col;x.fill();x.restore();
+    x.save();bcRound(x,X,top,cw,CH,44);x.clip();const gl=x.createRadialGradient(X+cw*.8,top,10,X+cw*.8,top,cw);gl.addColorStop(0,'rgba(255,248,238,.12)');gl.addColorStop(1,'rgba(255,248,238,0)');x.fillStyle=gl;x.fillRect(X,top,cw,CH);x.restore();
+    bcPlate(x,cx,top+12,pr,imgs[i],b.origin);
+    if(o.pid&&b.id===o.pid){x.beginPath();x.arc(cx+pr*.76,top+12-pr*.76,24,0,TAU);x.fillStyle='#E2B866';x.fill();x.font='800 26px '+D;x.fillStyle='#24160E';x.textAlign='center';x.fillText('★',cx+pr*.76,top+12-pr*.76+10);x.textAlign='left'}
+    const tx=X+32,tw=cw-64;let ty=top+pr+60;
+    // Freshness, and the rating on the right.
+    const tag=f?'Day '+f.d+' · '+f.label:'No roast date',fc=f?BC_FRESH[f.k]:'rgba(255,248,238,.5)';x.font='700 22px '+F;const tgw=x.measureText(tag).width+52;
+    bcRound(x,tx,ty-28,tgw,42,21);x.fillStyle='rgba(255,248,238,.14)';x.fill();x.beginPath();x.arc(tx+22,ty-7,7,0,TAU);x.fillStyle=fc;x.fill();x.fillStyle=CR;x.fillText(tag,tx+38,ty);
+    if(b.rating){const t=String(b.rating).replace('.5','½');x.font='800 22px '+F;const pw=x.measureText(t).width+46;bcRound(x,tx+tw-pw,ty-28,pw,42,21);x.fillStyle='#E2B866';x.fill();bcBean(x,tx+tw-pw+19,ty-7,16,'#24160E');x.fillStyle='#24160E';x.fillText(t,tx+tw-pw+32,ty)}
+    ty+=62;x.font='800 36px '+D;x.fillStyle=CR;x.fillText(bcWrap(x,beanTitle(b),tw,1)[0],tx,ty);
+    ty+=40;let lx=tx;const fl=flags&&flags[i];x.font='500 24px '+F;x.fillStyle='rgba(255,248,238,.8)';
+    if(b.roaster){const rt=bcWrap(x,b.roaster,tw*.55,1)[0];x.fillText(rt,lx,ty);lx+=x.measureText(rt+'  ·  ').width;x.fillText('·',lx-x.measureText('·  ').width,ty)}
+    if(fl){x.drawImage(fl,lx,ty-19,30,22);lx+=40}if(b.origin)x.fillText(bcWrap(x,originName(b.origin),tx+tw-lx,1)[0],lx,ty);
+    const P2=b.process&&PROCESSES[b.process],what=[P2?bcShort(P2.name):'',b.roast?bcCap(b.roast)+' roast':''].filter(Boolean).join('  ·  ');
+    if(what){ty+=36;x.font='600 22px '+F;x.fillStyle='#F1CFA2';x.fillText(bcWrap(x,what,tw,1)[0],tx,ty)}
+    // What's left.
+    const by=top+CH-44;if(hasBag){x.font='800 40px '+D;x.fillStyle=CR;const gt=gfmt(g)+' g';x.fillText(gt,tx,by-24);const gw=x.measureText(gt).width;x.font='500 24px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText('left of '+gfmt(b.bag)+' g',tx+gw+12,by-24);
+      bcRound(x,tx,by,tw,10,5);x.fillStyle='rgba(255,248,238,.18)';x.fill();bcRound(x,tx,by,Math.max(10,tw*clamp(g/b.bag,0,1)),10,5);x.fillStyle=CR;x.fill()}
+    if(i%2===1||i===list.length-1)bcBrk(y+RH-gp/2)});
+  return Math.ceil(list.length/2)*RH-gp}
 // A coffee on its plate, as the app shows it: a cream (or medal) rim with a soft shadow, the photo or the origin's tile.
 function bcPlate(x,cx,cy,r,img,origin,rim){x.save();x.beginPath();x.arc(cx,cy,r+Math.max(5,r*.09),0,TAU);x.fillStyle=rim||'#FFF8EE';x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=r*.35;x.shadowOffsetY=r*.12;x.fill();x.restore();bcPic(x,img,origin,cx-r,cy-r,r*2,r*2,r)}
 // A deep panel in the season's colour (espresso without Seasons) with its drifting things: the stage the best stand on.
@@ -898,7 +905,7 @@ async function shelfCardImg(){const style=Object.assign({},CARD_STYLE),sh=shelfO
   const many=sh.length>12,shown=many?sh.slice(0,11):sh,more=sh.length-shown.length,imgs=await Promise.all(shown.map(async b=>b.img?bcLoad(await BIMG.get(b.id)):null));
   const ros=new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors=new Set(sh.map(realO).filter(Boolean)).size;
   const notes=[];sh.forEach(b=>(b.flavours||'').split(/\s*[,;·]\s*/).filter(Boolean).forEach(f=>{if(!notes.some(q=>q.toLowerCase()===f.toLowerCase()))notes.push(f)}));
-  const rhS=shown.length<=3?200:176,minH=900+shown.length*266+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;const flags=await Promise.all(shown.map(b=>bcLoadPx(bcFlagSrc(b.origin),64,48)));
+  const rhS=shown.length<=3?200:176,minH=900+Math.ceil(shown.length/2)*620+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;const flags=await Promise.all(shown.map(b=>bcLoadPx(bcFlagSrc(b.origin),64,48)));
   return bcBlob({style,theme:originTheme(sh[0]&&sh[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,rh=rhS;
     let Y=bcHeroCard(x,{pic:imgs[0]?{img:imgs[0]}:null,tag:nick?'On '+nick+'’s shelf':'On my shelf',title:'Drinking',hl:'now',stats:[[sh.length,sh.length===1?'bag open':'bags open'],[ros,ros===1?'roastery':'roasteries'],[ors,ors===1?'origin':'origins']]});Y+=60;
     const ph=bcCoffeeCards(x,Y,shown,imgs,flags)+(more?64:0);
@@ -919,7 +926,7 @@ async function roasteryCardImg(name){const r=roFind(name);if(!r)return null;cons
   const many=list.length>10,shown=many?list.slice(0,9):list,more=list.length-shown.length;
   const [logo,...imgs]=await Promise.all([bcLoad(roLogo(r.name)),...shown.map(async b=>b.img?bcLoad(BIMG.peekThumb(b.id)||await BIMG.thumb(b.id)):null)]);
   const ors=new Set(list.map(realO).filter(Boolean)).size,notes=[];list.forEach(b=>(b.flavours||'').split(/\s*[,;·]\s*/).filter(Boolean).forEach(f=>{if(notes.length<12&&!notes.some(q=>q.toLowerCase()===f.toLowerCase()))notes.push(f)}));
-  const rh=170,minH=900+shown.length*266+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;const flags=await Promise.all(shown.map(b=>bcLoadPx(bcFlagSrc(b.origin),64,48)));
+  const rh=170,minH=900+Math.ceil(shown.length/2)*620+(more?64:0)+(notes.length?520:0)+BC_FOOT+40;const flags=await Promise.all(shown.map(b=>bcLoadPx(bcFlagSrc(b.origin),64,48)));
   return bcBlob({style,theme:originTheme(list[0]&&list[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P;
     let Y=bcHeroCard(x,{pic:{draw:(x,cx,cy,R)=>bcRoMark(x,logo,r.name,cx-R*.72,cy-R*.72,R*1.44)},tag:nick?'From '+nick+'’s roasteries':'From my roasteries',title:r.name,rating:r.avg||0,stats:[[list.length,list.length===1?'coffee':'coffees'],[ors,ors===1?'origin':'origins'],[r.bags,r.bags===1?'bag':'bags']]});Y+=60;
     // Its coffees on the shelf, your favourite first.
