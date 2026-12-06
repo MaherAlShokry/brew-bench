@@ -2718,7 +2718,15 @@ let PQ='';const pKeep=p=>inSel(PC,p.cat)&&(!PQ||(p.name+' '+PCAT[p.cat]+' '+p.ch
 function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLowerCase();
   {const n=Object.values(PROCESSES).filter(pKeep).length;{const nm=selName(PC,k=>PCAT[k],'All processes');ltSync('plt',{on:PC.length>0,filter:nm,k:(PQ||PC.length?n+' of '+Object.keys(PROCESSES).length:n)+' processes'})}}
   const pl=Object.entries(PROCESSES).filter(([,p])=>pKeep(p));
-  $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(!pl.length){}else $('pgrid').innerHTML=pl.map(([k,p])=>'<article class="card pcard xcard" data-pat="'+patOf('Process',p.name)+'" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span><h3>'+esc(p.name)+'</h3>'+dirTag(p.dir)+'<p>'+esc(p.char)+'</p><p><b>Brewing it well.</b> '+esc(p.brew)+'</p><div class="chips">'+p.notes.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+pbtn('cup','data-usep="'+k+'"','Brew with this process')+'</article>').join('');
+  $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(pl.length){
+    // Each family a row you swipe, its processes as square cards: a frosted tile in the family's colour with a drop drawn
+    // large and faint and the grind it wants; then the name, what it is in three lines, its notes and Brew with it. A tap
+    // opens the card wider to show all of it and how to brew it well.
+    const DROP='<svg class="pc-drop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.3 4.3 5.5 7.1 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.1 8.7 7.3 12 3z"/></svg>';
+    const card=([k,p])=>'<article class="card pcard psq" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="pc-top">'+DROP+'<span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span>'+dirTag(p.dir)+'</span>'+
+      '<h3>'+esc(p.name)+'</h3><p class="pc-c">'+esc(p.char)+'</p><p class="pc-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><div class="chips">'+p.notes.slice(0,3).map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+pbtn('cup','data-usep="'+k+'"','Brew with this')+'</article>';
+    const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
+    $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   const W=640,H=300,px=f=>60+f/1.7*540,py=a=>150-a/1.6*120;
   let h='<rect x="60" y="20" width="540" height="250" rx="14" fill="var(--paper)"/><line x1="60" y1="150" x2="600" y2="150" stroke="var(--line)"/><line x1="330" y1="20" x2="330" y2="270" stroke="var(--line)"/>'+
    '<text class="ax" x="64" y="292">Clean</text><text class="ax" x="596" y="292" text-anchor="end">Wild and fruity</text>'+
@@ -2732,7 +2740,8 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
 $('psearch').oninput=()=>soon(renderProcesses);
 $('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(!g)return;const k=g.dataset.k;$('pm-label').textContent=PROCESSES[k].name;const c=$('pc-'+k);if(c){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'})}};
 $('pmap').onmousemove=e=>{const g=e.target.closest('.pdg');if(g)$('pm-label').textContent=PROCESSES[g.dataset.k].name};
-$('pgrid').onclick=e=>{const b=e.target.closest('[data-usep]');if(b){S.process=b.dataset.usep;render();showTab('dial');toast('Process set to '+PROCESSES[S.process].name)}};
+$('pgrid').onclick=e=>{const b=e.target.closest('[data-usep]');if(b){S.process=b.dataset.usep;render();showTab('dial');toast('Process set to '+PROCESSES[S.process].name);return}
+  const c=e.target.closest('.psq');if(c){const on=!c.classList.contains('open');c.classList.toggle('open',on);c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM()?'auto':'smooth'}))}};
 
 /* ================= GEAR ================= */
 const GEAR_A=[
@@ -3014,9 +3023,19 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
   const list=V.filter(v=>vfKeep(v)&&(!q||(v.name+' '+(v.origin||'')+' '+FAM[v.fam].name+' '+v.cup+' '+v.notes.join(' ')+' '+(v.grown||[]).map(originName).join(' ')+' '+(v.subs||[]).map(s=>s.name).join(' ')).toLowerCase().includes(q)));
-  $('vgrid').innerHTML=(list.length?list.map(v=>'<div class="card vcard xcard" data-pat="leaf" data-v="'+v.id+'" style="--c:'+FAM[v.fam].color+'">'+ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+'<span class="pill fam"><i style="background:'+FAM[v.fam].color+'"></i>'+FAM[v.fam].name+'</span><h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
-    '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+(v.subs?'<span>'+v.subs.length+' types</span>':'')+'</div>'+
-    '<p>'+esc(v.cup)+'</p>'+dirTag(v.dir)+'</div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
+  // Each family a row you swipe, its varieties as square cards (as the Coffees page's): a tile in the family's colour
+  // with the coffee's leaf drawn large and faint, the flag of where it's grown on a round plate, the compare toggle; then
+  // the name, where from, the cup in a line or two and the grind it wants.
+  const LEAF='<svg class="vc-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>';
+  const card=v=>{const g=(v.grown||[])[0],fl=g&&typeof flagOf==='function'?flagOf(g):'',c=FAM[v.fam].color;
+    return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+'<span class="pill fam"><i style="background:'+c+'"></i>'+esc(FAM[v.fam].name)+'</span>'+
+      ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
+      '<span class="vc-pl">'+(fl?'<span class="vc-fl">'+fl+'</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>')+'</span></span>'+
+      '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
+      '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
+      '<p>'+esc(v.cup)+'</p>'+dirTag(v.dir)+'</div>'};
+  const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
+  $('vgrid').innerHTML=(list.length?fams.map(f=>'<div class="vfam" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+list.filter(v=>v.fam===f).map(card).join('')+'</div></div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   renderCompare();
 }
 function renderCompare(){

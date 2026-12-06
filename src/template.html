@@ -9895,6 +9895,79 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root[data-theme="dark"] #explore .hubgrid>.hubcard[data-tone="d"]{color:#1C130D!important}
 :root[data-theme="dark"] #explore .hubgrid>.hubcard[data-tone="g"]{color:#FFF8EE!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #explore .hubgrid>.hubcard[data-tone="d"]{color:#1C130D!important}:root:not([data-theme="light"]) #explore .hubgrid>.hubcard[data-tone="g"]{color:#FFF8EE!important}}
+/* Varieties: a row per family you swipe sideways, its varieties as square cards (as the Coffees page's): a frosted
+   tile in the family's colour with the leaf drawn large and faint, the flag of where it's grown on a round plate, the
+   family as a small pill and the compare toggle; then the name, where from, the cup in two lines and the grind it wants. */
+#variety #vgrid{display:block!important}
+:is(#variety,#process) .vfam{margin:0 0 6px}
+:is(#variety,#process) .vfam-h{display:flex;align-items:center;gap:9px;margin:18px 2px 10px;font:800 1.08rem/1.2 var(--display);color:var(--ink)}
+:is(#variety,#process) .vfam-h i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+:is(#variety,#process) .vrow{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:4px 16px 14px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+:is(#variety,#process) .vrow::-webkit-scrollbar{display:none}
+#variety .vrow>.vsq{flex:none;width:176px;box-sizing:border-box;display:flex!important;flex-direction:column;margin:0!important;padding:6px 6px 14px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;content-visibility:visible!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;transform:none}
+#variety .vsq .vc-top{position:relative;display:grid;place-items:center;height:124px;border-radius:20px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 34%,var(--surface)),color-mix(in srgb,var(--c) 16%,var(--surface)))}
+#variety .vsq .vc-leaf{position:absolute;z-index:-1;right:-18px;bottom:-22px;width:120px;height:120px;fill:none;stroke:var(--c);stroke-width:1.1;opacity:.45}
+#variety .vsq .pill.fam{position:absolute;left:8px;bottom:8px;margin:0!important;max-width:calc(100% - 16px);padding:3px 8px 3px 6px!important;border-radius:999px;background:rgba(255,255,255,.72)!important;font:700 .66rem/1.2 var(--display)!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px)}
+#variety .vsq .ib.addcmp{top:8px!important;right:8px!important;width:32px!important;height:32px!important;background:rgba(255,255,255,.75)!important}
+#variety .vsq .ib.addcmp[aria-pressed="true"]{background:#1C130D!important;color:#E2B866!important}
+#variety .vsq .vc-pl{display:grid;place-items:center;width:64px;height:64px;margin-top:-8px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 4px rgba(255,255,255,.55),0 12px 20px -12px rgba(0,0,0,.5)}
+#variety .vsq .vc-fl{font-size:2rem;line-height:1}
+#variety .vsq .vc-fl .flg{width:38px!important;height:28px!important;border-radius:5px}
+#variety .vsq .vc-pl>svg{width:28px;height:28px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round}
+#variety .vsq h3{margin:10px 8px 2px!important}
+#variety .vsq .vopen{font:800 1rem/1.2 var(--display)!important;color:var(--ink);text-align:left;overflow-wrap:anywhere}
+#variety .vsq .meta{margin:0 8px;font:600 .74rem/1.3 var(--body);color:var(--muted)}
+#variety .vsq .meta span{display:inline}
+#variety .vsq .meta span+span::before{content:" · "}
+#variety .vsq p{margin:6px 8px 8px!important;font:500 .8rem/1.35 var(--body)!important;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#variety .vsq .dir{align-self:flex-start;margin:auto 8px 0!important;padding:4px 10px!important;border-radius:999px;font:800 .7rem/1 var(--display)!important;background:#1C130D!important;color:#E2B866!important;border:0!important}
+#variety .vsq .dir.coarse{background:#E2B866!important;color:#1C130D!important}
+:root[data-theme="dark"] #variety .vrow>.vsq{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] #variety .vsq .pill.fam,:root[data-theme="dark"] #variety .vsq .ib.addcmp{background:rgba(20,14,10,.6)!important;color:#FFF8EE!important}
+:root[data-theme="dark"] #variety .vsq .dir{background:#FFF8EE!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #variety .vrow>.vsq{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root:not([data-theme="light"]) #variety .vsq .pill.fam,:root:not([data-theme="light"]) #variety .vsq .ib.addcmp{background:rgba(20,14,10,.6)!important;color:#FFF8EE!important}
+:root:not([data-theme="light"]) #variety .vsq .dir{background:#FFF8EE!important;color:#1C130D!important}
+}
+/* Processes: a row per family to swipe, square cards as Varieties'; a tap opens a card wider with how to brew it. The
+   process map on frosted glass. */
+#process #pgrid{display:block!important}
+#process .pmapcard{border:0!important;border-radius:28px!important;background:linear-gradient(150deg,rgba(255,255,255,.66),rgba(255,255,255,.3))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 16px 32px -26px rgba(40,20,10,.5)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#process .pmapcard>h3{font:800 1.02rem/1.2 var(--display)}
+#process .psq{flex:none;width:188px;box-sizing:border-box;display:flex!important;flex-direction:column;margin:0!important;padding:6px 6px 12px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;content-visibility:visible!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;cursor:pointer;transition:width .35s var(--ease-out)}
+#process .psq.open{width:min(300px,82vw)}
+#process .psq .pc-top{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;height:96px;padding:10px;box-sizing:border-box;border-radius:20px;overflow:hidden;isolation:isolate;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--c) 38%,var(--surface)),color-mix(in srgb,var(--c) 16%,var(--surface)))}
+#process .psq .pc-drop{position:absolute;z-index:-1;right:-14px;bottom:-20px;width:110px;height:110px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.8;opacity:.6}
+#process .psq .pill{margin:0!important;padding:3px 8px 3px 6px!important;border-radius:999px;background:rgba(255,255,255,.72)!important;font:700 .66rem/1.2 var(--display)!important;color:var(--ink)!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#process .psq .dir{margin:0!important;padding:4px 10px!important;border-radius:999px;font:800 .7rem/1 var(--display)!important;background:#1C130D!important;color:#E2B866!important;border:0!important}
+#process .psq .dir.coarse{background:#E2B866!important;color:#1C130D!important}
+#process .psq h3{margin:10px 8px 4px!important;font:800 1rem/1.2 var(--display)!important;overflow-wrap:anywhere}
+#process .psq .pc-c{margin:0 8px!important;font:500 .8rem/1.35 var(--body)!important;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#process .psq .pc-b{display:none;margin:8px 8px 0!important;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,transparent);font:500 .8rem/1.4 var(--body)!important}
+#process .psq .pc-b b{display:block;margin-bottom:2px;font:800 .74rem/1.2 var(--display);color:var(--ink)}
+#process .psq.open .pc-c{-webkit-line-clamp:unset;display:block}
+#process .psq.open .pc-b{display:block}
+#process .psq .chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 8px 10px!important}
+#process .psq .chip{min-height:0!important;padding:3px 9px!important;font:700 .7rem/1.2 var(--display)!important;background:rgba(28,19,13,.06)!important;border:0!important}
+#process .psq .pbtn{margin:auto 6px 0!important;min-height:40px!important;height:40px;padding:3px 12px 3px 3px!important;border-radius:999px!important;background:#1C130D!important;color:#FFF8EE!important;font:800 .8rem/1 var(--display)!important;border:0!important;gap:8px}
+#process .psq .pbtn svg{width:34px!important;height:34px!important;padding:8px;box-sizing:border-box;border-radius:50%;background:var(--accent);stroke:#1E140D!important}
+:root[data-theme="dark"] #process .psq{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] #process .psq .pill{background:rgba(20,14,10,.6)!important;color:#FFF8EE!important}
+:root[data-theme="dark"] #process .psq :is(.dir,.pbtn){background:#FFF8EE!important;color:#1C130D!important}
+:root[data-theme="dark"] #process .psq .chip{background:rgba(255,248,238,.08)!important}
+:root[data-theme="dark"] #process .pmapcard{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #process .psq{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root:not([data-theme="light"]) #process .psq .pill{background:rgba(20,14,10,.6)!important;color:#FFF8EE!important}
+:root:not([data-theme="light"]) #process .psq :is(.dir,.pbtn){background:#FFF8EE!important;color:#1C130D!important}
+:root:not([data-theme="light"]) #process .psq .chip{background:rgba(255,248,238,.08)!important}
+:root:not([data-theme="light"]) #process .pmapcard{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
