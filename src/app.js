@@ -5301,17 +5301,22 @@ const FBY=Object.fromEntries(FLOW.map(f=>[f.id,f]));
 const FNUM={};{let n=0;for(const f of FLOW)if(!f.side)FNUM[f.id]=++n}
 const fIcon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(FICO[n]||ICO[n])+'"/></svg>';
 function renderFlow(){
-  $('flowlegend').innerHTML=Object.values(FLOW_PHASES).map(([n,c])=>'<span class="pill"><i style="background:'+c+'"></i>'+esc(n)+'</span>').join('');
-  $('flowchart').innerHTML=Object.entries(FLOW_PHASES).map(([ph,[pn,c]])=>'<div class="fphase" style="--c:'+c+'"><span class="fph">'+esc(pn)+'</span><div class="fsteps">'+
-    FLOW.filter(f=>f.ph===ph).map(f=>'<button type="button" class="fstep'+(f.side?' side':'')+(f.branch?' key':'')+'" data-f="'+f.id+'"><span class="fico">'+fIcon(f.icon)+'</span><span><b>'+esc(f.t)+'</b><small>'+esc(f.s)+'</small></span><span class="fn">'+(f.side?'Optional':FNUM[f.id])+'</span></button>'+
-      (f.branch?'<div class="fbranch" role="group" aria-label="Processing paths">'+FLOW_BRANCH.map((b,i)=>fbrHTML(b,i)).join('')+'</div>':'')+
-      (f.tree?'<div class="fside" style="--c:'+c+'">'+treeKeys(f.tree).map(k=>'<button type="button" class="chip" data-go-p="'+k+'">'+esc(PROCESSES[k].name.replace(/\s*\(.*$/,''))+'</button>').join('')+'</div>':'')).join('')+
+  // The journey across the top: one stop per phase, joined by a line; a tap glides to that phase.
+  $('flowlegend').innerHTML='<div class="sc-jr" role="list">'+Object.entries(FLOW_PHASES).map(([ph,[n,c]])=>'<button type="button" role="listitem" class="sc-stop" data-fph="'+ph+'" style="--c:'+c+'"><i>'+fIcon(FLOW.find(f=>f.ph===ph).icon)+'</i><span>'+esc(n)+'</span></button>').join('')+'</div>';
+  // Each phase: its name beside a coloured disc, then its steps down a timeline (a numbered dot on the line, the step on
+  // frosted glass beside it). Optional steps hang off the line on a dashed ring. Processing opens onto the paths, a row
+  // of square cards to swipe; ageing and decaf carry their methods as chips.
+  const notOpt=t=>t.replace(/\s*\(optional\)/i,'');
+  $('flowchart').innerHTML=Object.entries(FLOW_PHASES).map(([ph,[pn,c]])=>'<div class="fphase scph" id="scph-'+ph+'" style="--c:'+c+'"><h3 class="fph">'+esc(pn)+'</h3><div class="fsteps sc-tl">'+
+    FLOW.filter(f=>f.ph===ph).map(f=>'<div class="sc-row'+(f.side?' opt':'')+'"><span class="sc-dot" aria-hidden="true">'+(f.side?'':FNUM[f.id])+'</span><div class="sc-body"><button type="button" class="fstep'+(f.side?' side':'')+(f.branch?' key':'')+'" data-f="'+f.id+'"><span class="fico">'+fIcon(f.icon)+'</span><span><b>'+esc(notOpt(f.t))+'</b><small>'+esc(f.s)+'</small>'+(f.side?'<span class="fn">Optional</span>':'')+'</span><span class="sc-go" aria-hidden="true"></span></button>'+
+      (f.branch?'<div class="fbranch sc-paths" role="group" aria-label="Processing paths">'+FLOW_BRANCH.map((b,i)=>fbrHTML(b,i)).join('')+'</div>':'')+
+      (f.tree?'<div class="fside">'+treeKeys(f.tree).map(k=>'<button type="button" class="chip" data-go-p="'+k+'">'+esc(PROCESSES[k].name.replace(/\s*\(.*$/,''))+'</button>').join('')+'</div>':'')+'</div></div>').join('')+
     '</div></div>').join('')}
+$('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(b)$('scph-'+b.dataset.fph).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
 $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.closest('[data-fb]');if(b){toggleBranch(b);return}const f=e.target.closest('[data-f]');if(f)openFlowStep(f.dataset.f)};
 // A path card: its name, steps, taste, and the processes on it.
-function fbrHTML(b,i){const ks=treeKeys(b.tree),nm=k=>PROCESSES[k].name.replace(/\s*\(.*$/,'');
-  return '<button type="button" class="fbr" data-fb="'+i+'" aria-expanded="false"><b>'+esc(b.t)+'</b><small>'+esc(b.s)+'</small><em>'+esc(b.d)+'</em>'+
-    '<span class="fbr-list">'+esc(ks.slice(0,3).map(nm).join(', '))+(ks.length>3?' + '+(ks.length-3)+' more':'')+'</span><span class="fbr-more">'+(ks.length>1?'Explore '+ks.length+' processes':'Explore it')+'</span></button>'}
+function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0.cat]:'var(--c)',ic={Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask';
+  return '<button type="button" class="fbr" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fbr-top"><span class="fbr-pl">'+fIcon(ic)+'</span></span><b>'+esc(b.t)+'</b><small>'+esc(b.s)+'</small><em>'+esc(b.d)+'</em><span class="fbr-more">Explore</span></button>'}
 // The processes on a path, as a tree: a process opens to show its description and its variations.
 function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'">'+nodes.map(n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';
   const name=P?P.name:n.g,sub=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s),c=P?PCOL[P.cat]:'var(--muted)',kn=n.kids?n.kids.length:0;
@@ -5322,12 +5327,12 @@ function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'"
     (kn?'<p class="pn-kh">'+(P?'Variations of '+esc(P.name.replace(/\s*\(.*$/,'').toLowerCase().replace(/^co2/,'CO2')):'In this group')+'</p>'+ptreeHTML(n.kids,depth+1):'')+'</div></div>'}).join('')+'</div>'}
 function togglePnode(e){const h=e.target.closest('.pn-h');if(!h)return false;const n=h.parentElement,o=!n.classList.contains('open');n.classList.toggle('open',o);h.setAttribute('aria-expanded',o);return true}
 // Tapping a path opens its tree right under it (and closes any other).
-function toggleBranch(btn){const i=+btn.dataset.fb,box=btn.parentElement,cur=box.querySelector('.fbx'),same=cur&&+cur.dataset.fb===i;
+function toggleBranch(btn){const i=+btn.dataset.fb,box=btn.parentElement,row=box.classList.contains('sc-paths'),cur=row?box.parentElement.querySelector(':scope>.fbx'):box.querySelector('.fbx'),same=cur&&+cur.dataset.fb===i;
   // The open path folds away as it unfolded (if another path opens, the new one takes its place at once).
   if(cur){if(same&&!RM()){cur.classList.add('out');setTimeout(()=>cur.remove(),180)}else cur.remove()}box.querySelectorAll('.fbr').forEach(b=>b.setAttribute('aria-expanded','false'));if(same)return;
   const b=FLOW_BRANCH[i],el=document.createElement('div');el.className='fbx';el.dataset.fb=i;
   el.innerHTML='<div class="fbx-h"><b>The '+esc(b.t.toLowerCase())+' path</b></div>'+ptreeHTML(b.tree,0);
-  btn.after(el);btn.setAttribute('aria-expanded','true');const r=el.getBoundingClientRect();if(r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}
+  (row?box:btn).after(el);btn.setAttribute('aria-expanded','true');const r=el.getBoundingClientRect();if(r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}
 function flowSheet(c,pill,title,sub,body){const d=$('vd');
   d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+c+'"></i>'+esc(pill)+'</span><h2 id="vd-title">'+esc(title)+'</h2>'+(sub?'<p class="hint" style="margin:0">'+esc(sub)+'</p>':'')+'</div><div class="vd-body flowd">'+body+'</div>';
   d.querySelector('.vd-body').onclick=e=>{if(goLink(e)||togglePnode(e))return;const n=e.target.closest('[data-fnav]');if(n)openFlowStep(n.dataset.fnav);const b=e.target.closest('[data-fb]');if(b)openFlowBranch(+b.dataset.fb)};

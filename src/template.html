@@ -10019,6 +10019,69 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #map #info{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
 :root:not([data-theme="light"]) #map #info .oi-band .ib{background:rgba(20,14,10,.55)!important}
 }
+/* From seed to cup: a journey bar of the five phases (stops joined by a line), then each phase as a timeline: a
+   numbered dot on a line in the phase colour, the step on frosted glass beside it; the processing paths as a row of
+   square cards to swipe, each with a tile in its colour and its icon on a plate. */
+#flow .flowlegend{margin:0 -16px 6px;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+#flow .flowlegend::-webkit-scrollbar{display:none}
+#flow .sc-jr{position:relative;display:flex;gap:6px;min-width:max-content;padding:6px;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 12px 24px -22px rgba(40,20,10,.5)}
+#flow .sc-stop{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 5px;border:0;border-radius:999px;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--ink);font:700 .8rem/1.2 var(--display);white-space:nowrap;cursor:pointer}
+#flow .sc-stop i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--c)}
+#flow .sc-stop svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#flow .fphase.scph{padding:0!important;margin:22px 0 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;scroll-margin-top:84px}
+#flow .fphase.scph::before{display:none!important}
+#flow .scph>.fph{position:static!important;display:flex;align-items:center;gap:10px;margin:0 0 12px;font:800 1.18rem/1.2 var(--display)!important;color:var(--ink)!important}
+#flow .scph>.fph::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 22%,transparent)}
+#flow .sc-tl{display:block!important;gap:0}
+#flow .sc-row{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding-bottom:12px}
+#flow .sc-row::before{content:"";position:absolute;left:14px;top:30px;bottom:0;width:2px;border-radius:2px;background:color-mix(in srgb,var(--c) 40%,transparent)}
+#flow .sc-row:last-child::before{display:none}
+#flow .sc-dot{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;margin-top:14px;border-radius:50%;background:var(--c);color:#fff;font:800 .8rem/1 var(--display);box-shadow:0 0 0 4px var(--paper)}
+#flow .sc-row.opt .sc-dot{width:18px;height:18px;margin:22px auto 0;background:var(--paper);box-shadow:inset 0 0 0 2px var(--c),0 0 0 4px var(--paper)}
+#flow .sc-row.opt::before{background:repeating-linear-gradient(to bottom,color-mix(in srgb,var(--c) 45%,transparent) 0 5px,transparent 5px 9px)}
+#flow .sc-body{min-width:0}
+#flow .sc-body>.fstep{display:flex!important;align-items:center;gap:12px;width:100%;margin:0!important;padding:12px 14px 12px 12px!important;border:0!important;border-radius:22px!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -24px rgba(40,20,10,.55)!important}
+#flow .sc-body>.fstep::before,#flow .sc-body>.fstep::after{display:none!important}
+#flow .sc-body>.fstep.side{background:rgba(255,255,255,.36)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 30%,transparent)!important}
+#flow .sc-body>.fstep.key{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent),0 14px 26px -24px rgba(40,20,10,.55)!important}
+#flow .sc-body .fico{width:44px;height:44px;border-radius:15px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+#flow .sc-body .fico svg{stroke:color-mix(in srgb,var(--c) 70%,var(--ink))}
+#flow .sc-body .fstep>span:nth-child(2){flex:1;min-width:0}
+#flow .sc-body .fstep b{font:800 1rem/1.2 var(--display)}
+#flow .sc-body .fstep small{font-size:.8rem;line-height:1.35}
+#flow .sc-body .fn{display:inline-block;margin:6px 0 0;padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:700;background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 50%,transparent);color:color-mix(in srgb,var(--c) 60%,var(--ink))}
+#flow .sc-go{flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg)}
+#flow .fside{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;margin:10px -16px 0 0!important;padding:0 16px 2px 0;scrollbar-width:none}
+#flow .fside::-webkit-scrollbar{display:none}
+#flow .fside .chip{flex:none;border:0!important;background:color-mix(in srgb,var(--c) 14%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)!important;color:var(--ink)!important}
+:is(#flow,.flowd) .fbranch.sc-paths,.flowd .fbranch{display:flex!important;gap:12px;overflow-x:auto;margin:12px -16px 0 0;padding:2px 16px 12px 0!important;scroll-snap-type:x proximity;scrollbar-width:none}
+:is(#flow,.flowd) .fbranch::-webkit-scrollbar{display:none}
+:is(#flow,.flowd) .fbranch::before,:is(#flow,.flowd) .fbranch::after,:is(#flow,.flowd) .fbr::before{display:none!important}
+:is(#flow,.flowd) .fbr{flex:none;width:156px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;padding:6px 6px 12px!important;border:0!important;border-radius:24px!important;scroll-snap-align:start;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important}
+:is(#flow,.flowd) .fbr[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--pc),0 14px 26px -22px rgba(40,20,10,.55)!important}
+:is(#flow,.flowd) .fbr-top{display:grid;place-items:center;align-self:stretch;height:84px;margin-bottom:10px;border-radius:18px;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.5),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 40%,var(--surface)),color-mix(in srgb,var(--pc) 16%,var(--surface)))}
+:is(#flow,.flowd) .fbr-pl{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--pc);box-shadow:0 0 0 4px rgba(255,255,255,.5),0 10px 18px -10px rgba(0,0,0,.5)}
+:is(#flow,.flowd) .fbr-pl svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:is(#flow,.flowd) .fbr>b,:is(#flow,.flowd) .fbr>small{padding:0 6px}
+:is(#flow,.flowd) .fbr>b{font:800 1rem/1.2 var(--display)}
+:is(#flow,.flowd) .fbr>em{margin:8px 6px 0;font-style:normal;font-size:.72rem!important;font-weight:700;background:color-mix(in srgb,var(--pc) 16%,transparent)!important;color:var(--ink)!important;white-space:normal;width:auto!important}
+:is(#flow,.flowd) .fbr>em::before{background:var(--pc)!important}
+:is(#flow,.flowd) .fbr .fbr-more{margin:auto 6px 0;padding-top:10px}
+#flow .fbx{margin-top:2px}
+:root[data-theme="dark"] #flow .sc-jr{background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #flow .sc-body>.fstep,:root[data-theme="dark"] :is(#flow,.flowd) .fbr{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #flow .sc-body>.fstep.side{background:transparent!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)!important}
+:root[data-theme="dark"] #flow .sc-body>.fstep.key{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent)!important}
+:root[data-theme="dark"] #flow .sc-body .fico svg{stroke:color-mix(in srgb,var(--c) 60%,#fff)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #flow .sc-jr{background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #flow .sc-body>.fstep,:root:not([data-theme="light"]) :is(#flow,.flowd) .fbr{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #flow .sc-body>.fstep.side{background:transparent!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent)!important}
+:root:not([data-theme="light"]) #flow .sc-body>.fstep.key{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent)!important}
+:root:not([data-theme="light"]) #flow .sc-body .fico svg{stroke:color-mix(in srgb,var(--c) 60%,#fff)}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
