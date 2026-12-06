@@ -229,6 +229,15 @@ const blankAny=()=>profileStats().some(([n])=>+n>0);
 function blankBody(){if(!blankAny())return ACCT?'<div class="me-body">'+accountHTML()+'</div>':'';
   return '<div class="me-body"><section class="me-sec" aria-label="Your coffee so far"><h3 class="me-sh">Your coffee so far</h3>'+figsHTML('me-stats f2',profileStats().map(([n,l],i)=>[['bag','cup','globe','trophy'][i],n,l]))+'</section>'+tasteHTML()+
     (ACCT?accountHTML():'')+'</div>'}
+// Inside the profile's card: your latest coffees as a row of rounded pictures (a tap opens one), and your most recent
+// tasting note as a quote with the coffee it was about.
+// Each coffee fills its tile: its photo, or else its origin's flag edge to edge; its name on a shade at the foot.
+function mxShelf(){if(!window.BEANS_OK||typeof beanPic!=='function'||!BEANS.length)return '';const list=[...BEANS].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);
+  return '<div class="mx-shelf" role="list" aria-label="Your coffees">'+list.map(b=>'<button type="button" role="listitem" class="mx-bean'+(b.img?' ph':'')+'" data-mxbean="'+esc(b.id)+'" aria-label="'+esc(b.name||'Coffee')+'">'+
+    (b.img?beanPic(b,'mxp'):'<span class="mx-fl">'+(b.origin?flagOf(b.origin):'')+'</span>')+'<span class="mx-bn">'+esc(b.name||'Coffee')+'</span></button>').join('')+'</div>'}
+function mxQuote(){const l=LOG.filter(x=>x&&isMine(x)&&x.notes&&String(x.notes).trim()).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0];if(!l)return '';
+  const when=+l.ts?new Date(+l.ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+  return '<figure class="mx-q"><span class="mx-qm" aria-hidden="true">“</span><blockquote>'+esc(String(l.notes).trim().slice(0,180))+'</blockquote><figcaption><b>'+esc(l.coffee||'A brew')+'</b>'+(when?'<small>'+when+'</small>':'')+'</figcaption></figure>'}
 function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>';
   if(!p)return '<div class="me-hero blank'+(blankAny()?'':' full')+'">'+x+CUP_SVG+'<span class="me-k">The Brew Bench</span><h2 id="vd-title">Who’s brewing?</h2>'+
       '<p>A nickname, a face and a few words about the cups you love.</p><div class="me-acts"><button type="button" class="btn me-main" id="pf-new">Create your profile</button>'+
@@ -245,7 +254,9 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // Who you are, as a magazine cover: your photo (or your banner with your face large in it) fills the top; a dark
   // frosted panel rises over its foot with your role, your name in big type, your name and since when, your words,
   // your numbers in a row and your picks as frosted chips. Edit sits over the cover as a cream pill.
-  const face=p.photo?'':'<span class="mx-face">'+avatarHTML(p,120)+'</span>';
+  // Without a photo, your symbol (or initials) is drawn huge across the whole cover in your colour, running behind the
+  // card so the glass shows it blurred, as a portrait would.
+  const face=p.photo?'':'<span class="mx-art" aria-hidden="true">'+(p.av.e?'<i>'+p.av.e+'</i>':'<b>'+esc(initials(p))+'</b>')+'</span>';
   return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?';background:linear-gradient(180deg,rgba(18,10,6,.1),rgba(18,10,6,.25) 55%,rgba(18,10,6,.7)),url(\''+p.photo+'\') 50% 30%/cover no-repeat':bg?';background:'+bg:'')+'">'+x+
     '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
     '<div class="me-id mx-card" style="--c:'+p.av.c+'"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
@@ -253,10 +264,10 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
       (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
       '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
-        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div></div>'+
+        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+mxShelf()+mxQuote()+'</div></div>'+
     '<div class="me-body mx-body" style="--c:'+p.av.c+'">'+
       tasteHTML()+journeyHTML()+trendsHTML()+accountHTML()+'</div>'}
-$('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
+$('vd').addEventListener('click',e=>{const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}
   if(e.target.closest('#pf-verify')){sendVerify().then(()=>toast('We sent a link to '+ACCT.email+'. Open it to confirm your email.'),err=>toast(err.message));return}});

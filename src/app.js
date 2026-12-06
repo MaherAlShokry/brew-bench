@@ -5548,9 +5548,13 @@ const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee sp
   champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
   scan:[['@Coffee details','Coffee details'],['@Coffee profile','Profile']],
   settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
+// Drawn as the app's tab strip: each part a round icon, the one you are on showing its name.
+const JICO={'Family tree':ICO.leaf,'Species':FICO.sprout,'Timeline':ICO.hourglass,'People':ICO.text,'Quiz':ICO.bulb,'Ratio calculator':ICO.drop,'Fix the taste':FICO.cup,'Bloom':FICO.flower,'Extraction':ICO.flask,'Grinders and brewers':ICO.cog,'Troubleshoot':ICO.bulb,
+  'Coffee details':ICO.clipboard,'Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':ICO.flag,'Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
 for(const [sec,items] of Object.entries(JUMPS)){const s=$(sec);if(!s)continue;const at=s.querySelector('.lede')||s.querySelector('h2');
-  at.insertAdjacentHTML('afterend','<div class="seg filters scrollrow jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n])=>'<button type="button" data-jump="'+esc(t)+'">'+esc(n)+'</button>').join('')+'</div>')}
+  at.insertAdjacentHTML('afterend','<div class="seg scrollrow ntab jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n],i)=>'<button type="button" data-jump="'+esc(t)+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(JICO[n]||ICO.info)+'"/></svg><span>'+esc(n)+'</span></button>').join('')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=b.dataset.jump,sec=b.closest('section');
+  b.parentElement.querySelectorAll('[data-jump]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const el=t[0]==='@'?[...sec.querySelectorAll('h2,h3')].find(h=>h.offsetParent&&h.textContent.trim().startsWith(t.slice(1))):$(t);
   if(!el){toast('Nothing to show there yet');return}el.style.scrollMarginTop='96px';el.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})});
 const hubItem=k=>[...SHEETS.explore,...SHEETS.more].find(x=>x[0]===k);
@@ -5725,9 +5729,13 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   const qt=(k,n,d)=>[svgI(ICO[hubItem(k)[4]]),esc(d),n,HUB_C[k],'data-go="'+k+'"'];
   // The top, as a wallet's: one dark panel with you (your face, the greeting and your name, to your profile), your cups
   // as the big figure, Gear, Brew log and Guide as round buttons under it, and your coffees and trophies as two tiles.
-  let ps=[];try{ps=profileStats()}catch(e){}const fig=(ps[1]||[LOG.length])[0],fi=(d,l,v)=>'<div><span class="st-ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+l+'</span><b>'+v+'</b></div>';
-  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'</b></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
-    '<div class="st-two">'+fi(LI.bag,'Coffees',(ps[0]||[0])[0])+fi(ICO.trophy,'Trophies',(ps[3]||[0])[0])+'</div></div>'+
+  let ps=[];try{ps=profileStats()}catch(e){}const fig=(ps[1]||[LOG.length])[0],
+    fi=(d,l,v,sub,pc)=>'<div><span class="st-ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+l+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+(pc!=null?'<i class="st-bar"><i style="width:'+Math.round(pc*100)+'%"></i></i>':'')+'</div>';
+  // Cups this week, coffees still on the shelf and trophies won of all there are, to fill out the figures.
+  const wk=LOG.filter(l=>l&&(!l.by||l.by===ME)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
+    nT=window.BEANS_OK&&typeof TROPHIES!=='undefined'?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
+  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
+    '<div class="st-two">'+fi(LI.bag,'Coffees',(ps[0]||[0])[0],open+' on the shelf',nB?open/nB:null)+fi(ICO.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.

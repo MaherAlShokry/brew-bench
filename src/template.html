@@ -7660,20 +7660,20 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 
 /* ===== Section tabs, as the tab bar: each tab its mark in a round button; the open one the dark pill, its mark in an
    accent circle and its name beside it. ===== */
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;width:auto!important;margin:12px 0 10px!important;padding:5px!important;background:color-mix(in srgb,var(--surface) 62%,transparent)!important;border:0!important;border-radius:999px!important;box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)!important;overflow-x:auto!important;overflow-y:visible!important;scrollbar-width:none}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab::before,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab .seg-ind{display:none!important}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button{--bn:clamp(38px,11.9vw,48px);flex:none!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:var(--bn)!important;height:var(--bn)!important;min-height:0!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 3px 8px -5px rgba(0,0,0,.3)!important;font:700 .86rem/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;opacity:1!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button>svg{flex:none!important;width:23px!important;height:23px!important;margin:0!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round;opacity:1!important}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button>span{display:block!important;max-width:0;overflow:hidden;opacity:0;white-space:nowrap}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]{flex:1 0 auto!important;width:auto!important;justify-content:flex-start!important;padding:4px 14px 4px 4px!important;gap:8px!important;background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)!important}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]>svg{box-sizing:border-box!important;width:calc(var(--bn) - 8px)!important;height:calc(var(--bn) - 8px)!important;padding:calc((var(--bn) - 32px) / 2)!important;border-radius:50%;background:var(--accent);color:#1E140D;stroke-width:2.1!important}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]>span{max-width:none;opacity:1;transition:opacity .25s ease .05s}
-:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab>button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:5px!important;width:auto!important;margin:12px 0 10px!important;padding:5px!important;background:color-mix(in srgb,var(--surface) 62%,transparent)!important;border:0!important;border-radius:999px!important;box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)!important;overflow-x:auto!important;overflow-y:visible!important;scrollbar-width:none}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab::before,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab .seg-ind{display:none!important}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button{--bn:clamp(38px,11.9vw,48px);flex:none!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;width:var(--bn)!important;height:var(--bn)!important;min-height:0!important;min-width:0!important;max-width:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 3px 8px -5px rgba(0,0,0,.3)!important;font:700 .86rem/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;opacity:1!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button>svg{flex:none!important;width:23px!important;height:23px!important;margin:0!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round;opacity:1!important}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button>span{display:block!important;max-width:0;overflow:hidden;opacity:0;white-space:nowrap}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]{flex:1 0 auto!important;width:auto!important;justify-content:flex-start!important;padding:4px 14px 4px 4px!important;gap:8px!important;background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 4px 10px -6px rgba(0,0,0,.5)!important}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]>svg{box-sizing:border-box!important;width:calc(var(--bn) - 8px)!important;height:calc(var(--bn) - 8px)!important;padding:calc((var(--bn) - 32px) / 2)!important;border-radius:50%;background:var(--accent);color:#1E140D;stroke-width:2.1!important}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]>span{max-width:none;opacity:1;transition:opacity .25s ease .05s}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab>button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
 
 /* Frosted, as the tab bar is (not on Android, where a blur re-draws on every frame of a scroll). */
-:root:not(.droid) :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab{-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab{background:color-mix(in srgb,var(--surface) 70%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.06)!important}}
-:root[data-theme="dark"] :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs).ntab.ntab.ntab.ntab.ntab.ntab{background:color-mix(in srgb,var(--surface) 70%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.06)!important}
+:root:not(.droid) :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab{-webkit-backdrop-filter:blur(16px) saturate(1.5)!important;backdrop-filter:blur(16px) saturate(1.5)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab{background:color-mix(in srgb,var(--surface) 70%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.06)!important}}
+:root[data-theme="dark"] :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav).ntab.ntab.ntab.ntab.ntab.ntab{background:color-mix(in srgb,var(--surface) 70%,transparent)!important;box-shadow:0 16px 36px -16px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.06)!important}
 /* Log a brew is an action, not a tab: it takes the accent colour, its plus in a cream circle. */
 #log .l-top .l-new.l-new{background:var(--accent)!important;color:#1E140D!important}
 #log .l-top .l-new.l-new svg{background:#FFF8EE;stroke:#1E140D!important}
@@ -10676,11 +10676,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--x-esp:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 26%,#140C0A),color-mix(in srgb,var(--cherry) 14%,#0C0807));--x-esp-sh:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8);--x-fr:rgba(255,248,238,.06);--x-fr-sh:inset 0 0 0 1px rgba(255,248,238,.1);--x-fr2:rgba(255,248,238,.07)}}
 
 /* On this page: frosted chips in a strip */
-:root:root :is(#history,#champs,#settings) .jumpnav{display:flex!important;gap:6px!important;margin:4px 0 14px!important;padding:5px!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-:root:root :is(#history,#champs,#settings) .jumpnav::before,:root:root :is(#history,#champs,#settings) .jumpnav .seg-ind{display:none!important}
-:root:root :is(#history,#champs,#settings) .jumpnav button{flex:none!important;min-height:36px!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:800 .8rem/1 var(--display)!important}
-:root:root :is(#history,#champs,#settings) .jumpnav button:first-child{background:#1C130D!important;color:#FFF8EE!important}
-:root:root[data-theme="dark"] :is(#history,#champs,#settings) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
 :root:root :is(#history,#champs) :is(h3.sec,section>h3){margin:26px 2px 12px!important;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
 :root:root :is(#history,#champs) .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 :root:root :is(#history,#champs) .sec-h h3.sec{margin:26px 2px 12px!important}
@@ -10771,7 +10766,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root[data-theme="dark"] #champs .chname .flag{box-shadow:0 0 0 2px var(--surface)}
 :root:root #champs #chlt{margin:22px 0 6px!important}
 @media (prefers-color-scheme:dark){
-:root:root:not([data-theme="light"]) :is(#history,#champs,#settings) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
 :root:root:not([data-theme="light"]) #champs .chbtn{background:#FFF8EE!important;color:#1C130D!important}
 :root:root:not([data-theme="light"]) #champs .chname .flag{box-shadow:0 0 0 2px var(--surface)}
 }
@@ -11125,6 +11119,47 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root #settings .st-ti{display:flex;align-items:center;gap:8px;font:700 .8rem/1.2 var(--display);color:rgba(255,248,238,.66)}
 :root:root:root:root #settings .st-ti svg{flex:none;width:30px;height:30px;padding:7px;box-sizing:border-box;border-radius:50%;background:rgba(226,184,102,.18);fill:none;stroke:#E2B866;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 :root:root:root:root #settings .st-two b{display:block;margin-top:12px;font:800 1.5rem/1 var(--display);color:#FFF8EE}
+/* The profile's card lets the cover show through it; inside, your coffees as a row of rounded pictures and your
+   latest note as a quote. */
+:root:root:root #vd .mx .mx-card{background:linear-gradient(180deg,rgba(28,19,13,.42),rgba(20,14,10,.72))!important;backdrop-filter:blur(26px) saturate(1.4)!important;-webkit-backdrop-filter:blur(26px) saturate(1.4)!important}
+:root:root:root #vd .mx .mx-shelf{display:flex;gap:10px;overflow-x:auto;margin:18px -18px 0;padding:2px 18px 4px;scroll-snap-type:x proximity;scrollbar-width:none}
+:root:root:root #vd .mx .mx-shelf::-webkit-scrollbar{display:none}
+:root:root:root #vd .mx .mx-bean{flex:none;width:78px;height:78px;padding:0;border:0;border-radius:20px;overflow:hidden;background:rgba(255,248,238,.1);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12);scroll-snap-align:start;cursor:pointer}
+:root:root:root #vd .mx .mx-bean .bpic{width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;transform:none!important;rotate:none!important;box-shadow:none!important;display:grid!important;place-items:center}
+:root:root:root #vd .mx .mx-bean .bpic img:not(.flg){width:100%!important;height:100%!important;object-fit:cover}
+:root:root:root #vd .mx .mx-bean .bph{width:100%!important;height:100%!important;display:grid!important;place-items:center;transform:none!important}
+:root:root:root #vd .mx .mx-bean .bph>svg{width:62px!important;height:62px!important;position:static!important;transform:none!important}
+:root:root:root #vd .mx .mx-bean .bfl{position:absolute;right:6px;top:6px;width:20px!important;height:20px!important;border-radius:50%;overflow:hidden}
+:root:root:root #vd .mx .mx-bean .bfl .flg{width:100%!important;height:100%!important;object-fit:cover}
+:root:root:root #vd .mx .mx-bean{position:relative}
+:root:root:root #vd .mx .mx-q{position:relative;display:block;margin:18px 0 0!important;padding:16px 16px 14px 18px;border-radius:22px;background:rgba(255,248,238,.08);box-shadow:inset 0 1px 0 rgba(255,248,238,.14)}
+:root:root:root #vd .mx .mx-qm{position:absolute;right:14px;top:-6px;font:800 3.4rem/1 var(--display);color:#E2B866;opacity:.8}
+:root:root:root #vd .mx .mx-q blockquote{margin:0!important;padding:0!important;border:0!important;font:500 .92rem/1.5 var(--body);color:#FFF8EE}
+:root:root:root #vd .mx .mx-q figcaption{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+:root:root:root #vd .mx .mx-q figcaption b{font:800 .86rem/1.2 var(--display);color:#FFF8EE}
+:root:root:root #vd .mx .mx-q figcaption small{font:600 .76rem/1.2 var(--body);color:rgba(255,248,238,.55)}
+:root:root:root #vd .mx .mx-card{overflow:hidden!important}
+/* Profile cover, refined: your symbol huge across the cover in your colour (a soft light at the top, a deep shade at
+   the foot), passing behind the glass card; the card a clearer glass; coffees as tiles filled by their photo or flag,
+   each named on a shade at its foot. */
+:root:root:root #vd .me-hero.mx{padding-top:calc(250px + var(--cut-top,0px))!important;background:radial-gradient(90% 60% at 50% 18%,color-mix(in srgb,var(--c) 70%,#fff 22%),transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--c) 78%,#140C0A),color-mix(in srgb,var(--c) 40%,#0C0807) 70%,#0C0807)!important}
+:root:root:root #vd .me-hero.mx.photo{padding-top:calc(340px + var(--cut-top,0px))!important}
+:root:root:root #vd .mx .mx-art{position:absolute;inset:0;z-index:0;display:grid;justify-items:center;align-content:start;padding-top:calc(40px + var(--cut-top,0px));pointer-events:none;overflow:hidden}
+:root:root:root #vd .mx .mx-art i,:root:root:root #vd .mx .mx-art b{display:block;font-style:normal;font:800 19rem/1 var(--display);letter-spacing:-.06em;color:rgba(255,248,238,.9);filter:drop-shadow(0 30px 40px rgba(0,0,0,.35));opacity:.9}
+:root:root:root #vd .mx .mx-art i{font-size:16rem}
+:root:root:root #vd .mx .mx-card{background:linear-gradient(180deg,rgba(28,19,13,.28),rgba(20,14,10,.66) 45%,rgba(20,14,10,.8))!important;backdrop-filter:blur(30px) saturate(1.5)!important;-webkit-backdrop-filter:blur(30px) saturate(1.5)!important}
+:root:root:root #vd .mx .mx-bean{width:96px!important;height:116px!important;border-radius:22px!important;background:#2A1A12!important}
+:root:root:root #vd .mx .mx-fl{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem}
+:root:root:root #vd .mx .mx-fl .flg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+:root:root:root #vd .mx .mx-bean::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 35%,transparent 45%,rgba(12,7,5,.78));box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)}
+:root:root:root #vd .mx .mx-bn{position:absolute;left:8px;right:8px;bottom:8px;z-index:1;font:800 .72rem/1.2 var(--display);color:#FFF8EE;text-align:left;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:root:root:root #vd .mx .mx-bean.ph .bpic{position:absolute;inset:0}
+:root:root:root:root #settings .st-big b span{margin-left:8px;font:700 1rem/1 var(--display);letter-spacing:0;color:rgba(255,248,238,.6)}
+:root:root:root:root #settings .st-big em{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:999px;background:rgba(226,184,102,.18);color:#E2B866;font:800 .76rem/1.2 var(--display);font-style:normal}
+:root:root:root:root #settings .st-two small{display:block;margin-top:4px;font:600 .74rem/1.3 var(--body);color:rgba(255,248,238,.6)}
+:root:root:root:root #settings .st-bar{display:block;height:5px;margin-top:12px;border-radius:3px;background:rgba(255,248,238,.12);overflow:hidden}
+:root:root:root:root #settings .st-bar>i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#C9823F,#E2B866)}
+:root:root:root:root #settings .st-top .sfx,:root:root:root:root #settings .st-top .qtools .sfx{display:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
