@@ -8832,6 +8832,16 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 @media (max-width:359px){#lsheet .tk-art{width:42px;height:42px;border-radius:14px}#lsheet .tk-art svg{width:28px;height:28px}#lsheet .tk-h{column-gap:10px}}
 #lsheet .tk-nw{white-space:nowrap}
 @media (max-width:359px){#lsheet .tk-b b{font-size:1rem}#lsheet span.tk-ra{max-width:90px;padding:6px 9px}#lsheet span.tk-ra b{font-size:1.05rem}}
+#lsheet .tk-h{grid-template-areas:"art b ra" "r r r"!important;row-gap:12px!important}
+#lsheet .tk-art{align-self:center}
+#lsheet span.tk-ra,#lsheet span.tk-ra.empty{background:none!important;padding:0!important;align-self:center;border-radius:0}
+#lsheet #l-form .lf-tt,#lsheet #l-form .lf-tt:has(.cp-b[aria-pressed="true"]){background:none!important;border-radius:0;overflow:visible;height:200px}
+#lsheet #l-form .lf-tt .cp-sour{left:0}
+#lsheet #l-form .lf-tt .cp-bitter{right:0}
+#lsheet #l-form .lf-tt .cp-weak{top:22px}
+#lsheet #l-form .lf-tt .cp-strong{top:calc(100% - 22px)}
+#lsheet .lf-tt .cp-x{left:8px;right:8px}
+#lsheet .lf-tt .cp-y{top:8px;bottom:8px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
