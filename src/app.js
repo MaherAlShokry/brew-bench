@@ -2584,7 +2584,8 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
 // A page's + is a shortcut menu of what you can do or add there. While it's open the page underneath stays put, and
 // back (the gesture or button) only closes it. One menu is open at a time.
 let NAV_RO=null,FAB_OPEN=null,FAB_BACKING=false,FAB_AFTER=null,FAB_SHOW=()=>{};
-function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=f.querySelector('.fab-main');let scrim=null;
+// The + can sit outside its menu's box (Beans: in the top bar, the menu dropping down under it): then it is #<fabId>-add.
+function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=f.querySelector('.fab-main')||$(fabId+'-add');let scrim=null;
   const lockOn=on=>document.documentElement.classList.toggle('fab-lock',on);
   // Closing plays the opening in reverse (the panel sinks back into the + and the veil fades), then hides it; everything
   // else (the + itself, the scroll lock, back) is settled at once.

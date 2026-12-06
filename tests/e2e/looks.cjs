@@ -17,7 +17,7 @@ ok('four logos: the bean, the Bench, the dripper and the cherries',JSON.stringif
 ok('a retired logo falls back to the bean',offer.cur[0]==='bean',offer.cur);
 ok('no Liquid glass setting',!offer.glassRow);
 // Back with the + menu open (the Android back asks bbBack first): it closes the menu and stays in the app.
-await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(600);await p.click('#b-fab .fab-main');await p.waitForTimeout(300);
+await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(600);await p.click('#b-fab-add');await p.waitForTimeout(300);
 const r=await p.evaluate(()=>window.bbBack());await p.waitForTimeout(400);
 ok('back closes the + menu and stays in the app',r===true&&await p.evaluate(()=>$('b-fab').querySelector('.fab-menu').hidden&&$('beans').classList.contains('on')));
 // Log this brew rises in as a page (not a slide across to Settings).

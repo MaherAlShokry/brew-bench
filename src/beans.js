@@ -1154,7 +1154,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
     renderBeanViews()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
-  {const f=$('b-fab');if(f)f.classList.toggle('off',BVIEW==='top3')}
+  {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));

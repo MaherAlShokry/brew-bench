@@ -12267,12 +12267,23 @@ svg){width:100%;height:100%;object-fit:cover}
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .appbar #ab-me{max-width:calc(100% - 112px);height:auto!important;min-height:52px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root .appbar #ab-me .me-tx b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="beans"]) #appbar #b-fab-add,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #b-fab-add.off{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-tab="beans"] #appbar #b-fab-add:not(.off){display:grid}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #b-fab-add{place-items:center;flex:none;padding:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #b-fab-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;transition:transform .25s cubic-bezier(.2,.8,.3,1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #b-fab-add[aria-expanded="true"] svg{transform:rotate(45deg)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab{top:calc(var(--sa-top) + 80px);bottom:auto!important;right:14px;transform:none!important;opacity:1!important;pointer-events:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu{margin:0!important;transform-origin:calc(100% - 24px) 0;pointer-events:auto}
+@keyframes fabDrop{from{opacity:0;transform:translateY(-10px) scale(.86)}}@keyframes fabDropOut{to{opacity:0;transform:translateY(-10px) scale(.86)}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu:not(.closing){animation-name:fabDrop}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu.closing{animation-name:fabDropOut}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1154faf814eb"</script>
+<script>const BUILD_ID="ee9a58f135a1"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -12420,7 +12431,7 @@ svg){width:100%;height:100%;object-fit:cover}
   s.querySelector(".sp-art").outerHTML='<svg class="sp-logo k-'+k+'" viewBox="'+vb+'" overflow="visible">'+x+body+"</svg>";
   if(run)run(s.querySelector(".sp-logo"))
   })()}catch(e){}})()</script>
-<header class="appbar" id="appbar"><button type="button" class="ab-back" id="ab-back" aria-label="Back" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ab-brand"><span id="ab-logo"><svg viewBox="80 80 352 352" width="24" height="24" aria-hidden="true"><g transform="rotate(-38 256 256)"><clipPath id="abBean"><ellipse cx="256" cy="256" rx="120" ry="166"/></clipPath><g clip-path="url(#abBean)"><rect x="100" y="80" width="320" height="360" fill="var(--cherry)"/><path d="M262 80c-50 50 50 126 0 176s50 126 0 184H440V80z" fill="var(--honey)"/><path d="M262 80c-50 50 50 126 0 176s50 126 0 184" fill="none" stroke="var(--paper)" stroke-width="22"/></g></g></svg></span><span id="ab-title">Dial-in</span></div><button type="button" class="ab-btn ab-search" id="ab-search" aria-label="Search everything" title="Search everything"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z M16 16l5 5"/></svg></button><button type="button" class="ab-btn" id="ab-share" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button type="button" class="me-btn" id="ab-me" aria-label="Your profile"></button></header>
+<header class="appbar" id="appbar"><button type="button" class="ab-back" id="ab-back" aria-label="Back" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ab-brand"><span id="ab-logo"><svg viewBox="80 80 352 352" width="24" height="24" aria-hidden="true"><g transform="rotate(-38 256 256)"><clipPath id="abBean"><ellipse cx="256" cy="256" rx="120" ry="166"/></clipPath><g clip-path="url(#abBean)"><rect x="100" y="80" width="320" height="360" fill="var(--cherry)"/><path d="M262 80c-50 50 50 126 0 176s50 126 0 184H440V80z" fill="var(--honey)"/><path d="M262 80c-50 50 50 126 0 176s50 126 0 184" fill="none" stroke="var(--paper)" stroke-width="22"/></g></g></svg></span><span id="ab-title">Dial-in</span></div><button type="button" class="ab-btn ab-search" id="ab-search" aria-label="Search everything" title="Search everything"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z M16 16l5 5"/></svg></button><button type="button" class="ab-btn ab-add" id="b-fab-add" aria-label="Add to your beans" title="Add" aria-haspopup="menu" aria-expanded="false" aria-controls="b-fab-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button><button type="button" class="ab-btn" id="ab-share" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button type="button" class="me-btn" id="ab-me" aria-label="Your profile"></button></header>
 <div class="herowrap"><button type="button" class="themebtn" id="themebtn" aria-label="Switch theme">Dark</button>
 <header class="hero wrap">
   <div>
@@ -12603,7 +12614,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <section id="beans">
   <h2>Beans</h2>
   <div id="beans-in"></div>
-<div class="fab fab-dial" id="b-fab" role="group" aria-label="Beans actions"><div class="fab-menu" id="b-fab-menu" role="menu" hidden></div><button type="button" class="ib main fab-main" id="b-fab-add" aria-label="Add to your beans" title="Add" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button></div>
+<div class="fab fab-dial" id="b-fab" role="group" aria-label="Beans actions"><div class="fab-menu" id="b-fab-menu" role="menu" hidden></div></div>
 </section>
 
 <!-- TECHNIQUES -->
@@ -17929,7 +17940,8 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
 // A page's + is a shortcut menu of what you can do or add there. While it's open the page underneath stays put, and
 // back (the gesture or button) only closes it. One menu is open at a time.
 let NAV_RO=null,FAB_OPEN=null,FAB_BACKING=false,FAB_AFTER=null,FAB_SHOW=()=>{};
-function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=f.querySelector('.fab-main');let scrim=null;
+// The + can sit outside its menu's box (Beans: in the top bar, the menu dropping down under it): then it is #<fabId>-add.
+function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=f.querySelector('.fab-main')||$(fabId+'-add');let scrim=null;
   const lockOn=on=>document.documentElement.classList.toggle('fab-lock',on);
   // Closing plays the opening in reverse (the panel sinks back into the + and the veil fades), then hides it; everything
   // else (the + itself, the scroll lock, back) is settled at once.
@@ -22755,7 +22767,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
     renderBeanViews()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
-  {const f=$('b-fab');if(f)f.classList.toggle('off',BVIEW==='top3')}
+  {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));
