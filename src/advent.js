@@ -139,8 +139,13 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       const rated=bs.filter(([,b])=>b.rating),fr=v=>String(v).replace('.5','½');
       const rates=!rated.length?'<p class="ab-cap">Rate the coffees behind the doors to see how the box is going.</p>':(()=>{
         const avg=rated.reduce((a,[,b])=>a+b.rating,0)/rated.length,hi=rated.reduce((m,x)=>x[1].rating>m[1].rating?x:m),lo=rated.reduce((m,x)=>x[1].rating<m[1].rating?x:m);
-        const fig=(v,k,sub)=>'<span><b>'+v+'</b><small>'+k+'</small>'+(sub?'<em>'+sub+'</em>':'')+'</span>';
-        const figs='<div class="ab-rf">'+fig(avg.toFixed(1),'average')+fig(fr(hi[1].rating),'best','Door '+hi[0])+fig(fr(lo[1].rating),'lowest','Door '+lo[0])+fig(rated.length+'<i>/'+s.open+'</i>','rated')+'</div>';
+        // In figures, as the box's own card: the average and how many are rated as rings, the best and the lowest as their
+        // doors (the number on a door tile).
+        const ring=(p,v)=>'<span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(p)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+v+'</b></span>';
+        const door=(n,cls)=>'<span class="ab-rdoor'+(cls?' '+cls:'')+'" aria-hidden="true"><i>'+n+'</i></span>';
+        const cell=(vis,k,lab)=>'<span class="ab-st" role="img" aria-label="'+lab+'"><span class="ab-v">'+vis+'</span><small>'+k+'</small></span>';
+        const figs='<div class="ab-stats ab-rstats">'+cell(ring(avg/5*100,avg.toFixed(1)),'average','Average '+avg.toFixed(1))+cell(door(hi[0],'hi'),'best','Best: door '+hi[0]+', '+hi[1].rating)+
+          cell(door(lo[0]),'lowest','Lowest: door '+lo[0]+', '+lo[1].rating)+cell(ring(rated.length/s.open*100,rated.length),'rated','Rated '+rated.length+' of '+s.open)+'</div>';
         // The doors so far (to today, or the last one opened), the average as a dashed line across them.
         const last=Math.max(t||0,...bs.map(([d])=>d)),nn=Math.min(c.n,Math.max(last,6)),W=300,H=120,bw=W/nn,ay=H-avg/5*H;
         const chart='<div class="ab-chart"><svg viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Each door’s rating, the box average '+avg.toFixed(1)+'">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
