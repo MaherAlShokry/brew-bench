@@ -10328,11 +10328,11 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--x-esp:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 26%,#140C0A),color-mix(in srgb,var(--cherry) 14%,#0C0807));--x-esp-sh:inset 0 0 0 1px rgba(255,248,238,.08),0 18px 30px -22px rgba(0,0,0,.8);--x-fr:rgba(255,248,238,.06);--x-fr-sh:inset 0 0 0 1px rgba(255,248,238,.1);--x-fr2:rgba(255,248,238,.07)}}
 
 
-:root:root :is(#history,#champs) .jumpnav{display:flex!important;gap:6px!important;margin:4px 0 14px!important;padding:5px!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-:root:root :is(#history,#champs) .jumpnav::before,:root:root :is(#history,#champs) .jumpnav .seg-ind{display:none!important}
-:root:root :is(#history,#champs) .jumpnav button{flex:none!important;min-height:36px!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:800 .8rem/1 var(--display)!important}
-:root:root :is(#history,#champs) .jumpnav button:first-child{background:#1C130D!important;color:#FFF8EE!important}
-:root:root[data-theme="dark"] :is(#history,#champs) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
+:root:root :is(#history,#champs,#settings) .jumpnav{display:flex!important;gap:6px!important;margin:4px 0 14px!important;padding:5px!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root :is(#history,#champs,#settings) .jumpnav::before,:root:root :is(#history,#champs,#settings) .jumpnav .seg-ind{display:none!important}
+:root:root :is(#history,#champs,#settings) .jumpnav button{flex:none!important;min-height:36px!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:800 .8rem/1 var(--display)!important}
+:root:root :is(#history,#champs,#settings) .jumpnav button:first-child{background:#1C130D!important;color:#FFF8EE!important}
+:root:root[data-theme="dark"] :is(#history,#champs,#settings) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
 :root:root :is(#history,#champs) :is(h3.sec,section>h3){margin:26px 2px 12px!important;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
 :root:root :is(#history,#champs) .sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
 :root:root :is(#history,#champs) .sec-h h3.sec{margin:26px 2px 12px!important}
@@ -10422,7 +10422,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root[data-theme="dark"] #champs .chname .flag{box-shadow:0 0 0 2px var(--surface)}
 :root:root #champs #chlt{margin:22px 0 6px!important}
 @media (prefers-color-scheme:dark){
-:root:root:not([data-theme="light"]) :is(#history,#champs) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
+:root:root:not([data-theme="light"]) :is(#history,#champs,#settings) .jumpnav button:first-child{background:#FFF8EE!important;color:#1C130D!important}
 :root:root:not([data-theme="light"]) #champs .chbtn{background:#FFF8EE!important;color:#1C130D!important}
 :root:root:not([data-theme="light"]) #champs .chname .flag{box-shadow:0 0 0 2px var(--surface)}
 }
@@ -10589,12 +10589,56 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root #champs #ch-next .cdc2{margin-top:0!important}
 @media (max-width:359px){:root:root:root #champs #ch-next .cdclock>div b{font-size:1.4rem!important}}
 :root:root:root #champs .cdnext>div:only-child{grid-column:1/-1}
+
+:root:root:root #settings #st-me{border:0!important;border-radius:28px!important;padding:16px!important;background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--honey) 45%,transparent),transparent 60%),var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:#FFF8EE!important}
+:root:root:root #settings #st-me .pav{box-shadow:0 0 0 3px #FFF8EE,0 0 0 8px rgba(255,248,238,.16)!important}
+:root:root:root #settings #st-me b{color:#FFF8EE!important;font:800 1.2rem/1.2 var(--display)!important}
+:root:root:root #settings #st-me small{color:rgba(255,248,238,.72)!important}
+:root:root:root #settings #st-me .setchev{background:rgba(255,248,238,.14)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.16)!important;color:#FFF8EE!important}
+:root:root:root #settings .qtools{gap:10px!important}
+:root:root:root #settings .qtools>.bf{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:12px!important;min-height:0!important;padding:14px!important;border:0!important;border-radius:24px!important;background:var(--x-esp)!important;box-shadow:var(--x-esp-sh)!important;color:#FFF8EE!important}
+:root:root:root #settings .qtools>.bf:nth-child(2){--hm:40%;background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 40%,#140C0A),color-mix(in srgb,var(--cherry) 24%,#0C0807))!important}
+:root:root:root #settings .qtools>.bf:nth-child(3){background:linear-gradient(160deg,color-mix(in srgb,var(--cherry) 58%,#140C0A),color-mix(in srgb,var(--cherry) 36%,#0C0807))!important}
+:root:root:root #settings .qtools>.bf::before,:root:root:root #settings .qtools>.bf::after{display:none!important}
+:root:root:root #settings .qtools .bf-i{display:grid!important;place-items:center;width:42px!important;height:42px!important;border-radius:50%!important;background:#FFF8EE!important;box-shadow:0 0 0 4px rgba(255,248,238,.16)!important}
+:root:root:root #settings .qtools .bf-i svg{width:20px!important;height:20px!important;stroke:color-mix(in srgb,var(--cherry) 70%,#140C0A)!important}
+:root:root:root #settings .qtools .bf b{color:#FFF8EE!important;font:800 1rem/1.2 var(--display)!important}
+:root:root:root #settings .qtools .bf small{color:#E2B866!important;font:700 .74rem/1.3 var(--display)!important}
+:root:root:root #settings .qtools .bf-go{display:none!important}
+:root:root:root #settings .setgroup{border:0!important;border-radius:24px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root:root #settings .setgroup .setrow+.setrow{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+:root:root:root #settings .setgroup .ic.tk-i,:root:root:root #settings .setgroup .sl>.ic{width:38px!important;height:38px!important;border-radius:50%!important;background:color-mix(in srgb,#E2B866 22%,var(--surface))!important;box-shadow:none!important}
+:root:root:root #settings .setgroup .ic.tk-i svg,:root:root:root #settings .setgroup .sl>.ic svg{stroke:color-mix(in srgb,var(--cherry) 65%,var(--ink))!important}
+:root:root:root #settings .setgroup .seg:not(.ms-seg){background:var(--x-fr2)!important;box-shadow:none!important}
+:root:root:root #settings .setgroup .seg .seg-ind{background:#1C130D!important}
+:root:root:root #settings .setgroup .seg button[aria-pressed="true"]{color:#FFF8EE!important}
+:root:root:root #settings .setgroup .vibe,:root:root:root #settings .setgroup .logopick{border-radius:20px!important}
+:root:root:root #settings .setgroup .vibe[aria-pressed="true"]{box-shadow:0 0 0 2px #E2B866!important}
+:root:root:root #settings .st-one{background:linear-gradient(150deg,color-mix(in srgb,#E2B866 22%,var(--x-fr)),var(--x-fr))!important}
+:root:root:root #settings .st-one .ib.main{background:#1C130D!important;color:#FFF8EE!important}
+:root:root:root #settings .st-one .ib.main svg{stroke:#E2B866!important}
+:root:root:root #settings input[type="checkbox"].sw:checked,:root:root:root #settings .switch input:checked+*,:root:root:root #settings .tgl[aria-checked="true"],:root:root:root #settings .tgl[aria-pressed="true"]{background:#E2B866!important;border-color:#E2B866!important}
+:root:root:root #settings h3.rh{margin:24px 2px 10px!important;font:800 1.15rem/1.2 var(--display)!important}
+:root:root:root[data-theme="dark"] #settings .setgroup .seg .seg-ind{background:#FFF8EE!important}
+:root:root:root[data-theme="dark"] #settings .setgroup .seg button[aria-pressed="true"]{color:#1C130D!important}
+:root:root:root[data-theme="dark"] #settings .setgroup .ic.tk-i,:root:root:root[data-theme="dark"] #settings .setgroup .sl>.ic{background:rgba(226,184,102,.16)!important}
+:root:root:root[data-theme="dark"] #settings .setgroup .ic.tk-i svg,:root:root:root[data-theme="dark"] #settings .setgroup .sl>.ic svg{stroke:#E2B866!important}
+:root:root:root[data-theme="dark"] #settings .st-one .ib.main{background:#FFF8EE!important;color:#1C130D!important}
+:root:root:root[data-theme="dark"] #settings .st-one .ib.main svg{stroke:#1C130D!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:not([data-theme="light"]) #settings .setgroup .seg .seg-ind{background:#FFF8EE!important}
+:root:root:root:not([data-theme="light"]) #settings .setgroup .seg button[aria-pressed="true"]{color:#1C130D!important}
+:root:root:root:not([data-theme="light"]) #settings .setgroup .ic.tk-i,:root:root:root:not([data-theme="light"]) #settings .setgroup .sl>.ic{background:rgba(226,184,102,.16)!important}
+:root:root:root:not([data-theme="light"]) #settings .setgroup .ic.tk-i svg,:root:root:root:not([data-theme="light"]) #settings .setgroup .sl>.ic svg{stroke:#E2B866!important}
+:root:root:root:not([data-theme="light"]) #settings .st-one .ib.main{background:#FFF8EE!important;color:#1C130D!important}
+:root:root:root:not([data-theme="light"]) #settings .st-one .ib.main svg{stroke:#1C130D!important}
+}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="cbc3a053fe0b"</script>
+<script>const BUILD_ID="3eda7ab60519"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19288,7 +19332,8 @@ const HUB={explore:[['Where coffee comes from',['map','variety','process','flow'
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People'],['@Test yourself','Quiz']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
   champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
-  scan:[['@Coffee details','Coffee details'],['@Coffee profile','Profile']]};
+  scan:[['@Coffee details','Coffee details'],['@Coffee profile','Profile']],
+  settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
 for(const [sec,items] of Object.entries(JUMPS)){const s=$(sec);if(!s)continue;const at=s.querySelector('.lede')||s.querySelector('h2');
   at.insertAdjacentHTML('afterend','<div class="seg filters scrollrow jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n])=>'<button type="button" data-jump="'+esc(t)+'">'+esc(n)+'</button>').join('')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=b.dataset.jump,sec=b.closest('section');
