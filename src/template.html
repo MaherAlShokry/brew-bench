@@ -912,6 +912,20 @@ html.app .bg-hero::after,html.app .me-hero::after,html.app .pp-st img{mix-blend-
 @keyframes sp-up{from{transform:translateY(110%);opacity:0}}
 .sp-tag{margin:8px 0 0;font-size:.95rem;color:var(--muted);animation:sp-fade .6s 1s ease-out both}
 @keyframes sp-fade{from{opacity:0;transform:translateY(6px)}}
+/* The opening scene, new look: the logo on a round plate whose honey ring draws itself, over a flat disc in the
+   season's colour; "The" in sentence case over the name; the line beneath in a pill. Flat colours only. */
+#splash .sp-glow{display:none!important}
+#splash .sp-stage{margin-top:-4vh}
+#splash .sp-plate{position:relative;display:grid;place-items:center;width:min(62vw,236px);aspect-ratio:1;border-radius:50%;background:var(--surface);box-shadow:0 0 0 clamp(34px,10vw,46px) color-mix(in srgb,var(--honey) 20%,var(--paper));animation:sp-plate .55s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes sp-plate{from{transform:scale(.6);opacity:0}}
+#splash .sp-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);transform:rotate(-90deg);overflow:visible}
+#splash .sp-ring circle{fill:none;stroke:var(--honey);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sp-ring 1.2s .3s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes sp-ring{to{stroke-dashoffset:0}}
+#splash .sp-plate .sp-logo{width:64%;height:auto}
+#splash .sp-plate .sp-art{width:72%;height:auto}
+#splash .sp-word{margin-top:clamp(62px,11vh,84px)}
+#splash .sp-word span{font-size:1.1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--cherry-ink)}
+#splash .sp-tag{margin:12px 0 0;padding:7px 16px;border-radius:999px;background:color-mix(in srgb,var(--honey) 24%,var(--surface));font:700 .92rem/1.25 var(--display);color:var(--ink);text-align:center}
 /* The brew log form: the coffee you brewed as a card, words with the stars, and the bag's notes beside what you tasted. */
 .sh-me{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-size:.9rem;color:var(--muted)}.sh-me b{color:var(--ink)}
 .sh-you{display:flex;align-items:center;gap:8px}
@@ -12598,6 +12612,37 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh3 .sh-eb{background:rgba(226,184,102,.16)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .s3-send .s3-app svg{stroke:color-mix(in srgb,var(--ac) 80%,#FFFFFF)}
 }
+/* Empty lists, new look: no box; the picture on a round plate in a flat disc of the season's colour, ringed by a dashed
+   honey line (a place waiting to be filled) that turns slowly; a short title and line; espresso and frosted pill buttons. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:14px 0 22px!important;padding:8px 12px 4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .ep-pl{position:relative;display:grid;place-items:center;width:128px;height:128px;margin:30px 0 30px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 22px color-mix(in srgb,var(--honey,#E2B866) 18%,var(--paper))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .ep-pl::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2.5px dashed color-mix(in srgb,var(--honey,#E2B866) 75%,var(--ink));animation:ep-turn 40s linear infinite}
+@keyframes ep-turn{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .ep-pl::after{animation:none}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .ep-pl>svg{width:56%!important;height:auto!important;padding:0!important;margin:0!important;border-radius:0!important;background:none!important;animation:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .ep-pl>svg.il{width:88%!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty.ic .ep-pl>svg{width:46%!important;fill:none;stroke:var(--cherry);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty>b{font:800 1.3rem/1.2 var(--display)!important;color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty>p{margin:0!important;max-width:30ch;font-size:.95rem!important;line-height:1.4;color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .empty-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .pbtn{display:inline-flex!important;align-items:center;gap:8px;min-height:50px;padding:0 20px 0 16px!important;border:0!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important;font:800 .98rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .pbtn svg{width:20px;height:20px;stroke:currentColor}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .pbtn.main{background:#1C130D!important;color:#FFF3E3!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .pbtn.main svg{stroke:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bg-empty .empty-go{margin-top:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .bg-empty .ep-pl{box-shadow:0 0 0 22px color-mix(in srgb,var(--honey,#E2B866) 10%,var(--paper))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .bg-empty .ep-pl::after{border-color:color-mix(in srgb,var(--honey,#E2B866) 70%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .bg-empty .pbtn.main{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .bg-empty .pbtn.main svg{stroke:#8A5030}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .bg-empty .ep-pl{box-shadow:0 0 0 22px color-mix(in srgb,var(--honey,#E2B866) 10%,var(--paper))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .bg-empty .ep-pl::after{border-color:color-mix(in srgb,var(--honey,#E2B866) 70%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .bg-empty .pbtn.main{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .bg-empty .pbtn.main svg{stroke:#8A5030}
+}
+/* The greeting in the top bar: the name is never cut; it takes the room the buttons leave and wraps if it must. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .appbar #ab-me{max-width:calc(100% - 112px);height:auto!important;min-height:52px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root .appbar #ab-me .me-tx b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -12623,6 +12668,7 @@ svg){width:100%;height:100%;object-fit:cover}
     <g class="spb" style="--x:36px;--y:380px;--r:-60deg;--d:.24s"><ellipse rx="9" ry="12"/><path d="M-1-10c-4 7 3 12-1 21" stroke="var(--paper)" stroke-width="1.9" fill="none" stroke-linecap="round"/></g>
   </g></svg>
   <div class="sp-stage">
+    <div class="sp-plate"><svg class="sp-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="1"/></svg>
     <svg class="sp-art" viewBox="0 0 200 230">
       <defs><clipPath id="spCup"><path d="M52 132h96l-8 62a18 18 0 0 1-18 16H78a18 18 0 0 1-18-16z"/></clipPath></defs>
       <ellipse class="sp-shadow" cx="100" cy="216" rx="62" ry="6"/>
@@ -12641,7 +12687,7 @@ svg){width:100%;height:100%;object-fit:cover}
         <path d="M36 28h128v8H36z" fill="var(--honey)"/><path d="M88 92h24v8H88z" fill="var(--cherry)"/>
         <path d="M156 40h10a8 8 0 0 1 0 16h-15" fill="none" stroke="var(--cherry)" stroke-width="6"/>
       </g>
-    </svg>
+    </svg></div>
     <div class="sp-word"><span>The</span><b>Brew Bench</b></div>
     <p class="sp-tag">Dial in. Brew well.</p>
   </div>
