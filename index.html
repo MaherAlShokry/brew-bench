@@ -6815,7 +6815,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf4-rings i{width:5px;height:10px;border-radius:3px;background:var(--ink)}
 
 #vd .bf3 .bf4-unit{display:flex;align-items:baseline;gap:3px}
-#vd .bf3 .bf4-unit input{width:4.6ch!important;min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:800 1.45rem/1 var(--display)!important;color:var(--ink);-moz-appearance:textfield}
+#vd .bf3 .bf4-unit input{min-height:0!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:800 1.45rem/1 var(--display)!important;color:var(--ink);-moz-appearance:textfield}
 #vd .bf3 .bf4-unit input::-webkit-inner-spin-button,#vd .bf3 .bf4-unit input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 #vd .bf3 .bf4-unit i{font-style:normal;font:700 .9rem/1 var(--body);color:var(--muted)}
 #vd .bf3 .t-bag .bf3-range{height:28px}
@@ -6836,14 +6836,74 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .t-var .bvars{padding-right:36px}
 #vd .bf3 .seg.bf4-shelf{flex-direction:column!important;border-radius:16px!important}
 #vd .bf3 .seg.bf4-shelf>button{border-radius:13px!important;flex:none!important;width:100%;font-size:.86rem!important}
-#vd .bf3 .bf4-unit input{field-sizing:content;width:auto!important;min-width:2ch}
+#vd .bf3 .bf4-unit input{min-width:1.4ch}
 #vd .bf3 .seg.bf4-roast>button::after{box-shadow:inset -3px 0 0 rgba(0,0,0,.18),0 0 0 1.5px color-mix(in srgb,var(--ink) 16%,transparent)}
+
+
+#vd .bf3 .bf4-t{gap:6px;padding:14px 16px 16px;border-radius:22px;box-shadow:none;background:var(--surface)}
+#vd .bf3 .bf4-h{flex-direction:column;align-items:flex-start;gap:8px;min-height:0;font:inherit!important;color:inherit!important}
+#vd .bf3 .bf4-i{display:flex;color:var(--honey);background:none}
+#vd .bf3 .bf4-i svg{width:24px;height:24px;fill:none;stroke:var(--honey);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf4-h small{font:600 .8rem/1.2 var(--body)!important;color:var(--muted)!important;letter-spacing:0;text-transform:none}
+#vd .bf3 .bf4-h small label{font:inherit!important;color:inherit!important;margin:0!important}
+#vd .bf3 .bf4-t select{font:800 1.12rem/1.2 var(--display)!important;padding:0!important;background-image:none!important;-webkit-appearance:none;appearance:none;cursor:pointer}
+#vd .bf3 .bf4-v{font:800 1.12rem/1.2 var(--display)}
+#vd .bf3 .bf4-v.none{color:var(--muted);font-weight:700}
+#vd .bf3 .bf4-rate .br-w b{font:800 1.12rem/1.2 var(--display)}
+
+#vd .bf3 .bf4-vrow{display:flex;align-items:flex-end;gap:8px;width:100%}
+#vd .bf3 .bf4-vrow .bvars{flex:1 1 auto;min-width:0;padding:0!important}
+#vd .bf3 .bf4-t .bf4-vrow .bf3-add{position:static!important;flex:none;width:30px;height:30px;margin:0!important}
+#vd .bf3 .t-var .bf4-vrow .bf3-add{position:static!important}
+
+#vd .bf3 .t-orig{flex-direction:row;align-items:center;gap:14px;min-height:96px;background:var(--surface);box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--rc) 70%,var(--surface))}
+#vd .bf3 .t-orig .bf4-ob{position:relative;z-index:1;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+#vd .bf3 .t-orig .bf4-h{flex-direction:row}
+#vd .bf3 .t-orig .bf4-h .bf4-i{display:none}
+#vd .bf3 .t-orig .bf4-fl{position:relative;z-index:1;flex:none;display:grid!important;place-items:center;gap:4px;width:56px;height:56px;border-radius:16px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .bf3 .t-orig .bf4-fl:has(span+span){grid-template-rows:1fr 1fr;padding:6px 0}
+#vd .bf3 .t-orig .bf4-fl span{width:34px;height:24px;border-radius:4px;box-shadow:none}
+#vd .bf3 .t-orig .bf4-fl:has(span+span) span{width:28px;height:19px}
+#vd .bf3 .t-orig .bf4-fl .bf4-i svg{width:26px;height:26px}
+#vd .bf3 .t-orig select{font-size:1.25rem!important}
+#vd .bf3 .t-orig .bf4-sc{width:46%;height:86%;bottom:6px;color:var(--rc);opacity:.3}
+
+#vd .bf3 .bf4-page small{grid-row:1/3;align-self:center}
+#vd .bf3 .bf4-page{margin-top:2px}
+#vd .bf3 .bf4-page b{width:50px;height:54px;border-radius:12px}
+#vd .bf3 .bf4-rings{width:50px}
+
+#vd .bf3 .bf4-unit input::placeholder{color:var(--muted);opacity:.7}
+#vd .bf3 .bf4-unit input:placeholder-shown+i{opacity:.6}
+
+#vd .bf3 .be-photo::after{display:none!important}
+#vd .bf3 .bf3-pb{position:absolute;z-index:3;top:186px;width:44px;height:44px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 16px -10px rgba(0,0,0,.5)}
+#vd .bf3 .bf3-pbl{left:calc(50% - 98px)}
+#vd .bf3 .bf3-pbr{left:calc(50% + 54px);background:var(--accent);color:#1E140D}
+#vd .bf3 .be-photo .be-rm{right:auto!important;bottom:auto!important;top:16%;left:50%;transform:translateX(-50%)}
+
+#vd .bf3-head.solid .vd-close{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 18px -10px rgba(0,0,0,.45)!important}
+
+#vd .bf3 .bf3-h{gap:10px}
+#vd .bf3 .bf3-h .bf4-i svg{width:24px;height:24px}
+#vd .bf3 .bf3-lab{margin-bottom:16px}
+
+#vd .bf3 .bf4 .selw{position:relative;display:block;flex:1 1 auto;min-width:0;width:100%}
+#vd .bf3 .bf4 .selw::after,#vd .bf3 .bf4 .selw::before{display:none!important}
+#vd .bf3 .bf4 .selw select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;z-index:2}
+#vd .bf3 .bf4 .bf4-sv{display:block;font:800 1.12rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere;min-height:1.2em}
+#vd .bf3 .bf4 .bf4-sv.none{color:var(--muted);font-weight:700}
+#vd .bf3 .t-orig .bf4-sv{font-size:1.25rem}
+#vd .bf3 .bf3-card{box-shadow:none!important}
+#vd .bf3 .bf4-vrow{align-items:center}
+#vd .bf3 .bf4-t .bf4-vrow .bf3-add{order:2!important}
+#vd .bf3 .bf4 .selw{min-height:1.4em}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="98baeb49e759"</script>
+<script>const BUILD_ID="1eacad338821"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17733,35 +17793,37 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     tried:'M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8.5 4.5v2 M11 3.5v3 M13.5 4.5v2',rate:'M12 3.5c4 0 6.5 3.8 6.5 8.5S16 20.5 12 20.5 5.5 16.7 5.5 12 8 3.5 12 3.5z M12 4c-2 4 2 12 0 16',
     cam:'M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z',pic:'M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01',
     store:'M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5',wheel:'M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17',pen:'M5 19l1-4L16 5l3 3L9 18z M14 7l3 3'};
-  const lab=(k,txt)=>'<i class="bf3-mk">'+I(MK[k])+'</i><span>'+txt+'</span>';
+  const lab=(k,txt)=>'<i class="bf4-i">'+I(MK[k])+'</i><span>'+txt+'</span>';
   const row=(k,txt,ctl,cls,id)=>'<div class="field bf3-row'+(cls?' '+cls:'')+'"><span class="lbl bf3-l"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>'+ctl+'</div>';
-  const th=(k,txt,id)=>'<span class="lbl bf4-h"><i class="bf3-mk">'+I(MK[k])+'</i><span'+(id?' id="'+id+'"':'')+'>'+txt+'</span></span>';
+  // Each tile as the coffee page's: the app's own mark for it (as on "The coffee" tiles), its name small, then the value.
+  const TK={roast:'Roast',rate:'Rating',bag:'Bag',shelf:'Brewed',drop:'Process',leaf:'Variety',cal:'Roasted',tried:'Tried',pin:'Origin'};
+  const tk=k=>{if(k==='bag'&&typeof LI!=='undefined')return I(LI.bag);const m=tileKey(TK[k]||k);return m?I(m[2]):I(MK[k])};
+  const th=(k,txt,id)=>'<span class="lbl bf4-h"><i class="bf4-i">'+tk(k)+'</i><small'+(id?' id="'+id+'"':'')+'>'+txt+'</small></span>';
   const tile=(k,txt,ctl,cls)=>'<div class="field bf4-t '+cls+'">'+th(k,txt)+ctl+'</div>';
   const plus=(id,lab)=>'<button type="button" class="bv-plus bf3-add" id="'+id+'" aria-label="'+lab+'" title="'+lab+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add</span></button>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="be-cancel" aria-label="Cancel" title="Cancel">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3">'+
    '<div class="bf3-hero"><span class="bf3-band" id="bf3-band" aria-hidden="true"></span>'+
-     '<div class="bf3-pbs"><button type="button" class="bf3-pb" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I(MK.cam)+'</button>'+
-       '<button type="button" class="bf3-pb" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I(MK.pic)+'</button></div>'+
-     '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph">'+LATTE_SVG+'</span></div></div>'+
+     '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph">'+LATTE_SVG+'</span></div>'+
+     '<button type="button" class="bf3-pb bf3-pbl" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I(MK.pic)+'</button><button type="button" class="bf3-pb bf3-pbr" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I(MK.cam)+'</button></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
    '<div class="bf3-lab"><h2 class="bf3-k" id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
      '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
-     '<span class="bf3-sub" id="bf3-sub" aria-hidden="true"></span></div>'+
+     '</div>'+
    '<div class="bf3-sheet">'+
      // The details as tiles, two to a row, as the coffee page's: each its mark and name, then its value large. The
      // origin runs the full width in its region's colour with its scene; the dates are two calendar pages.
      '<div class="bf4">'+
        tile('roast','Roast','<div class="seg bf4-roast" id="be-roast"></div><b class="bf4-v" id="bf3-roastv" aria-hidden="true"></b>','t-roast')+
        tile('rate','Rating','<div class="beanrate bf4-rate" id="be-rate"></div>','t-rate')+
-       '<div class="field bf4-t t-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span>'+th('pin','Origin','be-olbl')+plus('be-addo','Add another origin')+
-         '<div class="bf4-orow"><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div></div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+
+       '<div class="field bf4-t t-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
+         '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p></div></div>'+
        tile('drop','<label for="be-process">Process</label>','<select id="be-process">'+opt(processOptions(),'Not sure')+'</select>','t-pick')+
-       '<div class="field bf4-t t-pick t-var">'+th('leaf','Variety','be-vlbl')+plus('be-addv','Add another variety')+'<div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div></div>'+
+       '<div class="field bf4-t t-pick t-var">'+th('leaf','Variety','be-vlbl')+'<div class="bf4-vrow"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div></div>'+
        '<div class="field bf4-t t-cal">'+th('cal','<label for="be-rdate">Roasted</label>')+'<div class="bf4-page" id="bf4-rd" aria-hidden="true"></div><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>'+
        '<div class="field bf4-t t-cal">'+th('tried','<label for="be-tried">Tried</label>')+'<div class="bf4-page" id="bf4-td" aria-hidden="true"></div><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>'+
-       tile('bag','<label for="be-bag">Bag</label>','<span class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="–"><i aria-hidden="true">g</i></span><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'">','t-bag')+
+       tile('bag','<label for="be-bag">Bag</label>','<span class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0"><i aria-hidden="true">g</i></span><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'">','t-bag')+
        tile('shelf','Shelf','<div class="seg bf4-shelf" id="be-shelf"></div>','t-shelf')+
      '</div>'+
      '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
@@ -17771,6 +17833,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The roastery's mark beside its name (a shop until one is typed).
   const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
   $('be-roaster').addEventListener('input',romk);$('be-roaster').addEventListener('change',romk);
+  {const vd=$('vd'),f=()=>{const x=$('be-cancel');if(!x||!x.closest('.bf3-head')){vd.removeEventListener('scroll',f);return}x.closest('.bf3-head').classList.toggle('solid',vd.scrollTop>150)};vd.addEventListener('scroll',f,{passive:true})}
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
@@ -17778,8 +17841,9 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const page=(inp,el)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00');$(el).innerHTML='<span class="bf4-rings"><i></i><i></i></span>'+(d?'<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short',year:'numeric'})+'</small>':'<b class="bf4-pl">+</b><small>Pick a day</small>');$(el).classList.toggle('set',!!d)};
   [['be-rdate','bf4-rd'],['be-tried','bf4-td']].forEach(([i,e])=>{page(i,e);['change','input'].forEach(k=>$(i).addEventListener(k,()=>page(i,e)))});
   // The bag's slider and its grams stay together.
-  $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||''});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0)});
-  $('be-process').value=B.process;
+  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.4)+'ch'};gw();
+  $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||'';gw()});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0);gw()});
+  $('be-process').value=B.process;$('be-process').addEventListener('change',()=>mirror&&mirror());
   {const rows=roasterRows();autoList($('be-roaster'),$('be-rsug'),q=>rows(q))}
   // Origins: one picker to start; adding a second makes the coffee a blend (up to four), each removable.
   const oOpts=opt(originOptions(),'Not sure');let OL=isBlend(B)?blendParts(B).map(x=>x.o):[B.origin==='blend'?'':B.origin||''],PL=isBlend(B)?blendParts(B).map(x=>x.p?String(x.p):''):[''];if(!OL.length){OL=[''];PL=['']}
@@ -17790,12 +17854,16 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const pctNote=()=>{const n=$('be-opct');if(!n)return;const t=pctSum();n.hidden=OL.length<2||!t||t===100;n.textContent='The shares add up to '+t+'%, not 100%.'};
   const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
+  // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
+  const mirror=()=>document.querySelectorAll('#vd .bf4 select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar')||s.closest('.bf4-t')).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
+    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():'Not sure';if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
+  // Whenever the tiles change (an origin or variety added, removed, or a picker wrapped), their text follows.
+  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf4'))mirror()})}).observe(document.querySelector('#vd .bf4'),{childList:true,subtree:true})}
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
-  const band=()=>{readOrigins();const os=OL.filter(Boolean),P=$('be-process').value,el=$('bf3-sub'),bd=$('bf3-band');if(!el)return;
+  const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
-      const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.map(x=>'<span>'+flagOf(x)+'</span>').join('')}}
-    el.innerHTML=[os.length?os.map(o=>flagOf(o)+' '+esc(originName(o))).join(' · '):'',P&&PROCESSES[P]?esc(PROCESSES[P].name):'',B.roast?({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'')+' roast':''].filter(Boolean).map(x=>'<span class="bf3-chip">'+x+'</span>').join('')};
-  drawOrigins();band();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(band)));$('be-process').addEventListener('change',band);
+      const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.length?os.slice(0,2).map(x=>'<span>'+flagOf(x)+'</span>').join(''):'<i class="bf4-i">'+tk('pin')+'</i>'}}};
+  drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror()})));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};
   $('be-origins').onclick=e=>{const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
   $('be-origins').addEventListener('input',e=>{if(e.target.matches('[data-op]')){readOrigins();pctNote()}});
@@ -17809,11 +17877,11 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const readVars=()=>{VL=[...$('be-vars').querySelectorAll('select')].map(x=>x.value&&(ORIG.find(o=>base(o)===x.value)||x.value))};
   const drawVars=()=>{const many=VL.length>1;$('be-vars').innerHTML=VL.map((v,i)=>'<div class="bvar"><select data-vi="'+i+'" aria-label="'+(many?'Variety '+(i+1):'Variety')+'">'+vOpts+'</select>'+(many?'<button type="button" class="bvar-x" data-vx="'+i+'" aria-label="Remove variety '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-vars').querySelectorAll('select').forEach((x,i)=>x.value=base(VL[i]));$('be-vlbl').textContent=many?'Varieties':'Variety';$('be-addv').hidden=VL.length>=4};
-  drawVars();
+  drawVars();mirror();['change','click'].forEach(k=>$('be-vars').addEventListener(k,()=>setTimeout(mirror)));
   $('be-addv').onclick=()=>{readVars();VL.push('');drawVars();const l=$('be-vars').querySelectorAll('select');l[l.length-1].focus()};
   $('be-vars').onclick=e=>{const x=e.target.closest('[data-vx]');if(!x)return;readVars();VL.splice(+x.dataset.vx,1);if(!VL.length)VL=[''];drawVars()};
   // Tapping the chosen roast again clears it: not every bag says.
-  const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv)rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'–');$('be-roast').dataset.v=B.roast||''};roastSeg();
+  const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv){rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'Not set');rv.classList.toggle('none',!B.roast)}$('be-roast').dataset.v=B.roast||''};roastSeg();
   beanRateInput('be-rate',()=>rating,v=>rating=v);
   // On the shelf: a bag you're drinking now. Off it, the coffee is finished and lives in the cabinet.
   const shelfSeg=()=>seg('be-shelf',[['1','Drinking'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
@@ -17844,7 +17912,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     // Edited from its page: back to the page, showing the changes.
     if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('on'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
-  showDlg(d);d.scrollTop=0}
+  showDlg(d);d.scrollTop=0;requestAnimationFrame(()=>setTimeout(mirror,0))}
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
