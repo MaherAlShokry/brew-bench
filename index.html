@@ -9473,12 +9473,62 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .steps.tl>li.cur>.t.you{color:var(--paper)!important}
 #timer .tm-sheet .steps.tl>li>.t.you svg{width:18px!important;height:18px!important}
 @media (prefers-reduced-motion:reduce){#timer .tm-sheet .steps.tl>li,#timer .tm-sheet .steps.tl>li *{transition:none!important}}
+
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph{position:relative;isolation:isolate;overflow:hidden;padding:16px 12px 8px!important;border-radius:26px!important;border:0!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.28))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 1px 0 rgba(255,255,255,.9),0 16px 32px -26px rgba(40,20,10,.55)!important;
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph::before{content:"";position:absolute;z-index:-1;left:-10%;right:30%;bottom:-40%;height:90%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%);filter:blur(26px);opacity:.55;pointer-events:none}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph::before{background:radial-gradient(circle,color-mix(in srgb,var(--feat) 50%,transparent),transparent 70%)}
+.pgraph svg{overflow:visible}
+.pgraph .pl-s0{stop-color:var(--accent);stop-opacity:.5}
+.pgraph .pl-s1{stop-color:var(--accent);stop-opacity:0}
+.pgraph .pl-l0{stop-color:color-mix(in srgb,var(--accent) 70%,#E2B866)}
+.pgraph .pl-l1{stop-color:var(--accent)}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-a,:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pg-a{fill-opacity:1!important;stroke:none}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pl-glow{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.16;filter:blur(3px)}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-l{fill:none!important;stroke:var(--accent)!important;stroke-width:3.5!important;stroke-linecap:round;stroke-linejoin:round}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pg-l{fill:none;stroke:var(--accent)!important;stroke-width:3!important;stroke-linecap:round;stroke-linejoin:round}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-base{stroke:rgba(28,19,13,.1)!important;stroke-width:1!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-gd{stroke:rgba(28,19,13,.14)!important;stroke-dasharray:2 4!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-h{fill:var(--accent);opacity:.18}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-d{fill:#fff!important;stroke:var(--accent)!important;stroke-width:3!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-gb{fill:#1C130D}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-g{font:800 9.5px var(--display)!important;fill:#FFF8EE!important;text-anchor:middle}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-t{font:700 10px var(--display)!important;fill:var(--muted)!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-t.end{fill:var(--ink)!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-end{fill:#1C130D!important;stroke:rgba(255,255,255,.9);stroke-width:3}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pg-d{stroke:#fff;stroke-width:2}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph{background:linear-gradient(160deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 32px -26px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline :is(.pl-base,.pl-gd){stroke:rgba(255,248,238,.14)!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-d{fill:#1C130D!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline :is(.pl-gb){fill:#FFF8EE}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-g{fill:#1C130D!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-end{fill:#FFF8EE!important;stroke:rgba(20,14,10,.8)}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-ck{stroke:#1C130D!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph{background:linear-gradient(160deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 32px -26px rgba(0,0,0,.7)!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline :is(.pl-base,.pl-gd){stroke:rgba(255,248,238,.14)!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-d{fill:#1C130D!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-gb{fill:#FFF8EE}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-g{fill:#1C130D!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-end{fill:#FFF8EE!important;stroke:rgba(20,14,10,.8)}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-ck{stroke:#1C130D!important}}
+
+#vd .rp-body .sheet-acts{padding:6px!important;gap:6px!important;border-radius:999px!important;background:color-mix(in srgb,var(--surface) 86%,transparent)!important;border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
+  box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important}
+@supports (backdrop-filter:blur(1px)){html:not(.droid) #vd .rp-body .sheet-acts{background:color-mix(in srgb,var(--surface) 72%,transparent)!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}}
+#vd .rp-body .sheet-acts>.ib:not(.main){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 10px 26px -12px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important}
+#vd .rp-body .sheet-acts>.main{flex:1;background:var(--ink)!important;color:var(--paper)!important;padding:4px 18px 4px 4px!important;box-shadow:none!important;border:0!important}
+#vd .rp-body .sheet-acts>.main svg{background:var(--accent)!important;color:#1E140D!important;stroke:#1E140D!important}
+:root[data-theme="dark"] #vd .rp-body .sheet-acts{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .rp-body .sheet-acts{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important}}
+.pline svg{display:block;width:100%;height:auto;overflow:visible}
+.pline .pl-ck{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="804c7a568e63"</script>
+<script>const BUILD_ID="f4b4d99e9906"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -12321,33 +12371,42 @@ function pourCurve(steps,water){const pts=[[0,0]],dots=[];let lvl=0,any=false,t=
 // The recipe page's pour chart: the water rising as a line, pour by pour, over a soft fill. Each pour ends on a ringed
 // dot with its grams above it and its start time on the axis under it (labels that would touch are left out), faint
 // guides drop from each dot, and the brew ends on a round check at the finish time.
+// A smooth line through the points that never overshoots (monotone cubic, Fritsch–Carlson): flat stretches stay flat
+// and each pour rises in one soft curve. pts are [x,y] in screen units with x never going back.
+function monoPath(pts){const P=[];for(const q of pts){const l=P[P.length-1];if(l&&Math.abs(q[0]-l[0])<.01){l[1]=q[1];continue}P.push(q.slice())}
+  const n=P.length,f=v=>v.toFixed(1);if(n<2)return n?'M'+f(P[0][0])+' '+f(P[0][1]):'';
+  const d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  let s='M'+f(P[0][0])+' '+f(P[0][1]);for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;s+=' C'+f(P[i][0]+h)+' '+f(P[i][1]+m[i]*h)+' '+f(P[i+1][0]-h)+' '+f(P[i+1][1]-m[i+1]*h)+' '+f(P[i+1][0])+' '+f(P[i+1][1])}return s}
 function pourBars(steps,water){const c=pourCurve(steps,water);if(!c)return '';const P=[];
   for(let j=1;j<c.pts.length;j++){const [t0,g0]=c.pts[j-1],[t1,g1]=c.pts[j];if(g1>g0)P.push({t0,t1,g:g1})}
   if(!P.length)return '';const W=320,H=150,L=14,R=22,T=30,B=26,top=Math.max(c.lvl,water||0,1),
     X=t=>L+t/c.end*(W-L-R),Y=g=>H-B-g/top*(H-T-B),f=n=>n.toFixed(1),est=c.est?'~':'';
-  const line=c.pts.map(([t,g],k)=>(k?'L':'M')+f(X(t))+' '+f(Y(g))).join(' '),area=line+' L'+f(X(c.end))+' '+(H-B)+' L'+f(X(0))+' '+(H-B)+'Z';
+  const gid='plg'+(++PGN),line=monoPath(c.pts.map(([t,g])=>[X(t),Y(g)])),area=line+' L'+f(X(c.end))+' '+(H-B)+' L'+f(X(0))+' '+(H-B)+'Z';
   let lastLab=-99,lastT=-99,lab='',tim='',dots='',gd='';
   P.forEach((q,n)=>{const x=X(q.t1),y=Y(q.g),tx0=X(q.t0),y0=Y(n?P[n-1].g:0);if(n)gd+='<line class="pl-gd" x1="'+f(tx0)+'" x2="'+f(tx0)+'" y1="'+f(y0)+'" y2="'+(H-B)+'"/>';
-    dots+='<circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
-    if(x-lastLab>=34){lab+='<text class="pl-g" x="'+f(Math.min(W-R-14,Math.max(L+12,x)))+'" y="'+f(y-11)+'">'+q.g+' g</text>';lastLab=x}
+    dots+='<circle class="pl-h" cx="'+f(x)+'" cy="'+f(y)+'" r="10"/><circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
+    if(x-lastLab>=34){const lx=Math.min(W-R-18,Math.max(L+18,x)),tw=String(q.g).length*6.2+16;lab+='<rect class="pl-gb" x="'+f(lx-tw/2)+'" y="'+f(y-27)+'" width="'+f(tw)+'" height="16" rx="8"/><text class="pl-g" x="'+f(lx)+'" y="'+f(y-15.5)+'">'+q.g+' g</text>';lastLab=x}
     const tx=X(q.t0);if(tx-lastT>=34&&X(c.end)-tx>=40){tim+='<text class="pl-t" x="'+f(Math.max(L+10,tx))+'" y="'+(H-6)+'">'+(n?est:'')+mmss(q.t0)+'</text>';lastT=tx}});
   const ex=X(c.end),ey=Y(c.lvl);
   return '<figure class="pgraph pline"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+P.length+(P.length===1?' pour':' pours')+', '+c.lvl+' g by '+mmss(c.end)+'">'+
-    '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'"/><path class="pl-l" d="'+line+'"/>'+dots+lab+tim+
+    '<defs><linearGradient id="'+gid+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-s0"/><stop offset="1" class="pl-s1"/></linearGradient><linearGradient id="'+gid+'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="pl-l0"/><stop offset="1" class="pl-l1"/></linearGradient></defs>'+
+    '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'" fill="url(#'+gid+'a)"/><path class="pl-glow" d="'+line+'"/><path class="pl-l" d="'+line+'" stroke="url(#'+gid+'l)"/>'+dots+lab+tim+
     '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" d="M'+f(ex-4.5)+' '+f(ey+.5)+'l3 3 6-6.5"/>'+
     '<text class="pl-t end" x="'+f(Math.min(ex,W-R))+'" y="'+(H-6)+'">'+est+mmss(c.end)+'</text></svg></figure>'}
 // The curve as a small chart: the water rising pour by pour, a dot for each step coloured by its kind.
 // Each chart's gradient gets its own id: several can be on screen at once (the dial-in and an open recipe).
 let PGN=0;
 function pourGraph(steps,water,opt){opt=opt||{};const c=pourCurve(steps,water);if(!c)return '';const gid='pgf'+(++PGN);const W=320,H=opt.h||92,px=12,py=12,X=t=>px+t/c.end*(W-2*px),Y=g=>H-py-g/c.top*(H-2*py);
-  const line=c.pts.map(([t,g],i)=>(i?'L':'M')+X(t).toFixed(1)+' '+Y(g).toFixed(1)).join(' '),area=line+' L'+X(c.pts[c.pts.length-1][0]).toFixed(1)+' '+(H-py)+' L'+X(0)+' '+(H-py)+'Z';
+  const line=monoPath(c.pts.map(([t,g])=>[X(t),Y(g)])),area=line+' L'+X(c.pts[c.pts.length-1][0]).toFixed(1)+' '+(H-py)+' L'+X(0)+' '+(H-py)+'Z';
   // A step's dot sits where it starts: a pour's at the level it pours from. Steps before the first time (rinse the paper)
   // aren't on the clock.
   const dots=c.dots.filter((d,i)=>i||/^\s*\d+:\d\d/.test(steps[0])).map(d=>'<circle class="pg-d k-'+d.k+'" cx="'+X(d.t).toFixed(1)+'" cy="'+Y(d.g).toFixed(1)+'" r="4"/>').join('');
   const goal=water&&Math.abs(c.lvl-water)>2?'<line class="pg-goal" x1="'+px+'" x2="'+(W-px)+'" y1="'+Y(water).toFixed(1)+'" y2="'+Y(water).toFixed(1)+'"/>':'';
   return '<figure class="pgraph"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Water over time: '+c.lvl+' g by '+mmss(c.end)+'">'+
-    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cherry)" stop-opacity=".14"/><stop offset="1" stop-color="var(--cherry)" stop-opacity=".14"/></linearGradient></defs>'+
-    goal+'<path class="pg-a" d="'+area+'" fill="url(#'+gid+')"/><path class="pg-l" d="'+line+'"/>'+dots+'</svg>'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-s0"/><stop offset="1" class="pl-s1"/></linearGradient></defs>'+
+    goal+'<path class="pg-a" d="'+area+'" fill="url(#'+gid+')"/><path class="pl-glow" d="'+line+'"/><path class="pg-l" d="'+line+'"/>'+dots+'</svg>'+
     '<figcaption><span>0:00</span><b>'+c.lvl+' g</b><span>'+(c.est?'~':'')+mmss(c.end)+'</span></figcaption></figure>'}
 
 // The editor: one row per step on a rail, its time in a pill and what to do beside it, with a button for each kind of
@@ -12364,7 +12423,7 @@ function stepEditor(el,steps,o){o=Object.assign({water:250,dose:15},o);let rows=
       '<span class="se-ops"><button type="button" class="se-op" data-up="'+i+'" aria-label="Move step '+(i+1)+' up"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>'+
       '<button type="button" class="se-op" data-del="'+i+'" aria-label="Remove step '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>'};
   const sum=()=>{const v=val(),c=pourCurve(v,o.water),last=rows.map(r=>secs(r.t)).filter(x=>x!=null),n=v.length;
-    el.querySelector('.se-graph').innerHTML=pourGraph(v,o.water);
+    el.querySelector('.se-graph').innerHTML=pourBars(v,o.water)||pourGraph(v,o.water);
     const msg=[n+' step'+(n===1?'':'s')];if(last.length)msg.push('ends at '+mmss(Math.max(...last)));
     if(c)msg.push(Math.abs(c.lvl-o.water)<=2?'pours reach the full '+o.water+' g':'pours reach '+c.lvl+' of '+o.water+' g');
     if(rows.some((r,i)=>early(i)))msg.push('a time is earlier than the step before it');
@@ -13427,7 +13486,7 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
       '<h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
       '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+'</div></div>'+
     '<div class="dr-stats">'+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
-    '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+pourGraph(dp.steps,dp.water)+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
+    '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+(pourBars(dp.steps,dp.water)||pourGraph(dp.steps,dp.water))+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
     '<div class="dr-why"><h3 style="margin-top:0">Tuned for this coffee</h3><ul class="why">'+(notes.length?notes.map(w=>'<li>'+w+'</li>').join(''):'<li>The recipe as written suits this coffee.</li>')+'</ul></div></div>'+
     dockHTML(dp)}
 // The foot of the recipe: how long it takes, how many pours, the cup you're after, then the timer.

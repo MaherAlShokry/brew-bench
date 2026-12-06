@@ -65,33 +65,42 @@ function pourCurve(steps,water){const pts=[[0,0]],dots=[];let lvl=0,any=false,t=
 // The recipe page's pour chart: the water rising as a line, pour by pour, over a soft fill. Each pour ends on a ringed
 // dot with its grams above it and its start time on the axis under it (labels that would touch are left out), faint
 // guides drop from each dot, and the brew ends on a round check at the finish time.
+// A smooth line through the points that never overshoots (monotone cubic, Fritsch–Carlson): flat stretches stay flat
+// and each pour rises in one soft curve. pts are [x,y] in screen units with x never going back.
+function monoPath(pts){const P=[];for(const q of pts){const l=P[P.length-1];if(l&&Math.abs(q[0]-l[0])<.01){l[1]=q[1];continue}P.push(q.slice())}
+  const n=P.length,f=v=>v.toFixed(1);if(n<2)return n?'M'+f(P[0][0])+' '+f(P[0][1]):'';
+  const d=[],m=[];for(let i=0;i<n-1;i++)d.push((P[i+1][1]-P[i][1])/(P[i+1][0]-P[i][0]));
+  m[0]=d[0];m[n-1]=d[n-2];for(let i=1;i<n-1;i++)m[i]=d[i-1]*d[i]<=0?0:(d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){if(d[i]===0){m[i]=0;m[i+1]=0;continue}const a=m[i]/d[i],b=m[i+1]/d[i],h=a*a+b*b;if(h>9){const t=3/Math.sqrt(h);m[i]=t*a*d[i];m[i+1]=t*b*d[i]}}
+  let s='M'+f(P[0][0])+' '+f(P[0][1]);for(let i=0;i<n-1;i++){const h=(P[i+1][0]-P[i][0])/3;s+=' C'+f(P[i][0]+h)+' '+f(P[i][1]+m[i]*h)+' '+f(P[i+1][0]-h)+' '+f(P[i+1][1]-m[i+1]*h)+' '+f(P[i+1][0])+' '+f(P[i+1][1])}return s}
 function pourBars(steps,water){const c=pourCurve(steps,water);if(!c)return '';const P=[];
   for(let j=1;j<c.pts.length;j++){const [t0,g0]=c.pts[j-1],[t1,g1]=c.pts[j];if(g1>g0)P.push({t0,t1,g:g1})}
   if(!P.length)return '';const W=320,H=150,L=14,R=22,T=30,B=26,top=Math.max(c.lvl,water||0,1),
     X=t=>L+t/c.end*(W-L-R),Y=g=>H-B-g/top*(H-T-B),f=n=>n.toFixed(1),est=c.est?'~':'';
-  const line=c.pts.map(([t,g],k)=>(k?'L':'M')+f(X(t))+' '+f(Y(g))).join(' '),area=line+' L'+f(X(c.end))+' '+(H-B)+' L'+f(X(0))+' '+(H-B)+'Z';
+  const gid='plg'+(++PGN),line=monoPath(c.pts.map(([t,g])=>[X(t),Y(g)])),area=line+' L'+f(X(c.end))+' '+(H-B)+' L'+f(X(0))+' '+(H-B)+'Z';
   let lastLab=-99,lastT=-99,lab='',tim='',dots='',gd='';
   P.forEach((q,n)=>{const x=X(q.t1),y=Y(q.g),tx0=X(q.t0),y0=Y(n?P[n-1].g:0);if(n)gd+='<line class="pl-gd" x1="'+f(tx0)+'" x2="'+f(tx0)+'" y1="'+f(y0)+'" y2="'+(H-B)+'"/>';
-    dots+='<circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
-    if(x-lastLab>=34){lab+='<text class="pl-g" x="'+f(Math.min(W-R-14,Math.max(L+12,x)))+'" y="'+f(y-11)+'">'+q.g+' g</text>';lastLab=x}
+    dots+='<circle class="pl-h" cx="'+f(x)+'" cy="'+f(y)+'" r="10"/><circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
+    if(x-lastLab>=34){const lx=Math.min(W-R-18,Math.max(L+18,x)),tw=String(q.g).length*6.2+16;lab+='<rect class="pl-gb" x="'+f(lx-tw/2)+'" y="'+f(y-27)+'" width="'+f(tw)+'" height="16" rx="8"/><text class="pl-g" x="'+f(lx)+'" y="'+f(y-15.5)+'">'+q.g+' g</text>';lastLab=x}
     const tx=X(q.t0);if(tx-lastT>=34&&X(c.end)-tx>=40){tim+='<text class="pl-t" x="'+f(Math.max(L+10,tx))+'" y="'+(H-6)+'">'+(n?est:'')+mmss(q.t0)+'</text>';lastT=tx}});
   const ex=X(c.end),ey=Y(c.lvl);
   return '<figure class="pgraph pline"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+P.length+(P.length===1?' pour':' pours')+', '+c.lvl+' g by '+mmss(c.end)+'">'+
-    '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'"/><path class="pl-l" d="'+line+'"/>'+dots+lab+tim+
+    '<defs><linearGradient id="'+gid+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-s0"/><stop offset="1" class="pl-s1"/></linearGradient><linearGradient id="'+gid+'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="pl-l0"/><stop offset="1" class="pl-l1"/></linearGradient></defs>'+
+    '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'" fill="url(#'+gid+'a)"/><path class="pl-glow" d="'+line+'"/><path class="pl-l" d="'+line+'" stroke="url(#'+gid+'l)"/>'+dots+lab+tim+
     '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" d="M'+f(ex-4.5)+' '+f(ey+.5)+'l3 3 6-6.5"/>'+
     '<text class="pl-t end" x="'+f(Math.min(ex,W-R))+'" y="'+(H-6)+'">'+est+mmss(c.end)+'</text></svg></figure>'}
 // The curve as a small chart: the water rising pour by pour, a dot for each step coloured by its kind.
 // Each chart's gradient gets its own id: several can be on screen at once (the dial-in and an open recipe).
 let PGN=0;
 function pourGraph(steps,water,opt){opt=opt||{};const c=pourCurve(steps,water);if(!c)return '';const gid='pgf'+(++PGN);const W=320,H=opt.h||92,px=12,py=12,X=t=>px+t/c.end*(W-2*px),Y=g=>H-py-g/c.top*(H-2*py);
-  const line=c.pts.map(([t,g],i)=>(i?'L':'M')+X(t).toFixed(1)+' '+Y(g).toFixed(1)).join(' '),area=line+' L'+X(c.pts[c.pts.length-1][0]).toFixed(1)+' '+(H-py)+' L'+X(0)+' '+(H-py)+'Z';
+  const line=monoPath(c.pts.map(([t,g])=>[X(t),Y(g)])),area=line+' L'+X(c.pts[c.pts.length-1][0]).toFixed(1)+' '+(H-py)+' L'+X(0)+' '+(H-py)+'Z';
   // A step's dot sits where it starts: a pour's at the level it pours from. Steps before the first time (rinse the paper)
   // aren't on the clock.
   const dots=c.dots.filter((d,i)=>i||/^\s*\d+:\d\d/.test(steps[0])).map(d=>'<circle class="pg-d k-'+d.k+'" cx="'+X(d.t).toFixed(1)+'" cy="'+Y(d.g).toFixed(1)+'" r="4"/>').join('');
   const goal=water&&Math.abs(c.lvl-water)>2?'<line class="pg-goal" x1="'+px+'" x2="'+(W-px)+'" y1="'+Y(water).toFixed(1)+'" y2="'+Y(water).toFixed(1)+'"/>':'';
   return '<figure class="pgraph"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Water over time: '+c.lvl+' g by '+mmss(c.end)+'">'+
-    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cherry)" stop-opacity=".14"/><stop offset="1" stop-color="var(--cherry)" stop-opacity=".14"/></linearGradient></defs>'+
-    goal+'<path class="pg-a" d="'+area+'" fill="url(#'+gid+')"/><path class="pg-l" d="'+line+'"/>'+dots+'</svg>'+
+    '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-s0"/><stop offset="1" class="pl-s1"/></linearGradient></defs>'+
+    goal+'<path class="pg-a" d="'+area+'" fill="url(#'+gid+')"/><path class="pl-glow" d="'+line+'"/><path class="pg-l" d="'+line+'"/>'+dots+'</svg>'+
     '<figcaption><span>0:00</span><b>'+c.lvl+' g</b><span>'+(c.est?'~':'')+mmss(c.end)+'</span></figcaption></figure>'}
 
 // The editor: one row per step on a rail, its time in a pill and what to do beside it, with a button for each kind of
@@ -108,7 +117,7 @@ function stepEditor(el,steps,o){o=Object.assign({water:250,dose:15},o);let rows=
       '<span class="se-ops"><button type="button" class="se-op" data-up="'+i+'" aria-label="Move step '+(i+1)+' up"'+(i?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>'+
       '<button type="button" class="se-op" data-del="'+i+'" aria-label="Remove step '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span></li>'};
   const sum=()=>{const v=val(),c=pourCurve(v,o.water),last=rows.map(r=>secs(r.t)).filter(x=>x!=null),n=v.length;
-    el.querySelector('.se-graph').innerHTML=pourGraph(v,o.water);
+    el.querySelector('.se-graph').innerHTML=pourBars(v,o.water)||pourGraph(v,o.water);
     const msg=[n+' step'+(n===1?'':'s')];if(last.length)msg.push('ends at '+mmss(Math.max(...last)));
     if(c)msg.push(Math.abs(c.lvl-o.water)<=2?'pours reach the full '+o.water+' g':'pours reach '+c.lvl+' of '+o.water+' g');
     if(rows.some((r,i)=>early(i)))msg.push('a time is earlier than the step before it');

@@ -9782,6 +9782,59 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .steps.tl>li.cur>.t.you{color:var(--paper)!important}
 #timer .tm-sheet .steps.tl>li>.t.you svg{width:18px!important;height:18px!important}
 @media (prefers-reduced-motion:reduce){#timer .tm-sheet .steps.tl>li,#timer .tm-sheet .steps.tl>li *{transition:none!important}}
+/* The pour graphs (recipe page and Brew page), modern: a frosted panel with the season's or the accent's glow behind,
+   a smooth line in a warm gradient with a soft glow under it, the water as a gradient fading down, each pour a white dot
+   with a halo and its grams on a small pill, dashed guides, and a dark finish mark. */
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph{position:relative;isolation:isolate;overflow:hidden;padding:16px 12px 8px!important;border-radius:26px!important;border:0!important;
+  background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.28))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),inset 0 1px 0 rgba(255,255,255,.9),0 16px 32px -26px rgba(40,20,10,.55)!important;
+  backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph::before{content:"";position:absolute;z-index:-1;left:-10%;right:30%;bottom:-40%;height:90%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%);filter:blur(26px);opacity:.55;pointer-events:none}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph::before{background:radial-gradient(circle,color-mix(in srgb,var(--feat) 50%,transparent),transparent 70%)}
+.pgraph svg{overflow:visible}
+.pgraph .pl-s0{stop-color:var(--accent);stop-opacity:.5}
+.pgraph .pl-s1{stop-color:var(--accent);stop-opacity:0}
+.pgraph .pl-l0{stop-color:color-mix(in srgb,var(--accent) 70%,#E2B866)}
+.pgraph .pl-l1{stop-color:var(--accent)}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-a,:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pg-a{fill-opacity:1!important;stroke:none}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pl-glow{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.16;filter:blur(3px)}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-l{fill:none!important;stroke:var(--accent)!important;stroke-width:3.5!important;stroke-linecap:round;stroke-linejoin:round}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pg-l{fill:none;stroke:var(--accent)!important;stroke-width:3!important;stroke-linecap:round;stroke-linejoin:round}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-base{stroke:rgba(28,19,13,.1)!important;stroke-width:1!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-gd{stroke:rgba(28,19,13,.14)!important;stroke-dasharray:2 4!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-h{fill:var(--accent);opacity:.18}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-d{fill:#fff!important;stroke:var(--accent)!important;stroke-width:3!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-gb{fill:#1C130D}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-g{font:800 9.5px var(--display)!important;fill:#FFF8EE!important;text-anchor:middle}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-t{font:700 10px var(--display)!important;fill:var(--muted)!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-t.end{fill:var(--ink)!important}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-end{fill:#1C130D!important;stroke:rgba(255,255,255,.9);stroke-width:3}
+:is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph .pg-d{stroke:#fff;stroke-width:2}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph{background:linear-gradient(160deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 32px -26px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline :is(.pl-base,.pl-gd){stroke:rgba(255,248,238,.14)!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-d{fill:#1C130D!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline :is(.pl-gb){fill:#FFF8EE}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-g{fill:#1C130D!important}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-end{fill:#FFF8EE!important;stroke:rgba(20,14,10,.8)}
+:root[data-theme="dark"] :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-ck{stroke:#1C130D!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pgraph{background:linear-gradient(160deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 32px -26px rgba(0,0,0,.7)!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline :is(.pl-base,.pl-gd){stroke:rgba(255,248,238,.14)!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-d{fill:#1C130D!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-gb{fill:#FFF8EE}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-g{fill:#1C130D!important}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-end{fill:#FFF8EE!important;stroke:rgba(20,14,10,.8)}
+ :root:not([data-theme="light"]) :is(.rp-body,#dial,#vd,#d-recipe,.se-graph) .pline .pl-ck{stroke:#1C130D!important}}
+/* The recipe page's buttons as the app's tab bar: a light frosted pill, round light buttons, and Start timer as the dark
+   pill with its icon in an accent disc (as the tab you're on). */
+#vd .rp-body .sheet-acts{padding:6px!important;gap:6px!important;border-radius:999px!important;background:color-mix(in srgb,var(--surface) 86%,transparent)!important;border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
+  box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important}
+@supports (backdrop-filter:blur(1px)){html:not(.droid) #vd .rp-body .sheet-acts{background:color-mix(in srgb,var(--surface) 72%,transparent)!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}}
+#vd .rp-body .sheet-acts>.ib:not(.main){background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 10px 26px -12px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent)!important}
+#vd .rp-body .sheet-acts>.main{flex:1;background:var(--ink)!important;color:var(--paper)!important;padding:4px 18px 4px 4px!important;box-shadow:none!important;border:0!important}
+#vd .rp-body .sheet-acts>.main svg{background:var(--accent)!important;color:#1E140D!important;stroke:#1E140D!important}
+:root[data-theme="dark"] #vd .rp-body .sheet-acts{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .rp-body .sheet-acts{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important}}
+.pline svg{display:block;width:100%;height:auto;overflow:visible}
+.pline .pl-ck{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
