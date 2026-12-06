@@ -548,7 +548,22 @@ function cupNotes(st,r){if(!tnReady())return[];const P=PROCESSES[st.process]||{}
 function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!cn.length;
   // The likely notes as swatches, strongest first: each a tile tinted in its own colour with a round swatch of it (a
   // small highlight, like a drop) and its name; the first one, the most likely, across the whole row.
-  $('o-chips').innerHTML=cn.map((c,i)=>'<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'"><i class="dot" aria-hidden="true"></i><span><b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(i===0?'<small>Most likely</small>':'')+'</span></span>').join('');LASTR=r}
+  // Each a card in its own colour with its flavour family drawn on a cream plate, its name and family at the foot; the
+  // most likely first, wider and marked.
+  const fam=w=>{try{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:''}catch(e){return ''}};
+  $('o-chips').innerHTML=cn.map((c,i)=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'">'+
+    '<i class="dot" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CUP_FAM[k]||CUP_FAM.other)+'</svg></i><span>'+(i===0?'<em class="cn-most">Most likely</em>':'')+'<b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.replace('/',' and '))+'</small>':'')+'</span></span>'}).join('');LASTR=r}
+// The flavour families drawn small, for the likely notes: a blossom, cherries, a lemon slice, a leaf, a bean, a star
+// anise, a hazelnut, a drop of honey, and a cup for the rest.
+const CUP_FAM={floral:'<circle cx="12" cy="6.6" r="3"/><circle cx="17.1" cy="10.3" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.9" cy="10.3" r="3"/><circle cx="12" cy="12" r="1.8"/>',
+  fruity:'<circle cx="8" cy="16" r="3.6"/><circle cx="16" cy="16" r="3.6"/><path d="M8 12.4C8.6 8.6 11 6 14.5 4.5M16 12.4c0-3.2-.5-5.6-1.5-7.9 M14.5 4.5c1.8-.9 3.8-.6 5 .5-1.6 1.3-3.4 1.3-5-.5z"/>',
+  sour:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5.2"/><path d="M12 6.8v10.4M6.8 12h10.4M8.3 8.3l7.4 7.4M15.7 8.3l-7.4 7.4"/>',
+  green:'<path d="M5 19C5 10.5 10.5 5 19 5c0 8.5-5.5 14-14 14z M5 19l9-9"/>',
+  roasted:'<ellipse cx="12" cy="12" rx="5.6" ry="8" transform="rotate(-35 12 12)"/><path d="M14.2 5.4c-2.6 2-1 4.4-2.2 6.6s-3.4 3.2-2.2 7"/>',
+  spices:'<path d="M12 3l1.9 5.6L19.5 7l-3.4 4.6 3.4 4.6-5.6-1.6L12 21l-1.9-5.4-5.6 1.6 3.4-4.6L4.5 7l5.6 1.6z"/><circle cx="12" cy="12" r="1.6"/>',
+  nutty:'<path d="M12 7c4 0 6.5 3.3 6.5 7.2S15.6 20.5 12 20.5s-6.5-2.4-6.5-6.3S8 7 12 7z M7 10.3c3-1.6 7-1.6 10 0 M12 7V3.5"/>',
+  sweet:'<path d="M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z M9.6 13.8a2.6 2.6 0 0 0 2.4 2.6"/>',
+  other:'<path d="M5 9h11v4.5a5.5 5.5 0 0 1-11 0z M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16 M8 3.5c-.7.9.7 1.8 0 2.8M11.5 3.5c-.7.9.7 1.8 0 2.8"/>'};
 let LASTR=null;
 function verdict(D){
   if(D<-1.2)return['Under-extracted','Sour, thin and hollow. The flavours feel unfinished.'];
