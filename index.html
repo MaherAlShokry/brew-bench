@@ -10115,12 +10115,48 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #explore #explore-in .xc-pl svg{stroke:#5A3A2A}
 }
 @media (max-width:359px){#explore #explore-in .xcard2>b{font-size:.96rem!important}#explore #explore-in .xcard2{width:150px}}
+
+#explore #explore-in .xhero{padding:20px 20px 18px!important}
+#explore #explore-in .xhero .td-head{justify-content:space-between;margin:0 0 18px!important}
+#explore #explore-in .xhero .td-head h2{font:800 .82rem/1.2 var(--display)!important;color:rgba(255,248,238,.78)!important}
+#explore #explore-in .xh-pill{padding:5px 11px;font-size:.72rem}
+#explore #explore-in .xh-stack{right:22px;top:62px;width:74px;height:94px}
+#explore #explore-in .xh-stack i{border-radius:18px;background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.18),0 12px 22px -14px rgba(0,0,0,.6)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#explore #explore-in .xh-stack i:nth-child(1){transform:rotate(-16deg) translate(-14px,6px)}
+#explore #explore-in .xh-stack i:nth-child(2){transform:rotate(-7deg) translate(-6px,2px);background:rgba(255,248,238,.16)!important}
+#explore #explore-in .xh-stack i:nth-child(3){transform:rotate(5deg);display:flex!important;align-items:baseline;justify-content:center;padding-top:22px;box-sizing:border-box;background:linear-gradient(160deg,#FFF8EE,#F1E2CC)!important;box-shadow:0 16px 26px -14px rgba(0,0,0,.7)!important}
+#explore #explore-in .xh-stack b{font:800 2.6rem/1 var(--display);color:color-mix(in srgb,var(--cherry) 70%,#140C0A);letter-spacing:-.04em}
+#explore #explore-in .xh-stack em{font:700 1.5rem/1 var(--display);font-style:normal;color:#C9964A;margin-left:1px}
+#explore #explore-in .xh-word .td-t{padding-right:96px}
+#explore #explore-in .xhero .td-t small{display:inline-flex!important;align-items:center;gap:7px}
+#explore #explore-in .xhero .td-t small::before{content:"";width:6px;height:6px;border-radius:50%;background:#E2B866;box-shadow:0 0 0 3px rgba(226,184,102,.22)}
+#explore #explore-in .xh-word .td-t b{margin-top:6px;font-size:2.1rem!important}
+#explore #explore-in .xh-word .td-t>span{margin-top:10px;font-size:.88rem!important;line-height:1.55!important;color:rgba(255,248,238,.74)!important}
+#explore #explore-in .xh-word+.xh-fact{margin-top:18px!important}
+#explore #explore-in .xhero .xh-fact{padding:14px 12px 14px 16px!important;border-radius:22px!important;background:linear-gradient(180deg,rgba(255,248,238,.13),rgba(255,248,238,.06))!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.22),inset 0 0 0 1px rgba(255,248,238,.1)!important}
+#explore #explore-in .xh-fact .td-t b{font-size:1.02rem!important}
+#explore #explore-in .xh-fact .td-t>span{font-size:.82rem!important;line-height:1.5!important;color:rgba(255,248,238,.7)!important}
+#explore #explore-in .xhero .td-go{width:32px;height:32px;align-self:center}
+#explore #explore-in >.cday .bpic{transform:none!important;rotate:none!important;background:none!important;box-shadow:none!important;width:64px!important;height:64px!important;padding:0!important;margin:0!important;flex:none;border-radius:50%!important;overflow:visible!important}
+#explore #explore-in >.cday .bph>svg{transform:translate(-27px,-27px)!important}
+#explore #explore-in >.cday .bph{position:relative;width:64px!important;height:64px!important;border-radius:50%!important;background:rgba(255,255,255,.7)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 10px 18px -12px rgba(40,20,10,.5)!important;display:grid!important;place-items:center;transform:none!important;rotate:none!important;margin:0!important}
+#explore #explore-in >.cday .bph>svg{width:54px!important;height:54px!important}
+#explore #explore-in >.cday .bfl{position:absolute;right:-3px;top:-3px;width:22px!important;height:22px!important;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #fff}
+#explore #explore-in >.cday .bfl .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+#explore #explore-in >.cday .cd-tx small{display:inline-flex!important;align-items:center;gap:6px}
+#explore #explore-in >.cday .cd-tx small::before{content:"";width:6px;height:6px;border-radius:50%;background:#E2B866}
+:root[data-theme="dark"] #explore #explore-in >.cday .bph{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+:root[data-theme="dark"] #explore #explore-in >.cday .bfl{box-shadow:0 0 0 2px var(--surface)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #explore #explore-in >.cday .bph{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+:root:not([data-theme="light"]) #explore #explore-in >.cday .bfl{box-shadow:0 0 0 2px var(--surface)}
+}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="bea8751c13b9"</script>
+<script>const BUILD_ID="ead9ad886934"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19198,8 +19234,8 @@ function todayCard(day,w,more){const f=factFor(day);
   // foot. A coffee from your cabinet follows as a frosted row.
   let ft=f.text,yr='';const m=f.k==='history'&&/^(\d{3,4}s?)\.\s+/.exec(ft);if(m){yr=m[1];ft=ft.slice(m[0].length)}
   const chev='<svg class="td-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const stack='<span class="xh-stack" aria-hidden="true"><i></i><i></i><i><svg viewBox="0 0 24 24"><path d="'+ICO.book+'"/></svg></i></span>';
-  return '<div class="today xhero" role="region" aria-label="Today in coffee"><div class="td-head"><span class="xh-pill">'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))+'</span><h2>Today in coffee</h2></div>'+stack+
+  const stack='<span class="xh-stack" aria-hidden="true"><i></i><i></i><i><b>'+esc(w[0].charAt(0).toUpperCase())+'</b><em>'+esc(w[0].charAt(0).toLowerCase())+'</em></i></span>';
+  return '<div class="today xhero" role="region" aria-label="Today in coffee"><div class="td-head"><h2>Today in coffee</h2><span class="xh-pill">'+esc(new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))+'</span></div>'+stack+
     '<button type="button" class="td-row xh-word" data-word="'+esc(w[0])+'"><span class="td-t"><small>Word of the day</small><b>'+esc(w[0])+'</b><span>'+esc(sentences(w[2],150))+'</span></span></button>'+
     (f.k==='word'?'':'<button type="button" class="td-row xh-fact" data-fact="'+day+'"><span class="td-t"><small>'+esc(f.tag==='From history'?'From history':'Did you know')+(yr?' · '+yr:'')+'</small><b>'+esc(f.title)+'</b><span>'+esc(sentences(ft,150))+'</span></span>'+chev+'</button>')+'</div>'+(more||'')}
 // Opens what a fact is about; false when there is nothing to open for it.

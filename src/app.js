@@ -5929,8 +5929,8 @@ function todayCard(day,w,more){const f=factFor(day);
   // foot. A coffee from your cabinet follows as a frosted row.
   let ft=f.text,yr='';const m=f.k==='history'&&/^(\d{3,4}s?)\.\s+/.exec(ft);if(m){yr=m[1];ft=ft.slice(m[0].length)}
   const chev='<svg class="td-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const stack='<span class="xh-stack" aria-hidden="true"><i></i><i></i><i><svg viewBox="0 0 24 24"><path d="'+ICO.book+'"/></svg></i></span>';
-  return '<div class="today xhero" role="region" aria-label="Today in coffee"><div class="td-head"><span class="xh-pill">'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))+'</span><h2>Today in coffee</h2></div>'+stack+
+  const stack='<span class="xh-stack" aria-hidden="true"><i></i><i></i><i><b>'+esc(w[0].charAt(0).toUpperCase())+'</b><em>'+esc(w[0].charAt(0).toLowerCase())+'</em></i></span>';
+  return '<div class="today xhero" role="region" aria-label="Today in coffee"><div class="td-head"><h2>Today in coffee</h2><span class="xh-pill">'+esc(new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}))+'</span></div>'+stack+
     '<button type="button" class="td-row xh-word" data-word="'+esc(w[0])+'"><span class="td-t"><small>Word of the day</small><b>'+esc(w[0])+'</b><span>'+esc(sentences(w[2],150))+'</span></span></button>'+
     (f.k==='word'?'':'<button type="button" class="td-row xh-fact" data-fact="'+day+'"><span class="td-t"><small>'+esc(f.tag==='From history'?'From history':'Did you know')+(yr?' · '+yr:'')+'</small><b>'+esc(f.title)+'</b><span>'+esc(sentences(ft,150))+'</span></span>'+chev+'</button>')+'</div>'+(more||'')}
 // Opens what a fact is about; false when there is nothing to open for it.
