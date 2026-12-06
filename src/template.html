@@ -9476,6 +9476,61 @@ html.droid #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg){background:rgba(255,255,255,
  :root:not([data-theme="light"]) #l-friends :is(.lgf-stn,.lgf-stc){background:#FFF8EE;color:#1C130D}}
 #l-friends .lgf-sq .lgf-ct small .lgf-wn{display:inline!important;margin:0!important;font-size:inherit!important;line-height:inherit!important}
 #l-friends .lgf-sq .lgf-ct small .flg{vertical-align:-2px}
+/* An opened stack starts with its best brew: a frosted card in honey, the recipe and settings as a list, each of you with
+   your average for the coffee, and the dark pill to brew it again. The best brew's own card wears a honey ribbon. */
+#l-friends .lgf-sum{flex:none;width:210px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:26px;scroll-snap-align:start;
+  background:linear-gradient(160deg,color-mix(in srgb,#E2B866 34%,rgba(255,255,255,.7)),rgba(255,255,255,.6));box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 14px 26px -22px rgba(40,20,10,.6)}
+#l-friends .lgf-sumk{display:inline-flex;align-items:center;gap:6px;font:800 .78rem/1 var(--display);color:#8A5A1C}
+#l-friends .lgf-sumk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#l-friends .lgf-sumt{font:800 1.08rem/1.15 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#l-friends .lgf-sumw{display:flex;align-items:center;gap:7px;font:600 .76rem/1.25 var(--body);color:var(--muted)}
+#l-friends .lgf-sumw .lgf-av{width:24px;height:24px;font-size:.64rem;flex:none}
+#l-friends .lgf-sumw .lgf-av svg{width:13px;height:13px}
+#l-friends .lgf-sumw>span{flex:1;min-width:0}
+#l-friends .lgf-sumw em{font-style:normal;font-weight:800;color:var(--wc)}
+#l-friends .lgf-sumw .lgf-rp2{flex:none;height:24px;padding:0 8px 0 6px;background:#E2B866!important;color:#2A1A0E!important;font-size:.76rem!important}
+#l-friends .lgf-sumw .lgf-rp2 svg{width:11px!important;height:11px!important;fill:currentColor!important}
+#l-friends .lgf-sumf{display:flex;flex-direction:column;gap:0;padding:2px 10px;border-radius:16px;background:rgba(255,255,255,.55)}
+#l-friends .lgf-sumf>span{display:grid;grid-template-columns:22px auto minmax(0,1fr);align-items:center;gap:6px;min-height:32px}
+#l-friends .lgf-sumf>span+span{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+#l-friends .lgf-sumf i{display:grid;place-items:center;color:var(--accent)}
+#l-friends .lgf-sumf i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#l-friends .lgf-sumf small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#l-friends .lgf-sumf b{font:800 .78rem/1.2 var(--display);color:var(--ink);text-align:right;overflow-wrap:anywhere}
+#l-friends .lgf-sumr{display:flex;flex-wrap:wrap;gap:6px}
+#l-friends .lgf-sumr>span{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 2px;border-radius:999px;background:rgba(255,255,255,.55);font:800 .78rem/1 var(--display);color:var(--ink)}
+#l-friends .lgf-sumr .lgf-av{width:24px;height:24px;font-size:.62rem}
+#l-friends .lgf-sumr .lgf-av svg{width:13px;height:13px}
+#l-friends .lgf-sumgo{display:flex;align-items:center;gap:10px;height:46px;margin-top:2px;padding:4px 16px 4px 4px;border:0;border-radius:999px;background:#1C130D;color:#FFF8EE;font:800 .92rem/1 var(--display);cursor:pointer}
+#l-friends .lgf-sumgo>i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#l-friends .lgf-sumgo>i svg{width:16px;height:16px;fill:currentColor}
+#l-friends .lgf-bst{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px 0 6px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .72rem/1 var(--display)}
+#l-friends .lgf-bst svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2}
+#l-friends .lgf-sq.best{box-shadow:inset 0 0 0 2px #E2B866,0 14px 26px -22px rgba(40,20,10,.6)!important}
+#l-friends .lgf-sq.best .lgf-sqt .lgf-fs{left:auto;right:8px}
+:root[data-theme="dark"] #l-friends .lgf-sum{background:linear-gradient(160deg,rgba(226,184,102,.2),rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 14px 26px -22px rgba(0,0,0,.7)}
+:root[data-theme="dark"] #l-friends :is(.lgf-sumf,.lgf-sumr>span){background:rgba(255,248,238,.06)}
+:root[data-theme="dark"] #l-friends .lgf-sumk{color:#E2B866}
+:root[data-theme="dark"] #l-friends .lgf-sumgo{background:#FFF8EE;color:#1C130D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends .lgf-sum{background:linear-gradient(160deg,rgba(226,184,102,.2),rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 14px 26px -22px rgba(0,0,0,.7)}
+ :root:not([data-theme="light"]) #l-friends :is(.lgf-sumf,.lgf-sumr>span){background:rgba(255,248,238,.06)}
+ :root:not([data-theme="light"]) #l-friends .lgf-sumk{color:#E2B866}
+ :root:not([data-theme="light"]) #l-friends .lgf-sumgo{background:#FFF8EE;color:#1C130D}}
+#l-friends .lgf-sumb{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:16px;background:rgba(255,255,255,.6)}
+#l-friends .lgf-sumb>i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+#l-friends .lgf-sumb>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#l-friends .lgf-sumb>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+#l-friends .lgf-sumb b{font:800 .86rem/1.15 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#l-friends .lgf-sumb small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#l-friends .lgf-sumf{display:grid!important;grid-template-columns:repeat(var(--fc),minmax(0,1fr));gap:6px!important;padding:0!important;background:none!important;border-radius:0!important}
+#l-friends .lgf-sumf>span{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;min-height:0!important;padding:9px 10px!important;border:0!important;border-radius:14px;background:rgba(255,255,255,.6)}
+#l-friends .lgf-sumf>span+span{border-top:0!important}
+#l-friends .lgf-sumf i{width:22px;height:22px;margin-bottom:2px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+#l-friends .lgf-sumf i svg{width:13px!important;height:13px!important}
+#l-friends .lgf-sumf b{font:800 1.02rem/1.1 var(--display)!important;text-align:left!important}
+#l-friends .lgf-sumf small{font:600 .7rem/1.2 var(--body)!important}
+:root[data-theme="dark"] #l-friends :is(.lgf-sumb,.lgf-sumf>span){background:rgba(255,248,238,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends :is(.lgf-sumb,.lgf-sumf>span){background:rgba(255,248,238,.07)}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

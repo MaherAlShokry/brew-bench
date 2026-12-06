@@ -38,6 +38,11 @@ const fl=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),f
   c('[data-fwho=""]').click();await w(100);c('[data-fg="coffee"]').click();await w(100);const groups=f.querySelectorAll('.lgf-row>*').length,shut=f.querySelectorAll('.lgf-stk:not(.open)').length;
   c('[data-fstk]').click();await w(100);const opened=f.querySelectorAll('.lgf-stk.open .lgf-sq').length,kept=VW.frg;c('[data-fg="day"]').click();await w(100);
   return{lina,rate,groups,shut,opened,kept,days:f.querySelectorAll('.lgf-day').length}});
+// An opened stack starts with its best brew: its settings, each of you with your average, and Brew it when it can be brewed again.
+const sm=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),f=$('l-friends');FR_OPEN.clear();renderFriends();const k=[...f.querySelectorAll('[data-fstk]')].map(b=>b.dataset.fstk).find(x=>/ultimate|guji/i.test(x))||f.querySelector('[data-fstk]').dataset.fstk;
+  FR_OPEN.add(k);renderFriends();await w(80);const st=[...f.querySelectorAll('.lgf-stk.open')][0],sum=st&&st.querySelector('.lgf-sum');
+  const o={first:st&&st.firstElementChild.className,rows:sum?sum.querySelectorAll('.lgf-sumf>span').length:0,avgs:sum?sum.querySelectorAll('.lgf-sumr>span').length:0,best:st?st.querySelectorAll('.lgf-sq.best .lgf-bst').length:0};FR_OPEN.clear();renderFriends();return o});
+ok('an opened stack leads with its best brew, settings and averages, and marks that brew',sm.first==='lgf-sum'&&sm.rows>=2&&sm.avgs>=1&&sm.best===1,sm);
 ok('whose brews and by coffee keep a long feed short',fl.lina.length===1&&fl.lina[0]==='Lina'&&fl.rate===2&&fl.groups===3&&fl.shut>=2&&fl.opened>=2&&fl.kept==='coffee'&&fl.days>=2,fl);
 ok('nothing cut at 320 px',!cl.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=320),cl);
 await p.evaluate(()=>{document.querySelectorAll('#l-friends [data-fstk]').forEach(b=>FR_OPEN.add(b.dataset.fstk));renderFriends()});await p.click('#l-friends .lgf-b .lgf-me [data-frate$=":4"]');await p.waitForTimeout(300);
