@@ -8116,12 +8116,42 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-rdoor.hi{background:color-mix(in srgb,#E2B866 40%,transparent);box-shadow:inset 0 0 0 1.5px #E2B866}
 #vd .ab-rdoor.hi::before{background:#E2B866}
 #vd .ab-bv{font-size:10px!important}
+
+
+#vd .ab-vs2{margin-top:12px;padding:16px 14px 14px;border-radius:24px;background:var(--feat);color:#FFF8EE}
+#vd .ab-vsh{display:block;text-align:center;font:800 1.02rem/1.2 var(--display);margin-bottom:14px}
+#vd .ab-vsr{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+#vd .ab-vc{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+#vd .ab-vc small{font:600 .74rem/1.25 var(--body);color:rgba(255,248,238,.72);text-align:center}
+#vd .ab-vd{position:relative;width:min(100%,112px);aspect-ratio:4/5;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;box-sizing:border-box;background:color-mix(in srgb,var(--accent) 35%,var(--feat));box-shadow:inset 0 0 0 1px rgba(255,248,238,.16)}
+#vd .ab-vd.win{box-shadow:inset 0 0 0 2.5px #E2B866,0 10px 22px -12px rgba(226,184,102,.55)}
+#vd .ab-vd>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+#vd .ab-vd>.bpic .bfl{display:none}
+#vd .ab-vd .bpic.bagged .bph>svg.blatte{height:56%!important;top:47%!important}
+#vd .ab-vbx{position:absolute;inset:0;display:grid;place-items:center;color:#1E140D;background:var(--accent)}
+#vd .ab-vbx svg{width:44px;height:44px}
+#vd .ab-vt{position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:2;padding:4px 10px 5px;border-radius:0 0 11px 11px;background:#FFF8EE;color:#1E140D;font:800 .74rem/1 var(--display);font-style:normal;white-space:nowrap}
+#vd .ab-vd .adv-dr{position:relative;z-index:2;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;background:rgba(30,20,13,.62);color:#FFF8EE;font:800 .9rem/1 var(--display)}
+:root:not(.droid) #vd .ab-vd .adv-dr{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#vd .ab-vd .adv-dr svg{width:11px;height:11px}
+#vd .ab-vd .adv-dr svg .bo{fill:#E2B866}
+#vd .ab-vd .adv-dr svg .bc{fill:none;stroke:#6B3E26;stroke-width:1.9}
+#vd .ab-vm{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px}
+#vd .ab-vm i{font:800 .8rem/1 var(--display);font-style:normal;color:rgba(255,248,238,.6)}
+#vd .ab-vm b{min-width:48px;height:34px;padding:0 9px;box-sizing:border-box;border-radius:999px;display:grid;place-items:center;background:rgba(255,248,238,.14);font:800 .95rem/1 var(--display);color:#FFF8EE}
+#vd .ab-vm b.up{background:#E2B866;color:#2A1A0E}
+#vd .ab-vm b.dn{background:rgba(255,248,238,.14);color:#FFF8EE}
+
+#vd .ab-vsr{align-items:start}
+#vd .ab-vd{width:100%!important;max-width:120px!important;height:auto!important;aspect-ratio:4/5!important;flex:none}
+#vd .ab-vd .adv-dr{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;transform:none!important;margin:0!important}
+#vd .ab-vm{align-self:center;margin:0 0 26px}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d68dc55c8862"</script>
+<script>const BUILD_ID="5a2b5edc6a24"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19716,7 +19746,14 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
         const dist='<div class="ab-dist">'+steps.map(v=>{const n=rated.filter(([,b])=>b.rating===v).length;return '<div class="ab-dr2"><span class="bcl-rt">'+beanSVG+fr(v)+'</span><span class="ab-db"><i style="width:'+Math.round(n/mx*100)+'%"></i></span><b>'+n+' door'+(n===1?'':'s')+'</b></div>'}).join('')+'</div>';
         // The box against the rest of your coffees.
         const others=BEANS.filter(b=>b.rating&&!(b.cal&&b.cal.id===c.id)),oa=others.length?others.reduce((a,b)=>a+b.rating,0)/others.length:0,dd=oa?avg-oa:0;
-        const vs=oa?'<div class="ab-vs"><span class="ab-vsn">'+(dd>=0?'+':'−')+Math.abs(dd).toFixed(1)+'</span><span class="ab-vst"><b>'+(Math.abs(dd)<.05?'Level with your other coffees':dd>0?'Above your other coffees':'Below your other coffees')+'</b><small>The box averages '+avg.toFixed(1)+', your other '+others.length+' coffee'+(others.length===1?'':'s')+' '+oa.toFixed(1)+'</small></span></div>':'';
+        // The box against your other coffees, head to head as two doors: the box's own photo behind one, your best other
+        // coffee behind the other, each with its average on the door's glass pill, the difference between them.
+        const ob=others.slice().sort((a,b)=>b.rating-a.rating)[0],same=Math.abs(dd)<.05,up=dd>0;
+        const vd=(pic,tab,v,cls)=>'<span class="ab-vd'+(cls?' '+cls:'')+'">'+pic+'<i class="ab-vt">'+tab+'</i><span class="adv-dr">'+beanSVG+v+'</span></span>';
+        const vs=oa?'<div class="ab-vs2"><b class="ab-vsh">'+(same?'Level with your other coffees':up?'Better than your other coffees':'Below your other coffees')+'</b>'+
+          '<div class="ab-vsr"><span class="ab-vc">'+vd(c.img?'<span class="bpic hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-vbx" aria-hidden="true">'+advBoxSVG+'</span>','Box',avg.toFixed(1),up||same?'win':'')+'<small>This box · '+rated.length+' rated</small></span>'+
+            '<span class="ab-vm" role="img" aria-label="'+(same?'Level':(up?'Up ':'Down ')+Math.abs(dd).toFixed(1))+'"><i>vs</i><b class="'+(same?'':up?'up':'dn')+'">'+(same?'=':(up?'+':'−')+Math.abs(dd).toFixed(1))+'</b></span>'+
+            '<span class="ab-vc">'+vd(beanPic(ob,'adv'),'Others',oa.toFixed(1),!up&&!same?'win':'')+'<small>Your other '+others.length+' coffee'+(others.length===1?'':'s')+'</small></span></div></div>':'';
         return figs+chart+'<p class="ab-cap ab-legend"><i></i>The dashed line is the box’s average</p>'+'<h4 class="ab-sh">How the doors rated</h4>'+dist+vs})();
       return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M4 20V10 M10 20V4 M16 20v-7 M21 20H3','Ratings')+'</div>'+
         '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
