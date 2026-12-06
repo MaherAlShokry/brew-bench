@@ -3309,7 +3309,7 @@ function renderShare(){const el=$('l-share');if(!el)return;
   const nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick||'';
   // One tidy row: what it is and its state, with the action at the end. Not shared yet, "Start or join" opens the form
   // under it (open already when you came from an invite link); shared, your name and code, Invite and Leave.
-  const ic='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span>';
+  const ic='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span>';
   if(!GROUP){const open=!!JOIN_CODE||el.dataset.open==='1';
     el.innerHTML='<div class="sh-row">'+ic+'<span class="sh-tx"><b>Shared log</b><small>Brew together with friends</small></span><button type="button" class="pbtn sm" id="sh-open" aria-expanded="'+open+'">'+(open?'Close':'Start or join')+'</button></div>'+
     '<div class="sh-form" id="sh-form"'+(open?'':' hidden')+'>'+
@@ -3814,7 +3814,7 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
   el.innerHTML=(adv?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+adv:'')+
     (theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
       '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(LOG.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
-      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span><b>Brew with friends</b><p>Share your log: each of you sees the others’ brews and can rate them, side by side with your own.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
+      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span><b>Brew with friends</b><p>Share your log: each of you sees the others’ brews and can rate them, side by side with your own.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
 document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('#log [data-advopen]'))){openCal(b.dataset.advopen);return}
   if((b=t.closest('#log [data-bopen]'))){openBean(b.dataset.bopen);return}

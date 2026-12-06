@@ -8568,7 +8568,7 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="174ef409e681"</script>
+<script>const BUILD_ID="64f8acdb1ec9"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -9093,7 +9093,7 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
   <h2>Brew log</h2>
   <!-- Like the other sections: what you do here first (log a brew), then your numbers, then the history. The form opens
        in place under its button; the shared log is a small button beside it, its panel opening under it the same way. -->
-  <div class="l-top"><button type="button" class="pbtn main l-new" id="l-new" aria-expanded="false" aria-controls="l-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg><span>Log a brew</span></button><button type="button" class="ib l-sharebtn" id="l-sharebtn" aria-expanded="false" aria-controls="l-share" aria-label="Shared log" title="Shared log" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg><i class="l-live" aria-hidden="true"></i></button></div>
+  <div class="l-top"><button type="button" class="pbtn main l-new" id="l-new" aria-expanded="false" aria-controls="l-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg><span>Log a brew</span></button><button type="button" class="ib l-sharebtn" id="l-sharebtn" aria-expanded="false" aria-controls="l-share" aria-label="Shared log" title="Shared log" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg><i class="l-live" aria-hidden="true"></i></button></div>
   <div class="panel sharepanel l-fold" id="l-share" hidden></div>
   
   <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg><span>History</span></button><button type="button" data-lt="fr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg><span>Friends</span></button></div>
@@ -14990,7 +14990,7 @@ function renderShare(){const el=$('l-share');if(!el)return;
   const nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick||'';
   // One tidy row: what it is and its state, with the action at the end. Not shared yet, "Start or join" opens the form
   // under it (open already when you came from an invite link); shared, your name and code, Invite and Leave.
-  const ic='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span>';
+  const ic='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span>';
   if(!GROUP){const open=!!JOIN_CODE||el.dataset.open==='1';
     el.innerHTML='<div class="sh-row">'+ic+'<span class="sh-tx"><b>Shared log</b><small>Brew together with friends</small></span><button type="button" class="pbtn sm" id="sh-open" aria-expanded="'+open+'">'+(open?'Close':'Start or join')+'</button></div>'+
     '<div class="sh-form" id="sh-form"'+(open?'':' hidden')+'>'+
@@ -15495,7 +15495,7 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
   el.innerHTML=(adv?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+adv:'')+
     (theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
       '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(LOG.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
-      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span><b>Brew with friends</b><p>Share your log: each of you sees the others’ brews and can rate them, side by side with your own.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
+      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span><b>Brew with friends</b><p>Share your log: each of you sees the others’ brews and can rate them, side by side with your own.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
 document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('#log [data-advopen]'))){openCal(b.dataset.advopen);return}
   if((b=t.closest('#log [data-bopen]'))){openBean(b.dataset.bopen);return}
