@@ -2879,9 +2879,9 @@ function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grin
       h=(MYB.filter(b=>ks.includes(b)).length?'<div class="gp-kit"><h4>Your brewers</h4><div class="gp-kr">'+MYB.filter(b=>ks.includes(b)).map(b=>brow(b,1)).join('')+'</div></div>':'')+types.map(ty=>{const r=ks.filter(b=>BREWERS[b].type===ty&&!MYB.includes(b));return r.length?'<h4>'+esc(ty)+'</h4>'+r.map(b=>brow(b)).join(''):''}).join('')}
     return h||'<p class="hint">Nothing matches.</p>'};
   const draw=()=>{$('vd-in').innerHTML=glScene(false)+'<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
-     '<div class="seg ntab pk2" id="gp-tab" role="group" aria-label="Grinders or brewers"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
+     '<div class="seg scrollrow ntab" id="gp-tab" role="group" aria-label="Grinders or brewers"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
      '<div class="actions"><button type="button" class="btn" id="gp-done">Done</button></div></div>';
-    seg('gp-tab',[['grinders','<i class="pk2-i" aria-hidden="true">'+gicon('manual')+'</i><span>Grinders</span>'],['brewers','<i class="pk2-i" aria-hidden="true">'+(typeof brewArt==='function'?brewArt('v60'):'')+'</i><span>Brewers</span>']],()=>T,v=>{T=v;q='';draw()});
+    seg('gp-tab',[['grinders',GICO.manual+'<span>Grinders</span>'],['brewers',brewArt('v60')+'<span>Brewers</span>']],()=>T,v=>{T=v;q='';draw()});
     $('gp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('gp-list').innerHTML=list()};
     $('gp-list').onclick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;const k=b.dataset.gp;let on;
       if(T==='grinders'){on=!MYG.includes(k);if(!on&&MYG.length<=1){toast('Keep at least one grinder');return}setMine(k,on,true)}else{on=!MYB.includes(k);setMyBrewer(k,on)}
