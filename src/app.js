@@ -3060,6 +3060,10 @@ function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;co
         '<circle cx="'+f(cx-r*.3)+'" cy="'+f(cy-r*.34)+'" r="'+f(r*.3)+'" fill="#fff" opacity=".45"/>'}}
   const [tx,ty]=P(1),ta=ang(1);lv+=leaf(tx,ty,ta-30,L0*.45,W0*.45,'tp')+leaf(tx,ty,ta+30,L0*.45,W0*.45,'tp');
   return '<svg class="vc-plant" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" style="--tip:'+T.tip+(h&1?';transform:scaleX(-1)':'')+'"><path class="st" d="'+stem+'"/>'+lv+ch+'</svg>'}
+// The History and Championships timelines read like a recipe's steps: tap one and it becomes the lit step (the
+// espresso card), the rest stay quiet rows on the line.
+document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[data-o]'))return;const it=e.target.closest('#timeline>li,#ch-tl .chwin');if(!it)return;
+  const box=it.closest('#timeline,#ch-tl');box.querySelectorAll('.cur').forEach(x=>x!==it&&x.classList.remove('cur'));it.classList.add('cur')});
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
@@ -5353,7 +5357,7 @@ function renderFlow(){
   // of square cards to swipe; ageing and decaf carry their methods as chips.
   const notOpt=t=>t.replace(/\s*\(optional\)/i,'');
   $('flowchart').innerHTML=Object.entries(FLOW_PHASES).map(([ph,[pn,c]])=>'<div class="fphase scph" id="scph-'+ph+'" style="--c:'+c+'"><h3 class="fph">'+esc(pn)+'</h3><div class="fsteps sc-tl">'+
-    FLOW.filter(f=>f.ph===ph).map(f=>'<div class="sc-row'+(f.side?' opt':'')+'"><span class="sc-dot" aria-hidden="true">'+(f.side?'':FNUM[f.id])+'</span><div class="sc-body"><button type="button" class="fstep'+(f.side?' side':'')+(f.branch?' key':'')+'" data-f="'+f.id+'"><span class="fico">'+fIcon(f.icon)+'</span><span><b>'+esc(notOpt(f.t))+'</b><small>'+esc(f.s)+'</small>'+(f.side?'<span class="fn">Optional</span>':'')+'</span><span class="sc-go" aria-hidden="true"></span></button>'+
+    FLOW.filter(f=>f.ph===ph).map(f=>'<div class="sc-row'+(f.side?' opt':'')+'"><span class="sc-dot" aria-hidden="true"></span><div class="sc-body"><button type="button" class="fstep'+(f.side?' side':'')+(f.branch?' key':'')+'" data-f="'+f.id+'"><span class="fico">'+fIcon(f.icon)+'</span><span class="sc-tx"><b>'+esc(notOpt(f.t))+'</b><small>'+esc(f.s)+'</small></span><span class="sc-n">'+(f.side?'Optional':String(FNUM[f.id]).padStart(2,'0'))+'</span></button>'+
       (f.branch?'<div class="fbranch sc-paths" role="group" aria-label="Processing paths">'+FLOW_BRANCH.map((b,i)=>fbrHTML(b,i)).join('')+'</div>':'')+
       (f.tree?'<div class="fside">'+treeKeys(f.tree).map(k=>'<button type="button" class="chip" data-go-p="'+k+'">'+esc(PROCESSES[k].name.replace(/\s*\(.*$/,''))+'</button>').join('')+'</div>':'')+'</div></div>').join('')+
     '</div></div>').join('')}

@@ -10778,6 +10778,74 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root #champs #ch-next #cd-clock{background:rgba(255,248,238,.1)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.18),inset 0 0 0 1px rgba(255,248,238,.08)!important;color:#FFF8EE!important}
 :root:root #champs #ch-next #cd-clock *{color:#FFF8EE!important;-webkit-text-fill-color:#FFF8EE}
 :root:root #champs #ch-next #cd-clock .cdlive{background:transparent!important;box-shadow:none!important;border:0!important;font:800 1rem/1.3 var(--display)!important}
+/* Timelines as the recipe page's steps: a thin line with ring markers; each step a quiet row, its title left and its
+   year (or the competition) right, the words under it; the lit step an espresso card with a filled marker; the last
+   a honey card with a check. */
+:root:root:root :is(#history #timeline,#champs #ch-tl){position:relative;padding:0 0 0 30px!important;margin:0!important;list-style:none}
+:root:root:root :is(#history #timeline,#champs #ch-tl)::before{content:""!important;position:absolute;left:11px;top:22px;bottom:22px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)!important;display:block!important}
+:root:root:root #history #timeline>li{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h t" "p p";column-gap:12px;row-gap:4px;margin:0 0 4px!important;padding:14px 16px!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;cursor:pointer;
+  transition:background-color .45s var(--ease-out,ease),box-shadow .45s var(--ease-out,ease);opacity:1!important;transform:none!important}
+:root:root:root #history #timeline>li::before,:root:root:root #champs #ch-tl .chwin::before{content:""!important;position:absolute!important;left:-26px!important;top:19px!important;width:12px!important;height:12px!important;border-radius:50%!important;background:var(--paper)!important;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent)!important;box-shadow:0 0 0 3px var(--paper)!important;display:block!important;transform:none!important;transition:background-color .45s,border-color .45s,transform .45s cubic-bezier(.3,1.4,.5,1)}
+:root:root:root #history #timeline>li>.when{grid-area:t;align-self:start;margin:2px 0 0!important;padding:0!important;background:none!important;color:var(--ink)!important;font:800 .84rem/1.2 var(--display)!important;white-space:nowrap}
+:root:root:root #history #timeline>li>h3{grid-area:h;margin:0!important;font:800 1rem/1.25 var(--display)!important;color:var(--ink)!important}
+:root:root:root #history #timeline>li>p{grid-area:p;margin:0!important;font:500 .88rem/1.5 var(--body)!important;color:var(--muted)!important;transition:color .45s}
+:root:root:root #history #timeline>li.cur,:root:root:root #history #timeline:not(:has(>li.cur))>li:first-child,:root:root:root #champs #ch-tl .chwin.cur,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child{background:#1C130D!important;box-shadow:0 14px 26px -18px rgba(20,10,5,.7)!important}
+:root:root:root #history #timeline>li.cur>:is(h3,.when),:root:root:root #history #timeline:not(:has(>li.cur))>li:first-child>:is(h3,.when){color:#FFF8EE!important}
+:root:root:root #history #timeline>li.cur>p,:root:root:root #history #timeline:not(:has(>li.cur))>li:first-child>p{color:rgba(255,248,238,.78)!important}
+:root:root:root #history #timeline>li.cur::before,:root:root:root #history #timeline:not(:has(>li.cur))>li:first-child::before,:root:root:root #champs #ch-tl .chwin.cur::before,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child::before{background:#1C130D!important;border-color:#1C130D!important;transform:scale(1.2)}
+:root:root:root #history #timeline>li:last-child:not(.cur){background:color-mix(in srgb,#E2B866 22%,transparent)!important}
+:root:root:root #history #timeline>li:last-child:not(.cur)::before{background:#C9823F!important;border-color:#C9823F!important}
+:root:root:root #history #timeline>li:last-child:not(.cur)>h3{color:color-mix(in srgb,#C9823F 70%,var(--ink))!important}
+/* championships: each year a honey marker on the line, each champion a step */
+:root:root:root #champs #ch-tl>li{position:relative;margin:0 0 6px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+:root:root:root #champs #ch-tl>li::before{content:""!important;position:absolute!important;left:-27px!important;top:3px!important;width:14px!important;height:14px!important;border-radius:50%!important;background:#E2B866!important;border:0!important;box-shadow:0 0 0 4px var(--paper)!important;display:block!important}
+:root:root:root #champs #ch-tl>li>.when{display:block!important;margin:0 0 6px 2px!important;padding:0!important;background:none!important;color:color-mix(in srgb,#C9823F 70%,var(--ink))!important;font:800 1.05rem/1.2 var(--display)!important}
+:root:root:root #champs #ch-tl .chrow{gap:2px!important}
+:root:root:root #champs #ch-tl .chwin{position:relative;margin:0!important;padding:14px 16px!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;cursor:pointer;transition:background-color .45s var(--ease-out,ease),box-shadow .45s}
+:root:root:root #champs #ch-tl .chwin::before{left:-26px!important}
+:root:root:root #champs #ch-tl .chwin .chpills{order:0}
+:root:root:root #champs #ch-tl .chwin .pill{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important}
+:root:root:root #champs #ch-tl .chwin .chdev{background:color-mix(in srgb,#E2B866 30%,transparent)!important}
+:root:root:root #champs #ch-tl .chwin :is(b,.chcoffee){color:var(--ink)!important;transition:color .45s}
+:root:root:root #champs #ch-tl .chwin .hint{color:var(--muted)!important}
+:root:root:root #champs #ch-tl .chwin .chbtn{display:inline-flex!important;flex-direction:row!important;width:auto!important;min-height:0!important;margin:10px 0 0!important;padding:0!important;gap:8px;background:none!important;color:var(--ink)!important;box-shadow:none!important;font:800 .84rem/1 var(--display)!important}
+:root:root:root #champs #ch-tl .chwin .chbtn svg{width:30px!important;height:30px!important;padding:7px!important;background:#E2B866!important;stroke:#1C130D!important}
+:root:root:root #champs #ch-tl .chwin:is(.cur) :is(b,.chcoffee),:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child :is(b,.chcoffee){color:#FFF8EE!important}
+:root:root:root #champs #ch-tl .chwin:is(.cur) .hint,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .hint{color:rgba(255,248,238,.72)!important}
+:root:root:root #champs #ch-tl .chwin:is(.cur) .pill,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .pill{background:rgba(255,248,238,.14)!important;color:#FFF8EE!important}
+:root:root:root #champs #ch-tl .chwin:is(.cur) .chdev,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .chdev{background:#E2B866!important;color:#1C130D!important}
+:root:root:root #champs #ch-tl .chwin:is(.cur) .chbtn,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .chbtn{display:flex!important;flex-direction:row-reverse!important;justify-content:space-between!important;width:100%!important;min-height:46px!important;padding:4px 4px 4px 16px!important;border-radius:999px!important;background:rgba(255,248,238,.12)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.2)!important;color:#FFF8EE!important}
+:root:root:root #champs #ch-tl .chwin:is(.cur) .chbtn svg,:root:root:root #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .chbtn svg{width:38px!important;height:38px!important;padding:9px!important}
+:root:root:root[data-theme="dark"] #history #timeline>li.cur,:root:root:root[data-theme="dark"] #history #timeline:not(:has(>li.cur))>li:first-child,:root:root:root[data-theme="dark"] #champs #ch-tl .chwin.cur,:root:root:root[data-theme="dark"] #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child{background:#3A2A20!important}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]) #history #timeline>li.cur,:root:root:root:not([data-theme="light"]) #history #timeline:not(:has(>li.cur))>li:first-child,:root:root:root:not([data-theme="light"]) #champs #ch-tl .chwin.cur,:root:root:root:not([data-theme="light"]) #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child{background:#3A2A20!important}}
+@media (prefers-reduced-motion:reduce){:root:root:root #history #timeline>li,:root:root:root #champs #ch-tl .chwin{transition:none!important}}
+:root:root:root :is(#history #timeline>li,#champs #ch-tl>li,#champs #ch-tl .chwin){content-visibility:visible!important;contain:none!important}
+/* Seed to cup as the recipe page's steps: a thin line with ring markers, each step a quiet row (its icon, name and
+   line, its number at the right as a step's time), Processing lit as the espresso card; optional steps dashed. */
+:root:root:root #flow .sc-row{grid-template-columns:22px minmax(0,1fr)!important;gap:8px!important;padding-bottom:4px!important}
+:root:root:root #flow .sc-row::before{left:10px!important;top:0!important;bottom:-4px!important;background:color-mix(in srgb,var(--ink) 14%,transparent)!important}
+:root:root:root #flow .scph .sc-row:first-child::before{top:24px!important}
+:root:root:root #flow .scph .sc-row:last-child::before{display:block!important;bottom:auto!important;height:24px}
+:root:root:root #flow .sc-dot{width:12px!important;height:12px!important;margin:22px 0 0 4px!important;border-radius:50%!important;background:var(--paper)!important;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent)!important;box-shadow:0 0 0 3px var(--paper)!important;color:transparent!important}
+:root:root:root #flow .sc-row.opt .sc-dot{border-style:dashed!important;width:12px!important;height:12px!important;margin:22px 0 0 4px!important}
+:root:root:root #flow .sc-row:has(.fstep.key) .sc-dot{background:#1C130D!important;border-color:#1C130D!important;transform:scale(1.2)}
+:root:root:root #flow .sc-body>.fstep{padding:12px 14px 12px 10px!important;border-radius:22px!important;background:transparent!important;box-shadow:none!important;transition:background-color .45s var(--ease-out,ease)}
+:root:root:root #flow .sc-body>.fstep:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
+:root:root:root #flow .sc-body>.fstep.side{box-shadow:none!important}
+:root:root:root #flow .sc-body .fico{width:40px!important;height:40px!important;border-radius:50%!important;background:color-mix(in srgb,var(--c) 16%,transparent)!important}
+:root:root:root #flow .sc-tx{flex:1;min-width:0}
+:root:root:root #flow .sc-tx b{display:block;font:800 1rem/1.25 var(--display)!important;color:var(--ink)!important}
+:root:root:root #flow .sc-tx small{display:block;margin-top:2px;font:500 .84rem/1.4 var(--body)!important;color:var(--muted)!important}
+:root:root:root #flow .sc-n{flex:none;align-self:flex-start;margin-top:2px;font:800 .84rem/1.2 var(--display);color:var(--ink)}
+:root:root:root #flow .sc-row.opt .sc-n{font-size:.72rem;color:var(--muted)}
+:root:root:root #flow .sc-go{display:none!important}
+:root:root:root #flow .sc-body>.fstep.key{background:#1C130D!important;box-shadow:0 14px 26px -18px rgba(20,10,5,.7)!important}
+:root:root:root #flow .sc-body>.fstep.key :is(b,.sc-n){color:#FFF8EE!important}
+:root:root:root #flow .sc-body>.fstep.key small{color:rgba(255,248,238,.74)!important}
+:root:root:root #flow .sc-body>.fstep.key .fico{background:#E2B866!important}
+:root:root:root #flow .sc-body>.fstep.key .fico svg{stroke:#1C130D!important}
+:root:root:root[data-theme="dark"] #flow .sc-body>.fstep.key{background:#3A2A20!important}
+@media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]) #flow .sc-body>.fstep.key{background:#3A2A20!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
