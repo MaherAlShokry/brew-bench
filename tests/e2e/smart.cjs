@@ -66,7 +66,7 @@ const sk2=await p.evaluate(()=>{const s=skillStats(MYLOG());return{s,t:['climb',
 ok('skill trophies count from your brews',sk2.s.climb>=1&&sk2.s.fixed>=1&&sk2.s.cup5&&sk2.t.every(Boolean),sk2);
 // 8. A recipe's timer, with the coffee picked: it offers your best for it, and one tap brews with it.
 const ub=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='The Ultimate V60');openTimerNow(i);await new Promise(r=>setTimeout(r,300));const b=$('tm-usebest');const t=b&&b.textContent;
-  if(b)b.click();await new Promise(r=>setTimeout(r,300));const o={t,set:TM.p&&TM.p.set&&TM.p.set.zp6,temp:TM.p&&TM.p.temp,meta:document.querySelector('.tm-meta').textContent,gone:!$('tm-usebest')};$('timer').close();return o});
+  if(b)b.click();await new Promise(r=>setTimeout(r,300));const o={t,set:TM.p&&TM.p.set&&TM.p.set.zp6,temp:TM.p&&TM.p.temp,meta:document.querySelector('.tm-meta').getAttribute('aria-label'),gone:!$('tm-usebest')};$('timer').close();return o});
 ok('a recipe\'s timer offers your best for the coffee you picked',/Your best for Gesha Village/.test(ub.t||'')&&/5\.0/.test(ub.t),ub);
 ok('…and one tap brews with it',ub.set===50&&ub.temp===92&&/5\.0/.test(ub.meta)&&ub.gone,ub);
 // 8b. A brew shared from the log carries a link that loads it on another phone, one tap from its timer.
