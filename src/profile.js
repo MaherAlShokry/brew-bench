@@ -292,6 +292,23 @@ $('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(
 /* ---------- Editing the profile ---------- */
 // opts.join {email,pw,known}: a new account, made together with the profile in one go.
 // opts.welcome: a first Google sign-in, with the profile Google's name and photo started.
+// The editor, regrouped: the cover large with your name on it as you type; then glass cards. Your look (photo, then
+// symbol, colour and banner behind a glass switch), about you, and your coffee; a dock with Save.
+function edShape(J){const b=document.querySelector('#vd-in .pform');if(!b)return;const $$=id=>document.getElementById(id),fieldOf=el=>el&&el.closest('.field');
+  $('vd-in').insertAdjacentHTML('afterbegin',glScene(false));$('vd-in').classList.add('ed-on');
+  const cov=$$('pf-cover');cov.insertAdjacentHTML('beforeend','<span class="ed-live"><small>'+(J?'Your new account':'Your profile')+'</small><b id="pf-live"></b></span>');
+  const card=(k,title,els)=>{const c=document.createElement('div');c.className='ed-card ed-'+k;c.innerHTML='<h3>'+title+'</h3>';els.filter(Boolean).forEach(e=>c.appendChild(e));return c};
+  const look=card('look','Your look',[]);const sw=document.createElement('div');sw.className='ed-sw';sw.setAttribute('role','tablist');
+  [['sym','Symbol'],['col','Colour'],['ban','Banner']].forEach(([k,n],i)=>{const x=document.createElement('button');x.type='button';x.dataset.edt=k;x.textContent=n;x.setAttribute('aria-pressed',i===0);sw.appendChild(x)});
+  look.appendChild(sw);const panes={sym:fieldOf($$('pf-emoji')),col:fieldOf($$('pf-cols')),ban:fieldOf($$('pf-banners'))};
+  for(const [k,f] of Object.entries(panes)){if(!f)continue;f.dataset.edp=k;f.hidden=k!=='sym';look.appendChild(f)}
+  sw.onclick=e=>{const t=e.target.closest('[data-edt]');if(!t)return;sw.querySelectorAll('[data-edt]').forEach(x=>x.setAttribute('aria-pressed',x===t));for(const [k,f] of Object.entries(panes))if(f)f.hidden=k!==t.dataset.edt};
+  const nick=$$('pf-nick').closest('.two'),brief=fieldOf($$('pf-brief')),city=fieldOf($$('pf-city')),style=fieldOf($$('pf-style')),fav=$$('pf-brewer').closest('.two');
+  const about=card('about','About you',[nick,brief,city]),coffee=card('coffee','Your coffee',[style,fav]);
+  const photo=b.querySelector('.pf-photo');if(photo)cov.after(photo);
+  const acc=J?card('acct','Your account',[b.querySelector('.au-who'),fieldOf($$('au-pw')),b.querySelector('.au-hint'),$$('au-err')]):null;
+  const anchor=b.querySelector('.actions');[acc,look,about,coffee].filter(Boolean).forEach(c=>anchor.before(c));anchor.classList.add('ed-dock')}
+function edLive(P){const l=document.getElementById('pf-live');if(l)l.textContent=(document.getElementById('pf-nick')||{}).value||'Your name';const v=document.getElementById('vd-in');if(v)v.style.setProperty('--ec',P.av.c)}
 function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew=!PROFILE||!!J||!!opts.welcome,P=Object.assign({nick:'',name:'',brief:'',city:'',style:'',brewer:'',origin:'',av:{e:'',c:AV_COL[0]},photo:'',since:Date.now()},PROFILE||{});delete d.dataset.me;P.av=Object.assign({},P.av);
   const brewerOpts=Object.entries(BREWERS).filter(([k])=>LISTED(k)).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,b])=>'<option value="'+k+'">'+esc(b.name)+'</option>').join('');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>'+(J?'Join the bench':'Your profile')+'</span><h2 id="vd-title">'+(J?'Set up your account':opts.welcome?'Welcome! Set up your profile':isNew?'Create your profile':'Edit your profile')+'</h2>'+
@@ -317,8 +334,8 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
    '<div class="actions"><button class="btn" id="pf-save">'+(J?'Create my account':opts.welcome?'Done':isNew?'Create my profile':'Save')+'</button><button class="btn ghost" id="pf-cancel">'+(J?'Back':opts.welcome?'Later':'Cancel')+'</button></div>'+
    (J?'<p class="au-fine">We keep only what you save, and you can delete your account at any time. <a href="'+SITE_URL+'privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>':'')+
    (isNew?'':'<button type="button" class="linkbtn danger" id="pf-del">'+(ACCT?'Delete my account and profile':'Delete my profile')+'</button>')+'</div>';
-  $('pf-brewer').value=P.brewer;$('pf-origin').value=P.origin;
-  const face=()=>{$('pf-av').innerHTML=avatarHTML(okProfile(Object.assign({},P,{nick:$('pf-nick').value.trim()||'?'})),96);$('pf-nophoto').hidden=!P.photo;
+  edShape(J);  $('pf-brewer').value=P.brewer;$('pf-origin').value=P.origin;
+  const face=()=>{edLive(P);$('pf-av').innerHTML=avatarHTML(okProfile(Object.assign({},P,{nick:$('pf-nick').value.trim()||'?'})),96);$('pf-nophoto').hidden=!P.photo;
     const cv=$('pf-cover'),own=!!P.banner&&!BANNERS[P.banner];cv.style.setProperty('--c',P.av.c);cv.style.background=bannerBg(P);
     $('pf-banners').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b==='photo'?own:b.dataset.b===P.banner));
     $('pf-bposrow').hidden=!own;if(own)$('pf-bpos').value=P.bpos;
@@ -426,6 +443,11 @@ if(ACCT)setTimeout(()=>pullProfile().then(profileChanged),1500);
 // account (password, nickname, name) on the next screen. Firebase may hide whether an email has an account (its
 // email enumeration protection); then the password is tried first and, if nothing matches, the new-account screen
 // follows, where an email that does have an account is caught and sent back to try the password again.
+// The scene behind the glass on sign-in, joining and the editor: soft orbs of honey, terracotta and your colour, and on
+// sign-in a latte seen from above, large, so the frosted cards have something to blur.
+const LI_P=()=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5';
+function glScene(cup){return '<div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i>'+(cup?'<svg class="gl-cup" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#EFE3D0"/><circle cx="100" cy="100" r="84" fill="#F8EFE2"/><circle cx="100" cy="100" r="64" fill="#FFF8EE"/><circle cx="100" cy="100" r="54" fill="#8A5030"/><circle cx="100" cy="100" r="48" fill="#B87A4B"/>'+
+  '<path fill="#F6E6CF" d="M100 140c-2-6-16-14-22-24-8-13 0-28 12-28 5 0 8 3 10 6 2-3 5-6 10-6 12 0 20 15 12 28-6 10-20 18-22 24z"/><path fill="none" stroke="#B87A4B" stroke-width="2" d="M100 136V92M90 104c4 3 16 3 20 0M88 116c5 3 19 3 24 0"/><path d="M162 72c18-6 26 4 24 16s-12 18-26 14" fill="none" stroke="#EFE3D0" stroke-width="10" stroke-linecap="round"/></svg>':'')+'</div>'}
 function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delete d.dataset.me;let M=init.M||'start',email=init.email||'',pw=init.pw||'',known=init.known===undefined?null:init.known,note=init.note||'';
   const HEAD={start:['Your bench, your account','Sign in or join','One account for your profile, coffees, diary and brews.'],
     pw:['Welcome back','Enter your password',''],bio:['One touch next time','Sign in with your fingerprint or face?',''],reset:['It happens','Reset your password','We’ll email you a link to choose a new one.']};
@@ -438,8 +460,9 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
       (known===null?'<p class="au-hint">New here? Enter the password you’d like and we’ll set up your account next.</p>':'');
     else if(M==='reset')body=who();
     else if(M==='bio')body='<p class="au-hint">Your password stays with you: the phone keeps only a sign-in key, unlocked by your '+bioWord()+'. You can turn it off from your profile.</p><div class="actions"><button type="button" class="btn" id="au-yes">Turn it on</button><button type="button" class="btn ghost" id="au-no">Not now</button></div>';
-    $('vd-in').innerHTML='<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+CUP_SVG+
+    $('vd-in').innerHTML=glScene(true)+'<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+
        '<span class="me-k">'+h[0]+'</span><h2 id="vd-title">'+h[1]+'</h2>'+(h[2]?'<p>'+h[2]+'</p>':'')+'</div>'+
+     (M==='start'?'<div class="au-perks" aria-label="What your account keeps">'+[[LI_P(),'Your profile'],[LI.bag,'Your coffees'],[FICO.cup,'Your brews']].map(([d,n])=>'<span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></i>'+n+'</span>').join('')+'</div>':'')+
      '<div class="vd-body beform auth"><form id="au-form" novalidate>'+body+'<p class="au-err" id="au-err" role="alert"'+(note?'':' hidden')+'>'+esc(note)+'</p>'+
       (M==='bio'?'':'<div class="actions"><button class="btn" id="au-go" type="submit">'+{start:'Continue',pw:'Sign in',reset:'Send the link'}[M]+'</button></div>')+'</form>'+
       (M==='reset'?'<p class="au-switch"><button type="button" class="linkbtn" id="au-back">Back</button></p>':'')+
