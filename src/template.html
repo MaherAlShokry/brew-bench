@@ -7555,8 +7555,9 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lgs .lg-det .le-top.nopic{display:none!important}
 
 /* The log's two tabs, as the Beans view strip: the open one the dark pill. */
-#log[data-lt="hi"] :is(#l-stats,#l-palate,#l-patterns){display:none!important}
-#log[data-lt="ov"] :is(#l-head,#l-filter,#l-list){display:none!important}
+#log[data-lt="hi"] :is(#l-stats,#l-palate,#l-patterns,#l-friends){display:none!important}
+#log[data-lt="fr"] :is(#l-stats,#l-palate,#l-patterns,#l-head,#l-filter,#l-list){display:none!important}
+#log[data-lt="ov"] :is(#l-head,#l-filter,#l-list,#l-friends){display:none!important}
 #log[data-lt="ov"] #l-stats>.lgc:first-child{margin-top:12px}
 /* Your top coffee, as the favourite roastery's card. */
 #log .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
@@ -7676,6 +7677,90 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .l-top .l-new.l-new svg{background:#FFF8EE;stroke:#1E140D!important}
 /* The photo is on the timeline already: the opened brew doesn't repeat it. */
 #log .lgs .lg-det .le-top.le-top{display:none!important}
+
+/* ===== Brew log, Friends ===== */
+#log .lgf-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--wc);color:#fff;font:800 .9rem/1 var(--display);font-style:normal}
+#log .lgf-av svg{width:18px;height:18px;fill:none;stroke:#1E140D;stroke-width:2;stroke-linecap:round}
+/* The calendar: the season's dark card, its doors a grid, the ones you've opened filled, dots for who brewed each. */
+#log .lgf-adv{position:relative;overflow:hidden;padding:16px;border-radius:30px;background:var(--feat);color:#FFF8EE}
+#log .lgf-adv>*:not(.sfx){position:relative;z-index:1}
+#log .lgf-ah{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#log .lgf-ai{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#log .lgf-ai svg{width:22px;height:22px}
+#log .lgf-at{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#log .lgf-at b{font:800 1.05rem/1.2 var(--display);overflow-wrap:anywhere}
+#log .lgf-at small{font:600 .8rem/1.3 var(--body);color:rgba(255,248,238,.72)}
+#log .lgf-as{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .95rem/1 var(--display)}
+#log .lgf-as svg{width:13px;height:13px}
+#log .lgf-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#log .lgf-d{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:rgba(255,248,238,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#log .lgf-d b{font:800 .95rem/1 var(--display);color:rgba(255,248,238,.55)}
+#log .lgf-d.on{background:color-mix(in srgb,var(--accent) 70%,var(--feat))}
+#log .lgf-d.on b{color:#FFF8EE}
+#log .lgf-d.now{box-shadow:inset 0 0 0 2.5px #FFF8EE}
+#log .lgf-d.fut b{color:rgba(255,248,238,.3)}
+#log .lgf-d:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
+#log .lgf-dp{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:2px}
+#log .lgf-dp i{width:6px;height:6px;border-radius:50%;background:var(--wc);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,var(--feat))}
+#log .lgf-top{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border-radius:20px;background:rgba(255,248,238,.1);cursor:pointer}
+#log .lgf-tk{font:700 .78rem/1 var(--body);color:rgba(255,248,238,.72)}
+#log .lgf-tn{display:flex;align-items:center;gap:10px;font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
+#log .lgf-tdn{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#1E140D;font-size:.9rem}
+#log .lgf-tw{display:flex;flex-wrap:wrap;gap:8px}
+#log .lgf-tp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(255,248,238,.1)}
+#log .lgf-tp .lgf-av{width:26px;height:26px;font-size:.75rem}
+#log .lgf-tp .lgf-av svg{width:14px;height:14px}
+#log .lgf-tp .lg-rt{background:none;padding:0;color:#E2B866;font:800 .9rem/1 var(--display)}
+#log .lgf-tp .lg-rt svg{width:13px;height:13px;fill:#E2B866}
+#log .lgf-tp .lg-rt.none{color:rgba(255,248,238,.6);font:600 .78rem/1 var(--body)}
+/* Each of you: a card with your cups, your average and how your brews tasted. */
+#log .lgf-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#log .lgf-p{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;background:var(--surface);box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)}
+#log .lgf-ph{display:flex;align-items:center;gap:10px;min-width:0}
+#log .lgf-ph b{font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgf-pn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#log .lgf-pn span{display:flex;flex-direction:column;gap:3px}
+#log .lgf-pn b{font:800 1.5rem/1 var(--display);color:var(--ink)}
+#log .lgf-pn small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#log .lgf-bar{display:flex;gap:3px;height:10px}
+#log .lgf-bar i{min-width:10px;border-radius:999px;background:var(--tc)}
+#log .lgf-bar i.none{flex:1;background:var(--surface2)}
+#log .lgf-pl{font:700 .78rem/1.2 var(--body);color:var(--muted)}
+/* The same coffee, each of you a row: who, the rating, then the recipe, the dose and the taste. */
+#log .lgf-c{position:relative;margin:0 0 12px;padding:14px 14px 12px 18px;border-radius:24px;background:var(--surface);box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)}
+#log .lgf-c::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--rc)}
+#log .lgf-ch{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#log .lgf-pl2{position:relative;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--surface2);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px color-mix(in srgb,var(--rc) 55%,transparent)}
+#log .lgf-pl2>.bpic,#log .lgf-pl2>.le-init{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important}
+#log .lgf-pl2 .bfl{display:none}
+#log .lgf-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#log .lgf-ct b{font:800 1.05rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgf-ct small{font:600 .82rem/1.3 var(--body);color:var(--muted)}
+#log .lgf-ct img.flg{width:17px;height:12px;border-radius:2px;vertical-align:-1px}
+#log .lgf-r{display:flex;align-items:flex-start;gap:10px;padding:10px 0}
+#log .lgf-r+.lgf-r{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+#log .lgf-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+#log .lgf-r1{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+#log .lgf-r1 b{font:800 .95rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgf-c .lg-chs{display:flex;flex-wrap:wrap;gap:6px}
+#log .lgf-c .lg-ch{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:5px 11px;box-sizing:border-box;border-radius:999px;background:var(--surface2);font:700 .78rem/1.15 var(--body);color:var(--ink)}
+#log .lgf-c .lg-chb{padding-left:4px}
+#log .lgf-c .lg-chb svg{width:24px;height:24px;flex:none}
+#log .lgf-tt{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:5px 11px;box-sizing:border-box;border-radius:999px;background:color-mix(in srgb,var(--tc) 16%,var(--surface));color:color-mix(in srgb,var(--tc) 55%,var(--ink));font:800 .78rem/1.15 var(--body)}
+#log .lgf-tt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc)}
+#log .lgf-cmp{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:6px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .9rem/1 var(--body);cursor:pointer}
+#log .lgf-cmp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#log .lgf-cmp:focus-visible,#log .lgf-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* No friends yet: an invitation. */
+#log .lgf-inv{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px;padding:24px 20px;border-radius:28px;background:var(--surface);text-align:center;box-shadow:0 10px 24px -20px rgba(0,0,0,.5)}
+#log .lgf-ii{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--ink)}
+#log .lgf-ii svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#log .lgf-inv b{font:800 1.15rem/1.2 var(--display);color:var(--ink)}
+#log .lgf-inv p{margin:0;max-width:32ch;font:500 .9rem/1.45 var(--body);color:var(--muted)}
+
+#log .lgf-c .lg-rt{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+#log .lgf-c .lg-rt svg{width:12px;height:12px;fill:currentColor}
+#log .lgf-c .lg-rt.none{background:var(--surface2);color:var(--muted);font:700 .75rem/1 var(--body)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -8222,7 +8307,8 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
     </div>
     <div class="actions"><button class="btn" id="l-save">Save to my log</button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
   </div>
-  <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg><span>History</span></button></div>
+  <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg><span>History</span></button><button type="button" data-lt="fr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg><span>Friends</span></button></div>
+  <div id="l-friends"></div>
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
   <div class="lpat" id="l-patterns" hidden></div>

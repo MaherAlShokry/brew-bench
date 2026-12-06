@@ -7279,8 +7279,9 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lgs .lg-det .le-top.nopic{display:none!important}
 
 
-#log[data-lt="hi"] :is(#l-stats,#l-palate,#l-patterns){display:none!important}
-#log[data-lt="ov"] :is(#l-head,#l-filter,#l-list){display:none!important}
+#log[data-lt="hi"] :is(#l-stats,#l-palate,#l-patterns,#l-friends){display:none!important}
+#log[data-lt="fr"] :is(#l-stats,#l-palate,#l-patterns,#l-head,#l-filter,#l-list){display:none!important}
+#log[data-lt="ov"] :is(#l-head,#l-filter,#l-list,#l-friends){display:none!important}
 #log[data-lt="ov"] #l-stats>.lgc:first-child{margin-top:12px}
 
 #log .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
@@ -7399,12 +7400,96 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .l-top .l-new.l-new svg{background:#FFF8EE;stroke:#1E140D!important}
 
 #log .lgs .lg-det .le-top.le-top{display:none!important}
+
+
+#log .lgf-av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--wc);color:#fff;font:800 .9rem/1 var(--display);font-style:normal}
+#log .lgf-av svg{width:18px;height:18px;fill:none;stroke:#1E140D;stroke-width:2;stroke-linecap:round}
+
+#log .lgf-adv{position:relative;overflow:hidden;padding:16px;border-radius:30px;background:var(--feat);color:#FFF8EE}
+#log .lgf-adv>*:not(.sfx){position:relative;z-index:1}
+#log .lgf-ah{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#log .lgf-ai{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#log .lgf-ai svg{width:22px;height:22px}
+#log .lgf-at{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#log .lgf-at b{font:800 1.05rem/1.2 var(--display);overflow-wrap:anywhere}
+#log .lgf-at small{font:600 .8rem/1.3 var(--body);color:rgba(255,248,238,.72)}
+#log .lgf-as{flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .95rem/1 var(--display)}
+#log .lgf-as svg{width:13px;height:13px}
+#log .lgf-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#log .lgf-d{all:unset;box-sizing:border-box;position:relative;aspect-ratio:1;border-radius:14px;display:grid;place-items:center;background:rgba(255,248,238,.08);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#log .lgf-d b{font:800 .95rem/1 var(--display);color:rgba(255,248,238,.55)}
+#log .lgf-d.on{background:color-mix(in srgb,var(--accent) 70%,var(--feat))}
+#log .lgf-d.on b{color:#FFF8EE}
+#log .lgf-d.now{box-shadow:inset 0 0 0 2.5px #FFF8EE}
+#log .lgf-d.fut b{color:rgba(255,248,238,.3)}
+#log .lgf-d:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
+#log .lgf-dp{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:2px}
+#log .lgf-dp i{width:6px;height:6px;border-radius:50%;background:var(--wc);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,var(--feat))}
+#log .lgf-top{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;width:100%;margin-top:14px;padding:12px 14px;border-radius:20px;background:rgba(255,248,238,.1);cursor:pointer}
+#log .lgf-tk{font:700 .78rem/1 var(--body);color:rgba(255,248,238,.72)}
+#log .lgf-tn{display:flex;align-items:center;gap:10px;font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
+#log .lgf-tdn{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--accent);color:#1E140D;font-size:.9rem}
+#log .lgf-tw{display:flex;flex-wrap:wrap;gap:8px}
+#log .lgf-tp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:rgba(255,248,238,.1)}
+#log .lgf-tp .lgf-av{width:26px;height:26px;font-size:.75rem}
+#log .lgf-tp .lgf-av svg{width:14px;height:14px}
+#log .lgf-tp .lg-rt{background:none;padding:0;color:#E2B866;font:800 .9rem/1 var(--display)}
+#log .lgf-tp .lg-rt svg{width:13px;height:13px;fill:#E2B866}
+#log .lgf-tp .lg-rt.none{color:rgba(255,248,238,.6);font:600 .78rem/1 var(--body)}
+
+#log .lgf-ps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#log .lgf-p{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;background:var(--surface);box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)}
+#log .lgf-ph{display:flex;align-items:center;gap:10px;min-width:0}
+#log .lgf-ph b{font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgf-pn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#log .lgf-pn span{display:flex;flex-direction:column;gap:3px}
+#log .lgf-pn b{font:800 1.5rem/1 var(--display);color:var(--ink)}
+#log .lgf-pn small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#log .lgf-bar{display:flex;gap:3px;height:10px}
+#log .lgf-bar i{min-width:10px;border-radius:999px;background:var(--tc)}
+#log .lgf-bar i.none{flex:1;background:var(--surface2)}
+#log .lgf-pl{font:700 .78rem/1.2 var(--body);color:var(--muted)}
+
+#log .lgf-c{position:relative;margin:0 0 12px;padding:14px 14px 12px 18px;border-radius:24px;background:var(--surface);box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)}
+#log .lgf-c::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--rc)}
+#log .lgf-ch{display:flex;align-items:center;gap:12px;padding-bottom:12px;margin-bottom:4px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#log .lgf-pl2{position:relative;flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:var(--surface2);box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px color-mix(in srgb,var(--rc) 55%,transparent)}
+#log .lgf-pl2>.bpic,#log .lgf-pl2>.le-init{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important}
+#log .lgf-pl2 .bfl{display:none}
+#log .lgf-ct{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#log .lgf-ct b{font:800 1.05rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgf-ct small{font:600 .82rem/1.3 var(--body);color:var(--muted)}
+#log .lgf-ct img.flg{width:17px;height:12px;border-radius:2px;vertical-align:-1px}
+#log .lgf-r{display:flex;align-items:flex-start;gap:10px;padding:10px 0}
+#log .lgf-r+.lgf-r{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+#log .lgf-rb{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px}
+#log .lgf-r1{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+#log .lgf-r1 b{font:800 .95rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgf-c .lg-chs{display:flex;flex-wrap:wrap;gap:6px}
+#log .lgf-c .lg-ch{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:5px 11px;box-sizing:border-box;border-radius:999px;background:var(--surface2);font:700 .78rem/1.15 var(--body);color:var(--ink)}
+#log .lgf-c .lg-chb{padding-left:4px}
+#log .lgf-c .lg-chb svg{width:24px;height:24px;flex:none}
+#log .lgf-tt{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:5px 11px;box-sizing:border-box;border-radius:999px;background:color-mix(in srgb,var(--tc) 16%,var(--surface));color:color-mix(in srgb,var(--tc) 55%,var(--ink));font:800 .78rem/1.15 var(--body)}
+#log .lgf-tt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc)}
+#log .lgf-cmp{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:6px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .9rem/1 var(--body);cursor:pointer}
+#log .lgf-cmp svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#log .lgf-cmp:focus-visible,#log .lgf-top:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#log .lgf-inv{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:12px;padding:24px 20px;border-radius:28px;background:var(--surface);text-align:center;box-shadow:0 10px 24px -20px rgba(0,0,0,.5)}
+#log .lgf-ii{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--ink)}
+#log .lgf-ii svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#log .lgf-inv b{font:800 1.15rem/1.2 var(--display);color:var(--ink)}
+#log .lgf-inv p{margin:0;max-width:32ch;font:500 .9rem/1.45 var(--body);color:var(--muted)}
+
+#log .lgf-c .lg-rt{flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+#log .lgf-c .lg-rt svg{width:12px;height:12px;fill:currentColor}
+#log .lgf-c .lg-rt.none{background:var(--surface2);color:var(--muted);font:700 .75rem/1 var(--body)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="910c7bcb499b"</script>
+<script>const BUILD_ID="23ae0dc929a0"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -7949,7 +8034,8 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
     </div>
     <div class="actions"><button class="btn" id="l-save">Save to my log</button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
   </div>
-  <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg><span>History</span></button></div>
+  <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg><span>History</span></button><button type="button" data-lt="fr" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg><span>Friends</span></button></div>
+  <div id="l-friends"></div>
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
   <div class="lpat" id="l-patterns" hidden></div>
@@ -14193,7 +14279,7 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
 let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
 // The log in two tabs, to keep it short: Overview (the month, your figures, the week, your top coffee, your palate) and
 // History (search, filters and every brew). The tab you were on is remembered; History first.
-let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi');
+let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi'||v==='fr');
 function logTab(k){if(k)LG_TAB=k;vwSet('ltab',LG_TAB);const s=$('log');if(s)s.dataset.lt=LG_TAB;
   document.querySelectorAll('#l-tabs [data-lt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lt===LG_TAB))}
 document.addEventListener('click',e=>{const b=e.target.closest('#l-tabs [data-lt]');if(b){logTab(b.dataset.lt);const t=$('l-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}});
@@ -14204,9 +14290,62 @@ const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCo
 function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 $('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
+/* ---------- Brew log, Friends: your advent calendar door by door, and the coffees you and your friends both brewed ---------- */
+// Whose brew: yours, or a friend's (by name).
+const fWho=l=>window.BEANS_OK&&isMine(l)?'':String(l.by||'').slice(0,30);
+const fgAv=(n,cls)=>'<i class="lgf-av'+(cls?' '+cls:'')+'" style="--wc:'+(n?whoCol(n):'var(--accent)')+'" aria-hidden="true">'+esc(n?n.trim()[0].toUpperCase():'')+(n?'':'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>')+'</i>';
+const FTASTE_C={sour:'#D9A441',good:'#4E9A6A',bitter:'#8A4B32',weak:'#9AA3A8',strong:'#5A3B2E'};
+const fgTaste=k=>TASTEW[k]?'<span class="lgf-tt" style="--tc:'+FTASTE_C[k]+'">'+TASTEW[k]+'</span>':'';
+const fgRate=s=>s?'<span class="lg-rt">'+beanSVG+s+'</span>':'<span class="lg-rt none">Not rated</span>';
+function fAdventHTML(){if(!window.BEANS_OK||typeof CALS==='undefined'||!CALS.length)return '';
+  const c=CALS.find(calLive)||CALS.slice().sort((a,b)=>b.year-a.year||b.ts-a.ts)[0],s=calStats(c),t=calToday(c),sc=calScore(c,s);
+  // Who brewed each door's coffee: you (your rating of the coffee) and each friend (the rating of their latest brew of it).
+  const byDoor=new Map();for(const [d,b] of s.doors){const ppl=new Map();
+    for(const l of LOG){if(logBean(l)!==b)continue;const w=fWho(l);if(!ppl.has(w))ppl.set(w,{n:w,st:w?clamp(Math.round(+l.stars||0),0,5):(b.rating||clamp(Math.round(+l.stars||0),0,5))})}
+    if(!ppl.has('')&&b.rating)ppl.set('',{n:'',st:b.rating});byDoor.set(d,[...ppl.values()].sort((x,y)=>(x.n?1:0)-(y.n?1:0)))}
+  const doors=Array.from({length:c.n},(_,i)=>{const d=i+1,b=s.doors.get(d),pp=byDoor.get(d)||[],me=pp.find(x=>!x.n);
+    return '<button type="button" class="lgf-d'+(b?' on':'')+(d===t?' now':'')+(t&&d>t?' fut':'')+'" data-advopen="'+c.id+'" aria-label="Door '+d+(b?', '+esc(beanTitle(b))+(me&&me.st?', you rated it '+me.st:''):'')+'"><b>'+d+'</b>'+
+      (pp.length?'<span class="lgf-dp">'+pp.slice(0,3).map(x=>'<i style="--wc:'+(x.n?whoCol(x.n):'var(--accent)')+'"></i>').join('')+'</span>':'')+'</button>'}).join('');
+  // The door everyone liked most so far.
+  let top=null;for(const [d,pp] of byDoor){const r=pp.filter(x=>x.st);if(!r.length)continue;const a=r.reduce((q,x)=>q+x.st,0)/r.length;if(!top||a>top.a||(a===top.a&&r.length>top.r.length))top={d,a,r,b:s.doors.get(d)}}
+  return '<div class="lgf-adv"><div class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+advBoxSVG+'</span><span class="lgf-at"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year),s.open+' of '+c.n+' doors open'].filter(Boolean).join(' · '))+'</small></span>'+
+      (sc.v?'<span class="lgf-as">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</div>'+
+    '<div class="lgf-g">'+doors+'</div>'+
+    (top?'<button type="button" class="lgf-top" data-bopen="'+top.b.id+'"><span class="lgf-tk">Best door so far</span><span class="lgf-tn"><b class="lgf-tdn">'+top.d+'</b><b>'+esc(beanTitle(top.b))+'</b></span><span class="lgf-tw">'+top.r.map(x=>'<span class="lgf-tp">'+fgAv(x.n)+fgRate(x.st)+'</span>').join('')+'</span></button>':'')+
+    '</div>'}
+function renderFriends(){const el=$('l-friends');if(!el)return;
+  const mine=LOG.filter(l=>!fWho(l)),theirs=LOG.filter(l=>fWho(l));
+  const adv=fAdventHTML();
+  // Each of you: cups this month, average rating, and how the brews tasted.
+  const mo=new Date();mo.setDate(1);mo.setHours(0,0,0,0);
+  const ppl=new Map([['',mine]]);for(const l of theirs){const w=fWho(l);if(!ppl.has(w))ppl.set(w,[]);ppl.get(w).push(l)}
+  const card=([n,ls])=>{const cm=ls.filter(l=>(l.ts||0)>=+mo).length,r=ls.filter(l=>+l.stars>0),av=r.length?(r.reduce((a,l)=>a+ +l.stars,0)/r.length).toFixed(1):'–';
+    const tc={sour:0,good:0,bitter:0};ls.slice(0,30).forEach(l=>{if(l.taste in tc)tc[l.taste]++});const tn=tc.sour+tc.good+tc.bitter,lead=tn?Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]:'';
+    return '<div class="lgf-p"><div class="lgf-ph">'+fgAv(n)+'<b>'+esc(n||'You')+'</b></div><div class="lgf-pn"><span><b>'+cm+'</b><small>cups this month</small></span><span><b>'+av+'</b><small>average</small></span></div>'+
+      '<div class="lgf-bar" role="img" aria-label="'+(tn?'Tasted '+Object.keys(tc).filter(k=>tc[k]).map(k=>tc[k]+' '+TASTEW[k].toLowerCase()).join(', '):'No tastes noted yet')+'">'+(tn?Object.keys(tc).filter(k=>tc[k]).map(k=>'<i style="flex:'+tc[k]+';--tc:'+FTASTE_C[k]+'"></i>').join(''):'<i class="none"></i>')+'</div>'+
+      '<small class="lgf-pl">'+(tn?'Mostly '+TASTEW[lead].toLowerCase():'No tastes yet')+'</small></div>'};
+  // The same coffee brewed by you and a friend: each one's latest brew of it side by side.
+  const key=l=>{const b=logBean(l);return b?b.id:lbNorm(lCoffee(l))};const by=new Map();
+  LOG.forEach((l,i)=>{const k=key(l);if(!k)return;if(!by.has(k))by.set(k,new Map());const m=by.get(k),w=fWho(l);if(!m.has(w))m.set(w,i)});
+  const same=[...by.values()].filter(m=>m.has('')&&m.size>1).slice(0,6).map(m=>{const ids=[...m.entries()].sort((a,b)=>(a[0]?1:0)-(b[0]?1:0)),l0=LOG[ids[0][1]],lb=logBean(l0),o=lOrigin(l0);
+    const rows=ids.map(([w,i])=>{const l=LOG[i],f=brewFacts(l),sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);
+      return '<div class="lgf-r">'+fgAv(w)+'<div class="lgf-rb"><span class="lgf-r1"><b>'+esc(w||'You')+'</b>'+fgRate(st)+'</span><span class="lg-chs">'+
+        (B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span></div></div>'}).join('');
+    return '<div class="lgf-c" style="--rc:'+regCol(o)+'"><div class="lgf-ch"><span class="lgf-pl2">'+logThumb(l0)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l0)||'Untitled')+'</b><small>'+[lb&&lb.roaster?esc(lb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></div>'+
+      rows+'<button type="button" class="lgf-cmp" data-fcmp="'+ids[0][1]+','+ids[1][1]+'">'+lIc('cmp')+'<span>Compare</span></button></div>'}).join('');
+  el.innerHTML=(adv?'<div class="lg-sec"><h3>Advent calendar</h3></div>'+adv:'')+
+    (theirs.length?'<div class="lg-sec"><h3>Brewing together</h3></div><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
+      (same?'<div class="lg-sec"><h3>Same coffee</h3></div>'+same:''):
+      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span><b>Brew with friends</b><p>Share your log and see how the same coffee went for each of you: the recipe, the rating and the taste.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if((b=t.closest('#l-friends [data-advopen]'))){openCal(b.dataset.advopen);return}
+  if((b=t.closest('#l-friends [data-bopen]'))){openBean(b.dataset.bopen);return}
+  if((b=t.closest('#l-friends [data-fcmp]'))){const [i,j]=b.dataset.fcmp.split(',').map(Number);openBrewCompare(i,j);return}
+  if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});
 function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();
   renderPalate();
+  renderFriends();
   const rated=LOG.filter(l=>+l.stars>0),avg=rated.length?(rated.reduce((a,l)=>a+ +l.stars,0)/rated.length).toFixed(1):'–';
   const cnt={};LOG.forEach(l=>{if(l.brewer)cnt[l.brewer]=(cnt[l.brewer]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const best=rated.slice().sort((a,b)=>b.stars-a.stars||b.ts-a.ts)[0];

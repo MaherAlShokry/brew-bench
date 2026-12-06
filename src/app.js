@@ -3679,7 +3679,7 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
 let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
 // The log in two tabs, to keep it short: Overview (the month, your figures, the week, your top coffee, your palate) and
 // History (search, filters and every brew). The tab you were on is remembered; History first.
-let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi');
+let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi'||v==='fr');
 function logTab(k){if(k)LG_TAB=k;vwSet('ltab',LG_TAB);const s=$('log');if(s)s.dataset.lt=LG_TAB;
   document.querySelectorAll('#l-tabs [data-lt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lt===LG_TAB))}
 document.addEventListener('click',e=>{const b=e.target.closest('#l-tabs [data-lt]');if(b){logTab(b.dataset.lt);const t=$('l-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}});
@@ -3690,9 +3690,62 @@ const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCo
 function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 $('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
+/* ---------- Brew log, Friends: your advent calendar door by door, and the coffees you and your friends both brewed ---------- */
+// Whose brew: yours, or a friend's (by name).
+const fWho=l=>window.BEANS_OK&&isMine(l)?'':String(l.by||'').slice(0,30);
+const fgAv=(n,cls)=>'<i class="lgf-av'+(cls?' '+cls:'')+'" style="--wc:'+(n?whoCol(n):'var(--accent)')+'" aria-hidden="true">'+esc(n?n.trim()[0].toUpperCase():'')+(n?'':'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>')+'</i>';
+const FTASTE_C={sour:'#D9A441',good:'#4E9A6A',bitter:'#8A4B32',weak:'#9AA3A8',strong:'#5A3B2E'};
+const fgTaste=k=>TASTEW[k]?'<span class="lgf-tt" style="--tc:'+FTASTE_C[k]+'">'+TASTEW[k]+'</span>':'';
+const fgRate=s=>s?'<span class="lg-rt">'+beanSVG+s+'</span>':'<span class="lg-rt none">Not rated</span>';
+function fAdventHTML(){if(!window.BEANS_OK||typeof CALS==='undefined'||!CALS.length)return '';
+  const c=CALS.find(calLive)||CALS.slice().sort((a,b)=>b.year-a.year||b.ts-a.ts)[0],s=calStats(c),t=calToday(c),sc=calScore(c,s);
+  // Who brewed each door's coffee: you (your rating of the coffee) and each friend (the rating of their latest brew of it).
+  const byDoor=new Map();for(const [d,b] of s.doors){const ppl=new Map();
+    for(const l of LOG){if(logBean(l)!==b)continue;const w=fWho(l);if(!ppl.has(w))ppl.set(w,{n:w,st:w?clamp(Math.round(+l.stars||0),0,5):(b.rating||clamp(Math.round(+l.stars||0),0,5))})}
+    if(!ppl.has('')&&b.rating)ppl.set('',{n:'',st:b.rating});byDoor.set(d,[...ppl.values()].sort((x,y)=>(x.n?1:0)-(y.n?1:0)))}
+  const doors=Array.from({length:c.n},(_,i)=>{const d=i+1,b=s.doors.get(d),pp=byDoor.get(d)||[],me=pp.find(x=>!x.n);
+    return '<button type="button" class="lgf-d'+(b?' on':'')+(d===t?' now':'')+(t&&d>t?' fut':'')+'" data-advopen="'+c.id+'" aria-label="Door '+d+(b?', '+esc(beanTitle(b))+(me&&me.st?', you rated it '+me.st:''):'')+'"><b>'+d+'</b>'+
+      (pp.length?'<span class="lgf-dp">'+pp.slice(0,3).map(x=>'<i style="--wc:'+(x.n?whoCol(x.n):'var(--accent)')+'"></i>').join('')+'</span>':'')+'</button>'}).join('');
+  // The door everyone liked most so far.
+  let top=null;for(const [d,pp] of byDoor){const r=pp.filter(x=>x.st);if(!r.length)continue;const a=r.reduce((q,x)=>q+x.st,0)/r.length;if(!top||a>top.a||(a===top.a&&r.length>top.r.length))top={d,a,r,b:s.doors.get(d)}}
+  return '<div class="lgf-adv"><div class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+advBoxSVG+'</span><span class="lgf-at"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year),s.open+' of '+c.n+' doors open'].filter(Boolean).join(' · '))+'</small></span>'+
+      (sc.v?'<span class="lgf-as">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</div>'+
+    '<div class="lgf-g">'+doors+'</div>'+
+    (top?'<button type="button" class="lgf-top" data-bopen="'+top.b.id+'"><span class="lgf-tk">Best door so far</span><span class="lgf-tn"><b class="lgf-tdn">'+top.d+'</b><b>'+esc(beanTitle(top.b))+'</b></span><span class="lgf-tw">'+top.r.map(x=>'<span class="lgf-tp">'+fgAv(x.n)+fgRate(x.st)+'</span>').join('')+'</span></button>':'')+
+    '</div>'}
+function renderFriends(){const el=$('l-friends');if(!el)return;
+  const mine=LOG.filter(l=>!fWho(l)),theirs=LOG.filter(l=>fWho(l));
+  const adv=fAdventHTML();
+  // Each of you: cups this month, average rating, and how the brews tasted.
+  const mo=new Date();mo.setDate(1);mo.setHours(0,0,0,0);
+  const ppl=new Map([['',mine]]);for(const l of theirs){const w=fWho(l);if(!ppl.has(w))ppl.set(w,[]);ppl.get(w).push(l)}
+  const card=([n,ls])=>{const cm=ls.filter(l=>(l.ts||0)>=+mo).length,r=ls.filter(l=>+l.stars>0),av=r.length?(r.reduce((a,l)=>a+ +l.stars,0)/r.length).toFixed(1):'–';
+    const tc={sour:0,good:0,bitter:0};ls.slice(0,30).forEach(l=>{if(l.taste in tc)tc[l.taste]++});const tn=tc.sour+tc.good+tc.bitter,lead=tn?Object.keys(tc).sort((a,b)=>tc[b]-tc[a])[0]:'';
+    return '<div class="lgf-p"><div class="lgf-ph">'+fgAv(n)+'<b>'+esc(n||'You')+'</b></div><div class="lgf-pn"><span><b>'+cm+'</b><small>cups this month</small></span><span><b>'+av+'</b><small>average</small></span></div>'+
+      '<div class="lgf-bar" role="img" aria-label="'+(tn?'Tasted '+Object.keys(tc).filter(k=>tc[k]).map(k=>tc[k]+' '+TASTEW[k].toLowerCase()).join(', '):'No tastes noted yet')+'">'+(tn?Object.keys(tc).filter(k=>tc[k]).map(k=>'<i style="flex:'+tc[k]+';--tc:'+FTASTE_C[k]+'"></i>').join(''):'<i class="none"></i>')+'</div>'+
+      '<small class="lgf-pl">'+(tn?'Mostly '+TASTEW[lead].toLowerCase():'No tastes yet')+'</small></div>'};
+  // The same coffee brewed by you and a friend: each one's latest brew of it side by side.
+  const key=l=>{const b=logBean(l);return b?b.id:lbNorm(lCoffee(l))};const by=new Map();
+  LOG.forEach((l,i)=>{const k=key(l);if(!k)return;if(!by.has(k))by.set(k,new Map());const m=by.get(k),w=fWho(l);if(!m.has(w))m.set(w,i)});
+  const same=[...by.values()].filter(m=>m.has('')&&m.size>1).slice(0,6).map(m=>{const ids=[...m.entries()].sort((a,b)=>(a[0]?1:0)-(b[0]?1:0)),l0=LOG[ids[0][1]],lb=logBean(l0),o=lOrigin(l0);
+    const rows=ids.map(([w,i])=>{const l=LOG[i],f=brewFacts(l),sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);
+      return '<div class="lgf-r">'+fgAv(w)+'<div class="lgf-rb"><span class="lgf-r1"><b>'+esc(w||'You')+'</b>'+fgRate(st)+'</span><span class="lg-chs">'+
+        (B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span></div></div>'}).join('');
+    return '<div class="lgf-c" style="--rc:'+regCol(o)+'"><div class="lgf-ch"><span class="lgf-pl2">'+logThumb(l0)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l0)||'Untitled')+'</b><small>'+[lb&&lb.roaster?esc(lb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></div>'+
+      rows+'<button type="button" class="lgf-cmp" data-fcmp="'+ids[0][1]+','+ids[1][1]+'">'+lIc('cmp')+'<span>Compare</span></button></div>'}).join('');
+  el.innerHTML=(adv?'<div class="lg-sec"><h3>Advent calendar</h3></div>'+adv:'')+
+    (theirs.length?'<div class="lg-sec"><h3>Brewing together</h3></div><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
+      (same?'<div class="lg-sec"><h3>Same coffee</h3></div>'+same:''):
+      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span><b>Brew with friends</b><p>Share your log and see how the same coffee went for each of you: the recipe, the rating and the taste.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
+document.addEventListener('click',e=>{const t=e.target;let b;
+  if((b=t.closest('#l-friends [data-advopen]'))){openCal(b.dataset.advopen);return}
+  if((b=t.closest('#l-friends [data-bopen]'))){openBean(b.dataset.bopen);return}
+  if((b=t.closest('#l-friends [data-fcmp]'))){const [i,j]=b.dataset.fcmp.split(',').map(Number);openBrewCompare(i,j);return}
+  if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});
 function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();
   renderPalate();
+  renderFriends();
   const rated=LOG.filter(l=>+l.stars>0),avg=rated.length?(rated.reduce((a,l)=>a+ +l.stars,0)/rated.length).toFixed(1):'–';
   const cnt={};LOG.forEach(l=>{if(l.brewer)cnt[l.brewer]=(cnt[l.brewer]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const best=rated.slice().sort((a,b)=>b.stars-a.stars||b.ts-a.ts)[0];
