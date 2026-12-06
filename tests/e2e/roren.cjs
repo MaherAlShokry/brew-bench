@@ -14,7 +14,7 @@ await p.evaluate(()=>$('ro-ren').click());await p.waitForTimeout(300);
 await p.fill('#rn-name','Renamed Roasters');await p.evaluate(()=>$('rn-save').click());await p.waitForTimeout(500);
 ok('renamed: its coffees and your star follow',await p.evaluate(([a,n])=>!roFind(a)&&roFind('Renamed Roasters').list.length===n&&favRo()==='Renamed Roasters'&&$('vd-title').textContent==='Renamed Roasters',[a,na]));
 await p.evaluate(()=>$('ro-ren').click());await p.waitForTimeout(300);
-await p.evaluate(c=>[...document.querySelectorAll('[data-into]')].find(x=>x.dataset.into===c).click(),c);await p.waitForTimeout(500);
+await p.evaluate(c=>[...document.querySelectorAll('[data-into]')].find(x=>x.dataset.into===c).click(),c);await p.waitForTimeout(200);await p.evaluate(()=>$('rn-save').click());await p.waitForTimeout(500);
 ok('merged: one roastery with both lists',await p.evaluate(([c,n])=>!roFind('Renamed Roasters')&&roFind(c).list.length===n&&roKey(favRo())===roKey(c),[c,na+nc]));
 await p.evaluate(()=>$('vd').close());await p.waitForTimeout(400);
 await p.evaluate(()=>[...document.querySelectorAll('#bg-views button')].find(x=>x.textContent.trim()==='Roastery').click());await p.waitForTimeout(600);

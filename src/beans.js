@@ -1775,17 +1775,32 @@ function renameRoastery(from,to){to=String(to||'').trim().slice(0,50);const fk=r
   {const h=roHomes();if(h[fk]&&tk!==fk){if(!h[tk])h[tk]=h[fk];delete h[fk];save('bb-rohome',h)}}
   saveBeans();BDIRTY.add('roasteries');if(typeof syncSoon==='function')syncSoon();LOGOV++;return name}
 function openRenameRoastery(name,fromList){const d=$('vd'),r=roFind(name);if(!r)return;
-  const others=[...roasteries().map(x=>x.name),...roAdded()].filter((x,i,a)=>roKey(x)!==roKey(r.name)&&a.findIndex(y=>roKey(y)===roKey(x))===i);
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rn-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Rename or merge</h2></div>'+
-    '<div class="vd-body ra-body"><div class="field"><label for="rn-name">Name</label><input id="rn-name" maxlength="50" autocomplete="off" value="'+esc(r.name)+'"></div>'+
-      '<p class="hint" id="rn-what">'+r.list.length+' coffee'+(r.list.length===1?'':'s')+' move with it.</p>'+
-      (others.length?'<h3 class="ro-h">Or merge into</h3><div class="clist rov">'+others.map(n=>'<button type="button" class="crow rov-row" data-into="'+esc(n)+'">'+roMark(n,true)+'<span class="cr-tx"><span class="cr-top"><b>'+esc(n)+'</b></span><small>'+((roFind(n)||{list:[]}).list.length)+' coffees</small></span></button>').join('')+'</div>':'')+
-      '<div class="actions ib-row">'+ib('ok','id="rn-save"','Save','main')+'</div></div>';
-  const back=()=>openRoasterNow(r.name,fromList),what=()=>{const v=$('rn-name').value.trim(),t=roKey(v)!==roKey(r.name)&&roFind(v);$('rn-what').textContent=t?'Merges into '+t.name+': '+r.list.length+' coffee'+(r.list.length===1?'':'s')+' move across.':r.list.length+' coffee'+(r.list.length===1?'':'s')+' move with it.'};
+  const others=[...roasteries().map(x=>x.name),...roAdded()].filter((x,i,a)=>roKey(x)!==roKey(r.name)&&a.findIndex(y=>roKey(y)===roKey(x))===i).sort((a,b)=>a.localeCompare(b));
+  const cnt=n=>n+' coffee'+(n===1?'':'s');
+  // As Add a roastery: its plate over the season's band and its name large to type over; then where it goes (its plate,
+  // an arrow, the plate it becomes, how many coffees move), and the roasteries you could merge it into.
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button type="button" class="vd-close raf-back" id="rn-back" aria-label="Back to '+esc(r.name)+'">'+RO_I(RO_BACK)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 raf rnm">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span>'+
+     '<div class="be-photo raf-pl has" aria-hidden="true"><span class="raf-mk">'+roPlate(r.name)+'</span></div></div>'+
+   '<div class="bf3-lab"><h2 class="bf3-k raf-k" id="vd-title">'+RO_I(RO_PEN)+'Rename or merge</h2>'+
+     '<label class="vh" for="rn-name">Name</label><textarea id="rn-name" class="bf3-name" rows="1" maxlength="50" autocomplete="off" placeholder="Roastery name">'+esc(r.name)+'</textarea></div>'+
+   '<section class="rnm-out" id="rn-out" aria-live="polite"></section>'+
+   (others.length?'<section class="rnm-into" aria-label="Or merge into"><h3 class="rnm-h">Or merge into</h3><div class="rnm-list" id="rn-list">'+others.map(n=>{const f=roFind(n),c=f?f.list.length:0;
+     return '<button type="button" class="rnm-row" data-into="'+esc(n)+'" aria-pressed="false"><span class="rnm-pl">'+roPlate(n)+'</span><span class="rnm-tx"><b>'+esc(n)+'</b><small>'+(c?cnt(c):'No coffees yet')+'</small></span><i class="rnm-ck" aria-hidden="true">'+RO_I('M5 12.5l4.5 4.5L19 7.5')+'</i></button>'}).join('')+'</div></section>':'')+
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="rn-save">'+RO_I('M5 12.5l4.5 4.5L19 7.5')+'<span id="rn-sl">Save</span></button></div></div>';
+  const back=()=>openRoasterNow(r.name,fromList);
+  const out=()=>{const v=$('rn-name').value.trim(),same=!v||roKey(v)===roKey(r.name),t=!same&&roFind(v),to=t?t.name:v;
+    for(const b of $('vd-in').querySelectorAll('[data-into]')){const on=!!t&&roKey(b.dataset.into)===roKey(to);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+    $('rn-sl').textContent=same?'Done':t?'Merge':'Rename';
+    $('rn-out').innerHTML=same?'':'<div class="rnm-flow"><span class="rnm-end"><span class="rnm-pl">'+roPlate(r.name)+'</span><b>'+esc(r.name)+'</b></span><span class="rnm-ar" aria-hidden="true">'+RO_I('M5 12h14 M13 6l6 6-6 6')+'</span><span class="rnm-end"><span class="rnm-pl">'+roPlate(to)+'</span><b>'+esc(to)+'</b></span></div>'+
+      '<p class="rnm-sum">'+(r.list.length?cnt(r.list.length)+(t?' move across':' take the new name'):'No coffees to move')+'</p>'};
   const go=to=>{const t=roKey(to)!==roKey(r.name)&&roFind(to),n=renameRoastery(r.name,to);if(!n){toast('Give it a name');return}
     renderBeansIfChanged();if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);openRoasterNow(n,fromList);toast(t?r.name+' merged into '+n:'Renamed to '+n)};
-  $('rn-name').oninput=what;$('rn-back').onclick=back;$('vd-x').onclick=()=>d.close();
-  $('vd-in').onclick=e=>{const m=e.target.closest('[data-into]');if(m){go(m.dataset.into);return}if(e.target.closest('#rn-save')){const v=$('rn-name').value.trim();if(v===r.name){back();return}go(v)}};
+  {const ta=$('rn-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',()=>{fit();out()});ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
+  out();$('rn-back').onclick=back;$('vd-x').onclick=()=>d.close();
+  $('vd-in').onclick=e=>{const m=e.target.closest('[data-into]');if(m){const on=m.classList.contains('on');$('rn-name').value=on?r.name:m.dataset.into;$('rn-name').dispatchEvent(new Event('input'));return}
+    if(e.target.closest('#rn-save')){const v=$('rn-name').value.trim();if(!v||v===r.name){back();return}go(v)}};
   d.scrollTop=0}
 function logoPicture(f){return fileURL(f).then(src=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{ok(c.toDataURL('image/png'))}catch(err){no(err)}};img.onerror=()=>no(new Error('image'));img.src=src}))}
@@ -1800,16 +1815,43 @@ function roasteriesDoc(){const all=roasteries(),n=all.reduce((a,r)=>a+r.list.len
     blocks:[{h:'Roasteries',list:all.map(r=>r.name+' · '+r.list.length+' coffee'+(r.list.length===1?'':'s')+(r.avg?' · '+r.avg.toFixed(1)+' of 5':''))}]}}
 // Add a roastery: its name and, if you like, its logo. It's offered from then on when you type a roastery.
 function openAddRoastery(){if(fromTap(()=>openAddRoasteryNow()))return;openAddRoasteryNow()}
-function openAddRoasteryNow(){const d=$('vd');let logo='';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Add a roastery</h2></div>'+
-    '<div class="vd-body ra-body"><button type="button" class="ro-logo-btn ra-logo" id="ra-pick" aria-label="Add a logo"><span id="ra-mark"><span class="ra-ph">'+PLUS_ICO+'<small>Logo</small></span></span><span class="ro-logo-ed" id="ra-ed" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button><input type="file" id="ra-file" accept="image/*" hidden>'+
-      '<div class="field"><label for="ra-name">Name</label><input id="ra-name" maxlength="50" autocomplete="off" placeholder="The roastery’s name"></div>'+
-      '<div class="actions ib-row">'+pbtn('plus','id="ra-save"','Add this roastery','main')+'</div></div>';
-  const mark=()=>{const n=$('ra-name').value.trim();$('ra-ed').hidden=!(n||logo);$('ra-mark').innerHTML=logo?'<span class="ro-mark logo big"><img alt="" src="'+logo+'"></span>':n?roMark(n,true):'<span class="ra-ph">'+PLUS_ICO+'<small>Logo</small></span>'};
-  $('ra-name').oninput=mark;$('ra-pick').onclick=()=>$('ra-file').click();
-  $('ra-file').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{logo=await logoPicture(f);mark();$('ra-pick').setAttribute('aria-label','Change the logo')}catch(err){toast('Couldn’t use that picture. Try another.')}};
+// As Add a coffee: the roastery's plate over the season's band (its logo, or its initials in its colour as you type),
+// a pencil for the logo, the name large under it, where they're based, and the pill to add it.
+const RO_I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',RO_SHOP='M4 9.5 5.5 4h13L20 9.5 M4 9.5h16 M5 9.5V20h14V9.5 M9.5 20v-5h5v5',RO_PIN='M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+  RO_PEN='M4 20h4L19 9l-4-4L4 16z',RO_BACK='M15 5l-7 7 7 7';
+function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 raf">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span>'+
+     '<div class="be-photo raf-pl" id="ra-pick" role="button" tabindex="0" aria-label="Add a logo"><span class="bph raf-ph">'+RO_I(RO_SHOP)+'<small>Logo</small></span><span class="raf-mk" id="ra-mark"></span></div>'+
+     '<button type="button" class="ro-logo-ed bf5-ed" id="ra-ed" aria-label="Logo" aria-haspopup="menu" aria-expanded="false" title="Logo">'+RO_I(RO_PEN)+'</button>'+
+     '<div class="ro-logo-menu bf5-menu" id="ra-menu" role="menu" hidden><button type="button" role="menuitem" id="ra-ch">'+RO_I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'Choose a logo</button><button type="button" role="menuitem" class="danger" id="ra-rm" hidden>'+RO_I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the logo</button></div></div>'+
+   '<input type="file" id="ra-file" accept="image/*" hidden>'+
+   '<div class="bf3-lab"><h2 class="bf3-k raf-k" id="vd-title">'+RO_I(RO_SHOP)+'Add a roastery</h2>'+
+     '<label class="vh" for="ra-name">Roastery name</label><textarea id="ra-name" class="bf3-name" rows="1" maxlength="50" autocomplete="off" placeholder="Roastery name"></textarea>'+
+     '<button type="button" class="raf-home" id="ra-home" aria-expanded="false"></button></div>'+
+   '<section class="raf-cc" id="ra-cc" hidden aria-label="Where they’re based"><input type="search" class="rh-q" id="ra-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off"><div class="rh-list raf-list" id="ra-list"></div></section>'+
+   (()=>{const all=roasteries().map(r=>r.name).concat(roAdded()).filter((x,i,a)=>a.findIndex(y=>roKey(y)===roKey(x))===i).sort((a,b)=>a.localeCompare(b));
+     return all.length?'<section class="raf-have" aria-label="Your roasteries"><h3 class="rnm-h">Your roasteries</h3><div class="raf-strip" id="ra-have">'+all.map(n=>'<button type="button" class="raf-chip" data-ro-open="'+esc(n)+'" data-rk="'+esc(roKey(n))+'"><span class="rnm-pl">'+roPlate(n)+'</span><b>'+esc(n)+'</b></button>').join('')+'</div></section>':''})()+
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ra-save">'+RO_I('M12 5v14 M5 12h14')+'<span>Add the roastery</span></button></div></div>';
+  const mark=()=>{const n=$('ra-name').value.trim(),k=roKey(n);for(const ch of $('vd-in').querySelectorAll('[data-rk]'))ch.classList.toggle('on',!!k&&ch.dataset.rk===k);$('ra-pick').classList.toggle('has',!!(n||logo));$('ra-rm').hidden=!logo;
+    $('ra-mark').innerHTML=logo?'<span class="ro-plate"><img alt="" src="'+logo+'"></span>':n?roPlate(n):''};
+  const home=()=>{$('ra-home').innerHTML=cc?ccFlag(cc)+'<span>'+esc(ccName(cc))+'</span>':'<span class="raf-pin">'+RO_I(RO_PIN)+'</span><span>Where they’re based</span>';$('ra-home').classList.toggle('set',!!cc)};
+  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;
+    $('ra-list').innerHTML=(cc?'<button type="button" class="rh-c raf-clr" data-cc="">Not set</button>':'')+(l.length?l.map(([c,n])=>'<button type="button" class="rh-c'+(c===cc?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cc?'<i aria-hidden="true">✓</i>':'')+'</button>').join(''):'<p class="rh-none">No country by that name.</p>')};
+  const openCC=on=>{$('ra-cc').hidden=!on;$('ra-home').setAttribute('aria-expanded',on);if(on){q='';$('ra-q').value='';list();requestAnimationFrame(()=>$('ra-cc').scrollIntoView({block:'nearest',behavior:'smooth'}))}};
+  mark();home();
+  {const ta=$('ra-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',()=>{fit();mark()});ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
+  const menu=on=>{$('ra-menu').hidden=!on;$('ra-ed').setAttribute('aria-expanded',on)};
+  $('ra-pick').onclick=()=>logo?menu(true):$('ra-file').click();$('ra-pick').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ra-pick').click()}};
+  $('ra-ed').onclick=e=>{e.stopPropagation();menu($('ra-menu').hidden)};
+  $('ra-ch').onclick=()=>{menu(false);$('ra-file').click()};$('ra-rm').onclick=()=>{menu(false);logo='';mark()};
+  $('ra-file').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{logo=await logoPicture(f);mark()}catch(err){toast('Couldn’t use that picture. Try another.')}};
+  $('ra-home').onclick=()=>openCC($('ra-cc').hidden);$('ra-q').oninput=e=>{q=e.target.value;list()};
+  $('ra-list').onclick=e=>{const c=e.target.closest('[data-cc]');if(!c)return;cc=c.dataset.cc;home();openCC(false)};
+  $('vd-in').onclick=e=>{const m=$('ra-menu');if(m&&!m.hidden&&!e.target.closest('#ra-menu,#ra-ed,#ra-pick'))menu(false);const o=e.target.closest('[data-ro-open]');if(o){openRoasterNow(o.dataset.roOpen)}};
   $('ra-save').onclick=async()=>{const n=$('ra-name').value.trim();if(!n){$('ra-name').focus();toast('Give the roastery a name');return}
-    const have=roasteries().find(r=>roKey(r.name)===roKey(n)),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);
+    const have=roasteries().find(r=>roKey(r.name)===roKey(n)),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);if(cc)setRoHome(name,cc);
     d.close();BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);renderBeansIfChanged();toast(have?(logo?'Logo added for '+name:name+' is already in your roasteries'):name+' added')};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const list=BEANS.filter(b=>b.origin===k).sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);

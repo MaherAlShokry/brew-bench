@@ -8651,12 +8651,67 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #vd .acf-strip i.td{box-shadow:inset 0 0 0 2px var(--adv,#C2413A)}
 #vd .acf-strip i.td b{background:var(--adv,#C2413A);color:#FFF8EE!important}
 #vd .acf-sum{margin:14px 0 0!important;text-align:center;font:600 .86rem/1.3 var(--body)!important;color:rgba(255,248,238,.8)!important}
+
+#vd .raf .be-photo.raf-pl{background:var(--surface)!important}
+#vd .raf .be-photo.raf-pl::after{display:none}
+#vd .bf3.raf .be-photo .raf-ph{position:absolute;inset:0;display:grid!important;place-items:center;align-content:center;gap:6px;color:var(--accent)}
+#vd .raf .raf-ph svg{position:static!important;width:46px!important;height:46px!important;opacity:1!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transform:none!important}
+#vd .raf .raf-ph small{font:800 .92rem/1 var(--display);color:var(--accent)}
+#vd .raf .raf-mk{position:absolute;inset:0;display:block}
+#vd .raf .raf-mk:empty{display:none}
+#vd .raf .raf-mk .ro-plate{width:100%;height:100%}
+#vd .raf .raf-mk .ro-plate b{font-size:3.4rem}
+#vd .bf3.raf .be-photo.has .raf-ph{display:none!important}
+#vd .raf h2.raf-k{display:inline-flex;align-items:center;gap:7px}
+#vd .raf h2.raf-k svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vd .raf .raf-home{display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;margin-top:4px;padding:0 16px 0 6px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .95rem/1.2 var(--display);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+#vd .raf .raf-home.set{padding-left:14px}
+#vd .raf .raf-home .flg{width:26px!important;height:19px!important;border-radius:4px;flex:none}
+#vd .raf .raf-home:not(.set)>span:last-child{color:var(--muted)}
+#vd .raf .raf-pin{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+#vd .raf .raf-pin svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vd .raf .raf-cc{margin:6px 0 0;padding:12px 12px 4px;border-radius:26px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#vd .raf .raf-cc .rh-q{margin:0 0 10px}
+#vd .raf .raf-list{max-height:min(46vh,360px);overflow:auto;padding-bottom:8px}
+#vd .raf .raf-clr{color:var(--muted)}
+#vd .rnm .rnm-out{margin:4px 0 16px;padding:18px 14px 14px;border-radius:26px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .rnm .rnm-out:empty{display:none}
+#vd .rnm .rnm-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}
+#vd .rnm .rnm-end{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;text-align:center}
+#vd .rnm .rnm-end>b{font:800 .98rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#vd .raf .rnm-pl{display:block;flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 8px 16px -10px rgba(0,0,0,.45)}
+#vd .raf .rnm-pl .ro-plate b{font-size:1.15rem}
+#vd .rnm .rnm-flow .rnm-pl{width:68px;height:68px}
+#vd .rnm .rnm-flow .rnm-pl .ro-plate b{font-size:1.55rem}
+#vd .rnm .rnm-ar{align-self:start;margin-top:14px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#vd .rnm .rnm-ar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#vd .rnm .rnm-sum{margin:14px 0 0;padding-top:12px;border-top:2px dashed color-mix(in srgb,var(--ink) 12%,transparent);text-align:center;font:700 .92rem/1.3 var(--body);color:var(--muted)}
+#vd .raf .rnm-h{margin:8px 4px 10px;font:800 1.05rem/1.2 var(--display);color:var(--ink);text-transform:none;letter-spacing:0}
+#vd .rnm .rnm-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#vd .rnm .rnm-row{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:16px 10px 14px;border:0;border-radius:22px;background:var(--surface);color:var(--ink);cursor:pointer;text-align:center;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);transition:box-shadow .15s,transform .15s}
+#vd .rnm .rnm-row:active{transform:scale(.97)}
+#vd .rnm .rnm-row.on{box-shadow:0 0 0 2.5px var(--accent)}
+#vd .rnm .rnm-tx{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:100%}
+#vd .rnm .rnm-tx>b{font:800 .98rem/1.2 var(--display);overflow-wrap:anywhere}
+#vd .rnm .rnm-tx small{font:600 .8rem/1.2 var(--body);color:var(--muted)}
+#vd .rnm .rnm-ck{position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D;opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+#vd .rnm .rnm-row.on .rnm-ck{opacity:1;transform:none}
+#vd .rnm .rnm-ck svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#vd .raf .raf-have{margin:18px 0 0}
+#vd .raf .raf-strip{display:flex;gap:10px;overflow-x:auto;margin:0 -20px;padding:2px 20px 10px;scrollbar-width:none}
+#vd .raf .raf-strip::-webkit-scrollbar{display:none}
+#vd .raf .raf-chip{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:96px;padding:14px 6px 12px;border:0;border-radius:22px;background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent);transition:box-shadow .15s}
+#vd .raf .raf-chip>b{font:700 .84rem/1.2 var(--display);text-align:center;overflow-wrap:anywhere}
+#vd .raf .raf-chip.on{box-shadow:0 0 0 2.5px var(--accent)}
+#vd .bf3-head .vd-close.raf-back{right:auto;left:14px}
+#vd .bf3-head .raf-back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b75d6b6eabbf"</script>
+<script>const BUILD_ID="ef1a63a4d52a"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19532,17 +19587,32 @@ function renameRoastery(from,to){to=String(to||'').trim().slice(0,50);const fk=r
   {const h=roHomes();if(h[fk]&&tk!==fk){if(!h[tk])h[tk]=h[fk];delete h[fk];save('bb-rohome',h)}}
   saveBeans();BDIRTY.add('roasteries');if(typeof syncSoon==='function')syncSoon();LOGOV++;return name}
 function openRenameRoastery(name,fromList){const d=$('vd'),r=roFind(name);if(!r)return;
-  const others=[...roasteries().map(x=>x.name),...roAdded()].filter((x,i,a)=>roKey(x)!==roKey(r.name)&&a.findIndex(y=>roKey(y)===roKey(x))===i);
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rn-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Rename or merge</h2></div>'+
-    '<div class="vd-body ra-body"><div class="field"><label for="rn-name">Name</label><input id="rn-name" maxlength="50" autocomplete="off" value="'+esc(r.name)+'"></div>'+
-      '<p class="hint" id="rn-what">'+r.list.length+' coffee'+(r.list.length===1?'':'s')+' move with it.</p>'+
-      (others.length?'<h3 class="ro-h">Or merge into</h3><div class="clist rov">'+others.map(n=>'<button type="button" class="crow rov-row" data-into="'+esc(n)+'">'+roMark(n,true)+'<span class="cr-tx"><span class="cr-top"><b>'+esc(n)+'</b></span><small>'+((roFind(n)||{list:[]}).list.length)+' coffees</small></span></button>').join('')+'</div>':'')+
-      '<div class="actions ib-row">'+ib('ok','id="rn-save"','Save','main')+'</div></div>';
-  const back=()=>openRoasterNow(r.name,fromList),what=()=>{const v=$('rn-name').value.trim(),t=roKey(v)!==roKey(r.name)&&roFind(v);$('rn-what').textContent=t?'Merges into '+t.name+': '+r.list.length+' coffee'+(r.list.length===1?'':'s')+' move across.':r.list.length+' coffee'+(r.list.length===1?'':'s')+' move with it.'};
+  const others=[...roasteries().map(x=>x.name),...roAdded()].filter((x,i,a)=>roKey(x)!==roKey(r.name)&&a.findIndex(y=>roKey(y)===roKey(x))===i).sort((a,b)=>a.localeCompare(b));
+  const cnt=n=>n+' coffee'+(n===1?'':'s');
+  // As Add a roastery: its plate over the season's band and its name large to type over; then where it goes (its plate,
+  // an arrow, the plate it becomes, how many coffees move), and the roasteries you could merge it into.
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button type="button" class="vd-close raf-back" id="rn-back" aria-label="Back to '+esc(r.name)+'">'+RO_I(RO_BACK)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 raf rnm">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span>'+
+     '<div class="be-photo raf-pl has" aria-hidden="true"><span class="raf-mk">'+roPlate(r.name)+'</span></div></div>'+
+   '<div class="bf3-lab"><h2 class="bf3-k raf-k" id="vd-title">'+RO_I(RO_PEN)+'Rename or merge</h2>'+
+     '<label class="vh" for="rn-name">Name</label><textarea id="rn-name" class="bf3-name" rows="1" maxlength="50" autocomplete="off" placeholder="Roastery name">'+esc(r.name)+'</textarea></div>'+
+   '<section class="rnm-out" id="rn-out" aria-live="polite"></section>'+
+   (others.length?'<section class="rnm-into" aria-label="Or merge into"><h3 class="rnm-h">Or merge into</h3><div class="rnm-list" id="rn-list">'+others.map(n=>{const f=roFind(n),c=f?f.list.length:0;
+     return '<button type="button" class="rnm-row" data-into="'+esc(n)+'" aria-pressed="false"><span class="rnm-pl">'+roPlate(n)+'</span><span class="rnm-tx"><b>'+esc(n)+'</b><small>'+(c?cnt(c):'No coffees yet')+'</small></span><i class="rnm-ck" aria-hidden="true">'+RO_I('M5 12.5l4.5 4.5L19 7.5')+'</i></button>'}).join('')+'</div></section>':'')+
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="rn-save">'+RO_I('M5 12.5l4.5 4.5L19 7.5')+'<span id="rn-sl">Save</span></button></div></div>';
+  const back=()=>openRoasterNow(r.name,fromList);
+  const out=()=>{const v=$('rn-name').value.trim(),same=!v||roKey(v)===roKey(r.name),t=!same&&roFind(v),to=t?t.name:v;
+    for(const b of $('vd-in').querySelectorAll('[data-into]')){const on=!!t&&roKey(b.dataset.into)===roKey(to);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+    $('rn-sl').textContent=same?'Done':t?'Merge':'Rename';
+    $('rn-out').innerHTML=same?'':'<div class="rnm-flow"><span class="rnm-end"><span class="rnm-pl">'+roPlate(r.name)+'</span><b>'+esc(r.name)+'</b></span><span class="rnm-ar" aria-hidden="true">'+RO_I('M5 12h14 M13 6l6 6-6 6')+'</span><span class="rnm-end"><span class="rnm-pl">'+roPlate(to)+'</span><b>'+esc(to)+'</b></span></div>'+
+      '<p class="rnm-sum">'+(r.list.length?cnt(r.list.length)+(t?' move across':' take the new name'):'No coffees to move')+'</p>'};
   const go=to=>{const t=roKey(to)!==roKey(r.name)&&roFind(to),n=renameRoastery(r.name,to);if(!n){toast('Give it a name');return}
     renderBeansIfChanged();if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);openRoasterNow(n,fromList);toast(t?r.name+' merged into '+n:'Renamed to '+n)};
-  $('rn-name').oninput=what;$('rn-back').onclick=back;$('vd-x').onclick=()=>d.close();
-  $('vd-in').onclick=e=>{const m=e.target.closest('[data-into]');if(m){go(m.dataset.into);return}if(e.target.closest('#rn-save')){const v=$('rn-name').value.trim();if(v===r.name){back();return}go(v)}};
+  {const ta=$('rn-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',()=>{fit();out()});ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
+  out();$('rn-back').onclick=back;$('vd-x').onclick=()=>d.close();
+  $('vd-in').onclick=e=>{const m=e.target.closest('[data-into]');if(m){const on=m.classList.contains('on');$('rn-name').value=on?r.name:m.dataset.into;$('rn-name').dispatchEvent(new Event('input'));return}
+    if(e.target.closest('#rn-save')){const v=$('rn-name').value.trim();if(!v||v===r.name){back();return}go(v)}};
   d.scrollTop=0}
 function logoPicture(f){return fileURL(f).then(src=>new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{ok(c.toDataURL('image/png'))}catch(err){no(err)}};img.onerror=()=>no(new Error('image'));img.src=src}))}
@@ -19557,16 +19627,43 @@ function roasteriesDoc(){const all=roasteries(),n=all.reduce((a,r)=>a+r.list.len
     blocks:[{h:'Roasteries',list:all.map(r=>r.name+' · '+r.list.length+' coffee'+(r.list.length===1?'':'s')+(r.avg?' · '+r.avg.toFixed(1)+' of 5':''))}]}}
 // Add a roastery: its name and, if you like, its logo. It's offered from then on when you type a roastery.
 function openAddRoastery(){if(fromTap(()=>openAddRoasteryNow()))return;openAddRoasteryNow()}
-function openAddRoasteryNow(){const d=$('vd');let logo='';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Roastery</span><h2 id="vd-title">Add a roastery</h2></div>'+
-    '<div class="vd-body ra-body"><button type="button" class="ro-logo-btn ra-logo" id="ra-pick" aria-label="Add a logo"><span id="ra-mark"><span class="ra-ph">'+PLUS_ICO+'<small>Logo</small></span></span><span class="ro-logo-ed" id="ra-ed" aria-hidden="true" hidden><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></button><input type="file" id="ra-file" accept="image/*" hidden>'+
-      '<div class="field"><label for="ra-name">Name</label><input id="ra-name" maxlength="50" autocomplete="off" placeholder="The roastery’s name"></div>'+
-      '<div class="actions ib-row">'+pbtn('plus','id="ra-save"','Add this roastery','main')+'</div></div>';
-  const mark=()=>{const n=$('ra-name').value.trim();$('ra-ed').hidden=!(n||logo);$('ra-mark').innerHTML=logo?'<span class="ro-mark logo big"><img alt="" src="'+logo+'"></span>':n?roMark(n,true):'<span class="ra-ph">'+PLUS_ICO+'<small>Logo</small></span>'};
-  $('ra-name').oninput=mark;$('ra-pick').onclick=()=>$('ra-file').click();
-  $('ra-file').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{logo=await logoPicture(f);mark();$('ra-pick').setAttribute('aria-label','Change the logo')}catch(err){toast('Couldn’t use that picture. Try another.')}};
+// As Add a coffee: the roastery's plate over the season's band (its logo, or its initials in its colour as you type),
+// a pencil for the logo, the name large under it, where they're based, and the pill to add it.
+const RO_I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',RO_SHOP='M4 9.5 5.5 4h13L20 9.5 M4 9.5h16 M5 9.5V20h14V9.5 M9.5 20v-5h5v5',RO_PIN='M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',
+  RO_PEN='M4 20h4L19 9l-4-4L4 16z',RO_BACK='M15 5l-7 7 7 7';
+function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 raf">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span>'+
+     '<div class="be-photo raf-pl" id="ra-pick" role="button" tabindex="0" aria-label="Add a logo"><span class="bph raf-ph">'+RO_I(RO_SHOP)+'<small>Logo</small></span><span class="raf-mk" id="ra-mark"></span></div>'+
+     '<button type="button" class="ro-logo-ed bf5-ed" id="ra-ed" aria-label="Logo" aria-haspopup="menu" aria-expanded="false" title="Logo">'+RO_I(RO_PEN)+'</button>'+
+     '<div class="ro-logo-menu bf5-menu" id="ra-menu" role="menu" hidden><button type="button" role="menuitem" id="ra-ch">'+RO_I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'Choose a logo</button><button type="button" role="menuitem" class="danger" id="ra-rm" hidden>'+RO_I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the logo</button></div></div>'+
+   '<input type="file" id="ra-file" accept="image/*" hidden>'+
+   '<div class="bf3-lab"><h2 class="bf3-k raf-k" id="vd-title">'+RO_I(RO_SHOP)+'Add a roastery</h2>'+
+     '<label class="vh" for="ra-name">Roastery name</label><textarea id="ra-name" class="bf3-name" rows="1" maxlength="50" autocomplete="off" placeholder="Roastery name"></textarea>'+
+     '<button type="button" class="raf-home" id="ra-home" aria-expanded="false"></button></div>'+
+   '<section class="raf-cc" id="ra-cc" hidden aria-label="Where they’re based"><input type="search" class="rh-q" id="ra-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off"><div class="rh-list raf-list" id="ra-list"></div></section>'+
+   (()=>{const all=roasteries().map(r=>r.name).concat(roAdded()).filter((x,i,a)=>a.findIndex(y=>roKey(y)===roKey(x))===i).sort((a,b)=>a.localeCompare(b));
+     return all.length?'<section class="raf-have" aria-label="Your roasteries"><h3 class="rnm-h">Your roasteries</h3><div class="raf-strip" id="ra-have">'+all.map(n=>'<button type="button" class="raf-chip" data-ro-open="'+esc(n)+'" data-rk="'+esc(roKey(n))+'"><span class="rnm-pl">'+roPlate(n)+'</span><b>'+esc(n)+'</b></button>').join('')+'</div></section>':''})()+
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ra-save">'+RO_I('M12 5v14 M5 12h14')+'<span>Add the roastery</span></button></div></div>';
+  const mark=()=>{const n=$('ra-name').value.trim(),k=roKey(n);for(const ch of $('vd-in').querySelectorAll('[data-rk]'))ch.classList.toggle('on',!!k&&ch.dataset.rk===k);$('ra-pick').classList.toggle('has',!!(n||logo));$('ra-rm').hidden=!logo;
+    $('ra-mark').innerHTML=logo?'<span class="ro-plate"><img alt="" src="'+logo+'"></span>':n?roPlate(n):''};
+  const home=()=>{$('ra-home').innerHTML=cc?ccFlag(cc)+'<span>'+esc(ccName(cc))+'</span>':'<span class="raf-pin">'+RO_I(RO_PIN)+'</span><span>Where they’re based</span>';$('ra-home').classList.toggle('set',!!cc)};
+  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;
+    $('ra-list').innerHTML=(cc?'<button type="button" class="rh-c raf-clr" data-cc="">Not set</button>':'')+(l.length?l.map(([c,n])=>'<button type="button" class="rh-c'+(c===cc?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cc?'<i aria-hidden="true">✓</i>':'')+'</button>').join(''):'<p class="rh-none">No country by that name.</p>')};
+  const openCC=on=>{$('ra-cc').hidden=!on;$('ra-home').setAttribute('aria-expanded',on);if(on){q='';$('ra-q').value='';list();requestAnimationFrame(()=>$('ra-cc').scrollIntoView({block:'nearest',behavior:'smooth'}))}};
+  mark();home();
+  {const ta=$('ra-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',()=>{fit();mark()});ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
+  const menu=on=>{$('ra-menu').hidden=!on;$('ra-ed').setAttribute('aria-expanded',on)};
+  $('ra-pick').onclick=()=>logo?menu(true):$('ra-file').click();$('ra-pick').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ra-pick').click()}};
+  $('ra-ed').onclick=e=>{e.stopPropagation();menu($('ra-menu').hidden)};
+  $('ra-ch').onclick=()=>{menu(false);$('ra-file').click()};$('ra-rm').onclick=()=>{menu(false);logo='';mark()};
+  $('ra-file').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{logo=await logoPicture(f);mark()}catch(err){toast('Couldn’t use that picture. Try another.')}};
+  $('ra-home').onclick=()=>openCC($('ra-cc').hidden);$('ra-q').oninput=e=>{q=e.target.value;list()};
+  $('ra-list').onclick=e=>{const c=e.target.closest('[data-cc]');if(!c)return;cc=c.dataset.cc;home();openCC(false)};
+  $('vd-in').onclick=e=>{const m=$('ra-menu');if(m&&!m.hidden&&!e.target.closest('#ra-menu,#ra-ed,#ra-pick'))menu(false);const o=e.target.closest('[data-ro-open]');if(o){openRoasterNow(o.dataset.roOpen)}};
   $('ra-save').onclick=async()=>{const n=$('ra-name').value.trim();if(!n){$('ra-name').focus();toast('Give the roastery a name');return}
-    const have=roasteries().find(r=>roKey(r.name)===roKey(n)),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);
+    const have=roasteries().find(r=>roKey(r.name)===roKey(n)),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);if(cc)setRoHome(name,cc);
     d.close();BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);renderBeansIfChanged();toast(have?(logo?'Logo added for '+name:name+' is already in your roasteries'):name+' added')};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const list=BEANS.filter(b=>b.origin===k).sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
