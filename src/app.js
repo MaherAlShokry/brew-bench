@@ -3092,7 +3092,13 @@ function buildMap(){const svg=$('worldmap');
     svg.classList.toggle('dim',!!HL);svg.querySelectorAll('.o').forEach(p=>p.classList.toggle('hl',p.dataset.r===HL));
     $('legend').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.hl===HL))};
   $('olist').innerHTML=Object.entries(REG).map(([rk,r])=>{const ks=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk).sort((a,b)=>ALLO()[a].name.localeCompare(ALLO()[b].name));
-    return'<h3><i style="background:'+r.color+'"></i>'+r.name+' <span class="hint">('+ks.length+')</span></h3><div class="chips">'+ks.map(k=>'<button class="chip" data-o="'+k+'">'+ALLO()[k].flag+' '+esc(ALLO()[k].name)+'</button>').join('')+'</div>'}).join('');
+    // Each region a row you swipe, its origins as square cards: a tile in the region's colour with mountains drawn faint
+    // and the flag on a round plate, the altitude as a small pill; then the name and its cup in two lines.
+    // Only the height in metres goes on the tile, and only the cup's first clause under the name, so nothing is ever cut.
+    const ocAlt=a=>{const m=String(a||'').match(/[\d,]+(?:\s*(?:to|–|-)\s*[\d,]+)?\s*m\b/);return m?esc(m[0].replace(/\s*(?:to|-)\s*/,'–')):''};
+    const ocCup=c=>String(c||'').replace(/^[^:]{0,14}:\s*/,'').split(/[.;]/)[0].trim();
+    const MTN='<svg class="oc-m" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 22l12-14 7 8 9-12 16 18z"/></svg>';
+    return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top">'+MTN+'<span class="oc-pl">'+(o.flag||'')+'</span>'+(ocAlt(o.alt)?'<span class="oc-alt">'+ocAlt(o.alt)+'</span>':'')+'</span><b>'+esc(o.name)+'</b>'+(ocCup(o.cup)?'<small>'+esc(ocCup(o.cup))+'</small>':'')+'</button>'}).join('')+'</div></div>'}).join('');
   $('olist').onclick=e=>{const b=e.target.closest('[data-o]');if(b){selectOrigin(b.dataset.o,true);$('worldmap').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}};
   renderSeason();$('mapseason').onclick=e=>{const b=e.target.closest('[data-ss]');if(b){SEASON=SEASON===b.dataset.ss?null:b.dataset.ss;renderSeason();return}const o=e.target.closest('[data-o]');if(o)selectOrigin(o.dataset.o,true)};
   emptyInfo();
@@ -3143,7 +3149,9 @@ function selectOrigin(k,zoom){
   document.querySelectorAll('#worldmap .o,#worldmap .dot').forEach(p=>p.classList.toggle('sel',p.dataset.k===k));
   if(zoom)zoomTo(k==='kona'?'all':regionOf(k));
   const r=REG[o.reg];
-  $('info').innerHTML='<div class="info-top"><div class="flag" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+
+  // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
+  $('info').style.setProperty('--c',r.color);
+  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    factCard([['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,esc(v),t&&t[1]]}))+
    '<h3>In the cup</h3><p>'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+

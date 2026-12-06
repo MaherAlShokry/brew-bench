@@ -547,7 +547,8 @@ dialog#vd.camdlg #vd-in{height:100%}
 .wcard{text-align:left;font:inherit;color:inherit;cursor:pointer;border-left:4px solid var(--c);padding:14px 16px;display:block;width:100%}
 .wcard h4{margin:0;font-family:var(--display);font-size:1.02rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .wcard h4::after{content:"+";color:var(--muted);font-weight:500}.wcard.open h4::after{content:"\2212"}
-.wcard .wdef{margin:.35rem 0 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wcard .wdef{margin:.35rem 0 0;color:var(--muted)}
+#map .ocard>small::first-letter{text-transform:uppercase}
 .wcard.open .wdef{display:block;color:var(--ink)}
 .wcard .wlinks{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}.wcard.open .wlinks{display:flex}
 .wlinks .chip{font-size:.8rem}.wlinks .chip.p{background:color-mix(in srgb,var(--honey) 22%,var(--surface))}.wlinks .chip.v{background:color-mix(in srgb,var(--leaf) 20%,var(--surface))}
@@ -2245,7 +2246,8 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .otd{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 12px;border:0;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow),inset 3px 0 0 #C9964A;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .otd .bpic{flex:none;width:40px;height:48px;border-radius:10px}.otd .otd-pic{flex:none;width:56px;height:56px;aspect-ratio:auto;border-radius:10px}
 .otd-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.otd-k{font-size:.82rem;letter-spacing:0;text-transform:none;font-weight:800;color:var(--muted)}
-.otd-tx b{font-size:.92rem;font-family:var(--display)}.otd-tx small{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.otd-tx b{font-size:.92rem;font-family:var(--display)}.otd-tx small{font-size:.84rem;color:var(--muted)}
+#map .ocard>small::first-letter{text-transform:uppercase}
 
 .yic{margin:14px 0 4px;padding:12px 14px;border-radius:var(--r-lg);background:var(--surface2)}
 
@@ -9652,12 +9654,59 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #process .psq .chip{background:rgba(255,248,238,.08)!important}
 :root:not([data-theme="light"]) #process .pmapcard{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
 }
+
+#map .mapbox{border:0!important;border-radius:28px!important;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.66),rgba(255,255,255,.3))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 16px 32px -26px rgba(40,20,10,.5)!important}
+#map .mapbar{margin:8px!important;padding:4px!important;border-radius:999px!important;background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#map .mapbar button[aria-pressed="true"]{background:#1C130D!important;color:#FFF8EE!important}
+#map .legend button{font:700 .76rem/1.2 var(--display)}
+#map #olist h3{display:flex;align-items:center;gap:9px;margin:20px 2px 10px;font:800 1.08rem/1.2 var(--display)}
+#map #olist h3 i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+#map .orow{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:4px 16px 14px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
+#map .orow::-webkit-scrollbar{display:none}
+#map .ocard{flex:none;width:152px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0;height:auto!important;min-height:0!important;margin:0!important;padding:6px 6px 12px!important;border:0!important;border-radius:24px!important;scroll-snap-align:start;text-align:left;white-space:normal!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;color:var(--ink)}
+#map .oc-top{position:relative;display:grid;place-items:center;height:104px;padding-top:14px;box-sizing:border-box;border-radius:18px;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,var(--surface)),color-mix(in srgb,var(--c) 14%,var(--surface)))}
+#map .oc-m{position:absolute;z-index:-1;left:-6px;right:-6px;bottom:-2px;width:calc(100% + 12px);height:56px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.8;stroke-linejoin:round}
+#map .oc-pl{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--surface);font-size:1.9rem;line-height:1;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 10px 18px -10px rgba(0,0,0,.5)}
+#map .oc-pl .flg{width:34px!important;height:25px!important;border-radius:4px}
+#map .oc-alt{position:absolute;left:6px;top:6px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.75);font:700 .62rem/1.2 var(--display);color:var(--ink);backdrop-filter:blur(8px)}
+#map .ocard>b{margin:10px 6px 2px;font:800 .96rem/1.2 var(--display);overflow-wrap:anywhere}
+#map .ocard>small{margin:0 6px;font:500 .74rem/1.35 var(--body);color:var(--muted)}
+#map .ocard>small::first-letter{text-transform:uppercase}
+:root[data-theme="dark"] #map .ocard{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] #map .oc-alt{background:rgba(20,14,10,.6);color:#FFF8EE}
+:root[data-theme="dark"] #map .mapbox{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #map .mapbar{background:rgba(20,14,10,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+:root[data-theme="dark"] #map .mapbar button[aria-pressed="true"]{background:#FFF8EE!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #map .ocard{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root:not([data-theme="light"]) #map .oc-alt{background:rgba(20,14,10,.6);color:#FFF8EE}
+:root:not([data-theme="light"]) #map .mapbox{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #map .mapbar{background:rgba(20,14,10,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+:root:not([data-theme="light"]) #map .mapbar button[aria-pressed="true"]{background:#FFF8EE!important;color:#1C130D!important}
+}
+
+#map #info{border:0!important;border-radius:28px!important;background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 16px 32px -26px rgba(40,20,10,.5)!important}
+#map #info .oi-band{position:relative;display:grid!important;place-items:center;place-content:center;height:132px;margin:-6px -6px 14px;border-radius:22px;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 36%,var(--surface)),color-mix(in srgb,var(--c) 12%,var(--surface)))}
+#map #info .oi-band .oc-m{position:absolute;z-index:-1;left:0;right:0;bottom:0;width:100%;height:64px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.6}
+#map #info .oi-band .oc-pl{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--surface);font-size:2.6rem;line-height:1;box-shadow:0 0 0 5px rgba(255,255,255,.55),0 12px 22px -12px rgba(0,0,0,.5)}
+#map #info .oi-band .oc-pl .flg{width:46px!important;height:34px!important;border-radius:5px}
+#map #info .oi-band .ib{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#map #info>h2{text-align:center;margin:0 0 6px}
+#map #info>h2+.pill{display:flex;width:max-content;margin:0 auto 4px}
+#map #info .fact{border:0!important;border-radius:20px!important;background:color-mix(in srgb,#E2B866 18%,transparent)!important;box-shadow:inset 3px 0 0 #E2B866!important}
+:root[data-theme="dark"] #map #info{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #map #info .oi-band .ib{background:rgba(20,14,10,.55)!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #map #info{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #map #info .oi-band .ib{background:rgba(20,14,10,.55)!important}
+}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="320eb2c9bfc3"</script>
+<script>const BUILD_ID="4d41b8adbb2f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15871,7 +15920,13 @@ function buildMap(){const svg=$('worldmap');
     svg.classList.toggle('dim',!!HL);svg.querySelectorAll('.o').forEach(p=>p.classList.toggle('hl',p.dataset.r===HL));
     $('legend').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.hl===HL))};
   $('olist').innerHTML=Object.entries(REG).map(([rk,r])=>{const ks=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk).sort((a,b)=>ALLO()[a].name.localeCompare(ALLO()[b].name));
-    return'<h3><i style="background:'+r.color+'"></i>'+r.name+' <span class="hint">('+ks.length+')</span></h3><div class="chips">'+ks.map(k=>'<button class="chip" data-o="'+k+'">'+ALLO()[k].flag+' '+esc(ALLO()[k].name)+'</button>').join('')+'</div>'}).join('');
+    // Each region a row you swipe, its origins as square cards: a tile in the region's colour with mountains drawn faint
+    // and the flag on a round plate, the altitude as a small pill; then the name and its cup in two lines.
+    // Only the height in metres goes on the tile, and only the cup's first clause under the name, so nothing is ever cut.
+    const ocAlt=a=>{const m=String(a||'').match(/[\d,]+(?:\s*(?:to|–|-)\s*[\d,]+)?\s*m\b/);return m?esc(m[0].replace(/\s*(?:to|-)\s*/,'–')):''};
+    const ocCup=c=>String(c||'').replace(/^[^:]{0,14}:\s*/,'').split(/[.;]/)[0].trim();
+    const MTN='<svg class="oc-m" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 22l12-14 7 8 9-12 16 18z"/></svg>';
+    return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top">'+MTN+'<span class="oc-pl">'+(o.flag||'')+'</span>'+(ocAlt(o.alt)?'<span class="oc-alt">'+ocAlt(o.alt)+'</span>':'')+'</span><b>'+esc(o.name)+'</b>'+(ocCup(o.cup)?'<small>'+esc(ocCup(o.cup))+'</small>':'')+'</button>'}).join('')+'</div></div>'}).join('');
   $('olist').onclick=e=>{const b=e.target.closest('[data-o]');if(b){selectOrigin(b.dataset.o,true);$('worldmap').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}};
   renderSeason();$('mapseason').onclick=e=>{const b=e.target.closest('[data-ss]');if(b){SEASON=SEASON===b.dataset.ss?null:b.dataset.ss;renderSeason();return}const o=e.target.closest('[data-o]');if(o)selectOrigin(o.dataset.o,true)};
   emptyInfo();
@@ -15922,7 +15977,9 @@ function selectOrigin(k,zoom){
   document.querySelectorAll('#worldmap .o,#worldmap .dot').forEach(p=>p.classList.toggle('sel',p.dataset.k===k));
   if(zoom)zoomTo(k==='kona'?'all':regionOf(k));
   const r=REG[o.reg];
-  $('info').innerHTML='<div class="info-top"><div class="flag" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+
+  // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
+  $('info').style.setProperty('--c',r.color);
+  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    factCard([['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,esc(v),t&&t[1]]}))+
    '<h3>In the cup</h3><p>'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+

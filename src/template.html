@@ -554,7 +554,8 @@ dialog#vd.camdlg #vd-in{height:100%}
 .wcard{text-align:left;font:inherit;color:inherit;cursor:pointer;border-left:4px solid var(--c);padding:14px 16px;display:block;width:100%}
 .wcard h4{margin:0;font-family:var(--display);font-size:1.02rem;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .wcard h4::after{content:"+";color:var(--muted);font-weight:500}.wcard.open h4::after{content:"\2212"}
-.wcard .wdef{margin:.35rem 0 0;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.wcard .wdef{margin:.35rem 0 0;color:var(--muted)}
+#map .ocard>small::first-letter{text-transform:uppercase}
 .wcard.open .wdef{display:block;color:var(--ink)}
 .wcard .wlinks{display:none;flex-wrap:wrap;gap:6px;margin-top:10px}.wcard.open .wlinks{display:flex}
 .wlinks .chip{font-size:.8rem}.wlinks .chip.p{background:color-mix(in srgb,var(--honey) 22%,var(--surface))}.wlinks .chip.v{background:color-mix(in srgb,var(--leaf) 20%,var(--surface))}
@@ -2284,7 +2285,8 @@ button.pm.empty{cursor:pointer}button.pm.empty:active .pm-card{transform:scale(.
 .otd{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:10px 12px;border:0;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow),inset 3px 0 0 #C9964A;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
 .otd .bpic{flex:none;width:40px;height:48px;border-radius:10px}.otd .otd-pic{flex:none;width:56px;height:56px;aspect-ratio:auto;border-radius:10px}
 .otd-tx{display:flex;flex-direction:column;gap:2px;min-width:0}.otd-k{font-size:.82rem;letter-spacing:0;text-transform:none;font-weight:800;color:var(--muted)}
-.otd-tx b{font-size:.92rem;font-family:var(--display)}.otd-tx small{font-size:.84rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.otd-tx b{font-size:.92rem;font-family:var(--display)}.otd-tx small{font-size:.84rem;color:var(--muted)}
+#map .ocard>small::first-letter{text-transform:uppercase}
 /* This year in coffee */
 .yic{margin:14px 0 4px;padding:12px 14px;border-radius:var(--r-lg);background:var(--surface2)}
 /* The year card: a line that sums up the year, three big numbers, then what you bought and brewed most, and your notes. */
@@ -9967,6 +9969,55 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #process .psq :is(.dir,.pbtn){background:#FFF8EE!important;color:#1C130D!important}
 :root:not([data-theme="light"]) #process .psq .chip{background:rgba(255,248,238,.08)!important}
 :root:not([data-theme="light"]) #process .pmapcard{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+}
+/* Origins map: the map on frosted glass with its region tabs as a frosted pill; the legend as small dots; each region a
+   row of square origin cards to swipe (the flag on a round plate over faint mountains in the region's colour, the
+   altitude, the name and the cup). */
+#map .mapbox{border:0!important;border-radius:28px!important;overflow:hidden;background:linear-gradient(150deg,rgba(255,255,255,.66),rgba(255,255,255,.3))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 16px 32px -26px rgba(40,20,10,.5)!important}
+#map .mapbar{margin:8px!important;padding:4px!important;border-radius:999px!important;background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#map .mapbar button[aria-pressed="true"]{background:#1C130D!important;color:#FFF8EE!important}
+#map .legend button{font:700 .76rem/1.2 var(--display)}
+#map #olist h3{display:flex;align-items:center;gap:9px;margin:20px 2px 10px;font:800 1.08rem/1.2 var(--display)}
+#map #olist h3 i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+#map .orow{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:4px 16px 14px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
+#map .orow::-webkit-scrollbar{display:none}
+#map .ocard{flex:none;width:152px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0;height:auto!important;min-height:0!important;margin:0!important;padding:6px 6px 12px!important;border:0!important;border-radius:24px!important;scroll-snap-align:start;text-align:left;white-space:normal!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;color:var(--ink)}
+#map .oc-top{position:relative;display:grid;place-items:center;height:104px;padding-top:14px;box-sizing:border-box;border-radius:18px;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,var(--surface)),color-mix(in srgb,var(--c) 14%,var(--surface)))}
+#map .oc-m{position:absolute;z-index:-1;left:-6px;right:-6px;bottom:-2px;width:calc(100% + 12px);height:56px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.8;stroke-linejoin:round}
+#map .oc-pl{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--surface);font-size:1.9rem;line-height:1;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 10px 18px -10px rgba(0,0,0,.5)}
+#map .oc-pl .flg{width:34px!important;height:25px!important;border-radius:4px}
+#map .oc-alt{position:absolute;left:6px;top:6px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.75);font:700 .62rem/1.2 var(--display);color:var(--ink);backdrop-filter:blur(8px)}
+#map .ocard>b{margin:10px 6px 2px;font:800 .96rem/1.2 var(--display);overflow-wrap:anywhere}
+#map .ocard>small{margin:0 6px;font:500 .74rem/1.35 var(--body);color:var(--muted)}
+#map .ocard>small::first-letter{text-transform:uppercase}
+:root[data-theme="dark"] #map .ocard{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] #map .oc-alt{background:rgba(20,14,10,.6);color:#FFF8EE}
+:root[data-theme="dark"] #map .mapbox{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #map .mapbar{background:rgba(20,14,10,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+:root[data-theme="dark"] #map .mapbar button[aria-pressed="true"]{background:#FFF8EE!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #map .ocard{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
+:root:not([data-theme="light"]) #map .oc-alt{background:rgba(20,14,10,.6);color:#FFF8EE}
+:root:not([data-theme="light"]) #map .mapbox{background:linear-gradient(150deg,rgba(255,248,238,.08),rgba(255,248,238,.03))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #map .mapbar{background:rgba(20,14,10,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+:root:not([data-theme="light"]) #map .mapbar button[aria-pressed="true"]{background:#FFF8EE!important;color:#1C130D!important}
+}
+/* Origins map: the open origin on frosted glass, topped by a band in its region's colour with the flag on a plate. */
+#map #info{border:0!important;border-radius:28px!important;background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 16px 32px -26px rgba(40,20,10,.5)!important}
+#map #info .oi-band{position:relative;display:grid!important;place-items:center;place-content:center;height:132px;margin:-6px -6px 14px;border-radius:22px;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 36%,var(--surface)),color-mix(in srgb,var(--c) 12%,var(--surface)))}
+#map #info .oi-band .oc-m{position:absolute;z-index:-1;left:0;right:0;bottom:0;width:100%;height:64px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.6}
+#map #info .oi-band .oc-pl{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--surface);font-size:2.6rem;line-height:1;box-shadow:0 0 0 5px rgba(255,255,255,.55),0 12px 22px -12px rgba(0,0,0,.5)}
+#map #info .oi-band .oc-pl .flg{width:46px!important;height:34px!important;border-radius:5px}
+#map #info .oi-band .ib{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#map #info>h2{text-align:center;margin:0 0 6px}
+#map #info>h2+.pill{display:flex;width:max-content;margin:0 auto 4px}
+#map #info .fact{border:0!important;border-radius:20px!important;background:color-mix(in srgb,#E2B866 18%,transparent)!important;box-shadow:inset 3px 0 0 #E2B866!important}
+:root[data-theme="dark"] #map #info{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #map #info .oi-band .ib{background:rgba(20,14,10,.55)!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #map #info{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #map #info .oi-band .ib{background:rgba(20,14,10,.55)!important}
 }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
