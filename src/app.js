@@ -4188,7 +4188,9 @@ function initScan(){
   // Two ways in: the camera straight away, or a photo already on the phone. Typing or pasting the text is below.
   // Both show the tap first, then open the camera or the photo picker.
   $('scan-pick').onclick=()=>{if(!fromTap(openCamera))openCamera()};$('scan-choose').onclick=()=>{const go=()=>$('scan-file').click();if(!fromTap(go))go()};
-  $('scan-drop').onclick=e=>{if(e.target.tagName!=='INPUT')openCamera()}; /* the hidden inputs sit inside the box, so their clicks bubble up to it */
+  $('scan-drop').onclick=e=>{if(e.target.tagName!=='INPUT')openCamera()};
+  // Type: opens the label box under the dock and puts the cursor in it.
+  if($('sx-type'))$('sx-type').onclick=()=>{const t=$('scan-textbox'),o=!t.open;t.open=o;$('sx-type').setAttribute('aria-expanded',String(o));if(o)setTimeout(()=>$('scan-text').focus(),60)}; /* the hidden inputs sit inside the box, so their clicks bubble up to it */
   $('scan-cam').onchange=$('scan-file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)usePhoto(f)};
   $('scan-go').onclick=()=>runScan(true);$('scan-text-go').onclick=()=>runScan(false);$('scan-stop').onclick=()=>SCTL&&SCTL.abort();
   // Name and roastery: typed fixes show at once and update the saved scan they belong to.
@@ -4787,11 +4789,14 @@ function scanTitle(sc,inf){const n=sc.name||(inf&&plausibleName(inf.coffee_name)
 // The roastery gets its own spotlight card, with how many of their coffees you've scanned.
 function renderScanHead(){const h=$('scan-head');if(!h)return;const r=SC.roaster,n=r?SCANS.filter(x=>scRoaster(x).toLowerCase()===r.toLowerCase()).length:0;
   const ti=scanTitle(SC,SC.info),sub=[SC.origin&&(SC.origin==='blend'&&(SC.blend||[]).length?'Blend of '+SC.blend.map(x=>originName(x.o)).join(', '):originName(SC.origin)),SC.variety!=='arabica'&&vName(SC.variety)].filter(Boolean).join(' · ');
-  // A dark card over warm colour: the coffee's name big, its origin and variety, and the roastery with its logo.
-  const o=SC.origin&&SC.origin!=='blend'?oInfo(SC.origin):null;
-  h.className='sc-hero';h.innerHTML='<div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i></div>'+(o&&o.flag?'<span class="sc-fl" aria-hidden="true">'+o.flag+'</span>':'')+
-    '<h2>'+esc(ti)+'</h2>'+(SC.name&&sub&&sub!==ti?'<p class="scan-sub">'+esc(sub)+'</p>':'')+
-    (r?'<div class="roastery">'+(typeof roMark==='function'?'<span class="ri">'+roMark(r,true)+'</span>':'')+'<div><small>Roasted by</small><b>'+esc(r)+'</b></div></div>':'')}
+  // A cover in the origin's colour with its flag large, and a glass card over it: where it's from, the name big,
+  // the roastery with its logo, and three figures (days off roast, process, roast).
+  const o=SC.origin&&SC.origin!=='blend'?oInfo(SC.origin):null,col=(()=>{try{return o?regCol(SC.origin):'#8A5030'}catch(e){return '#8A5030'}})(),age=SC.date?daysSince(SC.date):null,P=PROCESSES[SC.process];
+  h.className='sx-cov';h.style.setProperty('--rc',col);
+  h.innerHTML='<div class="sx-art" aria-hidden="true">'+(o&&o.flag?'<span class="sx-flag">'+o.flag+'</span>':'')+'<svg class="sx-beans" viewBox="0 0 200 120"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><ellipse cx="30" cy="30" rx="12" ry="17" transform="rotate(30 30 30)"/><path d="M33 14c-6 6-1 13-4 20s3 13-1 19" transform="rotate(30 30 30)"/><ellipse cx="160" cy="90" rx="12" ry="17" transform="rotate(-25 160 90)"/><path d="M163 74c-6 6-1 13-4 20s3 13-1 19" transform="rotate(-25 160 90)"/><ellipse cx="90" cy="100" rx="9" ry="13" transform="rotate(60 90 100)"/></g></svg></div>'+
+    '<div class="sx-gc"><span class="sx-eb">'+esc([sub,SC.roast?String(SC.roast).replace(/^./,c=>c.toUpperCase())+' roast':''].filter(Boolean).join(' · '))+'</span>'+'<h2>'+esc(ti)+'</h2>'+
+    (r?'<div class="roastery">'+(()=>{try{return '<span class="ri">'+roMark(r,true)+'</span>'}catch(e){return ''}})()+'<div><small>Roasted by</small><b>'+esc(r)+'</b></div></div>':'')+
+    '<div class="sx-figs">'+(age!=null?'<div><b>'+age+'</b><small>day'+(age===1?'':'s')+' off roast</small></div>':'')+(P?'<div><b>'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</b><small>Process</small></div>':'')+'</div></div>'}
 /* A scanned coffee's profile, in words: how it should taste, what its origin, variety and process bring, and how to
    brew it well. No recipe, no grind numbers or temperatures: those come when you dial it in.
 
@@ -4918,7 +4923,7 @@ function beanProfileHTML(){const b=beanProfile();
   const beans=(k,n)=>'<span class="cb-row t-'+CUPT[k][0]+'" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=n?' class="lit"':'')+'>'+CUP_BEAN+'</i>').join('')+'</span>';
   return '<div class="bprof"><p class="bp-head">'+esc(b.head)+'</p><div class="cupprof">'+cupShapeSVG(b.meters)+'<ul class="cuptraits">'+
     b.meters.map(([k,n])=>'<li><b>'+k+'</b>'+beans(k,n)+'<em class="t-'+CUPT[k][0]+'">'+CUPT[k][1][n-1]+'</em><span class="sr">'+n+' of 5</span></li>').join('')+'</ul></div>'+
-    (b.notes.length?'<h4 class="bp-h">In the cup</h4><div class="chips">'+b.notes.map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>':'')+
+    (b.notes.length?'<h4 class="bp-h">In the cup</h4><div class="sx-notes" role="list">'+b.notes.map(n=>{let f=null;try{const l=tnLeaf(n);f=l&&(FW.byId[l.id]||l)}catch(e){}return '<span role="listitem" style="--nc:'+(f&&f.c||'#B87A4B')+'"><b>'+esc(n)+'</b></span>'}).join('')+'</div>':'')+
     (b.from.length?'<h4 class="bp-h">Where it comes from</h4><dl class="bp-from">'+b.from.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>':'')+
     '<h4 class="bp-h">How to brew it</h4><ul class="bp-tips">'+b.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'}
 // A roast option: a bean in that roast's colour over its name.
@@ -4932,7 +4937,7 @@ function renderScan(){
   const P=PROCESSES[SC.process],Vp=vParams(SC.variety);
   const tl=techList(SC.brewer);const pref=tl.find(([r])=>P.funk>=1.2?(r.kind==='kh1'||r.kind==='imm'||r.kind==='kh2'):Vp.clarity>=0.8?(r.kind==='46'||r.kind==='neo'||r.kind==='pulse'):true);if(pref)c.tech=pref[1];
   const p=plan(c);const o=oInfo(SC.origin),inf=SC.info;
-  const kv=inf?[['Producer or farm',inf.producer_or_farm],['Region',inf.region],['Altitude',inf.altitude],['Varieties',(inf.varieties||[]).join(', ')],['Process',inf.process],['Notes',(inf.tasting_notes||[]).join(', ')],['Bag',SC.bag?SC.bag+' g':'']].filter(x=>x[1]):[];
+  const kv=inf?[['Producer or farm',inf.producer_or_farm],['Region',inf.region],['Altitude',inf.altitude],['Varieties',(inf.varieties||[]).join(', ')],['Bag',SC.bag?SC.bag+' g':'']].filter(x=>x[1]):[];
   $('s-name').value=SC.name||'';$('s-roaster').value=SC.roaster||'';autoList($('s-roaster'),$('s-rsug'),q=>roasterRows()(q));
   // A roastery you correct by hand teaches the scanner too (its words and its bag's look).
   if(!$('s-roaster').dataset.learn){$('s-roaster').dataset.learn=1;$('s-roaster').addEventListener('change',()=>{if(SC.roaster)roLearnScan()})}
@@ -4941,7 +4946,7 @@ function renderScan(){
   // The label's facts as tiles (tasting notes across the full width), under the coffee's dark header card.
   $('scan-out').innerHTML='<div id="scan-head"></div>'+(inf?(inf.summary?'<p class="sc-sum">'+esc(inf.summary)+'</p>':'')+(kv.length?'<dl class="kv sc-facts">'+(()=>{const wide=([k,v])=>k==='Notes'||String(v).length>26,half=kv.filter(x=>!wide(x));return kv.map((x,i)=>'<div'+(wide(x)||(half.length%2&&x===half[half.length-1])?' class="w"':'')+'><dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd></div>').join('')})()+'</dl>':''):'')+
    // Only an origin on the map opens its page; one off the map is a plain chip.
-   '<div class="chips">'+(!o?'':ALLO()[SC.origin]?'<button class="chip" data-o="'+SC.origin+'">'+(o.flag||'')+' '+esc(o.name)+'</button>':'<span class="chip">'+(o.flag||'')+' '+esc(o.name)+'</span>')+vbtn(SC.variety.split(':')[0])+scanVars(SC,SC.info).map(vbtn).join('')+'<span class="chip">'+esc(P.name)+'</span><span class="chip">'+age+' days off roast</span></div>'+
+   '<div class="chips">'+(!o?'':ALLO()[SC.origin]?'<button class="chip" data-o="'+SC.origin+'">'+(o.flag||'')+' '+esc(o.name)+'</button>':'<span class="chip">'+(o.flag||'')+' '+esc(o.name)+'</span>')+vbtn(SC.variety.split(':')[0])+scanVars(SC,SC.info).map(vbtn).join('')+'</div>'+
    '<h3>Coffee profile</h3>'+beanProfileHTML()+
    '<div class="actions sc-dock">'+pbtn('cup','id="sc-dial" aria-label="Brew it in the dial-in"','Brew it','main')+ib('plus','id="sc-gallery"','Add to the bean gallery')+ib('share','id="sc-share"','Share this coffee profile')+'</div>'+
    pbtn('scan','id="sc-new"','Scan another bag','sc-new');
