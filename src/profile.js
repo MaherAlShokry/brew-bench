@@ -110,11 +110,16 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
   const mini=(k,lab,val,ic)=>'<div class="tb-t tb-'+k+'"><span class="tb-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span><small>'+lab+'</small><b>'+esc(val)+'</b></div>';
   const tiles=(o?'<div class="tb-t tb-o"><span class="tb-fl">'+(o.flag||'')+'</span><span class="tb-sh"><small>Origin</small><b>'+esc(o.name)+'</b>'+'</span></div>':'')+
     (v?'<div class="tb-t tb-v" style="--c:'+(FAM[v.fam]?FAM[v.fam].color:'#8A5A3B')+'">'+vPlant(v)+'<span class="tb-sh"><small>Variety</small><b>'+esc(shortName(v.name))+'</b></span></div>':'')+
-    (pr?mini('p','Process',pr.name.replace(/\s*\(.*\)$/,''),ICO.flask):'')+(B?mini('b','Brewer',shortBrewer(B.name),ICO.drop):'')+(t.roaster?mini('r','Roastery',t.roaster.k,ICO.roastery||ICO.flag):'')+
+    // Process and brewer: their drawing large across the tile, in the process's colour or espresso; the roastery: its
+    // logo (or its mark) large on a cream plate.
+    (pr?'<div class="tb-t tb-art tb-p" style="--ac:'+(typeof PCOL!=='undefined'&&PCOL[pr.cat]||'#4F8A74')+'"><span class="tb-dr">'+(typeof procArt==='function'?procArt(t.process.k):'')+'</span><span class="tb-sh"><small>Process</small><b>'+esc(pr.name.replace(/\s*\(.*\)$/,''))+'</b></span></div>':'')+
+    (B?'<div class="tb-t tb-art tb-b" style="--ac:#7B4F32"><span class="tb-dr">'+(typeof brewArt==='function'?brewArt(t.brewer.k):'')+'</span><span class="tb-sh"><small>Brewer</small><b>'+esc(shortBrewer(B.name))+'</b></span></div>':'')+
+    (t.roaster?'<div class="tb-t tb-r"><span class="tb-logo">'+(typeof roMark==='function'?roMark(t.roaster.k,true):'')+'</span><span class="tb-rt"><small>Roastery</small><b>'+esc(t.roaster.k)+'</b></span></div>':'')+
     (t.roast&&!t.roaster?mini('r','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1),FICO.flame):'');
   return '<section class="me-taste tb" aria-label="Your coffee taste">'+(tasteLine(t)?'<p class="tb-line">'+esc(tasteLine(t))+'</p>':'')+
 (tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
-    (t.notes.length?'<div class="tb-notes">'+t.notes.slice(0,6).map(n=>'<span><i style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</section>'}
+    // The flavours you return to as swatches: a small square filled with the note's colour, its name at the foot.
+    (t.notes.length?'<div class="tb-notes" role="list" aria-label="Your flavours">'+t.notes.slice(0,8).map(n=>'<span role="listitem" style="--nc:'+n.c+'"><b>'+esc(n.n)+'</b></span>').join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
