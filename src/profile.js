@@ -280,7 +280,7 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
 // Under the cover, your coffee in three parts behind the app's tab strip (Taste, Journey, Over time): one shows at a
 // time, so the profile stays short. A part with nothing to show yet is left out.
 let MXT='taste';
-function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journey',ICO.flag,journeyHTML()],['time','Over time',ICO.hourglass,trendsHTML()]].filter(x=>x[3]);
+function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journey','M5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M19 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M7 17.5h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6',journeyHTML()],['time','Over time',ICO.hourglass,trendsHTML()]].filter(x=>x[3]);
   if(!P.length)return '';if(!P.some(x=>x[0]===MXT))MXT=P[0][0];
   return '<div class="seg scrollrow ntab jumpnav mx-tabs" role="tablist" aria-label="Your coffee">'+P.map(([k,n,ic])=>'<button type="button" role="tab" data-mxt="'+k+'" aria-pressed="'+(k===MXT)+'" aria-selected="'+(k===MXT)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
     P.map(([k,,,h])=>'<div class="mx-part" data-mxp="'+k+'"'+(k===MXT?'':' hidden')+'>'+h+'</div>').join('')}

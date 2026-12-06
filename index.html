@@ -10971,12 +10971,22 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root #vd .me-jr .jr-hl b{font-size:1.2rem!important;line-height:1.15!important}
 :root:root:root:root:root #vd .me-jr .jr-hl small{color:rgba(255,248,238,.66)!important}
 :root:root:root:root:root #vd .me-jr .jr-hl span>small:last-child,:root:root:root:root:root #vd .me-jr .jr-hl .bf span small+b+small{color:rgba(255,248,238,.55)!important}
+
+:root:root:root:root:root:root #vd .me-jr .jr-hl{padding:8px 20px!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl>.bf{gap:10px!important;padding:20px 4px!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl .bf-i{width:46px!important;height:46px!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl .bf-i svg{width:22px!important;height:22px!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl span>small:first-child{font:700 .9rem/1.2 var(--display)!important;color:rgba(255,248,238,.72)!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl b{font:800 1.55rem/1.1 var(--display)!important;letter-spacing:-.01em}
+:root:root:root:root:root:root #vd .me-jr .jr-hl b small,:root:root:root:root:root:root #vd .me-jr .jr-hl span>small:not(:first-child){display:block;margin-top:4px;font:600 .84rem/1.3 var(--body)!important;letter-spacing:0;color:rgba(255,248,238,.62)!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl .jr-sub{display:block!important;margin-top:4px;font:600 .84rem/1.3 var(--body)!important;letter-spacing:0;color:rgba(255,248,238,.66)!important}
+:root:root:root:root:root:root #vd .me-jr .jr-hl b{font-size:1.45rem!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="42c9de0695f9"</script>
+<script>const BUILD_ID="22bfa31d37f0"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -24878,7 +24888,7 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
 // Under the cover, your coffee in three parts behind the app's tab strip (Taste, Journey, Over time): one shows at a
 // time, so the profile stays short. A part with nothing to show yet is left out.
 let MXT='taste';
-function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journey',ICO.flag,journeyHTML()],['time','Over time',ICO.hourglass,trendsHTML()]].filter(x=>x[3]);
+function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journey','M5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M19 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M7 17.5h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6',journeyHTML()],['time','Over time',ICO.hourglass,trendsHTML()]].filter(x=>x[3]);
   if(!P.length)return '';if(!P.some(x=>x[0]===MXT))MXT=P[0][0];
   return '<div class="seg scrollrow ntab jumpnav mx-tabs" role="tablist" aria-label="Your coffee">'+P.map(([k,n,ic])=>'<button type="button" role="tab" data-mxt="'+k+'" aria-pressed="'+(k===MXT)+'" aria-selected="'+(k===MXT)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
     P.map(([k,,,h])=>'<div class="mx-part" data-mxp="'+k+'"'+(k===MXT?'':' hidden')+'>'+h+'</div>').join('')}
