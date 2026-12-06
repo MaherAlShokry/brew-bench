@@ -12245,6 +12245,134 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4) .t3s-main{padding-right:34px!important;min-width:0}
 :root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4) .t3s-tx{min-width:0}
 :root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4) .t3s-tx b{overflow-wrap:break-word;white-space:normal!important}
+
+/* deck card: flag in the glass caption's corner */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-card>.bpic .bfl{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-gl{padding-right:64px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-fl{position:absolute;right:14px;top:14px;width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:1.8rem;box-shadow:0 0 0 3px rgba(255,255,255,.7),0 8px 14px -8px rgba(0,0,0,.5)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-fl :is(img,svg){width:100%;height:100%;object-fit:cover}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-gl .pk-meta{margin-right:-50px}
+/* Top 5: a leaderboard of cover cards; gold wide, silver and bronze side by side, 4th and 5th slim */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:10px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot{grid-column:auto!important;grid-row:auto!important;position:relative!important;overflow:hidden;display:block!important;height:136px;padding:0!important;border-radius:26px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(1){grid-column:1/-1!important;height:160px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4){height:74px;border-radius:999px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot::after{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:not(.full){background:none!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--m) 55%,transparent)!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-main{position:absolute!important;inset:0;display:block!important;width:100%;height:100%;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic .bpic{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic .bph{border-radius:0!important;background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.25),transparent 50%),linear-gradient(160deg,var(--rc),color-mix(in srgb,var(--rc) 45%,#120B07))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic .bph>svg{position:absolute;right:6%;top:50%;width:46%!important;max-width:110px;height:auto!important;transform:translateY(-50%) rotate(-14deg);opacity:.85}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic .bph>svg .bo{fill:color-mix(in srgb,var(--rc) 50%,#FFF3E3)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic .bfl{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-pic img:not(.flg){position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-n{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot::before{content:"";position:absolute;z-index:2;left:12px;top:12px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--m) 40%,#fff),var(--m) 60%,color-mix(in srgb,var(--m) 70%,#000));box-shadow:0 0 0 3px rgba(255,255,255,.55),0 8px 14px -8px rgba(0,0,0,.5);font:800 1.1rem/1 var(--display);color:#fff}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(1)::before{content:"1";width:48px;height:48px;font-size:1.35rem}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(2)::before{content:"2"}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(3)::before{content:"3"}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(4)::before{content:"4";top:50%;transform:translateY(-50%);width:44px;height:44px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(5)::before{content:"5";top:50%;transform:translateY(-50%);width:44px;height:44px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-tx{position:absolute!important;z-index:1;left:10px;right:10px;bottom:10px;display:flex;flex-direction:column;gap:1px;padding:8px 12px;border-radius:16px;background:rgba(255,250,243,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);text-align:left!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(1) .t3s-tx{right:auto;max-width:62%}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-tx small{font:800 .72rem/1.2 var(--display)!important;color:rgba(28,19,13,.6)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-tx b{font:800 .95rem/1.15 var(--display)!important;color:#1C130D!important;overflow-wrap:break-word;white-space:normal!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(1) .t3s-tx b{font-size:1.15rem!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4) .t3s-tx{left:64px;right:44px;top:50%;bottom:auto;transform:translateY(-50%);padding:6px 10px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:not(.full) .t3s-tx{background:none;box-shadow:none;backdrop-filter:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:not(.full) .t3s-tx b{color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot.act{box-shadow:0 0 0 3px var(--paper),0 0 0 6px #E2B866!important;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:not(.full).act{box-shadow:inset 0 0 0 2px #E2B866,0 0 0 3px var(--paper),0 0 0 6px #E2B866!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot .t3s-x{position:absolute!important;z-index:3;top:10px!important;right:10px!important;bottom:auto!important;left:auto!important;transform:none!important;width:32px!important;height:32px!important;border-radius:50%!important;background:rgba(255,250,243,.7)!important;backdrop-filter:blur(8px);border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4) .t3s-x{top:50%!important;transform:translateY(-50%)!important}
+/* coffees to place: rows with the bag's art, the place as a medal on the right */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list.t3list{display:flex!important;flex-direction:column;gap:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt{flex-direction:row!important;align-items:center!important;gap:14px!important;padding:10px 4px!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt+.t3opt{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt>.bpic{flex:none;width:58px!important;height:58px!important;aspect-ratio:1!important;border-radius:18px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt>.bpic .bph>svg{width:52%!important;height:52%!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt>.bpic .bfl{left:auto!important;right:-4px!important;top:-4px!important;width:22px!important;height:22px!important;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--paper)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3o-tx{flex:1;padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3o-r{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent);font:800 1rem/1 var(--display);color:#fff}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt.lit .t3o-r{background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--m) 40%,#fff),var(--m) 60%,color-mix(in srgb,var(--m) 70%,#000));box-shadow:0 6px 12px -6px rgba(0,0,0,.4)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3opt.lit{box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd #t3-list .t3o-r svg{width:20px;height:20px}
+/* gear: your kit as colour cover cards; the catalogue as rows with an Add pill */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick{display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kit{padding:0!important;margin:6px 0 10px!important;background:none!important;box-shadow:none!important;overflow:visible}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kit h4{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr{gap:12px!important;margin:0 -20px;padding:2px 20px 12px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button{width:150px!important;height:180px;justify-content:flex-end!important;padding:12px!important;border-radius:26px!important;background:radial-gradient(circle at 80% 10%,rgba(255,255,255,.25),transparent 50%),linear-gradient(160deg,var(--kc,#B8763E),color-mix(in srgb,var(--kc,#B8763E) 45%,#1C130D))!important;box-shadow:0 18px 28px -22px color-mix(in srgb,var(--kc,#B8763E) 70%,#000)!important;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button:nth-child(4n+2){--kc:#4F8A74}:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button:nth-child(4n+3){--kc:#6F7FA0}:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button:nth-child(4n+4){--kc:#9A5B78}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>:is(.gi,.gp-art){position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:90px!important;height:90px!important;background:none!important;color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>:is(.gi,.gp-art) svg{width:84px!important;height:84px!important;stroke-width:1.4}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>span:not(.gi):not(.gp-art){position:relative;width:100%;box-sizing:border-box;padding:8px 10px;border-radius:14px;background:rgba(255,250,243,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button b{color:#1C130D!important;font-size:.84rem!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button small{color:rgba(28,19,13,.6)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button .tick{background:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>h4{margin:20px 0 4px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button{width:100%;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:10px 4px!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button+button{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button>:is(.gi,.gp-art){flex:none;width:56px!important;height:56px!important;border-radius:18px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button>span:not(.gi):not(.gp-art){flex:1;align-items:flex-start!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button b{font-size:.98rem!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button small{font-size:.78rem!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button .tick{position:static!important;flex:none;width:auto!important;height:34px!important;padding:0 14px;border-radius:999px!important;border:0!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;font:800 .84rem/34px var(--display);font-style:normal;color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button .tick:empty::before{content:"Add"}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"]{background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"] b{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"] small{color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:color-mix(in srgb,#E2B866 24%,var(--surface))!important;color:color-mix(in srgb,var(--cherry) 70%,var(--ink))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"] .tick{display:grid!important;place-items:center;width:34px!important;padding:0;background:#1C130D!important;color:#E2B866!important}
+/* origins: tiles filled with the region's wash, the flag large in the corner, harvest and altitude */
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selgrp .selopt{position:relative;overflow:hidden;min-height:132px;justify-content:flex-end;background:radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--gc) 28%,transparent),transparent 60%),var(--x-fr)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selopt .so-fl{position:absolute;right:-14px;top:-14px;width:72px;height:72px;font-size:3.4rem;box-shadow:0 0 0 6px color-mix(in srgb,var(--gc) 18%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selopt>span:not(.so-fl):not(.so-facts){font:800 1rem/1.2 var(--display);padding-right:30px}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-facts{display:flex;flex-direction:column;gap:3px}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-facts em{display:flex;align-items:center;gap:5px;font:600 .74rem/1.25 var(--display);font-style:normal;color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-facts svg{flex:none;width:13px;height:13px;fill:none;stroke:color-mix(in srgb,var(--gc) 80%,var(--ink));stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selgrp .selopt>i{left:10px;right:auto!important;top:10px}
+:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selopt[aria-selected="true"] .so-facts em{color:rgba(255,243,227,.7)}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-tx{background:rgba(28,19,13,.5);box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-tx b{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-tx small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-x{background:rgba(28,19,13,.6)!important;color:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gp-kr>button>span:not(.gi):not(.gp-art){background:rgba(28,19,13,.5)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gp-kr>button b{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gp-kr>button small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button[aria-pressed="true"] .tick{background:#F3E4CC!important;color:#8A5030!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #selsheet .sellist.sel-flags .selopt[aria-selected="true"] .so-facts em{color:rgba(28,19,13,.65)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .t3slots.five>.t3slot .t3s-tx{background:rgba(28,19,13,.5);box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .t3slots.five>.t3slot .t3s-tx b{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .t3slots.five>.t3slot .t3s-tx small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .t3slots.five>.t3slot .t3s-x{background:rgba(28,19,13,.6)!important;color:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gp-kr>button>span:not(.gi):not(.gp-art){background:rgba(28,19,13,.5)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gp-kr>button b{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gp-kr>button small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button[aria-pressed="true"] .tick{background:#F3E4CC!important;color:#8A5030!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #selsheet .sellist.sel-flags .selopt[aria-selected="true"] .so-facts em{color:rgba(28,19,13,.65)}
+}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4){grid-column:1/-1!important;height:66px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot:nth-child(n+4) .t3s-tx{left:62px;right:50px;background:none!important;box-shadow:none!important;backdrop-filter:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .t3slots.five>.t3slot.full:nth-child(n+4) .t3s-tx :is(b,small){color:#FFF6EA!important;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button{display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>:is(.gi,.gp-art){z-index:1;top:36%}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>span:not(.gi):not(.gp-art){position:absolute!important;left:10px;right:10px;bottom:10px;width:auto!important;flex:none!important;height:auto!important;z-index:2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button .tick{z-index:3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selgrp .selopt{min-height:112px;justify-content:space-between!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist:not(.sel-flags) .selopt>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist>.selopt>i{position:static!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selgrp .selopt{min-height:96px;justify-content:flex-start!important;padding:14px 14px 14px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selgrp .selopt:has(.so-facts){min-height:124px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selopt .so-fl{top:auto!important;bottom:-16px;right:-16px;width:76px;height:76px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selopt>span:not(.so-fl):not(.so-facts){padding-right:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .so-facts{margin-top:auto;padding-right:58px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

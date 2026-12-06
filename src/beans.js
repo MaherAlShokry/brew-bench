@@ -2129,7 +2129,7 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
   // glass caption with the name, a ring of how far into its life it is, and what's left.
   const card=b=>{const f=fresh(b),g=gramsLeft(b),pc=f?Math.max(.04,Math.min(1,f.d/((f.w&&f.w[2])||30))):0;
     return '<button type="button" class="t3opt bp-card'+(S.bean&&S.bean.id===b.id?' lit':'')+'" data-usebean="'+b.id+'" style="--rc:'+regCol(b.origin)+'">'+beanPic(b,'xs')+
-      '<span class="bp-gl"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '))+'</small>'+
+      '<span class="bp-gl">'+(b.origin&&flagOf(b.origin)?'<span class="bp-fl" aria-hidden="true">'+flagOf(b.origin)+'</span>':'')+'<b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '))+'</small>'+
       '<span class="pk-meta">'+(f?'<span class="bp-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(pc*100)+' 100" transform="rotate(-90 20 20)"/></svg><i>'+f.d+'</i></span><span class="bp-st"><em>'+esc(f.label)+'</em><small>days off roast</small></span>':'')+
       (g!=null?'<span class="bp-g"><em>'+(g?g:'Empty')+'</em><small>'+(g?'g left':'bag')+'</small></span>':'')+'</span></span></button>'};
   const now=list.filter(b=>b.shelf),rest=list.filter(b=>!b.shelf);
