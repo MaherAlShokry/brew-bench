@@ -126,8 +126,11 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
         return '<button type="button" class="t5-col t5-c'+r+'" data-bean="'+b.id+'" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span>'+(r===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>':'')+t5pl(tv(b))+
           '<span class="t5-blk"><b class="t5-nm">'+esc(beanTitle(b))+'</b><small>Door '+b.cal.d+'</small><span class="bcl-rt ab-prt">'+beanSVG+String(b.rating).replace('.5','½')+'</span><em class="t5-no" aria-hidden="true">'+r+'</em></span></button>'};
       const w=rk[0],hm=rk.slice(3,6);
+      // Coffees rated the same: the earlier door comes first, and you can put one above the other (kept with the calendar).
+      const tp=rk.slice(0,6).map((b,i)=>i&&b.rating===rk[i-1].rating?[rk[i-1],b]:null).filter(Boolean);
+      const ties=tp.length?'<div class="ab-ties"><p>Rated the same? The earlier door comes first.</p><div class="ab-tiel">'+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Put <b>'+esc(beanTitle(b))+'</b> above '+esc(beanTitle(a))+'</span></button>').join('')+'</div></div>':'';
       const topP=rk.length?'<div class="ab-t5"><div class="t5"><div class="t5-stage" style="--rc:'+regCol(w.origin)+'"><span class="t5-bg" aria-hidden="true">'+(realO(w)?bpScene(w.origin,'t5-scene'):'')+'</span>'+
-          '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+
+          '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+ties+
         (hm.length?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b></div><div class="t3hm-l ab-hml">'+hm.map(b=>'<button type="button" class="t3hm-i" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span class="ab-hmt"><b>'+esc(beanTitle(b))+'</b><em>Door '+b.cal.d+'</em><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></span></button>').join('')+'</div></div>':'')+'</div></div>'
         :'<p class="ab-cap">Rate the coffees behind the doors to see your top coffees here.</p>';
       const T=(k,ic,l)=>'<button type="button" data-abt="'+k+'" aria-pressed="'+(ABTAB===k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+l+'</span></button>';
@@ -182,7 +185,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     const r=e.target.closest('[data-door]');
     if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
-    const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .adv-best');if(t)t.scrollIntoView({block:'center'});return}
+    const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .ab-ties');if(t)t.scrollIntoView({block:'center'});return}
     const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){const rect=bb.getBoundingClientRect(),under=calSnap();ADVFROM=c.id;openBean(b.id);VD_BACK=()=>calBackFX(c.id,b.cal.d);calGrow(rect,under)}}};
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.

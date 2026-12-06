@@ -334,7 +334,7 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
       '')+
       (wl.filter(Boolean).length>1?flBar(wl.filter(Boolean).map(n=>[n.id,2])):'');
     {const nn=$('tn-n');if(nn)nn.textContent=L.length?(opt.count?L.length+' note'+(L.length===1?'':'s'):L.length+' of '+TN_MAX):''}if(opt.onChange)opt.onChange(L.slice());drawSug();drawFam()};
-  const drawSug=()=>{const s=tnSuggest(ctx()).filter(n=>!has(n.n)).slice(0,8);
+  const drawSug=()=>{const s=tnSuggest(ctx()).filter(n=>!has(n.n)&&!(opt.skip&&opt.skip(n.n))).slice(0,8);
     $('tn-sug').innerHTML=s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':''};
   const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;host.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
     if(!f)return;$('tn-fam').style.setProperty('--fc',f.c);

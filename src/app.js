@@ -3340,7 +3340,16 @@ const LFIELDS=['l-coffee','l-settings','l-pred','l-notes'];
 let LBEAN=null;
 const lBean=()=>LBEAN&&window.BEANS_OK?beanById(LBEAN):null;
 const STARW=['Tap a bean to rate','Not for me','Just okay','A good cup','Lovely','Outstanding'];
-function renderLBean(){renderLSet();const el=$('l-bean'),b=lBean();
+let LPREF=null;
+// The last brew of a coffee (not the one being edited).
+const lastBrewOf=b=>b?LOG.find(l=>l.id!==LEDIT&&logBean(l)===b&&(l.settings||l.snap)):null;
+// Fill the cup from the last brew of this coffee: its settings line, or (a brew logged from the timer) its snapshot.
+function lPrefill(pv){const ta=$('l-settings');if(pv.settings){ta.value=pv.settings;if(pv.brewer)ta.dataset.brewer=pv.brewer;return}
+  const s=window.CARD_OK&&pv.snap?okSnap(pv.snap):null;if(!s)return;
+  const rr=s.rec?snapRecipe(s):null,dose=s.dose||(rr&&rr.dose)||null,water=s.water||(dose&&s.ra?Math.round(dose*s.ra):rr&&rr.dose&&rr.water&&dose?Math.round(dose*rr.water/rr.dose):null);
+  LS={rec:rr||null,b:s.b&&BREWERS[s.b]?s.b:rr&&BREWERS[rr.b]?rr.b:null,dose,water,temp:s.t||(rr&&rr.temp)||null,g:s.g&&GRINDERS[s.g]?s.g:null,c:s.g&&GRINDERS[s.g]&&s.c!=null?s.c:null,extra:''};lsWrite()}
+function renderLBean(){{const b0=lBean();if(b0&&!LEDIT&&LPREF!==b0.id&&!$('l-settings').value.trim()){const pv=lastBrewOf(b0);if(pv)lPrefill(pv)}LPREF=b0?b0.id:null}
+  renderLSet();const el=$('l-bean'),b=lBean();
   // Each part is written only when it changed (setHTML, setTxt): the log redraws these on every visit, and writing the
   // same thing again made the browser restyle the page you were opening.
   // The coffee as the Add a coffee form shows it: on its plate, breaking out of a band in the season's colour with its
@@ -3378,7 +3387,7 @@ function lsWrite(){const o=LS,B=o.b&&BREWERS[o.b],pr=[];
   const ta=$('l-settings');ta.value=pr.join(', ');if(o.b)ta.dataset.brewer=o.b;else delete ta.dataset.brewer}
 const lsWord=r=>r<14.5?'Strong and rich':r<16.2?'The classic':r<17.6?'Light and clear':'Very light';
 function renderLSet(){LS=lsParse($('l-settings').value);drawLSet()}
-function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g];{const ba=$('l-brewart');if(ba)setHTML(ba,brewArt(o.b||'v60'))}
+function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g];drawCupLine();{const ba=$('l-brewart');if(ba)setHTML(ba,brewArt(o.b||'v60'))}
   const bl=[...new Set([...(o.b?[o.b]:[]),...MYB,...Object.keys(BREWERS).filter(LISTED)])];
   const recs=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!o.b||r.b===o.b||(BREWERS[r.b]&&BREWERS[r.b].of===o.b)||r===o.rec);
   const gl=[...new Set([...(o.g?[o.g]:[]),...MYG])];
@@ -3400,6 +3409,22 @@ function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o
     '<div class="ls-ratio'+(ra?'':' empty')+'"><div class="ls-rtop"><span class="ls-l">Ratio</span>'+'<span class="ls-rv"><b>1:'+rr1(ra||+ph.water/+ph.dose)+'</b><em>'+lsWord(ra||+ph.water/+ph.dose)+'</em></span>'+'</div>'+
     '<div class="ls-bar"><i style="left:'+pos.toFixed(1)+'%"></i></div><div class="ls-ends"><span>Stronger</span><span>Lighter</span></div></div>'+
     '<input id="ls-x" class="ls-x" placeholder="Anything else? Two swirls…" value="'+esc(o.extra)+'" aria-label="Other settings">'}
+// Your cup in one line: the brewer drawn, the recipe, and each number as a chip that opens its tile; under it what changed
+// since your last brew of this coffee.
+function drawCupLine(){const el=$('l-cupline');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g],ra=o.dose&&o.water?o.water/o.dose:null;
+  const ch=(k,inner,cls)=>'<button type="button" class="lf-c'+(cls?' '+cls:'')+'" data-cup="'+k+'">'+inner+'</button>';
+  const parts=[ch('b',(B?brewArt(o.b):'')+'<span>'+esc(B?B.name:'Brewer')+'</span>',B?'lf-cb':'lf-c0'),o.rec?ch('r','<span>'+esc(o.rec.name)+'</span>'):'',
+    ch('dose',o.dose!=null?'<span><b>'+gfmt(o.dose)+'</b>g</span>':'Coffee',o.dose==null?'lf-c0':''),ch('water',o.water!=null?'<span><b>'+gfmt(o.water)+'</b>g</span>':'Water',o.water==null?'lf-c0':''),
+    ch('temp',o.temp!=null?'<b>'+o.temp+'°C</b>':'Temp',o.temp==null?'lf-c0':''),ch('grind',G&&o.c!=null?esc(gname(o.g))+' <b>'+dial(o.g,o.c)+'</b>':'Grind',G&&o.c!=null?'':'lf-c0'),ra?'<span class="lf-c lf-cr">1:'+rr1(ra)+'</span>':''].filter(Boolean);
+  // Nothing set yet: the tiles below say it all, so no row of blank chips above them.
+  const any=B||o.rec||o.dose!=null||o.water!=null||o.temp!=null||G;el.hidden=!any;setHTML(el,any?parts.join(''):'');
+  const pv=any&&lastBrewOf(lBean()),cg=$('l-cupchg');if(!pv||!cg){if(cg)cg.hidden=true;return}const f=brewFacts(pv),d=[];let same=0;
+  const num=(a,b,l,u)=>{if(a!=null&&b!=null){if(Math.abs(a-b)>.01)d.push(l+' '+gfmt(b)+u+' → '+gfmt(a)+u);else same++}};
+  num(o.dose,f.dose,'Coffee',' g');num(o.water,f.water,'Water',' g');num(o.temp,f.temp,'Temp','°');
+  const gg=G&&o.c!=null?gname(o.g)+' '+dial(o.g,o.c):'';if(gg&&f.grind&&gg===f.grind)same++;if(gg&&f.grind&&gg!==f.grind)d.push('Grind '+f.grind.replace(gname(o.g)+' ','')+' → '+dial(o.g,o.c));
+  // "Same as" only when there was something to compare; a last brew with few details just shows its rating.
+  if(!d.length&&same<2&&!pv.stars){cg.hidden=true;return}
+  cg.hidden=false;setHTML(cg,d.length?'<i aria-hidden="true">'+lsIc('rec')+'</i><span><b>Since your last brew</b> '+esc(d.join(' · '))+'</span>':'<i aria-hidden="true">'+lsIc('rec')+'</i><span>'+(same>=2?'<b>Same as your last brew</b> of this coffee'+(pv.stars?', which you rated '+pv.stars:''):'<b>Last time</b> you rated this coffee '+pv.stars+'\u00a0of\u00a05')+'</span>')}
 function lsDefault(k){const o=LS,r=o.rec;
   if(k==='dose')return r?r.dose:15;if(k==='water')return r?r.water:Math.round((o.dose||15)*16);if(k==='temp')return r&&r.temp?r.temp:93;return null}
 $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if(!bt)return;const k=bt.dataset.ls,d=+bt.dataset.d,o=LS;
@@ -3416,18 +3441,35 @@ $('lset').addEventListener('change',e=>{const t=e.target,o=LS;
 function renderPred(){const v=$('l-pred').value.trim(),el=$('l-predshow');el.hidden=!v;setHTML(el,v?'The dial-in expected <b>'+esc(v)+'</b>':'')}
 $('l-coffee').addEventListener('input',()=>{const nm=$('l-coffee').value.trim();$('l-howq').textContent=nm?'How was your '+nm+'?':'How was it?'});
 function editBrew(l){LEDIT=l.id;LBEAN=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId||null;$('l-coffee').value=l.coffee||'';$('l-settings').value=l.settings||'';$('l-pred').value=l.pred||'';$('l-notes').value=l.notes||'';
-  $('l-settings').dataset.brewer=l.brewer||'';STAR=+l.stars||0;LFL=flOf(l).map(x=>Array.isArray(x)?x.slice():x);LFLX=Array.isArray(l.flx)?l.flx.filter(x=>typeof x==='string').slice(0,12):[];renderStars();renderFlForm();renderLBean();renderPred();
+  $('l-settings').dataset.brewer=l.brewer||'';STAR=+l.stars||0;LTASTE=TASTEW[l.taste]?l.taste:null;renderLTaste();LFL=flOf(l).map(x=>Array.isArray(x)?x.slice():x);LFLX=Array.isArray(l.flx)?l.flx.filter(x=>typeof x==='string').slice(0,12):[];renderStars();renderFlForm();renderLBean();renderPred();
   $('l-editing').hidden=false;$('l-editing').textContent='Editing \u201c'+(l.coffee||'Untitled')+'\u201d from '+fmtDate(l);$('l-savel').textContent='Update entry';$('l-cancel').hidden=false;
   openLogForm(false);setTimeout(()=>$('l-coffee').focus({preventScroll:true}),350)}
 // The form is folded away under its button until you log or edit a brew (folded, the page doesn't draw it at all).
 var LSH_OPEN=false;
-function logFormFresh(){renderLBean();renderPred();renderFlForm()}
-function openLogForm(focus){const f=$('l-form'),b=$('l-new');if(f.hidden)logFormFresh();f.hidden=false;b.setAttribute('aria-expanded','true');b.classList.add('l-open');b.classList.remove('main');b.querySelector('span').textContent='Close';
-  if(!RM())replay(f,'l-unfold');requestAnimationFrame(()=>{f.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'});if(focus){const c=$('l-coffee-f').hidden?null:$('l-coffee');if(c)setTimeout(()=>c.focus({preventScroll:true}),350)}})}
-function closeLogForm(){const f=$('l-form'),b=$('l-new');if(f.hidden)return;f.hidden=true;b.setAttribute('aria-expanded','false');b.classList.remove('l-open');b.classList.add('main');b.querySelector('span').textContent='Log a brew'}
-$('l-new').onclick=()=>{if($('l-form').hidden)openLogForm(true);else{if(LEDIT)endEdit();closeLogForm()}};
+function logFormFresh(){renderLBean();renderPred();renderFlForm();renderLTaste()}
+// Log a brew is a sheet of its own (as Add a coffee is): it slides up over the log, and closing it (the ×, back, Escape)
+// folds the form away again.
+function openLogForm(focus){const f=$('l-form'),b=$('l-new'),d=$('lsheet');if(f.hidden)logFormFresh();f.hidden=false;b.setAttribute('aria-expanded','true');
+  setTxt($('lsh-title'),LEDIT?'Edit brew':'Log a brew');lfOpenParts();if(d&&(!d.open||d.classList.contains('closing')))showDlg(d);
+  requestAnimationFrame(()=>{if(focus){const c=$('l-coffee-f').hidden?null:$('l-coffee');if(c)setTimeout(()=>c.focus({preventScroll:true}),350)}})}
+function closeLogForm(){const f=$('l-form'),b=$('l-new'),d=$('lsheet');if(f.hidden&&!(d&&d.open))return;f.hidden=true;b.setAttribute('aria-expanded','false');if(d&&d.open&&!d.classList.contains('closing'))d.close()}
+$('lsheet').addEventListener('close',()=>{const f=$('l-form');if(!f.hidden){f.hidden=true;$('l-new').setAttribute('aria-expanded','false');if(LEDIT)endEdit()}});
+$('lsh-x').onclick=()=>{if(LEDIT)endEdit();closeLogForm()};
+// The parts that fold: the settings tiles (open when there's nothing to sum up yet), the full notes field, your note.
+function lfOpenParts(){const sv=$('l-settings').value.trim();lfAdj(!sv);$('l-tastec').classList.remove('open');setTxt($('l-tnmore').querySelector('span'),'More notes');$('l-tnmore').setAttribute('aria-expanded','false');
+  $('l-notec').classList.toggle('open',!!$('l-notes').value.trim())}
+function lfAdj(on){const c=$('l-adj');c.setAttribute('aria-expanded',String(!!on));c.textContent=on?'Done':'Adjust';$('lset').closest('.lf-brew').classList.toggle('open',!!on)}
+$('l-adj').onclick=()=>lfAdj($('l-adj').getAttribute('aria-expanded')!=='true');
+$('l-cupline').onclick=e=>{const c=e.target.closest('[data-cup]');if(!c)return;lfAdj(true);const k=c.dataset.cup,el=k==='b'?$('ls-b'):k==='r'?$('ls-r'):$('lset').querySelector('.ls-t[data-k="'+k+'"]');
+  if(el){const x=el.closest('.ls-sel,.ls-t')||el;x.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});x.classList.remove('lf-flash');void x.offsetWidth;x.classList.add('lf-flash')}};
+$('l-tnmore').onclick=()=>{const c=$('l-tastec'),on=!c.classList.contains('open');c.classList.toggle('open',on);$('l-tnmore').setAttribute('aria-expanded',String(on));setTxt($('l-tnmore').querySelector('span'),on?'Fewer':'More notes')};
+$('l-addnote').onclick=()=>{$('l-notec').classList.add('open');setTimeout(()=>$('l-notes').focus(),60)};
+// How it tasted, as the timer asks it: one tap.
+function renderLTaste(){setHTML($('l-tt'),['sour','good','bitter','weak','strong'].map(k=>'<button type="button" data-ltt="'+k+'" aria-pressed="'+(LTASTE===k)+'">'+TASTEW[k]+'</button>').join(''))}
+$('l-tt').onclick=e=>{const b=e.target.closest('[data-ltt]');if(!b)return;LTASTE=LTASTE===b.dataset.ltt?null:b.dataset.ltt;renderLTaste()};
+$('l-new').onclick=()=>openLogForm(true);
 $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
-function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];LFLX=[];renderStars();renderFlForm();renderLBean();renderPred();
+function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LTASTE=null;LFL=[];LFLX=[];renderStars();renderFlForm();renderLBean();renderPred();
   $('l-editing').hidden=true;$('l-savel').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
 // The Brew tab's last-brew card: your latest result, shared in one tap, and the way into the whole log.
 function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(x=>x&&(!x.by||x.by===ME));
@@ -3850,7 +3892,7 @@ function lTnChange(ws){if(LTN_SYNC)return;const old=new Map(LFL.map(x=>[x[0],x[1
   for(const w of ws){const n=typeof tnLeaf==='function'&&tnLeaf(w),leaf=n&&FW.byId[n.id];if(leaf&&leaf.leaf){if(!fl.some(x=>x[0]===leaf.id))fl.push([leaf.id,old.get(leaf.id)||2])}else xs.push(w)}
   LFL=fl;LFLX=xs;renderBagNotes()}
 function renderFlForm(){if(typeof tasteInput==='function'){const h=$('l-tn');
-    if(!LTN&&h)LTN=tasteInput(h,'',lTnCtx,{count:$('l-tnn'),onChange:lTnChange});
+    if(!LTN&&h)LTN=tasteInput(h,'',lTnCtx,{count:$('l-tnn'),onChange:lTnChange,skip:w=>{const b=lBean();return !!(b&&b.flavours&&tnSplit(b.flavours).some(x=>tnKey(x)===tnKey(w)))}});
     if(LTN){LTN_SYNC=true;LTN.set(lflNames());LTN_SYNC=false;LTN.suggest()}}
   renderBagNotes()}
 function renderBagNotes(){
@@ -3886,7 +3928,7 @@ const lastCupFor=beanId=>LAST_CUP&&LAST_CUP.bean===beanId&&Date.now()-LAST_CUP.t
 $('l-cancel').onclick=()=>endEdit();
 $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
   if(k>=0){const o=LOG[k],u=Object.assign({},o,{beanId:LBEAN&&!(o.snap&&o.snap.bean&&o.snap.bean.id===LBEAN)?LBEAN:o.beanId,coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||o.brewer||'',edited:Date.now()});
-    if(LTN)LTN.val();if(LFL.length)u.fl=LFL.slice();else delete u.fl;if(LFLX.length)u.flx=LFLX.slice();else delete u.flx;
+    if(LTN)LTN.val();if(LFL.length)u.fl=LFL.slice();else delete u.fl;if(LTASTE)u.taste=LTASTE;else delete u.taste;if(LFLX.length)u.flx=LFLX.slice();else delete u.flx;
     // A brew from the dial-in keeps its snapshot in step with the edit (its numbers row, its card, the next brew's advice).
     if(o.snap){u.snap=snapEdited(o.snap,u.settings,LBEAN,u.brewer);u.snapOk=1;if(u.snap.bean&&u.snap.bean.id===LBEAN)delete u.beanId;
       // New dose or water: the line's ratio says the new one too.

@@ -16,7 +16,7 @@ await p.click('#l-bag [data-bagfl]');await p.waitForTimeout(150);await p.click('
 ok(/2 of 3/.test(await p.textContent('#l-bag .l-match')),'match line',await p.textContent('#l-bag .l-match'));
 ok((await p.$$eval('#l-tn .tn-sel .tn-x',l=>l.length))===2,'tapped notes are in your cup');
 // The Add a coffee notes field: a note found in the box joins them; one not on the wheel is kept as your own words.
-await p.fill('#l-tn #tn-q','peach');await p.keyboard.press('Enter');await p.waitForTimeout(150);
+await p.click('#l-tnmore');await p.fill('#l-tn #tn-q','peach');await p.keyboard.press('Enter');await p.waitForTimeout(150);
 await p.fill('#l-tn #tn-q','Qwerty');await p.keyboard.press('Enter');await p.waitForTimeout(150);
 ok(await p.evaluate(()=>LFL.length===3&&LFLX.join()==='Qwerty'&&$('l-tnn').textContent==='4 notes'),'notes found or typed in the box',await p.evaluate(()=>({fl:LFL.length,x:LFLX,n:$('l-tnn').textContent})));
 await p.click('#l-tn .tn-x:nth-child(3) [data-rm]');await p.click('#l-tn .tn-x:last-child [data-rm]');await p.waitForTimeout(150);
@@ -34,5 +34,5 @@ await p.click('#l-new');await p.waitForTimeout(400);ok(await p.evaluate(()=>!$('
 await p.click('#l-beanchg');await p.waitForTimeout(500);ok(/did you brew/.test(await p.textContent('#vd-title')),'picker asks which you brewed');
 await p.click('#bp-body [data-usebean]');await p.waitForTimeout(400);ok(await p.evaluate(()=>!!document.querySelector('#l-bean .l-beancard')),'picked bean shows as card');
 // edit an entry restores the bean
-await p.evaluate(()=>endEdit());await p.evaluate(()=>editBrew(LOG[0]));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('#l-bean .l-beancard')&&LFL.length===2),'editing restores bean and notes');
+await p.evaluate(()=>endEdit());await p.evaluate(()=>editBrew(LOG[0]));await p.waitForTimeout(300);ok(await p.evaluate(()=>!!document.querySelector('#l-bean .l-beancard')&&LFL.length===2),'editing restores bean and notes',await p.evaluate(()=>({card:!!document.querySelector('#l-bean .l-beancard'),fl:LFL,l0:LOG[0].fl,b:LOG[0].beanId})));
 await b.close();ok(!errs.length,'no errors',errs)})()
