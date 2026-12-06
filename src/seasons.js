@@ -41,7 +41,7 @@ function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 function seasonFX(card,still){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
-  const light=card.classList.contains('bg-hero'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
+  const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');

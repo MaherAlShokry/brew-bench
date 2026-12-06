@@ -9396,12 +9396,47 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .tm-cr{row-gap:4px}
 #timer .tm-sheet .tm-ct{margin-top:8px!important;line-height:1.45!important}
 #timer .tm-sheet .tm-why .tm-nb{border-radius:24px!important;padding:14px 8px!important}
+
+#timer .tm-stage>.sfx{z-index:-1;color:#FFF8EE;border-radius:0}
+#timer .tm-stage>.sfx .sfx-scene{top:0;bottom:auto;right:0;width:min(78%,320px);height:180px;opacity:.16}
+#timer .tm-stage>.sfx :is(.sfx-far,.sfx-near){opacity:.7}
+#timer .tm-stage>:not(.sfx){position:relative;z-index:1}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer{--tms:color-mix(in srgb,var(--feat) 55%,#FFF8EE)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-stage::before{opacity:.8}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer :is(.tm-tick){stroke:var(--tms)!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-tickh{fill:var(--tms)!important}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-sheet .tm-why .tm-nx::before{background:radial-gradient(circle,color-mix(in srgb,var(--feat) 55%,transparent),transparent 70%)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-sheet{background:linear-gradient(180deg,color-mix(in srgb,var(--feat) 10%,rgba(243,237,228,.95)),rgba(243,237,228,.95) 240px)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-pad{background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--feat) 45%,#1C130D),#1C130D 70%)}
+
+#timer .tm-sheet .tm-onp{display:inline-flex;align-items:center;gap:0;padding:4px;border-radius:999px;background:#1C130D;box-shadow:none;font:700 .82rem/1 var(--display);--sc2:#E2B866}
+#timer .tm-sheet .tm-onp.ok{--sc2:#7CC9A8}
+#timer .tm-sheet .tm-onl{gap:7px;padding:0 12px 0 0;background:none;color:var(--sc2)}
+#timer .tm-sheet .tm-onl svg{width:28px;height:28px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--sc2);color:#1C130D;stroke-width:2.6}
+#timer .tm-sheet .tm-onr{padding:0 12px;border-left:1px solid rgba(255,248,238,.16);background:none;color:rgba(255,248,238,.66)}
+
+#timer .tm-sheet details.tm-all>summary{font:800 .95rem/1.2 var(--display);color:var(--ink)!important;padding:8px 2px}
+#timer .tm-sheet #tm-list{position:relative;gap:2px;margin:6px 0 4px;padding:0}
+#timer .tm-sheet #tm-list::before{content:"";position:absolute;left:33px;top:18px;bottom:18px;width:2px;background:rgba(28,19,13,.1);border-radius:2px}
+#timer .tm-sheet #tm-list li{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px;min-height:46px;padding:6px 12px 6px 0;border-radius:18px;color:var(--ink);font:600 .9rem/1.35 var(--body);opacity:1;text-decoration:none}
+#timer .tm-sheet #tm-list li b{position:relative;z-index:1;justify-self:center;width:auto;min-width:50px;padding:5px 8px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(28,19,13,.1);color:var(--ink);font:700 .82rem/1 var(--display);text-align:center}
+#timer .tm-sheet #tm-list li[data-h] b{background:#E2B866!important;color:#1C130D!important;box-shadow:none}
+#timer .tm-sheet #tm-list li b.tm-you svg{width:15px;height:15px}
+#timer .tm-sheet #tm-list li.done{opacity:1}
+#timer .tm-sheet #tm-list li.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(28,19,13,.25)}
+#timer .tm-sheet #tm-list li.done b{background:rgba(28,19,13,.06);color:var(--muted);box-shadow:none}
+#timer .tm-sheet #tm-list li.cur{background:#1C130D;color:#FFF8EE;font-weight:700}
+#timer .tm-sheet #tm-list li.cur b{background:#E2B866;color:#1C130D;box-shadow:none}
+#timer .tm-sheet #tm-list li>span:first-child{grid-column:2}
+#timer .tm-sheet #tm-list li:not(:has(>b))::after{content:"";position:absolute;left:28px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px rgba(28,19,13,.25)}
+#timer .tm-sheet #tm-list li.done:not(:has(>b))::after{background:rgba(28,19,13,.25);box-shadow:none}
+#timer .tm-sheet .tm-target{display:flex;justify-content:center;align-items:baseline;gap:6px;text-align:center}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="2b5d70659e1f"</script>
+<script>const BUILD_ID="d59f8f2c6563"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13918,7 +13953,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
   // The brew's figures as a machine shows them, on one frosted strip: each number large with its unit raised, its label
   // under it (the grinder's name under its setting). The strip reads as one line to screen readers.
   const dz=p?p.r.dose:r.dose,wt=p?p.water:r.water,tp=p?p.temp:r.temp,figs=[[dz,'g','Coffee'],[wt,'g','Water'],tp?[tp,'°C','Heat']:null,gv!=null?[dial(g,gv),'',(GRINDERS[g]||{}).name||'Grind']:null].filter(Boolean);
-  $('tm-in').innerHTML='<div class="tm2"><div class="tm-stage"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2>'+(BREWERS[r.b]?'<small class="tm-hb">'+esc(BREWERS[r.b].name)+'</small>':'')+'</div>'+cueBtns()+'</div>'+
+  $('tm-in').innerHTML='<div class="tm2"><div class="tm-stage ssn-light"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2>'+(BREWERS[r.b]?'<small class="tm-hb">'+esc(BREWERS[r.b].name)+'</small>':'')+'</div>'+cueBtns()+'</div>'+
     '<div class="tm-meta" role="group" aria-label="'+esc(meta.map(m=>m[1]).join(' · '))+'">'+figs.map(([v,u,l])=>'<span class="tm-mf"><b>'+esc(String(v))+(u?'<sup>'+u+'</sup>':'')+'</b><small>'+esc(l)+'</small></span>').join('')+'</div>'+tmBestOffer(r0,p)+
    (total?'<div class="tm-ringwrap"><svg class="tm-ring" viewBox="0 0 220 220"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cherry)"/><stop offset="1" stop-color="var(--cherry)"/></linearGradient></defs><mask id="tmm" maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220"><circle id="tm-arc" cx="110" cy="110" r="96" class="tm-arcm" fill="none" stroke="#fff" stroke-width="40" transform="rotate(-90 110 110)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/></mask><circle cx="110" cy="110" r="96" class="tm-track"/><circle cx="110" cy="110" r="96" class="tm-lit" mask="url(#tmm)"/>'+ticks+'</svg>'+
       '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of" id="tm-of">of '+mmss(total)+'</div></div></div></div><div class="tm-sheet">'+
@@ -13926,6 +13961,8 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
     :'</div><div class="tm-sheet"><p class="tm-text" style="text-align:center">This one is by eye rather than the clock.</p>')+
    '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list">'+ev.map((e,i)=>'<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+'>'+(e.h?'<b class="tm-you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b'+(e.e?' class="est" title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'')+'<span>'+esc(stepTxt(e.s))+'</span></li>').join('')+'</ol></details></div></div>';
+  // With Seasons the dark body carries the season: its scene in light lines and its things drifting past the dial.
+  try{const st=$('tm-in').querySelector('.tm-stage');if(st&&typeof seasonFX==='function'&&ssnKey())seasonFX(st)}catch(e){}
   const d=$('timer');showDlg(d);d.scrollTop=0;
   $('tm-x').onclick=()=>d.close();
   {const ub=$('tm-usebest');if(ub)ub.onclick=()=>{const y=TM_BEST;if(!y||TM.run||TM.el>0)return;const dz=r0.dose,w=y.ra?Math.round(dz*y.ra):r0.water;openTimerNow(idx,{grinder:y.g,set:{[y.g]:y.set},temp:y.temp||r0.temp,r:{dose:dz},water:w,best:1})}}
@@ -20989,7 +21026,7 @@ function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 function seasonFX(card,still){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=ssnKey();let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
-  const light=card.classList.contains('bg-hero'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
+  const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light'),key=k+'|'+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
