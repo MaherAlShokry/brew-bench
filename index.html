@@ -899,6 +899,12 @@ html.app .bg-hero::after,html.app .me-hero::after,html.app .pp-st img{mix-blend-
 .sp-tag{margin:8px 0 0;font-size:.95rem;color:var(--muted);animation:sp-fade .6s 1s ease-out both}
 @keyframes sp-fade{from{opacity:0;transform:translateY(6px)}}
 
+#splash.sp-season .sp-beans{opacity:.32}
+#splash.sp-fall .spb{animation:sp-fallin 2.2s cubic-bezier(.3,.6,.4,1) var(--d) both}
+@keyframes sp-fallin{from{transform:translate(calc(var(--x) - 24px),calc(var(--y) - 120px)) rotate(calc(var(--r) - 120deg)) scale(.6);opacity:0}}
+#splash.sp-twinkle .spb{animation:sp-twk 1.6s ease-out var(--d) both}
+@keyframes sp-twk{0%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(0);opacity:0}60%{transform:translate(var(--x),var(--y)) rotate(calc(var(--r) + 45deg)) scale(1.25)}}
+
 #splash .sp-glow{display:none!important}
 #splash .sp-stage{margin-top:-4vh}
 #splash .sp-plate{position:relative;display:grid;place-items:center;width:min(62vw,236px);aspect-ratio:1;border-radius:50%;background:var(--surface);box-shadow:0 0 0 clamp(34px,10vw,46px) color-mix(in srgb,var(--honey) 20%,var(--paper));animation:sp-plate .55s cubic-bezier(.3,1.4,.5,1) both}
@@ -12266,7 +12272,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="fb671bd79966"</script>
+<script>const BUILD_ID="1154faf814eb"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -12334,6 +12340,14 @@ svg){width:100%;height:100%;object-fit:cover}
   // The drifting shapes behind: beans, drops, leaves or bubbles.
   var G={drop:'<path d="M0-15c7 9 10 13 10 17a10 10 0 0 1-20 0c0-4 3-8 10-17z"/>',leaf:'<path d="M-13 0C-6-11 6-11 13 0 6 11-6 11-13 0z"/>',dot:'<circle r="11"/>'}[{kettle:"drop",dripper:"drop",cherry:"leaf",latte:"dot",chemex:"drop",aeropress:"dot"}[k]];
   if(G)s.querySelectorAll(".spb").forEach(function(b){b.innerHTML=G});if(k==="cherry")s.querySelector(".sp-beans g").setAttribute("fill","var(--leaf)");
+  // In the seasons look the drifting shapes are the season's own: blossom falling in spring, sun sparkles in summer,
+  // leaves falling in autumn, snow in winter.
+  var SN=h.getAttribute("data-vibe"),SG={
+    spring:['<g><circle cy="-7" r="6"/><circle cx="6.7" cy="-2.2" r="6"/><circle cx="4.1" cy="5.7" r="6"/><circle cx="-4.1" cy="5.7" r="6"/><circle cx="-6.7" cy="-2.2" r="6"/></g>',"#E58BA8"],
+    summer:['<path d="M0-17C2-5 5-2 17 0 5 2 2 5 0 17-2 5-5 2-17 0-5-2-2-5 0-17z"/>',"var(--honey)"],
+    autumn:['<path d="M0-17l4 7 7-2-2 7 7 4-7 3 1 7-6-3-4 7-4-7-6 3 1-7-7-3 7-4-2-7 7 2z"/><path d="M0 2v14" stroke-width="2.4" stroke-linecap="round"/>',"var(--cherry)"],
+    winter:['<path d="M0-15V15M-13-7.5 13 7.5M-13 7.5 13-7.5M-4-12 0-8 4-12M-4 12 0 8 4 12" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',"var(--honey)"]}[SN];
+  if(SG){var sg=s.querySelector(".sp-beans g");sg.setAttribute("fill",SG[1]);sg.setAttribute("stroke",SG[1]);s.querySelectorAll(".spb").forEach(function(b){b.innerHTML=SG[0]});s.classList.add("sp-season",SN==="summer"?"sp-twinkle":"sp-fall")}
   var paint=function(p,c){c=c||"var(--"+(p.fill||p.stroke)+")";var o=p.op!=null?' opacity="'+p.op+'"':"";return p.fill?'fill="'+c+'"'+o:'fill="none" stroke="'+c+'" stroke-width="'+p.w+'" stroke-linecap="round" stroke-linejoin="round" pathLength="1"'+o},
     shape=function(p,a){return p.c?'<circle cx="'+p.c[0]+'" cy="'+p.c[1]+'" r="'+p.c[2]+'"'+a+"/>":'<path d="'+p.d+'"'+a+"/>"},
     part=function(p,i){return shape(p,' class="lp'+(p.stroke?" lpd":"")+'" style="--i:'+i+'" '+paint(p))},
