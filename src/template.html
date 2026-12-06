@@ -12750,6 +12750,54 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #o-chips .chip.cnote.lead .dot{width:48px!important;height:48px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #o-chips .chip.cnote b{font:800 .98rem/1.2 var(--display)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #o-chips .chip.cnote small{display:block;font:600 .78rem/1.2 var(--display);color:var(--muted)}
+/* Brew page, In the cup, restructured: no outer box. The five rows in a frosted panel; the likely notes as square tiles
+   to swipe; the ways to the sweet spot as tiles side by side (the first in espresso); the fine print as one quiet line. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dincup{display:block!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dincup #o-bars{padding:18px 16px!important;border-radius:26px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;margin:0 0 22px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dincup .notes{display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dincup .o-k{margin:0 0 12px!important;font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dincup #o-cup{margin:0 0 24px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips{display:flex!important;gap:10px!important;overflow-x:auto;margin:0 -20px!important;padding:2px 20px 6px!important;scrollbar-width:none;grid-template-columns:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote{flex:none;position:relative;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;width:118px;min-height:118px!important;padding:12px!important;border-radius:24px!important;background:color-mix(in srgb,var(--nc) 20%,var(--surface))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead{width:150px;background:color-mix(in srgb,var(--nc) 30%,var(--surface))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote .dot{width:42px!important;height:42px!important;border-radius:50%!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead .dot{width:50px!important;height:50px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote>span{display:flex;flex-direction:column;gap:2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote b{font:800 1rem/1.2 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote small{font:700 .76rem/1.2 var(--display);color:color-mix(in srgb,var(--nc) 45%,var(--ink))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan{margin:0 0 20px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o{position:relative;display:grid!important;grid-template-columns:1fr;gap:12px;align-content:start;width:100%;min-height:0;margin:0!important;padding:16px 16px 54px!important;border:0!important;border-radius:26px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;text-align:left;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o.first{background:#1C130D!important;box-shadow:none!important;color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m{display:flex!important;flex-direction:column;gap:2px;padding:0!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m+.oplan-m{padding-top:12px!important;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m small{font:700 .78rem/1.2 var(--display);color:color-mix(in srgb,currentColor 62%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m b{font:800 1.6rem/1.05 var(--display);color:inherit}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o.first .oplan-m b{color:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m em{font:700 .8rem/1.2 var(--display);font-style:normal;color:color-mix(in srgb,var(--cherry) 75%,var(--ink))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o.first .oplan-m em{color:#F3D9A8}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m em.same{color:color-mix(in srgb,currentColor 55%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-best{justify-self:start;padding:4px 10px;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .72rem/1.2 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-go{position:absolute;right:12px;bottom:12px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,currentColor 12%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o.first .oplan-go{background:#E2B866;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .onotes{display:grid;gap:8px;margin:0 0 18px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .onote{display:flex!important;align-items:flex-start;gap:12px;padding:12px 14px!important;border:0!important;border-radius:20px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .o-disc{display:flex!important;gap:8px;align-items:flex-start;margin:4px 2px 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:.82rem!important;line-height:1.4;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .o-disc svg{flex:none;width:16px;height:16px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #dial .oplan-o.first{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #dial .oplan-o.first .oplan-m b{color:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #dial .oplan-o.first .oplan-m em{color:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #dial .oplan-o.first .oplan-go{background:#1C130D;color:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #dial .oplan-o .oplan-m em{color:#E2B866}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #dial .oplan-o.first{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #dial .oplan-o.first .oplan-m b{color:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #dial .oplan-o.first .oplan-m em{color:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #dial .oplan-o.first .oplan-go{background:#1C130D;color:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #dial .oplan-o .oplan-m em{color:#E2B866}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
