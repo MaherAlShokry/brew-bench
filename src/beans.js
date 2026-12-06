@@ -1427,9 +1427,9 @@ const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
 /* Trophies have their own page (a sheet), opened from the trophy row and "All trophies": the season, seasonal
    trophies and the medal grid. The passport keeps to stamps and origins. */
 // A trophy's badge: a scalloped seal in cream with ribbon tails in its kind's colour, the trophy's mark inside.
-const TR_KIND={collect:['#F59E0B',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#10B981',['birth','mocha','pass5','pass15','regions','atlas','two','sl']],
-  bean:['#D946EF',['procs','wild','geisha','decaf']],taste:['#F97350',['roasters','diary','notes','critic','perfect','crowned']],blend:['#3B82F6',['blend1','blendworld','blendcont','blend5']]};
-const trCol=id=>{for(const k in TR_KIND)if(TR_KIND[k][1].includes(id))return TR_KIND[k][0];return '#C2672E'};
+const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass15','regions','atlas','two','sl']],
+  bean:['#8E5A7E',['procs','wild','geisha','decaf']],taste:['#B8603A',['roasters','diary','notes','critic','perfect','crowned']],blend:['#4F7393',['blend1','blendworld','blendcont','blend5']]};
+const trCol=id=>{for(const k in TR_KIND)if(TR_KIND[k][1].includes(id))return TR_KIND[k][0];return '#7B4F32'};
 const TR_SEAL='M50.0 2.0 L59.8 7.1 L70.8 6.8 L77.4 15.6 L87.5 20.1 L89.6 30.9 L96.8 39.3 L94.0 50.0 L96.8 60.7 L89.6 69.1 L87.5 79.9 L77.4 84.4 L70.8 93.2 L59.8 92.9 L50.0 98.0 L40.2 92.9 L29.2 93.2 L22.6 84.4 L12.5 79.9 L10.4 69.1 L3.2 60.7 L6.0 50.0 L3.2 39.3 L10.4 30.9 L12.5 20.1 L22.6 15.6 L29.2 6.8 L40.2 7.1z';
 const trBadge=(ic,big)=>'<span class="tr-bdg'+(big?' big':'')+'" aria-hidden="true"><svg class="tr-rib" viewBox="0 0 100 120"><path d="M30 70L18 116l16-9 10 13 8-44z M70 70l12 46-16-9-10 13-8-44z"/></svg><svg class="tr-seal" viewBox="0 0 100 100"><path d="'+TR_SEAL+'"/><circle cx="50" cy="50" r="33"/></svg><i class="tro-ic">'+ic+'</i></span>';
 function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TROPHIES.filter(t=>T[t[0]]),earned=got.length,pc=N?Math.round(earned/N*100):0;
@@ -1441,7 +1441,7 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
     '<div class="tr-big" role="img" aria-label="'+earned+' of '+N+' earned">'+ring(earned/N,42,'tr-ring')+'<span><b>'+earned+'</b><small>of '+N+'</small></span></div>'+
     '<div class="tr-near">'+left.slice(0,3).map(([t,v])=>'<div><i class="tr-ni" aria-hidden="true">'+t[3]+'</i><span><b>'+esc(t[1])+'</b><em><i style="width:'+Math.round(v*100)+'%"></i></em></span></div>').join('')+'</div></div>';
   // This season: each challenge a tall coloured card, swiped; the next one to come at the end.
-  const now=seasonNow(),nx=seasonNext(),SC=['#F59E0B','#10B981','#3B82F6','#D946EF'];
+  const now=seasonNow(),nx=seasonNext(),SC=['#B8763E','#4F8A74','#6F7FA0','#9A5B78'];
   const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
       '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00'))):esc(t.desc.replace(/\s*\([^)]*\)\s*$/,'')))+'</small>'+
       '<span class="tr-scf"><em><i style="width:'+Math.round(t.h/t.need*100)+'%"></i></em><span>'+(t.done?'✓':t.h+'/'+t.need)+'</span></span><span class="tr-left">'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</span></div>').join('')+
