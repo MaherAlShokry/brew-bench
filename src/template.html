@@ -12712,7 +12712,6 @@ svg){width:100%;height:100%;object-fit:cover}
   // The drifting shapes behind: beans, drops, leaves or bubbles.
   var G={drop:'<path d="M0-15c7 9 10 13 10 17a10 10 0 0 1-20 0c0-4 3-8 10-17z"/>',leaf:'<path d="M-13 0C-6-11 6-11 13 0 6 11-6 11-13 0z"/>',dot:'<circle r="11"/>'}[{kettle:"drop",dripper:"drop",cherry:"leaf",latte:"dot",chemex:"drop",aeropress:"dot"}[k]];
   if(G)s.querySelectorAll(".spb").forEach(function(b){b.innerHTML=G});if(k==="cherry")s.querySelector(".sp-beans g").setAttribute("fill","var(--leaf)");
-  if(k==="dripper")return;
   var paint=function(p,c){c=c||"var(--"+(p.fill||p.stroke)+")";var o=p.op!=null?' opacity="'+p.op+'"':"";return p.fill?'fill="'+c+'"'+o:'fill="none" stroke="'+c+'" stroke-width="'+p.w+'" stroke-linecap="round" stroke-linejoin="round" pathLength="1"'+o},
     shape=function(p,a){return p.c?'<circle cx="'+p.c[0]+'" cy="'+p.c[1]+'" r="'+p.c[2]+'"'+a+"/>":'<path d="'+p.d+'"'+a+"/>"},
     part=function(p,i){return shape(p,' class="lp'+(p.stroke?" lpd":"")+'" style="--i:'+i+'" '+paint(p))},
@@ -12755,13 +12754,11 @@ svg){width:100%;height:100%;object-fit:cover}
     body='<g class="sway">'+parts.slice(0,2).join("")+"</g>"+parts.slice(2).join("")+P.slice(2,4).map(function(p,i){return shape(p,' class="unripe" style="--i:'+(i+2)+'" fill="#8DB05E"')}).join("")}
   else if(k==="bench"){
     // The house logo, built like a workbench: the legs grow up from the floor, the top drops on with a thud and a
-    // little dust, then the dripper and the mug land on it; coffee drips into the server and the mug steams.
+    // little dust, then the dripper and the mug land on it and the mug steams.
     var raw=function(p){return shape(p," "+paint(p))};
-    body='<g class="bn-legs">'+P.slice(0,3).map(raw).join("")+'</g><g class="bn-top">'+P.slice(3,5).map(raw).join("")+'</g>'+
-      '<g class="bn-drip">'+raw(P[5])+'<clipPath id="spBnS"><path d="'+P[5].d+'"/></clipPath><g clip-path="url(#spBnS)"><rect class="bn-fill" x="5" y="9.6" width="6" height="4" fill="#6B4226"/></g>'+P.slice(6,9).map(raw).join("")+'</g>'+
-      '<g class="bn-mug">'+raw(P[9])+'</g>'+(P[11]?'<g class="bn-bean">'+P.slice(11).map(raw).join("")+'</g>':'')+shape(P[10],' class="bn-steam" '+paint(P[10]));
-    for(var u=0;u<4;u++)x+='<circle class="puff bn-dust" cx="'+[2.6,4.4,19.6,21.4][u]+'" cy="15.4" r=".8" fill="var(--honey)" style="--d:'+(.62+(u%2)*.06).toFixed(2)+'s"/>';
-    for(var v=0;v<3;v++)x+='<circle class="vdrip" cx="8.1" cy="9.6" r=".3" fill="#6B4226" style="--d:'+(1.15+v*.17).toFixed(2)+'s"/>'}
+    body='<g class="bn-legs">'+P.slice(0,2).map(raw).join("")+'</g><g class="bn-top">'+raw(P[2])+'</g>'+
+      '<g class="bn-drip">'+P.slice(3,5).map(raw).join("")+'</g><g class="bn-mug">'+raw(P[5])+'</g>'+shape(P[6],' class="bn-steam" '+paint(P[6]));
+    for(var u=0;u<4;u++)x+='<circle class="puff bn-dust" cx="'+[2.6,4.4,19.6,21.4][u]+'" cy="15.4" r=".8" fill="var(--honey)" style="--d:'+(.62+(u%2)*.06).toFixed(2)+'s"/>'}
   else if(k==="benchtop"){
     // The bare bench, built the same way: the legs grow up, the top drops on with a little dust, then three coffee
     // beans tumble onto it one after another and settle in a row.
