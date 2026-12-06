@@ -146,7 +146,7 @@ function rngEnhance(i){if(i.dataset.rng)return;i.dataset.rng='1';
 // Highlights are placed in batches: every strip is read first, then every highlight is written, so a page with many
 // strips (Settings redraws them all) is laid out about once instead of once per strip.
 // Every one-line strip glides, the Gear tabs included; wrapping filter chips can't, so they get the plain pick instead.
-const SEG_SEL='.seg:not(.filters),.seg.gtabs';
+const SEG_SEL='.seg:not(.filters):not(.ntab),.seg.gtabs:not(.ntab)';
 // Only one-line strips (SEG_SEL) get one: wrapping chip rows keep their own pick, so a highlight never floats loose.
 function segBatch(list,instant){const items=[];
   for(const el of new Set(list)){if(!el||!el.isConnected||!el.matches(SEG_SEL))continue;
