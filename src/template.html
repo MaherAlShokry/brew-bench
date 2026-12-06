@@ -11914,6 +11914,66 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root #c-pre.seg>button[aria-pressed="true"]{background:#1C130D!important;color:#FFF3E3!important}
 :root:root:root[data-theme="dark"] #c-pre.seg>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}
 @media (prefers-color-scheme:dark){:root:root:root:not([data-theme="light"]) #c-pre.seg>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}}
+
+/* the cup: five rows on glass over the cup's colours */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cupprof.sx-eq{position:relative;isolation:isolate;overflow:hidden;display:block!important;padding:8px 16px!important;border-radius:28px!important;background:color-mix(in srgb,#E2B866 14%,var(--paper))!important;box-shadow:0 18px 30px -24px rgba(40,20,10,.5)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eq .gl-scene{position:absolute;inset:0;z-index:-1;pointer-events:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eq .gl-scene i{position:absolute;border-radius:50%;filter:blur(34px);opacity:.55}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eq .o1{width:200px;height:200px;left:-70px;top:-60px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eq .o2{width:200px;height:200px;right:-80px;top:30%}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eq .o3{width:200px;height:200px;left:20%;bottom:-110px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eq::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(255,250,243,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .sx-eq .cuptraits{display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .sx-eq .cuptraits li{display:grid!important;grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;row-gap:8px;align-items:center;padding:14px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .sx-eq .cuptraits li+li{border-top:1px solid rgba(28,19,13,.08)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .sx-eq .cuptraits li:last-child{grid-column:auto}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .eq-ic{grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--tc) 18%,#fff);color:var(--tc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .eq-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .sx-eq .cuptraits li b{font:700 .82rem/1.2 var(--display)!important;color:rgba(28,19,13,.6)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .sx-eq .cuptraits li em{font:800 1.02rem/1.2 var(--display)!important;font-style:normal!important;color:#1C130D!important;text-align:right}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .eq-bar{grid-column:2/4;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .eq-bar i{height:10px;border-radius:6px;background:rgba(28,19,13,.08)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .eq-bar i.on{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 75%,#fff),var(--tc))}
+
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .cupprof.sx-eq{background:color-mix(in srgb,#E2B866 8%,#140C0A)!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .sx-eq::before{background:rgba(28,19,13,.5)}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .sx-eq .cuptraits li b{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .sx-eq .cuptraits li em{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .sx-eq .cuptraits li+li{border-top-color:rgba(255,243,227,.1)}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .eq-bar i{background:rgba(255,243,227,.1)}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .eq-ic{background:color-mix(in srgb,var(--tc) 22%,#1C130D)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .cupprof.sx-eq{background:color-mix(in srgb,#E2B866 8%,#140C0A)!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .sx-eq::before{background:rgba(28,19,13,.5)}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .sx-eq .cuptraits li b{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .sx-eq .cuptraits li em{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .sx-eq .cuptraits li+li{border-top-color:rgba(255,243,227,.1)}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .eq-bar i{background:rgba(255,243,227,.1)}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .eq-ic{background:color-mix(in srgb,var(--tc) 22%,#1C130D)}
+}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .cupprof.sx-eq{background:color-mix(in srgb,#E2B866 8%,#140C0A)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .sx-eq::before{background:rgba(28,19,13,.55)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .sx-eq .cuptraits li b{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .sx-eq .cuptraits li em{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .eq-bar i{background:rgba(255,243,227,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .eq-ic{background:color-mix(in srgb,var(--tc) 22%,#1C130D)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .cupprof.sx-eq{background:color-mix(in srgb,#E2B866 8%,#140C0A)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .sx-eq::before{background:rgba(28,19,13,.55)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .sx-eq .cuptraits li b{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .sx-eq .cuptraits li em{color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .eq-bar i{background:rgba(255,243,227,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .eq-ic{background:color-mix(in srgb,var(--tc) 22%,#1C130D)}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .eq-bar i.on{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 75%,#fff),var(--tc))}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .eq-bar i.on{background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 75%,#fff),var(--tc))}
+}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sc-facts{display:flex!important;flex-wrap:wrap;gap:0!important;padding:6px 4px;border-radius:24px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sc-facts>div,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sc-facts>div.w{flex:1 1 40%;min-width:0;padding:10px 14px!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sc-facts>div+div{border-left:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sc-facts>div.w{flex-basis:100%;border-left:0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
