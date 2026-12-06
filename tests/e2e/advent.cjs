@@ -22,7 +22,7 @@ ok(await p.evaluate(()=>{const b=BEANS.find(x=>x.cal);return b&&b.cal.d===1&&b.t
 await p.evaluate(()=>{const c=CALS[0];BEANS.unshift(okBean({id:'advtest2',name:'Ethiopia Guji',roaster:'Archers',origin:BEANS.find(x=>x.cal).origin,rating:4.5,cal:{id:c.id,d:2},ts:Date.now()}));BEANS.find(x=>x.cal&&x.cal.d===1).rating=3.5;saveBeans();openCal(c.id)});await p.waitForTimeout(400);
 ok(await p.$('.adv-door.lit[data-door="2"] .adv-dr'),'door 2 shows its rating');
 ok(await p.evaluate(()=>document.querySelector('.ab-ring b').textContent==='2'&&/2 of 24 doors opened/.test(document.querySelector('.ab-ring').parentElement.getAttribute('aria-label'))),'progress 2 of 24');
-ok(await p.$$eval('#vd-in .clist .crow',l=>l.length)===2,'best of the box lists 2');
+ok(await p.evaluate(()=>document.querySelectorAll('#vd-in .ab-podium .ab-pd').length===2),'best of the box lists 2');
 // box review
 await p.fill('#adv-notes','Great range, lots of Kenya.');await p.dispatchEvent('#adv-notes','change');
 ok(await p.evaluate(()=>CALS[0].notes==='Great range, lots of Kenya.'),'box review saved');

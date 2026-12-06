@@ -108,9 +108,30 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'<span class="adv-dr none">Rate</span>')+'</button>';
       const fut=t&&n>t,past=calLive(c)?n<t:true;
       return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
-    (s.best.length>1?'<h3 class="ab-h">Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
-        return '<div class="adv-bx"><span class="adv-pl m'+(i+1)+'">'+(i+1)+'</span>'+(typeof coffeeLine==='function'?coffeeLine(b,i):coffeeRow(b,false,i))+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
-      (s.best.some((b,i)=>i&&s.best[i-1].rating===b.rating)?'<p class="hint adv-tie">Rated the same? The earlier door comes first, until you move one up with the arrow.</p>':''):'')+
+    // The box in more depth, in a tab strip as the app's: its tastes on the flavour wheel, where its coffees came from,
+    // and how each door rated, door by door.
+    (()=>{const bs=[...s.doors.entries()].sort((a,b)=>a[0]-b[0]);if(!bs.length)return '';
+      const notes=[];for(const [,b] of bs)for(const w of tnSplit(b.flavours||''))if(!notes.some(x=>tnKey(x)===tnKey(w)))notes.push(w);
+      const om=new Map(),pm=new Map();for(const [,b] of bs){const o=realO(b);if(o){const x=om.get(o)||{n:0,r:[]};x.n++;if(b.rating)x.r.push(b.rating);om.set(o,x)}if(b.process&&PROCESSES[b.process])pm.set(b.process,(pm.get(b.process)||0)+1)}
+      // Top coffees: the three best on a podium (the winner in the middle, highest, each on its plate with its medal and
+      // rating), then the rest of the rated doors in order. Rated the same: an arrow moves one up.
+      const rk=calRank(c,[...s.doors.values()].filter(b=>b.rating)),MD=['#E2B866','#C9CDD2','#D49A6A'];
+      const pod=b=>{const i=rk.indexOf(b),o=realO(b);return '<button type="button" class="ab-pd p'+(i+1)+'" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--md:'+MD[i]+'"><span class="ab-ppl">'+beanPic(b,'xs')+'</span>'+
+        '<b class="ab-pn">'+esc(beanTitle(b))+'</b><small class="ab-pdo">Door '+b.cal.d+(o?' · '+flagOf(o):'')+'</small><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span><span class="ab-step">'+(i+1)+'</span></button>'};
+      const topP=rk.length?'<div class="ab-podium">'+[rk[1],rk[0],rk[2]].filter(Boolean).map(pod).join('')+'</div>'+
+        (rk.length>3?'<div class="clist adv-best">'+rk.slice(3).map((b,j)=>{const i=j+3,tie=rk[i-1].rating===b.rating;
+          return '<div class="adv-bx"><span class="adv-pl">'+(i+1)+'</span><button type="button" class="crow ab-rr" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+'"><span class="bcl-pl">'+beanPic(b,'xs')+'</span><span class="ab-rt"><b>'+esc(beanTitle(b))+'</b><small>Door '+b.cal.d+(realO(b)?' · '+flagOf(b.origin)+' '+esc(originName(b.origin)):'')+'</small></span><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></button>'+
+            (tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(rk[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>':'')+
+        (rk.some((b,i)=>i&&rk[i-1].rating===b.rating)?'<p class="ab-cap">Rated the same? The earlier door comes first. Move one up with its arrow, or open it and rate it again.</p>':''):'<p class="ab-cap">Rate the coffees behind the doors to see your top coffees here.</p>';
+      const T=(k,ic,l)=>'<button type="button" data-abt="'+k+'" aria-pressed="'+(ABTAB===k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+l+'</span></button>';
+      const taste=notes.length?'<div class="yn-plate ab-wheel">'+noteWheelSVG(notes)+'</div><div class="tn-chips yn-chips ab-chips">'+notes.slice(0,12).map(w=>{const n=tnLeaf(w);return '<span class="tn-x" style="--fc:'+(n?n.c:tnColor(w))+'"><i></i>'+esc(n?n.n:w)+'</span>'}).join('')+'</div>':'<p class="hint">Add the tasting notes of the coffees behind the doors to see the box’s flavours.</p>';
+      const origins='<div class="ab-os">'+[...om.entries()].sort((a,b)=>b[1].n-a[1].n).map(([o,x])=>'<div class="ab-o" style="--rc:'+regCol(o)+'"><span class="ab-of">'+flagOf(o)+'</span><b>'+esc(originName(o))+'</b><small>'+x.n+' door'+(x.n===1?'':'s')+'</small>'+(x.r.length?'<span class="bcl-rt">'+beanSVG+(x.r.reduce((a,v)=>a+v,0)/x.r.length).toFixed(1)+'</span>':'')+'</div>').join('')+'</div>'+
+        (pm.size?'<div class="ab-ps">'+[...pm.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<span class="bcl-ch"><b>'+n+'</b> '+esc(shortName(PROCESSES[k].name).replace(/\s*\(.*\)$/,''))+'</span>').join('')+'</div>':'');
+      const W=300,H=120,nn=c.n,bw=W/nn,rates='<div class="ab-chart"><svg viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Each door’s rating">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
+        Array.from({length:nn},(_,i)=>{const b=s.doors.get(i+1),r=b&&b.rating||0,x=i*bw+bw*.18,w=bw*.64;return (r?'<rect x="'+x.toFixed(1)+'" y="'+(H-r/5*H).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(r/5*H).toFixed(1)+'" rx="'+(w/2).toFixed(1)+'" class="ab-bar'+(b===s.best[0]?' top':'')+'"/>':b?'<circle cx="'+(x+w/2).toFixed(1)+'" cy="'+(H-3)+'" r="2.5" class="ab-nr"/>':'')+((i+1)%4===1||i+1===nn?'<text x="'+(x+w/2).toFixed(1)+'" y="'+(H+14)+'" class="ab-tx">'+(i+1)+'</text>':'')}).join('')+'</svg></div>'+
+        '<p class="ab-cap">'+(s.rated?'Your ratings door by door: the tallest is the best of the box.':'Rate the coffees behind the doors to see them here.')+'</p>';
+      return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M4 20V10 M10 20V4 M16 20v-7 M21 20H3','Ratings')+'</div>'+
+        '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
     '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     ib('del','id="adv-del"','Remove the calendar','danger')+'</div>';
   hydrateImgs($('vd-in'));
@@ -120,7 +141,8 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   $('adv-share').onclick=()=>{d.close();openShare(calDoc(c))};
   $('adv-del').onclick=()=>askSheet({title:'Remove this calendar?',text:'Its coffees stay in your gallery.',ok:'Remove',danger:true}).then(ok=>{if(!ok)return;
     for(const b of BEANS)if(b.cal&&b.cal.id===c.id)delete b.cal;saveBeans();if(c.img)BIMG.del(c.id);CALS=CALS.filter(x=>x.id!==c.id);saveCals();d.close();renderBeans();toast('Calendar removed')});
-  $('vd-in').onclick=e=>{const r=e.target.closest('[data-door]');
+  $('vd-in').onclick=e=>{const tb=e.target.closest('[data-abt]');if(tb){ABTAB=tb.dataset.abt;document.querySelectorAll('#ab-tabs [data-abt]').forEach(x=>x.setAttribute('aria-pressed',x===tb));document.querySelectorAll('#vd-in [data-abp]').forEach(x=>x.hidden=x.dataset.abp!==ABTAB);return}
+    const r=e.target.closest('[data-door]');
     if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
     const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .adv-best');if(t)t.scrollIntoView({block:'center'});return}
@@ -131,6 +153,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   else d.scrollTop=0}
 
 // Under the total: whose number it is and its place among your calendars.
+let ABTAB='top';
 function advSub(c,s,sc,rk,pos){return [sc.n?'Average of the '+sc.n+' coffee'+(sc.n===1?'':'s')+' you’ve rated':'Rate the coffees behind the doors to see it',
   rk.length>1&&pos>=0?'#'+(pos+1)+' of your '+rk.length+' calendars':''].filter(Boolean).join(' · ')}
 // Adding or editing the box itself.
