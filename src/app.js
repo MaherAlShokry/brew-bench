@@ -3222,7 +3222,7 @@ $('ts-chips').onclick=e=>{const b=e.target.closest('[data-ts]');if(!b)return;ren
 
 /* ================= LOG ================= */
 let STAR=0,DL=null;
-function renderStars(){const w=$('l-starword');if(w){w.textContent=STARW[STAR]||'Tap a bean';w.classList.toggle('none',!STAR)}{const n=$('l-starn');if(n)n.textContent=STAR||''}$('l-stars').innerHTML=[1,2,3,4,5].map(n=>'<button type="button" class="'+(n<=STAR?'lit':'')+(n<=STAR&&LSPOP?' pop':'')+'" style="--i:'+(n-1)+'" data-s="'+n+'" role="radio" aria-checked="'+(n===STAR)+'" aria-label="'+n+' bean'+(n>1?'s':'')+(STARW[n]?', '+STARW[n]:'')+'">'+RB_SVG+'</button>').join('');LSPOP=false}
+function renderStars(){const w=$('l-starword');if(w){w.textContent=STARW[STAR]||'Tap a bean';w.classList.toggle('none',!STAR)}{const n=$('l-starn');if(n)n.textContent=STAR||''}{const hb=$('l-stars').parentNode;if(hb)hb.style.setProperty('--f',String(STAR/5))}$('l-stars').innerHTML=[1,2,3,4,5].map(n=>'<button type="button" class="'+(n<=STAR?'lit':'')+(n<=STAR&&LSPOP?' pop':'')+'" style="--i:'+(n-1)+'" data-s="'+n+'" role="radio" aria-checked="'+(n===STAR)+'" aria-label="'+n+' bean'+(n>1?'s':'')+(STARW[n]?', '+STARW[n]:'')+'">'+RB_SVG+'</button>').join('');LSPOP=false}
 let LSPOP=false;
 $('l-stars').onclick=e=>{const b=e.target.closest('[data-s]');if(b){STAR=+b.dataset.s;LSPOP=true;renderStars();tapBuzz()}};
 /* ---------- Shared log (Firebase Realtime Database over REST, no SDK) ---------- */
@@ -3360,7 +3360,7 @@ function renderLBean(){{const b0=lBean();if(b0&&!LEDIT&&LPREF!==b0.id&&!$('l-set
   else{const n=window.BEANS_OK?BEANS.length:0;
     // No bean picked: one tile, shaped like the bean card it turns into, and the name box below as the other way in.
     setHTML(el,n?'<button type="button" class="l-pickbean lf-hero lf-empty" id="l-beanchg"><span class="lf-band"></span><span class="lf-pl lf-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></span><span class="lb-tx"><b>Pick a coffee</b><small>'+n+' coffee'+(n===1?'':'s')+' in your gallery</small></span></button>':'');
-    setTxt($('l-coffee-lab'),n?'Or type its name':'Coffee');$('l-coffee-f').hidden=false}
+    setTxt($('l-coffee-lab'),n?'Or type its name':'Coffee');$('l-coffee').placeholder=n?'Or type its name':'The coffee’s name';$('l-coffee-f').hidden=false}
   const ch=$('l-beanchg');if(ch)ch.onclick=()=>openBeanPick(b=>{LBEAN=b.id;renderLBean();renderFlForm()});
   const nm=b?beanTitle(b):$('l-coffee').value.trim();setTxt($('l-howq'),nm?'How was your '+nm+'?':'How was it?')}
 /* ---------- The brew's settings, as controls ----------
@@ -3387,44 +3387,50 @@ function lsWrite(){const o=LS,B=o.b&&BREWERS[o.b],pr=[];
   const ta=$('l-settings');ta.value=pr.join(', ');if(o.b)ta.dataset.brewer=o.b;else delete ta.dataset.brewer}
 const lsWord=r=>r<14.5?'Strong and rich':r<16.2?'The classic':r<17.6?'Light and clear':'Very light';
 function renderLSet(){LS=lsParse($('l-settings').value);drawLSet()}
-function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g];drawCupLine();{const ba=$('l-brewart');if(ba)setHTML(ba,brewArt(o.b||'v60'))}
+// Your cup as a ticket on the season's dark card: the brewer drawn with its name and the recipe (each opens its list),
+// the ratio and what it tastes like; then four rings, one per number, each filled as far as it sits in its usual range.
+// Tap a ring and the big − value + under them sets it. The stub below says what changed since your last brew.
+let LDIAL='dose';
+function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g];drawCupLine();
   const bl=[...new Set([...(o.b?[o.b]:[]),...MYB,...Object.keys(BREWERS).filter(LISTED)])];
   const recs=RECIPES.map((r,i)=>[r,i]).filter(([r])=>!o.b||r.b===o.b||(BREWERS[r.b]&&BREWERS[r.b].of===o.b)||r===o.rec);
   const gl=[...new Set([...(o.g?[o.g]:[]),...MYG])];
-  // Not set yet: the value a first tap would set shows faded (your recipe's, or the usual), so a tile is never a bare dash.
+  // Not set yet: the value a first tap would set shows faded (your recipe's, or the usual), so a ring is never a bare dash.
   const ra=o.dose&&o.water?o.water/o.dose:null;
-  const phG=o.g||gl[0],phC=phG&&GRINDERS[phG]?settingFor(phG,o.b||(o.rec&&o.rec.b)||'v60',o.rec&&o.rec.off||0):null;
-  const ph={dose:gfmt(lsDefault('dose')),water:gfmt(o.dose?Math.round(o.dose*16):lsDefault('water')),temp:lsDefault('temp'),grind:phC!=null?dial(phG,Math.round(phC)):null};const pos=clamp(((ra||+ph.water/+ph.dose)-12)/7,0,1)*100;
-  // One row each, like a settings list: the icon, the name (the grind's grinder as a quiet subtitle you can tap to change),
-  // and on the right one capsule: − value +.
-  const tile=(k,lab,val,unit,step,sub)=>'<div class="ls-t'+(val==null?' empty':'')+'" data-k="'+k+'"><div class="ls-th"><span class="ls-ic">'+lsIc(k)+'</span><span class="ls-tt"><span class="ls-n">'+lab+'</span>'+(sub||'')+'</span></div>'+
-    '<div class="ls-row"><button type="button" data-ls="'+k+'" data-d="-1" aria-label="Less '+lab.toLowerCase()+'">−</button>'+
-    '<b class="ls-v">'+(val==null?(ph[k]!=null?esc(String(ph[k]))+(unit?'<small>'+unit+'</small>':''):'–'):esc(String(val)))+(val!=null&&unit?'<small>'+unit+'</small>':'')+'</b>'+
-    '<button type="button" data-ls="'+k+'" data-d="1" aria-label="More '+lab.toLowerCase()+'">+</button></div></div>';
-  el.innerHTML='<div class="ls-pick"><label class="ls-sel"><span class="ls-ic">'+lsIc('brew')+'</span><span class="ls-l">Brewer</span><b>'+esc(B?B.name:'Choose')+'</b><svg class="ls-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
-    '<label class="ls-sel"><span class="ls-ic">'+lsIc('rec')+'</span><span class="ls-l">Recipe</span><b>'+esc(o.rec?o.rec.name:'Your own')+'</b><svg class="ls-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
-    '<div class="ls-grid">'+tile('dose','Coffee',o.dose!=null?gfmt(o.dose):null,' g')+tile('water','Water',o.water!=null?gfmt(o.water):null,' g')+tile('temp','Temp',o.temp,'°C')+
-    tile('grind','Grind',G&&o.c!=null?dial(o.g,o.c):null,(G||GRINDERS[phG])&&(G||GRINDERS[phG]).unit==='clicks'&&(G||GRINDERS[phG]).fmt!=='rot'?' clicks':'','',G||gl.length?'<label class="ls-gsel"><span>'+esc(G?G.name:gname(gl[0]))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-g" aria-label="Grinder">'+gl.map(g=>'<option value="'+g+'"'+(g===o.g?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'</select></label>':'')+'</div>'+
-    // The ratio: its name on the left, the ratio and what it tastes like on the right, then where it sits from strong to light.
-    '<div class="ls-ratio'+(ra?'':' empty')+'"><div class="ls-rtop"><span class="ls-l">Ratio</span>'+'<span class="ls-rv"><b>1:'+rr1(ra||+ph.water/+ph.dose)+'</b><em>'+lsWord(ra||+ph.water/+ph.dose)+'</em></span>'+'</div>'+
-    '<div class="ls-bar"><i style="left:'+pos.toFixed(1)+'%"></i></div><div class="ls-ends"><span>Stronger</span><span>Lighter</span></div></div>'+
-    '<input id="ls-x" class="ls-x" placeholder="Anything else? Two swirls…" value="'+esc(o.extra)+'" aria-label="Other settings">'}
-// Your cup in one line: the brewer drawn, the recipe, and each number as a chip that opens its tile; under it what changed
-// since your last brew of this coffee.
-function drawCupLine(){const el=$('l-cupline');if(!el)return;const o=LS,B=o.b&&BREWERS[o.b],G=o.g&&GRINDERS[o.g],ra=o.dose&&o.water?o.water/o.dose:null;
-  const ch=(k,inner,cls)=>'<button type="button" class="lf-c'+(cls?' '+cls:'')+'" data-cup="'+k+'">'+inner+'</button>';
-  const parts=[ch('b',(B?brewArt(o.b):'')+'<span>'+esc(B?B.name:'Brewer')+'</span>',B?'lf-cb':'lf-c0'),o.rec?ch('r','<span>'+esc(o.rec.name)+'</span>'):'',
-    ch('dose',o.dose!=null?'<span><b>'+gfmt(o.dose)+'</b>g</span>':'Coffee',o.dose==null?'lf-c0':''),ch('water',o.water!=null?'<span><b>'+gfmt(o.water)+'</b>g</span>':'Water',o.water==null?'lf-c0':''),
-    ch('temp',o.temp!=null?'<b>'+o.temp+'°C</b>':'Temp',o.temp==null?'lf-c0':''),ch('grind',G&&o.c!=null?esc(gname(o.g))+' <b>'+dial(o.g,o.c)+'</b>':'Grind',G&&o.c!=null?'':'lf-c0'),ra?'<span class="lf-c lf-cr">1:'+rr1(ra)+'</span>':''].filter(Boolean);
-  // Nothing set yet: the tiles below say it all, so no row of blank chips above them.
-  const any=B||o.rec||o.dose!=null||o.water!=null||o.temp!=null||G;el.hidden=!any;setHTML(el,any?parts.join(''):'');
-  const pv=any&&lastBrewOf(lBean()),cg=$('l-cupchg');if(!pv||!cg){if(cg)cg.hidden=true;return}const f=brewFacts(pv),d=[];let same=0;
+  const phG=o.g||gl[0],PG=G||GRINDERS[phG],phC=phG&&GRINDERS[phG]?settingFor(phG,o.b||(o.rec&&o.rec.b)||'v60',o.rec&&o.rec.off||0):null;
+  const ph={dose:lsDefault('dose'),water:o.dose?Math.round(o.dose*16):lsDefault('water'),temp:lsDefault('temp')},rv=ra||ph.water/ph.dose;
+  const gu=PG&&PG.unit==='clicks'&&PG.fmt!=='rot'?'clicks':'';
+  const D={dose:{l:'Coffee',v:o.dose,p:ph.dose,u:'g',lo:5,hi:40,f:gfmt},water:{l:'Water',v:o.water,p:ph.water,u:'g',lo:100,hi:600,f:gfmt},temp:{l:'Temp',v:o.temp,p:ph.temp,u:'°C',lo:80,hi:100,f:x=>x},
+    grind:{l:'Grind',v:G&&o.c!=null?o.c:null,p:phC!=null?Math.round(phC):null,u:gu,lo:PG?PG.min||0:0,hi:PG?PG.max||100:100,f:c=>PG?dial(phG,c):c}};
+  if(!D[LDIAL])LDIAL='dose';
+  const ring=k=>{const d=D[k],x=d.v!=null?d.v:d.p,fr=x!=null?clamp((x-d.lo)/((d.hi-d.lo)||1),.04,1):0;
+    return '<button type="button" class="tk-d'+(LDIAL===k?' on':'')+(d.v==null?' empty':'')+'" data-dial="'+k+'" aria-pressed="'+(LDIAL===k)+'" aria-label="'+d.l+(d.v!=null?', '+d.f(d.v)+(d.u?' '+d.u:''):', not set')+'">'+
+      '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tk-tr" cx="32" cy="32" r="27"/><circle class="tk-ar" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="'+(fr*100).toFixed(1)+' 100"/></svg>'+
+      '<span class="tk-dv"><b>'+(x!=null?esc(String(d.f(x))):'–')+'</b>'+(d.u&&k!=='grind'?'<small>'+d.u+'</small>':'')+'</span><span class="tk-dl">'+d.l+'</span></button>'};
+  const sd=D[LDIAL],sx=sd.v!=null?sd.v:sd.p,lab=sd.l.toLowerCase();
+  const sub=LDIAL==='grind'&&(G||gl.length)?'<label class="tk-gsel"><span>'+esc(G?G.name:gname(gl[0]))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-g" aria-label="Grinder">'+gl.map(g=>'<option value="'+g+'"'+(g===o.g?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'</select></label>':'<span class="tk-sl">'+sd.l+'</span>';
+  const chev='<svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
+  el.innerHTML='<div class="tk-h"><span class="tk-art" aria-hidden="true">'+brewArt(o.b||'v60')+'</span><div class="tk-pk">'+
+      '<label class="tk-b'+(B?'':' none')+'"><b>'+esc(B?B.name:'Choose a brewer')+chev+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
+      '<label class="tk-r"><span>'+esc(o.rec?o.rec.name:'Your own recipe')+chev+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
+      '</div>'+
+    '<div class="tk-ds" role="group" aria-label="Your numbers">'+['dose','water','temp','grind'].map(ring).join('')+'</div>'+
+    '<p class="tk-ra'+(ra?'':' empty')+'"><span>Ratio</span><b>1:'+rr1(rv)+'</b><em>'+lsWord(rv)+'</em></p>'+
+    '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'">−</button>'+
+      '<span class="tk-sv"><b class="ls-v">'+(sx!=null?esc(String(sd.f(sx))):'–')+(sd.u?'<small>'+sd.u+'</small>':'')+'</b>'+sub+'</span>'+
+      '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'">+</button></div>'+
+    '<input id="ls-x" class="tk-x" placeholder="Anything else? Two swirls…" value="'+esc(o.extra)+'" aria-label="Other settings">'}
+// What changed since your last brew of this coffee, on the ticket's stub.
+function drawCupLine(){const o=LS,G=o.g&&GRINDERS[o.g],cg=$('l-cupchg');if(!cg)return;
+  const any=o.b||o.rec||o.dose!=null||o.water!=null||o.temp!=null||G;
+  const pv=any&&lastBrewOf(lBean());if(!pv){cg.hidden=true;return}const f=brewFacts(pv),d=[];let same=0;
   const num=(a,b,l,u)=>{if(a!=null&&b!=null){if(Math.abs(a-b)>.01)d.push(l+' '+gfmt(b)+u+' → '+gfmt(a)+u);else same++}};
   num(o.dose,f.dose,'Coffee',' g');num(o.water,f.water,'Water',' g');num(o.temp,f.temp,'Temp','°');
   const gg=G&&o.c!=null?gname(o.g)+' '+dial(o.g,o.c):'';if(gg&&f.grind&&gg===f.grind)same++;if(gg&&f.grind&&gg!==f.grind)d.push('Grind '+f.grind.replace(gname(o.g)+' ','')+' → '+dial(o.g,o.c));
   // "Same as" only when there was something to compare; a last brew with few details just shows its rating.
   if(!d.length&&same<2&&!pv.stars){cg.hidden=true;return}
-  cg.hidden=false;setHTML(cg,d.length?'<i aria-hidden="true">'+lsIc('rec')+'</i><span><b>Since your last brew</b> '+esc(d.join(' · '))+'</span>':'<i aria-hidden="true">'+lsIc('rec')+'</i><span>'+(same>=2?'<b>Same as your last brew</b> of this coffee'+(pv.stars?', which you rated '+pv.stars:''):'<b>Last time</b> you rated this coffee '+pv.stars+'\u00a0of\u00a05')+'</span>')}
+  cg.hidden=false;setHTML(cg,d.length?'<b>Since your last brew</b> '+esc(d.join(' · ')):same>=2?'<b>Same as your last brew</b> of this coffee'+(pv.stars?', which you rated '+pv.stars+' of 5':''):'<b>Last time</b> you rated this coffee '+pv.stars+' of 5')}
+$('lset').addEventListener('click',e=>{const d=e.target.closest('[data-dial]');if(!d)return;LDIAL=d.dataset.dial;drawLSet()});
 function lsDefault(k){const o=LS,r=o.rec;
   if(k==='dose')return r?r.dose:15;if(k==='water')return r?r.water:Math.round((o.dose||15)*16);if(k==='temp')return r&&r.temp?r.temp:93;return null}
 $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if(!bt)return;const k=bt.dataset.ls,d=+bt.dataset.d,o=LS;
@@ -3456,16 +3462,14 @@ function closeLogForm(){const f=$('l-form'),b=$('l-new'),d=$('lsheet');if(f.hidd
 $('lsheet').addEventListener('close',()=>{const f=$('l-form');if(!f.hidden){f.hidden=true;$('l-new').setAttribute('aria-expanded','false');if(LEDIT)endEdit()}});
 $('lsh-x').onclick=()=>{if(LEDIT)endEdit();closeLogForm()};
 // The parts that fold: the settings tiles (open when there's nothing to sum up yet), the full notes field, your note.
-function lfOpenParts(){const sv=$('l-settings').value.trim();lfAdj(!sv);$('l-tastec').classList.remove('open');setTxt($('l-tnmore').querySelector('span'),'More notes');$('l-tnmore').setAttribute('aria-expanded','false');
-  $('l-notec').classList.toggle('open',!!$('l-notes').value.trim())}
-function lfAdj(on){const c=$('l-adj');c.setAttribute('aria-expanded',String(!!on));c.textContent=on?'Done':'Adjust';$('lset').closest('.lf-brew').classList.toggle('open',!!on)}
-$('l-adj').onclick=()=>lfAdj($('l-adj').getAttribute('aria-expanded')!=='true');
-$('l-cupline').onclick=e=>{const c=e.target.closest('[data-cup]');if(!c)return;lfAdj(true);const k=c.dataset.cup,el=k==='b'?$('ls-b'):k==='r'?$('ls-r'):$('lset').querySelector('.ls-t[data-k="'+k+'"]');
-  if(el){const x=el.closest('.ls-sel,.ls-t')||el;x.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});x.classList.remove('lf-flash');void x.offsetWidth;x.classList.add('lf-flash')}};
-$('l-tnmore').onclick=()=>{const c=$('l-tastec'),on=!c.classList.contains('open');c.classList.toggle('open',on);$('l-tnmore').setAttribute('aria-expanded',String(on));setTxt($('l-tnmore').querySelector('span'),on?'Fewer':'More notes')};
-$('l-addnote').onclick=()=>{$('l-notec').classList.add('open');setTimeout(()=>$('l-notes').focus(),60)};
+function lfOpenParts(){}
 // How it tasted, as the timer asks it: one tap.
-function renderLTaste(){setHTML($('l-tt'),['sour','good','bitter','weak','strong'].map(k=>'<button type="button" data-ltt="'+k+'" aria-pressed="'+(LTASTE===k)+'">'+TASTEW[k]+'</button>').join(''))}
+// How it tasted, on the brewing compass: sour and bitter either side, weak above, strong below, balanced in the middle.
+// Each point says what to try next time.
+const LTIP={sour:'Sour or thin: grind a little finer, or brew a little hotter, next time.',bitter:'Bitter or dry: grind a little coarser, or brew a little cooler, next time.',
+  weak:'Watery: use a little more coffee next time.',strong:'Heavy: add a little more water next time.',good:'Balanced. Keep this recipe.'};
+function renderLTaste(){setHTML($('l-tt'),'<i class="cp-ax cp-x" aria-hidden="true"></i><i class="cp-ax cp-y" aria-hidden="true"></i>'+['weak','sour','good','bitter','strong'].map(k=>'<button type="button" class="cp-b cp-'+k+'" data-ltt="'+k+'" aria-pressed="'+(LTASTE===k)+'"><i aria-hidden="true"></i><span>'+TASTEW[k]+'</span></button>').join(''));
+  const t=$('l-ttip');if(t){t.hidden=!LTASTE;setTxt(t,LTASTE?LTIP[LTASTE]:'')}}
 $('l-tt').onclick=e=>{const b=e.target.closest('[data-ltt]');if(!b)return;LTASTE=LTASTE===b.dataset.ltt?null:b.dataset.ltt;renderLTaste()};
 $('l-new').onclick=()=>openLogForm(true);
 $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
@@ -3892,17 +3896,11 @@ function lTnChange(ws){if(LTN_SYNC)return;const old=new Map(LFL.map(x=>[x[0],x[1
   for(const w of ws){const n=typeof tnLeaf==='function'&&tnLeaf(w),leaf=n&&FW.byId[n.id];if(leaf&&leaf.leaf){if(!fl.some(x=>x[0]===leaf.id))fl.push([leaf.id,old.get(leaf.id)||2])}else xs.push(w)}
   LFL=fl;LFLX=xs;renderBagNotes()}
 function renderFlForm(){if(typeof tasteInput==='function'){const h=$('l-tn');
-    if(!LTN&&h)LTN=tasteInput(h,'',lTnCtx,{count:$('l-tnn'),onChange:lTnChange,skip:w=>{const b=lBean();return !!(b&&b.flavours&&tnSplit(b.flavours).some(x=>tnKey(x)===tnKey(w)))}});
+    if(!LTN&&h)LTN=tasteInput(h,'',lTnCtx,{count:$('l-tnn'),onChange:lTnChange,first:()=>{const b=lBean();return b&&b.flavours?tnSplit(b.flavours):[]}});
     if(LTN){LTN_SYNC=true;LTN.set(lflNames());LTN_SYNC=false;LTN.suggest()}}
   renderBagNotes()}
-function renderBagNotes(){
-  // What the bag promised: tap a note you tasted to add it to your cup. Words that aren't on the wheel are shown, not added.
-  const bag=$('l-bag'),b=lBean(),words=b&&b.flavours&&typeof tnSplit==='function'?tnSplit(b.flavours):[];bag.hidden=!words.length;if(!words.length){setHTML(bag,'');return}
-  const has=id=>LFL.some(x=>x[0]===id),notes=words.map(w=>{const n=tnLeaf(w),leaf=n&&FW.byId[n.id];return{w:n?n.n:w,n,id:leaf&&leaf.leaf?leaf.id:null}});
-  const found=notes.filter(x=>x.id&&has(x.id)).length,can=notes.filter(x=>x.id).length;
-  setHTML(bag,'<div class="l-sub">The bag says</div><div class="tn-cs">'+notes.map(x=>x.id?'<button type="button" class="tn-c'+(has(x.id)?' on':'')+'" data-bagfl="'+x.id+'" aria-pressed="'+has(x.id)+'" style="--fc:'+x.n.c+'"><i></i>'+esc(x.w)+'</button>':'<span class="tn-c off" title="Not on the flavour wheel" style="--fc:var(--muted)"><i></i>'+esc(x.w)+'</span>').join('')+'</div>'+
-    '<p class="l-match">'+(can?found?'You found <b>'+found+' of '+can+'</b> '+(can===1?'note':'notes')+' on the bag'+(found===can?'. Spot on.':'.'):'Tap the ones you tasted.':'These notes aren’t on the flavour wheel; add yours below.')+'</p>')}
-$('l-bag').onclick=e=>{const t=e.target.closest('[data-bagfl]');if(!t)return;const n=(FW.byId[t.dataset.bagfl]||{}).n;if(LTN&&n)LTN.toggle(n);else{const id=t.dataset.bagfl,k=LFL.findIndex(x=>x[0]===id);if(k>=0)LFL.splice(k,1);else LFL.push([id,2]);renderFlForm()}};
+// The bag's notes are offered first in the notes field (see renderFlForm), like Add a coffee offers what's known.
+function renderBagNotes(){}
 function renderPalate(){renderPatterns();const el=$('l-palate'),P=palate();el.hidden=!P;if(!P)return;
   el.innerHTML='<button type="button" class="fl-mini" id="pal-open" aria-label="Open your palate">'+fwStatic(P.fl)+'</button><div class="pal-h"><h3>Your palate</h3><p class="hint">From '+P.n+(P.n===1?' brew':' brews')+'. You lean '+P.groups.map(g=>'<b class="pal-g" style="--gc:'+g.c+'"><i></i>'+esc(g.n)+'</b>').join(' and ')+'.</p></div>'+
     // The bar and the notes take the card's full width under the wheel and title, so the chips don't squeeze into a column.

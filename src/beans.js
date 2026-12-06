@@ -334,8 +334,10 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
       '')+
       (wl.filter(Boolean).length>1?flBar(wl.filter(Boolean).map(n=>[n.id,2])):'');
     {const nn=$('tn-n');if(nn)nn.textContent=L.length?(opt.count?L.length+' note'+(L.length===1?'':'s'):L.length+' of '+TN_MAX):''}if(opt.onChange)opt.onChange(L.slice());drawSug();drawFam()};
-  const drawSug=()=>{const s=tnSuggest(ctx()).filter(n=>!has(n.n)&&!(opt.skip&&opt.skip(n.n))).slice(0,8);
-    $('tn-sug').innerHTML=s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':''};
+  // opt.first: notes to offer before the rest (a brew's bag), under their own label.
+  const drawSug=()=>{const fst=(opt.first?opt.first():[]).map(tnLeaf).filter((n,i,a)=>n&&!has(n.n)&&a.findIndex(x=>x&&x.n===n.n)===i),fk=new Set(fst.map(n=>n.n));
+    const s=tnSuggest(ctx()).filter(n=>!has(n.n)&&!fk.has(n.n)&&!(opt.skip&&opt.skip(n.n))).slice(0,8);
+    $('tn-sug').innerHTML=(fst.length?'<div class="tn-lbl">On the bag</div><div class="tn-cs">'+fst.map(n=>chip(n,false)).join('')+'</div>':'')+(s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':'')};
   const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;host.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
     if(!f)return;$('tn-fam').style.setProperty('--fc',f.c);
     $('tn-fam').innerHTML='<div class="tn-fh"><i style="background:'+f.c+'"></i><b>'+esc(f.n)+'</b></div>'+f.kids.map(g=>{const ls=g.leaf?[g]:g.kids.flatMap(k=>k.leaf?[k]:k.kids);return'<div class="tn-g"><small>'+esc(g.n)+'</small><div class="tn-cs">'+ls.map(n=>chip(n,has(n.n))).join('')+'</div></div>'}).join('')};
