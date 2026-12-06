@@ -153,7 +153,7 @@ async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await do
 
 /* The Flavour wheel page in Explore. */
 let FWX=null;
-function fwInfo(n){const el=$('fw-info');if(!n){el.innerHTML='<h3 style="margin-top:0">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
+function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
   const crumbs=n.path.map((p,i)=>'<button type="button" class="chip fw-crumb" data-fz="'+p.id+'"><i style="background:'+p.c+'"></i>'+esc(p.n)+'</button>'+(i<n.path.length-1?'<span class="fw-sep">›</span>':'')).join('');
   const kids=n.kids.length?'<p class="fw-sub">Inside '+esc(n.n)+'</p><div class="chips">'+n.kids.map(k=>'<button type="button" class="chip" data-fz="'+k.id+'"><i class="dot" style="background:'+k.c+'"></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
   const links=(n.l||[]).map(l=>linkChip(l)).filter(Boolean).join('');
@@ -161,15 +161,42 @@ function fwInfo(n){const el=$('fw-info');if(!n){el.innerHTML='<h3 style="margin-
   const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
   const yours=n.leaf?'<p class="fw-sub">In your brews</p>'+(mine.length?'<p style="margin:0 0 6px">'+mine.length+(mine.length===1?' brew: ':' brews: ')+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':'')+'</p>':'<p class="hint" style="margin:0 0 6px">Not in your log yet.</p>')+
     '<button type="button" class="btn ghost fw-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'+ Add to my next brew')+'</button>':(mine.length?'<p class="hint" style="margin:.6rem 0 0">In '+mine.length+(mine.length===1?' of your brews.':' of your brews.')+'</p>':'');
-  el.innerHTML='<div class="fw-crumbs">'+crumbs+'</div><h3 class="fw-name"><i style="background:'+n.c+'"></i>'+esc(n.n)+(n.leaf?'':'<small>'+FW.count(n)+' notes</small>')+'</h3><p>'+esc(n.d)+'</p>'+kids+(links?'<p class="fw-sub">Read more</p><div class="chips">'+links+'</div>':'')+yours}
-// Open a note or group from a chip, the search or a link: zoom to where it lives and show it.
-function fwGo(id){const n=FW.byId[id];if(!n||!FWX)return;FWX.zoom(n.leaf?(n.parent&&n.parent.id):id);FWX.selected=id;FWX.redraw();fwInfo(n);
-  if(matchMedia('(max-width:759px)').matches)$('fw-box').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}
+  el.innerHTML='<div class="fw-crumbs">'+crumbs+'</div><h3 class="fw-name"><i style="background:'+n.c+'"></i>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p>'+kids+(links?'<p class="fw-sub">Read more</p><div class="chips">'+links+'</div>':'')+yours}
+// The page's wheel is the petal wheel of the Add a coffee and Log a brew forms: each family a petal in its colour round
+// a cup, its name on it. Tap a petal and it lifts out in full colour, and its groups and notes open under the wheel;
+// tap a note (or a group) for what it is and where it sits. Tap the open petal or the middle to fold it away.
+let FWF=null,FWG=null;
+function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
+  const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
+  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
+  $('fw-box').innerHTML='<svg viewBox="0 0 320 320" class="tn-wsvg fw-pw" role="group" aria-label="The flavour wheel">'+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,on=FWF===r.id,
+      [tx,ty]=P(am,r0+(r1-r0)*.66),[ox,oy]=P(am,on?26:14).map(v=>v-C),name=SHORT[r.n]||r.n;
+    return '<g class="tn-pet'+(on?' on':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+
+      '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
+    '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><path class="fw-cup" transform="translate('+(C-13)+' '+(C-13)+') scale(1.08)" d="'+FICO.cup+'"/></g></svg>';
+  // The first time, the wheel spins in as it opens.
+  if(intro&&!RM()){const v=$('fw-box').firstChild;v.style.transformOrigin='50% 50%';v.animate([{opacity:0,transform:'scale(.86) rotate(-24deg)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'})}}
+function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r){box.innerHTML='';return}box.style.setProperty('--fc',r.c);
+  const leaves=g=>g.leaf?[g]:g.kids.flatMap(leaves);
+  // A hero in the family's colour (its name, what it is, a petal drawn faint). Under it the family's groups as a row of
+  // square tiles to swipe (a petal on a plate in the group's colour, its name); the one picked lifts, and its notes
+  // sit below on one frosted panel in two even columns, each with a dot in its colour. A note opens what it is.
+  const PET='<svg class="fwf-pet" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c14 10 22 22 22 32a22 22 0 0 1-44 0C8 26 16 14 30 4z"/></svg>';
+  const gs=r.kids.filter(g=>!g.leaf),loose=r.kids.filter(g=>g.leaf);if(loose.length)gs.push({id:r.id+'~',n:'More',c:r.c,kids:loose,more:1});
+  if(!gs.some(g=>g.id===FWG))FWG=gs[0]&&gs[0].id;const cur=gs.find(g=>g.id===FWG);
+  const tile=g=>'<button type="button" class="fwf-t'+(g.id===FWG?' on':'')+'" data-fg="'+g.id+'" aria-pressed="'+(g.id===FWG)+'" style="--gc:'+g.c+'"><span class="fwf-tp"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span><b>'+esc(g.n)+'</b></button>';
+  box.innerHTML='<div class="fwf-hero">'+PET+'<b>'+esc(r.n)+'</b>'+(r.d?'<p>'+esc(r.d)+'</p>':'')+'</div>'+
+    (gs.length>1?'<div class="fwf-row" role="group" aria-label="Groups in '+esc(r.n)+'">'+gs.map(tile).join('')+'</div>':'')+
+    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n" data-fz="'+n.id+'"><i style="background:'+n.c+'"></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
+// Open a note or group from a chip, the search or a link: open its family and show it.
+function fwGo(id){if(!$('fw-box'))return;const n=id&&FW.byId[id];
+  if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}
+  const root=n.path[0];FWF=root.id;if(n.depth>0){const g=n.path[1];FWG=g.leaf?root.id+'~':g.id}fwPetals();fwFam();if(n===root){$('fw-info').hidden=true}else{fwInfo(n);(MQ('(max-width:759px)')?$('fw-info'):$('fw-box')).scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}}
 function renderWheelTab(){
-  FWX=makeWheel($('fw-box'),{mode:'explore',onSelect:n=>fwInfo(n)});fwInfo(null);
-  {const l=document.querySelector('#wheel .lede');if(l)l.textContent=FW.leaves.length+' tasting notes in '+FW.roots.length+' families. Tap a colour to open it up.'}
-  // The families, then the groups with a colour of their own (Tropical fruit, Stone fruit, Candy).
-  $('fw-cats').innerHTML=FW.roots.concat(FW.all.filter(n=>n.own)).map(c=>'<button type="button" class="chip" data-fz="'+c.id+'"><i class="dot" style="background:'+c.c+'"></i>'+esc(c.n)+'<small>'+FW.count(c)+'</small></button>').join('');
+  FWF=null;fwPetals(1);fwFam();fwInfo(null);
+  {const l=document.querySelector('#wheel .lede');if(l)l.textContent=''}
+  $('fw-cats').onclick=e=>{const g=e.target.closest('[data-fg]');if(!g)return;FWG=g.dataset.fg;const x=$('fw-cats').querySelector('.fwf-row'),sl=x&&x.scrollLeft;fwFam();const y=$('fw-cats').querySelector('.fwf-row');if(y)y.scrollLeft=sl;$('fw-info').hidden=true};
+  $('fw-box').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-fz]');if(g){e.preventDefault();fwGo(g.dataset.fz)}};
   const res=$('fw-res'),find=()=>{const q=fold($('fw-q').value.trim());if(!q){res.innerHTML='';return}
     const hits=FW.all.filter(n=>fold(n.n).includes(q)).sort((a,b)=>(fold(a.n).startsWith(q)?0:1)-(fold(b.n).startsWith(q)?0:1)||b.depth-a.depth).slice(0,8);
     res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip" data-fz="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};

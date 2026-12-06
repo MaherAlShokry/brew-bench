@@ -1133,7 +1133,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 .fwbar{display:flex;height:10px;border-radius:99px;overflow:hidden;gap:2px;margin:10px 0 6px}.fwbar span{min-width:3px}
 .fwbar-key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--muted);margin-bottom:6px}.fwbar-key i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 @media (hover:hover){.fwheel path[role=button]:hover{filter:brightness(1.08) saturate(1.06)}}
-@media (prefers-reduced-motion:no-preference){.fw-box .fwheel{animation:fw-in .7s var(--ease-out) both}}
+@media (prefers-reduced-motion:no-preference){.fw-box .fwheel{transform-origin:50% 50%;animation:fw-in .7s var(--ease-out) both}}
 @keyframes fw-in{from{opacity:0;transform:scale(.86) rotate(-24deg)}to{opacity:1;transform:none}}
 
 .fl-add{flex:0 0 auto!important;display:inline-flex;align-items:center;gap:8px}
@@ -9788,12 +9788,128 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #tech .tsq{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 26px -22px rgba(0,0,0,.7)!important}
 :root:not([data-theme="light"]) #tech .tsq[aria-expanded="true"]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 60%,transparent)!important}
 }
+
+#words #wcount{display:none!important}
+#words .wgroup{margin:0 0 18px}
+#words .wgroup>h3{display:flex;align-items:center;gap:9px;margin:18px 2px 10px!important;font:800 1.08rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+#words .wgroup>h3 i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+#words .wgrid{display:block!important;padding:4px;border-radius:24px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -24px rgba(40,20,10,.5)}
+#words .wcard{display:block!important;margin:0!important;padding:0!important;border:0!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;content-visibility:visible!important}
+#words .wcard::before,#words .wcard::after{display:none!important}
+#words .wcard+.wcard{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 7%,transparent)!important}
+#words .wcard.open{background:color-mix(in srgb,var(--c) 9%,transparent)!important;box-shadow:none!important}
+#words .wcard.open+.wcard{box-shadow:none!important}
+#words .wcard h4{display:flex!important;align-items:center;gap:12px;margin:0!important;padding:10px 12px 10px 10px;font:800 .98rem/1.25 var(--display)!important;color:var(--ink)}
+#words .wcard h4>span{flex:1;min-width:0;overflow-wrap:anywhere}
+#words .wcard h4::after,#words .wcard h4::before{display:none!important}
+#words .w-l{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;font:800 1rem/1 var(--display);font-style:normal;color:color-mix(in srgb,var(--c) 70%,var(--ink));background:color-mix(in srgb,var(--c) 18%,transparent)}
+#words .wcard.open .w-l{background:var(--c);color:#fff}
+#words .w-x{flex:none;width:8px;height:8px;margin-right:4px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+#words .wcard.open .w-x{transform:translateY(2px) rotate(-135deg)}
+#words .wcard .wdef{display:none!important;margin:0!important;padding:0 14px 12px 58px;font:500 .88rem/1.5 var(--body)!important;color:var(--ink);-webkit-line-clamp:unset!important}
+#words .wcard.open .wdef{display:block!important}
+#words .wcard .wlinks{display:none!important;flex-wrap:wrap;gap:6px;padding:0 14px 14px 58px;margin:0!important}
+#words .wcard.open .wlinks{display:flex!important}
+:root[data-theme="dark"] #words .wgrid{background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #words .wcard+.wcard{box-shadow:inset 0 1px 0 rgba(255,248,238,.07)!important}
+:root[data-theme="dark"] #words .w-l{color:color-mix(in srgb,var(--c) 55%,#fff)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #words .wgrid{background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #words .wcard+.wcard{box-shadow:inset 0 1px 0 rgba(255,248,238,.07)!important}
+:root:not([data-theme="light"]) #words .w-l{color:color-mix(in srgb,var(--c) 55%,#fff)}
+}
+
+#wheel #fw-q{border:0!important;border-radius:999px!important;padding:12px 18px!important;background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 12px 24px -22px rgba(40,20,10,.5)!important}
+#wheel .fw-box{display:grid;place-items:center;margin:12px 0 0;padding:14px;border-radius:32px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.85),rgba(255,255,255,.4) 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 18px 34px -28px rgba(40,20,10,.55)}
+#wheel .fw-pw{width:min(100%,340px);height:auto;overflow:visible;margin:6px 0}
+#wheel .tn-pet{cursor:pointer;outline:none;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+#wheel .tn-po{fill:color-mix(in srgb,var(--fc) 34%,var(--surface));stroke:color-mix(in srgb,var(--fc) 34%,var(--surface));stroke-width:8;stroke-linejoin:round;transition:fill .2s,stroke .2s}
+#wheel .tn-pet:hover .tn-po{fill:color-mix(in srgb,var(--fc) 50%,var(--surface));stroke:color-mix(in srgb,var(--fc) 50%,var(--surface))}
+#wheel .tn-pet.on .tn-po{fill:var(--fc);stroke:var(--fc)}
+#wheel .tn-pet:focus-visible .tn-po{stroke:var(--ink)}
+#wheel .tn-pl{font:700 12px var(--body);fill:color-mix(in srgb,var(--ink) 80%,transparent);text-anchor:middle;pointer-events:none}
+#wheel .tn-pet.on .tn-pl{fill:#fff}
+#wheel .fw-hub{cursor:pointer;outline:none}
+#wheel .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
+#wheel .fw-cup{fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#wheel #fw-cats{display:block!important;margin:14px 0 0!important;padding:16px;border-radius:26px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),inset 0 4px 0 var(--fc),0 14px 26px -24px rgba(40,20,10,.5)}
+#wheel #fw-cats[hidden]{display:none!important}
+#wheel .fwf-h{display:flex;align-items:center;gap:10px;font:800 1.2rem/1.2 var(--display)}
+#wheel .fwf-h i{width:14px;height:14px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 5px color-mix(in srgb,var(--fc) 22%,transparent)}
+#wheel .fwf-d{margin:8px 0 4px;font:500 .9rem/1.5 var(--body);color:var(--muted)}
+#wheel .fwf-g{margin-top:14px}
+#wheel .fwf-gn{display:inline-flex;align-items:center;gap:8px;margin:0 0 8px;padding:0;border:0;background:none;font:800 .92rem/1.2 var(--display);color:var(--ink);cursor:pointer}
+#wheel .fwf-gn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gc)}
+#wheel #fw-cats .chips{gap:6px}
+#wheel #fw-cats .chip,#wheel .fw-info .chip{border:0!important;background:color-mix(in srgb,var(--fc,var(--ink)) 10%,var(--surface))!important;box-shadow:none!important}
+#wheel .fw-info{margin-top:14px;border:0!important;border-radius:26px!important;background:rgba(255,255,255,.62)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -24px rgba(40,20,10,.5)!important}
+#wheel .fw-info[hidden]{display:none!important}
+#wheel .fw-ht{margin:0 0 12px!important;font:800 1.08rem/1.2 var(--display)!important}
+#wheel .fw-how{list-style:none;counter-reset:fh;margin:0!important;padding:0!important}
+#wheel .fw-how li{position:relative;counter-increment:fh;margin:0!important;padding:4px 0 14px 44px;font:500 .9rem/1.5 var(--body)}
+#wheel .fw-how li::before{content:counter(fh);position:absolute;left:0;top:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1C130D;color:#E2B866;font:800 .85rem/1 var(--display)}
+#wheel .fw-how li:not(:last-child)::after{content:"";position:absolute;left:14px;top:34px;bottom:2px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#wheel .fw-how li b{display:block;font:800 .95rem/1.3 var(--display)}
+#wheel .fw-side .actions{display:flex;gap:10px;margin:14px 0 8px}
+:root[data-theme="dark"] #wheel #fw-q{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #wheel .fw-box{background:radial-gradient(circle at 50% 45%,rgba(255,248,238,.08),rgba(255,248,238,.03) 70%);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #wheel :is(#fw-cats,.fw-info){background:rgba(255,248,238,.06)!important}
+:root[data-theme="dark"] #wheel #fw-cats{box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),inset 0 4px 0 var(--fc)}
+:root[data-theme="dark"] #wheel .fw-info{box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"] #wheel .fw-how li::before{background:#E2B866;color:#1C130D}
+:root[data-theme="dark"] #wheel .tn-po{fill:color-mix(in srgb,var(--fc) 40%,var(--surface));stroke:color-mix(in srgb,var(--fc) 40%,var(--surface))}
+:root[data-theme="dark"] #wheel .tn-pet.on .tn-po{fill:var(--fc);stroke:var(--fc)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #wheel #fw-q{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #wheel .fw-box{background:radial-gradient(circle at 50% 45%,rgba(255,248,238,.08),rgba(255,248,238,.03) 70%);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #wheel :is(#fw-cats,.fw-info){background:rgba(255,248,238,.06)!important}
+:root:not([data-theme="light"]) #wheel #fw-cats{box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),inset 0 4px 0 var(--fc)}
+:root:not([data-theme="light"]) #wheel .fw-info{box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]) #wheel .fw-how li::before{background:#E2B866;color:#1C130D}
+:root:not([data-theme="light"]) #wheel .tn-po{fill:color-mix(in srgb,var(--fc) 40%,var(--surface));stroke:color-mix(in srgb,var(--fc) 40%,var(--surface))}
+:root:not([data-theme="light"]) #wheel .tn-pet.on .tn-po{fill:var(--fc);stroke:var(--fc)}
+}
+
+#wheel #fw-cats{padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+#wheel .fwf-hero{position:relative;overflow:hidden;isolation:isolate;padding:20px 20px 22px;border-radius:26px;background:linear-gradient(150deg,var(--fc),color-mix(in srgb,var(--fc) 72%,#1C130D));color:#fff;box-shadow:0 18px 30px -24px color-mix(in srgb,var(--fc) 80%,#000)}
+#wheel .fwf-hero>b{display:block;font:800 1.5rem/1.15 var(--display)}
+#wheel .fwf-hero>p{margin:6px 0 0;max-width:30ch;font:500 .9rem/1.5 var(--body);color:rgba(255,255,255,.88)}
+#wheel .fwf-pet{position:absolute;z-index:-1;right:-14px;top:-10px;width:130px;height:130px;fill:rgba(255,255,255,.14);transform:rotate(28deg)}
+#wheel :is(.fw-layout,.fw-main,.fw-side,#fw-cats){min-width:0;max-width:100%}
+#wheel .fw-layout>*{min-width:0}
+#wheel .fwf-row{display:flex;gap:10px;overflow-x:auto;margin:12px -16px 0;padding:4px 16px 10px;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none}
+#wheel .fwf-row::-webkit-scrollbar{display:none}
+#wheel .fwf-t{flex:none;width:104px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px 12px;border:0;border-radius:22px;scroll-snap-align:start;cursor:pointer;text-align:center;
+  background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 12px 22px -20px rgba(40,20,10,.5);transition:transform .2s ease,background .2s ease}
+#wheel .fwf-t b{font:800 .8rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#wheel .fwf-tp{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--gc) 18%,transparent)}
+#wheel .fwf-tp svg{width:26px;height:26px;fill:var(--gc)}
+#wheel .fwf-t.on{background:var(--gc);transform:translateY(-3px);box-shadow:0 14px 24px -16px color-mix(in srgb,var(--gc) 85%,#000)}
+#wheel .fwf-t.on b{color:#fff}
+#wheel .fwf-t.on .fwf-tp{background:rgba(255,255,255,.22)}
+#wheel .fwf-t.on .fwf-tp svg{fill:#fff}
+#wheel .fwf-ns{margin:4px 0 0;padding:14px;border-radius:24px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 12px 24px -22px rgba(40,20,10,.5)}
+#wheel .fwf-nh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+#wheel .fwf-nh b{font:800 1.05rem/1.2 var(--display)}
+#wheel .fwf-ab{flex:none;padding:6px 12px;border:0;border-radius:999px;background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--ink);font:700 .76rem/1.2 var(--display);cursor:pointer}
+#wheel .fwf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#wheel .fwf-n{display:flex;align-items:center;gap:9px;min-width:0;padding:10px 12px;border:0;border-radius:14px;background:color-mix(in srgb,var(--gc) 9%,transparent);color:var(--ink);font:600 .86rem/1.25 var(--body);text-align:left;cursor:pointer;transition:background .15s,transform .12s}
+#wheel .fwf-n i{flex:none;width:9px;height:9px;border-radius:50%}
+#wheel .fwf-n span{min-width:0;overflow-wrap:anywhere}
+#wheel .fwf-n:hover{background:color-mix(in srgb,var(--gc) 18%,transparent)}
+#wheel .fwf-n:active{transform:scale(.97)}
+:root[data-theme="dark"] #wheel :is(.fwf-ns,.fwf-t:not(.on)){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #wheel .fwf-n{background:color-mix(in srgb,var(--gc) 22%,transparent)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #wheel :is(.fwf-ns,.fwf-t:not(.on)){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #wheel .fwf-n{background:color-mix(in srgb,var(--gc) 22%,transparent)}
+}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b154597ac8a6"</script>
+<script>const BUILD_ID="a30382bef1b0"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -12449,7 +12565,7 @@ async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await do
 
 /* The Flavour wheel page in Explore. */
 let FWX=null;
-function fwInfo(n){const el=$('fw-info');if(!n){el.innerHTML='<h3 style="margin-top:0">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
+function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
   const crumbs=n.path.map((p,i)=>'<button type="button" class="chip fw-crumb" data-fz="'+p.id+'"><i style="background:'+p.c+'"></i>'+esc(p.n)+'</button>'+(i<n.path.length-1?'<span class="fw-sep">›</span>':'')).join('');
   const kids=n.kids.length?'<p class="fw-sub">Inside '+esc(n.n)+'</p><div class="chips">'+n.kids.map(k=>'<button type="button" class="chip" data-fz="'+k.id+'"><i class="dot" style="background:'+k.c+'"></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
   const links=(n.l||[]).map(l=>linkChip(l)).filter(Boolean).join('');
@@ -12457,15 +12573,42 @@ function fwInfo(n){const el=$('fw-info');if(!n){el.innerHTML='<h3 style="margin-
   const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
   const yours=n.leaf?'<p class="fw-sub">In your brews</p>'+(mine.length?'<p style="margin:0 0 6px">'+mine.length+(mine.length===1?' brew: ':' brews: ')+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':'')+'</p>':'<p class="hint" style="margin:0 0 6px">Not in your log yet.</p>')+
     '<button type="button" class="btn ghost fw-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'+ Add to my next brew')+'</button>':(mine.length?'<p class="hint" style="margin:.6rem 0 0">In '+mine.length+(mine.length===1?' of your brews.':' of your brews.')+'</p>':'');
-  el.innerHTML='<div class="fw-crumbs">'+crumbs+'</div><h3 class="fw-name"><i style="background:'+n.c+'"></i>'+esc(n.n)+(n.leaf?'':'<small>'+FW.count(n)+' notes</small>')+'</h3><p>'+esc(n.d)+'</p>'+kids+(links?'<p class="fw-sub">Read more</p><div class="chips">'+links+'</div>':'')+yours}
-// Open a note or group from a chip, the search or a link: zoom to where it lives and show it.
-function fwGo(id){const n=FW.byId[id];if(!n||!FWX)return;FWX.zoom(n.leaf?(n.parent&&n.parent.id):id);FWX.selected=id;FWX.redraw();fwInfo(n);
-  if(matchMedia('(max-width:759px)').matches)$('fw-box').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}
+  el.innerHTML='<div class="fw-crumbs">'+crumbs+'</div><h3 class="fw-name"><i style="background:'+n.c+'"></i>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p>'+kids+(links?'<p class="fw-sub">Read more</p><div class="chips">'+links+'</div>':'')+yours}
+// The page's wheel is the petal wheel of the Add a coffee and Log a brew forms: each family a petal in its colour round
+// a cup, its name on it. Tap a petal and it lifts out in full colour, and its groups and notes open under the wheel;
+// tap a note (or a group) for what it is and where it sits. Tap the open petal or the middle to fold it away.
+let FWF=null,FWG=null;
+function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
+  const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
+  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
+  $('fw-box').innerHTML='<svg viewBox="0 0 320 320" class="tn-wsvg fw-pw" role="group" aria-label="The flavour wheel">'+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,on=FWF===r.id,
+      [tx,ty]=P(am,r0+(r1-r0)*.66),[ox,oy]=P(am,on?26:14).map(v=>v-C),name=SHORT[r.n]||r.n;
+    return '<g class="tn-pet'+(on?' on':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+
+      '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
+    '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><path class="fw-cup" transform="translate('+(C-13)+' '+(C-13)+') scale(1.08)" d="'+FICO.cup+'"/></g></svg>';
+  // The first time, the wheel spins in as it opens.
+  if(intro&&!RM()){const v=$('fw-box').firstChild;v.style.transformOrigin='50% 50%';v.animate([{opacity:0,transform:'scale(.86) rotate(-24deg)'},{opacity:1,transform:'none'}],{duration:700,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'})}}
+function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r){box.innerHTML='';return}box.style.setProperty('--fc',r.c);
+  const leaves=g=>g.leaf?[g]:g.kids.flatMap(leaves);
+  // A hero in the family's colour (its name, what it is, a petal drawn faint). Under it the family's groups as a row of
+  // square tiles to swipe (a petal on a plate in the group's colour, its name); the one picked lifts, and its notes
+  // sit below on one frosted panel in two even columns, each with a dot in its colour. A note opens what it is.
+  const PET='<svg class="fwf-pet" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c14 10 22 22 22 32a22 22 0 0 1-44 0C8 26 16 14 30 4z"/></svg>';
+  const gs=r.kids.filter(g=>!g.leaf),loose=r.kids.filter(g=>g.leaf);if(loose.length)gs.push({id:r.id+'~',n:'More',c:r.c,kids:loose,more:1});
+  if(!gs.some(g=>g.id===FWG))FWG=gs[0]&&gs[0].id;const cur=gs.find(g=>g.id===FWG);
+  const tile=g=>'<button type="button" class="fwf-t'+(g.id===FWG?' on':'')+'" data-fg="'+g.id+'" aria-pressed="'+(g.id===FWG)+'" style="--gc:'+g.c+'"><span class="fwf-tp"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span><b>'+esc(g.n)+'</b></button>';
+  box.innerHTML='<div class="fwf-hero">'+PET+'<b>'+esc(r.n)+'</b>'+(r.d?'<p>'+esc(r.d)+'</p>':'')+'</div>'+
+    (gs.length>1?'<div class="fwf-row" role="group" aria-label="Groups in '+esc(r.n)+'">'+gs.map(tile).join('')+'</div>':'')+
+    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n" data-fz="'+n.id+'"><i style="background:'+n.c+'"></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
+// Open a note or group from a chip, the search or a link: open its family and show it.
+function fwGo(id){if(!$('fw-box'))return;const n=id&&FW.byId[id];
+  if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}
+  const root=n.path[0];FWF=root.id;if(n.depth>0){const g=n.path[1];FWG=g.leaf?root.id+'~':g.id}fwPetals();fwFam();if(n===root){$('fw-info').hidden=true}else{fwInfo(n);(MQ('(max-width:759px)')?$('fw-info'):$('fw-box')).scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}}
 function renderWheelTab(){
-  FWX=makeWheel($('fw-box'),{mode:'explore',onSelect:n=>fwInfo(n)});fwInfo(null);
-  {const l=document.querySelector('#wheel .lede');if(l)l.textContent=FW.leaves.length+' tasting notes in '+FW.roots.length+' families. Tap a colour to open it up.'}
-  // The families, then the groups with a colour of their own (Tropical fruit, Stone fruit, Candy).
-  $('fw-cats').innerHTML=FW.roots.concat(FW.all.filter(n=>n.own)).map(c=>'<button type="button" class="chip" data-fz="'+c.id+'"><i class="dot" style="background:'+c.c+'"></i>'+esc(c.n)+'<small>'+FW.count(c)+'</small></button>').join('');
+  FWF=null;fwPetals(1);fwFam();fwInfo(null);
+  {const l=document.querySelector('#wheel .lede');if(l)l.textContent=''}
+  $('fw-cats').onclick=e=>{const g=e.target.closest('[data-fg]');if(!g)return;FWG=g.dataset.fg;const x=$('fw-cats').querySelector('.fwf-row'),sl=x&&x.scrollLeft;fwFam();const y=$('fw-cats').querySelector('.fwf-row');if(y)y.scrollLeft=sl;$('fw-info').hidden=true};
+  $('fw-box').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-fz]');if(g){e.preventDefault();fwGo(g.dataset.fz)}};
   const res=$('fw-res'),find=()=>{const q=fold($('fw-q').value.trim());if(!q){res.innerHTML='';return}
     const hits=FW.all.filter(n=>fold(n.n).includes(q)).sort((a,b)=>(fold(a.n).startsWith(q)?0:1)-(fold(b.n).startsWith(q)?0:1)||b.depth-a.depth).slice(0,8);
     res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip" data-fz="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
@@ -18192,7 +18335,7 @@ function renderWords(){
   $('wcount').textContent=list.length===GLOSSARY.length?GLOSSARY.length+' words':list.length+' of '+GLOSSARY.length+' words';
   $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k);if(!g.length)return '';
     return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
-      '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><span>'+mark(t)+'</span></h4><p class="wdef">'+mark(d)+'</p>'+
+      '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
       (l.length?'<div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div>':'')+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
 const toggleWord=c=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)};
