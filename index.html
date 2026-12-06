@@ -8656,7 +8656,7 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0a928a3af2cd"</script>
+<script>const BUILD_ID="2ad2072bf051"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -20739,7 +20739,7 @@ function bcStamp(x,cx,cy,T){const R=92;x.save();x.translate(cx,cy);x.rotate(-0.1
     const ws=[...f.t].map(ch=>x.measureText(ch).width+f.sp);let a=top?-Math.PI/2-f.a/2:Math.PI/2+f.a/2;
     [...f.t].forEach((ch,i)=>{const h=ws[i]/2/r;a+=top?h:-h;x.save();x.rotate(a);x.translate(r,0);x.rotate(top?Math.PI/2:-Math.PI/2);x.fillText(ch,0,0);x.restore();a+=top?h:-h})};
   arcText(fit(stampNames(T.name,STAMP_SHORT[T.key])),true);if(T.sub)arcText(fit(stampNames(T.sub,STAMP_SHORT[T.key+':sub'])),false);
-  if(T.key==='blend')bcGlobe(x,0,0,38,hexA(T.acc,.95));else bcBean(x,0,0,40,hexA(T.acc,.95),T.bg[0]);x.fillStyle=hexA(T.acc,.95);for(const s of [-1,1]){x.beginPath();x.arc(s*(R-28),0,3,0,TAU);x.fill()}x.restore();x.textAlign='left';x.textBaseline='alphabetic'}
+  if(T.key==='blend'||T.key==='passport')bcGlobe(x,0,0,38,hexA(T.acc,.95));else bcBean(x,0,0,40,hexA(T.acc,.95),T.bg[0]);x.fillStyle=hexA(T.acc,.95);for(const s of [-1,1]){x.beginPath();x.arc(s*(R-28),0,3,0,TAU);x.fill()}x.restore();x.textAlign='left';x.textBaseline='alphabetic'}
 
 /* Draw a card. m: {kicker, date, photo (an image), title, by, sub, rating {kind,v,word}, pills [[text,main]], tiles [[label,value]],
    grind {g,c,line}, cup {r,vt,vs}, text [{label,body}], steps [], expect {label,items,bar}, quote {label,text}, footer} */
@@ -20817,79 +20817,95 @@ function bcCheck(x,W,T,Hbg){const key=JSON.stringify([T.bg,T.glow,T.acc,T.acc2,T
 function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   // The top, as every card's: the photo of the bag, the origin's stamp or the bean on its plate, the label and date as a
   // tag, the title, who made it, the rating; then the pills, centred.
-  let y=bcHeroCard(x,{pic:m.photo?{img:m.photo}:(T.key?{stamp:T}:null),tag:[m.kicker||'The Brew Bench',m.date].filter(Boolean).join('  ·  '),title:m.title,sub:[m.by,m.sub].filter(Boolean).join('  ·  '),rating:m.rating&&m.rating.v?m.rating.v:0});
+  let y=bcHeroCard(x,{pic:m.photo?{img:m.photo}:BC.BREWIMG?{draw:(x,cx,cy,R)=>{x.beginPath();x.arc(cx,cy,R,0,TAU);x.fillStyle='#F1E2CE';x.fill();x.drawImage(BC.BREWIMG,cx-R*.78,cy-R*.78,R*1.56,R*1.56)}}:(T.key?{stamp:T}:null),tag:[m.kicker||'The Brew Bench',m.date].filter(Boolean).join('  ·  '),title:m.title,sub:[m.by,m.sub].filter(Boolean).join('  ·  '),rating:m.rating&&m.rating.v?m.rating.v:0});
   y+=44;
   if(m.pills&&m.pills.length){x.font='600 24px '+BC.F;const rows=[[]];let rw=0;for(const pl of m.pills){const w=x.measureText(pl[0]).width+40;if(rw+w>IW&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push([pl,w]);rw+=w+10}
     for(const r of rows){const tw=r.reduce((a,q)=>a+q[1],0)+10*(r.length-1);let px=(W-tw)/2;for(const [[t,main],w] of r){bcRound(x,px,y,w,48,24);x.fillStyle=main?BC.HONEY:bcI(.08);x.fill();x.fillStyle=main?(BC.LIGHT?'#FFF8EE':'#24160E'):bcI(.85);x.fillText(t,px+20,y+32);px+=w+10}y+=60}y+=24}
   // The spec sheet: the coffee on one row, the numbers on the next, in one panel divided by fine lines.
   // A figure that isn't known isn't shown: a bar of dashes reads as broken.
   if(m.tiles)m.tiles=m.tiles.filter(([,v])=>v&&v!=='–');
-  const specRows=[m.coffee,m.tiles].filter(r=>r&&r.length);
-  if(specRows.length){const rows=specRows.map((r,ri)=>{const n=r.length,cw=IW/n,big=r===m.tiles;let fs=big?(n>3?50:58):(n>3?28:32);x.font='700 '+fs+'px '+BC.D;
-      // The figures are one line each: as large as the widest one allows.
-      if(big){const fit=()=>{x.font='800 '+fs+'px '+BC.D;return r.every(([,v])=>x.measureText(v||'–').width<=cw-52)};while(!fit()&&fs>30)fs-=2}
-      
-      if(!big)x.font='700 '+fs+'px '+BC.D;const cells=r.map(([k,v])=>[k,bcWrap(x,v||'–',cw-44,2)]),lines=Math.max(...cells.map(cc=>cc[1].length));return{n,cw,fs,cells,big,h:big?(lines>1?262:222):(lines>1?150:118)}});
-    const H=rows.reduce((a,r)=>a+r.h,0);bcPane(x,P,y,IW,H,28);let ry=y;
-    rows.forEach((r,ri)=>{if(ri){x.fillStyle=bcI(.10);x.fillRect(P+24,ry,IW-48,1.5)}
-      r.cells.forEach(([k,ls],i)=>{const X=P+i*r.cw;if(i){x.fillStyle=bcI(.09);x.fillRect(X,ry+22,1.5,r.h-44)}
-        // The numbers sit centred in their column, the figure large in the accent; the coffee's row reads left to right.
-        if(r.big){bcChip(x,k,X+r.cw/2,ry+56);x.textAlign='center';bcLabel(x,k,X+r.cw/2,ry+118,BC.MUTED);x.font='800 '+r.fs+'px '+BC.D;x.fillStyle=BC.HONEY;ls.forEach((l,j)=>x.fillText(l,X+r.cw/2,ry+184+j*(r.fs+8)));x.textAlign='left'}
-        else{bcLabel(x,k,X+24,ry+44,BC.HONEY);x.font='700 '+r.fs+'px '+BC.D;x.fillStyle=BC.INK;ls.forEach((l,j)=>x.fillText(l,X+24,ry+90+j*(r.fs+8)))}});ry+=r.h});
-    y+=H+20}
-  // Grind, with the dial drawn at the setting
-  if(m.grind&&GRINDERS[m.grind.g]){const G=GRINDERS[m.grind.g],h=280,st=m.grind.c;bcPane(x,P,y,IW,h,28);bcDial(x,m.grind.g,st,P+146,y+h/2,108);const X=P+292;
-    bcLabel(x,'Grind',X,y+64);x.font='800 88px '+BC.D;x.fillStyle=BC.INK;const dv=dial(m.grind.g,st);x.fillText(dv,X,y+154);
-    const sw=x.measureText(dv).width;x.font='500 28px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(G.fmt==='rot'?Math.round(st)+' clicks':G.unit==='clicks'?'clicks':'',X+sw+16,y+154);
-    x.font='600 30px '+BC.F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,G.name,W-P-X-30,1)[0],X,y+200);
-    if(m.grind.line){x.font='500 25px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,m.grind.line,W-P-X-30,1)[0],X,y+240)}y+=h+20}
-  // The predicted cup, as the dial-in shows it: the cup from above with its traits as crema and coloured dots, the
-  // verdict and the extraction scale beside it, then each trait as a coloured bar with its score.
+  const SS=BC.SS||{feat:'#3A2418'},CR='#FFF8EE',HN='#E2B866',D=BC.D,F=BC.F,PAPER='#F6ECDD',INK='#2A1A0E';
+  const hpill=(t,cx,yy,sz)=>{x.font='800 '+sz+'px '+F;const pw=x.measureText(t).width+sz*1.3,ph=Math.round(sz*1.55);bcRound(x,cx-pw/2,yy,pw,ph,ph/2);x.fillStyle=BC.LIGHT?'#7A4A2E':HN;x.fill();x.fillStyle=BC.LIGHT?CR:'#24160E';x.textAlign='center';x.fillText(t,cx,yy+ph*0.7);x.textAlign='left';return pw};
+  // The coffee: a frosted tile each, its icon, what it is and what it was.
+  if(m.coffee&&m.coffee.length){const r=m.coffee.filter(([,v])=>v&&v!=='–'),n=r.length;if(n){const gp=14,tw=(IW-gp*(n-1))/n;x.font='700 30px '+D;
+    const cells=r.map(([k,v])=>[k,bcWrap(x,v,tw-40,2)]),L=Math.max(...cells.map(c=>c[1].length)),th=L>1?206:166;
+    cells.forEach(([k,ls],i)=>{const X=P+i*(tw+gp);bcRound(x,X,y,tw,th,28);x.fillStyle=bcI(.06);x.fill();bcChip(x,k,X+50,y+52);
+      x.font='600 23px '+F;x.fillStyle=BC.MUTED;x.fillText(bcCap(k),X+24,y+114);x.font='700 30px '+D;x.fillStyle=BC.INK;ls.forEach((l,j)=>x.fillText(l,X+24,y+152+j*38))});y+=th+26}}
+  // The ticket: a deep card in the season's colour. The numbers on top, a ring where a figure sits in a range; a perforation
+  // cut in from both sides; the grind in the stub, its dial at the setting.
+  const tiles=m.tiles&&m.tiles.filter(([,v])=>v&&v!=='–'),hasG=m.grind&&GRINDERS[m.grind.g];
+  if((tiles&&tiles.length)||hasG){const RG={coffee:[5,40],dose:[5,40],water:[100,600],temp:[80,100],ratio:[12,19]},n=tiles?tiles.length:0,anyR=n&&tiles.some(([k,v])=>RG[String(k).toLowerCase()]&&isFinite(parseFloat(String(v).replace(/^1:/,'')))),
+      th=n?(anyR?214:170):0,stub=hasG?250:0,SH=40+(n?44+th:0)+(n&&hasG?40:0)+stub+(n&&!hasG?30:0);
+    bcStage(x,36,y,W-72,SH,44,false);let ty=y+40;
+    if(n){x.font='700 24px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText(m.tilesLabel||'Your cup',P,ty+10);ty+=34;const gp=14,tw=(IW-gp*(n-1))/n,R=52;
+      tiles.forEach(([k,v],i)=>{const X=P+i*(tw+gp),cx=X+tw/2,cy=ty+24+R,rg=RG[String(k).toLowerCase()],num=parseFloat(String(v).replace(/^1:/,''));
+        bcRound(x,X,ty,tw,th,26);x.fillStyle='rgba(255,248,238,.09)';x.fill();
+        if(anyR){x.lineWidth=10;x.lineCap='round';x.beginPath();x.arc(cx,cy,R,0,TAU);x.strokeStyle='rgba(255,248,238,.14)';x.stroke();
+          if(rg&&isFinite(num)){const fr=clamp((num-rg[0])/(rg[1]-rg[0]),.04,1);x.save();x.shadowColor='rgba(226,184,102,.5)';x.shadowBlur=10;x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+TAU*fr);x.strokeStyle=HN;x.stroke();x.restore()}}
+        let fs=anyR?36:44;const mw=anyR?2*R-18:tw-28;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>mw&&fs>20){fs-=2;x.font='800 '+fs+'px '+D}
+        x.textAlign='center';x.fillStyle=anyR?CR:HN;x.fillText(v,cx,anyR?cy+fs*0.36:ty+th/2-6);x.font='600 23px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText(bcCap(k),cx,ty+th-26);x.textAlign='left'});ty+=th}
+    if(n&&hasG){ty+=20;x.save();x.setLineDash([12,10]);x.lineWidth=2;x.strokeStyle='rgba(255,248,238,.22)';x.beginPath();x.moveTo(P,ty);x.lineTo(W-P,ty);x.stroke();x.restore();
+      for(const sx of [36,W-36]){x.beginPath();x.arc(sx,ty,20,0,TAU);x.fillStyle=T.bg[1];x.fill()}ty+=20}
+    if(hasG){const G=GRINDERS[m.grind.g],st=m.grind.c,cy=ty+stub/2;bcDial(x,m.grind.g,st,P+110,cy,92);const X=P+240;
+      x.font='700 24px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText('Grind',X,cy-58);x.font='800 82px '+D;x.fillStyle=CR;const dv=dial(m.grind.g,st);x.fillText(dv,X,cy+22);
+      const sw=x.measureText(dv).width;x.font='600 26px '+F;x.fillStyle=HN;x.fillText(G.fmt==='rot'?Math.round(st)+' clicks':G.unit==='clicks'?'clicks':'',X+sw+16,cy+22);
+      x.font='600 27px '+F;x.fillStyle=CR;x.fillText(bcWrap(x,G.name+(m.grind.line?'  ·  '+m.grind.line:''),W-P-X-20,1)[0],X,cy+66)}
+    y+=SH+26;bcBrk(y-12)}
+  // The taste, on the brewing compass: sour and bitter either side, weak above, strong below, balanced in the middle.
+  if(m.taste&&{sour:1,good:1,bitter:1,weak:1,strong:1}[m.taste]){const h=330,cx=W/2,cy=y+h/2;bcPane(x,P,y,IW,h,34);
+    x.save();x.setLineDash([8,8]);x.lineWidth=2;x.strokeStyle=bcI(.2);x.beginPath();x.moveTo(P+60,cy);x.lineTo(W-P-60,cy);x.moveTo(cx,y+40);x.lineTo(cx,y+h-40);x.stroke();x.restore();
+    const PT={weak:[cx,y+52,'Weak'],strong:[cx,y+h-52,'Strong'],sour:[P+120,cy,'Sour'],bitter:[W-P-120,cy,'Bitter'],good:[cx,cy,'Balanced']};
+    for(const [k,[px,py,l]] of Object.entries(PT)){const on=k===m.taste;x.font='700 '+(on?28:24)+'px '+F;const pw=x.measureText(l).width+(on?66:50),ph=on?56:46;
+      bcRound(x,px-pw/2,py-ph/2,pw,ph,ph/2);x.fillStyle=on?(BC.LIGHT?'#2A1A0E':CR):bcI(.08);x.fill();if(on){x.lineWidth=5;x.strokeStyle=HN;x.stroke()}
+      x.beginPath();x.arc(px-pw/2+(on?26:20),py,on?9:7,0,TAU);x.fillStyle=on?HN:bcI(.3);x.fill();x.fillStyle=on?(BC.LIGHT?CR:'#2A1A0E'):BC.INK;x.fillText(l,px-pw/2+(on?44:34),py+(on?10:8))}
+    y+=h+16;if(typeof LTIP!=='undefined'&&LTIP[m.taste]){x.font='600 27px '+F;x.fillStyle=BC.INK;const ls=bcWrap(x,LTIP[m.taste],IW-20,2);ls.forEach((l,j)=>x.fillText(l,P+10,y+30+j*38));y+=30+ls.length*38}y+=24}
+  // The predicted cup: the cup from above on its plate, the verdict, the extraction scale, each trait a ring.
   if(m.cup){const r=m.cup.r,TR=[['Sweetness',r.sweet,'#D9894A'],['Acidity',r.acid,'#D4A72C'],['Body',r.body,'#B07A56'],['Clarity',r.clarity,'#4E9C97'],['Bitterness',r.bitter,'#B5533C']];
-    const top=400,rowH=58,h=top+TR.length*rowH+34,X=P+372,w=W-P-X-36;bcPane(x,P,y,IW,h,28);bcCup2(x,TR,r,P+184,y+top/2+4,118);
-    bcLabel(x,'Predicted cup',X,y+64);x.font='800 42px '+BC.D;x.fillStyle=BC.INK;let yy=y+118;for(const l of bcWrap(x,m.cup.vt,w,2)){x.fillText(l,X,yy);yy+=50}
-    x.font='500 25px '+BC.F;x.fillStyle=BC.MUTED;for(const l of bcWrap(x,m.cup.vs,w,4)){x.fillText(l,X,yy);yy+=35}
-    const gy=y+top-74,gw=w;const gg=x.createLinearGradient(X,0,X+gw,0);gg.addColorStop(0,'#D9B35A');gg.addColorStop(.25,'#C98A3E');gg.addColorStop(.5,'#7A4524');gg.addColorStop(.75,'#4A2A18');gg.addColorStop(1,'#1E120B');
-    bcRound(x,X,gy,gw,12,6);x.fillStyle=gg;x.fill();x.strokeStyle=bcI(.14);x.lineWidth=1;x.stroke();
-    const mx=X+(clamp(r.D,-2.5,2.5)+2.5)/5*gw;bcRound(x,mx-4,gy-11,8,34,4);x.fillStyle=BC.INK;x.fill();
-    x.font='500 19px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='left';x.fillText('Under',X,gy+48);x.textAlign='center';x.fillText('Sweet spot',X+gw/2,gy+48);x.textAlign='right';x.fillText('Over',X+gw,gy+48);x.textAlign='left';
-    // The traits
-    x.fillStyle=bcI(.09);x.fillRect(P+28,y+top,IW-56,1.5);
-    const bx=P+290,bw=W-P-120-bx;TR.forEach(([n,v,c],i)=>{const ry=y+top+30+i*rowH;
-      x.beginPath();x.arc(P+44,ry,9,0,TAU);x.fillStyle=c;x.fill();
-      x.font='500 28px '+BC.F;x.fillStyle=BC.INK;x.textBaseline='middle';x.fillText(n,P+68,ry+1);
-      bcRound(x,bx,ry-7,bw,14,7);x.fillStyle=bcI(.12);x.fill();bcRound(x,bx,ry-7,Math.max(14,bw*clamp(v,0,10)/10),14,7);x.fillStyle=c;x.fill();
-      x.font='800 30px '+BC.D;x.textAlign='right';x.fillStyle=BC.INK;x.fillText(v.toFixed(1),W-P-28,ry+1);x.textAlign='left';x.textBaseline='alphabetic'});
-    y+=h+20}
-  // Text blocks (settings written as text, for log entries from before brews were kept in full)
-  for(const tb of m.text||[]){if(!tb.body)continue;x.font='500 29px '+BC.F;const lines=bcWrap(x,tb.body,IW-56,6),h=86+lines.length*40;bcPane(x,P,y,IW,h,28);
-    bcLabel(x,tb.label,P+28,y+48);x.font='500 29px '+BC.F;x.fillStyle=BC.INK;lines.forEach((l,j)=>x.fillText(l,P+28,y+94+j*40));y+=h+20}
-  // Every pour: the times in a honey column, a fine line linking the steps.
+    x.font='500 26px '+F;const vl=bcWrap(x,m.cup.vs||'',IW-120,3),h=60+300+70+vl.length*36+110+230;bcPane(x,P,y,IW,h,36);const cx=W/2;
+    x.font='700 24px '+F;x.fillStyle=BC.HONEY;x.textAlign='center';x.fillText('Predicted cup',cx,y+56);
+    bcCup2(x,TR,r,cx,y+60+150,126);
+    let yy=y+60+300+52;x.font='800 44px '+D;x.fillStyle=BC.INK;x.fillText(m.cup.vt,cx,yy);x.font='500 26px '+F;x.fillStyle=BC.MUTED;vl.forEach((l,j)=>x.fillText(l,cx,yy+44+j*36));yy+=44+vl.length*36;
+    const gx=P+70,gw=IW-140,gy=yy+16,gg=x.createLinearGradient(gx,0,gx+gw,0);gg.addColorStop(0,'#D9B35A');gg.addColorStop(.25,'#C98A3E');gg.addColorStop(.5,'#7A4524');gg.addColorStop(.75,'#4A2A18');gg.addColorStop(1,'#1E120B');
+    bcRound(x,gx,gy,gw,12,6);x.fillStyle=gg;x.fill();const mx=gx+(clamp(r.D,-2.5,2.5)+2.5)/5*gw;x.beginPath();x.arc(mx,gy+6,15,0,TAU);x.fillStyle=CR;x.fill();x.lineWidth=4;x.strokeStyle=BC.HONEY;x.stroke();
+    x.font='500 20px '+F;x.fillStyle=BC.MUTED;x.textAlign='left';x.fillText('Under',gx,gy+46);x.textAlign='center';x.fillText('Sweet spot',cx,gy+46);x.textAlign='right';x.fillText('Over',gx+gw,gy+46);
+    const ty=gy+90,gp=12,tw=(IW-48-gp*4)/5,R=44;TR.forEach(([n,v,c],i)=>{const X=P+24+i*(tw+gp),tcx=X+tw/2,tcy=ty+20+R;bcRound(x,X,ty,tw,190,24);x.fillStyle=bcI(.06);x.fill();
+      x.lineWidth=9;x.lineCap='round';x.beginPath();x.arc(tcx,tcy,R,0,TAU);x.strokeStyle=bcI(.12);x.stroke();x.beginPath();x.arc(tcx,tcy,R,-Math.PI/2,-Math.PI/2+TAU*clamp(v/10,.03,1));x.strokeStyle=c;x.stroke();
+      x.textAlign='center';x.font='800 28px '+D;x.fillStyle=BC.INK;x.fillText(v.toFixed(1),tcx,tcy+10);x.font='600 19px '+F;x.fillStyle=BC.MUTED;x.fillText(n,tcx,ty+172)});x.textAlign='left';
+    y+=h+26}
+  // Words to keep: on a lined cream note.
+  for(const tb of m.text||[]){if(!tb.body)continue;x.font='500 29px '+F;const lines=bcWrap(x,tb.body,IW-80,7),h=104+lines.length*44;
+    x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;x.shadowOffsetY=10;bcRound(x,P,y,IW,h,26);x.fillStyle=PAPER;x.fill();x.restore();
+    x.fillStyle='rgba(122,74,46,.14)';for(let j=0;j<lines.length;j++)x.fillRect(P+36,y+108+j*44,IW-72,2);x.fillStyle='rgba(194,65,58,.35)';x.fillRect(P+24,y+20,2.5,h-40);
+    x.font='700 24px '+F;x.fillStyle='#8A5A3B';x.fillText(bcCap(tb.label),P+40,y+56);x.font='500 29px '+F;x.fillStyle=INK;lines.forEach((l,j)=>x.fillText(l,P+40,y+100+j*44));y+=h+26}
+  // The pours as the water rises: a step for each pour on a chart of time and grams, then each step on a line.
   const steps=m.steps||[];
-  if(steps.length){y+=40;bcLabel(x,'The pours',P,y);
-    // The same clock as the timer and the recipe page: a step with no time of its own gets its estimate (with ~), and
-    // "Done by" is the brew's total, not the last time written in the steps.
-    const ev=parseSteps(steps),tot=clockTotal(steps,ev);if(tot>0){x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='right';x.fillText('Done by '+mmss(tot),W-P,y);x.textAlign='left'}y+=22;
-    const tx=P+108,tw=W-P-tx-10,show=steps.slice(0,10);x.font='500 30px '+BC.F;
-    const rows=show.map((s,i)=>{const mm=/^(\d+:\d\d)\s*(.*)$/.exec(s),e=ev[i];return{t:mm?mm[1]:e&&e.e?'~'+mmss(e.t):'',d:bcCap(mm?mm[2]:s)}}).map(o=>({...o,lines:bcWrap(x,o.d,tw,2)}));
-    const top=y+18;let yy=y;const ys=rows.map(o=>{const r0=yy;yy+=30+o.lines.length*40;return r0});
-    x.fillStyle=bcA(.28);x.fillRect(P+86,top+22,1.5,Math.max(0,ys[ys.length-1]-y+4));
-    rows.forEach((o,i)=>{const ry=ys[i];x.font=(o.t[0]==='~'?'700 22px ':'700 26px ')+BC.F;x.fillStyle=BC.HONEY;x.fillText(o.t||'·',P,ry+50);
-      x.beginPath();x.arc(P+86.75,ry+41,7,0,TAU);x.fillStyle=BC.BG2;x.fill();x.lineWidth=2;x.strokeStyle=BC.HONEY;x.stroke();
-      x.font='500 30px '+BC.F;x.fillStyle=BC.INK;o.lines.forEach((l,j)=>x.fillText(l,tx,ry+51+j*40))});
-    y=yy+10;if(steps.length>show.length){x.font='500 23px '+BC.F;x.fillStyle=BC.MUTED;x.fillText('+ '+(steps.length-show.length)+' more in the app',tx,y+10);y+=36}}
-  // Notes: expected or tasted, with the flavour families as one bar in the wheel's colours
-  if(m.expect&&m.expect.items.length){y+=44;bcLabel(x,m.expect.label,P,y);y+=24;y=bcChips(x,m.expect.items.slice(0,10),y);
-    if(m.expect.bar&&m.expect.bar.length){y+=24;let bx=P;x.save();bcRound(x,P,y,IW,12,6);x.clip();m.expect.bar.forEach(([cc,p])=>{x.fillStyle=cc.c;x.fillRect(bx,y,IW*p+1,12);bx+=IW*p});x.restore();y+=12}}
-  // A list of brews: the name, the date and the stars, divided by fine lines.
-  if(m.list&&m.list.items.length){y+=48;bcLabel(x,m.list.label,P,y);y+=22;const rh=96,h=m.list.items.length*rh;bcPane(x,P,y,IW,h,28);
-    m.list.items.forEach((it,i)=>{const ry=y+i*rh;if(i){x.fillStyle=bcI(.09);x.fillRect(P+24,ry,IW-48,1.5)}
-      const sw=it.s?5*24*1.18:0;x.font='700 32px '+BC.D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,it.t,IW-80-sw-20,1)[0],P+28,ry+46);
-      x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(it.d,P+28,ry+78);if(it.s)bcRating(x,'beans',it.s,W-P-28-sw,ry+rh/2,24)});y+=h}
-  // Your own words
-  if(m.quote&&m.quote.text){y+=48;x.font='italic 500 33px '+BC.F;const lines=bcWrap(x,m.quote.text,IW-100,6),h=66+lines.length*46;
-    x.font='800 132px Georgia,serif';x.fillStyle=bcA(.2);x.fillText('“',P-6,y+96);const qx=P+Math.ceil(x.measureText('“').width)+6;
-    bcLabel(x,m.quote.label,qx,y+26);x.font='italic 500 33px '+BC.F;x.fillStyle=BC.INK;lines.forEach((l,j)=>x.fillText(l,qx,y+76+j*46));y+=h}
+  if(steps.length){y+=40;bcLabel(x,'The pours',P,y);const ev=parseSteps(steps),tot=clockTotal(steps,ev);if(tot>0){x.font='600 23px '+F;x.fillStyle=BC.MUTED;x.textAlign='right';x.fillText('Done by '+mmss(tot),W-P,y);x.textAlign='left'}y+=24;
+    let acc=0;const pts=[];steps.forEach((s,i)=>{const e=ev[i],t=e?e.t:null,to=/to\s+(\d+)\s*g/i.exec(s),g=/(\d+)\s*g\b/i.exec(s);if(to)acc=+to[1];else if(g&&/pour|bloom|add/i.test(s))acc+=+g[1];else return;if(t!=null)pts.push([t,acc])});
+    const show=steps.slice(0,10);x.font='500 27px '+F;const rows=show.map((s,i)=>{const mm=/^(\d+:\d\d)\s*(.*)$/.exec(s),e=ev[i];return{t:mm?mm[1]:e&&e.e?'~'+mmss(e.t):'',d:bcCap(mm?mm[2]:s)}});
+    const CH=pts.length>1?300:0,H=36+CH+(CH?30:0)+rows.length*52+24;bcPane(x,P,y,IW,H,34);
+    if(CH){const cx0=P+60,cw=IW-110,cy0=y+40,chh=CH-40,tm=Math.max(tot||0,...pts.map(p=>p[0]))||1,gm=Math.max(...pts.map(p=>p[1]))||1,X=t=>cx0+t/tm*cw,Yg=g=>cy0+chh-g/gm*chh;
+      x.fillStyle=bcI(.08);x.fillRect(cx0,cy0+chh,cw,2);
+      x.beginPath();x.moveTo(X(0),Yg(0));let lg=0;pts.forEach(([t,g])=>{x.lineTo(X(t),Yg(lg));x.lineTo(X(t),Yg(g));lg=g});x.lineTo(X(tm),Yg(lg));x.lineTo(X(tm),Yg(0));x.closePath();x.fillStyle=bcA(.22);x.fill();
+      x.beginPath();x.moveTo(X(0),Yg(0));lg=0;pts.forEach(([t,g])=>{x.lineTo(X(t),Yg(lg));x.lineTo(X(t),Yg(g));lg=g});x.lineTo(X(tm),Yg(lg));x.lineWidth=4;x.strokeStyle=BC.HONEY;x.stroke();
+      pts.forEach(([t,g])=>{x.beginPath();x.arc(X(t),Yg(g),8,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.textAlign='center';x.font='800 21px '+F;x.fillStyle=BC.INK;x.fillText(g+'g',X(t),Yg(g)-18);x.font='600 18px '+F;x.fillStyle=BC.MUTED;x.fillText(mmss(t),X(t),cy0+chh+28)});x.textAlign='left'}
+    let ry=y+36+CH+(CH?30:0);rows.forEach((o,i)=>{const cy=ry+26;if(o.t){x.font='800 21px '+F;const pw=x.measureText(o.t).width+24;bcRound(x,P+24,cy-16,pw,32,16);x.fillStyle=bcA(.22);x.fill();x.fillStyle=BC.HONEY;x.fillText(o.t,P+36,cy+7)}
+      x.font='500 27px '+F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,o.d,IW-170,1)[0],P+140,cy+9);ry+=52});
+    y+=H;if(steps.length>show.length){y+=40;x.font='500 23px '+F;x.fillStyle=BC.MUTED;x.fillText('+ '+(steps.length-show.length)+' more in the app',P+24,y)}}
+  // Notes: on the petal wheel when they are flavours, then as chips.
+  if(m.expect&&m.expect.items.length){y+=60;bcLabel(x,m.expect.label,P,y);y+=20;const y0=y;y=bcWheelPlate(x,m.expect.items,y,200);
+    y=bcChips(x,m.expect.items.slice(0,10),y===y0?y+6:y);
+    if(y===y0&&m.expect.bar&&m.expect.bar.length){y+=24;let bx=P;x.save();bcRound(x,P,y,IW,12,6);x.clip();m.expect.bar.forEach(([cc,p])=>{x.fillStyle=cc.c;x.fillRect(bx,y,IW*p+1,12);bx+=IW*p});x.restore();y+=12}}
+  // A list of brews: a timeline, a dot for each cup, the rating in a honey pill.
+  if(m.list&&m.list.items.length){y+=60;bcLabel(x,m.list.label,P,y);y+=24;const rh=104,n=m.list.items.length;x.fillStyle=bcA(.3);x.fillRect(P+18,y+rh/2,2.5,(n-1)*rh);
+    m.list.items.forEach((it,i)=>{const ry=y+i*rh,cy=ry+rh/2;x.beginPath();x.arc(P+19,cy,10,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.lineWidth=5;x.strokeStyle=T.bg[1];x.stroke();
+      bcRound(x,P+50,ry+6,IW-50,rh-12,28);x.fillStyle=bcI(.06);x.fill();
+      x.font='700 30px '+D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,it.t,IW-260,1)[0],P+78,cy-4);x.font='500 22px '+F;x.fillStyle=BC.MUTED;x.fillText(it.d,P+78,cy+28);
+      if(it.s)bcHPill(x,it.s,W-P-28,cy,true)});y+=n*rh}
+  // Your own words: a speech card, its tail toward you.
+  if(m.quote&&m.quote.text){y+=50;x.font='italic 500 33px '+F;const lines=bcWrap(x,m.quote.text,IW-110,6),h=100+lines.length*47;
+    x.save();x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=24;x.shadowOffsetY=10;bcRound(x,P,y,IW,h,36);x.fillStyle=PAPER;x.fill();x.beginPath();x.moveTo(P+70,y+h-2);x.lineTo(P+70,y+h+30);x.lineTo(P+112,y+h-2);x.closePath();x.fill();x.restore();
+    x.font='800 110px Georgia,serif';x.fillStyle='rgba(194,65,58,.35)';x.fillText('“',P+26,y+100);x.font='700 24px '+F;x.fillStyle='#8A5A3B';x.fillText(bcCap(m.quote.label),P+96,y+52);
+    x.font='italic 500 33px '+F;x.fillStyle=INK;lines.forEach((l,j)=>x.fillText(l,P+96,y+98+j*47));y+=h+30}
   // Footer: centred mark and line, the link beneath.
   y+=70;const fr=x.createLinearGradient(P,0,W-P,0);fr.addColorStop(0,bcA(0));fr.addColorStop(.5,bcA(.45));fr.addColorStop(1,bcA(0));x.fillStyle=fr;x.fillRect(P,y,IW,1.5);
   y+=64;x.font='700 26px '+BC.D;const ft=bcSsn(m.footer||'Brewed with The Brew Bench'),fw=x.measureText(ft).width;bcBean(x,W/2-fw/2-22,y-9,28,BC.HONEY);
@@ -20905,6 +20921,7 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
 // Where that isn't possible (no OffscreenCanvas or no letter spacing in workers) or the worker fails, the card is drawn
 // here as before.
 const bcBlob=m=>{const st=m.style||Object.assign({},CARD_STYLE);return (async()=>{if(document.fonts&&document.fonts.ready)await document.fonts.ready;try{BC.SS=await bcSeason()}catch(e){BC.SS=null}
+  BC.BREWIMG=null;if(m.brewer&&typeof brewArt==='function'){try{BC.BREWIMG=await bcLoadPx('data:image/svg+xml,'+encodeURIComponent(brewArt(m.brewer).replace('<svg viewBox="0 0 64 64" aria-hidden="true">','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" color="#6B3E26">')),256,256)}catch(e){}}
   const w=await bcWorker();
   if(w){try{const r=bcDraw(Object.assign({},m,{style:st,rec:true})),brk=(BC.BRK||[]).map(y=>Math.round(y*BC.S));
       if(r&&r.recOut){r.q=st.pdf?0.9:0.94;const b=await w.paint(r);if(b){b._brk=brk;BC.BGN=(BC.BGN||0)+1;return b}}}catch(e){}}
@@ -20982,7 +20999,7 @@ const bcBy=t=>t?String(t).split(',')[0].trim():t;
 const bcShort=t=>String(t||'').replace(/\s*\([^)]*\)\s*$/,'');
 const bcCoffee=(bean,v,p,ro)=>[...(bean?[['Beans',bean.name]]:[]),['Variety',v?bcShort(vName(v)):''],['Process',p&&PROCESSES[p]?bcShort(PROCESSES[p].name):''],['Roast',ro?bcCap(ro):'']];
 function brewCard(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],dp=dialPlan(),water=dp?dp.water:+gfmt(S.dose*S.ratio);
-  return bcBlob({theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
+  return bcBlob({brewer:S.brewer,theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
     pills:[...(dp?[[goalLabel(S.goal,S.amt)+' cup',1]]:[]),[B.name],...(S.age?[[S.age+' days off roast']]:[])],
     tiles:[['Coffee',gfmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
     grind:{g:S.grinder,c:S.setting,line:BREWERS[S.brewer].bloom.label+' '+S.bloom+' s  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}})}
@@ -21036,7 +21053,7 @@ addEventListener('load',()=>setTimeout(()=>{try{snapMend()}catch(e){}},2500));
 function logCard(l){return bcBlob(logModel(l))}
 // What a logged brew's card shows (read by the tests too).
 function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id]),B=s&&BREWERS[s.b],stars=clamp(Math.round(+l.stars||0),0,5);
-  const m={theme:originTheme(s&&s.bean&&s.bean.origin),kicker:'From my brew log',date:fmtDate(l),title:l.coffee||(s&&s.rec)||'A brew',by:s&&s.rec&&l.coffee?s.rec+(s.by?' · '+bcBy(s.by):''):s&&bcBy(s.by),
+  const m={brewer:(s&&s.b)||l.brewer||null,taste:l.taste||null,theme:originTheme(s&&s.bean&&s.bean.origin),kicker:'From my brew log',date:fmtDate(l),title:l.coffee||(s&&s.rec)||'A brew',by:s&&s.rec&&l.coffee?s.rec+(s.by?' · '+bcBy(s.by):''):s&&bcBy(s.by),
     coffee:s&&s.v?bcCoffee(s.bean&&s.bean.name!==l.coffee?s.bean:null,s.v,s.p,s.ro):null,
     rating:stars?{kind:'beans',v:stars,word:STARW[stars]}:null,
     pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(l.by===ME?'me':l.by)]]:[])],
@@ -21091,9 +21108,9 @@ function parseSettings0(t){const o={};let rest=t;const take=re=>{const m=re.exec
 // can make it (as a dial), why it works, every pour and the tip.
 function recipeCard(i){const r=RECIPES[i];if(!r)return Promise.resolve(null);const B=BREWERS[r.b],mt=rmeta(r);
   const g=MYG.find(h=>settingFor(h,r.b,r.off)!=null),c=g?settingFor(g,r.b,r.off):null,ra=r.dose?r.water/r.dose:null;
-  const m={theme:OT.house,kicker:r.champ?'Champion’s recipe':r.custom?'My recipe':'Recipe',date:famName(r.b),title:r.name,by:r.by||(r.custom&&r.author?'By '+r.author:''),
+  const m={brewer:r.b,theme:OT.house,kicker:r.champ?'Champion’s recipe':r.custom?'My recipe':'Recipe',date:famName(r.b),title:r.name,by:r.by||(r.custom&&r.author?'By '+r.author:''),
     pills:[[mt.level,1],[B.type],...(mt.time!=null?[['Done in '+mmss(mt.time)]]:[])],
-    tiles:[['Coffee',r.dose+' g'],['Water',r.water+' g'],['Temp',r.temp?r.temp+'°C':'–'],['Ratio',ra?'1:'+rr1(ra):'–']],
+    tilesLabel:'The recipe',tiles:[['Coffee',r.dose+' g'],['Water',r.water+' g'],['Temp',r.temp?r.temp+'°C':'–'],['Ratio',ra?'1:'+rr1(ra):'–']],
     grind:g&&c!=null?{g,c,line:B.bloom.label+' '+B.bloom.def+' s'+(mt.pours?'  ·  '+mt.pours+' pour'+(mt.pours===1?'':'s'):'')}:null,
     text:r.why?[{label:'Why it works',body:r.why}]:[],steps:r.steps.slice(0,14),quote:r.tip?{label:'Tip',text:r.tip}:null,footer:'Shared from The Brew Bench'};
   if(r.temp2)m.pills.push(['Then '+r.temp2+'°C']);
@@ -21114,7 +21131,7 @@ function logSumCard(){const L=LOG.filter(l=>l&&!(l.by&&l.by!==ME)),rated=L.filte
   return bcBlob({kicker:'My brew log',title:nick?nick+'’s brew log':'My brew log',sub:L.length+(L.length===1?' brew':' brews')+'  ·  '+coffees.size+(coffees.size===1?' coffee':' coffees'),
     rating:avg?{kind:'beans',v:Math.round(avg*2)/2,word:'average'}:null,
     pills:[...(best?[['Favourite: '+(best.coffee||'a brew'),1]]:[]),...(top?[['Most brewed on '+top[0]]]:[])],
-    tiles:[['Brews',String(L.length)],['Coffees',String(coffees.size)],['Rated',String(rated.length)]],
+    tilesLabel:'Your log',tiles:[['Brews',String(L.length)],['Coffees',String(coffees.size)],['Rated',String(rated.length)]],
     expect:P?{label:'My palate',items:P.fl.slice(0,8).map(([id,v])=>({t:FW.byId[id].n,c:bcGroupC(id)})),bar:flFamilies(P.fl)}:null,
     list:{label:'Latest cups',items:L.slice(0,6).map(l=>({t:l.coffee||'A brew',d:fmtDate(l),s:clamp(Math.round(+l.stars||0),0,5)}))},
     footer:'Logged with The Brew Bench'})}
@@ -21125,7 +21142,7 @@ async function beanCardImg(b){const style=Object.assign({},CARD_STYLE),P=b.proce
     sub:[b.variety?vName(b.variety):'',P?P.name:'',b.roast?bcCap(b.roast)+' roast':''].filter(Boolean).join('  ·  '),
     rating:b.rating?{kind:'beans',v:b.rating,word:rateWord(b.rating)}:null,
     pills:rk?[[rk<=3?'#'+rk+' · '+MEDALN[rk]+' of '+beanYear(b):'#'+rk+' of '+beanYear(b),1]]:beanMention(b)?[['Honourable mention · '+beanYear(b),1]]:[],
-    tiles:[isBlend(b)?['Blend',(p=>p.length&&p.length<=2?p.map(x=>originName(x.o)).join(', '):p.length?p.length+' origins':'Several origins')(blendParts(b))]:['Origin',b.origin?originName(b.origin):'–'],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet']],
+    tilesLabel:'The bag',tiles:[isBlend(b)?['Blend',(p=>p.length&&p.length<=2?p.map(x=>originName(x.o)).join(', '):p.length?p.length+' origins':'Several origins')(blendParts(b))]:['Origin',b.origin?originName(b.origin):'–'],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet']],
     expect:b.flavours?{label:'Tasting notes',items:b.flavours.split(/\s*[,;·]\s*/).filter(Boolean).map(bcNote)}:null,
     quote:b.notes?{label:'My notes',text:b.notes}:null,footer:'From my bean gallery'})}
 
@@ -21187,6 +21204,20 @@ function bcFoot(x,c,y,ft){ft=bcSsn(ft);const W=BC.W,P=BC.PAD;y+=70;const fr=x.cr
   return bcOut(c,Math.round(W*BC.S),Math.round(Math.round(y+70)*BC.S))}
 // A coffee's picture in a rounded frame: its photo, cropped to fill, or (without one) a tile in its origin's colours
 // with the bean mark, like the gallery's.
+// A row on its own frosted card (the lists on the cards: shelf, roasteries, a roastery's coffees).
+function bcRowCard(x,Y,h){bcRound(x,BC.PAD,Y+6,BC.W-2*BC.PAD,h-12,30);x.fillStyle=bcI(.06);x.fill()}
+// A rating in a honey pill, at its left edge or (right) ending at X. Returns its width.
+function bcHPill(x,v,X,cy,right){const t=String(Math.round(v*10)/10).replace(/\.5$/,'½');x.font='800 22px '+BC.F;const pw=x.measureText(t).width+44,ph=34,X0=right?X-pw:X;
+  bcRound(x,X0,cy-ph/2,pw,ph,ph/2);x.fillStyle=BC.LIGHT?'#7A4A2E':'#E2B866';x.fill();bcBean(x,X0+17,cy,15,BC.LIGHT?'#FFF8EE':'#24160E');x.fillStyle=BC.LIGHT?'#FFF8EE':'#24160E';x.fillText(t,X0+30,cy+8);return pw}
+// Flavours on the petal wheel, on a cream plate: each family filled as far as it is tasted. Returns where it ends.
+function bcWheelPlate(x,words,y,R1){const FAMS=typeof tnFams==='function'?tnFams():[],cnt={};let res=0;
+  for(const w of words){const n=typeof tnLeaf==='function'&&tnLeaf(String(typeof w==='string'?w:w.t).replace(/\s*●+$/,'')),f=n&&(FW.byId[n.id]||n),id=f&&f.cat?f.cat.id:null;if(id){cnt[id]=(cnt[id]||0)+1;res++}}
+  if(!res||!FAMS.length)return y;R1=R1||210;const R0=54,cx=BC.W/2,cy=y+R1+30,N=FAMS.length,mx=Math.max(1,...Object.values(cnt)),F=BC.F;
+  x.save();x.beginPath();x.arc(cx,cy,R1+26,0,TAU);x.fillStyle='#FFF8EE';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=36;x.shadowOffsetY=14;x.fill();x.restore();
+  FAMS.forEach((f,i)=>{const a0=-Math.PI/2+i*TAU/N+.035,a1=-Math.PI/2+(i+1)*TAU/N-.035,n=cnt[f.id]||0,sec=(ra,rb)=>{x.beginPath();x.arc(cx,cy,rb,a0,a1);x.arc(cx,cy,ra,a1,a0,true);x.closePath()};
+    sec(R0,R1);x.fillStyle=mixHex(f.c,'#FFF8EE',n?.62:.8);x.fill();if(n){sec(R0,R0+(R1-R0)*(.32+.68*n/mx));x.fillStyle=f.c;x.fill()}
+    const am=(a0+a1)/2,tr=R0+(R1-R0)*.74;x.textAlign='center';x.font='700 19px '+F;x.fillStyle='rgba(42,26,14,.8)';x.fillText(({'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'})[f.n]||f.n,cx+Math.cos(am)*tr,cy+Math.sin(am)*tr+7);x.textAlign='left'});
+  x.beginPath();x.arc(cx,cy,R0-8,0,TAU);x.fillStyle='#FFF8EE';x.fill();bcBean(x,cx,cy,34,'#8A5A3B');bcBrk(cy+R1+40);return cy+R1+60}
 // A coffee on its plate, as the app shows it: a cream (or medal) rim with a soft shadow, the photo or the origin's tile.
 function bcPlate(x,cx,cy,r,img,origin,rim){x.save();x.beginPath();x.arc(cx,cy,r+Math.max(5,r*.09),0,TAU);x.fillStyle=rim||'#FFF8EE';x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=r*.35;x.shadowOffsetY=r*.12;x.fill();x.restore();bcPic(x,img,origin,cx-r,cy-r,r*2,r*2,r)}
 // A deep panel in the season's colour (espresso without Seasons) with its drifting things: the stage the best stand on.
@@ -21271,23 +21302,27 @@ async function shelfCardImg(){const style=Object.assign({},CARD_STYLE),sh=shelfO
   const many=sh.length>12,shown=many?sh.slice(0,11):sh,more=sh.length-shown.length,imgs=await Promise.all(shown.map(async b=>b.img?bcLoad(await BIMG.get(b.id)):null));
   const ros=new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors=new Set(sh.map(realO).filter(Boolean)).size;
   const notes=[];sh.forEach(b=>(b.flavours||'').split(/\s*[,;·]\s*/).filter(Boolean).forEach(f=>{if(!notes.some(q=>q.toLowerCase()===f.toLowerCase()))notes.push(f)}));
-  const rhS=shown.length<=3?200:176,minH=130+118+40+58+48+shown.length*rhS+(more?64:0)+(notes.length?146:0)+BC_FOOT+40;
+  const rhS=shown.length<=3?200:176,minH=900+Math.ceil(shown.length/2)*388+(more?64:0)+(notes.length?680:0)+BC_FOOT+40;
   return bcBlob({style,theme:originTheme(sh[0]&&sh[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,rh=rhS;
     let Y=bcHeroCard(x,{pic:imgs[0]?{img:imgs[0]}:null,tag:nick?'On '+nick+'’s shelf':'On my shelf',title:'Drinking',hl:'now',stats:[[sh.length,sh.length===1?'bag open':'bags open'],[ros,ros===1?'roastery':'roasteries'],[ors,ors===1?'origin':'origins']]});Y+=60;
-    const ph=shown.length*rh+(more?64:0);bcPane(x,P,Y,IW,ph,30);
-    shown.forEach((b,i)=>{const ry=Y+i*rh,cy=ry+rh/2,f=fresh(b),g=gramsLeft(b),s=rh-40,R=Math.min(56,(rh-56)/2);if(i){x.fillStyle=bcI(.09);x.fillRect(P+28,ry,IW-56,1.5)}
-      bcPlate(x,P+22+s/2,ry+20+s/2,s/2-7,imgs[i],b.origin);
-      const tx=P+22+s+28,ring=g!=null&&b.bag>0,tw=W-P-28-(ring?R*2+28:0)-tx;
-      x.font='800 32px '+BC.D;x.fillStyle=BC.INK;const nl=bcWrap(x,beanTitle(b),tw,1),meta=[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join('  ·  ');
-      let ty=cy-34;x.fillText(nl[0],tx,ty);
-      if(meta){x.font='500 23px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,meta,tw,1)[0],tx,ty+34)}
-      const tag=f?'Day '+f.d+' · '+f.label:'No roast date',fc=f?BC_FRESH[f.k]:bcI(.4);x.font='700 21px '+BC.D;const tgw=x.measureText(tag).width+50,tgY=ty+52;
-      bcRound(x,tx,tgY,tgw,38,19);x.fillStyle=hexA(fc,.22);x.fill();x.beginPath();x.arc(tx+20,tgY+19,6,0,TAU);x.fillStyle=fc;x.fill();x.fillStyle=BC.INK;x.fillText(tag,tx+34,tgY+26);
-      if(b.rating&&tgw+16+5*20*1.18<=tw)bcRating(x,'beans',b.rating,tx+tgw+16,tgY+19,20);
-      if(ring)bcLeftRing(x,W-P-28-R,cy,R,clamp(g/b.bag,0,1),g);bcBrk(ry+rh)});
-    if(more){const my=Y+shown.length*rh;x.fillStyle=bcI(.09);x.fillRect(P+28,my,IW-56,1.5);x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+more+' more bag'+(more===1?'':'s')+' on the shelf',W/2,my+42);x.textAlign='left'}
+    // A tile each, two across: the coffee on its plate inside a ring of what's left in the bag, its name, where it's from,
+    // how fresh it is and your rating.
+    const cols=2,gp=16,tw=(IW-gp)/cols,TH=372,rr=Math.ceil(shown.length/cols);
+    shown.forEach((b,i)=>{const X=P+(i%cols)*(tw+gp),ty=Y+Math.floor(i/cols)*(TH+gp),cx=X+tw/2,pr=74,pcy=ty+30+pr+16,f=fresh(b),g=gramsLeft(b),ring=g!=null&&b.bag>0;
+      bcRound(x,X,ty,tw,TH,32);x.fillStyle=bcI(.06);x.fill();
+      x.lineWidth=10;x.lineCap='round';x.beginPath();x.arc(cx,pcy,pr+22,0,TAU);x.strokeStyle=bcI(.1);x.stroke();
+      if(ring){x.beginPath();x.arc(cx,pcy,pr+22,-Math.PI/2,-Math.PI/2+TAU*clamp(g/b.bag,.03,1));x.strokeStyle=BC.HONEY;x.stroke();
+        const gt=gfmt(g)+' g';x.font='800 20px '+BC.F;const gw=x.measureText(gt).width+22;bcRound(x,cx+pr*.5,pcy-pr-30,gw,32,16);x.fillStyle=BC.HONEY;x.fill();x.fillStyle=BC.LIGHT?'#FFF8EE':'#24160E';x.fillText(gt,cx+pr*.5+11,pcy-pr-8)}
+      bcPlate(x,cx,pcy,pr,imgs[i],b.origin);
+      let ty2=pcy+pr+60;x.textAlign='center';x.font='800 29px '+BC.D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,beanTitle(b),tw-30,1)[0],cx,ty2);
+      const meta=[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join('  ·  ');x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;if(meta)x.fillText(bcWrap(x,meta,tw-30,1)[0],cx,ty2+32);
+      const tag=f?'Day '+f.d+' · '+f.label:'No roast date',fc=f?BC_FRESH[f.k]:bcI(.4);x.font='700 20px '+BC.D;const tgw=x.measureText(tag).width+46,pw=b.rating?(x.font='800 22px '+BC.F,x.measureText(String(b.rating).replace('.5','½')).width+44):0,tot=tgw+(pw?pw+10:0),sx=cx-tot/2,ry=ty2+52;
+      x.textAlign='left';x.font='700 20px '+BC.D;bcRound(x,sx,ry,tgw,36,18);x.fillStyle=hexA(fc,.22);x.fill();x.beginPath();x.arc(sx+18,ry+18,6,0,TAU);x.fillStyle=fc;x.fill();x.fillStyle=BC.INK;x.fillText(tag,sx+31,ry+25);
+      if(b.rating)bcHPill(x,b.rating,sx+tgw+10,ry+18);if(i%cols===cols-1||i===shown.length-1)bcBrk(ty+TH+gp/2)});
+    const ph=rr*(TH+gp)-gp+(more?64:0);
+    if(more){const my=Y+rr*(TH+gp)-gp;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+more+' more bag'+(more===1?'':'s')+' on the shelf',W/2,my+46);x.textAlign='left'}
     Y+=ph;
-    if(notes.length){Y+=64;bcLabel(x,'In my cups',P,Y);bcChipLine(x,notes,Y+26);Y+=26+56}
+    if(notes.length){Y+=70;bcLabel(x,'In my cups',P,Y);Y=bcWheelPlate(x,notes,Y+20,190);bcChipLine(x,notes,Y);Y+=56}
     return bcFoot(x,c,Y,'From my bean gallery')}})}
 // A roastery's mark on a card: its logo on white, or its initials on its own colour (as in the app).
 function bcRoMark(x,img,name,X,Y,s){x.save();bcRound(x,X,Y,s,s,s*.26);x.clip();
@@ -21302,19 +21337,21 @@ async function roasteryCardImg(name){const r=roFind(name);if(!r)return null;cons
   const many=list.length>10,shown=many?list.slice(0,9):list,more=list.length-shown.length;
   const [logo,...imgs]=await Promise.all([bcLoad(roLogo(r.name)),...shown.map(async b=>b.img?bcLoad(BIMG.peekThumb(b.id)||await BIMG.thumb(b.id)):null)]);
   const ors=new Set(list.map(realO).filter(Boolean)).size,notes=[];list.forEach(b=>(b.flavours||'').split(/\s*[,;·]\s*/).filter(Boolean).forEach(f=>{if(notes.length<12&&!notes.some(q=>q.toLowerCase()===f.toLowerCase()))notes.push(f)}));
-  const rh=170,minH=130+40+170+48+58+48+shown.length*rh+(more?64:0)+(notes.length?146:0)+BC_FOOT+40;
+  const rh=170,minH=900+Math.ceil(shown.length/3)*344+(more?64:0)+(notes.length?680:0)+BC_FOOT+40;
   return bcBlob({style,theme:originTheme(list[0]&&list[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P;
     let Y=bcHeroCard(x,{pic:{draw:(x,cx,cy,R)=>bcRoMark(x,logo,r.name,cx-R*.72,cy-R*.72,R*1.44)},tag:nick?'From '+nick+'’s roasteries':'From my roasteries',title:r.name,rating:r.avg||0,stats:[[list.length,list.length===1?'coffee':'coffees'],[ors,ors===1?'origin':'origins'],[r.bags,r.bags===1?'bag':'bags']]});Y+=60;
-    const ph=shown.length*rh+(more?64:0);if(shown.length)bcPane(x,P,Y,IW,ph,30);
-    shown.forEach((b,i)=>{const ry=Y+i*rh,s=rh-40;if(i){x.fillStyle=bcI(.09);x.fillRect(P+28,ry,IW-56,1.5)}
-      bcPlate(x,P+22+s/2,ry+20+s/2,s/2-7,imgs[i],b.origin);const tx2=P+22+s+28,tw2=W-P-28-tx2;
-      x.font='800 32px '+BC.D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,beanTitle(b),tw2-(b.id===pid?44:0),1)[0],tx2,ry+62);
-      if(b.id===pid){const nw=x.measureText(bcWrap(x,beanTitle(b),tw2-44,1)[0]).width;x.font='700 30px '+BC.D;x.fillStyle=BC.HONEY;x.fillText('★',tx2+nw+12,ry+62)}
-      const meta=[b.origin?originName(b.origin):'',b.process&&PROCESSES[b.process]?PROCESSES[b.process].name.replace(/\s*\(.*\)$/,''):''].filter(Boolean).join('  ·  ');
-      if(meta){x.font='500 23px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,meta,tw2,1)[0],tx2,ry+98)}
-      if(b.rating)bcRating(x,'beans',b.rating,tx2,ry+132,20);bcBrk(ry+rh)});
-    if(more){const my=Y+shown.length*rh;x.fillStyle=bcI(.09);x.fillRect(P+28,my,IW-56,1.5);x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+bcCount(more,'more coffee'),W/2,my+42);x.textAlign='left'}
-    Y+=ph;if(notes.length){Y+=64;bcLabel(x,'In their coffees',P,Y);bcChipLine(x,notes,Y+26);Y+=26+56}
+    // Its coffees on their plates, three across: the name, where it's from, your rating; your favourite starred.
+    const cols=3,gp=14,tw=(IW-gp*(cols-1))/cols,TH=330,rr=Math.ceil(shown.length/cols);
+    shown.forEach((b,i)=>{const X=P+(i%cols)*(tw+gp),ty=Y+Math.floor(i/cols)*(TH+gp),cx=X+tw/2,pr=74,pcy=ty+26+pr;
+      bcRound(x,X,ty,tw,TH,30);x.fillStyle=bcI(.06);x.fill();bcPlate(x,cx,pcy,pr,imgs[i],b.origin);
+      if(b.id===pid){x.beginPath();x.arc(cx+pr*.72,pcy-pr*.72,22,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.font='800 24px '+BC.D;x.fillStyle='#24160E';x.textAlign='center';x.fillText('★',cx+pr*.72,pcy-pr*.72+9)}
+      x.textAlign='center';x.font='800 26px '+BC.D;x.fillStyle=BC.INK;const nl=bcWrap(x,beanTitle(b),tw-24,2);nl.forEach((l,j)=>x.fillText(l,cx,pcy+pr+52+j*30));
+      const meta=b.origin?originName(b.origin):'';x.font='500 21px '+BC.F;x.fillStyle=BC.MUTED;const my=pcy+pr+52+(nl.length-1)*30+30;if(meta)x.fillText(bcWrap(x,meta,tw-24,1)[0],cx,my);x.textAlign='left';
+      if(b.rating){x.font='800 22px '+BC.F;const pw=x.measureText(String(b.rating).replace('.5','½')).width+44;bcHPill(x,b.rating,cx-pw/2,my+34)}
+      if(i%cols===cols-1||i===shown.length-1)bcBrk(ty+TH+gp/2)});
+    const ph=rr*(TH+gp)-gp+(more?64:0);
+    if(more){const my=Y+rr*(TH+gp)-gp;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+bcCount(more,'more coffee'),W/2,my+46);x.textAlign='left'}
+    Y+=ph;if(notes.length){Y+=70;bcLabel(x,'In their coffees',P,Y);Y=bcWheelPlate(x,notes,Y+20,190);bcChipLine(x,notes,Y);Y+=56}
     return bcFoot(x,c,Y,'From my bean gallery')}})}
 // All your roasteries: your favourite first on its own, then every one, most coffees first, with its logo, how many
 // coffees and origins, and your average in beans.
@@ -21324,15 +21361,17 @@ async function roasteriesCardImg(){const style=Object.assign({},CARD_STYLE),nick
   const rh=132,minH=130+118+40+58+48+shown.length*rh+(more?64:0)+BC_FOOT+40;
   return bcBlob({style,theme:originTheme(all[0]&&all[0].list[0]&&all[0].list[0].origin),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P;
     let Y=bcHeroCard(x,{pic:null,tag:nick?nick+'’s coffee journal':'My coffee journal',title:'My',hl:'roasteries',stats:[[all.length,all.length===1?'roastery':'roasteries'],[coffees,coffees===1?'coffee':'coffees'],[ors,ors===1?'origin':'origins']]});Y+=60;
-    const ph=shown.length*rh+(more?64:0);bcPane(x,P,Y,IW,ph,30);
-    shown.forEach((r,i)=>{const ry=Y+i*rh,cy=ry+rh/2,s=rh-40;if(i){x.fillStyle=bcI(.09);x.fillRect(P+28,ry,IW-56,1.5)}
-      bcRoMark(x,logos[i],r.name,P+22,ry+20,s);const tx=P+22+s+28,rw=r.avg?5*22*1.18+8:0,tw=W-P-28-rw-tx;
-      const o=new Set(r.list.map(realO).filter(Boolean)).size,star=r===fav;
-      x.font='800 32px '+BC.D;x.fillStyle=BC.INK;const nm=bcWrap(x,r.name,tw-(star?44:0),1)[0];x.fillText(nm,tx,cy-6);
-      if(star){const nw=x.measureText(nm).width;x.font='700 30px '+BC.D;x.fillStyle=BC.HONEY;x.fillText('★',tx+nw+12,cy-6)}
-      x.font='500 23px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcCount(r.list.length,'coffee')+(o?'  ·  '+bcCount(o,'origin'):''),tx,cy+30);
-      if(r.avg)bcRating(x,'beans',r.avg,W-P-28-rw+8,cy,22);bcBrk(ry+rh)});
-    if(more){const my=Y+shown.length*rh;x.fillStyle=bcI(.09);x.fillRect(P+28,my,IW-56,1.5);x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+bcCount(more,'more roaster').replace(/roasters$/,'roasteries').replace(/roaster$/,'roastery'),W/2,my+42);x.textAlign='left'}
+    // A tile each, three across: the roastery's mark, its name (your favourite starred), its coffees and origins, your average.
+    const cols=3,gp=14,tw=(IW-gp*(cols-1))/cols,TH=318,rr=Math.ceil(shown.length/cols);
+    shown.forEach((r,i)=>{const X=P+(i%cols)*(tw+gp),ty=Y+Math.floor(i/cols)*(TH+gp),cx=X+tw/2,ms=118,o=new Set(r.list.map(realO).filter(Boolean)).size,star=r===fav;
+      bcRound(x,X,ty,tw,TH,30);x.fillStyle=bcI(.06);x.fill();x.save();x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=20;x.shadowOffsetY=8;bcRound(x,cx-ms/2,ty+28,ms,ms,ms*.26);x.fillStyle='#FFF8EE';x.fill();x.restore();bcRoMark(x,logos[i],r.name,cx-ms/2,ty+28,ms);
+      if(star){x.beginPath();x.arc(cx+ms/2,ty+28,20,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.font='800 22px '+BC.D;x.fillStyle='#24160E';x.textAlign='center';x.fillText('★',cx+ms/2,ty+36)}
+      x.textAlign='center';x.font='800 27px '+BC.D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,r.name,tw-24,1)[0],cx,ty+28+ms+50);
+      x.font='500 21px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,bcCount(r.list.length,'coffee')+(o?'  ·  '+bcCount(o,'origin'):''),tw-20,1)[0],cx,ty+28+ms+82);x.textAlign='left';
+      if(r.avg){x.font='800 22px '+BC.F;const pw=x.measureText(String(Math.round(r.avg*10)/10).replace(/\.5$/,'½')).width+44;bcHPill(x,r.avg,cx-pw/2,ty+28+ms+122)}
+      if(i%cols===cols-1||i===shown.length-1)bcBrk(ty+TH+gp/2)});
+    const ph=rr*(TH+gp)-gp+(more?64:0);
+    if(more){const my=Y+rr*(TH+gp)-gp;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+bcCount(more,'more roaster').replace(/roasters$/,'roasteries').replace(/roaster$/,'roastery'),W/2,my+46);x.textAlign='left'}
     Y+=ph;return bcFoot(x,c,Y,'From my bean gallery')}})}
 // How tall a set of chips will be once wrapped (the same measure bcChips uses).
 function hmH(x,items){const W=BC.W,P=BC.PAD;x.font='500 27px '+BC.F;let px=P,rows=1;for(const t of items){const w=x.measureText(t).width+48;if(px+w>W-P){px=P;rows++}px+=w+12}return 48+56+(rows-1)*70}
@@ -21381,23 +21420,25 @@ async function passportCardImg(){const style=Object.assign({},CARD_STYLE),D=pass
   const CAP=40,shown=D.got.length>CAP?D.got.slice(-(CAP-1)):D.got,more=D.got.length-shown.length,cols=4,rows=Math.ceil(shown.length/cols);
   const regs=D.regs.filter(r=>r.have).concat(D.nbl?[{name:'Blends',color:'#4F8A74',have:D.nbl,all:0}]:[]),rowH=226+92;
   const minH=130+118+40+58+56+(regs.length?80+regs.length*62:0)+64+rows*rowH+(more?70:0)+BC_FOOT+60;
-  const mon=iso=>new Date(iso+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  const mon=iso=>new Date(iso+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'}),flags=await Promise.all(shown.map(k=>k==='blend'?null:bcLoadPx(bcFlagSrc(k),64,48)));
   return bcBlob({style,theme:originTheme(D.got[D.got.length-1]),minH,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P;
-    const nr=D.regs.filter(r=>r.have).length;let Y=bcHeroCard(x,{pic:D.got.length?{stamp:originTheme(D.got[D.got.length-1])}:null,tag:nick?nick+'’s coffee passport':'My coffee passport',title:'Coffee',hl:'passport',stats:[[D.onMap,'of '+D.total+' origins'],[nr,nr===1?'region':'regions']].concat(D.nbl?[[D.nbl,D.nbl===1?'blend':'blends']]:[])});Y+=60;
-    // Regions: a bar each, filled by how many of its origins you've had.
-    if(regs.length){bcLabel(x,'Regions',P,Y);Y+=26;const ph=regs.length*62+28;bcPane(x,P,Y,IW,ph,28);
-      regs.forEach((r,i)=>{const ry=Y+14+i*62+31,bx=P+250,bw=IW-250-120;x.font='600 26px '+BC.F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,r.name,220,1)[0],P+28,ry+9);
-        bcRound(x,bx,ry-7,bw,14,7);x.fillStyle=bcI(.12);x.fill();const f=r.all?Math.min(1,r.have/r.all):1;if(f>0){bcRound(x,bx,ry-7,Math.max(14,bw*f),14,7);x.fillStyle=r.color;x.fill()}
-        x.font='800 26px '+BC.D;x.fillStyle=BC.HONEY;x.textAlign='right';x.fillText(r.all?r.have+' / '+r.all:String(r.have),W-P-28,ry+9);x.textAlign='left'});
-      Y+=ph+64}
+    const nr=D.regs.filter(r=>r.have).length;let Y=bcHeroCard(x,{pic:{stamp:{key:'passport',name:nick?nick+'’s passport':'Coffee passport',sub:D.onMap+' origin'+(D.onMap===1?'':'s')+' · '+new Date().getFullYear(),acc:'#E2B866',bg:['#2E1C12','#2E1C12','#2E1C12']}},tag:nick?nick+'’s coffee passport':'My coffee passport',title:'Coffee',hl:'passport',stats:[[D.onMap,'of '+D.total+' origins'],[nr,nr===1?'region':'regions']].concat(D.nbl?[[D.nbl,D.nbl===1?'blend':'blends']]:[])});Y+=60;
+    // Regions: a ring each on the season's stage, filled by how many of its origins you've had, in the region's colour.
+    if(regs.length){bcLabel(x,'Regions',P,Y);Y+=26;const per=regs.length<=4?regs.length:3,rr=Math.ceil(regs.length/per),th=224,gp=14,SH=40+rr*(th+gp)-gp+40;bcStage(x,36,Y,W-72,SH,44,false);
+      const tw=(IW-gp*(per-1))/per;regs.forEach((r,i)=>{const X=P+(i%per)*(tw+gp),ty=Y+40+Math.floor(i/per)*(th+gp),cx=X+tw/2,R=54,cy=ty+26+R,f=r.all?Math.min(1,r.have/r.all):1;
+        bcRound(x,X,ty,tw,th,26);x.fillStyle='rgba(255,248,238,.09)';x.fill();x.lineWidth=11;x.lineCap='round';x.beginPath();x.arc(cx,cy,R,0,TAU);x.strokeStyle='rgba(255,248,238,.14)';x.stroke();
+        x.beginPath();x.arc(cx,cy,R,-Math.PI/2,-Math.PI/2+TAU*clamp(f,.04,1));x.strokeStyle=r.color;x.stroke();
+        x.textAlign='center';x.font='800 34px '+BC.D;x.fillStyle='#FFF8EE';x.fillText(r.all?r.have+'/'+r.all:String(r.have),cx,cy+12);
+        x.font='700 23px '+BC.F;x.fillStyle='rgba(255,248,238,.8)';x.fillText(bcWrap(x,r.name,tw-20,1)[0],cx,ty+th-28);x.textAlign='left'});
+      Y+=SH+70}
     // The stamps.
-    bcLabel(x,'Stamps',P,Y);Y+=30;const cw=IW/cols;
+    bcLabel(x,'Stamps',P,Y);Y+=30;const cw=IW/cols,PG=rows*rowH+40;bcRound(x,P-16,Y-10,IW+32,PG,34);x.fillStyle='#F6ECDD';x.fill();bcRound(x,P,Y+6,IW,PG-32,24);x.setLineDash([10,9]);x.lineWidth=2;x.strokeStyle='rgba(122,74,46,.28)';x.stroke();x.setLineDash([]);Y+=10;
     shown.forEach((k,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=P+col*cw+cw/2,top=Y+row*rowH,cy=top+113,sc=0.96;
-      x.save();x.translate(cx,cy);x.rotate((((i*37)%15)-7)*Math.PI/180);x.scale(sc,sc);bcStamp(x,0,0,cardStyle(originTheme(k),style));x.restore();
-      x.textAlign='center';x.font='700 25px '+BC.D;x.fillStyle=BC.INK;x.fillText(bcWrap(x,originName(k),cw-16,1)[0],cx,top+226+30);
+      x.save();x.translate(cx,cy);x.rotate((((i*37)%15)-7)*Math.PI/180);x.scale(sc,sc);{const T0=originTheme(k)||OT.house;bcStamp(x,0,0,{key:k,name:T0.name,sub:T0.sub,acc:mixHex(T0.acc||'#8A5A3B','#2A1A0E',.3),bg:['#F6ECDD','#F6ECDD','#F6ECDD']})}x.restore();
+      x.textAlign='center';x.font='700 25px '+BC.D;x.fillStyle='#2A1A0E';const nm=bcWrap(x,originName(k),cw-60,1)[0],nw=x.measureText(nm).width,fl=flags[i];if(fl){const X0=cx-(nw+42)/2;x.drawImage(fl,X0,top+226+10,32,24);x.textAlign='left';x.fillText(nm,X0+42,top+226+30);x.textAlign='center'}else x.fillText(nm,cx,top+226+30);
       const n=k==='blend'?D.nbl:D.nBags(k),sub=(k==='blend'?n+' blend'+(n===1?'':'s'):n+' bag'+(n===1?'':'s'))+' · '+mon(D.first(k));
-      x.font='500 20px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,sub,cw-16,1)[0],cx,top+226+60);x.textAlign='left';if(col===cols-1)bcBrk(top+rowH)});
-    Y+=rows*rowH;
+      x.font='500 20px '+BC.F;x.fillStyle='rgba(42,26,14,.62)';x.fillText(bcWrap(x,sub,cw-16,1)[0],cx,top+226+60);x.textAlign='left';if(col===cols-1)bcBrk(top+rowH)});
+    Y+=rows*rowH+20;
     if(more){Y+=20;x.font='600 26px '+BC.F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('and '+more+' more stamp'+(more===1?'':'s')+' in the passport',W/2,Y);x.textAlign='left';Y+=30}
     return bcFoot(x,c,Y,'From my coffee passport')}})}
 
