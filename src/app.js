@@ -5503,11 +5503,28 @@ const hubItem=k=>[...SHEETS.explore,...SHEETS.more].find(x=>x[0]===k);
 const HC_ARR='<svg class="hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // Each place is a bold tile in its own colour, its icon drawn large and faint across the corner.
 // Tiles as a coffee shelf: a checkerboard of espresso and frosted cream, and a lone tile at the end of a group in honey.
-const hubTone=(i,n)=>n%2&&i===n-1?'h':(Math.floor(i/2)+i%2)%2?'g':'d';
-const hubCard=(k,tone)=>{const [,n,d,c,ic]=hubItem(k);return '<button type="button" class="hubcard" data-tone="'+(tone||'d')+'" data-go="'+k+'" style="--hc:'+(HUB_C[k]||c)+'"><span class="hc-big" aria-hidden="true">'+ico(ic,'currentColor')+'</span><span class="hc-top">'+ico(ic,HUB_C[k]||c)+HC_ARR+'</span><span class="hc-tx"><b>'+n+'</b><small>'+d+'</small></span></button>'};
+// The way into each part of Explore: a frosted card with a tile in its colour (a soft glow, its picture drawn in two
+// tones on a round plate) and its name under it with an arrow; an odd one out at the end of a group lies wide.
+const HUB_EC={map:'#4F8A74',variety:'#B5533C',process:'#D2A04A',flow:'#6E8FA8',tech:'#6B8E4E',wheel:'#C4473F',words:'#9A7390',history:'#8A5A3B',champs:'#C9964A'};
+const HUB_ART={
+  map:'<circle class="a2" cx="21" cy="27" r="15"/><circle cx="21" cy="27" r="15"/><ellipse cx="21" cy="27" rx="6.5" ry="15"/><path d="M6 27h30M8.5 19.5h25M8.5 34.5h25"/><path class="a1" d="M35 4.5a6.5 6.5 0 0 1 6.5 6.5c0 5-6.5 11-6.5 11s-6.5-6-6.5-11A6.5 6.5 0 0 1 35 4.5z"/><circle class="a3" cx="35" cy="11" r="2.2"/>',
+  variety:'<path d="M8 42C16 32 25 22 39 9"/><path class="a2" d="M21 28c-8 0-13-6-13-13 7 0 13 5 13 13z"/><path d="M21 28c-8 0-13-6-13-13 7 0 13 5 13 13zM21 28 12 18"/><path class="a2" d="M27 21c0-8 6-13 13-13 0 7-5 13-13 13z"/><path d="M27 21c0-8 6-13 13-13 0 7-5 13-13 13zM27 21l9-9"/><circle class="a1" cx="31" cy="35" r="5"/><circle class="a1" cx="39.5" cy="29.5" r="4.2"/><path d="M28 27l3 3M36 24l3 1.5"/>',
+  process:'<path class="a2" d="M12.5 30h23l4.3 8.2A3 3 0 0 1 37.1 42H10.9a3 3 0 0 1-2.7-3.8z"/><path d="M17 6h14M20 6v12L8.2 38.2A3 3 0 0 0 10.9 42h26.2a3 3 0 0 0 2.7-3.8L28 18V6"/><circle class="a1" cx="20" cy="36" r="2.2"/><circle class="a1" cx="27.5" cy="34" r="1.6"/><circle class="a1" cx="24" cy="25" r="1.6"/>',
+  flow:'<path class="a2" d="M8 26h26v5a11 11 0 0 1-11 11h-4A11 11 0 0 1 8 31z"/><path d="M8 26h26v5a11 11 0 0 1-11 11h-4A11 11 0 0 1 8 31zM34 29h3a4.5 4.5 0 0 1 0 9h-4.5"/><path d="M21 26v-9"/><path class="a1" d="M21 19c-6 0-9.5-4-9.5-10 5.5 0 9.5 4 9.5 10z"/><path class="a1" d="M21 16c0-5.5 3.5-9 9-9 0 5.5-3.5 9-9 9z"/>',
+  tech:'<path class="a2" d="M15 19h17l3 19a3 3 0 0 1-3 3.5H15a3 3 0 0 1-3-3.5z"/><path d="M15 19h17l3 19a3 3 0 0 1-3 3.5H15a3 3 0 0 1-3-3.5zM19.5 19c0-3.5 2-5.5 4-5.5s4 2 4 5.5M32 23h2.5a4.5 4.5 0 0 1 4.5 4.5V34M13 33C7 33 6.5 24 3.5 18"/><path class="a1" d="M4 25c1.6 2.2 2.6 3.6 2.6 4.9a2.6 2.6 0 0 1-5.2 0c0-1.3 1-2.7 2.6-4.9z"/>',
+  words:'<path class="a2" d="M24 12c-5-3-11-4-17-3v28c6-1 12 0 17 3 5-3 11-4 17-3V9c-6-1-12 0-17 3z"/><path d="M24 12c-5-3-11-4-17-3v28c6-1 12 0 17 3 5-3 11-4 17-3V9c-6-1-12 0-17 3zM24 12v28"/><path d="M11.5 17h8M11.5 22h8M11.5 27h5.5M28.5 17h8M28.5 22h8M28.5 27h5.5"/><path class="a1" d="M34 30h5v12l-2.5-2-2.5 2z"/>',
+  history:'<path d="M11 6h26M11 42h26M15 6c0 9 9 12 9 18s-9 9-9 18M33 6c0 9-9 12-9 18s9 9 9 18"/><path class="a2" d="M17.5 11h13c-1 4-4.6 7-6.5 8-1.9-1-5.5-4-6.5-8z"/><path class="a1" d="M16.5 40c1-5 5-7.5 7.5-8.5 2.5 1 6.5 3.5 7.5 8.5z"/><path d="M24 24v6"/>',
+  champs:'<path class="a2" d="M15 8h18v10a9 9 0 0 1-18 0z"/><path d="M15 8h18v10a9 9 0 0 1-18 0zM15 11H9.5a5.5 5.5 0 0 0 6.5 8.5M33 11h5.5a5.5 5.5 0 0 1-6.5 8.5M24 27v7M18 34h12v6H18zM15 42h18"/><path class="a1" d="M24 10.5l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.5 3.5-.5z"/>'};
+// The flavour wheel's picture is the petal wheel itself, each family in its colour.
+function hubArt(k){if(k==='wheel'){const R=FW.roots,N=R.length,P=(a,r)=>[(24+r*Math.sin(a)).toFixed(1),(24-r*Math.cos(a)).toFixed(1)];
+    return R.map((r,i)=>{const a0=i*2*Math.PI/N+.05,a1=(i+1)*2*Math.PI/N-.05,[x0,y0]=P(a0,19),[x1,y1]=P(a1,19),[x2,y2]=P(a1,7),[x3,y3]=P(a0,7);
+      return '<path class="a0" style="fill:'+r.c+'" d="M'+x0+' '+y0+'A19 19 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A7 7 0 0 0 '+x3+' '+y3+'Z"/>'}).join('')+'<circle class="a3" cx="24" cy="24" r="5"/>'}
+  return HUB_ART[k]||HUB_ART.words}
+const hubSVG=k=>'<svg class="hub-art" viewBox="0 0 48 48" aria-hidden="true">'+hubArt(k)+'</svg>';
+const hubCard=(k,wide)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard hub2'+(wide?' wide':'')+'" data-go="'+k+'" style="--hc:'+(HUB_EC[k]||'#8A5A3B')+'"><span class="hc-tile" aria-hidden="true"><span class="hc-pl">'+hubSVG(k)+'</span></span><span class="hc-tx"><b>'+n+'</b>'+HC_ARR+'</span></button>'};
 function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
-  if(setHTML($('explore-in'),todayCard(day,w)+(window.BEANS_OK?cabinetDayHTML():'')+
-    HUB.explore.map(([h,ks])=>'<h3 class="rh">'+h+'</h3><div class="hubgrid">'+ks.map((k,i)=>hubCard(k,hubTone(i,ks.length))).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
+  if(setHTML($('explore-in'),todayCard(day,w,window.BEANS_OK?cabinetDayHTML():'')+
+    HUB.explore.map(([h,ks])=>'<h3 class="rh hub-h">'+h+'</h3><div class="hubgrid hub2g">'+ks.map((k,i)=>hubCard(k,ks.length%2&&i===ks.length-1)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
@@ -5911,12 +5928,15 @@ const SENT_ABBR=/(?:^|[\s(\["“‘'])(?:[A-Za-z]|c|ca|e\.g|i\.e|vs|approx|St|Dr
 const sentenceParts=t=>{const out=[];let cur='';for(const w of t.split(/(?<=[.!?])\s+/)){cur=cur?cur+' '+w:w;if(/[.!?]$/.test(cur)&&!SENT_ABBR.test(cur)){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
 const sentences=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=n)return t;let o='';
   for(const p of sentenceParts(t)){if((o?o+' '+p:p).length>n)break;o=o?o+' '+p:p}return o||t.slice(0,n).replace(/\s+\S*$/,'')+'…'};
-function todayCard(day,w){const f=factFor(day),chev='<svg class="td-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const row=(attr,tile,kick,title,text,year)=>'<button type="button" class="td-row" '+attr+'>'+ico(tile[0],tile[1])+'<span class="td-t"><small>'+kick+(year?' · '+year:'')+'</small><b>'+esc(title)+'</b><span>'+esc(text)+'</span></span>'+chev+'</button>';
+function todayCard(day,w,more){const f=factFor(day);
+  // Today in coffee: the date as a frosted pill by the title, then the word of the day and the day's fact as cards side
+  // by side to swipe: a tile in the card's colour with its picture on a plate and what it is as a pill, then the title
+  // and its words in full.
+  const row=(attr,tile,kick,title,text,year)=>'<button type="button" class="td-row" '+attr+' style="--tc:'+tile[1]+'"><span class="td-tile" aria-hidden="true"><span class="td-pl">'+hubSVG(tile[0]==='book'?'words':tile[0]==='leaf'?'variety':tile[0]==='globe'?'map':tile[0]==='flask'?'process':tile[0]==='drop'?'tech':tile[0]==='hourglass'?'history':tile[0]==='trophy'?'champs':'words')+'</span><small class="td-k">'+kick+(year?' · '+year:'')+'</small></span><span class="td-t"><b>'+esc(title)+'</b><span>'+esc(text)+'</span></span></button>';
   let ft=f.text,yr='';const m=f.k==='history'&&/^(\d{3,4}s?)\.\s+/.exec(ft);if(m){yr=m[1];ft=ft.slice(m[0].length)}
-  return '<div class="today panel" role="region" aria-label="Today in coffee"><div class="td-head"><h2>Today in coffee</h2><span>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))+'</span></div>'+
+  return '<div class="today td2" role="region" aria-label="Today in coffee"><div class="td-head"><h2>Today in coffee</h2><span>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))+'</span></div><div class="td-cards">'+
     row('data-word="'+esc(w[0])+'"',FACT_TILE.word,'Word of the day',w[0],sentences(w[2],150))+
-    (f.k==='word'?'':row('data-fact="'+day+'"',FACT_TILE[f.k]||FACT_TILE.word,esc(f.tag==='From history'?'From history':'Did you know · '+f.tag),f.title,sentences(ft,150),yr))+'</div>'}
+    (f.k==='word'?'':row('data-fact="'+day+'"',FACT_TILE[f.k]||FACT_TILE.word,esc(f.tag==='From history'?'From history':'Did you know'),f.title,sentences(ft,150),yr))+(more||'')+'</div></div>'}
 // Opens what a fact is about; false when there is nothing to open for it.
 function goFact(g){if(!g)return false;if(g.word){if(!GBY[g.word])return false;openWord(g.word)}else if(g.variety)openVariety(g.variety);else if(g.origin){showTab('map');selectOrigin(g.origin,true)}
   else if(g.process)openProcess(g.process);else if(g.champ!=null&&CHAMPS[g.champ]){showTab('champs');openChamp(CHAMPS[g.champ])}else if(g.tab)showTab(g.tab);else return false;return true}

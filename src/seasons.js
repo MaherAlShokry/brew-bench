@@ -62,7 +62,7 @@ var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','hist
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
-  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
+  for(const c of document.querySelectorAll('#explore .today:not(.td2), #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
   // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
   if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
     if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}

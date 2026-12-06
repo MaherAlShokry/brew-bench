@@ -9,7 +9,8 @@ await (await p.$('.today')).screenshot({path:`shots/today-${w}-${th}.png`});
 // every day of a fortnight: whole sentences or a clean ellipsis, no overflow
 const r=await p.evaluate(()=>{const bad=[];for(let d=20390;d<20404;d++){const h=todayCard(d,GLOSSARY[d%GLOSSARY.length]);const el=document.createElement('div');el.innerHTML=h;el.querySelectorAll('.td-t>span').forEach(s=>{const t=s.textContent;if(!/[.!?…)”"]$/.test(t))bad.push(t.slice(-40))})}return bad});
 ok(r.length===0,'text ends at a sentence',r.slice(0,3));
-ok(await p.evaluate(()=>[...document.querySelectorAll('.today *')].every(e=>e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).overflow==='visible')&&document.querySelector('.today').scrollWidth<=document.querySelector('.today').clientWidth+1),'nothing overflows');
+// The cards sit side by side in a row you swipe: that row scrolls on purpose; nothing else may overflow.
+ok(await p.evaluate(()=>{const scr=e=>/auto|scroll/.test(getComputedStyle(e).overflowX);return [...document.querySelectorAll('.today *')].every(e=>scr(e)||e.scrollWidth<=e.clientWidth+1||getComputedStyle(e).overflow==='visible')&&[...document.querySelectorAll('.today .td-row')].every(c=>c.scrollWidth<=c.clientWidth+1)}),'nothing overflows');
 await p.click('.td-row[data-word]');await p.waitForTimeout(600);ok(await p.evaluate(()=>!!document.querySelector('dialog[open]')||!document.getElementById('explore').classList.contains('on')),'word opens');
 await p.keyboard.press('Escape');await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());goTab('explore')});await p.waitForTimeout(600);
 if(await p.$('.td-row[data-fact]')){await p.click('.td-row[data-fact]');await p.waitForTimeout(600);ok(await p.evaluate(()=>!!document.querySelector('dialog[open]')||!document.getElementById('explore').classList.contains('on')),'fact opens')}

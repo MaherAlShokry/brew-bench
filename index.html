@@ -4268,7 +4268,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .sheet-acts>.ib{width:52px!important;height:52px!important;border-radius:50%!important;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))!important;color:var(--pop-ink)!important;border:0!important;box-shadow:none!important}
 #vd .sheet-acts>.ib svg{stroke:currentColor}
 
-#explore .today{background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important;box-shadow:none!important;border-radius:30px!important;padding:18px 16px 8px!important;
+#explore .today:not(.td2){background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important;box-shadow:none!important;border-radius:30px!important;padding:18px 16px 8px!important;
   --ink:var(--pop-ink);--muted:color-mix(in srgb,var(--pop-ink) 68%,var(--pop));--line:color-mix(in srgb,var(--pop-ink) 14%,var(--pop))}
 #explore .today .td-head h2{font:800 1.35rem/1.1 var(--display)!important;color:var(--pop-ink)!important}
 #explore .today .td-head span{color:color-mix(in srgb,var(--pop-ink) 68%,var(--pop))}
@@ -9904,12 +9904,88 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #wheel :is(.fwf-ns,.fwf-t:not(.on)){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
 :root:not([data-theme="light"]) #wheel .fwf-n{background:color-mix(in srgb,var(--gc) 22%,transparent)}
 }
+
+#explore #explore-in .td2{display:block!important;margin:0 0 6px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;overflow:visible!important}
+#explore #explore-in .td2::before,#explore #explore-in .td2::after{display:none!important}
+#explore #explore-in .td2 .td-head{display:flex!important;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px!important;padding:0!important;border:0!important}
+#explore #explore-in .td2 .td-head h2{margin:0!important;font:800 1.18rem/1.2 var(--display)!important;color:var(--ink)!important}
+#explore #explore-in .td2 .td-head span{flex:none;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85);font:700 .74rem/1.2 var(--display);color:var(--ink)!important}
+#explore #explore-in .td-cards{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:4px 16px 14px;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;align-items:stretch}
+#explore #explore-in .td-cards::-webkit-scrollbar{display:none}
+#explore #explore-in .td2 .td-row{flex:none;width:min(276px,78vw);box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;margin:0!important;padding:6px 6px 16px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;text-align:left;color:var(--ink)!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 16px 28px -24px rgba(40,20,10,.55)!important}
+#explore #explore-in .td2 .td-row::before,#explore #explore-in .td2 .td-row::after{display:none!important}
+#explore #explore-in .td-tile{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;height:84px;padding:0 12px;border-radius:20px;overflow:hidden;
+  background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.55),transparent 55%),linear-gradient(150deg,color-mix(in srgb,var(--tc) 34%,var(--surface)),color-mix(in srgb,var(--tc) 14%,var(--surface)))}
+#explore #explore-in .td-pl{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 0 4px rgba(255,255,255,.35),0 10px 18px -12px rgba(0,0,0,.45);color:var(--tc)}
+#explore #explore-in .td-pl svg{width:36px;height:36px}
+#explore #explore-in .td-k{padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.75);font:800 .72rem/1.2 var(--display);color:var(--ink);text-align:right}
+#explore #explore-in .td2 .td-t{display:block!important;padding:12px 8px 0}
+#explore #explore-in .td2 .td-t b{display:block;font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important}
+#explore #explore-in .td2 .td-t>span{display:block;margin-top:6px;font:500 .86rem/1.5 var(--body)!important;color:var(--muted)!important}
+#explore #explore-in .td2 .cday{flex:none;width:min(276px,78vw);box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0;margin:0!important;padding:6px 6px 16px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;text-align:left;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 16px 28px -24px rgba(40,20,10,.55)!important}
+#explore #explore-in .td2 .cday::before,#explore #explore-in .td2 .cday::after{display:none!important}
+#explore #explore-in .td2 .cday>:first-child{align-self:stretch;width:auto!important;height:84px!important;margin:0!important;border-radius:20px!important;display:grid!important;place-items:center;background:linear-gradient(150deg,color-mix(in srgb,#E2B866 40%,var(--surface)),color-mix(in srgb,#E2B866 14%,var(--surface)))!important;box-shadow:none!important}
+#explore #explore-in .td2 .cday>:first-child :is(img,svg){width:62px!important;height:62px!important;border-radius:50%;object-fit:cover}
+#explore #explore-in .td2 .cd-tx{display:block!important;padding:12px 8px 0!important}
+#explore #explore-in .td2 .cd-tx small{display:inline-block;margin-bottom:6px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,#E2B866 26%,transparent);font:800 .7rem/1.2 var(--display)!important;color:var(--ink)!important}
+#explore #explore-in .td2 .cd-tx b{display:block;font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important}
+#explore #explore-in .td2 .cd-tx span{display:block;margin-top:6px;font:500 .86rem/1.5 var(--body)!important;color:var(--muted)!important}
+#explore #explore-in .hub-h{display:flex;align-items:center;gap:9px;margin:20px 2px 10px!important;font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important}
+#explore #explore-in .hub2g{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+#explore #explore-in .hub2{position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;min-height:0!important;height:auto!important;aspect-ratio:auto!important;margin:0!important;padding:6px 6px 14px!important;border:0!important;border-radius:26px!important;overflow:hidden;text-align:left;color:var(--ink)!important;
+  background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 16px 28px -24px rgba(40,20,10,.55)!important;transition:transform .18s ease}
+#explore #explore-in .hub2:active{transform:scale(.97)}
+#explore #explore-in .hub2::before,#explore #explore-in .hub2::after{display:none!important}
+#explore #explore-in .hc-tile{position:relative;display:grid;place-items:center;height:118px;border-radius:20px;overflow:hidden;isolation:isolate;
+  background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.6),transparent 52%),linear-gradient(155deg,color-mix(in srgb,var(--hc) 36%,var(--surface)),color-mix(in srgb,var(--hc) 14%,var(--surface)))}
+#explore #explore-in .hc-tile::before{content:"";position:absolute;z-index:-1;inset:auto -30% -55% -30%;height:90%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 12px,color-mix(in srgb,var(--hc) 14%,transparent) 12px 13px)}
+#explore #explore-in .hc-pl{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 0 0 5px rgba(255,255,255,.4),0 14px 22px -14px rgba(0,0,0,.45);color:var(--hc)}
+#explore #explore-in .hub-art{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+#explore #explore-in .hub-art .a1{fill:currentColor;stroke:none}
+#explore #explore-in .hub-art .a2{fill:currentColor;fill-opacity:.2;stroke:none}
+#explore #explore-in .hub-art .a3{fill:#fff;stroke:none}
+#explore #explore-in .hub-art .a0{stroke:#fff;stroke-width:1.2}
+#explore #explore-in .td-pl .hub-art,#explore #explore-in .td-pl svg{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#explore #explore-in .td-pl .a1{fill:currentColor;stroke:none}#explore #explore-in .td-pl .a2{fill:currentColor;fill-opacity:.2;stroke:none}#explore #explore-in .td-pl .a3{fill:#fff;stroke:none}
+#explore #explore-in .hub2 .hc-tx{display:flex!important;flex-direction:row!important;align-items:center;justify-content:space-between;width:100%;box-sizing:border-box;text-align:left;gap:8px;padding:12px 8px 0!important;margin:0!important}
+#explore #explore-in .hub2 .hc-tx b{font:800 1rem/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:normal;hyphens:none}
+@media (max-width:359px){#explore #explore-in .hub2 .hc-tx b{font-size:.94rem!important}}
+#explore #explore-in .hub2 .hc-arr{display:block!important;position:absolute!important;top:14px;right:14px;width:30px;height:30px;padding:8px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#explore #explore-in .hub2.wide{grid-column:1/-1;flex-direction:row!important;align-items:center!important;padding:6px 16px 6px 6px!important}
+#explore #explore-in .hub2.wide .hc-tile{flex:none;width:118px;height:104px}
+#explore #explore-in .hub2.wide .hc-tx{flex:1;padding:0 36px 0 14px!important}
+#explore #explore-in .hub2.wide .hc-arr{top:50%;right:14px;transform:translateY(-50%)}
+#explore #explore-in .hub2.wide .hc-tx b{font-size:1.1rem!important}
+:root[data-theme="dark"] #explore #explore-in :is(.td2 .td-row,.td2 .cday,.hub2){background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 28px -24px rgba(0,0,0,.7)!important}
+:root[data-theme="dark"] #explore #explore-in .hub2 .hc-arr{background:rgba(20,14,10,.55);stroke:#FFF8EE}
+:root[data-theme="dark"] #explore #explore-in .td2 .td-head span{background:rgba(255,248,238,.08);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)}
+:root[data-theme="dark"] #explore #explore-in :is(.hc-pl,.td-pl){background:rgba(20,14,10,.55);box-shadow:0 0 0 5px rgba(255,248,238,.06),0 14px 22px -14px rgba(0,0,0,.6);color:color-mix(in srgb,var(--hc,var(--tc)) 60%,#fff)}
+:root[data-theme="dark"] #explore #explore-in .td-pl{color:color-mix(in srgb,var(--tc) 60%,#fff)}
+:root[data-theme="dark"] #explore #explore-in :is(.hc-tile,.td-tile){background:radial-gradient(circle at 50% 46%,rgba(255,248,238,.1),transparent 55%),linear-gradient(155deg,color-mix(in srgb,var(--hc,var(--tc)) 40%,var(--surface)),color-mix(in srgb,var(--hc,var(--tc)) 16%,var(--surface)))}
+:root[data-theme="dark"] #explore #explore-in .td-tile{background:linear-gradient(155deg,color-mix(in srgb,var(--tc) 40%,var(--surface)),color-mix(in srgb,var(--tc) 16%,var(--surface)))}
+:root[data-theme="dark"] #explore #explore-in .td-k{background:rgba(20,14,10,.55);color:#FFF8EE}
+:root[data-theme="dark"] #explore #explore-in .hub-art .a3{fill:var(--surface)}
+:root[data-theme="dark"] #explore #explore-in .hub-art .a0{stroke:var(--surface)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #explore #explore-in :is(.td2 .td-row,.td2 .cday,.hub2){background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 28px -24px rgba(0,0,0,.7)!important}
+:root:not([data-theme="light"]) #explore #explore-in .hub2 .hc-arr{background:rgba(20,14,10,.55);stroke:#FFF8EE}
+:root:not([data-theme="light"]) #explore #explore-in .td2 .td-head span{background:rgba(255,248,238,.08);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)}
+:root:not([data-theme="light"]) #explore #explore-in :is(.hc-pl,.td-pl){background:rgba(20,14,10,.55);box-shadow:0 0 0 5px rgba(255,248,238,.06),0 14px 22px -14px rgba(0,0,0,.6);color:color-mix(in srgb,var(--hc,var(--tc)) 60%,#fff)}
+:root:not([data-theme="light"]) #explore #explore-in .td-pl{color:color-mix(in srgb,var(--tc) 60%,#fff)}
+:root:not([data-theme="light"]) #explore #explore-in :is(.hc-tile,.td-tile){background:radial-gradient(circle at 50% 46%,rgba(255,248,238,.1),transparent 55%),linear-gradient(155deg,color-mix(in srgb,var(--hc,var(--tc)) 40%,var(--surface)),color-mix(in srgb,var(--hc,var(--tc)) 16%,var(--surface)))}
+:root:not([data-theme="light"]) #explore #explore-in .td-tile{background:linear-gradient(155deg,color-mix(in srgb,var(--tc) 40%,var(--surface)),color-mix(in srgb,var(--tc) 16%,var(--surface)))}
+:root:not([data-theme="light"]) #explore #explore-in .td-k{background:rgba(20,14,10,.55);color:#FFF8EE}
+:root:not([data-theme="light"]) #explore #explore-in .hub-art .a3{fill:var(--surface)}
+:root:not([data-theme="light"]) #explore #explore-in .hub-art .a0{stroke:var(--surface)}
+}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="a30382bef1b0"</script>
+<script>const BUILD_ID="91f13ea00f16"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18561,11 +18637,28 @@ const hubItem=k=>[...SHEETS.explore,...SHEETS.more].find(x=>x[0]===k);
 const HC_ARR='<svg class="hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // Each place is a bold tile in its own colour, its icon drawn large and faint across the corner.
 // Tiles as a coffee shelf: a checkerboard of espresso and frosted cream, and a lone tile at the end of a group in honey.
-const hubTone=(i,n)=>n%2&&i===n-1?'h':(Math.floor(i/2)+i%2)%2?'g':'d';
-const hubCard=(k,tone)=>{const [,n,d,c,ic]=hubItem(k);return '<button type="button" class="hubcard" data-tone="'+(tone||'d')+'" data-go="'+k+'" style="--hc:'+(HUB_C[k]||c)+'"><span class="hc-big" aria-hidden="true">'+ico(ic,'currentColor')+'</span><span class="hc-top">'+ico(ic,HUB_C[k]||c)+HC_ARR+'</span><span class="hc-tx"><b>'+n+'</b><small>'+d+'</small></span></button>'};
+// The way into each part of Explore: a frosted card with a tile in its colour (a soft glow, its picture drawn in two
+// tones on a round plate) and its name under it with an arrow; an odd one out at the end of a group lies wide.
+const HUB_EC={map:'#4F8A74',variety:'#B5533C',process:'#D2A04A',flow:'#6E8FA8',tech:'#6B8E4E',wheel:'#C4473F',words:'#9A7390',history:'#8A5A3B',champs:'#C9964A'};
+const HUB_ART={
+  map:'<circle class="a2" cx="21" cy="27" r="15"/><circle cx="21" cy="27" r="15"/><ellipse cx="21" cy="27" rx="6.5" ry="15"/><path d="M6 27h30M8.5 19.5h25M8.5 34.5h25"/><path class="a1" d="M35 4.5a6.5 6.5 0 0 1 6.5 6.5c0 5-6.5 11-6.5 11s-6.5-6-6.5-11A6.5 6.5 0 0 1 35 4.5z"/><circle class="a3" cx="35" cy="11" r="2.2"/>',
+  variety:'<path d="M8 42C16 32 25 22 39 9"/><path class="a2" d="M21 28c-8 0-13-6-13-13 7 0 13 5 13 13z"/><path d="M21 28c-8 0-13-6-13-13 7 0 13 5 13 13zM21 28 12 18"/><path class="a2" d="M27 21c0-8 6-13 13-13 0 7-5 13-13 13z"/><path d="M27 21c0-8 6-13 13-13 0 7-5 13-13 13zM27 21l9-9"/><circle class="a1" cx="31" cy="35" r="5"/><circle class="a1" cx="39.5" cy="29.5" r="4.2"/><path d="M28 27l3 3M36 24l3 1.5"/>',
+  process:'<path class="a2" d="M12.5 30h23l4.3 8.2A3 3 0 0 1 37.1 42H10.9a3 3 0 0 1-2.7-3.8z"/><path d="M17 6h14M20 6v12L8.2 38.2A3 3 0 0 0 10.9 42h26.2a3 3 0 0 0 2.7-3.8L28 18V6"/><circle class="a1" cx="20" cy="36" r="2.2"/><circle class="a1" cx="27.5" cy="34" r="1.6"/><circle class="a1" cx="24" cy="25" r="1.6"/>',
+  flow:'<path class="a2" d="M8 26h26v5a11 11 0 0 1-11 11h-4A11 11 0 0 1 8 31z"/><path d="M8 26h26v5a11 11 0 0 1-11 11h-4A11 11 0 0 1 8 31zM34 29h3a4.5 4.5 0 0 1 0 9h-4.5"/><path d="M21 26v-9"/><path class="a1" d="M21 19c-6 0-9.5-4-9.5-10 5.5 0 9.5 4 9.5 10z"/><path class="a1" d="M21 16c0-5.5 3.5-9 9-9 0 5.5-3.5 9-9 9z"/>',
+  tech:'<path class="a2" d="M15 19h17l3 19a3 3 0 0 1-3 3.5H15a3 3 0 0 1-3-3.5z"/><path d="M15 19h17l3 19a3 3 0 0 1-3 3.5H15a3 3 0 0 1-3-3.5zM19.5 19c0-3.5 2-5.5 4-5.5s4 2 4 5.5M32 23h2.5a4.5 4.5 0 0 1 4.5 4.5V34M13 33C7 33 6.5 24 3.5 18"/><path class="a1" d="M4 25c1.6 2.2 2.6 3.6 2.6 4.9a2.6 2.6 0 0 1-5.2 0c0-1.3 1-2.7 2.6-4.9z"/>',
+  words:'<path class="a2" d="M24 12c-5-3-11-4-17-3v28c6-1 12 0 17 3 5-3 11-4 17-3V9c-6-1-12 0-17 3z"/><path d="M24 12c-5-3-11-4-17-3v28c6-1 12 0 17 3 5-3 11-4 17-3V9c-6-1-12 0-17 3zM24 12v28"/><path d="M11.5 17h8M11.5 22h8M11.5 27h5.5M28.5 17h8M28.5 22h8M28.5 27h5.5"/><path class="a1" d="M34 30h5v12l-2.5-2-2.5 2z"/>',
+  history:'<path d="M11 6h26M11 42h26M15 6c0 9 9 12 9 18s-9 9-9 18M33 6c0 9-9 12-9 18s9 9 9 18"/><path class="a2" d="M17.5 11h13c-1 4-4.6 7-6.5 8-1.9-1-5.5-4-6.5-8z"/><path class="a1" d="M16.5 40c1-5 5-7.5 7.5-8.5 2.5 1 6.5 3.5 7.5 8.5z"/><path d="M24 24v6"/>',
+  champs:'<path class="a2" d="M15 8h18v10a9 9 0 0 1-18 0z"/><path d="M15 8h18v10a9 9 0 0 1-18 0zM15 11H9.5a5.5 5.5 0 0 0 6.5 8.5M33 11h5.5a5.5 5.5 0 0 1-6.5 8.5M24 27v7M18 34h12v6H18zM15 42h18"/><path class="a1" d="M24 10.5l1.6 3.2 3.5.5-2.5 2.5.6 3.5-3.2-1.7-3.2 1.7.6-3.5-2.5-2.5 3.5-.5z"/>'};
+// The flavour wheel's picture is the petal wheel itself, each family in its colour.
+function hubArt(k){if(k==='wheel'){const R=FW.roots,N=R.length,P=(a,r)=>[(24+r*Math.sin(a)).toFixed(1),(24-r*Math.cos(a)).toFixed(1)];
+    return R.map((r,i)=>{const a0=i*2*Math.PI/N+.05,a1=(i+1)*2*Math.PI/N-.05,[x0,y0]=P(a0,19),[x1,y1]=P(a1,19),[x2,y2]=P(a1,7),[x3,y3]=P(a0,7);
+      return '<path class="a0" style="fill:'+r.c+'" d="M'+x0+' '+y0+'A19 19 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A7 7 0 0 0 '+x3+' '+y3+'Z"/>'}).join('')+'<circle class="a3" cx="24" cy="24" r="5"/>'}
+  return HUB_ART[k]||HUB_ART.words}
+const hubSVG=k=>'<svg class="hub-art" viewBox="0 0 48 48" aria-hidden="true">'+hubArt(k)+'</svg>';
+const hubCard=(k,wide)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard hub2'+(wide?' wide':'')+'" data-go="'+k+'" style="--hc:'+(HUB_EC[k]||'#8A5A3B')+'"><span class="hc-tile" aria-hidden="true"><span class="hc-pl">'+hubSVG(k)+'</span></span><span class="hc-tx"><b>'+n+'</b>'+HC_ARR+'</span></button>'};
 function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
-  if(setHTML($('explore-in'),todayCard(day,w)+(window.BEANS_OK?cabinetDayHTML():'')+
-    HUB.explore.map(([h,ks])=>'<h3 class="rh">'+h+'</h3><div class="hubgrid">'+ks.map((k,i)=>hubCard(k,hubTone(i,ks.length))).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
+  if(setHTML($('explore-in'),todayCard(day,w,window.BEANS_OK?cabinetDayHTML():'')+
+    HUB.explore.map(([h,ks])=>'<h3 class="rh hub-h">'+h+'</h3><div class="hubgrid hub2g">'+ks.map((k,i)=>hubCard(k,ks.length%2&&i===ks.length-1)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
@@ -18969,12 +19062,15 @@ const SENT_ABBR=/(?:^|[\s(\["“‘'])(?:[A-Za-z]|c|ca|e\.g|i\.e|vs|approx|St|Dr
 const sentenceParts=t=>{const out=[];let cur='';for(const w of t.split(/(?<=[.!?])\s+/)){cur=cur?cur+' '+w:w;if(/[.!?]$/.test(cur)&&!SENT_ABBR.test(cur)){out.push(cur);cur=''}}if(cur)out.push(cur);return out};
 const sentences=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=n)return t;let o='';
   for(const p of sentenceParts(t)){if((o?o+' '+p:p).length>n)break;o=o?o+' '+p:p}return o||t.slice(0,n).replace(/\s+\S*$/,'')+'…'};
-function todayCard(day,w){const f=factFor(day),chev='<svg class="td-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const row=(attr,tile,kick,title,text,year)=>'<button type="button" class="td-row" '+attr+'>'+ico(tile[0],tile[1])+'<span class="td-t"><small>'+kick+(year?' · '+year:'')+'</small><b>'+esc(title)+'</b><span>'+esc(text)+'</span></span>'+chev+'</button>';
+function todayCard(day,w,more){const f=factFor(day);
+  // Today in coffee: the date as a frosted pill by the title, then the word of the day and the day's fact as cards side
+  // by side to swipe: a tile in the card's colour with its picture on a plate and what it is as a pill, then the title
+  // and its words in full.
+  const row=(attr,tile,kick,title,text,year)=>'<button type="button" class="td-row" '+attr+' style="--tc:'+tile[1]+'"><span class="td-tile" aria-hidden="true"><span class="td-pl">'+hubSVG(tile[0]==='book'?'words':tile[0]==='leaf'?'variety':tile[0]==='globe'?'map':tile[0]==='flask'?'process':tile[0]==='drop'?'tech':tile[0]==='hourglass'?'history':tile[0]==='trophy'?'champs':'words')+'</span><small class="td-k">'+kick+(year?' · '+year:'')+'</small></span><span class="td-t"><b>'+esc(title)+'</b><span>'+esc(text)+'</span></span></button>';
   let ft=f.text,yr='';const m=f.k==='history'&&/^(\d{3,4}s?)\.\s+/.exec(ft);if(m){yr=m[1];ft=ft.slice(m[0].length)}
-  return '<div class="today panel" role="region" aria-label="Today in coffee"><div class="td-head"><h2>Today in coffee</h2><span>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))+'</span></div>'+
+  return '<div class="today td2" role="region" aria-label="Today in coffee"><div class="td-head"><h2>Today in coffee</h2><span>'+esc(new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'}))+'</span></div><div class="td-cards">'+
     row('data-word="'+esc(w[0])+'"',FACT_TILE.word,'Word of the day',w[0],sentences(w[2],150))+
-    (f.k==='word'?'':row('data-fact="'+day+'"',FACT_TILE[f.k]||FACT_TILE.word,esc(f.tag==='From history'?'From history':'Did you know · '+f.tag),f.title,sentences(ft,150),yr))+'</div>'}
+    (f.k==='word'?'':row('data-fact="'+day+'"',FACT_TILE[f.k]||FACT_TILE.word,esc(f.tag==='From history'?'From history':'Did you know'),f.title,sentences(ft,150),yr))+(more||'')+'</div></div>'}
 // Opens what a fact is about; false when there is nothing to open for it.
 function goFact(g){if(!g)return false;if(g.word){if(!GBY[g.word])return false;openWord(g.word)}else if(g.variety)openVariety(g.variety);else if(g.origin){showTab('map');selectOrigin(g.origin,true)}
   else if(g.process)openProcess(g.process);else if(g.champ!=null&&CHAMPS[g.champ]){showTab('champs');openChamp(CHAMPS[g.champ])}else if(g.tab)showTab(g.tab);else return false;return true}
@@ -21596,7 +21692,7 @@ var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','hist
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
-  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
+  for(const c of document.querySelectorAll('#explore .today:not(.td2), #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
   // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
   if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
     if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}
