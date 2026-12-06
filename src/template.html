@@ -10558,6 +10558,18 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root #process .psq .pbtn{display:flex!important;flex-direction:row-reverse!important;align-items:center!important;justify-content:space-between!important;width:auto!important;min-height:44px!important;height:44px!important;padding:4px 4px 4px 16px!important;border-radius:999px!important;border:0!important;
   background:rgba(255,248,238,.12)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.2),inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE!important;font:800 .84rem/1 var(--display)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 :root:root #process .psq .pbtn svg{width:36px!important;height:36px!important;padding:9px!important;box-sizing:border-box;border-radius:50%;background:#FFF8EE!important;stroke:#1C130D!important;fill:none!important;stroke-width:1.9!important;box-shadow:0 6px 12px -6px rgba(0,0,0,.6)}
+/* Origin cards: the flag fills its round plate (a cream ring round it); under the name, the altitude on a line with a
+   small mountain, and the cup as up to three frosted note chips. The same full flag on the variety cards. */
+:root:root #map .ocard .oc-pl,:root:root #variety .vsq .vc-pl{width:64px!important;height:64px!important;padding:0!important;overflow:hidden;background:#FFF8EE!important;box-shadow:0 0 0 4px #FFF8EE,0 0 0 9px rgba(255,248,238,.16),0 14px 22px -12px rgba(0,0,0,.6)!important}
+:root:root #map .ocard .oc-pl .flg,:root:root #variety .vsq .vc-fl,:root:root #variety .vsq .vc-fl .flg{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover;display:block;margin:0!important;box-shadow:none!important}
+:root:root #map .ocard .oc-pl{font-size:2.2rem}
+#map .ocard>b{margin:12px 6px 4px!important;font-size:1.02rem!important}
+#map .oc-alt2{display:inline-flex;align-items:center;gap:6px;margin:0 6px 8px;font:700 .74rem/1.2 var(--display);color:#E2B866}
+#map .oc-alt2 svg{width:14px;height:14px;fill:none;stroke:#E2B866;stroke-width:1.9;stroke-linejoin:round}
+#map .oc-notes{display:flex;flex-wrap:wrap;gap:5px;margin:0 6px}
+#map .oc-notes i{padding:4px 9px;border-radius:999px;background:rgba(255,248,238,.12);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);font:700 .7rem/1.2 var(--display);font-style:normal;color:#FFF8EE}
+#variety .vc-notes{display:flex;flex-wrap:wrap;gap:5px;margin:8px 8px 4px}
+#variety .vc-notes i{padding:4px 9px;border-radius:999px;background:rgba(255,248,238,.12);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);font:700 .7rem/1.2 var(--display);font-style:normal;color:#FFF8EE}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
