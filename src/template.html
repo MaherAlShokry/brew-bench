@@ -7590,6 +7590,82 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log #l-head{margin-top:10px!important}
 #log #l-head>b{visibility:hidden}
 #log #l-head>b::after{visibility:hidden}
+
+/* ===== Tabs, as the tab bar: a floating tray, the open tab the dark pill with its mark in an accent circle. ===== */
+#log .l-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 4px;padding:6px!important;border-radius:999px!important;border:0!important;
+  background:color-mix(in srgb,var(--surface) 86%,transparent)!important;box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)!important}
+#log .l-tabs>button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:50px;padding:4px 16px 4px 4px;border-radius:999px;cursor:pointer;color:var(--ink);font:700 .95rem/1 var(--display);-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+#log .l-tabs>button>i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent-ink,var(--accent))}
+#log .l-tabs>button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#log .l-tabs>button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+#log .l-tabs>button[aria-pressed="true"]>i{background:var(--accent);color:#1E140D}
+#log .l-tabs>button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* ===== The month: its cups large, the streak a flame chip, the days as dots. ===== */
+#log .lgc{padding:18px 16px 16px}
+#log .lgc-h{margin-bottom:6px}
+#log .lgc-h>b{font:700 1rem/1.1 var(--display);color:rgba(255,248,238,.8)}
+#log .lgc-hero{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
+#log .lgc-n{font:800 3.2rem/.9 var(--display);letter-spacing:-.04em;color:#FFF8EE}
+#log .lgc-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#log .lgc-ht em{font:800 1.05rem/1.15 var(--display);font-style:normal;color:#FFF8EE}
+#log .lgc-ht small{font:600 .8rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#log .lgc-st{flex:none;display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;padding:8px 12px 8px 10px;border-radius:18px;background:rgba(255,248,238,.12)}
+#log .lgc-st svg{grid-row:1/3;width:22px;height:22px;fill:#E2B866;stroke:none}
+#log .lgc-st b{font:800 1.15rem/1 var(--display);color:#E2B866}
+#log .lgc-st small{font:600 .62rem/1.15 var(--body);color:rgba(255,248,238,.7)}
+#log .lgc-w,#log .lgc-g{gap:4px}
+#log .lgc-d{border-radius:50%!important;width:min(100%,38px);justify-self:center;background:rgba(255,248,238,.06)}
+#log .lgc-d.fut,#log .lgc-d.none{background:none}
+#log .lgc-f{display:none}
+/* ===== History: each brew a card with its coffee's identity. ===== */
+#log .lgs::before{left:21px!important;top:30px!important}
+#log .lgs .lg-day{padding-left:56px!important}
+#log .lgs .lg-e{padding-left:56px!important;margin:5px 0}
+#log .lgs .lg-dot{left:0!important;top:10px!important;width:44px!important;height:44px!important;padding:0;background:var(--surface)!important;box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px color-mix(in srgb,var(--rc) 55%,transparent)!important;overflow:visible}
+#log .lgs .lg-dot>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:hidden}
+#log .lgs .lg-dot>.bpic .bfl{display:none}
+#log .lgs .lg-first .lg-dot{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--ink)!important}
+#log .lgs .lg-top-b .lg-dot{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--accent)!important}
+#log .lgs .lg-friend .lg-dot{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--wc)!important}
+#log .lgs .lg-tick,#log .lgs .lg-wi{position:absolute;right:-6px;bottom:-4px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2.5px var(--paper);font:800 .64rem/1 var(--display);font-style:normal;color:#fff}
+#log .lgs .lg-tick{background:var(--accent);color:#1E140D}
+#log .lgs .lg-tick svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#log .lgs .lg-wi{background:var(--wc)}
+#log .lgs .lg-b,#log .lgs :is(.lg-first,.lg-top-b,.open)>.lg-b{position:relative;margin:0!important;padding:0!important;border-radius:22px;background:var(--surface)!important;box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)!important;overflow:hidden}
+#log .lgs .lg-b::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--rc)}
+#log .lgs .lg-top-b:not(.open)>.lg-b{background:color-mix(in srgb,var(--accent) 12%,var(--surface))!important}
+#log .lgs .lg-e.open>.lg-b{box-shadow:0 14px 30px -20px rgba(0,0,0,.55),0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)!important}
+#log .lgs .lg-row,#log .lgs :is(.lg-first,.lg-top-b,.open)>.lg-b .lg-row{display:flex;flex-direction:column;gap:6px;padding:13px 14px 13px 18px!important}
+#log .lgs .lg-r1{display:flex;align-items:flex-start;gap:10px}
+#log .lgs .lg-t,#log .lgs .lg-first .lg-t,#log .lgs .lg-top-b .lg-t{flex:1;min-width:0;font:800 1.08rem/1.2 var(--display)!important;color:var(--ink)!important}
+#log .lgs .lg-r2{display:flex;align-items:baseline;gap:10px}
+#log .lgs .lg-m{flex:1;min-width:0;font:600 .84rem/1.35 var(--body);color:var(--muted);overflow-wrap:anywhere}
+#log .lgs .lg-m img.flg{width:17px;height:12px;border-radius:2px;vertical-align:-1px}
+#log .lgs .lg-m em{font-style:normal;font-weight:800;margin-right:6px}
+#log .lgs .lg-m .lg-who{color:color-mix(in srgb,var(--wc) 80%,var(--ink))}
+#log .lgs .lg-m .lg-best{display:inline-flex;padding:1px 8px;border-radius:999px;background:var(--accent);color:#1E140D;font:800 .7rem/1.5 var(--display)}
+#log .lgs .lg-r2 time,#log .lgs .lg-first .lg-r2 time{flex:none;font:700 .78rem/1 var(--body);color:var(--muted)!important}
+#log .lgs .lg-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#log .lgs .lg-ch{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:999px;background:var(--surface2);font:700 .78rem/1 var(--body);color:var(--ink)}
+#log .lgs .lg-chb{padding-left:4px}
+#log .lgs .lg-chb svg{width:24px;height:24px;flex:none}
+#log .lgs .lg-rt{margin-top:1px}
+#log .lgs .lg-first .lg-rt.none{color:var(--muted)}
+#log .lgs .lg-det{padding:0 14px 14px 18px!important}
+
+#log .lgs .lg-chbest{background:var(--accent);color:#1E140D;padding-left:8px}
+#log .lgs .lg-chbest svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#log .lgs .le-act{flex-wrap:wrap;row-gap:8px}#log .lgs .le-act .le-acts{flex:1;justify-content:space-between;gap:2px}
+#log .lgs .lg-ch{white-space:normal;height:auto;min-height:30px;padding-top:5px;padding-bottom:5px;line-height:1.15}
+
+/* In the seasons, the cup days take the season's own colour, and its scene keeps to the band beside the month's name. */
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgc-d.on{background:color-mix(in srgb,var(--accent) 50%,var(--feat))}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgc-d.on.l2{background:color-mix(in srgb,var(--accent) 75%,var(--feat))}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgc-d.on.l3{background:var(--accent)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgc-d.on b{color:#FFF8EE}
+#log .lgc.ssn-deck>.sfx{inset:0 104px auto 0!important;height:70px!important;border-radius:30px 0 0 0}
+
+@media (max-width:359px){#log .lgs .le-act .le-acts{flex-basis:100%;flex-wrap:nowrap}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -8136,7 +8212,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
     </div>
     <div class="actions"><button class="btn" id="l-save">Save to my log</button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
   </div>
-  <div class="seg bviews l-tabs" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false">Overview</button><button type="button" data-lt="hi" aria-pressed="true">History</button></div>
+  <div class="l-tabs" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10 M10 20V4 M16 20v-7 M21 20H3"/></svg></i><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2 M3.5 12a8.5 8.5 0 1 0 2.5-6 M3.5 4v4h4"/></svg></i><span>History</span></button></div>
   <div id="l-stats"></div>
   <div class="panel palate" id="l-palate" hidden></div>
   <div class="lpat" id="l-patterns" hidden></div>

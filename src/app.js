@@ -3637,13 +3637,18 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
     // step), your best the light card with a tick (its finish).
     const row=(k)=>{const [l,i]=rows[k],sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);const f=brewFacts(l);
     const who=GROUP&&l.by&&!(window.BEANS_OK&&typeof isMine==='function'?isMine(l):l.by===ME)?l.by:'',wc=who?whoCol(who):'';
-    const best=l===LBEST||(!LBEST&&k===LG_TOP),desc=[who,f.rec&&f.rec!=='—'?f.rec:'',f.dose?gfmt(f.dose)+' g':'',B?B.name:''].filter(Boolean);
-    return '<li class="lg-e'+(k===0?' lg-first':'')+(best?' lg-top-b':'')+(who?' lg-friend':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'"'+(who?' style="--wc:'+wc+'"':'')+'>'+
-      '<span class="lg-dot" aria-hidden="true">'+(best&&k?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':who?esc(who.trim()[0].toUpperCase()):'')+'</span>'+
+    const best=l===LBEST||(!LBEST&&k===LG_TOP),lb=logBean(l),o=lOrigin(l),ro=lb&&lb.roaster||'';
+    // Each brew a card with its coffee's identity: its photo (or cup) on a plate on the line, a stripe in its region's
+    // colour, its roastery and origin under its name, then what you brewed as chips (the brewer drawn, the recipe, the
+    // dose, the ratio) and your rating.
+    const chips=[best?'<span class="lg-ch lg-chbest">'+TROPHY_SVG+'Best brew</span>':'',B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec&&f.rec!=='—'?'<span class="lg-ch">'+esc(f.rec)+'</span>':'',
+      f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'',f.ratio?'<span class="lg-ch">1:'+rr1(f.ratio)+'</span>':''].filter(Boolean).join('');
+    return '<li class="lg-e'+(k===0?' lg-first':'')+(best?' lg-top-b':'')+(who?' lg-friend':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'" style="--rc:'+regCol(o)+(who?';--wc:'+wc:'')+'">'+
+      '<span class="lg-dot" aria-hidden="true">'+logThumb(l)+(best?'<i class="lg-tick"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i>':who?'<i class="lg-wi">'+esc(who.trim()[0].toUpperCase())+'</i>':'')+'</span>'+
       '<div class="lg-b"><button type="button" class="lg-row" data-lopen="'+i+'" aria-expanded="false">'+
-        '<span class="lg-r1"><b class="lg-t">'+esc(l.coffee||'Untitled')+'</b><time>'+esc(fmtTime(l))+'</time></span>'+
-        '<span class="lg-r2"><span class="lg-d">'+(best?'<span class="lg-best">Best brew</span>':'')+desc.map((x,j)=>j===0&&who?'<em class="lg-who">'+esc(x)+'</em>':esc(x)).join(' · ')+'</span>'+
-        (st?'<span class="lg-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="lg-rt none">Not rated</span>')+'</span></button>'+
+        '<span class="lg-r1"><b class="lg-t">'+esc(l.coffee||'Untitled')+'</b>'+(st?'<span class="lg-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="lg-rt none">Not rated</span>')+'</span>'+
+        '<span class="lg-r2"><span class="lg-m">'+(who?'<em class="lg-who">'+esc(who)+'</em>':'')+[ro?esc(ro):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</span><time>'+esc(fmtTime(l))+'</time></span>'+
+        (chips?'<span class="lg-chs">'+chips+'</span>':'')+'</button>'+
         '<div class="lg-det" hidden></div></div></li>'};
     // Your best of the list (the most beans, four or more, the newest on a tie) carries the finish card.
     let LG_TOP=-1;{let bs=3.5;rows.forEach(([l],k)=>{const s=+l.stars||0;if(s>bs){bs=s;LG_TOP=k}})}
@@ -3666,6 +3671,8 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   tl.onclick=e=>{const b=e.target.closest('[data-lopen]');if(b)open(b.closest('.lg-e'))};
   // Every brew's card is ready to act on (edit, delete, brew again…), as it was: the newest few are opened at once.
   LOG_OPEN=(i,scroll)=>{let li=tl.querySelector('.lg-e[data-i="'+i+'"]');while(!li&&drawn<rows.length){more();li=tl.querySelector('.lg-e[data-i="'+i+'"]')}if(!li)return null;open(li,true);if(scroll)li.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return li};
+  // Your newest brew is shown opened: its card, ready to brew again or share.
+  {const f=tl.querySelector('.lg-e.lg-first');if(f&&!drill&&!LF.q)open(f,true)}
   {const m=$('l-more');m.onclick=more;if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!m.hidden)more()},{rootMargin:'600px'});io.observe(m)}}
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
@@ -3708,10 +3715,14 @@ function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){ren
       :'<i class="lgc-d'+(today?' lg-now':'')+(fut?' fut':'')+'"><b>'+d+'</b></i>'}
   LOG.forEach(l=>{const d=new Date(tsOf(l));if(d.getFullYear()===mY&&d.getMonth()===mM&&+l.stars>0)mRated.push(+l.stars)});
   const mAvg=mRated.length?(mRated.reduce((a,b)=>a+b,0)/mRated.length).toFixed(1):'';
-  const cal='<div class="lgc"><div class="lgc-h"><b>'+m0.toLocaleDateString(undefined,{month:'long',year:mY===now.getFullYear()?undefined:'numeric'})+'</b>'+
+  // The month: its name and arrows, then how many cups large with the days and your average beside them and your best
+  // streak as a flame chip, then the days as dots (the days you brewed filled gold, brighter for more cups, today ringed).
+  const curM=LG_MON===0,mName=m0.toLocaleDateString(undefined,{month:'long',year:mY===now.getFullYear()?undefined:'numeric'});
+  const cal='<div class="lgc"><div class="lgc-h"><b>'+mName+'</b>'+
       '<span class="lgc-nav"><button type="button" class="lgc-arr" data-lmon="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="lgc-arr" data-lmon="1" aria-label="Next month"'+(LG_MON>=0?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>'+
-    '<div class="lgc-w" aria-hidden="true">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="lgc-g">'+cells+'</div>'+
-    '<p class="lgc-f">'+[[mBrews,mBrews===1?'brew':'brews'],[mDays,mDays===1?'day':'days'],...(streak?[[streak+' d','best streak']]:[])].map(([v,k])=>'<span><b>'+v+'</b> '+k+'</span>').join('<i>·</i>')+'</p></div>';
+    '<div class="lgc-hero"><b class="lgc-n">'+mBrews+'</b><span class="lgc-ht"><em>'+(mBrews===1?'cup':'cups')+(curM?' this month':' in '+m0.toLocaleDateString(undefined,{month:'long'}))+'</em><small>'+mDays+' '+(mDays===1?'day':'days')+(mAvg?' · '+mAvg+' average':'')+'</small></span>'+
+      (streak?'<span class="lgc-st"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg><b>'+streak+'</b><small>day best<br>streak</small></span>':'')+'</div>'+
+    '<div class="lgc-w" aria-hidden="true">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="lgc-g">'+cells+'</div></div>';
   // Your figures as the recipe page's ring tiles: the mark in a ring that fills to where the figure sits, the figure,
   // its name.
   const rt=(ic,v,k,p)=>'<div class="rps"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Math.round(p)))+' 100" transform="rotate(-90 20 20)"/></svg><i>'+svgI(ic)+'</i></span><b>'+v+'</b><small>'+k+'</small></div>';

@@ -44,7 +44,7 @@ ok('…with how it tasted, and the suggestion kept for the coffee',tq.taste==='s
 await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)});await p.waitForTimeout(900);
 const sk=await p.evaluate(async()=>{const s=document.querySelector('#l-list [data-lstack]');const trend=!!s.querySelector('.lst-trend path'),line=!!s.querySelector('.lst-best');lstOpen(s.dataset.lstack);await new Promise(r=>setTimeout(r,500));
   const c=document.querySelector('#l-list .lst-bestc');const dh=document.querySelector('#l-list .dhist');const out={trend,line,card:c&&c.textContent,dh:dh&&{k:dh.querySelector('.dh-k').textContent,paths:dh.querySelectorAll('path').length}};c.click();await new Promise(r=>setTimeout(r,800));
-  out.badge=[...document.querySelectorAll('#l-list .lg-e')].filter(x=>x.querySelector('.lg-best')).map(x=>+x.dataset.k);out.k=+c.dataset.lbest;
+  out.badge=[...document.querySelectorAll('#l-list .lg-e')].filter(x=>x.querySelector('.lg-chbest')).map(x=>+x.dataset.k);out.k=+c.dataset.lbest;
   {const li=document.querySelector('#l-list .lg-e[data-k="'+out.k+'"]');out.at=li&&!li.querySelector('.lg-det').hidden?out.k:-1}history.back();await new Promise(r=>setTimeout(r,500));return out});
 ok('a stack shows a rating trend, no settings line',sk.trend&&!sk.line,sk);
 ok('an opened stack starts with your best brew and its settings',/^Your best brew · .*Grind5\.0Heat92°CRatio1:16\.7/.test(sk.card||''),sk.card);

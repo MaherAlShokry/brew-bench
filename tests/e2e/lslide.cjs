@@ -10,7 +10,7 @@ await p.evaluate(()=>goTab('log'));await p.waitForTimeout(800);
 // tap opens its card in place.
 const n=await p.evaluate(()=>LLN);
 const s1=await p.evaluate(async()=>{const rows=()=>document.querySelectorAll('#l-track .lg-e').length,first=rows();for(let i=0;i<200&&rows()<LLN;i++){$('l-more').click();await new Promise(r=>setTimeout(r,0))}
-  const r=document.querySelector('#l-track .lg-e [data-lopen]');r.click();const li=r.closest('.lg-e');
+  const r=document.querySelectorAll('#l-track .lg-e [data-lopen]')[1]||document.querySelector('#l-track .lg-e [data-lopen]');r.click();const li=r.closest('.lg-e');
   return{first,all:rows(),heads:document.querySelectorAll('#l-track .lg-day').length,open:!li.querySelector('.lg-det').hidden&&!!li.querySelector('.logentry [data-edit],.logentry [data-del]'),exp:r.getAttribute('aria-expanded')}});
 ok('the brews are a timeline under day headings, drawn as you go, every one in the end',s1.first===Math.min(40,n)&&s1.all===n&&s1.heads>0,s1);
 ok('a tap opens a brew\'s card in place, ready to act on',s1.open&&s1.exp==='true',s1);
