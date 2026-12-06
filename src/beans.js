@@ -304,7 +304,10 @@ function noteWheelSVG(L){const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(F
     return '<g class="tn-pet'+(n?' has':'')+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+(n?'<path class="tn-pi" d="'+sec(a0,a1,r0,r0+(r1-r0)*k)+'"/>':'')+
       '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'}
-function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
+function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[];opt=opt||{};
+  // Looked up inside this field (the Add a coffee form and the Log a brew form can both be on the page), the count where
+  // the caller keeps it.
+  const $=id=>id==='tn-n'?(opt.count||document.getElementById('tn-n')):host.querySelector('[id="'+id+'"]');
   host.className='tn-box';
   host.innerHTML='<div class="tn-sel" id="tn-sel"></div>'+
     '<div class="acw tn-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="tn-q" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Find or type a note" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tn-list"><div class="acl" id="tn-list" role="listbox" aria-label="Notes" hidden></div></div>'+
@@ -330,10 +333,10 @@ function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
     $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x" style="--fc:'+(n?n.c:'var(--muted)')+'"><i></i>'+esc(n?n.n:w)+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
       '')+
       (wl.filter(Boolean).length>1?flBar(wl.filter(Boolean).map(n=>[n.id,2])):'');
-    $('tn-n').textContent=L.length?L.length+' of '+TN_MAX:'';drawSug();drawFam()};
+    {const nn=$('tn-n');if(nn)nn.textContent=L.length?(opt.count?L.length+' note'+(L.length===1?'':'s'):L.length+' of '+TN_MAX):''}if(opt.onChange)opt.onChange(L.slice());drawSug();drawFam()};
   const drawSug=()=>{const s=tnSuggest(ctx()).filter(n=>!has(n.n)).slice(0,8);
     $('tn-sug').innerHTML=s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':''};
-  const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;document.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
+  const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;host.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
     if(!f)return;$('tn-fam').style.setProperty('--fc',f.c);
     $('tn-fam').innerHTML='<div class="tn-fh"><i style="background:'+f.c+'"></i><b>'+esc(f.n)+'</b></div>'+f.kids.map(g=>{const ls=g.leaf?[g]:g.kids.flatMap(k=>k.leaf?[k]:k.kids);return'<div class="tn-g"><small>'+esc(g.n)+'</small><div class="tn-cs">'+ls.map(n=>chip(n,has(n.n))).join('')+'</div></div>'}).join('')};
   // A chip on the wheel toggles (tap it again to take it off); a note typed or picked from the search never removes
@@ -374,7 +377,7 @@ function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
   $('tn-fams').addEventListener('keydown',e=>{const g=e.target.closest('[data-fam]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
   drawSel();
   // Whatever is still in the box when you save counts too.
-  return{val:()=>{const t=q.value.trim();if(t&&!has(t))add(t);return L.join(', ')},suggest:drawSug}}
+  return{val:()=>{const t=q.value.trim();if(t&&!has(t))add(t);return L.join(', ')},suggest:drawSug,toggle:w=>add(w,true),set:ws=>{L=ws.slice();drawSel()}}}
 
 /* ---------- The diary ---------- */
 // A coffee's story: your entries and the brews you logged with it, newest first.

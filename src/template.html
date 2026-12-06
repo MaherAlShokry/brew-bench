@@ -6882,7 +6882,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
   font:800 clamp(1.7rem,7.4vw,2.1rem)/1.1 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important}
 #vd .bf3 .bf3-name::placeholder{color:color-mix(in srgb,var(--ink) 30%,transparent)}
 #vd .bf3 .bf3-ro{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
-#vd .bf3 .bf3-ro .acw{min-width:0}
+:is(#vd .bf3,#log #l-form) .bf3-ro .acw{min-width:0}
 #vd .bf3 .bf3-ro input{width:min(220px,58vw);min-height:0!important;height:36px!important;padding:0 4px!important;border:0!important;border-radius:8px!important;background:none!important;box-shadow:none!important;
   font:700 1.02rem/1 var(--display)!important;color:var(--ink)!important;text-align:left}
 #vd .bf3 .bf3-ro input::placeholder{color:color-mix(in srgb,var(--ink) 38%,transparent)}
@@ -6952,32 +6952,32 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf3-pick .datew{width:auto!important;min-height:44px!important;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 2px!important;justify-content:flex-end}
 #vd .bf3 .bf3-pick .datew .dw-t{font:800 1.02rem/1.2 var(--display)!important;color:var(--ink)}
 #vd .bf3 .bpct-note{grid-column:1/4;margin:0!important;text-align:right}
-#vd .bf3 .tn .tn-box{display:flex;flex-direction:column;gap:12px;background:none!important;padding:0!important;border:0!important}
-#vd .bf3 .tn-wheel{order:1;display:flex;justify-content:center}
-#vd .bf3 .tn-fam{order:2;margin:0!important}
-#vd .bf3 .tn-sel{order:3}
-#vd .bf3 .tn-find{order:4}
-#vd .bf3 .tn-sug{order:5}
-#vd .bf3 .tn-sel:empty{display:none}
-#vd .bf3 .tn-wsvg{width:min(100%,330px);height:auto;overflow:visible}
-#vd .bf3 .tn-pet{cursor:pointer;outline:none;transition:transform .2s}
-#vd .bf3 .tn-po{fill:color-mix(in srgb,var(--fc) 18%,var(--surface));stroke:color-mix(in srgb,var(--fc) 18%,var(--surface));stroke-width:8;stroke-linejoin:round}
-#vd .bf3 .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 30%,var(--surface));stroke:color-mix(in srgb,var(--fc) 30%,var(--surface))}
-#vd .bf3 .tn-pi{fill:var(--fc);stroke:var(--fc);stroke-width:8;stroke-linejoin:round}
-#vd .bf3 .tn-pet[aria-expanded="true"] .tn-po{fill:color-mix(in srgb,var(--fc) 46%,var(--surface));stroke:var(--fc)}
-#vd .bf3 .tn-pet:focus-visible .tn-po{stroke:var(--ink)}
-#vd .bf3 .tn-pn{font:800 20px var(--display);fill:var(--ink);text-anchor:middle}
-#vd .bf3 .tn-pl{font:700 11px var(--body);fill:color-mix(in srgb,var(--ink) 74%,transparent);text-anchor:middle}
-#vd .bf3 .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
-#vd .bf3 .tn-hn{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
-#vd .bf3 .tn-hl{font:800 8.5px var(--body);letter-spacing:.14em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
-#vd .bf3 .tn-fh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-#vd .bf3 .tn-fh i{width:12px;height:12px;border-radius:50%}
-#vd .bf3 .tn-fh b{font:800 1rem/1.1 var(--display);color:var(--ink)}
-#vd .bf3 .tn-fam{padding:14px!important;border-radius:20px!important;background:color-mix(in srgb,var(--fc) 9%,var(--surface))!important;border:0!important}
-#vd .bf3 .tn .tn-find{background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
-#vd .bf3 .tn .tn-find input{background:none!important}
-#vd .bf3 .tn-lbl{margin:2px 0 8px!important}
+:is(#vd .bf3,#log #l-form) .tn .tn-box{display:flex;flex-direction:column;gap:12px;background:none!important;padding:0!important;border:0!important}
+:is(#vd .bf3,#log #l-form) .tn-wheel{order:1;display:flex;justify-content:center}
+:is(#vd .bf3,#log #l-form) .tn-fam{order:2;margin:0!important}
+:is(#vd .bf3,#log #l-form) .tn-sel{order:3}
+:is(#vd .bf3,#log #l-form) .tn-find{order:4}
+:is(#vd .bf3,#log #l-form) .tn-sug{order:5}
+:is(#vd .bf3,#log #l-form) .tn-sel:empty{display:none}
+:is(#vd .bf3,#log #l-form) .tn-wsvg{width:min(100%,330px);height:auto;overflow:visible}
+:is(#vd .bf3,#log #l-form) .tn-pet{cursor:pointer;outline:none;transition:transform .2s}
+:is(#vd .bf3,#log #l-form) .tn-po{fill:color-mix(in srgb,var(--fc) 18%,var(--surface));stroke:color-mix(in srgb,var(--fc) 18%,var(--surface));stroke-width:8;stroke-linejoin:round}
+:is(#vd .bf3,#log #l-form) .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 30%,var(--surface));stroke:color-mix(in srgb,var(--fc) 30%,var(--surface))}
+:is(#vd .bf3,#log #l-form) .tn-pi{fill:var(--fc);stroke:var(--fc);stroke-width:8;stroke-linejoin:round}
+:is(#vd .bf3,#log #l-form) .tn-pet[aria-expanded="true"] .tn-po{fill:color-mix(in srgb,var(--fc) 46%,var(--surface));stroke:var(--fc)}
+:is(#vd .bf3,#log #l-form) .tn-pet:focus-visible .tn-po{stroke:var(--ink)}
+:is(#vd .bf3,#log #l-form) .tn-pn{font:800 20px var(--display);fill:var(--ink);text-anchor:middle}
+:is(#vd .bf3,#log #l-form) .tn-pl{font:700 11px var(--body);fill:color-mix(in srgb,var(--ink) 74%,transparent);text-anchor:middle}
+:is(#vd .bf3,#log #l-form) .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
+:is(#vd .bf3,#log #l-form) .tn-hn{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
+:is(#vd .bf3,#log #l-form) .tn-hl{font:800 8.5px var(--body);letter-spacing:.14em;text-transform:uppercase;fill:var(--muted);text-anchor:middle}
+:is(#vd .bf3,#log #l-form) .tn-fh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+:is(#vd .bf3,#log #l-form) .tn-fh i{width:12px;height:12px;border-radius:50%}
+:is(#vd .bf3,#log #l-form) .tn-fh b{font:800 1rem/1.1 var(--display);color:var(--ink)}
+:is(#vd .bf3,#log #l-form) .tn-fam{padding:14px!important;border-radius:20px!important;background:color-mix(in srgb,var(--fc) 9%,var(--surface))!important;border:0!important}
+:is(#vd .bf3,#log #l-form) .tn .tn-find{background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important;border-radius:16px!important;box-shadow:none!important;border:0!important}
+:is(#vd .bf3,#log #l-form) .tn .tn-find input{background:none!important}
+:is(#vd .bf3,#log #l-form) .tn-lbl{margin:2px 0 8px!important}
 #vd .bf3 .bf3-lines{position:relative;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
 #vd .bf3 .bf3-lines textarea{width:100%;min-height:128px;resize:none;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;font:500 1rem/32px var(--body)!important;color:var(--ink);
   background:repeating-linear-gradient(to bottom,transparent 0 31px,color-mix(in srgb,var(--ink) 10%,transparent) 31px 32px)!important;background-attachment:local!important}
@@ -6990,9 +6990,9 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf3-add span{display:none}
 #vd .bf3 .bf3-add svg{width:16px;height:16px;margin:0!important}
 #vd .bf3 .bf3-pick select{padding-right:30px!important}
-#vd .bf3 .tn-po{fill:color-mix(in srgb,var(--fc) 26%,var(--surface));stroke:color-mix(in srgb,var(--fc) 26%,var(--surface))}
-#vd .bf3 .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 38%,var(--surface));stroke:color-mix(in srgb,var(--fc) 38%,var(--surface))}
-#vd .bf3 .tn-pl{font-size:12px}
+:is(#vd .bf3,#log #l-form) .tn-po{fill:color-mix(in srgb,var(--fc) 26%,var(--surface));stroke:color-mix(in srgb,var(--fc) 26%,var(--surface))}
+:is(#vd .bf3,#log #l-form) .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 38%,var(--surface));stroke:color-mix(in srgb,var(--fc) 38%,var(--surface))}
+:is(#vd .bf3,#log #l-form) .tn-pl{font-size:12px}
 #vd .bf3 .seg :is(.seg-ind)::before,#vd .bf3 .seg::after{display:none!important}
 #vd .bf3 .seg .seg-ind{display:none!important}
 #vd .bf3 .bf3-ends{margin-top:2px}
@@ -7035,8 +7035,8 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf3-ends{text-transform:none!important;letter-spacing:0!important;font:700 .76rem/1 var(--body)!important;margin-left:43px}
 #vd .bf3 .bf3-rr .bf3-sl .bf3-ends{margin-left:0}
 #vd .bf3 .bf3-ro{position:relative;width:min(320px,100%);margin-left:0!important}
-#vd .bf3 .bf3-ro .acw{position:static!important}
-#vd .bf3 .bf3-ro .acl{left:0!important;right:0!important;width:auto!important;top:calc(100% + 6px)!important;text-align:left}
+:is(#vd .bf3,#log #l-form) .bf3-ro .acw{position:static!important}
+:is(#vd .bf3,#log #l-form) .bf3-ro .acl{left:0!important;right:0!important;width:auto!important;top:calc(100% + 6px)!important;text-align:left}
 #vd .bf3 .bf3-ro::before{content:"";flex:none;width:32px}
 
 /* The details as tiles, two to a row. */
@@ -8513,6 +8513,71 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 
 #log #l-form #l-stars>button.lit svg .bo,#log #l-form #l-stars>button.lit svg path:first-child{fill:#6B3E26!important;stroke:none!important}
 #log #l-form #l-stars>button.lit svg .bc,#log #l-form #l-stars>button.lit svg path+path{fill:none!important;stroke:#F3D58E!important;stroke-width:1.8!important}
+
+/* ===== Log a brew, card by card as the Add a coffee form ===== */
+#log #l-form .re-card.lf-brew,#log #l-form .re-card:has(#l-flchips),#log #l-form .re-card.lf-notes{padding:14px 16px 16px!important;border-radius:26px!important;background:var(--surface)!important;margin:0 0 12px!important}
+#log #l-form .re-card:has(.l-rate){margin:0 0 12px!important}
+#log #l-form .lf-ch{display:flex!important;align-items:center;gap:10px;min-height:40px;margin:0 0 10px!important;font:800 1.05rem/1.15 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+#log #l-form .lf-ch>span{flex:1;min-width:0}
+#log #l-form .lf-ch>small{font:600 .82rem/1 var(--body);color:var(--muted)}
+#log #l-form .lf-hi{flex:none;width:28px;height:28px;display:grid;place-items:center;color:var(--accent-ink,var(--accent))}
+#log #l-form .lf-hi svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#log #l-form #l-brewart{width:34px;height:34px}
+#log #l-form #l-brewart svg{width:34px;height:34px;stroke:none}
+/* Inside the brewing card the tiles sit on the card's second shade. */
+#log #lset .ls-sel,#log #lset .ls-t,#log #lset .ls-x{background:var(--surface2)!important;box-shadow:none!important}
+#log #lset .ls-row button{background:var(--surface)!important}
+/* The rating card. */
+#log #l-form .l-rate{display:flex!important;flex-direction:column;align-items:center;gap:12px;padding:18px 14px 16px!important;border-radius:26px;background:var(--surface2)}
+#log #l-form .lf-rhd{display:flex;align-items:baseline;gap:8px;margin:0;min-height:40px}
+#log #l-form #l-starn{font:800 2.4rem/1 var(--display);color:var(--ink)}
+#log #l-form #l-starn:empty{display:none}
+#log #l-form .lf-rhd .l-starword{margin:0!important;font:700 .98rem/1 var(--body)!important;color:var(--muted)!important}
+#log #l-form .lf-rhd .l-starword.none{font:800 1.3rem/1.2 var(--display)!important;color:color-mix(in srgb,var(--ink) 45%,transparent)!important}
+#log #l-form #l-stars{gap:4px!important}
+#log #l-form #l-stars>button{width:46px!important;height:46px!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--ink) 28%,transparent)}
+#log #l-form #l-stars>button svg{width:32px!important;height:32px!important}
+#log #l-form #l-stars>button.lit,#log #l-form #l-stars>button[aria-checked="true"]{background:none!important;box-shadow:none!important}
+#log #l-form #l-stars>button:not(.lit) svg .bo{fill:none!important;stroke:currentColor!important;stroke-width:1.6}
+#log #l-form #l-stars>button:not(.lit) svg .bc{fill:none!important;stroke:currentColor!important;stroke-width:1.6}
+#log #l-form #l-stars>button.lit svg .bo{fill:#7A4A2E!important}
+#log #l-form #l-stars>button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:50%!important}
+#log #l-form .lf-rlab{font:700 .82rem/1 var(--body);color:var(--muted)}
+/* Tasting notes on the petal wheel. */
+#log #l-form .lf-wheel{width:min(100%,260px);aspect-ratio:1;margin:0 auto 14px}
+#log #l-form .lf-wheel svg{width:100%;height:100%;display:block}
+#log #l-form .lf-wheel .tn-po{fill:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke-width:8;stroke-linejoin:round}
+#log #l-form .lf-wheel .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 36%,var(--surface));stroke:color-mix(in srgb,var(--fc) 36%,var(--surface))}
+#log #l-form .lf-wheel .tn-pi{fill:var(--fc);stroke:var(--fc);stroke-width:8;stroke-linejoin:round}
+#log #l-form .lf-wheel .tn-pn{font:800 20px var(--display);fill:var(--ink);text-anchor:middle}
+#log #l-form .lf-wheel .tn-pl{font:700 12px var(--body);fill:color-mix(in srgb,var(--ink) 74%,transparent);text-anchor:middle}
+#log #l-form .lf-wheel .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
+#log #l-form .lf-wheel .tn-hn{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
+#log #l-form .lf-wheel .tn-hl{font:700 10px var(--body);fill:var(--muted);text-anchor:middle}
+#log #l-form .l-mine .l-sub{display:none}
+#log #l-form #l-flchips:empty{display:none}
+#log #l-form .fl-add{margin-top:10px}
+/* Your notes. */
+#log #l-form .lf-notes label.lf-ch{margin:0 0 8px!important}
+
+#log #l-form .re-h>i.lf-hi{display:grid!important}
+#log #l-form .re-h.lf-ch{display:flex!important}
+#log #l-form .fl-add{width:100%;justify-content:flex-start;text-align:left;box-sizing:border-box}
+#log #l-form .fl-add span{flex:1;min-width:0}
+#log #l-bean .lf-hero{margin-bottom:22px}
+
+#log #l-form .re-h>i.lf-hi{background:none!important;box-shadow:none!important;border-radius:0!important;width:28px!important;height:28px!important;color:var(--accent-ink,var(--accent))!important}
+#log #l-form .lf-ch>small{flex:none!important;display:inline!important;margin:0 0 0 auto!important;white-space:nowrap}
+#log #lset .ls-gsel,#log #lset .ls-gsel span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+#log #lset .ls-t{min-width:0}
+@media (max-width:359px){#log #lset .ls-row{grid-template-columns:30px 1fr 30px;gap:2px}#log #lset .ls-row button{width:30px!important;height:30px!important}#log #lset .ls-v{font-size:1.15rem!important}#log #lset .ls-t{padding:10px!important}#log #l-form .re-card.lf-brew{padding:12px!important}}
+
+#log #l-form #l-tn{margin-top:4px}
+#log #l-form .l-bag{margin-bottom:12px}
+
+#log #l-form .re-card.lf-taste{padding:14px 16px 16px!important;border-radius:26px!important;background:var(--surface)!important;margin:0 0 12px!important}
+
+:is(#vd .bf3,#log #l-form) .tn-lbl{text-transform:none!important;letter-spacing:0!important;font:700 .82rem/1.2 var(--body)!important;color:var(--muted)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -9047,15 +9112,14 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
       <div class="re-card"><h3 class="re-h lf-h1">The brew</h3>
       <div class="l-bean" id="l-bean"></div>
       <div class="field" id="l-coffee-f"><label for="l-coffee" id="l-coffee-lab">Coffee</label><input id="l-coffee" autocomplete="off"></div>
-      <div class="field ls-f"><div class="lbl">How you brewed it</div><div class="lset" id="lset"></div><textarea id="l-settings" rows="1" hidden></textarea></div></div>
+      </div><div class="re-card lf-brew"><div class="field ls-f"><div class="lbl lf-ch"><i class="lf-hi" id="l-brewart"></i><span>How you brewed it</span></div><div class="lset" id="lset"></div><textarea id="l-settings" rows="1" hidden></textarea></div></div>
       <div class="re-card"><h3 class="re-h"><span id="l-howq">How was it?</span></h3>
-      <div class="l-rate"><div class="stars" id="l-stars" role="radiogroup" aria-label="Rating"></div><p class="l-starword" id="l-starword" aria-live="polite"></p></div>
+      <div class="l-rate"><p class="lf-rhd"><b id="l-starn" aria-hidden="true"></b><span class="l-starword" id="l-starword" aria-live="polite"></span></p><div class="stars" id="l-stars" role="radiogroup" aria-label="Rating"></div><small class="lf-rlab">Your rating</small></div>
       <p class="l-pred" id="l-predshow" hidden></p><input type="hidden" id="l-pred"></div>
-      <div class="re-card"><h3 class="re-h">What you tasted</h3>
+      <div class="re-card lf-taste"><h3 class="re-h lf-ch"><i class="lf-hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5"/></svg></i><span>Tasting notes</span><small id="l-tnn"></small></h3>
       <div class="l-bag" id="l-bag" hidden></div>
-      <div class="l-mine"><div class="l-sub">In your cup</div><div class="chips" id="l-flchips"></div>
-      <button type="button" class="btn ghost fl-add" id="l-fl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l7.8 4.5M12 12l-7.8 4.5"/></svg><span>Find it on the flavour wheel</span></button></div>
-      <div class="field" style="margin-top:12px"><label for="l-notes">In your words</label><textarea id="l-notes" rows="3" placeholder="What stood out, what you’d change next time…"></textarea></div></div>
+      <div id="l-tn"></div>
+      </div><div class="re-card lf-notes"><div class="field"><label for="l-notes" class="lf-ch"><i class="lf-hi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg></i><span>Your notes</span></label><textarea id="l-notes" rows="3" placeholder="What stood out, what you’d change next time…"></textarea></div></div>
     </div>
     <div class="actions lf-dock"><button class="pbtn main" id="l-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="l-savel">Save to my log</span></button><button class="btn ghost" id="l-cancel" hidden>Cancel</button></div>
   </div>

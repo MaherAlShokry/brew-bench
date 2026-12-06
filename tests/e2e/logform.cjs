@@ -14,12 +14,17 @@ ok(await p.evaluate(()=>!$('l-predshow').hidden&&/expected/.test($('l-predshow')
 const bag=await p.$$eval('#l-bag .tn-c',l=>l.map(x=>x.textContent+(x.dataset.bagfl?'':'(off)')));ok(bag.length===4&&bag[3].includes('(off)'),'bag notes shown, Turkish delight not on wheel',bag);
 await p.click('#l-bag [data-bagfl]');await p.waitForTimeout(150);await p.click('#l-bag [data-bagfl]:nth-of-type(2)');await p.waitForTimeout(150);
 ok(/2 of 3/.test(await p.textContent('#l-bag .l-match')),'match line',await p.textContent('#l-bag .l-match'));
-ok((await p.$$eval('#l-flchips .flchip',l=>l.length))===2,'tapped notes are in your cup');
+ok((await p.$$eval('#l-tn .tn-sel .tn-x',l=>l.length))===2,'tapped notes are in your cup');
+// The Add a coffee notes field: a note found in the box joins them; one not on the wheel is kept as your own words.
+await p.fill('#l-tn #tn-q','peach');await p.keyboard.press('Enter');await p.waitForTimeout(150);
+await p.fill('#l-tn #tn-q','Qwerty');await p.keyboard.press('Enter');await p.waitForTimeout(150);
+ok(await p.evaluate(()=>LFL.length===3&&LFLX.join()==='Qwerty'&&$('l-tnn').textContent==='4 notes'),'notes found or typed in the box',await p.evaluate(()=>({fl:LFL.length,x:LFLX,n:$('l-tnn').textContent})));
+await p.click('#l-tn .tn-x:nth-child(3) [data-rm]');await p.click('#l-tn .tn-x:last-child [data-rm]');await p.waitForTimeout(150);
 await p.click('#l-stars button:nth-child(4)');ok(await p.textContent('#l-starword')==='Lovely','star word');
 // share card uses the profile name
 ok(await p.evaluate(()=>{const e=$('l-share');return e.hidden||(!$('sh-name')&&/Sam/.test(e.textContent))}),'shared log uses profile name');
 await p.evaluate(()=>$('l-form').scrollIntoView({block:'start'}));await p.waitForTimeout(300);await p.screenshot({path:'logform1.png'});
-await p.evaluate(()=>document.querySelectorAll('.re-card')[2].scrollIntoView({block:'center'}));await p.waitForTimeout(300);await p.screenshot({path:'logform2.png'});
+await p.evaluate(()=>document.querySelector('.re-card.lf-taste').scrollIntoView({block:'center'}));await p.waitForTimeout(300);await p.screenshot({path:'logform2.png'});
 await p.evaluate(()=>$('l-save').click());await p.waitForTimeout(500);
 const e=await p.evaluate(()=>({coffee:LOG[0].coffee,fl:LOG[0].fl,bean:(LOG[0].snap&&LOG[0].snap.bean&&LOG[0].snap.bean.id)||LOG[0].beanId,first:BEANS[0].id,stars:LOG[0].stars}));ok(e.bean===e.first&&e.fl.length===2&&e.stars===4,'saved with bean, notes and stars',e);
 ok(await p.evaluate(()=>!document.querySelector('#l-bean .l-beancard')&&!$('l-coffee-f').hidden),'form resets');
