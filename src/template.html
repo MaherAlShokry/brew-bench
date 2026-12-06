@@ -9762,32 +9762,26 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .steps.tl>li>.tk{grid-column:auto!important;grid-row:auto!important;grid-area:auto!important}
 #timer .tm-sheet .steps.tl>li>.t{grid-area:t!important}
 #timer .tm-sheet .steps.tl>li>.sx{grid-area:x!important}
-#timer .tm-sheet .steps.tl>li:not(.cur):not(.done):not(.k-end){background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.3))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
 #timer .tm-sheet .steps.tl>li>.t.prep{display:none!important}
-/* All steps, clean: every step the same frosted card, finished ones faded with a tick on the rail (no strike-through),
-   the one you're on dark, markers all one size on one rail, a hands-on step's time as a small honey pill. */
-#timer .tm-sheet ol.steps.tl{padding-left:34px!important}
-#timer .tm-sheet .steps.tl>li,#timer .tm-sheet .steps.tl>li.k-end:last-child{margin:0 0 8px!important;padding:12px 14px!important;border-radius:20px!important;
-  background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.32))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)!important}
-#timer .tm-sheet .steps.tl>li::before{font:700 .74rem/1.2 var(--display)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
-#timer .tm-sheet .steps.tl>li>.sx,#timer .tm-sheet .steps.tl>li.k-end:last-child>.sx{font:600 .92rem/1.4 var(--body)!important;color:var(--ink)!important;text-decoration:none!important}
-#timer .tm-sheet .steps.tl>li>.t,#timer .tm-sheet .steps.tl>li.k-end:last-child>.t{font:700 .82rem/1 var(--display)!important;color:var(--ink)!important}
-#timer .tm-sheet .steps.tl>li>.t.you{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;height:22px!important;padding:0 8px!important;border-radius:999px!important;background:#E2B866!important;color:#1C130D!important}
-#timer .tm-sheet .steps.tl>li>.t.you svg{width:13px!important;height:13px!important}
-#timer .tm-sheet .steps.tl>li>.tk,#timer .tm-sheet .steps.tl>li.k-end>.tk{left:-30px!important;top:50%!important;width:16px!important;height:16px!important;margin:-8px 0 0!important;border-radius:50%!important;
-  background:var(--paper)!important;border:2px solid rgba(28,19,13,.22)!important;box-shadow:none!important}
-#timer .tm-sheet .steps.tl>li>.tk svg,#timer .tm-sheet .steps.tl>li.k-end>.tk svg{display:none!important}
-#timer .tm-sheet .steps.tl>li:not(:last-child)::after{left:-23px!important;top:50%!important;bottom:-50%!important;height:auto!important;width:2px!important;background:rgba(28,19,13,.12)!important}
-#timer .tm-sheet .steps.tl>li.done{background:rgba(28,19,13,.04)!important;box-shadow:none!important}
-#timer .tm-sheet .steps.tl>li.done>.sx{color:var(--muted)!important;text-decoration:none!important}
-#timer .tm-sheet .steps.tl>li.done>.t{color:var(--muted)!important}
-#timer .tm-sheet .steps.tl>li.done>.tk{width:18px!important;height:18px!important;margin-top:-9px!important;left:-31px!important;background:#1C130D!important;border:0!important}
-#timer .tm-sheet .steps.tl>li.done>.tk::after{width:4px!important;height:8px!important;margin-top:-2px;border-width:0 2px 2px 0!important}
-#timer .tm-sheet .steps.tl>li.done:not(:last-child)::after{background:#1C130D!important;opacity:.5}
-#timer .tm-sheet .steps.tl>li.cur{background:#1C130D!important;box-shadow:0 12px 24px -16px rgba(0,0,0,.6)!important}
-#timer .tm-sheet .steps.tl>li.cur>.sx{color:#FFF8EE!important}
-#timer .tm-sheet .steps.tl>li.cur>.t{color:#E2B866!important}
-#timer .tm-sheet .steps.tl>li.cur>.tk{width:20px!important;height:20px!important;margin-top:-10px!important;left:-32px!important;background:#E2B866!important;border:0!important;box-shadow:0 0 0 5px rgba(226,184,102,.28)!important}
+/* All steps exactly as the recipe page's steps: plain rows on the rail (the kind of step bold, its time on the right,
+   the instruction under), Finish as the warm card with a tick. While brewing, the dark card (the recipe page's first
+   step) moves to the step you're on, sliding its colour across; the ones done take a filled marker and go quiet. */
+#timer .tm-sheet .steps.tl>li{transition:background-color .45s var(--ease-out),box-shadow .45s var(--ease-out)!important}
+#timer .tm-sheet .steps.tl>li::before,#timer .tm-sheet .steps.tl>li>.sx,#timer .tm-sheet .steps.tl>li>.t{transition:color .45s var(--ease-out)}
+#timer .tm-sheet .steps.tl>li>.tk{transition:background-color .45s var(--ease-out),border-color .45s var(--ease-out),transform .45s var(--ease-spring,cubic-bezier(.3,1.4,.5,1))}
+#timer .tm-sheet .steps.tl>li:not(.k-end):not(.cur){background:transparent!important;box-shadow:none!important}
+#timer .tm-sheet .steps.tl>li.done{background:transparent!important}
+#timer .tm-sheet .steps.tl>li.done::before,#timer .tm-sheet .steps.tl>li.done>.t,#timer .tm-sheet .steps.tl>li.done>.sx{color:var(--muted)!important;text-decoration:none!important;opacity:.75}
+#timer .tm-sheet .steps.tl>li.done>.tk{background:var(--ink)!important;border-color:var(--ink)!important}
+#timer .tm-sheet .steps.tl>li.done>.tk::after{display:none}
+#timer .tm-sheet .steps.tl>li.cur{background:var(--ink)!important;box-shadow:0 12px 24px -16px rgba(0,0,0,.6)!important}
+#timer .tm-sheet .steps.tl>li.cur::before,#timer .tm-sheet .steps.tl>li.cur>.t{color:var(--paper)!important}
+#timer .tm-sheet .steps.tl>li.cur>.sx{color:color-mix(in srgb,var(--paper) 78%,transparent)!important}
+#timer .tm-sheet .steps.tl>li.cur>.tk{background:var(--ink)!important;border-color:var(--ink)!important;transform:scale(1.15);box-shadow:none!important}
+#timer .tm-sheet .steps.tl>li>.t.you{display:inline!important;width:auto!important;height:auto!important;padding:0!important;background:none!important;color:var(--ink)!important}
+#timer .tm-sheet .steps.tl>li.cur>.t.you{color:var(--paper)!important}
+#timer .tm-sheet .steps.tl>li>.t.you svg{width:18px!important;height:18px!important}
+@media (prefers-reduced-motion:reduce){#timer .tm-sheet .steps.tl>li,#timer .tm-sheet .steps.tl>li *{transition:none!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
