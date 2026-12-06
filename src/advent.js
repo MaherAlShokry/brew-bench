@@ -94,11 +94,12 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     '<div class="vd-body ab">'+
     // The box: a dark card in the season's colour, the box's photo (or its mark) on a tile, what's in it, then its score in
     // a laurel, the doors opened as a ring, and how many origins.
-    '<div class="ab-hero adv-score"><div class="ab-top">'+(c.img?'<span class="ab-box"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'<span class="ab-box ab-ic" aria-hidden="true">'+advBoxSVG+'</span>')+
+    '<div class="ab-hero adv-score"><div class="ab-band'+(c.img?' ph':'')+'">'+(c.img?'<span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-bic" aria-hidden="true">'+advBoxSVG+'</span>')+
+        (typeof seasonTag==='function'?'<span class="ab-ssn">'+seasonTag().replace(/ · $/,'')+'</span>':'')+'</div><div class="ab-top">'+
       '<span class="ab-ht"><b>'+esc([c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</b><small>'+c.n+' doors · '+c.g+' g each</small><span class="adv-sl"><small>'+advSub(c,s,sc,rk,pos)+'</small></span></span></div>'+
-      '<div class="ab-stats"><span class="ab-st ab-lr" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span>'+
+      '<div class="ab-stats"><span class="ab-st" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'"><span class="ab-v ab-lr">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span><small>rating</small></span>'+
         '<span class="ab-st" role="img" aria-label="'+s.open+' of '+c.n+' doors opened"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>opened</small></span>'+
-        '<span class="ab-st"><b class="ab-o">'+s.origins+'</b><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
+        '<span class="ab-st"><span class="ab-v ab-fls">'+[...new Set([...s.doors.values()].map(realO).filter(Boolean))].slice(0,3).map(o=>'<i>'+flagOf(o)+'</i>').join('')+'<b class="ab-o">'+s.origins+'</b></span><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
     // Today's door, when it's still shut: a call to open it.
     (t&&!s.doors.has(t)?'<button type="button" class="ab-today" data-door="'+t+'"><span class="ab-tn">'+t+'</span><span class="ab-tt"><b>Today’s door</b><small>Add the coffee behind it</small></span><svg class="ab-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>':'')+
     // The doors as the box itself: an opened door shows its coffee on a plate in its region's colour, the number on a
@@ -124,7 +125,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       const col=i=>{const b=rk[i],r=i+1;if(!b)return '<span class="t5-col t5-c'+r+' empty" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span><span class="t5-blk"><b class="t5-nm">Door to rate</b><em class="t5-no" aria-hidden="true">'+r+'</em></span></span>';
         return '<button type="button" class="t5-col t5-c'+r+'" data-bean="'+b.id+'" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span>'+(r===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>':'')+t5pl(tv(b))+
           '<span class="t5-blk"><b class="t5-nm">'+esc(beanTitle(b))+'</b><small>Door '+b.cal.d+'</small><span class="bcl-rt ab-prt">'+beanSVG+String(b.rating).replace('.5','½')+'</span><em class="t5-no" aria-hidden="true">'+r+'</em></span></button>'};
-      const w=rk[0],hm=rk.slice(3,5);
+      const w=rk[0],hm=rk.slice(3,6);
       const topP=rk.length?'<div class="ab-t5"><div class="t5"><div class="t5-stage" style="--rc:'+regCol(w.origin)+'"><span class="t5-bg" aria-hidden="true">'+(realO(w)?bpScene(w.origin,'t5-scene'):'')+'</span>'+
           '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+
         (hm.length?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b></div><div class="t3hm-l ab-hml">'+hm.map(b=>'<button type="button" class="t3hm-i" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span class="ab-hmt"><b>'+esc(beanTitle(b))+'</b><em>Door '+b.cal.d+'</em><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></span></button>').join('')+'</div></div>':'')+'</div>'
