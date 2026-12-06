@@ -4796,7 +4796,10 @@ function renderScanHead(){const h=$('scan-head');if(!h)return;const r=SC.roaster
   h.innerHTML='<div class="sx-art" aria-hidden="true">'+(o&&o.flag?'<span class="sx-flag">'+o.flag+'</span>':'')+'<svg class="sx-beans" viewBox="0 0 200 120"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><ellipse cx="30" cy="30" rx="12" ry="17" transform="rotate(30 30 30)"/><path d="M33 14c-6 6-1 13-4 20s3 13-1 19" transform="rotate(30 30 30)"/><ellipse cx="160" cy="90" rx="12" ry="17" transform="rotate(-25 160 90)"/><path d="M163 74c-6 6-1 13-4 20s3 13-1 19" transform="rotate(-25 160 90)"/><ellipse cx="90" cy="100" rx="9" ry="13" transform="rotate(60 90 100)"/></g></svg></div>'+
     '<div class="sx-gc"><span class="sx-eb">'+esc([sub,SC.roast?String(SC.roast).replace(/^./,c=>c.toUpperCase())+' roast':''].filter(Boolean).join(' · '))+'</span>'+'<h2>'+esc(ti)+'</h2>'+
     (r?'<div class="roastery">'+(()=>{try{return '<span class="ri">'+roMark(r,true)+'</span>'}catch(e){return ''}})()+'<div><small>Roasted by</small><b>'+esc(r)+'</b></div></div>':'')+
-    '<div class="sx-figs">'+(age!=null?'<div><b>'+age+'</b><small>day'+(age===1?'':'s')+' off roast</small></div>':'')+(P?'<div><b>'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</b><small>Process</small></div>':'')+'</div></div>'}
+    // Two figures: how long since roasting, on a ring that fills over a month with where that puts it, and the process
+    // with its drawing.
+    '<div class="sx-figs">'+(age!=null?'<div class="sx-fr"><span class="sx-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="gt"/><circle cx="50" cy="50" r="42" class="ga" pathLength="100" stroke-dasharray="'+Math.max(3,Math.round(Math.min(1,age/30)*100))+' 100" transform="rotate(-90 50 50)"/></svg><b>'+age+'</b></span><small>Day'+(age===1?'':'s')+' off roast</small><em>'+(age<7?'Resting':age<=21?'At its best':age<=35?'Past its peak':'Getting old')+'</em></div>':'')+
+      (P?'<div class="sx-pr"><span class="sx-pa" aria-hidden="true">'+procArt(SC.process)+'</span><small>Process</small><em>'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</em></div>':'')+'</div></div>'}
 /* A scanned coffee's profile, in words: how it should taste, what its origin, variety and process bring, and how to
    brew it well. No recipe, no grind numbers or temperatures: those come when you dial it in.
 
@@ -4921,11 +4924,17 @@ function cupShapeSVG(m){const n=m.length,c=60,R=40,pt=(i,r)=>{const a=-Math.PI/2
     '<polygon class="cs-crema" points="'+poly+'"/>'+m.map(([k,v],i)=>{const [x,y]=pt(i,R*(.18+.82*v/5));return '<circle class="cs-dot t-'+CUPT[k][0]+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.6"/>'}).join('')+'</svg>'}
 function beanProfileHTML(){const b=beanProfile();
   const beans=(k,n)=>'<span class="cb-row t-'+CUPT[k][0]+'" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=n?' class="lit"':'')+'>'+CUP_BEAN+'</i>').join('')+'</span>';
+  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',FL='M12 3c.8 3.6 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-3.9 2-6 1.6 1 2.6 2.6 2.6 4.6 1.2-1.8 1.3-5.4.9-9.1z';
+  const tipIc=t=>/roast/i.test(t)?FL:/process|ferment|fruit|natural|washed|honey/i.test(t)?ICO.drop:/heirloom|variet|geisha|delicate|bourbon/i.test(t)?ICO.leaf:/fresh|rest|days|old/i.test(t)?ICO.hourglass:ICO.cup;
+  const o=SC.origin&&SC.origin!=='blend'?oInfo(SC.origin):null,P=PROCESSES[SC.process]||{};
+  const fromIc=k=>o&&String(k).includes(o.name)&&o.flag?'<span class="bpf-fl">'+o.flag+'</span>':P.name&&P.name.toLowerCase().startsWith(String(k).toLowerCase())?'<span class="bpf-ic">'+procArt(SC.process)+'</span>':'<span class="bpf-ic">'+I(ICO.leaf)+'</span>';
+  // The headline, then the cup: its shape on a dark card and the five traits as tiles; the notes as colour swatches;
+  // where each part comes from as cards; how to brew it as titled cards to swipe.
   return '<div class="bprof"><p class="bp-head">'+esc(b.head)+'</p><div class="cupprof">'+cupShapeSVG(b.meters)+'<ul class="cuptraits">'+
-    b.meters.map(([k,n])=>'<li><b>'+k+'</b>'+beans(k,n)+'<em class="t-'+CUPT[k][0]+'">'+CUPT[k][1][n-1]+'</em><span class="sr">'+n+' of 5</span></li>').join('')+'</ul></div>'+
+    b.meters.map(([k,n])=>'<li><b>'+k+'</b><em class="t-'+CUPT[k][0]+'">'+CUPT[k][1][n-1]+'</em>'+beans(k,n)+'<span class="sr">'+n+' of 5</span></li>').join('')+'</ul></div>'+
     (b.notes.length?'<h4 class="bp-h">In the cup</h4><div class="sx-notes" role="list">'+b.notes.map(n=>{let f=null;try{const l=tnLeaf(n);f=l&&(FW.byId[l.id]||l)}catch(e){}return '<span role="listitem" style="--nc:'+(f&&f.c||'#B87A4B')+'"><b>'+esc(n)+'</b></span>'}).join('')+'</div>':'')+
-    (b.from.length?'<h4 class="bp-h">Where it comes from</h4><dl class="bp-from">'+b.from.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>':'')+
-    '<h4 class="bp-h">How to brew it</h4><ul class="bp-tips">'+b.tips.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul></div>'}
+    (b.from.length?'<h4 class="bp-h">Where it comes from</h4><div class="bp-from">'+b.from.map(([k,v])=>'<div class="bpf">'+fromIc(k)+'<b>'+esc(o&&String(k).includes(o.name)?o.name:k)+'</b><p>'+esc(v)+'</p></div>').join('')+'</div>':'')+
+    '<h4 class="bp-h">How to brew it</h4><ul class="bp-tips">'+b.tips.map(t=>{const m=String(t).match(/^([^:]{2,40}):\s*(.+)$/);return '<li><i class="tp-ic">'+I(tipIc(t))+'</i>'+(m?'<b>'+esc(m[1].replace(/^./,c=>c.toUpperCase()))+'</b><span>'+esc(m[2].replace(/^./,c=>c.toUpperCase()))+'</span>':'<span>'+esc(t)+'</span>')+'</li>'}).join('')+'</ul></div>'}
 // A roast option: a bean in that roast's colour over its name.
 const RBEAN=(c,l)=>'<i class="sc-rb" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="rotate(32 12 12)"><ellipse cx="12" cy="12" rx="6.6" ry="9" fill="'+c+'"/><path d="M13 3.4c-2.6 2.6-.6 5.6-1.6 8.6s1.6 5.8-.4 8.6" fill="none" stroke="rgba(255,240,220,.75)" stroke-width="1.5" stroke-linecap="round"/></g></svg></i><span>'+l+'</span>';
 function renderScan(){

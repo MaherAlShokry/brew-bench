@@ -11823,6 +11823,86 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 
 :root:root:root:root:root:root:root:root:root:root #scan .sx-f>label{font:700 .92rem/1.2 var(--display)!important;color:var(--muted)!important}
 :root:root:root:root:root:root:root:root:root:root #scan :is(#s-origin,#s-process,#s-variety,#s-date,#s-name,#s-roaster){border-radius:16px!important;font:400 1rem/1.2 var(--display)!important}
+
+/* cover figures: freshness ring and the process drawing */
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-figs{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-figs>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px!important;border-radius:20px!important;background:rgba(255,255,255,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-ring{position:relative;display:grid;place-items:center;width:58px;height:58px;margin-bottom:8px}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-ring svg{position:absolute;inset:0;width:100%;height:100%}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-ring .gt{fill:none;stroke:rgba(28,19,13,.1);stroke-width:9}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-ring .ga{fill:none;stroke:var(--rc);stroke-width:9;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-ring b{font:800 1.35rem/1 var(--display)!important;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-pa{display:grid;place-items:center;width:58px;height:58px;margin-bottom:8px;border-radius:50%;background:var(--rc);color:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-pa svg{width:40px;height:40px}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-figs small{margin:0!important;font:700 .72rem/1.2 var(--display)!important;color:rgba(28,19,13,.6)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-figs em{font:800 1.02rem/1.2 var(--display);font-style:normal;color:#1C130D;overflow-wrap:break-word}
+/* status as a strip */
+:root:root:root:root:root:root:root:root:root:root:root #scan #scan-status:not(:empty){display:flex;align-items:flex-start;gap:10px;margin:0 0 4px!important;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,#E2B866 20%,var(--surface));text-align:left!important;color:var(--ink)!important;font:600 .84rem/1.4 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan #scan-status:not(:empty)::before{content:"";flex:none;width:20px;height:20px;margin-top:1px;border-radius:50%;background:#1C130D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23E2B866' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+/* links to the origin and variety */
+:root:root:root:root:root:root:root:root:root:root:root #scan #scan-out>.chips{display:flex;flex-wrap:wrap;gap:8px}
+:root:root:root:root:root:root:root:root:root:root:root #scan #scan-out>.chips .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px!important;border:0!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important;font:700 .86rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan #scan-out>.chips button.chip::after{content:"";width:7px;height:7px;margin-left:2px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg);opacity:.55}
+/* the cup on a dark card */
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .bp-head{padding:0!important;background:none!important;font:800 1.35rem/1.3 var(--display)!important;letter-spacing:-.01em}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cupprof{display:grid!important;grid-template-columns:1fr;gap:16px;padding:18px!important;border-radius:28px!important;background:linear-gradient(160deg,#4A2F20,#1C130D)!important;box-shadow:0 20px 32px -26px rgba(20,10,5,.9)!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cupshape{width:150px!important;height:auto!important;margin:0 auto!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;margin:0!important;padding:0!important;list-style:none}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li{display:flex!important;flex-direction:column;align-items:flex-start;gap:4px;padding:12px!important;border-radius:18px;background:rgba(255,243,227,.08);box-shadow:inset 0 0 0 1px rgba(255,243,227,.1);border:0!important;min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li:last-child:nth-child(odd){grid-column:1/-1}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li b{font:700 .74rem/1.2 var(--display)!important;color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li em{font:800 1.05rem/1.2 var(--display)!important;font-style:normal!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits .cb-row{margin-top:2px}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits .cb-row i{width:14px!important;height:16px!important}
+/* where it comes from */
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .bp-from{display:grid!important;grid-template-columns:1fr;gap:10px!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bpf{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:12px;align-items:start;padding:14px;border-radius:22px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bpf>:is(.bpf-fl,.bpf-ic){grid-row:1/3;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,#E2B866 26%,var(--surface));color:color-mix(in srgb,var(--cherry) 70%,var(--ink));font-size:1.8rem}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bpf-fl :is(img,svg){width:100%;height:100%;object-fit:cover}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bpf-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bpf b{font:800 1rem/1.25 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bpf p{margin:3px 0 0;font:600 .86rem/1.4 var(--display);color:var(--muted)}
+/* how to brew it */
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .bp-tips li{display:flex!important;flex-direction:column;gap:6px;width:230px!important;padding:16px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .bp-tips li::before{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .tp-ic{display:grid;place-items:center;width:44px;height:44px;margin-bottom:6px;border-radius:14px;background:#1C130D;color:#E2B866;font-style:normal}
+:root:root:root:root:root:root:root:root:root:root:root #scan .tp-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bp-tips li b{font:800 1rem/1.25 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root #scan .bp-tips li span{font:600 .86rem/1.4 var(--display);color:var(--muted)}
+/* details as a bento of tiles */
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento>.sx-rows{display:contents!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .field.sx-f{grid-column:1/-1;display:grid!important;grid-template-columns:32px minmax(0,1fr);align-items:center;column-gap:10px;row-gap:8px;margin:0!important;padding:12px 14px 14px!important;border:0!important;border-radius:22px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .field.sx-f:has(#s-process),:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .field.sx-f:has(#s-variety){grid-column:auto}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .field[hidden]{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .sx-fi{grid-row:auto!important;width:32px!important;height:32px!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .sx-fi svg{width:17px!important;height:17px!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .sx-f>:is(label,.lbl){grid-column:2;margin:0!important;font:700 .92rem/1.2 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .sx-f>:is(input,select,.acw,.seg,.s-mb){grid-column:1/-1}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .sx-f>.acw>input,:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento :is(#s-origin,#s-process,#s-variety,#s-date,#s-name,#s-roaster){width:100%!important;height:44px!important;padding:0 12px!important;border:0!important;border-radius:16px!important;background-color:color-mix(in srgb,var(--ink) 5%,transparent)!important;box-shadow:none!important;font:400 1rem/1.2 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .seg.sc-pk>button{background:color-mix(in srgb,var(--ink) 5%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root #scan .sx-bento .seg.sc-pk>button[aria-pressed="true"]{background:#1C130D!important}
+
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .sx-figs>div{background:rgba(255,243,227,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)!important}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan :is(.sx-ring b,.sx-figs em){color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .sx-figs small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .sx-ring .gt{stroke:rgba(255,243,227,.14)}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan #scan-status:not(:empty){background:rgba(226,184,102,.12)}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .tp-ic{background:#F3E4CC;color:#8A5030}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bpf>:is(.bpf-fl,.bpf-ic){background:rgba(226,184,102,.16);color:#E2B866}
+:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .sx-bento .seg.sc-pk>button[aria-pressed="true"]{background:#F3E4CC!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .sx-figs>div{background:rgba(255,243,227,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)!important}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan :is(.sx-ring b,.sx-figs em){color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .sx-figs small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .sx-ring .gt{stroke:rgba(255,243,227,.14)}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-status:not(:empty){background:rgba(226,184,102,.12)}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .tp-ic{background:#F3E4CC;color:#8A5030}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bpf>:is(.bpf-fl,.bpf-ic){background:rgba(226,184,102,.16);color:#E2B866}
+:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .sx-bento .seg.sc-pk>button[aria-pressed="true"]{background:#F3E4CC!important}
+}
+
+:root:root:root:root:root:root:root:root:root:root:root:root #scan .bprof .cuptraits li em{color:#FFF3E3!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -12130,13 +12210,13 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
     </div>
     <div class="stick"><div class="panel" id="scan-out"></div></div>
     <div class="panel sx-form">
-      <h3>Coffee details</h3><div class="sx-list">
+      <h3>Coffee details</h3><div class="sx-bento">
       <div class="sx-rows"> <div class="field sx-f"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-3.5L6 20V5a1 1 0 0 1 1-1z"/></svg></span><label for="s-name">Coffee name</label><input id="s-name" style="width:100%" maxlength="60" autocomplete="off"></div>
         <div class="field sx-f"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c.8 3.6 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-3.9 2-6 1.6 1 2.6 2.6 2.6 4.6 1.2-1.8 1.3-5.4.9-9.1z"/></svg></span><label for="s-roaster">Roastery</label><div class="acw"><input id="s-roaster" style="width:100%" maxlength="50" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="s-rsug"><div class="acl" id="s-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div></div>
       <div class="field sx-f"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18"/></svg></span><label for="s-origin">Origin</label><select id="s-origin"></select><div class="s-mb" id="s-mb" hidden><span class="s-mb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="#3F7A62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="s-mb-tx"><b>Looks like a blend</b><small></small></span><button type="button" class="s-mb-go" id="s-mbgo">Make blend</button></div></div>
       <div class="field sx-f"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z"/></svg></span><label for="s-process">Process</label><select id="s-process"></select></div>
       <div class="field sx-f"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21v-8 M12 13c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5z M12 15c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z"/></svg></span><label for="s-variety">Variety</label><select id="s-variety"></select></div>
-      <div class="field"><div class="lbl">Roast</div><div class="seg ntab sc-pk" id="s-roast" role="group" aria-label="Roast"></div></div>
+      <div class="field sx-f sx-roast"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.2c4.6 0 7.2 4 7.2 8.8s-2.6 8.8-7.2 8.8-7.2-4-7.2-8.8 2.6-8.8 7.2-8.8z M13.4 3.6c-2.6 2.6-.6 5.6-1.6 8.4s1.6 5.8-.4 8.4"/></svg></span><div class="lbl">Roast</div><div class="seg ntab sc-pk" id="s-roast" role="group" aria-label="Roast"></div></div>
       <div class="field sx-f"><span class="sx-fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14v14H5z M5 10h14 M9 3.5v4 M15 3.5v4"/></svg></span><label for="s-date">Roast date</label><input type="date" id="s-date" class="dateinp"></div>
       <div class="field" hidden><label for="s-brewer">Brew with</label><select id="s-brewer"></select></div>
       <div class="field" hidden><div class="lbl">Grinder <button type="button" class="gpick-btn" data-gpick aria-label="Change grinders" title="Change grinders"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></button></div><div class="seg" id="s-grinder"></div></div>
