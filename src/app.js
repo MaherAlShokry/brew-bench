@@ -2869,14 +2869,14 @@ function openGearPicker(tab,after){if(fromTap(()=>openGearPickerNow(tab,after)))
 function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grinders';const d=$('vd');
   const row=(k,on,title,sub,ic)=>'<button type="button" data-gp="'+k+'" aria-pressed="'+on+'">'+(ic||'')+'<span><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></span><i class="tick" aria-hidden="true">'+(on?TI:'')+'</i></button>';
   const grow=g=>{const G=GRINDERS[g];return row(g,MYG.includes(g),G.full,(G.brand||gtype(g))+(G.espresso?' · espresso capable':''),gicon(gkind(g)))};
-  const brow=b=>row(b,MYB.includes(b),BREWERS[b].name,BREWERS[b].type,'<span class="gp-art" aria-hidden="true">'+(()=>{try{return brewArt(b)}catch(e){return ''}})()+'</span>');
+  const brow=(b,kit)=>row(b,MYB.includes(b),BREWERS[b].name,kit?BREWERS[b].type:'','<span class="gp-art" aria-hidden="true">'+(()=>{try{return brewArt(b)}catch(e){return ''}})()+'</span>');
   const m=s=>!q||s.toLowerCase().includes(q);
   const list=()=>{let h='';
     if(T==='grinders')h=[['mine','Your grinders'],['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{
       const ks=(t==='mine'?MYG.slice():Object.keys(GRINDERS).filter(g=>!MYG.includes(g)&&(t==='custom'?GRINDERS[g].custom:!GRINDERS[g].custom&&GRINDERS[g].type===t))).filter(g=>m(GRINDERS[g].full+' '+(GRINDERS[g].brand||'')));
       return ks.length?(t==='mine'?'<div class="gp-kit"><h4>'+n+'</h4><div class="gp-kr">'+ks.map(grow).join('')+'</div></div>':'<h4>'+n+'</h4>'+ks.map(grow).join('')):''}).join('');
     else{const ks=Object.keys(BREWERS).filter(b=>LISTED(b)&&m(BREWERS[b].name+' '+BREWERS[b].type)),types=[...new Set(ks.map(b=>BREWERS[b].type))];
-      h=(MYB.filter(b=>ks.includes(b)).length?'<div class="gp-kit"><h4>Your brewers</h4><div class="gp-kr">'+MYB.filter(b=>ks.includes(b)).map(brow).join('')+'</div></div>':'')+types.map(ty=>{const r=ks.filter(b=>BREWERS[b].type===ty&&!MYB.includes(b));return r.length?'<h4>'+esc(ty)+'</h4>'+r.map(brow).join(''):''}).join('')}
+      h=(MYB.filter(b=>ks.includes(b)).length?'<div class="gp-kit"><h4>Your brewers</h4><div class="gp-kr">'+MYB.filter(b=>ks.includes(b)).map(b=>brow(b,1)).join('')+'</div></div>':'')+types.map(ty=>{const r=ks.filter(b=>BREWERS[b].type===ty&&!MYB.includes(b));return r.length?'<h4>'+esc(ty)+'</h4>'+r.map(b=>brow(b)).join(''):''}).join('')}
     return h||'<p class="hint">Nothing matches.</p>'};
   const draw=()=>{$('vd-in').innerHTML=glScene(false)+'<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
      '<div class="seg ntab pk2" id="gp-tab" role="group" aria-label="Grinders or brewers"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
