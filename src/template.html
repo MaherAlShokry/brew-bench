@@ -10487,6 +10487,28 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #explore #explore-in >.cday .bph{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
 :root:not([data-theme="light"]) #explore #explore-in >.cday .bfl{box-shadow:0 0 0 2px var(--surface)}
 }
+/* Explore cards, fuller: two fill the width exactly (the rest a swipe away), the name and its arrow share the last
+   line so no empty middle is left, and the rows sit closer. */
+#explore #explore-in .xrow{padding:32px 16px 6px!important}
+#explore #explore-in .xrow-h{margin:14px 2px 0!important}
+#explore #explore-in .xcard2{width:calc((100vw - 44px) / 2);max-width:220px;padding:60px 12px 12px!important;justify-content:flex-end!important}
+#explore #explore-in .xcard2>.xc-tag{margin:0 0 10px}
+#explore #explore-in .xc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;width:100%;margin-top:auto}
+#explore #explore-in .xc-foot>b{flex:1;min-width:0;font:800 1.04rem/1.2 var(--display)!important;color:#FFF8EE!important}
+#explore #explore-in .xc-foot .xc-go{flex:none;width:34px;height:34px;margin:0;align-self:flex-end}
+#explore #explore-in .xc-foot .xc-go svg{width:14px;height:14px}
+#explore #explore-in .xcard2>b{display:none}
+@media (max-width:359px){#explore #explore-in .xc-foot>b{font-size:.94rem!important}#explore #explore-in .xcard2{width:calc((100vw - 44px) / 2)}}
+#explore #explore-in .xc-foot{align-items:center;margin:auto 0 10px}
+#explore #explore-in .xc-foot .xc-tag{margin:0}
+#explore #explore-in .xc-foot .xc-go{width:32px;height:32px;align-self:center}
+#explore #explore-in .xcard2>b.xc-n{display:block!important;width:100%;min-height:2.4em;font:800 1.04rem/1.2 var(--display)!important;color:#FFF8EE!important;overflow-wrap:normal}
+#explore #explore-in .xrow::before,#explore #explore-in .xrow::after{display:none!important;content:none!important}
+#explore #explore-in .xrow{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (max-width:359px){#explore #explore-in .xcard2>b.xc-n{font-size:.94rem!important}}
+#explore #explore-in .xc-foot .xc-tag{white-space:nowrap;min-width:0}
+@media (max-width:359px){#explore #explore-in .xc-foot .xc-tag{padding:4px 8px;font-size:.62rem;gap:5px}#explore #explore-in .xc-foot .xc-go{width:28px;height:28px}}
+#explore #explore-in .xc-tag::before{flex:none}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

@@ -5508,7 +5508,7 @@ const HC_ARR='<svg class="hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d
 const HUB_TAG={map:'Atlas',variety:'Plants',process:'At the farm',flow:'The journey',tech:'Brewing',wheel:'Tasting',words:'Glossary',history:'The story',champs:'The people'};
 const HUB_ROAST=['52%','40%','60%','34%'];
 const xIco=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k==='map'?'globe':k==='variety'?'leaf':k==='process'?'flask':k==='flow'?'seedcup':k==='tech'?'drop':k==='wheel'?'wheel':k==='words'?'book':k==='history'?'hourglass':'trophy'])+'"/></svg>';
-const hubCard=(k,i)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard xcard2" data-go="'+k+'" style="--rc:'+HUB_ROAST[i%HUB_ROAST.length]+'"><span class="xc-pl">'+xIco(k)+'</span><span class="xc-tag">'+HUB_TAG[k]+'</span><b>'+n+'</b><span class="xc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>'};
+const hubCard=(k,i)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard xcard2" data-go="'+k+'" style="--rc:'+HUB_ROAST[i%HUB_ROAST.length]+'"><span class="xc-pl">'+xIco(k)+'</span><span class="xc-foot"><span class="xc-tag">'+HUB_TAG[k]+'</span><span class="xc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></span><b class="xc-n">'+n+'</b></button>'};
 // The strip of Explore's parts, as the Beans page's tabs: Explore itself and each part as a round icon; the one you are
 // on shows its name. A tap opens that page. It sits on Explore and at the top of each of its pages.
 const XPARTS=['map','variety','process','flow','tech','wheel','words','history','champs'];
