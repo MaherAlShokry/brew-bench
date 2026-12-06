@@ -7189,12 +7189,100 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lgc.ssn-deck>.sfx .sfx-scene{top:4px!important;bottom:auto!important;left:auto!important;right:96px!important;width:44%!important;height:64px!important;opacity:.3!important;color:#FFF8EE!important;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 35%,#000 75%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 35%,#000 75%,transparent)!important}
 #log .lgc>*:not(.sfx){position:relative;z-index:1}
+
+
+
+#log .lg-rps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#log .lg-rps .rps{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 12px;border-radius:24px;background:var(--surface2);min-width:0}
+#log .lg-rps .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink,var(--accent))}
+#log .lg-rps .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+#log .lg-rps .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#log .lg-rps .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#log .lg-rps .rps-g>i{display:grid;place-items:center}
+#log .lg-rps .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#log .lg-rps .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;color:var(--ink)}
+#log .lg-rps .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+
+#log .lgch{padding:16px 12px 12px;border-radius:24px;background:var(--surface2)}
+#log .lgch svg{display:block;width:100%;height:auto;overflow:visible}
+#log .lgch-a{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+#log .lgch-b{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1.5}
+#log .lgch-l{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#log .lgch-d{fill:var(--paper);stroke:var(--accent);stroke-width:3}
+#log .lgch-d.now{fill:var(--accent)}
+#log .lgch-v{font:800 12px var(--display);fill:var(--ink);text-anchor:middle}
+#log .lgch-x{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:6px 0 0;padding:0 2px}
+#log .lgch-x span{text-align:center;font:600 .72rem/1 var(--body);color:var(--muted)}
+#log .lgch-x span.now{color:var(--ink);font-weight:800}
+
+#log .lgs{list-style:none;position:relative;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+#log .lgs::before{content:"";position:absolute;left:18px;top:22px;bottom:30px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#log .lgs .lg-day{list-style:none;position:relative;padding:14px 0 6px 46px;margin:0}
+#log .lgs .lg-day h3{margin:0;padding:0;background:none!important;color:var(--muted)!important;font:800 .72rem/1 var(--body)!important;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:10px;min-height:0}
+#log .lgs .lg-day h3::before{display:none!important}
+#log .lgs .lg-day h3::after{content:"";flex:1;border-top:2px dashed color-mix(in srgb,var(--ink) 12%,transparent)}
+#log .lgs .lg-e{position:relative;list-style:none;padding-left:46px;content-visibility:visible}
+#log .lgs .lg-dot{position:absolute;z-index:1;left:8px;top:14px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--paper);box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--ink) 30%,transparent);
+  font:800 .66rem/1 var(--display);color:var(--wc,var(--ink))}
+#log .lgs .lg-friend .lg-dot{box-shadow:inset 0 0 0 2.5px var(--wc)}
+#log .lgs .lg-first .lg-dot{background:var(--ink);box-shadow:0 0 0 3px var(--paper);color:var(--paper)}
+#log .lgs .lg-top-b:not(.lg-first) .lg-dot{background:var(--accent);box-shadow:none;color:#1E140D}
+#log .lgs .lg-dot svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#log .lgs .lg-b{border-radius:24px;overflow:hidden}
+#log .lgs .lg-row{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 4px 12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#log .lgs .lg-row:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:16px}
+#log .lgs .lg-r1{display:flex;align-items:baseline;gap:12px}
+#log .lgs .lg-t{flex:1;min-width:0;font:800 1.08rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+#log .lgs .lg-r1 time{flex:none;font:800 .9rem/1 var(--display);color:color-mix(in srgb,var(--ink) 62%,var(--paper))}
+#log .lgs .lg-r2{display:flex;align-items:center;gap:10px}
+#log .lgs .lg-d{flex:1;min-width:0;font:500 .92rem/1.4 var(--body);color:var(--muted);overflow-wrap:anywhere}
+#log .lgs .lg-who{font-style:normal;font-weight:800;color:color-mix(in srgb,var(--wc) 80%,var(--ink))}
+#log .lgs .lg-best{display:inline-flex;margin-right:6px;padding:2px 9px;border-radius:999px;background:var(--accent);color:#1E140D;font:800 .72rem/1.4 var(--display)}
+#log .lgs .lg-rt{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .8rem/1 var(--display)}
+#log .lgs .lg-rt svg{width:12px;height:12px;fill:currentColor}
+#log .lgs .lg-rt.none{background:none;color:var(--muted);font:600 .78rem/1 var(--body);padding:0}
+
+#log .lgs .lg-first>.lg-b,#log .lgs .lg-top-b>.lg-b{margin-left:-27px;padding-left:27px}
+#log .lgs .lg-first>.lg-b .lg-row,#log .lgs .lg-top-b>.lg-b .lg-row{padding:14px 16px 14px 18px}
+#log .lgs .lg-first>.lg-b{background:var(--ink)}
+#log .lgs .lg-first .lg-t{color:var(--paper)}
+#log .lgs .lg-first .lg-r1 time{color:color-mix(in srgb,var(--paper) 70%,var(--ink))}
+#log .lgs .lg-first .lg-d{color:color-mix(in srgb,var(--paper) 70%,var(--ink))}
+#log .lgs .lg-first .lg-rt.none{color:color-mix(in srgb,var(--paper) 60%,var(--ink))}
+#log .lgs .lg-first .lg-dot{top:16px}
+#log .lgs .lg-top-b:not(.lg-first)>.lg-b{background:color-mix(in srgb,var(--accent) 16%,var(--paper))}
+#log .lgs .lg-top-b:not(.lg-first) .lg-t{color:color-mix(in srgb,var(--accent) 60%,var(--ink))}
+#log .lgs .lg-top-b:not(.lg-first) .lg-dot{top:16px}
+
+#log .lgs .lg-e.open>.lg-b{margin-left:-27px;padding-left:27px;background:var(--surface)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+#log .lgs .lg-e.open .lg-row{padding:14px 16px 10px 18px}
+#log .lgs .lg-e.open .lg-t{color:var(--ink)!important}
+#log .lgs .lg-e.open .lg-r1 time,#log .lgs .lg-e.open .lg-d{color:var(--muted)!important}
+#log .lgs .lg-e.open .lg-dot{top:16px}
+#log .lgs .lg-det{padding:0 14px 14px 18px}
+#log .lgs .lg-det .logentry{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;width:auto!important}
+#log .lgs .lg-det .le-top{display:none!important}
+#log .lgs .lg-det .le-pills .k-rec,#log .lgs .lg-det .le-pills .k-brew{display:none!important}
+#log .lgs .lg-det .le-act{display:flex!important;align-items:center;flex-wrap:wrap;gap:6px!important;margin-top:4px!important;padding-top:10px!important;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#log .lgs .lg-det .le-acts{display:flex!important;flex-wrap:wrap;gap:2px!important;margin-left:auto;justify-content:flex-end}
+#log .lgs .lg-det .le-acts .ib{width:38px!important;height:38px!important}
+#log .lgs .lg-det .le-again{box-shadow:none!important}
+#log .lgs .just-saved>.lg-b{animation:lgSettle .7s ease}
+#log .lgs .lg-row{padding:12px 16px 12px 0!important}
+#log .lgs :is(.lg-first,.lg-top-b,.open)>.lg-b .lg-row{padding:14px 16px 14px 0!important}
+#log .lgs .lg-e.open .lg-row{padding-bottom:10px!important}
+#log .lgs .lg-det{padding:0 14px 14px 0!important}
+#log .lgs .lg-det .le-top{display:flex!important;margin:0 0 10px!important;padding:0!important}
+#log .lgs .lg-det .le-top .le-tt{display:none!important}
+#log .lgs .lg-det .le-top .bpic{width:100%!important;height:120px!important;aspect-ratio:auto!important;border-radius:16px!important;margin:0!important}
+#log .lgs .lg-det .le-top>*:not(.bpic):not(.le-tt){width:100%}
+#log .lgs .lg-det .le-top.nopic{display:none!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7bff08b2601d"</script>
+<script>const BUILD_ID="2046c009bb78"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13935,20 +14023,26 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   // for each day (or rating, or coffee, as sorted). A row says the coffee, when, the recipe, dose and ratio, and your
   // rating; tapping it opens its card in place (every detail and what you can do with it). Rows are drawn forty at a
   // time as you near the end, so a log of thousands opens at once.
+    // As the recipe page's steps: a thin line with a small ring per brew, the coffee in bold with when on the right and
+    // a quieter line under it (recipe, dose, brewer) with your rating. The newest is the dark card (the recipe's first
+    // step), your best the light card with a tick (its finish).
     const row=(k)=>{const [l,i]=rows[k],sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);const f=brewFacts(l);
-    const ch=[f.rec&&f.rec!=='—'?f.rec:'',f.dose?gfmt(f.dose)+' g':'',f.ratio?'1:'+rr1(f.ratio):''].filter(Boolean);
-    // In a shared log a friend's brew says whose it is: their initial on the ring, their name first, in their colour.
     const who=GROUP&&l.by&&!(window.BEANS_OK&&typeof isMine==='function'?isMine(l):l.by===ME)?l.by:'',wc=who?whoCol(who):'';
-    return '<li class="tl-e k-brew lg-e'+(who?' lg-friend':'')+(l===LBEST?' k-best':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'"'+(who?' style="--wc:'+wc+'"':'')+'><span class="tl-ic'+(B?' art':'')+'" aria-hidden="true">'+(B?brewArt(bk):lIc('cup'))+(who?'<b class="lg-wb">'+esc(who.trim()[0].toUpperCase())+'</b>':'')+'</span>'+
-      '<div class="tl-b"><button type="button" class="lg-row" data-lopen="'+i+'" aria-expanded="false"><span class="tl-row"><span class="lg-pl">'+logThumb(l)+'</span><b class="tl-t">'+esc(l.coffee||'Untitled')+'</b><time>'+esc(fmtTime(l))+'</time></span>'+
-        '<span class="tl-row tl-r2"><span class="tl-meta tl-chips">'+(who?'<span class="tl-ch lg-who">'+esc(who)+'</span>':'')+(l===LBEST?'<span class="tl-ch lg-best">'+TROPHY_SVG+'Best</span>':'')+ch.map(x=>'<span class="tl-ch">'+esc(x)+'</span>').join('')+'</span>'+
-        (st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="tl-rt none">Not rated</span>')+'</span></button>'+
+    const best=l===LBEST||(!LBEST&&k===LG_TOP),desc=[who,f.rec&&f.rec!=='—'?f.rec:'',f.dose?gfmt(f.dose)+' g':'',B?B.name:''].filter(Boolean);
+    return '<li class="lg-e'+(k===0?' lg-first':'')+(best?' lg-top-b':'')+(who?' lg-friend':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'"'+(who?' style="--wc:'+wc+'"':'')+'>'+
+      '<span class="lg-dot" aria-hidden="true">'+(best&&k?'<svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg>':who?esc(who.trim()[0].toUpperCase()):'')+'</span>'+
+      '<div class="lg-b"><button type="button" class="lg-row" data-lopen="'+i+'" aria-expanded="false">'+
+        '<span class="lg-r1"><b class="lg-t">'+esc(l.coffee||'Untitled')+'</b><time>'+esc(fmtTime(l))+'</time></span>'+
+        '<span class="lg-r2"><span class="lg-d">'+(best?'<span class="lg-best">Best brew</span>':'')+desc.map((x,j)=>j===0&&who?'<em class="lg-who">'+esc(x)+'</em>':esc(x)).join(' · ')+'</span>'+
+        (st?'<span class="lg-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="lg-rt none">Not rated</span>')+'</span></button>'+
         '<div class="lg-det" hidden></div></div></li>'};
+    // Your best of the list (the most beans, four or more, the newest on a tie) carries the finish card.
+    let LG_TOP=-1;{let bs=3.5;rows.forEach(([l],k)=>{const s=+l.stars||0;if(s>bs){bs=s;LG_TOP=k}})}
   const LGN=40;let drawn=0;
   const more=()=>{const tl=$('l-track');if(!tl)return;const to=Math.min(rows.length,drawn+LGN);let h='',prev=drawn?grp(rows[drawn-1][0]):null;
     for(let k=drawn;k<to;k++){const g=grp(rows[k][0]);if(g!==prev){h+='<li class="lg-day"><h3>'+esc(g)+'</h3></li>';prev=g}h+=row(k)}
     tl.insertAdjacentHTML('beforeend',h);drawn=to;const m=$('l-more');if(m)m.hidden=drawn>=rows.length;if(typeof hydrateImgs==='function')hydrateImgs(tl)};
-  let h=back+bestCard+'<ol class="tline lgtl" id="l-track"></ol><button type="button" class="pbtn lg-more" id="l-more" hidden>'+lIc('plus')+'<span>Show more brews</span></button>';
+  let h=back+bestCard+'<ol class="lgtl lgs" id="l-track"></ol><button type="button" class="pbtn lg-more" id="l-more" hidden>'+lIc('plus')+'<span>Show more brews</span></button>';
   const LL=$('l-list'),html=!LOG.length?'<div class="bg-empty ic">'+lIc('cup')+'<b>No brews yet</b><p>Dial one in and brew it, then tap “Log this brew”. Or fill in the form above.</p>'+pbtn('again','data-empty="dial"','Dial in a brew','main empty-go')+'</div>':
     rows.length?(rows.length<LOG.length&&!drill?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+h:'<div class="bg-empty ic">'+lIc('search')+'<b>No brews match</b><p>Nothing in your log fits these filters.</p><button type="button" class="pbtn empty-go" id="lf-clear">Clear the filters</button></div>';
   const stk=drill&&rows.length?LL.querySelector(':scope>.l-stk'):null;
@@ -13959,7 +14053,7 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   const tl=$('l-track');if(!tl)return;more();
   // Opening a row: its card drawn the first time, then shown or hidden.
   const open=(li,on)=>{const det=li.querySelector('.lg-det'),btn=li.querySelector('.lg-row'),i=+li.dataset.i;if(on===undefined)on=det.hidden;
-    if(on&&!det.firstChild){det.innerHTML=logEntryHTML(LOG[i],i);if(typeof hydrateImgs==='function')hydrateImgs(det)}det.hidden=!on;btn.setAttribute('aria-expanded',on);li.classList.toggle('open',on)};
+    if(on&&!det.firstChild){det.innerHTML=logEntryHTML(LOG[i],i);{const lb=typeof logBean==='function'?logBean(LOG[i]):null,tp=det.querySelector('.le-top');if(tp&&!(lb&&lb.img))tp.classList.add('nopic')}if(typeof hydrateImgs==='function')hydrateImgs(det)}det.hidden=!on;btn.setAttribute('aria-expanded',on);li.classList.toggle('open',on)};
   tl.onclick=e=>{const b=e.target.closest('[data-lopen]');if(b)open(b.closest('.lg-e'))};
   // Every brew's card is ready to act on (edit, delete, brew again…), as it was: the newest few are opened at once.
   LOG_OPEN=(i,scroll)=>{let li=tl.querySelector('.lg-e[data-i="'+i+'"]');while(!li&&drawn<rows.length){more();li=tl.querySelector('.lg-e[data-i="'+i+'"]')}if(!li)return null;open(li,true);if(scroll)li.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return li};
@@ -14002,15 +14096,20 @@ function renderLog(){renderShare();renderLastBrew();
   const cal='<div class="lgc"><div class="lgc-h"><b>'+m0.toLocaleDateString(undefined,{month:'long',year:mY===now.getFullYear()?undefined:'numeric'})+'</b>'+
       '<span class="lgc-nav"><button type="button" class="lgc-arr" data-lmon="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="lgc-arr" data-lmon="1" aria-label="Next month"'+(LG_MON>=0?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>'+
     '<div class="lgc-w" aria-hidden="true">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="lgc-g">'+cells+'</div>'+
-    '<p class="lgc-f">'+[[mBrews,mBrews===1?'brew':'brews'],[mDays,mDays===1?'day':'days'],...(mAvg?[[mAvg,'average']]:[])].map(([v,k])=>'<span><b>'+v+'</b> '+k+'</span>').join('<i>·</i>')+'</p></div>';
-  // Four tiles, each its mark in its own colour, an edge of that colour along the top.
-  const tile=(c,ic,k,v)=>'<div class="lgt" style="--tc:'+c+'"><i class="lgt-i" aria-hidden="true">'+svgI(ic)+'</i><small>'+k+'</small><b>'+v+'</b></div>';
-  const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'};
-  const tiles='<div class="lgts">'+tile('#E2A23B',tk('Rating'),'Average',avg)+tile('#D2793A',LI.bag,'Coffees',coffees)+tile('#14B8A6',ICO.globe,'Countries',ctry)+tile('#F05A3C','M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z','Best streak',streak?streak+' d':'–')+'</div>';
-  // The last seven days as bars: how many cups each day, today's in the accent.
+    '<p class="lgc-f">'+[[mBrews,mBrews===1?'brew':'brews'],[mDays,mDays===1?'day':'days'],...(streak?[[streak+' d','best streak']]:[])].map(([v,k])=>'<span><b>'+v+'</b> '+k+'</span>').join('<i>·</i>')+'</p></div>';
+  // Your figures as the recipe page's ring tiles: the mark in a ring that fills to where the figure sits, the figure,
+  // its name.
+  const rt=(ic,v,k,p)=>'<div class="rps"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Math.round(p)))+' 100" transform="rotate(-90 20 20)"/></svg><i>'+svgI(ic)+'</i></span><b>'+v+'</b><small>'+k+'</small></div>';
+  const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'},nB=window.BEANS_OK&&typeof BEANS!=='undefined'?BEANS.length:0;
+  const tiles='<div class="rps-grid lg-rps">'+rt(tk('Rating'),avg,'Average',av/5*100)+rt(LI.bag,coffees,coffees===1?'Coffee':'Coffees',coffees/Math.max(coffees,nB,1)*100)+rt(ICO.globe,ctry,ctry===1?'Country':'Countries',ctry/12*100)+'</div>';
+  // The last seven days as the recipe page's chart: a line in the accent over a soft fill, a ringed dot and its cups
+  // on each day you brewed, the days along the foot.
   const wk=[];for(let k=6;k>=0;k--){const d=new Date(now);d.setDate(now.getDate()-k);const v=byDay.get(dk(d));wk.push({d,n:v?v.n:0})}
-  const mx=Math.max(1,...wk.map(x=>x.n));
-  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgw">'+wk.map((x,k)=>'<div class="lgw-c'+(k===6?' lg-now':'')+'"><span class="lgw-v">'+(x.n||'')+'</span><span class="lgw-b" style="--h:'+Math.round(x.n/mx*100)+'%"></span><small>'+x.d.toLocaleDateString(undefined,{weekday:'short'})+'</small></div>').join('')+'</div>';
+  const mx=Math.max(1,...wk.map(x=>x.n)),X=k=>16+k*(268/6),Y=n=>96-n/mx*64,pts=wk.map((x,k)=>[X(k),Y(x.n)]);
+  const ln='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgch"><svg viewBox="0 0 300 112" aria-hidden="true"><path class="lgch-a" d="'+ln+' L'+X(6)+' 104 L'+X(0)+' 104 Z"/><path class="lgch-b" d="M16 104 H284"/><path class="lgch-l" d="'+ln+'"/>'+
+    wk.map((x,k)=>x.n?'<circle cx="'+X(k).toFixed(1)+'" cy="'+Y(x.n).toFixed(1)+'" r="5.5" class="lgch-d'+(k===6?' now':'')+'"/><text x="'+X(k).toFixed(1)+'" y="'+(Y(x.n)-12).toFixed(1)+'" class="lgch-v">'+x.n+'</text>':'').join('')+'</svg>'+
+    '<div class="lgch-x">'+wk.map((x,k)=>'<span'+(k===6?' class="now"':'')+'>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</span>').join('')+'</div></div>';
   $('l-stats').innerHTML=LOG.length?cal+tiles+week+
     (best?'<button type="button" class="lg-top lgtop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':''):'';
   $('l-stats').onclick=e=>{const m=e.target.closest('[data-lmon]');if(m){LG_MON=Math.min(0,LG_MON+ +m.dataset.lmon);renderLog();return}

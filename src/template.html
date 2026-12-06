@@ -7465,6 +7465,94 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lgc.ssn-deck>.sfx .sfx-scene{top:4px!important;bottom:auto!important;left:auto!important;right:96px!important;width:44%!important;height:64px!important;opacity:.3!important;color:#FFF8EE!important;
   -webkit-mask-image:linear-gradient(to right,transparent,#000 35%,#000 75%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 35%,#000 75%,transparent)!important}
 #log .lgc>*:not(.sfx){position:relative;z-index:1}
+
+/* ===== Brew log, as the recipe page ===== */
+/* Ring tiles, as the recipe's numbers. */
+#log .lg-rps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#log .lg-rps .rps{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 6px 12px;border-radius:24px;background:var(--surface2);min-width:0}
+#log .lg-rps .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink,var(--accent))}
+#log .lg-rps .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+#log .lg-rps .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#log .lg-rps .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#log .lg-rps .rps-g>i{display:grid;place-items:center}
+#log .lg-rps .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#log .lg-rps .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;color:var(--ink)}
+#log .lg-rps .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+/* The week, as the recipe's chart. */
+#log .lgch{padding:16px 12px 12px;border-radius:24px;background:var(--surface2)}
+#log .lgch svg{display:block;width:100%;height:auto;overflow:visible}
+#log .lgch-a{fill:color-mix(in srgb,var(--accent) 22%,transparent)}
+#log .lgch-b{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1.5}
+#log .lgch-l{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#log .lgch-d{fill:var(--paper);stroke:var(--accent);stroke-width:3}
+#log .lgch-d.now{fill:var(--accent)}
+#log .lgch-v{font:800 12px var(--display);fill:var(--ink);text-anchor:middle}
+#log .lgch-x{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:6px 0 0;padding:0 2px}
+#log .lgch-x span{text-align:center;font:600 .72rem/1 var(--body);color:var(--muted)}
+#log .lgch-x span.now{color:var(--ink);font-weight:800}
+/* History, as the recipe's steps. */
+#log .lgs{list-style:none;position:relative;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:2px}
+#log .lgs::before{content:"";position:absolute;left:18px;top:22px;bottom:30px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#log .lgs .lg-day{list-style:none;position:relative;padding:14px 0 6px 46px;margin:0}
+#log .lgs .lg-day h3{margin:0;padding:0;background:none!important;color:var(--muted)!important;font:800 .72rem/1 var(--body)!important;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:10px;min-height:0}
+#log .lgs .lg-day h3::before{display:none!important}
+#log .lgs .lg-day h3::after{content:"";flex:1;border-top:2px dashed color-mix(in srgb,var(--ink) 12%,transparent)}
+#log .lgs .lg-e{position:relative;list-style:none;padding-left:46px;content-visibility:visible}
+#log .lgs .lg-dot{position:absolute;z-index:1;left:8px;top:14px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--paper);box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--ink) 30%,transparent);
+  font:800 .66rem/1 var(--display);color:var(--wc,var(--ink))}
+#log .lgs .lg-friend .lg-dot{box-shadow:inset 0 0 0 2.5px var(--wc)}
+#log .lgs .lg-first .lg-dot{background:var(--ink);box-shadow:0 0 0 3px var(--paper);color:var(--paper)}
+#log .lgs .lg-top-b:not(.lg-first) .lg-dot{background:var(--accent);box-shadow:none;color:#1E140D}
+#log .lgs .lg-dot svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#log .lgs .lg-b{border-radius:24px;overflow:hidden}
+#log .lgs .lg-row{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;width:100%;padding:12px 4px 12px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#log .lgs .lg-row:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:16px}
+#log .lgs .lg-r1{display:flex;align-items:baseline;gap:12px}
+#log .lgs .lg-t{flex:1;min-width:0;font:800 1.08rem/1.2 var(--display);letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+#log .lgs .lg-r1 time{flex:none;font:800 .9rem/1 var(--display);color:color-mix(in srgb,var(--ink) 62%,var(--paper))}
+#log .lgs .lg-r2{display:flex;align-items:center;gap:10px}
+#log .lgs .lg-d{flex:1;min-width:0;font:500 .92rem/1.4 var(--body);color:var(--muted);overflow-wrap:anywhere}
+#log .lgs .lg-who{font-style:normal;font-weight:800;color:color-mix(in srgb,var(--wc) 80%,var(--ink))}
+#log .lgs .lg-best{display:inline-flex;margin-right:6px;padding:2px 9px;border-radius:999px;background:var(--accent);color:#1E140D;font:800 .72rem/1.4 var(--display)}
+#log .lgs .lg-rt{flex:none;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .8rem/1 var(--display)}
+#log .lgs .lg-rt svg{width:12px;height:12px;fill:currentColor}
+#log .lgs .lg-rt.none{background:none;color:var(--muted);font:600 .78rem/1 var(--body);padding:0}
+/* The newest: the dark card; your best: the light card with the tick. Their rings sit on the card's edge. */
+#log .lgs .lg-first>.lg-b,#log .lgs .lg-top-b>.lg-b{margin-left:-27px;padding-left:27px}
+#log .lgs .lg-first>.lg-b .lg-row,#log .lgs .lg-top-b>.lg-b .lg-row{padding:14px 16px 14px 18px}
+#log .lgs .lg-first>.lg-b{background:var(--ink)}
+#log .lgs .lg-first .lg-t{color:var(--paper)}
+#log .lgs .lg-first .lg-r1 time{color:color-mix(in srgb,var(--paper) 70%,var(--ink))}
+#log .lgs .lg-first .lg-d{color:color-mix(in srgb,var(--paper) 70%,var(--ink))}
+#log .lgs .lg-first .lg-rt.none{color:color-mix(in srgb,var(--paper) 60%,var(--ink))}
+#log .lgs .lg-first .lg-dot{top:16px}
+#log .lgs .lg-top-b:not(.lg-first)>.lg-b{background:color-mix(in srgb,var(--accent) 16%,var(--paper))}
+#log .lgs .lg-top-b:not(.lg-first) .lg-t{color:color-mix(in srgb,var(--accent) 60%,var(--ink))}
+#log .lgs .lg-top-b:not(.lg-first) .lg-dot{top:16px}
+/* Opened: the brew on a card, its details beneath. */
+#log .lgs .lg-e.open>.lg-b{margin-left:-27px;padding-left:27px;background:var(--surface)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 55%,transparent)}
+#log .lgs .lg-e.open .lg-row{padding:14px 16px 10px 18px}
+#log .lgs .lg-e.open .lg-t{color:var(--ink)!important}
+#log .lgs .lg-e.open .lg-r1 time,#log .lgs .lg-e.open .lg-d{color:var(--muted)!important}
+#log .lgs .lg-e.open .lg-dot{top:16px}
+#log .lgs .lg-det{padding:0 14px 14px 18px}
+#log .lgs .lg-det .logentry{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;width:auto!important}
+#log .lgs .lg-det .le-top{display:none!important}
+#log .lgs .lg-det .le-pills .k-rec,#log .lgs .lg-det .le-pills .k-brew{display:none!important}
+#log .lgs .lg-det .le-act{display:flex!important;align-items:center;flex-wrap:wrap;gap:6px!important;margin-top:4px!important;padding-top:10px!important;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#log .lgs .lg-det .le-acts{display:flex!important;flex-wrap:wrap;gap:2px!important;margin-left:auto;justify-content:flex-end}
+#log .lgs .lg-det .le-acts .ib{width:38px!important;height:38px!important}
+#log .lgs .lg-det .le-again{box-shadow:none!important}
+#log .lgs .just-saved>.lg-b{animation:lgSettle .7s ease}
+#log .lgs .lg-row{padding:12px 16px 12px 0!important}
+#log .lgs :is(.lg-first,.lg-top-b,.open)>.lg-b .lg-row{padding:14px 16px 14px 0!important}
+#log .lgs .lg-e.open .lg-row{padding-bottom:10px!important}
+#log .lgs .lg-det{padding:0 14px 14px 0!important}
+#log .lgs .lg-det .le-top{display:flex!important;margin:0 0 10px!important;padding:0!important}
+#log .lgs .lg-det .le-top .le-tt{display:none!important}
+#log .lgs .lg-det .le-top .bpic{width:100%!important;height:120px!important;aspect-ratio:auto!important;border-radius:16px!important;margin:0!important}
+#log .lgs .lg-det .le-top>*:not(.bpic):not(.le-tt){width:100%}
+#log .lgs .lg-det .le-top.nopic{display:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
