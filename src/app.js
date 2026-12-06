@@ -3843,12 +3843,15 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
     // and taste as quiet chips, the rating large on the right (others' ratings as small faces under it), and on a friend's
     // brew a slim row of beans to give yours.
     const fr=others.filter(x=>x.s);
+    // A square card, as the Coffees page's: the coffee on its plate on a tile in its region's colour (whose brew on the
+    // plate, the advent door and the rating in the corners), then the coffee, who and when, what was brewed, and on a
+    // friend's brew a row of beans to give yours.
     const facts=[B?'<span class="lgf-fb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span>'+esc(f.rec)+'</span>':'',f.dose?'<span>'+gfmt(f.dose)+' g</span>':'',fgTaste(l.taste)].filter(Boolean);
-    return '<article class="lgf-b lgf-ln'+(a?' lg-adv':'')+'" style="--rc:'+regCol(o)+';--wc:'+(w?whoCol(w):'var(--accent)')+'">'+
-      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-pl2">'+logThumb(l)+fgAv(w,'lgf-who')+(a?'<i class="lg-chadv lgf-adb" role="img" aria-label="Door '+a.d+'">'+a.d+'</i>':'')+'</span>'+
-        '<span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b><small><em class="lgf-wn lgf-bw">'+esc(w||'You')+'</em> · '+esc(fmtDate(l))+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small>'+
-        (facts.length?'<span class="lgf-facts">'+facts.join('<i aria-hidden="true">·</i>')+'</span>':'')+'</span>'+
-        '<span class="lgf-sc">'+(st?'<b class="lgf-rp2">'+beanSVG+st+'</b>':'<b class="lgf-rp2 none">–</b>')+(fr.length?'<span class="lgf-fs">'+fr.slice(0,3).map(x=>fgAv(x.n===ME?'':x.n)).join('')+'</span>':'')+'</span></button>'+
+    return '<article class="lgf-b lgf-sq'+(a?' lg-adv':'')+'" style="--rc:'+regCol(o)+';--wc:'+(w?whoCol(w):'var(--accent)')+'">'+
+      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-sqt"><span class="lgf-pl2">'+logThumb(l)+fgAv(w,'lgf-who')+'</span>'+(a?'<i class="lg-chadv lgf-adb" role="img" aria-label="Door '+a.d+'">'+a.d+'</i>':'')+
+        (st?'<b class="lgf-rp2">'+beanSVG+st+'</b>':'')+(fr.length?'<span class="lgf-fs">'+fr.slice(0,3).map(x=>fgAv(x.n===ME?'':x.n)).join('')+'</span>':'')+'</span>'+
+        '<span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b><small><em class="lgf-wn lgf-bw">'+esc(w||'You')+'</em> · '+esc(fmtDate(l))+(o?' '+flagOf(o):'')+'</small>'+
+        (facts.length?'<span class="lgf-facts">'+facts.join('<i aria-hidden="true">·</i>')+'</span>':'')+'</span></button>'+
       (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate it')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
       '</article>'};
   const seg=!!(adv&&theirs.length),V=seg?FR_V:(adv&&!theirs.length?'adv':'br'),src=LOG.map((l,i)=>[l,i]).filter(([l])=>V!=='adv'||lAdv(l));
@@ -3859,14 +3862,17 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
   const list=FR_WHO==='rate'?toRate:FR_WHO==='me'?src.filter(([l])=>!fWho(l)):FR_WHO?src.filter(([l])=>fWho(l)===FR_WHO):src;
   const ctl='<div class="lgf-ctl"><div class="lgf-whos" role="group" aria-label="Whose brews">'+whoK.map(([k,t,n])=>'<button type="button" data-fwho="'+esc(k)+'" aria-pressed="'+(FR_WHO===k)+'">'+(k&&k!=='rate'?fgAv(k==='me'?'':k):k==='rate'?'<i class="lgf-wi">'+beanSVG+'</i>':'')+'<span>'+esc(t)+'</span><em>'+n+'</em></button>').join('')+'</div>'+
     '<div class="lgf-gs" role="group" aria-label="Order">'+[['day','Latest'],['coffee','By coffee']].map(([k,t])=>'<button type="button" data-fg="'+k+'" aria-pressed="'+(FR_G===k)+'">'+t+'</button>').join('')+'</div></div>';
+  // Brews of the same coffee stack, the newest on top with how many under it; a tap fans them out along the row.
+  const stack=(key,es)=>{if(es.length===1)return brew(es[0][0],es[0][1]);const on=FR_OPEN.has(key),nm=lCoffee(es[0][0]);
+    return '<div class="lgf-stk'+(on?' open':'')+'">'+es.map(([l,i])=>brew(l,i)).join('')+(on?'<button type="button" class="lgf-stc" data-fstk="'+esc(key)+'" aria-label="Stack the brews of '+esc(nm)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'
+      :'<button type="button" class="lgf-stb" data-fstk="'+esc(key)+'" aria-label="Show the '+es.length+' brews of '+esc(nm)+'"><span class="lgf-stn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></svg>'+es.length+'</span></button>')+'</div>'};
+  const byCoffee=(es,pre)=>{const gm=new Map();for(const e of es){const k=lCoffee(e[0]).toLowerCase();if(!gm.has(k))gm.set(k,[]);gm.get(k).push(e)}return [...gm.entries()].map(([k,g])=>stack(pre+k,g))};
+  const row=items=>'<div class="lgf-row">'+items.join('')+'</div>';
   let feed='',more=0;
-  if(FR_G==='coffee'){const gm=new Map();for(const e of list){const k=lCoffee(e[0]).toLowerCase();if(!gm.has(k))gm.set(k,[]);gm.get(k).push(e)}const gs=[...gm.entries()];more=gs.length>FR_N;
-    feed=gs.slice(0,FR_N).map(([k,es])=>{const l0=es[0][0],o=lOrigin(l0),on=FR_OPEN.has(k),by=new Map();for(const [l] of es){const w=fWho(l);if(!by.has(w))by.set(w,[]);by.get(w).push(+l.stars||0)}
-      return '<div class="lgf-cg'+(on?' open':'')+'" style="--rc:'+regCol(o)+'"><button type="button" class="lgf-cgh" data-fcg="'+esc(k)+'" aria-expanded="'+on+'"><span class="lgf-pl2">'+logThumb(l0)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l0))+'</b><small>'+es.length+(es.length===1?' brew':' brews')+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small></span>'+
-        '<span class="lgf-cgr">'+[...by.entries()].slice(0,4).map(([w,ss])=>{const r=ss.filter(Boolean),av=r.length?(r.reduce((a,b)=>a+b,0)/r.length):0;return '<span class="lgf-cgp">'+fgAv(w)+(av?'<em>'+(Math.round(av*10)/10)+'</em>':'')+'</span>'}).join('')+'</span><i class="lgf-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>'+
-        (on?'<div class="lgf-cgb">'+es.map(([l,i])=>brew(l,i)).join('')+'</div>':'')+'</div>'}).join('')}
-  else{more=list.length>FR_N;const dg=[];for(const [l,i] of list.slice(0,FR_N)){const g=logGroup(l);if(!dg.length||dg[dg.length-1][0]!==g)dg.push([g,[]]);dg[dg.length-1][1].push(brew(l,i))}
-    feed=dg.map(([g,rs])=>'<h4 class="lgf-day">'+esc(g)+'</h4><div class="lgf-grp">'+rs.join('')+'</div>').join('')}
+  if(FR_G==='coffee'){const n=new Set(list.map(([l])=>lCoffee(l).toLowerCase())).size;more=n>FR_N;const keep=new Set([...new Set(list.map(([l])=>lCoffee(l).toLowerCase()))].slice(0,FR_N));
+    feed=row(byCoffee(list.filter(([l])=>keep.has(lCoffee(l).toLowerCase())),'c|'))}
+  else{more=list.length>FR_N;const dg=[];for(const e of list.slice(0,FR_N)){const g=logGroup(e[0]);if(!dg.length||dg[dg.length-1][0]!==g)dg.push([g,[]]);dg[dg.length-1][1].push(e)}
+    feed=dg.map(([g,es])=>'<h4 class="lgf-day">'+esc(g)+'</h4>'+row(byCoffee(es,'d|'+g+'|'))).join('')}
   if(!list.length)feed='<p class="lgf-none">No brews here yet.</p>';
   const moreB=more?'<button type="button" class="lgf-more" data-fmore>Show more '+(FR_G==='coffee'?'coffees':'brews')+'</button>':'';
   const sw=seg?'<div class="lgf-seg" role="tablist" aria-label="Friends view">'+[['br','Brews','M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'],['adv','Advent','']].map(([k,t,d])=>
@@ -3883,6 +3889,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(t.closest('#l-friends [data-fmore]')){FR_N+=12;renderFriends();return}
   if((b=t.closest('#l-friends [data-fwho]'))){FR_WHO=b.dataset.fwho;FR_N=12;renderFriends();return}
   if((b=t.closest('#l-friends [data-fg]'))){FR_G=b.dataset.fg;vwSet('frg',FR_G);FR_N=12;renderFriends();return}
+  if((b=t.closest('#l-friends [data-fstk]'))){const k=b.dataset.fstk,on=!FR_OPEN.has(k);if(on)FR_OPEN.add(k);else FR_OPEN.delete(k);const x=b.closest('.lgf-row'),sl=x?x.scrollLeft:0;renderFriends();if(x){const r=[...$('l-friends').querySelectorAll('.lgf-stk')].find(s=>s.querySelector('[data-fstk="'+CSS.escape(k)+'"]'));const nr=r&&r.closest('.lgf-row');if(nr){nr.scrollLeft=sl;if(on)r.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'})}}return}
   if((b=t.closest('#l-friends [data-fcg]'))){const k=b.dataset.fcg;if(FR_OPEN.has(k))FR_OPEN.delete(k);else FR_OPEN.add(k);renderFriends();return}
   if((b=t.closest('#l-friends [data-frv]'))){FR_V=b.dataset.frv;vwSet('frv',FR_V);FR_N=12;renderFriends();return}
   if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});

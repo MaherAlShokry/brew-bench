@@ -35,12 +35,12 @@ const cl=await p.evaluate(()=>[...document.querySelectorAll('#l-friends *')].fil
 const fl=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),f=$('l-friends'),c=s=>f.querySelector(s);
   c('[data-fwho="Lina"]').click();await w(100);const lina=[...f.querySelectorAll('.lgf-feed .lgf-b')].map(b=>b.querySelector('.lgf-bw').textContent);
   c('[data-fwho="rate"]').click();await w(100);const rate=f.querySelectorAll('.lgf-feed .lgf-b .lgf-me').length===f.querySelectorAll('.lgf-feed .lgf-b').length&&f.querySelectorAll('.lgf-feed .lgf-b').length;
-  c('[data-fwho=""]').click();await w(100);c('[data-fg="coffee"]').click();await w(100);const groups=f.querySelectorAll('.lgf-cg').length,shut=f.querySelectorAll('.lgf-feed .lgf-b').length;
-  c('.lgf-cgh').click();await w(100);const opened=f.querySelectorAll('.lgf-cg.open .lgf-b').length,kept=VW.frg;c('[data-fg="day"]').click();await w(100);
+  c('[data-fwho=""]').click();await w(100);c('[data-fg="coffee"]').click();await w(100);const groups=f.querySelectorAll('.lgf-row>*').length,shut=f.querySelectorAll('.lgf-stk:not(.open)').length;
+  c('[data-fstk]').click();await w(100);const opened=f.querySelectorAll('.lgf-stk.open .lgf-sq').length,kept=VW.frg;c('[data-fg="day"]').click();await w(100);
   return{lina,rate,groups,shut,opened,kept,days:f.querySelectorAll('.lgf-day').length}});
-ok('whose brews and by coffee keep a long feed short',fl.lina.length===1&&fl.lina[0]==='Lina'&&fl.rate===2&&fl.groups===3&&fl.shut===0&&fl.opened>=2&&fl.kept==='coffee'&&fl.days>=2,fl);
+ok('whose brews and by coffee keep a long feed short',fl.lina.length===1&&fl.lina[0]==='Lina'&&fl.rate===2&&fl.groups===3&&fl.shut>=2&&fl.opened>=2&&fl.kept==='coffee'&&fl.days>=2,fl);
 ok('nothing cut at 320 px',!cl.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=320),cl);
-await p.click('#l-friends .lgf-b .lgf-me [data-frate$=":4"]');await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelectorAll('#l-friends [data-fstk]').forEach(b=>FR_OPEN.add(b.dataset.fstk));renderFriends()});await p.click('#l-friends .lgf-b .lgf-me [data-frate$=":4"]');await p.waitForTimeout(300);
 const rt=await p.evaluate(()=>{const l=LOG.find(x=>x.by==='Lina');const pd=JSON.parse(localStorage.getItem('bb-pending')||'[]');
   return{mine:l.rates&&l.rates.sam&&l.rates.sam.s,pend:pd.some(x=>x.sub&&x.id===l.id+'/rates/sam'&&x.data&&x.data.s===4),lit:document.querySelectorAll('#l-friends .lgf-b .lgf-me')[0].querySelectorAll('button.on').length,
     shows:[...document.querySelectorAll('#l-friends .lgf-b')].some(b=>/Lina/.test(b.querySelector('.lgf-bw').textContent)&&b.querySelector('.lgf-me small').textContent==='Your rating')}});
