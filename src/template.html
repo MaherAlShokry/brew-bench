@@ -10582,13 +10582,92 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
    round badge in the corner. The full flag is the Origins map's alone. */
 :root:root #variety .vsq .vc-top{background:radial-gradient(circle at 50% 55%,rgba(255,248,238,.18),transparent 62%),repeating-radial-gradient(circle at 50% 55%,transparent 0 16px,rgba(255,248,238,.05) 16px 17px),linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#2A1A12),color-mix(in srgb,var(--c) 30%,#140C0A))!important}
 :root:root #variety .vsq .vc-top::after{display:none!important}
-#variety .vc-plant{position:absolute;left:54%;top:50%;width:98px;height:98px;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#variety .vc-plant{position:absolute;inset:4px 2px 0;width:calc(100% - 4px);height:calc(100% - 4px);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 #variety .vc-plant .st{fill:none;stroke:#FFF3E3;stroke-width:2.6;stroke-linecap:round}
 #variety .vc-plant .lf{fill:#FFF3E3;opacity:.92}
 #variety .vc-plant .lf2{opacity:.75}
 #variety .vc-plant .vn{fill:none;stroke:color-mix(in srgb,var(--c) 55%,#2A1A12);stroke-width:1.2;stroke-linecap:round;opacity:.55}
 #variety .vc-badge{position:absolute;left:10px;bottom:10px;z-index:2;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #FFF8EE,0 6px 10px -4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:1.1rem;background:#FFF8EE}
 #variety .vc-badge .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+#variety .vc-plant .st,.vx-hero .vc-plant .st{fill:none;stroke:#EADCC6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#variety .vc-plant .lf,.vx-hero .vc-plant .lf{fill:#FFF3E3;opacity:.95}
+#variety .vc-plant .tp,.vx-hero .vc-plant .tp{fill:var(--tip)}
+#variety .vc-plant .vn,.vx-hero .vc-plant .vn{fill:none;stroke:color-mix(in srgb,var(--c) 50%,#2A1A12);stroke-width:.9;stroke-linecap:round;opacity:.55}
+#variety .vc-plant .lb,.vx-hero .vc-plant .lb{opacity:.8}
+#variety .vc-plant .cy,.vx-hero .vc-plant .cy{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+/* The opened origin, as Explore's cards: an espresso panel topped by the country's flag filling the band (a soft gloss,
+   the share button frosted on it); the name in cream with its region as a frosted pill and the cup as note chips;
+   regions, varieties and facts on frosted glass; the fact of the day on a honey strip. */
+:root:root #map #info{background:linear-gradient(170deg,color-mix(in srgb,var(--cherry) 52%,#140C0A),color-mix(in srgb,var(--cherry) 30%,#0C0807))!important;color:#FFF8EE!important;box-shadow:0 22px 40px -28px rgba(20,10,5,.8)!important;padding:8px 8px 18px!important}
+:root:root #map #info .oi-band{height:176px!important;margin:0 0 16px!important;border-radius:22px!important;background:#2A1A12!important}
+:root:root #map #info .oi-band .oc-m{display:none!important}
+:root:root #map #info .oi-band .oc-pl{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:5rem;display:grid;place-items:center}
+:root:root #map #info .oi-band .oc-pl .flg{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover}
+:root:root #map #info .oi-band::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.32));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);border-radius:inherit}
+:root:root #map #info .oi-band .ib{z-index:2;background:rgba(20,14,10,.45)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.25)!important}
+:root:root #map #info .oi-band .ib svg{stroke:#FFF8EE!important}
+:root:root #map #info>h2{text-align:left!important;margin:0 10px 8px!important;font:800 1.7rem/1.1 var(--display)!important;color:#FFF8EE!important}
+:root:root #map #info>h2+.pill{display:inline-flex!important;margin:0 10px!important;width:auto!important;background:rgba(255,248,238,.14)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important}
+:root:root #map #info .oi-notes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 10px 4px}
+:root:root #map #info .oi-notes i{padding:6px 12px;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .76rem/1.2 var(--display);font-style:normal}
+:root:root #map #info>h3{margin:20px 10px 10px!important;font:800 1.05rem/1.2 var(--display)!important;color:#FFF8EE!important}
+:root:root #map #info>p{margin:0 10px!important;font:500 .9rem/1.6 var(--body)!important;color:rgba(255,248,238,.78)!important}
+:root:root #map #info .chips{margin:0 10px!important;gap:6px!important}
+:root:root #map #info .chips .chip{background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;border:0!important;color:#FFF8EE!important;font:700 .8rem/1.2 var(--display)!important;min-height:0!important;padding:7px 12px!important}
+:root:root #map #info .vbtn{background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important;border:0!important;color:#FFF8EE!important;font:700 .8rem/1.2 var(--display)!important}
+:root:root #map #info .bfacts{margin:16px 10px 0!important;gap:8px!important}
+:root:root #map #info .bfacts .bf{background:rgba(255,248,238,.1)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.16),inset 0 0 0 1px rgba(255,248,238,.08)!important;border:0!important;border-radius:18px!important}
+:root:root #map #info .bfacts .bf small{color:rgba(255,248,238,.62)!important}
+:root:root #map #info .bfacts .bf b{color:#FFF8EE!important}
+:root:root #map #info .bfacts .bf .bf-i{background:rgba(226,184,102,.18)!important;color:#E2B866!important}
+:root:root #map #info .bfacts .bf .bf-i svg{stroke:#E2B866!important}
+:root:root #map #info .fact{margin:18px 10px 0!important;padding:14px 16px!important;border:0!important;border-radius:18px!important;background:rgba(226,184,102,.14)!important;box-shadow:inset 3px 0 0 #E2B866!important;color:rgba(255,248,238,.85)!important;font:500 .88rem/1.55 var(--body)!important}
+:root:root #map #info .fact b{color:#E2B866!important}
+:root:root[data-theme="dark"] #map #info{background:linear-gradient(170deg,color-mix(in srgb,var(--cherry) 24%,#140C0A),color-mix(in srgb,var(--cherry) 12%,#0C0807))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+@media (prefers-color-scheme:dark){:root:root:not([data-theme="light"]) #map #info{background:linear-gradient(170deg,color-mix(in srgb,var(--cherry) 24%,#140C0A),color-mix(in srgb,var(--cherry) 12%,#0C0807))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}}
+
+/* The variety sheet: its top an espresso card tinted in the family's colour with the variety's plant drawn large and
+   where it's from, when and its parents in cream, the countries as round flags; then the cup, brewing it and where it
+   grows on frosted panels; the brew button an espresso bar with a cream cup. */
+:root:root #vd .vxh{border-top:0!important}
+:root:root #vd .vx .vx-hero{position:relative!important;overflow:hidden!important;isolation:isolate;min-height:168px;padding:18px 18px 16px!important;border:0!important;border-radius:26px!important;color:#FFF8EE!important;
+  background:radial-gradient(circle at 80% 40%,rgba(255,248,238,.16),transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--c) 58%,#2A1A12),color-mix(in srgb,var(--c) 24%,#140C0A))!important;box-shadow:0 22px 40px -28px rgba(20,10,5,.8)!important}
+:root:root #vd .vx .vx-hero::before,:root:root #vd .vx .vx-hero::after{display:none!important}
+:root:root #vd .vx .vx-hero .vc-plant{position:absolute;right:-18px;top:auto;bottom:-6px;width:54%;height:auto;z-index:0;opacity:.95;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+:root:root #vd .vx .vx-hf{position:relative;z-index:1;display:flex!important;flex-direction:column;gap:10px;max-width:54%;border:0!important;padding:0!important;background:none!important}
+:root:root #vd .vx .vx-hr{border:0!important;padding:0!important}
+:root:root #vd .vx .vx-hr small{display:block;font:800 .7rem/1.2 var(--display)!important;color:#E2B866!important}
+:root:root #vd .vx .vx-hr b{display:block;margin-top:2px;font:700 .92rem/1.35 var(--display)!important;color:#FFF8EE!important}
+:root:root #vd .vx .vx-flags{position:relative;z-index:1;display:flex!important;align-items:center;gap:8px;margin-top:14px!important;padding:0!important;border:0!important}
+:root:root #vd .vx .vx-flags>span{display:flex}
+:root:root #vd .vx .vx-flags i{display:grid;place-items:center;width:30px;height:30px;margin-left:-8px;border-radius:50%;overflow:hidden;background:#FFF8EE;box-shadow:0 0 0 2px #FFF8EE;font-style:normal;font-size:1.2rem}
+:root:root #vd .vx .vx-flags i:first-child{margin-left:0}
+:root:root #vd .vx .vx-flags .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+:root:root #vd .vx .vx-flags small{color:rgba(255,248,238,.75)!important;font:800 .76rem/1 var(--display)}
+:root:root #vd .vx .vx-card{border:0!important;border-radius:24px!important;background:rgba(255,255,255,.62)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -24px rgba(40,20,10,.5)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root #vd .vx .vx-cup .chip{border:0!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;font:700 .8rem/1.2 var(--display)!important}
+:root:root #vd .vx .vx-pips i{border-radius:999px!important;background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+:root:root #vd .vx .vx-pips i.on{background:#E2B866!important}
+:root:root #vd .vx .gl{gap:8px!important}
+:root:root #vd .vx .gl-c{border:0!important;border-radius:16px!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;box-shadow:none!important}
+:root:root #vd .vx .gl-c.on{background:#E2B866!important;color:#1C130D!important}
+:root:root #vd .vx .gl-c.on small{color:rgba(28,19,13,.7)!important}
+:root:root #vd .vx .pbtn.main{display:flex!important;flex-direction:row-reverse;justify-content:space-between!important;align-items:center;min-height:52px!important;padding:6px 6px 6px 20px!important;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF8EE!important;font:800 .92rem/1 var(--display)!important;box-shadow:0 14px 24px -16px rgba(20,10,5,.8)!important}
+:root:root #vd .vx .pbtn.main svg{width:40px!important;height:40px!important;padding:10px!important;box-sizing:border-box;border-radius:50%;background:#E2B866!important;stroke:#1C130D!important}
+:root:root #vd .vx .vx-where .chip{display:inline-flex!important;align-items:center;gap:8px;padding:5px 14px 5px 5px!important;border:0!important;background:rgba(255,255,255,.62)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 8px 16px -14px rgba(40,20,10,.5)!important;font:700 .84rem/1.2 var(--display)!important}
+:root:root #vd .vx .vx-wf{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;font-style:normal;font-size:1.1rem}
+:root:root #vd .vx .vx-wf .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+:root:root #vd .vx .vx-more{color:var(--cherry)!important;font:800 .86rem/1.2 var(--display)!important}
+:root:root[data-theme="dark"] #vd .vx :is(.vx-card,.vx-where .chip){background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:root[data-theme="dark"] #vd .vx .pbtn.main{background:#FFF8EE!important;color:#1C130D!important}
+:root:root[data-theme="dark"] #vd .vx .vx-hero{background:radial-gradient(circle at 80% 40%,rgba(255,248,238,.1),transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--c) 40%,#1A110C),color-mix(in srgb,var(--c) 16%,#0C0807))!important}
+@media (prefers-color-scheme:dark){
+:root:root:not([data-theme="light"]) #vd .vx :is(.vx-card,.vx-where .chip){background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:root:not([data-theme="light"]) #vd .vx .pbtn.main{background:#FFF8EE!important;color:#1C130D!important}
+:root:root:not([data-theme="light"]) #vd .vx .vx-hero{background:radial-gradient(circle at 80% 40%,rgba(255,248,238,.1),transparent 55%),linear-gradient(160deg,color-mix(in srgb,var(--c) 40%,#1A110C),color-mix(in srgb,var(--c) 16%,#0C0807))!important}
+}
+:root:root #vd .vx .gl{background:none!important;padding:0!important;box-shadow:none!important}
+:root:root #vd .vx .gl-c.on b{color:#1C130D!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

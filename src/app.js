@@ -2960,7 +2960,7 @@ function vbtn(id){const v=VBY[id];if(!v)return'';return'<button type="button" cl
 function openVariety(id){
   const v=VBY[id];if(!v)return;const f=FAM[v.fam];
   const grown=(v.grown||Object.keys(ALLO()).filter(k=>(ALLO()[k].vars||[]).includes(id))).filter(k=>ALLO()[k]);
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
+  $('vd-in').innerHTML='<div class="vd-head vxh" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
    '<span class="pill"><i style="background:'+f.color+'"></i>'+f.name+'</span><h2 id="vd-title">'+esc(v.name)+'</h2></div>'+
    '<div class="vd-body vx" style="--vc:'+(typeof ssnKey==='function'&&ssnKey()?'var(--cherry)':f.color)+'">'+vxHTML(v,f,grown)+'</div>';
   if(typeof seasonFX==='function')try{seasonFX(document.querySelector('#vd-in .vx-hero'))}catch(e){}
@@ -2984,19 +2984,19 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typ
   // The top: a card in the family's colour with where it's from, when and its parents, the flags of where it grows, and
   // (with the Seasons look) the season's scene drifting through it.
   const flags=grown.slice(0,6).map(k=>ALLO()[k].flag||'').filter(Boolean).join('');
-  const hero='<div class="vx-hero"><svg class="vx-art" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 12c22 0 38 22 38 48s-16 48-38 48-38-22-38-48 16-48 38-48z"/><path d="M64 16c-12 14-2 28-8 44s8 32-4 44" fill="none" stroke-width="5" stroke-linecap="round"/></svg>'+
+  const hero='<div class="vx-hero" style="--c:'+f.color+'">'+vPlant(v)+
     (facts.length?'<div class="vx-hf">'+facts.map(([ic,k,val])=>'<div class="vx-hr"><small>'+k+'</small><b>'+val+'</b></div>').join('')+'</div>':'')+
-    (flags?'<div class="vx-flags" aria-label="Grown in '+grown.length+' '+(grown.length===1?'country':'countries')+'"><span>'+flags+'</span>'+(grown.length>6?'<small>+'+(grown.length-6)+'</small>':'')+'</div>':'')+'</div>';
+    (flags?'<div class="vx-flags" aria-label="Grown in '+grown.length+' '+(grown.length===1?'country':'countries')+'"><span>'+grown.slice(0,6).filter(k=>ALLO()[k].flag).map(k=>'<i>'+ALLO()[k].flag+'</i>').join('')+'</span>'+(grown.length>6?'<small>+'+(grown.length-6)+'</small>':'')+'</div>':'')+'</div>';
   const typeFlag=n=>{const k=Object.keys(ALLO()).find(o=>n.includes(originName(o).split(' (')[0]));return k&&ALLO()[k].flag?'<span class="vx-tf" aria-hidden="true">'+ALLO()[k].flag+'</span>':'<span class="vx-tf vx-tf0" aria-hidden="true">🌍</span>'};
   return hero+
     (lede.length?'<div class="vx-story"><p>'+esc(lede.join(' '))+'</p>'+(rest?'<p class="vx-rest" hidden>'+esc(rest)+'</p><button type="button" class="vx-more" data-vxmore aria-expanded="false">Read the whole story</button>':'')+'</div>':'')+
-    '<h3>In the cup</h3><div class="vx-card vx-cup">'+(v.notes&&v.notes.length?'<div class="chips">'+v.notes.map(n=>'<span class="chip">'+dot(n)+esc(n)+'</span>').join('')+'</div>':'')+
+    '<h3>In the cup</h3><div class="vx-card vx-cup">'+(v.notes&&v.notes.length?'<div class="chips">'+v.notes.map(n=>'<span class="chip">'+dot(n)+esc(n.charAt(0).toUpperCase()+n.slice(1))+'</span>').join('')+'</div>':'')+
       '<div class="vx-bars">'+bars+'</div>'+(v.cup?'<p class="vx-note">'+esc(v.cup)+'</p>':'')+'</div>'+
     (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+glanceHTML([['Grind',dirN,v.dir==='finer'||v.dir==='coarser'],['Heat',heat]])+(tip?'<p class="vx-note">'+esc(tip)+'</p>':'')+
       pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+
     (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vx-types">'+v.subs.map(s=>'<details class="vx-type">'+'<summary>'+typeFlag(s.name)+'<span class="vx-tt"><b>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</b><small>'+esc(sentences(s.cup,70))+'</small></span></summary>'+
       '<p>'+esc(s.story)+'</p><p class="vx-note"><b>Cup</b> '+esc(s.cup)+'</p>'+pbtn('cup','data-use="'+v.id+':'+s.k+'"','Brew this type')+'</details>').join('')+'</div>':'')+
-    (grown.length?'<h3>Where it grows</h3><div class="chips">'+grown.map(k=>'<button class="chip" data-o="'+k+'">'+(ALLO()[k].flag||'')+' '+esc(originName(k))+'</button>').join('')+'</div>':'')}
+    (grown.length?'<h3>Where it grows</h3><div class="chips vx-where">'+grown.map(k=>'<button class="chip" data-o="'+k+'"><i class="vx-wf">'+(ALLO()[k].flag||'')+'</i>'+esc(originName(k))+'</button>').join('')+'</div>':'')}
 // A sheet's pinned action bar steps aside while you scroll down to read, so it never sits over what you're reading,
 // and comes back as soon as you scroll up, go back near the top or reach the end (where it rests below everything).
 // Like the tab bar: it counts the distance scrolled one way (so a small wobble does nothing) and reads once a frame.
@@ -3026,18 +3026,39 @@ const vfKeep=v=>{const by=t=>VF.filter(k=>vfKind(k)===t).map(k=>t==='f'?k:k.slic
   return inSel(by('f'),v.fam)&&(!by('g').length||by('g').some(o=>(v.grown||[]).includes(o)))&&inSel(by('c'),vCup(v))&&inSel(by('d'),v.dir||'baseline')};
 // A cup line as up to three short notes (see the origin cards): the lead-in dropped, split at commas and "and".
 const vNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
-// A variety's card shows the plant, not the country (the flag belongs to the Origins map): a coffee branch with its
-// leaves and a cluster of cherries, drawn in cream over a pane in the family's colour. The cherries take the variety's
-// colour (yellow, pink, orange; red otherwise), and each card's branch leans its own way, so no two rows look alike.
-function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;
-  const n=v.name.toLowerCase(),cc=/yellow|amarel/.test(n)&&!/red/.test(n)?'#E9B93A':/pink|rosa/.test(n)?'#E98FAE':/orange/.test(n)?'#E88A3C':/red and yellow/.test(n)?'#E9B93A':'#C83A2E',
-    two=/red and yellow/.test(n)?'#C83A2E':cc,rot=[-18,-8,4,14,-26,22][h%6],flip=h&64?-1:1,k=3+(h>>3)%3;
-  const ch=[[0,0],[7,-3],[3,7],[10,5],[-5,6]].slice(0,k).map(([x,y],i)=>'<circle cx="'+(58+x)+'" cy="'+(56+y)+'" r="6.2" fill="'+(i%2?two:cc)+'"/><circle cx="'+(56.4+x)+'" cy="'+(54+y)+'" r="1.7" fill="#fff" opacity=".55"/>').join('');
-  return '<svg class="vc-plant" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale('+flip+' 1) rotate('+rot+') translate(-50 -50)">'+
-    '<path class="st" d="M14 92C34 72 52 54 86 14"/>'+
-    '<path class="lf" d="M40 66c-16 2-27-6-31-20 15-2 27 4 31 20z"/><path class="vn" d="M40 66C30 60 20 52 11 47"/>'+
-    '<path class="lf" d="M66 36c-1-16 7-26 21-30 2 15-5 26-21 30z"/><path class="vn" d="M66 36c6-9 12-18 19-28"/>'+
-    '<path class="lf lf2" d="M52 50c12-10 25-10 34-1-11 9-24 10-34 1z"/><path class="vn" d="M52 50c11 0 22 0 33-1"/>'+ch+'</g></svg>'}
+// A variety's card shows its plant, drawn from what the variety is like: tall plants with long gaps between the nodes,
+// dwarf and compact ones short and crowded with cherries; leaves in opposite pairs, long and narrow (Geisha, Java),
+// large (Maragogype, Pacamara, Liberica) or small (Laurina, Mokka); new leaves at the tip bronze on the Typica side
+// (and Geisha, SL28, SL34) and green on the Bourbon side; cherries in the variety's colour (red, yellow, orange, pink,
+// striped, Catuai's red and yellow, Stenophylla's near black) and size, clustered where the leaves meet the stem.
+const VDWARF=new Set('caturra villasarchi pacas pache catuai pacamara maracaturra mokka catimor sarchimor castillo cenicafe1 ihcafe90 lempira parainema marsellesa obata paraiso costarica95 garnica anacafe14 villalobos arara topazio sigarar ruiru laurina'.split(' '));
+const VTALLF=new Set(['typica','bourbon','landrace','yemen','species']);
+const VBRONZE=new Set('geisha sl28 sl34 java pacamara maragogype bluemountain kona kent pache sl14 nyasaland typica typicamejorado'.split(' '));
+const VLEAF={geisha:'narrow',java:'narrow',papayo:'narrow',stenophylla:'narrow',rumesudan:'narrow',arabica:'narrow',maragogype:'big',pacamara:'big',maracaturra:'big',liberica:'big',robusta:'big',laurina:'small',eugenioides:'small',mokka:'small',kurume:'small'};
+const VCHERRY={stenophylla:['#3B2236'],pinkbourbon:['#EE95B4'],sidra:['#E9799E','#D9443A'],obata:['#C83A2E'],paraiso:['#E9B93A'],arara:['#E9B93A'],topazio:['#E9B93A'],catuai:['#C83A2E','#E9B93A'],icatu:['#C83A2E','#E9B93A'],stripedbourbon:['#E0533A','#F1C14A'],liberica:['#D2552E']};
+const VBIG=new Set('maragogype pacamara maracaturra liberica'.split(' ')),VSMALL=new Set('laurina eugenioides mokka stenophylla kurume tekisic'.split(' '));
+function vTraits(v){const n=v.name.toLowerCase(),id=v.id;
+  const dwarf=VDWARF.has(id)||(v.fam==='timor'&&!/tabi|timorhybrid/.test(id));
+  const cc=VCHERRY[id]||(/yellow|amarel/.test(n)?['#E9B93A']:/orange/.test(n)?['#E88A3C']:/pink|rosa/.test(n)?['#EE95B4']:['#C83A2E']);
+  return{dwarf,leaf:VLEAF[id]||'',tip:VBRONZE.has(id)||v.fam==='typica'||v.fam==='landrace'||v.fam==='yemen'?'#B8683C':'#9DBF6A',cc,
+    size:VBIG.has(id)?1.35:VSMALL.has(id)?.72:1,many:id==='robusta'?2:dwarf?1.4:1,striped:id==='stripedbourbon'}}
+function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;const T=vTraits(v),f=x=>x.toFixed(1);
+  // A fruiting side branch across the tile, as coffee bears its cherries: from the lower corner to the upper one, with
+  // a gentle bow. Tall plants space their leaf pairs far apart; dwarf ones crowd them, heavy with cherries.
+  const W=140,H=100,x0=4,y0=70,x1=W-8,y1=30,bow=((h%5)-2)*4,nodes=T.dwarf?5:3;
+  const P=t=>[x0+(x1-x0)*t+bow*Math.sin(t*Math.PI)*.6,y0+(y1-y0)*t-bow*Math.sin(t*Math.PI)],ang=t=>{const a=P(Math.max(0,t-.02)),b=P(Math.min(1,t+.02));return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI};
+  const [L0,W0]=T.leaf==='narrow'?[34,6.8]:T.leaf==='big'?[36,14]:T.leaf==='small'?[21,7]:[30,10.5];
+  const leaf=(x,y,a,L,Wd,cls)=>'<g transform="translate('+f(x)+' '+f(y)+') rotate('+f(a)+')"><path class="'+cls+'" d="M0 0C'+f(L*.28)+' '+f(-Wd)+' '+f(L*.72)+' '+f(-Wd*.85)+' '+f(L)+' 0C'+f(L*.72)+' '+f(Wd*.85)+' '+f(L*.28)+' '+f(Wd)+' 0 0Z"/>'+(cls==='lf'?'<path class="vn" d="M2 0L'+f(L*.9)+' 0"/>':'')+'</g>';
+  let stem='M'+f(P(0)[0])+' '+f(P(0)[1]);for(let k=1;k<=12;k++){const [x,y]=P(k/12);stem+='L'+f(x)+' '+f(y)}
+  let lv='',ch='';
+  for(let i=0;i<nodes;i++){const t=T.dwarf?.14+i*.17:.2+i*.28,[x,y]=P(t),a=ang(t),sc=1-(i/nodes)*.22,L=L0*sc,Wd=W0*sc,sp=T.dwarf?62:52;
+    lv+=leaf(x,y,a-sp,L,Wd,'lf')+leaf(x,y,a+sp,L,Wd,i%2?'lf lb':'lf');
+    const k=Math.max(2,Math.round((T.dwarf?5:3)*T.many*(1-i*.1))),r=3.6*T.size;
+    for(let j=0;j<k;j++){const q=j/k*Math.PI*2+i*.7,rad=j?r*1.15:0,cx=x+Math.cos(q)*rad,cy=y+Math.sin(q)*rad*.85+1,col=T.cc[(j+i)%T.cc.length];
+      ch+='<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r)+'" fill="'+col+'" class="cy"/>'+(T.striped&&j%2?'<path d="M'+f(cx-r*.15)+' '+f(cy-r*.92)+'q'+f(r*.55)+' '+f(r*.92)+' 0 '+f(r*1.84)+'" stroke="'+T.cc[1]+'" stroke-width="'+f(r*.38)+'" fill="none"/>':'')+
+        '<circle cx="'+f(cx-r*.3)+'" cy="'+f(cy-r*.34)+'" r="'+f(r*.3)+'" fill="#fff" opacity=".45"/>'}}
+  const [tx,ty]=P(1),ta=ang(1);lv+=leaf(tx,ty,ta-30,L0*.45,W0*.45,'tp')+leaf(tx,ty,ta+30,L0*.45,W0*.45,'tp');
+  return '<svg class="vc-plant" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" style="--tip:'+T.tip+(h&1?';transform:scaleX(-1)':'')+'"><path class="st" d="'+stem+'"/>'+lv+ch+'</svg>'}
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
@@ -3173,10 +3194,10 @@ function selectOrigin(k,zoom){
   const r=REG[o.reg];
   // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
   $('info').style.setProperty('--c',r.color);
-  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+
+  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+(vNotes(o.cup).length?'<div class="oi-notes">'+vNotes(o.cup).map(n=>'<i>'+esc(n)+'</i>').join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    factCard([['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,esc(v),t&&t[1]]}))+
-   '<h3>In the cup</h3><p>'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+
+   '<h3>In the cup</h3><p class="oi-cup">'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+
    '<h3>Varieties grown here</h3><div class="chips">'+o.vars.map(vbtn).join('')+'</div>'+
    '<div class="fact"><b>Did you know?</b> '+esc(o.fact)+'</div>';
   const info=$('info');replay(info,'flash');
