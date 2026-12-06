@@ -242,15 +242,19 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // A cover strip (your banner), your picture overlapping its edge, and who you are on the page under it.
   // As a coffee's page: your cover full width at the top, the close and edit buttons frosted over it, and who you are
   // on a frosted card at its foot (your picture, your role as the eyebrow, your name, since when, your picks as tiles).
-  return '<div class="me-hero me-cover me-cover2'+(bg?' banner':'')+'" style="--c:'+p.av.c+(bg?';background:'+bg:'')+'">'+x+'<button type="button" class="me-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'</button>'+
-    '<div class="me-id" style="--c:'+p.av.c+'"><div class="me-idt">'+avatarHTML(p,64)+'<span class="me-idn"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
-      '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></span></div>'+
+  // Who you are, as a magazine cover: your photo (or your banner with your face large in it) fills the top; a dark
+  // frosted panel rises over its foot with your role, your name in big type, your name and since when, your words,
+  // your numbers in a row and your picks as frosted chips. Edit sits over the cover as a cream pill.
+  const face=p.photo?'':'<span class="mx-face">'+avatarHTML(p,120)+'</span>';
+  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?';background:linear-gradient(180deg,rgba(18,10,6,.1),rgba(18,10,6,.25) 55%,rgba(18,10,6,.7)),url(\''+p.photo+'\') 50% 30%/cover no-repeat':bg?';background:'+bg:'')+'">'+x+
+    '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
+    '<div class="me-id mx-card" style="--c:'+p.av.c+'"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
+      '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small>'+
+      (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
+      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
         :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div></div>'+
-    '<div class="me-body" style="--c:'+p.av.c+'">'+
-      (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
-      // Your numbers in one strip on a filled card: a caramel icon, the number big, what it counts.
-      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
+    '<div class="me-body mx-body" style="--c:'+p.av.c+'">'+
       tasteHTML()+journeyHTML()+trendsHTML()+accountHTML()+'</div>'}
 $('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}

@@ -1,6 +1,6 @@
 // Settings and profile, overhauled: Settings opens with you (a row that opens your profile); every on/off choice is a
 // switch at the end of its line that flips at once; the accent is one row of colour dots; the About links are rows, not
-// underlined text, with the build at the foot. The profile's edit is a round button and its numbers one strip of four.
+// underlined text, with the build at the foot. The profile's edit is a labelled cream pill on the cover and its numbers one strip of four.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   const dots=[...document.querySelectorAll('#settings-in .swatch')].map(s=>s.getBoundingClientRect().top);o.oneRow=dots.length>1&&dots.every(t=>Math.abs(t-dots[0])<2);
   o.under=[...document.querySelectorAll('#settings-in a')].filter(a=>getComputedStyle(a).textDecorationLine!=='none').map(a=>a.textContent);
   o.foot=($('settings-in').querySelector('.st-foot')||{}).textContent;
-  me.click();await w(700);const d=document.querySelector('dialog[open]');o.prof={open:!!d&&!!d.dataset.me,edit:(()=>{const e=$('pf-edit').getBoundingClientRect();return Math.abs(e.width-e.height)<2&&!$('pf-edit').textContent.trim()})(),
+  me.click();await w(700);const d=document.querySelector('dialog[open]');o.prof={open:!!d&&!!d.dataset.me,edit:(()=>{const e=$('pf-edit').getBoundingClientRect();return e.width>e.height&&/Edit profile/.test($('pf-edit').textContent)})(),
     nums:document.querySelectorAll('.me-nums>span').length,numsTop:[...document.querySelectorAll('.me-nums>span')].map(s=>Math.round(s.getBoundingClientRect().top))};
   d&&d.close();return o});
 ok('Settings opens with you, a tap from your profile',r.me.first&&r.me.name,r.me);
@@ -23,5 +23,5 @@ ok('on/off choices are switches at the end of their line',['st-resume','st-views
 ok('a switch flips at once and back',r.flip.before==='false'&&r.flip.after==='true'&&r.flip.motion==='reduced'&&r.flip.back==='full',r.flip);
 ok('the accent is one row of colour dots',r.oneRow);
 ok('no underlined links; the build at the foot',!r.under.length&&/The Brew Bench/.test(r.foot||''),r);
-ok('profile: round edit button, four numbers in one strip',r.prof.open&&r.prof.edit&&r.prof.nums===4&&new Set(r.prof.numsTop).size===1,r.prof);
+ok('profile: Edit profile pill, four numbers in one strip',r.prof.open&&r.prof.edit&&r.prof.nums===4&&new Set(r.prof.numsTop).size===1,r.prof);
 ok('no page errors',!errs.length,errs);await b.close()})();
