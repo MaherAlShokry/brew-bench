@@ -8656,7 +8656,7 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="15c23ac57d69"</script>
+<script>const BUILD_ID="b75d6b6eabbf"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -20437,7 +20437,7 @@ function calDoc(c){const s=calStats(c),doors=[...s.doors.entries()].sort((a,b)=>
     title:calName(c),sub:s.open+' of '+c.n+' doors opened'+(sc.v?' · rated '+sc.v.toFixed(1)+' of 5':''),
     hero:{pic:{draw:bcAdvBox},tag:'Advent calendar · '+c.year,tagCol:'#C2413A',sub:[c.roaster,c.n+' doors of '+c.g+' g'].filter(Boolean).join('  ·  '),
       stats:(()=>{const o=new Set([...s.doors.values()].map(b=>b.origin).filter(x=>x&&x!=='blend'));return[[sc.v?sc.v.toFixed(1):'–','rating',sc.v/5],[s.open,'of '+c.n+' opened',s.open/c.n],[o.size,o.size===1?'origin':'origins',o.size/Math.max(1,s.open)]]})()},file:'advent-'+c.year,
-    blocks:[{kv:[['Roastery',c.roaster||'-'],['Year',String(c.year)],['Doors',c.n+' × '+c.g+' g'],['Total rating',sc.v?sc.v.toFixed(1)+' of 5':'-']],textOnly:true},...(c.notes?[{h:'My review',p:c.notes,textOnly:true},{review:c.notes,r:sc.v,by:[window.PROFILE_OK&&PROFILE&&PROFILE.nick,calName(c)+' '+c.year].filter(Boolean).join('  ·  '),cardOnly:true}]:[]),
+    blocks:[{kv:[['Roastery',c.roaster||'-'],['Year',String(c.year)],['Doors',c.n+' × '+c.g+' g'],['Total rating',sc.v?sc.v.toFixed(1)+' of 5':'-']],textOnly:true},...(c.notes?[{h:'My review',p:c.notes,textOnly:true},{review:c.notes,r:sc.v,name:window.PROFILE_OK&&PROFILE&&PROFILE.nick||'',what:calName(c)+' '+c.year,fav:(()=>{const b=calRank(c,[...s.doors.values()].filter(b=>b.rating))[0];return b?{id:b.id,t:beanTitle(b),r:b.rating,o:b.origin,sub:['Door '+b.cal.d,b.origin?originName(b.origin):''].filter(Boolean).join('  ·  ')}:null})(),cardOnly:true}]:[]),
       {h:'The doors',doors:doors.map(([n,b])=>[n,beanTitle(b),[b.origin?originName(b.origin):'',b.roaster!==c.roaster?b.roaster:''].filter(Boolean).join(' · '),b.rating||0,b.origin,b.id]),list:doors.map(([n,b])=>'Day '+n+': '+beanTitle(b)+([b.roaster!==c.roaster?b.roaster:'',b.origin?originName(b.origin):''].filter(Boolean).length?' ('+[b.roaster!==c.roaster?b.roaster:'',b.origin?originName(b.origin):''].filter(Boolean).join(', ')+')':'')+(b.rating?' · '+b.rating+' of 5':''))}]}}
 
 /* ================= BREW CARDS ================= */
@@ -21507,17 +21507,29 @@ try{renderLogList()}catch(e){}
 /* ---------- A share without a card of its own: its text, set in the cards' style ---------- */
 // The same header, panes, labels and footer as every other card, so a PDF of a list or a guide looks like the rest.
 // Laid out twice: once to measure (on a scratch canvas), then drawn on a canvas exactly that tall.
-// A review: on the season's deep stage, a large quote mark, the words big in cream, and beneath them who wrote it with
-// the rating they gave.
-function bcReview(x,Y,text,o,measure){o=o||{};const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,D=BC.D,TX=P+64,TW=IW-128;
-  x.font='600 38px '+D;const L=bcWrap(x,text,TW-90,9),foot=!!(o.by||o.r),h=150+L.length*50+(foot?78:0)+20;if(measure)return h;
-  bcStage(x,P,Y,IW,h,40);x.save();bcRound(x,P,Y,IW,h,40);x.clip();x.font='800 260px Georgia,serif';x.fillStyle='rgba(226,184,102,.3)';x.textAlign='right';x.fillText('”',P+IW-36,Y+210);x.textAlign='left';x.restore();
-  x.font='700 24px '+F;x.fillStyle='#E2B866';x.fillText(bcCap(o.label||'My review'),TX,Y+70);
-  x.font='600 38px '+D;x.fillStyle='#FFF8EE';L.forEach((l,j)=>{x.fillText(l,TX,Y+138+j*50);bcBrk(Y+150+j*50)});
-  if(foot){const fy=Y+138+L.length*50+18;x.fillStyle='rgba(255,248,238,.16)';x.fillRect(TX,fy,TW,2);let fx=TX;
-    if(o.r){bcHPill(x,o.r,fx,fy+46);x.font='800 22px '+F;fx+=x.measureText(String(Math.round(o.r*10)/10).replace(/\.5$/,'½')).width+44+18}
-    if(o.by){x.font='600 24px '+F;x.fillStyle='rgba(255,248,238,.72)';x.fillText(bcWrap(x,o.by,TX+TW-fx,1)[0],fx,fy+54)}}
-  return h}
+// A review: on the season's deep stage. Who wrote it (their initial in a honey disc) and the rating they gave in
+// beans; the words large and centred under a quote mark; then their favourite, on a plate with its rating.
+function bcReview(x,Y,text,o,measure){o=o||{};const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,D=BC.D,X0=P+48,X1=P+IW-48,cx=W/2,CR='#FFF8EE',HN='#E2B866',MU='rgba(255,248,238,.68)';
+  const fs=text.length<70?52:text.length<160?42:36,lh=Math.round(fs*1.28);x.font='600 '+fs+'px '+D;const L=bcWrap(x,text,IW-150,9);
+  const HD=136,QT=150+L.length*lh,FV=o.fav?150:0,h=HD+QT+FV+(o.fav?0:16);if(measure)return h;
+  bcStage(x,P,Y,IW,h,40);const keep=[BC.HONEY,BC.INK,BC.LIGHT];BC.HONEY=HN;BC.INK=CR;BC.LIGHT=false;
+  // Who, and their rating.
+  const mx=X0+36,my=Y+70;x.beginPath();x.arc(mx,my,36,0,TAU);x.fillStyle=HN;x.fill();
+  if(o.name){x.font='800 34px '+D;x.fillStyle='#24160E';x.textAlign='center';x.fillText(o.name.trim()[0].toUpperCase(),mx,my+12);x.textAlign='left'}else bcBean(x,mx,my,34,'#24160E');
+  let rw=0;if(o.r){const sz=30,bw=5*sz*1.18;x.font='800 32px '+D;const vt=String(Math.round(o.r*10)/10).replace(/\.5$/,'½');rw=x.measureText(vt).width+16+bw;
+    x.textAlign='right';x.fillStyle=HN;x.fillText(vt,X1,my+11);x.textAlign='left';bcRating(x,'beans',Math.round(o.r*2)/2,X1-rw,my,sz)}
+  const nw=X1-rw-30-(mx+54);x.font='800 30px '+D;x.fillStyle=CR;x.fillText(bcWrap(x,o.name?o.name+'’s review':'My review',nw,1)[0],mx+54,my-4);
+  if(o.what){x.font='500 23px '+F;x.fillStyle=MU;x.fillText(bcWrap(x,o.what,nw,1)[0],mx+54,my+28)}
+  x.fillStyle='rgba(255,248,238,.14)';x.fillRect(X0,Y+HD,X1-X0,2);
+  // The words.
+  x.textAlign='center';x.font='800 150px Georgia,serif';x.fillStyle=HN;x.fillText('“',cx,Y+HD+140);
+  x.font='600 '+fs+'px '+D;x.fillStyle=CR;L.forEach((l,j)=>{const by=Y+HD+150+j*lh+fs*.2;x.fillText(l,cx,by);bcBrk(by+16)});x.textAlign='left';
+  // Their favourite.
+  if(o.fav){const fy=Y+HD+QT,f=o.fav,pr=46,pcx=X0+pr+6,pcy=fy+FV/2-8;x.fillStyle='rgba(255,248,238,.14)';x.fillRect(X0,fy-14,X1-X0,2);
+    bcPlate(x,pcx,pcy,pr,f.img,f.o);const tx=pcx+pr+30;let pw=0;if(f.r){x.font='800 22px '+F;pw=x.measureText(String(Math.round(f.r*10)/10).replace(/\.5$/,'½')).width+44;bcHPill(x,f.r,X1-pw,pcy)}
+    x.font='700 22px '+F;x.fillStyle=HN;x.fillText('Favourite',tx,pcy-20);x.font='800 30px '+D;x.fillStyle=CR;x.fillText(bcWrap(x,f.t,X1-pw-24-tx,1)[0],tx,pcy+16);
+    if(f.sub){x.font='500 22px '+F;x.fillStyle=MU;x.fillText(bcWrap(x,f.sub,X1-pw-24-tx,1)[0],tx,pcy+46)}}
+  [BC.HONEY,BC.INK,BC.LIGHT]=keep;return h}
 function docCardLay(x,doc,draw){const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F;let Y=bcHeroCard(x,Object.assign({tag:[doc.kicker||'The Brew Bench',new Date().toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})].join('  ·  '),title:doc.title||'',sub:doc.sub||''},doc.hero||{},{measure:!draw}));Y+=14;
   const T=(s,font,col,X,y)=>{if(draw){x.font=font;x.fillStyle=col;x.fillText(s,X,y)}};
   Y+=24;
@@ -21581,6 +21593,7 @@ function docCardLay(x,doc,draw){const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F;let Y=bcHe
         L.forEach((l,j)=>T(l,'500 29px '+F,BC.INK,P+28+lw,ry+48+j*40));ry+=hs[i];bcBrk(ry)})}Y+=h}}
   return Y}
 async function docCardImg(doc){const style=Object.assign({},CARD_STYLE);if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  for(const b of doc.blocks)if(b.review&&b.fav&&b.fav.id&&b.fav.img===undefined){const bn=BEANS.find(z=>z.id===b.fav.id);b.fav.img=bn&&bn.img?await bcLoad(BIMG.peekThumb(bn.id)||await BIMG.thumb(bn.id)):null}
   for(const b of doc.blocks)if(b.doors&&b.doors.length&&!b._im){const ids=b.doors.map(d=>d[5]);
     b._im=await Promise.all(ids.map(async id=>{const bn=id&&BEANS.find(z=>z.id===id);return bn&&bn.img?bcLoad(BIMG.peekThumb(bn.id)||await BIMG.thumb(bn.id)):null}));
     b._fl=await Promise.all(b.doors.map(d=>d[4]&&d[4]!=='blend'?bcLoadPx(bcFlagSrc(d[4]),64,48):null))}
@@ -21718,7 +21731,7 @@ async function calCardImg(c){const style=Object.assign({},CARD_STYLE),s=calStats
         x.font='700 25px '+F;x.fillStyle=BC.INK;x.fillText(bcWrap(x,originName(o),tw-(tx-X)-(v>1?60:20),1)[0],tx,yy+th/2+9);if(v>1){x.textAlign='right';x.font='800 23px '+F;x.fillStyle=BC.HONEY;x.fillText('×'+v,X+tw-20,yy+th/2+8);x.textAlign='left'}});
       Y+=Math.ceil(ol.length/3)*(th+14)-14}
     // Your review, as a quote on a card.
-    if(c.notes){Y+=70;bcBrk(Y-30);Y+=bcReview(x,Y,c.notes,{r:sc.v,by:[window.PROFILE_OK&&PROFILE&&PROFILE.nick,calName(c)+' '+c.year].filter(Boolean).join('  ·  ')})}
+    if(c.notes){Y+=70;bcBrk(Y-30);Y+=bcReview(x,Y,c.notes,{r:sc.v,name:window.PROFILE_OK&&PROFILE&&PROFILE.nick||'',what:calName(c)+' '+c.year})}
     return bcFoot(x,cv,Y,'From my advent calendar')}})}
 
 /* ================= DROPDOWNS ================= */
