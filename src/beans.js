@@ -111,6 +111,8 @@ let TOP3=(t=>{const o={};if(t&&typeof t==='object')for(const [y,v] of Object.ent
   const hm=[...new Set((Array.isArray(v.hm)?v.hm:[]).filter(id=>typeof id==='string'&&BID.test(id)&&!ids.includes(id)))].slice(0,10);if(!ids.some(Boolean)&&!hm.length)continue;
   o[y]={ids,hm,snap:(Array.isArray(v.snap)?v.snap:[]).filter(s=>s&&BID.test(s.id)).slice(0,15).map(s=>({id:s.id,name:str(s&&s.name,60),roaster:str(s&&s.roaster,50),origin:okOrigin(s&&s.origin),rating:clamp(+(s&&s.rating)||0,0,5)})),at:+v.at||0}}return o})(load('bb-top3',{}));
 const t3has=t=>!!t&&(t.ids.some(Boolean)||(t.hm||[]).length>0);
+let BGV=vwGet('bgv','list',v=>v==='list'||v==='grid');
+const GV_GRID='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg>',GV_LIST='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01"/></svg>';
 let BQ='',BSORT=vwGet('bsort','recent',v=>['recent','rated','roaster','origin'].includes(v)),BYEAR=vwGet('byear',[],vwStrs).map(String),BF=vwGet('bf',[],vwStrs),BPOD=null,BVIEW='coffees';
 // A coffee shows when it fits any of the picked filters and any of the picked years (none picked: all).
 const bfAny=b=>!BF.length||BF.some(f=>bfKeep(b,f));
@@ -290,6 +292,18 @@ function tnSuggest(o){const base=v=>String(v).split(':')[0];
   return[...sc2.values()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 // The tasting notes field: the notes as chips, a box to find or type one, notes this coffee is known for, and the
 // flavour wheel's families to browse. Returns {val, suggest}.
+// The notes as the flavour wheel of the Add a coffee form, to look at: each family a petal in its colour, filled from
+// the middle by how many of your notes are in it, the count on it, and all your notes at the centre.
+function noteWheelSVG(L){const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
+  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
+  const N=FAMS.length,C=160,r0=34,r1=128,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
+  const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
+  const cnt={};for(const w of L){const k=famOf(w);if(k)cnt[k]=(cnt[k]||0)+1}
+  return '<svg viewBox="0 0 320 320" class="tn-wsvg" role="img" aria-label="'+esc(FAMS.filter(r=>cnt[r.id]).map(r=>r.n+': '+cnt[r.id]).join(', '))+'">'+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,n=cnt[r.id]||0,k=n?.34+.2*Math.min(n,3)/3:0,
+      [tx,ty]=P(am,r0+(r1-r0)*.73),[ox,oy]=P(am,16).map(v=>v-C),name=SHORT[r.n]||r.n;
+    return '<g class="tn-pet'+(n?' has':'')+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+(n?'<path class="tn-pi" d="'+sec(a0,a1,r0,r0+(r1-r0)*k)+'"/>':'')+
+      '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
+    '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'}
 function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
   host.className='tn-box';
   host.innerHTML='<div class="tn-sel" id="tn-sel"></div>'+
@@ -483,10 +497,24 @@ function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b
     v&&['🌱','Variety',shortName(v.name)],pr&&['🧪','Process',pr.name.replace(/\s*\(.*\)$/,'')],t.roast&&['🔥','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1)],
     t.roaster&&['🏷️','Roastery',t.roaster.k],B&&[tileIc('Brewer'),'Brewer',B.name]].filter(Boolean);
   const wide=[t.regular&&[t.regular,'Your regular','#0EA5E9'],t.best&&[t.best,'Best of the year',TASTE_C['Rated best']]].filter(Boolean);
-  return '<div class="yic" role="region" aria-label="'+cy+' in coffee"><div class="yic-h"><h3>'+cy+' in coffee</h3></div>'+(bs.length>1?'<p class="yic-line">'+esc(tasteLine(t))+'</p>':'')+
-    figsHTML('yic-big',big.map(([n,l],i)=>[['bag','cup',g?'bean':'globe'][i],esc(String(n)),esc(l)]))+
-    (half.length?factCard(half.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cls:'yic-f'}):'')+(wide.length?factCard(wide.map(([b,k,c])=>[beanPic(b,'xs'),k,esc(beanTitle(b)),c,'data-bean="'+b.id+'"']),{cols:1,cls:'yic-f photo'}):'')+
-    (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="chips">'+t.notes.map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+'</div>'}
+  // The year as the Brew log's month: the season's dark card, the cups large with the coffees and the grams beside them,
+  // your taste in a line, then what your year was made of as rows of marks in accent circles, two to a row, and the
+  // notes you came back to. Under it the best of the year as the log's top coffee: on its plate, breaking out of a card in
+  // its region's colour, its rating in a laurel.
+  const fp=(half.length>6?half.filter(x=>x[1]!=='Roast'):half).slice(0,6);
+  const best=t.best||t.regular,bo=best&&best.origin&&best.origin!=='blend'?best.origin:'',bb=best?beanBrews(best):[];
+  const fav=best?'<button type="button" class="lg-fav yfav" data-bean="'+best.id+'" style="--rc:'+regCol(bo)+'"><span class="lg-fbg" aria-hidden="true">'+(bo?bpScene(bo,'lg-fsc'):'')+'</span>'+
+      '<span class="lg-fpl" aria-hidden="true">'+beanPic(best,'card')+'</span><small class="yfav-k">'+(t.best?'Best of the year':'Your regular')+'</small><b class="lg-fn">'+esc(beanTitle(best))+'</b>'+
+      '<small class="lg-fm">'+[best.roaster?esc(best.roaster):'',bo?flagOf(bo)+' '+esc(originName(bo)):''].filter(Boolean).join(' · ')+'</small>'+
+      '<span class="lg-ff">'+(best.rating?'<span class="lg-flr" role="img" aria-label="Rated '+best.rating+' of 5">'+LAUREL+'<b>'+String(best.rating).replace('.5','½')+'</b></span>':'')+
+        '<span class="lg-fs"><b>'+bb.length+'</b><small>'+(bb.length===1?'brew':'brews')+'</small></span>'+(best.tried?'<span class="lg-fs"><b>'+esc(new Date(best.tried+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</b><small>first tried</small></span>':'')+'</span></button>':'';
+  return '<div class="yic yic3" role="region" aria-label="'+cy+' in coffee"><div class="yc">'+
+      '<div class="yic-h"><h3>'+cy+' in coffee</h3></div>'+
+      '<div class="yc-hero"><b class="yc-n">'+cups.length+'</b><span class="yc-ht"><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></div><div class="yc-pills"><span><b>'+esc(String(big[0][0]))+'</b>'+esc(big[0][1].toLowerCase())+'</span>'+(g?'<span><b>'+esc(big[2][0])+'</b>of coffee</span>':'')+(origins?'<span><b>'+origins+'</b>'+(origins===1?'origin':'origins')+'</span>':'')+'</div>'+
+      (bs.length>1?'<p class="yic-line">'+esc(tasteLine(t))+'</p>':'')+
+      (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
+      (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>'<span class="tn-x" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+
+    '</div>'+fav+'</div>'}
 
 /* ================= FOR YOU ================= */
 // Which way your taste leans: fruity and floral → brighter and clearer; chocolate, nutty and sweet → sweeter, more body.
@@ -955,8 +983,8 @@ const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 
 
 /* ---------- The Beans page ---------- */
 // The coffees list's filters.
-const BFILTERS=[['all','All'],['done','Finished'],['rebought','Bought again'],['blend','Blends'],['advent','Advent'],['top','4 beans and up'],['fav','Favourites']];
-const bfKeep=(b,f)=>f==='all'||(f==='blend'?isBlend(b):f==='done'?!b.shelf:f==='rebought'?buys(b)>1:f==='advent'?!!b.cal:f==='again'?b.again==='yes'||buys(b)>1:f==='top'?b.rating>=4:inAnyTop(b.id));
+const BFILTERS=[['all','All'],['open','Open'],['done','Finished'],['rebought','Bought again'],['blend','Blends'],['advent','Advent'],['top','4 beans and up'],['fav','Favourites']];
+const bfKeep=(b,f)=>f==='all'||(f==='open'?!!b.shelf:f==='blend'?isBlend(b):f==='done'?!b.shelf:f==='rebought'?buys(b)>1:f==='advent'?!!b.cal:f==='again'?b.again==='yes'||buys(b)>1:f==='top'?b.rating>=4:inAnyTop(b.id));
 function beanList(){const q=BQ.trim().toLowerCase();
   let l=BEANS.filter(b=>inSel(BYEAR,String(beanYear(b)))&&bfAny(b)&&(!q||[b.name,b.roaster,originName(b.origin),beanOrigin(b,true),b.process&&PROCESSES[b.process].name,beanVars(b).map(vName).join(' '),b.flavours,b.notes].join(' ').toLowerCase().includes(q)));
   const by={recent:(a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts,rated:(a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)),
@@ -1140,10 +1168,13 @@ function renderBeanViews(){const cy=new Date().getFullYear();
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
   if(!BEANS.length){p.innerHTML='<div class="bg-empty il-on">'+EMPTY_IL.bags+'<b>Your coffee gallery</b><p>Every bag you try, with its photo, freshness, notes and the brews you made with it. Scan a bag to start, or add one by hand.</p><div class="empty-acts">'+pbtn('scan','data-empty="scan"','Scan a bag','main')+pbtn('plus','data-empty="bean"','Add by hand')+'</div></div>';return}
   const fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));BF=BF.filter(f=>fs.some(([x])=>x===f));
-  p.innerHTML=shelfHTML()+freshCropHTML()+advHTML()+seasonCardHTML()+'<div id="bg-yic"></div>'+trophyRowHTML()+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search your coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
+  p.innerHTML=shelfHTML()+(typeof advHTML==='function'?advHTML():'')+seasonDeckHTML()+'<div id="bg-yic"></div>'+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" id="bg-gv" aria-label="'+(BGV==='grid'?'Show as a list':'Show as photos')+'" title="'+(BGV==='grid'?'List':'Photos')+'">'+(BGV==='grid'?GV_LIST:GV_GRID)+'</button><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
   // The shelf, season card and trophies above the grid have photos too: they're watched like the grid's, so a redraw
   // (after adding or editing a coffee) shows them again instead of leaving the ones off screen blank until a restart.
-  {const fc=p.querySelector('.fcrop');if(fc)fc.onclick=e=>{const o=e.target.closest('[data-fco]');if(o){showTab('map');selectOrigin(o.dataset.fco,true)}}}
+  {const fc=p.querySelector('.fcrop');if(fc)fc.onclick=e=>{const o=e.target.closest('[data-fco]');if(o){showTab('map');selectOrigin(o.dataset.fco,true);return}if(e.target.closest('[data-fcmap]'))showTab('map')}}
+  // The season deck: swiped card by card, the dot under it following.
+  {const d=p.querySelector('.cdeck'),dots=p.querySelectorAll('.cd-dots i');if(d&&dots.length){let raf=0;d.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const w=d.firstElementChild?d.firstElementChild.getBoundingClientRect().width+12:1,k=Math.round(d.scrollLeft/w);dots.forEach((x,i)=>x.classList.toggle('on',i===k))})},{passive:true})}}
+  {const gv=$('bg-gv');if(gv)gv.onclick=()=>{BGV=BGV==='grid'?'list':'grid';vwSet('bgv',BGV);gv.innerHTML=BGV==='grid'?GV_LIST:GV_GRID;gv.setAttribute('aria-label',BGV==='grid'?'Show as a list':'Show as photos');gv.title=BGV==='grid'?'List':'Photos';renderGrid()}}
   hydrateImgs(p);
   renderBeanSort();
   // The year in coffee is the costliest block and sits below the fold: it's drawn once the page has opened.
@@ -1152,7 +1183,15 @@ function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.f
 // The coffee list's filter and sort, in the same sheet as every other list.
 const BSORTS=[['recent','Recent'],['rated','Top rated'],['roaster','Roastery'],['origin','Origin']];
 const bFilterName=()=>selName([...BF.map(f=>(BFILTERS.find(x=>x[0]===f)||[,f])[1]),...BYEAR],x=>x,'All coffees');
-function renderBeanSort(){vwSet('bsort',BSORT);vwSet('byear',BYEAR);vwSet('bf',BF);ltSync('bg-lt',{on:BF.length+BYEAR.length>0,filter:bFilterName(),sort:BSORTS.find(x=>x[0]===BSORT)[1]});renderGrid()}
+function renderBeanSort(){vwSet('bsort',BSORT);vwSet('byear',BYEAR);vwSet('bf',BF);ltSync('bg-lt',{on:BF.length+BYEAR.length>0,filter:bFilterName(),sort:BSORTS.find(x=>x[0]===BSORT)[1]});renderQuickF();renderGrid()}
+// One tap filters: All, Open, Finished, Advent, Top rated (only those with coffees in them), under the search.
+const BQF=[['all','All'],['open','Open'],['done','Finished'],['advent','Advent'],['top','Top rated']];
+function renderQuickF(){const t=document.querySelector('#bv-coffees .bg-tools');if(!t)return;let r=$('bg-qf');
+  const fs=BQF.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));if(fs.length<3){if(r)r.remove();return}
+  if(!r){t.insertAdjacentHTML('beforeend','<div class="bq-chips" id="bg-qf" role="group" aria-label="Show"></div>');r=$('bg-qf');
+    r.onclick=e=>{const b=e.target.closest('[data-bqf]');if(!b)return;const f=b.dataset.bqf;BF=f==='all'||(BF.length===1&&BF[0]===f)?[]:[f];renderBeanSort()}}
+  const cur=!BF.length?'all':BF.length===1?BF[0]:'';
+  r.innerHTML=fs.map(([f,n])=>'<button type="button" data-bqf="'+f+'" aria-pressed="'+(cur===f)+'">'+n+'</button>').join('')}
 function openBeanFilter(){const years=beanYears(),fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));
   openChoices({title:'Filter coffees',one:'coffee',get:k=>k==='bf'?BF:BYEAR,set:(k,v)=>{if(k==='bf')BF=v;else BYEAR=v},render:renderBeanSort,count:()=>beanList().length,
     secs:()=>[fs.length>1?{h:'Show',key:'bf',multi:true,opts:fs.map(([f,n])=>[f,f==='all'?'All coffees':n])}:null,years.length>1?{h:'Year',key:'year',multi:true,chips:1,opts:[['all','All years'],...years.map(y=>[String(y),String(y)])]}:null]})}
@@ -1165,14 +1204,37 @@ let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
   if(!list.length){g.innerHTML='<p class="hint">'+(BQ.trim()?'No coffees match that search.':'No coffees here yet.')+'</p>';return}
   const groups=beanGroups(list),later=[];
-  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b></div>'):'')+'<div class="clist bccgrid" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return coffeeCard(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
+  const one=BGV==='grid'?coffeeCard:coffeeLine,cls=BGV==='grid'?'clist bccgrid':'clist bclist';
+  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b></div>'):'')+'<div class="'+cls+'" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return one(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
   hydrateImgs(g);if(!later.length)return;
   // The rest follow in small batches, each in its own idle moment, so a long gallery (hundreds of coffees) never holds
   // the phone for one long stretch; a newer drawing of the list stops the old one.
   let at=0;const step=()=>{if(gen!==GRID_GEN)return;const part=later.slice(at,at+40);at+=part.length;const by=new Map();
-    for(const [gi,b,i] of part){if(!by.has(gi))by.set(gi,'');by.set(gi,by.get(gi)+coffeeCard(b,i))}
+    for(const [gi,b,i] of part){if(!by.has(gi))by.set(gi,'');by.set(gi,by.get(gi)+one(b,i))}
     for(const [gi,h] of by){const c=g.querySelector('.clist[data-g="'+gi+'"]');if(c)c.insertAdjacentHTML('beforeend',emoIc(h))}hydrateImgs(g);if(at<later.length)whenIdle(step)};
   whenIdle(step)}
+// A coffee in the list: no card, a row on the page. Its picture on a plate ringed in its region's colour (the door
+// number on it for an advent coffee), its name and your rating, the roastery and origin, then a few chips: where the
+// bag is (open, how fresh, or finished), its process and roast.
+function coffeeLine(b,i){const isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);const o=b.origin?originName(b.origin):'',fl=isBlend(b)&&(b.blend||[]).length?b.blend.map(x=>flagOf(x.o)).join(''):b.origin?flagOf(b.origin):'';
+  const f=b.shelf?fresh(b):null,P=b.process&&PROCESSES[b.process];
+  const chips=[b.shelf?'<span class="bcl-ch on'+(f?' f-'+f.k:'')+'"><i aria-hidden="true"></i>'+(f?'Day '+f.d:'Open')+'</span>':'<span class="bcl-ch">Finished</span>',
+    b.cal?'<span class="bcl-ch adv">'+advBoxSVG+'Door '+b.cal.d+'</span>':'',P?'<span class="bcl-ch">'+esc(shortName(P.name).replace(/\s*\(.*\)$/,''))+'</span>':'',b.roast?'<span class="bcl-ch">'+esc(b.roast.charAt(0).toUpperCase()+b.roast.slice(1))+' roast</span>':''].filter(Boolean).join('');
+  return '<button type="button" class="crow bcl'+(isNew?' enter':'')+(b.cal?' adv':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'">'+
+    '<span class="bcl-pl">'+beanPic(b,'xs')+(b.cal?'<i class="bcl-adb">'+b.cal.d+'</i>':'')+'</span>'+
+    '<span class="bcl-tx"><span class="bcl-r1"><b>'+esc(beanTitle(b))+'</b>'+(b.rating?'<span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</span>'+
+      '<small>'+[b.roaster?esc(b.roaster):'',o?(fl?'<span class="bcl-fl">'+fl+'</span> ':'')+esc(o):''].filter(Boolean).join(' · ')+'</small>'+
+      '<span class="bcl-chs">'+chips+'</span></span></button>'}
+// This season, as one deck of the season's dark cards swiped sideways: your advent calendars, the season's trophy
+// challenges and the new crop arriving. Dots under it show where you are.
+const CD_TRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6"/></svg>',
+  CD_LEAF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8 M12 13c0-4 3-7 8-7 0 5-3 8-8 7z M12 15c0-3-2-6-7-6 0 4 2 7 7 6z"/></svg>';
+function seasonDeckHTML(){const cards=[];
+  const tro=seasonCardHTML(false,true);if(tro)cards.push(tro);
+  const fc=freshCropHTML(true);if(fc)cards.push(fc);
+  if(!cards.length)return '';
+  return '<div class="rhead cd-head"><h3 class="rh">This season</h3></div><div class="cdeck'+(cards.length===1?' one':'')+'" role="region" aria-label="This season">'+cards.join('')+'</div>'+
+    (cards.length>1?'<div class="cd-dots" aria-hidden="true">'+cards.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</div>':'')}
 // A coffee's region as a small flat scene (the Brew page's region tile pictures): an acacia on the savannah for
 // Africa, mountains for the Andes, terraces for Asia...
 function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typeof oInfo==='function'?oInfo(o):null,r=i&&RG_ART[i.reg]?i.reg:'none';
@@ -1226,16 +1288,27 @@ function shelfHTML(){const sh=shelfOrder();
 // New crop: the origins whose harvest ended a few months ago, so their fresh coffee is reaching roasters now (from
 // each origin's harvest months, as the map's In season). The ones already in your gallery say how many you have.
 // Tapping one opens it on the map. With the Seasons look it takes the season's colours like the rest of the page.
-function freshCropHTML(){if(typeof seasonList!=='function')return '';const mo=new Date().getMonth(),ks=seasonList('arriving',mo);if(!ks.length)return '';
+function freshCropHTML(deck){if(typeof seasonList!=='function')return '';const mo=new Date().getMonth(),ks=seasonList('arriving',mo);if(!ks.length)return '';
   const have=new Map();for(const b of BEANS){const o=realO(b);if(o)have.set(o,(have.get(o)||0)+1)}
   const order=ks.slice().sort((a,b)=>(have.get(b)||0)-(have.get(a)||0)||ALLO()[a].name.localeCompare(ALLO()[b].name)).slice(0,10);
   const mine=ks.filter(k=>have.get(k)).length;
+  if(deck)return '<div class="fcrop cd-c" role="region" aria-label="New crop arriving"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_LEAF+'</span><span class="lgf-at"><b>New crop arriving</b><small>'+
+    esc('Fresh from '+ks.length+' origins this month'+(mine?', '+mine+' in your gallery':''))+'</small></span></span>'+
+    '<span class="cd-flags">'+order.slice(0,8).map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o cd-f'+(n?' have':'')+'" data-fco="'+k+'"><span class="cd-ff" aria-hidden="true">'+flagOf(k)+'</span><small>'+esc(o.name)+'</small>'+(n?'<i class="cd-tk" aria-label="In your gallery"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i>':'')+'</button>'}).join('')+'</span><button type="button" class="cd-tros cd-map" data-fcmap><span class="cd-mt">See them on the map</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
   return '<div class="fcrop" role="region" aria-label="New crop arriving"><div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><span class="fc-tx"><b>New crop arriving</b><small>'+
     esc(mine?'Fresh from '+ks.length+' origins this month, '+mine+' in your gallery':'Fresh from '+ks.length+' origins this month: look for them at your roaster')+'</small></span></div>'+
     '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in your gallery">'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
 // The trophies you've earned, along the top of the cabinet.
 // This season's challenges: what's running, how far along you are and how long is left.
-function seasonCardHTML(full){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
+function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
+  if(deck){const got=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]),list=now.filter(t=>!t.done).slice(0,3);
+    // Each challenge as a ring that fills toward its goal, its mark inside; how far and how long left beside it.
+    const ring=t=>{const pc=Math.max(0,Math.min(100,Math.round(t.h/t.need*100)));return '<div class="ssn cd-g"><span class="cd-rg" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 20 20)"/></svg><i class="ssn-ic">'+t.ic+'</i></span>'+
+      '<span class="cd-gt"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+esc(t.desc)+'</small></span><span class="cd-gn"><b>'+t.h+'<small>/'+t.need+'</small></b><em>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</em></span></div>'};
+    return '<div class="season cd-c cd-tro"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
+        (nx?'Next: '+esc(nx.n)+', in '+nx.days+' day'+(nx.days===1?'':'s'):'Seasonal challenges')+'</small></span></span>'+
+      (list.length?'<span class="cd-goals">'+list.map(ring).join('')+'</span>':'<p class="cd-done">Every challenge this season is done. Nice work.</p>')+
+      '<button type="button" class="cd-tros" data-tro="1" aria-label="Trophies: '+got.length+' of '+TROPHIES.length+'. Open your trophies"><span class="cd-ti">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
   const row=t=>'<div class="ssn'+(t.done?' lit':'')+'"><span class="ssn-ic" aria-hidden="true">'+t.ic+'</span><span class="ssn-tx"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+dfmt(Date.parse(TGOT[t.key]+'T12:00')):esc(t.desc))+'</small>'+
     (t.done?'':'<span class="tro-p" role="img" aria-label="'+t.h+' of '+t.need+'"><i style="width:'+(t.h/t.need*100).toFixed(0)+'%"></i></span>')+'</span><span class="ssn-n">'+(t.done?'✓':t.h+'/'+t.need)+'<small>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</small></span></div>';
   const list=full?now:now.filter(t=>!t.done).slice(0,2);

@@ -21,7 +21,7 @@ ok(await p.evaluate(()=>{const b=BEANS.find(x=>x.cal);return b&&b.cal.d===1&&b.t
 // add door 2 with rating via data
 await p.evaluate(()=>{const c=CALS[0];BEANS.unshift(okBean({id:'advtest2',name:'Ethiopia Guji',roaster:'Archers',origin:BEANS.find(x=>x.cal).origin,rating:4.5,cal:{id:c.id,d:2},ts:Date.now()}));BEANS.find(x=>x.cal&&x.cal.d===1).rating=3.5;saveBeans();openCal(c.id)});await p.waitForTimeout(400);
 ok(await p.$('.adv-door.lit[data-door="2"] .adv-dr'),'door 2 shows its rating');
-ok(await p.evaluate(()=>/2 of 24/.test(document.querySelector('.adv-ph b').textContent)),'progress 2 of 24');
+ok(await p.evaluate(()=>document.querySelector('.ab-ring b').textContent==='2'&&/of 24 opened/.test(document.querySelector('.ab-ring').parentElement.textContent)),'progress 2 of 24');
 ok(await p.$$eval('#vd-in .clist .crow',l=>l.length)===2,'best of the box lists 2');
 // box review
 await p.fill('#adv-notes','Great range, lots of Kenya.');await p.dispatchEvent('#adv-notes','change');
@@ -44,7 +44,7 @@ ok(await p.$('.adv-card'),'calendar card on the Coffees page');await (await p.$(
 ok(await p.evaluate(()=>BFILTERS.some(f=>f[0]==='advent')&&BEANS.filter(b=>bfKeep(b,'advent')).length===2),'Advent filter finds 2');
 // total rating = average of rated door coffees (3.5 and 4.5)
 ok(await p.evaluate(()=>{openCal(CALS[0].id);return document.querySelector('.adv-big').textContent.startsWith('4.0')&&/Average of the 2 coffees/.test(document.querySelector('.adv-sl small').textContent)}),'total rating is the average of rated doors (4.0)');
-ok(await p.evaluate(()=>!document.querySelector('#adv-rate')&&![...document.querySelectorAll('.adv-door')].some(x=>/Next/.test(x.textContent))&&!/Next/.test(document.querySelector('.adv-ph').textContent)),'no own-rating input, no "Next"');
+ok(await p.evaluate(()=>!document.querySelector('#adv-rate')&&![...document.querySelectorAll('.adv-door')].some(x=>/Next/.test(x.textContent))&&!/Next/.test(document.querySelector('.ab-hero').textContent)),'no own-rating input, no "Next"');
 // back gesture from a door's coffee and from a door's editor stays in the calendar
 await p.click('[data-door="2"]');await p.waitForTimeout(600);ok(await p.evaluate(()=>document.getElementById('vd-title').textContent==='Ethiopia Guji'),'door 2 opens its coffee');
 await p.goBack();await p.waitForTimeout(700);ok(await p.evaluate(()=>$('vd').open&&!!document.querySelector('.adv-grid')),'back from a door coffee returns to the calendar');

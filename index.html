@@ -7284,30 +7284,30 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log[data-lt="ov"] :is(#l-head,#l-filter,#l-list,#l-friends){display:none!important}
 #log[data-lt="ov"] #l-stats>.lgc:first-child{margin-top:12px}
 
-#log .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
+:is(#log,#bv-coffees) .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
   background:color-mix(in srgb,var(--rc) 50%,#24150D);color:#FFF8EE;isolation:isolate;-webkit-tap-highlight-color:transparent}
-:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lg-fav{background:var(--feat)}
-#log .lg-fav:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#log .lg-fbg{position:absolute;inset:0;border-radius:30px;overflow:hidden;z-index:-1;pointer-events:none}
-#log .lg-fbg .lg-fsc{position:absolute;right:0;top:0;width:46%;height:60%;color:#FFF8EE;opacity:.2;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);mask-composite:intersect}
-#log .lg-fbg .lg-fsc svg{width:100%;height:100%}
-#log .lg-fav.ssn-deck .lg-fbg{display:none}
-#log .lg-fav>.sfx{z-index:-1;border-radius:30px}
-#log .lg-fav>.sfx .sfx-scene{width:46%!important;height:60%!important;top:0!important;bottom:auto!important;opacity:.24!important}
-#log .lg-fpl{position:absolute;left:50%;top:-56px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 0 0 5px var(--paper),0 18px 30px -16px rgba(0,0,0,.55)}
-#log .lg-fpl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;background:none!important}
-#log .lg-fpl .bpic .bfl,#log .lg-fpl .blatte .lt-sh{display:none}
-#log .lg-fpl .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
-#log .lg-fn{font:800 1.5rem/1.15 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
-#log .lg-fm{margin-top:6px;font:600 .88rem/1.3 var(--body);color:rgba(255,248,238,.75)}
-#log .lg-fm img.flg{width:18px;height:13px;border-radius:2px;vertical-align:-2px}
-#log .lg-ff{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;width:100%;margin-top:16px;padding:10px 8px;border-radius:20px;background:rgba(255,248,238,.1)}
-#log .lg-flr{position:relative;width:74px;height:58px;display:grid;place-items:center;color:#E2B866}
-#log .lg-flr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
-#log .lg-flr b{position:relative;font:800 1.35rem/1 var(--display);color:#FFF8EE;margin-top:-4px}
-#log .lg-fs{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border-left:1px dashed rgba(255,248,238,.22)}
-#log .lg-fs b{font:800 1.05rem/1.1 var(--display);overflow-wrap:anywhere}
-#log .lg-fs small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) :is(#log,#bv-coffees) .lg-fav{background:var(--feat)}
+:is(#log,#bv-coffees) .lg-fav:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:is(#log,#bv-coffees) .lg-fbg{position:absolute;inset:0;border-radius:30px;overflow:hidden;z-index:-1;pointer-events:none}
+:is(#log,#bv-coffees) .lg-fbg .lg-fsc{position:absolute;right:0;top:0;width:46%;height:60%;color:#FFF8EE;opacity:.2;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);mask-composite:intersect}
+:is(#log,#bv-coffees) .lg-fbg .lg-fsc svg{width:100%;height:100%}
+:is(#log,#bv-coffees) .lg-fav.ssn-deck .lg-fbg{display:none}
+:is(#log,#bv-coffees) .lg-fav>.sfx{z-index:-1;border-radius:30px}
+:is(#log,#bv-coffees) .lg-fav>.sfx .sfx-scene{width:46%!important;height:60%!important;top:0!important;bottom:auto!important;opacity:.24!important}
+:is(#log,#bv-coffees) .lg-fpl{position:absolute;left:50%;top:-56px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 0 0 5px var(--paper),0 18px 30px -16px rgba(0,0,0,.55)}
+:is(#log,#bv-coffees) .lg-fpl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;background:none!important}
+:is(#log,#bv-coffees) .lg-fpl .bpic .bfl,:is(#log,#bv-coffees) .lg-fpl .blatte .lt-sh{display:none}
+:is(#log,#bv-coffees) .lg-fpl .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+:is(#log,#bv-coffees) .lg-fn{font:800 1.5rem/1.15 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
+:is(#log,#bv-coffees) .lg-fm{margin-top:6px;font:600 .88rem/1.3 var(--body);color:rgba(255,248,238,.75)}
+:is(#log,#bv-coffees) .lg-fm img.flg{width:18px;height:13px;border-radius:2px;vertical-align:-2px}
+:is(#log,#bv-coffees) .lg-ff{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;width:100%;margin-top:16px;padding:10px 8px;border-radius:20px;background:rgba(255,248,238,.1)}
+:is(#log,#bv-coffees) .lg-flr{position:relative;width:74px;height:58px;display:grid;place-items:center;color:#E2B866}
+:is(#log,#bv-coffees) .lg-flr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
+:is(#log,#bv-coffees) .lg-flr b{position:relative;font:800 1.35rem/1 var(--display);color:#FFF8EE;margin-top:-4px}
+:is(#log,#bv-coffees) .lg-fs{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border-left:1px dashed rgba(255,248,238,.22)}
+:is(#log,#bv-coffees) .lg-fs b{font:800 1.05rem/1.1 var(--display);overflow-wrap:anywhere}
+:is(#log,#bv-coffees) .lg-fs small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
 #log #l-head{margin-top:10px!important}
 #log #l-head>b{visibility:hidden}
 #log #l-head>b::after{visibility:hidden}
@@ -7566,12 +7566,290 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 
 :is(#log,#beans) .lgf-rp .lg-rt svg .bo{fill:#D9A441}
 :is(#log,#beans) .lgf-rp .lg-rt svg .bc{stroke:rgba(30,20,13,.6)}
+
+
+
+#bv-coffees .cd-head{margin-top:22px}
+#bv-coffees .cdeck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;overscroll-behavior-x:contain;align-items:stretch}
+#bv-coffees .cdeck::-webkit-scrollbar{display:none}
+#bv-coffees .cdeck>.cd-c{flex:0 0 calc(100% - 30px);box-sizing:border-box;scroll-snap-align:center;margin:0!important;padding:16px;border-radius:30px;background:var(--feat)!important;color:#FFF8EE;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:14px;min-width:0}
+#bv-coffees .cdeck.one>.cd-c{flex-basis:100%}
+#bv-coffees .cdeck>.adv-card.cd-c{display:flex!important;width:auto!important}
+#bv-coffees .cdeck .lgf-ah{margin:0}
+#bv-coffees .cd-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0}
+#bv-coffees .cd-dots i{width:7px;height:7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .25s,background .25s}
+#bv-coffees .cd-dots i.on{width:20px;background:var(--ink)}
+
+#bv-coffees .cd-goals{display:flex;flex-direction:column;gap:12px}
+#bv-coffees .cd-g{display:flex!important;align-items:center;gap:12px;padding:0!important;margin:0!important;border:0!important;background:none!important}
+#bv-coffees .cd-rg{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center}
+#bv-coffees .cd-rg svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#bv-coffees .cd-rg .gt{stroke:rgba(255,248,238,.14);stroke-width:3.2}
+#bv-coffees .cd-rg .ga{stroke:#E2B866;stroke-width:3.2;stroke-linecap:round}
+#bv-coffees .cd-rg .ssn-ic{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,248,238,.1);color:#FFF8EE;font-style:normal;font-size:1rem}
+#bv-coffees .cd-rg .ssn-ic svg{position:static;width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none}
+#bv-coffees .cd-rg .ssn-ic img{width:20px;height:14px;border-radius:2px}
+#bv-coffees .cd-gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#bv-coffees .cd-gt b{font:800 .95rem/1.2 var(--display);color:#FFF8EE}
+#bv-coffees .cd-gt small{font:600 .76rem/1.3 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .cd-gn{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#bv-coffees .cd-gn b{font:800 1.15rem/1 var(--display);color:#E2B866}
+#bv-coffees .cd-gn b small{font-size:.78rem;color:rgba(255,248,238,.6)}
+#bv-coffees .cd-gn em{font:700 .68rem/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(255,248,238,.1);color:rgba(255,248,238,.8);white-space:nowrap}
+#bv-coffees .cd-done{margin:0;font:600 .88rem/1.4 var(--body);color:rgba(255,248,238,.8)}
+#bv-coffees .cd-tros{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:auto;padding:10px 12px 10px 14px;border-radius:20px;background:rgba(255,248,238,.1);cursor:pointer}
+#bv-coffees .cd-ti{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden}
+#bv-coffees .cd-ti i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E2B866;color:#2A1A0E;font-style:normal}
+#bv-coffees .cd-ti i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9}
+#bv-coffees .cd-tros>b{font:800 1.1rem/1 var(--display);color:#FFF8EE}
+#bv-coffees .cd-tros>b small{font-size:.75rem;color:rgba(255,248,238,.6)}
+#bv-coffees .cd-go{width:18px;height:18px;fill:none;stroke:#FFF8EE;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#bv-coffees .cd-flags{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#bv-coffees .cd-f{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 4px 9px;border-radius:16px;background:rgba(255,248,238,.08);cursor:pointer;text-align:center}
+#bv-coffees .cd-f.have{background:color-mix(in srgb,var(--accent) 45%,var(--feat))}
+#bv-coffees .cd-ff img,#bv-coffees .cd-ff .flg{width:28px;height:20px;border-radius:4px;display:block}
+#bv-coffees .cd-f small{max-width:100%;font:700 .66rem/1.15 var(--body);letter-spacing:-.01em;color:#FFF8EE;overflow-wrap:normal;word-break:normal}
+#bv-coffees .cd-tk{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#E2B866}
+#bv-coffees .cd-tk svg{width:10px;height:10px;fill:none;stroke:#2A1A0E;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#bv-coffees .cd-f:focus-visible,#bv-coffees .cd-tros:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
+
+#bv-coffees .yic2{margin:26px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#bv-coffees .yic2 .yic-h h3{margin:0;font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em;color:var(--ink);text-transform:none}
+#bv-coffees .yic2 .yic-line{margin:6px 0 0;font:500 .92rem/1.45 var(--body);color:var(--muted)}
+#bv-coffees .yh-n{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 4px}
+#bv-coffees .yh-n span{display:flex;flex-direction:column;gap:4px;padding:2px 12px}
+#bv-coffees .yh-n span:first-child{padding-left:0}
+#bv-coffees .yh-n span+span{border-left:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+#bv-coffees .yh-n b{font:800 2rem/1 var(--display);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+#bv-coffees .yh-n small{font:600 .76rem/1.25 var(--body);color:var(--muted)}
+
+#bv-coffees .yfp.bfacts{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:18px 8px!important;margin:18px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#bv-coffees .yfp .bf{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center}
+#bv-coffees .yfp .bf-i{position:static!important;width:54px!important;height:54px!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:color-mix(in srgb,var(--tc) 16%,var(--surface))!important;color:color-mix(in srgb,var(--tc) 80%,var(--ink))!important}
+#bv-coffees .yfp .bf-i svg{width:24px!important;height:24px!important}
+#bv-coffees .yfp .bf-i .bf-flag img,#bv-coffees .yfp .bf-i .bf-flag .flg{width:30px;height:21px;border-radius:4px}
+#bv-coffees .yfp .bf>span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%}
+#bv-coffees .yfp .bf small{font:700 .7rem/1.2 var(--body)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
+#bv-coffees .yfp .bf b{font:800 .9rem/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:anywhere}
+#bv-coffees .yfp .bf-sub{display:block;font:600 .7rem/1.2 var(--body);font-style:normal;color:var(--muted)}
+
+#bv-coffees .yb-list{display:flex;flex-direction:column;gap:10px;margin:22px 0 0}
+#bv-coffees .yb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:24px;background:var(--surface);box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer}
+:is(#bv-coffees,#vd) .yb-pl,:is(#bv-coffees,#vd) .bcl-pl{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--surface2);box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px color-mix(in srgb,var(--rc) 60%,transparent)}
+#bv-coffees .yb .yb-pl{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px color-mix(in srgb,var(--rc) 60%,transparent)}
+:is(#bv-coffees,#vd) :is(.yb-pl,.bcl-pl)>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:hidden}
+:is(#bv-coffees,#vd) :is(.yb-pl,.bcl-pl)>.bpic .bfl{display:none}
+#bv-coffees .yb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#bv-coffees .yb-tx small{font:700 .74rem/1.2 var(--body);color:var(--accent-ink,var(--accent))}
+#bv-coffees .yb-tx b{font:800 1.05rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#bv-coffees .yb-tx em{font:600 .8rem/1.3 var(--body);font-style:normal;color:var(--muted)}
+:is(#bv-coffees,#vd) :is(.yb-tx em,.bcl-tx small) img.flg{width:17px;height:12px;border-radius:2px;vertical-align:-1px}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt){flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt) svg{width:12px;height:12px}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt) svg .bo{fill:#6B3E26}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt) svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9;stroke-linecap:round}
+#bv-coffees .yic2 .yic-notes{margin:22px 0 0!important;padding:0!important;background:none!important;border:0!important}
+#bv-coffees .yic2 .yic-notes>small{display:block;margin:0 0 10px;font:800 .95rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+
+#bv-coffees .bq-chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+#bv-coffees .bq-chips::-webkit-scrollbar{display:none}
+#bv-coffees .bq-chips button{all:unset;flex:none;box-sizing:border-box;min-height:38px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .86rem/1 var(--body);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}
+#bv-coffees .bq-chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
+#bv-coffees .bq-chips button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:is(#bv-coffees,#vd) .bclist{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+:is(#bv-coffees,#vd) .bcl{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:14px;width:100%;padding:14px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#bv-coffees,#vd) .bcl+.bcl{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+:is(#bv-coffees,#vd) .bcl:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}
+:is(#bv-coffees,#vd) .bcl-adb{position:absolute;left:-5px;top:-5px;z-index:2;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:7px;display:grid;place-items:center;background:var(--adv);color:#FFF8EE;font:800 .66rem/1 var(--display);font-style:normal;box-shadow:0 0 0 2.5px var(--paper)}
+:is(#bv-coffees,#vd) .bcl.adv .bcl-pl{box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px var(--adv)}
+:is(#bv-coffees,#vd) .bcl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:2px}
+:is(#bv-coffees,#vd) .bcl-r1{display:flex;align-items:flex-start;gap:10px}
+:is(#bv-coffees,#vd) .bcl-r1 b{flex:1;min-width:0;font:800 1.05rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+:is(#bv-coffees,#vd) .bcl-tx>small{font:600 .84rem/1.35 var(--body);color:var(--muted);overflow-wrap:anywhere}
+:is(#bv-coffees,#vd) .bcl-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+:is(#bv-coffees,#vd) .bcl-ch{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 10px;box-sizing:border-box;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .75rem/1.15 var(--body)}
+:is(#bv-coffees,#vd) .bcl-ch.on{background:color-mix(in srgb,#4E9A6A 16%,var(--surface));color:color-mix(in srgb,#4E9A6A 60%,var(--ink))}
+:is(#bv-coffees,#vd) .bcl-ch.on i{width:7px;height:7px;border-radius:50%;background:#4E9A6A}
+:is(#bv-coffees,#vd) .bcl-ch.on.f-fading,:is(#bv-coffees,#vd) .bcl-ch.on.f-stale{background:color-mix(in srgb,#D9A441 18%,var(--surface));color:color-mix(in srgb,#B07D1E 70%,var(--ink))}
+:is(#bv-coffees,#vd) .bcl-ch.on.f-fading i,:is(#bv-coffees,#vd) .bcl-ch.on.f-stale i{background:#D9A441}
+:is(#bv-coffees,#vd) .bcl-ch.adv{background:var(--adv);color:#FFF8EE}
+:is(#bv-coffees,#vd) .bcl-ch.adv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+#bv-coffees .bg-gh{margin-top:18px}
+
+#bv-coffees .cdeck .lgf-ai svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bv-coffees .cd-gt small{display:none}
+#bv-coffees .cd-goals{gap:10px}
+#bv-coffees .cd-rg{width:46px;height:46px}
+#bv-coffees .cd-rg .ssn-ic{width:30px;height:30px}
+
+#bv-coffees .cd-map .cd-mt{flex:1;font:700 .88rem/1.2 var(--body);color:#FFF8EE}
+
+
+#bv-coffees .yic3{margin:26px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#bv-coffees .yc{padding:18px 16px 18px;border-radius:30px;background:var(--feat);color:#FFF8EE}
+#bv-coffees .yic3 .yic-h h3{margin:0;font:700 1rem/1.1 var(--display);color:rgba(255,248,238,.8);text-transform:none;letter-spacing:0}
+#bv-coffees .yc-hero{display:flex;align-items:center;gap:12px;margin:10px 2px 0}
+#bv-coffees .yc-n{font:800 3.2rem/.9 var(--display);letter-spacing:-.04em;color:#FFF8EE}
+#bv-coffees .yc-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#bv-coffees .yc-ht em{font:800 1.05rem/1.15 var(--display);font-style:normal;color:#FFF8EE}
+#bv-coffees .yc-ht small{font:600 .8rem/1.25 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .yic3 .yic-line{margin:14px 0 0;padding:12px 14px;border-radius:18px;background:rgba(255,248,238,.08);font:600 .88rem/1.45 var(--body);color:rgba(255,248,238,.88)}
+
+#bv-coffees .yic3 .yfp.bfacts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px 12px!important;margin:16px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#bv-coffees .yic3 .yfp .bf{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;min-width:0;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left}
+#bv-coffees .yic3 .yfp .bf-i{position:static!important;flex:none;width:42px!important;height:42px!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:rgba(255,248,238,.1)!important;color:#E2B866!important}
+#bv-coffees .yic3 .yfp .bf-i svg{width:20px!important;height:20px!important;stroke:#E2B866!important}
+#bv-coffees .yic3 .yfp .bf-i .bf-flag img,#bv-coffees .yic3 .yfp .bf-i .bf-flag .flg{width:24px;height:17px;border-radius:3px}
+#bv-coffees .yic3 .yfp .bf>span{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#bv-coffees .yic3 .yfp .bf small{font:600 .7rem/1.2 var(--body)!important;color:rgba(255,248,238,.62)!important;text-transform:none!important;letter-spacing:0!important}
+#bv-coffees .yic3 .yfp .bf b{font:800 .92rem/1.2 var(--display)!important;color:#FFF8EE!important;overflow-wrap:anywhere}
+#bv-coffees .yic3 .yfp .bf-sub{display:block;font:600 .68rem/1.2 var(--body);font-style:normal;color:rgba(255,248,238,.62)}
+#bv-coffees .yic3 .yic-notes{margin:18px 0 0!important;padding:14px 0 0!important;background:none!important;border:0!important;border-top:1px dashed rgba(255,248,238,.18)!important}
+#bv-coffees .yic3 .yic-notes>small{display:block;margin:0 0 10px;font:700 .78rem/1.2 var(--body)!important;color:rgba(255,248,238,.7)!important;text-transform:none!important;letter-spacing:0!important}
+#bv-coffees .yic3 .yic-notes .chips{display:flex;flex-wrap:wrap;gap:6px}
+#bv-coffees .yic3 .yic-notes .chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(255,248,238,.1)!important;border:0!important;color:#FFF8EE!important;font:700 .8rem/1 var(--body)}
+#bv-coffees .yic3 .yic-notes .chip .dot{width:8px;height:8px;border-radius:50%}
+#bv-coffees .yfav-h{margin:26px 0 0!important}
+#bv-coffees .yfav{margin-top:60px!important;width:100%}
+
+#beans .adv-list{gap:10px}
+#beans .adv-card.am{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;border-radius:24px;background:var(--feat);color:#FFF8EE;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#beans .am-box{position:relative;flex:none;width:64px;height:64px;border-radius:18px;overflow:hidden;background:var(--accent);display:grid;place-items:center}
+#beans .am-box .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+#beans .am-ic{color:#1E140D}
+#beans .am-ic svg{width:30px;height:30px}
+#beans .am-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#beans .am-tx>b{font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
+#beans .am-tx>small{font:600 .78rem/1.25 var(--body);color:rgba(255,248,238,.7)}
+#beans .am-doors{display:grid;grid-template-columns:repeat(12,8px);gap:3px;margin-top:6px}
+#beans .am-doors i{width:8px;height:8px;border-radius:2.5px;background:rgba(255,248,238,.16)}
+#beans .am-doors i.on{background:#E2B866}
+#beans .am-doors i.now{background:none;box-shadow:inset 0 0 0 1.5px #FFF8EE}
+#beans .am-n{font:700 .72rem/1 var(--body);font-style:normal;color:rgba(255,248,238,.7);margin-top:4px}
+#beans .am-sc{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .88rem/1 var(--display)}
+#beans .am-sc svg{width:12px;height:12px}
+#beans .am-sc svg .bo{fill:#6B3E26}
+#beans .am-sc svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9;stroke-linecap:round}
+#beans .am-go{flex:none;width:18px;height:18px;fill:none;stroke:rgba(255,248,238,.7);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#beans .adv-card.am:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#beans .adv-rank{margin-top:10px;padding:6px 14px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)}
+#beans .adv-rkh{display:block;padding:8px 0 4px;font:800 .88rem/1.2 var(--display);color:var(--ink)}
+#beans .adv-rr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;cursor:pointer}
+#beans .adv-rr+.adv-rr{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#beans .adv-rn{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:800 .85rem/1 var(--display)}
+#beans .adv-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#beans .adv-rt b{font:800 .95rem/1.2 var(--display);color:var(--ink)}
+#beans .adv-rt small{font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#beans .adv-rr .adv-r{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+#beans .adv-rr .adv-r svg{width:12px;height:12px}
+#beans .adv-rr .adv-r svg .bo{fill:#6B3E26}
+#beans .adv-rr .adv-r svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9;stroke-linecap:round}
+
+#vd .ab-hero{margin:4px 0 0;padding:16px;border-radius:30px;background:var(--feat);color:#FFF8EE;border:0!important;box-shadow:none!important}
+#vd .ab-top{display:flex;align-items:center;gap:14px}
+#vd .ab-box{position:relative;flex:none;width:88px;height:88px;border-radius:22px;overflow:hidden;background:var(--accent);display:grid;place-items:center}
+#vd .ab-box .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+#vd .ab-ic{color:#1E140D}
+#vd .ab-ic svg{width:40px;height:40px}
+#vd .ab-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#vd .ab-ht>b{font:800 1.05rem/1.2 var(--display);color:#FFF8EE}
+#vd .ab-ht>small{font:600 .82rem/1.25 var(--body);color:rgba(255,248,238,.72)}
+#vd .ab-ht .adv-sl small{display:block;font:600 .74rem/1.3 var(--body);color:rgba(255,248,238,.6)}
+#vd .ab-stats{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:16px;padding:12px 6px;border-radius:20px;background:rgba(255,248,238,.08)}
+#vd .ab-st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;text-align:center}
+#vd .ab-st+.ab-st{border-left:1px dashed rgba(255,248,238,.2)}
+#vd .ab-st small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#vd .ab-lr{position:relative;width:76px;height:56px;margin:0 auto;display:grid;place-items:center}
+#vd .ab-lr>svg{position:absolute;inset:0;width:100%;height:100%;color:#E2B866;fill:#E2B866}
+#vd .ab-lr .adv-big{position:relative;font:800 1.15rem/1 var(--display);color:#FFF8EE}
+#vd .ab-ring{position:relative;width:48px;height:48px;display:grid;place-items:center}
+#vd .ab-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#vd .ab-ring .gt{stroke:rgba(255,248,238,.15);stroke-width:3.4}
+#vd .ab-ring .ga{stroke:#E2B866;stroke-width:3.4;stroke-linecap:round}
+#vd .ab-ring b{position:relative;font:800 1.05rem/1 var(--display);color:#FFF8EE}
+#vd .ab-o{font:800 1.6rem/1 var(--display);color:#FFF8EE;height:48px;display:grid;place-items:center}
+#vd .ab-today{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 14px 8px 8px;border-radius:999px;background:var(--accent);color:#1E140D;cursor:pointer}
+#vd .ab-tn{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#FFF8EE;color:#1E140D;font:800 1.1rem/1 var(--display)}
+#vd .ab-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#vd .ab-tt b{font:800 1rem/1.2 var(--display)}
+#vd .ab-tt small{font:600 .8rem/1.2 var(--body);opacity:.8}
+#vd .ab-go{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#vd .ab-h{margin:24px 0 10px!important;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+
+#vd .ab-grid.adv-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+#vd .ab-grid .adv-door{position:relative;aspect-ratio:1;border:0!important;border-radius:18px!important;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:visible;background:color-mix(in srgb,var(--ink) 7%,var(--paper));box-shadow:none!important;color:var(--ink)}
+#vd .ab-grid .adv-door .adv-n{position:static!important;transform:none!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;font:800 1.25rem/1 var(--display)!important;color:color-mix(in srgb,var(--ink) 60%,transparent)!important;border-radius:0!important}
+#vd .ab-grid .adv-door small{font:700 .64rem/1 var(--body)!important;text-transform:none!important;letter-spacing:0!important;color:var(--muted)!important;margin:0!important}
+#vd .ab-grid .adv-door.fut{background:color-mix(in srgb,var(--ink) 4%,var(--paper))}
+#vd .ab-grid .adv-door.fut .adv-n{color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
+#vd .ab-grid .adv-door .ab-plus{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
+#vd .ab-grid .adv-door .ab-plus svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#vd .ab-grid .adv-door.now{background:var(--surface)!important;box-shadow:inset 0 0 0 2.5px var(--accent),0 8px 18px -10px color-mix(in srgb,var(--accent) 80%,transparent)!important}
+#vd .ab-grid .adv-door.now .adv-n{color:var(--ink)!important}
+#vd .ab-grid .adv-door.now small{color:var(--accent-ink,var(--accent))!important}
+#vd .ab-grid .adv-door.lit{background:color-mix(in srgb,var(--rc) 26%,var(--surface))!important;justify-content:center}
+#vd .ab-grid .adv-door.lit .adv-n{position:absolute!important;left:6px!important;top:6px!important;z-index:2;min-width:20px!important;height:20px!important;padding:0 5px!important;box-sizing:border-box;border-radius:7px!important;display:grid;place-items:center;background:var(--adv)!important;color:#FFF8EE!important;font:800 .66rem/1 var(--display)!important}
+#vd .ab-grid .ab-pl{position:relative;width:58%;aspect-ratio:1;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2.5px var(--surface),0 6px 14px -8px rgba(0,0,0,.5)}
+#vd .ab-grid .ab-pl>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;overflow:hidden;box-shadow:none!important}
+#vd .ab-grid .ab-pl>.bpic .bfl{display:none}
+#vd .ab-grid .adv-dr{position:absolute!important;left:50%!important;bottom:-7px!important;transform:translateX(-50%)!important;display:inline-flex!important;align-items:center;gap:3px;padding:3px 8px!important;border-radius:999px!important;background:#E2B866!important;color:#2A1A0E!important;font:800 .7rem/1 var(--display)!important;white-space:nowrap;box-shadow:0 0 0 2px var(--paper)!important}
+#vd .ab-grid .adv-dr svg{width:10px;height:10px}
+#vd .ab-grid .adv-dr svg .bo{fill:#6B3E26}
+#vd .ab-grid .adv-dr svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9}
+#vd .ab-grid .adv-dr.none{background:var(--surface)!important;color:var(--muted)!important}
+#vd .ab-grid{row-gap:14px!important}
+
+#vd .ab .adv-best{display:flex;flex-direction:column;gap:0;background:none;border:0;padding:0}
+#vd .ab .adv-bx{display:flex;align-items:center;gap:10px}
+#vd .ab .adv-bx+.adv-bx{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#vd .ab .adv-pl{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+#vd .ab .adv-pl.m2{background:#C9CDD2}
+#vd .ab .adv-pl.m3{background:#D49A6A}
+#vd .ab .adv-bx .bcl{flex:1;min-width:0}
+
+#beans .am-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#beans .am-f .am-n{margin:0}
+#beans .am-sc{align-self:auto!important}
+#bv-coffees .yfav{margin-top:74px!important}
+#bv-coffees .cd-head{margin-top:14px!important}
+
+
+#bv-coffees .yc-pills{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+#bv-coffees .yc-pills span{display:inline-flex;align-items:baseline;gap:5px;padding:7px 12px;border-radius:999px;background:rgba(255,248,238,.1);font:600 .8rem/1 var(--body);color:rgba(255,248,238,.8)}
+#bv-coffees .yc-pills b{font:800 .95rem/1 var(--display);color:#E2B866}
+#bv-coffees .yic3 .yfp.bfacts{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;align-items:stretch}
+#bv-coffees .yic3 .yfp .bf{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:14px 6px 12px!important;border-radius:18px!important;background:rgba(255,248,238,.08)!important;text-align:center}
+#bv-coffees .yic3 .yfp .bf-i{width:40px!important;height:40px!important;background:#E2B866!important}
+#bv-coffees .yic3 .yfp .bf-i svg{stroke:#2A1A0E!important}
+#bv-coffees .yic3 .yfp .bf-i .bf-flag{display:grid;place-items:center}
+#bv-coffees .yic3 .yfp .bf>span{align-items:center!important}
+#bv-coffees .yic3 .yfp .bf b{font-size:.86rem!important;text-align:center}
+#bv-coffees .yic3 .yic-notes{border-top:0!important;padding-top:0!important;margin-top:22px!important}
+#bv-coffees .yic3 .yic-notes>small{font:800 .95rem/1.2 var(--display)!important;color:#FFF8EE!important}
+#bv-coffees .yn-plate{width:min(100%,250px);aspect-ratio:1;margin:10px auto 0;padding:10px;box-sizing:border-box;border-radius:50%;background:var(--surface);box-shadow:0 0 0 7px rgba(255,248,238,.1),0 14px 30px -16px rgba(0,0,0,.6)}
+#bv-coffees .yn-plate svg{width:100%;height:100%;display:block}
+#bv-coffees .yn-plate .tn-po{fill:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke-width:8;stroke-linejoin:round}
+#bv-coffees .yn-plate .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 36%,var(--surface));stroke:color-mix(in srgb,var(--fc) 36%,var(--surface))}
+#bv-coffees .yn-plate .tn-pi{fill:var(--fc);stroke:var(--fc);stroke-width:8;stroke-linejoin:round}
+#bv-coffees .yn-plate .tn-pn{font:800 20px var(--display);fill:var(--ink);text-anchor:middle}
+#bv-coffees .yn-plate .tn-pl{font:700 12px var(--body);fill:color-mix(in srgb,var(--ink) 74%,transparent);text-anchor:middle}
+#bv-coffees .yn-plate .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
+#bv-coffees .yn-plate .tn-hn{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
+#bv-coffees .yn-plate .tn-hl{font:700 10px var(--body);fill:var(--muted);text-anchor:middle}
+#bv-coffees .yn-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}
+#bv-coffees .yn-chips .tn-x{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 13px 0 6px;border-radius:999px;background:rgba(255,248,238,.1);color:#FFF8EE;font:700 .8rem/1 var(--body)}
+#bv-coffees .yn-chips .tn-x i{width:20px;height:20px;border-radius:50%;background:var(--fc);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--fc) 55%,#FFF8EE)}
+
+#bv-coffees .yic3 .yfp .bf-i,#bv-coffees .yic3 .yfp .bf-i svg{color:#2A1A0E!important}
+
+#bv-coffees .cd-c>.sfx{display:none!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="09d5e4f8c148"</script>
+<script>const BUILD_ID="e8f556dd530d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16718,6 +16996,8 @@ let TOP3=(t=>{const o={};if(t&&typeof t==='object')for(const [y,v] of Object.ent
   const hm=[...new Set((Array.isArray(v.hm)?v.hm:[]).filter(id=>typeof id==='string'&&BID.test(id)&&!ids.includes(id)))].slice(0,10);if(!ids.some(Boolean)&&!hm.length)continue;
   o[y]={ids,hm,snap:(Array.isArray(v.snap)?v.snap:[]).filter(s=>s&&BID.test(s.id)).slice(0,15).map(s=>({id:s.id,name:str(s&&s.name,60),roaster:str(s&&s.roaster,50),origin:okOrigin(s&&s.origin),rating:clamp(+(s&&s.rating)||0,0,5)})),at:+v.at||0}}return o})(load('bb-top3',{}));
 const t3has=t=>!!t&&(t.ids.some(Boolean)||(t.hm||[]).length>0);
+let BGV=vwGet('bgv','list',v=>v==='list'||v==='grid');
+const GV_GRID='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg>',GV_LIST='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11 M9 12h11 M9 18h11 M4.5 6h.01 M4.5 12h.01 M4.5 18h.01"/></svg>';
 let BQ='',BSORT=vwGet('bsort','recent',v=>['recent','rated','roaster','origin'].includes(v)),BYEAR=vwGet('byear',[],vwStrs).map(String),BF=vwGet('bf',[],vwStrs),BPOD=null,BVIEW='coffees';
 // A coffee shows when it fits any of the picked filters and any of the picked years (none picked: all).
 const bfAny=b=>!BF.length||BF.some(f=>bfKeep(b,f));
@@ -16897,6 +17177,18 @@ function tnSuggest(o){const base=v=>String(v).split(':')[0];
   return[...sc2.values()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 // The tasting notes field: the notes as chips, a box to find or type one, notes this coffee is known for, and the
 // flavour wheel's families to browse. Returns {val, suggest}.
+// The notes as the flavour wheel of the Add a coffee form, to look at: each family a petal in its colour, filled from
+// the middle by how many of your notes are in it, the count on it, and all your notes at the centre.
+function noteWheelSVG(L){const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
+  const SHORT={'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'};
+  const N=FAMS.length,C=160,r0=34,r1=128,P=(a,r)=>[C+r*Math.sin(a*Math.PI/180),C-r*Math.cos(a*Math.PI/180)],f=x=>x.toFixed(1);
+  const sec=(a0,a1,ra,rb)=>{const [x0,y0]=P(a0,rb),[x1,y1]=P(a1,rb),[x2,y2]=P(a1,ra),[x3,y3]=P(a0,ra);return 'M'+f(x0)+' '+f(y0)+'A'+rb+' '+rb+' 0 0 1 '+f(x1)+' '+f(y1)+'L'+f(x2)+' '+f(y2)+'A'+ra+' '+ra+' 0 0 0 '+f(x3)+' '+f(y3)+'Z'};
+  const cnt={};for(const w of L){const k=famOf(w);if(k)cnt[k]=(cnt[k]||0)+1}
+  return '<svg viewBox="0 0 320 320" class="tn-wsvg" role="img" aria-label="'+esc(FAMS.filter(r=>cnt[r.id]).map(r=>r.n+': '+cnt[r.id]).join(', '))+'">'+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,n=cnt[r.id]||0,k=n?.34+.2*Math.min(n,3)/3:0,
+      [tx,ty]=P(am,r0+(r1-r0)*.73),[ox,oy]=P(am,16).map(v=>v-C),name=SHORT[r.n]||r.n;
+    return '<g class="tn-pet'+(n?' has':'')+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/>'+(n?'<path class="tn-pi" d="'+sec(a0,a1,r0,r0+(r1-r0)*k)+'"/>':'')+
+      '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
+    '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'}
 function tasteInput(host,init,ctx){let L=tnSplit(init),fam=null,at=-1,opts=[];
   host.className='tn-box';
   host.innerHTML='<div class="tn-sel" id="tn-sel"></div>'+
@@ -17090,10 +17382,24 @@ function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b
     v&&['🌱','Variety',shortName(v.name)],pr&&['🧪','Process',pr.name.replace(/\s*\(.*\)$/,'')],t.roast&&['🔥','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1)],
     t.roaster&&['🏷️','Roastery',t.roaster.k],B&&[tileIc('Brewer'),'Brewer',B.name]].filter(Boolean);
   const wide=[t.regular&&[t.regular,'Your regular','#0EA5E9'],t.best&&[t.best,'Best of the year',TASTE_C['Rated best']]].filter(Boolean);
-  return '<div class="yic" role="region" aria-label="'+cy+' in coffee"><div class="yic-h"><h3>'+cy+' in coffee</h3></div>'+(bs.length>1?'<p class="yic-line">'+esc(tasteLine(t))+'</p>':'')+
-    figsHTML('yic-big',big.map(([n,l],i)=>[['bag','cup',g?'bean':'globe'][i],esc(String(n)),esc(l)]))+
-    (half.length?factCard(half.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cls:'yic-f'}):'')+(wide.length?factCard(wide.map(([b,k,c])=>[beanPic(b,'xs'),k,esc(beanTitle(b)),c,'data-bean="'+b.id+'"']),{cols:1,cls:'yic-f photo'}):'')+
-    (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="chips">'+t.notes.map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+'</div>'}
+  // The year as the Brew log's month: the season's dark card, the cups large with the coffees and the grams beside them,
+  // your taste in a line, then what your year was made of as rows of marks in accent circles, two to a row, and the
+  // notes you came back to. Under it the best of the year as the log's top coffee: on its plate, breaking out of a card in
+  // its region's colour, its rating in a laurel.
+  const fp=(half.length>6?half.filter(x=>x[1]!=='Roast'):half).slice(0,6);
+  const best=t.best||t.regular,bo=best&&best.origin&&best.origin!=='blend'?best.origin:'',bb=best?beanBrews(best):[];
+  const fav=best?'<button type="button" class="lg-fav yfav" data-bean="'+best.id+'" style="--rc:'+regCol(bo)+'"><span class="lg-fbg" aria-hidden="true">'+(bo?bpScene(bo,'lg-fsc'):'')+'</span>'+
+      '<span class="lg-fpl" aria-hidden="true">'+beanPic(best,'card')+'</span><small class="yfav-k">'+(t.best?'Best of the year':'Your regular')+'</small><b class="lg-fn">'+esc(beanTitle(best))+'</b>'+
+      '<small class="lg-fm">'+[best.roaster?esc(best.roaster):'',bo?flagOf(bo)+' '+esc(originName(bo)):''].filter(Boolean).join(' · ')+'</small>'+
+      '<span class="lg-ff">'+(best.rating?'<span class="lg-flr" role="img" aria-label="Rated '+best.rating+' of 5">'+LAUREL+'<b>'+String(best.rating).replace('.5','½')+'</b></span>':'')+
+        '<span class="lg-fs"><b>'+bb.length+'</b><small>'+(bb.length===1?'brew':'brews')+'</small></span>'+(best.tried?'<span class="lg-fs"><b>'+esc(new Date(best.tried+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</b><small>first tried</small></span>':'')+'</span></button>':'';
+  return '<div class="yic yic3" role="region" aria-label="'+cy+' in coffee"><div class="yc">'+
+      '<div class="yic-h"><h3>'+cy+' in coffee</h3></div>'+
+      '<div class="yc-hero"><b class="yc-n">'+cups.length+'</b><span class="yc-ht"><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></div><div class="yc-pills"><span><b>'+esc(String(big[0][0]))+'</b>'+esc(big[0][1].toLowerCase())+'</span>'+(g?'<span><b>'+esc(big[2][0])+'</b>of coffee</span>':'')+(origins?'<span><b>'+origins+'</b>'+(origins===1?'origin':'origins')+'</span>':'')+'</div>'+
+      (bs.length>1?'<p class="yic-line">'+esc(tasteLine(t))+'</p>':'')+
+      (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
+      (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>'<span class="tn-x" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+
+    '</div>'+fav+'</div>'}
 
 /* ================= FOR YOU ================= */
 // Which way your taste leans: fruity and floral → brighter and clearer; chocolate, nutty and sweet → sweeter, more body.
@@ -17562,8 +17868,8 @@ const CROWN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 
 
 /* ---------- The Beans page ---------- */
 // The coffees list's filters.
-const BFILTERS=[['all','All'],['done','Finished'],['rebought','Bought again'],['blend','Blends'],['advent','Advent'],['top','4 beans and up'],['fav','Favourites']];
-const bfKeep=(b,f)=>f==='all'||(f==='blend'?isBlend(b):f==='done'?!b.shelf:f==='rebought'?buys(b)>1:f==='advent'?!!b.cal:f==='again'?b.again==='yes'||buys(b)>1:f==='top'?b.rating>=4:inAnyTop(b.id));
+const BFILTERS=[['all','All'],['open','Open'],['done','Finished'],['rebought','Bought again'],['blend','Blends'],['advent','Advent'],['top','4 beans and up'],['fav','Favourites']];
+const bfKeep=(b,f)=>f==='all'||(f==='open'?!!b.shelf:f==='blend'?isBlend(b):f==='done'?!b.shelf:f==='rebought'?buys(b)>1:f==='advent'?!!b.cal:f==='again'?b.again==='yes'||buys(b)>1:f==='top'?b.rating>=4:inAnyTop(b.id));
 function beanList(){const q=BQ.trim().toLowerCase();
   let l=BEANS.filter(b=>inSel(BYEAR,String(beanYear(b)))&&bfAny(b)&&(!q||[b.name,b.roaster,originName(b.origin),beanOrigin(b,true),b.process&&PROCESSES[b.process].name,beanVars(b).map(vName).join(' '),b.flavours,b.notes].join(' ').toLowerCase().includes(q)));
   const by={recent:(a,b)=>beanDay(b).localeCompare(beanDay(a))||b.ts-a.ts,rated:(a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)),
@@ -17747,10 +18053,13 @@ function renderBeanViews(){const cy=new Date().getFullYear();
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
   if(!BEANS.length){p.innerHTML='<div class="bg-empty il-on">'+EMPTY_IL.bags+'<b>Your coffee gallery</b><p>Every bag you try, with its photo, freshness, notes and the brews you made with it. Scan a bag to start, or add one by hand.</p><div class="empty-acts">'+pbtn('scan','data-empty="scan"','Scan a bag','main')+pbtn('plus','data-empty="bean"','Add by hand')+'</div></div>';return}
   const fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));BF=BF.filter(f=>fs.some(([x])=>x===f));
-  p.innerHTML=shelfHTML()+freshCropHTML()+advHTML()+seasonCardHTML()+'<div id="bg-yic"></div>'+trophyRowHTML()+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search your coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
+  p.innerHTML=shelfHTML()+(typeof advHTML==='function'?advHTML():'')+seasonDeckHTML()+'<div id="bg-yic"></div>'+'<div class="rhead cab-h"><h3 class="rh">All your coffees</h3><button type="button" class="sh-mini ic" id="bg-gv" aria-label="'+(BGV==='grid'?'Show as a list':'Show as photos')+'" title="'+(BGV==='grid'?'List':'Photos')+'">'+(BGV==='grid'?GV_LIST:GV_GRID)+'</button><button type="button" class="sh-mini ic" data-galshare aria-label="Share your coffee gallery" title="Share">'+SH_ICO+'</button></div><div class="bg-tools">'+ltHTML('bg-lt',{q:{id:'bg-q',ph:'Search coffees',label:'Search your coffees',value:BQ},filter:fs.length>1||years.length>1,sort:true})+'</div><div id="bg-grid"></div>';
   // The shelf, season card and trophies above the grid have photos too: they're watched like the grid's, so a redraw
   // (after adding or editing a coffee) shows them again instead of leaving the ones off screen blank until a restart.
-  {const fc=p.querySelector('.fcrop');if(fc)fc.onclick=e=>{const o=e.target.closest('[data-fco]');if(o){showTab('map');selectOrigin(o.dataset.fco,true)}}}
+  {const fc=p.querySelector('.fcrop');if(fc)fc.onclick=e=>{const o=e.target.closest('[data-fco]');if(o){showTab('map');selectOrigin(o.dataset.fco,true);return}if(e.target.closest('[data-fcmap]'))showTab('map')}}
+  // The season deck: swiped card by card, the dot under it following.
+  {const d=p.querySelector('.cdeck'),dots=p.querySelectorAll('.cd-dots i');if(d&&dots.length){let raf=0;d.addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const w=d.firstElementChild?d.firstElementChild.getBoundingClientRect().width+12:1,k=Math.round(d.scrollLeft/w);dots.forEach((x,i)=>x.classList.toggle('on',i===k))})},{passive:true})}}
+  {const gv=$('bg-gv');if(gv)gv.onclick=()=>{BGV=BGV==='grid'?'list':'grid';vwSet('bgv',BGV);gv.innerHTML=BGV==='grid'?GV_LIST:GV_GRID;gv.setAttribute('aria-label',BGV==='grid'?'Show as a list':'Show as photos');gv.title=BGV==='grid'?'List':'Photos';renderGrid()}}
   hydrateImgs(p);
   renderBeanSort();
   // The year in coffee is the costliest block and sits below the fold: it's drawn once the page has opened.
@@ -17759,7 +18068,15 @@ function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.f
 // The coffee list's filter and sort, in the same sheet as every other list.
 const BSORTS=[['recent','Recent'],['rated','Top rated'],['roaster','Roastery'],['origin','Origin']];
 const bFilterName=()=>selName([...BF.map(f=>(BFILTERS.find(x=>x[0]===f)||[,f])[1]),...BYEAR],x=>x,'All coffees');
-function renderBeanSort(){vwSet('bsort',BSORT);vwSet('byear',BYEAR);vwSet('bf',BF);ltSync('bg-lt',{on:BF.length+BYEAR.length>0,filter:bFilterName(),sort:BSORTS.find(x=>x[0]===BSORT)[1]});renderGrid()}
+function renderBeanSort(){vwSet('bsort',BSORT);vwSet('byear',BYEAR);vwSet('bf',BF);ltSync('bg-lt',{on:BF.length+BYEAR.length>0,filter:bFilterName(),sort:BSORTS.find(x=>x[0]===BSORT)[1]});renderQuickF();renderGrid()}
+// One tap filters: All, Open, Finished, Advent, Top rated (only those with coffees in them), under the search.
+const BQF=[['all','All'],['open','Open'],['done','Finished'],['advent','Advent'],['top','Top rated']];
+function renderQuickF(){const t=document.querySelector('#bv-coffees .bg-tools');if(!t)return;let r=$('bg-qf');
+  const fs=BQF.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));if(fs.length<3){if(r)r.remove();return}
+  if(!r){t.insertAdjacentHTML('beforeend','<div class="bq-chips" id="bg-qf" role="group" aria-label="Show"></div>');r=$('bg-qf');
+    r.onclick=e=>{const b=e.target.closest('[data-bqf]');if(!b)return;const f=b.dataset.bqf;BF=f==='all'||(BF.length===1&&BF[0]===f)?[]:[f];renderBeanSort()}}
+  const cur=!BF.length?'all':BF.length===1?BF[0]:'';
+  r.innerHTML=fs.map(([f,n])=>'<button type="button" data-bqf="'+f+'" aria-pressed="'+(cur===f)+'">'+n+'</button>').join('')}
 function openBeanFilter(){const years=beanYears(),fs=BFILTERS.filter(([f])=>f==='all'||BEANS.some(b=>bfKeep(b,f)));
   openChoices({title:'Filter coffees',one:'coffee',get:k=>k==='bf'?BF:BYEAR,set:(k,v)=>{if(k==='bf')BF=v;else BYEAR=v},render:renderBeanSort,count:()=>beanList().length,
     secs:()=>[fs.length>1?{h:'Show',key:'bf',multi:true,opts:fs.map(([f,n])=>[f,f==='all'?'All coffees':n])}:null,years.length>1?{h:'Year',key:'year',multi:true,chips:1,opts:[['all','All years'],...years.map(y=>[String(y),String(y)])]}:null]})}
@@ -17772,14 +18089,37 @@ let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
   if(!list.length){g.innerHTML='<p class="hint">'+(BQ.trim()?'No coffees match that search.':'No coffees here yet.')+'</p>';return}
   const groups=beanGroups(list),later=[];
-  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b></div>'):'')+'<div class="clist bccgrid" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return coffeeCard(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
+  const one=BGV==='grid'?coffeeCard:coffeeLine,cls=BGV==='grid'?'clist bccgrid':'clist bclist';
+  g.innerHTML=groups.map(([h,l],gi)=>(h?(BSORT==='roaster'&&l[0].roaster?'<button type="button" class="bg-gh ro-gh" data-ro="'+esc(l[0].roaster.trim())+'">'+roMark(l[0].roaster.trim())+'<b>'+esc(h)+'</b><i aria-hidden="true">›</i></button>':'<div class="bg-gh"><b>'+esc(h)+'</b></div>'):'')+'<div class="'+cls+'" data-g="'+gi+'">'+l.map(b=>{const i=n++;if(i<FIRST)return one(b,i);later.push([gi,b,i]);return ''}).join('')+'</div>').join('');
   hydrateImgs(g);if(!later.length)return;
   // The rest follow in small batches, each in its own idle moment, so a long gallery (hundreds of coffees) never holds
   // the phone for one long stretch; a newer drawing of the list stops the old one.
   let at=0;const step=()=>{if(gen!==GRID_GEN)return;const part=later.slice(at,at+40);at+=part.length;const by=new Map();
-    for(const [gi,b,i] of part){if(!by.has(gi))by.set(gi,'');by.set(gi,by.get(gi)+coffeeCard(b,i))}
+    for(const [gi,b,i] of part){if(!by.has(gi))by.set(gi,'');by.set(gi,by.get(gi)+one(b,i))}
     for(const [gi,h] of by){const c=g.querySelector('.clist[data-g="'+gi+'"]');if(c)c.insertAdjacentHTML('beforeend',emoIc(h))}hydrateImgs(g);if(at<later.length)whenIdle(step)};
   whenIdle(step)}
+// A coffee in the list: no card, a row on the page. Its picture on a plate ringed in its region's colour (the door
+// number on it for an advent coffee), its name and your rating, the roastery and origin, then a few chips: where the
+// bag is (open, how fresh, or finished), its process and roast.
+function coffeeLine(b,i){const isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);const o=b.origin?originName(b.origin):'',fl=isBlend(b)&&(b.blend||[]).length?b.blend.map(x=>flagOf(x.o)).join(''):b.origin?flagOf(b.origin):'';
+  const f=b.shelf?fresh(b):null,P=b.process&&PROCESSES[b.process];
+  const chips=[b.shelf?'<span class="bcl-ch on'+(f?' f-'+f.k:'')+'"><i aria-hidden="true"></i>'+(f?'Day '+f.d:'Open')+'</span>':'<span class="bcl-ch">Finished</span>',
+    b.cal?'<span class="bcl-ch adv">'+advBoxSVG+'Door '+b.cal.d+'</span>':'',P?'<span class="bcl-ch">'+esc(shortName(P.name).replace(/\s*\(.*\)$/,''))+'</span>':'',b.roast?'<span class="bcl-ch">'+esc(b.roast.charAt(0).toUpperCase()+b.roast.slice(1))+' roast</span>':''].filter(Boolean).join('');
+  return '<button type="button" class="crow bcl'+(isNew?' enter':'')+(b.cal?' adv':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'">'+
+    '<span class="bcl-pl">'+beanPic(b,'xs')+(b.cal?'<i class="bcl-adb">'+b.cal.d+'</i>':'')+'</span>'+
+    '<span class="bcl-tx"><span class="bcl-r1"><b>'+esc(beanTitle(b))+'</b>'+(b.rating?'<span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</span>'+
+      '<small>'+[b.roaster?esc(b.roaster):'',o?(fl?'<span class="bcl-fl">'+fl+'</span> ':'')+esc(o):''].filter(Boolean).join(' · ')+'</small>'+
+      '<span class="bcl-chs">'+chips+'</span></span></button>'}
+// This season, as one deck of the season's dark cards swiped sideways: your advent calendars, the season's trophy
+// challenges and the new crop arriving. Dots under it show where you are.
+const CD_TRO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6"/></svg>',
+  CD_LEAF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8 M12 13c0-4 3-7 8-7 0 5-3 8-8 7z M12 15c0-3-2-6-7-6 0 4 2 7 7 6z"/></svg>';
+function seasonDeckHTML(){const cards=[];
+  const tro=seasonCardHTML(false,true);if(tro)cards.push(tro);
+  const fc=freshCropHTML(true);if(fc)cards.push(fc);
+  if(!cards.length)return '';
+  return '<div class="rhead cd-head"><h3 class="rh">This season</h3></div><div class="cdeck'+(cards.length===1?' one':'')+'" role="region" aria-label="This season">'+cards.join('')+'</div>'+
+    (cards.length>1?'<div class="cd-dots" aria-hidden="true">'+cards.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</div>':'')}
 // A coffee's region as a small flat scene (the Brew page's region tile pictures): an acacia on the savannah for
 // Africa, mountains for the Andes, terraces for Asia...
 function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typeof oInfo==='function'?oInfo(o):null,r=i&&RG_ART[i.reg]?i.reg:'none';
@@ -17833,16 +18173,27 @@ function shelfHTML(){const sh=shelfOrder();
 // New crop: the origins whose harvest ended a few months ago, so their fresh coffee is reaching roasters now (from
 // each origin's harvest months, as the map's In season). The ones already in your gallery say how many you have.
 // Tapping one opens it on the map. With the Seasons look it takes the season's colours like the rest of the page.
-function freshCropHTML(){if(typeof seasonList!=='function')return '';const mo=new Date().getMonth(),ks=seasonList('arriving',mo);if(!ks.length)return '';
+function freshCropHTML(deck){if(typeof seasonList!=='function')return '';const mo=new Date().getMonth(),ks=seasonList('arriving',mo);if(!ks.length)return '';
   const have=new Map();for(const b of BEANS){const o=realO(b);if(o)have.set(o,(have.get(o)||0)+1)}
   const order=ks.slice().sort((a,b)=>(have.get(b)||0)-(have.get(a)||0)||ALLO()[a].name.localeCompare(ALLO()[b].name)).slice(0,10);
   const mine=ks.filter(k=>have.get(k)).length;
+  if(deck)return '<div class="fcrop cd-c" role="region" aria-label="New crop arriving"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_LEAF+'</span><span class="lgf-at"><b>New crop arriving</b><small>'+
+    esc('Fresh from '+ks.length+' origins this month'+(mine?', '+mine+' in your gallery':''))+'</small></span></span>'+
+    '<span class="cd-flags">'+order.slice(0,8).map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o cd-f'+(n?' have':'')+'" data-fco="'+k+'"><span class="cd-ff" aria-hidden="true">'+flagOf(k)+'</span><small>'+esc(o.name)+'</small>'+(n?'<i class="cd-tk" aria-label="In your gallery"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i>':'')+'</button>'}).join('')+'</span><button type="button" class="cd-tros cd-map" data-fcmap><span class="cd-mt">See them on the map</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>';
   return '<div class="fcrop" role="region" aria-label="New crop arriving"><div class="fc-h"><span class="fc-ic" aria-hidden="true">🌱</span><span class="fc-tx"><b>New crop arriving</b><small>'+
     esc(mine?'Fresh from '+ks.length+' origins this month, '+mine+' in your gallery':'Fresh from '+ks.length+' origins this month: look for them at your roaster')+'</small></span></div>'+
     '<div class="fc-row">'+order.map(k=>{const o=ALLO()[k],n=have.get(k)||0;return '<button type="button" class="fc-o'+(n?' have':'')+'" data-fco="'+k+'"><span class="fc-fl" aria-hidden="true">'+(o.flag||'')+'</span><span class="fc-n">'+esc(o.name)+'</span>'+(n?'<span class="fc-c" aria-label="'+n+' in your gallery">'+n+'</span>':'')+'</button>'}).join('')+'</div></div>'}
 // The trophies you've earned, along the top of the cabinet.
 // This season's challenges: what's running, how far along you are and how long is left.
-function seasonCardHTML(full){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
+function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now.length&&!nx)return '';
+  if(deck){const got=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]),list=now.filter(t=>!t.done).slice(0,3);
+    // Each challenge as a ring that fills toward its goal, its mark inside; how far and how long left beside it.
+    const ring=t=>{const pc=Math.max(0,Math.min(100,Math.round(t.h/t.need*100)));return '<div class="ssn cd-g"><span class="cd-rg" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 20 20)"/></svg><i class="ssn-ic">'+t.ic+'</i></span>'+
+      '<span class="cd-gt"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+esc(t.desc)+'</small></span><span class="cd-gn"><b>'+t.h+'<small>/'+t.need+'</small></b><em>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</em></span></div>'};
+    return '<div class="season cd-c cd-tro"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
+        (nx?'Next: '+esc(nx.n)+', in '+nx.days+' day'+(nx.days===1?'':'s'):'Seasonal challenges')+'</small></span></span>'+
+      (list.length?'<span class="cd-goals">'+list.map(ring).join('')+'</span>':'<p class="cd-done">Every challenge this season is done. Nice work.</p>')+
+      '<button type="button" class="cd-tros" data-tro="1" aria-label="Trophies: '+got.length+' of '+TROPHIES.length+'. Open your trophies"><span class="cd-ti">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
   const row=t=>'<div class="ssn'+(t.done?' lit':'')+'"><span class="ssn-ic" aria-hidden="true">'+t.ic+'</span><span class="ssn-tx"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+dfmt(Date.parse(TGOT[t.key]+'T12:00')):esc(t.desc))+'</small>'+
     (t.done?'':'<span class="tro-p" role="img" aria-label="'+t.h+' of '+t.need+'"><i style="width:'+(t.h/t.need*100).toFixed(0)+'%"></i></span>')+'</span><span class="ssn-n">'+(t.done?'✓':t.h+'/'+t.need)+'<small>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</small></span></div>';
   const list=full?now:now.filter(t=>!t.done).slice(0,2);
@@ -18890,7 +19241,7 @@ function seasonPages(only){const k=ssnKey();
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
-var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#beans .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
+var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#bv-coffees .yfav,#beans .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});
@@ -18995,17 +19346,22 @@ function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=n
   a.onfinish=a.oncancel=()=>o.remove();setTimeout(()=>o.remove(),800)}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
+// One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
+// name and roastery, the doors as a little strip of squares (the opened ones filled, today's ringed), and the box's
+// score as a honey pill.
+function advCard(c){const s=calStats(c),t=calToday(c),sc=calScore(c,s);
+  return '<button type="button" class="adv-card am" data-adv="'+c.id+'">'+
+    '<span class="am-box">'+(c.img?'<span class="bpic adv-thumb" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="am-ic" aria-hidden="true">'+advBoxSVG+'</span>')+'</span>'+
+    '<span class="am-tx"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</small>'+
+      '<span class="am-doors" aria-label="'+s.open+' of '+c.n+' doors opened">'+Array.from({length:c.n},(_,i)=>'<i class="'+(s.doors.has(i+1)?'on':i+1===t?'now':'')+'"></i>').join('')+'</span>'+
+      '<span class="am-f"><em class="am-n">'+s.open+' of '+c.n+' opened</em>'+(sc.v?'<span class="am-sc">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</span></span>'+
+    '<svg class="am-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'}
 function advHTML(){const m=new Date().getMonth();
   // No calendars yet: nothing here (Add an advent calendar is in the Beans + menu).
   if(!CALS.length)return '';
   const list=CALS.slice().sort((a,b)=>b.year-a.year||b.ts-a.ts),rk=calRanked();
   return '<div class="rhead adv-h"><h3 class="rh">Advent calendars</h3><button type="button" class="sh-mini ic" data-advnew aria-label="Add an advent calendar" title="Add">'+lIc('plus')+'</button></div>'+
-    '<div class="adv-list">'+list.map(c=>{const s=calStats(c),t=calToday(c),sc=calScore(c,s);
-      // As the Brew log's calendar: the season's dark card, the box (its photo, or its mark) in a circle, its name, the
-      // score as a honey pill, and every door a rounded square (opened ones filled, today's ringed).
-      return '<button type="button" class="adv-card" data-adv="'+c.id+'"><span class="lgf-ah">'+(c.img?'<span class="bpic adv-thumb lgf-ai" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="lgf-ai" aria-hidden="true">'+advBoxSVG+'</span>')+
-        '<span class="lgf-at"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year),s.open+' of '+c.n+' doors open'].filter(Boolean).join(' · '))+'</small></span>'+(sc.v?'<span class="lgf-as">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</span>'+
-        '<span class="lgf-g" aria-hidden="true">'+Array.from({length:c.n},(_,i)=>'<i class="lgf-d'+(s.doors.has(i+1)?' on':'')+(i+1===t?' now':'')+(t&&i+1>t?' fut':'')+'"><b>'+(i+1)+'</b></i>').join('')+'</span></button>'}).join('')+'</div>'+
+    '<div class="adv-list">'+list.map(advCard).join('')+'</div>'+
     // Two or more rated: ranked, so boxes from different roasteries (and years) can be compared at a glance.
     (rk.length>1?'<div class="adv-rank"><b class="adv-rkh">Your calendars ranked</b>'+rk.map((x,i)=>'<button type="button" class="adv-rr" data-adv="'+x.c.id+'"><span class="adv-rn">'+(i+1)+'</span><span class="adv-rt"><b>'+esc(x.c.roaster||calName(x.c))+'</b><small>'+esc([x.c.roaster&&x.c.name?x.c.name:'',String(x.c.year)].filter(Boolean).join(' · '))+'</small></span><span class="adv-r">'+beanSVG+x.sc.v.toFixed(1)+'</span></button>').join('')+'</div>':'')}
 const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.8h17M9.2 4v16M14.8 4v16"/></svg>';
@@ -19014,26 +19370,31 @@ const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;const d=$('vd'),s=calStats(c),t=calToday(c),sc=calScore(c,s),rk=calRanked(),pos=rk.findIndex(x=>x.c.id===c.id),back=o&&o.back;
   // With its photo the page is laid out as a coffee's is: the name over the photo, the total rating in a glass chip on
   // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
-  $('vd-in').innerHTML='<div class="vd-head'+(c.img?' has-photo':'')+'" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
+  $('vd-in').innerHTML='<div class="vd-head ab-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
     '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+lIc('edit')+'</button></span>'+
-    '<span class="pill"><i style="background:var(--cherry)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+(c.img?'':'<p class="vd-sub">'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</p>')+
-    (c.img?'<span class="bd-mini" aria-hidden="true"><span class="bpic xs" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'')+'</div>'+
-    '<div class="vd-body">'+(c.img?'<div class="bd-hero"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>'+
-      '<div class="bd-cap"><b aria-hidden="true">'+esc(calName(c))+'</b><small>'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</small></div>'+
-      (sc.v?'<span class="bglass">'+beanSVG+sc.v.toFixed(1)+'<small>total</small></span>':'')+'</div>':'')+
-    // The total rating: the average of the coffees you've rated from the box, and where it ranks among your calendars.
-    '<div class="adv-score"><div class="adv-sh"><span class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'<small>/5</small></span><span class="adv-sl"><b>Total rating</b><small>'+advSub(c,s,sc,rk,pos)+'</small></span></div></div>'+
-    '<div class="adv-prog"><div class="adv-ph"><b>'+s.open+' of '+c.n+' opened</b><span>'+(s.open===c.n?'All done':s.origins?s.origins+' origin'+(s.origins===1?'':'s'):'')+'</span></div><span class="bagm"><i style="width:'+(s.open/c.n*100).toFixed(0)+'%"></i></span></div>'+
-    '<h3>The doors</h3><div class="adv-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
-      // An opened door: its number on a small tab at the top (as a door is numbered) and, if rated, the rating as
-      // everywhere else in the app (a bean and the score) at the bottom, so the two numbers can't be mistaken.
-      return b?'<button type="button" class="adv-door lit" data-door="'+n+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</button>'
-        :'<button type="button" class="adv-door'+(n===t?' now':'')+'" data-door="'+n+'" aria-label="Door '+n+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':'')+'</button>'}).join('')+'</div>'+
-    '<p class="hint adv-tip">Open the doors in any order: add the coffee behind each, then rate it. The total rating is the average of the ones you’ve rated.</p>'+
-    (s.best.length>1?'<h3>Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
-        return '<div class="adv-bx"><span class="adv-pl">'+(i+1)+'</span>'+coffeeRow(b,false,i)+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
+    '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+
+    '</div>'+
+    '<div class="vd-body ab">'+
+    // The box: a dark card in the season's colour, the box's photo (or its mark) on a tile, what's in it, then its score in
+    // a laurel, the doors opened as a ring, and how many origins.
+    '<div class="ab-hero adv-score"><div class="ab-top">'+(c.img?'<span class="ab-box"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'<span class="ab-box ab-ic" aria-hidden="true">'+advBoxSVG+'</span>')+
+      '<span class="ab-ht"><b>'+esc([c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</b><small>'+c.n+' doors · '+c.g+' g each</small><span class="adv-sl"><small>'+advSub(c,s,sc,rk,pos)+'</small></span></span></div>'+
+      '<div class="ab-stats"><span class="ab-st ab-lr" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span>'+
+        '<span class="ab-st"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>of '+c.n+' opened</small></span>'+
+        '<span class="ab-st"><b class="ab-o">'+s.origins+'</b><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
+    // Today's door, when it's still shut: a call to open it.
+    (t&&!s.doors.has(t)?'<button type="button" class="ab-today" data-door="'+t+'"><span class="ab-tn">'+t+'</span><span class="ab-tt"><b>Today’s door</b><small>Add the coffee behind it</small></span><svg class="ab-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>':'')+
+    // The doors as the box itself: an opened door shows its coffee on a plate in its region's colour, the number on a
+    // tab and the rating under it; today's door glows; the ones still to come show their day; the ones you skipped wait
+    // with a plus.
+    '<h3 class="ab-h">The doors</h3><div class="adv-grid ab-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
+      if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'"><span class="adv-n">'+n+'</span><span class="ab-pl">'+beanPic(b,'xs')+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'<span class="adv-dr none">Rate</span>')+'</button>';
+      const fut=t&&n>t,past=calLive(c)?n<t:true;
+      return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
+    (s.best.length>1?'<h3 class="ab-h">Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
+        return '<div class="adv-bx"><span class="adv-pl m'+(i+1)+'">'+(i+1)+'</span>'+(typeof coffeeLine==='function'?coffeeLine(b,i):coffeeRow(b,false,i))+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
       (s.best.some((b,i)=>i&&s.best[i-1].rating===b.rating)?'<p class="hint adv-tie">Rated the same? The earlier door comes first, until you move one up with the arrow.</p>':''):'')+
-    '<h3>Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
+    '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     ib('del','id="adv-del"','Remove the calendar','danger')+'</div>';
   hydrateImgs($('vd-in'));
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};

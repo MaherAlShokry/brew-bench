@@ -63,17 +63,22 @@ function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=n
   a.onfinish=a.oncancel=()=>o.remove();setTimeout(()=>o.remove(),800)}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
+// One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
+// name and roastery, the doors as a little strip of squares (the opened ones filled, today's ringed), and the box's
+// score as a honey pill.
+function advCard(c){const s=calStats(c),t=calToday(c),sc=calScore(c,s);
+  return '<button type="button" class="adv-card am" data-adv="'+c.id+'">'+
+    '<span class="am-box">'+(c.img?'<span class="bpic adv-thumb" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="am-ic" aria-hidden="true">'+advBoxSVG+'</span>')+'</span>'+
+    '<span class="am-tx"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</small>'+
+      '<span class="am-doors" aria-label="'+s.open+' of '+c.n+' doors opened">'+Array.from({length:c.n},(_,i)=>'<i class="'+(s.doors.has(i+1)?'on':i+1===t?'now':'')+'"></i>').join('')+'</span>'+
+      '<span class="am-f"><em class="am-n">'+s.open+' of '+c.n+' opened</em>'+(sc.v?'<span class="am-sc">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</span></span>'+
+    '<svg class="am-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'}
 function advHTML(){const m=new Date().getMonth();
   // No calendars yet: nothing here (Add an advent calendar is in the Beans + menu).
   if(!CALS.length)return '';
   const list=CALS.slice().sort((a,b)=>b.year-a.year||b.ts-a.ts),rk=calRanked();
   return '<div class="rhead adv-h"><h3 class="rh">Advent calendars</h3><button type="button" class="sh-mini ic" data-advnew aria-label="Add an advent calendar" title="Add">'+lIc('plus')+'</button></div>'+
-    '<div class="adv-list">'+list.map(c=>{const s=calStats(c),t=calToday(c),sc=calScore(c,s);
-      // As the Brew log's calendar: the season's dark card, the box (its photo, or its mark) in a circle, its name, the
-      // score as a honey pill, and every door a rounded square (opened ones filled, today's ringed).
-      return '<button type="button" class="adv-card" data-adv="'+c.id+'"><span class="lgf-ah">'+(c.img?'<span class="bpic adv-thumb lgf-ai" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="lgf-ai" aria-hidden="true">'+advBoxSVG+'</span>')+
-        '<span class="lgf-at"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year),s.open+' of '+c.n+' doors open'].filter(Boolean).join(' · '))+'</small></span>'+(sc.v?'<span class="lgf-as">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</span>'+
-        '<span class="lgf-g" aria-hidden="true">'+Array.from({length:c.n},(_,i)=>'<i class="lgf-d'+(s.doors.has(i+1)?' on':'')+(i+1===t?' now':'')+(t&&i+1>t?' fut':'')+'"><b>'+(i+1)+'</b></i>').join('')+'</span></button>'}).join('')+'</div>'+
+    '<div class="adv-list">'+list.map(advCard).join('')+'</div>'+
     // Two or more rated: ranked, so boxes from different roasteries (and years) can be compared at a glance.
     (rk.length>1?'<div class="adv-rank"><b class="adv-rkh">Your calendars ranked</b>'+rk.map((x,i)=>'<button type="button" class="adv-rr" data-adv="'+x.c.id+'"><span class="adv-rn">'+(i+1)+'</span><span class="adv-rt"><b>'+esc(x.c.roaster||calName(x.c))+'</b><small>'+esc([x.c.roaster&&x.c.name?x.c.name:'',String(x.c.year)].filter(Boolean).join(' · '))+'</small></span><span class="adv-r">'+beanSVG+x.sc.v.toFixed(1)+'</span></button>').join('')+'</div>':'')}
 const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.8h17M9.2 4v16M14.8 4v16"/></svg>';
@@ -82,26 +87,31 @@ const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;const d=$('vd'),s=calStats(c),t=calToday(c),sc=calScore(c,s),rk=calRanked(),pos=rk.findIndex(x=>x.c.id===c.id),back=o&&o.back;
   // With its photo the page is laid out as a coffee's is: the name over the photo, the total rating in a glass chip on
   // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
-  $('vd-in').innerHTML='<div class="vd-head'+(c.img?' has-photo':'')+'" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
+  $('vd-in').innerHTML='<div class="vd-head ab-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
     '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+lIc('edit')+'</button></span>'+
-    '<span class="pill"><i style="background:var(--cherry)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+(c.img?'':'<p class="vd-sub">'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</p>')+
-    (c.img?'<span class="bd-mini" aria-hidden="true"><span class="bpic xs" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'')+'</div>'+
-    '<div class="vd-body">'+(c.img?'<div class="bd-hero"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>'+
-      '<div class="bd-cap"><b aria-hidden="true">'+esc(calName(c))+'</b><small>'+esc([c.name?c.roaster:'',c.n+' doors · '+c.g+' g each'].filter(Boolean).join(' · '))+'</small></div>'+
-      (sc.v?'<span class="bglass">'+beanSVG+sc.v.toFixed(1)+'<small>total</small></span>':'')+'</div>':'')+
-    // The total rating: the average of the coffees you've rated from the box, and where it ranks among your calendars.
-    '<div class="adv-score"><div class="adv-sh"><span class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'<small>/5</small></span><span class="adv-sl"><b>Total rating</b><small>'+advSub(c,s,sc,rk,pos)+'</small></span></div></div>'+
-    '<div class="adv-prog"><div class="adv-ph"><b>'+s.open+' of '+c.n+' opened</b><span>'+(s.open===c.n?'All done':s.origins?s.origins+' origin'+(s.origins===1?'':'s'):'')+'</span></div><span class="bagm"><i style="width:'+(s.open/c.n*100).toFixed(0)+'%"></i></span></div>'+
-    '<h3>The doors</h3><div class="adv-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
-      // An opened door: its number on a small tab at the top (as a door is numbered) and, if rated, the rating as
-      // everywhere else in the app (a bean and the score) at the bottom, so the two numbers can't be mistaken.
-      return b?'<button type="button" class="adv-door lit" data-door="'+n+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</button>'
-        :'<button type="button" class="adv-door'+(n===t?' now':'')+'" data-door="'+n+'" aria-label="Door '+n+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':'')+'</button>'}).join('')+'</div>'+
-    '<p class="hint adv-tip">Open the doors in any order: add the coffee behind each, then rate it. The total rating is the average of the ones you’ve rated.</p>'+
-    (s.best.length>1?'<h3>Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
-        return '<div class="adv-bx"><span class="adv-pl">'+(i+1)+'</span>'+coffeeRow(b,false,i)+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
+    '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+
+    '</div>'+
+    '<div class="vd-body ab">'+
+    // The box: a dark card in the season's colour, the box's photo (or its mark) on a tile, what's in it, then its score in
+    // a laurel, the doors opened as a ring, and how many origins.
+    '<div class="ab-hero adv-score"><div class="ab-top">'+(c.img?'<span class="ab-box"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'<span class="ab-box ab-ic" aria-hidden="true">'+advBoxSVG+'</span>')+
+      '<span class="ab-ht"><b>'+esc([c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</b><small>'+c.n+' doors · '+c.g+' g each</small><span class="adv-sl"><small>'+advSub(c,s,sc,rk,pos)+'</small></span></span></div>'+
+      '<div class="ab-stats"><span class="ab-st ab-lr" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span>'+
+        '<span class="ab-st"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>of '+c.n+' opened</small></span>'+
+        '<span class="ab-st"><b class="ab-o">'+s.origins+'</b><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
+    // Today's door, when it's still shut: a call to open it.
+    (t&&!s.doors.has(t)?'<button type="button" class="ab-today" data-door="'+t+'"><span class="ab-tn">'+t+'</span><span class="ab-tt"><b>Today’s door</b><small>Add the coffee behind it</small></span><svg class="ab-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>':'')+
+    // The doors as the box itself: an opened door shows its coffee on a plate in its region's colour, the number on a
+    // tab and the rating under it; today's door glows; the ones still to come show their day; the ones you skipped wait
+    // with a plus.
+    '<h3 class="ab-h">The doors</h3><div class="adv-grid ab-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
+      if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'"><span class="adv-n">'+n+'</span><span class="ab-pl">'+beanPic(b,'xs')+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'<span class="adv-dr none">Rate</span>')+'</button>';
+      const fut=t&&n>t,past=calLive(c)?n<t:true;
+      return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
+    (s.best.length>1?'<h3 class="ab-h">Best of the box</h3><div class="clist adv-best">'+s.best.map((b,i)=>{const tie=i>0&&s.best[i-1].rating===b.rating;
+        return '<div class="adv-bx"><span class="adv-pl m'+(i+1)+'">'+(i+1)+'</span>'+(typeof coffeeLine==='function'?coffeeLine(b,i):coffeeRow(b,false,i))+(tie?'<button type="button" class="adv-up" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(s.best[i-1]))+'" title="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>':'')+'</div>'}).join('')+'</div>'+
       (s.best.some((b,i)=>i&&s.best[i-1].rating===b.rating)?'<p class="hint adv-tie">Rated the same? The earlier door comes first, until you move one up with the arrow.</p>':''):'')+
-    '<h3>Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
+    '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     ib('del','id="adv-del"','Remove the calendar','danger')+'</div>';
   hydrateImgs($('vd-in'));
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};

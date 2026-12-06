@@ -7560,30 +7560,30 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log[data-lt="ov"] :is(#l-head,#l-filter,#l-list,#l-friends){display:none!important}
 #log[data-lt="ov"] #l-stats>.lgc:first-child{margin-top:12px}
 /* Your top coffee, as the favourite roastery's card. */
-#log .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
+:is(#log,#bv-coffees) .lg-fav{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-top:64px;padding:82px 16px 16px;border-radius:30px;cursor:pointer;
   background:color-mix(in srgb,var(--rc) 50%,#24150D);color:#FFF8EE;isolation:isolate;-webkit-tap-highlight-color:transparent}
-:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lg-fav{background:var(--feat)}
-#log .lg-fav:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#log .lg-fbg{position:absolute;inset:0;border-radius:30px;overflow:hidden;z-index:-1;pointer-events:none}
-#log .lg-fbg .lg-fsc{position:absolute;right:0;top:0;width:46%;height:60%;color:#FFF8EE;opacity:.2;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);mask-composite:intersect}
-#log .lg-fbg .lg-fsc svg{width:100%;height:100%}
-#log .lg-fav.ssn-deck .lg-fbg{display:none}
-#log .lg-fav>.sfx{z-index:-1;border-radius:30px}
-#log .lg-fav>.sfx .sfx-scene{width:46%!important;height:60%!important;top:0!important;bottom:auto!important;opacity:.24!important}
-#log .lg-fpl{position:absolute;left:50%;top:-56px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 0 0 5px var(--paper),0 18px 30px -16px rgba(0,0,0,.55)}
-#log .lg-fpl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;background:none!important}
-#log .lg-fpl .bpic .bfl,#log .lg-fpl .blatte .lt-sh{display:none}
-#log .lg-fpl .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
-#log .lg-fn{font:800 1.5rem/1.15 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
-#log .lg-fm{margin-top:6px;font:600 .88rem/1.3 var(--body);color:rgba(255,248,238,.75)}
-#log .lg-fm img.flg{width:18px;height:13px;border-radius:2px;vertical-align:-2px}
-#log .lg-ff{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;width:100%;margin-top:16px;padding:10px 8px;border-radius:20px;background:rgba(255,248,238,.1)}
-#log .lg-flr{position:relative;width:74px;height:58px;display:grid;place-items:center;color:#E2B866}
-#log .lg-flr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
-#log .lg-flr b{position:relative;font:800 1.35rem/1 var(--display);color:#FFF8EE;margin-top:-4px}
-#log .lg-fs{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border-left:1px dashed rgba(255,248,238,.22)}
-#log .lg-fs b{font:800 1.05rem/1.1 var(--display);overflow-wrap:anywhere}
-#log .lg-fs small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) :is(#log,#bv-coffees) .lg-fav{background:var(--feat)}
+:is(#log,#bv-coffees) .lg-fav:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:is(#log,#bv-coffees) .lg-fbg{position:absolute;inset:0;border-radius:30px;overflow:hidden;z-index:-1;pointer-events:none}
+:is(#log,#bv-coffees) .lg-fbg .lg-fsc{position:absolute;right:0;top:0;width:46%;height:60%;color:#FFF8EE;opacity:.2;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 50%,transparent);mask-composite:intersect}
+:is(#log,#bv-coffees) .lg-fbg .lg-fsc svg{width:100%;height:100%}
+:is(#log,#bv-coffees) .lg-fav.ssn-deck .lg-fbg{display:none}
+:is(#log,#bv-coffees) .lg-fav>.sfx{z-index:-1;border-radius:30px}
+:is(#log,#bv-coffees) .lg-fav>.sfx .sfx-scene{width:46%!important;height:60%!important;top:0!important;bottom:auto!important;opacity:.24!important}
+:is(#log,#bv-coffees) .lg-fpl{position:absolute;left:50%;top:-56px;transform:translateX(-50%);width:128px;height:128px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 0 0 5px var(--paper),0 18px 30px -16px rgba(0,0,0,.55)}
+:is(#log,#bv-coffees) .lg-fpl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;background:none!important}
+:is(#log,#bv-coffees) .lg-fpl .bpic .bfl,:is(#log,#bv-coffees) .lg-fpl .blatte .lt-sh{display:none}
+:is(#log,#bv-coffees) .lg-fpl .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
+:is(#log,#bv-coffees) .lg-fn{font:800 1.5rem/1.15 var(--display);letter-spacing:-.015em;overflow-wrap:anywhere}
+:is(#log,#bv-coffees) .lg-fm{margin-top:6px;font:600 .88rem/1.3 var(--body);color:rgba(255,248,238,.75)}
+:is(#log,#bv-coffees) .lg-fm img.flg{width:18px;height:13px;border-radius:2px;vertical-align:-2px}
+:is(#log,#bv-coffees) .lg-ff{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;width:100%;margin-top:16px;padding:10px 8px;border-radius:20px;background:rgba(255,248,238,.1)}
+:is(#log,#bv-coffees) .lg-flr{position:relative;width:74px;height:58px;display:grid;place-items:center;color:#E2B866}
+:is(#log,#bv-coffees) .lg-flr .hon-lr{position:absolute;inset:0;width:100%;height:100%}
+:is(#log,#bv-coffees) .lg-flr b{position:relative;font:800 1.35rem/1 var(--display);color:#FFF8EE;margin-top:-4px}
+:is(#log,#bv-coffees) .lg-fs{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border-left:1px dashed rgba(255,248,238,.22)}
+:is(#log,#bv-coffees) .lg-fs b{font:800 1.05rem/1.1 var(--display);overflow-wrap:anywhere}
+:is(#log,#bv-coffees) .lg-fs small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
 #log #l-head{margin-top:10px!important}
 #log #l-head>b{visibility:hidden}
 #log #l-head>b::after{visibility:hidden}
@@ -7843,6 +7843,285 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 
 :is(#log,#beans) .lgf-rp .lg-rt svg .bo{fill:#D9A441}
 :is(#log,#beans) .lgf-rp .lg-rt svg .bc{stroke:rgba(30,20,13,.6)}
+
+/* ===== Coffees page ===== */
+/* This season: one deck of the season's dark cards, swiped sideways, the next one peeking. */
+#bv-coffees .cd-head{margin-top:22px}
+#bv-coffees .cdeck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none;overscroll-behavior-x:contain;align-items:stretch}
+#bv-coffees .cdeck::-webkit-scrollbar{display:none}
+#bv-coffees .cdeck>.cd-c{flex:0 0 calc(100% - 30px);box-sizing:border-box;scroll-snap-align:center;margin:0!important;padding:16px;border-radius:30px;background:var(--feat)!important;color:#FFF8EE;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;gap:14px;min-width:0}
+#bv-coffees .cdeck.one>.cd-c{flex-basis:100%}
+#bv-coffees .cdeck>.adv-card.cd-c{display:flex!important;width:auto!important}
+#bv-coffees .cdeck .lgf-ah{margin:0}
+#bv-coffees .cd-dots{display:flex;justify-content:center;gap:6px;margin:10px 0 0}
+#bv-coffees .cd-dots i{width:7px;height:7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .25s,background .25s}
+#bv-coffees .cd-dots i.on{width:20px;background:var(--ink)}
+/* The season's trophies: each challenge a ring filling toward its goal. */
+#bv-coffees .cd-goals{display:flex;flex-direction:column;gap:12px}
+#bv-coffees .cd-g{display:flex!important;align-items:center;gap:12px;padding:0!important;margin:0!important;border:0!important;background:none!important}
+#bv-coffees .cd-rg{position:relative;flex:none;width:52px;height:52px;display:grid;place-items:center}
+#bv-coffees .cd-rg svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#bv-coffees .cd-rg .gt{stroke:rgba(255,248,238,.14);stroke-width:3.2}
+#bv-coffees .cd-rg .ga{stroke:#E2B866;stroke-width:3.2;stroke-linecap:round}
+#bv-coffees .cd-rg .ssn-ic{position:relative;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,248,238,.1);color:#FFF8EE;font-style:normal;font-size:1rem}
+#bv-coffees .cd-rg .ssn-ic svg{position:static;width:18px;height:18px;stroke:currentColor;stroke-width:1.9;fill:none}
+#bv-coffees .cd-rg .ssn-ic img{width:20px;height:14px;border-radius:2px}
+#bv-coffees .cd-gt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#bv-coffees .cd-gt b{font:800 .95rem/1.2 var(--display);color:#FFF8EE}
+#bv-coffees .cd-gt small{font:600 .76rem/1.3 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .cd-gn{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+#bv-coffees .cd-gn b{font:800 1.15rem/1 var(--display);color:#E2B866}
+#bv-coffees .cd-gn b small{font-size:.78rem;color:rgba(255,248,238,.6)}
+#bv-coffees .cd-gn em{font:700 .68rem/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(255,248,238,.1);color:rgba(255,248,238,.8);white-space:nowrap}
+#bv-coffees .cd-done{margin:0;font:600 .88rem/1.4 var(--body);color:rgba(255,248,238,.8)}
+#bv-coffees .cd-tros{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin-top:auto;padding:10px 12px 10px 14px;border-radius:20px;background:rgba(255,248,238,.1);cursor:pointer}
+#bv-coffees .cd-ti{flex:1;min-width:0;display:flex;gap:6px;overflow:hidden}
+#bv-coffees .cd-ti i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E2B866;color:#2A1A0E;font-style:normal}
+#bv-coffees .cd-ti i svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9}
+#bv-coffees .cd-tros>b{font:800 1.1rem/1 var(--display);color:#FFF8EE}
+#bv-coffees .cd-tros>b small{font-size:.75rem;color:rgba(255,248,238,.6)}
+#bv-coffees .cd-go{width:18px;height:18px;fill:none;stroke:#FFF8EE;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* The new crop: the origins as door tiles, a tick on the ones in your gallery. */
+#bv-coffees .cd-flags{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#bv-coffees .cd-f{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 4px 9px;border-radius:16px;background:rgba(255,248,238,.08);cursor:pointer;text-align:center}
+#bv-coffees .cd-f.have{background:color-mix(in srgb,var(--accent) 45%,var(--feat))}
+#bv-coffees .cd-ff img,#bv-coffees .cd-ff .flg{width:28px;height:20px;border-radius:4px;display:block}
+#bv-coffees .cd-f small{max-width:100%;font:700 .66rem/1.15 var(--body);letter-spacing:-.01em;color:#FFF8EE;overflow-wrap:normal;word-break:normal}
+#bv-coffees .cd-tk{position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;display:grid;place-items:center;background:#E2B866}
+#bv-coffees .cd-tk svg{width:10px;height:10px;fill:none;stroke:#2A1A0E;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#bv-coffees .cd-f:focus-visible,#bv-coffees .cd-tros:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
+/* The year in coffee, flat on the page. */
+#bv-coffees .yic2{margin:26px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#bv-coffees .yic2 .yic-h h3{margin:0;font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em;color:var(--ink);text-transform:none}
+#bv-coffees .yic2 .yic-line{margin:6px 0 0;font:500 .92rem/1.45 var(--body);color:var(--muted)}
+#bv-coffees .yh-n{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 4px}
+#bv-coffees .yh-n span{display:flex;flex-direction:column;gap:4px;padding:2px 12px}
+#bv-coffees .yh-n span:first-child{padding-left:0}
+#bv-coffees .yh-n span+span{border-left:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+#bv-coffees .yh-n b{font:800 2rem/1 var(--display);letter-spacing:-.03em;color:var(--ink);white-space:nowrap}
+#bv-coffees .yh-n small{font:600 .76rem/1.25 var(--body);color:var(--muted)}
+/* Your coffee's fingerprint: round marks, three to a row, the answer under each. */
+#bv-coffees .yfp.bfacts{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:18px 8px!important;margin:18px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#bv-coffees .yfp .bf{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:center}
+#bv-coffees .yfp .bf-i{position:static!important;width:54px!important;height:54px!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:color-mix(in srgb,var(--tc) 16%,var(--surface))!important;color:color-mix(in srgb,var(--tc) 80%,var(--ink))!important}
+#bv-coffees .yfp .bf-i svg{width:24px!important;height:24px!important}
+#bv-coffees .yfp .bf-i .bf-flag img,#bv-coffees .yfp .bf-i .bf-flag .flg{width:30px;height:21px;border-radius:4px}
+#bv-coffees .yfp .bf>span{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%}
+#bv-coffees .yfp .bf small{font:700 .7rem/1.2 var(--body)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
+#bv-coffees .yfp .bf b{font:800 .9rem/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:anywhere}
+#bv-coffees .yfp .bf-sub{display:block;font:600 .7rem/1.2 var(--body);font-style:normal;color:var(--muted)}
+/* The best of the year (and your regular): the coffee on its plate, the one card here. */
+#bv-coffees .yb-list{display:flex;flex-direction:column;gap:10px;margin:22px 0 0}
+#bv-coffees .yb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:24px;background:var(--surface);box-shadow:0 10px 24px -20px rgba(0,0,0,.5),0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer}
+:is(#bv-coffees,#vd) .yb-pl,:is(#bv-coffees,#vd) .bcl-pl{position:relative;flex:none;width:56px;height:56px;border-radius:50%;background:var(--surface2);box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px color-mix(in srgb,var(--rc) 60%,transparent)}
+#bv-coffees .yb .yb-pl{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px color-mix(in srgb,var(--rc) 60%,transparent)}
+:is(#bv-coffees,#vd) :is(.yb-pl,.bcl-pl)>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:hidden}
+:is(#bv-coffees,#vd) :is(.yb-pl,.bcl-pl)>.bpic .bfl{display:none}
+#bv-coffees .yb-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#bv-coffees .yb-tx small{font:700 .74rem/1.2 var(--body);color:var(--accent-ink,var(--accent))}
+#bv-coffees .yb-tx b{font:800 1.05rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#bv-coffees .yb-tx em{font:600 .8rem/1.3 var(--body);font-style:normal;color:var(--muted)}
+:is(#bv-coffees,#vd) :is(.yb-tx em,.bcl-tx small) img.flg{width:17px;height:12px;border-radius:2px;vertical-align:-1px}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt){flex:none;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt) svg{width:12px;height:12px}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt) svg .bo{fill:#6B3E26}
+:is(#bv-coffees,#vd) :is(.yb-rt,.bcl-rt) svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9;stroke-linecap:round}
+#bv-coffees .yic2 .yic-notes{margin:22px 0 0!important;padding:0!important;background:none!important;border:0!important}
+#bv-coffees .yic2 .yic-notes>small{display:block;margin:0 0 10px;font:800 .95rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+/* All your coffees: tools, one-tap filters, then the coffees as rows on the page (no cards), a hairline between. */
+#bv-coffees .bq-chips{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+#bv-coffees .bq-chips::-webkit-scrollbar{display:none}
+#bv-coffees .bq-chips button{all:unset;flex:none;box-sizing:border-box;min-height:38px;padding:0 16px;display:inline-flex;align-items:center;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .86rem/1 var(--body);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 7%,transparent);cursor:pointer}
+#bv-coffees .bq-chips button[aria-pressed="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
+#bv-coffees .bq-chips button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:is(#bv-coffees,#vd) .bclist{display:flex!important;flex-direction:column!important;gap:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+:is(#bv-coffees,#vd) .bcl{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:14px;width:100%;padding:14px 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:is(#bv-coffees,#vd) .bcl+.bcl{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+:is(#bv-coffees,#vd) .bcl:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:12px}
+:is(#bv-coffees,#vd) .bcl-adb{position:absolute;left:-5px;top:-5px;z-index:2;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:7px;display:grid;place-items:center;background:var(--adv);color:#FFF8EE;font:800 .66rem/1 var(--display);font-style:normal;box-shadow:0 0 0 2.5px var(--paper)}
+:is(#bv-coffees,#vd) .bcl.adv .bcl-pl{box-shadow:0 0 0 2.5px var(--paper),0 0 0 4.5px var(--adv)}
+:is(#bv-coffees,#vd) .bcl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding-top:2px}
+:is(#bv-coffees,#vd) .bcl-r1{display:flex;align-items:flex-start;gap:10px}
+:is(#bv-coffees,#vd) .bcl-r1 b{flex:1;min-width:0;font:800 1.05rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+:is(#bv-coffees,#vd) .bcl-tx>small{font:600 .84rem/1.35 var(--body);color:var(--muted);overflow-wrap:anywhere}
+:is(#bv-coffees,#vd) .bcl-chs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+:is(#bv-coffees,#vd) .bcl-ch{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 10px;box-sizing:border-box;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .75rem/1.15 var(--body)}
+:is(#bv-coffees,#vd) .bcl-ch.on{background:color-mix(in srgb,#4E9A6A 16%,var(--surface));color:color-mix(in srgb,#4E9A6A 60%,var(--ink))}
+:is(#bv-coffees,#vd) .bcl-ch.on i{width:7px;height:7px;border-radius:50%;background:#4E9A6A}
+:is(#bv-coffees,#vd) .bcl-ch.on.f-fading,:is(#bv-coffees,#vd) .bcl-ch.on.f-stale{background:color-mix(in srgb,#D9A441 18%,var(--surface));color:color-mix(in srgb,#B07D1E 70%,var(--ink))}
+:is(#bv-coffees,#vd) .bcl-ch.on.f-fading i,:is(#bv-coffees,#vd) .bcl-ch.on.f-stale i{background:#D9A441}
+:is(#bv-coffees,#vd) .bcl-ch.adv{background:var(--adv);color:#FFF8EE}
+:is(#bv-coffees,#vd) .bcl-ch.adv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+#bv-coffees .bg-gh{margin-top:18px}
+
+#bv-coffees .cdeck .lgf-ai svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bv-coffees .cd-gt small{display:none}
+#bv-coffees .cd-goals{gap:10px}
+#bv-coffees .cd-rg{width:46px;height:46px}
+#bv-coffees .cd-rg .ssn-ic{width:30px;height:30px}
+
+#bv-coffees .cd-map .cd-mt{flex:1;font:700 .88rem/1.2 var(--body);color:#FFF8EE}
+
+/* ===== The year in coffee: the season's dark card, as the Brew log's month. ===== */
+#bv-coffees .yic3{margin:26px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#bv-coffees .yc{padding:18px 16px 18px;border-radius:30px;background:var(--feat);color:#FFF8EE}
+#bv-coffees .yic3 .yic-h h3{margin:0;font:700 1rem/1.1 var(--display);color:rgba(255,248,238,.8);text-transform:none;letter-spacing:0}
+#bv-coffees .yc-hero{display:flex;align-items:center;gap:12px;margin:10px 2px 0}
+#bv-coffees .yc-n{font:800 3.2rem/.9 var(--display);letter-spacing:-.04em;color:#FFF8EE}
+#bv-coffees .yc-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#bv-coffees .yc-ht em{font:800 1.05rem/1.15 var(--display);font-style:normal;color:#FFF8EE}
+#bv-coffees .yc-ht small{font:600 .8rem/1.25 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .yic3 .yic-line{margin:14px 0 0;padding:12px 14px;border-radius:18px;background:rgba(255,248,238,.08);font:600 .88rem/1.45 var(--body);color:rgba(255,248,238,.88)}
+/* What the year was made of: a mark in an accent circle, the name small above the answer; two to a row, aligned. */
+#bv-coffees .yic3 .yfp.bfacts{display:grid!important;grid-template-columns:1fr 1fr!important;gap:14px 12px!important;margin:16px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#bv-coffees .yic3 .yfp .bf{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;min-width:0;min-height:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;text-align:left}
+#bv-coffees .yic3 .yfp .bf-i{position:static!important;flex:none;width:42px!important;height:42px!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:rgba(255,248,238,.1)!important;color:#E2B866!important}
+#bv-coffees .yic3 .yfp .bf-i svg{width:20px!important;height:20px!important;stroke:#E2B866!important}
+#bv-coffees .yic3 .yfp .bf-i .bf-flag img,#bv-coffees .yic3 .yfp .bf-i .bf-flag .flg{width:24px;height:17px;border-radius:3px}
+#bv-coffees .yic3 .yfp .bf>span{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+#bv-coffees .yic3 .yfp .bf small{font:600 .7rem/1.2 var(--body)!important;color:rgba(255,248,238,.62)!important;text-transform:none!important;letter-spacing:0!important}
+#bv-coffees .yic3 .yfp .bf b{font:800 .92rem/1.2 var(--display)!important;color:#FFF8EE!important;overflow-wrap:anywhere}
+#bv-coffees .yic3 .yfp .bf-sub{display:block;font:600 .68rem/1.2 var(--body);font-style:normal;color:rgba(255,248,238,.62)}
+#bv-coffees .yic3 .yic-notes{margin:18px 0 0!important;padding:14px 0 0!important;background:none!important;border:0!important;border-top:1px dashed rgba(255,248,238,.18)!important}
+#bv-coffees .yic3 .yic-notes>small{display:block;margin:0 0 10px;font:700 .78rem/1.2 var(--body)!important;color:rgba(255,248,238,.7)!important;text-transform:none!important;letter-spacing:0!important}
+#bv-coffees .yic3 .yic-notes .chips{display:flex;flex-wrap:wrap;gap:6px}
+#bv-coffees .yic3 .yic-notes .chip{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 12px;border-radius:999px;background:rgba(255,248,238,.1)!important;border:0!important;color:#FFF8EE!important;font:700 .8rem/1 var(--body)}
+#bv-coffees .yic3 .yic-notes .chip .dot{width:8px;height:8px;border-radius:50%}
+#bv-coffees .yfav-h{margin:26px 0 0!important}
+#bv-coffees .yfav{margin-top:60px!important;width:100%}
+/* ===== Advent calendars on the Coffees page: small dark cards with character. ===== */
+#beans .adv-list{gap:10px}
+#beans .adv-card.am{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px 12px 12px;border-radius:24px;background:var(--feat);color:#FFF8EE;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#beans .am-box{position:relative;flex:none;width:64px;height:64px;border-radius:18px;overflow:hidden;background:var(--accent);display:grid;place-items:center}
+#beans .am-box .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+#beans .am-ic{color:#1E140D}
+#beans .am-ic svg{width:30px;height:30px}
+#beans .am-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#beans .am-tx>b{font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
+#beans .am-tx>small{font:600 .78rem/1.25 var(--body);color:rgba(255,248,238,.7)}
+#beans .am-doors{display:grid;grid-template-columns:repeat(12,8px);gap:3px;margin-top:6px}
+#beans .am-doors i{width:8px;height:8px;border-radius:2.5px;background:rgba(255,248,238,.16)}
+#beans .am-doors i.on{background:#E2B866}
+#beans .am-doors i.now{background:none;box-shadow:inset 0 0 0 1.5px #FFF8EE}
+#beans .am-n{font:700 .72rem/1 var(--body);font-style:normal;color:rgba(255,248,238,.7);margin-top:4px}
+#beans .am-sc{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .88rem/1 var(--display)}
+#beans .am-sc svg{width:12px;height:12px}
+#beans .am-sc svg .bo{fill:#6B3E26}
+#beans .am-sc svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9;stroke-linecap:round}
+#beans .am-go{flex:none;width:18px;height:18px;fill:none;stroke:rgba(255,248,238,.7);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#beans .adv-card.am:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#beans .adv-rank{margin-top:10px;padding:6px 14px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 5%,transparent)}
+#beans .adv-rkh{display:block;padding:8px 0 4px;font:800 .88rem/1.2 var(--display);color:var(--ink)}
+#beans .adv-rr{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;cursor:pointer}
+#beans .adv-rr+.adv-rr{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#beans .adv-rn{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font:800 .85rem/1 var(--display)}
+#beans .adv-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#beans .adv-rt b{font:800 .95rem/1.2 var(--display);color:var(--ink)}
+#beans .adv-rt small{font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#beans .adv-rr .adv-r{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+#beans .adv-rr .adv-r svg{width:12px;height:12px}
+#beans .adv-rr .adv-r svg .bo{fill:#6B3E26}
+#beans .adv-rr .adv-r svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9;stroke-linecap:round}
+/* ===== An advent calendar's page ===== */
+#vd .ab-hero{margin:4px 0 0;padding:16px;border-radius:30px;background:var(--feat);color:#FFF8EE;border:0!important;box-shadow:none!important}
+#vd .ab-top{display:flex;align-items:center;gap:14px}
+#vd .ab-box{position:relative;flex:none;width:88px;height:88px;border-radius:22px;overflow:hidden;background:var(--accent);display:grid;place-items:center}
+#vd .ab-box .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important}
+#vd .ab-ic{color:#1E140D}
+#vd .ab-ic svg{width:40px;height:40px}
+#vd .ab-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#vd .ab-ht>b{font:800 1.05rem/1.2 var(--display);color:#FFF8EE}
+#vd .ab-ht>small{font:600 .82rem/1.25 var(--body);color:rgba(255,248,238,.72)}
+#vd .ab-ht .adv-sl small{display:block;font:600 .74rem/1.3 var(--body);color:rgba(255,248,238,.6)}
+#vd .ab-stats{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:16px;padding:12px 6px;border-radius:20px;background:rgba(255,248,238,.08)}
+#vd .ab-st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;text-align:center}
+#vd .ab-st+.ab-st{border-left:1px dashed rgba(255,248,238,.2)}
+#vd .ab-st small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#vd .ab-lr{position:relative;width:76px;height:56px;margin:0 auto;display:grid;place-items:center}
+#vd .ab-lr>svg{position:absolute;inset:0;width:100%;height:100%;color:#E2B866;fill:#E2B866}
+#vd .ab-lr .adv-big{position:relative;font:800 1.15rem/1 var(--display);color:#FFF8EE}
+#vd .ab-ring{position:relative;width:48px;height:48px;display:grid;place-items:center}
+#vd .ab-ring svg{position:absolute;inset:0;width:100%;height:100%;fill:none}
+#vd .ab-ring .gt{stroke:rgba(255,248,238,.15);stroke-width:3.4}
+#vd .ab-ring .ga{stroke:#E2B866;stroke-width:3.4;stroke-linecap:round}
+#vd .ab-ring b{position:relative;font:800 1.05rem/1 var(--display);color:#FFF8EE}
+#vd .ab-o{font:800 1.6rem/1 var(--display);color:#FFF8EE;height:48px;display:grid;place-items:center}
+#vd .ab-today{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:8px 14px 8px 8px;border-radius:999px;background:var(--accent);color:#1E140D;cursor:pointer}
+#vd .ab-tn{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#FFF8EE;color:#1E140D;font:800 1.1rem/1 var(--display)}
+#vd .ab-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#vd .ab-tt b{font:800 1rem/1.2 var(--display)}
+#vd .ab-tt small{font:600 .8rem/1.2 var(--body);opacity:.8}
+#vd .ab-go{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+#vd .ab-h{margin:24px 0 10px!important;font:800 1.15rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+/* The doors: rounded squares, four to a row. */
+#vd .ab-grid.adv-grid{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+#vd .ab-grid .adv-door{position:relative;aspect-ratio:1;border:0!important;border-radius:18px!important;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:visible;background:color-mix(in srgb,var(--ink) 7%,var(--paper));box-shadow:none!important;color:var(--ink)}
+#vd .ab-grid .adv-door .adv-n{position:static!important;transform:none!important;min-width:0!important;height:auto!important;padding:0!important;background:none!important;box-shadow:none!important;font:800 1.25rem/1 var(--display)!important;color:color-mix(in srgb,var(--ink) 60%,transparent)!important;border-radius:0!important}
+#vd .ab-grid .adv-door small{font:700 .64rem/1 var(--body)!important;text-transform:none!important;letter-spacing:0!important;color:var(--muted)!important;margin:0!important}
+#vd .ab-grid .adv-door.fut{background:color-mix(in srgb,var(--ink) 4%,var(--paper))}
+#vd .ab-grid .adv-door.fut .adv-n{color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
+#vd .ab-grid .adv-door .ab-plus{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--ink)}
+#vd .ab-grid .adv-door .ab-plus svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#vd .ab-grid .adv-door.now{background:var(--surface)!important;box-shadow:inset 0 0 0 2.5px var(--accent),0 8px 18px -10px color-mix(in srgb,var(--accent) 80%,transparent)!important}
+#vd .ab-grid .adv-door.now .adv-n{color:var(--ink)!important}
+#vd .ab-grid .adv-door.now small{color:var(--accent-ink,var(--accent))!important}
+#vd .ab-grid .adv-door.lit{background:color-mix(in srgb,var(--rc) 26%,var(--surface))!important;justify-content:center}
+#vd .ab-grid .adv-door.lit .adv-n{position:absolute!important;left:6px!important;top:6px!important;z-index:2;min-width:20px!important;height:20px!important;padding:0 5px!important;box-sizing:border-box;border-radius:7px!important;display:grid;place-items:center;background:var(--adv)!important;color:#FFF8EE!important;font:800 .66rem/1 var(--display)!important}
+#vd .ab-grid .ab-pl{position:relative;width:58%;aspect-ratio:1;border-radius:50%;background:var(--surface);box-shadow:0 0 0 2.5px var(--surface),0 6px 14px -8px rgba(0,0,0,.5)}
+#vd .ab-grid .ab-pl>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;overflow:hidden;box-shadow:none!important}
+#vd .ab-grid .ab-pl>.bpic .bfl{display:none}
+#vd .ab-grid .adv-dr{position:absolute!important;left:50%!important;bottom:-7px!important;transform:translateX(-50%)!important;display:inline-flex!important;align-items:center;gap:3px;padding:3px 8px!important;border-radius:999px!important;background:#E2B866!important;color:#2A1A0E!important;font:800 .7rem/1 var(--display)!important;white-space:nowrap;box-shadow:0 0 0 2px var(--paper)!important}
+#vd .ab-grid .adv-dr svg{width:10px;height:10px}
+#vd .ab-grid .adv-dr svg .bo{fill:#6B3E26}
+#vd .ab-grid .adv-dr svg .bc{fill:none;stroke:#F3D58E;stroke-width:1.9}
+#vd .ab-grid .adv-dr.none{background:var(--surface)!important;color:var(--muted)!important}
+#vd .ab-grid{row-gap:14px!important}
+/* Best of the box: medals by the coffees. */
+#vd .ab .adv-best{display:flex;flex-direction:column;gap:0;background:none;border:0;padding:0}
+#vd .ab .adv-bx{display:flex;align-items:center;gap:10px}
+#vd .ab .adv-bx+.adv-bx{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#vd .ab .adv-pl{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#E2B866;color:#2A1A0E;font:800 .85rem/1 var(--display)}
+#vd .ab .adv-pl.m2{background:#C9CDD2}
+#vd .ab .adv-pl.m3{background:#D49A6A}
+#vd .ab .adv-bx .bcl{flex:1;min-width:0}
+
+#beans .am-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+#beans .am-f .am-n{margin:0}
+#beans .am-sc{align-self:auto!important}
+#bv-coffees .yfav{margin-top:74px!important}
+#bv-coffees .cd-head{margin-top:14px!important}
+
+/* The year: figures as pills under the cups; what it was made of as door tiles, three to a row; the notes on the
+   flavour wheel, on a cream plate, with their chips. */
+#bv-coffees .yc-pills{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+#bv-coffees .yc-pills span{display:inline-flex;align-items:baseline;gap:5px;padding:7px 12px;border-radius:999px;background:rgba(255,248,238,.1);font:600 .8rem/1 var(--body);color:rgba(255,248,238,.8)}
+#bv-coffees .yc-pills b{font:800 .95rem/1 var(--display);color:#E2B866}
+#bv-coffees .yic3 .yfp.bfacts{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;align-items:stretch}
+#bv-coffees .yic3 .yfp .bf{flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:14px 6px 12px!important;border-radius:18px!important;background:rgba(255,248,238,.08)!important;text-align:center}
+#bv-coffees .yic3 .yfp .bf-i{width:40px!important;height:40px!important;background:#E2B866!important}
+#bv-coffees .yic3 .yfp .bf-i svg{stroke:#2A1A0E!important}
+#bv-coffees .yic3 .yfp .bf-i .bf-flag{display:grid;place-items:center}
+#bv-coffees .yic3 .yfp .bf>span{align-items:center!important}
+#bv-coffees .yic3 .yfp .bf b{font-size:.86rem!important;text-align:center}
+#bv-coffees .yic3 .yic-notes{border-top:0!important;padding-top:0!important;margin-top:22px!important}
+#bv-coffees .yic3 .yic-notes>small{font:800 .95rem/1.2 var(--display)!important;color:#FFF8EE!important}
+#bv-coffees .yn-plate{width:min(100%,250px);aspect-ratio:1;margin:10px auto 0;padding:10px;box-sizing:border-box;border-radius:50%;background:var(--surface);box-shadow:0 0 0 7px rgba(255,248,238,.1),0 14px 30px -16px rgba(0,0,0,.6)}
+#bv-coffees .yn-plate svg{width:100%;height:100%;display:block}
+#bv-coffees .yn-plate .tn-po{fill:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke-width:8;stroke-linejoin:round}
+#bv-coffees .yn-plate .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 36%,var(--surface));stroke:color-mix(in srgb,var(--fc) 36%,var(--surface))}
+#bv-coffees .yn-plate .tn-pi{fill:var(--fc);stroke:var(--fc);stroke-width:8;stroke-linejoin:round}
+#bv-coffees .yn-plate .tn-pn{font:800 20px var(--display);fill:var(--ink);text-anchor:middle}
+#bv-coffees .yn-plate .tn-pl{font:700 12px var(--body);fill:color-mix(in srgb,var(--ink) 74%,transparent);text-anchor:middle}
+#bv-coffees .yn-plate .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
+#bv-coffees .yn-plate .tn-hn{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
+#bv-coffees .yn-plate .tn-hl{font:700 10px var(--body);fill:var(--muted);text-anchor:middle}
+#bv-coffees .yn-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:18px}
+#bv-coffees .yn-chips .tn-x{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 13px 0 6px;border-radius:999px;background:rgba(255,248,238,.1);color:#FFF8EE;font:700 .8rem/1 var(--body)}
+#bv-coffees .yn-chips .tn-x i{width:20px;height:20px;border-radius:50%;background:var(--fc);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--fc) 55%,#FFF8EE)}
+
+#bv-coffees .yic3 .yfp .bf-i,#bv-coffees .yic3 .yfp .bf-i svg{color:#2A1A0E!important}
+
+#bv-coffees .cd-c>.sfx{display:none!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
