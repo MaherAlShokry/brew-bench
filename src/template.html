@@ -8357,6 +8357,33 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-fls img.flg{width:auto;height:100%;aspect-ratio:4/3}
 #vd .ab-fls .ab-o{right:-10px;bottom:8px}
 #vd .ab-st{min-width:0}
+
+/* Ratings in figures. */
+#vd .ab-rf{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px;padding:12px 4px;border-radius:20px;background:var(--surface)}
+#vd .ab-rf span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+#vd .ab-rf span+span{border-left:1px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#vd .ab-rf b{font:800 1.3rem/1 var(--display);color:var(--ink)}
+#vd .ab-rf b i{font-style:normal;font-size:.8rem;color:var(--muted)}
+#vd .ab-rf small{font:700 .72rem/1.1 var(--body);color:var(--muted)}
+#vd .ab-rf em{font:700 .66rem/1 var(--body);font-style:normal;padding:3px 7px;border-radius:999px;background:var(--surface2);color:var(--ink);margin-top:2px}
+#vd .ab-bv{font:800 9px var(--display);fill:var(--ink);text-anchor:middle}
+#vd .ab-nr{fill:color-mix(in srgb,var(--ink) 12%,transparent)}
+#vd .ab-tx.now{fill:var(--accent-ink,var(--accent));font-weight:800}
+#vd .ab-avl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.55}
+#vd .ab-legend{display:flex;align-items:center;gap:8px}
+#vd .ab-legend i{width:22px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent)}
+#vd .ab-sh{margin:18px 0 10px;font:800 1rem/1.2 var(--display);color:var(--ink)}
+#vd .ab-dist{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;background:var(--surface)}
+#vd .ab-dr2{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px}
+#vd .ab-dr2 .bcl-rt{justify-self:start;padding:4px 9px!important;font-size:.8rem!important}
+#vd .ab-db{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+#vd .ab-db i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+#vd .ab-dr2>b{font:700 .8rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#vd .ab-vs{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:20px;background:var(--feat);color:#FFF8EE}
+#vd .ab-vsn{flex:none;min-width:58px;height:58px;padding:0 8px;box-sizing:border-box;border-radius:18px;display:grid;place-items:center;background:#E2B866;color:#2A1A0E;font:800 1.2rem/1 var(--display)}
+#vd .ab-vst{display:flex;flex-direction:column;gap:4px;min-width:0}
+#vd .ab-vst b{font:800 .98rem/1.2 var(--display)}
+#vd .ab-vst small{font:600 .8rem/1.35 var(--body);color:rgba(255,248,238,.75)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

@@ -8075,12 +8075,39 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-fls img.flg{width:auto;height:100%;aspect-ratio:4/3}
 #vd .ab-fls .ab-o{right:-10px;bottom:8px}
 #vd .ab-st{min-width:0}
+
+
+#vd .ab-rf{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:12px;padding:12px 4px;border-radius:20px;background:var(--surface)}
+#vd .ab-rf span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+#vd .ab-rf span+span{border-left:1px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#vd .ab-rf b{font:800 1.3rem/1 var(--display);color:var(--ink)}
+#vd .ab-rf b i{font-style:normal;font-size:.8rem;color:var(--muted)}
+#vd .ab-rf small{font:700 .72rem/1.1 var(--body);color:var(--muted)}
+#vd .ab-rf em{font:700 .66rem/1 var(--body);font-style:normal;padding:3px 7px;border-radius:999px;background:var(--surface2);color:var(--ink);margin-top:2px}
+#vd .ab-bv{font:800 9px var(--display);fill:var(--ink);text-anchor:middle}
+#vd .ab-nr{fill:color-mix(in srgb,var(--ink) 12%,transparent)}
+#vd .ab-tx.now{fill:var(--accent-ink,var(--accent));font-weight:800}
+#vd .ab-avl{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 4;opacity:.55}
+#vd .ab-legend{display:flex;align-items:center;gap:8px}
+#vd .ab-legend i{width:22px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent)}
+#vd .ab-sh{margin:18px 0 10px;font:800 1rem/1.2 var(--display);color:var(--ink)}
+#vd .ab-dist{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;background:var(--surface)}
+#vd .ab-dr2{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px}
+#vd .ab-dr2 .bcl-rt{justify-self:start;padding:4px 9px!important;font-size:.8rem!important}
+#vd .ab-db{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
+#vd .ab-db i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+#vd .ab-dr2>b{font:700 .8rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#vd .ab-vs{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px;border-radius:20px;background:var(--feat);color:#FFF8EE}
+#vd .ab-vsn{flex:none;min-width:58px;height:58px;padding:0 8px;box-sizing:border-box;border-radius:18px;display:grid;place-items:center;background:#E2B866;color:#2A1A0E;font:800 1.2rem/1 var(--display)}
+#vd .ab-vst{display:flex;flex-direction:column;gap:4px;min-width:0}
+#vd .ab-vst b{font:800 .98rem/1.2 var(--display)}
+#vd .ab-vst small{font:600 .8rem/1.35 var(--body);color:rgba(255,248,238,.75)}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="496f3875ccda"</script>
+<script>const BUILD_ID="50cfc3a02b9f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19651,9 +19678,27 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       const taste=notes.length?'<div class="yn-plate ab-wheel">'+noteWheelSVG(notes)+'</div><div class="tn-chips yn-chips ab-chips">'+notes.slice(0,12).map(w=>{const n=tnLeaf(w);return '<span class="tn-x" style="--fc:'+(n?n.c:tnColor(w))+'"><i></i>'+esc(n?n.n:w)+'</span>'}).join('')+'</div>':'<p class="hint">Add the tasting notes of the coffees behind the doors to see the box’s flavours.</p>';
       const origins='<div class="ab-os">'+[...om.entries()].sort((a,b)=>b[1].n-a[1].n).map(([o,x])=>'<div class="ab-o" style="--rc:'+regCol(o)+'"><span class="ab-of">'+flagOf(o)+'</span><b>'+esc(originName(o))+'</b><small>'+x.n+' door'+(x.n===1?'':'s')+'</small>'+(x.r.length?'<span class="bcl-rt">'+beanSVG+(x.r.reduce((a,v)=>a+v,0)/x.r.length).toFixed(1)+'</span>':'')+'</div>').join('')+'</div>'+
         (pm.size?'<div class="ab-ps">'+[...pm.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<span class="bcl-ch"><b>'+n+'</b> '+esc(shortName(PROCESSES[k].name).replace(/\s*\(.*\)$/,''))+'</span>').join('')+'</div>':'');
-      const W=300,H=120,nn=c.n,bw=W/nn,rates='<div class="ab-chart"><svg viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Each door’s rating">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
-        Array.from({length:nn},(_,i)=>{const b=s.doors.get(i+1),r=b&&b.rating||0,x=i*bw+bw*.18,w=bw*.64;return (r?'<rect x="'+x.toFixed(1)+'" y="'+(H-r/5*H).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(r/5*H).toFixed(1)+'" rx="'+(w/2).toFixed(1)+'" class="ab-bar'+(b===s.best[0]?' top':'')+'"/>':b?'<circle cx="'+(x+w/2).toFixed(1)+'" cy="'+(H-3)+'" r="2.5" class="ab-nr"/>':'')+((i+1)%4===1||i+1===nn?'<text x="'+(x+w/2).toFixed(1)+'" y="'+(H+14)+'" class="ab-tx">'+(i+1)+'</text>':'')}).join('')+'</svg></div>'+
-        '<p class="ab-cap">'+(s.rated?'Your ratings door by door: the tallest is the best of the box.':'Rate the coffees behind the doors to see them here.')+'</p>';
+      // Ratings: the box in figures (its average, the best and the lowest door, how many rated), each door so far as a
+      // bar against the box's average, how many doors got each rating, and the box against all your other coffees.
+      const rated=bs.filter(([,b])=>b.rating),fr=v=>String(v).replace('.5','½');
+      const rates=!rated.length?'<p class="ab-cap">Rate the coffees behind the doors to see how the box is going.</p>':(()=>{
+        const avg=rated.reduce((a,[,b])=>a+b.rating,0)/rated.length,hi=rated.reduce((m,x)=>x[1].rating>m[1].rating?x:m),lo=rated.reduce((m,x)=>x[1].rating<m[1].rating?x:m);
+        const fig=(v,k,sub)=>'<span><b>'+v+'</b><small>'+k+'</small>'+(sub?'<em>'+sub+'</em>':'')+'</span>';
+        const figs='<div class="ab-rf">'+fig(avg.toFixed(1),'average')+fig(fr(hi[1].rating),'best','Door '+hi[0])+fig(fr(lo[1].rating),'lowest','Door '+lo[0])+fig(rated.length+'<i>/'+s.open+'</i>','rated')+'</div>';
+        // The doors so far (to today, or the last one opened), the average as a dashed line across them.
+        const last=Math.max(t||0,...bs.map(([d])=>d)),nn=Math.min(c.n,Math.max(last,6)),W=300,H=120,bw=W/nn,ay=H-avg/5*H;
+        const chart='<div class="ab-chart"><svg viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Each door’s rating, the box average '+avg.toFixed(1)+'">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
+          Array.from({length:nn},(_,i)=>{const b=s.doors.get(i+1),r=b&&b.rating||0,w=Math.min(bw*.62,26),x=i*bw+(bw-w)/2;
+            return (r?'<rect x="'+x.toFixed(1)+'" y="'+(H-r/5*H).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(r/5*H).toFixed(1)+'" rx="'+Math.min(w/2,8).toFixed(1)+'" class="ab-bar'+(b===hi[1]?' top':'')+'"/><text x="'+(x+w/2).toFixed(1)+'" y="'+(H-r/5*H-5).toFixed(1)+'" class="ab-bv">'+fr(r)+'</text>':
+              '<rect x="'+x.toFixed(1)+'" y="'+(H-6)+'" width="'+w.toFixed(1)+'" height="6" rx="3" class="ab-nr"/>')+'<text x="'+(x+w/2).toFixed(1)+'" y="'+(H+14)+'" class="ab-tx'+(i+1===t?' now':'')+'">'+(i+1)+'</text>'}).join('')+
+          '<line x1="0" x2="'+W+'" y1="'+ay.toFixed(1)+'" y2="'+ay.toFixed(1)+'" class="ab-avl"/></svg></div>';
+        // How many doors got each rating, best first.
+        const steps=[...new Set(rated.map(([,b])=>b.rating))].sort((a,b)=>b-a),mx=Math.max(...steps.map(v=>rated.filter(([,b])=>b.rating===v).length));
+        const dist='<div class="ab-dist">'+steps.map(v=>{const n=rated.filter(([,b])=>b.rating===v).length;return '<div class="ab-dr2"><span class="bcl-rt">'+beanSVG+fr(v)+'</span><span class="ab-db"><i style="width:'+Math.round(n/mx*100)+'%"></i></span><b>'+n+' door'+(n===1?'':'s')+'</b></div>'}).join('')+'</div>';
+        // The box against the rest of your coffees.
+        const others=BEANS.filter(b=>b.rating&&!(b.cal&&b.cal.id===c.id)),oa=others.length?others.reduce((a,b)=>a+b.rating,0)/others.length:0,dd=oa?avg-oa:0;
+        const vs=oa?'<div class="ab-vs"><span class="ab-vsn">'+(dd>=0?'+':'−')+Math.abs(dd).toFixed(1)+'</span><span class="ab-vst"><b>'+(Math.abs(dd)<.05?'Level with your other coffees':dd>0?'Above your other coffees':'Below your other coffees')+'</b><small>The box averages '+avg.toFixed(1)+', your other '+others.length+' coffee'+(others.length===1?'':'s')+' '+oa.toFixed(1)+'</small></span></div>':'';
+        return figs+chart+'<p class="ab-cap ab-legend"><i></i>The dashed line is the box’s average</p>'+'<h4 class="ab-sh">How the doors rated</h4>'+dist+vs})();
       return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M4 20V10 M10 20V4 M16 20v-7 M21 20H3','Ratings')+'</div>'+
         '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
     '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
