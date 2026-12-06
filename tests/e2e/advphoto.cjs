@@ -49,7 +49,7 @@ await p.tap('#bd-edit');await p.waitForTimeout(800);await p.tap('#be-cancel');aw
 s=[await where(),await back(),await back()];ok('Cancel: the coffee again, then the calendar, then closed',s.join()==='coffee,calendar,closed',s);
 // The calendar's own photo.
 await p.evaluate(()=>openCal('cal1'));await p.waitForTimeout(700);await p.tap('#adv-edit');await p.waitForTimeout(700);
-const [fc3]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#ac-pick')]);if(fc3){await fc3.setFiles('advphoto-red.png');await p.waitForTimeout(1200)}
+await p.tap('#ac-phed');await p.waitForTimeout(200);const [fc3]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#ac-pick')]);if(fc3){await fc3.setFiles('advphoto-red.png');await p.waitForTimeout(1200)}
 ok('calendar editor: a photo picked, editor still open',!!fc3&&await p.evaluate(()=>!!$('ac-save')&&!!document.querySelector('#ac-photo img')));
 await p.tap('#ac-save');await p.waitForTimeout(1200);
 ok('saved: the calendar with its new photo',await where()==='calendar'&&await p.evaluate(()=>calById('cal1').img&&!!document.querySelector('#vd-in .adv-hero img')));

@@ -28,7 +28,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
 ok('no coloured edge stripes on cards',!r.stripes.length,r.stripes);
 ok('varieties: family dot pill and a round compare button',r.cmp);
 ok('processes: type dot pill and an icon pill to brew',r.proc);
-ok('coffee words: group headings match the app’s section labels',r.wh==='uppercase',r.wh);
+ok('coffee words: group headings match the app’s section labels (sentence case)',r.wh==='none',r.wh);
 ok('steppers are pills with round buttons',!r.step||/^999px 50%$/.test(r.step),r.step);
 ok('origin tiles show the flag as their icon',r.flag);
 ok('variety and process icons match across cards',!r.tasteIc||JSON.stringify(r.coffeeIc)===JSON.stringify(r.tasteIc),{c:r.coffeeIc,t:r.tasteIc});

@@ -106,7 +106,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     // tab and the rating under it; today's door glows; the ones still to come show their day; the ones you skipped wait
     // with a plus.
     '<h3 class="ab-h">The doors</h3><div class="adv-grid ab-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
-      if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'<span class="adv-dr none">Rate</span>')+'</button>';
+      if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</button>';
       const fut=t&&n>t,past=calLive(c)?n<t:true;
       return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
     // The box in more depth, in a tab strip as the app's: its tastes on the flavour wheel, where its coffees came from,
@@ -173,7 +173,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M4 20V10 M10 20V4 M16 20v-7 M21 20H3','Ratings')+'</div>'+
         '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
     '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
-    ib('del','id="adv-del"','Remove the calendar','danger')+'</div>';
+    '<button type="button" class="ab-rm" id="adv-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12"/></svg><span>Remove this calendar</span></button></div>';
   hydrateImgs($('vd-in'));
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
@@ -199,27 +199,60 @@ function advSub(c,s,sc,rk,pos){return [sc.n?'Average of the '+sc.n+' coffee'+(sc
 // Adding or editing the box itself.
 function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year:new Date().getMonth()<6?new Date().getFullYear()-1:new Date().getFullYear(),n:24,g:50};
 
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Advent calendar</span><h2 id="vd-title">'+(isNew?'Add an advent calendar':'Edit '+esc(calName(C)))+'</h2></div>'+
-    '<div class="vd-body beform"><div class="be-photo" id="ac-photo"><span class="bph">'+advBoxSVG+'<small>Add a photo of the box</small></span></div>'+
-    '<div class="actions two-up"><button type="button" class="btn ghost" id="ac-cam">Take a photo</button><button type="button" class="btn ghost" id="ac-pick">Choose a photo</button></div>'+
-    '<input type="file" id="ac-camf" accept="image/*" capture="environment" hidden><input type="file" id="ac-file" accept="image/*" hidden>'+
-    '<div class="field"><label for="ac-name">Calendar name</label><input id="ac-name" maxlength="60" value="'+esc(C.name)+'" placeholder="Coffee Advent 2026" autocomplete="off"></div>'+
-    '<div class="field"><label for="ac-roaster">Roastery</label><div class="acw"><input id="ac-roaster" maxlength="50" value="'+esc(C.roaster)+'" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-rsug"><div class="acl" id="ac-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
-    '<div class="adv-3"><div class="field"><label for="ac-year">Year</label><input id="ac-year" type="number" inputmode="numeric" min="2000" max="2100" value="'+C.year+'"></div>'+
-    '<div class="field"><label for="ac-n">Doors</label><input id="ac-n" type="number" inputmode="numeric" min="1" max="31" value="'+C.n+'"></div>'+
-    '<div class="field"><label for="ac-g">Each <span class="hint">grams</span></label><input id="ac-g" type="number" inputmode="numeric" min="1" max="500" value="'+C.g+'"></div></div>'+
-    '<p class="hint">Each door you open becomes a coffee in your gallery, with its own rating, notes and diary.</p>'+
-    '<div class="actions"><button class="btn" id="ac-save">'+(isNew?'Add the calendar':'Save changes')+'</button><button class="btn ghost" id="ac-cancel">Cancel</button></div></div>';
+  // As Add a coffee: the box on its plate over the season's band, a pencil for its photo, the name and the roastery under
+  // it; then the box in three tiles (doors, grams behind each, the year), each − value +, and its doors drawn as you set them.
+  const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const ring=(id,lab,v,min,max,unit)=>'<div class="acf-d" data-acd="'+id+'"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tk-tr" cx="32" cy="32" r="27"/><circle class="tk-ar" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"/></svg>'+
+    '<span class="acf-dv"><input id="'+id+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+lab+'">'+(unit?'<small>'+unit+'</small>':'')+'</span><span class="acf-dl">'+lab+'</span></div>';
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 acf">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span>'+
+     '<div class="be-photo" id="ac-photo" role="button" tabindex="0" aria-label="Add a photo of the box"><span class="bph">'+advBoxSVG+'</span></div>'+
+     '<button type="button" class="ro-logo-ed bf5-ed" id="ac-phed" aria-label="Photo of the box" aria-haspopup="menu" aria-expanded="false" title="Photo">'+I('M4 20h4L19 9l-4-4L4 16z')+'</button>'+
+     '<div class="ro-logo-menu bf5-menu" id="ac-phmenu" role="menu" hidden><button type="button" role="menuitem" id="ac-cam">'+I('M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z')+'Take a photo</button><button type="button" role="menuitem" id="ac-pick">'+I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="ac-rmp" hidden>'+I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the photo</button></div></div>'+
+   '<input type="file" id="ac-camf" accept="image/*" capture="environment" hidden><input type="file" id="ac-file" accept="image/*" hidden>'+
+   '<div class="bf3-lab"><h2 class="bf3-k acf-k" id="vd-title"><span class="acf-mk">'+advBoxSVG+'</span>'+(isNew?'Add an advent calendar':'Edit the calendar')+'</h2>'+
+     '<label class="vh" for="ac-name">Calendar name</label><textarea id="ac-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Calendar name">'+esc(C.name)+'</textarea>'+
+     '<div class="bf3-ro"><span class="bf3-romk" id="ac-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="ac-roaster">Roastery</label><input id="ac-roaster" maxlength="50" value="'+esc(C.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ac-rsug"><div class="acl" id="ac-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div></div>'+
+   // The box as a ticket on the season's card, as Log a brew's cup: three rings (doors, grams behind each, the year), one
+   // − value + for the ring you picked, then its doors drawn under the perforation, and when they open.
+   '<section class="acf-box" aria-label="The box"><div class="acf-h"><span class="acf-art" aria-hidden="true">'+advBoxSVG+'</span><b>The box</b><span class="acf-kg" id="acf-kg"></span></div>'+
+     '<div class="acf-ds" role="group" aria-label="The box in numbers">'+ring('ac-n','Doors',C.n,1,31,'')+ring('ac-g','Each',C.g,1,500,'g')+ring('ac-year','Year',C.year,2000,2100,'')+'</div>'+
+     '<div class="acf-st"><button type="button" data-acs="-1" aria-label="Less">−</button><span class="acf-sv" id="acf-sv"></span><button type="button" data-acs="1" aria-label="More">+</button></div>'+
+     '<div class="acf-strip" id="acf-strip" aria-hidden="true"></div><p class="acf-sum" id="acf-sum"></p></section>'+
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ac-save">'+I(isNew?'M12 5v14 M5 12h14':'M5 12.5l4.5 4.5L19 7.5')+'<span>'+(isNew?'Add the calendar':'Save changes')+'</span></button></div></div>';
   {const rows=roasterRows();autoList($('ac-roaster'),$('ac-rsug'),q=>rows(q))}
+  const romk=()=>{const v=$('ac-roaster').value.trim();$('ac-romk').innerHTML=v&&typeof roPlate==='function'?roPlate(v):'<span class="bf3-shop">'+I('M4 9.5 5.5 4h13L20 9.5 M4 9.5h16 M5 9.5V20h14V9.5 M9.5 20v-5h5v5')+'</span>'};romk();$('ac-roaster').addEventListener('input',romk);$('ac-roaster').addEventListener('change',romk);
+  {const ta=$('ac-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
+  // The box as you set it: each ring filled as far as its number goes, one little door per day (those gone by lit, today's
+  // marked), how much coffee in all, and when it runs.
+  let AK='ac-n';const RG={'ac-n':[1,31],'ac-g':[10,250],'ac-year':[0,0]};
+  const strip=()=>{const n=clamp(Math.round(+$('ac-n').value||0),1,31),g=clamp(Math.round(+$('ac-g').value||0),1,500),y=Math.round(+$('ac-year').value||0),kg=n*g;
+    const now=new Date(),ty=now.getFullYear(),dec=now.getMonth()===11,open=y<ty?n:y>ty?0:dec?Math.min(n,now.getDate()):0;
+    for(const el of $('vd-in').querySelectorAll('[data-acd]')){const k=el.dataset.acd,[lo,hi]=RG[k],v=+$(k).value||0,fr=k==='ac-year'?(n?open/n:0):clamp((v-lo)/(hi-lo),.04,1);
+      el.querySelector('.tk-ar').setAttribute('stroke-dasharray',(Math.max(fr,.02)*100).toFixed(1)+' 100');el.classList.toggle('on',k===AK)}
+    const lab={'ac-n':'Doors','ac-g':'Grams behind each door','ac-year':'Year'}[AK];
+    setHTML($('acf-sv'),'<b>'+esc(String($(AK).value||'–'))+(AK==='ac-g'?'<small>g</small>':'')+'</b><span>'+lab+'</span>');
+    setHTML($('acf-strip'),Array.from({length:n},(_,i)=>'<i class="'+(i<open?'op':'')+(y===ty&&dec&&i+1===now.getDate()?' td':'')+'"><b>'+(i+1)+'</b></i>').join(''));
+    setTxt($('acf-kg'),kg>=1000?(Math.round(kg/100)/10)+' kg':kg+' g');
+    setTxt($('acf-sum'),'1 to '+n+' December'+(y?' '+y:'')+' · '+n+' × '+g+' g')};strip();
+  for(const id of ['ac-n','ac-g','ac-year']){$(id).addEventListener('input',strip);$(id).addEventListener('focus',()=>{AK=id;strip()})}
+  $('vd-in').querySelector('.acf-ds').onclick=e=>{const d=e.target.closest('[data-acd]');if(!d)return;AK=d.dataset.acd;strip()};
+  $('vd-in').querySelector('.acf-st').onclick=e=>{const b=e.target.closest('[data-acs]');if(!b)return;const x=$(AK),st=AK==='ac-g'?5:1;
+    x.value=clamp((Math.round(+x.value||0))+(+b.dataset.acs)*st,+x.min,+x.max);strip()};
   let photo=null,changed=false;
   const show=u=>{const p=$('ac-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the calendar';i.src=u;p.prepend(i)}
     let rm=$('ac-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="ac-rm" aria-label="Remove the photo">'+XI+'</button>');$('ac-rm').onclick=e=>{e.stopPropagation();photo=null;changed=true;show(null)}}else if(!u&&rm)rm.remove()};
   if(c&&c.img)BIMG.get(c.id).then(u=>{if(u&&!changed){photo=u;show(u)}});
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);changed=true;show(photo)}catch(e){toast('Couldn’t open that photo')}};
-  $('ac-cam').onclick=()=>$('ac-camf').click();$('ac-pick').onclick=$('ac-photo').onclick=e=>{if(e.target.closest('#ac-rm'))return;$('ac-file').click()};
+  {const m=$('ac-phmenu'),ed=$('ac-phed'),shut=()=>{m.hidden=true;ed.setAttribute('aria-expanded','false')};
+    ed.onclick=e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;ed.setAttribute('aria-expanded',o);$('ac-rmp').hidden=!$('ac-rm')};
+    $('vd-in').addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#ac-phmenu,#ac-phed'))shut()});
+    $('ac-cam').onclick=()=>{shut();$('ac-camf').click()};$('ac-pick').onclick=()=>{shut();$('ac-file').click()};$('ac-rmp').onclick=()=>{shut();const r=$('ac-rm');if(r)r.click()}}
+  $('ac-photo').onclick=e=>{if(e.target.closest('#ac-rm'))return;$('ac-file').click()};
+  $('ac-photo').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ac-file').click()}};
   $('ac-camf').onchange=$('ac-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   // Saving or cancelling steps back to the calendar (the editor is not left as a step to come back to).
-  $('ac-cancel').onclick=()=>{if(c)vdBack(()=>openCal(c.id));else d.close()};
   $('ac-save').onclick=async()=>{const n=okCal({...(c||{}),id:c?c.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('ac-name').value,roaster:$('ac-roaster').value,year:$('ac-year').value,n:$('ac-n').value,g:$('ac-g').value,img:changed?!!photo:!!(c&&c.img),ts:c?c.ts:Date.now()});
     if(!n.name&&!n.roaster){toast('Add a name or the roastery first');$('ac-name').focus();return}
     if(changed){if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;toast('The photo couldn’t be saved on this device')}}else BIMG.del(n.id)}
@@ -228,7 +261,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
     // The roaster of a new box fills in for doors still without one.
     if(c&&c.roaster!==n.roaster){for(const b of BEANS)if(b.cal&&b.cal.id===n.id&&(!b.roaster||b.roaster===c.roaster))b.roaster=n.roaster;saveBeans()}
     renderBeans();if(c)vdBack(()=>openCal(n.id));else openCal(n.id);toast(isNew?'Calendar added: tap a door to add its coffee':'Saved')};
-  showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
+  showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>{if(c)vdBack(()=>openCal(c.id));else d.close()}}
 
 // Shared as an image, a PDF (the same card) and text: the box, your review, and every door you've opened, in order.
 function calDoc(c){const s=calStats(c),doors=[...s.doors.entries()].sort((a,b)=>a[0]-b[0]);
