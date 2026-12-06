@@ -62,7 +62,10 @@ var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','hist
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
-  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
+  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
+  // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
+  if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
+    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
@@ -70,7 +73,7 @@ var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});
-    for(const el of [document.querySelector('main'),document.getElementById('vd')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}
+    for(const el of [document.querySelector('main'),document.getElementById('vd'),document.getElementById('lsheet')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}
   else if(!on&&SSN_MO){SSN_MO.disconnect();SSN_MO=null}try{seasonDeck()}catch(e){}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 // Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).

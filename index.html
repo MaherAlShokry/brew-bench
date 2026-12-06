@@ -8559,12 +8559,16 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #lsheet #l-form .lf-tt .cp-strong{top:calc(100% - 22px)}
 #lsheet .lf-tt .cp-x{left:8px;right:8px}
 #lsheet .lf-tt .cp-y{top:8px;bottom:8px}
+
+:is(#lsheet,#sharesheet,#selsheet).has-ssn{isolation:isolate}
+:is(#lsheet,#sharesheet,#selsheet)>.pg-ssn{left:0;right:0;top:0;height:180px;z-index:0;border-radius:inherit;overflow:hidden}
+:is(#lsheet,#sharesheet,#selsheet).has-ssn>:not(.pg-ssn){position:relative;z-index:1}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="aceb6a54b827"</script>
+<script>const BUILD_ID="174ef409e681"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -20025,7 +20029,10 @@ var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','hist
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
-  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
+  for(const c of document.querySelectorAll('#explore .today, #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
+  // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
+  if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
+    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
@@ -20033,7 +20040,7 @@ var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-band,#vd[data-bean] .bp-hon,
 function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}}
 var SSN_MO=null,SSN_RAF=0;
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});
-    for(const el of [document.querySelector('main'),document.getElementById('vd')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}
+    for(const el of [document.querySelector('main'),document.getElementById('vd'),document.getElementById('lsheet')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}
   else if(!on&&SSN_MO){SSN_MO.disconnect();SSN_MO=null}try{seasonDeck()}catch(e){}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 // Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).
