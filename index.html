@@ -12215,7 +12215,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b65fd50db19d"</script>
+<script>const BUILD_ID="aba485fd555a"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -24303,6 +24303,9 @@ const BC={W:1080,PAD:72,BG1:'#211A16',BG2:'#16110E',INK:'#FFF8EE',MUTED:'rgba(25
 // Titles, numbers and labels in the app's display face (Bricolage Grotesque), loaded ahead so the first card has it.
 Object.defineProperty(BC,'D',{get(){return '"Bricolage Grotesque",'+(BC.F||'sans-serif')}});
 try{document.fonts&&document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})}catch(e){}
+// No gradients on the cards: any gradient asked for paints as one flat colour (its first stop), here and in the painter.
+const BC_FLAT=`(P=>{if(!P||P.__flat)return;P.__flat=1;for(const m of ['createLinearGradient','createRadialGradient','createConicGradient']){const f=P[m];if(!f)continue;P[m]=function(...a){const g=f.apply(this,a),add=g.addColorStop.bind(g);let c=null;g.addColorStop=(o,col)=>{if(c===null)c=col;add(o,c)};return g}}})`;
+try{(0,eval)(BC_FLAT)(window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype);if(window.OffscreenCanvasRenderingContext2D)(0,eval)(BC_FLAT)(OffscreenCanvasRenderingContext2D.prototype)}catch(e){}
 const bcI=a=>hexA(BC.INK,a);
 function bcRound(x,X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
 // Lines of text that fit a width, at most `max` lines (the last one ends with an ellipsis if cut).
@@ -24317,10 +24320,8 @@ function bcWrap(x,t,w,max){const words=String(t).split(/\s+/).filter(Boolean);co
 const bcHex=c=>{if(!c)return null;if(/^#[0-9a-f]{6}$/i.test(c))return c;const m=/hsla?\(\s*([\d.]+)[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i.exec(c);if(!m)return null;
   const h=+m[1]/360,s=+m[2]/100,l=+m[3]/100,f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return hexOf([f(0),f(8),f(4)].map(v=>v*255))};
 function bcGlass(x,X,Y,w,h,r,tint){const L=BC.LIGHT,t=bcHex(tint)||bcHex(BC.HONEY)||'#E2B866';r=r==null?30:r;
-  x.save();x.shadowColor='rgba(0,0,0,'+(L?.1:.28)+')';x.shadowBlur=26;x.shadowOffsetY=10;bcRound(x,X,Y,w,h,r);x.fillStyle=L?'rgba(255,255,255,.6)':'rgba(255,248,238,.07)';x.fill();x.restore();
-  x.save();bcRound(x,X,Y,w,h,r);x.clip();const tg=x.createLinearGradient(0,Y,0,Y+Math.min(h,440));tg.addColorStop(0,hexA(t,L?.2:.28));tg.addColorStop(1,hexA(t,0));x.fillStyle=tg;x.fillRect(X,Y,w,h);
-    const sh=x.createLinearGradient(X,Y,X+Math.min(w,600)*.7,Y+Math.min(h,600)*.7);sh.addColorStop(0,'rgba(255,255,255,'+(L?.32:.09)+')');sh.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(X,Y,w,h);x.restore();
-  bcRound(x,X+1,Y+1,w-2,h-2,Math.max(0,r-1));x.lineWidth=2;x.strokeStyle=L?'rgba(255,255,255,.9)':'rgba(255,248,238,.14)';x.stroke()}
+  // A flat tile: cream on a light card, a lighter espresso on a dark one, with a hint of its own colour.
+  bcRound(x,X,Y,w,h,r);x.fillStyle=L?mixHex('#FFFBF5',t,.07):hexA(mixHex('#FFF8EE',t,.25),.07);x.fill()}
 function bcPane(x,X,Y,w,h,r,tint){bcGlass(x,X,Y,w,h,r||30,tint)}
 // A figure's icon chip, as in the app's fact cards: a soft rounded square of the figure's colour (coffee, water,
 // temperature, ratio…) with its icon drawn in that colour, lightened on a dark card so it reads.
@@ -24472,6 +24473,8 @@ function cardStyle(T,st){const light=st&&st.mode==='light',col=st&&st.col,acc=co
   Object.assign(BC,{LIGHT:light,INK:ink,MUTED:hexA(ink,light?.78:.8),LINE:hexA(ink,.16),HONEY:accT,BG1:pal.bg[0],BG2:pal.bg[1],
     PANE:light?'rgba(255,255,255,.8)':hexA(pal.bg[1],.9),CHIP:light?'rgba(255,255,255,.86)':hexA(pal.bg[0],.86)});
   // The pattern is drawn in the accents: on paper they are deepened so the pattern still shows.
+  // The cover's colour: the card's own accent, deepened until cream text reads clearly on it.
+  {let h=mixHex(pal.acc,'#1C130D',light?.28:.38);for(let i=0;i<20&&cRatio('#FFF8EE',h)<5.2;i++)h=mixHex(h,'#1C130D',.1);BC.HERO=h}
   return Object.assign({},T,{bg:pal.bg,glow:pal.glow,acc:accT,acc2:light?ensureC(pal.acc2,[pal.bg[1]],2.2,to):pal.acc2})}
 // Patterns, drawn faint over the whole background and fading down the card. f(x,W,H,T) strokes or fills in T's colours.
 const MOTIF={
@@ -24636,26 +24639,8 @@ function bcDraw(m){const W=BC.W,P=BC.PAD,IW=W-2*P;BC.BRK=[];if(!BC_CV){BC_CV=doc
 // the worker paints it; for the small copy the card's contrast check reads, painted small (bcK) like the rest of it.
 function bcLayer(x,w,h){if(x.bcRecLayer)return x.bcRecLayer(w,h);const k=Math.min(1,x.bcK||1),cv=document.createElement('canvas');cv.width=Math.max(1,Math.ceil(w*k));cv.height=Math.max(1,Math.ceil(h*k));
   return{cv,k,getContext:()=>cv.getContext('2d')}}
-function bcBG(x,W,H,T){const c={height:H};
-  const bg=x.createLinearGradient(0,0,0,c.height);bg.addColorStop(0,T.bg[0]);bg.addColorStop(0.45,T.bg[1]);bg.addColorStop(1,T.bg[2]);x.fillStyle=bg;x.fillRect(0,0,W,c.height);
-  const gl=x.createRadialGradient(W*0.95,-60,10,W*0.95,-60,W*1.05);gl.addColorStop(0,hexA(T.glow,.30));gl.addColorStop(1,hexA(T.glow,0));x.fillStyle=gl;x.fillRect(0,0,W,1300);
-  // On paper a pattern needs more ink to show as much as it does on a dark card.
-  const MP=BC.LIGHT?1.7:1;
-  if(T.motif&&MOTIF[T.motif]){x.save();MK=MP;MOTIF[T.motif](x,W,c.height,T);x.restore();
-    // The hero band: the pattern bold across the top, fading into the card.
-    // Drawn on its own layer and faded out at the bottom, so it melts into the card below with no edge.
-    const HB=520,hb=bcLayer(x,W,HB),hx=hb.getContext('2d');hx.scale(hb.k,hb.k);MK=5.5*MP;MOTIF[T.motif](hx,W,HB,T);MK=1;
-    const fd=hx.createLinearGradient(0,0,0,HB),hf=BC.LIGHT?[.94,.9]:[.8,.72];fd.addColorStop(0,hexA(T.bg[0],hf[0]));fd.addColorStop(0.18,hexA(T.bg[0],hf[1]));fd.addColorStop(0.3,hexA(T.bg[0],.18));fd.addColorStop(0.62,hexA(T.bg[0],.55));fd.addColorStop(1,hexA(T.bg[0],.75));hx.fillStyle=fd;hx.fillRect(0,0,W,HB);
-    const mk=hx.createLinearGradient(0,0,0,HB);mk.addColorStop(0,'#000');mk.addColorStop(0.62,'#000');mk.addColorStop(1,'rgba(0,0,0,0)');hx.globalCompositeOperation='destination-in';hx.fillStyle=mk;hx.fillRect(0,0,W,HB);
-    x.drawImage(hb.cv,0,0,W,HB)}
-  const gl2=x.createRadialGradient(-120,1100,10,-120,1100,760);gl2.addColorStop(0,hexA(T.acc2,BC.LIGHT?.08:.16));gl2.addColorStop(1,hexA(T.acc2,0));x.fillStyle=gl2;x.fillRect(0,0,W,2000);
-  if(!T.motif){x.save();x.globalAlpha=0.05;bcBean(x,W-150,250,420,BC.HONEY,T.bg[0]);x.restore()}
-  // The grain: one 7 × 14 tile of dots, repeated, rather than a hundred thousand single-pixel squares.
-  {const g=document.createElement('canvas');g.width=7;g.height=14;const gc=g.getContext('2d');gc.fillStyle=BC.LIGHT?'rgba(60,36,20,.03)':'rgba(255,255,255,.022)';gc.fillRect(0,0,1,1);gc.fillRect(3.5,7,1,1);
-   x.fillStyle=x.createPattern(g,'repeat');x.fillRect(0,0,W,c.height)}
-  // A soft shade on the left of the hero band, where the title and credit sit.
-  // An oval with soft edges all round, so it leaves no line where it ends.
-  if(T.motif){x.save();x.translate(W*0.12,300);x.scale(1,0.3);const sc=x.createRadialGradient(0,0,0,0,0,W*0.85);sc.addColorStop(0,hexA(T.bg[0],.66));sc.addColorStop(0.55,hexA(T.bg[0],.4));sc.addColorStop(1,hexA(T.bg[0],0));x.fillStyle=sc;x.fillRect(-W,-W*1.2,W*3,W*2.4);x.restore()}}
+function bcBG(x,W,H,T){// One flat colour, nothing over it.
+  x.fillStyle=T.bg[0];x.fillRect(0,0,W,H)}
 // The card checks itself: the accent is measured against the background actually drawn under the header, the title and
 // the body (glow and pattern included), and stepped further from it if any of them falls short.
 // It reads a small copy of the card (a quarter of the size) rather than the card itself: reading pixels back from a
@@ -24734,16 +24719,19 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   if(m.cup){const r=m.cup.r,TR=[['Sweetness',r.sweet,'#D9894A'],['Acidity',r.acid,'#D4A72C'],['Body',r.body,'#B07A56'],['Clarity',r.clarity,'#4E9C97'],['Bitterness',r.bitter,'#B5533C']];
     y+=50;bcLabel(x,'Predicted cup',P,y);y+=60;x.textAlign='center';x.font='800 56px '+D;x.fillStyle=BC.INK;x.fillText(m.cup.vt,W/2,y);
     x.font='500 27px '+F;x.fillStyle=BC.MUTED;const vl=bcWrap(x,m.cup.vs||'',IW-80,2);vl.forEach((l,j)=>x.fillText(l,W/2,y+44+j*36));y+=44+vl.length*36+20;x.textAlign='left';
-    const cx=W/2,SR=330,cy=y+SR+10,CRr=150;x.save();x.beginPath();x.arc(cx,cy,SR,0,TAU);x.fillStyle=PAPER;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=50;x.shadowOffsetY=20;x.fill();x.restore();
-    x.beginPath();x.arc(cx,cy,SR-26,0,TAU);x.lineWidth=2;x.strokeStyle='rgba(122,74,46,.18)';x.stroke();x.beginPath();x.arc(cx,cy,CRr*1.3+14,0,TAU);x.strokeStyle='rgba(122,74,46,.14)';x.stroke();
-    bcCup2(x,TR,r,cx,cy,CRr);
-    TR.forEach(([n,v,c],i)=>{const a=-Math.PI/2+i*TAU/TR.length,rr=CRr*1.3+70,lx=cx+Math.cos(a)*rr,ly=cy+Math.sin(a)*rr;x.textAlign='center';
-      x.font='800 34px '+D;x.fillStyle=c;x.fillText(v.toFixed(1),lx,ly+4);x.font='700 19px '+F;x.fillStyle='rgba(42,26,14,.75)';x.fillText(n,lx,ly+30)});x.textAlign='left';
-    // The extraction arc under the saucer.
-    const a0=Math.PI*.78,a1=Math.PI*.22,AR=SR+40;x.save();x.lineCap='round';const N=40;for(let i=0;i<N;i++){const t=i/N,aa=a0-(a0-a1)*t,ab=a0-(a0-a1)*(i+1)/N;x.beginPath();x.arc(cx,cy,AR,aa,ab,true);x.lineWidth=12;x.strokeStyle=mixHex('#D9B35A','#1E120B',t);x.stroke()}x.restore();
-    const ft=(clamp(r.D,-2.5,2.5)+2.5)/5,am=a0-(a0-a1)*ft;x.beginPath();x.arc(cx+Math.cos(am)*AR,cy+Math.sin(am)*AR,18,0,TAU);x.fillStyle=CR;x.fill();x.lineWidth=5;x.strokeStyle=BC.HONEY;x.stroke();
-    x.font='600 21px '+F;x.fillStyle=BC.MUTED;x.textAlign='center';x.fillText('Under',cx+Math.cos(a0)*(AR+44),cy+Math.sin(a0)*(AR+44));x.fillText('Over',cx+Math.cos(a1)*(AR+44),cy+Math.sin(a1)*(AR+44));x.fillText('Sweet spot',cx,cy+AR+52);x.textAlign='left';
-    y=cy+AR+80;bcBrk(y)}
+    // Five rows on a flat panel: the trait, its score, and a bar of five steps lit in its colour.
+    const RH=104,PH=RH*TR.length+40;bcPane(x,P,y,IW,PH,40);
+    TR.forEach(([n,v,c],i)=>{const ry=y+20+i*RH,X0=P+40,X1=P+IW-40;
+      if(i){x.fillStyle=bcI(.08);x.fillRect(X0,ry,X1-X0,2)}
+      x.beginPath();x.arc(X0+22,ry+RH/2,22,0,TAU);x.fillStyle=c;x.fill();
+      x.font='700 30px '+F;x.fillStyle=BC.INK;x.fillText(n,X0+64,ry+RH/2-6);x.font='800 34px '+D;x.fillStyle=c;x.textAlign='right';x.fillText(v.toFixed(1),X1,ry+RH/2-6);x.textAlign='left';
+      const on=Math.round(clamp(v,0,10)/2),bx=X0+64,bw=(X1-bx-4*10)/5;for(let k=0;k<5;k++){bcRound(x,bx+k*(bw+10),ry+RH/2+14,bw,14,7);x.fillStyle=k<on?c:bcI(.1);x.fill()}});
+    y+=PH+30;
+    // How it extracted: a flat track from under to over, a marker where this brew sits.
+    const tx0=P+40,tx1=P+IW-40,ty=y+40;bcRound(x,tx0,ty-7,tx1-tx0,14,7);x.fillStyle=bcI(.12);x.fill();
+    const ft=(clamp(r.D,-2.5,2.5)+2.5)/5,mx=tx0+(tx1-tx0)*ft;x.beginPath();x.arc(mx,ty,20,0,TAU);x.fillStyle=BC.HONEY;x.fill();x.beginPath();x.arc(mx,ty,8,0,TAU);x.fillStyle=BC.LIGHT?'#FFF8EE':'#1C130D';x.fill();
+    x.font='600 24px '+F;x.fillStyle=BC.MUTED;x.fillText('Under',tx0,ty+52);x.textAlign='center';x.fillText('Sweet spot',(tx0+tx1)/2,ty+52);x.textAlign='right';x.fillText('Over',tx1,ty+52);x.textAlign='left';
+    y=ty+90;bcBrk(y)}
   // ---- Words to keep, as a pull quote: a honey bar and the words large.
   for(const tb of m.text||[]){if(!tb.body)continue;y+=40;x.font='600 34px '+D;const lines=bcWrap(x,tb.body,IW-60,8);x.fillStyle=BC.HONEY;bcRound(x,P,y,8,34+lines.length*46,4);x.fill();
     x.font='700 22px '+F;x.fillStyle=BC.HONEY;x.fillText(bcCap(tb.label),P+36,y+22);x.font='600 34px '+D;x.fillStyle=BC.INK;lines.forEach((l,j)=>x.fillText(l,P+36,y+70+j*46));y+=34+lines.length*46+36}
@@ -24837,7 +24825,7 @@ function bcWorker(){if(BCW!==null)return BCW;
       for(const r of rs)if(r instanceof CSSFontFaceRule){const g=p=>r.style.getPropertyValue(p),base=sh.href||location.href;
         const src=g('src').replace(/url\((['"]?)([^'")]+)\1\)/g,(_,q,u)=>'url("'+new URL(u,base).href+'")');
         fonts.push({family:g('font-family').replace(/['"]/g,''),src,d:{style:g('font-style')||'normal',weight:g('font-weight')||'normal',unicodeRange:g('unicode-range')||'U+0-10FFFF'}})}}
-    const code=`let ready=null;
+    const code=BC_FLAT+'(typeof OffscreenCanvasRenderingContext2D!=="undefined"&&OffscreenCanvasRenderingContext2D.prototype);\n'+`let ready=null;
 const load=fonts=>ready||(ready=Promise.all(fonts.map(f=>{try{const ff=new FontFace(f.family,f.src,f.d);self.fonts.add(ff);return ff.load().catch(()=>{})}catch(e){}})));
 self.onmessage=async e=>{const q=e.data;if(q.fonts){await load(q.fonts);self.postMessage({ok:'letterSpacing' in OffscreenCanvasRenderingContext2D.prototype});return}
   try{await ready;const c=new OffscreenCanvas(q.width,q.height),B=q.bms;
@@ -25029,41 +25017,47 @@ function bcHead(x,kicker,date){const W=BC.W,P=BC.PAD;let y=100;bcBean(x,P+16,y-9
 // drifting things and its scene in the free corner; a cream plate with the photo, the origin's stamp, a drawing or the
 // bean; the card's label as a tag; the title in cream (a part of it in honey); a line under it; and the figures as
 // frosted tiles, each a ring when it is a share of something. Returns where the card goes on below it.
-function bcHeroCard(x,o){const SS=BC.SS||{feat:'#3A2418'},W=BC.W,F=BC.F,D2=BC.D,HX=36,HW=W-72,HYt=40,CR='#FFF8EE',HN='#E2B866',PR=o.pr||128,cx=W/2;
-  const full=o.title+(o.hl?' '+o.hl:''),fs=o.size||74;x.font='800 '+fs+'px '+D2;x.letterSpacing='-1px';const nl=bcWrap(x,full,HW-110,2);x.letterSpacing='0px';
+// The card's cover: one flat block of colour. The coffee's plate top left with its label beside it, the name large
+// and left-aligned under them, then the line, the rating and the figures as flat tiles. No glow, no shading.
+// The card's cover: one flat block in the card's own colour. Text on the left (the label, the name large, the line under
+// it, the rating), the plate large on the right, then the figures as flat tiles across. No glow, no shading.
+function bcHeroCard(x,o){const W=BC.W,F=BC.F,D2=BC.D,HX=36,HW=W-72,HYt=40,CR='#FFF8EE',HN='#E2B866',PAD=56,TX=HX+PAD,PRr=Math.round((o.pr||128)*1.12),GAP=40,LW=HW-2*PAD-2*PRr-GAP;
+  const fill=BC.HERO||(BC.SS&&BC.SS.feat)||'#3A2418';
+  const full=o.title+(o.hl?' '+o.hl:''),fs=o.size?Math.min(o.size,72):70,lh=Math.round(fs*1.06);x.font='800 '+fs+'px '+D2;x.letterSpacing='-1.5px';const nl=bcWrap(x,full,LW,4);x.letterSpacing='0px';
   const st=o.stats||[],stH=st.length?(st.some(s=>s[2]!=null)?276:150):0,extra=o.extra||0;
-  const H=48+PR*2+28+84+88+(nl.length-1)*Math.round(fs*1.08)+(o.sub?(x.font='600 30px '+F,bcWrap(x,o.sub,HW-100,2).length*40+12):0)+(o.rating?64:0)+extra+(st.length?80+stH:44);
+  x.font='800 26px '+F;const tagL=o.tag?bcWrap(x,o.tag,LW-44,2):[];x.font='600 30px '+F;const subL=o.sub?bcWrap(x,o.sub,LW,4):[];
+  const leftH=(tagL.length?tagL.length*60+26:0)+fs+(nl.length-1)*lh+(subL.length?14+subL.length*42:0)+(o.rating?84:0);
+  const topH=Math.max(leftH,2*PRr);
+  const H=PAD+topH+(extra?24+extra:0)+(st.length?40+stH:0)+PAD;
   if(o.measure)return HYt+H;
-  bcRound(x,HX,HYt,HW,H,56);x.fillStyle=SS.feat;x.fill();
-  {const g=x.createRadialGradient(cx,HYt+40,10,cx,HYt+40,620);g.addColorStop(0,'rgba(255,248,238,.14)');g.addColorStop(1,'rgba(255,248,238,0)');x.save();bcRound(x,HX,HYt,HW,H,56);x.clip();x.fillStyle=g;x.fillRect(HX,HYt,HW,H);
-    if(SS.dustD){x.globalAlpha=.5;x.fillStyle=x.createPattern(SS.dustD,'repeat');x.fillRect(HX,HYt,HW,H);x.globalAlpha=1}x.restore()}
-  const pcy=HYt+48+PR+14,sceneB=st.length?HYt+H-stH-60:HYt+H-20;
-  if(SS.scene){const sw=250,sh=150;x.save();x.globalAlpha=.24;x.drawImage(SS.scene,HX+HW-sw-20,pcy+PR-sh+10,sw,sh);x.restore()}
-  // The plate.
-  x.save();x.beginPath();x.arc(cx,pcy,PR+14,0,TAU);x.fillStyle=CR;x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=44;x.shadowOffsetY=18;x.fill();x.restore();
-  const pic=o.pic||{};
-  if(pic.img){x.save();x.beginPath();x.arc(cx,pcy,PR,0,TAU);x.clip();const q=Math.max(2*PR/pic.img.width,2*PR/pic.img.height);x.drawImage(pic.img,cx-pic.img.width*q/2,pcy-pic.img.height*q/2,pic.img.width*q,pic.img.height*q);x.restore()}
-  else if(pic.draw)pic.draw(x,cx,pcy,PR);
-  else if(pic.stamp){x.save();x.beginPath();x.arc(cx,pcy,PR,0,TAU);x.fillStyle=pic.stamp.bg?pic.stamp.bg[1]:'#3A2618';x.fill();x.restore();bcStamp(x,cx,pcy,pic.stamp)}
-  else{x.save();x.beginPath();x.arc(cx,pcy,PR,0,TAU);x.fillStyle='#F1E2CE';x.fill();x.restore();bcBean(x,cx,pcy,Math.round(PR*0.95),'#8A5A3B')}
-  // The tag, the title, the line under it.
-  let Y=pcy+PR+84;x.textAlign='center';
-  if(o.tag){x.font='800 26px '+F;const tw=x.measureText(o.tag).width+60;bcRound(x,cx-tw/2,Y-36,tw,50,25);x.fillStyle=o.tagCol||HN;x.fill();x.fillStyle=o.tagCol?CR:'#24160E';x.fillText(o.tag,cx,Y-3)}
-  Y+=88;x.font='800 '+fs+'px '+D2;x.letterSpacing='-1px';
-  nl.forEach((l,i)=>{if(o.hl&&i===nl.length-1&&l.endsWith(o.hl)){const a=l.slice(0,l.length-o.hl.length),aw=x.measureText(a).width,hw=x.measureText(o.hl).width,X0=cx-(aw+hw)/2;x.textAlign='left';x.fillStyle=CR;x.fillText(a,X0,Y);x.fillStyle=HN;x.fillText(o.hl,X0+aw,Y);x.textAlign='center'}
-    else{x.fillStyle=CR;x.fillText(l,cx,Y)}if(i<nl.length-1)Y+=Math.round(fs*1.08)});x.letterSpacing='0px';
-  if(o.sub){x.font='600 30px '+F;x.fillStyle='rgba(255,248,238,.74)';bcWrap(x,o.sub,HW-100,2).forEach(l=>{Y+=42;x.fillText(l,cx,Y)});Y+=10}
-  if(o.rating){Y+=64;const n=Math.round(o.rating*2)/2,sz=34,bw=5*sz*1.18;bcRating(x,'beans',n,cx-bw/2-40,Y-12,sz);x.textAlign='left';x.font='800 34px '+D2;x.fillStyle=HN;x.fillText(String(Math.round(o.rating*10)/10).replace(/\.5$/,'½'),cx+bw/2-24,Y);x.textAlign='center'}
-  if(extra&&o.drawExtra){o.drawExtra(x,Y+28);Y+=extra}
-  x.textAlign='left';
-  // The figures: frosted tiles, a ring when it is a share.
-  if(st.length){const ty=HYt+H-stH-36,gp=18,tw=(HW-72-gp*(st.length-1))/st.length,R=76,RG=2*R+12,ring=st.some(s=>s[2]!=null),top0=ty+(stH-(ring?RG+26+20:38+24+20))/2;
-    st.forEach(([v,l,fr],i)=>{const X=HX+36+i*(tw+gp),tcx=X+tw/2;bcRound(x,X,ty,tw,stH,30);x.fillStyle='rgba(255,248,238,.09)';x.fill();x.textAlign='center';
-      if(fr!=null){const cy=top0+RG/2;x.lineWidth=12;x.lineCap='round';x.beginPath();x.arc(tcx,cy,R,0,TAU);x.strokeStyle='rgba(255,248,238,.14)';x.stroke();
-        if(fr>0){x.save();x.shadowColor='rgba(226,184,102,.5)';x.shadowBlur=12;x.beginPath();x.arc(tcx,cy,R,-Math.PI/2,-Math.PI/2+TAU*clamp(fr,.03,1));x.strokeStyle=HN;x.stroke();x.restore()}
+  bcRound(x,HX,HYt,HW,H,56);x.fillStyle=fill;x.fill();
+  // The plate, on the right, centred on the text beside it.
+  const pcx=HX+HW-PAD-PRr,pcy=HYt+PAD+topH/2;
+  x.beginPath();x.arc(pcx,pcy,PRr+12,0,TAU);x.fillStyle=CR;x.fill();
+  const pic=o.pic||{},PR=PRr;
+  if(pic.img){x.save();x.beginPath();x.arc(pcx,pcy,PR,0,TAU);x.clip();const q=Math.max(2*PR/pic.img.width,2*PR/pic.img.height);x.drawImage(pic.img,pcx-pic.img.width*q/2,pcy-pic.img.height*q/2,pic.img.width*q,pic.img.height*q);x.restore()}
+  else if(pic.draw)pic.draw(x,pcx,pcy,PR);
+  else if(pic.stamp){x.save();x.beginPath();x.arc(pcx,pcy,PR,0,TAU);x.fillStyle=pic.stamp.bg?pic.stamp.bg[1]:'#3A2618';x.fill();x.restore();bcStamp(x,pcx,pcy,pic.stamp)}
+  else{x.save();x.beginPath();x.arc(pcx,pcy,PR,0,TAU);x.fillStyle='#F1E2CE';x.fill();x.restore();bcBean(x,pcx,pcy,Math.round(PR*0.95),'#8A5A3B')}
+  // The text column, centred on the plate when it is shorter.
+  let Y=HYt+PAD+(topH-leftH)/2;x.textAlign='left';
+  if(tagL.length){x.font='800 26px '+F;tagL.forEach(l=>{const tw=Math.min(LW,x.measureText(l).width+44);bcRound(x,TX,Y,tw,50,25);x.fillStyle=o.tagCol||HN;x.fill();x.fillStyle=o.tagCol?CR:'#24160E';x.fillText(l,TX+22,Y+34);Y+=60});Y+=26}
+  Y+=fs*0.82;x.font='800 '+fs+'px '+D2;x.letterSpacing='-1.5px';
+  nl.forEach((l,i)=>{if(o.hl&&i===nl.length-1&&l.endsWith(o.hl)){const a=l.slice(0,l.length-o.hl.length),aw=x.measureText(a).width;x.fillStyle=CR;x.fillText(a,TX,Y);x.fillStyle=HN;x.fillText(o.hl,TX+aw,Y)}
+    else{x.fillStyle=CR;x.fillText(l,TX,Y)}if(i<nl.length-1)Y+=lh});x.letterSpacing='0px';Y+=fs*0.18;
+  if(subL.length){x.font='600 30px '+F;x.fillStyle='rgba(255,248,238,.76)';Y+=14;subL.forEach(l=>{Y+=42;x.fillText(l,TX,Y-10)})}
+  if(o.rating){const keep=[BC.INK,BC.HONEY];BC.INK=CR;BC.HONEY=HN;const n=Math.round(o.rating*2)/2,sz=38,bw=5*sz*1.18;Y+=84;
+    bcRating(x,'beans',n,TX,Y-30,sz);x.font='800 44px '+D2;x.fillStyle=CR;x.fillText(String(Math.round(o.rating*10)/10).replace(/\.5$/,'½'),TX+bw+16,Y-14);[BC.INK,BC.HONEY]=keep}
+  Y=HYt+PAD+topH;
+  if(extra&&o.drawExtra){x.textAlign='center';o.drawExtra(x,Y+24);x.textAlign='left';Y+=24+extra}
+  // The figures: flat tiles across the cover, a ring when it is a share.
+  if(st.length){const ty=HYt+H-PAD-stH,gp=16,TW=HW-2*PAD,tw=(TW-gp*(st.length-1))/st.length,R=76,RG=2*R+12,ring=st.some(s=>s[2]!=null),top0=ty+(stH-(ring?RG+26+20:38+24+20))/2;
+    st.forEach(([v,l,fr],i)=>{const X=TX+i*(tw+gp),tcx=X+tw/2;bcRound(x,X,ty,tw,stH,30);x.fillStyle='rgba(255,248,238,.12)';x.fill();x.textAlign='center';
+      if(fr!=null){const cy=top0+RG/2;x.lineWidth=12;x.lineCap='round';x.beginPath();x.arc(tcx,cy,R,0,TAU);x.strokeStyle='rgba(255,248,238,.16)';x.stroke();
+        if(fr>0){x.beginPath();x.arc(tcx,cy,R,-Math.PI/2,-Math.PI/2+TAU*clamp(fr,.03,1));x.strokeStyle=HN;x.stroke()}
         x.font='800 50px '+D2;x.fillStyle=CR;x.fillText(String(v),tcx,cy+18)}
-      else{x.font='800 50px '+D2;x.fillStyle=HN;x.fillText(String(v),tcx,ring?top0+RG/2+18:top0+38)}
-      x.font='600 24px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText(bcWrap(x,String(l),tw-20,1)[0],tcx,ring?top0+RG+26+18:top0+38+24+18);x.textAlign='left'})}
+      else{x.font='800 52px '+D2;x.fillStyle=HN;x.fillText(String(v),tcx,ring?top0+RG/2+18:top0+38)}
+      x.font='600 24px '+F;x.fillStyle='rgba(255,248,238,.78)';x.fillText(bcWrap(x,String(l),tw-20,1)[0],tcx,ring?top0+RG+26+18:top0+38+24+18);x.textAlign='left'})}
   bcBrk(HYt+H+20);return HYt+H}
 // The figures under a title: a row of flat tiles, the number large over what it counts.
 const BC_STH=118;
@@ -25072,7 +25066,7 @@ function bcStatPills(x,X,Y,list){const W=BC.W,P=BC.PAD,IW=W-2*P,n=list.length,gp
     x.textAlign='center';x.font='800 44px '+BC.D;x.fillStyle=BC.HONEY;x.fillText(String(v),cx,Y+52);x.font='600 23px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,String(l),tw-20,1)[0],cx,Y+84);x.textAlign='left'})}
 // In the Seasons look, a card's footer names the season it was made in ("… · Winter 2026").
 function bcSsn(ft){try{const k=typeof ssnKey==='function'&&ssnKey();return k?ft+' · '+SSN_NAME[k]+' '+new Date().getFullYear():ft}catch(e){return ft}}
-function bcFoot(x,c,y,ft){ft=bcSsn(ft);const W=BC.W,P=BC.PAD;y+=70;const fr=x.createLinearGradient(P,0,W-P,0);fr.addColorStop(0,bcA(0));fr.addColorStop(.5,bcA(.45));fr.addColorStop(1,bcA(0));x.fillStyle=fr;x.fillRect(P,y,W-2*P,1.5);
+function bcFoot(x,c,y,ft){ft=bcSsn(ft);const W=BC.W,P=BC.PAD;y+=70;x.fillStyle=bcA(.25);x.fillRect(P,y,W-2*P,2);
   y+=64;x.font='700 26px '+BC.D;const fw=x.measureText(ft).width;bcBean(x,W/2-fw/2-22,y-9,28,BC.HONEY);x.fillStyle=BC.INK;x.textAlign='left';x.fillText(ft,W/2-fw/2+6,y);
   y+=40;x.textAlign='center';x.font='500 22px '+BC.F;x.fillStyle=BC.MUTED;x.fillText(SITE_URL.replace(/^https?:\/\//,'').replace(/\/$/,''),W/2,y);x.textAlign='left';
   return bcOut(c,Math.round(W*BC.S),Math.round(Math.round(y+70)*BC.S))}
@@ -25093,12 +25087,13 @@ function bcWheelPlate(x,words,y,R1){const FAMS=typeof tnFams==='function'?tnFams
     const am=(a0+a1)/2,tr=R0+(R1-R0)*.74;x.textAlign='center';x.font='700 19px '+F;x.fillStyle='rgba(42,26,14,.8)';x.fillText(({'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'})[f.n]||f.n,cx+Math.cos(am)*tr,cy+Math.sin(am)*tr+7);x.textAlign='left'});
   x.beginPath();x.arc(cx,cy,R0-8,0,TAU);x.fillStyle='#FFF8EE';x.fill();bcBean(x,cx,cy,34,'#8A5A3B');bcBrk(cy+R1+40);return cy+R1+60}
 // Notes as bubbles in their family's colours, the stronger ones larger, rows centred with a gentle wave.
-function bcBubbles(x,items,y){const W=BC.W,IW=W-2*BC.PAD,D=BC.D;const its=items.slice(0,12).map(it=>{const t0=typeof it==='string'?it:it.t,st=(/●+$/.exec(t0)||[''])[0].length,t=t0.replace(/\s*●+$/,'');x.font='800 26px '+D;const r=Math.max(56,x.measureText(t).width/2+24)+st*8;const lf=typeof tnLeaf==='function'?tnLeaf(t):null;return{t,c:typeof it!=='string'&&it.c?it.c:lf&&lf.c?lf.c:typeof tnColor==='function'?tnColor(t):'#B07A56',r}});
-    const rows=[[]];let rw=0;for(const b of its){if(rw+2*b.r>IW&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push(b);rw+=2*b.r+8}
-    rows.forEach(row=>{const tw=row.reduce((a,b)=>a+2*b.r,0)+8*(row.length-1),rh=Math.max(...row.map(b=>b.r))*2;let X=(W-tw)/2;
-      row.forEach((b,i)=>{const cx=X+b.r,cy=y+rh/2+(i%2?14:-14);x.save();x.beginPath();x.arc(cx,cy,b.r,0,TAU);x.fillStyle=b.c;x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=8;x.fill();x.restore();
-        x.beginPath();x.arc(cx-b.r*.35,cy-b.r*.4,b.r*.22,0,TAU);x.fillStyle='rgba(255,255,255,.18)';x.fill();
-        x.textAlign='center';x.font='800 26px '+D;x.fillStyle='#FFF8EE';x.fillText(b.t,cx,cy+9);x.textAlign='left';X+=2*b.r+8});y+=rh+20});return y}
+// Flavours as flat swatches, as in the app: a square of each note's own colour with its name at the foot, left to right.
+function bcBubbles(x,items,y){const W=BC.W,P=BC.PAD,IW=W-2*P,D=BC.D,S=168,gp=16;
+  const its=items.slice(0,12).map(it=>{const t0=typeof it==='string'?it:it.t,t=t0.replace(/\s*●+$/,'');x.font='800 28px '+D;const lf=typeof tnLeaf==='function'?tnLeaf(t):null;
+    return{t,c:typeof it!=='string'&&it.c?it.c:lf&&lf.c?lf.c:typeof tnColor==='function'?tnColor(t):'#B07A56',w:Math.max(S,x.measureText(t).width+48)}});
+  let X=P,rowY=y;for(const b of its){if(X+b.w>P+IW+0.5&&X>P){X=P;rowY+=S+gp}
+    bcRound(x,X,rowY,b.w,S,34);x.fillStyle=b.c;x.fill();x.font='800 28px '+D;x.fillStyle='#FFF8EE';x.textAlign='left';x.fillText(b.t,X+24,rowY+S-26);X+=b.w+gp}
+  return rowY+S+20}
 // The coffees as the Coffees page shows them: two across, each a frosted card tinted with its origin's colour, the coffee on
 // its plate breaking out of the top; its name, its roastery and where it's from with the flag, what it is; then three small
 // figures (how fresh, your rating, what's left) and the bag's bar.
@@ -25130,16 +25125,13 @@ function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W
 // A coffee on its plate, as the app shows it: a cream (or medal) rim with a soft shadow, the photo or the origin's tile.
 function bcPlate(x,cx,cy,r,img,origin,rim){x.save();x.beginPath();x.arc(cx,cy,r+Math.max(5,r*.09),0,TAU);x.fillStyle=rim||'#FFF8EE';x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=r*.35;x.shadowOffsetY=r*.12;x.fill();x.restore();bcPic(x,img,origin,cx-r,cy-r,r*2,r*2,r)}
 // A deep panel in the season's colour (espresso without Seasons) with its drifting things: the stage the best stand on.
-function bcStage(x,X,Y,w,h,r,beam){const SS=BC.SS||{feat:'#3A2418'};bcRound(x,X,Y,w,h,r);x.fillStyle=SS.feat;x.fill();x.save();bcRound(x,X,Y,w,h,r);x.clip();
-  if(beam){const bm=x.createLinearGradient(0,Y,0,Y+h);bm.addColorStop(0,'rgba(255,236,190,.28)');bm.addColorStop(1,'rgba(255,236,190,0)');x.fillStyle=bm;x.beginPath();x.moveTo(X+w/2-60,Y);x.lineTo(X+w/2+60,Y);x.lineTo(X+w/2+300,Y+h);x.lineTo(X+w/2-300,Y+h);x.closePath();x.fill()}
-  if(SS.dustD){x.globalAlpha=.45;x.fillStyle=x.createPattern(SS.dustD,'repeat');x.fillRect(X,Y,w,h)}x.globalAlpha=1;const sh=x.createLinearGradient(X,Y,X+w*.6,Y+h*.6);sh.addColorStop(0,'rgba(255,255,255,.1)');sh.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=sh;x.fillRect(X,Y,w,h);x.restore();
-  bcRound(x,X+1,Y+1,w-2,h-2,r-1);x.lineWidth=2;x.strokeStyle='rgba(255,248,238,.16)';x.stroke()}
+function bcStage(x,X,Y,w,h,r,beam){const SS=BC.SS||{feat:'#3A2418'};bcRound(x,X,Y,w,h,r);x.fillStyle=SS.feat;x.fill()}
 function bcPic(x,img,origin,X,Y,w,h,r,edge,ew){x.save();bcRound(x,X,Y,w,h,r);x.clip();
   if(img){const s=Math.max(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;x.drawImage(img,X+(w-dw)/2,Y+(h-dh)/2,dw,dh)}
   // No photo: a tile in the origin's colours (its light ones on a light card), the bean mark on it. Built with palFrom,
   // not cardStyle, which would also restyle the card being drawn.
-  else{const t=originTheme(origin),L=BC.LIGHT,bg=L?palFrom(t.acc||'#8A5A3B',true).bg:t.bg,g=x.createLinearGradient(X,Y,X+w,Y+h);
-    g.addColorStop(0,bg?bg[0]:(L?'#EFE3D3':'#5B3A26'));g.addColorStop(1,bg?bg[2]:(L?'#E4D3BE':'#2E1C12'));x.fillStyle=g;x.fillRect(X,Y,w,h);
+  else{const t=originTheme(origin),L=BC.LIGHT,bg=L?palFrom(t.acc||'#8A5A3B',true).bg:t.bg,g=bg?bg[1]:(L?'#EADBC7':'#4A2F20');
+    x.fillStyle=g;x.fillRect(X,Y,w,h);
     if(L){x.fillStyle='rgba(60,36,20,.05)';x.fillRect(X,Y,w,h)}
     bcBean(x,X+w/2,Y+h/2,Math.min(w,h)*0.42,L?'rgba(60,36,20,.16)':'rgba(255,248,238,.22)',L?'rgba(255,255,255,.35)':'rgba(0,0,0,.18)')}
   x.restore();if(edge){bcRound(x,X,Y,w,h,r);x.lineWidth=ew||3;x.strokeStyle=edge;x.stroke()}}
