@@ -21,7 +21,7 @@ ok('a champion\'s own named method keeps its name and author',ch.own==='Tetsu Ka
 ok('the header says who and which brewer; no loose brewer line',/^2017 World Brewers Cup champion · Hario V60$/.test(ch.by)&&/^James Hoffmann · Hario V60$/.test(ch.uby)&&!ch.loose,ch);
 // 3. Compare two brews.
 await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('#settings [data-go="log"]').click());await p.waitForTimeout(1200);
-await p.evaluate(()=>document.querySelector('#l-list [data-lcmp]').click());await p.waitForTimeout(700);
+await p.evaluate(()=>{LOG_OPEN(+document.querySelector('#l-track .lg-e').dataset.i);document.querySelector('#l-list [data-lcmp]').click()});await p.waitForTimeout(700);
 const pk=await p.evaluate(()=>({open:$('vd').open,h:[...document.querySelectorAll('#bcp-list .rcp-h')].map(x=>x.textContent),first:(document.querySelector('#bcp-list [data-bcp] b')||{}).textContent}));
 ok('compare: pick another brew, the same coffee first',pk.open&&pk.h[0]==='Same coffee'&&/^[A-Z][a-z]{2} \d/.test(pk.first||''),pk);
 await p.evaluate(()=>{const q=$('bcp-q');q.value='zzzz';q.dispatchEvent(new Event('input'))});const none=await p.evaluate(()=>$('bcp-list').textContent);

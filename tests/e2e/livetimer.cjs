@@ -75,7 +75,7 @@ const ag=await p.evaluate(()=>{const l=LOG.find(l=>againPlan(l));const s=okSnap(
   const bean=s.bean&&s.bean.id||l.beanId||l.snap.bean.id;DIALNEXT[bean]={brewer:s.b||r.b,recipe:r.name,g,set:settingFor(g,s.b||r.b,r.off||0)+1,temp:(s.t||r.temp)+2,taste:'sour',at:todayISO()};
   return{i:LOG.indexOf(l),dose:s.dose,water:s.water||r.water,name:r.name,label:gLabel(g,settingFor(g,s.b||r.b,r.off||0)+1),temp:(s.t||r.temp)+2}});
 await p.evaluate(()=>goTab('log'));await p.waitForTimeout(600);
-ok('a logged brew shows Brew again',await p.evaluate(i=>!!document.querySelector('[data-again="'+i+'"]'),ag.i));
+ok('a logged brew shows Brew again',await p.evaluate(i=>LOG_OPEN(i)&&!!document.querySelector('[data-again="'+i+'"]'),ag.i));
 await p.evaluate(i=>document.querySelector('[data-again="'+i+'"]').click(),ag.i);await p.waitForTimeout(900);
 t=await p.evaluate(()=>({open:$('timer').open,title:$('tm-title').textContent,meta:$('timer').querySelector('.tm-meta').textContent,toast:($('toast')||{}).textContent||document.body.innerText.match(/With your dial-in change[^\n]*/)?.[0]||''}));
 ok('Brew again opens the timer on the same recipe, dose and water',t.open&&t.title===ag.name&&t.meta.startsWith(ag.dose+'g : '+ag.water+'g'),[t,ag]);

@@ -21,7 +21,7 @@ await p.click('#tm-skip');await p.waitForTimeout(500);
 const e=await p.evaluate(n=>{const e=LOG[0];return{added:LOG.length===n+1,stars:e.stars,fl:e.fl,snap:!!(e.snap&&e.snap.bean&&e.snap.bean.id===BEANS[0].id),settings:e.settings,closed:!$('timer').open,toast:$('toast').textContent,tab:document.querySelector('main section.on').id}},a.n);
 ok('the tick saves the brew at once with its rating, flavours (and the wheel\'s) and dial-in; the timer closes, no form',e.added&&e.stars===4&&e.fl&&e.fl.length===2&&e.snap&&/g :/.test(e.settings)&&e.closed&&/Saved to your brew log/.test(e.toast)&&e.tab!=='log',e);
 // It carries the coffee's name too, so the log card is not "Untitled"; brews saved before that get the name back.
-const nm=await p.evaluate(()=>{const e=LOG[0],t=beanTitle(BEANS[0]);renderLogList(true);const card=document.querySelector('#l-list .logentry b');
+const nm=await p.evaluate(()=>{const e=LOG[0],t=beanTitle(BEANS[0]);renderLogList(true);const card=document.querySelector('#l-list .lg-e .tl-t');
   const had=e.coffee===t,shown=card&&card.textContent;e.coffee='';nameLogBeans();return{had,shown,t,fixed:LOG[0].coffee===t}});
 ok('the quick-logged brew is named after its coffee, and an unnamed one is repaired',nm.had&&nm.shown===nm.t&&nm.fixed,nm);
 await p.click('#toast .tact');await p.waitForTimeout(900);

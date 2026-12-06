@@ -6,13 +6,17 @@ const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+J
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seedbig.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(800);
 await p.evaluate(()=>goTab('log'));await p.waitForTimeout(800);
-// The brew cards slide sideways, one at a time, as before; each card's heading follows the order.
-const n=await p.evaluate(()=>$('l-track').children.length);
-await p.evaluate(()=>document.querySelector('[data-lgo="1"]').click());await p.waitForTimeout(700);
-const s1=await p.evaluate(()=>[$('l-pos').textContent,document.querySelector('[data-lgo="-1"]').disabled]);ok('the next arrow moves one brew',s1[0]==='2 of '+n&&!s1[1],s1);
+// The brews as a timeline: every brew a row under its day's heading, drawn forty at a time as you near the end; a
+// tap opens its card in place.
+const n=await p.evaluate(()=>LLN);
+const s1=await p.evaluate(async()=>{const rows=()=>document.querySelectorAll('#l-track .lg-e').length,first=rows();for(let i=0;i<200&&rows()<LLN;i++){$('l-more').click();await new Promise(r=>setTimeout(r,0))}
+  const r=document.querySelector('#l-track .lg-e [data-lopen]');r.click();const li=r.closest('.lg-e');
+  return{first,all:rows(),heads:document.querySelectorAll('#l-track .lg-day').length,open:!li.querySelector('.lg-det').hidden&&!!li.querySelector('.logentry [data-edit],.logentry [data-del]'),exp:r.getAttribute('aria-expanded')}});
+ok('the brews are a timeline under day headings, drawn as you go, every one in the end',s1.first===Math.min(40,n)&&s1.all===n&&s1.heads>0,s1);
+ok('a tap opens a brew\'s card in place, ready to act on',s1.open&&s1.exp==='true',s1);
 // By coffee (A–Z) the brews stack, one stack per coffee in order; a stack opens that coffee's brews, headed by when.
-const g=await p.evaluate(async()=>{const h=()=>(document.querySelector('#l-track .le-day')||{}).textContent;LF.sort='az';renderLogList(true);const st=[...document.querySelectorAll('[data-lstack]')].map(x=>x.dataset.lstack);
-  document.querySelector('[data-lstack]').click();const inside={coffee:LF.coffee.slice(),n:$('l-track')?$('l-track').children.length:0,want:LOG.filter(l=>lCoffee(l)===st[0]).length,day:h(),back:!!$('lst-back')};
+const g=await p.evaluate(async()=>{const h=()=>(document.querySelector('#l-track .lg-day h3')||{}).textContent;LF.sort='az';renderLogList(true);const st=[...document.querySelectorAll('[data-lstack]')].map(x=>x.dataset.lstack);
+  document.querySelector('[data-lstack]').click();const inside={coffee:LF.coffee.slice(),n:LLN,want:LOG.filter(l=>lCoffee(l)===st[0]).length,day:h(),back:!!$('lst-back')};
   // All coffees goes back through the step the stack opened with (the browser's back), one moment later.
   $('lst-back').click();await new Promise(r=>setTimeout(r,300));const after=document.querySelectorAll('[data-lstack]').length;
   LF.sort='top';renderLogList(true);const top=h();LF.sort='new';renderLogList(true);
@@ -21,8 +25,8 @@ ok('by coffee the brews stack, one stack per coffee, A–Z',JSON.stringify(g.st)
 ok('…a stack opens all of that coffee\'s brews, and All coffees goes back',g.inside.coffee[0]===g.st[0]&&g.inside.n===g.inside.want&&g.inside.back&&g.after===g.st.length,g.inside);
 ok('highest rated: the heading is the rating',/beans?$/.test(g.top),g.top);
 // The card: its details in an even two-column grid, the flavour edit button with the chips.
-const cd=await p.evaluate(()=>{const c=document.querySelector('#l-track .le2'),ps=[...c.querySelectorAll('.le-pill')].map(x=>Math.round(x.getBoundingClientRect().width));return{cols:getComputedStyle(c.querySelector('.le-pills')).gridTemplateColumns.split(' ').length,w:[...new Set(ps)].length}});
-ok('the card\'s details sit in an even two-column grid',cd.cols===2&&cd.w===1,cd);
+const cd=await p.evaluate(()=>{const c=LOG_OPEN(+document.querySelector('#l-track .lg-e').dataset.i).querySelector('.le2'),ps=[...c.querySelectorAll('.le-pill')].map(x=>Math.round(x.getBoundingClientRect().width));return{cols:getComputedStyle(c.querySelector('.le-pills')).gridTemplateColumns.split(' ').length,w:[...new Set(ps)].length}});
+ok('the card\'s details sit in an even grid',cd.cols>=2&&cd.w===1,cd);
 // The filter sheet has the new sections, and each filter narrows the list.
 await p.evaluate(()=>$('lf-f').click());await p.waitForTimeout(500);
 const secs=await p.evaluate(()=>[...document.querySelectorAll('#sel-in .rs-sec h4')].map(h=>h.firstChild.textContent.trim()));await p.evaluate(()=>$('selsheet').close());

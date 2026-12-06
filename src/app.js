@@ -3596,7 +3596,10 @@ function lstBack(){if(!LST_AT||!$('log').classList.contains('on')||LF.coffee.len
 // A redraw of the list, counted: the stacks kept aside while one is open (LST_PARK) are only shown again as they were
 // when nothing has been redrawn since (no brew saved, edited or rated, no filter changed) and the page wasn't left.
 let LLGEN=0,LST_PARK=null;
-function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
+function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}
+  // The timeline's rows use pieces from the app's later scripts: opened on the log as the app starts, it's drawn once
+  // they've all run.
+  if(document.readyState==='loading'){if(!LG_LATE){LG_LATE=1;document.addEventListener('DOMContentLoaded',()=>renderLogList(true),{once:true})}return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
   LF.who=LF.who.filter(w=>GROUP&&LOG.some(l=>lWho(l)===w));
   let rows=LOG.map((l,i)=>[l,i]).filter(([l])=>lfKeep(l));
   LLN=rows.length;const ts=l=>l.ts||Date.parse(l.date)||0;
@@ -3625,17 +3628,22 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   let bk=-1;LBEST=null;if(drill){let bs=3;rows.forEach(([l],k)=>{const st=Math.round(+l.stars||0);if(st>bs||(st===bs&&bk>=0&&ts(l)>ts(rows[bk][0]))){bs=st;bk=k}});if(bk>=0)LBEST=rows[bk][0]}
   const bestCard=(bk>=0?bestBrewCard(rows[bk][0],bk):'')+(drill?dialHistory(rows.map(r=>r[0])):'');
   const back=drill?'<div class="lst-bar"><button type="button" class="pbtn sm lst-back" id="lst-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>All coffees</span></button><span>'+rows.length+' brew'+(rows.length===1?'':'s')+'</span></div>':'';
-  // One brew per slide, swiped sideways in the chosen order; each slide says when it was brewed.
-  // The day (or group) of the brew on screen heads the row, beside where you are in it; on the slides it's kept for
-  // screen readers only, so the next slide peeking in at the edge shows its card and not a cut-off word.
-  let h=back+bestCard+'<div class="le-nav"><span class="le-where"><b class="le-dayn" id="l-dayn" aria-hidden="true">'+(rows.length?esc(grp(rows[0][0])):'')+'</b><span class="le-pos" id="l-pos" aria-live="polite">'+(rows.length>1?'1 of '+rows.length:'')+'</span></span>'+(rows.length>1?'<button type="button" class="le-arr" data-lgo="-1" aria-label="Previous brew" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="le-arr" data-lgo="1" aria-label="Next brew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>':'')+'</div><div class="le-track'+(rows.length===1?' one':'')+'" id="l-track">';
-  // Only the slides near the one on screen are filled (more as you swipe): with thousands of brews, building every
-  // slide at once froze the screen for seconds on a phone. Empty slides keep their place in the row.
-  for(let k=0;k<rows.length;k++)h+='<div class="le-slide" data-k="'+k+'"></div>';h+='</div>';
-  // Keep your place in the slider when the list is redrawn (a rating, an edit, a deletion).
-  const keepX=$('l-track')?$('l-track').scrollLeft:0;
-  // Opening a stack keeps the stacks where they were, hidden with their layout kept (content-visibility), and draws the
-  // stack's brews after them: back then shows them again as they were, instead of building and laying out every stack.
+  // Your brews as a timeline, as the Diary's: one line, a ring per brew with its brewer drawn in it, under a heading
+  // for each day (or rating, or coffee, as sorted). A row says the coffee, when, the recipe, dose and ratio, and your
+  // rating; tapping it opens its card in place (every detail and what you can do with it). Rows are drawn forty at a
+  // time as you near the end, so a log of thousands opens at once.
+    const row=(k)=>{const [l,i]=rows[k],sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);const f=brewFacts(l);
+    const ch=[f.rec&&f.rec!=='—'?f.rec:'',f.dose?gfmt(f.dose)+' g':'',f.ratio?'1:'+rr1(f.ratio):''].filter(Boolean);
+    return '<li class="tl-e k-brew lg-e'+(l===LBEST?' k-best':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'"><span class="tl-ic'+(B?' art':'')+'" aria-hidden="true">'+(B?brewArt(bk):lIc('cup'))+'</span>'+
+      '<div class="tl-b"><button type="button" class="lg-row" data-lopen="'+i+'" aria-expanded="false"><span class="tl-row"><span class="lg-pl">'+logThumb(l)+'</span><b class="tl-t">'+esc(l.coffee||'Untitled')+'</b><time>'+esc(fmtTime(l))+'</time></span>'+
+        '<span class="tl-row tl-r2"><span class="tl-meta tl-chips">'+(l===LBEST?'<span class="tl-ch lg-best">'+TROPHY_SVG+'Best</span>':'')+ch.map(x=>'<span class="tl-ch">'+esc(x)+'</span>').join('')+'</span>'+
+        (st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="tl-rt none">Not rated</span>')+'</span></button>'+
+        '<div class="lg-det" hidden></div></div></li>'};
+  const LGN=40;let drawn=0;
+  const more=()=>{const tl=$('l-track');if(!tl)return;const to=Math.min(rows.length,drawn+LGN);let h='',prev=drawn?grp(rows[drawn-1][0]):null;
+    for(let k=drawn;k<to;k++){const g=grp(rows[k][0]);if(g!==prev){h+='<li class="lg-day"><h3>'+esc(g)+'</h3></li>';prev=g}h+=row(k)}
+    tl.insertAdjacentHTML('beforeend',h);drawn=to;const m=$('l-more');if(m)m.hidden=drawn>=rows.length;if(typeof hydrateImgs==='function')hydrateImgs(tl)};
+  let h=back+bestCard+'<ol class="tline lgtl" id="l-track"></ol><button type="button" class="pbtn lg-more" id="l-more" hidden>'+lIc('plus')+'<span>Show more brews</span></button>';
   const LL=$('l-list'),html=!LOG.length?'<div class="bg-empty ic">'+lIc('cup')+'<b>No brews yet</b><p>Dial one in and brew it, then tap “Log this brew”. Or fill in the form above.</p>'+pbtn('again','data-empty="dial"','Dial in a brew','main empty-go')+'</div>':
     rows.length?(rows.length<LOG.length&&!drill?'<p class="le-count">Showing '+rows.length+' of '+LOG.length+' brews</p>':'')+h:'<div class="bg-empty ic">'+lIc('search')+'<b>No brews match</b><p>Nothing in your log fits these filters.</p><button type="button" class="pbtn empty-go" id="lf-clear">Clear the filters</button></div>';
   const stk=drill&&rows.length?LL.querySelector(':scope>.l-stk'):null;
@@ -3643,21 +3651,19 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   else{LST_PARK=null;LL.innerHTML=html};
   {const b=$('lst-back');if(b)b.onclick=lstLeave}
   const c=$('lf-clear');if(c)c.onclick=()=>{LF.q='';const qi=$('lf-q');if(qi)qi.value='';LF.min=0;LF.period='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];saveLF();renderLogList()};
-  const tr=$('l-track');
-  const fill=(k,near)=>{if(!tr)return;for(let j=Math.max(0,k-(near?0:2));j<=Math.min(rows.length-1,k+(near?1:3));j++){const sl=tr.children[j];if(!sl||sl.dataset.f)continue;const [l,i]=rows[j];sl.dataset.f=1;
-    sl.innerHTML='<h3 class="le-day vh">'+esc(grp(l))+'</h3>'+logEntryHTML(l,i);if(typeof hydrateImgs==='function')hydrateImgs(sl)}};
-  const slideAt=()=>tr&&tr.firstElementChild?Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12)):0;
-  const dn=$('l-dayn'),day=k=>{if(dn&&rows[k]){const t=grp(rows[k][0]);if(dn.textContent!==t)dn.textContent=t}};
-  // A fresh slider starts at its first slide: no need to measure it (that would lay the page out an extra time).
-  if(tr&&keepX)tr.scrollLeft=keepX;const k0=keepX?clamp(slideAt(),0,rows.length-1):0;fill(k0,1);day(k0);
-  // In the tap only the brew on screen and the next are built; the ones either side follow when the phone is idle.
-  if(tr&&rows.length>2)(window.requestIdleCallback||(f=>setTimeout(f,120)))(()=>{if(tr.isConnected)fill(slideAt())},{timeout:600});
-  if(tr&&rows.length>1){const pos=$('l-pos'),[pv,nx]=$('l-list').querySelectorAll('[data-lgo]');let raf=0;
-    const at=slideAt;
-    tr.onscroll=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const k=clamp(at(),0,rows.length-1);fill(k);day(k);pos.textContent=(k+1)+' of '+rows.length;pv.disabled=k===0;nx.disabled=k===rows.length-1})};
-    $('l-list').querySelectorAll('[data-lgo]').forEach(b=>b.onclick=()=>{const k=clamp(at()+ +b.dataset.lgo,0,rows.length-1);tr.scrollTo({left:tr.children[k].offsetLeft-tr.firstElementChild.offsetLeft,behavior:RM()?'auto':'smooth'})})}
-  {const bb=$('l-list').querySelector('[data-lbest]');if(bb&&tr)bb.onclick=()=>{const k=+bb.dataset.lbest;fill(k);tr.scrollTo({left:tr.children[k].offsetLeft-tr.firstElementChild.offsetLeft,behavior:RM()?'auto':'smooth'})}}
+  const tl=$('l-track');if(!tl)return;more();
+  // Opening a row: its card drawn the first time, then shown or hidden.
+  const open=(li,on)=>{const det=li.querySelector('.lg-det'),btn=li.querySelector('.lg-row'),i=+li.dataset.i;if(on===undefined)on=det.hidden;
+    if(on&&!det.firstChild){det.innerHTML=logEntryHTML(LOG[i],i);if(typeof hydrateImgs==='function')hydrateImgs(det)}det.hidden=!on;btn.setAttribute('aria-expanded',on);li.classList.toggle('open',on)};
+  tl.onclick=e=>{const b=e.target.closest('[data-lopen]');if(b)open(b.closest('.lg-e'))};
+  // Every brew's card is ready to act on (edit, delete, brew again…), as it was: the newest few are opened at once.
+  LOG_OPEN=(i,scroll)=>{let li=tl.querySelector('.lg-e[data-i="'+i+'"]');while(!li&&drawn<rows.length){more();li=tl.querySelector('.lg-e[data-i="'+i+'"]')}if(!li)return null;open(li,true);if(scroll)li.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return li};
+  {const m=$('l-more');m.onclick=more;if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!m.hidden)more()},{rootMargin:'600px'});io.observe(m)}}
+  {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
+let LOG_OPEN=()=>null,LG_LATE=0;
+// A brew's time of day (its date is the heading it sits under), or its date where the heading isn't a day.
+function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 $('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
 function renderLog(){renderShare();renderLastBrew();
@@ -3672,9 +3678,9 @@ function renderLog(){renderShare();renderLastBrew();
   const coffees=new Set(LOG.map(l=>(l.snap&&l.snap.bean&&l.snap.bean.id)||String(l.coffee||'').trim().toLowerCase()).filter(Boolean)).size;
   const ctry=new Set(LOG.map(l=>typeof lOrigin==='function'?lOrigin(l):'').filter(Boolean)).size,streak=(()=>{try{return brewStreak()}catch(e){return 0}})();
   const bb=(()=>{try{return best&&best.snap&&best.snap.bean?beanById(best.snap.bean.id):null}catch(e){return null}})(),av=rated.length?+avg:0,R=40,C=2*Math.PI*R;
-  $('l-stats').innerHTML=LOG.length?'<div class="lg-sum"><div class="lg-ring" role="img" aria-label="Average rating '+avg+' out of 5"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="lg-rt"/><circle cx="50" cy="50" r="'+R+'" class="lg-ra" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*av/5).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+avg+'</b><small>'+(rated.length?'average':'no ratings')+'</small></div>'+
+  $('l-stats').innerHTML=LOG.length?'<div class="lg-card"><span class="lg-scn" aria-hidden="true"></span><div class="lg-sum"><div class="lg-ring" role="img" aria-label="Average rating '+avg+' out of 5"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="lg-rt"/><circle cx="50" cy="50" r="'+R+'" class="lg-ra" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*av/5).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+avg+'</b><small>'+(rated.length?'average':'no ratings')+'</small></div>'+
     '<div class="lg-nums">'+[[LOG.length,'brews'],[coffees,'coffees'],[ctry,'countries'],[streak?streak+' d':'–','best streak']].map(([v,k])=>'<span><b>'+v+'</b><small>'+k+'</small></span>').join('')+'</div></div>'+
-    (best?'<button type="button" class="lg-top pop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':''):'';
+    (best?'<button type="button" class="lg-top pop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':'')+'</div>':'';
   {const t=$('l-stats').querySelector('.lg-top[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
   $('l-csv').hidden=!LOG.length;
 }

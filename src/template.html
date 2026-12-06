@@ -7311,6 +7311,66 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf6-roast .seg.bf4-roast{justify-content:flex-start}
 #vd .bf3 .bf6-roast{background:var(--surface)!important}
 #vd .bf3 .bf6-orig .bf4-h{gap:0}
+
+/* The brew log as a timeline, as the Diary's. */
+#log .lgtl{margin-top:4px;gap:10px}
+#log .lgtl::before{top:40px!important}
+#log .lgtl .lg-day{list-style:none;position:relative;z-index:1;margin:8px 0 -2px;padding-left:2px}
+#log .lgtl .lg-day:first-child{margin-top:0}
+#log .lgtl .lg-day h3{display:inline-flex;align-items:center;min-height:30px;margin:0;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--paper);font:800 .82rem/1 var(--display);letter-spacing:.01em}
+#log .lgtl .tl-e{display:flex;align-items:flex-start;gap:12px;content-visibility:visible}
+#log .lgtl .tl-e .tl-ic{flex:none;margin-top:10px!important}
+#log .lgtl .tl-b{padding:0!important;overflow:hidden}
+#log .lgtl .lg-row{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:9px;width:100%;padding:14px 14px 13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#log .lgtl .lg-row:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:22px}
+#log .lgtl .tl-t{font:800 1.02rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#log .lgtl .tl-row{align-items:center}
+#log .lgtl .tl-rt.none{background:var(--surface2);color:var(--muted);font:700 .74rem/1 var(--body)}
+#log .lgtl .lg-best{gap:5px;background:#E2B866;color:#2A1A0E}
+#log .lgtl .lg-best svg{width:13px;height:13px}
+#log .lgtl .tl-e.open .tl-b{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 60%,transparent)!important}
+#log .lgtl .tl-e.k-best .tl-ic.art{background:#E2B866!important}
+#log .lgtl .lg-det{padding:0 14px 14px}
+#log .lgtl .lg-det .logentry{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;width:auto!important}
+#log .lgtl .lg-det .le-top{display:none!important}
+#log .lgtl .just-saved .tl-b{animation:lgSettle .7s ease}
+@keyframes lgSettle{from{box-shadow:0 0 0 3px var(--accent)}}
+#log .lg-more{margin:14px auto 0;display:flex}
+
+#log .lgtl .lg-det .le-pills .k-rec,#log .lgtl .lg-det .le-pills .k-brew{display:none!important}
+#log .lgtl .lg-det .le-pills:not(:has(.le-pill:not(.k-rec):not(.k-brew))){display:none!important}
+#log .lgtl .lg-det .le-act{display:flex!important;align-items:center;flex-wrap:wrap;gap:6px!important;margin-top:12px!important;padding-top:12px!important}
+#log .lgtl .lg-det .le-acts{display:flex!important;flex-wrap:wrap;gap:2px!important;margin-left:auto;justify-content:flex-end;min-width:0}
+#log .lgtl .lg-det .le-acts .ib{width:38px!important;height:38px!important;min-width:0!important}
+#log .lgtl .lg-det .le-act>.le-again{flex:none}
+
+/* The log's figures and your top coffee on one card in the look's colour, the season's scene with Seasons on. */
+#log .lg-card{position:relative;overflow:hidden;isolation:isolate;margin-top:12px;padding:18px 16px 14px;border-radius:30px;background:var(--feat);color:#FFF8EE}
+#log .lg-card>.sfx{z-index:0;border-radius:30px}
+#log .lg-card>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:46%!important;height:56%!important;top:8px!important;bottom:auto!important;right:0!important;left:auto!important;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 45%,transparent 92%)!important;-webkit-mask-composite:source-in!important;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 45%,transparent 92%)!important;mask-composite:intersect!important}
+#log .lg-card .lg-sum{position:relative;z-index:1;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;border-radius:0!important;color:inherit}
+#log .lg-card .lg-ring b{color:#FFF8EE}
+#log .lg-card .lg-ring small{color:rgba(255,248,238,.7)}
+#log .lg-card .lg-ring .lg-rt{stroke:rgba(255,248,238,.16)!important}
+#log .lg-card .lg-ring .lg-ra{stroke:#E2B866!important}
+#log .lg-card .lg-nums b{color:#FFF8EE}
+#log .lg-card .lg-nums small{color:rgba(255,248,238,.7)}
+#log .lg-card .lg-top{position:relative;z-index:1;margin:14px 0 0!important;padding:12px 4px 0!important;border-radius:0!important;background:none!important;color:#FFF8EE!important;box-shadow:none!important;border-top:1px solid rgba(255,248,238,.16)!important}
+#log .lg-card .lg-top .lg-topi{background:rgba(255,248,238,.12)!important;color:#E2B866}
+#log .lg-card .lg-top em{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 12px;border-radius:999px;background:#E2B866;color:#2A1A0E;font-size:1rem}
+#log .lg-card .lg-top em small{opacity:.7}
+#log .lg-card .lg-top b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+/* Log a brew: the Brew page's dark pill, its mark in an accent circle. */
+#log .l-top .l-new{display:flex!important;align-items:center;gap:10px;height:58px!important;min-height:0!important;padding:5px 18px 5px 5px!important;border-radius:999px!important;border:0!important;justify-content:flex-start!important;
+  background:var(--ink)!important;color:var(--paper)!important;font:700 .95rem/1.2 var(--body)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#log .l-top .l-new svg{flex:none;width:46px!important;height:46px!important;padding:12px;border-radius:50%;background:var(--accent);stroke:#1E140D!important;fill:none;stroke-width:1.9;box-sizing:border-box}
+#log #l-hn{display:none!important}
+#log .lgtl .lg-row .tl-row:first-child{gap:10px}
+#log .lgtl .lg-pl{flex:none!important;width:34px;height:34px;border-radius:50%;overflow:hidden;position:relative;box-shadow:0 0 0 2px var(--surface)}
+#log .lgtl .lg-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;padding:0!important}
+#log .lgtl .lg-pl .bpic .bfl{display:none}
+#log .lgtl .lg-row .tl-row:first-child>.tl-t{flex:1;min-width:0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

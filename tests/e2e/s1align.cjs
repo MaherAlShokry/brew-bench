@@ -17,7 +17,7 @@ for(const [W,t] of [[320,'m'],[360,'xl'],[412,'m']]){const p=await b.newPage({vi
     LOG.unshift({id:'pg1',ts:Date.now(),date:'',coffee:'X',settings:'',stars:4,fl:[['fruity.tropical-fruit.mango',3],['fruity.tropical-fruit.passion-fruit',3],['fruity.berry.blueberry',2]]});goTab('log');renderPalate();await new Promise(r=>setTimeout(r,300));
     const pc=$('l-palate').getBoundingClientRect();o.palate=[...$('l-palate').querySelectorAll('.chip,.fwbar')].every(e=>{const q=e.getBoundingClientRect();return q.left>=pc.left&&q.right<=pc.right+0.5&&q.bottom<=pc.bottom-8});
     o.palW=Math.round($('l-palate').querySelector('.pal-b').getBoundingClientRect().width/pc.width*100);return o});
-  ok(W+'px/'+t+': the foot bar (diary, cups, Brew it) on one line, nothing cut',r.acts&&r.acts.n===3&&r.acts.tops===1&&!r.acts.cut&&r.acts.in,r.acts);
+  ok(W+'px/'+t+': the foot bar (diary, Brew it) on one line, nothing cut',r.acts&&r.acts.n===2&&r.acts.tops===1&&!r.acts.cut&&r.acts.in,r.acts);
   ok(W+'px/'+t+': the cup stepper and its ✓ on one line',r.cup&&r.cup.tops===1&&r.cup.in&&!r.auto,r);
   ok(W+'px/'+t+': the palate\'s bar and notes sit inside the card, full width',r.palate&&r.palW>80,r);
   await p.close()}

@@ -32,7 +32,7 @@ await time('Open a coffee',()=>{openBean(BEANS[3].id)},800);
 await p.evaluate(()=>$('vd').close());
 await time('Year in coffee (fresh)',()=>{YIC_MEMO={k:'',h:''};yearInCoffeeHTML()},200);
 await time('Log filter: 5 beans',()=>{LF.min=5;renderLogList()},400);
-await time('Delete + Undo a brew',async()=>{goTab('log');await new Promise(r=>setTimeout(r,300));document.querySelector('#l-list [data-del]').click();await new Promise(r=>setTimeout(r,200));document.querySelector('#toast .tact').click()},600);
+await time('Delete + Undo a brew',async()=>{goTab('log');await new Promise(r=>setTimeout(r,300));LOG_OPEN(+document.querySelector('#l-track .lg-e').dataset.i);document.querySelector('#l-list [data-del]').click();await new Promise(r=>setTimeout(r,200));document.querySelector('#toast .tact').click()},600);
 await time('Gallery share card',async()=>{await shCardFor(galleryDoc(),{mode:'dark',col:'origin'})},400);
 await time('Backup file',async()=>{const k=Object.keys(localStorage).length;return k},100);
 await time('Widget data',()=>{widgetBean();widgetCabinet();widgetRecipe();widgetWords()},100);
