@@ -2020,30 +2020,33 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
    '<div class="vd-body beform bf3">'+
    '<div class="bf3-hero"><span class="bf3-band" id="bf3-band" aria-hidden="true"></span>'+
      '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph">'+LATTE_SVG+'</span></div>'+
-     '<button type="button" class="bf3-pb bf3-pbl" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I(MK.pic)+'</button><button type="button" class="bf3-pb bf3-pbr" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I(MK.cam)+'</button></div>'+
+     // One pencil on the plate, as on a roastery's logo: it offers the camera or your photos (and to remove one).
+     '<button type="button" class="ro-logo-ed bf5-ed" id="be-phed" aria-label="Photo of the bag" aria-haspopup="menu" aria-expanded="false" title="Photo">'+I('M4 20h4L19 9l-4-4L4 16z')+'</button>'+
+     '<div class="ro-logo-menu bf5-menu" id="be-phmenu" role="menu" hidden><button type="button" role="menuitem" id="be-cam">'+I(MK.cam)+'Take a photo</button><button type="button" role="menuitem" id="be-pick">'+I(MK.pic)+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="bf5-rm" hidden>'+I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the photo</button></div></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
    '<div class="bf3-lab"><h2 class="bf3-k" id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
      '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
-     '</div>'+
+     '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="On the shelf"></div></div>'+
    '<div class="bf3-sheet">'+
-     // The details as tiles, two to a row, as the coffee page's: each its mark and name, then its value large. The
-     // origin runs the full width in its region's colour with its scene; the dates are two calendar pages.
-     '<div class="bf4">'+
-       tile('roast','Roast','<div class="seg bf4-roast" id="be-roast"></div><b class="bf4-v" id="bf3-roastv" aria-hidden="true"></b>','t-roast')+
-       tile('rate','Rating','<div class="beanrate bf4-rate" id="be-rate"></div>','t-rate')+
-       '<div class="field bf4-t t-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
-         '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p></div></div>'+
-       tile('drop','<label for="be-process">Process</label>','<select id="be-process">'+opt(processOptions(),'Not sure')+'</select>','t-pick')+
-       '<div class="field bf4-t t-pick t-var">'+th('leaf','Variety','be-vlbl')+'<div class="bf4-vrow"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div></div>'+
-       '<div class="field bf4-t t-cal">'+th('cal','<label for="be-rdate">Roasted</label>')+'<div class="bf4-page" id="bf4-rd" aria-hidden="true"></div><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>'+
-       '<div class="field bf4-t t-cal">'+th('tried','<label for="be-tried">Tried</label>')+'<div class="bf4-page" id="bf4-td" aria-hidden="true"></div><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>'+
-       tile('bag','<label for="be-bag">Bag</label>','<span class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0"><i aria-hidden="true">g</i></span><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'">','t-bag')+
-       tile('shelf','Shelf','<div class="seg bf4-shelf" id="be-shelf"></div>','t-shelf')+
+     // How it is, as the coffee page's honours card: the roast as three beans, then your rating over its beans.
+     '<div class="bf5-hon"><div class="bf5-hs field"><b class="bf5-big" id="bf3-roastv" aria-hidden="true"></b><div class="seg bf4-roast" id="be-roast" aria-label="Roast"></div><small>Roast</small></div><i class="bf5-dv" aria-hidden="true"></i>'+
+       '<div class="bf5-hs field"><div class="beanrate bf5-rate" id="be-rate"></div><small>Your rating</small></div></div>'+
+     // Where it's from: the origin's flag and name over its region's scene, its process and varieties as pills beneath.
+     '<div class="field bf4-t t-orig bf5-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
+       '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+
+       '<div class="bf5-chips"><span class="bf5-chip"><i class="bf4-i">'+tk('drop')+'</i><label class="vh" for="be-process">Process</label><select id="be-process" data-ph="Process">'+opt(processOptions(),'Not sure')+'</select></span>'+
+         '<span class="vh" id="be-vlbl">Variety</span><div class="bvars bf5-vars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div></div>'+
+     // Its dates and the bag, as the recipe page's ring tiles: the mark in a ring that fills, the value, its name.
+     '<div class="rps-grid bf5-rps">'+
+       ['rd','td'].map((k,i)=>'<div class="rps field bf5-rt"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-'+k+'g" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk(i?'tried':'cal')+'</i></span>'+
+         '<b id="bf5-'+k+'v"></b><small><label for="'+(i?'be-tried':'be-rdate')+'">'+(i?'Tried':'Roasted')+'</label></small><input type="date" id="'+(i?'be-tried':'be-rdate')+'" class="dateinp" value="'+(i?B.tried:B.roastDate)+'" max="'+todayISO()+'"></div>').join('')+
+       '<div class="rps field bf5-rt bf5-bag"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-bgg" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk('bag')+'</i></span>'+
+         '<b class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0" aria-label="Bag size in grams"><i aria-hidden="true">g</i></b><small><label for="be-bag">Bag</label></small></div>'+
      '</div>'+
      '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
      '<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
-     '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i><span class="bf3-gt"><b>'+(isNew?'Add to the gallery':'Save changes')+'</b></span></button></div>'+
+     '<div class="actions ib-row bf5-acts">'+pbtn(isNew?'plus':'ok','id="be-save"',isNew?'Add to the gallery':'Save changes','main')+'</div>'+
    '</div></div>';
   // The roastery's mark beside its name (a shop until one is typed).
   const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
@@ -2052,12 +2055,13 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
-  // The dates as calendar pages: the day large, the month beneath; a + until one is picked.
-  const page=(inp,el)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00');$(el).innerHTML='<span class="bf4-rings"><i></i><i></i></span>'+(d?'<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short',year:'numeric'})+'</small>':'<b class="bf4-pl">+</b><small>Pick a day</small>');$(el).classList.toggle('set',!!d)};
-  [['be-rdate','bf4-rd'],['be-tried','bf4-td']].forEach(([i,e])=>{page(i,e);['change','input'].forEach(k=>$(i).addEventListener(k,()=>page(i,e)))});
-  // The bag's slider and its grams stay together.
-  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch'};gw();
-  $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||'';gw()});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0);gw()});
+  // The ring tiles: a date's ring fills with the weeks since it (eight to the full ring), the bag's with its grams.
+  const ring=(id,p)=>{const g=$(id);if(g)g.setAttribute('stroke-dasharray',Math.max(0,Math.min(100,Math.round(p)))+' 100')};
+  const dtile=(inp,k)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00'),el=$('bf5-'+k+'v');el.textContent=d?d.getDate()+' '+d.toLocaleDateString(undefined,{month:'short'}):'Add';el.classList.toggle('none',!d);
+    ring('bf5-'+k+'g',d?Math.max(6,(Date.now()-d)/864e5/56*100):0)};
+  [['be-rdate','rd'],['be-tried','td']].forEach(([i,k])=>{dtile(i,k);['change','input'].forEach(e=>$(i).addEventListener(e,()=>dtile(i,k)))});
+  // The bag's grams sit snug against their g; its ring fills to a kilo.
+  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch';ring('bf5-bgg',(+x.value||0)/10)};gw();$('be-bag').addEventListener('input',gw);
   $('be-process').value=B.process;$('be-process').addEventListener('change',()=>mirror&&mirror());
   {const rows=roasterRows();autoList($('be-roaster'),$('be-rsug'),q=>rows(q))}
   // Origins: one picker to start; adding a second makes the coffee a blend (up to four), each removable.
@@ -2070,10 +2074,10 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
   // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
-  const mirror=()=>document.querySelectorAll('#vd .bf4 select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar')||s.closest('.bf4-t')).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
-    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():'Not sure';if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
+  const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
+    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():s.dataset.ph||(s.closest('#be-vars')?'Variety':'Not sure');if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
   // Whenever the tiles change (an origin or variety added, removed, or a picker wrapped), their text follows.
-  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf4'))mirror()})}).observe(document.querySelector('#vd .bf4'),{childList:true,subtree:true})}
+  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf5-orig'))mirror()})}).observe(document.querySelector('#vd .bf5-orig'),{childList:true,subtree:true})}
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
@@ -2099,14 +2103,18 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv){rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'Not set');rv.classList.toggle('none',!B.roast)}$('be-roast').dataset.v=B.roast||''};roastSeg();
   beanRateInput('be-rate',()=>rating,v=>rating=v);
   // On the shelf: a bag you're drinking now. Off it, the coffee is finished and lives in the cabinet.
-  const shelfSeg=()=>seg('be-shelf',[['1','Drinking'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
+  const shelfSeg=()=>seg('be-shelf',[['1','Drinking now'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
   const showPhoto=u=>{const p=$('be-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the coffee';i.src=u;p.prepend(i)}
     let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo" title="Remove the photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12 M10.5 11v5 M13.5 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
   if(pre&&pre.photo){photo=pre.photo;photoChanged=true;showPhoto(photo);
     // Scans from before photos were kept only have a small thumbnail.
     if(pre.lowres)$('be-photo').insertAdjacentHTML('afterend','<p class="hint be-low">This older scan kept only a small photo. Take or choose a new one for a sharper card.</p>')}else if(B.img&&b)BIMG.get(b.id).then(u=>{if(u&&!photoChanged){photo=u;showPhoto(u)}});
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);photoChanged=true;showPhoto(photo);document.querySelector('.be-low')?.remove()}catch(e){toast('Couldn’t open that photo')}};
-  $('be-cam').onclick=()=>$('be-camf').click();$('be-pick').onclick=$('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()};
+  {const m=$('be-phmenu'),ed=$('be-phed'),shut=()=>{m.hidden=true;ed.setAttribute('aria-expanded','false')};
+    ed.onclick=e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;ed.setAttribute('aria-expanded',o);$('bf5-rm').hidden=!$('be-rm')};
+    $('vd-in').addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#be-phmenu,#be-phed'))shut()});
+    $('be-cam').onclick=()=>{shut();$('be-camf').click()};$('be-pick').onclick=()=>{shut();$('be-file').click()};$('bf5-rm').onclick=()=>{shut();const r=$('be-rm');if(r)r.click()};
+    $('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()}}
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else vdBack(()=>calBackTo(b))}else if(b)vdBack(()=>d.close());else d.close()};
   $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(o=>o.length>1?{origin:'blend',blend:o.map(x=>{const i=OL.indexOf(x),old=RL.find(q=>q.o===x),pc=Math.round(+PL[i]||0);return Object.assign({o:x},old&&old.r?{r:old.r}:{},pc>=1&&pc<=99?{p:pc}:{})})}:{origin:o[0]||''})(pickedOrigins()),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),

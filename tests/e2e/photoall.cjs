@@ -30,7 +30,7 @@ const places=async()=>{const r={};
   await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(1000);r.last=await red('#lastbrew .bpic');return r};
 const before=await places();ok('the coffee shows its first photo in each place',Object.values(before).every(v=>/^blue/.test(v)),before);
 await p.evaluate(()=>{showTab('beans');openBean('phbean1')});await p.waitForTimeout(900);await p.evaluate(()=>$('bd-edit').click());await p.waitForTimeout(800);
-const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#be-pick')]);if(fc){await fc.setFiles('photoall-red.png');await p.waitForTimeout(1200)}
+const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#be-phed').then(()=>p.waitForTimeout(250)).then(()=>p.tap('#be-pick'))]);if(fc){await fc.setFiles('photoall-red.png');await p.waitForTimeout(1200)}
 await p.evaluate(()=>$('be-save').click());await p.waitForTimeout(1200);
 const after=await places();
 for(const [k,v] of Object.entries(after))ok('new photo in '+k,/^red(,red)*$/.test(v),{before:before[k],after:v});

@@ -6898,12 +6898,107 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf4-vrow{align-items:center}
 #vd .bf3 .bf4-t .bf4-vrow .bf3-add{order:2!important}
 #vd .bf3 .bf4 .selw{min-height:1.4em}
+
+
+
+#vd .bf3 .bf5-ed{position:absolute!important;left:calc(50% + 46px);top:178px;right:auto;bottom:auto;z-index:4;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--accent);color:#1E140D;box-shadow:0 0 0 3px var(--paper)}
+#vd .bf3 .bf5-ed svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf5-menu{position:absolute!important;left:50%!important;top:226px!important;transform:translateX(-50%);z-index:6;min-width:200px}
+#vd .bf3 .bf5-menu button{display:flex;align-items:center;gap:10px}
+#vd .bf3 .bf5-menu svg{width:20px;height:20px;fill:none;stroke:var(--honey);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf5-menu .danger svg{stroke:currentColor}
+#vd .bf3 .be-photo .be-rm{display:none!important}
+#vd .bf3 .bf3-pb{display:none!important}
+
+#vd .bf3 .seg.bf5-shelf{display:flex!important;justify-content:center;gap:8px!important;margin-top:12px;padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:100%}
+#vd .bf3 .seg.bf5-shelf>button{flex:0 1 auto!important;display:flex!important;align-items:center;gap:10px;min-height:0!important;height:52px;padding:4px 16px 4px 4px!important;border-radius:999px!important;border:0!important;
+  background:var(--surface)!important;color:var(--ink)!important;font:700 .9rem/1.2 var(--body)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#vd .bf3 .seg.bf5-shelf>button::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--surface)) center/20px no-repeat;-webkit-mask:none}
+#vd .bf3 .seg.bf5-shelf>button::after{content:"";position:absolute;left:16px;top:50%;width:20px;height:20px;margin-top:-10px;background:var(--honey);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'/%3E%3C/svg%3E") center/contain no-repeat}
+#vd .bf3 .seg.bf5-shelf>button:nth-child(2)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+#vd .bf3 .seg.bf5-shelf>button{position:relative}
+#vd .bf3 .seg.bf5-shelf>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#vd .bf3 .seg.bf5-shelf>button[aria-pressed="true"]::before{background:var(--accent)}
+#vd .bf3 .seg.bf5-shelf>button[aria-pressed="true"]::after{background:#1E140D}
+
+#vd .bf3 .bf5-hon{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;margin-top:4px;padding:16px 10px;border-radius:26px;background:var(--surface2)}
+#vd .bf3 .bf5-dv{width:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:6px 0}
+#vd .bf3 .bf5-hs{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;min-width:0;margin:0!important;text-align:center}
+#vd .bf3 .bf5-hs>small{font:700 .78rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#vd .bf3 .bf5-big{font:800 1.9rem/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+#vd .bf3 .bf5-big.none{color:color-mix(in srgb,var(--ink) 35%,transparent)}
+#vd .bf3 .bf5-hs .seg.bf4-roast{justify-content:center}
+#vd .bf3 .bf5-rate{display:flex!important;flex-direction:column-reverse!important;align-items:center!important;gap:10px!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;border:0!important}
+#vd .bf3 .bf5-rate .br-w{display:flex;align-items:baseline;gap:6px;margin:0!important}
+#vd .bf3 .bf5-rate .br-w b{font:800 1.9rem/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+#vd .bf3 .bf5-rate .br-w small{display:none}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small{display:block;font:800 1.9rem/1 var(--display);color:color-mix(in srgb,var(--ink) 35%,transparent)}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small::before{content:"–"}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small{font-size:0!important}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small::before{font-size:1.9rem}
+#vd .bf3 .bf5-rate .br-sep{display:none}
+#vd .bf3 .bf5-rate .beans-r.big{font-size:22px!important;gap:4px!important;margin:0!important;background:none!important;padding:0!important}
+
+#vd .bf3 .bf5-orig{flex-wrap:wrap;margin-top:12px;padding-bottom:18px}
+#vd .bf3 .bf5-chips{position:relative;z-index:1;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+#vd .bf3 .bf5-chip,#vd .bf3 .bf5-vars .bvar{position:relative;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;max-width:100%;min-height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--surface2);margin:0!important}
+#vd .bf3 .bf5-vars{display:flex!important;flex-wrap:wrap;gap:8px;flex:0 1 auto;max-width:100%;min-width:0}
+#vd .bf3 .bf5-chip .bf4-i svg{width:20px;height:20px}
+#vd .bf3 .bf5-vars .bvar::before{content:"";flex:none;width:20px;height:20px;background:var(--honey);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-8 M12 13c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5z M12 15c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-8 M12 13c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5z M12 15c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+#vd .bf3 .bf5-chip .selw,#vd .bf3 .bf5-vars .selw{display:inline-block;width:auto;flex:0 1 auto;min-width:0}
+#vd .bf3 .bf5-chips .bf4-sv{font:700 .9rem/1.2 var(--body)!important;color:var(--ink)}
+#vd .bf3 .bf5-chips .bf4-sv.none{color:var(--muted)}
+#vd .bf3 .bf5-vars .bvar-x{width:26px!important;height:26px!important;margin-right:-8px;background:color-mix(in srgb,var(--ink) 8%,var(--surface2))!important}
+#vd .bf3 .bf5-chips .bf3-add{position:static!important;width:40px!important;height:40px!important;border-radius:50%!important}
+
+#vd .bf3 .bf5-rps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#vd .bf3 .bf5-rps .rps{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0!important;padding:14px 6px 12px;border-radius:24px;background:var(--surface2);min-width:0}
+#vd .bf3 .bf5-rps .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink)}
+#vd .bf3 .bf5-rps .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+#vd .bf3 .bf5-rps .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#vd .bf3 .bf5-rps .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#vd .bf3 .bf5-rps .rps-g>i{display:grid;place-items:center}
+#vd .bf3 .bf5-rps .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf5-rps .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere;color:var(--ink)}
+#vd .bf3 .bf5-rps .rps>b.none{color:var(--muted);font-weight:700}
+#vd .bf3 .bf5-rps .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#vd .bf3 .bf5-rps .rps>small label{font:inherit!important;color:inherit!important;margin:0!important}
+#vd .bf3 .bf5-rps .datew{position:absolute!important;inset:0!important;opacity:0!important;z-index:3;width:auto!important;height:auto!important;min-height:0!important;cursor:pointer}
+#vd .bf3 .bf5-bag .bf4-unit{display:flex;align-items:baseline;justify-content:center;gap:2px}
+#vd .bf3 .bf5-bag .bf4-unit input{font:800 1.2rem/1.1 var(--display)!important;text-align:center;padding:0!important;border:0!important;background:none!important;min-height:0!important;height:auto!important;box-shadow:none!important;color:var(--ink)}
+#vd .bf3 .bf5-bag .bf4-unit i{font:700 .86rem/1 var(--body);font-style:normal;color:var(--muted)}
+
+#vd .bf3 .actions.bf5-acts{position:sticky;bottom:calc(14px + var(--sa-bottom,0px));z-index:5;display:flex!important;justify-content:center;width:100%;margin:18px 0 4px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#vd .bf3 .bf5-acts .pbtn.main{flex:0 1 auto!important;display:flex;align-items:center;gap:10px;min-width:230px;height:58px!important;min-height:0!important;padding:5px 18px 5px 5px!important;border-radius:999px!important;border:0!important;justify-content:flex-start!important;
+  background:var(--ink)!important;color:var(--paper)!important;font:700 .9rem/1.2 var(--body)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent),0 14px 30px -18px rgba(0,0,0,.5)!important}
+#vd .bf3 .bf5-acts .pbtn.main svg{flex:none;width:46px!important;height:46px!important;padding:12px;border-radius:50%;background:var(--accent);stroke:#1E140D!important;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+
+#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw{position:relative;display:block;flex:1 1 auto;min-width:0}
+#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw::after,#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw::before{display:none!important}
+#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;z-index:2;cursor:pointer}
+#vd .bf3 .bf5-orig .bf4-sv{display:block;font:800 1.25rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere;min-height:1.2em}
+#vd .bf3 .bf5-orig .bf4-sv.none{color:var(--muted);font-weight:700}
+#vd .bf3 .bf5-chips .selw{flex:0 1 auto!important;display:inline-block!important}
+#vd .bf3 .bf5-orig{display:grid!important;grid-template-columns:56px minmax(0,1fr);column-gap:14px;row-gap:12px;align-items:center}
+#vd .bf3 .bf5-orig>.bf4-sc{grid-area:auto}
+#vd .bf3 .bf5-orig .bf4-fl{grid-column:1;grid-row:1}
+#vd .bf3 .bf5-orig .bf4-ob{grid-column:2;grid-row:1}
+#vd .bf3 .bf5-orig .bf5-chips{grid-column:1/-1;grid-row:2;margin:0}
+#vd .bf3 .bf5-orig .bf4-sc{height:62%;top:0;bottom:auto}
+#vd .bf3 .actions.bf5-acts{width:100%!important;max-width:none!important;margin:18px 0 4px!important}
+#vd .bf3 .bf5-acts .pbtn.main{margin:0 auto!important}
+#vd .bf3 .bf5-chips .bf3-add{order:9!important}
+#vd .bf3 .seg.bf5-shelf>button{flex:1 1 0!important;min-width:0;max-width:200px}
+@media (max-width:370px){#vd .bf3 .seg.bf5-shelf>button{height:48px;gap:8px;padding:4px 12px 4px 4px!important;font-size:.84rem!important}
+  #vd .bf3 .seg.bf5-shelf>button::before{width:40px;height:40px}#vd .bf3 .seg.bf5-shelf>button::after{left:14px}}
+@media (max-width:370px){#vd .bf3 .seg.bf5-shelf{gap:6px!important}#vd .bf3 .seg.bf5-shelf>button{padding:4px 10px 4px 4px!important;gap:7px;font-size:.8rem!important;white-space:normal;text-align:left;line-height:1.1!important}
+  #vd .bf3 .seg.bf5-shelf>button::before{width:38px;height:38px}#vd .bf3 .seg.bf5-shelf>button::after{left:13px;width:18px;height:18px;margin-top:-9px}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="9093999491ba"</script>
+<script>const BUILD_ID="71f3a3130cf2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17805,30 +17900,33 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
    '<div class="vd-body beform bf3">'+
    '<div class="bf3-hero"><span class="bf3-band" id="bf3-band" aria-hidden="true"></span>'+
      '<div class="be-photo" id="be-photo" role="button" tabindex="0" aria-label="Add a photo of the bag"><span class="bph">'+LATTE_SVG+'</span></div>'+
-     '<button type="button" class="bf3-pb bf3-pbl" id="be-pick" aria-label="Choose a photo" title="Choose a photo">'+I(MK.pic)+'</button><button type="button" class="bf3-pb bf3-pbr" id="be-cam" aria-label="Take a photo" title="Take a photo">'+I(MK.cam)+'</button></div>'+
+     // One pencil on the plate, as on a roastery's logo: it offers the camera or your photos (and to remove one).
+     '<button type="button" class="ro-logo-ed bf5-ed" id="be-phed" aria-label="Photo of the bag" aria-haspopup="menu" aria-expanded="false" title="Photo">'+I('M4 20h4L19 9l-4-4L4 16z')+'</button>'+
+     '<div class="ro-logo-menu bf5-menu" id="be-phmenu" role="menu" hidden><button type="button" role="menuitem" id="be-cam">'+I(MK.cam)+'Take a photo</button><button type="button" role="menuitem" id="be-pick">'+I(MK.pic)+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="bf5-rm" hidden>'+I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the photo</button></div></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
    '<div class="bf3-lab"><h2 class="bf3-k" id="vd-title">'+(isNew?(B.cal?'Door '+B.cal.d+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
      '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
-     '</div>'+
+     '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="On the shelf"></div></div>'+
    '<div class="bf3-sheet">'+
-     // The details as tiles, two to a row, as the coffee page's: each its mark and name, then its value large. The
-     // origin runs the full width in its region's colour with its scene; the dates are two calendar pages.
-     '<div class="bf4">'+
-       tile('roast','Roast','<div class="seg bf4-roast" id="be-roast"></div><b class="bf4-v" id="bf3-roastv" aria-hidden="true"></b>','t-roast')+
-       tile('rate','Rating','<div class="beanrate bf4-rate" id="be-rate"></div>','t-rate')+
-       '<div class="field bf4-t t-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
-         '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p></div></div>'+
-       tile('drop','<label for="be-process">Process</label>','<select id="be-process">'+opt(processOptions(),'Not sure')+'</select>','t-pick')+
-       '<div class="field bf4-t t-pick t-var">'+th('leaf','Variety','be-vlbl')+'<div class="bf4-vrow"><div class="bvars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div></div>'+
-       '<div class="field bf4-t t-cal">'+th('cal','<label for="be-rdate">Roasted</label>')+'<div class="bf4-page" id="bf4-rd" aria-hidden="true"></div><input type="date" id="be-rdate" class="dateinp" value="'+B.roastDate+'" max="'+todayISO()+'"></div>'+
-       '<div class="field bf4-t t-cal">'+th('tried','<label for="be-tried">Tried</label>')+'<div class="bf4-page" id="bf4-td" aria-hidden="true"></div><input type="date" id="be-tried" class="dateinp" value="'+B.tried+'" max="'+todayISO()+'"></div>'+
-       tile('bag','<label for="be-bag">Bag</label>','<span class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0"><i aria-hidden="true">g</i></span><input type="range" class="bf3-range" id="bf3-bagr" min="0" max="1000" step="10" aria-label="Bag size" value="'+(+B.bag||0)+'">','t-bag')+
-       tile('shelf','Shelf','<div class="seg bf4-shelf" id="be-shelf"></div>','t-shelf')+
+     // How it is, as the coffee page's honours card: the roast as three beans, then your rating over its beans.
+     '<div class="bf5-hon"><div class="bf5-hs field"><b class="bf5-big" id="bf3-roastv" aria-hidden="true"></b><div class="seg bf4-roast" id="be-roast" aria-label="Roast"></div><small>Roast</small></div><i class="bf5-dv" aria-hidden="true"></i>'+
+       '<div class="bf5-hs field"><div class="beanrate bf5-rate" id="be-rate"></div><small>Your rating</small></div></div>'+
+     // Where it's from: the origin's flag and name over its region's scene, its process and varieties as pills beneath.
+     '<div class="field bf4-t t-orig bf5-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
+       '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+
+       '<div class="bf5-chips"><span class="bf5-chip"><i class="bf4-i">'+tk('drop')+'</i><label class="vh" for="be-process">Process</label><select id="be-process" data-ph="Process">'+opt(processOptions(),'Not sure')+'</select></span>'+
+         '<span class="vh" id="be-vlbl">Variety</span><div class="bvars bf5-vars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div></div>'+
+     // Its dates and the bag, as the recipe page's ring tiles: the mark in a ring that fills, the value, its name.
+     '<div class="rps-grid bf5-rps">'+
+       ['rd','td'].map((k,i)=>'<div class="rps field bf5-rt"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-'+k+'g" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk(i?'tried':'cal')+'</i></span>'+
+         '<b id="bf5-'+k+'v"></b><small><label for="'+(i?'be-tried':'be-rdate')+'">'+(i?'Tried':'Roasted')+'</label></small><input type="date" id="'+(i?'be-tried':'be-rdate')+'" class="dateinp" value="'+(i?B.tried:B.roastDate)+'" max="'+todayISO()+'"></div>').join('')+
+       '<div class="rps field bf5-rt bf5-bag"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-bgg" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk('bag')+'</i></span>'+
+         '<b class="bf4-unit"><input id="be-bag" type="number" inputmode="numeric" min="0" max="5000" step="1" value="'+(B.bag||'')+'" placeholder="0" aria-label="Bag size in grams"><i aria-hidden="true">g</i></b><small><label for="be-bag">Bag</label></small></div>'+
      '</div>'+
      '<div class="bf3-card field tn"><div class="bf3-hd"><span class="bf3-h">'+lab('wheel','<label for="tn-q">Tasting notes</label>')+'</span><span class="hint" id="tn-n"></span></div><div id="be-fl"></div></div>'+
      '<div class="bf3-card field"><div class="bf3-hd"><span class="bf3-h">'+lab('pen','<label for="be-notes">Your notes</label>')+'</span></div><div class="bf3-lines"><textarea id="be-notes" rows="4" maxlength="600" placeholder="How you brewed it, what you loved, would you buy it again?">'+esc(B.notes)+'</textarea></div></div>'+
-     '<div class="actions bf3-go"><button class="btn" id="be-save"><i aria-hidden="true">'+I(isNew?'M12 5v14M5 12h14':'M5 12.5l4.5 4.5L19 7')+'</i><span class="bf3-gt"><b>'+(isNew?'Add to the gallery':'Save changes')+'</b></span></button></div>'+
+     '<div class="actions ib-row bf5-acts">'+pbtn(isNew?'plus':'ok','id="be-save"',isNew?'Add to the gallery':'Save changes','main')+'</div>'+
    '</div></div>';
   // The roastery's mark beside its name (a shop until one is typed).
   const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
@@ -17837,12 +17935,13 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
-  // The dates as calendar pages: the day large, the month beneath; a + until one is picked.
-  const page=(inp,el)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00');$(el).innerHTML='<span class="bf4-rings"><i></i><i></i></span>'+(d?'<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short',year:'numeric'})+'</small>':'<b class="bf4-pl">+</b><small>Pick a day</small>');$(el).classList.toggle('set',!!d)};
-  [['be-rdate','bf4-rd'],['be-tried','bf4-td']].forEach(([i,e])=>{page(i,e);['change','input'].forEach(k=>$(i).addEventListener(k,()=>page(i,e)))});
-  // The bag's slider and its grams stay together.
-  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch'};gw();
-  $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||'';gw()});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0);gw()});
+  // The ring tiles: a date's ring fills with the weeks since it (eight to the full ring), the bag's with its grams.
+  const ring=(id,p)=>{const g=$(id);if(g)g.setAttribute('stroke-dasharray',Math.max(0,Math.min(100,Math.round(p)))+' 100')};
+  const dtile=(inp,k)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00'),el=$('bf5-'+k+'v');el.textContent=d?d.getDate()+' '+d.toLocaleDateString(undefined,{month:'short'}):'Add';el.classList.toggle('none',!d);
+    ring('bf5-'+k+'g',d?Math.max(6,(Date.now()-d)/864e5/56*100):0)};
+  [['be-rdate','rd'],['be-tried','td']].forEach(([i,k])=>{dtile(i,k);['change','input'].forEach(e=>$(i).addEventListener(e,()=>dtile(i,k)))});
+  // The bag's grams sit snug against their g; its ring fills to a kilo.
+  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch';ring('bf5-bgg',(+x.value||0)/10)};gw();$('be-bag').addEventListener('input',gw);
   $('be-process').value=B.process;$('be-process').addEventListener('change',()=>mirror&&mirror());
   {const rows=roasterRows();autoList($('be-roaster'),$('be-rsug'),q=>rows(q))}
   // Origins: one picker to start; adding a second makes the coffee a blend (up to four), each removable.
@@ -17855,10 +17954,10 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
   // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
-  const mirror=()=>document.querySelectorAll('#vd .bf4 select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar')||s.closest('.bf4-t')).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
-    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():'Not sure';if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
+  const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
+    const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():s.dataset.ph||(s.closest('#be-vars')?'Variety':'Not sure');if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
   // Whenever the tiles change (an origin or variety added, removed, or a picker wrapped), their text follows.
-  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf4'))mirror()})}).observe(document.querySelector('#vd .bf4'),{childList:true,subtree:true})}
+  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf5-orig'))mirror()})}).observe(document.querySelector('#vd .bf5-orig'),{childList:true,subtree:true})}
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}
@@ -17884,14 +17983,18 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv){rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'Not set');rv.classList.toggle('none',!B.roast)}$('be-roast').dataset.v=B.roast||''};roastSeg();
   beanRateInput('be-rate',()=>rating,v=>rating=v);
   // On the shelf: a bag you're drinking now. Off it, the coffee is finished and lives in the cabinet.
-  const shelfSeg=()=>seg('be-shelf',[['1','Drinking'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
+  const shelfSeg=()=>seg('be-shelf',[['1','Drinking now'],['0','Finished']],()=>B.shelf?'1':'0',v=>{B.shelf=v==='1';shelfSeg()});shelfSeg();
   const showPhoto=u=>{const p=$('be-photo');p.classList.toggle('has',!!u);p.querySelector('img')?.remove();if(u){const i=new Image();i.alt='Photo of the coffee';i.src=u;p.prepend(i)}
     let rm=$('be-rm');if(u&&!rm){p.insertAdjacentHTML('beforeend','<button type="button" class="be-rm" id="be-rm" aria-label="Remove the photo" title="Remove the photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12 M10.5 11v5 M13.5 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>');$('be-rm').onclick=e=>{e.stopPropagation();photo=null;photoChanged=true;showPhoto(null)}}else if(!u&&rm)rm.remove()};
   if(pre&&pre.photo){photo=pre.photo;photoChanged=true;showPhoto(photo);
     // Scans from before photos were kept only have a small thumbnail.
     if(pre.lowres)$('be-photo').insertAdjacentHTML('afterend','<p class="hint be-low">This older scan kept only a small photo. Take or choose a new one for a sharper card.</p>')}else if(B.img&&b)BIMG.get(b.id).then(u=>{if(u&&!photoChanged){photo=u;showPhoto(u)}});
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);photoChanged=true;showPhoto(photo);document.querySelector('.be-low')?.remove()}catch(e){toast('Couldn’t open that photo')}};
-  $('be-cam').onclick=()=>$('be-camf').click();$('be-pick').onclick=$('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()};
+  {const m=$('be-phmenu'),ed=$('be-phed'),shut=()=>{m.hidden=true;ed.setAttribute('aria-expanded','false')};
+    ed.onclick=e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;ed.setAttribute('aria-expanded',o);$('bf5-rm').hidden=!$('be-rm')};
+    $('vd-in').addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#be-phmenu,#be-phed'))shut()});
+    $('be-cam').onclick=()=>{shut();$('be-camf').click()};$('be-pick').onclick=()=>{shut();$('be-file').click()};$('bf5-rm').onclick=()=>{shut();const r=$('be-rm');if(r)r.click()};
+    $('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()}}
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else vdBack(()=>calBackTo(b))}else if(b)vdBack(()=>d.close());else d.close()};
   $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(o=>o.length>1?{origin:'blend',blend:o.map(x=>{const i=OL.indexOf(x),old=RL.find(q=>q.o===x),pc=Math.round(+PL[i]||0);return Object.assign({o:x},old&&old.r?{r:old.r}:{},pc>=1&&pc<=99?{p:pc}:{})})}:{origin:o[0]||''})(pickedOrigins()),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),

@@ -7173,6 +7173,101 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .bf4-vrow{align-items:center}
 #vd .bf3 .bf4-t .bf4-vrow .bf3-add{order:2!important}
 #vd .bf3 .bf4 .selw{min-height:1.4em}
+
+/* ===== Add a coffee, in the pieces the other pages use ===== */
+/* The photo: one pencil on the plate, opening the camera or your photos. */
+#vd .bf3 .bf5-ed{position:absolute!important;left:calc(50% + 46px);top:178px;right:auto;bottom:auto;z-index:4;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--accent);color:#1E140D;box-shadow:0 0 0 3px var(--paper)}
+#vd .bf3 .bf5-ed svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf5-menu{position:absolute!important;left:50%!important;top:226px!important;transform:translateX(-50%);z-index:6;min-width:200px}
+#vd .bf3 .bf5-menu button{display:flex;align-items:center;gap:10px}
+#vd .bf3 .bf5-menu svg{width:20px;height:20px;fill:none;stroke:var(--honey);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf5-menu .danger svg{stroke:currentColor}
+#vd .bf3 .be-photo .be-rm{display:none!important}
+#vd .bf3 .bf3-pb{display:none!important}
+/* On the shelf: the app's pills, the one that's so dark with its mark in an accent circle. */
+#vd .bf3 .seg.bf5-shelf{display:flex!important;justify-content:center;gap:8px!important;margin-top:12px;padding:0!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:100%}
+#vd .bf3 .seg.bf5-shelf>button{flex:0 1 auto!important;display:flex!important;align-items:center;gap:10px;min-height:0!important;height:52px;padding:4px 16px 4px 4px!important;border-radius:999px!important;border:0!important;
+  background:var(--surface)!important;color:var(--ink)!important;font:700 .9rem/1.2 var(--body)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+#vd .bf3 .seg.bf5-shelf>button::before{content:"";flex:none;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--surface)) center/20px no-repeat;-webkit-mask:none}
+#vd .bf3 .seg.bf5-shelf>button::after{content:"";position:absolute;left:16px;top:50%;width:20px;height:20px;margin-top:-10px;background:var(--honey);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'/%3E%3C/svg%3E") center/contain no-repeat}
+#vd .bf3 .seg.bf5-shelf>button:nth-child(2)::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+#vd .bf3 .seg.bf5-shelf>button{position:relative}
+#vd .bf3 .seg.bf5-shelf>button[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important}
+#vd .bf3 .seg.bf5-shelf>button[aria-pressed="true"]::before{background:var(--accent)}
+#vd .bf3 .seg.bf5-shelf>button[aria-pressed="true"]::after{background:#1E140D}
+/* How it is: the honours card's look, the roast and your rating either side of a hairline. */
+#vd .bf3 .bf5-hon{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;margin-top:4px;padding:16px 10px;border-radius:26px;background:var(--surface2)}
+#vd .bf3 .bf5-dv{width:1px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:6px 0}
+#vd .bf3 .bf5-hs{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;min-width:0;margin:0!important;text-align:center}
+#vd .bf3 .bf5-hs>small{font:700 .78rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#vd .bf3 .bf5-big{font:800 1.9rem/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+#vd .bf3 .bf5-big.none{color:color-mix(in srgb,var(--ink) 35%,transparent)}
+#vd .bf3 .bf5-hs .seg.bf4-roast{justify-content:center}
+#vd .bf3 .bf5-rate{display:flex!important;flex-direction:column-reverse!important;align-items:center!important;gap:10px!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;border:0!important}
+#vd .bf3 .bf5-rate .br-w{display:flex;align-items:baseline;gap:6px;margin:0!important}
+#vd .bf3 .bf5-rate .br-w b{font:800 1.9rem/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+#vd .bf3 .bf5-rate .br-w small{display:none}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small{display:block;font:800 1.9rem/1 var(--display);color:color-mix(in srgb,var(--ink) 35%,transparent)}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small::before{content:"–"}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small{font-size:0!important}
+#vd .bf3 .bf5-rate .br-w:not(:has(b)) small::before{font-size:1.9rem}
+#vd .bf3 .bf5-rate .br-sep{display:none}
+#vd .bf3 .bf5-rate .beans-r.big{font-size:22px!important;gap:4px!important;margin:0!important;background:none!important;padding:0!important}
+/* Where it's from: the origin, then its process and varieties as pills. */
+#vd .bf3 .bf5-orig{flex-wrap:wrap;margin-top:12px;padding-bottom:18px}
+#vd .bf3 .bf5-chips{position:relative;z-index:1;flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}
+#vd .bf3 .bf5-chip,#vd .bf3 .bf5-vars .bvar{position:relative;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;max-width:100%;min-height:40px;padding:0 14px 0 10px;border-radius:999px;background:var(--surface2);margin:0!important}
+#vd .bf3 .bf5-vars{display:flex!important;flex-wrap:wrap;gap:8px;flex:0 1 auto;max-width:100%;min-width:0}
+#vd .bf3 .bf5-chip .bf4-i svg{width:20px;height:20px}
+#vd .bf3 .bf5-vars .bvar::before{content:"";flex:none;width:20px;height:20px;background:var(--honey);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-8 M12 13c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5z M12 15c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-8 M12 13c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5z M12 15c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z'/%3E%3C/svg%3E") center/contain no-repeat}
+#vd .bf3 .bf5-chip .selw,#vd .bf3 .bf5-vars .selw{display:inline-block;width:auto;flex:0 1 auto;min-width:0}
+#vd .bf3 .bf5-chips .bf4-sv{font:700 .9rem/1.2 var(--body)!important;color:var(--ink)}
+#vd .bf3 .bf5-chips .bf4-sv.none{color:var(--muted)}
+#vd .bf3 .bf5-vars .bvar-x{width:26px!important;height:26px!important;margin-right:-8px;background:color-mix(in srgb,var(--ink) 8%,var(--surface2))!important}
+#vd .bf3 .bf5-chips .bf3-add{position:static!important;width:40px!important;height:40px!important;border-radius:50%!important}
+/* Its dates and the bag: the recipe page's ring tiles. */
+#vd .bf3 .bf5-rps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#vd .bf3 .bf5-rps .rps{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;margin:0!important;padding:14px 6px 12px;border-radius:24px;background:var(--surface2);min-width:0}
+#vd .bf3 .bf5-rps .rps-g{position:relative;width:54px;height:54px;margin-bottom:10px;display:grid;place-items:center;color:var(--accent-ink)}
+#vd .bf3 .bf5-rps .rps-g>svg{position:absolute;inset:0;width:54px;height:54px}
+#vd .bf3 .bf5-rps .rps-g .gt{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:3.5}
+#vd .bf3 .bf5-rps .rps-g .ga{fill:none;stroke:var(--accent);stroke-width:3.5;stroke-linecap:round}
+#vd .bf3 .bf5-rps .rps-g>i{display:grid;place-items:center}
+#vd .bf3 .bf5-rps .rps-g>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd .bf3 .bf5-rps .rps>b{font:800 1.2rem/1.1 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere;color:var(--ink)}
+#vd .bf3 .bf5-rps .rps>b.none{color:var(--muted);font-weight:700}
+#vd .bf3 .bf5-rps .rps>small{margin-top:3px;font:600 .76rem/1.2 var(--body);color:var(--muted)}
+#vd .bf3 .bf5-rps .rps>small label{font:inherit!important;color:inherit!important;margin:0!important}
+#vd .bf3 .bf5-rps .datew{position:absolute!important;inset:0!important;opacity:0!important;z-index:3;width:auto!important;height:auto!important;min-height:0!important;cursor:pointer}
+#vd .bf3 .bf5-bag .bf4-unit{display:flex;align-items:baseline;justify-content:center;gap:2px}
+#vd .bf3 .bf5-bag .bf4-unit input{font:800 1.2rem/1.1 var(--display)!important;text-align:center;padding:0!important;border:0!important;background:none!important;min-height:0!important;height:auto!important;box-shadow:none!important;color:var(--ink)}
+#vd .bf3 .bf5-bag .bf4-unit i{font:700 .86rem/1 var(--body);font-style:normal;color:var(--muted)}
+/* Add it: the Brew page's dark pill, its mark in an accent circle. */
+#vd .bf3 .actions.bf5-acts{position:sticky;bottom:calc(14px + var(--sa-bottom,0px));z-index:5;display:flex!important;justify-content:center;width:100%;margin:18px 0 4px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#vd .bf3 .bf5-acts .pbtn.main{flex:0 1 auto!important;display:flex;align-items:center;gap:10px;min-width:230px;height:58px!important;min-height:0!important;padding:5px 18px 5px 5px!important;border-radius:999px!important;border:0!important;justify-content:flex-start!important;
+  background:var(--ink)!important;color:var(--paper)!important;font:700 .9rem/1.2 var(--body)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent),0 14px 30px -18px rgba(0,0,0,.5)!important}
+#vd .bf3 .bf5-acts .pbtn.main svg{flex:none;width:46px!important;height:46px!important;padding:12px;border-radius:50%;background:var(--accent);stroke:#1E140D!important;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;box-sizing:border-box}
+
+#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw{position:relative;display:block;flex:1 1 auto;min-width:0}
+#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw::after,#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw::before{display:none!important}
+#vd .bf3 :is(.bf5-orig,.bf5-hon) .selw select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;z-index:2;cursor:pointer}
+#vd .bf3 .bf5-orig .bf4-sv{display:block;font:800 1.25rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere;min-height:1.2em}
+#vd .bf3 .bf5-orig .bf4-sv.none{color:var(--muted);font-weight:700}
+#vd .bf3 .bf5-chips .selw{flex:0 1 auto!important;display:inline-block!important}
+#vd .bf3 .bf5-orig{display:grid!important;grid-template-columns:56px minmax(0,1fr);column-gap:14px;row-gap:12px;align-items:center}
+#vd .bf3 .bf5-orig>.bf4-sc{grid-area:auto}
+#vd .bf3 .bf5-orig .bf4-fl{grid-column:1;grid-row:1}
+#vd .bf3 .bf5-orig .bf4-ob{grid-column:2;grid-row:1}
+#vd .bf3 .bf5-orig .bf5-chips{grid-column:1/-1;grid-row:2;margin:0}
+#vd .bf3 .bf5-orig .bf4-sc{height:62%;top:0;bottom:auto}
+#vd .bf3 .actions.bf5-acts{width:100%!important;max-width:none!important;margin:18px 0 4px!important}
+#vd .bf3 .bf5-acts .pbtn.main{margin:0 auto!important}
+#vd .bf3 .bf5-chips .bf3-add{order:9!important}
+#vd .bf3 .seg.bf5-shelf>button{flex:1 1 0!important;min-width:0;max-width:200px}
+@media (max-width:370px){#vd .bf3 .seg.bf5-shelf>button{height:48px;gap:8px;padding:4px 12px 4px 4px!important;font-size:.84rem!important}
+  #vd .bf3 .seg.bf5-shelf>button::before{width:40px;height:40px}#vd .bf3 .seg.bf5-shelf>button::after{left:14px}}
+@media (max-width:370px){#vd .bf3 .seg.bf5-shelf{gap:6px!important}#vd .bf3 .seg.bf5-shelf>button{padding:4px 10px 4px 4px!important;gap:7px;font-size:.8rem!important;white-space:normal;text-align:left;line-height:1.1!important}
+  #vd .bf3 .seg.bf5-shelf>button::before{width:38px;height:38px}#vd .bf3 .seg.bf5-shelf>button::after{left:13px;width:18px;height:18px;margin-top:-9px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
