@@ -2029,14 +2029,17 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
      '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="On the shelf"></div></div>'+
    '<div class="bf3-sheet">'+
-     // How it is, as the coffee page's honours card: the roast as three beans, then your rating over its beans.
-     '<div class="bf5-hon"><div class="bf5-hs field"><b class="bf5-big" id="bf3-roastv" aria-hidden="true"></b><div class="seg bf4-roast" id="be-roast" aria-label="Roast"></div><small>Roast</small></div><i class="bf5-dv" aria-hidden="true"></i>'+
-       '<div class="bf5-hs field"><div class="beanrate bf5-rate" id="be-rate"></div><small>Your rating</small></div></div>'+
-     // Where it's from: the origin's flag and name over its region's scene, its process and varieties as pills beneath.
-     '<div class="field bf4-t t-orig bf5-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
-       '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div>'+plus('be-addo','Add another origin')+'</div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+
-       '<div class="bf5-chips"><span class="bf5-chip"><i class="bf4-i">'+tk('drop')+'</i><label class="vh" for="be-process">Process</label><select id="be-process" data-ph="Process">'+opt(processOptions(),'Not sure')+'</select></span>'+
-         '<span class="vh" id="be-vlbl">Variety</span><div class="bvars bf5-vars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div></div>'+
+     // Your rating alone at the top, as the coffee page's honours card: the score large over its beans.
+     '<div class="bf5-hon bf6-rate"><div class="bf5-hs field"><div class="beanrate bf5-rate" id="be-rate"></div><small>Your rating</small></div></div>'+
+     // Then where it's from and how it's roasted, side by side.
+     '<div class="bf6-pair">'+
+       '<div class="field bf4-t t-orig bf5-orig bf6-orig" id="bf4-orig"><span class="bf4-sc" id="bf4-osc" aria-hidden="true"></span><span class="bf4-fl" id="bf4-ofl" aria-hidden="true"></span>'+
+         '<div class="bf4-ob">'+th('pin','Origin','be-olbl')+'<div class="bf4-vrow"><div class="bvars" id="be-origins" role="group" aria-labelledby="be-olbl"></div></div><p class="hint bpct-note" id="be-opct" hidden></p></div>'+plus('be-addo','Add another origin')+'</div>'+
+       '<div class="bf5-hon bf6-roast"><div class="bf5-hs field"><small>Roast</small><b class="bf5-big" id="bf3-roastv" aria-hidden="true"></b><div class="seg bf4-roast" id="be-roast" aria-label="Roast"></div></div></div>'+
+     '</div>'+
+     // Its process and varieties as pills.
+     '<div class="bf5-chips bf6-chips"><span class="bf5-chip"><i class="bf4-i">'+tk('drop')+'</i><label class="vh" for="be-process">Process</label><select id="be-process" data-ph="Process">'+opt(processOptions(),'Not sure')+'</select></span>'+
+       '<span class="vh" id="be-vlbl">Variety</span><div class="bvars bf5-vars" id="be-vars" role="group" aria-labelledby="be-vlbl"></div>'+plus('be-addv','Add another variety')+'</div>'+
      // Its dates and the bag, as the recipe page's ring tiles: the mark in a ring that fills, the value, its name.
      '<div class="rps-grid bf5-rps">'+
        ['rd','td'].map((k,i)=>'<div class="rps field bf5-rt"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" id="bf5-'+k+'g" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/></svg><i>'+tk(i?'tried':'cal')+'</i></span>'+
@@ -2074,10 +2077,10 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
   // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
-  const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
+  const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon,.bf6-chips) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
     const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():s.dataset.ph||(s.closest('#be-vars')?'Variety':'Not sure');if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
   // Whenever the tiles change (an origin or variety added, removed, or a picker wrapped), their text follows.
-  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf5-orig'))mirror()})}).observe(document.querySelector('#vd .bf5-orig'),{childList:true,subtree:true})}
+  {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf5-orig'))mirror()})}).observe(document.querySelector('#vd .bf3'),{childList:true,subtree:true})}
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');bd.innerHTML=o?bpScene(o,'bf3-scene'):''}

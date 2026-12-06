@@ -7270,6 +7270,47 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
   #vd .bf3 .seg.bf5-shelf>button::before{width:38px;height:38px}#vd .bf3 .seg.bf5-shelf>button::after{left:13px;width:18px;height:18px;margin-top:-9px}}
 #vd .bf3 .bf5-chips .bf5-vars{width:auto!important;flex-direction:row!important}
 #vd .bf3 .bf5-chips .bf5-vars .bvar{flex:0 1 auto!important}
+
+/* Rating alone; origin and roast side by side; process and varieties as pills. */
+#vd .bf3 .bf6-rate{display:flex!important;justify-content:center;padding:18px 14px 16px}
+#vd .bf3 .bf6-rate .bf5-hs{gap:12px}
+#vd .bf3 .bf6-rate .bf5-rate .beans-r.big{font-size:30px!important;gap:8px!important}
+#vd .bf3 .bf6-rate .bf5-rate .br-w b,#vd .bf3 .bf6-rate .bf5-rate .br-w:not(:has(b)) small::before{font-size:2.3rem}
+#vd .bf3 .bf6-rate .bf5-rate .br-w small{display:block;font:700 .95rem/1 var(--body)!important;color:var(--muted);letter-spacing:0;text-transform:none}
+#vd .bf3 .bf6-rate .bf5-rate .br-w{align-items:baseline}
+#vd .bf3 .bf6-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#vd .bf3 .bf6-pair>*{margin:0!important;min-width:0}
+#vd .bf3 .bf6-orig{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important;padding:14px!important;min-height:0!important;row-gap:10px}
+#vd .bf3 .bf6-orig .bf4-fl{width:52px!important;height:52px!important;border-radius:14px!important}
+#vd .bf3 .bf6-orig .bf4-ob{width:100%;gap:2px}
+#vd .bf3 .bf6-orig .bf4-sv{font-size:1.15rem!important}
+#vd .bf3 .bf6-orig>.bf3-add{position:absolute!important;top:12px;right:12px;width:32px!important;height:32px!important;margin:0!important;order:0!important}
+#vd .bf3 .bf6-orig .bf4-sc{width:70%!important;height:44%!important;top:auto!important;bottom:5px!important}
+#vd .bf3 .bf6-orig .bf4-vrow .bvars{width:100%}
+#vd .bf3 .bf6-roast{display:flex!important;padding:14px 10px!important;margin:0!important}
+#vd .bf3 .bf6-roast .bf5-hs{width:100%;justify-content:space-between;gap:8px}
+#vd .bf3 .bf6-roast .bf5-big{font-size:1.5rem}
+#vd .bf3 .bf6-roast .seg.bf4-roast{gap:4px}
+#vd .bf3 .bf6-roast .seg.bf4-roast>button{width:32px;height:32px}
+#vd .bf3 .bf6-chips{margin-top:10px}
+#vd .bf3 .bf6-chips .bf5-chip,#vd .bf3 .bf6-chips .bf5-vars .bvar{background:var(--surface)!important}
+
+#vd .bf3 .bf6-pair>.bf6-orig{grid-column:auto!important;grid-row:auto!important}
+#vd .bf3 .bf6-orig .bf4-fl,#vd .bf3 .bf6-orig .bf4-ob{grid-column:auto!important;grid-row:auto!important}
+#vd .bf3 .bf6-chips .selw{position:relative;display:inline-block!important;flex:0 1 auto!important;min-width:0}
+#vd .bf3 .bf6-chips .selw::after,#vd .bf3 .bf6-chips .selw::before{display:none!important}
+#vd .bf3 .bf6-chips .selw select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;z-index:2;cursor:pointer}
+#vd .bf3 .bf6-chips .bf4-sv{display:block;font:700 .9rem/1.2 var(--body)!important;color:var(--ink);overflow-wrap:anywhere}
+#vd .bf3 .bf6-chips .bf4-sv.none{color:var(--muted)}
+#vd .bf3 .bf6-chips .bf5-chip,#vd .bf3 .bf6-chips .bf5-vars .bvar{min-height:40px;padding:0 14px 0 10px;border-radius:999px}
+#vd .bf3 .bf6-chips .bf5-vars{width:auto!important;flex-direction:row!important;flex:0 1 auto!important}
+#vd .bf3 .bf6-rate .bf5-rate .br-w:not(:has(b)) small::before{content:none!important}
+#vd .bf3 .bf6-rate .bf5-rate .br-w:not(:has(b)) small{font:800 1.6rem/1 var(--display)!important;color:color-mix(in srgb,var(--ink) 35%,transparent)}
+#vd .bf3 .bf6-roast .bf5-hs>small,#vd .bf3 .bf6-rate .bf5-hs>small{font:600 .8rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+#vd .bf3 .bf6-roast .bf5-hs{align-items:flex-start;text-align:left;padding:0 4px}
+#vd .bf3 .bf6-roast .seg.bf4-roast{justify-content:flex-start}
+#vd .bf3 .bf6-roast{background:var(--surface)!important}
+#vd .bf3 .bf6-orig .bf4-h{gap:0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
