@@ -7844,12 +7844,18 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #bv-coffees .yic3 .yfp .bf-i,#bv-coffees .yic3 .yfp .bf-i svg{color:#2A1A0E!important}
 
 #bv-coffees .cd-c>.sfx{display:none!important}
+
+
+:is(.rh,.rcp-h,.me-sh,.ro-h,.vd-body>h3:not([class]),#info>h3:not([class]),.me-notes-h){margin:24px 0 12px!important;font:800 1.15rem/1.2 var(--display)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink)!important}
+.rhead :is(.rh,h3){margin:0!important}
+#log .lg-sec,#log #l-head>b{font:800 1.15rem/1.2 var(--display)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink)!important;margin:26px 2px 12px}
+#log .lgs .lg-day h3{font:800 .95rem/1.2 var(--display)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e8f556dd530d"</script>
+<script>const BUILD_ID="ebe99521e212"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17378,7 +17384,7 @@ function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b
   // full width, each opening its coffee. An odd tile out at the end of the short ones spans the row too.
   // Each fact in its own colour, the same as the taste tiles on your profile: icon and name on top, the answer below,
   // every tile the same size. Your regular and the best of the year follow full width, with the coffee's photo.
-  const half=[o&&[flagIc(t.origin.k),'Origin',o.name],R&&['🗺️','Region',R.name,t.regionOrigin&&t.regionOrigin.k!==(t.origin&&t.origin.k)?'Mostly '+oInfo(t.regionOrigin.k).name:''],
+  const half=[o&&[flagIc(t.origin.k),'Origin',o.name],R&&['🗺️','Region',R.name],
     v&&['🌱','Variety',shortName(v.name)],pr&&['🧪','Process',pr.name.replace(/\s*\(.*\)$/,'')],t.roast&&['🔥','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1)],
     t.roaster&&['🏷️','Roastery',t.roaster.k],B&&[tileIc('Brewer'),'Brewer',B.name]].filter(Boolean);
   const wide=[t.regular&&[t.regular,'Your regular','#0EA5E9'],t.best&&[t.best,'Best of the year',TASTE_C['Rated best']]].filter(Boolean);
