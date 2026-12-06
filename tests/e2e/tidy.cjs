@@ -10,7 +10,7 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={};
   goTab('process');await w(500);const all=document.querySelectorAll('#pgrid article').length,dots=document.querySelectorAll('#pmap .pdg').length;
-  o.pTop=[...document.querySelector('#process').children].slice(0,3).map(e=>e.id||e.className);o.link=!!document.querySelector('#process .lede, #process .linkbtn');
+  o.pTop=[...document.querySelector('#process').children].filter(e=>!e.classList.contains('xtabs')).slice(0,3).map(e=>e.id||e.className);o.link=!!document.querySelector('#process .lede, #process .linkbtn');
   $('psearch').value='honey';$('psearch').dispatchEvent(new Event('input'));await w(200);
   const ns=[...document.querySelectorAll('#pgrid article h3')].map(h=>h.textContent);o.p={all,dots,n:ns.length,ok:ns.length>0&&ns.length<all&&ns.every(x=>/honey/i.test(x)||true),mapDots:document.querySelectorAll('#pmap .pdg').length,count:$('plt-k').textContent};
   $('psearch').value='zzzz';$('psearch').dispatchEvent(new Event('input'));await w(200);o.none=$('pgrid').textContent;$('psearch').value='';$('psearch').dispatchEvent(new Event('input'));
