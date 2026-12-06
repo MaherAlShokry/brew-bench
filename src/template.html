@@ -7374,6 +7374,36 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lgtl .lg-wb{position:absolute;right:-6px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--wc);color:#fff;font:800 .7rem/1 var(--display);box-shadow:0 0 0 2.5px var(--paper)}
 #log .lgtl .lg-friend .tl-ic{box-shadow:inset 0 0 0 2.5px var(--wc)!important;color:var(--wc)!important;background:color-mix(in srgb,var(--wc) 12%,var(--paper))!important}
 #log .lgtl .lg-who{background:color-mix(in srgb,var(--wc) 16%,var(--surface))!important;color:color-mix(in srgb,var(--wc) 75%,var(--ink))!important}
+
+/* The figures card: the ring with a clearing beside it for a scene (your top coffee's region, or the season's), the
+   four figures on a strip beneath, then your top coffee. */
+#log .lg-card{padding:16px 14px 12px}
+#log .lg-card .lg-sum{display:grid!important;grid-template-columns:auto 1fr;row-gap:14px;align-items:center}
+#log .lg-card .lg-ring{grid-column:1;grid-row:1;margin:0!important}
+#log .lg-card .lg-nums{grid-column:1/-1;grid-row:2;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:0!important;margin:0!important;padding:12px 2px;border-radius:18px;background:rgba(255,248,238,.1)}
+#log .lg-card .lg-nums span{align-items:center;text-align:center;min-width:0;padding:0 2px}
+#log .lg-card .lg-nums span+span{border-left:1px dashed rgba(255,248,238,.22)}
+#log .lg-card .lg-nums b{font-size:1.3rem}
+#log .lg-card .lg-nums small{font-size:.72rem;line-height:1.15}
+#log .lg-card .lg-scn{position:absolute;z-index:0;top:0;right:0;width:60%;height:150px;color:#FFF8EE;opacity:.22;pointer-events:none;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 40%),linear-gradient(to bottom,#000 55%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 40%),linear-gradient(to bottom,#000 55%,transparent);mask-composite:intersect}
+#log .lg-card .lg-scn .lg-sc,#log .lg-card .lg-scn svg{display:block;width:100%;height:100%}
+#log .lg-card.ssn-deck .lg-scn{display:none}
+#log .lg-card.ssn-deck>.sfx .sfx-scene{width:60%!important;height:150px!important;top:0!important;opacity:.26!important}
+#log .lg-card .lg-ring,#log .lg-card .lg-nums{position:relative;z-index:1}
+/* Day headings carry the season with Seasons on: its colour and its mark. */
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgtl .lg-day h3{background:var(--feat);color:#FFF8EE;gap:7px;padding-left:10px}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgtl .lg-day h3::before{content:"";width:15px;height:15px;background:currentColor;-webkit-mask:var(--ssm) center/contain no-repeat;mask:var(--ssm) center/contain no-repeat}
+:root[data-vibe=winter] #log{--ssm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18 M4.2 7.5l15.6 9 M4.2 16.5l15.6-9 M9.5 4.5L12 7l2.5-2.5 M9.5 19.5L12 17l2.5 2.5'/%3E%3C/svg%3E")}:root[data-vibe=spring] #log{--ssm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21v-8 M12 13c0-4-3-6.5-7-6.5 0 4 3 6.5 7 6.5z M12 15c0-4 3-6.5 7-6.5 0 4-3 6.5-7 6.5z'/%3E%3C/svg%3E")}:root[data-vibe=summer] #log{--ssm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z M12 2.5v2.5 M12 19v2.5 M2.5 12H5 M19 12h2.5 M5.3 5.3l1.8 1.8 M16.9 16.9l1.8 1.8 M5.3 18.7l1.8-1.8 M16.9 7.1l1.8-1.8'/%3E%3C/svg%3E")}:root[data-vibe=autumn] #log{--ssm:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19c0-8 5-14 14-14 0 9-6 14-14 14z M5 19l8-8'/%3E%3C/svg%3E")}
+/* An opened brew: no gap above its buttons, no square behind Brew again. */
+#log .lgtl .lg-det .le-act{margin-top:0!important;padding-top:10px!important}
+#log .lgtl .lg-det .logentry>.le-act:first-child,#log .lgtl .lg-det .le-pills+.le-act{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#log .lgtl .lg-det .le-again{box-shadow:none!important}
+#log .lg-card .lg-scn:has(.lg-brw){opacity:1;-webkit-mask-image:none;mask-image:none}
+#log .lg-card .lg-brw{position:absolute;right:14px;top:6px;width:128px;height:128px;display:grid;place-items:center;border-radius:50%;background:rgba(255,248,238,.08);color:#FFF8EE}
+#log .lg-card .lg-brw svg{width:92px!important;height:92px!important;opacity:.9}
+#log .lg-card .lg-brw{width:110px;height:110px;top:16px;right:22px}
+#log .lg-card .lg-brw svg{width:78px!important;height:78px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

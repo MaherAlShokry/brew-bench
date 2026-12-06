@@ -3683,7 +3683,13 @@ function renderLog(){renderShare();renderLastBrew();
   const coffees=new Set(LOG.map(l=>(l.snap&&l.snap.bean&&l.snap.bean.id)||String(l.coffee||'').trim().toLowerCase()).filter(Boolean)).size;
   const ctry=new Set(LOG.map(l=>typeof lOrigin==='function'?lOrigin(l):'').filter(Boolean)).size,streak=(()=>{try{return brewStreak()}catch(e){return 0}})();
   const bb=(()=>{try{return best&&best.snap&&best.snap.bean?beanById(best.snap.bean.id):null}catch(e){return null}})(),av=rated.length?+avg:0,R=40,C=2*Math.PI*R;
-  $('l-stats').innerHTML=LOG.length?'<div class="lg-card"><span class="lg-scn" aria-hidden="true"></span><div class="lg-sum"><div class="lg-ring" role="img" aria-label="Average rating '+avg+' out of 5"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="lg-rt"/><circle cx="50" cy="50" r="'+R+'" class="lg-ra" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*av/5).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+avg+'</b><small>'+(rated.length?'average':'no ratings')+'</small></div>'+
+  // Beside the ring, your top coffee's own region drawn faintly (the season's scene with Seasons on), in a clearing
+  // of its own, so it never runs behind the figures.
+  let scn='';try{const o=bb&&bb.origin&&bb.origin!=='blend'?bb.origin:best&&typeof lOrigin==='function'?lOrigin(best):'';if(o&&typeof bpScene==='function')scn=bpScene(o,'lg-sc')}catch(e){}
+  // Without a region to draw, the brewer you use most, drawn large.
+  const favB=(()=>{const n={};for(const l of LOG){const k=(l.snap&&l.snap.b)||l.brewer;if(k&&BREWERS[k])n[k]=(n[k]||0)+1}return(Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||[])[0]})();
+  if(!scn&&favB)scn='<span class="lg-brw">'+brewArt(favB)+'</span>';
+  $('l-stats').innerHTML=LOG.length?'<div class="lg-card"><span class="lg-scn" aria-hidden="true">'+scn+'</span><div class="lg-sum"><div class="lg-ring" role="img" aria-label="Average rating '+avg+' out of 5"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="lg-rt"/><circle cx="50" cy="50" r="'+R+'" class="lg-ra" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*av/5).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+avg+'</b><small>'+(rated.length?'average':'no ratings')+'</small></div>'+
     '<div class="lg-nums">'+[[LOG.length,'brews'],[coffees,'coffees'],[ctry,'countries'],[streak?streak+' d':'–','best streak']].map(([v,k])=>'<span><b>'+v+'</b><small>'+k+'</small></span>').join('')+'</div></div>'+
     (best?'<button type="button" class="lg-top pop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':'')+'</div>':'';
   {const t=$('l-stats').querySelector('.lg-top[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
