@@ -11662,6 +11662,124 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root #vd .tro-page .tr-wn i{color:rgba(255,246,234,.75)!important;font-size:.72rem!important}
 :root:root:root:root:root:root:root:root:root #vd .tro-page .tr-w b{margin-top:4px;font-size:1rem!important}
 :root:root:root:root:root:root:root:root:root #vd .tro-page .tr-w small{position:relative}
+
+/* Scan a bag: a glass viewfinder over warm colour, photo buttons with icons, plain form, the result as a dark header
+   card, fact tiles, the profile and a dock. */
+:root:root:root:root:root:root #scan .bench>.panel,:root:root:root:root:root:root #scan .stick>.panel{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+:root:root:root:root:root:root #scan .stick{position:static!important}
+:root:root:root:root:root:root #scan #scan-drop{position:relative;isolation:isolate;overflow:hidden;min-height:250px;border:0!important;border-radius:30px!important;background:color-mix(in srgb,var(--cherry) 10%,var(--paper))!important;box-shadow:0 18px 30px -24px rgba(40,20,10,.55)!important;display:grid;place-items:center;padding:18px!important}
+:root:root:root:root:root:root #scan #scan-drop .sc-bg{position:absolute;inset:0;z-index:-1;pointer-events:none}
+:root:root:root:root:root:root #scan #scan-drop .sc-bg i{position:absolute;border-radius:50%;filter:blur(26px)}
+:root:root:root:root:root:root #scan #scan-drop .o1{width:200px;height:200px;left:-50px;top:-60px;background:#E2B866}
+:root:root:root:root:root:root #scan #scan-drop .o2{width:200px;height:200px;right:-60px;bottom:-70px;background:var(--cherry);opacity:.75}
+:root:root:root:root:root:root #scan #scan-drop .o3{width:140px;height:140px;right:30%;top:-50px;background:#C2643A;opacity:.45}
+:root:root:root:root:root:root #scan #scan-empty{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;min-height:210px;box-sizing:border-box;padding:22px;border-radius:24px;background:rgba(255,250,243,.42);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+:root:root:root:root:root:root #scan #scan-empty[hidden]{display:none}
+:root:root:root:root:root:root #scan .sc-corner i{position:absolute;width:26px;height:26px;border:3px solid #1C130D;opacity:.75}
+:root:root:root:root:root:root #scan .sc-corner i:nth-child(1){left:14px;top:14px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+:root:root:root:root:root:root #scan .sc-corner i:nth-child(2){right:14px;top:14px;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+:root:root:root:root:root:root #scan .sc-corner i:nth-child(3){left:14px;bottom:14px;border-right:0;border-top:0;border-radius:0 0 0 12px}
+:root:root:root:root:root:root #scan .sc-corner i:nth-child(4){right:14px;bottom:14px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+:root:root:root:root:root:root #scan .sc-eye{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:#1C130D;color:#E2B866;box-shadow:0 0 0 8px rgba(255,250,243,.35),0 16px 26px -16px rgba(20,10,5,.8)}
+:root:root:root:root:root:root #scan .sc-eye svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root #scan #scan-empty b{font:800 1.05rem/1.2 var(--display);color:#1C130D}
+:root:root:root:root:root:root #scan #scan-prev{border-radius:22px}
+:root:root:root:root:root:root #scan .sc-btns{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;margin-top:14px!important}
+:root:root:root:root:root:root #scan .sc-btns .btn{display:flex!important;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:999px!important;font:800 .95rem/1.2 var(--display)!important}
+:root:root:root:root:root:root #scan .sc-btns .btn svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root #scan #scan-pick{background:#1C130D!important;color:#FFF3E3!important;box-shadow:0 14px 24px -18px rgba(20,10,5,.9)!important;border:0!important}
+:root:root:root:root:root:root #scan #scan-pick svg{color:#E2B866}
+:root:root:root:root:root:root #scan #scan-choose{background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important;border:0!important}
+:root:root:root:root:root:root #scan #scan-textbox{margin:12px 0 0!important;border:0!important;border-radius:20px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;padding:0!important}
+:root:root:root:root:root:root #scan #scan-textbox>summary{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important;font:700 .95rem/1.25 var(--display)!important;color:var(--ink)}
+:root:root:root:root:root:root #scan .sc-ti{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,#E2B866 24%,var(--surface))}
+:root:root:root:root:root:root #scan .sc-ti svg{width:20px;height:20px;fill:none;stroke:color-mix(in srgb,var(--cherry) 65%,var(--ink));stroke-width:1.9;stroke-linecap:round}
+:root:root:root:root:root:root #scan #scan-textbox[open]>:not(summary){margin:0 14px 14px}
+:root:root:root:root:root:root #scan .bench>.panel>h3{margin:28px 0 12px!important;font:800 1.3rem/1.2 var(--display)!important}
+/* roast as three beans */
+:root:root:root:root:root:root #scan .seg.sc-pk{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;padding:0!important;background:none!important;box-shadow:none!important;height:auto!important}
+:root:root:root:root:root:root #scan .seg.sc-pk>button{display:flex!important;flex-direction:column;align-items:center;gap:6px;height:auto!important;padding:12px 4px 10px!important;border-radius:20px!important;border:0!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important;font:700 .84rem/1.2 var(--display)!important}
+:root:root:root:root:root:root #scan .sc-rb{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+:root:root:root:root:root:root #scan .sc-rb svg{width:32px;height:32px}
+:root:root:root:root:root:root #scan .seg.sc-pk>button[aria-pressed="true"]{background:#1C130D!important;color:#FFF3E3!important;box-shadow:0 14px 24px -18px rgba(20,10,5,.9)!important}
+:root:root:root:root:root:root #scan .seg.sc-pk>button[aria-pressed="true"] .sc-rb{background:#E2B866}
+/* the result */
+:root:root:root:root:root:root #scan #scan-out{margin-top:26px}
+:root:root:root:root:root:root #scan .scan-wait{display:flex!important;flex-direction:column;align-items:center;gap:12px;padding:30px 20px!important;border-radius:28px;border:2px dashed color-mix(in srgb,var(--ink) 14%,transparent)!important;background:none!important;box-shadow:none!important;text-align:center}
+:root:root:root:root:root:root #scan .scan-wait .sw-ic{display:grid;place-items:center;width:72px!important;height:72px!important;border-radius:50%!important;background:#1C130D!important;color:#E2B866!important}
+:root:root:root:root:root:root #scan .scan-wait .sw-ic svg{width:38px!important;height:38px!important}
+:root:root:root:root:root:root #scan .scan-wait b{font:800 1.05rem/1.2 var(--display)}
+:root:root:root:root:root:root #scan .sc-hero{position:relative;isolation:isolate;overflow:hidden;padding:22px 20px 18px;border-radius:30px;background:linear-gradient(160deg,#4A2F20,#1C130D);color:#FFF3E3;box-shadow:0 20px 34px -26px rgba(20,10,5,.9)}
+:root:root:root:root:root:root #scan .sc-hero .gl-scene{position:absolute;inset:0;z-index:-1;pointer-events:none}
+:root:root:root:root:root:root #scan .sc-hero .gl-scene i{position:absolute;border-radius:50%;filter:blur(30px)}
+:root:root:root:root:root:root #scan .sc-hero .o1{width:190px;height:190px;right:-60px;top:-70px;background:#E2B866;opacity:.5}
+:root:root:root:root:root:root #scan .sc-hero .o2{width:160px;height:160px;left:-50px;bottom:-80px;background:#C2643A;opacity:.45}
+:root:root:root:root:root:root #scan .sc-fl{display:inline-grid;place-items:center;width:44px;height:44px;margin-bottom:10px;border-radius:50%;overflow:hidden;font-size:1.6rem;background:rgba(255,243,227,.14);box-shadow:inset 0 0 0 1px rgba(255,243,227,.25)}
+:root:root:root:root:root:root #scan .sc-fl img,:root:root:root:root:root:root #scan .sc-fl svg{width:100%;height:100%;object-fit:cover}
+:root:root:root:root:root:root #scan .sc-hero h2{margin:0!important;font:800 clamp(1.5rem,6.5vw,1.9rem)/1.1 var(--display)!important;color:#FFF3E3!important;overflow-wrap:break-word}
+:root:root:root:root:root:root #scan .sc-hero .scan-sub{margin:6px 0 0!important;font:600 .92rem/1.3 var(--display)!important;color:rgba(255,243,227,.75)!important}
+:root:root:root:root:root:root #scan .sc-hero .roastery{display:flex!important;align-items:center;gap:12px;margin:16px 0 0!important;padding:10px!important;border-radius:20px!important;border:0!important;background:rgba(255,243,227,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)!important;backdrop-filter:blur(10px)}
+:root:root:root:root:root:root #scan .sc-hero .roastery .ri{flex:none;display:grid!important;place-items:center;width:48px!important;height:48px!important;border-radius:14px!important;background:#FFF8EE!important;overflow:hidden}
+:root:root:root:root:root:root #scan .sc-hero .roastery .ri .ro-mark{width:48px!important;height:48px!important;border-radius:14px!important;margin:0!important;box-shadow:none!important;display:grid!important;place-items:center;font:800 1.05rem/1 var(--display)!important}
+:root:root:root:root:root:root #scan .sc-hero .roastery .ri .ro-mark img{width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
+:root:root:root:root:root:root #scan .sc-hero .roastery small{display:block;font:700 .74rem/1.2 var(--display)!important;color:rgba(255,243,227,.7)!important}
+:root:root:root:root:root:root #scan .sc-hero .roastery b{display:block;font:800 1.05rem/1.2 var(--display)!important;color:#FFF3E3!important}
+:root:root:root:root:root:root #scan .sc-sum{margin:16px 2px 0!important;font:600 1.02rem/1.45 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root #scan .sc-facts{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;margin:14px 0 0!important}
+:root:root:root:root:root:root #scan .sc-facts>div{min-width:0;padding:12px 14px;border-radius:18px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root #scan .sc-facts>div.w{grid-column:1/-1}
+:root:root:root:root:root:root #scan .sc-facts dt{margin:0!important;font:700 .74rem/1.2 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root #scan .sc-facts dd{margin:4px 0 0!important;font:800 .98rem/1.3 var(--display)!important;color:var(--ink)!important;overflow-wrap:break-word}
+:root:root:root:root:root:root #scan #scan-out>.chips{margin:14px 0 0!important}
+:root:root:root:root:root:root #scan #scan-out>h3{margin:28px 0 12px!important;font:800 1.3rem/1.2 var(--display)!important}
+:root:root:root:root:root:root #scan .bprof .bp-head{margin:0 0 14px!important;padding:16px 18px;border-radius:22px;background:color-mix(in srgb,#E2B866 22%,var(--surface));font:800 1.05rem/1.35 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root #scan .bprof .bp-h{margin:22px 0 10px!important;font:800 1.02rem/1.2 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root #scan .bprof .bp-from{display:grid!important;grid-template-columns:1fr;gap:10px!important;margin:0!important}
+:root:root:root:root:root:root #scan .bprof .bp-from dt{margin:0!important;padding:12px 14px 0;border-radius:18px 18px 0 0;background:var(--x-fr);font:800 .9rem/1.2 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root #scan .bprof .bp-from dd{margin:-10px 0 0!important;padding:4px 14px 12px;border-radius:0 0 18px 18px;background:var(--x-fr);font:600 .86rem/1.4 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root #scan .bprof .bp-tips{list-style:none!important;counter-reset:tip;display:grid;gap:10px;margin:0!important;padding:0!important}
+:root:root:root:root:root:root #scan .bprof .bp-tips li{counter-increment:tip;position:relative;margin:0!important;padding:12px 14px 12px 54px;border-radius:18px;background:var(--x-fr);box-shadow:var(--x-fr-sh);font:600 .9rem/1.4 var(--display);color:var(--ink)}
+:root:root:root:root:root:root #scan .bprof .bp-tips li::before{content:counter(tip);position:absolute;left:12px;top:10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1C130D;color:#E2B866;font:800 .86rem/1 var(--display)}
+:root:root:root:root:root:root #scan .bprof .bp-tips li::marker{content:""}
+:root:root:root:root:root:root #scan .sc-dock{display:flex!important;align-items:center;gap:10px!important;margin:22px 0 0!important}
+:root:root:root:root:root:root #scan .sc-dock #sc-dial{flex:1;min-height:56px;border-radius:999px!important;justify-content:center;font:800 1.02rem/1.2 var(--display)!important;background:#1C130D!important;color:#FFF3E3!important;border:0!important;box-shadow:0 14px 24px -18px rgba(20,10,5,.9)!important}
+:root:root:root:root:root:root #scan .sc-dock #sc-dial svg{stroke:#E2B866!important}
+:root:root:root:root:root:root #scan .sc-dock .ib{width:56px!important;height:56px!important;border-radius:50%!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important}
+:root:root:root:root:root:root #scan #sc-new{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;margin:12px 0 0!important;min-height:50px;border-radius:999px!important;background:none!important;border:2px dashed color-mix(in srgb,var(--ink) 16%,transparent)!important;box-shadow:none!important;color:var(--ink)!important;font:800 .95rem/1.2 var(--display)!important}
+
+:root:root:root:root:root:root[data-theme="dark"] #scan #scan-empty{background:rgba(28,19,13,.45);box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)}
+:root:root:root:root:root:root[data-theme="dark"] #scan #scan-empty b{color:#FFF3E3}
+:root:root:root:root:root:root[data-theme="dark"] #scan .sc-corner i{border-color:#FFF3E3}
+:root:root:root:root:root:root[data-theme="dark"] #scan #scan-drop{background:color-mix(in srgb,var(--cherry) 16%,#140C0A)!important}
+:root:root:root:root:root:root[data-theme="dark"] #scan #scan-drop .sc-bg i{opacity:.45}
+:root:root:root:root:root:root[data-theme="dark"] #scan #scan-pick,:root:root:root:root:root:root[data-theme="dark"] #scan .sc-dock #sc-dial,:root:root:root:root:root:root[data-theme="dark"] #scan .seg.sc-pk>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root[data-theme="dark"] #scan #scan-pick svg,:root:root:root:root:root:root[data-theme="dark"] #scan .sc-dock #sc-dial svg{color:#8A5030;stroke:#8A5030!important}
+:root:root:root:root:root:root[data-theme="dark"] #scan .scan-wait .sw-ic,:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .bp-tips li::before{background:#F3E4CC!important;color:#8A5030!important}
+:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .bp-head{background:rgba(226,184,102,.14)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-empty{background:rgba(28,19,13,.45);box-shadow:inset 0 0 0 1px rgba(255,243,227,.14)}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-empty b{color:#FFF3E3}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan .sc-corner i{border-color:#FFF3E3}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-drop{background:color-mix(in srgb,var(--cherry) 16%,#140C0A)!important}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-drop .sc-bg i{opacity:.45}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-pick,:root:root:root:root:root:root:not([data-theme="light"]) #scan .sc-dock #sc-dial,:root:root:root:root:root:root:not([data-theme="light"]) #scan .seg.sc-pk>button[aria-pressed="true"]{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan #scan-pick svg,:root:root:root:root:root:root:not([data-theme="light"]) #scan .sc-dock #sc-dial svg{color:#8A5030;stroke:#8A5030!important}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan .scan-wait .sw-ic,:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .bp-tips li::before{background:#F3E4CC!important;color:#8A5030!important}
+:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .bp-head{background:rgba(226,184,102,.14)}
+}
+
+:root:root:root:root:root:root:root #scan .bench>.panel :is(input:not([type="file"]),select,textarea){border:0!important;border-radius:16px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;min-height:48px}
+
+:root:root:root:root:root:root:root:root #scan .sc-btns .btn{min-height:44px!important;height:44px;font-size:.92rem!important}
+:root:root:root:root:root:root:root:root #scan #scan-choose{font-weight:600!important}
+:root:root:root:root:root:root:root:root #scan .bench>.panel :is(input:not([type="file"]),select,textarea){min-height:44px!important}
+:root:root:root:root:root:root:root:root #scan .bench>.panel input:not([type="file"]){height:44px!important}
+
+:root:root:root:root:root:root:root:root:root #scan .sc-btns .btn{white-space:nowrap;padding:0 10px!important;gap:6px!important;font-size:clamp(.8rem,3.9vw,.92rem)!important}
+:root:root:root:root:root:root:root:root:root #scan .sc-btns .btn svg{width:18px;height:18px}
+:root:root:root:root:root:root[data-theme="dark"] #scan .sc-eye{background:#F3E4CC;color:#8A5030;box-shadow:0 0 0 8px rgba(255,243,227,.12),0 16px 26px -16px rgba(0,0,0,.8)}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:not([data-theme="light"]) #scan .sc-eye{background:#F3E4CC;color:#8A5030;box-shadow:0 0 0 8px rgba(255,243,227,.12),0 16px 26px -16px rgba(0,0,0,.8)}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -11951,12 +12069,12 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
         <input type="file" id="scan-cam" accept="image/*" capture="environment" hidden>
         <input type="file" id="scan-file" accept="image/*" hidden>
         <img id="scan-prev" alt="" hidden>
-        <div id="scan-empty"><div class="dropicon" aria-hidden="true">◎</div><b>Tap to scan a bag</b></div>
+        <div class="gl-scene sc-bg" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div><div id="scan-empty"><span class="sc-corner" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sc-eye" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5.6 7.6h12.8l.9 13.2a1.6 1.6 0 0 1-1.6 1.7H6.3a1.6 1.6 0 0 1-1.6-1.7z M6.4 3h11.2l.8 4.6H5.6z M12 11.2c1.9 0 3 1.3 2.6 2.9-.4 1.7-2 2.8-3.4 2.6-1.5-.2-2.3-1.6-1.9-3.2.4-1.4 1.4-2.3 2.7-2.3z M12.9 11.6c-1.3.9-.2 2.2-1.6 4.8"/></svg></span><b>Tap to scan a bag</b></div>
       </div>
-      <div class="actions two-up"><button class="btn" id="scan-pick">Take a photo</button><button class="btn ghost" id="scan-choose">Choose a photo</button></div>
+      <div class="actions two-up sc-btns"><button class="btn" id="scan-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z"/></svg>Take a photo</button><button class="btn ghost" id="scan-choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5h15v13h-15z M4.5 15.5l4.5-4.5 4 4 2.5-2.5 4 4 M15 9.5h.01"/></svg>Choose a photo</button></div>
       <div class="actions two-up" id="scan-again" hidden><button class="btn ghost" id="scan-go" disabled>Read again</button><button class="btn ghost" id="scan-stop" hidden>Stop</button></div>
       <p class="hint" id="scan-status" style="margin-top:10px"></p><div id="scan-codes" class="scan-codes" hidden></div>
-      <details class="cal" id="scan-textbox"><summary>Or type or paste the label text</summary>
+      <details class="cal" id="scan-textbox"><summary><span class="sc-ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14 M5 10.5h14 M5 15h9 M5 19.5h6"/></svg></span>Or type or paste the label text</summary>
         <textarea id="scan-text" rows="4" aria-label="Label text" placeholder="Paste or type what the bag says"></textarea>
         <div class="actions"><button class="btn ghost" id="scan-text-go">Read this text</button></div>
       </details>
@@ -11966,7 +12084,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
       <div class="field"><label for="s-origin">Origin</label><select id="s-origin"></select><div class="s-mb" id="s-mb" hidden><span class="s-mb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="#3F7A62" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="s-mb-tx"><b>Looks like a blend</b><small></small></span><button type="button" class="s-mb-go" id="s-mbgo">Make blend</button></div></div>
       <div class="field"><label for="s-process">Process</label><select id="s-process"></select></div>
       <div class="field"><label for="s-variety">Variety</label><select id="s-variety"></select></div>
-      <div class="field"><div class="lbl">Roast</div><div class="seg" id="s-roast"></div></div>
+      <div class="field"><div class="lbl">Roast</div><div class="seg ntab sc-pk" id="s-roast" role="group" aria-label="Roast"></div></div>
       <div class="field"><label for="s-date">Roast date</label><input type="date" id="s-date" class="dateinp"></div>
       <div class="field" hidden><label for="s-brewer">Brew with</label><select id="s-brewer"></select></div>
       <div class="field" hidden><div class="lbl">Grinder <button type="button" class="gpick-btn" data-gpick aria-label="Change grinders" title="Change grinders"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg></button></div><div class="seg" id="s-grinder"></div></div>
