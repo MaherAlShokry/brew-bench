@@ -1426,16 +1426,36 @@ function fillStamps(root){const left=[...root.querySelectorAll('img[data-stamp]'
 const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
 /* Trophies have their own page (a sheet), opened from the trophy row and "All trophies": the season, seasonal
    trophies and the medal grid. The passport keeps to stamps and origins. */
-function trophiesHTML(){const st=cabStats(),T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
-  return seasonCardHTML(true)+(seasonEarned().length?'<h3 class="rh">Seasonal trophies <span class="hint">'+seasonEarned().length+' earned</span></h3><div class="chips ssn-got">'+seasonEarned().map(t=>'<span class="chip" title="Earned '+esc(dfmt(Date.parse(t.at+'T12:00')))+'">'+t.ic+' '+esc(t.n)+' '+esc(t.y)+'</span>').join('')+'</div>':'')+
-    '<h3 class="rh">Trophies <span class="hint">'+earned+' of '+TROPHIES.length+'</span></h3><div class="trophies">'+[...TROPHIES].sort((a,b)=>(!!T[b[0]])-(!!T[a[0]])).map(([id,n,desc,ic,f])=>{const [h,need]=f(st),on=!!T[id];
-      // A medal grid: earned ones in gold with the date, the rest in quiet grey with how far along you are.
-      return '<div class="tro'+(on?' lit':'')+'" title="'+esc(desc)+'"><span class="tro-ic" aria-hidden="true">'+ic+'</span><b>'+n+'</b>'+
-        (on?'<small>'+new Date(T[id]+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</small>'
-          :'<small>'+esc(desc)+'</small><span class="tro-p" role="img" aria-label="'+Math.min(h,need)+' of '+need+'"><i style="width:'+Math.min(100,h/need*100).toFixed(0)+'%"></i></span>')+'</div>'}).join('')+'</div>'}
-function openTrophies(){const d=$('vd'),T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">'+earned+' of '+TROPHIES.length+' earned</h2>'+
-    '<p class="hint" style="margin:0">Earned by what you add, brew and buy again. Seasonal ones come round each year.</p></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
+// A trophy's badge: a scalloped seal in cream with ribbon tails in its kind's colour, the trophy's mark inside.
+const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass15','regions','atlas','two','sl']],
+  bean:['#8E5A7E',['procs','wild','geisha','decaf']],taste:['#B8603A',['roasters','diary','notes','critic','perfect','crowned']],blend:['#4F7393',['blend1','blendworld','blendcont','blend5']]};
+const trCol=id=>{for(const k in TR_KIND)if(TR_KIND[k][1].includes(id))return TR_KIND[k][0];return '#7B4F32'};
+const TR_SEAL='M50.0 2.0 L59.8 7.1 L70.8 6.8 L77.4 15.6 L87.5 20.1 L89.6 30.9 L96.8 39.3 L94.0 50.0 L96.8 60.7 L89.6 69.1 L87.5 79.9 L77.4 84.4 L70.8 93.2 L59.8 92.9 L50.0 98.0 L40.2 92.9 L29.2 93.2 L22.6 84.4 L12.5 79.9 L10.4 69.1 L3.2 60.7 L6.0 50.0 L3.2 39.3 L10.4 30.9 L12.5 20.1 L22.6 15.6 L29.2 6.8 L40.2 7.1z';
+const trBadge=(ic,big)=>'<span class="tr-bdg'+(big?' big':'')+'" aria-hidden="true"><svg class="tr-rib" viewBox="0 0 100 120"><path d="M30 70L18 116l16-9 10 13 8-44z M70 70l12 46-16-9-10 13-8-44z"/></svg><svg class="tr-seal" viewBox="0 0 100 100"><path d="'+TR_SEAL+'"/><circle cx="50" cy="50" r="33"/></svg><i class="tro-ic">'+ic+'</i></span>';
+function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TROPHIES.filter(t=>T[t[0]]),earned=got.length,pc=N?Math.round(earned/N*100):0;
+  const prog=t=>{const [h,need]=t[4](st);return Math.min(1,Math.max(0,h/need))},left=TROPHIES.filter(t=>!T[t[0]]).map(t=>[t,prog(t)]).sort((a,b)=>b[1]-a[1]);
+  const ring=(v,r,cls)=>'<svg class="'+cls+'" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+r+'" class="gt"/>'+(v>0?'<circle cx="50" cy="50" r="'+r+'" class="ga" pathLength="100" stroke-dasharray="'+Math.max(2,Math.round(v*100))+' 100" transform="rotate(-90 50 50)"/>':'')+'</svg>';
+  const day=iso=>new Date(iso+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+  // The top: how many you've earned as a big ring on glass over warm colour, and the three you're closest to.
+  const hero='<div class="tr-hero"><div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>'+
+    '<div class="tr-big" role="img" aria-label="'+earned+' of '+N+' earned">'+ring(earned/N,42,'tr-ring')+'<span><b>'+earned+'</b><small>of '+N+'</small></span></div>'+
+    '<div class="tr-near">'+left.slice(0,3).map(([t,v])=>'<div><i class="tr-ni" aria-hidden="true">'+t[3]+'</i><span><b>'+esc(t[1])+'</b><em><i style="width:'+Math.round(v*100)+'%"></i></em></span></div>').join('')+'</div></div>';
+  // This season: each challenge a tall coloured card, swiped; the next one to come at the end.
+  const now=seasonNow(),nx=seasonNext(),SC=['#B8763E','#4F8A74','#6F7FA0','#9A5B78'];
+  const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
+      '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00'))):esc(t.desc.replace(/\s*\([^)]*\)\s*$/,'')))+'</small>'+
+      '<span class="tr-scf"><em><i style="width:'+Math.round(t.h/t.need*100)+'%"></i></em><span>'+(t.done?'✓':t.h+'/'+t.need)+'</span></span><span class="tr-left">'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</span></div>').join('')+
+      (nx?'<div class="tr-sc tr-next"><span class="tr-sci" aria-hidden="true">'+nx.ic+'</span><b>'+esc(nx.n)+'</b><span class="tr-left">In '+nx.days+' day'+(nx.days===1?'':'s')+'</span></div>':'')+'</div>':'';
+  const se=seasonEarned();
+  const sEarn=se.length?'<h3 class="rh">Seasonal trophies</h3><div class="tr-bgrid">'+se.map((t,i)=>'<div class="tr-bc ssnm" style="--kc:'+SC[i%SC.length]+'" title="Earned '+esc(dfmt(Date.parse(t.at+'T12:00')))+'">'+trBadge(t.ic)+'<b>'+esc(t.n)+'</b><small>'+esc(t.y)+'</small></div>').join('')+'</div>':'';
+  // Earned: the latest as a wide card with its badge large, the rest as badge cards in their kind's colour.
+  const gs=[...got].sort((a,b)=>T[b[0]].localeCompare(T[a[0]])||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)),top=gs[0];
+  const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><em>'+esc(top[2])+'</em><small>'+day(T[top[0]])+'</small></span></div>'+
+    (gs.length>1?'<div class="tr-bgrid">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
+  const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w"><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,44,'tr-wr')+'<i class="tro-ic" aria-hidden="true">'+ic+'</i></span><b>'+esc(n)+'</b><small>'+esc(desc)+'</small><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span></div>'}).join('')+'</div>':'';
+  return hero+ssn+sEarn+earnH+winH}
+function openTrophies(){const d=$('vd');
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">Trophies</h2></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // What the passport shows, for the page and its share card: the origins you've had (first had first), each region's
 // count, blends, and how many of the map's origins you've collected.
