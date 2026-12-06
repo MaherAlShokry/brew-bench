@@ -11261,12 +11261,19 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root #vd .tro-page .tr-bc .tr-bdg{margin-bottom:4px}
 :root:root:root:root:root:root:root #vd .tro-page .tr-bc b{font:800 .95rem/1.2 var(--display)!important;color:#FFF6EA!important;overflow-wrap:break-word;max-width:100%}
 :root:root:root:root:root:root:root #vd .tro-page .tr-bc small{font:600 .74rem/1.2 var(--display)!important;color:rgba(255,246,234,.75)!important}
+
+
+:root:root:root:root:root:root:root:root #vd .tro-page :is(.tr-bgrid,.tr-win){display:grid!important;grid-auto-flow:column;grid-template-columns:none!important;overflow-x:auto;overscroll-behavior-x:contain;margin:0 -20px;padding:2px 20px 12px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:0 20px}
+:root:root:root:root:root:root:root:root #vd .tro-page :is(.tr-bgrid,.tr-win)::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root #vd .tro-page .tr-bgrid{grid-auto-columns:136px;grid-template-rows:auto}
+:root:root:root:root:root:root:root:root #vd .tro-page .tr-win{grid-template-rows:repeat(2,auto);grid-auto-columns:minmax(168px,46%)}
+:root:root:root:root:root:root:root:root #vd .tro-page :is(.tr-bc,.tr-w){scroll-snap-align:start}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7585d70dd2da"</script>
+<script>const BUILD_ID="ae2ae4822ca3"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
