@@ -104,10 +104,17 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
   if(!rows.length&&!t.families.length)return '';
   // A bold panel: what your taste comes to in one sentence, big; then each part of it as its own tile (an icon, what
   // it is, your answer); then the flavours you come back to.
-  return '<section class="me-taste" aria-label="Your coffee taste"><span class="mt-eye">Your coffee taste</span>'+
-    (tasteLine(t)?'<p class="me-tl">'+esc(tasteLine(t))+'</p>':'')+'<small class="mt-from">From all '+BEANS.length+' coffees and '+myCups().length+' cups, all time</small>'+
-    (rows.length?'<div class="mt-tiles">'+rows.map(([i,k,vv])=>'<div class="mt-tile" data-pat="'+patOf(k,vv)+'"><i aria-hidden="true">'+emoIc(i)+'</i><small>'+k+'</small><b>'+esc(vv)+'</b></div>').join('')+'</div>':'')+
-    (t.notes.length?'<div class="me-notes chips">'+t.notes.slice(0,5).map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</section>'}
+  // The statement big and plain; then a bento: your origin's flag filling a wide tile, your variety's plant on its
+  // family's colour, the process on a cream plate, the brewer and the roastery as two small tiles; the flavours you
+  // return to as chips.
+  const mini=(k,lab,val,ic)=>'<div class="tb-t tb-'+k+'"><span class="tb-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span><small>'+lab+'</small><b>'+esc(val)+'</b></div>';
+  const tiles=(o?'<div class="tb-t tb-o"><span class="tb-fl">'+(o.flag||'')+'</span><span class="tb-sh"><small>Origin</small><b>'+esc(o.name)+'</b>'+'</span></div>':'')+
+    (v?'<div class="tb-t tb-v" style="--c:'+(FAM[v.fam]?FAM[v.fam].color:'#8A5A3B')+'">'+vPlant(v)+'<span class="tb-sh"><small>Variety</small><b>'+esc(shortName(v.name))+'</b></span></div>':'')+
+    (pr?mini('p','Process',pr.name.replace(/\s*\(.*\)$/,''),ICO.flask):'')+(B?mini('b','Brewer',shortBrewer(B.name),ICO.drop):'')+(t.roaster?mini('r','Roastery',t.roaster.k,ICO.roastery||ICO.flag):'')+
+    (t.roast&&!t.roaster?mini('r','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1),FICO.flame):'');
+  return '<section class="me-taste tb" aria-label="Your coffee taste">'+(tasteLine(t)?'<p class="tb-line">'+esc(tasteLine(t))+'</p>':'')+
+    '<small class="tb-from">From '+BEANS.length+' coffees and '+myCups().length+' cups</small>'+(tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
+    (t.notes.length?'<div class="tb-notes">'+t.notes.slice(0,6).map(n=>'<span><i style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
@@ -233,8 +240,11 @@ function blankBody(){if(!blankAny())return ACCT?'<div class="me-body">'+accountH
 // tasting note as a quote with the coffee it was about.
 // Each coffee fills its tile: its photo, or else its origin's flag edge to edge; its name on a shade at the foot.
 function mxShelf(){if(!window.BEANS_OK||typeof beanPic!=='function'||!BEANS.length)return '';const list=[...BEANS].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);
-  return '<div class="mx-shelf" role="list" aria-label="Your coffees">'+list.map(b=>'<button type="button" role="listitem" class="mx-bean'+(b.img?' ph':'')+'" data-mxbean="'+esc(b.id)+'" aria-label="'+esc(b.name||'Coffee')+'">'+
-    (b.img?beanPic(b,'mxp'):'<span class="mx-fl">'+(b.origin?flagOf(b.origin):'')+'</span>')+'<span class="mx-bn">'+esc(b.name||'Coffee')+'</span></button>').join('')+'</div>'}
+  // A coffee's tile: its photo filling it, or else a card in its region's colour with a bean drawn faint; its flag as a
+  // small round badge, its name and roaster at the foot.
+  const BEAN='<svg class="mx-bs" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(30 12 12)"><path d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g></svg>';
+  return '<div class="mx-shelf" role="list" aria-label="Your coffees">'+list.map(b=>'<button type="button" role="listitem" class="mx-bean'+(b.img?' ph':'')+'" data-mxbean="'+esc(b.id)+'" aria-label="'+esc(b.name||'Coffee')+'" style="--rc:'+(typeof regCol==='function'?regCol(b.origin):'#8A5A3B')+'">'+
+    (b.img?beanPic(b,'mxp'):BEAN)+(b.origin&&flagOf(b.origin)?'<span class="mx-fl">'+flagOf(b.origin)+'</span>':'')+'<span class="mx-bn"><b>'+esc(b.name||'Coffee')+'</b>'+(b.roaster?'<small>'+esc(b.roaster)+'</small>':'')+'</span></button>').join('')+'</div>'}
 function mxQuote(){const l=LOG.filter(x=>x&&isMine(x)&&x.notes&&String(x.notes).trim()).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0];if(!l)return '';
   const when=+l.ts?new Date(+l.ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
   return '<figure class="mx-q"><span class="mx-qm" aria-hidden="true">“</span><blockquote>'+esc(String(l.notes).trim().slice(0,180))+'</blockquote><figcaption><b>'+esc(l.coffee||'A brew')+'</b>'+(when?'<small>'+when+'</small>':'')+'</figcaption></figure>'}
@@ -266,8 +276,15 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
         :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+mxShelf()+mxQuote()+'</div></div>'+
     '<div class="me-body mx-body" style="--c:'+p.av.c+'">'+
-      tasteHTML()+journeyHTML()+trendsHTML()+accountHTML()+'</div>'}
-$('vd').addEventListener('click',e=>{const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
+      mxParts()+accountHTML()+'</div>'}
+// Under the cover, your coffee in three parts behind the app's tab strip (Taste, Journey, Over time): one shows at a
+// time, so the profile stays short. A part with nothing to show yet is left out.
+let MXT='taste';
+function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journey',ICO.flag,journeyHTML()],['time','Over time',ICO.hourglass,trendsHTML()]].filter(x=>x[3]);
+  if(!P.length)return '';if(!P.some(x=>x[0]===MXT))MXT=P[0][0];
+  return '<div class="seg scrollrow ntab jumpnav mx-tabs" role="tablist" aria-label="Your coffee">'+P.map(([k,n,ic])=>'<button type="button" role="tab" data-mxt="'+k+'" aria-pressed="'+(k===MXT)+'" aria-selected="'+(k===MXT)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
+    P.map(([k,,,h])=>'<div class="mx-part" data-mxp="'+k+'"'+(k===MXT?'':' hidden')+'>'+h+'</div>').join('')}
+$('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(mt){MXT=mt.dataset.mxt;const d=$('vd');d.querySelectorAll('[data-mxt]').forEach(b=>{const on=b===mt;b.setAttribute('aria-pressed',on);b.setAttribute('aria-selected',on)});d.querySelectorAll('[data-mxp]').forEach(p=>p.hidden=p.dataset.mxp!==MXT);return}const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}
   if(e.target.closest('#pf-verify')){sendVerify().then(()=>toast('We sent a link to '+ACCT.email+'. Open it to confirm your email.'),err=>toast(err.message));return}});
