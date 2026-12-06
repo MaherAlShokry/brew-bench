@@ -2056,7 +2056,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const page=(inp,el)=>{const v=$(inp).value,d=v&&new Date(v+'T12:00');$(el).innerHTML='<span class="bf4-rings"><i></i><i></i></span>'+(d?'<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short',year:'numeric'})+'</small>':'<b class="bf4-pl">+</b><small>Pick a day</small>');$(el).classList.toggle('set',!!d)};
   [['be-rdate','bf4-rd'],['be-tried','bf4-td']].forEach(([i,e])=>{page(i,e);['change','input'].forEach(k=>$(i).addEventListener(k,()=>page(i,e)))});
   // The bag's slider and its grams stay together.
-  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.4)+'ch'};gw();
+  const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch'};gw();
   $('bf3-bagr').addEventListener('input',e=>{$('be-bag').value=+e.target.value||'';gw()});$('be-bag').addEventListener('input',e=>{$('bf3-bagr').value=Math.min(1000,+e.target.value||0);gw()});
   $('be-process').value=B.process;$('be-process').addEventListener('change',()=>mirror&&mirror());
   {const rows=roasterRows();autoList($('be-roaster'),$('be-rsug'),q=>rows(q))}
