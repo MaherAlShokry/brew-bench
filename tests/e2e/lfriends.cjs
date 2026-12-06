@@ -17,17 +17,25 @@ const open=async(friends,w)=>{const c=await b.newContext({viewport:{width:w,heig
 let p=await open(true,320);
 const a=await p.evaluate(()=>{const f=$('l-friends'),vis=e=>!!(e&&e.getClientRects().length);return{shown:vis(f),hist:vis($('l-list')),ov:vis($('l-stats')),
   doors:f.querySelectorAll('.lgf-d').length,open:f.querySelectorAll('.lgf-d.on').length,dots:[...f.querySelectorAll('.lgf-d.on')].map(d=>d.querySelectorAll('.lgf-dp i').length),
-  people:[...f.querySelectorAll('.lgf-p b')].map(b=>b.textContent).filter(t=>/^[A-Za-z]/.test(t)),same:[...f.querySelectorAll('.lgf-c .lgf-ct b')].map(b=>b.textContent),
+  people:[...f.querySelectorAll('.lgf-p b')].map(b=>b.textContent).filter(t=>/^[A-Za-z]/.test(t)),feed:f.querySelectorAll('.lgf-b').length,rateRows:f.querySelectorAll('.lgf-b .lgf-me').length,advChip:f.querySelectorAll('.lgf-b .lg-chadv').length,
   tastes:[...f.querySelectorAll('.lgf-tt')].map(t=>t.textContent),pressed:document.querySelector('#l-tabs [data-lt="fr"]').getAttribute('aria-pressed')}});
 ok('the Friends tab shows alone',a.shown&&!a.hist&&!a.ov&&a.pressed==='true',a);
 ok('the advent calendar: every door, the opened ones filled, dots for who brewed them',a.doors===24&&a.open===3&&a.dots[0]===2&&a.dots[1]===2,a);
 ok('each of you at a glance',a.people.includes('You')&&a.people.includes('Lina')&&a.people.includes('Omar'),a.people);
-ok('the same coffee brewed by you and a friend, side by side with the taste',a.same.includes('Guji Hambela')&&a.same.includes('Karimukui AA')&&a.tastes.includes('Balanced')&&a.tastes.includes('Sour'),a);
+ok('everyone\'s brews, each friend\'s with your rating to give, advent coffees marked',a.feed>=10&&a.rateRows===2&&a.advChip>=3&&a.tastes.includes('Balanced')&&a.tastes.includes('Sour'),a);
 const cl=await p.evaluate(()=>[...document.querySelectorAll('#l-friends *')].filter(e=>e.children.length===0&&e.textContent.trim()&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflow!=='visible').map(e=>e.className));
 ok('nothing cut at 320 px',!cl.length&&await p.evaluate(()=>document.documentElement.scrollWidth<=320),cl);
-await p.click('#l-friends [data-fcmp]');await p.waitForTimeout(700);
-const cm=await p.evaluate(()=>({open:$('vd').open,txt:$('vd-in').textContent}));
-ok('Compare opens the two brews',cm.open&&/Guji Hambela/.test(cm.txt),cm.open);
+await p.click('#l-friends .lgf-b .lgf-me [data-frate$=":4"]');await p.waitForTimeout(300);
+const rt=await p.evaluate(()=>{const l=LOG.find(x=>x.by==='Lina');const pd=JSON.parse(localStorage.getItem('bb-pending')||'[]');
+  return{mine:l.rates&&l.rates.sam&&l.rates.sam.s,pend:pd.some(x=>x.sub&&x.id===l.id+'/rates/sam'&&x.data&&x.data.s===4),lit:document.querySelectorAll('#l-friends .lgf-b .lgf-me')[0].querySelectorAll('button.on').length,
+    shows:[...document.querySelectorAll('#l-friends .lgf-b')].some(b=>/Lina/.test(b.querySelector('.lgf-bw').textContent)&&b.querySelector('.lgf-me small').textContent==='Your rating')}});
+ok('rating a friend\'s brew keeps yours on it, queued under it alone, and shows beside theirs',rt.mine===4&&rt.pend&&rt.lit===4&&rt.shows,rt);
+await p.evaluate(()=>logTab('hi'));await p.waitForTimeout(300);
+const h=await p.evaluate(()=>({adv:document.querySelectorAll('#l-track .lg-e.lg-adv').length,badge:document.querySelectorAll('#l-track .lg-adv .lg-adb').length,chip:document.querySelectorAll('#l-track .lg-adv .lg-chadv').length,rby:document.querySelectorAll('#l-track .lg-rby .lgf-av').length}));
+ok('History marks advent coffees (door on the plate, a chip) and shows friends who rated a brew',h.adv>=3&&h.badge===h.adv&&h.chip===h.adv&&h.rby>=1,h);
+await p.evaluate(()=>logTab('ov'));await p.waitForTimeout(300);
+const o=await p.evaluate(()=>({adv:!!document.querySelector('#l-stats .lgf-adv'),days:document.querySelectorAll('#l-stats .lgc-d.adv').length}));
+ok('Overview shows the advent calendar and marks the days you brewed from it',o.adv&&o.days>=1,o);
 p=await open(false,392);
 const n=await p.evaluate(()=>({inv:!!document.querySelector('#l-friends .lgf-inv [data-finvite]'),adv:!!document.querySelector('#l-friends .lgf-adv')}));
 ok('with no friends yet: the calendar, and an invitation to share the log',n.inv&&n.adv,n);

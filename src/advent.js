@@ -69,10 +69,11 @@ function advHTML(){const m=new Date().getMonth();
   const list=CALS.slice().sort((a,b)=>b.year-a.year||b.ts-a.ts),rk=calRanked();
   return '<div class="rhead adv-h"><h3 class="rh">Advent calendars</h3><button type="button" class="sh-mini ic" data-advnew aria-label="Add an advent calendar" title="Add">'+lIc('plus')+'</button></div>'+
     '<div class="adv-list">'+list.map(c=>{const s=calStats(c),t=calToday(c),sc=calScore(c,s);
-      return '<button type="button" class="adv-card" data-adv="'+c.id+'">'+(c.img?'<span class="bpic adv-thumb" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':
-        '<span class="adv-mini">'+Array.from({length:c.n},(_,i)=>'<i class="'+(s.doors.has(i+1)?'on':i+1===t?'now':'')+'"></i>').join('')+'</span>')+
-        '<span class="adv-ct"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</small>'+
-        '<span class="adv-cm"><span>'+s.open+'/'+c.n+' opened</span>'+(sc.v?'<span class="adv-r">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</span></span></button>'}).join('')+'</div>'+
+      // As the Brew log's calendar: the season's dark card, the box (its photo, or its mark) in a circle, its name, the
+      // score as a honey pill, and every door a rounded square (opened ones filled, today's ringed).
+      return '<button type="button" class="adv-card" data-adv="'+c.id+'"><span class="lgf-ah">'+(c.img?'<span class="bpic adv-thumb lgf-ai" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="lgf-ai" aria-hidden="true">'+advBoxSVG+'</span>')+
+        '<span class="lgf-at"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year),s.open+' of '+c.n+' doors open'].filter(Boolean).join(' · '))+'</small></span>'+(sc.v?'<span class="lgf-as">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</span>'+
+        '<span class="lgf-g" aria-hidden="true">'+Array.from({length:c.n},(_,i)=>'<i class="lgf-d'+(s.doors.has(i+1)?' on':'')+(i+1===t?' now':'')+(t&&i+1>t?' fut':'')+'"><b>'+(i+1)+'</b></i>').join('')+'</span></button>'}).join('')+'</div>'+
     // Two or more rated: ranked, so boxes from different roasteries (and years) can be compared at a glance.
     (rk.length>1?'<div class="adv-rank"><b class="adv-rkh">Your calendars ranked</b>'+rk.map((x,i)=>'<button type="button" class="adv-rr" data-adv="'+x.c.id+'"><span class="adv-rn">'+(i+1)+'</span><span class="adv-rt"><b>'+esc(x.c.roaster||calName(x.c))+'</b><small>'+esc([x.c.roaster&&x.c.name?x.c.name:'',String(x.c.year)].filter(Boolean).join(' · '))+'</small></span><span class="adv-r">'+beanSVG+x.sc.v.toFixed(1)+'</span></button>').join('')+'</div>':'')}
 const advBoxSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.8h17M9.2 4v16M14.8 4v16"/></svg>';

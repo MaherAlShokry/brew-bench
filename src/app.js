@@ -3251,9 +3251,12 @@ async function flush(){if(!GROUP||!SYNC_DB||!navigator.onLine||flush.busy)return
 // Shared data lives in collections under the group: 'log' (brews) and 'recipes'.
 function queue(op,id,data,col='log'){if(!GROUP||!SYNC_DB)return;PENDING=PENDING.filter(p=>!(p.id===id&&(p.col||'log')===col));PENDING.push({col,op,id,data});save('bb-pending',PENDING);flush()}
 // Replace a collection with what the server has, keeping local changes that have not been sent yet.
-function mergeRemote(col,entries){const pend=new Map(PENDING.filter(p=>(p.col||'log')===col).map(p=>[p.id,p]));const out=[];
+function mergeRemote(col,entries){const pend=new Map(PENDING.filter(p=>(p.col||'log')===col&&!p.sub).map(p=>[p.id,p]));const out=[];
   for(const [id,e] of Object.entries(entries||{})){if(!e||typeof e!=='object'||pend.get(id)&&pend.get(id).op==='del')continue;out.push(Object.assign({},e,{id}))}
-  for(const p of pend.values())if(p.op==='put'&&!out.some(e=>e.id===p.id))out.push(p.data);return out}
+  for(const p of pend.values())if(p.op==='put'&&!out.some(e=>e.id===p.id))out.push(p.data);
+  // A rating you gave a friend's brew that hasn't gone up yet stays on it.
+  for(const p of PENDING)if(p.sub&&(p.col||'log')===col){const [eid,,rk]=p.id.split('/'),e=out.find(x=>x.id===eid);if(e){e.rates=Object.assign({},e.rates&&typeof e.rates==='object'?e.rates:{});if(p.op==='del')delete e.rates[rk];else e.rates[rk]=p.data}}
+  return out}
 /* Shared cabinet: in a shared log, each of you also shares the coffees on your shelf (name, roastery, origin, process
    and tasting notes; nothing else), so friends can see what you're drinking now. Kept under 'cabinet', one record each. */
 let CABS={};
@@ -3641,12 +3644,13 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
     // Each brew a card with its coffee's identity: its photo (or cup) on a plate on the line, a stripe in its region's
     // colour, its roastery and origin under its name, then what you brewed as chips (the brewer drawn, the recipe, the
     // dose, the ratio) and your rating.
-    const chips=[best?'<span class="lg-ch lg-chbest">'+TROPHY_SVG+'Best brew</span>':'',B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec&&f.rec!=='—'?'<span class="lg-ch">'+esc(f.rec)+'</span>':'',
+    const adv=lAdv(l),rby=fRaters(l);
+    const chips=[adv?'<span class="lg-ch lg-chadv">'+advBoxSVG+'Door '+adv.d+'</span>':'',best?'<span class="lg-ch lg-chbest">'+TROPHY_SVG+'Best brew</span>':'',B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec&&f.rec!=='—'?'<span class="lg-ch">'+esc(f.rec)+'</span>':'',
       f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'',f.ratio?'<span class="lg-ch">1:'+rr1(f.ratio)+'</span>':''].filter(Boolean).join('');
-    return '<li class="lg-e'+(k===0?' lg-first':'')+(best?' lg-top-b':'')+(who?' lg-friend':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'" style="--rc:'+regCol(o)+(who?';--wc:'+wc:'')+'">'+
-      '<span class="lg-dot" aria-hidden="true">'+logThumb(l)+(best?'<i class="lg-tick"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i>':who?'<i class="lg-wi">'+esc(who.trim()[0].toUpperCase())+'</i>':'')+'</span>'+
+    return '<li class="lg-e'+(k===0?' lg-first':'')+(best?' lg-top-b':'')+(who?' lg-friend':'')+(adv?' lg-adv':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'" style="--rc:'+regCol(o)+(who?';--wc:'+wc:'')+'">'+
+      '<span class="lg-dot" aria-hidden="true">'+logThumb(l)+(adv?'<i class="lg-adb">'+adv.d+'</i>':'')+(best?'<i class="lg-tick"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></i>':who?'<i class="lg-wi">'+esc(who.trim()[0].toUpperCase())+'</i>':'')+'</span>'+
       '<div class="lg-b"><button type="button" class="lg-row" data-lopen="'+i+'" aria-expanded="false">'+
-        '<span class="lg-r1"><b class="lg-t">'+esc(l.coffee||'Untitled')+'</b>'+(st?'<span class="lg-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="lg-rt none">Not rated</span>')+'</span>'+
+        '<span class="lg-r1"><b class="lg-t">'+esc(l.coffee||'Untitled')+'</b>'+(rby.length?'<span class="lg-rby" role="img" aria-label="'+esc(rby.map(x=>x.n+' rated it '+x.s).join(', '))+'">'+rby.slice(0,3).map(x=>fgAv(x.n)).join('')+'</span>':'')+(st?'<span class="lg-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="lg-rt none">Not rated</span>')+'</span>'+
         '<span class="lg-r2"><span class="lg-m">'+(who?'<em class="lg-who">'+esc(who)+'</em>':'')+[ro?esc(ro):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</span><time>'+esc(fmtTime(l))+'</time></span>'+
         (chips?'<span class="lg-chs">'+chips+'</span>':'')+'</button>'+
         '<div class="lg-det" hidden></div></div></li>'};
@@ -3713,6 +3717,19 @@ function fAdventHTML(){if(!window.BEANS_OK||typeof CALS==='undefined'||!CALS.len
     '<div class="lgf-g">'+doors+'</div>'+
     (top?'<button type="button" class="lgf-top" data-bopen="'+top.b.id+'"><span class="lgf-tk">Best door so far</span><span class="lgf-tn"><b class="lgf-tdn">'+top.d+'</b><b>'+esc(beanTitle(top.b))+'</b></span><span class="lgf-tw">'+top.r.map(x=>'<span class="lgf-tp">'+fgAv(x.n)+fgRate(x.st)+'</span>').join('')+'</span></button>':'')+
     '</div>'}
+// A brew from one of your advent calendars: the calendar and its door.
+function lAdv(l){if(!window.BEANS_OK||typeof calById!=='function')return null;const b=logBean(l);if(!b||!b.cal)return null;const c=calById(b.cal.id);return c?{c,d:b.cal.d,b}:null}
+// Friends' ratings of a brew (each kept under the brew, one each), not counting whoever brewed it.
+function fRaters(l){const r=l&&l.rates&&typeof l.rates==='object'?Object.values(l.rates):[],seen=new Set();
+  return r.filter(x=>x&&typeof x.n==='string'&&x.n.trim()&&+x.s>=1&&+x.s<=5&&x.n!==l.by&&!seen.has(x.n)&&seen.add(x.n)).map(x=>({n:x.n.trim().slice(0,30),s:Math.round(+x.s)}))}
+// Rating a friend's brew: written to its own spot under their brew, so nothing of theirs is overwritten. The same
+// rating again takes yours off.
+function rateFriend(id,n){const l=LOG.find(x=>x.id===id);if(!l||!GROUP||!ME||!SYNC_DB)return;const k=slug(ME)||'me',path=l.id+'/rates/'+k;
+  l.rates=Object.assign({},l.rates&&typeof l.rates==='object'?l.rates:{});const cur=l.rates[k],off=cur&&+cur.s===n;
+  if(off)delete l.rates[k];else l.rates[k]={n:ME,s:n};
+  PENDING=PENDING.filter(p=>!(p.id===path&&p.sub));PENDING.push({col:'log',op:off?'del':'put',id:path,data:off?null:{n:ME,s:n},sub:1});save('bb-pending',PENDING);flush();
+  save('bb-log',LOG);renderLog();if(typeof tapBuzz==='function')tapBuzz()}
+let FR_N=12;
 function renderFriends(){const el=$('l-friends');if(!el)return;
   const mine=LOG.filter(l=>!fWho(l)),theirs=LOG.filter(l=>fWho(l));
   const adv=fAdventHTML();
@@ -3724,23 +3741,30 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
     return '<div class="lgf-p"><div class="lgf-ph">'+fgAv(n)+'<b>'+esc(n||'You')+'</b></div><div class="lgf-pn"><span><b>'+cm+'</b><small>cups this month</small></span><span><b>'+av+'</b><small>average</small></span></div>'+
       '<div class="lgf-bar" role="img" aria-label="'+(tn?'Tasted '+Object.keys(tc).filter(k=>tc[k]).map(k=>tc[k]+' '+TASTEW[k].toLowerCase()).join(', '):'No tastes noted yet')+'">'+(tn?Object.keys(tc).filter(k=>tc[k]).map(k=>'<i style="flex:'+tc[k]+';--tc:'+FTASTE_C[k]+'"></i>').join(''):'<i class="none"></i>')+'</div>'+
       '<small class="lgf-pl">'+(tn?'Mostly '+TASTEW[lead].toLowerCase():'No tastes yet')+'</small></div>'};
-  // The same coffee brewed by you and a friend: each one's latest brew of it side by side.
-  const key=l=>{const b=logBean(l);return b?b.id:lbNorm(lCoffee(l))};const by=new Map();
-  LOG.forEach((l,i)=>{const k=key(l);if(!k)return;if(!by.has(k))by.set(k,new Map());const m=by.get(k),w=fWho(l);if(!m.has(w))m.set(w,i)});
-  const same=[...by.values()].filter(m=>m.has('')&&m.size>1).slice(0,6).map(m=>{const ids=[...m.entries()].sort((a,b)=>(a[0]?1:0)-(b[0]?1:0)),l0=LOG[ids[0][1]],lb=logBean(l0),o=lOrigin(l0);
-    const rows=ids.map(([w,i])=>{const l=LOG[i],f=brewFacts(l),sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);
-      return '<div class="lgf-r">'+fgAv(w)+'<div class="lgf-rb"><span class="lgf-r1"><b>'+esc(w||'You')+'</b>'+fgRate(st)+'</span><span class="lg-chs">'+
-        (B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span></div></div>'}).join('');
-    return '<div class="lgf-c" style="--rc:'+regCol(o)+'"><div class="lgf-ch"><span class="lgf-pl2">'+logThumb(l0)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l0)||'Untitled')+'</b><small>'+[lb&&lb.roaster?esc(lb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></div>'+
-      rows+'<button type="button" class="lgf-cmp" data-fcmp="'+ids[0][1]+','+ids[1][1]+'">'+lIc('cmp')+'<span>Compare</span></button></div>'}).join('');
-  el.innerHTML=(adv?'<div class="lg-sec"><h3>Advent calendar</h3></div>'+adv:'')+
-    (theirs.length?'<div class="lg-sec"><h3>Brewing together</h3></div><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
-      (same?'<div class="lg-sec"><h3>Same coffee</h3></div>'+same:''):
-      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span><b>Brew with friends</b><p>Share your log and see how the same coffee went for each of you: the recipe, the rating and the taste.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
+  // Everyone's brews, newest first: who brewed it, the coffee, what they brewed, then each of your ratings side by side,
+  // and on a friend's brew, yours to give in one tap.
+  const canRate=!!(GROUP&&ME&&SYNC_DB);
+  const brew=(l,i)=>{const w=fWho(l),f=brewFacts(l),sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5),lb=logBean(l),o=lOrigin(l),a=lAdv(l),rs=fRaters(l);
+    const myR=w?rs.find(x=>x.n===ME):null,others=rs.filter(x=>!(w&&x.n===ME));
+    const rp=(n,s,lab)=>'<span class="lgf-rp">'+fgAv(n)+'<span class="lgf-rpt"><small>'+esc(lab)+'</small>'+fgRate(s)+'</span></span>';
+    return '<article class="lgf-b'+(a?' lg-adv':'')+'" style="--rc:'+regCol(o)+'">'+
+      '<div class="lgf-bh">'+fgAv(w)+'<span class="lgf-bw"><b>'+esc(w||'You')+'</b><small>'+esc(fmtDate(l))+'</small></span>'+(a?'<span class="lg-chadv lgf-adc">'+advBoxSVG+'Door '+a.d+'</span>':'')+'</div>'+
+      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-pl2">'+logThumb(l)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b><small>'+[lb&&lb.roaster?esc(lb.roaster):'',o?flagOf(o)+' '+esc(originName(o)):''].filter(Boolean).join(' · ')+'</small></span></button>'+
+      '<span class="lg-chs">'+(B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span>'+
+      '<div class="lgf-rs">'+rp(w,st,w?'Their rating':'Your rating')+others.map(x=>rp(x.n,x.s,x.n===ME?'You':x.n)).join('')+'</div>'+
+      (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate their brew')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
+      '</article>'};
+  const feed=LOG.slice(0,FR_N).map((l,i)=>brew(l,i)).join('');
+  el.innerHTML=(adv?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+adv:'')+
+    (theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps">'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
+      '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(LOG.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
+      '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5 M16 11a3 3 0 1 0 0-6 M17.5 14.6c1.9.6 3.2 2.5 3.5 5.4"/></svg></span><b>Brew with friends</b><p>Share your log: each of you sees the others’ brews and can rate them, side by side with your own.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
 document.addEventListener('click',e=>{const t=e.target;let b;
-  if((b=t.closest('#l-friends [data-advopen]'))){openCal(b.dataset.advopen);return}
-  if((b=t.closest('#l-friends [data-bopen]'))){openBean(b.dataset.bopen);return}
-  if((b=t.closest('#l-friends [data-fcmp]'))){const [i,j]=b.dataset.fcmp.split(',').map(Number);openBrewCompare(i,j);return}
+  if((b=t.closest('#log [data-advopen]'))){openCal(b.dataset.advopen);return}
+  if((b=t.closest('#log [data-bopen]'))){openBean(b.dataset.bopen);return}
+  if((b=t.closest('#l-friends [data-frate]'))){const s=b.dataset.frate,k=s.lastIndexOf(':');rateFriend(s.slice(0,k),+s.slice(k+1));return}
+  if((b=t.closest('#l-friends [data-fopen]'))){const i=+b.dataset.fopen;logTab('hi');if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true);return}
+  if(t.closest('#l-friends [data-fmore]')){FR_N+=12;renderFriends();return}
   if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});
 function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();
@@ -3758,13 +3782,13 @@ function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){ren
   // The top of the log: the month as a grid of days (the days you brewed lit, brighter for more cups; tap one to open
   // that day's brew), your figures as four tiles, the last seven days as bars, then your top coffee.
   const tsOf=l=>l.ts||Date.parse(l.date)||0,dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),byDay=new Map();
-  LOG.forEach((l,i)=>{const s=tsOf(l);if(!s)return;const k=dk(new Date(s)),v=byDay.get(k);if(v){v.n++;if(s>v.ts){v.ts=s;v.i=i}}else byDay.set(k,{n:1,i,ts:s})});
+  LOG.forEach((l,i)=>{const s=tsOf(l);if(!s)return;const k=dk(new Date(s)),a=!!lAdv(l);let v=byDay.get(k);if(v){v.n++;if(s>v.ts){v.ts=s;v.i=i}}else byDay.set(k,v={n:1,i,ts:s});if(a)v.adv=1});
   const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth()+LG_MON,1),mY=m0.getFullYear(),mM=m0.getMonth(),dim=new Date(mY,mM+1,0).getDate(),lead=(m0.getDay()+6)%7;
   let cells='',mBrews=0,mDays=0;const mRated=[];
   for(let k=0;k<lead;k++)cells+='<i class="lgc-d none"></i>';
   for(let d=1;d<=dim;d++){const dt=new Date(mY,mM,d),v=byDay.get(dk(dt)),today=dk(dt)===dk(now),fut=dt>now;
     if(v){mBrews+=v.n;mDays++}
-    cells+=v?'<button type="button" class="lgc-d on l'+Math.min(v.n,3)+(today?' lg-now':'')+'" data-lday="'+v.i+'" aria-label="'+dt.toLocaleDateString(undefined,{day:'numeric',month:'long'})+': '+v.n+' brew'+(v.n===1?'':'s')+'"><b>'+d+'</b></button>'
+    cells+=v?'<button type="button" class="lgc-d on l'+Math.min(v.n,3)+(v.adv?' adv':'')+(today?' lg-now':'')+'" data-lday="'+v.i+'" aria-label="'+dt.toLocaleDateString(undefined,{day:'numeric',month:'long'})+': '+v.n+' brew'+(v.n===1?'':'s')+'"><b>'+d+'</b></button>'
       :'<i class="lgc-d'+(today?' lg-now':'')+(fut?' fut':'')+'"><b>'+d+'</b></i>'}
   LOG.forEach(l=>{const d=new Date(tsOf(l));if(d.getFullYear()===mY&&d.getMonth()===mM&&+l.stars>0)mRated.push(+l.stars)});
   const mAvg=mRated.length?(mRated.reduce((a,b)=>a+b,0)/mRated.length).toFixed(1):'';
@@ -3789,7 +3813,8 @@ function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){ren
   const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgch"><svg viewBox="0 0 300 112" aria-hidden="true"><path class="lgch-a" d="'+ln+' L'+X(6)+' 104 L'+X(0)+' 104 Z"/><path class="lgch-b" d="M16 104 H284"/><path class="lgch-l" d="'+ln+'"/>'+
     wk.map((x,k)=>x.n?'<circle cx="'+X(k).toFixed(1)+'" cy="'+Y(x.n).toFixed(1)+'" r="5.5" class="lgch-d'+(k===6?' now':'')+'"/><text x="'+X(k).toFixed(1)+'" y="'+(Y(x.n)-12).toFixed(1)+'" class="lgch-v">'+x.n+'</text>':'').join('')+'</svg>'+
     '<div class="lgch-x">'+wk.map((x,k)=>'<span'+(k===6?' class="now"':'')+'>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</span>').join('')+'</div></div>';
-  $('l-stats').innerHTML=LOG.length?cal+tiles+week+
+  const advH=fAdventHTML();
+  $('l-stats').innerHTML=LOG.length?cal+(advH?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+advH:'')+tiles+week+
     // Your top coffee, as the favourite roastery's card: the coffee on its plate breaking out of a card in its region's
     // colour, its region drawn behind (the season's scene with Seasons on), its name, roastery and origin, and at the
     // foot your rating in a laurel, how many times you've brewed it and when last.
