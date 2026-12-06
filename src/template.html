@@ -9352,6 +9352,50 @@ html.droid #l-friends .lgf-seg{background:rgba(255,255,255,.72)}
 #l-friends .lgf-cgb .lgf-ln .lgf-ct>b{display:none}
 #l-friends .lgf-cgb .lgf-ln .lgf-pl2{width:42px;height:42px}
 #l-friends .lgf-cgb .lgf-ln .lg-chs,#l-friends .lgf-cgb .lgf-ln .lgf-me{margin-left:54px}
+/* Everyone's brews as frosted panels: a day (or a coffee) each, its brews as rows with hairlines between. A row: the
+   coffee on its plate (whose brew as a badge, the advent door as a red tab), the coffee, who and when, one quiet line of
+   what was brewed, and the rating as a pill in the brewer's colour. */
+#l-friends .lgf-grp,#l-friends .lgf-cg{position:relative;margin:0 0 4px;padding:2px 14px;border-radius:26px;background:rgba(255,255,255,.5);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 14px 30px -26px rgba(40,20,10,.5);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25)}
+#l-friends .lgf-cg{margin:0 0 10px}
+#l-friends .lgf-cg+.lgf-cg{border-top:0!important}
+#l-friends .lgf-day{margin:16px 6px 8px!important}
+#l-friends .lgf-grp .lgf-ln,#l-friends .lgf-cgb .lgf-ln{padding:12px 0!important}
+#l-friends .lgf-grp .lgf-ln+.lgf-ln,#l-friends .lgf-cgb .lgf-ln+.lgf-ln{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+#l-friends .lgf-ln .lgf-bc{align-items:flex-start;gap:12px}
+#l-friends .lgf-ln .lgf-pl2{width:54px;height:54px;margin-top:2px}
+#l-friends .lgf-ln .lgf-adb{position:absolute;left:-6px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:8px;display:grid;place-items:center;background:#C2413A;color:#fff;font:800 .72rem/1 var(--display);font-style:normal;box-shadow:0 0 0 2.5px var(--paper)}
+#l-friends .lgf-ln .lgf-ct{gap:2px}
+#l-friends .lgf-ln .lgf-ct>b{font-size:1rem}
+#l-friends .lgf-facts{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:5px;font:700 .78rem/1.3 var(--display);color:var(--ink)}
+#l-friends .lgf-facts>i{font-style:normal;color:var(--muted)}
+#l-friends .lgf-facts .lgf-fb{display:inline-flex;align-items:center;gap:4px}
+#l-friends .lgf-facts .lgf-fb svg{width:15px;height:15px}
+#l-friends .lgf-facts .lgf-tt{display:inline-flex;align-items:center;gap:4px;min-height:0;padding:0;background:none!important;color:var(--ink);font:inherit}
+#l-friends .lgf-facts .lgf-tt::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc)}
+#l-friends .lgf-ln .lgf-sc{gap:6px;padding-top:2px}
+#l-friends .lgf-rp2{display:inline-flex!important;align-items:center;gap:4px;height:30px;padding:0 10px 0 8px;border-radius:999px;font:800 .95rem/1 var(--display)!important;
+  background:color-mix(in srgb,var(--wc) 16%,transparent);color:var(--ink)!important}
+#l-friends .lgf-rp2 svg{width:14px!important;height:14px!important;fill:var(--wc)!important}
+#l-friends .lgf-rp2.none{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)!important}
+#l-friends .lgf-ln .lgf-me{margin:8px 0 0 66px!important}
+#l-friends .lgf-ln .lgf-bt button{width:30px;height:30px}
+#l-friends .lgf-ln .lgf-bt button svg{width:14px;height:14px}
+#l-friends .lgf-cgb{margin:0 0 6px 0;padding-left:0;border-left:0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+#l-friends .lgf-cgb .lgf-ln .lgf-me{margin-left:54px!important}
+:root[data-theme="dark"] #l-friends :is(.lgf-grp,.lgf-cg){background:rgba(255,248,238,.05);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 30px -26px rgba(0,0,0,.7)}
+:root[data-theme="dark"] #l-friends .lgf-ln .lgf-adb{box-shadow:0 0 0 2.5px #1a1410}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends :is(.lgf-grp,.lgf-cg){background:rgba(255,248,238,.05);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 30px -26px rgba(0,0,0,.7)}
+ :root:not([data-theme="light"]) #l-friends .lgf-ln .lgf-adb{box-shadow:0 0 0 2.5px #1a1410}}
+html.droid #l-friends :is(.lgf-grp,.lgf-cg){background:rgba(255,255,255,.75)}
+#l-friends .lgf-cgh{gap:10px}
+#l-friends .lgf-cgh .lgf-pl2{width:46px;height:46px}
+#l-friends .lgf-cgr{gap:2px}
+#l-friends .lgf-cgp .lgf-av{width:26px;height:26px;font-size:.66rem}
+#l-friends .lgf-cgp .lgf-av svg{width:13px;height:13px}
+#l-friends .lgf-cgp+.lgf-cgp{margin-left:-4px}
+#l-friends .lgf-cgp .lgf-av{box-shadow:0 0 0 2px var(--paper)}
+@media (max-width:360px){#l-friends .lgf-cgp:nth-child(n+3){display:none}#l-friends .lgf-chev{width:24px;height:24px}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

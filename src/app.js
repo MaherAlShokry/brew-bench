@@ -3843,11 +3843,12 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
     // and taste as quiet chips, the rating large on the right (others' ratings as small faces under it), and on a friend's
     // brew a slim row of beans to give yours.
     const fr=others.filter(x=>x.s);
+    const facts=[B?'<span class="lgf-fb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span>'+esc(f.rec)+'</span>':'',f.dose?'<span>'+gfmt(f.dose)+' g</span>':'',fgTaste(l.taste)].filter(Boolean);
     return '<article class="lgf-b lgf-ln'+(a?' lg-adv':'')+'" style="--rc:'+regCol(o)+';--wc:'+(w?whoCol(w):'var(--accent)')+'">'+
-      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-pl2">'+logThumb(l)+fgAv(w,'lgf-who')+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b>'+
-        '<small><em class="lgf-wn lgf-bw">'+esc(w||'You')+'</em> · '+esc(fmtDate(l))+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small>'+(a?'<span class="lg-chadv lgf-adc">'+advBoxSVG+'Door '+a.d+'</span>':'')+'</span>'+
-        '<span class="lgf-sc">'+(st?'<b>'+beanSVG+st+'</b>':'<b class="none">–</b>')+(fr.length?'<span class="lgf-fs">'+fr.slice(0,3).map(x=>fgAv(x.n===ME?'':x.n)).join('')+'</span>':'')+'</span></button>'+
-      '<span class="lg-chs">'+(B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span>'+
+      '<button type="button" class="lgf-bc" data-fopen="'+i+'"><span class="lgf-pl2">'+logThumb(l)+fgAv(w,'lgf-who')+(a?'<i class="lg-chadv lgf-adb" role="img" aria-label="Door '+a.d+'">'+a.d+'</i>':'')+'</span>'+
+        '<span class="lgf-ct"><b>'+esc(lCoffee(l)||'Untitled')+'</b><small><em class="lgf-wn lgf-bw">'+esc(w||'You')+'</em> · '+esc(fmtDate(l))+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small>'+
+        (facts.length?'<span class="lgf-facts">'+facts.join('<i aria-hidden="true">·</i>')+'</span>':'')+'</span>'+
+        '<span class="lgf-sc">'+(st?'<b class="lgf-rp2">'+beanSVG+st+'</b>':'<b class="lgf-rp2 none">–</b>')+(fr.length?'<span class="lgf-fs">'+fr.slice(0,3).map(x=>fgAv(x.n===ME?'':x.n)).join('')+'</span>':'')+'</span></button>'+
       (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate it')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
       '</article>'};
   const seg=!!(adv&&theirs.length),V=seg?FR_V:(adv&&!theirs.length?'adv':'br'),src=LOG.map((l,i)=>[l,i]).filter(([l])=>V!=='adv'||lAdv(l));
@@ -3864,7 +3865,8 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
       return '<div class="lgf-cg'+(on?' open':'')+'" style="--rc:'+regCol(o)+'"><button type="button" class="lgf-cgh" data-fcg="'+esc(k)+'" aria-expanded="'+on+'"><span class="lgf-pl2">'+logThumb(l0)+'</span><span class="lgf-ct"><b>'+esc(lCoffee(l0))+'</b><small>'+es.length+(es.length===1?' brew':' brews')+(o?' · '+flagOf(o)+' '+esc(originName(o)):'')+'</small></span>'+
         '<span class="lgf-cgr">'+[...by.entries()].slice(0,4).map(([w,ss])=>{const r=ss.filter(Boolean),av=r.length?(r.reduce((a,b)=>a+b,0)/r.length):0;return '<span class="lgf-cgp">'+fgAv(w)+(av?'<em>'+(Math.round(av*10)/10)+'</em>':'')+'</span>'}).join('')+'</span><i class="lgf-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i></button>'+
         (on?'<div class="lgf-cgb">'+es.map(([l,i])=>brew(l,i)).join('')+'</div>':'')+'</div>'}).join('')}
-  else{more=list.length>FR_N;let prev='';feed=list.slice(0,FR_N).map(([l,i])=>{const g=logGroup(l),h=g!==prev?'<h4 class="lgf-day">'+esc(g)+'</h4>':'';prev=g;return h+brew(l,i)}).join('')}
+  else{more=list.length>FR_N;const dg=[];for(const [l,i] of list.slice(0,FR_N)){const g=logGroup(l);if(!dg.length||dg[dg.length-1][0]!==g)dg.push([g,[]]);dg[dg.length-1][1].push(brew(l,i))}
+    feed=dg.map(([g,rs])=>'<h4 class="lgf-day">'+esc(g)+'</h4><div class="lgf-grp">'+rs.join('')+'</div>').join('')}
   if(!list.length)feed='<p class="lgf-none">No brews here yet.</p>';
   const moreB=more?'<button type="button" class="lgf-more" data-fmore>Show more '+(FR_G==='coffee'?'coffees':'brews')+'</button>':'';
   const sw=seg?'<div class="lgf-seg" role="tablist" aria-label="Friends view">'+[['br','Brews','M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'],['adv','Advent','']].map(([k,t,d])=>
