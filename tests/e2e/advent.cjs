@@ -23,6 +23,7 @@ await p.evaluate(()=>{const c=CALS[0];BEANS.unshift(okBean({id:'advtest2',name:'
 ok(await p.$('.adv-door.lit[data-door="2"] .adv-dr'),'door 2 shows its rating');
 ok(await p.evaluate(()=>document.querySelector('.ab-ring b').textContent==='2'&&/2 of 24 doors opened/.test(document.querySelector('.ab-ring').parentElement.getAttribute('aria-label'))),'progress 2 of 24');
 ok(await p.evaluate(()=>document.querySelectorAll('#vd-in .ab-t5 .t5-col[data-bean]').length===2),'best of the box lists 2');
+ok(await p.evaluate(()=>['taste','orig','rate','top'].every(k=>{document.querySelector('[data-abt="'+k+'"]').click();const e=document.querySelector('#vd-in [data-abp="'+k+'"]');return !e.hidden&&e.offsetHeight>40&&e.parentElement.classList.contains('vd-body')})&&document.querySelector('#adv-notes').offsetHeight>0),'every tab under the doors shows its own content, and the review stays');
 // box review
 await p.fill('#adv-notes','Great range, lots of Kenya.');await p.dispatchEvent('#adv-notes','change');
 ok(await p.evaluate(()=>CALS[0].notes==='Great range, lots of Kenya.'),'box review saved');
