@@ -12046,6 +12046,92 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-figs>div{align-items:center!important;text-align:center}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-ring,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-pa{margin-left:auto;margin-right:auto}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts>div{text-align:center}
+
+/* Pickers, new look. Two-way switches: two tiles, the picked one espresso with a honey icon. */
+:root:root:root:root:root:root:root:root #vd .seg.pk2{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;margin:14px 0 4px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;height:auto!important}
+:root:root:root:root:root:root:root:root #vd .seg.pk2>button{display:flex!important;align-items:center;justify-content:flex-start;gap:10px;height:auto!important;min-height:56px;padding:6px 14px 6px 6px!important;border:0!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important;font:800 .95rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root #vd .pk2-i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font-style:normal}
+:root:root:root:root:root:root:root:root #vd .pk2-i svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root #vd .pk2-i .gi{display:grid;place-items:center}:root:root:root:root:root:root:root:root #vd .pk2-i .gi svg{width:26px;height:26px}
+:root:root:root:root:root:root:root:root #vd .seg.pk2>button[aria-pressed="true"]{background:#1C130D!important;color:#FFF3E3!important;box-shadow:0 14px 24px -18px rgba(20,10,5,.9)!important}
+:root:root:root:root:root:root:root:root #vd .seg.pk2>button[aria-pressed="true"] .pk2-i{background:#E2B866;color:#1C130D}
+/* coffee pickers: photo tiles, two across */
+:root:root:root:root:root:root:root:root #vd .t3list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important}
+:root:root:root:root:root:root:root:root #vd .t3opt{position:relative;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:8px!important;min-width:0;padding:8px 8px 12px!important;border:0!important;border-radius:24px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;text-align:left}
+:root:root:root:root:root:root:root:root #vd .t3opt>.bpic{width:100%!important;height:auto!important;aspect-ratio:1.15;border-radius:18px!important;margin:0!important}
+:root:root:root:root:root:root:root:root #vd .t3opt>.bpic .bph{border-radius:18px!important}
+:root:root:root:root:root:root:root:root #vd .t3opt>.bpic .bph>svg{width:46%!important;height:46%!important}
+:root:root:root:root:root:root:root:root #vd .t3opt>.bpic .bfl{left:8px!important;top:8px!important;right:auto!important;width:26px!important;height:26px!important}
+:root:root:root:root:root:root:root:root #vd .t3opt>.bpic img:not(.flg){width:100%!important;height:100%!important;object-fit:cover;border-radius:18px}
+:root:root:root:root:root:root:root:root #vd .t3o-tx{display:flex!important;flex-direction:column;gap:3px;padding:0 6px;min-width:0}
+:root:root:root:root:root:root:root:root #vd .t3o-tx b{font:800 .98rem/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root #vd .t3o-tx small{font:600 .78rem/1.3 var(--display)!important;color:var(--muted)!important;overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root #vd .t3opt .pk-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+:root:root:root:root:root:root:root:root #vd .t3opt .pk-left{font:700 .74rem/1.2 var(--display);color:var(--muted)}
+:root:root:root:root:root:root:root:root #vd .t3opt.lit,:root:root:root:root:root:root:root:root #vd .t3opt[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--paper),0 0 0 5px #E2B866,0 14px 24px -18px rgba(20,10,5,.6)!important}
+:root:root:root:root:root:root:root:root #vd .t3opt>:is(.t3n,.t3o-n,.t3-rank,em,i.t3pl){position:absolute!important;right:14px;top:14px;z-index:2}
+:root:root:root:root:root:root:root:root #vd .bp-gh{margin:18px 0 10px!important}:root:root:root:root:root:root:root:root #vd .bp-gh b{font:800 1.08rem/1.2 var(--display)!important}
+/* gear picker: tiles */
+:root:root:root:root:root:root:root:root #vd .gpick-search{width:100%;box-sizing:border-box;min-height:48px;padding:0 16px;border:0!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;font:600 1rem/1.2 var(--display)}
+:root:root:root:root:root:root:root:root #vd .gpick{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;margin-top:12px}
+:root:root:root:root:root:root:root:root #vd .gpick>h4{grid-column:1/-1;margin:12px 0 0!important;font:800 1.02rem/1.2 var(--display)!important;color:var(--ink)!important;text-transform:none!important;letter-spacing:0!important}
+:root:root:root:root:root:root:root:root #vd .gpick>.hint{grid-column:1/-1}
+:root:root:root:root:root:root:root:root #vd .gpick>button{position:relative;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important;min-width:0;padding:14px!important;border:0!important;border-radius:24px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;text-align:left}
+:root:root:root:root:root:root:root:root #vd .gpick>button>:is(.gi,.gp-art){display:grid!important;place-items:center;width:52px!important;height:52px!important;margin:0!important;border-radius:16px!important;background:color-mix(in srgb,#E2B866 24%,var(--surface))!important;color:color-mix(in srgb,var(--cherry) 70%,var(--ink))!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button>:is(.gi,.gp-art) svg{width:32px!important;height:32px!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button>span:not(.gi):not(.gp-art){display:flex;flex-direction:column;gap:2px;min-width:0}
+:root:root:root:root:root:root:root:root #vd .gpick>button b{font:800 .95rem/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root #vd .gpick>button small{font:600 .76rem/1.3 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button .tick{position:absolute!important;right:12px;top:12px;display:grid;place-items:center;width:26px!important;height:26px!important;margin:0!important;border-radius:50%!important;border:2px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;background:none!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"]{background:#1C130D!important;box-shadow:0 14px 24px -18px rgba(20,10,5,.9)!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"] :is(b){color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"] small{color:rgba(255,243,227,.65)!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.18)!important;color:#E2B866!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button[aria-pressed="true"] .tick{border:0!important;background:#E2B866!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root #vd .gpick>button .tick svg{width:15px;height:15px}
+/* dropdown sheet */
+:root:root:root:root:root:root:root:root #selsheet .selhead h3{font:800 1.25rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root #selsheet #sel-q{min-height:48px;border:0!important;border-radius:999px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;padding:0 18px!important;font:600 1rem/1.2 var(--display)}
+:root:root:root:root:root:root:root:root #selsheet .selgrp h4{display:flex;margin:16px 4px 6px!important;padding:0!important;background:none!important;border:0!important}
+:root:root:root:root:root:root:root:root #selsheet .selgrp h4 span{display:inline-block;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,#E2B866 26%,var(--surface));font:800 .78rem/1.2 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root #selsheet .selgrp h4::before{display:none!important}
+:root:root:root:root:root:root:root:root #selsheet .selopt{display:flex!important;align-items:center;gap:12px;min-height:50px;margin:2px 0;padding:6px 14px!important;border:0!important;border-radius:16px!important;background:none!important;font:600 1rem/1.25 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root #selsheet .selopt>span:not(.so-fl){flex:1;min-width:0}
+:root:root:root:root:root:root:root:root #selsheet .so-fl{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;overflow:hidden;font-size:1.3rem;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+:root:root:root:root:root:root:root:root #selsheet .so-fl :is(img,svg){width:100%;height:100%;object-fit:cover}
+:root:root:root:root:root:root:root:root #selsheet .selopt[aria-selected="true"]{background:#1C130D!important;color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root #selsheet .selopt[aria-selected="true"]>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#E2B866;color:#1C130D}
+:root:root:root:root:root:root:root:root #selsheet .selopt[aria-selected="true"]>i svg{width:15px;height:15px}
+
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .seg.pk2>button[aria-pressed="true"],:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button[aria-pressed="true"],:root:root:root:root:root:root:root:root:root[data-theme="dark"] #selsheet .selopt[aria-selected="true"]{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .seg.pk2>button[aria-pressed="true"] .pk2-i{background:#1C130D;color:#E2B866}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button[aria-pressed="true"] b{color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button[aria-pressed="true"] small{color:rgba(28,19,13,.6)!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(28,19,13,.08)!important;color:#8A5030!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .gpick>button>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #selsheet .selgrp h4 span{background:rgba(226,184,102,.16)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .seg.pk2>button[aria-pressed="true"],:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button[aria-pressed="true"],:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #selsheet .selopt[aria-selected="true"]{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .seg.pk2>button[aria-pressed="true"] .pk2-i{background:#1C130D;color:#E2B866}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button[aria-pressed="true"] b{color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button[aria-pressed="true"] small{color:rgba(28,19,13,.6)!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(28,19,13,.08)!important;color:#8A5030!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gpick>button>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
+:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #selsheet .selgrp h4 span{background:rgba(226,184,102,.16)}
+}
+
+:root:root:root:root:root:root:root:root #selsheet .selgrp h4{display:block!important}
+:root:root:root:root:root:root:root:root #selsheet .selgrp+.selgrp{border-top:0!important}
+/* Top 5 places: frosted tiles, the one being chosen in espresso, each place's medal ring around its coffee */
+:root:root:root:root:root:root:root:root #vd .t3slot{border:0!important;border-radius:22px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root #vd .t3slot.act{background:#1C130D!important;box-shadow:0 14px 24px -18px rgba(20,10,5,.9)!important}
+:root:root:root:root:root:root:root:root #vd .t3slot.act .t3s-tx :is(b,small){color:#FFF3E3!important}
+:root:root:root:root:root:root:root:root #vd .t3slot .t3s-pic{box-shadow:0 0 0 3px var(--m)!important;border-radius:50%}
+:root:root:root:root:root:root:root:root #vd .t3s-tx small{font:800 .74rem/1.2 var(--display)!important;color:var(--m)!important}
+:root:root:root:root:root:root:root:root #vd .t3s-tx b{font:800 .86rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .t3slot.act{background:#F3E4CC!important}:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .t3slot.act .t3s-tx :is(b,small){color:#1C130D!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .t3slot.act{background:#F3E4CC!important}:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .t3slot.act .t3s-tx :is(b,small){color:#1C130D!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
