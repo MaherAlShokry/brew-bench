@@ -3866,12 +3866,11 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
   // Opened, a stack starts with what to brew next time: the best brew of the coffee (its recipe and settings, who brewed
   // it, a button to brew it again) and each of you with your average for it; the best brew's card wears a ribbon.
   const sumCard=es=>{const rt=es.filter(([l])=>+l.stars>0);if(!rt.length)return '';const [bl,bi]=rt.reduce((a,b)=>+b[0].stars>+a[0].stars?b:a),f=brewFacts(bl),w=fWho(bl),o=lOrigin(bl);
-    const bk=(bl.snap&&bl.snap.b)||bl.brewer,rec=f.rec&&f.rec!=='—'?f.rec:'',facts=[['Coffee',LSI.dose,f.dose?gfmt(f.dose)+' g':''],['Ratio',LSI.water,f.ratio?'1:'+rr1(f.ratio):''],['Grind',LSI.grind,f.grind],['Water',LSI.temp,f.temp?f.temp+'°C':'']].filter(x=>x[2]);
+    const facts=[['Recipe',LSI.rec,f.rec&&f.rec!=='—'?f.rec:''],['Brewer',LSI.brew,f.brewer],['Coffee',LSI.dose,f.dose?gfmt(f.dose)+' g':''],['Ratio',LSI.water,f.ratio?'1:'+rr1(f.ratio):''],['Grind',LSI.grind,f.grind],['Water',LSI.temp,f.temp?f.temp+'°C':'']].filter(x=>x[2]).slice(0,5);
     const by=new Map();for(const [l] of es){const k=fWho(l);if(!by.has(k))by.set(k,[]);if(+l.stars>0)by.get(k).push(+l.stars)}
     return '<div class="lgf-sum" style="--rc:'+regCol(o)+';--wc:'+(w?whoCol(w):'var(--accent)')+'"><span class="lgf-sumk">'+TROPHY_SVG+'Best brew</span><b class="lgf-sumt">'+esc(lCoffee(bl))+'</b>'+
       '<span class="lgf-sumw">'+fgAv(w)+'<span><em>'+esc(w||'You')+'</em> · '+esc(fmtDate(bl))+'</span><b class="lgf-rp2">'+beanSVG+(+bl.stars)+'</b></span>'+
-      (rec||f.brewer?'<span class="lgf-sumb"><i aria-hidden="true">'+(BREWERS[bk]?brewArt(bk):'<svg viewBox="0 0 24 24"><path d="'+LSI.rec+'"/></svg>')+'</i><span><b>'+esc(rec||f.brewer)+'</b>'+(rec&&f.brewer?'<small>'+esc(f.brewer)+'</small>':'')+'</span></span>':'')+
-      (facts.length?'<span class="lgf-sumf" style="--fc:'+Math.min(facts.length,2)+'">'+facts.map(([k,ic,v])=>'<span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></i><b>'+esc(v)+'</b><small>'+k+'</small></span>').join('')+'</span>':'')+
+      (facts.length?'<span class="lgf-sumf">'+facts.map(([k,ic,v])=>'<span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></i><small>'+k+'</small><b>'+esc(v)+'</b></span>').join('')+'</span>':'')+
       '<span class="lgf-sumr">'+[...by.entries()].map(([k,ss])=>'<span>'+fgAv(k)+'<b>'+(ss.length?(Math.round(ss.reduce((a,b)=>a+b,0)/ss.length*10)/10):'–')+'</b></span>').join('')+'</span>'+
       (againPlan(bl)?'<button type="button" class="lgf-sumgo" data-fagain="'+bi+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span>Brew it</span></button>':'')+'</div>'};
   const stack=(key,es)=>{if(es.length===1)return brew(es[0][0],es[0][1]);const on=FR_OPEN.has(key),nm=lCoffee(es[0][0]);

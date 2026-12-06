@@ -9478,7 +9478,7 @@ html.droid #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg){background:rgba(255,255,255,
 #l-friends .lgf-sq .lgf-ct small .flg{vertical-align:-2px}
 /* An opened stack starts with its best brew: a frosted card in honey, the recipe and settings as a list, each of you with
    your average for the coffee, and the dark pill to brew it again. The best brew's own card wears a honey ribbon. */
-#l-friends .lgf-sum{flex:none;width:210px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:26px;scroll-snap-align:start;
+#l-friends .lgf-sum{flex:none;width:236px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:26px;scroll-snap-align:start;
   background:linear-gradient(160deg,color-mix(in srgb,#E2B866 34%,rgba(255,255,255,.7)),rgba(255,255,255,.6));box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 14px 26px -22px rgba(40,20,10,.6)}
 #l-friends .lgf-sumk{display:inline-flex;align-items:center;gap:6px;font:800 .78rem/1 var(--display);color:#8A5A1C}
 #l-friends .lgf-sumk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
@@ -9516,21 +9516,17 @@ html.droid #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg){background:rgba(255,255,255,
  :root:not([data-theme="light"]) #l-friends :is(.lgf-sumf,.lgf-sumr>span){background:rgba(255,248,238,.06)}
  :root:not([data-theme="light"]) #l-friends .lgf-sumk{color:#E2B866}
  :root:not([data-theme="light"]) #l-friends .lgf-sumgo{background:#FFF8EE;color:#1C130D}}
-#l-friends .lgf-sumb{display:flex;align-items:center;gap:10px;padding:8px 10px 8px 8px;border-radius:16px;background:rgba(255,255,255,.6)}
-#l-friends .lgf-sumb>i{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
-#l-friends .lgf-sumb>i svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#l-friends .lgf-sumb>span{display:flex;flex-direction:column;gap:2px;min-width:0}
-#l-friends .lgf-sumb b{font:800 .86rem/1.15 var(--display);color:var(--ink);overflow-wrap:anywhere}
-#l-friends .lgf-sumb small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
-#l-friends .lgf-sumf{display:grid!important;grid-template-columns:repeat(var(--fc),minmax(0,1fr));gap:6px!important;padding:0!important;background:none!important;border-radius:0!important}
-#l-friends .lgf-sumf>span{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;min-height:0!important;padding:9px 10px!important;border:0!important;border-radius:14px;background:rgba(255,255,255,.6)}
-#l-friends .lgf-sumf>span+span{border-top:0!important}
-#l-friends .lgf-sumf i{width:22px;height:22px;margin-bottom:2px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)}
-#l-friends .lgf-sumf i svg{width:13px!important;height:13px!important}
-#l-friends .lgf-sumf b{font:800 1.02rem/1.1 var(--display)!important;text-align:left!important}
-#l-friends .lgf-sumf small{font:600 .7rem/1.2 var(--body)!important}
-:root[data-theme="dark"] #l-friends :is(.lgf-sumb,.lgf-sumf>span){background:rgba(255,248,238,.07)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends :is(.lgf-sumb,.lgf-sumf>span){background:rgba(255,248,238,.07)}}
+/* The best brew's settings, neat: an icon disc, the label and the value in even columns, hairlines inset past the icons. */
+#l-friends .lgf-sumf{display:flex;flex-direction:column;gap:0;padding:4px 10px;border-radius:18px;background:rgba(255,255,255,.62)}
+#l-friends .lgf-sumf>span{display:grid;grid-template-columns:26px auto minmax(0,1fr);align-items:center;column-gap:9px;min-height:40px;padding:0;position:relative}
+#l-friends .lgf-sumf>span+span{border-top:0}
+#l-friends .lgf-sumf>span+span::before{content:"";position:absolute;left:36px;right:0;top:0;height:1px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#l-friends .lgf-sumf i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+#l-friends .lgf-sumf i svg{width:14px;height:14px;stroke-width:2}
+#l-friends .lgf-sumf small{font:600 .74rem/1.2 var(--body);color:var(--muted)}
+#l-friends .lgf-sumf b{font:800 .82rem/1.25 var(--display);color:var(--ink);text-align:right;overflow-wrap:anywhere}
+:root[data-theme="dark"] #l-friends .lgf-sumf{background:rgba(255,248,238,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends .lgf-sumf{background:rgba(255,248,238,.06)}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
