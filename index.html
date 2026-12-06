@@ -9414,29 +9414,78 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .tm-onl{gap:7px;padding:0 12px 0 0;background:none;color:var(--sc2)}
 #timer .tm-sheet .tm-onl svg{width:28px;height:28px;padding:6px;box-sizing:border-box;border-radius:50%;background:var(--sc2);color:#1C130D;stroke-width:2.6}
 #timer .tm-sheet .tm-onr{padding:0 12px;border-left:1px solid rgba(255,248,238,.16);background:none;color:rgba(255,248,238,.66)}
-
-#timer .tm-sheet details.tm-all>summary{font:800 .95rem/1.2 var(--display);color:var(--ink)!important;padding:8px 2px}
-#timer .tm-sheet #tm-list{position:relative;gap:2px;margin:6px 0 4px;padding:0}
-#timer .tm-sheet #tm-list::before{content:"";position:absolute;left:33px;top:18px;bottom:18px;width:2px;background:rgba(28,19,13,.1);border-radius:2px}
-#timer .tm-sheet #tm-list li{position:relative;display:grid;grid-template-columns:66px minmax(0,1fr);align-items:center;gap:6px;min-height:46px;padding:6px 12px 6px 0;border-radius:18px;color:var(--ink);font:600 .9rem/1.35 var(--body);opacity:1;text-decoration:none}
-#timer .tm-sheet #tm-list li b{position:relative;z-index:1;justify-self:center;width:auto;min-width:50px;padding:5px 8px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px rgba(28,19,13,.1);color:var(--ink);font:700 .82rem/1 var(--display);text-align:center}
-#timer .tm-sheet #tm-list li[data-h] b{background:#E2B866!important;color:#1C130D!important;box-shadow:none}
-#timer .tm-sheet #tm-list li b.tm-you svg{width:15px;height:15px}
-#timer .tm-sheet #tm-list li.done{opacity:1}
-#timer .tm-sheet #tm-list li.done span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(28,19,13,.25)}
-#timer .tm-sheet #tm-list li.done b{background:rgba(28,19,13,.06);color:var(--muted);box-shadow:none}
-#timer .tm-sheet #tm-list li.cur{background:#1C130D;color:#FFF8EE;font-weight:700}
-#timer .tm-sheet #tm-list li.cur b{background:#E2B866;color:#1C130D;box-shadow:none}
-#timer .tm-sheet #tm-list li>span:first-child{grid-column:2}
-#timer .tm-sheet #tm-list li:not(:has(>b))::after{content:"";position:absolute;left:28px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px rgba(28,19,13,.25)}
-#timer .tm-sheet #tm-list li.done:not(:has(>b))::after{background:rgba(28,19,13,.25);box-shadow:none}
 #timer .tm-sheet .tm-target{display:flex;justify-content:center;align-items:baseline;gap:6px;text-align:center}
+
+#timer .tm-sheet .steps.tl>li{margin:0 0 6px!important;padding:8px 12px 8px 8px!important;border-radius:22px!important;background:var(--surface2)!important}
+#timer .tm-sheet .steps.tl>li::before,#timer .tm-sheet .steps.tl>li::after{display:none!important}
+#timer .tm-sheet ol.steps.tl{position:relative;list-style:none;margin:0!important;padding:0 0 0 30px!important}
+#timer .tm-sheet .steps.tl>li{position:relative;display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k t" "x x";align-items:baseline;column-gap:10px;row-gap:3px;margin:0 0 4px!important;padding:12px 14px 14px!important;border-radius:22px!important;background:none!important;border:0!important;box-shadow:none!important}
+#timer .tm-sheet .steps.tl>li::before{content:attr(data-k)!important;display:block!important;grid-area:k;position:static!important;width:auto!important;height:auto!important;background:none!important;border:0!important;font:800 1.02rem/1.2 var(--display);color:var(--ink)}
+#timer .tm-sheet .steps.tl>li>.tk{position:absolute!important;left:-28px!important;top:14px!important;width:18px!important;height:18px!important;margin:0!important;padding:0!important;border-radius:50%!important;border:2px solid color-mix(in srgb,var(--ink) 35%,transparent)!important;background:var(--paper)!important;box-shadow:0 0 0 3px var(--paper)!important}
+#timer .tm-sheet .steps.tl>li>.tk svg{display:none!important}
+#timer .tm-sheet .steps.tl>li>.t{grid-area:t;position:static!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:none!important;border:0!important;font:700 .84rem/1 var(--body)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important;justify-self:end}
+#timer .tm-sheet .steps.tl>li>.t.you svg{width:18px;height:18px}
+#timer .tm-sheet .steps.tl>li>.sx{grid-area:x;font:500 .9rem/1.4 var(--body);color:var(--muted)}
+#timer .tm-sheet .steps.tl>li.k-end>.tk{background:var(--accent)!important;border-color:var(--accent)!important}
+#timer .tm-sheet .steps.tl>li>.t.prep{display:none!important}
+#timer .tm-sheet .steps.tl>li:not(:last-child)::after{content:""!important;display:block!important;position:absolute;left:-6px;top:32px;bottom:-18px;width:2px;border-radius:2px;background:color-mix(in srgb,var(--ink) 16%,transparent)}
+#timer .tm-sheet .steps.tl>li.k-end:last-child{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important}
+#timer .tm-sheet .steps.tl>li.k-end:last-child::before{color:var(--accent-ink)!important}
+#timer .tm-sheet .steps.tl>li.k-end:last-child>.t{color:var(--accent-ink)!important}
+#timer .tm-sheet .steps.tl>li.k-end:last-child>.sx{color:var(--ink)}
+#timer .tm-sheet .steps.tl>li.k-end>.tk{width:24px!important;height:24px!important;left:-31px!important;top:12px!important;background:var(--accent)!important;border-color:var(--accent)!important;display:grid!important;place-items:center!important;color:#1E140D}
+#timer .tm-sheet .steps.tl>li.k-end>.tk svg{display:block!important;width:15px!important;height:15px!important;fill:none!important;stroke:#1E140D!important;stroke-width:3!important}
+#timer .tm-sheet .steps.tl>li>.tk{z-index:1}
+#timer .tm-sheet #tm-list{display:block;gap:0}
+#timer .tm-sheet .steps.tl>li{opacity:1!important;text-decoration:none!important;cursor:pointer;transition:background-color .2s}
+#timer .tm-sheet .steps.tl>li>.t{min-width:0!important;width:auto!important;border-radius:0!important}
+#timer .tm-sheet .steps.tl>li>.t.prep{display:inline!important;color:var(--muted)!important}
+#timer .tm-sheet .steps.tl>li.hold>.t{color:#A8662A!important}
+#timer .tm-sheet .steps.tl>li.cur{background:#1C130D!important}
+#timer .tm-sheet .steps.tl>li.cur::before,#timer .tm-sheet .steps.tl>li.cur>.t{color:#FFF8EE!important}
+#timer .tm-sheet .steps.tl>li.cur>.sx{color:rgba(255,248,238,.78)!important}
+#timer .tm-sheet .steps.tl>li.cur>.tk{background:#E2B866!important;border-color:#E2B866!important;box-shadow:0 0 0 4px rgba(226,184,102,.3)}
+#timer .tm-sheet .steps.tl>li.done{background:rgba(28,19,13,.04)!important}
+#timer .tm-sheet .steps.tl>li.done::before,#timer .tm-sheet .steps.tl>li.done>.t{color:var(--muted)!important}
+#timer .tm-sheet .steps.tl>li.done>.sx{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(28,19,13,.25)}
+#timer .tm-sheet .steps.tl>li.done>.tk{background:#1C130D!important;border-color:#1C130D!important}
+#timer .tm-sheet .steps.tl>li.done>.tk svg{display:none!important}
+#timer .tm-sheet .steps.tl>li.done>.tk::after{content:"";width:6px;height:10px;margin-top:-2px;border:solid #E2B866;border-width:0 2px 2px 0;transform:rotate(45deg)}
+#timer .tm-sheet .steps.tl>li>.tk{display:grid!important;place-items:center}
+#timer .tm-sheet .steps.tl>li>.tk{grid-column:auto!important;grid-row:auto!important;grid-area:auto!important}
+#timer .tm-sheet .steps.tl>li>.t{grid-area:t!important}
+#timer .tm-sheet .steps.tl>li>.sx{grid-area:x!important}
+#timer .tm-sheet .steps.tl>li:not(.cur):not(.done):not(.k-end){background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.3))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+#timer .tm-sheet .steps.tl>li>.t.prep{display:none!important}
+
+#timer .tm-sheet ol.steps.tl{padding-left:34px!important}
+#timer .tm-sheet .steps.tl>li,#timer .tm-sheet .steps.tl>li.k-end:last-child{margin:0 0 8px!important;padding:12px 14px!important;border-radius:20px!important;
+  background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.32))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)!important}
+#timer .tm-sheet .steps.tl>li::before{font:700 .74rem/1.2 var(--display)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
+#timer .tm-sheet .steps.tl>li>.sx,#timer .tm-sheet .steps.tl>li.k-end:last-child>.sx{font:600 .92rem/1.4 var(--body)!important;color:var(--ink)!important;text-decoration:none!important}
+#timer .tm-sheet .steps.tl>li>.t,#timer .tm-sheet .steps.tl>li.k-end:last-child>.t{font:700 .82rem/1 var(--display)!important;color:var(--ink)!important}
+#timer .tm-sheet .steps.tl>li>.t.you{display:inline-flex!important;align-items:center;justify-content:center;width:auto!important;height:22px!important;padding:0 8px!important;border-radius:999px!important;background:#E2B866!important;color:#1C130D!important}
+#timer .tm-sheet .steps.tl>li>.t.you svg{width:13px!important;height:13px!important}
+#timer .tm-sheet .steps.tl>li>.tk,#timer .tm-sheet .steps.tl>li.k-end>.tk{left:-30px!important;top:50%!important;width:16px!important;height:16px!important;margin:-8px 0 0!important;border-radius:50%!important;
+  background:var(--paper)!important;border:2px solid rgba(28,19,13,.22)!important;box-shadow:none!important}
+#timer .tm-sheet .steps.tl>li>.tk svg,#timer .tm-sheet .steps.tl>li.k-end>.tk svg{display:none!important}
+#timer .tm-sheet .steps.tl>li:not(:last-child)::after{left:-23px!important;top:50%!important;bottom:-50%!important;height:auto!important;width:2px!important;background:rgba(28,19,13,.12)!important}
+#timer .tm-sheet .steps.tl>li.done{background:rgba(28,19,13,.04)!important;box-shadow:none!important}
+#timer .tm-sheet .steps.tl>li.done>.sx{color:var(--muted)!important;text-decoration:none!important}
+#timer .tm-sheet .steps.tl>li.done>.t{color:var(--muted)!important}
+#timer .tm-sheet .steps.tl>li.done>.tk{width:18px!important;height:18px!important;margin-top:-9px!important;left:-31px!important;background:#1C130D!important;border:0!important}
+#timer .tm-sheet .steps.tl>li.done>.tk::after{width:4px!important;height:8px!important;margin-top:-2px;border-width:0 2px 2px 0!important}
+#timer .tm-sheet .steps.tl>li.done:not(:last-child)::after{background:#1C130D!important;opacity:.5}
+#timer .tm-sheet .steps.tl>li.cur{background:#1C130D!important;box-shadow:0 12px 24px -16px rgba(0,0,0,.6)!important}
+#timer .tm-sheet .steps.tl>li.cur>.sx{color:#FFF8EE!important}
+#timer .tm-sheet .steps.tl>li.cur>.t{color:#E2B866!important}
+#timer .tm-sheet .steps.tl>li.cur>.tk{width:20px!important;height:20px!important;margin-top:-10px!important;left:-32px!important;background:#E2B866!important;border:0!important;box-shadow:0 0 0 5px rgba(226,184,102,.28)!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d59f8f2c6563"</script>
+<script>const BUILD_ID="11077270cc3d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13960,7 +14009,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
     :'</div><div class="tm-sheet"><p class="tm-text" style="text-align:center">This one is by eye rather than the clock.</p>')+
-   '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list">'+ev.map((e,i)=>'<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+'>'+(e.h?'<b class="tm-you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b'+(e.e?' class="est" title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'')+'<span>'+esc(stepTxt(e.s))+'</span></li>').join('')+'</ol></details></div></div>';
+   '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list" class="steps tl">'+ev.map((e,i)=>{const k=stepKind(e.s);return '<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+' data-k="'+SKNAME(k)+'" class="k-'+k+(e.h?' hold':'')+'">'+(e.h?'<b class="t you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b class="t'+(e.e?' est':'')+'"'+(e.e?' title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'<b class="t prep">Prep</b>')+'<i class="tk" title="'+SKNAME(k)+'">'+SKICO(k)+'</i><span class="sx">'+esc(capS(stepTxt(e.s)))+'</span></li>'}).join('')+'</ol></details></div></div>';
   // With Seasons the dark body carries the season: its scene in light lines and its things drifting past the dial.
   try{const st=$('tm-in').querySelector('.tm-stage');if(st&&typeof seasonFX==='function'&&ssnKey())seasonFX(st)}catch(e){}
   const d=$('timer');showDlg(d);d.scrollTop=0;
@@ -13981,7 +14030,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 // Out of the finished screen (Start again, Reset or Brew again): the card goes back to the steps. The cup taken off the
 // bag stays taken (that brew happened); the next finish takes the next one.
 function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o&&TM.total)o.textContent='of '+mmss(TM.total)}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
-  const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.className='')}
+  const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.classList.remove('done','cur'))}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run)}
 // Keep the screen on while a brew timer runs (where the browser supports it).
 let WL=null;function wake(on){try{if(on&&!WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null})}).catch(()=>{});else if(!on&&WL){WL.release();WL=null}}catch(e){}}
@@ -14053,7 +14102,7 @@ async function tmNotePerm(){const ln=plugin('LocalNotifications');if(!ln||!plugi
 setTimeout(()=>{const w=plugin('Widget');if(w&&w.addListener)try{w.addListener('timer',n=>tmSync(n))}catch(e){}},0);
 function finishBrew(){if(TM.fin)return;if(TM.run){cueSay('Brew complete. Enjoy your coffee.');cueBuzz([220,120,220])}if(TM.run)TM.el=Math.min(TM.total,(performance.now()-TM.t0)/1000);clearInterval(TM.iv);TM.run=false;TM.fin=true;wake(false);tmWidget();
   setPlay();paint();$('tm-arc').setAttribute('stroke-dashoffset','0');$('tm-big').textContent=mmss(TM.el);$('tm-card').classList.remove('warn');
-  $('tm-list').querySelectorAll('li').forEach(li=>li.className='done');done();beep();beans(26)}
+  $('tm-list').querySelectorAll('li').forEach(li=>{li.classList.remove('cur');li.classList.add('done')});done();beep();beans(26)}
 /* Quick log, at the end of a brew: how many beans and a flavour or two, saved in one tap. The full form (Log this
    brew) stays for everything else, and opens on this entry once it's kept. */
 // The notes to tap after a brew are the coffee's own, as on its bag and in that order; only when the bag names fewer
@@ -14266,12 +14315,12 @@ function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);
   const ni=TM.hold!=null?TM.hold+1:TM.ev.findIndex((e,i)=>e.t>el||e.t===el&&i>cur&&e.t>0),next=ni>=0&&ni<TM.ev.length?TM.ev[ni]:null,left=next?next.t-el:TM.total-el;
   // Three soft beeps before the next step, so you can get the kettle ready.
   if(TM.run&&next&&left<=3&&left>0){const w=Math.ceil(left);if(TM.lastWarn!==ni*10+w){TM.lastWarn=ni*10+w;beep(true);cueBuzz([35])}}
-  $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.className=i<cur?'done':i===cur?'cur':''});
+  $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});
   const sk=$('tm-skip'),last=el>0&&!TM.ev.some(e=>e.t>el+0.5);if(sk&&sk.dataset.last!==String(last)){sk.dataset.last=last;sk.innerHTML=TMI(last?'M5 12.5l4.5 4.5L19 7':'M6 5l9 7-9 7z M18 5v14');sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step')}if(sk)sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step');
   const nTimed=TM.ev.filter(e=>e.t>=0).length,stepNo=cur>=0?TM.ev.slice(0,cur+1).filter(e=>e.t>=0).length:0;
   if(TM.hold!=null){const e=TM.ev[TM.hold];$('tm-step').textContent='Your move';$('tm-now').textContent=stepTxt(e.s);$('tm-target').innerHTML='';$('tm-barfill').style.transform='translateX(-100%)';
     $('tm-next').innerHTML='<span>Tap <b>Next</b> when it\u2019s done</span>'+(next?'<span class="tm-nx">Then: '+esc(stepTxt(next.s))+'</span>':'');$('tm-card').classList.remove('warn');
-    $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.className=i<cur?'done':i===cur?'cur':''});const sk=$('tm-skip');if(sk){sk.dataset.last='hold';sk.innerHTML=TMI('M5 12.5l4.5 4.5L19 7');sk.setAttribute('aria-label','Done, carry on')}return}
+    $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});const sk=$('tm-skip');if(sk){sk.dataset.last='hold';sk.innerHTML=TMI('M5 12.5l4.5 4.5L19 7');sk.setAttribute('aria-label','Done, carry on')}return}
   if(el>0&&el<TM.total||TM.run){const txt=cur>=0?TM.ev[cur].s.replace(/^\s*\d+:\d\d\s*/,''):'Get ready.';let pr=cur>=0?pourOf(TM.ev[cur].s):null;
     // A pour that gives only its amount (the first one) still shows what the scale should read.
     if(pr&&!pr.to&&pr.add&&(TM.ev[cur].s.match(/\d\s?g\b/gi)||[]).length===1){TM.lv=TM.lv||pourLevels(TM.ev.map(e=>e.s));const v=TM.lv[cur];if(v&&v.to)pr={to:v.to,add:v.to===pr.add?null:pr.add}}
