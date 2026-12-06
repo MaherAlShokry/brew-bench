@@ -3634,9 +3634,11 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   // time as you near the end, so a log of thousands opens at once.
     const row=(k)=>{const [l,i]=rows[k],sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);const f=brewFacts(l);
     const ch=[f.rec&&f.rec!=='—'?f.rec:'',f.dose?gfmt(f.dose)+' g':'',f.ratio?'1:'+rr1(f.ratio):''].filter(Boolean);
-    return '<li class="tl-e k-brew lg-e'+(l===LBEST?' k-best':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'"><span class="tl-ic'+(B?' art':'')+'" aria-hidden="true">'+(B?brewArt(bk):lIc('cup'))+'</span>'+
+    // In a shared log a friend's brew says whose it is: their initial on the ring, their name first, in their colour.
+    const who=GROUP&&l.by&&!(window.BEANS_OK&&typeof isMine==='function'?isMine(l):l.by===ME)?l.by:'',wc=who?whoCol(who):'';
+    return '<li class="tl-e k-brew lg-e'+(who?' lg-friend':'')+(l===LBEST?' k-best':'')+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'" data-k="'+k+'" data-i="'+i+'"'+(who?' style="--wc:'+wc+'"':'')+'><span class="tl-ic'+(B?' art':'')+'" aria-hidden="true">'+(B?brewArt(bk):lIc('cup'))+(who?'<b class="lg-wb">'+esc(who.trim()[0].toUpperCase())+'</b>':'')+'</span>'+
       '<div class="tl-b"><button type="button" class="lg-row" data-lopen="'+i+'" aria-expanded="false"><span class="tl-row"><span class="lg-pl">'+logThumb(l)+'</span><b class="tl-t">'+esc(l.coffee||'Untitled')+'</b><time>'+esc(fmtTime(l))+'</time></span>'+
-        '<span class="tl-row tl-r2"><span class="tl-meta tl-chips">'+(l===LBEST?'<span class="tl-ch lg-best">'+TROPHY_SVG+'Best</span>':'')+ch.map(x=>'<span class="tl-ch">'+esc(x)+'</span>').join('')+'</span>'+
+        '<span class="tl-row tl-r2"><span class="tl-meta tl-chips">'+(who?'<span class="tl-ch lg-who">'+esc(who)+'</span>':'')+(l===LBEST?'<span class="tl-ch lg-best">'+TROPHY_SVG+'Best</span>':'')+ch.map(x=>'<span class="tl-ch">'+esc(x)+'</span>').join('')+'</span>'+
         (st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+st+'</span>':'<span class="tl-rt none">Not rated</span>')+'</span></button>'+
         '<div class="lg-det" hidden></div></div></li>'};
   const LGN=40;let drawn=0;
@@ -3662,6 +3664,9 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
 let LOG_OPEN=()=>null,LG_LATE=0;
+// Each friend keeps one colour in the shared log, from their name.
+const WHO_C=['#3E8A6E','#3E6E9A','#B5527A','#8A6BBE','#C2571F','#7A8B2E','#2E8A9A','#A9481F'];
+const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return WHO_C[h%WHO_C.length]};
 // A brew's time of day (its date is the heading it sits under), or its date where the heading isn't a day.
 function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
 $('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
