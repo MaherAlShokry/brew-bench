@@ -8706,12 +8706,27 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #vd .raf .raf-chip.on{box-shadow:0 0 0 2.5px var(--accent)}
 #vd .bf3-head .vd-close.raf-back{right:auto;left:14px}
 #vd .bf3-head .raf-back svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#vd .rhf .rhf-flag{position:absolute;left:calc(50% + 50px);top:180px;z-index:4;display:grid;place-items:center;width:48px;height:36px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 3px var(--paper),0 8px 16px -8px rgba(0,0,0,.5)}
+#vd .rhf .rhf-flag .flg{width:100%!important;height:100%!important;border-radius:0}
+#vd .rhf .rhf-name{margin:0;font:800 clamp(1.6rem,7vw,2rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+#vd .rhf .rhf-cur{display:inline-flex;align-items:center;gap:9px;min-height:42px;margin-top:4px;padding:0 6px 0 14px;border-radius:999px;background:var(--surface);font:700 .95rem/1.2 var(--display);color:var(--ink);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+#vd .rhf .rhf-cur .flg{width:26px!important;height:19px!important;border-radius:4px}
+#vd .rhf .rhf-clr{width:32px;height:32px;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);cursor:pointer}
+#vd .rhf .rhf-clr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#vd .rhf .rhf-cc{margin-top:8px}
+#vd .rhf .rh-list{padding-bottom:8px}
+#vd .raf .rh-c i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#1E140D}
+#vd .raf .rh-c i svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#vd .raf .rh-c.on{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+#vd .rh-q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;cursor:pointer;background:currentColor;opacity:.55;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ef1a63a4d52a"</script>
+<script>const BUILD_ID="d95bc61bb05f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19451,12 +19466,17 @@ function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else if(ro
 const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
 const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="async">':'';
 // Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
+// Where a roastery is based: as Add a roastery, its plate over the season's band, then the countries to search and pick.
 function openRoHome(name,fromList){const d=$('vd'),cur=roHome(name),L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));let q='';
-  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;
-    return l.length?l.map(([c,n])=>'<button type="button" class="rh-c'+(c===cur?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cur?'<i aria-hidden="true">✓</i>':'')+'</button>').join(''):'<p class="rh-none">No country by that name.</p>'};
-  $('vd-in').innerHTML='<div class="vd-head rh-head"><button type="button" class="vd-back" id="rh-back">‹ '+esc(name)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
-      '<h2 id="vd-title">Where are they based?</h2></div><div class="vd-body"><input type="search" class="rh-q" id="rh-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off">'+
-      (cur?'<button type="button" class="rh-clear" id="rh-clear">Clear '+esc(ccName(cur))+'</button>':'')+'<div class="rh-list" id="rh-list">'+list()+'</div></div>';
+  const row=([c,n])=>'<button type="button" class="rh-c'+(c===cur?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cur?'<i aria-hidden="true">'+RO_I('M5 12.5l4.5 4.5L19 7.5')+'</i>':'')+'</button>';
+  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;return l.length?l.map(row).join(''):'<p class="rh-none">No country by that name.</p>'};
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button type="button" class="vd-close raf-back" id="rh-back" aria-label="Back to '+esc(name)+'">'+RO_I(RO_BACK)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 raf rhf">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span><div class="be-photo raf-pl has" aria-hidden="true"><span class="raf-mk">'+roPlate(name)+'</span></div>'+
+     (cur?'<span class="rhf-flag" aria-hidden="true">'+ccFlag(cur)+'</span>':'')+'</div>'+
+   '<div class="bf3-lab"><h2 class="bf3-k raf-k" id="vd-title">'+RO_I(RO_PIN)+'Where are they based?</h2><p class="rhf-name">'+esc(name)+'</p>'+
+     (cur?'<span class="rhf-cur">'+ccFlag(cur)+'<span>'+esc(ccName(cur))+'</span><button type="button" class="rhf-clr" id="rh-clear" aria-label="Clear '+esc(ccName(cur))+'">'+RO_I('M6 6l12 12 M18 6 6 18')+'</button></span>':'')+'</div>'+
+   '<section class="raf-cc rhf-cc" aria-label="Countries"><input type="search" class="rh-q" id="rh-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off"><div class="rh-list" id="rh-list">'+list()+'</div></section></div>';
   const back=()=>openRoasterNow(name,fromList);
   $('rh-q').oninput=e=>{q=e.target.value;$('rh-list').innerHTML=list()};
   $('vd-in').onclick=e=>{const c=e.target.closest('[data-cc]');if(c){setRoHome(name,c.dataset.cc);BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);toast(name+' · '+ccName(c.dataset.cc));back();return}

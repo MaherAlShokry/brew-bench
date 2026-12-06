@@ -1639,12 +1639,17 @@ function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else if(ro
 const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
 const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="async">':'';
 // Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
+// Where a roastery is based: as Add a roastery, its plate over the season's band, then the countries to search and pick.
 function openRoHome(name,fromList){const d=$('vd'),cur=roHome(name),L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));let q='';
-  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;
-    return l.length?l.map(([c,n])=>'<button type="button" class="rh-c'+(c===cur?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cur?'<i aria-hidden="true">✓</i>':'')+'</button>').join(''):'<p class="rh-none">No country by that name.</p>'};
-  $('vd-in').innerHTML='<div class="vd-head rh-head"><button type="button" class="vd-back" id="rh-back">‹ '+esc(name)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
-      '<h2 id="vd-title">Where are they based?</h2></div><div class="vd-body"><input type="search" class="rh-q" id="rh-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off">'+
-      (cur?'<button type="button" class="rh-clear" id="rh-clear">Clear '+esc(ccName(cur))+'</button>':'')+'<div class="rh-list" id="rh-list">'+list()+'</div></div>';
+  const row=([c,n])=>'<button type="button" class="rh-c'+(c===cur?' on':'')+'" data-cc="'+c+'">'+ccFlag(c)+'<span>'+esc(n)+'</span>'+(c===cur?'<i aria-hidden="true">'+RO_I('M5 12.5l4.5 4.5L19 7.5')+'</i>':'')+'</button>';
+  const list=()=>{const k=q.trim().toLowerCase(),l=k?L.filter(x=>x[1].toLowerCase().includes(k)):L;return l.length?l.map(row).join(''):'<p class="rh-none">No country by that name.</p>'};
+  $('vd-in').innerHTML='<div class="vd-head bf3-head"><button type="button" class="vd-close raf-back" id="rh-back" aria-label="Back to '+esc(name)+'">'+RO_I(RO_BACK)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+   '<div class="vd-body beform bf3 raf rhf">'+
+   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span><div class="be-photo raf-pl has" aria-hidden="true"><span class="raf-mk">'+roPlate(name)+'</span></div>'+
+     (cur?'<span class="rhf-flag" aria-hidden="true">'+ccFlag(cur)+'</span>':'')+'</div>'+
+   '<div class="bf3-lab"><h2 class="bf3-k raf-k" id="vd-title">'+RO_I(RO_PIN)+'Where are they based?</h2><p class="rhf-name">'+esc(name)+'</p>'+
+     (cur?'<span class="rhf-cur">'+ccFlag(cur)+'<span>'+esc(ccName(cur))+'</span><button type="button" class="rhf-clr" id="rh-clear" aria-label="Clear '+esc(ccName(cur))+'">'+RO_I('M6 6l12 12 M18 6 6 18')+'</button></span>':'')+'</div>'+
+   '<section class="raf-cc rhf-cc" aria-label="Countries"><input type="search" class="rh-q" id="rh-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off"><div class="rh-list" id="rh-list">'+list()+'</div></section></div>';
   const back=()=>openRoasterNow(name,fromList);
   $('rh-q').oninput=e=>{q=e.target.value;$('rh-list').innerHTML=list()};
   $('vd-in').onclick=e=>{const c=e.target.closest('[data-cc]');if(c){setRoHome(name,c.dataset.cc);BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);toast(name+' · '+ccName(c.dataset.cc));back();return}
