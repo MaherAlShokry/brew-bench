@@ -4937,8 +4937,13 @@ function beanProfileHTML(){const b=beanProfile();
   return '<div class="bprof"><p class="bp-head">'+esc(b.head)+'</p><div class="cupprof sx-eq"><div class="gl-scene" aria-hidden="true">'+b.meters.slice(0,3).map(([k],i)=>'<i class="o'+(i+1)+'" style="background:'+(TC[CUPT[k][0]]||TC.acid)[0]+'"></i>').join('')+'</div><ul class="cuptraits">'+
     b.meters.map(([k,n])=>{const t=TC[CUPT[k][0]]||TC.acid;return '<li style="--tc:'+t[0]+'"><span class="eq-ic" aria-hidden="true">'+I(t[1])+'</span><b>'+k+'</b><em>'+CUPT[k][1][n-1]+'</em><span class="eq-bar" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=n?' class="on"':'')+'></i>').join('')+'</span><span class="sr">'+n+' of 5</span></li>'}).join('')+'</ul></div>'+
     (b.notes.length?'<h4 class="bp-h">In the cup</h4><div class="sx-notes" role="list">'+b.notes.map(n=>{let f=null;try{const l=tnLeaf(n);f=l&&(FW.byId[l.id]||l)}catch(e){}return '<span role="listitem" style="--nc:'+(f&&f.c||'#B87A4B')+'"><b>'+esc(n)+'</b></span>'}).join('')+'</div>':'')+
-    (b.from.length?'<h4 class="bp-h">Where it comes from</h4><div class="bp-from">'+b.from.map(([k,v])=>'<div class="bpf">'+fromIc(k)+'<b>'+esc(o&&String(k).includes(o.name)?o.name:k)+'</b><p>'+esc(v)+'</p></div>').join('')+'</div>':'')+
-    '<h4 class="bp-h">How to brew it</h4><ul class="bp-tips">'+b.tips.map(t=>{const m=String(t).match(/^([^:]{2,40}):\s*(.+)$/);return '<li><i class="tp-ic">'+I(tipIc(t))+'</i>'+(m?'<b>'+esc(m[1].replace(/^./,c=>c.toUpperCase()))+'</b><span>'+esc(m[2].replace(/^./,c=>c.toUpperCase()))+'</span>':'<span>'+esc(t)+'</span>')+'</li>'}).join('')+'</ul></div>'}
+    (b.from.length?'<h4 class="bp-h">Where it comes from</h4><div class="bp-from">'+b.from.map(([k,v])=>{const isO=o&&String(k).includes(o.name),isP=!isO&&P.name&&P.name.toLowerCase().startsWith(String(k).toLowerCase());
+      // The origin under its flag, the process with its drawing, the variety with its plant: each on its own colour.
+      if(isO)return '<div class="bpf bf-o" style="--c:'+(()=>{try{return regCol(SC.origin)}catch(e){return '#8A5030'}})()+'"><span class="bf-art">'+(o.flag?'<span class="bf-flag">'+o.flag+'</span>':'')+'</span><b>'+esc(o.name)+'</b><p>'+esc(v)+'</p></div>';
+      if(isP)return '<div class="bpf bf-p" style="--c:'+((typeof PCOL!=='undefined'&&PCOL[P.cat])||'#4F8A74')+'"><span class="bf-art bf-dr">'+procArt(SC.process)+'</span><b>'+esc(k)+'</b><p>'+esc(v)+'</p></div>';
+      const vv=(typeof V!=='undefined'?V:[]).find(x=>x.id===String(SC.variety).split(':')[0]||x.name===k);
+      return '<div class="bpf bf-v" style="--c:'+(vv&&typeof FAM!=='undefined'&&FAM[vv.fam]?FAM[vv.fam].color:'#6B8E4E')+'"><span class="bf-art">'+(vv?(()=>{try{return vPlant(vv)}catch(e){return ''}})():'')+'</span><b>'+esc(k)+'</b><p>'+esc(v)+'</p></div>'}).join('')+'</div>':'')+
+    '<h4 class="bp-h">How to brew it</h4><ul class="bp-tips">'+b.tips.map((t,ti)=>{const m=String(t).match(/^([^:]{2,40}):\s*(.+)$/);return '<li style="--c:'+['#B8763E','#4F8A74','#6F7FA0','#9A5B78','#8A5A3B'][ti%5]+'"><i class="tp-ic">'+I(tipIc(t))+'</i>'+(m?'<b>'+esc(m[1].replace(/^./,c=>c.toUpperCase()))+'</b><span>'+esc(m[2].replace(/^./,c=>c.toUpperCase()))+'</span>':'<span>'+esc(t)+'</span>')+'</li>'}).join('')+'</ul></div>'}
 // A roast option: a bean in that roast's colour over its name.
 const RBEAN=(c,l)=>'<i class="sc-rb" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="rotate(32 12 12)"><ellipse cx="12" cy="12" rx="6.6" ry="9" fill="'+c+'"/><path d="M13 3.4c-2.6 2.6-.6 5.6-1.6 8.6s1.6 5.8-.4 8.6" fill="none" stroke="rgba(255,240,220,.75)" stroke-width="1.5" stroke-linecap="round"/></g></svg></i><span>'+l+'</span>';
 function renderScan(){
@@ -4964,6 +4969,8 @@ function renderScan(){
    '<div class="actions sc-dock">'+pbtn('cup','id="sc-dial" aria-label="Brew it in the dial-in"','Brew it','main')+ib('plus','id="sc-gallery"','Add to the bean gallery')+ib('share','id="sc-share"','Share this coffee profile')+'</div>'+
    pbtn('scan','id="sc-new"','Scan another bag','sc-new');
   renderScanHead();
+  // The label's facts sit in the cover's glass card, under its figures.
+  {const f=$('scan-out').querySelector('.sc-facts'),g=$('scan-head')&&$('scan-head').querySelector('.sx-gc');if(f&&g)g.appendChild(f)}
   const oc=$('scan-out').querySelector('[data-o]');if(oc)oc.onclick=()=>{showTab('map');selectOrigin(SC.origin,true)};
   $('sc-gallery').onclick=async()=>{let photo=null;if(SFILE&&$('scan-prev').src)try{photo=await shrinkPhoto($('scan-prev').src,900)}catch(e){}
     // A scan reopened from the list has no file, so its kept photo (or thumbnail) is used.
