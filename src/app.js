@@ -2818,9 +2818,12 @@ function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g];
 
 let GLF=vwGet('glf',[],vwStrs),GCMP=[],GLQ='';
 // Line icons for grinder types: a hand grinder with its crank, and a plug-in (electric) bolt.
-const GICO={manual:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10h10l-1.2 10H8.2z M5.5 20.5h13 M12 10V6.5 M12 6.5h6.5 M18.5 6.5v2"/><circle cx="18.5" cy="10" r="1.6"/></svg>',
-  electric:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg>',
-  custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>'};
+// Grinders drawn like the brewers: a hand grinder with its crank and knob, an electric one with hopper, body and cup.
+const GICO=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
+  w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
+  return{manual:w(sh('M23 24h18v26a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z')+sh('M20 19h24v5H20z')+ln('M23 34h18 M23 41h18 M32 19v-8 M32 11h16')+sh('M48 5a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V8a3 3 0 0 1 3-3z')),
+  electric:w(sh('M22 5h20l-4 13H26z')+sh('M18 18h28a2 2 0 0 1 2 2v22H16V20a2 2 0 0 1 2-2z')+ln('M40 27a3 3 0 1 0 .01 0 M30 42v4h4v-4')+sh('M24 48h16v5a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z')+ln('M12 59h40')),
+  custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>'}})();
 const gkind=g=>GRINDERS[g].custom?'custom':GRINDERS[g].type==='electric'?'electric':'manual';
 const gicon=k=>'<span class="gi '+k+'">'+GICO[k]+'</span>';
 function renderLibrary(){GLF=GLF.filter(k=>['manual','electric','custom'].includes(k));vwSet('glf',GLF);
@@ -2875,7 +2878,7 @@ function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grin
     else{const ks=Object.keys(BREWERS).filter(b=>LISTED(b)&&m(BREWERS[b].name+' '+BREWERS[b].type)),types=[...new Set(ks.map(b=>BREWERS[b].type))];
       h=(MYB.filter(b=>ks.includes(b)).length?'<div class="gp-kit"><h4>Your brewers</h4><div class="gp-kr">'+MYB.filter(b=>ks.includes(b)).map(brow).join('')+'</div></div>':'')+types.map(ty=>{const r=ks.filter(b=>BREWERS[b].type===ty&&!MYB.includes(b));return r.length?'<h4>'+esc(ty)+'</h4>'+r.map(brow).join(''):''}).join('')}
     return h||'<p class="hint">Nothing matches.</p>'};
-  const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
+  const draw=()=>{$('vd-in').innerHTML=glScene(false)+'<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
      '<div class="seg ntab pk2" id="gp-tab" role="group" aria-label="Grinders or brewers"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
      '<div class="actions"><button type="button" class="btn" id="gp-done">Done</button></div></div>';
     seg('gp-tab',[['grinders','<i class="pk2-i" aria-hidden="true">'+gicon('manual')+'</i><span>Grinders</span>'],['brewers','<i class="pk2-i" aria-hidden="true">'+(typeof brewArt==='function'?brewArt('v60'):'')+'</i><span>Brewers</span>']],()=>T,v=>{T=v;q='';draw()});
