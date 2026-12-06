@@ -3570,12 +3570,14 @@ function brewFacts(l){const s=window.CARD_OK?okSnap(l.snap):null,f={};
   if(s){const rr=s.rec?snapRecipe(s):null;f.rec=rr?rr.name:s.rec||'';f.brewer=s.b&&BREWERS[s.b]?BREWERS[s.b].name:'';f.dose=s.dose;f.water=s.water;f.temp=s.t;f.grind=s.g&&s.c!=null?gname(s.g)+' '+dial(s.g,s.c):'';f.ratio=s.ra||(s.dose&&s.water?s.water/s.dose:null)}
   else{const q=parseSettings(l.settings||''),B=BREWERS[l.brewer]||q.brewer;f.rec=q.rec?q.rec.name:'';f.brewer=B?B.name:'';f.dose=q.dose;f.water=q.water;f.temp=q.temp;f.grind=q.grind?q.grind.replace(' · ',' '):'';f.ratio=q.ratio||(q.dose&&q.water?q.water/q.dose:null)}
   f.stars=clamp(Math.round(+l.stars||0),0,5);f.taste=TASTEW[l.taste]||'';f.fl=flOf(l).map(([id])=>(FW.byId[id]||{}).n).filter(Boolean);return f}
-// A brew as one of Compare's two cards, as a wallet's swap: A on a light card, B on a dark one, each with its plate, its
-// letter, the coffee and when, and its rating large on the right. An empty B says to pick one.
-function bcwCard(l,k){if(!l)return '<div class="bc-card b bcw-c q"><span class="bcw-pl q"></span><span class="bcw-tx"><i class="bc-mark b">B</i><b>Pick a brew</b><small>From the list below</small></span></div>';
-  const st=brewFacts(l).stars;return '<div class="bc-card '+k+' bcw-c"><span class="bcw-pl">'+logThumb(l)+'</span><span class="bcw-tx"><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i><b>'+esc(lCoffee(l))+'</b><small>'+esc([fmtDate(l),brewFacts(l).rec].filter(Boolean).join(' · '))+'</small></span>'+
-    (st?'<span class="bcw-r">'+beanSVG+'<b>'+st+'</b></span>':'')+'</div>'}
-const BCW_SW='<span class="bc-vs bcw-sw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4v16 M8 20l-3-3 M8 20l3-3 M16 20V4 M16 4l-3 3 M16 4l3 3"/></svg></span>';
+// Compare's head: the two coffees' colours blurred behind frosted glass, each brew on its plate with its letter (A on
+// the left, B on the right), the coffee, when and its rating, "vs" between. Without B, an empty dashed plate.
+function bchSide(l,k){if(!l)return '<div class="bc-card b bch-c q"><span class="bch-pl q"><i class="bc-mark b">B</i></span><b>Pick a brew</b><small>From the list below</small></div>';
+  const st=brewFacts(l).stars;return '<div class="bc-card '+k+' bch-c"><span class="bch-pl"><span class="bch-in">'+logThumb(l)+'</span><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i></span><b>'+esc(lCoffee(l))+'</b><small>'+esc(fmtDate(l))+'</small>'+
+    (st?'<span class="lg-rt">'+beanSVG+st+'</span>':'')+'</div>'}
+function bchHero(a,b,title){const c=l=>l&&lOrigin(l)?regCol(lOrigin(l)):'var(--accent)';
+  return '<div class="bch-hero" style="--ga:'+c(a)+';--gb:'+c(b||a)+'"><span class="bch-blob a" aria-hidden="true"></span><span class="bch-blob b" aria-hidden="true"></span><span class="bch-blob c" aria-hidden="true"></span>'+
+    '<div class="bch-glass"><h2 class="bch-k" id="vd-title">'+esc(title)+'</h2><div class="bc-pair bch-pair">'+bchSide(a,'a')+'<span class="bc-vs bch-vs" aria-hidden="true">vs</span>'+bchSide(b,'b')+'</div></div></div>'}
 function openBrewPick(i){if(fromTap(()=>openBrewPickNow(i)))return;openBrewPickNow(i)}
 function openBrewPickNow(i){const d=$('vd'),a=LOG[i];if(!a)return;let q='';const co=lCoffee(a).toLowerCase();
   // Under "Same coffee" the date leads (the name would repeat on every row); elsewhere the coffee does.
@@ -3583,11 +3585,10 @@ function openBrewPickNow(i){const d=$('vd'),a=LOG[i];if(!a)return;let q='';const
   const rows=()=>{const ks=LOG.map((l,k)=>k).filter(k=>k!==i&&(!q||(lCoffee(LOG[k])+' '+brewFacts(LOG[k]).rec+' '+fmtDate(LOG[k])).toLowerCase().includes(q)));
     const same=ks.filter(k=>lCoffee(LOG[k]).toLowerCase()===co),rest=ks.filter(k=>lCoffee(LOG[k]).toLowerCase()!==co).slice(0,q?200:40);
     return(same.length?'<h3 class="rcp-h">Same coffee</h3>'+same.map(k=>row(k,true)).join(''):'')+(rest.length?'<h3 class="rcp-h">Other brews</h3>'+rest.map(k=>row(k,false)).join(''):'')+(!ks.length?'<p class="hint">No brew matches.</p>':'')};
-  // As a wallet's swap: your brew on the light card (A), an empty dark card for B, the swap disc between; then search,
-  // and the brews as rows (the same coffee first) with their plate, when, the recipe and rating.
+  // The frosted head with your brew as A and an empty B; then search, and the brews to pick as plain lines (the same
+  // coffee first), each with its plate, when, the recipe and its rating.
   $('vd-in').innerHTML='<div class="vd-head bf3-head solid"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
-    '<div class="vd-body bf3 bcx bcw"><h2 class="bcw-ttl" id="vd-title">Compare with…</h2>'+
-    '<div class="bc-pair bcw-pair">'+bcwCard(a,'a')+BCW_SW+bcwCard(null)+'</div>'+
+    '<div class="vd-body bf3 bcx bch">'+bchHero(a,null,'Compare with…')+
     '<input type="search" id="bcp-q" class="rh-q rcp-q" placeholder="Search your brews" aria-label="Search your brews" autocomplete="off"><div class="rcp-list bcx-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBrewCompare(i,+b.dataset.bcp)};
@@ -3605,22 +3606,24 @@ function openBrewCompare(i,j){const d=$('vd'),a=LOG[i],b=LOG[j];if(!a||!b)return
   // The pair on the season's band: each brew on its plate with its letter, its coffee, when and its rating, "vs" between.
   const fl=(f,k)=>'<div class="bc-side"><span class="bc-mark sm '+k+'">'+k.toUpperCase()+'</span>'+(f.length?'<span class="bc-chips">'+f.map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>':'<span class="bc-none">None noted</span>')+'</div>';
   const note=(l,k)=>'<div class="bc-side"><span class="bc-mark sm '+k+'">'+k.toUpperCase()+'</span>'+(l.notes?'<p>'+esc(l.notes)+'</p>':'<span class="bc-none">No notes</span>')+'</div>';
-  // As a wallet's swap: A on the light card, B on the dark one, the swap disc between. Then each change as a line, what it
-  // is, A's value to B's, and where a number, both on one track (A's marker light, B's dark). The rest as quiet lines.
+  // Head to head: the frosted head with both brews, then each setting as a line, A's value on the left, what it is in
+  // the middle, B's on the right, and for a number, bars growing out from the middle (A's to the left, B's to the right).
+  // What changed comes first and stands out; what stayed the same follows, quieter, one value in the middle.
   const num=v=>{if(!v)return null;const m=/1:(\d+(?:\.\d+)?)/.exec(v)||/(\d+(?:\.\d+)?)(?=\D*$)/.exec(v.replace(/ of 5$/,''));return m?+m[1]:null};
-  const track=(k,x,y)=>{if(!/^(Coffee|Water|Ratio|Water temp|Grind|Rating)$/.test(k))return '';const p=num(x),q=num(y);if(p==null||q==null||p===q)return '';const lo=Math.min(p,q),hi=Math.max(p,q),pad=Math.max((hi-lo)*.8,hi*.06),a0=k==='Rating'?0:lo-pad,a1=k==='Rating'?5:hi+pad,at=v=>((v-a0)/(a1-a0)*100).toFixed(1);
-    return '<span class="bcw-tr" aria-hidden="true"><i class="bcw-fill" style="left:'+at(lo)+'%;width:'+(at(hi)-at(lo)).toFixed(1)+'%"></i><i class="bcw-m a" style="left:'+at(p)+'%"></i><i class="bcw-m b" style="left:'+at(q)+'%"></i></span>'};
-  const AR='<i class="bcw-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></i>';
+  const bars=(k,x,y)=>{if(!/^(Coffee|Water|Ratio|Water temp|Grind|Rating)$/.test(k))return '';const p=num(x),q=num(y);if(p==null||q==null)return '';const mx=k==='Rating'?5:Math.max(p,q)||1;
+    return '<span class="bch-bars" aria-hidden="true"><span class="bch-half a"><i style="width:'+Math.max(6,p/mx*100).toFixed(0)+'%"></i></span><span class="bch-half b"><i style="width:'+Math.max(6,q/mx*100).toFixed(0)+'%"></i></span></span>'};
+  const bub=(l,k)=>{const f=flOf(l).filter(([id])=>FW.byId[id]);return '<div class="bch-flc '+k+'"><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i>'+(f.length?'<div class="bch-bubs">'+f.map(([id,v])=>{const n=FW.byId[id];return n?'<span class="bch-bub" style="--bc:'+n.c+';--bs:'+(52+(+v||1)*12)+'px">'+esc(n.n)+'</span>':''}).join('')+'</div>':'<span class="bc-none">None noted</span>')+'</div>'};
   $('vd-in').innerHTML='<div class="vd-head bf3-head solid"><button type="button" class="vd-close raf-back" id="bc-back" aria-label="Pick another brew">'+RO_I(RO_BACK)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
-    '<div class="vd-body bf3 bcx bcw bc"><h2 class="bcw-ttl" id="vd-title">Two brews</h2>'+
-      '<div class="bc-pair bcw-pair">'+bcwCard(a,'a')+BCW_SW+bcwCard(b,'b')+'</div>'+
+    '<div class="vd-body bf3 bcx bch bc">'+bchHero(a,b,'Two brews')+
       '<section class="bcx-sec"><h3 class="bc-h">'+(diff.length?'What changed':'Nothing changed')+'</h3>'+
-      (diff.length?'<div class="bc-list">'+diff.map(([k,p,x,y])=>'<div class="bc-row"><span class="bc-k">'+ic(p)+'<span>'+esc(k)+'</span></span><span class="bc-two">'+val(x,'a')+AR+val(y,'b')+'</span>'+track(k,x,y)+'</div>').join('')+'</div>'
+      (diff.length?'<div class="bc-list">'+diff.map(([k,p,x,y])=>'<div class="bc-row"><span class="bc-two">'+val(x,'a')+val(y,'b')+'</span><span class="bc-k">'+ic(p)+'<span>'+esc(k)+'</span></span>'+bars(k,x,y)+'</div>').join('')+'</div>'
         :'<p class="bc-none">'+(one.length?'Nothing both brews noted differs.':'The same settings: any difference came from the coffee or the day.')+'</p>')+'</section>'+
-      (one.length?'<section class="bcx-sec"><h3 class="bc-h">Noted on one only</h3><div class="bc-same bcw-lines">'+one.map(([k,p,x,y])=>'<span><i class="bc-mark sm '+(x?'a':'b')+'">'+(x?'A':'B')+'</i><em>'+esc(k)+'</em><b>'+esc(x||y)+'</b></span>').join('')+'</div></section>':'')+
-      (same.length?'<section class="bcx-sec"><h3 class="bc-h">Same in both</h3><div class="bc-same bcw-lines">'+same.map(([k,p,x])=>'<span>'+ic(p)+'<em>'+esc(k)+'</em><b>'+esc(x)+'</b></span>').join('')+'</div></section>':'')+
-      (A.fl.length||B.fl.length?'<section class="bcx-sec"><h3 class="bc-h">Flavours</h3><div class="bc-sides">'+fl(A.fl,'a')+fl(B.fl,'b')+'</div></section>':'')+
-      (a.notes||b.notes?'<section class="bcx-sec"><h3 class="bc-h">Notes</h3><div class="bc-sides">'+note(a,'a')+note(b,'b')+'</div></section>':'')+'</div>';
+      (one.length?'<section class="bcx-sec"><h3 class="bc-h">Noted on one only</h3><div class="bc-same bch-lines">'+one.map(([k,p,x,y])=>'<span class="'+(x?'a':'b')+'"><i class="bc-mark sm '+(x?'a':'b')+'">'+(x?'A':'B')+'</i><em>'+esc(k)+'</em><b>'+esc(x||y)+'</b></span>').join('')+'</div></section>':'')+
+      (same.length?'<section class="bcx-sec"><h3 class="bc-h">Same in both</h3><div class="bc-same bch-lines">'+same.map(([k,p,x])=>'<span>'+ic(p)+'<em>'+esc(k)+'</em><b>'+esc(x)+'</b></span>').join('')+'</div></section>':'')+
+      // Flavours as the share card's bubbles: each in its family's colour, larger the stronger it was, A's on the left and
+      // B's on the right. Notes as pull quotes, a large quote mark in the brew's colour.
+      (flOf(a).some(([id])=>FW.byId[id])||flOf(b).some(([id])=>FW.byId[id])?'<section class="bcx-sec"><h3 class="bc-h">Flavours</h3><div class="bch-fl">'+bub(a,'a')+bub(b,'b')+'</div></section>':'')+
+      (a.notes||b.notes?'<section class="bcx-sec"><h3 class="bc-h">Notes</h3>'+[a,b].map((l,n)=>{const k=n?'b':'a';return l.notes?'<blockquote class="bch-q '+k+'"><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i><p>'+esc(l.notes)+'</p></blockquote>':'<p class="bch-qn"><i class="bc-mark sm '+k+'">'+k.toUpperCase()+'</i>No notes</p>'}).join('')+'</section>':'')+'</div>';
   $('bc-back').onclick=()=>openBrewPickNow(i);$('vd-x').onclick=()=>d.close();if(!d.open)showDlg(d);d.scrollTop=0}
 // Search, then a filter and a sort button, as on Recipes: each opens a sheet. A dot on the filter says one is on.
 let LLN=0;const saveLF=()=>save('bb-logfilter',{min:LF.min,who:LF.who,sort:LF.sort,coffee:LF.coffee,origin:LF.origin,region:LF.region,brewer:LF.brewer,recipe:LF.recipe,taste:LF.taste,period:LF.period});
