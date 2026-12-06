@@ -8662,8 +8662,8 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #vd .raf .raf-mk .ro-plate{width:100%;height:100%}
 #vd .raf .raf-mk .ro-plate b{font-size:3.4rem}
 #vd .bf3.raf .be-photo.has .raf-ph{display:none!important}
-#vd .raf h2.raf-k{display:inline-flex;align-items:center;gap:7px}
-#vd .raf h2.raf-k svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vd :is(.raf,.bcx) h2.raf-k{display:inline-flex;align-items:center;gap:7px}
+#vd :is(.raf,.bcx) h2.raf-k svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #vd .raf .raf-home{display:inline-flex;align-items:center;gap:8px;min-height:42px;max-width:100%;margin-top:4px;padding:0 16px 0 6px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .95rem/1.2 var(--display);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
 #vd .raf .raf-home.set{padding-left:14px}
 #vd .raf .raf-home .flg{width:26px!important;height:19px!important;border-radius:4px;flex:none}
@@ -8721,12 +8721,157 @@ html dialog#lsheet.closing{animation:page-out .26s cubic-bezier(.4,0,.6,1) both}
 #vd .rh-q::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;cursor:pointer;background:currentColor;opacity:.55;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center/contain no-repeat}
+
+#sel-in .cs2 .cs-head{gap:12px;padding:14px 16px 10px}
+#sel-in .cs2 .cs-head h3{margin:8px 0 0;font:800 1.25rem/1.15 var(--display);letter-spacing:-.01em;color:var(--ink)}
+#sel-in .cs2 .cs-hi{flex:none;margin-top:8px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#sel-in .cs2 .cs-hi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#sel-in .cs2 .rs-sec{padding:6px 16px 10px}
+#sel-in .cs2 .rs-sec+.rs-sec{border-top:0;margin-top:0;padding-top:8px}
+#sel-in .cs2 .rs-sec h4{display:flex;align-items:center;gap:9px;margin:6px 2px 10px;font:800 1rem/1.2 var(--display);color:var(--ink)}
+#sel-in .cs2 .cs-si{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent)}
+#sel-in .cs2 .cs-si svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sel-in .cs2 .rs-chips{gap:8px}
+#sel-in .cs2 .rs-chip{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .9rem/1.2 var(--display);
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);transition:background-color .15s,box-shadow .15s,color .15s}
+#sel-in .cs2 .rs-chip .cs-t{overflow-wrap:anywhere;text-align:left}
+#sel-in .cs2 .rs-chip .cs-ck{display:none;flex:none;width:20px;height:20px;margin-left:-4px;border-radius:50%;place-items:center;background:#1E140D;color:var(--accent)}
+#sel-in .cs2 .rs-chip .cs-ck svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#sel-in .cs2 .rs-chip[aria-checked="true"]{background:var(--accent);color:#1E140D;box-shadow:none}
+#sel-in .cs2 .rs-chip[aria-checked="true"] .cs-ck{display:grid}
+#sel-in .cs2 .cs-n{flex:none;min-width:22px;height:22px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font:800 .74rem/1 var(--body);font-style:normal;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--muted)}
+#sel-in .cs2 .rs-chip[aria-checked="true"] .cs-n{background:rgba(30,20,13,.14);color:#1E140D}
+#sel-in .cs2 .cs-oi{flex:none;display:grid;place-items:center;line-height:1}
+#sel-in .cs2 .rs-chip .cs-oi svg{width:20px;height:20px}
+#sel-in .cs2 .rs-chip .cs-oi .lgf-av{width:22px;height:22px;font-size:.7rem}
+#sel-in .cs2 .cs-dot{display:block;width:12px;height:12px;border-radius:50%;background:var(--dc);box-shadow:0 0 0 2px color-mix(in srgb,var(--dc) 25%,transparent)}
+#sel-in .cs2 .cs-fl{font-size:1.1rem}
+#sel-in .cs2 .sellist{display:flex;flex-direction:column;gap:8px}
+#sel-in .cs2 .selopt{gap:12px;min-height:56px;padding:8px 14px 8px 10px;border-radius:20px;background:var(--surface);color:var(--ink);font:700 1rem/1.2 var(--display);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#sel-in .cs2 .selopt .cs-oi{width:38px;height:38px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+#sel-in .cs2 .selopt .cs-oi svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sel-in .cs2 .selopt .cs-rd{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:1;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ink) 22%,transparent);color:transparent}
+#sel-in .cs2 .selopt .cs-rd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#sel-in .cs2 .selopt[aria-checked="true"]{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--ink);box-shadow:0 0 0 2px var(--accent)}
+#sel-in .cs2 .selopt[aria-checked="true"] .cs-oi{background:var(--accent);color:#1E140D}
+#sel-in .cs2 .selopt[aria-checked="true"] .cs-rd{background:var(--accent);color:#1E140D;box-shadow:none}
+#sel-in .cs2 .rs-done{align-items:center;padding:14px 16px calc(14px + var(--sa-bottom,0px));background:linear-gradient(color-mix(in srgb,var(--paper) 0%,transparent),var(--paper) 35%)}
+#sel-in .cs2 .rs-done .cs-go{flex:1;display:flex!important;align-items:center;gap:12px;min-height:58px!important;height:auto!important;padding:5px 18px 5px 5px!important;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF8EE!important;font:800 1.05rem/1.1 var(--display)!important;justify-content:flex-start!important;box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
+#sel-in .cs2 .rs-done .cs-go>i{flex:none;width:48px;height:48px;margin:0!important;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#sel-in .cs2 .rs-done .cs-go>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#sel-in .cs2 .rs-done #rs-clear{width:52px;height:52px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)}
+:root[data-theme="dark"] #sel-in .cs2 .rs-done .cs-go{background:#FFF8EE!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #sel-in .cs2 .rs-done .cs-go{background:#FFF8EE!important;color:#1C130D!important}}
+
+#vd .bcx{--ca:var(--cherry);--cb:var(--leaf)}
+#vd .bcx .bcx-hero{position:relative;display:block!important;height:214px;margin:0 -20px;padding:0!important;--rc:var(--cherry)}
+#vd .bcx .bcx-hero.two{height:auto;min-height:0;padding:66px 0 0!important}
+#vd .bcx .bcx-pair{position:absolute;left:0;right:0;top:66px;z-index:2;display:flex;justify-content:center;align-items:center;gap:16px}
+#vd .bcx .bcx-pl{position:relative;flex:none;display:block;width:112px;height:112px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 6px var(--paper),0 22px 30px -18px rgba(0,0,0,.55)}
+#vd .bcx .bcx-in{position:absolute;inset:0;display:block;border-radius:50%;overflow:hidden}
+#vd .bcx .bcx-in>*{width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
+#vd .bcx .bcx-in .le-init{display:grid;place-items:center;font:800 2.6rem/1 var(--display)}
+#vd .bcx .bcx-pl.q{background:var(--surface);box-shadow:0 0 0 6px var(--paper)}
+#vd .bcx .bcx-pl.q .bcx-in{border:2.5px dashed color-mix(in srgb,var(--ink) 22%,transparent)}
+#vd .bcx .bcx-mk{position:absolute;top:auto;left:auto;right:-2px;bottom:-2px;z-index:2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 .95rem/1 var(--display);font-style:normal;color:#fff;background:var(--ca);box-shadow:0 0 0 4px var(--paper)}
+#vd .bcx .bcx-mk.b{background:var(--cb)}
+#vd .bcx .bcx-vs{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D;font:800 .92rem/1 var(--display);box-shadow:0 0 0 5px var(--paper)}
+#vd .bcx .bf3-lab{margin-top:6px}
+#vd .bcx .bcx-t{margin:0;font:800 clamp(1.5rem,6.6vw,1.9rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere}
+#vd .bcx .bcx-d{margin:0;font:600 .92rem/1.2 var(--body);color:var(--muted)}
+#vd .bcx .rcp-q{margin:4px 0 4px}
+#vd .bcx .bcx-list .rcp-h{margin:18px 4px 10px;font:800 1.02rem/1.2 var(--display);color:var(--ink)}
+#vd .bcx .bcx-row{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;min-height:70px;padding:8px 14px 8px 8px;border-radius:22px;background:var(--surface);color:var(--ink);text-align:left;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .bcx .bcx-row::before{display:none!important}
+#vd .bcx .bcx-rp{position:relative;flex:none;width:54px;height:54px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px color-mix(in srgb,var(--rc) 40%,var(--surface))}
+#vd .bcx .bcx-rp>*{width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;margin:0!important}
+#vd .bcx .bcx-rp .le-init{display:grid;place-items:center;font:800 1.3rem/1 var(--display)}
+#vd .bcx .bcx-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#vd .bcx .bcx-rt b{font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
+#vd .bcx .bcx-rt small{font:600 .82rem/1.25 var(--body);color:var(--muted);overflow-wrap:anywhere}
+#vd .bcx .bcx-row .lg-rt{flex:none}
+#vd .bcx .bc-pair{position:relative;z-index:2;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:6px;margin:0;padding:0 14px}
+#vd .bcx .bc-card{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:center}
+#vd .bcx .bc-card .bcx-pl{width:108px;height:108px;margin-bottom:8px}
+#vd .bcx .bc-card>b{max-width:100%;font:800 1rem/1.2 var(--display);white-space:normal;overflow:visible;overflow-wrap:anywhere;color:var(--ink)}
+#vd .bcx .bc-card>small{font:600 .82rem/1.2 var(--body);color:var(--muted)}
+#vd .bcx .bc-pair>.bcx-vs{margin-top:32px}
+#vd .bcx .bcx-sec{margin-top:20px}
+#vd .bcx .bc-h{margin:0 4px 10px;font:800 1.05rem/1.2 var(--display);color:var(--ink);text-transform:none;letter-spacing:0}
+#vd .bcx .bc-list{gap:8px;border:0;border-radius:0;overflow:visible}
+#vd .bcx .bc-row{gap:10px;padding:12px 14px 14px;border:0!important;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .bcx .bc-k{gap:9px;font:800 .92rem/1.2 var(--display);color:var(--ink)}
+#vd .bcx .bc-k svg{width:30px;height:30px;padding:6px;border-radius:50%;background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:var(--accent);stroke-width:2}
+#vd .bcx .bc-two{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch;gap:8px}
+#vd .bcx .bc-val{display:flex;align-items:center;min-height:46px;padding:8px 12px;border-radius:14px;border:0;font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere;
+  background:color-mix(in srgb,var(--c) 12%,var(--surface));box-shadow:inset 3px 0 0 var(--c)}
+#vd .bcx .bc-val.a{--c:var(--ca)}#vd .bcx .bc-val.b{--c:var(--cb)}
+#vd .bcx .bc-val.none{color:var(--muted);font-weight:600}
+#vd .bcx .bcx-ar{align-self:center;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#1E140D}
+#vd .bcx .bcx-ar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#vd .bcx .bc-same{gap:8px}
+#vd .bcx .bc-same span{min-height:42px;padding:0 14px;background:var(--surface);font:700 .9rem/1.2 var(--display);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .bcx .bc-same svg{color:var(--accent)}
+#vd .bcx .bc-same em{font-weight:600}
+#vd .bcx .lg-rt{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 8px;border-radius:999px;background:var(--accent);color:#1E140D;font:800 .88rem/1 var(--display)}
+#vd .bcx .lg-rt svg{width:14px;height:14px;fill:currentColor}
+
+#vd .bcw{padding-top:calc(78px + var(--sa-top,0px))!important}
+#vd .bcw .bcw-ttl{margin:0 2px 16px;font:800 clamp(1.7rem,7.4vw,2.1rem)/1.1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+#vd .bcw .bcw-pair{position:relative;display:flex!important;flex-direction:column;align-items:stretch;gap:14px;margin:0 0 18px;padding:0}
+#vd .bcw .bcw-c{position:relative;box-sizing:border-box;min-height:112px!important;width:100%!important;max-width:none!important;display:flex!important;flex-direction:row!important;align-items:center;gap:14px;min-height:104px;padding:16px 18px 16px 16px!important;border-radius:28px!important;border:0!important;text-align:left!important;
+  background:color-mix(in srgb,var(--accent) 22%,var(--surface))!important;color:var(--ink)}
+#vd .bcw .bcw-c.b{background:#1C130D!important;color:#FFF8EE}
+#vd .bcw .bcw-pl{flex:none;width:64px;height:64px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+#vd .bcw .bcw-c.b .bcw-pl{box-shadow:0 0 0 3px rgba(255,248,238,.14)}
+#vd .bcw .bcw-pl>*{width:100%!important;height:100%!important;max-width:none!important;border-radius:0!important;margin:0!important}
+#vd .bcw .bcw-pl .le-init{display:grid;place-items:center;font:800 1.5rem/1 var(--display)}
+#vd .bcw .bcw-pl.q{box-sizing:border-box;border:2.5px dashed color-mix(in srgb,currentColor 35%,transparent);box-shadow:none}
+#vd .bcw .bcw-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#vd .bcw .bcw-tx .bc-mark{position:static;width:24px;height:24px;margin-bottom:2px;font:800 .76rem/1 var(--display);font-style:normal;background:#1C130D;color:var(--accent)}
+#vd .bcw .bcw-c.b .bcw-tx .bc-mark{background:var(--accent);color:#1C130D}
+#vd .bcw .bcw-tx b{font:800 1.12rem/1.15 var(--display);white-space:normal;overflow-wrap:anywhere}
+#vd .bcw .bcw-tx small{font:600 .82rem/1.25 var(--body);color:inherit;opacity:.68;overflow-wrap:anywhere}
+#vd .bcw .bcw-r{flex:none;display:flex;align-items:center;gap:5px;font:800 1.9rem/1 var(--display)}
+#vd .bcw .bcw-r svg{width:22px;height:22px;fill:currentColor;opacity:.85}
+#vd .bcw .bcw-c.q>.bcw-tx b{opacity:.8}
+#vd .bcw .bcw-sw{position:absolute;left:auto;right:30px;top:50%;z-index:2;transform:translateY(-50%);width:46px;height:46px;margin:0!important;border-radius:50%;display:grid;place-items:center;
+  background:var(--paper);color:var(--ink);box-shadow:0 0 0 5px var(--paper),inset 0 0 0 2px color-mix(in srgb,var(--ink) 14%,transparent)}
+#vd .bcw .bcw-sw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#vd .bcw .bcx-sec{margin-top:22px}
+#vd .bcw .bc-h{margin:0 2px 10px;font:800 1.05rem/1.2 var(--display);color:var(--ink);text-align:left}
+#vd .bcw .bc-list{display:flex;flex-direction:column;gap:8px;border:0;border-radius:0;overflow:visible}
+#vd .bcw .bc-row{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px 12px;padding:14px 16px!important;border:0!important;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .bcw .bc-k{display:flex;align-items:center;gap:9px;font:800 .95rem/1.2 var(--display);color:var(--ink)}
+#vd .bcw .bc-k svg{width:32px;height:32px;padding:7px;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent);stroke-width:2}
+#vd .bcw .bc-two{display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:6px 8px;min-width:0}
+#vd .bcw .bc-val{display:inline;min-height:0;padding:0;border-radius:0;background:none!important;box-shadow:none!important;font:700 .95rem/1.25 var(--display);text-align:right;overflow-wrap:anywhere}
+#vd .bcw .bc-val.a{color:var(--muted)}
+#vd .bcw .bc-val.b{font-weight:800;color:var(--ink)}
+#vd .bcw .bcw-ar{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#1C130D;color:var(--accent)}
+#vd .bcw .bcw-ar svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+#vd .bcw .bcw-tr{grid-column:1/-1;position:relative;display:block;height:6px;margin:6px 4px 4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+#vd .bcw .bcw-fill{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--accent)}
+#vd .bcw .bcw-m{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%)}
+#vd .bcw .bcw-m.a{background:var(--surface);box-shadow:0 0 0 3px var(--accent)}
+#vd .bcw .bcw-m.b{background:#1C130D;box-shadow:0 0 0 3px var(--surface),0 2px 6px rgba(0,0,0,.3)}
+#vd .bcw .bcw-lines{display:flex;flex-direction:column;gap:0;padding:4px 16px;border-radius:22px;background:var(--surface);box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)}
+#vd .bcw .bcw-lines>span{display:flex;align-items:center;gap:10px;min-height:50px;padding:0;border-radius:0;background:none;box-shadow:none;font:700 .95rem/1.2 var(--display)}
+#vd .bcw .bcw-lines>span+span{border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
+#vd .bcw .bcw-lines em{flex:1;font-style:normal;font-weight:600;color:var(--muted)}
+#vd .bcw .bcw-lines b{text-align:right;overflow-wrap:anywhere}
+#vd .bcw .bcw-lines svg{color:var(--accent)}
+#vd .bcw .rcp-q{margin:0 0 4px}
+:root[data-theme="dark"] #vd .bcw .bcw-c.b{background:#FFF8EE!important;color:#1C130D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .bcw .bcw-c.b{background:#FFF8EE!important;color:#1C130D}}
+:root[data-theme="dark"] #vd .bcw .bcw-m.b,:root[data-theme="dark"] #vd .bcw .bcw-ar{background:#FFF8EE;color:#1C130D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .bcw .bcw-m.b,:root:not([data-theme="light"]) #vd .bcw .bcw-ar{background:#FFF8EE;color:#1C130D}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d95bc61bb05f"</script>
+<script>const BUILD_ID="35bbe6a37952"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -12456,16 +12601,22 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   const cnt=()=>{const old={};for(const k in dr){const v=o.get(k);old[k]=Array.isArray(v)?[...v]:v;o.set(k,dr[k])}const n=o.count();for(const k in old)o.set(k,old[k]);return n};
   const isOn=(x,v)=>x.multi?(v==='all'?!dr[x.key].length:dr[x.key].includes(v)):String(dr[x.key])===v;
   const anyOn=()=>secs.some(x=>x.multi&&dr[x.key].length);
-  const draw=()=>{$('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
+  // The sheet as the app's others: its icon in a disc by the title; each part under a heading with its own icon; the
+  // choices as chips (a tick when on, a flag, dot or drawing where one says it best, how many as a small count), or as
+  // rows with a ring for one-of lists; then the dark pill that shows the result.
+  const CS_I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
+    hic=o.ic||(/^Sort/.test(o.title)?'M8 5v14 M8 19l-3-3 M8 19l3-3 M16 19V5 M16 5l-3 3 M16 5l3 3':'M4 6h16 M7 12h10 M10 18h4');
+  const nm=n=>{const m=/^(.*) · (\d+)$/.exec(String(n));return m?[m[1],m[2]]:[String(n),'']};
+  const draw=()=>{$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
     secs.map(x=>{const lab=esc(x.h||o.title),role=x.multi?'group':'radiogroup',r=x.multi?'checkbox':'radio';
       // Chips may come in groups (brewers by kind): each group under a small label of its own.
-      const chip=([v,n])=>'<button type="button" role="'+r+'" class="chip rs-chip" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+isOn(x,String(v))+'">'+esc(n)+'</button>';
+      const chip=([v,n])=>{const [t,c]=nm(n),ic=x.icon?x.icon(v):'';return '<button type="button" role="'+r+'" class="chip rs-chip" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+isOn(x,String(v))+'"><i class="cs-ck" aria-hidden="true">'+CS_I(CS_TICK)+'</i>'+(ic?'<span class="cs-oi" aria-hidden="true">'+ic+'</span>':'')+'<span class="cs-t">'+esc(t)+'</span>'+(c?'<em class="cs-n">'+c+'</em>':'')+'</button>'};
       const grouped=x.chips&&x.opts.some(q=>q[3]);let chipsH='';
       if(grouped){const gs=[];for(const q of x.opts){const g=q[3]||'';let G=gs.find(z=>z[0]===g);if(!G)gs.push(G=[g,[]]);G[1].push(q)}chipsH=gs.map(([g,l])=>'<div class="rs-grp">'+(g?'<span class="rs-sub">'+esc(g)+'</span>':'')+'<div class="rs-chips">'+l.map(chip).join('')+'</div></div>').join('')}
-      return '<div class="rs-sec">'+(x.h?'<h4>'+esc(x.h)+'</h4>':'')+(x.chips
+      return '<div class="rs-sec">'+(x.h?'<h4>'+(x.ic?'<span class="cs-si">'+CS_I(x.ic)+'</span>':'')+esc(x.h)+'</h4>':'')+(x.chips
         ?(grouped?'<div class="rs-groups" role="'+role+'" aria-label="'+lab+'">'+chipsH+'</div>':'<div class="rs-chips" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(chip).join('')+'</div>')
-        :'<div class="sellist" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(([v,n,h])=>{const on=isOn(x,String(v));return '<button type="button" role="'+r+'" class="selopt'+(x.multi?' multi':'')+'" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+on+'"><span>'+esc(n)+(h?'<small>'+esc(h)+'</small>':'')+'</span><i aria-hidden="true">'+TI+'</i></button>'}).join('')+'</div>')+'</div>'}).join('')+
-    '<div class="rs-done">'+(secs.some(x=>x.multi)?ib('reset','id="rs-clear"'+(anyOn()?'':' disabled'),'Clear the choices'):'')+'<button type="button" class="btn" id="rs-done">Show '+nOf(cnt(),o.one,o.many)+'</button></div>'};
+        :'<div class="sellist" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(([v,n,h])=>{const on=isOn(x,String(v)),ic=x.icon?x.icon(v):'';return '<button type="button" role="'+r+'" class="selopt'+(x.multi?' multi':'')+'" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+on+'">'+(ic?'<span class="cs-oi" aria-hidden="true">'+ic+'</span>':'')+'<span>'+esc(n)+(h?'<small>'+esc(h)+'</small>':'')+'</span><i class="cs-rd" aria-hidden="true">'+CS_I(CS_TICK)+'</i></button>'}).join('')+'</div>')+'</div>'}).join('')+
+    '<div class="rs-done">'+(secs.some(x=>x.multi)?ib('reset','id="rs-clear"'+(anyOn()?'':' disabled'),'Clear the choices'):'')+'<button type="button" class="btn cs-go" id="rs-done"><i aria-hidden="true">'+CS_I(CS_TICK)+'</i><span>Show '+nOf(cnt(),o.one,o.many)+'</span></button></div></div>'};
   draw();
   $('sel-in').onclick=e=>{if(e.target.closest('#sel-x')){d.close();return}
     if(e.target.closest('#rs-clear')){for(const x of secs)if(x.multi)dr[x.key]=[];draw();return}
@@ -15403,15 +15554,25 @@ function brewFacts(l){const s=window.CARD_OK?okSnap(l.snap):null,f={};
   if(s){const rr=s.rec?snapRecipe(s):null;f.rec=rr?rr.name:s.rec||'';f.brewer=s.b&&BREWERS[s.b]?BREWERS[s.b].name:'';f.dose=s.dose;f.water=s.water;f.temp=s.t;f.grind=s.g&&s.c!=null?gname(s.g)+' '+dial(s.g,s.c):'';f.ratio=s.ra||(s.dose&&s.water?s.water/s.dose:null)}
   else{const q=parseSettings(l.settings||''),B=BREWERS[l.brewer]||q.brewer;f.rec=q.rec?q.rec.name:'';f.brewer=B?B.name:'';f.dose=q.dose;f.water=q.water;f.temp=q.temp;f.grind=q.grind?q.grind.replace(' · ',' '):'';f.ratio=q.ratio||(q.dose&&q.water?q.water/q.dose:null)}
   f.stars=clamp(Math.round(+l.stars||0),0,5);f.taste=TASTEW[l.taste]||'';f.fl=flOf(l).map(([id])=>(FW.byId[id]||{}).n).filter(Boolean);return f}
+// A brew as one of Compare's two cards, as a wallet's swap: A on a light card, B on a dark one, each with its plate, its
+// letter, the coffee and when, and its rating large on the right. An empty B says to pick one.
+function bcwCard(l,k){if(!l)return '<div class="bc-card b bcw-c q"><span class="bcw-pl q"></span><span class="bcw-tx"><i class="bc-mark b">B</i><b>Pick a brew</b><small>From the list below</small></span></div>';
+  const st=brewFacts(l).stars;return '<div class="bc-card '+k+' bcw-c"><span class="bcw-pl">'+logThumb(l)+'</span><span class="bcw-tx"><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i><b>'+esc(lCoffee(l))+'</b><small>'+esc([fmtDate(l),brewFacts(l).rec].filter(Boolean).join(' · '))+'</small></span>'+
+    (st?'<span class="bcw-r">'+beanSVG+'<b>'+st+'</b></span>':'')+'</div>'}
+const BCW_SW='<span class="bc-vs bcw-sw" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4v16 M8 20l-3-3 M8 20l3-3 M16 20V4 M16 4l-3 3 M16 4l3 3"/></svg></span>';
 function openBrewPick(i){if(fromTap(()=>openBrewPickNow(i)))return;openBrewPickNow(i)}
 function openBrewPickNow(i){const d=$('vd'),a=LOG[i];if(!a)return;let q='';const co=lCoffee(a).toLowerCase();
   // Under "Same coffee" the date leads (the name would repeat on every row); elsewhere the coffee does.
-  const row=(k,same)=>{const l=LOG[k],f=brewFacts(l);return'<button type="button" class="rcp-row" data-bcp="'+k+'"><b>'+esc(same?fmtDate(l):lCoffee(l))+'</b><small>'+esc([same?'':fmtDate(l),f.rec,f.stars?f.stars+' of 5 beans':''].filter(Boolean).join(' · '))+'</small></button>'};
+  const row=(k,same)=>{const l=LOG[k],f=brewFacts(l);return'<button type="button" class="rcp-row bcx-row" data-bcp="'+k+'" style="--rc:'+(lOrigin(l)?regCol(lOrigin(l)):'var(--accent)')+'"><span class="bcx-rp" aria-hidden="true">'+logThumb(l)+'</span><span class="bcx-rt"><b>'+esc(same?fmtDate(l):lCoffee(l))+'</b><small>'+esc([same?'':fmtDate(l),f.rec].filter(Boolean).join(' · '))+'</small></span>'+(f.stars?'<span class="lg-rt">'+beanSVG+f.stars+'</span>':'')+'</button>'};
   const rows=()=>{const ks=LOG.map((l,k)=>k).filter(k=>k!==i&&(!q||(lCoffee(LOG[k])+' '+brewFacts(LOG[k]).rec+' '+fmtDate(LOG[k])).toLowerCase().includes(q)));
     const same=ks.filter(k=>lCoffee(LOG[k]).toLowerCase()===co),rest=ks.filter(k=>lCoffee(LOG[k]).toLowerCase()!==co).slice(0,q?200:40);
     return(same.length?'<h3 class="rcp-h">Same coffee</h3>'+same.map(k=>row(k,true)).join(''):'')+(rest.length?'<h3 class="rcp-h">Other brews</h3>'+rest.map(k=>row(k,false)).join(''):'')+(!ks.length?'<p class="hint">No brew matches.</p>':'')};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
-    '<input type="search" id="bcp-q" class="rcp-q" placeholder="Search your brews" aria-label="Search your brews" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="bcp-list">'+rows()+'</div></div>';
+  // As a wallet's swap: your brew on the light card (A), an empty dark card for B, the swap disc between; then search,
+  // and the brews as rows (the same coffee first) with their plate, when, the recipe and rating.
+  $('vd-in').innerHTML='<div class="vd-head bf3-head solid"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+    '<div class="vd-body bf3 bcx bcw"><h2 class="bcw-ttl" id="vd-title">Compare with…</h2>'+
+    '<div class="bc-pair bcw-pair">'+bcwCard(a,'a')+BCW_SW+bcwCard(null)+'</div>'+
+    '<input type="search" id="bcp-q" class="rh-q rcp-q" placeholder="Search your brews" aria-label="Search your brews" autocomplete="off"><div class="rcp-list bcx-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBrewCompare(i,+b.dataset.bcp)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
@@ -15425,20 +15586,25 @@ function openBrewCompare(i,j){const d=$('vd'),a=LOG[i],b=LOG[j];if(!a||!b)return
   // Changed: both brews say, differently. Noted on one only: the other brew didn't record it. Same: both say the same.
   const diff=rows.filter(([,,x,y])=>x&&y&&x!==y),one=rows.filter(([,,x,y])=>!x!==!y),same=rows.filter(([,,x,y])=>x===y);
   const val=(v,k)=>'<span class="bc-val '+k+(v?'':' none')+'">'+(v?esc(v):'Not noted')+'</span>';
-  const card=(l,f,k)=>'<div class="bc-card '+k+'"><span class="bc-mark">'+k.toUpperCase()+'</span>'+logThumb(l)+'<b>'+esc(lCoffee(l))+'</b><small>'+esc(fmtDate(l))+'</small>'+
-    (f.stars?'<span class="le-stars">'+beanRate(f.stars)+'</span>':'<span class="le-stars none">Not rated</span>')+'</div>';
+  // The pair on the season's band: each brew on its plate with its letter, its coffee, when and its rating, "vs" between.
   const fl=(f,k)=>'<div class="bc-side"><span class="bc-mark sm '+k+'">'+k.toUpperCase()+'</span>'+(f.length?'<span class="bc-chips">'+f.map(x=>'<span>'+esc(x)+'</span>').join('')+'</span>':'<span class="bc-none">None noted</span>')+'</div>';
   const note=(l,k)=>'<div class="bc-side"><span class="bc-mark sm '+k+'">'+k.toUpperCase()+'</span>'+(l.notes?'<p>'+esc(l.notes)+'</p>':'<span class="bc-none">No notes</span>')+'</div>';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">‹ Pick another</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Two brews</h2></div>'+
-    '<div class="vd-body bc">'+
-      '<div class="bc-pair">'+card(a,A,'a')+'<span class="bc-vs" aria-hidden="true">vs</span>'+card(b,B,'b')+'</div>'+
-      '<h3 class="bc-h">'+(diff.length?'What changed':'Nothing changed')+'</h3>'+
-      (diff.length?'<div class="bc-list">'+diff.map(([k,p,x,y])=>'<div class="bc-row"><span class="bc-k">'+ic(p)+esc(k)+'</span><span class="bc-two">'+val(x,'a')+val(y,'b')+'</span></div>').join('')+'</div>'
-        :'<p class="bc-none">'+(one.length?'Nothing both brews noted differs.':'The same settings: any difference came from the coffee or the day.')+'</p>')+
-      (one.length?'<h3 class="bc-h">Noted on one only</h3><div class="bc-same">'+one.map(([k,p,x,y])=>'<span><i class="bc-mark sm '+(x?'a':'b')+'">'+(x?'A':'B')+'</i><em>'+esc(k)+'</em><b>'+esc(x||y)+'</b></span>').join('')+'</div>':'')+
-      (same.length?'<h3 class="bc-h">Same in both</h3><div class="bc-same">'+same.map(([k,p,x])=>'<span>'+ic(p)+'<em>'+esc(k)+'</em><b>'+esc(x)+'</b></span>').join('')+'</div>':'')+
-      (A.fl.length||B.fl.length?'<h3 class="bc-h">Flavours</h3><div class="bc-sides">'+fl(A.fl,'a')+fl(B.fl,'b')+'</div>':'')+
-      (a.notes||b.notes?'<h3 class="bc-h">Notes</h3><div class="bc-sides">'+note(a,'a')+note(b,'b')+'</div>':'')+'</div>';
+  // As a wallet's swap: A on the light card, B on the dark one, the swap disc between. Then each change as a line, what it
+  // is, A's value to B's, and where a number, both on one track (A's marker light, B's dark). The rest as quiet lines.
+  const num=v=>{if(!v)return null;const m=/1:(\d+(?:\.\d+)?)/.exec(v)||/(\d+(?:\.\d+)?)(?=\D*$)/.exec(v.replace(/ of 5$/,''));return m?+m[1]:null};
+  const track=(k,x,y)=>{if(!/^(Coffee|Water|Ratio|Water temp|Grind|Rating)$/.test(k))return '';const p=num(x),q=num(y);if(p==null||q==null||p===q)return '';const lo=Math.min(p,q),hi=Math.max(p,q),pad=Math.max((hi-lo)*.8,hi*.06),a0=k==='Rating'?0:lo-pad,a1=k==='Rating'?5:hi+pad,at=v=>((v-a0)/(a1-a0)*100).toFixed(1);
+    return '<span class="bcw-tr" aria-hidden="true"><i class="bcw-fill" style="left:'+at(lo)+'%;width:'+(at(hi)-at(lo)).toFixed(1)+'%"></i><i class="bcw-m a" style="left:'+at(p)+'%"></i><i class="bcw-m b" style="left:'+at(q)+'%"></i></span>'};
+  const AR='<i class="bcw-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></i>';
+  $('vd-in').innerHTML='<div class="vd-head bf3-head solid"><button type="button" class="vd-close raf-back" id="bc-back" aria-label="Pick another brew">'+RO_I(RO_BACK)+'</button><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
+    '<div class="vd-body bf3 bcx bcw bc"><h2 class="bcw-ttl" id="vd-title">Two brews</h2>'+
+      '<div class="bc-pair bcw-pair">'+bcwCard(a,'a')+BCW_SW+bcwCard(b,'b')+'</div>'+
+      '<section class="bcx-sec"><h3 class="bc-h">'+(diff.length?'What changed':'Nothing changed')+'</h3>'+
+      (diff.length?'<div class="bc-list">'+diff.map(([k,p,x,y])=>'<div class="bc-row"><span class="bc-k">'+ic(p)+'<span>'+esc(k)+'</span></span><span class="bc-two">'+val(x,'a')+AR+val(y,'b')+'</span>'+track(k,x,y)+'</div>').join('')+'</div>'
+        :'<p class="bc-none">'+(one.length?'Nothing both brews noted differs.':'The same settings: any difference came from the coffee or the day.')+'</p>')+'</section>'+
+      (one.length?'<section class="bcx-sec"><h3 class="bc-h">Noted on one only</h3><div class="bc-same bcw-lines">'+one.map(([k,p,x,y])=>'<span><i class="bc-mark sm '+(x?'a':'b')+'">'+(x?'A':'B')+'</i><em>'+esc(k)+'</em><b>'+esc(x||y)+'</b></span>').join('')+'</div></section>':'')+
+      (same.length?'<section class="bcx-sec"><h3 class="bc-h">Same in both</h3><div class="bc-same bcw-lines">'+same.map(([k,p,x])=>'<span>'+ic(p)+'<em>'+esc(k)+'</em><b>'+esc(x)+'</b></span>').join('')+'</div></section>':'')+
+      (A.fl.length||B.fl.length?'<section class="bcx-sec"><h3 class="bc-h">Flavours</h3><div class="bc-sides">'+fl(A.fl,'a')+fl(B.fl,'b')+'</div></section>':'')+
+      (a.notes||b.notes?'<section class="bcx-sec"><h3 class="bc-h">Notes</h3><div class="bc-sides">'+note(a,'a')+note(b,'b')+'</div></section>':'')+'</div>';
   $('bc-back').onclick=()=>openBrewPickNow(i);$('vd-x').onclick=()=>d.close();if(!d.open)showDlg(d);d.scrollTop=0}
 // Search, then a filter and a sort button, as on Recipes: each opens a sheet. A dot on the filter says one is on.
 let LLN=0;const saveLF=()=>save('bb-logfilter',{min:LF.min,who:LF.who,sort:LF.sort,coffee:LF.coffee,origin:LF.origin,region:LF.region,brewer:LF.brewer,recipe:LF.recipe,taste:LF.taste,period:LF.period});
@@ -15465,12 +15631,17 @@ function renderLogFilter(){const el=$('l-filter');if(!el)return;el.hidden=LOG.le
 function openLogFilter(){const tally=f=>{const m=new Map();for(const l of LOG){const v=f(l);if(v)m.set(v,(m.get(v)||0)+1)}return[...m].sort((a,b)=>b[1]-a[1]||String(a[0]).localeCompare(String(b[0])))};
   const multi=(h,key,f,name,max)=>{const t=tally(f);return t.length>1?{h,key,multi:true,chips:1,opts:t.slice(0,max||40).map(([v,n])=>[v,name(v)+' · '+n])}:null};
   openChoices({title:'Filter brews',one:'brew',get:k=>LF[k],set:(k,v)=>{LF[k]=k==='min'?+v:v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,
-  secs:()=>{const people=GROUP?[...new Set(LOG.map(lWho))]:[];return [{h:'Rating',key:'min',chips:1,opts:[[0,'All brews'],[4,'4 beans and up'],[5,'5 beans']]},
-    {h:'When',key:'period',chips:1,opts:LF_PER},
-    multi('Coffee','coffee',lCoffee,x=>x,60),multi('Origin','origin',lOrigin,originName),multi('Region','region',lRegion,r=>(REG[r]||{}).name||r),
-    multi('Brewer','brewer',lBrewer,b=>BREWERS[b].name),multi('Recipe','recipe',lRecipe,x=>x,30),multi('How it tasted','taste',l=>l.taste||'',t=>TASTEW[t]||t),
-    people.length>1?{h:'Brewed by',key:'who',multi:true,chips:1,opts:[['all','Everyone'],...people.map(p=>[p,p==='me'?'Me':p])]}:null]}})}
-function openLogSort(){openChoices({title:'Sort brews',one:'brew',get:()=>LF.sort,set:(k,v)=>{LF.sort=v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,secs:()=>[{key:'sort',opts:LOG_SORTS}]})}
+  secs:()=>{const people=GROUP?[...new Set(LOG.map(lWho))]:[];const dot=c=>'<i class="cs-dot" style="--dc:'+c+'"></i>',co=new Map();for(const l of LOG){const k=lCoffee(l);if(!co.has(k))co.set(k,lOrigin(l))}
+    const w=(x,ic,icon)=>x?Object.assign(x,{ic,icon}):null,STAR='M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z';
+    return [{h:'Rating',key:'min',chips:1,ic:STAR,icon:v=>+v?beanSVG:'',opts:[[0,'All brews'],[4,'4 beans and up'],[5,'5 beans']]},
+    {h:'When',key:'period',chips:1,ic:'M5 6h14v14H5z M5 10h14 M9 4v4 M15 4v4',opts:LF_PER},
+    w(multi('Coffee','coffee',lCoffee,x=>x,60),LSI.dose,v=>dot(co.get(v)?regCol(co.get(v)):'var(--accent)')),
+    w(multi('Origin','origin',lOrigin,originName),'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',v=>'<span class="cs-fl">'+flagOf(v)+'</span>'),
+    w(multi('Region','region',lRegion,r=>(REG[r]||{}).name||r),'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',v=>dot((REG[v]||{}).color||'var(--accent)')),
+    w(multi('Brewer','brewer',lBrewer,b=>BREWERS[b].name),LSI.brew,v=>BREWERS[v]?brewArt(v):''),w(multi('Recipe','recipe',lRecipe,x=>x,30),LSI.rec),
+    w(multi('How it tasted','taste',l=>l.taste||'',t=>TASTEW[t]||t),'M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',v=>FTASTE_C[v]?dot(FTASTE_C[v]):''),
+    people.length>1?{h:'Brewed by',key:'who',multi:true,chips:1,ic:'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6',icon:v=>v==='all'?'':fgAv(v==='me'?'':v),opts:[['all','Everyone'],...people.map(p=>[p,p==='me'?'Me':p])]}:null]}})}
+function openLogSort(){openChoices({title:'Sort brews',one:'brew',get:()=>LF.sort,set:(k,v)=>{LF.sort=v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,secs:()=>[{key:'sort',opts:LOG_SORTS,icon:v=>'<svg viewBox="0 0 24 24"><path d="'+({new:'M12 7v5l3 2 M12 3a9 9 0 1 0 9 9 M21 4v5h-5',old:'M12 7v5l3 2 M12 3a9 9 0 1 1-9 9 M3 4v5h5',top:'M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z',az:'M4 18l3.5-10 3.5 10 M5.2 14.5h4.6 M14 8h6l-6 10h6'}[v]||'')+'"/></svg>'}]})}
 // The brew slider is only drawn while the Log page is open (or ahead of time, when the app is idle). A redraw asked
 // for while it's hidden just marks it stale, so opening the app no longer builds every brew card twice.
 let LOGL_STALE=true;

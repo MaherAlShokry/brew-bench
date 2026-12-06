@@ -29,7 +29,7 @@ const cd=await p.evaluate(()=>{const c=LOG_OPEN(+document.querySelector('#l-trac
 ok('the card\'s details sit in an even grid',cd.cols>=2&&cd.w===1,cd);
 // The filter sheet has the new sections, and each filter narrows the list.
 await p.evaluate(()=>$('lf-f').click());await p.waitForTimeout(500);
-const secs=await p.evaluate(()=>[...document.querySelectorAll('#sel-in .rs-sec h4')].map(h=>h.firstChild.textContent.trim()));await p.evaluate(()=>$('selsheet').close());
+const secs=await p.evaluate(()=>[...document.querySelectorAll('#sel-in .rs-sec h4')].map(h=>h.textContent.trim()));await p.evaluate(()=>$('selsheet').close());
 ok('filters: rating, when, coffee, origin, region, brewer, recipe, how it tasted',['Rating','When','Coffee','Origin','Region','Brewer','Recipe','How it tasted'].every(x=>secs.includes(x)),secs);
 const f=await p.evaluate(()=>{const n=k=>{renderLogList(true);return LLN};const all=n();const c=lCoffee(LOG[0]);LF.coffee=[c];const byC=n(),allC=LOG.every(l=>lCoffee(l)!==c||lfKeep(l))&&LOG.filter(lfKeep).every(l=>lCoffee(l)===c);LF.coffee=[];
   const o=LOG.map(lOrigin).find(Boolean);LF.origin=[o];const byO=n(),okO=LOG.filter(lfKeep).every(l=>lOrigin(l)===o);LF.origin=[];
