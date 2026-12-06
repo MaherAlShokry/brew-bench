@@ -8128,6 +8128,48 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 .rhead :is(.rh,h3){margin:0!important}
 #log .lg-sec,#log #l-head>b{font:800 1.15rem/1.2 var(--display)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink)!important;margin:26px 2px 12px}
 #log .lgs .lg-day h3{font:800 .95rem/1.2 var(--display)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
+
+/* ===== The year, with character: the year's cup on its plate beside the cups, a strip of figures as the journal's, the
+   taste as a quote, each fact's mark in its own colour. ===== */
+#bv-coffees .yc-top{display:flex;align-items:center;gap:12px}
+#bv-coffees .yc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+#bv-coffees .yic3 .yc-hero{display:flex;align-items:baseline;gap:10px;margin:0}
+#bv-coffees .yic3 .yc-n{font:800 3.6rem/.85 var(--display);letter-spacing:-.04em;color:#FFF8EE}
+#bv-coffees .yic3 .yc-hero em{font:800 1.05rem/1.15 var(--display);font-style:normal;color:#FFF8EE}
+#bv-coffees .yc-cup{position:relative;flex:none;width:96px;height:96px;margin-right:-4px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+#bv-coffees .yc-cup>svg{width:100%;height:100%}
+#bv-coffees .yc-cup>i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .72rem/1 var(--display);font-style:normal;box-shadow:0 0 0 3px var(--feat)}
+#bv-coffees .yc-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:18px 0 0;padding:12px 4px;border-radius:20px;background:rgba(255,248,238,.08)}
+#bv-coffees .yc-strip span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+#bv-coffees .yc-strip span+span{border-left:1px dashed rgba(255,248,238,.2)}
+#bv-coffees .yc-strip b{font:800 1.3rem/1 var(--display);color:#FFF8EE;white-space:nowrap}
+#bv-coffees .yc-strip small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .yic3 .yic-line{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:14px 16px 14px 14px;border-radius:20px;background:color-mix(in srgb,#E2B866 14%,transparent);font:700 .95rem/1.4 var(--display);color:#FFF8EE}
+#bv-coffees .yic3 .yic-line>span{display:flex;flex-direction:column;gap:4px}
+#bv-coffees .yic3 .yic-line small{font:600 .72rem/1.2 var(--body);color:#E2B866}
+#bv-coffees .yq{flex:none;width:26px;height:26px;fill:none;stroke:#E2B866;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bv-coffees .yic3 .yfp .bf-i{background:color-mix(in srgb,var(--tc) 55%,#FFF8EE)!important}
+#bv-coffees .yic3 .yfp .bf:first-child .bf-i{background:#FFF8EE!important}
+/* ===== An advent calendar's doors, as doors: arched tops, the number big on a closed one with a small knob; an opened one
+   shows its coffee on a plate and the rating inside the door. ===== */
+#vd .ab-grid.adv-grid{gap:10px!important;row-gap:10px!important}
+#vd .ab-grid .adv-door{aspect-ratio:3/4!important;border-radius:999px 999px 16px 16px!important;justify-content:center;gap:4px;overflow:hidden!important}
+#vd .ab-grid .adv-door:not(.lit)::after{content:"";position:absolute;right:16%;top:56%;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+#vd .ab-grid .adv-door.now::after{background:var(--accent)}
+#vd .ab-grid .adv-door.lit{justify-content:flex-start;padding-top:18%!important}
+#vd .ab-grid .adv-door.lit .adv-n{left:50%!important;top:6px!important;transform:translateX(-50%)!important}
+#vd .ab-grid .ab-pl{width:64%;margin-top:6px}
+#vd .ab-grid .adv-dr{position:static!important;transform:none!important;margin-top:auto!important;margin-bottom:9px!important;box-shadow:none!important}
+#vd .ab-grid .adv-door .ab-plus{margin-top:2px}
+
+#bv-coffees .yc-cup{--rc:#C27A45}
+#bv-coffees .yq{flex:none;width:auto;height:auto;font:800 3rem/.8 var(--display);color:#E2B866;margin-top:2px}
+#vd .ab-grid .adv-door:not(.lit){justify-content:flex-start!important;padding-top:26%!important}
+#vd .ab-grid .adv-door:not(.lit) small,#vd .ab-grid .adv-door:not(.lit) .ab-plus{margin-top:auto!important;margin-bottom:12px!important}
+#vd .ab-grid .adv-door:not(.lit)::after{right:14%;top:58%}
+#vd .ab-grid .adv-door.lit .adv-n{top:8px!important}
+
+#vd .ab-grid .adv-door{border-radius:50% 50% 14px 14px / 36% 36% 14px 14px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

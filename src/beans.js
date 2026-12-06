@@ -509,9 +509,12 @@ function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b
       '<span class="lg-ff">'+(best.rating?'<span class="lg-flr" role="img" aria-label="Rated '+best.rating+' of 5">'+LAUREL+'<b>'+String(best.rating).replace('.5','½')+'</b></span>':'')+
         '<span class="lg-fs"><b>'+bb.length+'</b><small>'+(bb.length===1?'brew':'brews')+'</small></span>'+(best.tried?'<span class="lg-fs"><b>'+esc(new Date(best.tried+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</b><small>first tried</small></span>':'')+'</span></button>':'';
   return '<div class="yic yic3" role="region" aria-label="'+cy+' in coffee"><div class="yc">'+
-      '<div class="yic-h"><h3>'+cy+' in coffee</h3></div>'+
-      '<div class="yc-hero"><b class="yc-n">'+cups.length+'</b><span class="yc-ht"><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></div><div class="yc-pills"><span><b>'+esc(String(big[0][0]))+'</b>'+esc(big[0][1].toLowerCase())+'</span>'+(g?'<span><b>'+esc(big[2][0])+'</b>of coffee</span>':'')+(origins?'<span><b>'+origins+'</b>'+(origins===1?'origin':'origins')+'</span>':'')+'</div>'+
-      (bs.length>1?'<p class="yic-line">'+esc(tasteLine(t))+'</p>':'')+
+      // The year's hero: the cups large beside the year's cup on its plate, then the year's figures in a strip (as the
+      // journal's), and your taste as a quote.
+      '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>'+cy+' in coffee</h3></span><span class="yc-hero"><b class="yc-n">'+cups.length+'</b><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></span>'+
+        '<span class="yc-cup" aria-hidden="true">'+LATTE_SVG+'<i>'+cy+'</i></span></div>'+
+      '<div class="yc-strip"><span><b>'+esc(String(big[0][0]))+'</b><small>'+esc(big[0][1].toLowerCase())+'</small></span>'+(g?'<span><b>'+esc(big[2][0])+'</b><small>of coffee</small></span>':'')+(origins?'<span><b>'+origins+'</b><small>'+(origins===1?'origin':'origins')+'</small></span>':'')+'</div>'+
+      (bs.length>1?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>Your taste this year</small>'+esc(tasteLine(t))+'</span></p>':'')+
       (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
       (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>'<span class="tn-x" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+
     '</div>'+fav+'</div>'}

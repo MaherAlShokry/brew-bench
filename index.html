@@ -7850,12 +7850,52 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 .rhead :is(.rh,h3){margin:0!important}
 #log .lg-sec,#log #l-head>b{font:800 1.15rem/1.2 var(--display)!important;letter-spacing:-.01em!important;text-transform:none!important;color:var(--ink)!important;margin:26px 2px 12px}
 #log .lgs .lg-day h3{font:800 .95rem/1.2 var(--display)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
+
+
+#bv-coffees .yc-top{display:flex;align-items:center;gap:12px}
+#bv-coffees .yc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+#bv-coffees .yic3 .yc-hero{display:flex;align-items:baseline;gap:10px;margin:0}
+#bv-coffees .yic3 .yc-n{font:800 3.6rem/.85 var(--display);letter-spacing:-.04em;color:#FFF8EE}
+#bv-coffees .yic3 .yc-hero em{font:800 1.05rem/1.15 var(--display);font-style:normal;color:#FFF8EE}
+#bv-coffees .yc-cup{position:relative;flex:none;width:96px;height:96px;margin-right:-4px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.35))}
+#bv-coffees .yc-cup>svg{width:100%;height:100%}
+#bv-coffees .yc-cup>i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .72rem/1 var(--display);font-style:normal;box-shadow:0 0 0 3px var(--feat)}
+#bv-coffees .yc-strip{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:18px 0 0;padding:12px 4px;border-radius:20px;background:rgba(255,248,238,.08)}
+#bv-coffees .yc-strip span{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+#bv-coffees .yc-strip span+span{border-left:1px dashed rgba(255,248,238,.2)}
+#bv-coffees .yc-strip b{font:800 1.3rem/1 var(--display);color:#FFF8EE;white-space:nowrap}
+#bv-coffees .yc-strip small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .yic3 .yic-line{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:14px 16px 14px 14px;border-radius:20px;background:color-mix(in srgb,#E2B866 14%,transparent);font:700 .95rem/1.4 var(--display);color:#FFF8EE}
+#bv-coffees .yic3 .yic-line>span{display:flex;flex-direction:column;gap:4px}
+#bv-coffees .yic3 .yic-line small{font:600 .72rem/1.2 var(--body);color:#E2B866}
+#bv-coffees .yq{flex:none;width:26px;height:26px;fill:none;stroke:#E2B866;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#bv-coffees .yic3 .yfp .bf-i{background:color-mix(in srgb,var(--tc) 55%,#FFF8EE)!important}
+#bv-coffees .yic3 .yfp .bf:first-child .bf-i{background:#FFF8EE!important}
+
+#vd .ab-grid.adv-grid{gap:10px!important;row-gap:10px!important}
+#vd .ab-grid .adv-door{aspect-ratio:3/4!important;border-radius:999px 999px 16px 16px!important;justify-content:center;gap:4px;overflow:hidden!important}
+#vd .ab-grid .adv-door:not(.lit)::after{content:"";position:absolute;right:16%;top:56%;width:6px;height:6px;border-radius:50%;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+#vd .ab-grid .adv-door.now::after{background:var(--accent)}
+#vd .ab-grid .adv-door.lit{justify-content:flex-start;padding-top:18%!important}
+#vd .ab-grid .adv-door.lit .adv-n{left:50%!important;top:6px!important;transform:translateX(-50%)!important}
+#vd .ab-grid .ab-pl{width:64%;margin-top:6px}
+#vd .ab-grid .adv-dr{position:static!important;transform:none!important;margin-top:auto!important;margin-bottom:9px!important;box-shadow:none!important}
+#vd .ab-grid .adv-door .ab-plus{margin-top:2px}
+
+#bv-coffees .yc-cup{--rc:#C27A45}
+#bv-coffees .yq{flex:none;width:auto;height:auto;font:800 3rem/.8 var(--display);color:#E2B866;margin-top:2px}
+#vd .ab-grid .adv-door:not(.lit){justify-content:flex-start!important;padding-top:26%!important}
+#vd .ab-grid .adv-door:not(.lit) small,#vd .ab-grid .adv-door:not(.lit) .ab-plus{margin-top:auto!important;margin-bottom:12px!important}
+#vd .ab-grid .adv-door:not(.lit)::after{right:14%;top:58%}
+#vd .ab-grid .adv-door.lit .adv-n{top:8px!important}
+
+#vd .ab-grid .adv-door{border-radius:50% 50% 14px 14px / 36% 36% 14px 14px!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ebe99521e212"</script>
+<script>const BUILD_ID="ea0256e1e077"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17400,9 +17440,12 @@ function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b
       '<span class="lg-ff">'+(best.rating?'<span class="lg-flr" role="img" aria-label="Rated '+best.rating+' of 5">'+LAUREL+'<b>'+String(best.rating).replace('.5','½')+'</b></span>':'')+
         '<span class="lg-fs"><b>'+bb.length+'</b><small>'+(bb.length===1?'brew':'brews')+'</small></span>'+(best.tried?'<span class="lg-fs"><b>'+esc(new Date(best.tried+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</b><small>first tried</small></span>':'')+'</span></button>':'';
   return '<div class="yic yic3" role="region" aria-label="'+cy+' in coffee"><div class="yc">'+
-      '<div class="yic-h"><h3>'+cy+' in coffee</h3></div>'+
-      '<div class="yc-hero"><b class="yc-n">'+cups.length+'</b><span class="yc-ht"><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></div><div class="yc-pills"><span><b>'+esc(String(big[0][0]))+'</b>'+esc(big[0][1].toLowerCase())+'</span>'+(g?'<span><b>'+esc(big[2][0])+'</b>of coffee</span>':'')+(origins?'<span><b>'+origins+'</b>'+(origins===1?'origin':'origins')+'</span>':'')+'</div>'+
-      (bs.length>1?'<p class="yic-line">'+esc(tasteLine(t))+'</p>':'')+
+      // The year's hero: the cups large beside the year's cup on its plate, then the year's figures in a strip (as the
+      // journal's), and your taste as a quote.
+      '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>'+cy+' in coffee</h3></span><span class="yc-hero"><b class="yc-n">'+cups.length+'</b><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></span>'+
+        '<span class="yc-cup" aria-hidden="true">'+LATTE_SVG+'<i>'+cy+'</i></span></div>'+
+      '<div class="yc-strip"><span><b>'+esc(String(big[0][0]))+'</b><small>'+esc(big[0][1].toLowerCase())+'</small></span>'+(g?'<span><b>'+esc(big[2][0])+'</b><small>of coffee</small></span>':'')+(origins?'<span><b>'+origins+'</b><small>'+(origins===1?'origin':'origins')+'</small></span>':'')+'</div>'+
+      (bs.length>1?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>Your taste this year</small>'+esc(tasteLine(t))+'</span></p>':'')+
       (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
       (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>'<span class="tn-x" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+
     '</div>'+fav+'</div>'}
@@ -19386,7 +19429,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     '<div class="ab-hero adv-score"><div class="ab-top">'+(c.img?'<span class="ab-box"><span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span></span>':'<span class="ab-box ab-ic" aria-hidden="true">'+advBoxSVG+'</span>')+
       '<span class="ab-ht"><b>'+esc([c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</b><small>'+c.n+' doors · '+c.g+' g each</small><span class="adv-sl"><small>'+advSub(c,s,sc,rk,pos)+'</small></span></span></div>'+
       '<div class="ab-stats"><span class="ab-st ab-lr" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span>'+
-        '<span class="ab-st"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>of '+c.n+' opened</small></span>'+
+        '<span class="ab-st" role="img" aria-label="'+s.open+' of '+c.n+' doors opened"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>opened</small></span>'+
         '<span class="ab-st"><b class="ab-o">'+s.origins+'</b><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
     // Today's door, when it's still shut: a call to open it.
     (t&&!s.doors.has(t)?'<button type="button" class="ab-today" data-door="'+t+'"><span class="ab-tn">'+t+'</span><span class="ab-tt"><b>Today’s door</b><small>Add the coffee behind it</small></span><svg class="ab-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>':'')+
