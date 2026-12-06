@@ -10956,12 +10956,13 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root #vd #vd-in.ed-on .ed-card .linkbtn{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)!important;color:var(--ink)!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font:800 .8rem/1.2 var(--display)!important}
 :root:root:root:root:root[data-theme="dark"] #vd #vd-in.ed-on :is(.au-who,.ed-card .linkbtn){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important}
 @media (prefers-color-scheme:dark){:root:root:root:root:root:not([data-theme="light"]) #vd #vd-in.ed-on :is(.au-who,.ed-card .linkbtn){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important}}
+:root:root:root:root:root #vd .au-hero{padding-top:calc(296px + var(--cut-top,0px))!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="313b687920a4"</script>
+<script>const BUILD_ID="bb37176183b2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -24696,7 +24697,7 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
     (pr?mini('p','Process',pr.name.replace(/\s*\(.*\)$/,''),ICO.flask):'')+(B?mini('b','Brewer',shortBrewer(B.name),ICO.drop):'')+(t.roaster?mini('r','Roastery',t.roaster.k,ICO.roastery||ICO.flag):'')+
     (t.roast&&!t.roaster?mini('r','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1),FICO.flame):'');
   return '<section class="me-taste tb" aria-label="Your coffee taste">'+(tasteLine(t)?'<p class="tb-line">'+esc(tasteLine(t))+'</p>':'')+
-    '<small class="tb-from">From '+BEANS.length+' coffees and '+myCups().length+' cups</small>'+(tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
+(tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
     (t.notes.length?'<div class="tb-notes">'+t.notes.slice(0,6).map(n=>'<span><i style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
@@ -24895,7 +24896,7 @@ function edLive(P){const l=document.getElementById('pf-live');if(l)l.textContent
 function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew=!PROFILE||!!J||!!opts.welcome,P=Object.assign({nick:'',name:'',brief:'',city:'',style:'',brewer:'',origin:'',av:{e:'',c:AV_COL[0]},photo:'',since:Date.now()},PROFILE||{});delete d.dataset.me;P.av=Object.assign({},P.av);
   const brewerOpts=Object.entries(BREWERS).filter(([k])=>LISTED(k)).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,b])=>'<option value="'+k+'">'+esc(b.name)+'</option>').join('');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>'+(J?'Join the bench':'Your profile')+'</span><h2 id="vd-title">'+(J?'Set up your account':opts.welcome?'Welcome! Set up your profile':isNew?'Create your profile':'Edit your profile')+'</h2>'+
-     (J||opts.welcome?'<p class="vd-sub">'+(J?'Choose a password, then make the profile yours. Only a nickname is needed; the rest can wait.':'We started it from your Google account. Change anything you like.')+'</p>':'')+'</div>'+
+     '</div>'+
    '<div class="vd-body beform pform auth">'+(J?'<div class="au-who"><span>'+esc(J.email)+'</span>'+ib('edit','id="au-change"','Change the email','sm')+'</div>'+
      '<div class="field"><label for="au-pw">Password <span class="hint">at least 6 characters</span></label><div class="au-pw"><input id="au-pw" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="linkbtn" id="au-show" aria-pressed="false">Show</button></div></div>'+
      (J.known===null?'<p class="au-hint">Already have an account? <button type="button" class="linkbtn" id="au-again">Try your password again</button></p>':'')+'<p class="au-err" id="au-err" role="alert" hidden></p>':'')+
@@ -25032,8 +25033,8 @@ const LI_P=()=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-
 function glScene(cup){return '<div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i>'+(cup?'<svg class="gl-cup" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#EFE3D0"/><circle cx="100" cy="100" r="84" fill="#F8EFE2"/><circle cx="100" cy="100" r="64" fill="#FFF8EE"/><circle cx="100" cy="100" r="54" fill="#8A5030"/><circle cx="100" cy="100" r="48" fill="#B87A4B"/>'+
   '<path fill="#F6E6CF" d="M100 140c-2-6-16-14-22-24-8-13 0-28 12-28 5 0 8 3 10 6 2-3 5-6 10-6 12 0 20 15 12 28-6 10-20 18-22 24z"/><path fill="none" stroke="#B87A4B" stroke-width="2" d="M100 136V92M90 104c4 3 16 3 20 0M88 116c5 3 19 3 24 0"/><path d="M162 72c18-6 26 4 24 16s-12 18-26 14" fill="none" stroke="#EFE3D0" stroke-width="10" stroke-linecap="round"/></svg>':'')+'</div>'}
 function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delete d.dataset.me;let M=init.M||'start',email=init.email||'',pw=init.pw||'',known=init.known===undefined?null:init.known,note=init.note||'';
-  const HEAD={start:['Your bench, your account','Sign in or join','One account for your profile, coffees, diary and brews.'],
-    pw:['Welcome back','Enter your password',''],bio:['One touch next time','Sign in with your fingerprint or face?',''],reset:['It happens','Reset your password','We’ll email you a link to choose a new one.']};
+  const HEAD={start:['Your bench, your account','Sign in or join',''],
+    pw:['Welcome back','Enter your password',''],bio:['One touch next time','Sign in with your fingerprint or face?',''],reset:['It happens','Reset your password','']};
   const pwField=(ac,hint)=>'<div class="field"><label for="au-pw">Password'+(hint?' <span class="hint">'+hint+'</span>':'')+'</label><div class="au-pw"><input id="au-pw" type="password" autocomplete="'+ac+'" maxlength="100"><button type="button" class="linkbtn" id="au-show" aria-pressed="false">Show</button></div></div>';
   const who=()=>'<div class="au-who"><span>'+esc(email)+'</span>'+ib('edit','id="au-change"','Change the email','sm')+'</div>';
   const draw=()=>{const h=HEAD[M];let body='';
