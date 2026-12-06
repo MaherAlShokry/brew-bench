@@ -3815,6 +3815,9 @@ function rateFriend(id,n){const l=LOG.find(x=>x.id===id);if(!l||!GROUP||!ME||!SY
   PENDING=PENDING.filter(p=>!(p.id===path&&p.sub));PENDING.push({col:'log',op:off?'del':'put',id:path,data:off?null:{n:ME,s:n},sub:1});save('bb-pending',PENDING);flush();
   save('bb-log',LOG);renderLog();if(typeof tapBuzz==='function')tapBuzz()}
 let FR_N=12;
+// The Friends tab in two views: Brews (each of you, everyone's brews) or Advent calendar (the box, and the brews from its
+// doors). Remembered.
+let FR_V=vwGet('frv','br',v=>v==='br'||v==='adv');
 function renderFriends(){const el=$('l-friends');if(!el)return;
   const mine=LOG.filter(l=>!fWho(l)),theirs=LOG.filter(l=>fWho(l));
   const adv=fAdventHTML();
@@ -3844,10 +3847,13 @@ function renderFriends(){const el=$('l-friends');if(!el)return;
       '<span class="lg-chs">'+(B?'<span class="lg-ch lg-chb">'+brewArt(bk)+esc(f.rec&&f.rec!=='—'?f.rec:B.name)+'</span>':f.rec?'<span class="lg-ch">'+esc(f.rec)+'</span>':'')+(f.dose?'<span class="lg-ch">'+gfmt(f.dose)+' g</span>':'')+fgTaste(l.taste)+'</span>'+
       (w&&canRate?'<div class="lgf-me"><small>'+(myR?'Your rating':'Rate it')+'</small><span class="lgf-bt" role="group" aria-label="Your rating of '+esc(w)+'’s brew">'+[1,2,3,4,5].map(n=>'<button type="button" class="'+(myR&&n<=myR.s?'on':'')+'" data-frate="'+esc(l.id)+':'+n+'" aria-label="'+n+' of 5 beans" aria-pressed="'+(!!myR&&myR.s===n)+'">'+beanSVG+'</button>').join('')+'</span></div>':'')+
       '</article>'};
-  const feed=LOG.slice(0,FR_N).map((l,i)=>brew(l,i)).join('');
-  el.innerHTML=(adv?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+adv:'')+
-    (theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps lgf-glass" style="--pn:'+Math.min(ppl.size,6)+'"><span class="lgf-blob a" aria-hidden="true"></span><span class="lgf-blob b" aria-hidden="true"></span>'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
-      '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(LOG.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
+  const seg=!!(adv&&theirs.length),V=seg?FR_V:(adv&&!theirs.length?'adv':'br'),src=LOG.map((l,i)=>[l,i]).filter(([l])=>V!=='adv'||lAdv(l));
+  const feed=src.slice(0,FR_N).map(([l,i])=>brew(l,i)).join('');
+  const sw=seg?'<div class="lgf-seg" role="tablist" aria-label="Friends view">'+[['br','Brews','M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'],['adv','Advent','']].map(([k,t,d])=>
+    '<button type="button" role="tab" data-frv="'+k+'" aria-selected="'+(V===k)+'"><i aria-hidden="true">'+(d?'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>':advBoxSVG)+'</i><span>'+t+'</span></button>').join('')+'</div>':'';
+  el.innerHTML=sw+(V==='adv'?(adv?(seg?'':'<h3 class="lg-sec"><span>Advent calendar</span></h3>')+adv:'')+(theirs.length&&src.length?'<h3 class="lg-sec"><span>From the box</span></h3><div class="lgf-feed">'+feed+'</div>'+(src.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):''):'')+
+    (V==='adv'&&theirs.length?'':theirs.length?'<h3 class="lg-sec"><span>Brewing together</span></h3><div class="lgf-ps lgf-glass" style="--pn:'+Math.min(ppl.size,6)+'"><span class="lgf-blob a" aria-hidden="true"></span><span class="lgf-blob b" aria-hidden="true"></span>'+[...ppl.entries()].slice(0,6).map(card).join('')+'</div>'+
+      '<h3 class="lg-sec"><span>Everyone’s brews</span></h3><div class="lgf-feed">'+feed+'</div>'+(src.length>FR_N?'<button type="button" class="lgf-more" data-fmore>Show more brews</button>':''):
       '<div class="lgf-inv"><span class="lgf-ii" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span><b>Brew with friends</b><p>See each other’s brews and rate them.</p>'+pbtn('plus','data-finvite',GROUP?'Invite a friend':'Share your log','main')+'</div>')}
 document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('#log [data-advopen]'))){openCal(b.dataset.advopen);return}
@@ -3855,6 +3861,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if((b=t.closest('#l-friends [data-frate]'))){const s=b.dataset.frate,k=s.lastIndexOf(':');rateFriend(s.slice(0,k),+s.slice(k+1));return}
   if((b=t.closest('#l-friends [data-fopen]'))){const i=+b.dataset.fopen;logTab('hi');if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true);return}
   if(t.closest('#l-friends [data-fmore]')){FR_N+=12;renderFriends();return}
+  if((b=t.closest('#l-friends [data-frv]'))){FR_V=b.dataset.frv;vwSet('frv',FR_V);FR_N=12;renderFriends();return}
   if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});
 function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();

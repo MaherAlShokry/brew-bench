@@ -15,8 +15,15 @@ const open=async(friends,w)=>{const c=await b.newContext({viewport:{width:w,heig
     lg.sort((a,b)=>b.ts-a.ts);localStorage.setItem('bb-log',JSON.stringify(lg))},friends);
   await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.evaluate(()=>{showTab('log');logTab('fr')});await p.waitForTimeout(700);return p};
 let p=await open(true,320);
-const a=await p.evaluate(()=>{const f=$('l-friends'),vis=e=>!!(e&&e.getClientRects().length);return{shown:vis(f),hist:vis($('l-list')),ov:vis($('l-stats')),
-  doors:f.querySelectorAll('.lgf-d').length,open:f.querySelectorAll('.lgf-d.on').length,dots:[...f.querySelectorAll('.lgf-d.on')].map(d=>d.querySelectorAll('.lgf-dp i').length),
+// Two views: Brews (each of you, everyone's brews) and Advent (the box, the brews from its doors); the choice is kept.
+const sv=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),f=$('l-friends'),q=k=>f.querySelector('[data-frv="'+k+'"]');q('br').click();await w(150);
+  const br={doors:f.querySelectorAll('.lgf-d').length,people:f.querySelectorAll('.lgf-p').length};q('adv').click();await w(150);
+  const adv={doors:f.querySelectorAll('.lgf-d').length,people:f.querySelectorAll('.lgf-p').length,feed:f.querySelectorAll('.lgf-b').length,allDoor:[...f.querySelectorAll('.lgf-b')].every(b=>b.querySelector('.lg-chadv')),sel:q('adv').getAttribute('aria-selected'),kept:VW.frv};
+  return{br,adv}});
+ok('Friends switches between Brews and Advent, and remembers it',sv.br.doors===0&&sv.br.people>=3&&sv.adv.doors===24&&sv.adv.people===0&&sv.adv.feed>=3&&sv.adv.allDoor&&sv.adv.sel==='true'&&sv.adv.kept==='adv',sv);
+const a=await p.evaluate(()=>{const f=$('l-friends'),vis=e=>!!(e&&e.getClientRects().length);const doors=f.querySelectorAll('.lgf-d').length,open=f.querySelectorAll('.lgf-d.on').length,dots=[...f.querySelectorAll('.lgf-d.on')].map(d=>d.querySelectorAll('.lgf-dp i').length);
+  f.querySelector('[data-frv="br"]').click();return{shown:vis(f),hist:vis($('l-list')),ov:vis($('l-stats')),
+  doors,open,dots,
   people:[...f.querySelectorAll('.lgf-p b')].map(b=>b.textContent).filter(t=>/^[A-Za-z]/.test(t)),feed:f.querySelectorAll('.lgf-b').length,rateRows:f.querySelectorAll('.lgf-b .lgf-me').length,advChip:f.querySelectorAll('.lgf-b .lg-chadv').length,
   tastes:[...f.querySelectorAll('.lgf-tt')].map(t=>t.textContent),pressed:document.querySelector('#l-tabs [data-lt="fr"]').getAttribute('aria-pressed')}});
 ok('the Friends tab shows alone',a.shown&&!a.hist&&!a.ov&&a.pressed==='true',a);
