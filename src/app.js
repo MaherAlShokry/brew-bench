@@ -3026,6 +3026,18 @@ const vfKeep=v=>{const by=t=>VF.filter(k=>vfKind(k)===t).map(k=>t==='f'?k:k.slic
   return inSel(by('f'),v.fam)&&(!by('g').length||by('g').some(o=>(v.grown||[]).includes(o)))&&inSel(by('c'),vCup(v))&&inSel(by('d'),v.dir||'baseline')};
 // A cup line as up to three short notes (see the origin cards): the lead-in dropped, split at commas and "and".
 const vNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
+// A variety's card shows the plant, not the country (the flag belongs to the Origins map): a coffee branch with its
+// leaves and a cluster of cherries, drawn in cream over a pane in the family's colour. The cherries take the variety's
+// colour (yellow, pink, orange; red otherwise), and each card's branch leans its own way, so no two rows look alike.
+function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;
+  const n=v.name.toLowerCase(),cc=/yellow|amarel/.test(n)&&!/red/.test(n)?'#E9B93A':/pink|rosa/.test(n)?'#E98FAE':/orange/.test(n)?'#E88A3C':/red and yellow/.test(n)?'#E9B93A':'#C83A2E',
+    two=/red and yellow/.test(n)?'#C83A2E':cc,rot=[-18,-8,4,14,-26,22][h%6],flip=h&64?-1:1,k=3+(h>>3)%3;
+  const ch=[[0,0],[7,-3],[3,7],[10,5],[-5,6]].slice(0,k).map(([x,y],i)=>'<circle cx="'+(58+x)+'" cy="'+(56+y)+'" r="6.2" fill="'+(i%2?two:cc)+'"/><circle cx="'+(56.4+x)+'" cy="'+(54+y)+'" r="1.7" fill="#fff" opacity=".55"/>').join('');
+  return '<svg class="vc-plant" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale('+flip+' 1) rotate('+rot+') translate(-50 -50)">'+
+    '<path class="st" d="M14 92C34 72 52 54 86 14"/>'+
+    '<path class="lf" d="M40 66c-16 2-27-6-31-20 15-2 27 4 31 20z"/><path class="vn" d="M40 66C30 60 20 52 11 47"/>'+
+    '<path class="lf" d="M66 36c-1-16 7-26 21-30 2 15-5 26-21 30z"/><path class="vn" d="M66 36c6-9 12-18 19-28"/>'+
+    '<path class="lf lf2" d="M52 50c12-10 25-10 34-1-11 9-24 10-34 1z"/><path class="vn" d="M52 50c11 0 22 0 33-1"/>'+ch+'</g></svg>'}
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
@@ -3037,7 +3049,7 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   const card=v=>{const g=(v.grown||[])[0],fl=g&&typeof flagOf==='function'?flagOf(g):'',c=FAM[v.fam].color;
     return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
       ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
-      '<span class="vc-pl">'+(fl?'<span class="vc-fl">'+fl+'</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>')+'</span></span>'+
+      vPlant(v)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
       (vNotes(v.cup).length?'<span class="oc-notes vc-notes">'+vNotes(v.cup).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</div>'};

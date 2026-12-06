@@ -10236,12 +10236,22 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root :is(#map .ocard .oc-top,#variety .vsq .vc-top)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.28));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 :root:root #variety .vsq .vc-top>.addcmp{position:absolute;z-index:2}
 :root:root #variety .vsq .vc-top>.addcmp{background:rgba(20,14,10,.45)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,238,.25)!important}
+
+:root:root #variety .vsq .vc-top{background:radial-gradient(circle at 50% 55%,rgba(255,248,238,.18),transparent 62%),repeating-radial-gradient(circle at 50% 55%,transparent 0 16px,rgba(255,248,238,.05) 16px 17px),linear-gradient(160deg,color-mix(in srgb,var(--c) 62%,#2A1A12),color-mix(in srgb,var(--c) 30%,#140C0A))!important}
+:root:root #variety .vsq .vc-top::after{display:none!important}
+#variety .vc-plant{position:absolute;left:54%;top:50%;width:98px;height:98px;transform:translate(-50%,-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#variety .vc-plant .st{fill:none;stroke:#FFF3E3;stroke-width:2.6;stroke-linecap:round}
+#variety .vc-plant .lf{fill:#FFF3E3;opacity:.92}
+#variety .vc-plant .lf2{opacity:.75}
+#variety .vc-plant .vn{fill:none;stroke:color-mix(in srgb,var(--c) 55%,#2A1A12);stroke-width:1.2;stroke-linecap:round;opacity:.55}
+#variety .vc-badge{position:absolute;left:10px;bottom:10px;z-index:2;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px #FFF8EE,0 6px 10px -4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:1.1rem;background:#FFF8EE}
+#variety .vc-badge .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="890bf73b4150"</script>
+<script>const BUILD_ID="5341c894281d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16416,6 +16426,18 @@ const vfKeep=v=>{const by=t=>VF.filter(k=>vfKind(k)===t).map(k=>t==='f'?k:k.slic
   return inSel(by('f'),v.fam)&&(!by('g').length||by('g').some(o=>(v.grown||[]).includes(o)))&&inSel(by('c'),vCup(v))&&inSel(by('d'),v.dir||'baseline')};
 // A cup line as up to three short notes (see the origin cards): the lead-in dropped, split at commas and "and".
 const vNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
+// A variety's card shows the plant, not the country (the flag belongs to the Origins map): a coffee branch with its
+// leaves and a cluster of cherries, drawn in cream over a pane in the family's colour. The cherries take the variety's
+// colour (yellow, pink, orange; red otherwise), and each card's branch leans its own way, so no two rows look alike.
+function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;
+  const n=v.name.toLowerCase(),cc=/yellow|amarel/.test(n)&&!/red/.test(n)?'#E9B93A':/pink|rosa/.test(n)?'#E98FAE':/orange/.test(n)?'#E88A3C':/red and yellow/.test(n)?'#E9B93A':'#C83A2E',
+    two=/red and yellow/.test(n)?'#C83A2E':cc,rot=[-18,-8,4,14,-26,22][h%6],flip=h&64?-1:1,k=3+(h>>3)%3;
+  const ch=[[0,0],[7,-3],[3,7],[10,5],[-5,6]].slice(0,k).map(([x,y],i)=>'<circle cx="'+(58+x)+'" cy="'+(56+y)+'" r="6.2" fill="'+(i%2?two:cc)+'"/><circle cx="'+(56.4+x)+'" cy="'+(54+y)+'" r="1.7" fill="#fff" opacity=".55"/>').join('');
+  return '<svg class="vc-plant" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) scale('+flip+' 1) rotate('+rot+') translate(-50 -50)">'+
+    '<path class="st" d="M14 92C34 72 52 54 86 14"/>'+
+    '<path class="lf" d="M40 66c-16 2-27-6-31-20 15-2 27 4 31 20z"/><path class="vn" d="M40 66C30 60 20 52 11 47"/>'+
+    '<path class="lf" d="M66 36c-1-16 7-26 21-30 2 15-5 26-21 30z"/><path class="vn" d="M66 36c6-9 12-18 19-28"/>'+
+    '<path class="lf lf2" d="M52 50c12-10 25-10 34-1-11 9-24 10-34 1z"/><path class="vn" d="M52 50c11 0 22 0 33-1"/>'+ch+'</g></svg>'}
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
@@ -16427,7 +16449,7 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   const card=v=>{const g=(v.grown||[])[0],fl=g&&typeof flagOf==='function'?flagOf(g):'',c=FAM[v.fam].color;
     return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
       ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
-      '<span class="vc-pl">'+(fl?'<span class="vc-fl">'+fl+'</span>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>')+'</span></span>'+
+      vPlant(v)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
       (vNotes(v.cup).length?'<span class="oc-notes vc-notes">'+vNotes(v.cup).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</div>'};
