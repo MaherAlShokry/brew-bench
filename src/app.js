@@ -2552,7 +2552,7 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
     askConfirm('This removes '+r.author+'’s recipe for everyone in your shared log.','Delete',true,'Delete for everyone?').then(y=>{if(!y)return;deleteRecipe(r);$('vd').close();toast('Recipe deleted')})};
   const d=$('vd');showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 // The Brew log and Beans pages' own floating buttons: log a brew (up to the form, ready to type) and add a coffee.
-$('l-fab-new').onclick=()=>openLogForm(true);
+
 // A page's + is a shortcut menu of what you can do or add there. While it's open the page underneath stays put, and
 // back (the gesture or button) only closes it. One menu is open at a time.
 let NAV_RO=null,FAB_OPEN=null,FAB_BACKING=false,FAB_AFTER=null,FAB_SHOW=()=>{};
@@ -3663,7 +3663,7 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
   {const m=$('l-more');m.onclick=more;if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!m.hidden)more()},{rootMargin:'600px'});io.observe(m)}}
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
-let LOG_OPEN=()=>null,LG_LATE=0;
+let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
 // Each friend keeps one colour in the shared log, from their name.
 const WHO_C=['#3E8A6E','#3E6E9A','#B5527A','#8A6BBE','#C2571F','#7A8B2E','#2E8A9A','#A9481F'];
 const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return WHO_C[h%WHO_C.length]};
@@ -3683,15 +3683,35 @@ function renderLog(){renderShare();renderLastBrew();
   const coffees=new Set(LOG.map(l=>(l.snap&&l.snap.bean&&l.snap.bean.id)||String(l.coffee||'').trim().toLowerCase()).filter(Boolean)).size;
   const ctry=new Set(LOG.map(l=>typeof lOrigin==='function'?lOrigin(l):'').filter(Boolean)).size,streak=(()=>{try{return brewStreak()}catch(e){return 0}})();
   const bb=(()=>{try{return best&&best.snap&&best.snap.bean?beanById(best.snap.bean.id):null}catch(e){return null}})(),av=rated.length?+avg:0,R=40,C=2*Math.PI*R;
-  // Beside the ring, your top coffee's own region drawn faintly (the season's scene with Seasons on), in a clearing
-  // of its own, so it never runs behind the figures.
-  let scn='';try{const o=bb&&bb.origin&&bb.origin!=='blend'?bb.origin:best&&typeof lOrigin==='function'?lOrigin(best):'';if(o&&typeof bpScene==='function')scn=bpScene(o,'lg-sc')}catch(e){}
-  // Without a region to draw, the brewer you use most, drawn large.
-  const favB=(()=>{const n={};for(const l of LOG){const k=(l.snap&&l.snap.b)||l.brewer;if(k&&BREWERS[k])n[k]=(n[k]||0)+1}return(Object.entries(n).sort((a,b)=>b[1]-a[1])[0]||[])[0]})();
-  if(!scn&&favB)scn='<span class="lg-brw">'+brewArt(favB)+'</span>';
-  $('l-stats').innerHTML=LOG.length?'<div class="lg-card"><span class="lg-scn" aria-hidden="true">'+scn+'</span><div class="lg-sum"><div class="lg-ring" role="img" aria-label="Average rating '+avg+' out of 5"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+R+'" class="lg-rt"/><circle cx="50" cy="50" r="'+R+'" class="lg-ra" transform="rotate(-90 50 50)" stroke-dasharray="'+(C*av/5).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+avg+'</b><small>'+(rated.length?'average':'no ratings')+'</small></div>'+
-    '<div class="lg-nums">'+[[LOG.length,'brews'],[coffees,'coffees'],[ctry,'countries'],[streak?streak+' d':'–','best streak']].map(([v,k])=>'<span><b>'+v+'</b><small>'+k+'</small></span>').join('')+'</div></div>'+
-    (best?'<button type="button" class="lg-top pop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':'')+'</div>':'';
+  // The top of the log: the month as a grid of days (the days you brewed lit, brighter for more cups; tap one to open
+  // that day's brew), your figures as four tiles, the last seven days as bars, then your top coffee.
+  const tsOf=l=>l.ts||Date.parse(l.date)||0,dk=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),byDay=new Map();
+  LOG.forEach((l,i)=>{const s=tsOf(l);if(!s)return;const k=dk(new Date(s)),v=byDay.get(k);if(v){v.n++;if(s>v.ts){v.ts=s;v.i=i}}else byDay.set(k,{n:1,i,ts:s})});
+  const now=new Date(),m0=new Date(now.getFullYear(),now.getMonth()+LG_MON,1),mY=m0.getFullYear(),mM=m0.getMonth(),dim=new Date(mY,mM+1,0).getDate(),lead=(m0.getDay()+6)%7;
+  let cells='',mBrews=0,mDays=0;const mRated=[];
+  for(let k=0;k<lead;k++)cells+='<i class="lgc-d none"></i>';
+  for(let d=1;d<=dim;d++){const dt=new Date(mY,mM,d),v=byDay.get(dk(dt)),today=dk(dt)===dk(now),fut=dt>now;
+    if(v){mBrews+=v.n;mDays++}
+    cells+=v?'<button type="button" class="lgc-d on l'+Math.min(v.n,3)+(today?' lg-now':'')+'" data-lday="'+v.i+'" aria-label="'+dt.toLocaleDateString(undefined,{day:'numeric',month:'long'})+': '+v.n+' brew'+(v.n===1?'':'s')+'"><b>'+d+'</b></button>'
+      :'<i class="lgc-d'+(today?' lg-now':'')+(fut?' fut':'')+'"><b>'+d+'</b></i>'}
+  LOG.forEach(l=>{const d=new Date(tsOf(l));if(d.getFullYear()===mY&&d.getMonth()===mM&&+l.stars>0)mRated.push(+l.stars)});
+  const mAvg=mRated.length?(mRated.reduce((a,b)=>a+b,0)/mRated.length).toFixed(1):'';
+  const cal='<div class="lgc"><div class="lgc-h"><b>'+m0.toLocaleDateString(undefined,{month:'long',year:mY===now.getFullYear()?undefined:'numeric'})+'</b>'+
+      '<span class="lgc-nav"><button type="button" class="lgc-arr" data-lmon="-1" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="lgc-arr" data-lmon="1" aria-label="Next month"'+(LG_MON>=0?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></span></div>'+
+    '<div class="lgc-w" aria-hidden="true">'+['M','T','W','T','F','S','S'].map(x=>'<span>'+x+'</span>').join('')+'</div><div class="lgc-g">'+cells+'</div>'+
+    '<p class="lgc-f">'+[[mBrews,mBrews===1?'brew':'brews'],[mDays,mDays===1?'day':'days'],...(mAvg?[[mAvg,'average']]:[])].map(([v,k])=>'<span><b>'+v+'</b> '+k+'</span>').join('<i>·</i>')+'</p></div>';
+  // Four tiles, each its mark in its own colour, an edge of that colour along the top.
+  const tile=(c,ic,k,v)=>'<div class="lgt" style="--tc:'+c+'"><i class="lgt-i" aria-hidden="true">'+svgI(ic)+'</i><small>'+k+'</small><b>'+v+'</b></div>';
+  const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'};
+  const tiles='<div class="lgts">'+tile('#E2A23B',tk('Rating'),'Average',avg)+tile('#D2793A',LI.bag,'Coffees',coffees)+tile('#14B8A6',ICO.globe,'Countries',ctry)+tile('#F05A3C','M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z','Best streak',streak?streak+' d':'–')+'</div>';
+  // The last seven days as bars: how many cups each day, today's in the accent.
+  const wk=[];for(let k=6;k>=0;k--){const d=new Date(now);d.setDate(now.getDate()-k);const v=byDay.get(dk(d));wk.push({d,n:v?v.n:0})}
+  const mx=Math.max(1,...wk.map(x=>x.n));
+  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgw">'+wk.map((x,k)=>'<div class="lgw-c'+(k===6?' lg-now':'')+'"><span class="lgw-v">'+(x.n||'')+'</span><span class="lgw-b" style="--h:'+Math.round(x.n/mx*100)+'%"></span><small>'+x.d.toLocaleDateString(undefined,{weekday:'short'})+'</small></div>').join('')+'</div>';
+  $('l-stats').innerHTML=LOG.length?cal+tiles+week+
+    (best?'<button type="button" class="lg-top lgtop"'+(bb?' data-bean="'+bb.id+'"':'')+'>'+(bb?beanPic(bb,'xs'):'<i class="lg-topi" aria-hidden="true">'+svgI(ICO.trophy)+'</i>')+'<span><small>Top coffee</small><b>'+esc(best.coffee||'Untitled')+'</b></span><em>'+String(best.stars).replace('.5','½')+'<small>/5</small></em></button>':''):'';
+  $('l-stats').onclick=e=>{const m=e.target.closest('[data-lmon]');if(m){LG_MON=Math.min(0,LG_MON+ +m.dataset.lmon);renderLog();return}
+    const d=e.target.closest('[data-lday]');if(d){const i=+d.dataset.lday;if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true)}};
   {const t=$('l-stats').querySelector('.lg-top[data-bean]');if(t){hydrateImgs(t);t.onclick=()=>openBean(t.dataset.bean)}}
   $('l-csv').hidden=!LOG.length;
 }

@@ -7404,6 +7404,67 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log .lg-card .lg-brw svg{width:92px!important;height:92px!important;opacity:.9}
 #log .lg-card .lg-brw{width:110px;height:110px;top:16px;right:22px}
 #log .lg-card .lg-brw svg{width:78px!important;height:78px!important}
+
+/* ===== The brew log, new: the month, four tiles, the week, then the history. ===== */
+#log .lgc{position:relative;margin-top:12px;padding:16px 14px 14px;border-radius:30px;background:var(--feat);color:#FFF8EE}
+#log .lgc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}
+#log .lgc-h>b{font:800 1.3rem/1.1 var(--display);letter-spacing:-.01em}
+#log .lgc-nav{display:flex;gap:6px}
+#log .lgc-arr{width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,248,238,.12);color:#FFF8EE;cursor:pointer}
+#log .lgc-arr[disabled]{opacity:.35;cursor:default}
+#log .lgc-arr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#log .lgc-w,#log .lgc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#log .lgc-w span{text-align:center;font:700 .72rem/1 var(--body);letter-spacing:.06em;color:rgba(255,248,238,.6);margin-bottom:6px}
+#log .lgc-d{all:unset;box-sizing:border-box;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:rgba(255,248,238,.08);font-style:normal;position:relative}
+#log .lgc-d b{font:700 .78rem/1 var(--body);color:rgba(255,248,238,.55)}
+#log .lgc-d.none{background:none}
+#log .lgc-d.fut{background:none}
+#log .lgc-d.fut b{color:rgba(255,248,238,.28)}
+#log .lgc-d.on{cursor:pointer;background:color-mix(in srgb,#E2B866 55%,var(--feat))}
+#log .lgc-d.on.l2{background:color-mix(in srgb,#E2B866 78%,var(--feat))}
+#log .lgc-d.on.l3{background:#E2B866}
+#log .lgc-d.on b{color:#2A1A0E;font-weight:800}
+#log .lgc-d.lg-now{box-shadow:0 0 0 2.5px #FFF8EE!important}
+#log .lgc-d.on:focus-visible{outline:3px solid #FFF8EE;outline-offset:2px}
+#log .lgc-f{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:14px 2px 0;font:700 .76rem/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,248,238,.65)}
+#log .lgc-f b{color:#E2B866;font-weight:800}
+#log .lgc-f i{font-style:normal;opacity:.5}
+/* Four tiles: the mark in its colour on a soft square, the name small, the figure large, a coloured edge on top. */
+#log .lgts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#log .lgt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 14px 13px;border-radius:22px;background:var(--surface);overflow:hidden;min-width:0}
+#log .lgt::before{content:"";position:absolute;left:18px;right:18px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--tc)}
+#log .lgt-i{width:36px;height:36px;margin-bottom:8px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--tc) 16%,var(--surface));color:color-mix(in srgb,var(--tc) 80%,var(--ink))}
+#log .lgt-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#log .lgt small{font:700 .7rem/1.2 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+#log .lgt b{font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em;color:var(--ink)}
+/* Section labels: small capitals with a dashed rule running out. */
+#log .lg-sec,#log #l-head>b{display:flex;align-items:center;gap:10px;margin:22px 2px 10px;font:800 .74rem/1 var(--body)!important;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+#log .lg-sec::after{content:"";flex:1;border-top:2px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+#log #l-head{align-items:center!important}
+#log #l-head>b{margin:0;flex:1}
+#log #l-head>b::after{content:"";flex:1;border-top:2px dashed color-mix(in srgb,var(--ink) 14%,transparent)}
+/* The last seven days as bars. */
+#log .lgw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:150px;padding:14px 12px 12px;border-radius:24px;background:var(--surface)}
+#log .lgw-c{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+#log .lgw-v{font:800 .8rem/1 var(--display);color:var(--ink);min-height:.8rem}
+#log .lgw-b{width:100%;max-width:26px;height:max(6px,calc(var(--h) * .72));border-radius:8px;background:color-mix(in srgb,var(--accent) 45%,var(--surface2))}
+#log .lgw-c.lg-now .lgw-b{background:var(--accent)}
+#log .lgw-c small{font:700 .7rem/1 var(--body);color:var(--muted)}
+#log .lgw-c.lg-now small{color:var(--ink)}
+/* Your top coffee. */
+#log .lgtop{margin-top:12px!important;padding:12px 16px 12px 12px!important;border-radius:22px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important}
+#log .lgtop .lg-topi{background:color-mix(in srgb,#E2A23B 16%,var(--surface))!important;color:#B8862F}
+#log .lgtop em{display:inline-flex;align-items:center;gap:3px;height:30px;padding:0 12px;border-radius:999px;background:#E2B866;color:#2A1A0E;font-size:1rem}
+#log .lgtop b{white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere}
+#log .lgtop small{opacity:.7}
+#log .lgt{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:6px}
+#log .lgt-i{margin:0}
+#log .lgt small{flex:1;min-width:0}
+#log .lgt b{flex:1 1 100%}
+#log .lgc.ssn-deck>.sfx{z-index:0;border-radius:30px}
+#log .lgc.ssn-deck>.sfx .sfx-scene{top:4px!important;bottom:auto!important;left:auto!important;right:96px!important;width:44%!important;height:64px!important;opacity:.3!important;color:#FFF8EE!important;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 35%,#000 75%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 35%,#000 75%,transparent)!important}
+#log .lgc>*:not(.sfx){position:relative;z-index:1}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
@@ -7956,7 +8017,6 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
   <div class="shelf-h l-head" id="l-head"><b>History</b><span class="lh-n" id="l-hn"></span><span class="rov-acts lh-acts"><button type="button" class="sh-mini ic" id="lf-f" aria-pressed="false" aria-label="Filter" hidden></button><button type="button" class="sh-mini ic" id="lf-s" aria-label="Sort" hidden></button><button type="button" class="sh-mini ic" id="l-csv" aria-label="Download the log as CSV" title="Download the log as CSV" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7.5 10.5L12 15l4.5-4.5 M5 19.5h14"/></svg></button></span></div>
   <div class="lf" id="l-filter" hidden></div>
   <div id="l-list"></div>
-<div class="fab" role="group" aria-label="Log actions"><button type="button" class="ib main" id="l-fab-new" aria-label="Log a brew" title="Log a brew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button></div>
 </section>
 <!-- EXPLORE (the phone's Explore tab) -->
 <section id="explore">
