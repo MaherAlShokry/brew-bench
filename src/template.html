@@ -12539,56 +12539,65 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #scan .bprof .cupprof.sx-eq{background:color-mix(in srgb,var(--honey,#E2B866) 6%,var(--paper))!important;background-image:none!important}
 @media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #scan .bprof .cupprof.sx-eq{background:color-mix(in srgb,var(--honey,#E2B866) 6%,var(--paper))!important;background-image:none!important}}
 
-/* Share sheet: the card on a plain stage, its look under it, then share, apps and formats. Flat colours only. */
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2{position:relative}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sh-eb{display:inline-block;max-width:calc(100% - 60px);margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--honey,#E2B866) 26%,var(--surface));font:800 .8rem/1.2 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 h2#sh-title{margin:0 0 14px!important;font:800 1.8rem/1.1 var(--display)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-stage{display:grid;place-items:center;margin:0 0 14px;padding:22px 16px;border-radius:30px;background:color-mix(in srgb,var(--honey,#E2B866) 18%,var(--paper))}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-stage .shcard-pv{display:grid!important;place-items:center;width:min(62%,240px)!important;height:auto!important;min-height:280px;max-height:420px;margin:0!important;padding:0!important;border:0!important;border-radius:22px!important;overflow:hidden;background:var(--surface)!important;box-shadow:0 22px 36px -24px rgba(40,20,10,.6)!important;transform:none!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-stage .shcard-pv img{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;object-position:top}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-stage .shcard-ph{padding:20px;font:700 .86rem/1.3 var(--display);color:var(--muted);text-align:center}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-mode{margin:0 0 12px!important;-webkit-mask-image:none!important;mask-image:none!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shcols{display:flex!important;gap:12px!important;overflow-x:auto;margin:0 -20px 14px!important;padding:4px 20px 6px!important;scrollbar-width:none;flex-wrap:nowrap!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shcols::-webkit-scrollbar{display:none}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shsw{flex:none;display:flex!important;flex-direction:column;align-items:center;gap:6px;width:64px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:700 .74rem/1.2 var(--display)!important;color:var(--muted)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shsw i{position:relative;display:block;width:48px!important;height:48px!important;border-radius:50%!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important;overflow:hidden}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shsw i u{position:absolute;right:-4px;bottom:-4px;width:26px;height:26px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.7)}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shsw[aria-pressed="true"]{color:var(--ink)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .shsw[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--paper),0 0 0 5.5px var(--ink)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-acts{display:flex;gap:10px;align-items:center;margin:0 0 20px}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-acts .sh-go{flex:1;display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF3E3!important;box-shadow:none!important;font:800 1.02rem/1.2 var(--display)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-acts .sh-go svg{width:20px;height:20px;fill:none;stroke:#E2B866;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh-acts .sh-save{flex:none;width:56px!important;height:56px!important;border-radius:50%!important;border:0!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow{display:flex!important;gap:6px!important;overflow-x:auto;margin:0 -20px 16px!important;padding:2px 20px 4px!important;scrollbar-width:none;justify-content:flex-start!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow::-webkit-scrollbar{display:none}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow>button{flex:none;display:flex!important;flex-direction:column;align-items:center;gap:6px;width:68px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:700 .74rem/1.2 var(--display)!important;color:var(--ink)!important;text-align:center}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow .app{display:grid!important;place-items:center;width:56px!important;height:56px!important;border-radius:50%!important;box-shadow:none!important;background-image:none!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow .app svg{width:26px;height:26px}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist{display:flex!important;flex-direction:column;gap:0!important;padding:4px 14px!important;border-radius:24px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist>button{display:flex!important;align-items:center;gap:14px;min-height:60px;padding:8px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:left;font:700 1rem/1.25 var(--display)!important;color:var(--ink)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist>button+button{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist>button>span:not(.ic):not(.sh-pdfpv){flex:1}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist .ic{width:40px!important;height:40px!important;border-radius:50%!important;background:color-mix(in srgb,#E2B866 24%,var(--surface))!important;box-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist .ic svg{stroke:color-mix(in srgb,var(--cherry) 65%,var(--ink))!important}
-:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sh-pdfpv{width:40px!important;height:56px!important;border-radius:8px!important;overflow:hidden;flex:none}
-
-:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh-stage{background:color-mix(in srgb,var(--honey,#E2B866) 8%,var(--paper))}
-:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh-acts .sh-go{background:#F3E4CC!important;color:#1C130D!important}
-:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh-acts .sh-go svg{stroke:#8A5030}
-:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh2 .sheetlist .ic{background:rgba(226,184,102,.16)!important}
-:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh2 .sheetlist .ic svg{stroke:#E2B866!important}
-:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh2 .sh-eb{background:rgba(226,184,102,.16)}
+/* Share sheet: the card as a tilted postcard in a tinted arch; its look (dark or light, colours) in a frosted panel over
+   the arch; Share image; the apps as round frosted buttons; the formats as three tiles. Flat colours only. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3{position:relative}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 .sh-eb{display:inline-block;max-width:calc(100% - 60px);margin:4px 0 6px;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--honey,#E2B866) 26%,var(--surface));font:800 .8rem/1.25 var(--display);color:var(--ink);white-space:normal;overflow:visible;overflow-wrap:anywhere}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 h2#sh-title{margin:0 0 14px!important;font:800 1.8rem/1.1 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-stage{position:relative;display:grid;place-items:center;margin:0;padding:30px 16px 66px;border-radius:999px 999px 34px 34px;background:color-mix(in srgb,var(--honey,#E2B866) 22%,var(--paper))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-pc{position:relative;width:min(64%,248px)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-pc::before{content:"";position:absolute;inset:0;border-radius:22px;background:color-mix(in srgb,var(--honey,#E2B866) 50%,var(--surface));transform:rotate(5deg) translate(8px,2px)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-pc .shcard-pv{position:relative;display:grid!important;place-items:center;width:100%!important;height:auto!important;min-height:280px;max-height:400px;margin:0!important;padding:0!important;border:0!important;border-radius:22px!important;overflow:hidden;background:var(--surface)!important;box-shadow:0 22px 36px -22px rgba(40,20,10,.55)!important;transform:rotate(-2deg)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-pc .shcard-pv img{display:block;width:100%;height:auto;max-height:400px;object-fit:cover;object-position:top}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-pc .shcard-ph{padding:20px;font:700 .86rem/1.3 var(--display);color:var(--muted);text-align:center}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look{position:relative;z-index:1;margin:-46px clamp(4px,2.4vw,12px) 16px;padding:12px clamp(6px,2.4vw,12px) 10px;border-radius:28px;background:var(--x-fr);box-shadow:var(--x-fr-sh);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .sh-mode{margin:0 0 10px!important;-webkit-mask-image:none!important;mask-image:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shcols{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 2px!important;overflow:visible!important;margin:0!important;padding:6px 0 2px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shcols::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shsw{flex:none;display:flex!important;flex-direction:column;align-items:center;gap:7px;width:auto;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:700 .72rem/1.2 var(--display)!important;color:var(--muted)!important;text-align:center}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shsw span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal;word-break:normal;hyphens:none;font-size:clamp(.6rem,2.75vw,.72rem)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shsw i{position:relative;display:block;width:min(46px,100% - 8px)!important;height:auto!important;aspect-ratio:1;border-radius:50%!important;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shsw i u{position:absolute;inset:0;width:auto;height:auto;border-radius:0;box-shadow:none;clip-path:polygon(100% 0,100% 100%,0 100%)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shsw[aria-pressed="true"]{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-look .shsw[aria-pressed="true"] i{outline:2.5px solid var(--ink);outline-offset:3px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 .sh-acts{display:flex;gap:10px;align-items:center;margin:0 0 22px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 .sh-acts .sh-go{flex:1;display:flex!important;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0!important;border-radius:999px!important;background:#1C130D!important;color:#FFF3E3!important;box-shadow:none!important;font:800 1.02rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 .sh-acts .sh-go svg{width:20px;height:20px;fill:none;stroke:#E2B866;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 .sh-acts .sh-save{flex:none;width:56px!important;height:56px!important;border-radius:50%!important;border:0!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh3 .s3-lbl{margin:0 2px 10px;font:800 1.05rem/1.2 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-send{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0 -4px 20px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-send>button{display:flex!important;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font:700 clamp(.64rem,2.7vw,.72rem)/1.2 var(--display)!important;color:var(--ink)!important;text-align:center}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-send .s3-app{display:grid;place-items:center;width:min(54px,100% - 4px);height:auto;aspect-ratio:1;border-radius:50%;background:var(--x-fr);box-shadow:var(--x-fr-sh);transition:transform .15s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-send>button:active .s3-app{transform:scale(.92)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-send .s3-app svg{width:25px;height:25px;fill:none;stroke:color-mix(in srgb,var(--ac) 72%,#1C130D);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fmt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fmt>button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:112px;padding:14px 6px!important;border:0!important;border-radius:24px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;font:700 .9rem/1.2 var(--display)!important;color:var(--ink)!important;text-align:center}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fmt>button:active{transform:scale(.97)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi{position:relative;display:grid;place-items:center;width:44px;height:56px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi .ic{display:grid!important;place-items:center;width:44px!important;height:44px!important;border-radius:50%!important;background:color-mix(in srgb,#E2B866 24%,var(--surface))!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi .ic svg{width:22px!important;height:22px!important;fill:none!important;stroke-width:1.9!important;stroke-linecap:round;stroke-linejoin:round;stroke:color-mix(in srgb,var(--cherry) 65%,var(--ink))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi .sh-pdfpv{position:absolute!important;inset:0;display:none!important;width:44px!important;height:56px!important;border-radius:8px!important;overflow:hidden;box-shadow:0 8px 14px -8px rgba(40,20,10,.5)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi .sh-pdfpv.on{display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi .sh-pdfpv img{display:block;width:100%;height:100%;object-fit:cover}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sharesheet .s3-fi:has(.sh-pdfpv.on) .ic{visibility:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .s3-stage{background:color-mix(in srgb,var(--honey,#E2B866) 10%,var(--paper))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .s3-pc::before{background:color-mix(in srgb,var(--honey,#E2B866) 22%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh3 .sh-acts .sh-go{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh3 .sh-acts .sh-go svg{stroke:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .s3-fi .ic{background:rgba(226,184,102,.16)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .s3-fi .ic svg{stroke:#E2B866!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .sh3 .sh-eb{background:rgba(226,184,102,.16)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #sharesheet .s3-send .s3-app svg{stroke:color-mix(in srgb,var(--ac) 80%,#FFFFFF)}
 @media (prefers-color-scheme:dark){
-:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh-stage{background:color-mix(in srgb,var(--honey,#E2B866) 8%,var(--paper))}
-:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh-acts .sh-go{background:#F3E4CC!important;color:#1C130D!important}
-:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh-acts .sh-go svg{stroke:#8A5030}
-:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh2 .sheetlist .ic{background:rgba(226,184,102,.16)!important}
-:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh2 .sheetlist .ic svg{stroke:#E2B866!important}
-:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh2 .sh-eb{background:rgba(226,184,102,.16)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .s3-stage{background:color-mix(in srgb,var(--honey,#E2B866) 10%,var(--paper))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .s3-pc::before{background:color-mix(in srgb,var(--honey,#E2B866) 22%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh3 .sh-acts .sh-go{background:#F3E4CC!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh3 .sh-acts .sh-go svg{stroke:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .s3-fi .ic{background:rgba(226,184,102,.16)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .s3-fi .ic svg{stroke:#E2B866!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .sh3 .sh-eb{background:rgba(226,184,102,.16)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #sharesheet .s3-send .s3-app svg{stroke:color-mix(in srgb,var(--ac) 80%,#FFFFFF)}
 }
-:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow{border:0!important;box-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sharerow::after,:root:root:root:root:root:root:root:root:root:root:root #sharesheet .sh2 .sheetlist::before{display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root #sharesheet .shsw span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

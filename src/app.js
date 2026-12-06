@@ -5076,7 +5076,7 @@ function scanDoc(p,c){const inf=SC.info||{};const kv=[...(SC.roaster?[['Roastery
 let SHDOC=null;
 // Where people land from a shared message.
 const SITE_URL='https://brew-bench.web.app/';
-const APPS=[['native','Share\u2026','#8E8E93','M12 15V3 M7 8l5-5 5 5 M5 12v8h14v-8'],
+const APPS=[['native','More','#8A6A55','M12 15V3 M7 8l5-5 5 5 M5 12v8h14v-8'],
   ['whatsapp','WhatsApp','#25D366','M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.2z M9.5 9.2c.2 2.3 2.8 5 5.3 5.3l1-1.3-1.8-.9-.8.8c-1-.4-1.9-1.3-2.3-2.3l.8-.8-.9-1.8z'],
   ['telegram','Telegram','#2AABEE','M20 5L3.5 11.4l5 1.8L18 7l-7.6 7.4.3 4.6 2.8-3 3.8 2.8z'],
   ['sms','Messages','#34C759','M4 5h16v11H9l-5 4z'],
@@ -5096,16 +5096,16 @@ function openShareNow(doc){SHDOC=doc;
   CARD_STYLE.mode=curTheme()==='dark'?'dark':'light';loadPDF().catch(()=>{});const pdfOK=true;
   // The card is the centrepiece: a large preview on a plain stage, its look (dark or light, and colours) under it,
   // then Share image and Save; the apps as round buttons; other formats as a short list.
-  $('sh-in').innerHTML='<div class="sheet sh2"><div class="grab"></div><button class="vd-close" id="sh-x" aria-label="Close">'+XI+'</button><span class="sh-eb">'+esc(doc.title)+'</span><h2 id="sh-title">Share</h2>'+
-   (doc.card?'<div class="sh-stage"><button type="button" class="shcard-pv" data-sh="img" aria-label="Share the '+esc((doc.cardTitle||'Brew card').toLowerCase())+' image"><span class="shcard-ph">Drawing your '+esc((doc.cardTitle||'Brew card').toLowerCase())+'…</span></button></div>'+
-     '<div class="seg scrollrow ntab sh-mode" role="group" aria-label="Card style">'+[['dark','Dark',ICO.moon],['light','Light',ICO.sun]].map(([k,n,ic])=>'<button type="button" data-shmode="'+k+'" aria-pressed="'+(CARD_STYLE.mode===k)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
-     '<div class="shcols" role="group" aria-label="Card colours">'+shSwatches(doc)+'</div>'+
+  $('sh-in').innerHTML='<div class="sheet sh3"><div class="grab"></div><button class="vd-close" id="sh-x" aria-label="Close">'+XI+'</button><span class="sh-eb">'+esc(doc.title)+'</span><h2 id="sh-title">Share</h2>'+
+   (doc.card?'<div class="s3-stage"><div class="s3-pc"><button type="button" class="shcard-pv" data-sh="img" aria-label="Share the '+esc((doc.cardTitle||'Brew card').toLowerCase())+' image"><span class="shcard-ph">Drawing your '+esc((doc.cardTitle||'Brew card').toLowerCase())+'…</span></button></div></div>'+
+     '<div class="s3-look"><div class="seg scrollrow ntab sh-mode" role="group" aria-label="Card style">'+[['dark','Dark',ICO.moon],['light','Light',ICO.sun]].map(([k,n,ic])=>'<button type="button" data-shmode="'+k+'" aria-pressed="'+(CARD_STYLE.mode===k)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
+     '<div class="shcols" role="group" aria-label="Card colours">'+shSwatches(doc)+'</div></div>'+
      '<div class="sh-acts"><button type="button" class="btn sh-go" data-sh="img">'+lIc('share')+'<span>Share image</span></button><button type="button" class="ib sh-save" data-sh="imgsave" aria-label="Save the image" title="Save the image">'+lIc('dl')+'</button></div>':'')+
-   '<div class="sharerow">'+APPS.map(([k,n,c,d])=>'<button type="button" data-sh="'+k+'"><span class="app" style="background:'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span>'+n+'</button>').join('')+'</div>'+
-   '<div class="sheetlist">'+
-   '<button type="button" data-sh="pdf">'+ico('file','#B5533C')+'<span>Save as PDF</span><span class="sh-pdfpv" aria-hidden="true"></span></button>'+
-   '<button type="button" data-sh="copy">'+ico('copy','#C9964A')+'<span>Copy as text</span></button>'+
-   '<button type="button" data-sh="md">'+ico('text','#8A5A3B')+'<span>Save as a text file</span></button></div></div>';
+   '<h3 class="s3-lbl">Send to</h3><div class="s3-send">'+APPS.map(([k,n,c,d])=>'<button type="button" data-sh="'+k+'"><span class="s3-app" style="--ac:'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span>'+n+'</span></button>').join('')+'</div>'+
+   '<h3 class="s3-lbl">Save as</h3><div class="s3-fmt">'+
+   '<button type="button" data-sh="pdf"><span class="s3-fi">'+ico('file','#B5533C')+'<span class="sh-pdfpv" aria-hidden="true"></span></span><span>PDF</span></button>'+
+   '<button type="button" data-sh="copy"><span class="s3-fi">'+ico('copy','#C9964A')+'</span><span>Copy text</span></button>'+
+   '<button type="button" data-sh="md"><span class="s3-fi">'+ico('text','#8A5A3B')+'</span><span>Text file</span></button></div></div>';
   const d=$('sharesheet');showDlg(d);$('sh-x').onclick=()=>d.close();
   // Nothing is drawn while the sheet slides up (0.44 s), so it moves smoothly; the card's preview comes right after,
   // then (when the phone is idle) the PDF's thumbnail and the other look.
