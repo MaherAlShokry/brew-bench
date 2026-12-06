@@ -11,7 +11,7 @@ const brew=async()=>{await p.evaluate(()=>{const bn=BEANS[0];useBean(bn);goTab('
 // 1. Tick: rating + Sour.
 await brew();await p.evaluate(()=>{document.querySelector('.tm-qstars [data-qs="3"]').click();document.querySelector('.tm-tseg [data-tt="sour"]').click();$('tm-skip').click()});await p.waitForTimeout(500);
 const a=await p.evaluate(()=>{renderLogList(true);LOG_OPEN(0);const card=document.querySelector('#l-list .logentry .le-pred');return{taste:LOG[0].taste,card:card&&card.textContent}});
-ok('the tick saves how it tasted with the brew',a.taste==='sour',a);ok('…and its card says so',/SourTasted/.test(a.card||''),a.card);
+ok('the tick saves how it tasted with the brew',a.taste==='sour',a);ok('…and its card says so',/Tasted\s*Sour/.test(a.card||''),a.card);
 // 2. Log this brew (the form): Bitter.
 await brew();await p.evaluate(()=>{document.querySelector('.tm-tseg [data-tt="bitter"]').click();TM.log()});await p.waitForTimeout(900);
 await p.evaluate(()=>{$('l-coffee').value=$('l-coffee').value||'Form coffee';$('l-save').click()});await p.waitForTimeout(400);
