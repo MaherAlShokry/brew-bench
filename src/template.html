@@ -10570,6 +10570,14 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #map .oc-notes i{padding:4px 9px;border-radius:999px;background:rgba(255,248,238,.12);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);font:700 .7rem/1.2 var(--display);font-style:normal;color:#FFF8EE}
 #variety .vc-notes{display:flex;flex-wrap:wrap;gap:5px;margin:8px 8px 4px}
 #variety .vc-notes i{padding:4px 9px;border-radius:999px;background:rgba(255,248,238,.12);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);font:700 .7rem/1.2 var(--display);font-style:normal;color:#FFF8EE}
+/* The flag fills the card's top: the whole square, rounded with it, a soft gloss from the top and a shade at its foot
+   so it sits in the card; no plate or ring. An origin with no flag image keeps its emblem large on the frosted pane. */
+:root:root :is(#map .ocard .oc-top,#variety .vsq .vc-top){position:relative;overflow:hidden!important;isolation:isolate}
+:root:root #map .ocard .oc-pl,:root:root #variety .vsq .vc-pl:has(.flg){position:absolute!important;inset:0!important;left:0!important;top:0!important;transform:none!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important;display:grid!important;place-items:center;font-size:3rem;z-index:0}
+:root:root #map .ocard .oc-pl .flg,:root:root #variety .vsq .vc-pl .vc-fl,:root:root #variety .vsq .vc-pl .vc-fl .flg{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover;box-shadow:none!important}
+:root:root :is(#map .ocard .oc-top,#variety .vsq .vc-top)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 38%,rgba(0,0,0,0) 62%,rgba(0,0,0,.28));box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+:root:root #variety .vsq .vc-top>.addcmp{position:absolute;z-index:2}
+:root:root #variety .vsq .vc-top>.addcmp{background:rgba(20,14,10,.45)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,248,238,.25)!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
