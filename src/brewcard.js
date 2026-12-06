@@ -736,7 +736,7 @@ function bcHead(x,kicker,date){const W=BC.W,P=BC.PAD;let y=100;bcBean(x,P+16,y-9
 // frosted tiles, each a ring when it is a share of something. Returns where the card goes on below it.
 function bcHeroCard(x,o){const SS=BC.SS||{feat:'#3A2418'},W=BC.W,F=BC.F,D2=BC.D,HX=36,HW=W-72,HYt=40,CR='#FFF8EE',HN='#E2B866',PR=o.pr||128,cx=W/2;
   const full=o.title+(o.hl?' '+o.hl:''),fs=o.size||74;x.font='800 '+fs+'px '+D2;x.letterSpacing='-1px';const nl=bcWrap(x,full,HW-110,2);x.letterSpacing='0px';
-  const st=o.stats||[],stH=st.length?(st.some(s=>s[2]!=null)?236:150):0,extra=o.extra||0;
+  const st=o.stats||[],stH=st.length?(st.some(s=>s[2]!=null)?276:150):0,extra=o.extra||0;
   const H=48+PR*2+28+84+88+(nl.length-1)*Math.round(fs*1.08)+(o.sub?(x.font='600 30px '+F,bcWrap(x,o.sub,HW-100,2).length*40+12):0)+(o.rating?64:0)+extra+(st.length?80+stH:44);
   if(o.measure)return HYt+H;
   bcRound(x,HX,HYt,HW,H,56);x.fillStyle=SS.feat;x.fill();
@@ -762,13 +762,13 @@ function bcHeroCard(x,o){const SS=BC.SS||{feat:'#3A2418'},W=BC.W,F=BC.F,D2=BC.D,
   if(extra&&o.drawExtra){o.drawExtra(x,Y+28);Y+=extra}
   x.textAlign='left';
   // The figures: frosted tiles, a ring when it is a share.
-  if(st.length){const ty=HYt+H-stH-36,gp=18,tw=(HW-72-gp*(st.length-1))/st.length,R=58;
+  if(st.length){const ty=HYt+H-stH-36,gp=18,tw=(HW-72-gp*(st.length-1))/st.length,R=76,RG=2*R+12,ring=st.some(s=>s[2]!=null),top0=ty+(stH-(ring?RG+26+20:38+24+20))/2;
     st.forEach(([v,l,fr],i)=>{const X=HX+36+i*(tw+gp),tcx=X+tw/2;bcRound(x,X,ty,tw,stH,30);x.fillStyle='rgba(255,248,238,.09)';x.fill();x.textAlign='center';
-      if(fr!=null){const cy=ty+26+R;x.lineWidth=11;x.lineCap='round';x.beginPath();x.arc(tcx,cy,R,0,TAU);x.strokeStyle='rgba(255,248,238,.14)';x.stroke();
+      if(fr!=null){const cy=top0+RG/2;x.lineWidth=12;x.lineCap='round';x.beginPath();x.arc(tcx,cy,R,0,TAU);x.strokeStyle='rgba(255,248,238,.14)';x.stroke();
         if(fr>0){x.save();x.shadowColor='rgba(226,184,102,.5)';x.shadowBlur=12;x.beginPath();x.arc(tcx,cy,R,-Math.PI/2,-Math.PI/2+TAU*clamp(fr,.03,1));x.strokeStyle=HN;x.stroke();x.restore()}
-        x.font='800 42px '+D2;x.fillStyle=CR;x.fillText(String(v),tcx,cy+15)}
-      else{x.font='800 50px '+D2;x.fillStyle=HN;x.fillText(String(v),tcx,ty+72)}
-      x.font='600 24px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText(bcWrap(x,String(l),tw-20,1)[0],tcx,ty+stH-26);x.textAlign='left'})}
+        x.font='800 50px '+D2;x.fillStyle=CR;x.fillText(String(v),tcx,cy+18)}
+      else{x.font='800 50px '+D2;x.fillStyle=HN;x.fillText(String(v),tcx,ring?top0+RG/2+18:top0+38)}
+      x.font='600 24px '+F;x.fillStyle='rgba(255,248,238,.75)';x.fillText(bcWrap(x,String(l),tw-20,1)[0],tcx,ring?top0+RG+26+18:top0+38+24+18);x.textAlign='left'})}
   bcBrk(HYt+H+20);return HYt+H}
 // The figures under a title: a row of flat tiles, the number large over what it counts.
 const BC_STH=118;
