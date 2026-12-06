@@ -9984,12 +9984,72 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:not([data-theme="light"]) #explore #explore-in .hub-art .a3{fill:var(--surface)}
 :root:not([data-theme="light"]) #explore #explore-in .hub-art .a0{stroke:var(--surface)}
 }
+
+#explore #explore-in .bento-g{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:112px;grid-auto-flow:dense;gap:12px!important;margin:18px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#explore #explore-in .bento{position:relative;display:block!important;min-height:0!important;height:auto!important;margin:0!important;padding:14px!important;border:0!important;border-radius:26px!important;overflow:hidden;isolation:isolate;text-align:left;color:var(--ink)!important;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 30%,rgba(255,255,255,.72)),color-mix(in srgb,var(--hc) 10%,rgba(255,255,255,.5)))!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 16px 28px -24px color-mix(in srgb,var(--hc) 70%,#000)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:transform .18s ease}
+#explore #explore-in .bento:active{transform:scale(.97)}
+#explore #explore-in .bento::before,#explore #explore-in .bento::after{display:none!important}
+#explore #explore-in .bento.b-big{grid-column:1/-1;grid-row:span 2}
+#explore #explore-in .bento.b-tall{grid-row:span 2}
+#explore #explore-in .bento.b-wide{grid-column:1/-1}
+#explore #explore-in .bn-t{position:absolute!important;top:14px;left:14px;right:14px;z-index:2;display:flex!important;align-items:flex-start;justify-content:space-between;gap:8px;margin:0!important;padding:0!important}
+#explore #explore-in .bn-t b{flex:1;min-width:0;font:800 1.02rem/1.15 var(--display)!important;color:var(--ink)!important}
+#explore #explore-in .bento.b-big .bn-t b,#explore #explore-in .bento.b-wide .bn-t b{font-size:1.2rem!important;max-width:none}
+#explore #explore-in .bento .hc-arr{display:block!important;position:static!important;flex:none;width:30px;height:30px;padding:8px;box-sizing:border-box;border-radius:50%;background:rgba(255,255,255,.7);fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:1!important}
+#explore #explore-in .bn-p{position:absolute;inset:0;z-index:1;pointer-events:none;color:var(--hc)}
+#explore #explore-in .bn-p svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#explore #explore-in .bn-p .a1{fill:currentColor;stroke:none}#explore #explore-in .bn-p .a2{fill:currentColor;fill-opacity:.22;stroke:none}#explore #explore-in .bn-p .a3{fill:#fff;stroke:none}#explore #explore-in .bn-p .a0{stroke:rgba(255,255,255,.9);stroke-width:1}
+#explore #explore-in .bp-art{position:absolute;right:-6px;bottom:-8px;width:80px;height:80px}
+#explore #explore-in .bp-globe{position:absolute;right:-26px;bottom:-30px;width:180px;height:180px;stroke-width:1.4!important;opacity:.85}
+#explore #explore-in .bp-flags{position:absolute;z-index:1;left:14px;bottom:16px;display:flex}
+@media (max-width:359px){#explore #explore-in .bp-flags i{width:36px;height:36px;margin-left:-10px}#explore #explore-in .bp-globe{width:150px;height:150px;right:-30px;bottom:-34px}#explore #explore-in .bn-t b{font-size:.94rem!important}#explore #explore-in .bento .hc-arr{width:26px;height:26px;padding:7px}}
+#explore #explore-in .bp-flags i{display:grid;place-items:center;width:42px;height:42px;margin-left:-12px;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 0 0 3px rgba(255,255,255,.85),0 8px 14px -8px rgba(0,0,0,.45);font-size:1.6rem;font-style:normal;line-height:1}
+#explore #explore-in .bp-flags i:first-child{margin-left:0}
+#explore #explore-in .bp-flags .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
+#explore #explore-in .bp-wheel{position:absolute;left:50%;bottom:14px;width:136px;height:136px;transform:translateX(-50%);filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+#explore #explore-in .bp-flow{position:absolute;left:14px;right:14px;bottom:14px;display:flex;align-items:center}
+#explore #explore-in .bp-flow i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px rgba(255,255,255,.7)}
+#explore #explore-in .bp-flow i svg{width:18px;height:18px;stroke:#fff!important;stroke-width:1.9}
+#explore #explore-in .bp-flow b{flex:1;height:2px;margin:0 3px;border-radius:2px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+#explore #explore-in .bp-bars{position:absolute;left:14px;right:14px;bottom:14px;height:58%;display:flex;align-items:flex-end;gap:6px}
+#explore #explore-in .bp-bars i{flex:1;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--hc),color-mix(in srgb,var(--hc) 45%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transform-origin:bottom}
+@media (prefers-reduced-motion:no-preference){#explore #explore-in .bp-bars i{animation:bp-grow .7s cubic-bezier(.2,.8,.2,1) both}}
+@keyframes bp-grow{from{transform:scaleY(.15)}to{transform:none}}
+#explore #explore-in .bp-time{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between}
+#explore #explore-in .bp-time::before{content:"";position:absolute;left:4px;right:4px;top:4px;height:2px;border-radius:2px;background:color-mix(in srgb,var(--hc) 45%,transparent)}
+#explore #explore-in .bp-time i{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;font:800 .66rem/1 var(--display);font-style:normal;color:var(--ink)}
+#explore #explore-in .bp-time b{width:10px;height:10px;border-radius:50%;background:var(--hc);box-shadow:0 0 0 3px rgba(255,255,255,.8)}
+#explore #explore-in .bp-pod{position:absolute;right:16px;bottom:0;display:flex;align-items:flex-end;gap:4px}
+#explore #explore-in .bp-pod i{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:44px;padding-top:6px;border-radius:10px 10px 0 0;background:linear-gradient(180deg,var(--hc),color-mix(in srgb,var(--hc) 60%,#1C130D));color:#fff;font:800 .9rem/1 var(--display);font-style:normal}
+#explore #explore-in .bp-pod .p1{height:76px}#explore #explore-in .bp-pod .p2{height:54px;opacity:.85}#explore #explore-in .bp-pod .p3{height:40px;opacity:.7}
+#explore #explore-in .bp-pod svg{width:18px;height:18px;fill:#FFF3D6!important;stroke:none!important}
+#explore #explore-in .bp-aa{position:absolute;right:12px;bottom:-10px;font:800 4.2rem/1 var(--display);letter-spacing:-.04em;color:var(--hc);opacity:.9}
+:root[data-theme="dark"] #explore #explore-in .bento{background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 34%,rgba(20,14,10,.6)),color-mix(in srgb,var(--hc) 12%,rgba(20,14,10,.5)))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 28px -24px rgba(0,0,0,.8)!important}
+:root[data-theme="dark"] #explore #explore-in .bento .hc-arr{background:rgba(20,14,10,.5);stroke:#FFF8EE}
+:root[data-theme="dark"] #explore #explore-in .bn-p{color:color-mix(in srgb,var(--hc) 70%,#fff)}
+:root[data-theme="dark"] #explore #explore-in .bp-flags i{box-shadow:0 0 0 3px rgba(20,14,10,.7)}
+:root[data-theme="dark"] #explore #explore-in .bp-flow i{box-shadow:0 0 0 3px rgba(20,14,10,.6)}
+:root[data-theme="dark"] #explore #explore-in .bp-time b{box-shadow:0 0 0 3px rgba(20,14,10,.6)}
+:root[data-theme="dark"] #explore #explore-in .bn-p .a3{fill:var(--surface)}
+:root[data-theme="dark"] #explore #explore-in .bp-aa{color:color-mix(in srgb,var(--hc) 70%,#fff)}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]) #explore #explore-in .bento{background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 34%,rgba(20,14,10,.6)),color-mix(in srgb,var(--hc) 12%,rgba(20,14,10,.5)))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 16px 28px -24px rgba(0,0,0,.8)!important}
+:root:not([data-theme="light"]) #explore #explore-in .bento .hc-arr{background:rgba(20,14,10,.5);stroke:#FFF8EE}
+:root:not([data-theme="light"]) #explore #explore-in .bn-p{color:color-mix(in srgb,var(--hc) 70%,#fff)}
+:root:not([data-theme="light"]) #explore #explore-in .bp-flags i{box-shadow:0 0 0 3px rgba(20,14,10,.7)}
+:root:not([data-theme="light"]) #explore #explore-in .bp-flow i{box-shadow:0 0 0 3px rgba(20,14,10,.6)}
+:root:not([data-theme="light"]) #explore #explore-in .bp-time b{box-shadow:0 0 0 3px rgba(20,14,10,.6)}
+:root:not([data-theme="light"]) #explore #explore-in .bn-p .a3{fill:var(--surface)}
+:root:not([data-theme="light"]) #explore #explore-in .bp-aa{color:color-mix(in srgb,var(--hc) 70%,#fff)}
+}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="acc9ce28d3d6"</script>
+<script>const BUILD_ID="bfcda610e2b1"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18659,10 +18719,23 @@ function hubArt(k){if(k==='wheel'){const R=FW.roots,N=R.length,P=(a,r)=>[(24+r*M
       return '<path class="a0" style="fill:'+r.c+'" d="M'+x0+' '+y0+'A19 19 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A7 7 0 0 0 '+x3+' '+y3+'Z"/>'}).join('')+'<circle class="a3" cx="24" cy="24" r="5"/>'}
   return HUB_ART[k]||HUB_ART.words}
 const hubSVG=k=>'<svg class="hub-art" viewBox="0 0 48 48" aria-hidden="true">'+hubArt(k)+'</svg>';
-const hubCard=(k,wide)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard hub2'+(wide?' wide':'')+'" data-go="'+k+'" style="--hc:'+(HUB_EC[k]||'#8A5A3B')+'"><span class="hc-tile" aria-hidden="true"><span class="hc-pl">'+hubSVG(k)+'</span></span><span class="hc-tx"><b>'+n+'</b>'+HC_ARR+'</span></button>'};
+// Explore's parts as a bento of frosted cards of different sizes, each tinted in its colour and showing a little of
+// what is inside rather than an icon: origins as a stack of flags, the flavour wheel as the petal wheel, seed to cup as
+// its five phases on a line, techniques as pour bars, history as a line of years, the championships as a podium.
+const BENTO=[['map','big'],['wheel','tall'],['variety',''],['process',''],['flow','wide'],['tech','tall'],['words',''],['history',''],['champs','wide']];
+function hubPeek(k){const C=HUB_EC[k];
+  if(k==='map')return '<svg class="bp-globe" viewBox="0 0 48 48" aria-hidden="true">'+HUB_ART.map+'</svg><span class="bp-flags">'+['ethiopia','kenya','colombia','brazil','yemen','panama'].filter(x=>ALLO()[x]).map(x=>'<i>'+ALLO()[x].flag+'</i>').join('')+'</span>';
+  if(k==='wheel')return '<svg class="bp-wheel" viewBox="0 0 48 48" aria-hidden="true">'+hubArt('wheel')+'</svg>';
+  if(k==='flow')return '<span class="bp-flow">'+Object.entries(FLOW_PHASES).map(([ph,[n,c]])=>'<i style="--c:'+c+'">'+fIcon(FLOW.find(f=>f.ph===ph).icon)+'</i>').join('<b></b>')+'</span>';
+  if(k==='tech')return '<span class="bp-bars">'+[38,72,54,88,46,64].map((h,i)=>'<i style="height:'+h+'%;animation-delay:'+(i*60)+'ms"></i>').join('')+'</span>';
+  if(k==='history')return '<span class="bp-time">'+['850','1600','1900','Now'].map(y=>'<i><b></b>'+y+'</i>').join('')+'</span>';
+  if(k==='champs')return '<span class="bp-pod"><i class="p2">2</i><i class="p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>1</i><i class="p3">3</i></span>';
+  if(k==='words')return '<span class="bp-aa">Aa</span>';
+  return '<svg class="bp-art" viewBox="0 0 48 48" aria-hidden="true">'+hubArt(k)+'</svg>'}
+const hubCard=(k,size)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard bento'+(size?' b-'+size:'')+'" data-go="'+k+'" style="--hc:'+(HUB_EC[k]||'#8A5A3B')+'"><span class="bn-t"><b>'+n+'</b>'+HC_ARR+'</span><span class="bn-p" aria-hidden="true">'+hubPeek(k)+'</span></button>'};
 function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
   if(setHTML($('explore-in'),todayCard(day,w,window.BEANS_OK?cabinetDayHTML():'')+
-    HUB.explore.map(([h,ks])=>'<h3 class="rh hub-h">'+h+'</h3><div class="hubgrid hub2g">'+ks.map((k,i)=>hubCard(k,ks.length%2&&i===ks.length-1)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
+    '<div class="hubgrid bento-g">'+BENTO.map(([k,z])=>hubCard(k,z)).join('')+'</div>'))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.

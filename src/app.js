@@ -5521,10 +5521,23 @@ function hubArt(k){if(k==='wheel'){const R=FW.roots,N=R.length,P=(a,r)=>[(24+r*M
       return '<path class="a0" style="fill:'+r.c+'" d="M'+x0+' '+y0+'A19 19 0 0 1 '+x1+' '+y1+'L'+x2+' '+y2+'A7 7 0 0 0 '+x3+' '+y3+'Z"/>'}).join('')+'<circle class="a3" cx="24" cy="24" r="5"/>'}
   return HUB_ART[k]||HUB_ART.words}
 const hubSVG=k=>'<svg class="hub-art" viewBox="0 0 48 48" aria-hidden="true">'+hubArt(k)+'</svg>';
-const hubCard=(k,wide)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard hub2'+(wide?' wide':'')+'" data-go="'+k+'" style="--hc:'+(HUB_EC[k]||'#8A5A3B')+'"><span class="hc-tile" aria-hidden="true"><span class="hc-pl">'+hubSVG(k)+'</span></span><span class="hc-tx"><b>'+n+'</b>'+HC_ARR+'</span></button>'};
+// Explore's parts as a bento of frosted cards of different sizes, each tinted in its colour and showing a little of
+// what is inside rather than an icon: origins as a stack of flags, the flavour wheel as the petal wheel, seed to cup as
+// its five phases on a line, techniques as pour bars, history as a line of years, the championships as a podium.
+const BENTO=[['map','big'],['wheel','tall'],['variety',''],['process',''],['flow','wide'],['tech','tall'],['words',''],['history',''],['champs','wide']];
+function hubPeek(k){const C=HUB_EC[k];
+  if(k==='map')return '<svg class="bp-globe" viewBox="0 0 48 48" aria-hidden="true">'+HUB_ART.map+'</svg><span class="bp-flags">'+['ethiopia','kenya','colombia','brazil','yemen','panama'].filter(x=>ALLO()[x]).map(x=>'<i>'+ALLO()[x].flag+'</i>').join('')+'</span>';
+  if(k==='wheel')return '<svg class="bp-wheel" viewBox="0 0 48 48" aria-hidden="true">'+hubArt('wheel')+'</svg>';
+  if(k==='flow')return '<span class="bp-flow">'+Object.entries(FLOW_PHASES).map(([ph,[n,c]])=>'<i style="--c:'+c+'">'+fIcon(FLOW.find(f=>f.ph===ph).icon)+'</i>').join('<b></b>')+'</span>';
+  if(k==='tech')return '<span class="bp-bars">'+[38,72,54,88,46,64].map((h,i)=>'<i style="height:'+h+'%;animation-delay:'+(i*60)+'ms"></i>').join('')+'</span>';
+  if(k==='history')return '<span class="bp-time">'+['850','1600','1900','Now'].map(y=>'<i><b></b>'+y+'</i>').join('')+'</span>';
+  if(k==='champs')return '<span class="bp-pod"><i class="p2">2</i><i class="p1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>1</i><i class="p3">3</i></span>';
+  if(k==='words')return '<span class="bp-aa">Aa</span>';
+  return '<svg class="bp-art" viewBox="0 0 48 48" aria-hidden="true">'+hubArt(k)+'</svg>'}
+const hubCard=(k,size)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard bento'+(size?' b-'+size:'')+'" data-go="'+k+'" style="--hc:'+(HUB_EC[k]||'#8A5A3B')+'"><span class="bn-t"><b>'+n+'</b>'+HC_ARR+'</span><span class="bn-p" aria-hidden="true">'+hubPeek(k)+'</span></button>'};
 function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
   if(setHTML($('explore-in'),todayCard(day,w,window.BEANS_OK?cabinetDayHTML():'')+
-    HUB.explore.map(([h,ks])=>'<h3 class="rh hub-h">'+h+'</h3><div class="hubgrid hub2g">'+ks.map((k,i)=>hubCard(k,ks.length%2&&i===ks.length-1)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
+    '<div class="hubgrid bento-g">'+BENTO.map(([k,z])=>hubCard(k,z)).join('')+'</div>'))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
