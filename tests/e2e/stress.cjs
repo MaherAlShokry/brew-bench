@@ -20,7 +20,11 @@ await p.evaluate(()=>{const O=['ethiopia','kenya','colombia','panama','guatemala
   localStorage.setItem('bb-profile',JSON.stringify({nick:'Sam',since:Date.now()-900*864e5,updated:1}))});
 const size=await p.evaluate(()=>{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}return n});
 const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+await p.addInitScript(()=>{window.__boot=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__boot.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask',buffered:true})}catch(e){}});
 const t0=Date.now();await p.reload();await p.waitForFunction(()=>typeof NAV_READY!=='undefined'&&NAV_READY,null,{timeout:60000});const load=Date.now()-t0;
+// The quiet minutes after opening: other pages are warmed in the background, and a tap then must not wait on it. Every
+// warming step stays short (warming the whole Varieties page at once froze the screen for nearly a second).
+await p.waitForTimeout(15000);const warm=await p.evaluate(()=>window.__boot.filter(([t])=>t>performance.timing.domContentLoadedEventEnd-performance.timing.navigationStart+1500));
 await p.evaluate(()=>{window.__long=[];new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__long.push(e.duration))).observe({type:'longtask'})});
 const T={};const time=async(k,fn,wait=600)=>{await p.waitForTimeout(400);await p.evaluate(()=>{window.__long.length=0});const s=Date.now();await p.evaluate(fn);await p.waitForTimeout(wait);
   T[k]={ms:Date.now()-s-wait,longest:Math.round(await p.evaluate(()=>Math.max(0,...window.__long)))}};
@@ -40,6 +44,7 @@ console.log('stored '+Math.round(size/1024)+' KB; load '+load+' ms');
 for(const [k,v] of Object.entries(T))console.log('  '+k.padEnd(26)+String(v.ms).padStart(6)+' ms   longest pause '+v.longest+' ms');
 ok('stores the big collection',size<4.5e6,Math.round(size/1024)+' KB');
 ok('opens in under 15 s at 4× slower CPU',load<15000,load);
+ok('after opening, background warming never freezes the screen for more than 450 ms',warm.every(([,d])=>d<=450),warm.filter(([,d])=>d>200));
 // Each action's longest pause at 4× slower CPU (about a mid-range phone): kept well under half a second (today's
 // worst is about 250 ms; the margin is for slower machines), so a regression shows here rather than on a phone.
 const slow=Object.entries(T).filter(([k,v])=>v.longest>450);ok('no action freezes the screen for more than 450 ms',!slow.length,slow);
