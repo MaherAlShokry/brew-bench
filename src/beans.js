@@ -2003,10 +2003,16 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         // The tiles above say what's left; this card is the bag itself: drawn filled to its level (the beans in it), how
         // full it is, what you've brewed from it, and a cup for each brew it holds (the ones brewed already hollow).
         const used=b.bag>0?Math.max(0,b.bag-g):null,pct=Math.round(lv*100),bx=[];
-        for(let k=0;k<9;k++){const x=14+(k%3)*13+((k/3|0)%2)*5,y=76-lv*58+9+(k/3|0)*12;if(y<72)bx.push('<ellipse cx="'+x+'" cy="'+y.toFixed(1)+'" rx="4" ry="5.6" transform="rotate('+(k*37%60-30)+' '+x+' '+y.toFixed(1)+')"/>')}
-        return '<div class="bd-bagt bag2"><span class="bg2-art" aria-hidden="true"><svg viewBox="0 0 60 80"><defs><clipPath id="bg2c"><path d="M8 18h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/></clipPath></defs>'+
-          '<path class="bg2-b" d="M8 18h44l4 54a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><g clip-path="url(#bg2c)"><rect class="bg2-f" x="0" y="'+(76-lv*58).toFixed(1)+'" width="60" height="80"/><g class="bg2-bn">'+bx.join('')+'</g></g>'+
-          '<path class="bg2-t" d="M7 18V8l4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3 4.6 3 4.6-3V18z"/><rect class="bg2-l" x="16" y="28" width="28" height="18" rx="4"/><path class="bg2-lb" d="M30 32.5c-2.6 2-2.6 5.6 0 7.6 2.6-2 2.6-5.6 0-7.6z"/></svg></span>'+
+        // The bag as a stand-up pouch: its sealed top, the round degassing valve, and a window showing the beans at the
+        // level left (a few beans drawn in it, each with its crease).
+        const wy=36,wh=34,top=wy+wh-lv*wh;
+        for(let k=0;k<10;k++){const x=19+(k%4)*7.4+((k/4|0)%2)*3.4,y=top+5+(k/4|0)*8.2;if(y<wy+wh+2&&lv>0)bx.push('<g transform="translate('+x.toFixed(1)+' '+y.toFixed(1)+') rotate('+(k*41%70-35)+')"><ellipse rx="3.4" ry="4.6"/><path d="M0.2 -4.4C-1.4 -1.8 1.4 0.4 -0.2 4.4"/></g>')}
+        return '<div class="bd-bagt bag2"><span class="bg2-art bg3" aria-hidden="true"><svg viewBox="0 0 60 80"><defs><clipPath id="bg3w"><rect x="15" y="'+wy+'" width="30" height="'+wh+'" rx="9"/></clipPath></defs>'+
+          '<path class="bg3-b" d="M11 16h38c2.2 0 3.6 1.6 3.7 3.8L55 71a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5l2.3-51.2C7.4 17.6 8.8 16 11 16z"/>'+
+          '<rect class="bg3-s" x="8" y="6" width="44" height="13" rx="4"/><path class="bg3-n" d="M12 12.5h36"/>'+
+          '<circle class="bg3-v" cx="30" cy="27.5" r="3.6"/><circle class="bg3-vi" cx="30" cy="27.5" r="1.4"/>'+
+          '<rect class="bg3-w" x="15" y="'+wy+'" width="30" height="'+wh+'" rx="9"/><g clip-path="url(#bg3w)"><rect class="bg3-f" x="10" y="'+top.toFixed(1)+'" width="40" height="40"/><g class="bg3-bn">'+bx.join('')+'</g></g>'+
+          '<path class="bg3-g" d="M9 71.5c7 2.6 35 2.6 42 0"/></svg></span>'+
           '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':'full · not opened yet')+'</span></span>'+
           // Under it, the bag's level as a bar, then what's gone into your cups and its size side by side, and the way to set
           // what's left as a full-width pill.
