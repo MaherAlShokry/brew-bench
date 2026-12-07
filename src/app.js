@@ -6087,8 +6087,8 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
 function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonCheck()});setInterval(()=>{if(!document.hidden)seasonCheck()},36e5);
 function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe==='seasons'?(liveVibe()==='winter'?'nordic':'roastery'):UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook(lookAcc()).catch(()=>{}));
-  // The home-screen widgets take the new look too, once the change settles.
-  if(w){clearTimeout(setAppIcon.t);setAppIcon.t=setTimeout(()=>{try{updWidget()}catch(e){}},900)}}
+  // The home-screen widgets take a new look too, once the change settles (not at start: the app sends them then anyway).
+  if(w){const k=[UI.accent,UI.vibe,liveVibe(),curTheme()].join('|');if(setAppIcon.k&&setAppIcon.k!==k){clearTimeout(setAppIcon.t);setAppIcon.t=setTimeout(()=>{try{updWidget()}catch(e){}},900)}setAppIcon.k=k}}
 // Auto theme follows the phone, so the icon follows it too.
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{themeSwap();setAppIcon()})}catch(e){}
 function saveUI(){save('bb-ui',UI);applyUI()}
