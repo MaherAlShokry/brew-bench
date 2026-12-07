@@ -5713,17 +5713,27 @@ function flowSheet(c,pill,title,sub,body,icon,at){const d=$('vd'),n=Object.keys(
     '<div class="vd-body flowd"><div class="fx-hero" style="--c:'+c+'">'+(icon?'<span class="fx-pl">'+fIcon(icon)+'</span>':'')+'<span class="fx-t">'+(sub?'<b>'+esc(sub)+'</b>':'')+bar+'</span></div>'+body+'</div>';
   d.querySelector('.vd-body').onclick=e=>{if(goLink(e)||togglePnode(e))return;const n=e.target.closest('[data-fnav]');if(n)openFlowStep(n.dataset.fnav);const b=e.target.closest('[data-fb]');if(b)openFlowBranch(+b.dataset.fb)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+// Go further as rows (an icon on a disc, where it goes, what it is, an arrow) and Words to know as small cards to swipe
+// (the word, its group, the start of what it means).
+const FX_AR='<span class="fx-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>';
+const fxGo=(l,lab)=>{const i=l.indexOf(':'),k=l.slice(0,i),v=l.slice(i+1),row=(at,ic,t,s)=>'<button type="button" class="fx-go" '+at+'><span class="fx-gi" aria-hidden="true">'+ic+'</span><span class="fx-gt"><b>'+esc(t)+'</b><small>'+s+'</small></span>'+FX_AR+'</button>';
+  lab=lab&&lab.replace(/\s*[→›]\s*$/,'');
+  if(k==='tab'&&TABNAMES[v])return row('data-go-t="'+v+'"',xIco(v),lab||TABNAMES[v],'In Explore');
+  if(k==='p'&&PROCESSES[v])return row('data-go-p="'+v+'"',xIco('process'),lab||PROCESSES[v].name.replace(/\s*\(.*$/,''),'A process');
+  if(k==='v'&&VBY[v])return row('data-go-v="'+v+'"',xIco('variety'),lab||VBY[v].name,'A variety');
+  if(k==='k'&&GBY[v])return row('data-go-k="'+esc(v)+'"',xIco('words'),lab||v,'A coffee word');return ''};
+const fxWord=w=>{const g=GBY[w];if(!g)return '';return '<button type="button" class="fx-w" data-go-k="'+esc(w)+'"><small>'+esc(String(g[1]||'').replace(/^./,c=>c.toUpperCase()))+'</small><b>'+esc(w)+'</b><span>'+esc(String(g[2]).split(/(?<=[.!?])\s/)[0])+'</span>'+FX_AR+'</button>'};
 const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(d<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg></span>';
   return '<div class="fx-nav">'+(prev?'<button type="button" class="fx-n prev" data-fnav="'+prev[0]+'">'+ar(-1)+'<span><small>Previous</small><b>'+esc(prev[1])+'</b></span></button>':'')+
     (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
-  const chips=(f.k||[]).map(t=>linkChip('k:'+t)).join(''),go=(f.go||[]).map(([l,lab])=>linkChip(l,lab&&lab.replace(/\s*[→›]\s*$/,''))).join('');
+  const chips=(f.k||[]).map(fxWord).join(''),go=(f.go||[]).map(([l,lab])=>fxGo(l,lab)).join('');
   flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,'<p>'+esc(f.d)+'</p>'+
-    (f.n?'<div class="fx-know"><div class="fx-kh"><span class="fx-ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Good to know</b></div>'+f.n.map(x=>'<p><i></i>'+esc(x)+'</p>').join('')+'</div>':'')+
+    (f.n?'<div class="fx-know"><div class="fx-kh"><span class="fx-ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Good to know</b></div>'+f.n.map((x,j)=>'<p><i>'+(j+1)+'</i><span>'+esc(x)+'</span></p>').join('')+'</div>':'')+
     (f.branch?'<h3>The paths</h3><div class="fbranch" style="--c:'+c+'">'+FLOW_BRANCH.map((b,j)=>fbrHTML(b,j)).join('')+'</div>':'')+
     (f.tree?'<h3>The methods</h3>'+ptreeHTML(f.tree,0):'')+
-    (go?'<h3>Go further</h3><div class="chips">'+go+'</div>':'')+
-    (chips?'<h3>Words to know</h3><div class="chips">'+chips+'</div>':'')+
+    (chips?'<h3>Words to know</h3><div class="fx-ws">'+chips+'</div>':'')+
+    (go?'<h3>Go further</h3><div class="fx-gos">'+go+'</div>':'')+
     fxNav(prev&&[prev.id,prev.t.replace(/\s*\(optional\)/i,'')],next&&[next.id,next.t.replace(/\s*\(optional\)/i,'')]),f.icon,f.side?0:FNUM[f.id])}
 function openFlowBranch(i){const b=FLOW_BRANCH[i],c=FLOW_PHASES.mill[1];
   flowSheet(c,'Processing path',b.t,b.s,'<p><b>In the cup:</b> '+esc(b.d.toLowerCase())+'.</p><h3>'+(treeKeys(b.tree).length>1?'The processes on this path':'The process')+'</h3>'+ptreeHTML(b.tree,0)+
