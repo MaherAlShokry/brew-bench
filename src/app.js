@@ -5728,8 +5728,8 @@ const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><s
     (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
   const chips=(f.k||[]).map(fxWord).join(''),go=(f.go||[]).map(([l,lab])=>fxGo(l,lab)).join('');
-  flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,'<p>'+esc(f.d)+'</p>'+
-    (f.n?'<div class="fx-know"><div class="fx-kh"><span class="fx-ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Good to know</b></div>'+f.n.map((x,j)=>'<p><i>'+(j+1)+'</i><span>'+esc(x)+'</span></p>').join('')+'</div>':'')+
+  flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,'<div class="fx-what"><span class="fx-wi" aria-hidden="true">'+fIcon(f.icon)+'</span><span><b>What happens</b><span>'+esc(f.d)+'</span></span></div>'+
+    (f.n?'<h3>Good to know</h3><div class="fx-ws fx-kn">'+f.n.map((x,j)=>'<div class="fx-w fx-k"><i>'+(j+1)+'</i><span>'+esc(x)+'</span></div>').join('')+'</div>':'')+
     (f.branch?'<h3>The paths</h3><div class="fbranch" style="--c:'+c+'">'+FLOW_BRANCH.map((b,j)=>fbrHTML(b,j)).join('')+'</div>':'')+
     (f.tree?'<h3>The methods</h3>'+ptreeHTML(f.tree,0):'')+
     (chips?'<h3>Words to know</h3><div class="fx-ws">'+chips+'</div>':'')+
