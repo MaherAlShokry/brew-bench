@@ -2743,7 +2743,7 @@ function renderTech(){
   // the steps from seed to cup: the number, the name and what it is; a tap opens why and when.
   const card=(t,k)=>'<button type="button" class="card tcard tli" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="tl-n" aria-hidden="true">'+(k+1)+'</span><span class="tl-tx"><h3>'+esc(t[1])+'</h3><p class="tc-w">'+esc(t[2])+'</p><p class="more"><b>Why and when</b>'+esc(t[3])+'</p></span><i class="tl-x" aria-hidden="true"></i></button>';
   const cats=Object.keys(TCAT).filter(c=>list.some(t=>t[0]===c));
-  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam tfam2" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><span class="tf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+TICO[c]+'"/></svg></span>'+esc(TCAT[c])+'</h3><div class="tlist">'+list.filter(t=>t[0]===c).map(card).join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
+  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam tfam2'+((v=>(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255)(parseInt(TCOL[c].slice(1),16))>.55?' lt':'')+'" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><span class="tf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+TICO[c]+'"/></svg></span>'+esc(TCAT[c])+'<svg class="tf-wm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+TICO[c]+'"/></svg></h3><div class="tlist">'+list.filter(t=>t[0]===c).map(card).join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
 }
 $('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;const on=c.getAttribute('aria-expanded')!=='true';c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'}))};
 $('tsearch').oninput=e=>{TQ=e.target.value;soon(renderTech)};
@@ -5324,8 +5324,8 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
     '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small><i></i>'+esc(C.short)+' · '+esc(ch.from)+'</small></span>'+
     (ch.rec?'<span class="cw-r" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3.5c-.6 1 .6 1.6 0 2.6 M11 3.5c-.6 1 .6 1.6 0 2.6"/></svg></span>':'')+'<i class="cw-x" aria-hidden="true"></i></button>'+
-    '<div class="cw-b" id="cwb'+i+'"><div class="chpills"><span class="pill"><i style="background:'+C.color+'"></i>'+C.short+'</span>'+(chDev(ch)&&ch.c==='wbrc'?'<span class="pill chdev">'+esc(chDev(ch))+'</span>':'')+'</div>'+
-    '<p class="hint">'+esc(ch.from)+' · '+esc(ch.city)+'</p>'+(ch.coffee?'<p class="chcoffee">'+esc(ch.coffee)+'</p>':'')+(ch.note?'<p class="hint">'+esc(ch.note)+'</p>':'')+
+    '<div class="cw-b" id="cwb'+i+'">'+(chDev(ch)&&ch.c==='wbrc'?'<div class="chpills"><span class="pill chdev">'+esc(chDev(ch))+'</span></div>':'')+
+    '<p class="hint cw-city">'+esc(ch.city)+'</p>'+(ch.coffee?'<p class="chcoffee">'+esc(ch.coffee)+'</p>':'')+(ch.note?'<p class="hint">'+esc(ch.note)+'</p>':'')+
     (ch.rec?pbtn('cup','data-champ="'+i+'"','Winner’s recipe','chbtn'):'')+'</div></div>'};
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
     if(!w.length&&!gp.length)return'';
@@ -5438,7 +5438,7 @@ function renderWords(){
     W.innerHTML='<span class="wd-k">Word of the day</span><b class="wd-w">'+esc(g[0])+'</b><p>'+esc(g[2])+'</p><span class="wd-cat"><i></i>'+esc(c[0])+'</span>'+(g[3].length?'<div class="wlinks">'+g[3].map(x=>linkChip(x)).join('')+'</div>':'')}}
   // Each group's words as pills in its colour, wrapping across the width; a tapped one opens into a full-width card
   // with its meaning and links.
-  $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k);if(!g.length)return '';
+  $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k).sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'}));if(!g.length)return '';
     return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
       (l.length?'<div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div>':'')+'</article>').join('')+'</div></div>'}).join('')
