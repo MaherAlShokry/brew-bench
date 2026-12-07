@@ -3326,7 +3326,10 @@ function buildTree(){
   // Its end is measured once it's on screen (where the layout is done anyway). A frame after building wasn't enough:
   // built in the background, that frame still laid the whole hidden page out (60 ms on a phone, in a quiet moment you
   // could tap in).
-  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();edge()}});io.observe(box)}else requestAnimationFrame(edge);
+  // It opens with Coffea arabica at its left edge, where the tree starts to branch, rather than on the sparse column of
+  // wild species (a swipe back shows them).
+  const toTrunk=()=>{const a=svg.querySelector('.n.big rect');if(a&&box.scrollLeft<4)box.scrollLeft=Math.max(0,+a.getAttribute('x')*(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width)-28)};
+  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();toTrunk();edge()}});io.observe(box)}else requestAnimationFrame(()=>{toTrunk();edge()});
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="oc-notes">'+vNotesOf(v).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
   $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
