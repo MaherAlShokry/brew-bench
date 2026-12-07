@@ -1907,7 +1907,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
   // the stamp on a round plate breaking out of it, the country with its flag and region; a ticket of coffees, bags,
   // since and average; your coffees from there as cards; and the map in the dock.
   const col=R?R.color:'#4F8A74',half=v=>String(Math.round(v*2)/2).replace('.5','½'),tk=(v,l)=>'<span><b>'+v+'</b><small>'+l+'</small></span>',sep='<i aria-hidden="true"></i>';
-  const art=typeof RG_ART!=='undefined'&&RG_ART[o.reg]?'<svg class="og-scene" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'+RG_ART[o.reg]+'</svg>':'';
+  const art=typeof RG_ART!=='undefined'&&RG_ART[o.reg]?'<svg class="og-scene" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+RG_ART[o.reg]+'</svg>':'';
   const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process],c=[b.roaster?'<span class="rc-ch">'+esc(b.roaster)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',
       ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
