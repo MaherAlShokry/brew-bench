@@ -3250,19 +3250,53 @@ const SHORT={yemenia:'Yemeni landraces',liberica:'Liberica',ruiru:'Ruiru 11 / Ba
 // Columns of the tree, left to right: one generation of coffee each.
 const TCOLS=[[20,'Wild species'],[210,'The arabica'],[395,'Where it began'],[590,'Heirlooms and lines'],[790,'Selections'],[990,'Crosses'],[1170,'Modern hybrids']];
 const TTOP=56;
-// The family tree as a lineage read top to bottom: each generation a numbered stop on a line down the left, its
-// varieties as cards tinted in their family's colour with where they come from and, where DNA changed the story, a
-// short note; Coffea arabica, which everything grows from, as one large espresso card. Tap a card to open it.
-function buildTree(){const box=$('lineage');if(!box)return;
+function drawTree(){
+  const svg=$('tree');
+  const pos={};for(const [id,x,y] of TREE.nodes){const lab=SHORT[id]||VBY[id].name,big=id==='arabica',h=big?32:26;
+    pos[id]={x,y:y+TTOP-(big?3:1),h,w:Math.ceil(textW(lab,big?'600 13.5px':'12px'))+(big?46:40),lab,big,c:FAM[VBY[id].fam].color}}
+  let W=0,H=0,defs='',e='',n='',t='';
+  for(const id in pos){const p=pos[id];W=Math.max(W,p.x+p.w);H=Math.max(H,p.y+p.h)}
+  // A variety with a note (what its DNA says) gets a small marker beside it; the notes are written out in full under
+  // the tree, so none runs into the next generation or off the edge.
+  const noted=Object.keys(TREE.notes||{}).filter(id=>pos[id]).sort((a,b)=>pos[a].x-pos[b].x||pos[a].y-pos[b].y);
+  noted.forEach((id,k)=>{const p=pos[id],cx=p.x+p.w+13,cy=p.y+p.h/2;W=Math.max(W,cx+12);
+    t+='<g class="tmark" data-id="'+id+'"><circle class="tm-hit" cx="'+(cx+7)+'" cy="'+cy+'" r="16"/><circle cx="'+cx+'" cy="'+cy+'" r="9"/><text x="'+cx+'" y="'+(cy+4)+'">'+(k+1)+'</text></g>'});
+  {const ul=$('treenotes');if(ul){ul.innerHTML=noted.map((id,k)=>'<li data-id="'+id+'"><span class="tn-k">'+(k+1)+'</span><span><b>'+esc(pos[id].lab)+'</b>'+esc(TREE.notes[id])+'</span></li>').join('');ul.hidden=!noted.length}}
+  W=Math.ceil(W+24);H=Math.ceil(H+28);
+  // Generation bands with their headings.
+  let bands='';TCOLS.forEach(([x,lab],k)=>{const x0=k?x-12:0,x1=k<TCOLS.length-1?TCOLS[k+1][0]-12:W;
+    bands+='<rect class="band'+(k%2?' alt':'')+'" x="'+x0+'" y="0" width="'+(x1-x0)+'" height="'+H+'"/>'+
+      '<g class="th"><circle cx="'+(x+9)+'" cy="24" r="9"/><text class="thn" x="'+(x+9)+'" y="28">'+(k+1)+'</text><text x="'+(x+24)+'" y="28">'+esc(lab)+'</text></g>'});
+  TREE.edges.forEach(([a,b],k)=>{const p=pos[a],c=pos[b],x1=p.x+p.w,y1=p.y+p.h/2,x2=c.x,y2=c.y+c.h/2,mx=x1+(x2-x1)*0.5;
+    defs+='<linearGradient id="tg'+k+'" gradientUnits="userSpaceOnUse" x1="'+x1+'" y1="0" x2="'+x2+'" y2="0"><stop offset="0" stop-color="'+c.c+'"/><stop offset="1" stop-color="'+c.c+'"/></linearGradient>';
+    e+='<path class="e" pathLength="1" style="--i:'+k+'" stroke="url(#tg'+k+')" data-a="'+a+'" data-b="'+b+'" d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'"/>'});
+  for(const id in pos){const p=pos[id],cy=p.y+p.h/2,bx=p.x+(p.big?17:15);
+    n+='<g class="n'+(p.big?' big':'')+'" data-id="'+id+'" tabindex="0" role="button" aria-label="'+esc(p.lab)+'" style="--c:'+p.c+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="'+p.h/2+'"/>'+
+      // A little coffee bean in the family colour.
+      '<g transform="translate('+bx+' '+cy+') rotate(-35)"><ellipse class="bean" rx="'+(p.big?7:5.6)+'" ry="'+(p.big?5:4.1)+'"/><path class="crease" d="M'+(p.big?-5.5:-4.4)+' .6Q0 -1.6 '+(p.big?5.5:4.4)+' .6"/></g>'+
+      '<text x="'+(bx+(p.big?13:11))+'" y="'+(cy+(p.big?4.6:4.2))+'">'+esc(p.lab)+'</text></g>'}
+  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.setProperty('--tw',W+'px');
+  svg.innerHTML='<defs>'+defs+'</defs>'+bands+'<g class="edges">'+e+'</g>'+t+n;
+}
+function buildTree(){
+  const svg=$('tree');drawTree();
+  // Pill widths are measured from the real font, so redraw once web fonts arrive.
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawTree,()=>{});
   const parents={};for(const [a,b] of TREE.edges)(parents[b]=parents[b]||[]).push(a);
-  const nm=id=>SHORT[id]||(VBY[id]?VBY[id].name:id);
-  const gen=x=>{let g=0;TCOLS.forEach(([cx],k)=>{if(x>=cx-4)g=k});return g};
-  const G=TCOLS.map(()=>[]);for(const [id,x,y] of TREE.nodes)if(VBY[id])G[gen(x)].push([id,y]);
-  box.innerHTML=G.map((list,k)=>{if(!list.length)return '';list.sort((a,b)=>a[1]-b[1]);
-    return '<div role="listitem" class="lin-gen'+(k===1?' core':'')+'"><h4 class="lin-h"><span class="lin-n">'+(k+1)+'</span>'+esc(TCOLS[k][1])+'</h4><div class="lin-cards">'+list.map(([id])=>{const v=VBY[id],f=FAM[v.fam]||{},ps=(parents[id]||[]).map(nm),note=(TREE.notes||{})[id];
-      return '<button type="button" class="lin-c'+(id==='arabica'?' big':'')+'" data-v="'+id+'" style="--c:'+(f.color||'#8A5A3B')+'"><i class="lin-b" aria-hidden="true"></i><b>'+esc(nm(id)).replace('Centroamericano','Centro&shy;americano')+'</b><small>'+esc(ps.length?(ps.length>1?ps.join(' × '):'From '+ps[0]):(f.name||''))+'</small>'+(note?'<em class="lin-dna"><span>DNA</span>'+esc(note.replace(/^DNA( points)?:?\s*/i,m=>/points/i.test(m)?'Points ':''))+'</em>':'')+'</button>'}).join('')+'</div></div>'}).join('');
-  box.onclick=e=>{const c=e.target.closest('.lin-c');if(c)openVariety(c.dataset.v)};
-  $('treelegend').innerHTML=Object.values(FAM).map(f=>'<span class="pill tleg" style="--c:'+f.color+'"><i></i>'+f.name+'</span>').join('');
+  const focus=id=>{const anc=new Set([id]),st=[id];while(st.length){const n=st.pop();for(const p of parents[n]||[])if(!anc.has(p)){anc.add(p);st.push(p)}}
+    svg.classList.add('focus');svg.querySelectorAll('.n').forEach(n=>n.classList.toggle('on',anc.has(n.dataset.id)));svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',anc.has(e.dataset.a)&&anc.has(e.dataset.b)))};
+  svg.onmouseover=e=>{const n=e.target.closest('.n');if(n)focus(n.dataset.id)};
+  svg.onmouseleave=()=>svg.classList.remove('focus');
+  // A note's marker takes you to its note in the key under the tree, which flashes so you can find it.
+  svg.onclick=e=>{const m=e.target.closest('.tmark');if(m){const li=$('treenotes').querySelector('[data-id="'+m.dataset.id+'"]');if(li){li.scrollIntoView({block:'center',behavior:'smooth'});li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash')}return}
+    const n=e.target.closest('.n');if(!n){svg.classList.remove('focus');return}focus(n.dataset.id);openVariety(n.dataset.id)};
+  svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const n=e.target.closest('.n');if(n){e.preventDefault();focus(n.dataset.id);openVariety(n.dataset.id)}}};
+  $('treelegend').innerHTML=Object.values(FAM).map(f=>'<span class="pill tleg" style="--c:'+f.color+'"><i></i>'+f.name+'</span>').join('')+'<span class="pill tleg dna">Notes in italics: where DNA overturned the old story</span>';
+  const box=svg.parentElement,edge=()=>{box.classList.toggle('at-start',box.scrollLeft<8);box.classList.toggle('at-end',box.scrollLeft+box.clientWidth>=box.scrollWidth-8)};box.onscroll=edge;box.classList.add('at-start');
+  // Its end is measured once it's on screen (where the layout is done anyway). A frame after building wasn't enough:
+  // built in the background, that frame still laid the whole hidden page out (60 ms on a phone, in a quiet moment you
+  // could tap in).
+  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();edge()}});io.observe(box)}else requestAnimationFrame(edge);
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="oc-notes">'+vNotesOf(v).map(n=>'<i>'+esc(n)+'</i>').join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
   $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
