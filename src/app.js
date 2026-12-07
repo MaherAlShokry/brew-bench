@@ -5424,12 +5424,19 @@ function renderWords(){
   const q=WQ.trim(),fq=fold(q),list=GLOSSARY.filter(g=>inSel(WC,g[1])&&(!fq||fold(g[0]+' '+g[2]).includes(fq)));
   const mark=t=>{const h=esc(t);if(!q)return h;const re=new RegExp('('+reEsc(esc(q))+')','ig');return h.replace(re,'<mark class="wq">$1</mark>')};
   $('wcount').textContent=list.length===GLOSSARY.length?GLOSSARY.length+' words':list.length+' of '+GLOSSARY.length+' words';
+  // A word of the day in an espresso card at the top (the same word all day), while nothing is searched or filtered.
+  {const W=$('wday');if(W){const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),g=GLOSSARY[(day*37)%GLOSSARY.length],c=GCAT[g[1]];
+    W.hidden=!!(q||WC.length);W.style.setProperty('--c',c[1]);
+    W.innerHTML='<span class="wd-k">Word of the day</span><b class="wd-w">'+esc(g[0])+'</b><p>'+esc(g[2])+'</p><span class="wd-cat"><i></i>'+esc(c[0])+'</span>'+(g[3].length?'<div class="wlinks">'+g[3].map(x=>linkChip(x)).join('')+'</div>':'')}}
+  // Each group's words as pills in its colour, wrapping across the width; a tapped one opens into a full-width card
+  // with its meaning and links.
   $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k);if(!g.length)return '';
     return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
       (l.length?'<div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div>':'')+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
 const toggleWord=c=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)};
+$('wday').onclick=e=>{goLink(e)};
 $('wlist').onclick=e=>{if(goLink(e))return;const c=e.target.closest('.wcard');if(c)toggleWord(c)};
 $('wlist').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('wcard')){e.preventDefault();toggleWord(e.target)}};
 $('wsearch').oninput=e=>{WQ=e.target.value;soon(renderWords)};

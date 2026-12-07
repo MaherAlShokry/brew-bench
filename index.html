@@ -12640,12 +12640,49 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root #history #treelegend>.tleg.dna{grid-column:1/-1;justify-content:center;text-align:center}
 @media (min-width:640px){:root:root:root:root:root:root:root #history #treelegend{grid-template-columns:repeat(4,minmax(0,1fr))}}
 :root:root:root:root:root:root:root:root #history #treelegend>.tleg{border-radius:18px!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wday{position:relative;margin:2px 0 8px;padding:18px 20px 18px;border-radius:26px;background:var(--x-esp);box-shadow:var(--x-esp-sh);color:#FFF3E3;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wday[hidden]{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wday::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 70%,transparent);opacity:.5;box-shadow:0 0 0 16px color-mix(in srgb,var(--c) 14%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wd-k{display:block;font:700 .8rem/1.2 var(--display);color:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wd-w{display:block;margin:6px 0 6px;padding-right:56px;font:800 1.75rem/1.1 var(--display);color:#FFF3E3;overflow-wrap:anywhere}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wday p{margin:0;font:500 .93rem/1.5 var(--body);color:rgba(255,243,227,.82)}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wd-cat{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:5px 12px 5px 7px;border-radius:999px;background:rgba(255,243,227,.1);font:700 .78rem/1.2 var(--display);color:rgba(255,243,227,.9)}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wd-cat i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wday .wlinks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wday .wlinks .chip{background:rgba(255,243,227,.12)!important;color:#FFF3E3!important;border:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wgrid{display:flex!important;flex-wrap:wrap;gap:8px;padding:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard{flex:0 1 auto;max-width:100%;border-radius:999px!important;background:color-mix(in srgb,var(--c) 16%,var(--surface))!important;box-shadow:none!important;transition:background-color .2s}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard+.wcard{box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard h4{gap:8px!important;padding:5px 15px 5px 5px!important;font:700 .9rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard h4>span{flex:0 1 auto!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .w-l{width:28px!important;height:28px!important;border-radius:50%!important;background:var(--c)!important;color:#FFF8EE!important;font:800 .8rem/1 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard:not(.open) .w-x{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard:active{transform:scale(.97)}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard.open{flex:1 1 100%;border-radius:22px!important;background:color-mix(in srgb,var(--c) 15%,var(--surface))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard.open h4{padding:10px 14px 8px 10px!important;font-size:1.05rem!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard.open h4>span{flex:1 1 auto!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard.open .w-l{width:34px!important;height:34px!important;font-size:.95rem!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard .wdef{padding:0 16px 12px 16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard .wlinks{padding:0 16px 16px 16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #words .wgroup>h3{margin:22px 2px 12px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #words .wcard{background:color-mix(in srgb,var(--c) 26%,var(--surface))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #words .wcard.open{background:color-mix(in srgb,var(--c) 22%,var(--surface))!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #words .wcard{background:color-mix(in srgb,var(--c) 26%,var(--surface))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #words .wcard.open{background:color-mix(in srgb,var(--c) 22%,var(--surface))!important}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard{width:auto!important;min-width:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard.open{width:100%!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wcard h4{justify-content:flex-start!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wday{overflow:clip}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wday::after{right:0;top:0;width:96px;height:96px;border:0;border-left:2px solid color-mix(in srgb,var(--c) 75%,transparent);border-bottom:2px solid color-mix(in srgb,var(--c) 75%,transparent);border-radius:0 0 0 100%;background:color-mix(in srgb,var(--c) 16%,transparent);box-shadow:none;opacity:.7}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="caa53679b8d8"</script>
+<script>const BUILD_ID="bca7f59d9446"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13074,6 +13111,7 @@ svg){width:100%;height:100%;object-fit:cover}
   <h2>Coffee words</h2>
   <div class="lf-top lt" id="wlt"><label class="lf-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4"/></svg><input type="search" id="wsearch" placeholder="Search coffee words" aria-label="Search coffee words"></label><button type="button" class="rsortw" id="wlt-f" aria-pressed="false" aria-label="Filter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>
   <p class="hint" id="wcount" style="margin:0 0 10px"></p>
+  <div class="wday" id="wday"></div>
   <div id="wlist"></div>
 </section>
 
@@ -21142,12 +21180,19 @@ function renderWords(){
   const q=WQ.trim(),fq=fold(q),list=GLOSSARY.filter(g=>inSel(WC,g[1])&&(!fq||fold(g[0]+' '+g[2]).includes(fq)));
   const mark=t=>{const h=esc(t);if(!q)return h;const re=new RegExp('('+reEsc(esc(q))+')','ig');return h.replace(re,'<mark class="wq">$1</mark>')};
   $('wcount').textContent=list.length===GLOSSARY.length?GLOSSARY.length+' words':list.length+' of '+GLOSSARY.length+' words';
+  // A word of the day in an espresso card at the top (the same word all day), while nothing is searched or filtered.
+  {const W=$('wday');if(W){const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),g=GLOSSARY[(day*37)%GLOSSARY.length],c=GCAT[g[1]];
+    W.hidden=!!(q||WC.length);W.style.setProperty('--c',c[1]);
+    W.innerHTML='<span class="wd-k">Word of the day</span><b class="wd-w">'+esc(g[0])+'</b><p>'+esc(g[2])+'</p><span class="wd-cat"><i></i>'+esc(c[0])+'</span>'+(g[3].length?'<div class="wlinks">'+g[3].map(x=>linkChip(x)).join('')+'</div>':'')}}
+  // Each group's words as pills in its colour, wrapping across the width; a tapped one opens into a full-width card
+  // with its meaning and links.
   $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k);if(!g.length)return '';
     return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
       (l.length?'<div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div>':'')+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
 const toggleWord=c=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)};
+$('wday').onclick=e=>{goLink(e)};
 $('wlist').onclick=e=>{if(goLink(e))return;const c=e.target.closest('.wcard');if(c)toggleWord(c)};
 $('wlist').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('wcard')){e.preventDefault();toggleWord(e.target)}};
 $('wsearch').oninput=e=>{WQ=e.target.value;soon(renderWords)};
