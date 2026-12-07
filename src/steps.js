@@ -6,16 +6,21 @@ const SK=[
   ['pour',/\bpour|\badd\b.*\bwater|\bfill\b|\btop (?:up|off)\b/i,'Pour','M6 19.5h7.5a1 1 0 0 0 1-1.1L13.6 11H5.9L5 18.4a1 1 0 0 0 1 1.1z M7.8 11V8.6h4V11 M14 13.2c2.6-.3 3.8-2.6 5-5.2 M19 8l1.8-.6 M5.6 13.2C3.6 13 3.4 16 5.2 16.4'],
   ['swirl',/\bswirl|\brao\b|\bspin\b/i,'Swirl','M19.5 12a7.5 7.5 0 1 1-2.2-5.3 M19.5 4.5v3.7h-3.7 M14.5 12a2.5 2.5 0 1 1-2.5-2.5'],
   ['stir',/\bstir|\bbreak the crust|\bagitat/i,'Stir','M17.6 3.4a2 2 0 0 1 2.8 2.8l-2 2a2 2 0 0 1-2.8-2.8z M15.6 8.4 7 17 M4 20.5c2.5 1 5.5 1 8 0 M3.5 17.5c.8.7 1.8 1.1 2.8 1.3'],
-  ['valve',/\bvalve|\bswitch\b|\bon a cup|\bplace (?:it )?on\b/i,'Valve','M8 4h8 M12 4v3 M6.5 7h11v4h-11z M12 11v2.5 M12 16.5v.5 M12 19.5v.5'],
+  ['valve',/\bvalve|\bswitch\b|\bon a cup|\bplace (?:it )?on\b|\bset (?:it )?on the (?:cup|server|mug|carafe)\b/i,'Valve','M8 4h8 M12 4v3 M6.5 7h11v4h-11z M12 11v2.5 M12 16.5v.5 M12 19.5v.5'],
   ['press',/\bpress|\bplunge|\bflip\b|\binvert/i,'Press','M7 3.5h10 M12 3.5v7 M7.5 10.5h9 M6.5 10.5l1.2 9a1 1 0 0 0 1 .9h6.6a1 1 0 0 0 1-.9l1.2-9'],
   ['steep',/\bsteep|\bwait|\brest\b|\blet it\b(?!.*drain)/i,'Wait','M12 7.5V12l3 2 M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z'],
   // Getting the kettle to a new temperature mid-brew (it waits for you in the timer).
   ['kettle',/\b(?:cool|lower|reduce|drop|heat|raise|bring)\s+the\s+(?:kettle|water)\b|^water at \d/i,'Kettle','M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5'],
   ['ice',/\bice\b/i,'Ice','M4.5 8 12 4l7.5 4v8L12 20l-7.5-4z M4.5 8 12 12l7.5-4 M12 12v8'],
   ['prep',/\brinse|\bpreheat|\bwell in|\bgrind\b|\bweigh|\bheat\b/i,'Prep','M4.5 11h10v5.5a3.5 3.5 0 0 1-3.5 3.5h-3a3.5 3.5 0 0 1-3.5-3.5z M14.5 12.5h1.5a2.2 2.2 0 0 1 0 4.4h-1.5 M8 8c0-1.2 1-1.6 1-3 M11.5 8c0-1.2 1-1.6 1-3'],
-  ['end',/\bfinish|\bdrawdown|\bdrain|\bremove|\bserve|\bdone\b|\bdecant|\bpour (?:it )?into/i,'Finish','M5 12.5l4.2 4.2L19 7']];
-// End wins over pour ("pour into cups"), bloom over pour ("pour 50g, bloom").
-const stepKind=s=>{const x=String(s).replace(/^\s*\d+:\d\d\s*/,'');for(const k of ['bloom','end','swirl','stir','valve','press','ice','kettle'])if(SK.find(z=>z[0]===k)[1].test(x))return k;
+  ['end',/\bfinish|\bdrawdown|\bdrain|\bremove the (?:heat|dripper|brewer|filter|cone|funnel|bag|basket|chamber)|\bserve\b|\bdone\b(?! by)|\bdecant|\bpour (?:it )?into/i,'Finish','M5 12.5l4.2 4.2L19 7']];
+// End wins over pour ("pour into cups"), bloom over pour ("pour 50g, bloom"). Draining mid-brew isn't the finish:
+// opening a valve or setting a Clever on the cup is a valve step ("open the valve and let it drain"), a pour that
+// drains as it goes ("pour 100g and let it drain freely") is a pour, and a leading "valve open:" only says how it starts.
+const SKRE=k=>SK.find(z=>z[0]===k)[1];
+const stepKind=s=>{const x=String(s).replace(/^\s*\d+:\d\d\s*/,'').replace(/^valve (?:open|closed?)\s*[:,.]\s*/i,''),fin=/\bfinish|\bdone\b(?! by)|\bserve\b/i.test(x),dr=pourOf(x)?x.replace(/\bdrain\w*/gi,''):x;
+  if(SKRE('bloom').test(x))return 'bloom';if(!fin&&SKRE('valve').test(x))return 'valve';if(SKRE('end').test(dr))return 'end';
+  for(const k of ['swirl','stir','valve','press','ice','kettle'])if(SKRE(k).test(x))return k;
   for(const [k,re] of SK)if(re.test(x))return k;return 'note'};
 const SKICO=k=>{const z=SK.find(x=>x[0]===k);return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(z?z[3]:'M6 12h12 M12 6v12')+'"/></svg>'};
 const SKNAME=k=>{const z=SK.find(x=>x[0]===k);return z?z[2]:'Note'};
