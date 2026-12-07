@@ -2201,6 +2201,13 @@ const rr1=v=>Math.round(v*10)/10;
 // An untimed pour shows the time the chart estimated for it ("~1:00"), so the list and the chart agree.
 const tipBox=t=>t?'<div class="rtip"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></i><p><b>Tip</b>'+esc(t)+'</p></div>':'';
 const stepList=(steps,temp)=>{const hs=holdSteps(withTotals(steps),temp);steps=hs.steps;const c=pourCurve(steps),t1=steps.findIndex(x=>/^\s*\d+:\d\d/.test(x));return '<ol class="steps tl">'+steps.map((x,i)=>{const m=/^\s*(\d+:\d\d)\s*/.exec(x),k=stepKind(x),d=!m&&c&&c.dots[i];return '<li data-k="'+SKNAME(k)+'" class="k-'+k+(hs.holds.has(i)&&m&&m[1]!=='0:00'?' hold':'')+'"'+(hs.holds.has(i)&&m&&m[1]!=='0:00'?' title="Waits until you tap Next"':'')+'>'+(m&&hs.holds.has(i)&&m[1]!=='0:00'?'<span class="t you">'+HOLD_ICO+'</span>':m?'<span class="t">'+m[1]+'</span>':d&&d.e?'<span class="t est" title="Estimated from the recipe\'s pace">~'+mmss(d.t)+'</span>':i<t1?'<span class="t prep">Prep</span>':'<span class="t dot"></span>')+'<i class="tk" title="'+SKNAME(k)+'">'+SKICO(k)+'</i><span class="sx">'+esc(capS(m?x.slice(m[0].length):x))+'</span></li>'}).join('')+'</ol>'};
+// A champion's steps as a timeline: the step's icon on a line, its name and what to do, and when, as a pill on the
+// right ("Tap Next" where the step waits for you). A line above says how many steps and how long it takes.
+const chSteps=(steps,temp)=>{const hs=holdSteps(withTotals(steps),temp);steps=hs.steps;const c=pourCurve(steps),t1=steps.findIndex(x=>/^\s*\d+:\d\d/.test(x));
+  const times=steps.map(x=>(/^\s*(\d+):(\d\d)/.exec(x)||[]).slice(1)).filter(m=>m.length).map(([m,s])=>+m*60+ +s),tot=times.length?Math.max(...times):0;
+  return '<div class="chs-sum"><span>'+steps.length+' steps</span>'+(tot?'<span>'+mmss(tot)+' in all</span>':'')+'</div><ol class="chs">'+steps.map((x,i)=>{const m=/^\s*(\d+:\d\d)\s*/.exec(x),k=stepKind(x),d=!m&&c&&c.dots[i],hold=hs.holds.has(i)&&m&&m[1]!=='0:00';
+    const t=hold?'<span class="chs-t you">'+HOLD_ICO+'Tap Next</span>':m?'<span class="chs-t">'+m[1]+'</span>':d&&d.e?'<span class="chs-t est">~'+mmss(d.t)+'</span>':i<t1?'<span class="chs-t prep">Prep</span>':'';
+    return '<li class="chs-i k-'+k+'"><span class="chs-ic" aria-hidden="true">'+SKICO(k)+'</span><span class="chs-tx"><b>'+esc(SKNAME(k))+'</b><span>'+esc(capS(m?x.slice(m[0].length):x))+'</span></span>'+t+'</li>'}).join('')+'</ol>'};
 // The recipe page's numbers as the Brew page shows them: each in a tile, its mark in a ring showing where the number
 // sits in its usual range, the number, then its name.
 function rpStats(r,m){const fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1),q=r.water/r.dose,
@@ -5593,8 +5600,8 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
    '<div class="ch-nums">'+(dose&&water?'<span><small>Ratio</small><b>'+dose+'g : '+water+'g</b></span>':dose?'<span><small>Coffee</small><b>'+dose+'g</b></span>':'')+(temps?'<span><small>Water</small><b>'+temps+'</b></span>':'')+(r.time?'<span><small>Time</small><b>'+esc(r.time)+'</b></span>':'')+'</div></div>'+
    '<h3>Gear they used</h3>'+(gear.length?'<div class="chg-list">'+gear.map((x,i)=>chGearRow(x,i)).join('')+'</div>':'<p class="hint" style="margin-top:0">Not published.</p>')+
    '<h3>The recipe</h3>'+(r.tNote?'<p class="hint">'+esc(r.tNote)+'</p>':'')+
-   (why?'<p>'+esc(why)+'</p>':'')+(r.partial?'<p class="hint">'+esc(r.partial)+'</p>':'')+(steps?stepList(steps)
-     :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+stepList(St.steps)+'</div>'
+   (why?'<p class="ch-why">'+esc(why)+'</p>':'')+(r.partial?'<p class="hint">'+esc(r.partial)+'</p>':'')+(steps?chSteps(steps)
+     :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+chSteps(St.steps)+'</div>'
      :'<p class="hint">The full step-by-step was not published.</p>')+
    '<h3>Brew it with your gear</h3><div class="chg2">'+gearHTML()+'</div>'+
    (!sub&&r.alt?'<p class="hint">'+esc(r.alt)+'</p>':'')+
