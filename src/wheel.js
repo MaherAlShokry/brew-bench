@@ -153,7 +153,7 @@ async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await do
 
 /* The Flavour wheel page in Explore. */
 let FWX=null;
-function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
+function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht"><i class="fw-hti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5"/></svg></i>How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
   // A note (or a group): a band in its colour with where it sits on the wheel as one line, its name and what it tastes
   // like; then what is inside it, where to read more, how often it is in your brews and a button to add it to your next.
   const crumbs=n.path.slice(0,-1).map(p=>'<button type="button" class="fwi-cr" data-fz="'+p.id+'">'+esc(p.n)+'</button>').join('<span aria-hidden="true">›</span>');

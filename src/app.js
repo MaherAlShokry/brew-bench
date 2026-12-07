@@ -5757,7 +5757,9 @@ const FNUM={};{let n=0;for(const f of FLOW)if(!f.side)FNUM[f.id]=++n}
 const fIcon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(FICO[n]||ICO[n])+'"/></svg>';
 function renderFlow(){
   // The journey across the top: one stop per phase, joined by a line; a tap glides to that phase.
-  $('flowlegend').innerHTML='<div class="sc-jr" role="list">'+Object.entries(FLOW_PHASES).map(([ph,[n,c]])=>'<button type="button" role="listitem" class="sc-stop" data-fph="'+ph+'" style="--c:'+c+'"><i>'+fIcon(FLOW.find(f=>f.ph===ph).icon)+'</i><span>'+esc(n)+'</span></button>').join('')+'</div>';
+  // As a navbar strip, like the map's: each phase an icon, the one you're reading opens out with its name.
+  const fl=$('flowlegend');fl.className='flowlegend scrollrow ntab xtabs sc-nav';fl.setAttribute('role','group');fl.setAttribute('aria-label','Jump to a phase');
+  fl.innerHTML=Object.entries(FLOW_PHASES).map(([ph,[n]],i)=>'<button type="button" data-fph="'+ph+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'">'+fIcon(FLOW.find(f=>f.ph===ph).icon)+'<span>'+esc(n)+'</span></button>').join('');
   // Each phase: its name beside a coloured disc, then its steps down a timeline (a numbered dot on the line, the step on
   // frosted glass beside it). Optional steps hang off the line on a dashed ring. Processing opens onto the paths, a row
   // of square cards to swipe; ageing and decaf carry their methods as chips.
@@ -5765,9 +5767,16 @@ function renderFlow(){
   $('flowchart').innerHTML=Object.entries(FLOW_PHASES).map(([ph,[pn,c]])=>'<div class="fphase scph" id="scph-'+ph+'" style="--c:'+c+'"><h3 class="fph">'+esc(pn)+'</h3><div class="fsteps sc-tl">'+
     FLOW.filter(f=>f.ph===ph).map(f=>'<div class="sc-row'+(f.side?' opt':'')+'"><span class="sc-dot" aria-hidden="true"></span><div class="sc-body"><button type="button" class="fstep'+(f.side?' side':'')+(f.branch?' key':'')+'" data-f="'+f.id+'"><span class="fico">'+fIcon(f.icon)+'</span><span class="sc-tx"><b>'+esc(notOpt(f.t))+'</b><small>'+esc(f.s)+'</small></span><span class="sc-n">'+(f.side?'Optional':String(FNUM[f.id]).padStart(2,'0'))+'</span></button>'+
       (f.branch?'<div class="fbranch sc-paths" role="group" aria-label="Processing paths">'+FLOW_BRANCH.map((b,i)=>fbrHTML(b,i)).join('')+'</div>':'')+
-      (f.tree?'<div class="fside">'+treeKeys(f.tree).map(k=>'<button type="button" class="chip sc-m" data-go-p="'+k+'" style="--pc:'+PCOL[PROCESSES[k].cat]+'"><i></i>'+esc(PROCESSES[k].name.replace(/\s*\(.*$/,''))+'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>').join('')+'</div>':'')+'</div></div>').join('')+
+      (f.tree?'<div class="fside">'+treeKeys(f.tree).map(k=>lkChip('sc-mk','data-go-p="'+k+'"',LK_I.p,PROCESSES[k].name.replace(/\s*\(.*$/,''))).join('')+'</div>':'')+'</div></div>').join('')+
     '</div></div>').join('')}
-$('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(b)$('scph-'+b.dataset.fph).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
+// The strip follows your reading: the phase whose heading has passed under the header is the one pressed.
+const flowMark=ph=>{const fl=$('flowlegend');let on=null;fl.querySelectorAll('[data-fph]').forEach(x=>{const p=x.dataset.fph===ph;if((x.getAttribute('aria-pressed')==='true')!==p)x.setAttribute('aria-pressed',p);if(p)on=x});
+  if(on&&fl.scrollWidth>fl.clientWidth){const l=on.offsetLeft-fl.clientWidth/2+on.offsetWidth/2;fl.scrollTo({left:Math.max(0,l),behavior:RM()?'auto':'smooth'})}};
+let FLOWPIN=0;
+$('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(!b)return;flowMark(b.dataset.fph);FLOWPIN=Date.now();$('scph-'+b.dataset.fph).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
+{let raf=0;addEventListener('scroll',()=>{if(raf||Date.now()-FLOWPIN<900)return;raf=requestAnimationFrame(()=>{raf=0;const s=$('flow');if(!s||!s.offsetParent)return;
+  let cur=null;for(const h of s.querySelectorAll('.scph')){if(h.getBoundingClientRect().top<180)cur=h.id.slice(5);else break}
+  flowMark(cur||Object.keys(FLOW_PHASES)[0])})},{passive:true})}
 $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.closest('[data-fb]');if(b){toggleBranch(b);return}const f=e.target.closest('[data-f]');if(f)openFlowStep(f.dataset.f)};
 // A path card: its name, steps, taste, and the processes on it.
 function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0.cat]:'var(--c)',ic={Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask';
