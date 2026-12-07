@@ -455,6 +455,8 @@ final class BrewTimer {
         // The frosted card: the step now on an accent disc, the next one on a quiet disc.
         float cw = W - 24 - 34 - 12 - 4;
         bg.setInt(R.id.nf_now_disc, "setColorFilter", tint);
+        // A pour shows the drop; anything else (a wait, a steep, a swirl) the stopwatch.
+        bg.setImageViewResource(R.id.nf_now_ic, step.matches("(?is).*\\b(pour|add|top up|fill)\\b.*|.*\\d+\\s?g\\b.*") ? R.drawable.nfi_drop : R.drawable.nfi_timer);
         bg.setInt(R.id.nf_now_ic, "setColorFilter", th.deep());
         android.graphics.Bitmap nw = NotifArt.block(ctx, cw,
             new NotifArt.Line(pause ? "Paused on" : "Now", 11.5f, 800, lbl, 1, 0), new NotifArt.Line(calm(step), 15.5f, 800, th.ink, 2, 1));

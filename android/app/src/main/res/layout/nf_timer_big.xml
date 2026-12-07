@@ -38,7 +38,7 @@
                 android:orientation="horizontal" android:gravity="center_vertical">
                 <FrameLayout android:layout_width="34dp" android:layout_height="34dp">
                     <ImageView android:id="@+id/nf_next_disc" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/nf_disc" android:importantForAccessibility="no"/>
-                    <ImageView android:id="@+id/nf_next_ic" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/nfi_hourglass" android:importantForAccessibility="no"/>
+                    <ImageView android:id="@+id/nf_next_ic" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/nfi_timer" android:importantForAccessibility="no"/>
                 </FrameLayout>
                 <ImageView android:id="@+id/nf_next" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp"/>
             </LinearLayout>
