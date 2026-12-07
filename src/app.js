@@ -3180,7 +3180,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typ
     (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+vxBrewTiles(v,p)+((t=>t?'<p class="vx-note">'+esc(t)+'</p>':'')(String(tip||'').replace(/,?\s*(?:at\s+)?\d{2}(?:\s*(?:to|-|–)\s*\d{2})?\s*°C/g,'').replace(/\s+([.,;])/g,'$1').trim()))+
       '</div>':'')+
     (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vxt">'+'<div class="vxt-tabs" role="tablist" aria-label="Types of '+esc(v.name.split(' ')[0])+'">'+v.subs.map((s,i)=>{const n=s.name.replace(/\s*\(.*\)\s*$/,'');return '<button type="button" role="tab" data-vxt="'+i+'" aria-selected="'+(i===0)+'" aria-label="'+esc(n)+'">'+typeFlag(s.name)+'<span>'+esc(n.replace(/\s+(Geisha|Gesha)$/,'').replace(/^Other origins$/,'Other'))+'</span></button>'}).join('')+'</div>'+v.subs.map((s,i)=>'<div class="vxt-pan" role="tabpanel" data-vxp="'+i+'"'+(i?' hidden':'')+'><h4>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</h4><p>'+esc(s.story)+'</p>'+'<div class="vxt-cup"><span class="vxt-ci" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M9 3v3M13 3v3"/></svg></span><span><b>In the cup</b>'+esc(s.cup)+'</span></div></div>').join('')+'</div>':'')+
-    (grown.length?'<h3>Where it grows</h3><div class="chips vx-where">'+grown.map(k=>'<button class="chip" data-o="'+k+'"><i class="vx-wf">'+(ALLO()[k].flag||'')+'</i>'+esc(originName(k))+'</button>').join('')+'</div>':'')}
+    (grown.length?'<h3>Where it grows</h3>'+Object.entries(grown.reduce((m,k)=>{const r=(REG[ALLO()[k].reg]||{}).name||'Elsewhere';(m[r]=m[r]||[]).push(k);return m},{})).sort((x,y)=>x[0].localeCompare(y[0])).map(([r,ks])=>'<h4 class="vx-wr">'+esc(r)+'</h4><div class="vx-gl vx-wg">'+ks.sort((x,y)=>originName(x).localeCompare(originName(y))).map(k=>'<button type="button" class="vx-gt" data-o="'+k+'"><i class="vx-wf" aria-hidden="true">'+(ALLO()[k].flag||'')+'</i><span><b>'+esc(originName(k))+'</b></span></button>').join('')+'</div>').join(''):'')}
 // A sheet's pinned action bar steps aside while you scroll down to read, so it never sits over what you're reading,
 // and comes back as soon as you scroll up, go back near the top or reach the end (where it rests below everything).
 // Like the tab bar: it counts the distance scrolled one way (so a small wobble does nothing) and reads once a frame.
@@ -5522,15 +5522,14 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   // Your gear: the brewer you own that is closest to theirs, and your grinders set for it.
   const nb=adaptBrewer(b),useB=nb||b,sub=nb&&nb!==b,shift=(brewSize(useB)??0)-(brewSize(b)??0);
   const setOn=h=>{if(g){const v=stepsFor(h,sizeOf(g,r.grind.c)+shift),H=GRINDERS[h];return v>=H.min-0.5&&v<=H.max+0.5?roundG(h,v):null}return canGrind(h,useB)?settingFor(h,useB,off):null};
-  const rows=MYG.map(h=>{const v=setOn(h);return '<span class="chg-chip'+(v!=null?'':' no')+'"><small>'+esc(GRINDERS[h].name)+'</small><b>'+(v!=null?esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?' <i>clicks</i>':''):'Out of range')+'</b></span>'}).join('');
+  const rows=MYG.map(h=>{const v=setOn(h);return '<div class="vx-gt'+(v!=null?'':' no')+'"><i aria-hidden="true">'+KIT_IC.g+'</i><span><small>'+esc(GRINDERS[h].name)+'</small><b>'+(v!=null?esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?' <em>clicks</em>':''):'Out of range')+'</b></span></div>'}).join('');
   const temps=temp?temp+'°C'+(temp2?' then '+temp2+'°C':''):'';
   const gear=(r.gear||[]).concat(r.grind&&r.grind.label&&!/not published/i.test(r.grind.label)&&!(r.gear||[]).some(x=>r.grind.label.startsWith(x))?['Grind: '+r.grind.label]:[]);
   const theirs=brewName(chDev(ch)||BREWERS[b].name);
-  const bx=(k,lbl,name,me)=>'<'+(me?'button type="button" data-ca="gear"':'div')+' class="chg-b'+(me?' me':'')+(k?'':' add')+'"><span class="chg-d">'+(k?KIT_IC.b:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>')+'</span><small>'+lbl+'</small><b>'+esc(name)+'</b></'+(me?'button':'div')+'>';
-  const mineB=!MYB.length?null:nb===null?null:nb;
-  const brewLine='<div class="chg-swap">'+bx(1,'They used',theirs.charAt(0).toUpperCase()+theirs.slice(1),0)+'<span class="chg-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'+
-    (mineB!=null?bx(1,'Yours',BREWERS[mineB].name,1):bx(0,'Yours',MYB.length?'None suit it':'Add your brewers',1))+'</div>'+
-    (sub?'<p class="chg-note">'+esc(adaptNote(b,nb,shift))+'</p>':MYB.length&&nb===null?'<p class="chg-note">None of your brewers suit this recipe. Tap yours to change them.</p>':!MYB.length?'<p class="chg-note">Add the brewers you have and the recipe adapts to them.</p>':'');
+  const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const note=sub?adaptNote(b,nb,shift):MYB.length&&nb===null?'None of your brewers suit this recipe.':!MYB.length?'Add the brewers you have and the recipe adapts to them.':'';
+  const brewLine='<div class="chg-path"><div class="chg-st"><span class="chg-d">'+KIT_IC.b+'</span><span class="chg-tx"><small>They used</small><b>'+esc(theirs.charAt(0).toUpperCase()+theirs.slice(1))+'</b></span></div>'+
+    '<button type="button" class="chg-st me" data-ca="gear"><span class="chg-d">'+(nb!=null&&MYB.length?KIT_IC.b:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>')+'</span><span class="chg-tx"><small>Yours</small><b>'+(nb!=null&&MYB.length?esc(BREWERS[nb].name):MYB.length?'Change your brewers':'Add your brewers')+'</b>'+(note?'<em>'+esc(note)+'</em>':'')+'</span><span class="chg-go">'+chev+'</span></button></div>';
   const R2=U&&BREWERS[useB].model;
   d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+C.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(R?favBtn(R):'')+'<span class="pill"><i style="background:'+C.color+'"></i>'+esc(C.name)+' '+ch.y+'</span>'+
    '<h2 id="vd-title">'+esc(ch.who)+'</h2></div><div class="vd-body chsheet rp-body">'+
@@ -5545,7 +5544,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
      :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+stepList(St.steps)+'</div>'
      :'<p class="hint">The full step-by-step was not published.</p>')+
    '<h3>Brew it with your gear</h3><div class="chg2">'+brewLine+
-   (MYG.length?'<div class="chg-gh"><span class="chg-gi" aria-hidden="true">'+KIT_IC.g+'</span><b>Your grind</b></div><div class="chg-chips">'+rows+'</div>':'')+
+   (MYG.length?'<h4 class="chg-gh">Your grind</h4><div class="vx-gl chg-gl">'+rows+'</div>':'')+
    '<p class="chg-foot">'+(g?'Converted from the champion’s '+esc(r.grind.label)+(sub?', then adjusted for your '+esc(BREWERS[nb].name):'')+'.':'Champion’s grind: '+esc(r.grind&&r.grind.label?lcGrind(r.grind.label):'not published')+'. Starting points; adjust by taste.')+'</p></div>'+
    (!sub&&r.alt?'<p class="hint">'+esc(r.alt)+'</p>':'')+
    '<div class="actions ib-row sheet-acts">'+(U?pbtn('timer','data-ca="timer"','Start timer','main'):'')+
