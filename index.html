@@ -13220,7 +13220,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="075a33312008"</script>
+<script>const BUILD_ID="266b78a46315"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -21993,9 +21993,8 @@ $('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(b)$('scph-
 $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.closest('[data-fb]');if(b){toggleBranch(b);return}const f=e.target.closest('[data-f]');if(f)openFlowStep(f.dataset.f)};
 // A path card: its name, steps, taste, and the processes on it.
 function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0.cat]:'var(--c)',ic={Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask';
-  return '<button type="button" class="fbr fbr2" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fb2-d">'+fIcon(ic)+'</span><b>'+esc(b.t)+'</b><small>'+esc(b.s)+'</small><em><i></i>'+esc(b.d)+'</em>'+
-    (ks.length?'<span class="fb2-ps"><small>'+(ks.length===1?'1 process':ks.length+' processes')+'</small>'+ks.slice(0,3).map(k=>'<span style="--dc:'+PCOL[PROCESSES[k].cat]+'"><i></i>'+esc(PROCESSES[k].name.replace(/\s*\(.*$/,''))+'</span>').join('')+(ks.length>3?'<span class="more">and '+(ks.length-3)+' more</span>':'')+'</span>':'')+
-    '<span class="fb2-go">Explore<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></span></button>'}
+  return '<button type="button" class="fbr fbr2" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fb2-h"><span class="fb2-d">'+fIcon(ic)+'</span><b>'+esc(b.t)+'</b></span><small>'+esc(b.s)+'</small><em><i></i>'+esc(b.d)+'</em>'+
+    '<span class="fb2-f"><span class="fb2-n">'+(ks.length===1?'1 process':ks.length+' processes')+'</span><span class="fb2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></button>'}
 // The processes on a path, as a tree: a process opens to show its description and its variations.
 function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'">'+nodes.map(n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';
   const name=P?P.name:n.g,sub=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s),c=P?PCOL[P.cat]:'var(--muted)',kn=n.kids?n.kids.length:0;
@@ -28105,4 +28104,17 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-ps{margin-bottom:14px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-ps>span,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-ps>small{background:none!important;box-shadow:none!important;border:0!important;padding-top:0!important;padding-bottom:0!important;margin:0!important;border-radius:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-ps>span.more{padding-left:12px!important}
+</style>
+<style>
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2{flex-basis:172px!important;width:172px!important;gap:6px!important;padding:12px 12px 10px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-h{display:flex!important;align-items:center!important;gap:9px!important;margin-bottom:2px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-h .fb2-d{width:32px!important;height:32px!important;margin:0!important;flex:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-h .fb2-d svg{width:17px!important;height:17px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-h b{font:800 .96rem/1.2 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-f{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;margin-top:auto!important;padding-top:8px!important;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-n{font:700 .74rem/1.2 var(--display)!important;color:var(--muted)!important;background:none!important;padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-f .fb2-go{flex:none!important;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;margin:0!important;padding:0!important;border-radius:50%!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2 .fb2-f .fb2-go svg{width:14px!important;height:14px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#flow,.flowd) .fbr.fbr2>em{margin:2px 0 4px!important}
 </style>

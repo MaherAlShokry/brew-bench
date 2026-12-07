@@ -5686,9 +5686,8 @@ $('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(b)$('scph-
 $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.closest('[data-fb]');if(b){toggleBranch(b);return}const f=e.target.closest('[data-f]');if(f)openFlowStep(f.dataset.f)};
 // A path card: its name, steps, taste, and the processes on it.
 function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0.cat]:'var(--c)',ic={Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask';
-  return '<button type="button" class="fbr fbr2" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fb2-d">'+fIcon(ic)+'</span><b>'+esc(b.t)+'</b><small>'+esc(b.s)+'</small><em><i></i>'+esc(b.d)+'</em>'+
-    (ks.length?'<span class="fb2-ps"><small>'+(ks.length===1?'1 process':ks.length+' processes')+'</small>'+ks.slice(0,3).map(k=>'<span style="--dc:'+PCOL[PROCESSES[k].cat]+'"><i></i>'+esc(PROCESSES[k].name.replace(/\s*\(.*$/,''))+'</span>').join('')+(ks.length>3?'<span class="more">and '+(ks.length-3)+' more</span>':'')+'</span>':'')+
-    '<span class="fb2-go">Explore<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></span></button>'}
+  return '<button type="button" class="fbr fbr2" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fb2-h"><span class="fb2-d">'+fIcon(ic)+'</span><b>'+esc(b.t)+'</b></span><small>'+esc(b.s)+'</small><em><i></i>'+esc(b.d)+'</em>'+
+    '<span class="fb2-f"><span class="fb2-n">'+(ks.length===1?'1 process':ks.length+' processes')+'</span><span class="fb2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></button>'}
 // The processes on a path, as a tree: a process opens to show its description and its variations.
 function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'">'+nodes.map(n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';
   const name=P?P.name:n.g,sub=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s),c=P?PCOL[P.cat]:'var(--muted)',kn=n.kids?n.kids.length:0;
