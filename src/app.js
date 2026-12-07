@@ -5822,14 +5822,14 @@ const fxWord=w=>{const g=GBY[w];if(!g)return '';return '<button type="button" cl
 const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(d<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg></span>';
   return '<div class="fx-nav">'+(prev?'<button type="button" class="fx-n prev" data-fnav="'+prev[0]+'">'+ar(-1)+'<span><small>Previous</small><b>'+esc(prev[1])+'</b></span></button>':'')+
     (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
-// A step's methods as tiles: each its own icon on a disc in its colour, the name, what it is in a line, how it tastes,
-// and an arrow; a tap opens the process.
+// A step's methods as tiles: each its own icon on a disc in its colour, the name, what it is in a line, how it tastes
+// (each note with the wheel's petal in its flavour family's colour), and an arrow; a tap opens the process.
 const FX_MI={monsooned:'M7 15a4 4 0 0 1 .5-8a5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',barrelaged:'M7 4h10c1.6 2.6 1.6 13.4 0 16H7C5.4 17.4 5.4 6.6 7 4z M6.2 9h11.6 M6.2 15h11.6',
   aged:'hourglass',swisswater:'drop',sugarcane:'leaf',co2decaf:'M9 12a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M15.5 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6z M17 14a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',mcdecaf:'flask'};
 const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';const ic=FX_MI[n.p]||'flask',path=/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]);
   return '<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>'+
     '<span class="fx-mx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b><small>'+esc(n.r||P.char.split(/(?<=\.)\s/)[0])+'</small>'+
-    (P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c4.2 0 7 3.6 7 8.5s-2.8 8.5-7 8.5-7-3.6-7-8.5 2.8-8.5 7-8.5z M12 3.5c-2 2.6-2 5.4 0 8.5s2 5.9 0 8.5"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>'+FX_AR+'</button>'}).join('')+'</div>';
+    (P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(typeof tnColor==='function'?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>'+FX_AR+'</button>'}).join('')+'</div>';
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
   const chips=(f.k||[]).map(fxWord).join(''),go=(f.go||[]).map(([l,lab])=>fxGo(l,lab)).join('');
   flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,''+
