@@ -13031,6 +13031,13 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:not([data-theme="light"]) #history #treelegend>.tleg[aria-pressed="true"]{background:var(--c)!important}
 :root:root:root:root:root:root:not([data-theme="light"]) #history #treelegend>.tleg.dna{background:color-mix(in srgb,#E2B866 20%,var(--surface))!important}
 }
+/* The tree's key in an even grid: two equal columns on a phone (four on a wide screen), each chip filling its cell,
+   the note across the full width under them. */
+:root:root:root:root:root:root:root #history #treelegend{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+:root:root:root:root:root:root:root #history #treelegend>.tleg{width:100%;min-width:0;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.2!important}
+:root:root:root:root:root:root:root #history #treelegend>.tleg.dna{grid-column:1/-1;justify-content:center;text-align:center}
+@media (min-width:640px){:root:root:root:root:root:root:root #history #treelegend{grid-template-columns:repeat(4,minmax(0,1fr))}}
+:root:root:root:root:root:root:root:root #history #treelegend>.tleg{border-radius:18px!important}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
