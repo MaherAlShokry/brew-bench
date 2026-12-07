@@ -101,7 +101,7 @@ final class ShelfArt {
     static final class Bag {
         String id = "", title = "", sub = "", roastDate = "", win = "", photo = "";
         float rating = 0;
-        int g = -1, bag = 0;
+        int g = -1, bag = 0, rc = 0xFF8A5A3B;
 
         static Bag of(JSONObject o) {
             Bag b = new Bag();
@@ -114,6 +114,7 @@ final class ShelfArt {
             b.rating = (float) o.optDouble("rating", 0);
             b.g = o.optInt("g", -1);
             b.bag = o.optInt("bag", 0);
+            b.rc = col(o.optString("rc", ""), 0xFF8A5A3B);
             return b;
         }
     }
@@ -290,6 +291,43 @@ final class ShelfArt {
     }
 
     /** A coffee's picture: its photo cropped square, or a tile in the card's colours with the bean mark. */
+    /**
+     * A coffee without a photo, as the app draws it: a latte from above on its saucer (cream rings, the cup's rim and the
+     * crema tinted with the coffee's region colour, a heart in the foam), centred at (cx, cy) with radius r.
+     */
+    static void latte(Canvas c, float cx, float cy, float r, int rc) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float k = r / 47f;
+        p.setColor(0xFFF3ECE2); c.drawCircle(cx, cy, 47 * k, p);
+        p.setColor(0xFFE6DCCE); c.drawCircle(cx, cy, 39 * k, p);
+        p.setColor(0xFFFBF7F1); c.drawCircle(cx, cy, 33 * k, p);
+        p.setColor(blend(rc, 0xFF4A2A16, .65f)); c.drawCircle(cx, cy, 27.5f * k, p);
+        p.setColor(blend(rc, 0xFFB5773F, .8f)); c.drawCircle(cx, cy, 24.5f * k, p);
+        p.setColor(0xFFF6E9D6);
+        android.graphics.Path h = new android.graphics.Path();
+        float x = cx - 50 * k, y = cy - 50 * k;
+        h.moveTo(x + 50 * k, y + 66 * k);
+        h.cubicTo(x + 41 * k, y + 60 * k, x + 35 * k, y + 54.5f * k, x + 35 * k, y + 47.8f * k);
+        h.cubicTo(x + 35 * k, y + 43.2f * k, x + 38.5f * k, y + 39.8f * k, x + 42.6f * k, y + 39.8f * k);
+        h.cubicTo(x + 45.8f * k, y + 39.8f * k, x + 48.2f * k, y + 41.7f * k, x + 50 * k, y + 44.4f * k);
+        h.cubicTo(x + 51.8f * k, y + 41.7f * k, x + 54.2f * k, y + 39.8f * k, x + 57.4f * k, y + 39.8f * k);
+        h.cubicTo(x + 61.5f * k, y + 39.8f * k, x + 65 * k, y + 43.2f * k, x + 65 * k, y + 47.8f * k);
+        h.cubicTo(x + 65 * k, y + 54.5f * k, x + 59 * k, y + 60 * k, x + 50 * k, y + 66 * k);
+        h.close();
+        c.drawPath(h, p);
+    }
+
+    /** The freshness as a dot with a light ring, for a photo's corner. */
+    static void freshDot(Canvas c, Theme t, Bag b, float cx, float cy, float r) {
+        int[] f = fresh(b);
+        if (f[0] < 0) return;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(t.light ? 0xFFFFFFFF : 0xFF1C130D);
+        c.drawCircle(cx, cy, r + Math.max(1.5f, r * .3f), p);
+        p.setColor(FRESH[f[0]]);
+        c.drawCircle(cx, cy, r, p);
+    }
+
     static void pic(Canvas c, Context ctx, Theme t, Bag b, float x, float y, float s, float scale) {
         RectF r = new RectF(x, y, x + s, y + s);
         float rad = s * .22f;
@@ -307,9 +345,9 @@ final class ShelfArt {
             c.drawRoundRect(r, rad, rad, p);
         } else {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            p.setColor(t.light ? blend(t.bg1, t.acc, .2f) : blend(t.bg1, t.acc, .16f));
+            p.setColor(t.light ? blend(0xFFFFFFFF, b.rc, .14f) : blend(0xFF2A211B, b.rc, .3f));
             c.drawRoundRect(r, rad, rad, p);
-            bean(c, x + s / 2, y + s / 2, s * .42f, a(t.acc, t.light ? .55f : .6f), a(t.bg1, .5f));
+            latte(c, x + s / 2, y + s / 2, s * .42f, b.rc);
         }
         Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
         e.setStyle(Paint.Style.STROKE);
@@ -445,10 +483,12 @@ final class ShelfArt {
             p.setShader(sh);
             c.drawCircle(cx, cy, ir, p);
         } else {
-            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            p.setColor(t.discBg());
-            c.drawCircle(cx, cy, ir, p);
-            bean(c, cx, cy, ir * .8f, t.discInk(), t.discBg());
+            if (b == null) {
+                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                p.setColor(t.discBg());
+                c.drawCircle(cx, cy, ir, p);
+                bean(c, cx, cy, ir * .8f, t.discInk(), t.discBg());
+            } else latte(c, cx, cy, ir, b.rc);
         }
     }
 
@@ -520,6 +560,12 @@ final class ShelfArt {
             float tx = pad + 2 * r + 14;
             c.drawText(fit(n, "Nothing on your shelf", w - tx - pad), tx, cy - 2, n);
             c.drawText(fit(m, "Add the bag you're drinking", w - tx - pad), tx, cy + 17, m);
+            return bm;
+        }
+        // The smallest (narrow) size: the coffee's photo alone, in its ringed disc, filling the widget.
+        if (w < 170) {
+            float r = Math.min(w, h) / 2 - 8;
+            disc(c, ctx, t, b, w / 2, h / 2, r);
             return bm;
         }
         boolean roundLog = !compact && !dock;
@@ -606,21 +652,92 @@ final class ShelfArt {
     static int fits(float paneH) { return Math.max(1, Math.min(6, (int) (paneH / 48))); }
 
     /**
-     * Every bag on the shelf, as the Beans page shows it: the heading ("On my shelf", today's date or how many more), the
-     * counts as three frosted tiles (bags open, roasteries, origins) when tall enough, then a frosted tile per bag
-     * sharing the height: the photo, the name, the freshness as the app's dark pill, roastery and origin on taller rows,
-     * the ring for what's left (on wider widgets) and the round log button at its end.
+     * How the shelf lays out at a size so that every bag shows: as rows with everything (photo, name, freshness, the log
+     * button) when each gets a row of 48dp; else as cards of the photo over the name; else as the photos alone, as big
+     * as the space allows. Only when even small photos can't all fit does the last tile count the rest. The widget lays
+     * its tap areas from the same plan.
+     */
+    static final class Plan {
+        int mode, cols = 1, rows, shown, more;
+        boolean head, stats;
+        float top, gap, side = PAD, bottom = PAD;
+    }
+
+    static Plan plan(int n, float w, float h) {
+        Plan p = new Plan();
+        p.head = h >= 96 && w >= 180;
+        float pw = w - 2 * PAD;
+        for (int st = 1; st >= 0; st--) {
+            if (st == 1 && (tier(h) < 1 || !p.head)) continue;
+            p.stats = st == 1;
+            p.top = p.head ? rowsTop(p.stats ? 1 : 0) : PAD;
+            float ph = h - PAD - p.top;
+            if (p.head && n > 0 && n <= 6 && ph / n >= 44) { p.mode = 0; p.rows = n; p.shown = n; return p; }
+        }
+        p.stats = false;
+        boolean tight = w < 180 || h < 110;
+        p.top = p.head ? HEAD : tight ? 10 : PAD;
+        p.bottom = tight ? 10 : PAD;
+        p.side = tight ? 10 : PAD;
+        pw = w - 2 * p.side;
+        float ph = h - p.bottom - p.top;
+        if (n == 0) { p.mode = 0; return p; }
+        // Cards: the photo over its name, the largest photo that keeps the name.
+        float best = 0;
+        int bc = 0;
+        for (int cols = 1; cols <= n; cols++) {
+            int rows = (n + cols - 1) / cols;
+            float cw = (pw - (cols - 1) * 8f) / cols, ch = (ph - (rows - 1) * 8f) / rows, sz = Math.min(cw - 16, ch - 16 - 32);
+            if (cw >= 76 && sz >= 34 && sz > best) { best = sz; bc = cols; }
+        }
+        if (bc > 0) { p.mode = 1; p.cols = bc; p.rows = (n + bc - 1) / bc; p.gap = 8; p.shown = n; return p; }
+        // Photos alone.
+        best = 0;
+        for (int cols = 1; cols <= n; cols++) {
+            int rows = (n + cols - 1) / cols;
+            float sz = Math.min((pw - (cols - 1) * 6f) / cols, (ph - (rows - 1) * 6f) / rows);
+            if (sz > best) { best = sz; bc = cols; }
+        }
+        p.mode = 2;
+        p.gap = 6;
+        if (best >= 18) { p.cols = bc; p.rows = (n + bc - 1) / bc; p.shown = n; return p; }
+        int cols = Math.max(1, (int) ((pw + 6) / 24)), rows = Math.max(1, (int) ((ph + 6) / 24));
+        p.cols = cols;
+        p.rows = rows;
+        p.shown = Math.max(1, cols * rows - 1);
+        p.more = n - p.shown;
+        return p;
+    }
+
+    /** A cell of the grid modes: its box in dp. */
+    static RectF cell(Plan p, int i, float w, float h) {
+        float pw = w - 2 * p.side, ph = h - p.bottom - p.top;
+        float cw = (pw - (p.cols - 1) * p.gap) / p.cols, ch = (ph - (p.rows - 1) * p.gap) / p.rows;
+        int r = i / p.cols, c = i % p.cols;
+        // The last row, if short, sits centred.
+        int inRow = Math.min(p.cols, (p.shown + (p.more > 0 ? 1 : 0)) - r * p.cols);
+        float x0 = p.side + (pw - (inRow * cw + (inRow - 1) * p.gap)) / 2;
+        float x = (inRow < p.cols ? x0 : p.side) + c * (cw + p.gap), y = p.top + r * (ch + p.gap);
+        return new RectF(x, y, x + cw, y + ch);
+    }
+
+    /** A bag's photo (or its bean on a disc) in a rounded square. */
+    static void square(Canvas c, Context ctx, Theme t, Bag b, RectF r, float rad) { pic(c, ctx, t, b, r.left, r.top, r.width(), 1); }
+
+    /**
+     * Every bag on the shelf, at any size (see plan): the heading ("On my shelf" and today's date) and, tall enough, the
+     * counts as three frosted tiles; then the bags as rows with everything, as cards (the photo, the name under it), or
+     * as the photos alone.
      */
     static Bitmap shelf(Context ctx, Theme t, Bag[] bags, int[] stats, float w, float h) {
         Canvas[] cc = new Canvas[1];
         Bitmap bm = canvas(ctx, w, h, cc);
         Canvas c = cc[0];
         background(c, t, w, h);
-        int tier = tier(h), n = bags.length;
-        float top = rowsTop(tier), paneH = h - PAD - top;
-        int shown = Math.min(n, fits(paneH));
-        head(c, t, w, "On my shelf", n > shown ? "+" + (n - shown) + " more" : today());
-        if (tier >= 1 && stats != null) {
+        int n = bags.length;
+        Plan pl = plan(n, w, h);
+        if (pl.head) head(c, t, w, "On my shelf", n > 0 && pl.mode > 0 && w >= 220 ? n + (n == 1 ? " bag" : " bags") : today());
+        if (pl.stats && stats != null) {
             String[][] st = {{String.valueOf(stats[0]), stats[0] == 1 ? "bag open" : "bags open"}, {String.valueOf(stats[1]), stats[1] == 1 ? "roastery" : "roasteries"},
                 {String.valueOf(stats[2]), stats[2] == 1 ? "origin" : "origins"}};
             float gap = 6, sw = (w - 2 * PAD - 2 * gap) / 3, sy = HEAD, sh = STATS - 10;
@@ -634,16 +751,75 @@ final class ShelfArt {
                 c.drawText(fit(l, st[i][1], sw - 8), r.centerX(), r.top + 37, l);
             }
         }
+        float top = pl.top, paneH = h - PAD - top;
         if (n == 0) {
             RectF pr = new RectF(PAD, top, w - PAD, h - PAD);
             tile(c, t, pr, 20);
             Paint a1 = text(t.ink, 15, 800), a2 = text(t.muted(), 12, 600);
             a1.setTextAlign(Paint.Align.CENTER);
             a2.setTextAlign(Paint.Align.CENTER);
-            c.drawText("Nothing on your shelf yet", w / 2, pr.centerY() - 2, a1);
-            c.drawText("Tap to add the bag you're drinking", w / 2, pr.centerY() + 16, a2);
+            c.drawText(fit(a1, "Nothing on your shelf yet", w - 2 * PAD - 12), w / 2, pr.centerY() - 2, a1);
+            c.drawText(fit(a2, "Tap to add the bag you're drinking", w - 2 * PAD - 12), w / 2, pr.centerY() + 16, a2);
             return bm;
         }
+        if (pl.mode == 1) {
+            for (int i = 0; i < n; i++) {
+                RectF r = cell(pl, i, w, h);
+                tile(c, t, r, 18);
+                Paint name = text(t.ink, 12.5f, 800);
+                name.setTextAlign(Paint.Align.CENTER);
+                float sz = Math.min(r.width() - 16, r.height() - 16 - 32);
+                // The whole name: one line if it fits, else two, smaller first (never cut short).
+                String[] nl = whole(name, bags[i].title, r.width() - 12, r.height() - 16 - sz - 6, 13, 9.5f, 2);
+                Paint.FontMetrics nf = name.getFontMetrics();
+                float lh = nf.descent - nf.ascent, block = sz + 6 + nl.length * lh, y = r.centerY() - block / 2;
+                square(c, ctx, t, bags[i], new RectF(r.centerX() - sz / 2, y, r.centerX() + sz / 2, y + sz), Math.min(14, sz * .24f));
+                freshDot(c, t, bags[i], r.centerX() + sz / 2 - sz * .1f, y + sz * .1f, Math.max(3.5f, Math.min(6, sz * .09f)));
+                y += sz + 6;
+                for (String l : nl) { c.drawText(l, r.centerX(), y - nf.ascent, name); y += lh; }
+            }
+            return bm;
+        }
+        if (pl.mode == 2) {
+            for (int i = 0; i < pl.shown; i++) {
+                RectF r = cell(pl, i, w, h);
+                float sz = Math.min(r.width(), r.height());
+                RectF q = new RectF(r.centerX() - sz / 2, r.centerY() - sz / 2, r.centerX() + sz / 2, r.centerY() + sz / 2);
+                square(c, ctx, t, bags[i], q, Math.min(14, sz * .24f));
+                freshDot(c, t, bags[i], q.right - sz * .12f, q.top + sz * .12f, Math.max(3, Math.min(5.5f, sz * .09f)));
+                // Big enough: the name along the photo's foot, on a dark band.
+                if (sz >= 48) {
+                    Paint nm = text(0xFFFFF8EE, Math.min(11, sz * .18f), 800);
+                    nm.setTextAlign(Paint.Align.CENTER);
+                    String[] nl = whole(nm, bags[i].title, sz - 6, sz * .5f, Math.min(11, sz * .19f), 8, 2);
+                    // Only a whole name: one that would be cut is left to the photo (its tap opens the coffee).
+                    if (nl.length == 0 || nl[nl.length - 1].endsWith("…")) continue;
+                    Paint.FontMetrics nf = nm.getFontMetrics();
+                    float lh = nf.descent - nf.ascent, bh = nl.length * lh + 6;
+                    c.save();
+                    android.graphics.Path clip = new android.graphics.Path();
+                    clip.addRoundRect(q, Math.min(14, sz * .24f), Math.min(14, sz * .24f), android.graphics.Path.Direction.CW);
+                    c.clipPath(clip);
+                    Paint band = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    band.setColor(0xB31C130D);
+                    c.drawRect(q.left, q.bottom - bh, q.right, q.bottom, band);
+                    c.restore();
+                    float ty = q.bottom - bh + 3;
+                    for (String l : nl) { c.drawText(l, q.centerX(), ty - nf.ascent, nm); ty += lh; }
+                }
+            }
+            if (pl.more > 0) {
+                RectF r = cell(pl, pl.shown, w, h);
+                float sz = Math.min(r.width(), r.height());
+                RectF q = new RectF(r.centerX() - sz / 2, r.centerY() - sz / 2, r.centerX() + sz / 2, r.centerY() + sz / 2);
+                tile(c, t, q, Math.min(14, sz * .24f));
+                Paint m = text(t.ink, Math.min(13, sz * .36f), 800);
+                m.setTextAlign(Paint.Align.CENTER);
+                c.drawText("+" + pl.more, q.centerX(), q.centerY() - (m.getFontMetrics().ascent + m.getFontMetrics().descent) / 2, m);
+            }
+            return bm;
+        }
+        int shown = n;
         float rowH = paneH / shown;
         boolean ringOn = w >= 300 && rowH >= 50;
         for (int i = 0; i < shown; i++) {
@@ -653,14 +829,7 @@ final class ShelfArt {
             tile(c, t, tr, Math.min(20, tr.height() / 2));
             float s = Math.min(tr.height() - 12, 60), px = PAD + 7, rad = Math.min(14, s * .3f);
             RectF pr = new RectF(px, tr.centerY() - s / 2, px + s, tr.centerY() + s / 2);
-            Bitmap src = decode(b.photo);
-            if (src != null) pic(c, ctx, t, b, pr.left, pr.top, s, 1);
-            else {
-                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-                p.setColor(t.discBg());
-                c.drawRoundRect(pr, rad, rad, p);
-                bean(c, pr.centerX(), pr.centerY(), s * .46f, t.discInk(), t.discBg());
-            }
+            pic(c, ctx, t, b, pr.left, pr.top, s, 1);
             float logX = w - PAD - LOG_IN;
             logDisc(ctx, c, t, logX, tr.centerY(), LOG_R, t.discBg(), t.discInk());
             float ringR = Math.min(tr.height() / 2 - 8, 18), rcx = logX - LOG_R - 10 - ringR;
@@ -693,4 +862,5 @@ final class ShelfArt {
         }
         return bm;
     }
+
 }

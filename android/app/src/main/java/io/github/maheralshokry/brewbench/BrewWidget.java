@@ -231,6 +231,7 @@ public class BrewWidget extends AppWidgetProvider {
             try { b.rating = Float.parseFloat(p.getString("rating", "0")); } catch (Exception ignored) { }
             try { b.g = Integer.parseInt(p.getString("g", "-1")); } catch (Exception ignored) { }
             try { b.bag = Integer.parseInt(p.getString("bag", "0")); } catch (Exception ignored) { }
+            b.rc = ShelfArt.col(p.getString("rc", ""), 0xFF8A5A3B);
         }
         ShelfArt.Theme t = ShelfArt.Theme.of(p.getString("theme", ""));
         try { v.setImageViewBitmap(R.id.w_art, ShelfArt.drinking(ctx, t, b, Math.max(80, w), Math.max(48, h))); } catch (Exception ignored) { }

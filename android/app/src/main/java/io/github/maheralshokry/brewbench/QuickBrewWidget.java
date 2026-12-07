@@ -50,7 +50,14 @@ public class QuickBrewWidget extends AppWidgetProvider {
             q.step = s.step;
             q.next = done ? "" : s.next;
             q.hasNext = s.t.length > 0;
+            q.steps = s.t.length;
+            q.stepAt = Math.max(1, Math.min(s.t.length, s.cur(el) + 1));
             q.frac = s.total > 0 ? Math.min(1f, el / (float) s.total) : 0;
+            // The coffee it's brewing with, for the finished brew's picture.
+            try {
+                JSONObject bean = new JSONObject(BrewWidget.prefs(ctx).getString("brew", "{}")).optJSONObject("bean");
+                if (bean != null) { q.beanTitle = bean.optString("title", ""); q.beanPhoto = bean.optString("ph", ""); }
+            } catch (Exception ignored) { }
         } else {
             JSONObject o;
             try { o = new JSONObject(BrewWidget.prefs(ctx).getString("brew", "{}")); } catch (Exception e) { o = new JSONObject(); }
@@ -85,7 +92,8 @@ public class QuickBrewWidget extends AppWidgetProvider {
         }
         // The tap areas on the drawn buttons.
         v.setViewVisibility(R.id.q_ctl, at.twoButtons ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.q_go, at.button ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.q_dock, at.button ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.q_rec, at.side ? View.VISIBLE : View.GONE);
         if (q.brewing) {
             v.setOnClickPendingIntent(R.id.q_root, BrewWidget.open(ctx, "resume", 22));
             v.setOnClickPendingIntent(R.id.q_pp, BrewTimer.action(ctx, BrewTimer.TOGGLE, 50));
@@ -99,6 +107,7 @@ public class QuickBrewWidget extends AppWidgetProvider {
             // Starts the brew from here: the clock, the notification and the buttons run without opening the app (which
             // opens on the timer instead if it hasn't sent this recipe's steps yet).
             v.setOnClickPendingIntent(R.id.q_go, startHere ? BrewTimer.action(ctx, BrewTimer.START, 21) : BrewWidget.open(ctx, "timer:" + key, 21));
+            v.setOnClickPendingIntent(R.id.q_rec, BrewWidget.open(ctx, "recipe:" + key, 24));
         }
         return v;
     }

@@ -41,7 +41,7 @@ public class WidgetPlugin extends Plugin {
     public void update(PluginCall call) {
         Context ctx = getContext();
         SharedPreferences.Editor e = BrewWidget.prefs(ctx).edit();
-        for (String k : new String[] {"id", "title", "sub", "roastDate", "win", "left", "flag", "rating", "g", "bag", "roaster", "origin"}) {
+        for (String k : new String[] {"id", "title", "sub", "roastDate", "win", "left", "flag", "rating", "g", "bag", "roaster", "origin", "rc"}) {
             String v = call.getString(k, "");
             e.putString(k, v == null ? "" : v.length() > 120 ? v.substring(0, 120) : v);
         }

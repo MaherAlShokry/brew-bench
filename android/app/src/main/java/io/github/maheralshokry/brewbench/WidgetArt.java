@@ -87,11 +87,12 @@ final class WidgetArt {
         String label = "Quick brew", right = "", name = "", line = "", step = "", next = "", beanTitle = "", beanPhoto = "";
         String[] vals = {"", "", ""};
         float frac = 0;
+        int stepAt = 0, steps = 0;
     }
 
     /** Where things landed, for the live views and tap areas laid over the picture. */
     static final class Places {
-        boolean button, twoButtons, clock;
+        boolean button, twoButtons, clock, side;
         float clockTop, clockSize, clockLeft;
     }
 
@@ -110,24 +111,10 @@ final class WidgetArt {
             // Buttons along the foot: pause or resume and next while it runs, Log this brew once it's done.
             float bottom = h - PAD;
             if (btnRoom) {
-                if (q.done) { button(c, t, btn, true, "Log this brew", 0); out.button = true; }
-                else {
-                    float half = (btn.width() - 8) / 2;
-                    button(c, t, new RectF(btn.left, btn.top, btn.left + half, btn.bottom), true, q.run ? "Pause" : "Resume", q.run ? 2 : 1);
-                    if (q.hasNext) button(c, t, new RectF(btn.right - half, btn.top, btn.right, btn.bottom), false, "Next", 3);
-                    out.twoButtons = true;
-                }
-                bottom = btn.top - 10;
-            }
-            // How far through the brew, as a thin bar over the buttons.
-            if (btnRoom && !q.done && bottom - 12 - (top + (head ? 0 : 16)) >= 40) {
-                float by = bottom - 4;
-                Paint tr = new Paint(Paint.ANTI_ALIAS_FLAG);
-                tr.setColor(ShelfArt.a(t.ink, .12f));
-                c.drawRoundRect(new RectF(PAD, by, w - PAD, by + 4), 2, 2, tr);
-                tr.setColor(t.acc);
-                if (q.frac > 0) c.drawRoundRect(new RectF(PAD, by, PAD + Math.max(4, (w - 2 * PAD) * Math.min(1, q.frac)), by + 4), 2, 2, tr);
-                bottom = by - 8;
+                // The dock: Pause or Resume as its cream button and Next as the round one at its end; Log this brew when done.
+                if (q.done) { startDock(ctx, c, t, w, h, "Log this brew", "Rate it, note how it tasted", 4, 0, 0); out.button = true; }
+                else { startDock(ctx, c, t, w, h, q.run ? "Pause" : "Resume", q.name, q.run ? 1 : 0, q.hasNext ? 1 : 0, 2); out.twoButtons = true; }
+                bottom = h - PAD - ShelfArt.DOCK - 10;
             }
             if (!head) {
                 // No heading: the recipe's name sits small at the top.
@@ -137,73 +124,265 @@ final class WidgetArt {
             }
             float room = bottom - top;
             if (q.done) {
-                Paint d = ShelfArt.text(t.ink, 17, 800);
-                at(c, ShelfArt.fit(d, "Enjoy it. How was it?", w - 2 * PAD), PAD, top + Math.max(0, (room - lineH(d)) / 2), d);
+                // Done: the coffee on its ringed disc (its photo, or the latte), "Enjoy your coffee" and the recipe.
+                float r = Math.max(14, Math.min(34, room / 2 - 2)), cy = top + room / 2;
+                ShelfArt.Bag bb = new ShelfArt.Bag();
+                bb.photo = q.beanPhoto;
+                ShelfArt.disc(c, ctx, t, bb, PAD + r, cy, r);
+                float tx = PAD + 2 * r + 14, tw = w - PAD - tx;
+                Paint d = ShelfArt.text(t.ink, Math.min(20, r * .7f + 6), 800), m = ShelfArt.text(t.muted(), 12.5f, 600);
+                String sub = q.name + (q.beanTitle.isEmpty() ? "" : " · " + q.beanTitle);
+                boolean subOn = room >= lineH(d) + lineH(m) + 2;
+                float block = lineH(d) + (subOn ? lineH(m) + 2 : 0), y = cy - block / 2;
+                at(c, ShelfArt.fit(d, "Enjoy your coffee", tw), tx, y, d);
+                if (subOn) at(c, ShelfArt.fit(m, sub, tw), tx, y + lineH(d) + 2, m);
                 return bm;
             }
-            // The clock: as large as the room allows (up to 40), with the step beside it when it's short, or under it.
+            // With room: a ring of how far the brew has gone with the step's number in it, the clock beside it (a live
+            // view laid over the picture) and under the clock the step now and the next.
+            if (room >= 64 && w >= 220) {
+                float r = Math.min(room / 2 - 2, 36), rcx = PAD + r, rcy = top + room / 2;
+                Paint rp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                rp.setStyle(Paint.Style.STROKE);
+                rp.setStrokeCap(Paint.Cap.ROUND);
+                rp.setStrokeWidth(Math.max(4, r * .16f));
+                rp.setColor(ShelfArt.a(t.ink, .12f));
+                RectF o = new RectF(rcx - r, rcy - r, rcx + r, rcy + r);
+                c.drawArc(o, 0, 360, false, rp);
+                rp.setColor(t.acc);
+                if (q.frac > 0) c.drawArc(o, -90, Math.max(6, 360 * Math.min(1, q.frac)), false, rp);
+                Paint sn = ShelfArt.text(t.ink, Math.min(18, r * .5f), 800), sl = ShelfArt.text(t.muted(), Math.min(10.5f, r * .3f), 600);
+                sn.setTextAlign(Paint.Align.CENTER);
+                sl.setTextAlign(Paint.Align.CENTER);
+                if (q.steps > 0) {
+                    String sv = q.stepAt + "/" + q.steps;
+                    c.drawText(sv, rcx, rcy + (r > 24 ? -1 : 0) - (sn.getFontMetrics().ascent + sn.getFontMetrics().descent) / 2 - (r > 24 ? 6 : 0), sn);
+                    if (r > 24) c.drawText("step", rcx, rcy + 13, sl);
+                } else c.drawText(Math.round(100 * q.frac) + "%", rcx, rcy - (sn.getFontMetrics().ascent + sn.getFontMetrics().descent) / 2, sn);
+                float tx = rcx + r + 16, tw = w - PAD - tx;
+                float size = Math.max(24, Math.min(38, room * .42f));
+                Paint clk = ShelfArt.text(t.ink, size, 700);
+                float clkH = lineH(clk) * .86f;
+                Paint st = ShelfArt.text(t.ink, 14, 800), nx = ShelfArt.text(t.muted(), 12, 600);
+                String[] ls = ShelfArt.wrap(st, q.step, tw, room >= clkH + 4 + 2 * lineH(st) + lineH(nx) ? 2 : 1);
+                boolean nextOn = !q.next.isEmpty() && room >= clkH + 4 + ls.length * lineH(st) + lineH(nx) + 2;
+                float block = clkH + 4 + ls.length * lineH(st) + (nextOn ? lineH(nx) + 2 : 0), y = top + (room - block) / 2;
+                out.clock = true;
+                out.clockSize = size;
+                out.clockLeft = tx;
+                out.clockTop = y;
+                y += clkH + 4;
+                for (String l : ls) { at(c, l, tx, y, st); y += lineH(st); }
+                if (nextOn) at(c, ShelfArt.fit(nx, q.next, tw), tx, y + 2, nx);
+                return bm;
+            }
+            // Short: the clock and the step beside it.
             float size = Math.max(22, Math.min(40, room * .62f));
             Paint clk = ShelfArt.text(t.ink, size, 700);
             float clkH = lineH(clk) * .86f, clkW = clk.measureText("00:00");
-            Paint st = ShelfArt.text(t.ink, 14, 800), nx = ShelfArt.text(t.muted(), 12, 600);
-            boolean stacked = room >= clkH + 4 + lineH(st);
+            Paint st = ShelfArt.text(t.ink, 14, 800);
             out.clock = true;
             out.clockSize = size;
             out.clockLeft = PAD;
-            if (stacked) {
-                boolean nextOn = !q.next.isEmpty() && room >= clkH + 4 + lineH(st) + lineH(nx) + 2;
-                float block = clkH + 4 + lineH(st) + (nextOn ? lineH(nx) + 2 : 0), y = top + (room - block) / 2;
-                out.clockTop = y;
-                y += clkH + 4;
-                at(c, ShelfArt.fit(st, q.step, w - 2 * PAD), PAD, y, st);
-                if (nextOn) at(c, ShelfArt.fit(nx, q.next, w - 2 * PAD), PAD, y + lineH(st) + 2, nx);
-            } else {
-                out.clockTop = top + (room - clkH) / 2;
-                float tx = PAD + clkW + 12, tw = w - PAD - tx;
-                String[] ls = ShelfArt.wrap(st, q.step, tw, 2);
-                float y = top + (room - ls.length * lineH(st)) / 2;
-                for (String l : ls) { at(c, l, tx, y, st); y += lineH(st); }
-            }
+            out.clockTop = top + (room - clkH) / 2;
+            float tx = PAD + clkW + 12, tw = w - PAD - tx;
+            String[] ls = ShelfArt.wrap(st, q.step, tw, 2);
+            float y = top + (room - ls.length * lineH(st)) / 2;
+            for (String l : ls) { at(c, l, tx, y, st); y += lineH(st); }
             return bm;
         }
-        // Your go-to recipe.
+        // Your go-to recipe: its name (and the coffee you're drinking, with room), the numbers as tiles each with its icon
+        // on a disc, and along the foot the dock as on the coffee's page: a cream Start brew with play on an accent disc.
+        boolean dockOn = h >= 120;
+        float bottom = dockOn ? h - PAD - ShelfArt.DOCK - 10 : h - PAD;
+        if (dockOn) { startDock(ctx, c, t, w, h, q.empty ? "Recipes" : "Start brew", q.empty ? "Pick a recipe to brew" : q.beanTitle.isEmpty() ? "Runs on your phone" : "With " + q.beanTitle, q.empty ? 3 : 0, q.empty ? 0 : -1, 3); out.button = true; out.side = !q.empty; }
         Paint title = ShelfArt.text(t.ink, 20, 800);
+        if (!dockOn) {
+            // Small: the name and a round play button beside it.
+            float r = Math.min(20, (h - 2 * PAD) / 2), cx = w - PAD - r, cy = h / 2 + (head ? (top - PAD) / 2 : 0);
+            ShelfArt.logDisc(ctx, c, t, cx, cy, r, t.acc, 0xFF1C130D);
+            Paint pl = new Paint(Paint.ANTI_ALIAS_FLAG);
+            pl.setColor(0xFFFFF8EE);
+            c.drawCircle(cx, cy, r, pl);
+            pl.setColor(t.acc);
+            c.drawCircle(cx, cy, r - 3, pl);
+            playIcon(c, cx, cy, r * .42f, 0xFF1C130D);
+            String[] ls = ShelfArt.whole(title, q.name, w - 2 * PAD - 2 * r - 10, h - top - PAD, 18, 13, 2);
+            Paint.FontMetrics nf = title.getFontMetrics();
+            float lh = nf.descent - nf.ascent, y = top + (h - top - PAD - ls.length * lh) / 2;
+            for (String l : ls) { c.drawText(l, PAD, y - nf.ascent, title); y += lh; }
+            return bm;
+        }
         at(c, ShelfArt.fit(title, q.name, w - 2 * PAD), PAD, top, title);
-        float y = top + lineH(title) + 6;
-        boolean btnOn = btnRoom;
-        if (btnOn) { button(c, t, btn, true, q.empty ? "Recipes" : "Start brew", q.empty ? 0 : 1); out.button = true; }
-        float bottom = btnOn ? btn.top - 10 : h - PAD, area = bottom - y;
-        if (q.empty || area < 58) {
+        float y = top + lineH(title) + 6, area = bottom - y;
+        if (q.empty || area < 40) {
             Paint ln = ShelfArt.text(t.muted(), 13, 500);
             String[] ls = ShelfArt.wrap(ln, q.line, w - 2 * PAD, Math.max(1, Math.min(2, (int) (area / lineH(ln)))));
             for (String l : ls) { if (y + lineH(ln) > bottom + 2) break; at(c, l, PAD, y, ln); y += lineH(ln); }
             return bm;
         }
-        // With room, the coffee you're drinking above the numbers.
-        if (!q.beanTitle.isEmpty() && area >= 58 + 34) {
-            ShelfArt.Bag b = new ShelfArt.Bag();
-            b.photo = q.beanPhoto;
-            ShelfArt.pic(c, ctx, t, b, PAD, y, 24, 1);
-            Paint bt = ShelfArt.text(t.muted(), 12, 600);
-            Paint.FontMetrics fm = bt.getFontMetrics();
-            c.drawText(ShelfArt.fit(bt, "With " + q.beanTitle, w - 2 * PAD - 32), PAD + 32, y + 12 - (fm.ascent + fm.descent) / 2, bt);
-            y += 34;
-        }
-        // The numbers as three tiles sharing the width, each its value over a short label.
+        // The numbers as one frosted panel in three columns, as the app's figures: an icon on a disc, the value, a label.
         String[] labs = {"Coffee", "Water", "Temp"};
-        float th = Math.min(bottom - y, 86), gap = 6, tw = (w - 2 * PAD - 2 * gap) / 3, ty = y + (bottom - y - th) / 2;
+        float th = Math.min(bottom - y, 96), ty = y + (bottom - y - th) / 2, cw = (w - 2 * PAD) / 3;
+        RectF panel = new RectF(PAD, ty, w - PAD, ty + th);
+        ShelfArt.pane(c, t, panel, 20);
+        boolean icons = th >= 74;
+        Paint dv = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dv.setColor(ShelfArt.a(t.ink, .1f));
         for (int i = 0; i < 3; i++) {
-            RectF r = new RectF(PAD + i * (tw + gap), ty, PAD + i * (tw + gap) + tw, ty + th);
-            ShelfArt.pane(c, t, r, 12);
-            Paint v = ShelfArt.text(t.ink, Math.min(21, th * .3f), 800), l = ShelfArt.text(t.muted(), 11.5f, 600);
+            float cx = PAD + cw * i + cw / 2;
+            if (i > 0) c.drawRect(PAD + cw * i - .5f, ty + th * .22f, PAD + cw * i + .5f, ty + th * .78f, dv);
+            Paint v = ShelfArt.text(t.ink, Math.min(20, th * .26f), 800), l = ShelfArt.text(t.muted(), 11.5f, 600);
             l.setTextAlign(Paint.Align.CENTER);
             v.setTextAlign(Paint.Align.CENTER);
             String val = q.vals[i].isEmpty() ? "–" : q.vals[i];
-            float vh = lineH(v) * .86f, lh = lineH(l), by = r.centerY() - (vh + 3 + lh) / 2;
-            c.drawText(ShelfArt.fit(v, val, tw - 8), r.centerX(), by - v.getFontMetrics().ascent * .86f, v);
-            at(c, labs[i], r.centerX(), by + vh + 3, l);
+            float dz = icons ? 28 : 0, vh = lineH(v) * .86f, lh = lineH(l), block = (icons ? dz + 6 : 0) + vh + 2 + lh, by = ty + th / 2 - block / 2;
+            if (icons) { factIcon(c, t, i, cx, by + dz / 2, dz / 2); by += dz + 6; }
+            c.drawText(ShelfArt.fit(v, val, cw - 10), cx, by - v.getFontMetrics().ascent * .86f, v);
+            at(c, labs[i], cx, by + vh + 2, l);
         }
         return bm;
+    }
+
+    /** A play triangle, centred at (cx, cy) with half-height r. */
+    static void playIcon(Canvas c, float cx, float cy, float r, int col) {
+        android.graphics.Path p = new android.graphics.Path();
+        p.moveTo(cx - r * .7f, cy - r);
+        p.lineTo(cx + r, cy);
+        p.lineTo(cx - r * .7f, cy + r);
+        p.close();
+        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
+        f.setColor(col);
+        c.drawPath(p, f);
+    }
+
+    /** A number's icon on a disc tinted with the accent: a bean (coffee), a drop (water), a thermometer (temperature). */
+    static void factIcon(Canvas c, ShelfArt.Theme t, int i, float cx, float cy, float r) {
+        Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
+        d.setColor(ShelfArt.blend(t.light ? 0xFFFFFFFF : 0xFF2A211B, t.acc, t.light ? .2f : .28f));
+        c.drawCircle(cx, cy, r, d);
+        int ink = t.light ? ShelfArt.blend(t.acc, 0xFF1C130D, .35f) : ShelfArt.blend(t.acc, 0xFFFFF8EE, .2f);
+        if (i == 0) { ShelfArt.bean(c, cx, cy, r * 1.05f, ink, d.getColor()); return; }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(ink);
+        android.graphics.Path path = new android.graphics.Path();
+        float s = r * .62f;
+        if (i == 1) {
+            path.moveTo(cx, cy - s);
+            path.cubicTo(cx + s * .9f, cy - s * .05f, cx + s * .8f, cy + s, cx, cy + s);
+            path.cubicTo(cx - s * .8f, cy + s, cx - s * .9f, cy - s * .05f, cx, cy - s);
+            c.drawPath(path, p);
+        } else {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.6f, r * .16f));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            c.drawLine(cx, cy - s, cx, cy + s * .25f, p);
+            p.setStyle(Paint.Style.FILL);
+            c.drawCircle(cx, cy + s * .55f, s * .38f, p);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.2f, r * .1f));
+            c.drawLine(cx + s * .32f, cy - s * .55f, cx + s * .6f, cy - s * .55f, p);
+            c.drawLine(cx + s * .32f, cy - s * .15f, cx + s * .6f, cy - s * .15f, p);
+        }
+    }
+
+    /** Small glyphs for the dock: 0 play, 1 pause, 2 next, 3 a recipe card, 4 a check. */
+    static void glyph(Canvas c, int k, float cx, float cy, float r, int col) {
+        if (k == 0) { playIcon(c, cx + r * .08f, cy, r, col); return; }
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(col);
+        if (k == 1) {
+            c.drawRoundRect(new RectF(cx - r * .72f, cy - r, cx - r * .18f, cy + r), r * .2f, r * .2f, p);
+            c.drawRoundRect(new RectF(cx + r * .18f, cy - r, cx + r * .72f, cy + r), r * .2f, r * .2f, p);
+            return;
+        }
+        if (k == 2) {
+            playIcon(c, cx - r * .25f, cy, r * .85f, col);
+            c.drawRoundRect(new RectF(cx + r * .55f, cy - r * .85f, cx + r * .9f, cy + r * .85f), r * .15f, r * .15f, p);
+            return;
+        }
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1.6f, r * .2f));
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        if (k == 3) {
+            c.drawRoundRect(new RectF(cx - r * .75f, cy - r, cx + r * .75f, cy + r), r * .2f, r * .2f, p);
+            c.drawLine(cx - r * .35f, cy - r * .4f, cx + r * .35f, cy - r * .4f, p);
+            c.drawLine(cx - r * .35f, cy, cx + r * .35f, cy, p);
+            c.drawLine(cx - r * .35f, cy + r * .4f, cx + r * .1f, cy + r * .4f, p);
+            return;
+        }
+        android.graphics.Path q = new android.graphics.Path();
+        q.moveTo(cx - r * .75f, cy);
+        q.lineTo(cx - r * .2f, cy + r * .55f);
+        q.lineTo(cx + r * .8f, cy - r * .5f);
+        c.drawPath(q, p);
+    }
+
+    /** A dripper on a light disc: the brewer, at the end of the dock's button (as the coffee page's Brew it). */
+    static void dripper(Canvas c, ShelfArt.Theme t, float cx, float cy, float r) {
+        Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
+        d.setColor(ShelfArt.blend(0xFFFFF8EE, t.acc, .2f));
+        c.drawCircle(cx, cy, r, d);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(0xFF2A1C14);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(1.4f, r * .11f));
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        float s = r * .55f;
+        android.graphics.Path q = new android.graphics.Path();
+        q.moveTo(cx - s, cy - s * .7f);
+        q.lineTo(cx + s, cy - s * .7f);
+        q.lineTo(cx + s * .22f, cy + s * .25f);
+        q.lineTo(cx - s * .22f, cy + s * .25f);
+        q.close();
+        c.drawPath(q, p);
+        c.drawLine(cx - s * .55f, cy + s * .75f, cx + s * .55f, cy + s * .75f, p);
+        c.drawLine(cx, cy + s * .25f, cx, cy + s * .75f, p);
+        c.drawLine(cx + s, cy - s * .55f, cx + s * 1.25f, cy - s * .2f, p);
+    }
+
+    /**
+     * The dock along a widget's foot, as on the coffee's page: a deep bar; in it a round button (side: -1 at the left,
+     * 1 at the right, 0 none) and the cream button: its glyph on an accent disc, the action and a short line under it,
+     * and the dripper at its end when there's room.
+     */
+    static RectF startDock(Context ctx, Canvas c, ShelfArt.Theme t, float w, float h, String label, String sub, int glyph, int side, int sideGlyph) {
+        float H = ShelfArt.DOCK;
+        RectF d = new RectF(PAD, h - PAD - H, w - PAD, h - PAD);
+        Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dp.setColor(t.light ? t.sv : 0xFF120D0A);
+        c.drawRoundRect(d, H / 2, H / 2, dp);
+        float sr = H / 2 - 5;
+        RectF btn = new RectF(d.left + 5 + (side < 0 ? 2 * sr + 6 : 0), d.top + 5, d.right - 5 - (side > 0 ? 2 * sr + 6 : 0), d.bottom - 5);
+        if (side != 0) {
+            float scx = side < 0 ? d.left + 5 + sr : d.right - 5 - sr;
+            Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            sp.setColor(ShelfArt.a(0xFFFFF8EE, .12f));
+            c.drawCircle(scx, d.centerY(), sr, sp);
+            glyph(c, sideGlyph, scx, d.centerY(), sr * .42f, 0xFFFFF8EE);
+        }
+        Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bp.setColor(0xFFFFF8EE);
+        c.drawRoundRect(btn, btn.height() / 2, btn.height() / 2, bp);
+        float dr = btn.height() / 2 - 4, dcx = btn.left + 4 + dr;
+        bp.setColor(t.acc);
+        c.drawCircle(dcx, btn.centerY(), dr, bp);
+        glyph(c, glyph, dcx, btn.centerY(), dr * .42f, 0xFF1C130D);
+        boolean art = btn.width() >= 200;
+        if (art) ShelfArt.latte(c, btn.right - 4 - dr, btn.centerY(), dr, 0xFF8A5A3B);
+        float tx = btn.left + 2 * dr + 14, tw = btn.right - (art ? 2 * dr + 14 : 14) - tx;
+        Paint bt = ShelfArt.text(0xFF1C130D, 15, 800), bs = ShelfArt.text(ShelfArt.a(0xFF1C130D, .6f), 11.5f, 600);
+        Paint.FontMetrics bf = bt.getFontMetrics(), sf = bs.getFontMetrics();
+        String sl = sub == null ? "" : ShelfArt.fit(bs, sub, tw);
+        if (sl.isEmpty()) c.drawText(ShelfArt.fit(bt, label, tw), tx, btn.centerY() - (bf.ascent + bf.descent) / 2, bt);
+        else {
+            float th = (bf.descent - bf.ascent) * .9f + (sf.descent - sf.ascent), y = btn.centerY() - th / 2;
+            c.drawText(ShelfArt.fit(bt, label, tw), tx, y - bf.ascent * .95f, bt);
+            c.drawText(sl, tx, y + (bf.descent - bf.ascent) * .9f - sf.ascent, bs);
+        }
+        return d;
     }
 
     // ---------- Word of the day ----------
@@ -277,30 +456,65 @@ final class WidgetArt {
 
     // ---------- Coffee passport ----------
 
+    /**
+     * The coffee passport at the widget's size. Small: the count of origins and a ring of the share had. Wider or taller:
+     * the world as dots (sea left out, land faint, each growing country in its region's colour, bright where you've had a
+     * coffee from it), the count in the heading. Large: the count and ring above the map, a key of the regions with how
+     * many of each you've had under it, and the next origin to try along the foot.
+     */
     static Bitmap passport(Context ctx, ShelfArt.Theme t, JSONObject d, float w, float h) {
         Canvas[] cc = new Canvas[1];
         Bitmap bm = ShelfArt.canvas(ctx, w, h, cc);
         Canvas c = cc[0];
         ShelfArt.background(c, t, w, h);
-        boolean head = h >= 100;
-        if (head) ShelfArt.head(c, t, w, "Coffee passport", null);
-        float y = top(head);
         int n = d == null ? 0 : d.optInt("n"), total = d == null ? 0 : d.optInt("total"), pct = d == null ? 0 : d.optInt("pct");
+        JSONObject map = d == null ? null : d.optJSONObject("map");
+        JSONArray regs = d == null ? null : d.optJSONArray("regs"), next = d == null ? null : d.optJSONArray("next");
+        boolean head = h >= 100;
         if (total == 0) {
+            if (head) ShelfArt.head(c, t, w, "Coffee passport", null);
+            float y = top(head);
             Paint a = ShelfArt.text(t.ink, 16, 800), b = ShelfArt.text(t.muted(), 12.5f, 500);
             at(c, ShelfArt.fit(a, "Your coffee passport", w - 2 * PAD), PAD, y, a);
             at(c, ShelfArt.fit(b, "Open Brew Bench to start it", w - 2 * PAD), PAD, y + lineH(a) + 2, b);
             return bm;
         }
-        // The count and "of 51 origins" on one baseline, the ring of the share collected beside them.
-        float rowH = Math.min(60, Math.max(40, h - y - PAD - (h >= 115 ? 22 : 0))), ringR = rowH / 2 - 3, cy = y + rowH / 2;
+        boolean mapOn = map != null && map.optString("g", "").length() > 0 && w >= 180 && h >= 100;
+        boolean big = mapOn && h >= 230;
+        if (!mapOn) {
+            if (head) ShelfArt.head(c, t, w, "Coffee passport", null);
+            float y = top(head), rowH = Math.min(60, Math.max(40, h - y - PAD - (h >= 115 ? 22 : 0)));
+            countRow(c, t, n, total, pct, y, rowH, w);
+            if (h >= 115) nextPill(c, t, next, w, h);
+            return bm;
+        }
+        ShelfArt.head(c, t, w, "Coffee passport", big ? null : n + " of " + total);
+        float y = ShelfArt.HEAD, bottom = h - PAD;
+        if (big) { float rowH = 48; countRow(c, t, n, total, pct, y - 4, rowH, w); y += rowH + 4; }
+        // What goes under the map, from the foot up: the next origin, then the regions' key.
+        if (big && next != null && next.length() > 1 && h >= 300) bottom = nextPill(c, t, next, w, h) - 10;
+        float keyH = 0;
+        if (big && regs != null && regs.length() > 0) {
+            int rows = (regs.length() + 1) / 2;
+            keyH = rows * 20 + 6;
+            if (bottom - keyH - y >= 70) { regionKey(c, t, regs, PAD, bottom - keyH + 6, w - 2 * PAD); bottom -= keyH; }
+        }
+        dots(c, t, map, regs, new RectF(PAD - 2, y + 2, w - PAD + 2, bottom - 4));
+        return bm;
+    }
+
+    /** The count, "of N origins" on its baseline, and the ring of the share had at the right. */
+    static void countRow(Canvas c, ShelfArt.Theme t, int n, int total, int pct, float y, float rowH, float w) {
+        float ringR = rowH / 2 - 3, cy = y + rowH / 2;
         Paint num = ShelfArt.text(t.ink, Math.min(42, rowH * .74f), 800), of = ShelfArt.text(t.muted(), 14, 600);
         Paint.FontMetrics nf = num.getFontMetrics();
         float base = cy - (nf.ascent + nf.descent) / 2;
         String ns = String.valueOf(n);
         c.drawText(ns, PAD - 1, base, num);
         float ox = PAD - 1 + num.measureText(ns) + 8;
-        c.drawText(ShelfArt.fit(of, "of " + total + " origins", w - PAD - ringR * 2 - 12 - ox), ox, base, of);
+        // Never cut: "of 51 origins", else "of 51", else nothing.
+        float room = w - PAD - ringR * 2 - 12 - ox;
+        for (String v : new String[] {"of " + total + " origins", "of " + total}) if (of.measureText(v) <= room) { c.drawText(v, ox, base, of); break; }
         float rcx = w - PAD - ringR;
         Paint rp = new Paint(Paint.ANTI_ALIAS_FLAG);
         rp.setStyle(Paint.Style.STROKE);
@@ -314,58 +528,78 @@ final class WidgetArt {
         Paint pc = ShelfArt.text(t.ink, Math.min(14, ringR * .5f), 800);
         pc.setTextAlign(Paint.Align.CENTER);
         c.drawText(pct + "%", rcx, cy - (pc.getFontMetrics().ascent + pc.getFontMetrics().descent) / 2, pc);
-        y += rowH;
-        // The next origin to try, along the foot.
-        JSONArray next = d.optJSONArray("next");
-        float bottom = h - PAD;
-        if (h >= 115 && next != null && next.length() > 1) {
-            // Where to go next, as a frosted pill: the flag on a disc, "Next to discover" and the country.
-            float ph = 28, py = h - PAD - ph, dz = ph - 6;
-            Paint lb = ShelfArt.text(t.muted(), 12, 600), nm = ShelfArt.text(t.ink, 12.5f, 800);
-            String nmS = next.optString(1, "");
-            float pw = Math.min(w - 2 * PAD, 3 + dz + 8 + lb.measureText("Next to discover ") + nm.measureText(nmS) + 12);
-            RectF pr = new RectF(PAD, py, PAD + pw, py + ph);
-            Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-            f.setColor(t.chip());
-            c.drawRoundRect(pr, ph / 2, ph / 2, f);
-            Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
-            e.setStyle(Paint.Style.STROKE);
-            e.setStrokeWidth(1);
-            e.setColor(t.edge());
-            c.drawRoundRect(pr, ph / 2, ph / 2, e);
-            f.setColor(t.light ? 0xFFFFFFFF : ShelfArt.a(0xFFFFF8EE, .12f));
-            c.drawCircle(PAD + 3 + dz / 2, py + ph / 2, dz / 2, f);
-            Paint fl = ShelfArt.text(t.ink, dz * .56f, 500);
-            fl.setTextAlign(Paint.Align.CENTER);
-            Paint.FontMetrics ff = fl.getFontMetrics(), fm = nm.getFontMetrics();
-            c.drawText(next.optString(0, ""), PAD + 3 + dz / 2, py + ph / 2 - (ff.ascent + ff.descent) / 2, fl);
-            float tx = PAD + 3 + dz + 8, by = py + ph / 2 - (fm.ascent + fm.descent) / 2;
-            c.drawText("Next to discover ", tx, by, lb);
-            c.drawText(ShelfArt.fit(nm, nmS, pr.right - 12 - tx - lb.measureText("Next to discover ")), tx + lb.measureText("Next to discover "), by, nm);
-            bottom = py - 8;
+    }
+
+    /** The next origin to try as a frosted pill along the foot (flag on a disc, "Next to discover", the country); its top. */
+    static float nextPill(Canvas c, ShelfArt.Theme t, JSONArray next, float w, float h) {
+        if (next == null || next.length() < 2) return h - PAD;
+        float ph = 28, py = h - PAD - ph, dz = ph - 6;
+        Paint lb = ShelfArt.text(t.muted(), 12, 600), nm = ShelfArt.text(t.ink, 12.5f, 800);
+        String nmS = next.optString(1, "");
+        float pw = Math.min(w - 2 * PAD, 3 + dz + 8 + lb.measureText("Next to discover ") + nm.measureText(nmS) + 12);
+        RectF pr = new RectF(PAD, py, PAD + pw, py + ph);
+        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
+        f.setColor(t.chip());
+        c.drawRoundRect(pr, ph / 2, ph / 2, f);
+        Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
+        e.setStyle(Paint.Style.STROKE);
+        e.setStrokeWidth(1);
+        e.setColor(t.edge());
+        c.drawRoundRect(pr, ph / 2, ph / 2, e);
+        f.setColor(t.light ? 0xFFFFFFFF : ShelfArt.a(0xFFFFF8EE, .12f));
+        c.drawCircle(PAD + 3 + dz / 2, py + ph / 2, dz / 2, f);
+        Paint fl = ShelfArt.text(t.ink, dz * .56f, 500);
+        fl.setTextAlign(Paint.Align.CENTER);
+        Paint.FontMetrics ff = fl.getFontMetrics(), fm = nm.getFontMetrics();
+        c.drawText(next.optString(0, ""), PAD + 3 + dz / 2, py + ph / 2 - (ff.ascent + ff.descent) / 2, fl);
+        float tx = PAD + 3 + dz + 8, by = py + ph / 2 - (fm.ascent + fm.descent) / 2;
+        c.drawText("Next to discover ", tx, by, lb);
+        c.drawText(ShelfArt.fit(nm, nmS, pr.right - 12 - tx - lb.measureText("Next to discover ")), tx + lb.measureText("Next to discover "), by, nm);
+        return py;
+    }
+
+    /** The regions' key: two columns, each a dot in the region's colour, its name and how many of its origins you've had. */
+    static void regionKey(Canvas c, ShelfArt.Theme t, JSONArray regs, float x0, float y0, float w) {
+        float colW = (w - 14) / 2;
+        for (int i = 0; i < regs.length(); i++) {
+            JSONArray r = regs.optJSONArray(i);
+            if (r == null) continue;
+            float x = x0 + (i % 2) * (colW + 14), yy = y0 + (i / 2) * 20;
+            Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dp.setColor(ShelfArt.col(r.optString(3, ""), t.acc));
+            c.drawCircle(x + 5, yy + 7, 4.5f, dp);
+            Paint lt = ShelfArt.text(t.ink, 11.5f, 600), lc = ShelfArt.text(t.muted(), 11.5f, 800);
+            lc.setTextAlign(Paint.Align.RIGHT);
+            String cnt = r.optInt(1) + "/" + Math.max(1, r.optInt(2, 1));
+            c.drawText(ShelfArt.fit(lt, r.optString(0, ""), colW - 16 - lc.measureText(cnt) - 6), x + 15, yy + 11, lt);
+            c.drawText(cnt, x + colW, yy + 11, lc);
         }
-        // The regions, two columns of thin bars, when there's height for them.
-        JSONArray regs = d.optJSONArray("regs");
-        if (regs != null && regs.length() > 0 && bottom - y >= 60) {
-            int rows = (regs.length() + 1) / 2;
-            float ry = y + 12, rh = Math.min(26, (bottom - ry) / rows), colW = (w - 2 * PAD - 14) / 2;
-            if (rh >= 20) for (int i = 0; i < regs.length(); i++) {
-                JSONArray r = regs.optJSONArray(i);
-                if (r == null) continue;
-                float x = PAD + (i % 2) * (colW + 14), yy = ry + (i / 2) * rh;
-                Paint lt = ShelfArt.text(t.muted(), 11.5f, 600), lc = ShelfArt.text(t.ink, 11.5f, 800);
-                lc.setTextAlign(Paint.Align.RIGHT);
-                int have = r.optInt(1), all = Math.max(1, r.optInt(2, 1));
-                String cnt = have + "/" + all;
-                c.drawText(ShelfArt.fit(lt, r.optString(0, ""), colW - lc.measureText(cnt) - 6), x, yy + 11, lt);
-                c.drawText(cnt, x + colW, yy + 11, lc);
-                Paint bar = new Paint(Paint.ANTI_ALIAS_FLAG);
-                bar.setColor(ShelfArt.a(t.ink, .12f));
-                c.drawRoundRect(new RectF(x, yy + 15, x + colW, yy + 19), 2, 2, bar);
-                bar.setColor(ShelfArt.col(r.optString(3, ""), t.acc));
-                if (have > 0) c.drawRoundRect(new RectF(x, yy + 15, x + Math.max(4, colW * Math.min(1f, have / (float) all)), yy + 19), 2, 2, bar);
-            }
+    }
+
+    /**
+     * The world as dots in a box, keeping its shape and centred: land faint, each growing country in its region's colour,
+     * paler where you haven't had a coffee from it yet and full, a touch larger, where you have.
+     */
+    static void dots(Canvas c, ShelfArt.Theme t, JSONObject map, JSONArray regs, RectF box) {
+        int cols = map.optInt("c", 64), rows = map.optInt("r", 28);
+        String g = map.optString("g", "");
+        if (g.length() < cols * rows || box.width() < 20 || box.height() < 20) return;
+        float cell = Math.min(box.width() / cols, box.height() / rows);
+        float ox = box.centerX() - cell * cols / 2, oy = box.centerY() - cell * rows / 2;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        int land = ShelfArt.a(t.ink, t.light ? .13f : .16f);
+        float r0 = cell * .34f, r1 = cell * .42f;
+        for (int y = 0; y < rows; y++) for (int x = 0; x < cols; x++) {
+            char ch = g.charAt(y * cols + x);
+            if (ch == '.') continue;
+            float cx = ox + (x + .5f) * cell, cy = oy + (y + .5f) * cell;
+            if (ch == '-') { p.setColor(land); c.drawCircle(cx, cy, r0, p); continue; }
+            boolean had = ch >= 'A' && ch <= 'Z';
+            int ri = had ? ch - 'A' : ch - 'a';
+            JSONArray r = regs == null ? null : regs.optJSONArray(ri);
+            int rc = ShelfArt.col(r == null ? "" : r.optString(3, ""), t.acc);
+            p.setColor(had ? rc : ShelfArt.a(rc, t.light ? .38f : .42f));
+            c.drawCircle(cx, cy, had ? r1 : r0, p);
         }
-        return bm;
     }
 }

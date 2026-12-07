@@ -833,7 +833,7 @@ const wCups=b=>{const c=cupsLeft(b);return c==null?'':c?c+(c===1?' cup':' cups')
 // card shows: roastery and origin, your rating, and what's left in the bag for its ring.
 function widgetCabinet(){return shelfOrder().slice(0,30).map(b=>{const g=gramsLeft(b);
   return{id:b.id,title:beanTitle(b),sub:[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '),roastDate:wRoast(b),win:freshWin(b).w.join(','),cups:wCups(b),
-    flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',rating:+b.rating||0,g:g!=null?Math.round(g):-1,bag:+b.bag||0}})}
+    flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',rating:+b.rating||0,g:g!=null?Math.round(g):-1,bag:+b.bag||0,rc:cssHex(regCol(b.origin),'#8A5A3B')}})}
 // A widget's colours: the app's own, as it looks now (light or dark, the house colours or the season's): the page's
 // colour behind (its card colour in dark), the accent, and the deep colour its icon discs and buttons use. Every widget
 // takes the same, so they sit together on a home screen as the app's pages do.
@@ -843,10 +843,11 @@ function widgetTheme(){try{const r=document.documentElement,cs=getComputedStyle(
   const acc=cssHex(cs.getPropertyValue('--accent'),dark?'#EBA868':'#C9823F'),bg=dark?cssHex(cs.getPropertyValue('--surface'),'#211A16'):cssHex(cs.getPropertyValue('--paper'),'#F5EDE2');
   return{bg:[bg,bg,bg],glow:acc,acc,ink:dark?'#FFF8EE':'#1C130D',sv:dark?'#1C130D':cssHex(cs.getPropertyValue('--sv'),'#1C130D'),light:!dark}}catch(e){return null}}
 function widgetShelfStats(){const sh=BEANS.filter(b=>b.shelf);return{bags:sh.length,ros:new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors:new Set(sh.map(realO).filter(Boolean)).size}}
-// The cabinet's first six coffees carry a small photo (160 px, sharp at the rows' biggest). Made once per photo and kept, so a widget update
+// Every coffee on the shelf carries a small photo (160 px for the first six, sharp at the rows' biggest; 96 px for the
+// rest, which show as smaller tiles when the widget holds them all). Made once per photo and kept, so a widget update
 // doesn't redo them.
 const WTHUMB=new Map();
-async function widgetThumb(b){if(!b||!b.img)return'';try{const t=await BIMG.thumb(b.id);if(!t)return'';const k=b.id+':'+t.length+':160';if(WTHUMB.has(k))return WTHUMB.get(k);const u=await shrinkPhoto(t,160);WTHUMB.set(k,u||'');return u||''}catch(e){return''}}
+async function widgetThumb(b,px){px=px||160;if(!b||!b.img)return'';try{const t=await BIMG.thumb(b.id);if(!t)return'';const k=b.id+':'+t.length+':'+px;if(WTHUMB.has(k))return WTHUMB.get(k);const u=await shrinkPhoto(t,px);WTHUMB.set(k,u||'');return u||''}catch(e){return''}}
 function widgetRecipe(){const since=Date.now()-60*864e5,n=new Map();for(const l of LOG)if(isMine(l)&&(+l.ts||0)>=since&&l.snap&&l.snap.rec){const r=snapRecipe(l.snap);if(r){const k=rkey(r);n.set(k,(n.get(k)||0)+1)}}
   let i=-1;const top=[...n].sort((a,b)=>b[1]-a[1])[0];if(top)i=rByKey(top[0]);
   if(i<0&&typeof RECENT!=='undefined'&&RECENT.length)i=rByKey(RECENT[0]);if(i<0)return{};
@@ -860,13 +861,37 @@ function widgetPassport(){const by={};for(const b of BEANS)if(b.origin)by[b.orig
   const regs=Object.entries(REG).map(([rk,r])=>{const a=all.filter(k=>ALLO()[k].reg===rk);return [r.name.replace(' and Caribbean','').replace(' and Pacific',''),a.filter(k=>by[k]).length,a.length,r.color]});
   const todo=all.filter(k=>!by[k]),seed=Math.floor(Date.now()/864e5),nx=todo.length?todo[(seed*7)%todo.length]:null;
   return {n,total,pct:total?Math.round(n/total*100):0,stamps:Object.keys(by).length,regs,next:nx?[ALLO()[nx].flag||'',originName(nx)]:null}}
+// The passport widget's world map: the app's own map as a grid of dots (sea, land, each coffee-growing country), worked
+// out once from the map's shapes and kept, then each time the widget is sent each country's dots marked with its region
+// and whether you've had a coffee from it. A dot is '.' (sea), '-' (land), a region's letter (a…) or, had, its capital.
+const WMAP_KEY='bb-wmap-1',WMAP_C=64,WMAP_R=28,WMAP_VB=[55,48,900,430];
+async function wmapBase(){try{const c=localStorage.getItem(WMAP_KEY);if(c){const j=JSON.parse(c);if(j&&j.g&&j.g.length===WMAP_C*WMAP_R)return j}}catch(e){}
+  if(typeof loadMap!=='function')return null;let M;try{M=await loadMap()}catch(e){return null}if(!M||!M.c)return null;
+  const vb=WMAP_VB,K=Object.keys(M.c).filter(k=>ALLO()[k]),W=WMAP_C*4,H=WMAP_R*4;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');if(!x)return null;
+  x.setTransform(W/vb[2],0,0,H/vb[3],-vb[0]*W/vb[2],-vb[1]*H/vb[3]);
+  // Each shape in a colour of its own, read back exactly (an edge's blended pixel matches nothing and counts as sea).
+  const col=i=>[i<0?0:20+i*4,i<0?0:180,i<0?220:0],code=new Map([['0,0,220',-1]]);
+  x.fillStyle='rgb(0,0,220)';try{x.fill(new Path2D(M.bg))}catch(e){return null}
+  K.forEach((k,i)=>{const c=col(i);code.set(c.join(','),i);x.fillStyle='rgb('+c.join(',')+')';try{x.fill(new Path2D(M.c[k]))}catch(e){}});
+  const px=x.getImageData(0,0,W,H).data,cell=[];
+  for(let r=0;r<WMAP_R;r++)for(let c=0;c<WMAP_C;c++){let land=0,cnt={};
+    for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const o=((r*4+sy)*W+c*4+sx)*4;if(px[o+3]<250)continue;const v=code.get(px[o]+','+px[o+1]+','+px[o+2]);if(v===undefined)continue;if(v<0)land++;else cnt[v]=(cnt[v]||0)+1}
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];cell.push(top&&top[1]>=3?String.fromCharCode(48+ +top[0]):land+Object.values(cnt).reduce((a,b)=>a+b,0)>=6?'-':'.')}
+  // Every growing country shows, however small: its middle's dot is its own.
+  K.forEach((k,i)=>{const p=M.cent&&M.cent[k];if(!p)return;const c=Math.floor((p[0]-vb[0])/vb[2]*WMAP_C),r=Math.floor((p[1]-vb[1])/vb[3]*WMAP_R);if(c>=0&&c<WMAP_C&&r>=0&&r<WMAP_R&&cell[r*WMAP_C+c].charCodeAt(0)<48)cell[r*WMAP_C+c]=String.fromCharCode(48+i)});
+  const j={k:K,g:cell.join('')};try{localStorage.setItem(WMAP_KEY,JSON.stringify(j))}catch(e){}return j}
+async function widgetMapGrid(){const b=await wmapBase();if(!b)return null;const by={};for(const x of BEANS)if(x.origin)by[x.origin]=1;
+  const regs=Object.keys(REG),ri=b.k.map(k=>Math.max(0,regs.indexOf((ALLO()[k]||{}).reg))),had=b.k.map(k=>!!by[k]);
+  let g='';for(const ch of b.g){const i=ch.charCodeAt(0)-48;g+=i<0?ch:String.fromCharCode((had[i]?65:97)+ri[i])}
+  return {c:WMAP_C,r:WMAP_R,g}}
 function widgetWords(){const d0=Math.floor(Date.now()/864e5),out=[];for(let d=d0;d<d0+42;d++){const w=GLOSSARY[d%GLOSSARY.length];out.push([d,w[0],w[2],(GCAT[w[1]]||[''])[0]])}return out}
 // Drinking now shows the coffee's photo (a small copy, 192 px) or, without one, its origin's flag.
 async function updWidget(){const w=plugin('Widget');if(!w)return;try{const b=widgetBean();let rc={},photo='';try{rc=widgetRecipe()}catch(e){}
   if(b&&b.img)try{const t=await BIMG.thumb(b.id);if(t)photo=await shrinkPhoto(t,192)}catch(e){}
   w.update(Object.assign(b?{id:b.id,title:beanTitle(b),sub:[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '),flag:b.origin?flagOf(b.origin):'',photo,
-    roastDate:wRoast(b),win:freshWin(b).w.join(','),left:wLeft(b),rating:String(+b.rating||0),g:String((g=>g!=null?Math.round(g):-1)(gramsLeft(b))),bag:String(+b.bag||0),roaster:b.roaster||'',origin:b.origin?originName(b.origin):''}:{id:''},
-    {theme:JSON.stringify(widgetTheme(b&&b.origin)||{}),shelfTheme:JSON.stringify(widgetTheme((shelfOrder()[0]||{}).origin)||{}),homeTheme:JSON.stringify(widgetTheme(null)||{}),shelfStats:JSON.stringify(widgetShelfStats())},{cabinet:JSON.stringify(await (async()=>{const l=widgetCabinet();for(const x of l.slice(0,6))x.ph=await widgetThumb(beanById(x.id));return l})()),brew:JSON.stringify(rc.key&&b?Object.assign({},rc,{bean:{id:b.id,title:beanTitle(b),flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',ph:await widgetThumb(b)}}):rc),words:JSON.stringify(widgetWords()),passport:JSON.stringify(widgetPassport())})).catch(()=>{})}catch(e){}}
+    roastDate:wRoast(b),win:freshWin(b).w.join(','),left:wLeft(b),rating:String(+b.rating||0),g:String((g=>g!=null?Math.round(g):-1)(gramsLeft(b))),bag:String(+b.bag||0),roaster:b.roaster||'',origin:b.origin?originName(b.origin):'',rc:cssHex(regCol(b.origin),'#8A5A3B')}:{id:''},
+    {theme:JSON.stringify(widgetTheme(b&&b.origin)||{}),shelfTheme:JSON.stringify(widgetTheme((shelfOrder()[0]||{}).origin)||{}),homeTheme:JSON.stringify(widgetTheme(null)||{}),shelfStats:JSON.stringify(widgetShelfStats())},{cabinet:JSON.stringify(await (async()=>{const l=widgetCabinet();for(let i=0;i<l.length;i++)l[i].ph=await widgetThumb(beanById(l[i].id),i<6?160:96);return l})()),brew:JSON.stringify(rc.key&&b?Object.assign({},rc,{bean:{id:b.id,title:beanTitle(b),flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',ph:await widgetThumb(b)}}):rc),words:JSON.stringify(widgetWords()),passport:JSON.stringify(Object.assign(widgetPassport(),{map:await widgetMapGrid()}))})).catch(()=>{})}catch(e){}}
 (()=>{const W=!!plugin('Widget');if(W){setTimeout(updWidget,2500);document.addEventListener('visibilitychange',()=>{if(document.hidden)updWidget()})}
   const go=o=>{const [k,id]=String(o||'').split(':');
     // The brew timer's notification or widget: back to the timer as it is (reopened where the brew is if it was closed).
