@@ -13220,7 +13220,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1c8a40d922cd"</script>
+<script>const BUILD_ID="33e9c9723c9c"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15830,12 +15830,16 @@ function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=
   // An orbit round the outside with a jewel in each family's colour (the open one larger), and a honey ring round the hub.
   const orb='<g class="tn-orbit" aria-hidden="true"><circle cx="'+C+'" cy="'+C+'" r="159" class="tn-orb"/>'+FAMS.map((r,i)=>{const am=(i+.5)*360/N,[x,y]=P(am,159);return '<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+(FWF===r.id?6:4.2)+'" class="tn-jw" style="--fc:'+r.c+'"/>'}).join('')+'</g>';
   // Each petal gets a texture: fine diagonal hatching like linen paper, and a dashed seam stitched inside its outer edge.
+  // A rounded wedge: soft corners and an outer edge domed a little more than the circle.
+  const rsec=(a0,a1,ra,rb)=>{const ro=9,ri=5,dO=ro/rb*180/Math.PI,dI=ri/ra*180/Math.PI,pt=(a,r)=>{const [x,y]=P(a,r);return f(x)+' '+f(y)},D=f(rb*.8);
+    return 'M'+pt(a0,rb-ro)+'Q'+pt(a0,rb)+' '+pt(a0+dO,rb)+'A'+D+' '+D+' 0 0 1 '+pt(a1-dO,rb)+'Q'+pt(a1,rb)+' '+pt(a1,rb-ro)+'L'+pt(a1,ra+ri)+'Q'+pt(a1,ra)+' '+pt(a1-dI,ra)+
+      'A'+ra+' '+ra+' 0 0 0 '+pt(a0+dI,ra)+'Q'+pt(a0,ra)+' '+pt(a0,ra+ri)+'Z'};
   const arc=(a0,a1,r)=>{const [x0,y0]=P(a0,r),[x1,y1]=P(a1,r);return 'M'+f(x0)+' '+f(y0)+'A'+r+' '+r+' 0 0 1 '+f(x1)+' '+f(y1)};
   const defs='<defs><pattern id="tn-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="5" class="tn-hl"/></pattern></defs>';
   $('fw-box').innerHTML='<svg viewBox="-8 -8 336 336" class="tn-wsvg fw-pw" role="group" aria-label="The flavour wheel">'+defs+orb+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,on=FWF===r.id,
       [tx,ty]=P(am,r0+(r1-r0)*.66),[ox,oy]=P(am,on?26:14).map(v=>v-C),name=SHORT[r.n]||r.n;
     const lt=(v=>(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255)(parseInt(r.c.slice(1),16))>.62;
-    return '<g class="tn-pet'+(on?' on':'')+(lt?' lt':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+sec(a0,a1,r0,r1)+'"/><path class="tn-tx" d="'+sec(a0,a1,r0,r1)+'" fill="url(#tn-hatch)"/><path class="tn-sm" d="'+arc(a0+4.5,a1-4.5,r1-9)+'"/><path class="tn-sm in" d="'+arc(a0+9,a1-9,r0+10)+'"/>'+
+    return '<g class="tn-pet'+(on?' on':'')+(lt?' lt':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+rsec(a0,a1,r0,r1)+'"/><path class="tn-tx" d="'+rsec(a0,a1,r0,r1)+'" fill="url(#tn-hatch)"/><path class="tn-sm" d="'+rsec(a0,a1,r0,r1)+'" transform="translate('+P(am,(r0+r1)/2+8).map(f).join(' ')+') scale(.84) translate('+P(am,(r0+r1)/2+8).map(v=>f(-v)).join(' ')+')"/>'+
       '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="47" class="tn-hr"/><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><g class="fw-bean" transform="translate('+C+' '+C+') rotate(-35)"><ellipse rx="17" ry="12.5"/><path d="M-13.5 1.6Q0 -4.4 13.5 1.6"/></g></g></svg>';
   // The first time, the wheel spins in as it opens.
@@ -28263,4 +28267,8 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-pet.on .tn-sm{stroke-opacity:.8}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-pl{paint-order:stroke;stroke:color-mix(in srgb,var(--fc) 70%,#1C130D);stroke-width:2.4;stroke-linejoin:round}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-pet.lt .tn-pl{stroke:none}
+</style>
+<style>
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-sm{vector-effect:non-scaling-stroke}
 </style>
