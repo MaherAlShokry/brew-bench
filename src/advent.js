@@ -206,7 +206,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
     '<span class="acf-dv"><input id="'+id+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+lab+'">'+(unit?'<small>'+unit+'</small>':'')+'</span><span class="acf-dl">'+lab+'</span></div>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3 acf">'+
-   '<div class="bf3-hero"><span class="bf3-band" aria-hidden="true"></span>'+
+   '<div class="bf3-hero">'+bnBand({origin:'',base:'bf3-band'})+''+
      '<div class="be-photo" id="ac-photo" role="button" tabindex="0" aria-label="Add a photo of the box"><span class="bph">'+advBoxSVG+'</span></div>'+
      '<button type="button" class="ro-logo-ed bf5-ed" id="ac-phed" aria-label="Photo of the box" aria-haspopup="menu" aria-expanded="false" title="Photo">'+I('M4 20h4L19 9l-4-4L4 16z')+'</button>'+
      '<div class="ro-logo-menu bf5-menu" id="ac-phmenu" role="menu" hidden><button type="button" role="menuitem" id="ac-cam">'+I('M4 8h3l2-2.5h6L17 8h3v11H4z M12 10.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7z')+'Take a photo</button><button type="button" role="menuitem" id="ac-pick">'+I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="ac-rmp" hidden>'+I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the photo</button></div></div>'+
