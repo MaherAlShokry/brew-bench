@@ -2763,8 +2763,12 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     // large and faint and the grind it wants; then the name, what it is in three lines, its notes and Brew with it. A tap
     // opens the card wider to show all of it and how to brew it well.
     const DROP='<svg class="pc-drop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.3 4.3 5.5 7.1 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.1 8.7 7.3 12 3z"/></svg>';
-    const card=([k,p])=>'<article class="card pcard psq" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="pc-top"><span class="pc-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.flask+'"/></svg></span><span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span>'+dirTag(p.dir)+'</span>'+
-      '<h3>'+esc(p.name)+'</h3><p class="pc-c">'+esc(p.char)+'</p><p class="pc-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><div class="chips">'+p.notes.slice(0,3).map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+''+'</article>';
+    // A process as a compact frosted card in its family's colour: the flask on a disc beside the name, what it is in a
+    // sentence, its notes, and a foot with the grind it wants and an arrow. A tap opens it to the rest and how to brew it.
+    const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
+      return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.flask+'"/></svg></span><h3>'+esc(p.name)+'</h3></span>'+
+      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>'<span><i></i>'+esc(n)+'</span>').join('')+'</div>'+
+      '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f">'+dirTag(p.dir)+'<span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   const W=640,H=300,px=f=>60+f/1.7*540,py=a=>150-a/1.6*120;

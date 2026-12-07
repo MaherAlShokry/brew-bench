@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   goTab('variety');await w(400);const c=document.querySelector('#vgrid .vcard');
   // The family is named once, by the row's heading with its dot; each card keeps its round compare button.
   o.cmp=!!c.querySelector('.ib.addcmp svg')&&!!(c.closest('.vfam')&&c.closest('.vfam').querySelector('.vfam-h i'));
-  goTab('process');await w(400);o.proc=!!document.querySelector('#pgrid .pcard .pill i')&&!document.querySelector('#pgrid .pcard [data-usep]');
+  goTab('process');await w(400);o.proc=!!document.querySelector('#pgrid .pcard :is(.pill,.p2-tags span) i')&&!document.querySelector('#pgrid .pcard [data-usep]');
   goTab('words');await w(400);o.wh=getComputedStyle(document.querySelector('.wgroup>h3')).textTransform;
   const st=document.querySelector('.stepper');if(st){const s=getComputedStyle(st),bt=getComputedStyle(st.querySelector('button'));o.step=s.borderTopLeftRadius+' '+bt.borderTopLeftRadius}
   // A country is told by its flag as the tile's icon (not a globe beside a flag in the text), on the coffee page as on
