@@ -16276,4 +16276,8 @@ dialog#selsheet.bn-sheet{max-width:520px}
    a level inside their family, so the cards' own rule never applied: warming the page laid out all 82 drawn cards at
    once, a near one-second pause on a slower phone). The margin keeps the cards' shadows. */
 #variety #vgrid>.vfam:nth-child(n+2){content-visibility:auto;contain-intrinsic-size:auto 900px;overflow-clip-margin:24px}
+
+/* The same for the other long Explore pages: families of origins (Map), words and processes below the first skip their
+   drawing until scrolled near; warming each laid all of them out at once. */
+#map #olist>.ofam:nth-child(n+2),#words #wlist>.wgroup:nth-child(n+2),#process #pgrid>.pfam:nth-child(n+2){content-visibility:auto;contain-intrinsic-size:auto 700px;overflow-clip-margin:24px}
 </style>
