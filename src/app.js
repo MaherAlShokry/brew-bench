@@ -5796,7 +5796,7 @@ function toggleBranch(btn){const i=+btn.dataset.fb,box=btn.parentElement,row=box
   // The open path folds away as it unfolded (if another path opens, the new one takes its place at once).
   if(cur){if(same&&!RM()){cur.classList.add('out');setTimeout(()=>cur.remove(),180)}else cur.remove()}box.querySelectorAll('.fbr').forEach(b=>b.setAttribute('aria-expanded','false'));if(same)return;
   const b=FLOW_BRANCH[i],el=document.createElement('div');el.className='fbx';el.dataset.fb=i;
-  el.innerHTML='<div class="fbx-h"><b>The '+esc(b.t.toLowerCase())+' path</b></div>'+ptreeHTML(b.tree,0);
+  el.innerHTML='<div class="fbx-h"><b>The '+esc(b.t.toLowerCase())+' path</b></div>'+fxMethods(b.tree);
   (row?box:btn).after(el);btn.setAttribute('aria-expanded','true');const r=el.getBoundingClientRect();if(r.bottom>innerHeight)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}
 // A step's sheet: an espresso header in the phase's colour with the step's icon on a cream plate, the phase and the
 // step as pills, the name and its line, and the journey as a bar of the steps with this one lit.
@@ -5825,22 +5825,29 @@ const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><s
 // A step's methods as tiles: each its own icon on a disc in its colour, the name, what it is in a line, how it tastes
 // (each note with the wheel's petal in its flavour family's colour), and an arrow; a tap opens the process.
 const FX_MI={monsooned:'M7 15a4 4 0 0 1 .5-8a5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',barrelaged:'M7 4h10c1.6 2.6 1.6 13.4 0 16H7C5.4 17.4 5.4 6.6 7 4z M6.2 9h11.6 M6.2 15h11.6',
-  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',co2decaf:'M9 12a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M15.5 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6z M17 14a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',mcdecaf:'flask'};
-const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';const ic=FX_MI[n.p]||'flask',path=/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]);
-  return '<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>'+
-    '<span class="fx-mx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b><small>'+esc(n.r||P.char.split(/(?<=\.)\s/)[0])+'</small>'+
-    (P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(typeof tnColor==='function'?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>'+FX_AR+'</button>'}).join('')+'</div>';
+  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',washed:'drop',honey:'sun',natural:'cherry',wethulled:'cog',anaerobic:'flask',extended:'hourglass',thermalshock:'flame',co2decaf:'M9 12a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M15.5 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6z M17 14a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',mcdecaf:'flask'};
+const fxPath=ic=>/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]||ICO.flask);
+// One tile: a process (tappable, with an arrow) or a group of them (a heading tile, no arrow).
+const fxTile=n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';const K=!P&&n.kids&&n.kids.map(k=>PROCESSES[k.p]).find(Boolean),c=P?PCOL[P.cat]:K?PCOL[K.cat]:'#8A5A3B',name=P?P.name.replace(/\s*\(.*$/,''):n.g,line=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s||'');
+  const body='<span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||(P?'flask':/ingredient/i.test(n.g||'')?'leaf':'flask'))+'"/></svg></span>'+
+    '<span class="fx-mx"><b>'+esc(name)+'</b>'+(line?'<small>'+esc(line)+'</small>':'')+
+    (P&&P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(typeof tnColor==='function'?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>';
+  return P?'<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+c+'">'+body+FX_AR+'</button>':'<div class="fx-mt grp" style="--c:'+c+'">'+body+'</div>'};
+// A variation under its process: a slim row (a small disc in its colour, the name, what changes, an arrow).
+const fxVar=n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';return '<button type="button" class="fx-vr" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||'flask')+'"/></svg></span>'+
+  '<span class="fx-vx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b>'+(n.r?'<small>'+esc(n.r)+'</small>':'')+'</span>'+FX_AR+'</button>'};
+const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>fxTile(n)+(n.kids&&n.kids.length?'<div class="fx-vars"><small>'+(n.kids.length===1?'One variation':'Variations')+'</small>'+n.kids.map(fxVar).join('')+'</div>':'')).join('')+'</div>';
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
   const chips=(f.k||[]).map(fxWord).join(''),go=(f.go||[]).map(([l,lab])=>fxGo(l,lab)).join('');
   flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,''+
     (f.n?'<h3>Good to know</h3><div class="fx-ws fx-kn">'+f.n.map((x,j)=>'<div class="fx-w fx-k"><i>'+(j+1)+'</i><span>'+esc(x)+'</span></div>').join('')+'</div>':'')+
     (f.branch?'<h3>The paths</h3><div class="fbranch" style="--c:'+c+'">'+FLOW_BRANCH.map((b,j)=>fbrHTML(b,j)).join('')+'</div>':'')+
-    (f.tree?'<h3>The methods</h3>'+(f.tree.some(n=>n.kids)?ptreeHTML(f.tree,0):fxMethods(f.tree)):'')+
+    (f.tree?'<h3>The methods</h3>'+fxMethods(f.tree):'')+
     (chips?'<h3>Words to know</h3><div class="fx-ws">'+chips+'</div>':'')+
     (go?'<h3>Go further</h3><div class="fx-gos">'+go+'</div>':'')+
     fxNav(prev&&[prev.id,prev.t.replace(/\s*\(optional\)/i,'')],next&&[next.id,next.t.replace(/\s*\(optional\)/i,'')]),f.icon,f.side?0:FNUM[f.id],['What happens',f.d])}
 function openFlowBranch(i){const b=FLOW_BRANCH[i],c=FLOW_PHASES.mill[1];
-  flowSheet(c,'Processing path',b.t,b.s,'<h3>'+(treeKeys(b.tree).length>1?'The processes on this path':'The process')+'</h3>'+ptreeHTML(b.tree,0)+
+  flowSheet(c,'Processing path',b.t,b.s,'<h3>'+(treeKeys(b.tree).length>1?'The processes on this path':'The process')+'</h3>'+fxMethods(b.tree)+
     fxNav(['process','Processing'],['dry','Drying']),{Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask',0,['In the cup',b.d.replace(/^./,x=>x.toUpperCase())+'.'])}
 function flowDoc(){const txt=f=>f.d.replace(/\s*Tap [^.]*\./g,'')+(f.branch?' Paths: '+FLOW_BRANCH.map(b=>b.t+' ('+b.d.toLowerCase()+')').join(', ')+'.':'');
   return withCard({link:SITE_URL+'#flow',title:'From seed to cup',sub:'How coffee is made, step by step',file:'seed-to-cup',cardTitle:'Seed to cup card',cardSub:'Every step from the seed to your cup, in one image.',
