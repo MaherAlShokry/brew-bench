@@ -5785,7 +5785,7 @@ function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0
 // The processes on a path, as a tree: a process opens to show its description and its variations.
 function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'">'+nodes.map(n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';
   const name=P?P.name:n.g,sub=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s),c=P?PCOL[P.cat]:'var(--muted)',kn=n.kids?n.kids.length:0;
-  return '<div class="pnode" style="--c:'+c+'"><button type="button" class="pn-h" aria-expanded="false"><i aria-hidden="true">'+fIcon(P?'flask':'drop')+'</i><span class="pn-t"><b>'+esc(name)+'</b><small'+(n.r?'':' class="dup"')+'>'+esc(sub)+'</small>'+(kn?'<em>'+kn+(kn===1?' variation':' variations')+' inside</em>':'')+'</span>'+
+  return '<div class="pnode" style="--c:'+c+'"><button type="button" class="pn-h" aria-expanded="false"><i aria-hidden="true">'+fIcon(P?'flask':'drop')+'</i><span class="pn-t"><b>'+esc(name)+'</b><small'+(n.r?'':' class="dup"')+'>'+esc(sub)+'</small>'+(kn?'<em><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4"/></svg></i>'+kn+(kn===1?' variation':' variations')+' inside</em>':'')+'</span>'+
     '<span class="pn-x" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></button><div class="pn-b">'+
     (P?'<p>'+esc(P.char)+'</p>'+(P.notes&&P.notes.length?'<div class="chips">'+P.notes.map(x=>'<span class="chip">'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</span>').join('')+'</div>':'')+
        pbtn('info','data-go-p="'+n.p+'"','How it works and how to brew it','pn-go'):'<p>'+esc(n.d||n.s||'')+'</p>')+
@@ -5829,7 +5829,7 @@ const FX_MI={monsooned:'M7 15a4 4 0 0 1 .5-8a5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 
 const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';const ic=FX_MI[n.p]||'flask',path=/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]);
   return '<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>'+
     '<span class="fx-mx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b><small>'+esc(n.r||P.char.split(/(?<=\.)\s/)[0])+'</small>'+
-    (P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>'+FX_AR+'</button>'}).join('')+'</div>';
+    (P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5c4.2 0 7 3.6 7 8.5s-2.8 8.5-7 8.5-7-3.6-7-8.5 2.8-8.5 7-8.5z M12 3.5c-2 2.6-2 5.4 0 8.5s2 5.9 0 8.5"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>'+FX_AR+'</button>'}).join('')+'</div>';
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
   const chips=(f.k||[]).map(fxWord).join(''),go=(f.go||[]).map(([l,lab])=>fxGo(l,lab)).join('');
   flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,''+
