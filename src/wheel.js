@@ -224,7 +224,7 @@ function renderWheelTab(){
   $('fw-box').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-fz]');if(g){e.preventDefault();fwGo(g.dataset.fz)}};
   const res=$('fw-res'),find=()=>{const q=fold($('fw-q').value.trim());if(!q){res.innerHTML='';return}
     const hits=FW.all.filter(n=>fold(n.n).includes(q)).sort((a,b)=>(fold(a.n).startsWith(q)?0:1)-(fold(b.n).startsWith(q)?0:1)||b.depth-a.depth).slice(0,8);
-    res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip" data-fz="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
+    res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip npill" data-fz="'+n.id+'">'+npD(n.c)+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
   $('fw-q').oninput=()=>soon(find);$('fw-q').onkeydown=e=>{if(e.key==='Enter'){const b=res.querySelector('[data-fz]');if(b){b.click();$('fw-q').blur()}}};
   $('wheel').addEventListener('click',e=>{if(goLink(e))return;const a=e.target.closest('[data-fadd]');
     if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';a.classList.add('on');toast(FW.byId[id].n+' added to your next brew');return}
@@ -291,7 +291,7 @@ function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]
   const list=()=>{$('fl-sel').innerHTML=sel.size?[...sel].map(([id,v])=>{const n=FW.byId[id];return'<div class="fl-selrow"><i style="background:'+n.c+'"></i><span><b>'+esc(n.n)+'</b> <small class="hint">'+esc(n.parent?n.parent.n:'')+'</small></span>'+
       '<div class="fl-lv" role="group" aria-label="How strong">'+[1,2,3].map(k=>'<button type="button" data-lv="'+k+'" data-id="'+id+'" aria-pressed="'+(v===k)+'">'+FL_LV[k]+'</button>').join('')+'</div><button type="button" class="x" data-rm="'+id+'" aria-label="Remove '+esc(n.n)+'">'+XI+'</button></div>'}).join(''):'<p class="hint" style="margin:0">No notes yet.</p>'};
   const W=makeWheel($('fl-box'),{mode:'pick',sel,center:'Your cup',hint:sel.size?'tap to add':'tap a colour',label:'Flavour wheel: tap the notes you taste',onChange:()=>list()});list();
-  const res=$('fl-res');$('fl-q').oninput=()=>{const q=fold($('fl-q').value.trim());res.innerHTML=q?FW.all.filter(n=>fold(n.n).includes(q)).slice(0,8).map(n=>'<button type="button" class="chip" data-fa="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):''};
+  const res=$('fl-res');$('fl-q').oninput=()=>{const q=fold($('fl-q').value.trim());res.innerHTML=q?FW.all.filter(n=>fold(n.n).includes(q)).slice(0,8).map(n=>'<button type="button" class="chip npill" data-fa="'+n.id+'">'+npD(n.c)+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):''};
   d.querySelector('.vd-body').onclick=e=>{const a=e.target.closest('[data-fa]'),lv=e.target.closest('[data-lv]'),rm=e.target.closest('[data-rm]');
     if(a){const n=FW.byId[a.dataset.fa];if(n.leaf){if(!sel.has(n.id))sel.set(n.id,2);W.zoom(n.parent&&n.parent.id)}else W.zoom(n.id);W.redraw();list();$('fl-q').value='';res.innerHTML='';return}
     if(lv){sel.set(lv.dataset.id,+lv.dataset.lv);list();W.redraw();return}

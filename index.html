@@ -13205,7 +13205,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="dacce772ff7d"</script>
+<script>const BUILD_ID="06a3779cc22a"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15855,7 +15855,7 @@ function renderWheelTab(){
   $('fw-box').onkeydown=e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-fz]');if(g){e.preventDefault();fwGo(g.dataset.fz)}};
   const res=$('fw-res'),find=()=>{const q=fold($('fw-q').value.trim());if(!q){res.innerHTML='';return}
     const hits=FW.all.filter(n=>fold(n.n).includes(q)).sort((a,b)=>(fold(a.n).startsWith(q)?0:1)-(fold(b.n).startsWith(q)?0:1)||b.depth-a.depth).slice(0,8);
-    res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip" data-fz="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
+    res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip npill" data-fz="'+n.id+'">'+npD(n.c)+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
   $('fw-q').oninput=()=>soon(find);$('fw-q').onkeydown=e=>{if(e.key==='Enter'){const b=res.querySelector('[data-fz]');if(b){b.click();$('fw-q').blur()}}};
   $('wheel').addEventListener('click',e=>{if(goLink(e))return;const a=e.target.closest('[data-fadd]');
     if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';a.classList.add('on');toast(FW.byId[id].n+' added to your next brew');return}
@@ -15922,7 +15922,7 @@ function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]
   const list=()=>{$('fl-sel').innerHTML=sel.size?[...sel].map(([id,v])=>{const n=FW.byId[id];return'<div class="fl-selrow"><i style="background:'+n.c+'"></i><span><b>'+esc(n.n)+'</b> <small class="hint">'+esc(n.parent?n.parent.n:'')+'</small></span>'+
       '<div class="fl-lv" role="group" aria-label="How strong">'+[1,2,3].map(k=>'<button type="button" data-lv="'+k+'" data-id="'+id+'" aria-pressed="'+(v===k)+'">'+FL_LV[k]+'</button>').join('')+'</div><button type="button" class="x" data-rm="'+id+'" aria-label="Remove '+esc(n.n)+'">'+XI+'</button></div>'}).join(''):'<p class="hint" style="margin:0">No notes yet.</p>'};
   const W=makeWheel($('fl-box'),{mode:'pick',sel,center:'Your cup',hint:sel.size?'tap to add':'tap a colour',label:'Flavour wheel: tap the notes you taste',onChange:()=>list()});list();
-  const res=$('fl-res');$('fl-q').oninput=()=>{const q=fold($('fl-q').value.trim());res.innerHTML=q?FW.all.filter(n=>fold(n.n).includes(q)).slice(0,8).map(n=>'<button type="button" class="chip" data-fa="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):''};
+  const res=$('fl-res');$('fl-q').oninput=()=>{const q=fold($('fl-q').value.trim());res.innerHTML=q?FW.all.filter(n=>fold(n.n).includes(q)).slice(0,8).map(n=>'<button type="button" class="chip npill" data-fa="'+n.id+'">'+npD(n.c)+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):''};
   d.querySelector('.vd-body').onclick=e=>{const a=e.target.closest('[data-fa]'),lv=e.target.closest('[data-lv]'),rm=e.target.closest('[data-rm]');
     if(a){const n=FW.byId[a.dataset.fa];if(n.leaf){if(!sel.has(n.id))sel.set(n.id,2);W.zoom(n.parent&&n.parent.id)}else W.zoom(n.id);W.redraw();list();$('fl-q').value='';res.innerHTML='';return}
     if(lv){sel.set(lv.dataset.id,+lv.dataset.lv);list();W.redraw();return}
@@ -17875,12 +17875,12 @@ const capW=w=>w?w.charAt(0).toUpperCase()+w.slice(1):w;
 function quickLogBox(){const box=document.createElement('div');box.className='tm-quick';let st=0;const fl=new Set(),notes=quickNotes();let more=[];
   box.innerHTML='<p class="tm-dq">Rate this cup</p><div class="tm-qstars" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(n=>'<button type="button" data-qs="'+n+'" role="radio" aria-checked="false" aria-label="'+n+' bean'+(n>1?'s':'')+', '+STARW[n]+'">'+RB_SVG+'</button>').join('')+'</div>'+
     // The coffee's likely notes to tap, and More for anything else, from the flavour wheel.
-    '<div class="tm-qfl" role="group" aria-label="What you taste">'+notes.map(w=>{const l=noteLeaf(w);return '<button type="button" class="chip" data-qf="'+esc(w)+'" aria-pressed="false"><i class="dot" style="background:'+(l&&l.c||tnColor(w))+'"></i>'+esc(capW(w))+'</button>'}).join('')+
+    '<div class="tm-qfl" role="group" aria-label="What you taste">'+notes.map(w=>{const l=noteLeaf(w);return '<button type="button" class="chip npill" data-qf="'+esc(w)+'" aria-pressed="false">'+npD(l&&l.c||tnColor(w))+esc(capW(w))+'</button>'}).join('')+
       '<span class="tm-qmore"></span><button type="button" class="chip tm-qadd" id="tm-qadd">'+lIc('plus')+'More</button></div>';
   // No save button of its own: the tick under the card saves what's picked here (see tmQuickSave).
   TM.qget=()=>({st,fl:[...fl],more});
   box.onclick=e=>{const q=e.target.closest('[data-qs]');if(q){st=+q.dataset.qs;box.querySelectorAll('[data-qs]').forEach(b=>{b.classList.toggle('lit',+b.dataset.qs<=st);b.setAttribute('aria-checked',b===q)});tapBuzz();return}
-    if(e.target.closest('#tm-qadd')){openNotesPicker(null,{pre:more,done:fl2=>{more=fl2;box.querySelector('.tm-qmore').innerHTML=more.map(([id])=>{const n=FW.byId[id];return n?'<span class="chip on"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>':''}).join('')}});return}
+    if(e.target.closest('#tm-qadd')){openNotesPicker(null,{pre:more,done:fl2=>{more=fl2;box.querySelector('.tm-qmore').innerHTML=more.map(([id])=>{const n=FW.byId[id];return n?'<span class="chip npill on" style="--fc:'+n.c+'">'+npD(n.c)+esc(npCap(n.n))+'</span>':''}).join('')}});return}
     const f=e.target.closest('[data-qf]');if(f){const w=f.dataset.qf;fl.has(w)?fl.delete(w):fl.add(w);f.setAttribute('aria-pressed',fl.has(w));tapBuzz();return}
   };
   $('tm-next').appendChild(box)}
@@ -19082,7 +19082,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     // sentence, its notes, and a foot with the grind it wants and an arrow. A tap opens it to the rest and how to brew it.
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
       return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.flask+'"/></svg></span><h3>'+esc(p.name)+'</h3></span>'+
-      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>'<span><i></i>'+esc(n)+'</span>').join('')+'</div>'+
+      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
       '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f">'+dirTag(p.dir)+'<span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
@@ -19122,7 +19122,7 @@ let PMK=null,PMF=null;const PMSHORT={classic:'Classic',honey:'Honey',ferment:'Fe
 function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){el.innerHTML='';return}
   const q=(p.acid>=0?'Bright':'Soft')+' and '+(p.funk<.85?'clean':'wild'),first=String(p.char).split(/(?<=[.!?])\s+/)[0];
   el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.flask+'"/></svg></span><b>'+esc(p.name)+'</b></span>'+
-    '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>'<span><i></i>'+esc(n)+'</span>').join('')+'</span>'+
+    '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</span>'+
     '<span class="pm-f"><span>Open its card</span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
 function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel();pmTip()}
 // The picked dot's name on an espresso tag just above it (below it near the top), kept inside the map.
@@ -20221,6 +20221,15 @@ function pbtn(k,attrs,label,cls){return '<button type="button" class="pbtn'+(cls
 function ib(k,attrs,label,cls){return '<button type="button" class="ib'+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label)+'" title="'+esc(label)+'">'+lIc(k)+'</button>'}
 LI.auto='M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z';
 LI.banner='M3.5 5.5h17v13h-17z M3.5 15.5l5-4.5 4 3.5 3-2.5 5 4 M15.5 9.2h.01';
+// A taste note as a pill: a petal in its flavour family's colour on a small disc, then the note (capitalised). One
+// look wherever notes are listed (processes, roasteries, the year, the pickers, the wheel's search).
+const NP_PET='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg>';
+const npD=c=>'<i class="np-d" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true">'+NP_PET+'</i>';
+// A note's family colour, or '' for a word that isn't a flavour (clean, juicy…).
+const npFam=n=>{const c=typeof tnColor==='function'?tnColor(String(n)):'';return c&&c!=='#9AA0A8'?c:''};
+const npCol=n=>npFam(n)||'#9AA0A8';
+const npCap=s=>String(s).replace(/^./,c=>c.toUpperCase());
+const npill=(n,c,cls)=>'<span class="npill'+(cls?' '+cls:'')+'">'+npD(c||npCol(n))+esc(npCap(n))+'</span>';
 const lIc=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LI[k]+'"/></svg>';
 const lHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
 const lWho=l=>l.by&&l.by!==ME?l.by:'me';
@@ -23296,7 +23305,7 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
     '<div class="tn-wheel" id="tn-fams" role="group" aria-label="The flavour wheel"></div>'+
     '<div class="tn-fam" id="tn-fam" hidden></div>';
   const q=$('tn-q'),box=$('tn-list'),has=w=>L.some(x=>tnKey(x)===tnKey(w));
-  const chip=(n,on)=>'<button type="button" class="tn-c'+(on?' on':'')+'" data-add="'+esc(n.n)+'" aria-pressed="'+on+'" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</button>';
+  const chip=(n,on)=>'<button type="button" class="tn-c npill'+(on?' on':'')+'" data-add="'+esc(n.n)+'" aria-pressed="'+on+'" style="--fc:'+n.c+'">'+npD(n.c)+esc(npCap(n.n))+'</button>';
   // The families as petals round a cup, as the flavour wheel: each in its colour, the notes you picked from it
   // filling it from the middle out, how many on it, and your notes in all at the centre. Tap one to open its notes.
   const FAMS=tnFams(),famOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);if(f&&f.cat)return f.cat.id;const m=TN_FAM.find(([re])=>re.test(w)),r=m&&FAMS.find(x=>x.n===m[1]);return r?r.id:''};
@@ -23311,7 +23320,7 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
         '<text x="'+f(tx)+'" y="'+f(ty-3)+'" class="tn-pn">'+(n||'')+'</text><text x="'+f(tx)+'" y="'+f(ty+(n?13:4))+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
       '<circle cx="'+C+'" cy="'+C+'" r="44" class="tn-hub"/><text x="'+C+'" y="'+(C+3)+'" class="tn-hn">'+L.length+'</text><text x="'+C+'" y="'+(C+17)+'" class="tn-hl">'+(L.length===1?'note':'notes')+'</text></svg>'};
   const drawSel=()=>{const wl=L.map(tnLeaf);drawWheel();
-    $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x" style="--fc:'+(n?n.c:'var(--muted)')+'"><i></i>'+esc(n?n.n:w)+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
+    $('tn-sel').innerHTML=(L.length?'<div class="tn-chips">'+L.map((w,i)=>{const n=wl[i];return'<span class="tn-x npill" style="--fc:'+(n?n.c:'var(--muted)')+'">'+npD(n?n.c:'#9AA0A8')+esc(npCap(n?n.n:w))+'<button type="button" data-rm="'+i+'" aria-label="Remove '+esc(w)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button></span>'}).join('')+'</div>':
       '')+
       (wl.filter(Boolean).length>1?flBar(wl.filter(Boolean).map(n=>[n.id,2])):'');
     {const nn=$('tn-n');if(nn)nn.textContent=L.length?(opt.count?L.length+' note'+(L.length===1?'':'s'):L.length+' of '+TN_MAX):''}if(opt.onChange)opt.onChange(L.slice());drawSug();drawFam()};
@@ -23337,7 +23346,7 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
   const hl=()=>box.querySelectorAll('[role=option]').forEach((o,i)=>{o.setAttribute('aria-selected',i===at);if(i===at){q.setAttribute('aria-activedescendant',o.id);o.scrollIntoView({block:'nearest'})}});
   const draw=()=>{const t=q.value.trim(),f=fold(t);at=-1;if(!f||document.activeElement!==q){close();return}
     const m=tnNotes().filter(n=>fold(n.n).includes(f)).sort((a,b)=>(tnKey(b.n)===tnKey(t))-(tnKey(a.n)===tnKey(t))||fold(a.n).indexOf(f)-fold(b.n).indexOf(f)||a.n.length-b.n.length).slice(0,6);
-    opts=m.map(n=>({w:n.n,h:'<i class="dot" style="background:'+n.c+'"></i><span class="tn-on">'+esc(n.n)+'</span>'+(has(n.n)?'<em>Added</em>':'<small>'+esc(n.g)+'</small>')}));
+    opts=m.map(n=>({w:n.n,h:npD(n.c)+'<span class="tn-on">'+esc(n.n)+'</span>'+(has(n.n)?'<em>Added</em>':'<small>'+esc(n.g)+'</small>')}));
     if(!m.some(n=>tnKey(n.n)===tnKey(t)||fold(n.n)===f))opts.push({w:t,h:'<span class="tn-new" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span><span class="tn-on">Add “'+esc(t)+'”</span>'});
     box.innerHTML=opts.map((o,i)=>'<div role="option" class="aco tn-o" id="tn-o'+i+'" data-i="'+i+'" aria-selected="false">'+o.h+'</div>').join('');box.hidden=false;q.setAttribute('aria-expanded','true');
     // The closest note on the wheel is ready for Enter; your own words are one step down.
@@ -23502,7 +23511,7 @@ function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b
       '<div class="yc-strip"><span><b>'+esc(String(big[0][0]))+'</b><small>'+esc(big[0][1].toLowerCase())+'</small></span>'+(g?'<span><b>'+esc(big[2][0])+'</b><small>of coffee</small></span>':'')+(origins?'<span><b>'+origins+'</b><small>'+(origins===1?'origin':'origins')+'</small></span>':'')+'</div>'+
       (bs.length>1?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>Your taste this year</small>'+esc(tasteLine(t))+'</span></p>':'')+
       (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
-      (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>'<span class="tn-x" style="--fc:'+n.c+'"><i></i>'+esc(n.n)+'</span>').join('')+'</div></div>':'')+
+      (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>npill(n.n,n.c,'tn-x')).join('')+'</div></div>':'')+
     '</div>'+fav+'</div>'}
 
 /* ================= FOR YOU ================= */
@@ -23595,7 +23604,9 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
     const cup=(MK_GOALS.find(g=>g[0]===st.goal)||[0,''])[1];
     return '<div class="mk-card"><div class="mk-hero">'+(bean?beanPic(bean,'sm'):'')+'<div class="mk-ht"><b>'+esc(rTitle(r))+(r.champ?rBadge('champ',ICO.trophy,champTag(r)+' champion'):'')+'</b><span>'+esc((st.lib>=0?[beanTitle(bean),BREWERS[r.b].name,r.by]:[beanTitle(bean),BREWERS[st.b].name,cup]).filter(Boolean).join(' · '))+'</span></div></div>'+
       recipeBody(r,-1).replace(/<div class="actions[^"]*">[\s\S]*$/,'').replace(/^<p class="hint"[^>]*>[^<]*<\/p>/,'')+'</div>'};
-  const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+pbtn('timer','id="mk-save"'+(st.rec&&!st.busy?'':' disabled'),st.lib>=0?'Brew it':'Save and brew it','main')+(surprise?ib('dice','id="mk-again"','Shuffle'):ib('reset','id="mk-again"','Another version'))+'</div>';
+  // The main button as the coffee page's Brew it: the timer on an accent disc, what it does and, under it, the brewer.
+  const mkSub=()=>((BREWERS[st.b]||{}).name||'Your brewer')+(st.lib>=0?'':' · saved to your recipes');
+  const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+'<button type="button" class="pbtn main mk-go" id="mk-save"'+(st.rec&&!st.busy?'':' disabled')+'><i aria-hidden="true">'+lIc('timer')+'</i><span class="mk-gt"><b>'+(st.lib>=0?'Brew it':'Save and brew it')+'</b><small>'+esc(mkSub())+'</small></span></button>'+(surprise?ib('dice','id="mk-again"','Shuffle'):ib('reset','id="mk-again"','Another version'))+'</div>';
   const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
       '<div class="vd-body mk"><div class="mk-picks">'+row('bean','Coffee',beanList())+row('b','Brewer',brewers.map(k=>[k,BREWERS[k].name]))+row('goal','Cup',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal]))+'</div>'+
       '<div id="mk-res">'+resHTML()+'</div>'+actsHTML()+'</div>';
@@ -23607,7 +23618,7 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
     box.querySelectorAll('[data-mk]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===st[c.dataset.mk])));
     if(!box.querySelector('[data-mk="bean"][aria-pressed="true"]')){box.querySelector('.mk-row').outerHTML=row('bean','Coffee',beanList());hydrateImgs(box)}
     box.querySelectorAll('[data-lock]').forEach(l=>{const k=l.dataset.lock;l.setAttribute('aria-pressed',String(st.lock[k]));l.innerHTML=lIc(st.lock[k]?'lock':'unlock')});
-    $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('span');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it'}centerPicks()};
+    $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('.mk-gt b');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it';const sm=s.querySelector('.mk-gt small');if(sm)sm.textContent=mkSub()}centerPicks()};
   const go=async()=>{const bean=beanById(st.bean);if(!bean)return;const job=++st.job;
     if(surprise){const i=surpLib(st.b,st.goal,st.lib);st.lib=i;if(i>=0){st.rec=RECIPES[i];st.busy=false;paint();return}}
     if(!SAMPLE){st.rec=makeRecipe(bean,st.b,st.goal,st.seed);st.busy=false;paint();return}
@@ -24684,7 +24695,7 @@ function openBeanCmpPick(id){const d=$('vd'),a=beanById(id);if(!a)return;let q='
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBeanCmp(id,b.dataset.bcp)};
   $('bcp-back').onclick=()=>openBean(id);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)return;const A=beanCmpFacts(a),B=beanCmpFacts(b);
-  const notes=x=>x.flavours&&typeof tnSplit==='function'?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip"><i class="dot" style="background:'+tnColor(f)+'"></i>'+esc(f)+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
+  const notes=x=>x.flavours&&typeof tnSplit==='function'?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip npill">'+npD(tnColor(f))+esc(npCap(f))+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
     '<div class="vd-body"><div class="bc-pics"><button type="button" class="bc-pic" data-bco="'+a.id+'">'+beanPic(a)+'<b>'+esc(beanTitle(a))+'</b></button><button type="button" class="bc-pic" data-bco="'+b.id+'">'+beanPic(b)+'<b>'+esc(beanTitle(b))+'</b></button></div>'+
       '<table class="rc-tab bc-tab"><thead class="sr"><tr><th scope="col">Detail</th><th scope="col">'+esc(beanTitle(a))+'</th><th scope="col">'+esc(beanTitle(b))+'</th></tr></thead><tbody>'+
@@ -25003,7 +25014,7 @@ function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typ
   const mark={hit:['✓','Found'],near:['≈','Close'],miss:['○','Not yet']};
   return '<h3>Your cups vs the bag</h3><div class="cvb"><div class="cvb-top"><span class="cvb-w">'+fwStatic(fl)+'</span><span class="cvb-h"><small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small>'+
       (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
-    (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip cvb-'+x.st+'" title="'+mark[x.st][1]+'"><i class="dot" style="background:'+tnColor(x.w)+'"></i>'+esc(x.w)+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
+    (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip npill cvb-'+x.st+'" title="'+mark[x.st][1]+'">'+npD(tnColor(x.w))+esc(npCap(x.w))+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
     (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+flChips(extra)+'</div></div>':'')+'</div>'}
 // The coffee's honours under its name, in one card: its place in the year's top five inside a laurel in the medal's
 // colour, and its rating over a row of five beans with how many brews it comes from.
@@ -25718,7 +25729,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
         (hm.length?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b></div><div class="t3hm-l ab-hml">'+hm.map(b=>'<button type="button" class="t3hm-i" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span class="ab-hmt"><b>'+esc(beanTitle(b))+'</b><em>Door '+b.cal.d+'</em><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></span></button>').join('')+'</div></div>':'')+'</div></div>'
         :'<p class="ab-cap">Rate the coffees behind the doors to see your top coffees here.</p>';
       const T=(k,ic,l)=>'<button type="button" data-abt="'+k+'" aria-pressed="'+(ABTAB===k)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+l+'</span></button>';
-      const taste=notes.length?'<div class="yn-plate ab-wheel">'+noteWheelSVG(notes)+'</div><div class="tn-chips yn-chips ab-chips">'+notes.slice(0,12).map(w=>{const n=tnLeaf(w);return '<span class="tn-x" style="--fc:'+(n?n.c:tnColor(w))+'"><i></i>'+esc(n?n.n:w)+'</span>'}).join('')+'</div>':'<p class="hint">Add the tasting notes of the coffees behind the doors to see the box’s flavours.</p>';
+      const taste=notes.length?'<div class="yn-plate ab-wheel">'+noteWheelSVG(notes)+'</div><div class="tn-chips yn-chips ab-chips">'+notes.slice(0,12).map(w=>{const n=tnLeaf(w);return npill(n?n.n:w,n?n.c:tnColor(w),'tn-x')}).join('')+'</div>':'<p class="hint">Add the tasting notes of the coffees behind the doors to see the box’s flavours.</p>';
       const origins='<div class="ab-os">'+[...om.entries()].sort((a,b)=>b[1].n-a[1].n).map(([o,x])=>'<div class="ab-o" style="--rc:'+regCol(o)+'"><span class="ab-of">'+flagOf(o)+'</span><b>'+esc(originName(o))+'</b><small>'+x.n+' door'+(x.n===1?'':'s')+'</small>'+(x.r.length?'<span class="bcl-rt">'+beanSVG+(x.r.reduce((a,v)=>a+v,0)/x.r.length).toFixed(1)+'</span>':'')+'</div>').join('')+'</div>'+
         (pm.size?'<div class="ab-ps">'+[...pm.entries()].sort((a,b)=>b[1]-a[1]).map(([k,n])=>'<span class="bcl-ch"><b>'+n+'</b> '+esc(shortName(PROCESSES[k].name).replace(/\s*\(.*\)$/,''))+'</span>').join('')+'</div>':'');
       // Ratings: the box in figures (its average, the best and the lowest door, how many rated), each door so far as a
@@ -29991,4 +30002,39 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #vd .raf .raf-ph .raf-phd svg{width:34px!important;height:34px!important;stroke-width:1.9}
 :root:root:root:root:root:root #vd .raf .raf-ph small{font:700 .84rem/1.1 var(--body,inherit);color:color-mix(in srgb,var(--accent) 70%,var(--ink));letter-spacing:0}
 :root:root:root:root:root:root #vd .bf3 .bf5-ed{color:#FFF8EE;left:calc(50% + 54px)!important;top:170px!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:2px 11px 2px 2px!important;min-height:26px;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 2px 6px -3px rgba(40,25,15,.25)!important;font:700 .74rem/1.15 var(--display)!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;max-width:100%}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill>.np-d{flex:none;display:grid!important;place-items:center;width:22px!important;height:22px!important;margin:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--nc) 22%,#FFF8EE)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill>.np-d svg{width:12px;height:12px;fill:var(--nc);stroke:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill>small{font-weight:600;opacity:.65;margin-left:2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(button.npill[aria-pressed=true],.npill.on){background:color-mix(in srgb,var(--nc,var(--fc,var(--accent))) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fc,var(--accent)) 70%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .npill{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .npill>.np-d{background:color-mix(in srgb,var(--nc) 30%,rgba(255,248,238,.08))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .npill{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .npill>.np-d{background:color-mix(in srgb,var(--nc) 30%,rgba(255,248,238,.08))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill.tn-x>button{margin-left:2px}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;height:56px!important;padding:5px 16px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;text-align:left;min-width:0;flex:1 1 auto}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go .mk-gt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go .mk-gt b{font:800 1.02rem/1.15 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go .mk-gt small{font:600 .74rem/1.25 var(--body,inherit);color:rgba(30,20,13,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go:disabled{opacity:.55}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts.sheet-acts{background:#2A1E17!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 12px 28px -12px rgba(0,0,0,.7)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts .pbtn.mk-go{background:#FFF8EE!important;color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts .pbtn.mk-go .mk-gt small{color:rgba(30,20,13,.62)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts .ib{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts.sheet-acts{background:#2A1E17!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 12px 28px -12px rgba(0,0,0,.7)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts .pbtn.mk-go{background:#FFF8EE!important;color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts .pbtn.mk-go .mk-gt small{color:rgba(30,20,13,.62)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts .ib{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .np-d:not(.npill>.np-d){flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--nc) 22%,#FFF8EE);vertical-align:middle}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .np-d:not(.npill>.np-d) svg{width:12px;height:12px;fill:var(--nc);stroke:none}
 </style>

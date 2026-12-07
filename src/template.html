@@ -16204,4 +16204,40 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #vd .raf .raf-ph .raf-phd svg{width:34px!important;height:34px!important;stroke-width:1.9}
 :root:root:root:root:root:root #vd .raf .raf-ph small{font:700 .84rem/1.1 var(--body,inherit);color:color-mix(in srgb,var(--accent) 70%,var(--ink));letter-spacing:0}
 :root:root:root:root:root:root #vd .bf3 .bf5-ed{color:#FFF8EE;left:calc(50% + 54px)!important;top:170px!important}
+
+/* The note pill (npill): a petal on a disc in the note's family colour, then the note. Frosted on light, glassy on
+   dark; a picked one (a picker's chosen notes) ringed in its colour. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:2px 11px 2px 2px!important;min-height:26px;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 2px 6px -3px rgba(40,25,15,.25)!important;font:700 .74rem/1.15 var(--display)!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;max-width:100%}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill>.np-d{flex:none;display:grid!important;place-items:center;width:22px!important;height:22px!important;margin:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--nc) 22%,#FFF8EE)!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill>.np-d svg{width:12px;height:12px;fill:var(--nc);stroke:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill>small{font-weight:600;opacity:.65;margin-left:2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(button.npill[aria-pressed=true],.npill.on){background:color-mix(in srgb,var(--nc,var(--fc,var(--accent))) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fc,var(--accent)) 70%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .npill{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .npill>.np-d{background:color-mix(in srgb,var(--nc) 30%,rgba(255,248,238,.08))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .npill{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .npill>.np-d{background:color-mix(in srgb,var(--nc) 30%,rgba(255,248,238,.08))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .npill.tn-x>button{margin-left:2px}
+
+/* Made for you: its main button as the coffee page's Brew it (the timer on an accent disc, its name and the brewer). */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;height:56px!important;padding:5px 16px 5px 5px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1E140D!important;text-align:left;min-width:0;flex:1 1 auto}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go>i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--accent);color:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go .mk-gt{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go .mk-gt b{font:800 1.02rem/1.15 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go .mk-gt small{font:600 .74rem/1.25 var(--body,inherit);color:rgba(30,20,13,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mk-acts .pbtn.mk-go:disabled{opacity:.55}
+
+/* Made for you's dock in dark: the same as the app's other docks (a dark bar, the cream button). */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts.sheet-acts{background:#2A1E17!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 12px 28px -12px rgba(0,0,0,.7)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts .pbtn.mk-go{background:#FFF8EE!important;color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts .pbtn.mk-go .mk-gt small{color:rgba(30,20,13,.62)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .mk-acts .ib{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts.sheet-acts{background:#2A1E17!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 12px 28px -12px rgba(0,0,0,.7)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts .pbtn.mk-go{background:#FFF8EE!important;color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts .pbtn.mk-go .mk-gt small{color:rgba(30,20,13,.62)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .mk-acts .ib{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .np-d:not(.npill>.np-d){flex:none;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--nc) 22%,#FFF8EE);vertical-align:middle}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .np-d:not(.npill>.np-d) svg{width:12px;height:12px;fill:var(--nc);stroke:none}
 </style>
