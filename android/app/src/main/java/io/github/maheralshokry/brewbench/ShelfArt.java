@@ -47,24 +47,39 @@ final class ShelfArt {
     /** The card's colours. */
     static final class Theme {
         int bg0 = 0xFF211A16, bg1 = 0xFF211A16, bg2 = 0xFF211A16, glow = 0xFFEBA868, acc = 0xFFEBA868, ink = 0xFFFFF8EE, sv = 0xFF1C130D;
+        /** The app's dock colours (--pop, --pop-ink): deep with cream on a light look, cream with deep on a dark one. */
+        int pop = 0xFFF1E7DA, popInk = 0xFF16110E;
+        /** The season when the look is Seasons ("winter"…, else empty) and its colour. */
+        String ssn = "";
+        int band = 0;
         boolean light = false;
+        /** Sent as a light and a dark look (the app follows the phone): drawn for both, the phone shows the one it's in. */
+        boolean dual = false;
 
         int muted() { return a(ink, light ? .66f : .64f); }
         /** Frosted panels and pills on the card, as in the app: white glass on the light card, cream glass on the dark. */
-        int pane() { return light ? a(0xFFFFFFFF, .72f) : a(0xFFFFF8EE, .06f); }
-        int chip() { return light ? a(0xFFFFFFFF, .86f) : a(0xFFFFF8EE, .09f); }
-        int edge() { return light ? a(0xFFFFFFFF, .9f) : a(0xFFFFF8EE, .1f); }
+        int pane() { return light ? a(0xFFFFFFFF, .72f) : a(ink, .06f); }
+        int chip() { return light ? a(0xFFFFFFFF, .86f) : a(ink, .09f); }
+        int edge() { return light ? a(0xFFFFFFFF, .9f) : a(ink, .1f); }
+        /** The dock's bar (always the deep one) and its button (always the light one), as the app's. */
+        int deep() { return light ? pop : popInk; }
+        int cream() { return light ? popInk : pop; }
         /** An icon on a disc: the deep colour with the accent icon (light), the accent with a deep icon (dark). */
-        int discBg() { return light ? sv : acc; }
-        int discInk() { return light ? acc : 0xFF1C130D; }
+        int discBg() { return light ? pop : acc; }
+        int discInk() { return light ? acc : popInk; }
         /** The main button: espresso with cream text (light), cream with espresso text (dark), its icon on an accent disc. */
-        int btn() { return light ? sv : 0xFFFFF8EE; }
-        int btnInk() { return light ? 0xFFFFF8EE : 0xFF1C130D; }
+        int btn() { return pop; }
+        int btnInk() { return popInk; }
 
-        static Theme of(String json) {
+        static Theme of(String json) { return of(json, false); }
+
+        /** The look for the phone's light (night false) or dark mode: one of the pair when both were sent. */
+        static Theme of(String json, boolean night) {
             Theme t = new Theme();
             try {
                 JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                JSONObject pair = o.optJSONObject(night ? "d" : "l");
+                if (pair != null && o.has("l") && o.has("d")) { o = pair; t.dual = true; }
                 JSONArray bg = o.optJSONArray("bg");
                 if (bg != null && bg.length() >= 3) { t.bg0 = col(bg.optString(0), t.bg0); t.bg1 = col(bg.optString(1), t.bg1); t.bg2 = col(bg.optString(2), t.bg2); }
                 t.glow = col(o.optString("glow"), t.glow);
@@ -72,9 +87,33 @@ final class ShelfArt {
                 t.ink = col(o.optString("ink"), t.ink);
                 t.light = o.optBoolean("light", false);
                 t.sv = col(o.optString("sv"), t.sv);
+                t.pop = col(o.optString("pop"), t.light ? t.sv : 0xFFF1E7DA);
+                t.popInk = col(o.optString("popInk"), t.light ? 0xFFF5EDE2 : 0xFF16110E);
+                t.ssn = o.optString("ssn", "");
+                t.band = col(o.optString("band"), 0);
             } catch (Exception ignored) { }
             return t;
         }
+    }
+
+    /** What a widget draws with a look (its whole picture). */
+    interface Draw { Bitmap draw(Theme t); }
+
+    /**
+     * A widget's picture in the look the app sent: when it sent a light and a dark one (the app follows the phone), on
+     * Android 12 and later both, and the phone shows the one for its mode, switching by itself; else the one for now.
+     * Returns the look drawn for now (for the colours of anything else in the widget).
+     */
+    static Theme art(Context ctx, android.widget.RemoteViews v, int id, String json, Draw d) {
+        boolean night = NotifViews.night(ctx);
+        Theme now = Theme.of(json, night);
+        try {
+            if (now.dual && Build.VERSION.SDK_INT >= 31) {
+                Theme day = night ? Theme.of(json, false) : now, dark = night ? now : Theme.of(json, true);
+                v.setIcon(id, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(d.draw(day)), android.graphics.drawable.Icon.createWithBitmap(d.draw(dark)));
+            } else v.setImageViewBitmap(id, d.draw(now));
+        } catch (Exception ignored) { }
+        return now;
     }
 
     static int col(String hex, int fallback) { return NotifViews.color(hex, fallback); }
@@ -137,7 +176,7 @@ final class ShelfArt {
         Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
         e.setStyle(Paint.Style.STROKE);
         e.setStrokeWidth(1);
-        e.setColor(t.light ? a(0xFF1C130D, .06f) : a(0xFFFFF8EE, .08f));
+        e.setColor(t.light ? a(t.ink, .06f) : a(t.ink, .08f));
         c.drawRoundRect(new RectF(.5f, .5f, w - .5f, h - .5f), rad, rad, e);
     }
 
@@ -165,9 +204,12 @@ final class ShelfArt {
     static void head(Canvas c, Theme t, float w, String label, String right) {
         float cy = PAD + 8, r0 = 12;
         Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
-        d.setColor(t.discBg());
+        boolean ssn = !t.ssn.isEmpty() && t.band != 0;
+        d.setColor(ssn ? t.band : t.discBg());
         c.drawCircle(PAD + r0, cy, r0, d);
-        bean(c, PAD + r0, cy, 12, t.discInk(), t.discBg());
+        // In the Seasons look, the season's own mark on its colour (as the app's season banner); else the bean.
+        if (ssn) seasonMark(c, t.ssn, PAD + r0, cy, r0, 0xFFFFFFFF);
+        else bean(c, PAD + r0, cy, 12, t.discInk(), t.discBg());
         Paint p = text(t.ink, 14, 800);
         Paint.FontMetrics fm = p.getFontMetrics();
         float tx = PAD + 2 * r0 + 9, by = cy - (fm.ascent + fm.descent) / 2;
@@ -179,6 +221,69 @@ final class ShelfArt {
             // What's on the right gives way to the label: cut to the room left beside it.
             float room = w - PAD - (tx + p.measureText(lab) + 12);
             if (room > 24) c.drawText(fit(r, right, room), w - PAD, by, r);
+        }
+    }
+
+    /** A season's mark in a disc of radius r: a snowflake, a sprout, the sun or a falling leaf. */
+    static void seasonMark(Canvas c, String ssn, float cx, float cy, float r, int ink) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(ink);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(Math.max(1.4f, r * .13f));
+        p.setStyle(Paint.Style.STROKE);
+        float s = r * .58f;
+        switch (ssn) {
+            case "winter":
+                for (int i = 0; i < 3; i++) {
+                    c.save();
+                    c.rotate(i * 60, cx, cy);
+                    c.drawLine(cx, cy - s, cx, cy + s, p);
+                    for (int e = -1; e <= 1; e += 2) {
+                        float ey = cy + e * s * .62f;
+                        c.drawLine(cx, ey, cx - s * .26f, ey - e * s * .26f, p);
+                        c.drawLine(cx, ey, cx + s * .26f, ey - e * s * .26f, p);
+                    }
+                    c.restore();
+                }
+                break;
+            case "spring": {
+                c.drawLine(cx, cy + s, cx, cy - s * .1f, p);
+                p.setStyle(Paint.Style.FILL);
+                for (int e = -1; e <= 1; e += 2) {
+                    c.save();
+                    c.rotate(e * 42, cx, cy - s * .1f);
+                    c.drawOval(new RectF(cx - s * .26f, cy - s * .1f - s * .82f, cx + s * .26f, cy - s * .1f), p);
+                    c.restore();
+                }
+                break;
+            }
+            case "summer": {
+                p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx, cy, s * .42f, p);
+                p.setStyle(Paint.Style.STROKE);
+                for (int i = 0; i < 8; i++) {
+                    double an = Math.PI / 4 * i;
+                    float cs = (float) Math.cos(an), sn = (float) Math.sin(an);
+                    c.drawLine(cx + cs * s * .68f, cy + sn * s * .68f, cx + cs * s * .98f, cy + sn * s * .98f, p);
+                }
+                break;
+            }
+            default: {
+                c.save();
+                c.rotate(-38, cx, cy);
+                Path l = new Path();
+                l.moveTo(cx, cy - s);
+                l.quadTo(cx + s * .78f, cy - s * .1f, cx, cy + s * .78f);
+                l.quadTo(cx - s * .78f, cy - s * .1f, cx, cy - s);
+                l.close();
+                p.setStyle(Paint.Style.FILL);
+                c.drawPath(l, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1.2f, r * .1f));
+                c.drawLine(cx, cy + s * .7f, cx, cy + s * 1.02f, p);
+                c.restore();
+            }
         }
     }
 
@@ -322,7 +427,7 @@ final class ShelfArt {
         int[] f = fresh(b);
         if (f[0] < 0) return;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setColor(t.light ? 0xFFFFFFFF : 0xFF1C130D);
+        p.setColor(t.light ? 0xFFFFFFFF : t.bg1);
         c.drawCircle(cx, cy, r + Math.max(1.5f, r * .3f), p);
         p.setColor(FRESH[f[0]]);
         c.drawCircle(cx, cy, r, p);
@@ -460,14 +565,14 @@ final class ShelfArt {
     }
 
     /** The colour for text on a button in the accent: the card's deep tone on a light accent, white on a deep one. */
-    static int onAcc(Theme t) { return 0xFF1C130D; }
+    static int onAcc(Theme t) { return t.light ? t.pop : t.popInk; }
 
     // ---------- The app's newer pieces ----------
 
     /** A coffee's photo in a round disc with a thick frosted ring, as at the top of a coffee's page. */
     static void disc(Canvas c, Context ctx, Theme t, Bag b, float cx, float cy, float r) {
         Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-        ring.setColor(t.light ? 0xFFFFFFFF : a(0xFFFFF8EE, .1f));
+        ring.setColor(t.light ? 0xFFFFFFFF : a(t.ink, .1f));
         c.drawCircle(cx, cy, r, ring);
         float ir = r - Math.max(4, r * .1f);
         Bitmap src = decode(b == null ? "" : b.photo);
@@ -496,18 +601,18 @@ final class ShelfArt {
     static float freshPill(Canvas c, Theme t, Bag b, float x, float y, float h, float maxW) {
         int[] f = fresh(b);
         String s = f[0] < 0 ? "No roast date" : BrewWidget.STAGES[f[0]] + " · day " + f[1];
-        int fc = f[0] < 0 ? a(0xFFFFF8EE, .5f) : FRESH[f[0]];
-        Paint tx = text(t.light ? 0xFFFFF8EE : 0xFF1C130D, h * .5f, 800);
+        int fc = FRESH[Math.max(0, f[0])];
+        Paint tx = text(t.btnInk(), h * .5f, 800);
         // Too long for the room: the stage's short word, then that word alone, before cutting anything.
         if (f[0] >= 0 && tx.measureText(s) + h * 1.3f > maxW) s = SHORT[f[0]] + " · day " + f[1];
         if (f[0] >= 0 && tx.measureText(s) + h * 1.3f > maxW) s = SHORT[f[0]];
         float w = Math.min(maxW, (float) Math.ceil(tx.measureText(s) + h * 1.3f + 1));
         s = fit(tx, s, w - h * 1.3f + .5f);
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bg.setColor(t.light ? t.sv : 0xFFFFF8EE);
+        bg.setColor(t.btn());
         c.drawRoundRect(new RectF(x, y, x + w, y + h), h / 2, h / 2, bg);
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dot.setColor(f[0] < 0 ? a(t.light ? 0xFFFFF8EE : 0xFF1C130D, .45f) : fc);
+        dot.setColor(f[0] < 0 ? a(t.btnInk(), .45f) : fc);
         c.drawCircle(x + h * .5f, y + h / 2, h * .17f, dot);
         Paint.FontMetrics fm = tx.getFontMetrics();
         c.drawText(s, x + h * .85f, y + h / 2 - (fm.ascent + fm.descent) / 2, tx);
@@ -621,17 +726,17 @@ final class ShelfArt {
             // The dock: a deep pill holding the cream "Log a brew" button and what's left, as the coffee page's Brew it.
             RectF d = new RectF(PAD, h - PAD - DOCK, w - PAD, h - PAD);
             Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            dp.setColor(t.light ? t.sv : 0xFF120D0A);
+            dp.setColor(t.deep());
             c.drawRoundRect(d, DOCK / 2, DOCK / 2, dp);
             boolean left = b.g >= 0 && b.bag > 0;
             float gw = left ? 92 : 0;
             RectF btn = new RectF(d.left + 5, d.top + 5, d.right - 5 - gw, d.bottom - 5);
             Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            bp.setColor(0xFFFFF8EE);
+            bp.setColor(t.cream());
             c.drawRoundRect(btn, btn.height() / 2, btn.height() / 2, bp);
             float dr = btn.height() / 2 - 4;
-            logDisc(ctx, c, t, btn.left + 4 + dr, btn.centerY(), dr, t.acc, 0xFF1C130D);
-            Paint bt = text(0xFF1C130D, 15, 800);
+            logDisc(ctx, c, t, btn.left + 4 + dr, btn.centerY(), dr, t.acc, t.deep());
+            Paint bt = text(t.deep(), 15, 800);
             Paint.FontMetrics bf = bt.getFontMetrics();
             c.drawText(fit(bt, "Log a brew", btn.right - 12 - (btn.left + 2 * dr + 16)), btn.left + 2 * dr + 16, btn.centerY() - (bf.ascent + bf.descent) / 2, bt);
             if (left) {
@@ -641,12 +746,12 @@ final class ShelfArt {
                 rp.setStyle(Paint.Style.STROKE);
                 rp.setStrokeWidth(3.5f);
                 rp.setStrokeCap(Paint.Cap.ROUND);
-                rp.setColor(a(0xFFFFF8EE, .16f));
+                rp.setColor(a(t.cream(), .16f));
                 RectF o = new RectF(rcx - rr, rcy - rr, rcx + rr, rcy + rr);
                 c.drawArc(o, 0, 360, false, rp);
                 rp.setColor(t.acc);
                 if (pc > 0) c.drawArc(o, -90, 360 * pc, false, rp);
-                Paint gv = text(0xFFFFF8EE, 14, 800), gu = text(a(0xFFFFF8EE, .62f), 10.5f, 600);
+                Paint gv = text(t.cream(), 14, 800), gu = text(a(t.cream(), .62f), 10.5f, 600);
                 float gx = rcx + rr + 8;
                 c.drawText(b.g + " g", gx, rcy - 1, gv);
                 c.drawText("left", gx, rcy + 12, gu);
@@ -868,7 +973,7 @@ final class ShelfArt {
             float s = Math.min(rowH - 10, 52), px = PAD + 2;
             pic(c, ctx, t, b, px, cy - s / 2, s, 1);
             float lr = Math.min(15, rowH / 2 - 6), logX = w - PAD - lr - 2;
-            logDisc(ctx, c, t, logX, cy, lr, a(t.acc, t.light ? .18f : .26f), t.light ? blend(t.acc, 0xFF1C130D, .4f) : blend(t.acc, 0xFFFFF8EE, .2f));
+            logDisc(ctx, c, t, logX, cy, lr, a(t.acc, t.light ? .18f : .26f), t.light ? blend(t.acc, t.ink, .4f) : blend(t.acc, t.ink, .2f));
             float tx = px + s + 12, tw = logX - lr - 10 - tx;
             Paint name = text(t.ink, 15, 800);
             String[] nl = whole(name, b.title, tw, rowH - 8 - 18, rowH >= 70 ? 16 : 15, 11, 2);

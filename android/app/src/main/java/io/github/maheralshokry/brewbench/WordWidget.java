@@ -39,8 +39,8 @@ public class WordWidget extends AppWidgetProvider {
             if (pick == null && list.length() > 0) pick = list.optJSONArray(0);
             if (pick != null) { word = pick.optString(1, ""); text = pick.optString(2, ""); cat = pick.optString(3, ""); }
         } catch (Exception ignored) { }
-        ShelfArt.Theme t = ShelfArt.Theme.of(BrewWidget.prefs(ctx).getString("homeTheme", ""));
-        try { v.setImageViewBitmap(R.id.wd_art, WidgetArt.word(ctx, t, word, text, cat, catColor(cat), Math.max(110, w), Math.max(48, h))); } catch (Exception ignored) { }
+        final String fw = word, ft = text, fc = cat;
+        ShelfArt.art(ctx, v, R.id.wd_art, BrewWidget.prefs(ctx).getString("homeTheme", ""), t -> WidgetArt.word(ctx, t, fw, ft, fc, catColor(fc), Math.max(110, w), Math.max(48, h)));
         v.setContentDescription(R.id.wd_art, word.isEmpty() ? "Coffee word of the day" : "Word of the day: " + word + ". " + text);
         v.setOnClickPendingIntent(R.id.wd_root, BrewWidget.open(ctx, word.isEmpty() ? "explore" : "word:" + word, 30));
         return v;

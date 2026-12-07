@@ -78,17 +78,19 @@ public class QuickBrewWidget extends AppWidgetProvider {
                 startHere = steps != null && steps.length() > 0 && o.optLong("total", 0L) > 0;
             }
         }
-        ShelfArt.Theme t = ShelfArt.Theme.of(BrewWidget.prefs(ctx).getString("theme", ""));
         WidgetArt.Places at = new WidgetArt.Places();
         float fw = Math.max(110, w), fh = Math.max(48, h);
-        try { v.setImageViewBitmap(R.id.q_art, WidgetArt.quick(ctx, t, q, fw, fh, at)); } catch (Exception ignored) { }
+        String tj = BrewWidget.prefs(ctx).getString("theme", "");
+        ShelfArt.Theme t = ShelfArt.art(ctx, v, R.id.q_art, tj, th -> WidgetArt.quick(ctx, th, q, fw, fh, at));
         v.setContentDescription(R.id.q_art, q.brewing ? q.label + ": " + q.name + ". " + q.step : "Quick brew: " + q.name);
         // The clock, where the picture left room for it.
         v.setViewVisibility(R.id.q_chrono, at.clock ? View.VISIBLE : View.GONE);
         if (at.clock) {
             v.setViewPadding(R.id.q_clkbox, BrewWidget.dp(ctx, Math.round(at.clockLeft)), BrewWidget.dp(ctx, Math.round(at.clockTop)), 0, 0);
             v.setTextViewTextSize(R.id.q_chrono, TypedValue.COMPLEX_UNIT_DIP, at.clockSize);
-            v.setTextColor(R.id.q_chrono, t.ink);
+            // The clock's colour follows the phone's mode with the picture (Android 12 and later).
+            if (t.dual && android.os.Build.VERSION.SDK_INT >= 31) v.setColorInt(R.id.q_chrono, "setTextColor", ShelfArt.Theme.of(tj, false).ink, ShelfArt.Theme.of(tj, true).ink);
+            else v.setTextColor(R.id.q_chrono, t.ink);
             v.setChronometer(R.id.q_chrono, SystemClock.elapsedRealtime() - el, null, q.run);
         }
         // The tap areas on the drawn buttons.

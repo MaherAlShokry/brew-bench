@@ -779,7 +779,7 @@ async function cabinetNote(c,id,at,ph){const b=c.b,mem=c.k==='mem'&&c.e,day=mem?
 // ("From your cabinet"), the coffee or fact as the title, your chosen icon as the picture and your vibe's colour.
 // Elsewhere, and in an app from before that, they go through the notifications plugin as before.
 // The app's accent as it looks now (theme, accent and season) and whether that is the dark look, for the notes and the brew timer.
-const lookAcc=()=>{const t=widgetTheme();return t&&/^#[0-9a-f]{6}$/i.test(t.acc)?{accent:t.acc,dark:!t.light}:{accent:'#C9823F',dark:false}};
+const lookAcc=()=>{const t=widgetTheme(true);return t&&/^#[0-9a-f]{6}$/i.test(t.acc)?{accent:t.acc,dark:!t.light}:{accent:'#C9823F',dark:false}};
 async function dailyNotes(kind,list){const w=plugin('Widget');
   if(w&&w.daily){try{await w.daily({kind,...lookAcc(),items:list.map(x=>Object.assign({},x,{at:+x.at}))});return true}catch(e){}}
   const ln=LN();if(!ln)return false;
@@ -839,9 +839,38 @@ function widgetCabinet(){return shelfOrder().slice(0,30).map(b=>{const g=gramsLe
 // takes the same, so they sit together on a home screen as the app's pages do.
 const cssHex=(v,fb)=>{try{if(!v||!v.trim())return fb;const e=document.createElement('i');e.style.cssText='display:none;color:'+v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();
   const n=(c.match(/[\d.]+/g)||[]).map(Number);if(n.length<3)return fb;const k=/^color\(/.test(c)?255:1;return '#'+n.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(255,x*k))).toString(16).padStart(2,'0')).join('')}catch(e){return fb}};
-function widgetTheme(){try{const r=document.documentElement,cs=getComputedStyle(r),dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
-  const acc=cssHex(cs.getPropertyValue('--accent'),dark?'#EBA868':'#C9823F'),bg=dark?cssHex(cs.getPropertyValue('--surface'),'#211A16'):cssHex(cs.getPropertyValue('--paper'),'#F5EDE2');
-  return{bg:[bg,bg,bg],glow:acc,acc,ink:dark?'#FFF8EE':'#1C130D',sv:dark?'#1C130D':cssHex(cs.getPropertyValue('--sv'),'#1C130D'),light:!dark}}catch(e){return null}}
+// The look for the home-screen widgets, from the app's own colours: the card, accent, ink, the dock's deep and cream
+// (--pop, --pop-ink) and, in the Seasons look, the season and its colour. When the app follows the phone's light or dark
+// mode, both looks go, and the phone shows the widget in the one it's in (switching with it, the app closed or not).
+function wtLook(cs,dark){const g=k=>cs.getPropertyValue(k),acc=cssHex(g('--accent'),dark?'#EBA868':'#C9823F'),bg=dark?cssHex(g('--surface'),'#211A16'):cssHex(g('--paper'),'#F5EDE2'),
+    pop=cssHex(g('--pop'),dark?'#F1E7DA':'#22190F'),ssn=UI.vibe==='seasons'?liveVibe():'';
+  return{bg:[bg,bg,bg],glow:acc,acc,ink:cssHex(g('--ink'),dark?'#FFF8EE':'#1C130D'),sv:dark?'#1C130D':pop,pop,popInk:cssHex(g('--pop-ink'),dark?'#16110E':'#F5EDE2'),
+    ssn,band:ssn?cssHex(g('--sband'),''):'',light:!dark}}
+// The other mode's colours, read without touching the page: a hidden frame holding only the rules that set the look's
+// colours on the root, with the page's own look settings and the mode asked for.
+let WT_FR=null,WT_SIG=null;
+function wtMode(mode){try{const sig=(document.getElementById('bb-phoneacc')||{}).textContent||'';if(WT_FR&&sig!==WT_SIG){WT_FR.remove();WT_FR=null}if(!WT_FR){WT_SIG=sig;const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+      f.style.cssText='position:fixed;left:-10px;top:-10px;width:1px;height:1px;border:0;visibility:hidden;pointer-events:none';document.body.appendChild(f);
+      const d=f.contentDocument;d.open();d.write('<!doctype html><html><head></head><body></body></html>');d.close();
+      // (Made again when your phone's colours change: their rules are the one part of the look written while running.)
+      // Rules on the root itself (":root", ":root[data-vibe=winter]", "html.x"…), their custom properties only.
+      // Kept between starts (they change only with the app or your phone's colours): read once, not at every start.
+      const key=(typeof BUILD_ID==='string'?BUILD_ID:'')+'|'+[...document.styleSheets].map(x=>{try{return x.cssRules.length}catch(e){return 0}}).join(',')+'|'+sig.length+'|'+sig.slice(-80);
+      let css=null;try{const c=JSON.parse(localStorage.getItem('bb-wtcss')||'null');if(c&&c.k===key)css=c.css}catch(e){}
+      if(css===null){css='';const ROOT=/^\s*(:root|html)(\[[^\]]*\]|:not\([^)]*\)|\.[\w-]+)*\s*$/,root=r=>r.selectorText&&r.selectorText.split(',').every(x=>ROOT.test(x));
+      const vars=r=>{let o='';for(let i=0;i<r.style.length;i++){const k=r.style[i];if(k.startsWith('--')){const v=r.style.getPropertyValue(k);if(!/url\(/.test(v))o+=k+':'+v+';'}}return o?r.selectorText+'{'+o+'}':''};
+      for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}
+        for(const r of rs){if(r.type===1){if(root(r))css+=vars(r)}else if(r.type===4){let x='';for(const q of r.cssRules)if(q.type===1&&root(q))x+=vars(q);if(x)css+='@media '+r.conditionText+'{'+x+'}'}}}
+        try{localStorage.setItem('bb-wtcss',JSON.stringify({k:key,css}))}catch(e){}}
+      const st=d.createElement('style');st.textContent=css;d.head.appendChild(st);WT_FR=f}
+    const h=WT_FR.contentDocument.documentElement,src=document.documentElement,want={};
+    for(const a of src.attributes)if(a.name==='style'||a.name==='class'||a.name.startsWith('data-'))want[a.name]=a.value;want['data-theme']=mode;
+    for(const a of [...h.attributes])if(!(a.name in want))h.removeAttribute(a.name);for(const k in want)if(h.getAttribute(k)!==want[k])h.setAttribute(k,want[k]);
+    return WT_FR.contentWindow.getComputedStyle(h)}catch(e){return null}}
+// (A computed style is live: read each look before asking for the next.)
+function widgetTheme(nowOnly){try{const r=document.documentElement,dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const now=wtLook(getComputedStyle(r),dark);if(nowOnly||r.hasAttribute('data-theme'))return now;
+  let l=wtMode('light');l=l&&wtLook(l,false);let d=wtMode('dark');d=d&&wtLook(d,true);return l&&d?Object.assign(now,{l,d}):now}catch(e){return null}}
 function widgetShelfStats(){const sh=BEANS.filter(b=>b.shelf);return{bags:sh.length,ros:new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors:new Set(sh.map(realO).filter(Boolean)).size}}
 // Every coffee on the shelf carries a small photo (160 px for the first six, sharp at the rows' biggest; 96 px for the
 // rest, which show as smaller tiles when the widget holds them all). Made once per photo and kept, so a widget update
@@ -887,11 +916,13 @@ async function widgetMapGrid(){const b=await wmapBase();if(!b)return null;const 
   return {c:WMAP_C,r:WMAP_R,g}}
 function widgetWords(){const d0=Math.floor(Date.now()/864e5),out=[];for(let d=d0;d<d0+42;d++){const w=GLOSSARY[d%GLOSSARY.length];out.push([d,w[0],w[2],(GCAT[w[1]]||[''])[0]])}return out}
 // Drinking now shows the coffee's photo (a small copy, 192 px) or, without one, its origin's flag.
-async function updWidget(){const w=plugin('Widget');if(!w)return;try{const b=widgetBean();let rc={},photo='';try{rc=widgetRecipe()}catch(e){}
+async function updWidget(){const w=plugin('Widget');if(!w)return;try{
+  // In a quiet moment while the app is in use (the first look after an update reads the app's styles); at once on leaving.
+  if(!document.hidden&&window.requestIdleCallback)await new Promise(r=>requestIdleCallback(r,{timeout:1500}));const b=widgetBean();let rc={},photo='';try{rc=widgetRecipe()}catch(e){}
   if(b&&b.img)try{const t=await BIMG.thumb(b.id);if(t)photo=await shrinkPhoto(t,192)}catch(e){}
   w.update(Object.assign(b?{id:b.id,title:beanTitle(b),sub:[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '),flag:b.origin?flagOf(b.origin):'',photo,
     roastDate:wRoast(b),win:freshWin(b).w.join(','),left:wLeft(b),rating:String(+b.rating||0),g:String((g=>g!=null?Math.round(g):-1)(gramsLeft(b))),bag:String(+b.bag||0),roaster:b.roaster||'',origin:b.origin?originName(b.origin):'',rc:cssHex(regCol(b.origin),'#8A5A3B')}:{id:''},
-    {theme:JSON.stringify(widgetTheme(b&&b.origin)||{}),shelfTheme:JSON.stringify(widgetTheme((shelfOrder()[0]||{}).origin)||{}),homeTheme:JSON.stringify(widgetTheme(null)||{}),shelfStats:JSON.stringify(widgetShelfStats())},{cabinet:JSON.stringify(await (async()=>{const l=widgetCabinet();for(let i=0;i<l.length;i++)l[i].ph=await widgetThumb(beanById(l[i].id),i<6?160:96);return l})()),brew:JSON.stringify(rc.key&&b?Object.assign({},rc,{bean:{id:b.id,title:beanTitle(b),flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',ph:await widgetThumb(b)}}):rc),words:JSON.stringify(widgetWords()),passport:JSON.stringify(Object.assign(widgetPassport(),{map:await widgetMapGrid()}))})).catch(()=>{})}catch(e){}}
+    (th=>({theme:th,shelfTheme:th,homeTheme:th}))(JSON.stringify(widgetTheme()||{})),{shelfStats:JSON.stringify(widgetShelfStats())},{cabinet:JSON.stringify(await (async()=>{const l=widgetCabinet();for(let i=0;i<l.length;i++)l[i].ph=await widgetThumb(beanById(l[i].id),i<6?160:96);return l})()),brew:JSON.stringify(rc.key&&b?Object.assign({},rc,{bean:{id:b.id,title:beanTitle(b),flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',ph:await widgetThumb(b)}}):rc),words:JSON.stringify(widgetWords()),passport:JSON.stringify(Object.assign(widgetPassport(),{map:await widgetMapGrid()}))})).catch(()=>{})}catch(e){}}
 (()=>{const W=!!plugin('Widget');if(W){setTimeout(updWidget,2500);document.addEventListener('visibilitychange',()=>{if(document.hidden)updWidget()})}
   const go=o=>{const [k,id]=String(o||'').split(':');
     // The brew timer's notification or widget: back to the timer as it is (reopened where the brew is if it was closed).

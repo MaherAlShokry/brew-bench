@@ -233,8 +233,8 @@ public class BrewWidget extends AppWidgetProvider {
             try { b.bag = Integer.parseInt(p.getString("bag", "0")); } catch (Exception ignored) { }
             b.rc = ShelfArt.col(p.getString("rc", ""), 0xFF8A5A3B);
         }
-        ShelfArt.Theme t = ShelfArt.Theme.of(p.getString("theme", ""));
-        try { v.setImageViewBitmap(R.id.w_art, ShelfArt.drinking(ctx, t, b, Math.max(80, w), Math.max(48, h))); } catch (Exception ignored) { }
+        final ShelfArt.Bag fb = b;
+        ShelfArt.art(ctx, v, R.id.w_art, p.getString("theme", ""), t -> ShelfArt.drinking(ctx, t, fb, Math.max(80, w), Math.max(48, h)));
         v.setContentDescription(R.id.w_art, b == null ? "Drinking now: nothing on your shelf" : "Drinking now: " + b.title);
         // Logging a brew: the dock along the foot (150dp and taller) or the round button at the top right (shorter).
         boolean compact = h < 100, dock = b != null && ShelfArt.docked(Math.max(48, h));

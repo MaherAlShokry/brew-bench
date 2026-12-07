@@ -52,7 +52,7 @@ final class WidgetArt {
             d.setColor(main ? th.acc : th.discBg());
             c.drawCircle(x + dz / 2, r.centerY(), dz / 2, d);
             float s = dz * .38f;
-            icon(c, icon, x + dz / 2 - s * (icon == 2 ? .5f : .38f), r.centerY(), s, main ? 0xFF1C130D : th.discInk());
+            icon(c, icon, x + dz / 2 - s * (icon == 2 ? .5f : .38f), r.centerY(), s, main ? th.deep() : th.discInk());
         }
         c.drawText(label, x + dz + gap, by, t);
     }
@@ -201,13 +201,12 @@ final class WidgetArt {
         if (!dockOn) {
             // Small: the name and a round play button beside it.
             float r = Math.min(20, (h - 2 * PAD) / 2), cx = w - PAD - r, cy = h / 2 + (head ? (top - PAD) / 2 : 0);
-            ShelfArt.logDisc(ctx, c, t, cx, cy, r, t.acc, 0xFF1C130D);
             Paint pl = new Paint(Paint.ANTI_ALIAS_FLAG);
-            pl.setColor(0xFFFFF8EE);
+            pl.setColor(t.light ? t.cream() : ShelfArt.a(t.ink, .12f));
             c.drawCircle(cx, cy, r, pl);
             pl.setColor(t.acc);
             c.drawCircle(cx, cy, r - 3, pl);
-            playIcon(c, cx, cy, r * .42f, 0xFF1C130D);
+            playIcon(c, cx, cy, r * .42f, t.deep());
             String[] ls = ShelfArt.whole(title, q.name, w - 2 * PAD - 2 * r - 10, h - top - PAD, 18, 13, 2);
             Paint.FontMetrics nf = title.getFontMetrics();
             float lh = nf.descent - nf.ascent, y = top + (h - top - PAD - ls.length * lh) / 2;
@@ -259,9 +258,9 @@ final class WidgetArt {
     /** A number's icon on a disc tinted with the accent: a bean (coffee), a drop (water), a thermometer (temperature). */
     static void factIcon(Canvas c, ShelfArt.Theme t, int i, float cx, float cy, float r) {
         Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
-        d.setColor(ShelfArt.blend(t.light ? 0xFFFFFFFF : 0xFF2A211B, t.acc, t.light ? .2f : .28f));
+        d.setColor(ShelfArt.blend(t.light ? 0xFFFFFFFF : t.bg1, t.acc, t.light ? .2f : .28f));
         c.drawCircle(cx, cy, r, d);
-        int ink = t.light ? ShelfArt.blend(t.acc, 0xFF1C130D, .35f) : ShelfArt.blend(t.acc, 0xFFFFF8EE, .2f);
+        int ink = t.light ? ShelfArt.blend(t.acc, t.ink, .35f) : ShelfArt.blend(t.acc, t.ink, .2f);
         if (i == 0) { ShelfArt.bean(c, cx, cy, r * 1.05f, ink, d.getColor()); return; }
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(ink);
@@ -357,14 +356,14 @@ final class WidgetArt {
         float H = ShelfArt.DOCK;
         RectF d = new RectF(PAD, h - PAD - H, w - PAD, h - PAD);
         Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dp.setColor(t.light ? t.sv : 0xFF120D0A);
+        dp.setColor(t.deep());
         c.drawRoundRect(d, H / 2, H / 2, dp);
         float sr = H / 2 - 5;
         boolean infoOn = info != null && !info.isEmpty() && side == 0;
         float gw = infoOn ? 84 : 0;
         RectF btn = new RectF(d.left + 5 + (side < 0 ? 2 * sr + 6 : 0), d.top + 5, d.right - 5 - (side > 0 ? 2 * sr + 6 : 0) - gw, d.bottom - 5);
         if (infoOn) {
-            Paint gv = ShelfArt.text(0xFFFFF8EE, 15, 800), gu = ShelfArt.text(ShelfArt.a(0xFFFFF8EE, .62f), 10.5f, 600);
+            Paint gv = ShelfArt.text(t.cream(), 15, 800), gu = ShelfArt.text(ShelfArt.a(t.cream(), .62f), 10.5f, 600);
             float gx = btn.right + 14;
             c.drawText(info, gx, d.centerY() - 1, gv);
             if (infoSub != null) c.drawText(infoSub, gx, d.centerY() + 12, gu);
@@ -372,21 +371,21 @@ final class WidgetArt {
         if (side != 0) {
             float scx = side < 0 ? d.left + 5 + sr : d.right - 5 - sr;
             Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            sp.setColor(ShelfArt.a(0xFFFFF8EE, .12f));
+            sp.setColor(ShelfArt.a(t.cream(), .12f));
             c.drawCircle(scx, d.centerY(), sr, sp);
-            glyph(c, sideGlyph, scx, d.centerY(), sr * .42f, 0xFFFFF8EE);
+            glyph(c, sideGlyph, scx, d.centerY(), sr * .42f, t.cream());
         }
         Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bp.setColor(0xFFFFF8EE);
+        bp.setColor(t.cream());
         c.drawRoundRect(btn, btn.height() / 2, btn.height() / 2, bp);
         float dr = btn.height() / 2 - 4, dcx = btn.left + 4 + dr;
         bp.setColor(t.acc);
         c.drawCircle(dcx, btn.centerY(), dr, bp);
-        glyph(c, glyph, dcx, btn.centerY(), dr * .42f, 0xFF1C130D);
+        glyph(c, glyph, dcx, btn.centerY(), dr * .42f, t.deep());
         boolean art = !infoOn && btn.width() >= 200;
         if (art) ShelfArt.latte(c, btn.right - 4 - dr, btn.centerY(), dr, 0xFF8A5A3B);
         float tx = btn.left + 2 * dr + 14, tw = btn.right - (art ? 2 * dr + 14 : 14) - tx;
-        Paint bt = ShelfArt.text(0xFF1C130D, 15, 800), bs = ShelfArt.text(ShelfArt.a(0xFF1C130D, .6f), 11.5f, 600);
+        Paint bt = ShelfArt.text(t.deep(), 15, 800), bs = ShelfArt.text(ShelfArt.a(t.deep(), .6f), 11.5f, 600);
         Paint.FontMetrics bf = bt.getFontMetrics(), sf = bs.getFontMetrics();
         String sl = sub == null ? "" : ShelfArt.fit(bs, sub, tw);
         if (sl.isEmpty()) c.drawText(ShelfArt.fit(bt, label, tw), tx, btn.centerY() - (bf.ascent + bf.descent) / 2, bt);
@@ -444,7 +443,7 @@ final class WidgetArt {
             ar.setStyle(Paint.Style.STROKE);
             ar.setStrokeWidth(1.8f);
             ar.setStrokeCap(Paint.Cap.ROUND);
-            ar.setColor(0xFF1C130D);
+            ar.setColor(t.deep());
             float as = dz * .2f;
             c.drawLine(ax - as * .4f, fy + FH / 2 - as, ax + as * .6f, fy + FH / 2, ar);
             c.drawLine(ax + as * .6f, fy + FH / 2, ax - as * .4f, fy + FH / 2 + as, ar);
@@ -586,7 +585,7 @@ final class WidgetArt {
         e.setStrokeWidth(1);
         e.setColor(t.edge());
         c.drawRoundRect(pr, ph / 2, ph / 2, e);
-        f.setColor(t.light ? 0xFFFFFFFF : ShelfArt.a(0xFFFFF8EE, .12f));
+        f.setColor(t.light ? 0xFFFFFFFF : ShelfArt.a(t.ink, .12f));
         c.drawCircle(PAD + 3 + dz / 2, py + ph / 2, dz / 2, f);
         Paint fl = ShelfArt.text(t.ink, dz * .56f, 500);
         fl.setTextAlign(Paint.Align.CENTER);

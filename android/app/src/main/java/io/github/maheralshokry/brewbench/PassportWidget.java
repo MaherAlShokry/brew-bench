@@ -29,8 +29,8 @@ public class PassportWidget extends AppWidgetProvider {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_passport);
         JSONObject d = null;
         try { d = new JSONObject(BrewWidget.prefs(ctx).getString("passport", "{}")); } catch (Exception ignored) { }
-        ShelfArt.Theme t = ShelfArt.Theme.of(BrewWidget.prefs(ctx).getString("homeTheme", ""));
-        try { v.setImageViewBitmap(R.id.pp_art, WidgetArt.passport(ctx, t, d, Math.max(110, w), Math.max(48, h))); } catch (Exception ignored) { }
+        final JSONObject fd = d;
+        ShelfArt.art(ctx, v, R.id.pp_art, BrewWidget.prefs(ctx).getString("homeTheme", ""), t -> WidgetArt.passport(ctx, t, fd, Math.max(110, w), Math.max(48, h)));
         int n = d == null ? 0 : d.optInt("n"), total = d == null ? 0 : d.optInt("total");
         v.setContentDescription(R.id.pp_art, total > 0 ? "Coffee passport: " + n + " of " + total + " origins" : "Coffee passport");
         v.setOnClickPendingIntent(R.id.pp_root, BrewWidget.open(ctx, "passport", 31));
