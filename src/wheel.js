@@ -158,15 +158,26 @@ function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h
   // like; then what is inside it, where to read more, how often it is in your brews and a button to add it to your next.
   const crumbs=n.path.slice(0,-1).map(p=>'<button type="button" class="fwi-cr" data-fz="'+p.id+'">'+esc(p.n)+'</button>').join('<span aria-hidden="true">›</span>');
   const kids=n.kids.length?'<p class="fwi-h">Inside '+esc(n.n)+'</p><div class="fwi-kids">'+n.kids.map(k=>'<button type="button" class="fwi-k" data-fz="'+k.id+'" style="--nc:'+k.c+'"><i></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
-  const links=(n.l||[]).map(l=>linkChip(l)).filter(Boolean).join('');
+  // Where to read more, as rows: an icon on a disc in the note's colour, what kind of page it is, its name and an arrow.
+  const LI={p:'M12 3.5c3.2 4.2 5.5 7.3 5.5 10.3a5.5 5.5 0 0 1-11 0c0-3 2.3-6.1 5.5-10.3z',v:'M6 18C6 10 11 5.5 19 5c-.4 8-5 13-13 13z M6 18l7-7',k:'M5 5.5A1.5 1.5 0 0 1 6.5 4H18v14H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H18 M9 8h5',tab:'M5 12h13 M13 7l5 5-5 5'};
+  const row=l=>{const i=l.indexOf(':'),k=l.slice(0,i),v=l.slice(i+1);let kind,name,at;
+    if(k==='p'&&PROCESSES[v]){kind='Process';name=PROCESSES[v].name.replace(/\s*\(.*$/,'');at='data-go-p="'+v+'"'}
+    else if(k==='v'&&VBY[v]){kind='Variety';name=VBY[v].name;at='data-go-v="'+v+'"'}
+    else if(k==='k'&&GBY[v]){kind='Coffee word';name=v;at='data-go-k="'+esc(v)+'"'}
+    else if(k==='tab'&&TABNAMES[v]){kind='In the app';name=TABNAMES[v];at='data-go-t="'+v+'"'}
+    else return '';
+    return '<button type="button" class="fwi-row" '+at+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+LI[k]+'"/></svg></i><span><small>'+kind+'</small><b>'+esc(name)+'</b></span><em aria-hidden="true"></em></button>'};
+  const links=(n.l||[]).map(row).filter(Boolean).join('');
   // Your own brews with this note (or anything inside this group), newest first.
   const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
   const cup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>';
-  const yours='<div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
-    (n.leaf?'<button type="button" class="fwi-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'Add to my next brew')+'</button>':'');
-  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-links">'+links+'</div>':'')+yours+'</div></div>';
+  // The foot: whether it is in your brews on the left, and a honey button to add it to your next brew on the right.
+  const on=LFL.some(([id])=>id===n.id);
+  const yours='<div class="fwi-foot"><div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
+    (n.leaf?'<button type="button" class="fwi-add'+(on?' on':'')+'" data-fadd="'+n.id+'">'+(on?'\u2713 In your next brew':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to next brew')+'</button>':'')+'</div>';
+  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-rows">'+links+'</div>':'')+yours+'</div></div>';
   document.querySelectorAll('#wheel .fwf-n').forEach(b=>b.classList.toggle('on',b.dataset.fz===n.id));
-  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})})}
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60||r.bottom>innerHeight-110)el.scrollIntoView({block:r.height>innerHeight-200?'start':'center',behavior:RM()?'auto':'smooth'})})}
 const fwLt=c=>{const v=parseInt(c.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255>.6};
 // The page's wheel is the petal wheel of the Add a coffee and Log a brew forms: each family a petal in its colour round
 // a cup, its name on it. Tap a petal and it lifts out in full colour, and its groups and notes open under the wheel;
@@ -209,7 +220,7 @@ function renderWheelTab(){
     res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip" data-fz="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
   $('fw-q').oninput=()=>soon(find);$('fw-q').onkeydown=e=>{if(e.key==='Enter'){const b=res.querySelector('[data-fz]');if(b){b.click();$('fw-q').blur()}}};
   $('wheel').addEventListener('click',e=>{if(goLink(e))return;const a=e.target.closest('[data-fadd]');
-    if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';toast(FW.byId[id].n+' added to your next brew');return}
+    if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';a.classList.add('on');toast(FW.byId[id].n+' added to your next brew');return}
     const z=e.target.closest('[data-fz]');if(z)fwGo(z.dataset.fz)});
   $('fw-dl').onclick=()=>fwExport({title:'Coffee flavour wheel',sub:FW.leaves.length+' tasting notes in '+FW.roots.length+' families, from the middle out'},'brew-bench-flavour-wheel');
   $('fw-log').onclick=()=>{showTab('log');openLogForm(false);openNotesPicker()}}

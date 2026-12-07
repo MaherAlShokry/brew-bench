@@ -12850,12 +12850,54 @@ svg){width:100%;height:100%;object-fit:cover}
 @media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n{gap:7px;padding:5px 8px 5px 5px;font-size:.82rem}
 :root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i{width:24px;height:24px}
 :root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i svg{width:16px;height:16px}}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-body{padding:16px 16px 14px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-h{margin:0 4px 8px!important;font:800 .82rem/1.2 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows{display:flex;flex-direction:column;margin:0 0 14px;padding:4px;border-radius:20px;background:color-mix(in srgb,var(--nc) 10%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px 9px 8px;border:0;border-radius:16px;background:none;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nc) 22%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row:hover{background:color-mix(in srgb,var(--nc) 12%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row:active{transform:scale(.98)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row i svg{width:19px;height:19px;fill:none;stroke:#FFF8EE;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi.lt .fwi-row i svg{stroke:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row small{font:700 .74rem/1.2 var(--display);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row b{font:800 .95rem/1.25 var(--display);color:var(--ink);overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row em{flex:none;width:8px;height:8px;margin-right:4px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 4px 2px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you{flex:1 1 150px;min-width:0;margin:0!important;padding:0!important;background:none!important;font:600 .86rem/1.35 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you b{color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add{flex:none;display:inline-flex;align-items:center;gap:7px;width:auto!important;min-height:44px!important;padding:0 18px 0 14px!important;border-radius:999px;font:800 .9rem/1 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add svg{width:18px;height:18px;fill:none;stroke:#1C130D;stroke-width:2.4;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add.on{background:color-mix(in srgb,#E2B866 30%,var(--surface))!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-rows{background:rgba(255,248,238,.05)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-foot{border-top-color:rgba(255,248,238,.1)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-rows{background:rgba(255,248,238,.05)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-foot{border-top-color:rgba(255,248,238,.1)}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row{background:transparent!important;border:0!important;box-shadow:none!important;outline:0;min-height:0!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nc) 22%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row:hover{background:color-mix(in srgb,var(--nc) 12%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-foot{flex-wrap:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you{flex:1 1 auto;display:flex;align-items:center;gap:8px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you svg{flex:none}
+@media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-foot{flex-wrap:wrap} :root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add{flex:1 1 100%;justify-content:center}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)!important}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row{position:relative}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row+.fwi-row::before{content:"";position:absolute;left:58px;right:12px;top:0;height:1px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+@media (hover:none){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row:hover{background:transparent!important}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="b6a1cafff11e"</script>
+<script>const BUILD_ID="d488524f34e8"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15441,15 +15483,26 @@ function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h
   // like; then what is inside it, where to read more, how often it is in your brews and a button to add it to your next.
   const crumbs=n.path.slice(0,-1).map(p=>'<button type="button" class="fwi-cr" data-fz="'+p.id+'">'+esc(p.n)+'</button>').join('<span aria-hidden="true">›</span>');
   const kids=n.kids.length?'<p class="fwi-h">Inside '+esc(n.n)+'</p><div class="fwi-kids">'+n.kids.map(k=>'<button type="button" class="fwi-k" data-fz="'+k.id+'" style="--nc:'+k.c+'"><i></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
-  const links=(n.l||[]).map(l=>linkChip(l)).filter(Boolean).join('');
+  // Where to read more, as rows: an icon on a disc in the note's colour, what kind of page it is, its name and an arrow.
+  const LI={p:'M12 3.5c3.2 4.2 5.5 7.3 5.5 10.3a5.5 5.5 0 0 1-11 0c0-3 2.3-6.1 5.5-10.3z',v:'M6 18C6 10 11 5.5 19 5c-.4 8-5 13-13 13z M6 18l7-7',k:'M5 5.5A1.5 1.5 0 0 1 6.5 4H18v14H6.5A1.5 1.5 0 0 0 5 19.5z M5 19.5A1.5 1.5 0 0 0 6.5 21H18 M9 8h5',tab:'M5 12h13 M13 7l5 5-5 5'};
+  const row=l=>{const i=l.indexOf(':'),k=l.slice(0,i),v=l.slice(i+1);let kind,name,at;
+    if(k==='p'&&PROCESSES[v]){kind='Process';name=PROCESSES[v].name.replace(/\s*\(.*$/,'');at='data-go-p="'+v+'"'}
+    else if(k==='v'&&VBY[v]){kind='Variety';name=VBY[v].name;at='data-go-v="'+v+'"'}
+    else if(k==='k'&&GBY[v]){kind='Coffee word';name=v;at='data-go-k="'+esc(v)+'"'}
+    else if(k==='tab'&&TABNAMES[v]){kind='In the app';name=TABNAMES[v];at='data-go-t="'+v+'"'}
+    else return '';
+    return '<button type="button" class="fwi-row" '+at+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+LI[k]+'"/></svg></i><span><small>'+kind+'</small><b>'+esc(name)+'</b></span><em aria-hidden="true"></em></button>'};
+  const links=(n.l||[]).map(row).filter(Boolean).join('');
   // Your own brews with this note (or anything inside this group), newest first.
   const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
   const cup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>';
-  const yours='<div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
-    (n.leaf?'<button type="button" class="fwi-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'Add to my next brew')+'</button>':'');
-  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-links">'+links+'</div>':'')+yours+'</div></div>';
+  // The foot: whether it is in your brews on the left, and a honey button to add it to your next brew on the right.
+  const on=LFL.some(([id])=>id===n.id);
+  const yours='<div class="fwi-foot"><div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
+    (n.leaf?'<button type="button" class="fwi-add'+(on?' on':'')+'" data-fadd="'+n.id+'">'+(on?'\u2713 In your next brew':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to next brew')+'</button>':'')+'</div>';
+  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-rows">'+links+'</div>':'')+yours+'</div></div>';
   document.querySelectorAll('#wheel .fwf-n').forEach(b=>b.classList.toggle('on',b.dataset.fz===n.id));
-  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})})}
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60||r.bottom>innerHeight-110)el.scrollIntoView({block:r.height>innerHeight-200?'start':'center',behavior:RM()?'auto':'smooth'})})}
 const fwLt=c=>{const v=parseInt(c.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255>.6};
 // The page's wheel is the petal wheel of the Add a coffee and Log a brew forms: each family a petal in its colour round
 // a cup, its name on it. Tap a petal and it lifts out in full colour, and its groups and notes open under the wheel;
@@ -15492,7 +15545,7 @@ function renderWheelTab(){
     res.innerHTML=hits.length?hits.map(n=>'<button type="button" class="chip" data-fz="'+n.id+'"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+(n.parent?' <small>'+esc(n.parent.n)+'</small>':'')+'</button>').join(''):'<p class="hint" style="margin:0">No note by that name. Try a shorter word.</p>'};
   $('fw-q').oninput=()=>soon(find);$('fw-q').onkeydown=e=>{if(e.key==='Enter'){const b=res.querySelector('[data-fz]');if(b){b.click();$('fw-q').blur()}}};
   $('wheel').addEventListener('click',e=>{if(goLink(e))return;const a=e.target.closest('[data-fadd]');
-    if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';toast(FW.byId[id].n+' added to your next brew');return}
+    if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';a.classList.add('on');toast(FW.byId[id].n+' added to your next brew');return}
     const z=e.target.closest('[data-fz]');if(z)fwGo(z.dataset.fz)});
   $('fw-dl').onclick=()=>fwExport({title:'Coffee flavour wheel',sub:FW.leaves.length+' tasting notes in '+FW.roots.length+' families, from the middle out'},'brew-bench-flavour-wheel');
   $('fw-log').onclick=()=>{showTab('log');openLogForm(false);openNotesPicker()}}

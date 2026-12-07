@@ -13256,6 +13256,49 @@ svg){width:100%;height:100%;object-fit:cover}
 @media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n{gap:7px;padding:5px 8px 5px 5px;font-size:.82rem}
 :root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i{width:24px;height:24px}
 :root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i svg{width:16px;height:16px}}
+/* The note card's lower half: where to read more as tidy rows (an icon on a disc in the note's colour, what kind of
+   page, its name, an arrow) in one soft panel; then one foot line: your brews on the left, a honey Add on the right. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-body{padding:16px 16px 14px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-h{margin:0 4px 8px!important;font:800 .82rem/1.2 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows{display:flex;flex-direction:column;margin:0 0 14px;padding:4px;border-radius:20px;background:color-mix(in srgb,var(--nc) 10%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px 9px 8px;border:0;border-radius:16px;background:none;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nc) 22%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row:hover{background:color-mix(in srgb,var(--nc) 12%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row:active{transform:scale(.98)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row i{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row i svg{width:19px;height:19px;fill:none;stroke:#FFF8EE;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi.lt .fwi-row i svg{stroke:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row span{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row small{font:700 .74rem/1.2 var(--display);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row b{font:800 .95rem/1.25 var(--display);color:var(--ink);overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-row em{flex:none;width:8px;height:8px;margin-right:4px;border-top:2px solid var(--muted);border-right:2px solid var(--muted);transform:rotate(45deg)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-foot{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;padding:12px 4px 2px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you{flex:1 1 150px;min-width:0;margin:0!important;padding:0!important;background:none!important;font:600 .86rem/1.35 var(--display)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you b{color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add{flex:none;display:inline-flex;align-items:center;gap:7px;width:auto!important;min-height:44px!important;padding:0 18px 0 14px!important;border-radius:999px;font:800 .9rem/1 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add svg{width:18px;height:18px;fill:none;stroke:#1C130D;stroke-width:2.4;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add.on{background:color-mix(in srgb,#E2B866 30%,var(--surface))!important;color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-rows{background:rgba(255,248,238,.05)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-foot{border-top-color:rgba(255,248,238,.1)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-rows{background:rgba(255,248,238,.05)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-foot{border-top-color:rgba(255,248,238,.1)}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row{background:transparent!important;border:0!important;box-shadow:none!important;outline:0;min-height:0!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--nc) 22%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row:hover{background:color-mix(in srgb,var(--nc) 12%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-foot{flex-wrap:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you{flex:1 1 auto;display:flex;align-items:center;gap:8px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you svg{flex:none}
+@media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-foot{flex-wrap:wrap} :root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add{flex:1 1 100%;justify-content:center}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 rgba(255,248,238,.08)!important}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row{position:relative}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row+.fwi-row::before{content:"";position:absolute;left:58px;right:12px;top:0;height:1px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+@media (hover:none){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row:hover{background:transparent!important}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
