@@ -1783,7 +1783,22 @@ function roMark(name,big){const lg=roLogo(name);if(lg)return '<span class="ro-ma
   return '<span class="ro-mark'+(big?' big':'')+'" style="--h:'+h+'" aria-hidden="true">'+esc(ini)+'</span>'}
 // A roastery's colour (from its name, as its mark) and its mark on a round plate, as a coffee sits on its plate.
 const roCol=name=>'hsl('+roHue(name)+' 42% 42%)';
-function roPlate(name){const lg=roLogo(name);return '<span class="ro-plate" style="--h:'+roHue(name)+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':'<b>'+esc(roIni(name))+'</b>')+'</span>'}
+// A roastery without a logo: its shop front, drawn like the coffee's latte (flat, a touch tilted): a striped awning in
+// the roastery's own colour, its initial on the sign, a window of bags, the door, and steam from the roaster's
+// chimney. Small marks (a chip, a row) keep just the initial.
+function roShop(ini){const sc=[0,1,2,3,4,5].map(i=>'<path class="rs-aw'+(i%2?'b':'a')+'" d="M'+(21+i*10)+' 41h10v8a5 5 0 0 1-10 0z"/>').join('');
+  return '<svg class="ro-shop" viewBox="0 0 100 100" aria-hidden="true"><ellipse class="rs-sh" cx="50" cy="85" rx="31" ry="3.6"/>'+
+    '<path class="rs-st" d="M70 22c-3-4 3-6 0-10M74.5 21c-3-4 3-6 0-10" />'+
+    '<rect class="rs-ch" x="66" y="22" width="8" height="12" rx="1.5"/>'+
+    '<rect class="rs-wl" x="24" y="44" width="52" height="40" rx="2.5"/>'+
+    '<rect class="rs-bd" x="19" y="29" width="62" height="13" rx="3"/>'+
+    (ini?'<text class="rs-in" x="50" y="39.3" text-anchor="middle">'+esc(ini)+'</text>':'<ellipse class="rs-bn" cx="50" cy="35.5" rx="3.4" ry="4.6" transform="rotate(-30 50 35.5)"/><path class="rs-bc" d="M49 32c-1.6 2.4 1.6 4.4 0 7" transform="rotate(-30 50 35.5)"/>')+
+    '<path class="rs-awt" d="M20 41h60v1.6H20z"/>'+sc+
+    '<rect class="rs-wn" x="29" y="56" width="20" height="17" rx="2"/><path class="rs-sf" d="M29 66.5h20"/>'+
+    '<path class="rs-bg1" d="M32 66.5v-6.2l1.6-1.3h3.6l1.6 1.3v6.2z"/><path class="rs-bg2" d="M40.5 66.5v-5l1.3-1.1h3l1.3 1.1v5z"/><path class="rs-bg2" d="M33 73v-4.6l1.2-1h2.8l1.2 1v4.6z"/>'+
+    '<rect class="rs-dr" x="55" y="57" width="15" height="27" rx="2"/><rect class="rs-dw" x="58" y="60.5" width="9" height="8" rx="1.2"/><circle class="rs-kb" cx="67" cy="73" r="1.2"/>'+
+    '<path class="rs-gd" d="M24 84h52"/></svg>'}
+function roPlate(name){const lg=roLogo(name),ini=roIni(name);return '<span class="ro-plate'+(lg?'':' ro-def')+'" style="--h:'+roHue(name)+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':roShop(ini)+'<b>'+esc(ini)+'</b>')+'</span>'}
 const roRateHTML=v=>v?'<span class="ro-rate">'+beanSVG+'<b>'+v.toFixed(1)+'</b></span>':'<span class="ro-rate none">Not rated</span>';
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openRoasters(){if(fromTap(()=>openRoastersNow()))return;openRoastersNow()}
@@ -1941,7 +1956,7 @@ function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[..
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3 raf">'+
    '<div class="bf3-hero">'+bnBand({origin:'',base:'bf3-band'})+''+
-     '<div class="be-photo raf-pl" id="ra-pick" role="button" tabindex="0" aria-label="Add a logo"><span class="bph raf-ph"><i class="raf-phd">'+RO_I(RO_SHOP)+'</i><small>Add a logo</small></span><span class="raf-mk" id="ra-mark"></span></div>'+
+     '<div class="be-photo raf-pl" id="ra-pick" role="button" tabindex="0" aria-label="Add a logo"><span class="bph raf-ph"><span class="ro-plate ro-def ro-new" style="--h:28">'+roShop('')+'</span></span><span class="raf-mk" id="ra-mark"></span></div>'+
      '<button type="button" class="ro-logo-ed bf5-ed" id="ra-ed" aria-label="Logo" aria-haspopup="menu" aria-expanded="false" title="Logo">'+RO_I(RO_PEN)+'</button>'+
      '<div class="ro-logo-menu bf5-menu" id="ra-menu" role="menu" hidden><button type="button" role="menuitem" id="ra-ch">'+RO_I('M4 5h16v14H4z M4 16l5-5 4 4 2-2 5 5 M15.5 8.5h.01')+'Choose a logo</button><button type="button" role="menuitem" class="danger" id="ra-rm" hidden>'+RO_I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the logo</button></div></div>'+
    '<input type="file" id="ra-file" accept="image/*" hidden>'+

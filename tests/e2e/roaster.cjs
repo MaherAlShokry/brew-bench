@@ -8,7 +8,7 @@ await p.evaluate(()=>goTab('beans'));await p.waitForTimeout(500);
 // From a coffee page.
 const id=await p.evaluate(()=>{const b=BEANS.find(x=>x.roaster==='Spirit Hub');openBean(b.id);return b.id});await p.waitForTimeout(300);
 await p.click('#bd-ro');await p.waitForTimeout(400);
-const pg=await p.evaluate(()=>{const t=$('vd-title').textContent,st=[[...document.querySelectorAll('.ro-tix b')][0].textContent,(+document.querySelector('.hon-rt b').textContent).toFixed(1)],best=document.querySelector('.ro-spot .ro-sp-tx>b').textContent,rows=document.querySelectorAll('.ro-cl2 .rcf2').length;
+const pg=await p.evaluate(()=>{const t=$('vd-title').textContent,st=[[...document.querySelectorAll('#vd .ro-tix b')][0].textContent,(+document.querySelector('.hon-rt b').textContent).toFixed(1)],best=document.querySelector('.ro-spot .ro-sp-tx>b').textContent,rows=document.querySelectorAll('.ro-cl2 .rcf2').length;
   const own=BEANS.filter(b=>b.roaster==='Spirit Hub'),rated=own.filter(b=>b.rating),avg=(rated.reduce((a,b)=>a+b.rating,0)/rated.length).toFixed(1),top=[...own].sort((a,b)=>b.rating-a.rating)[0];
   return{t,st,best,rows,want:{n:String(own.length),avg,top:beanTitle(top)}}});
 ok('a coffee’s roastery opens its page',pg.t==='Spirit Hub',pg.t);
