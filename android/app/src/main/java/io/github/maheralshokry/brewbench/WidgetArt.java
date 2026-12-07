@@ -399,34 +399,76 @@ final class WidgetArt {
 
     // ---------- Word of the day ----------
 
+    /**
+     * The word of the day at the widget's size, nothing ever cut mid-word. Small: the word alone, whole (smaller or over
+     * more lines before it would be cut), with its part of coffee under it when there's room. Bigger: the heading, the
+     * word, its colour, and the meaning as large as the room allows (when it can't all show, it stops at a whole word
+     * with "…", and needs two lines at least); tall enough, its part of coffee and Read more along the foot.
+     */
     static Bitmap word(Context ctx, ShelfArt.Theme t, String word, String text, String cat, int catCol, float w, float h) {
         Canvas[] cc = new Canvas[1];
         Bitmap bm = ShelfArt.canvas(ctx, w, h, cc);
         Canvas c = cc[0];
         ShelfArt.background(c, t, w, h);
-        boolean head = h >= 100;
-        if (head) ShelfArt.head(c, t, w, "Word of the day", new SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(new Date()));
-        float y = top(head);
         if (word.isEmpty()) { word = "Open Brew Bench"; text = "Today's coffee word appears here."; cat = ""; }
-        Paint wd = ShelfArt.text(t.ink, h < 130 ? 22 : 26, 800);
-        at(c, ShelfArt.fit(wd, word, w - 2 * PAD), PAD, y, wd);
-        y += lineH(wd) * .92f;
+        boolean head = h >= 100 && w >= 180, tight = w < 180 || h < 100;
+        float side = tight ? 12 : PAD, tw = w - 2 * side;
+        if (head) ShelfArt.head(c, t, w, "Word of the day", new SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(new Date()));
+        float y = head ? top(true) : tight ? 12 : PAD;
+        boolean foot = h >= 160 && w >= 200;
+        float FH = 30, bottom = foot ? h - PAD - FH - 10 : h - (tight ? 12 : PAD);
+        // Small and tall enough: a quiet label over the word (whole, or none).
+        if (!head && h >= 100) {
+            Paint lb = ShelfArt.text(t.muted(), 11.5f, 700);
+            for (String v : new String[] {"Word of the day", "Today's word"}) if (lb.measureText(v) <= tw) { at(c, v, side, y, lb); y += lineH(lb) + 2; break; }
+        }
+        // The word, whole: the largest size it fits at, over two lines at most (three on a narrow one).
+        float maxZ = h >= 300 ? 32 : h >= 230 ? 30 : h >= 130 ? 26 : 22;
+        Paint wd = ShelfArt.text(t.ink, maxZ, 800);
+        // One line if it can stay big enough (it leaves room for the meaning), else over more lines.
+        String[] wl = ShelfArt.whole(wd, word, tw, bottom - y, maxZ, Math.max(17, maxZ * .72f), 1);
+        if (wl.length == 0 || wl[wl.length - 1].endsWith("…")) wl = ShelfArt.whole(wd, word, tw, bottom - y, maxZ, 12, w < 180 ? 3 : 2);
+        Paint.FontMetrics wf = wd.getFontMetrics();
+        float wlh = (wf.descent - wf.ascent) * .96f;
+        for (String l : wl) { c.drawText(l, side, y - wf.ascent, wd); y += wlh; }
         if (h >= 150) {
             Paint r = new Paint(Paint.ANTI_ALIAS_FLAG);
             r.setColor(catCol);
-            c.drawRoundRect(new RectF(PAD, y + 4, PAD + 30, y + 7), 1.5f, 1.5f, r);
-            y += 13;
+            c.drawRoundRect(new RectF(side, y + 4, side + 30, y + 7), 1.5f, 1.5f, r);
+            y += 14;
+        } else y += 4;
+        // The meaning, as large as fits whole; else as many lines as fit, ending on a whole word.
+        Paint tx = ShelfArt.text(ShelfArt.a(t.ink, t.light ? .8f : .78f), 14, 500);
+        float room = bottom - y;
+        boolean said = false;
+        for (float z = h >= 300 ? 19 : h >= 230 ? 17 : 15; z >= 12.5f && !said; z -= .5f) {
+            tx.setTextSize(z);
+            float lh = lineH(tx) * 1.1f;
+            int lines = (int) (room / lh);
+            String[] ls = words(tx, text, tw, lines, false);
+            if (ls != null) { for (String l : ls) { at(c, l, side, y, tx); y += lh; } said = true; }
         }
-        boolean foot = h >= 160 && !cat.isEmpty();
-        float FH = 30, bottom = foot ? h - PAD - FH - 8 : h - PAD;
-        Paint tx = ShelfArt.text(t.ink, 14, 500);
-        tx.setColor(ShelfArt.a(t.ink, t.light ? .8f : .78f));
-        float lh = lineH(tx) * 1.08f;
-        int lines = Math.max(1, (int) ((bottom - y) / lh));
-        for (String l : ShelfArt.wrap(tx, text, w - 2 * PAD, lines)) { at(c, l, PAD, y, tx); y += lh; }
+        if (!said) {
+            tx.setTextSize(13.5f);
+            float lh = lineH(tx) * 1.1f;
+            int lines = (int) (room / lh);
+            if (lines >= 2) { for (String l : words(tx, text, tw, lines, true)) { at(c, l, side, y, tx); y += lh; } said = true; }
+        }
+        // No meaning and no foot: its part of coffee under the word, whole, when there's room.
+        if (!said && !foot && !cat.isEmpty() && bottom - y >= 16) {
+            Paint cp = ShelfArt.text(t.muted(), 12, 700);
+            if (cp.measureText(cat) + 14 <= tw) {
+                Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
+                d.setColor(catCol);
+                Paint.FontMetrics fm = cp.getFontMetrics();
+                float cy = y + (fm.descent - fm.ascent) / 2;
+                c.drawCircle(side + 4, cy, 4, d);
+                c.drawText(cat, side + 14, cy - (fm.ascent + fm.descent) / 2, cp);
+            }
+        }
         if (foot) {
-            // The word's part of coffee as a frosted pill with its colour on a disc, and Read more as the main button with
-            // an arrow on an accent disc at its end.
+            // Read more as the main button (an arrow on an accent disc at its end) and, when its whole name fits
+            // beside it, the word's part of coffee as a frosted pill with its colour on a disc.
             float fy = h - PAD - FH, dz = FH - 8;
             Paint mt = ShelfArt.text(t.btnInk(), 12.5f, 800);
             float mw = 12 + mt.measureText("Read more") + 8 + dz + 4;
@@ -448,22 +490,59 @@ final class WidgetArt {
             c.drawLine(ax - as * .4f, fy + FH / 2 - as, ax + as * .6f, fy + FH / 2, ar);
             c.drawLine(ax + as * .6f, fy + FH / 2, ax - as * .4f, fy + FH / 2 + as, ar);
             Paint cp = ShelfArt.text(t.ink, 12, 700);
-            float cw = Math.min(more.left - 8 - PAD, 4 + dz + 7 + cp.measureText(cat) + 12);
-            RectF chip = new RectF(PAD, fy, PAD + cw, fy + FH);
-            f.setColor(t.chip());
-            c.drawRoundRect(chip, FH / 2, FH / 2, f);
-            Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
-            e.setStyle(Paint.Style.STROKE);
-            e.setStrokeWidth(1);
-            e.setColor(t.edge());
-            c.drawRoundRect(chip, FH / 2, FH / 2, e);
-            f.setColor(catCol);
-            c.drawCircle(PAD + 4 + dz / 2, fy + FH / 2, dz / 2, f);
-            ShelfArt.bean(c, PAD + 4 + dz / 2, fy + FH / 2, dz * .5f, 0xFFFFF8EE, catCol);
-            Paint.FontMetrics fm = cp.getFontMetrics();
-            c.drawText(ShelfArt.fit(cp, cat, cw - (4 + dz + 7) - 10), PAD + 4 + dz + 7, fy + FH / 2 - (fm.ascent + fm.descent) / 2, cp);
+            float need = 4 + dz + 7 + cp.measureText(cat) + 12;
+            if (!cat.isEmpty() && need <= more.left - 8 - PAD) {
+                RectF chip = new RectF(PAD, fy, PAD + need, fy + FH);
+                f.setColor(t.chip());
+                c.drawRoundRect(chip, FH / 2, FH / 2, f);
+                Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
+                e.setStyle(Paint.Style.STROKE);
+                e.setStrokeWidth(1);
+                e.setColor(t.edge());
+                c.drawRoundRect(chip, FH / 2, FH / 2, e);
+                f.setColor(catCol);
+                c.drawCircle(PAD + 4 + dz / 2, fy + FH / 2, dz / 2, f);
+                ShelfArt.bean(c, PAD + 4 + dz / 2, fy + FH / 2, dz * .5f, 0xFFFFFFFF, catCol);
+                Paint.FontMetrics fm = cp.getFontMetrics();
+                c.drawText(cat, PAD + 4 + dz + 7, fy + FH / 2 - (fm.ascent + fm.descent) / 2, cp);
+            }
         }
         return bm;
+    }
+
+    /**
+     * Text wrapped at whole words into at most `lines` lines: all of it, or null when it doesn't fit (cut false); or as
+     * much as fits, the last line ending on a whole word and "…" (cut true). A word wider than the line is never split.
+     */
+    static String[] words(Paint p, String s, float w, int lines, boolean cut) {
+        if (lines < 1) return cut ? new String[0] : null;
+        String[] ws = (s == null ? "" : s.trim()).split("\\s+");
+        java.util.ArrayList<String> out = new java.util.ArrayList<>();
+        String cur = "";
+        int i = 0;
+        for (; i < ws.length; i++) {
+            String tr = cur.isEmpty() ? ws[i] : cur + " " + ws[i];
+            if (p.measureText(tr) <= w) { cur = tr; continue; }
+            if (cur.isEmpty()) return cut ? out.toArray(new String[0]) : null;
+            out.add(cur);
+            cur = ws[i];
+            if (p.measureText(cur) > w) return cut ? end(p, out, w) : null;
+            if (out.size() == lines) break;
+        }
+        if (i >= ws.length) { if (!cur.isEmpty()) out.add(cur); if (out.size() <= lines) return out.toArray(new String[0]); }
+        if (!cut) return null;
+        while (out.size() > lines) out.remove(out.size() - 1);
+        return end(p, out, w);
+    }
+
+    /** The last line of a cut text: whole words and "…", fitting the width. */
+    private static String[] end(Paint p, java.util.ArrayList<String> out, float w) {
+        if (out.isEmpty()) return new String[0];
+        String last = out.get(out.size() - 1);
+        while (p.measureText(last + "…") > w && last.contains(" ")) last = last.substring(0, last.lastIndexOf(' '));
+        last = last.replaceAll("[,;:·\\-]+$", "");
+        out.set(out.size() - 1, last + "…");
+        return out.toArray(new String[0]);
     }
 
     // ---------- Coffee passport ----------
