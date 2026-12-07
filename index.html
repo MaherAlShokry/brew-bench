@@ -12894,12 +12894,38 @@ svg){width:100%;height:100%;object-fit:cover}
 @media (hover:none){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row:hover{background:transparent!important}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-body:empty{display:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows{margin-bottom:2px}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-ns{margin:10px 0 0!important;padding:8px 8px 12px!important;border-radius:26px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-strip{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0 0 14px!important;padding:5px!important;border-radius:999px!important;background:var(--x-fr2,color-mix(in srgb,var(--ink) 6%,transparent))!important;box-shadow:none!important;overflow-x:auto!important;scrollbar-width:none;grid-template-columns:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-strip::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px 0 7px;border:0;border-radius:999px;background:var(--surface);box-shadow:0 6px 14px -12px rgba(40,20,10,.6);color:var(--ink);font:700 .88rem/1.15 var(--display);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,transform .2s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb:active{transform:scale(.96)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--gc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb.on{background:#1C130D;color:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb.on i{box-shadow:0 0 0 2.5px #1C130D,0 0 0 4.5px #E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-nh{margin:0 8px 10px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-grid{padding:0 2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fw-info:has(.fwi){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fw-info:not(:has(.fwi)){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important;border-radius:26px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows{background:color-mix(in srgb,var(--nc) 12%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-sb{background:rgba(255,248,238,.08);box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-sb.on{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-sb.on i{box-shadow:0 0 0 2.5px #F3E4CC,0 0 0 4.5px #8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fw-info:has(.fwi){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-sb{background:rgba(255,248,238,.08);box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-sb.on{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-sb.on i{box-shadow:0 0 0 2.5px #F3E4CC,0 0 0 4.5px #8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fw-info:has(.fwi){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-strip{flex-wrap:wrap!important;overflow:visible!important;border-radius:24px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb{white-space:normal;text-align:left;max-width:100%}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="00e21334d81f"</script>
+<script>const BUILD_ID="a04dac71090b"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15522,10 +15548,11 @@ function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r)
   const PET='<svg class="fwf-pet" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 4c14 10 22 22 22 32a22 22 0 0 1-44 0C8 26 16 14 30 4z"/></svg>';
   const gs=r.kids.filter(g=>!g.leaf),loose=r.kids.filter(g=>g.leaf);if(loose.length)gs.push({id:r.id+'~',n:'More',c:r.c,kids:loose,more:1});
   if(!gs.some(g=>g.id===FWG))FWG=gs[0]&&gs[0].id;const cur=gs.find(g=>g.id===FWG);
-  const tile=g=>'<button type="button" class="fwf-t'+(g.id===FWG?' on':'')+'" data-fg="'+g.id+'" aria-pressed="'+(g.id===FWG)+'" style="--gc:'+g.c+'"><span class="fwf-tp"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span><b>'+esc(g.n).replace(/\//g,'/<wbr>')+'</b></button>';
+  // The family's groups as a frosted strip of buttons (a disc in the group's colour and its name; the picked one
+  // espresso), at the top of one frosted panel with the group's name and its notes.
+  const tile=g=>'<button type="button" class="fwf-sb'+(g.id===FWG?' on':'')+'" data-fg="'+g.id+'" aria-pressed="'+(g.id===FWG)+'" style="--gc:'+g.c+'"><i aria-hidden="true"></i>'+esc(g.n)+'</button>';
   box.innerHTML='<div class="fwf-hero">'+PET+'<b>'+esc(r.n)+'</b>'+(r.d?'<p>'+esc(r.d)+'</p>':'')+'</div>'+
-    (gs.length>1?'<div class="fwf-row" role="group" aria-label="Groups in '+esc(r.n)+'">'+gs.map(tile).join('')+'</div>':'')+
-    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n'+(fwLt(n.c)?' lt':'')+'" data-fz="'+n.id+'" style="--nc:'+n.c+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.6" ry="4.8" transform="rotate(-35 12 12)"/><path d="M7.4 14.6Q12 10.6 16.6 9.2"/></svg></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
+    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'">'+(gs.length>1?'<div class="fwf-row fwf-strip" role="group" aria-label="Groups in '+esc(r.n)+'">'+gs.map(tile).join('')+'</div>':'')+'<div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n'+(fwLt(n.c)?' lt':'')+'" data-fz="'+n.id+'" style="--nc:'+n.c+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.6" ry="4.8" transform="rotate(-35 12 12)"/><path d="M7.4 14.6Q12 10.6 16.6 9.2"/></svg></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
 // Open a note or group from a chip, the search or a link: open its family and show it.
 function fwGo(id){if(!$('fw-box'))return;const n=id&&FW.byId[id];
   if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}

@@ -13301,6 +13301,34 @@ svg){width:100%;height:100%;object-fit:cover}
 @media (hover:none){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row:hover{background:transparent!important}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-body:empty{display:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows{margin-bottom:2px}
+/* Flavour wheel, organised: under the family's hero, one frosted panel holds the family's groups as a frosted strip
+   of buttons (a disc in the group's colour and its name; the picked one espresso), then the group's name and its
+   notes. The note card and the how-to card are frosted too, the note's colour kept to the card's band. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-ns{margin:10px 0 0!important;padding:8px 8px 12px!important;border-radius:26px!important;background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-strip{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0 0 14px!important;padding:5px!important;border-radius:999px!important;background:var(--x-fr2,color-mix(in srgb,var(--ink) 6%,transparent))!important;box-shadow:none!important;overflow-x:auto!important;scrollbar-width:none;grid-template-columns:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-strip::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 15px 0 7px;border:0;border-radius:999px;background:var(--surface);box-shadow:0 6px 14px -12px rgba(40,20,10,.6);color:var(--ink);font:700 .88rem/1.15 var(--display);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .2s,color .2s,transform .2s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb:active{transform:scale(.96)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--gc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb.on{background:#1C130D;color:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb.on i{box-shadow:0 0 0 2.5px #1C130D,0 0 0 4.5px #E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-nh{margin:0 8px 10px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-grid{padding:0 2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fw-info:has(.fwi){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fw-info:not(:has(.fwi)){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important;border:0!important;border-radius:26px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows{background:color-mix(in srgb,var(--nc) 12%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-sb{background:rgba(255,248,238,.08);box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-sb.on{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-sb.on i{box-shadow:0 0 0 2.5px #F3E4CC,0 0 0 4.5px #8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fw-info:has(.fwi){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-sb{background:rgba(255,248,238,.08);box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-sb.on{background:#F3E4CC;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-sb.on i{box-shadow:0 0 0 2.5px #F3E4CC,0 0 0 4.5px #8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fw-info:has(.fwi){background:var(--x-fr)!important;box-shadow:var(--x-fr-sh)!important}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-strip{flex-wrap:wrap!important;overflow:visible!important;border-radius:24px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-sb{white-space:normal;text-align:left;max-width:100%}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
