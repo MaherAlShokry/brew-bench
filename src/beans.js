@@ -1252,6 +1252,56 @@ function seasonDeckHTML(){const cards=[];
     (cards.length>1?'<div class="cd-dots" aria-hidden="true">'+cards.map((_,i)=>'<i'+(i?'':' class="on"')+'></i>').join('')+'</div>':'')}
 // A coffee's region as a small flat scene (the Brew page's region tile pictures): an acacia on the savannah for
 // Africa, mountains for the Andes, terraces for Asia...
+/* ---- The coffee page's banner ----
+   Yours to choose (Settings keeps it, and the banner button on a coffee's page changes it): Automatic (the coffee's
+   photo when it has one, else the season with the Seasons look, else its origin), the season all year round, the
+   origin's landscape, a plain colour, or a picture of your own. Kept small (a 1200 px JPEG) in the phone. */
+const BN_KEY='bb-banner';
+const bnPic=()=>{try{return localStorage.getItem(BN_KEY)||''}catch(e){return ''}};
+function bnMode(b,want){let m=want||UI.banner||'auto';if(m==='mine'&&!bnPic())m='auto';
+  if(m==='auto')m=b&&b.img?'photo':ssnKey()?'season':'origin';
+  if(m==='photo'&&!(b&&b.img))m='origin';
+  return {m,k:m==='season'?(ssnKey()||yearSeason()):''}}
+// The band's markup for a coffee (want: a mode to show instead of the setting, for the picker's previews).
+function bnBand(b,want){const {m,k}=bnMode(b,want);
+  const inner=m==='photo'?'<span class="bp-ph">'+beanPic(b,'hero')+'</span>':m==='origin'?bnLand(b.origin):m==='mine'?'<img class="bn-mine" src="'+bnPic()+'" alt="" decoding="async">':'';
+  return '<span class="bp-band bn-'+m+(k?' bn-wide bn-s-'+k:'')+'" data-bn="'+m+'|'+k+'"'+(k?' data-ssn="'+k+'"':'')+' aria-hidden="true">'+inner+'</span>'}
+// Puts the season's scene in (and its things drifting) once the band is on the page.
+// The origin's landscape across the whole banner.
+function bnLand(o){const i=o&&typeof oInfo==='function'?oInfo(o):null,r=i&&RG_WIDE[i.reg]?i.reg:'none';
+  return '<svg class="bn-scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+RG_WIDE[r]+'</svg>'}
+function bnFX(band){if(band&&band.dataset.ssn)seasonFX(band,false,band.dataset.ssn)}
+// The open coffee's banner again, if what it should show has changed (the setting, the season, the look).
+function bnRefresh(){const v=$('vd');if(!v||!v.open||!v.dataset.bean)return;const b=beanById(v.dataset.bean),band=v.querySelector('.bp-hero>.bp-band');if(!b||!band)return;
+  const {m,k}=bnMode(b);if(band.dataset.bn===m+'|'+k){bnFX(band);return}
+  const t=document.createElement('div');t.innerHTML=bnBand(b);const nb=t.firstChild;band.replaceWith(nb);nb.parentNode.classList.toggle('has-ph',m==='photo');bnFX(nb)}
+function bnSet(m){UI.banner=m;save('bb-ui',UI);bnRefresh();if($('st-bn'))$('st-bn').value=m}
+const BN_OPTS=[['season','Season','All year round'],['origin','Origin','Its landscape'],['plain','Plain','Just the colour'],['mine','Your picture','From your phone']];
+const BN_NOW={photo:'its photo',season:'the season',origin:'its origin'};
+// The picker. Automatic on its own at the top (it changes by itself: the coffee's photo, the season with the Seasons
+// look, or its origin, shown as the three fanned out), then the fixed choices two to a row, each a small banner of this
+// coffee; the one in use ringed. Your picture asks for one first.
+function bnSheet(b){const d=$('selsheet'),cur=UI.banner==='mine'&&!bnPic()?'auto':UI.banner||'auto',now=bnMode(b,'auto').m;
+  const pv=m=>'<span class="bn-pv bp-hero'+(bnMode(b,m).m==='photo'?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'">'+bnBand(b,m)+'</span>';
+  const tile=([m,n,sub])=>{const has=m!=='mine'||bnPic();
+    return '<button type="button" class="bn-opt'+(m===cur?' on':'')+'" data-bn="'+m+'">'+(has?pv(m):'<span class="bn-pv"><span class="bp-band bn-add">'+lIc('plus')+'</span></span>')+'<b>'+n+'</b><small>'+(m==='mine'&&bnPic()?'Tap to change':sub)+'</small></button>'};
+  const fan=[b.img?'photo':null,'season','origin'].filter(Boolean).map((m,i,a)=>'<span class="bn-fc" style="--i:'+(i-(a.length-1)/2)+'">'+pv(m)+'</span>').join('');
+  $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">Banner</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
+    '<p class="bn-lead">The top of every coffee’s page.</p>'+
+    '<button type="button" class="bn-auto'+(cur==='auto'?' on':'')+'" data-bn="auto"><span class="bn-fan" aria-hidden="true">'+fan+'</span><span class="bn-at"><b><i aria-hidden="true">'+lIc('auto')+'</i>Automatic</b><small>Picks for each coffee: its photo, the season or its origin.</small><em>Now: '+BN_NOW[now]+'</em></span><span class="bn-tick" aria-hidden="true">'+lIc('ok')+'</span></button>'+
+    '<h4 class="bn-h">Or keep one</h4><div class="bn-grid">'+BN_OPTS.map(tile).join('')+'</div>'+
+    (bnPic()?'<div class="bn-foot"><button type="button" class="bn-rm" id="bn-rm">'+lIc('del')+'<span>Remove your picture</span></button></div>':'')+
+    '<input type="file" id="bn-file" accept="image/*" hidden>';
+  d.querySelectorAll('.bn-pv .bp-band').forEach(bnFX);
+  const pick=()=>$('bn-file').click();
+  $('bn-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+    try{const u=await shrinkPhoto(await fileURL(f),1200);try{localStorage.setItem(BN_KEY,u)}catch(_){toast('That picture is too big to keep');return}bnSet('mine');bnSheet(b)}catch(_){toast('That picture couldn’t be read')}};
+  $('sel-in').onclick=e=>{if(e.target.closest('#sel-x')){d.close();return}
+    if(e.target.closest('#bn-rm')){try{localStorage.removeItem(BN_KEY)}catch(_){}if(UI.banner==='mine')bnSet('auto');bnSheet(b);return}
+    const o=e.target.closest('[data-bn]');if(!o||!o.matches('.bn-opt,.bn-auto'))return;const m=o.dataset.bn;
+    if(m==='mine'&&(!bnPic()||UI.banner==='mine')){pick();return}
+    bnSet(m);d.querySelectorAll('.bn-opt,.bn-auto').forEach(x=>x.classList.toggle('on',x===o))};
+  d.classList.add('bn-sheet');d.addEventListener('close',()=>d.classList.remove('bn-sheet'),{once:true});if(!d.open)showDlg(d)}
 function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typeof oInfo==='function'?oInfo(o):null,r=i&&RG_ART[i.reg]?i.reg:'none';
   return '<span class="'+cls+'" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+RG_ART[r]+'</svg></span>'}
 // The Beans page's cards, in the app's design language.
@@ -1907,14 +1957,14 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
   // the stamp on a round plate breaking out of it, the country with its flag and region; a ticket of coffees, bags,
   // since and average; your coffees from there as cards; and the map in the dock.
   const col=R?R.color:'#4F8A74',half=v=>String(Math.round(v*2)/2).replace('.5','½'),tk=(v,l)=>'<span><b>'+v+'</b><small>'+l+'</small></span>',sep='<i aria-hidden="true"></i>';
-  const art=typeof RG_ART!=='undefined'&&RG_ART[o.reg]?'<svg class="og-scene" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">'+RG_ART[o.reg]+'</svg>':'';
+  const art=typeof RG_WIDE!=='undefined'?'<svg class="og-scene og-wide" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'+(RG_WIDE[o.reg]||RG_WIDE.none)+'</svg>':'';
   const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process],c=[b.roaster?'<span class="rc-ch">'+esc(b.roaster)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',
       ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true"></i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
       '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+(c.length?'<span class="rc-chs">'+c.join('')+'</span>':'')+'</span></button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
     '<div class="vd-body">'+
-      '<div class="ro-hero og-hero" style="--rc:'+col+'"><div class="ro-band og-band" aria-hidden="true">'+art+'</div>'+
+      '<div class="ro-hero og-hero" style="--rc:'+col+'"><div class="ro-band og-band bn-wide" aria-hidden="true">'+art+'</div>'+
         '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+(STAMPS.get(k)||STAMP_WAIT)+'">'+(k!=='blend'?'<span class="og-flag" aria-hidden="true">'+flagOf(k)+'</span>':'')+'</span>'+
         '<h2 id="vd-title" class="ro-name">'+esc(originName(k))+'</h2>'+
         '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:(o.reg&&typeof contIcon==='function'&&contIcon(o.reg))||flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
@@ -1974,7 +2024,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
     // its facts as icon tiles.
     // With a photo of the bag, the photo itself is the top of the page, full width (the plate steps aside).
-    '<div class="vd-body"><div class="bd-hero full bp-hero'+(b.img?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'"><span class="bp-band" aria-hidden="true">'+(b.img?'<span class="bp-ph">'+beanPic(b,'hero')+'</span>':bpScene(b.origin,'bp-scene'))+'</span><span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
+    '<div class="vd-body"><div class="bd-hero full bp-hero'+(bnMode(b).m==='photo'?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'">'+bnBand(b)+'<button type="button" class="bn-btn" id="bd-bn" aria-label="Change the banner" title="Banner">'+lIc('banner')+'</button>'+'<span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
       '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
@@ -2079,6 +2129,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   let cupG=dose;const cupShow=()=>{$('bd-cg').textContent=gfmt(cupG)+' g'};
   if($('bd-cm')){$('bd-cm').onclick=()=>{cupG=Math.max(1,cupG-1);cupShow()};$('bd-cp').onclick=()=>{cupG=Math.min(100,cupG+1);cupShow()}}
   if($('bd-cup'))$('bd-cup').onclick=()=>{setLeft(b,Math.max(0,(gramsLeft(b)||0)-cupG));refresh('Took '+gfmt(cupG)+' g off the bag')};
+  if($('bd-bn'))$('bd-bn').onclick=()=>bnSheet(b);bnFX($('vd').querySelector('.bp-hero>.bp-band'));
   if($('bd-left'))$('bd-left').onclick=()=>askSheet({title:'What’s left in the bag?',text:'Weigh the bag, or a good guess. Brews from here on come off this.',ok:'Save',input:{value:gramsLeft(b)??'',unit:'g',step:5,min:0,max:5000,label:'Grams left'}}).then(n=>{if(n==null)return;setLeft(b,n);refresh('Updated')});
   if($('bd-frz'))$('bd-frz').onclick=()=>{const f=b.frz=(b.frz||[]).slice(-11);if(isFrozen(b))f[f.length-1]=[f[f.length-1][0],todayISO()];else f.push([todayISO(),'']);refresh(isFrozen(b)?'In the freezer: its freshness is on hold':'Out of the freezer: its freshness counts again')};
   if($('bd-done'))$('bd-done').onclick=()=>{b.shelf=false;okBuzz();const ol=b.diary.find(e=>e.k==='opened'||e.k==='last');if(!ol||ol.k!=='last')b.diary.unshift(okEntry({k:'last',d:todayISO(),t:''}));refresh('Finished: it’s in the cabinet now. Add how it ended in its diary')};

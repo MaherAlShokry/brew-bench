@@ -16107,4 +16107,75 @@ __APP__
    clear of the stamp. With a season on, the season's own picture is the banner's, alone. */
 :root:root:root:root:root:root:root:root #vd .og-band .og-scene{left:auto!important;right:10px!important;top:auto!important;bottom:0!important;width:46%!important;height:86%!important;opacity:.24!important;-webkit-mask-image:none!important;mask-image:none!important}
 :root:root:root:root:root:root:root:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .og-band .og-scene{display:none!important}
+
+/* The coffee page banner (bnBand): its season in that season's colour with the scene across the whole banner, a
+   plain colour, the origin, or your own picture; and the picker of these. The banner runs up behind the bar at the
+   top (see-through until you scroll), so the two are always one colour. */
+:root:root:root #vd[data-bean] .bp-hero>.bp-band.bn-s-winter,:root:root:root .bn-pv .bp-band.bn-s-winter{background:#2563B0!important}
+:root:root:root[data-theme=dark] #vd[data-bean] .bp-hero>.bp-band.bn-s-winter,:root:root:root[data-theme=dark] .bn-pv .bp-band.bn-s-winter{background:#1D4E8C!important}
+:root:root:root #vd[data-bean] .bp-hero>.bp-band.bn-s-spring,:root:root:root .bn-pv .bp-band.bn-s-spring{background:#2E7D4A!important}
+:root:root:root[data-theme=dark] #vd[data-bean] .bp-hero>.bp-band.bn-s-spring,:root:root:root[data-theme=dark] .bn-pv .bp-band.bn-s-spring{background:#235F39!important}
+:root:root:root #vd[data-bean] .bp-hero>.bp-band.bn-s-summer,:root:root:root .bn-pv .bp-band.bn-s-summer{background:#E39B14!important}
+:root:root:root[data-theme=dark] #vd[data-bean] .bp-hero>.bp-band.bn-s-summer,:root:root:root[data-theme=dark] .bn-pv .bp-band.bn-s-summer{background:#B97A0C!important}
+:root:root:root #vd[data-bean] .bp-hero>.bp-band.bn-s-autumn,:root:root:root .bn-pv .bp-band.bn-s-autumn{background:#C4521A!important}
+:root:root:root[data-theme=dark] #vd[data-bean] .bp-hero>.bp-band.bn-s-autumn,:root:root:root[data-theme=dark] .bn-pv .bp-band.bn-s-autumn{background:#94390F!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:not([data-theme=light]) #vd[data-bean] .bp-hero>.bp-band.bn-s-winter,:root:root:root:not([data-theme=light]) .bn-pv .bp-band.bn-s-winter{background:#1D4E8C!important}
+:root:root:root:not([data-theme=light]) #vd[data-bean] .bp-hero>.bp-band.bn-s-spring,:root:root:root:not([data-theme=light]) .bn-pv .bp-band.bn-s-spring{background:#235F39!important}
+:root:root:root:not([data-theme=light]) #vd[data-bean] .bp-hero>.bp-band.bn-s-summer,:root:root:root:not([data-theme=light]) .bn-pv .bp-band.bn-s-summer{background:#B97A0C!important}
+:root:root:root:not([data-theme=light]) #vd[data-bean] .bp-hero>.bp-band.bn-s-autumn,:root:root:root:not([data-theme=light]) .bn-pv .bp-band.bn-s-autumn{background:#94390F!important}
+}
+:root:root:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) :is(#vd[data-bean] .bp-hero>.bp-band,.bn-pv .bp-band):is(.bn-origin,.bn-plain){background:var(--sband)!important}
+:root:root:root #vd[data-bean] .bp-hero>.bp-band:not(.bn-photo){top:calc(-64px - var(--cut-top,0px))!important;height:calc(214px + var(--cut-top,0px))!important}
+:root:root:root:root #vd[data-bean]:has(.bp-hero>.bp-band:not(.bn-photo)) .vd-head.bd-full:not(.solid){background:transparent!important}
+{R} .bn-wide>.sfx{z-index:0;border-radius:inherit}
+:root:root:root #vd .bn-wide>.sfx .sfx-scene.sfx-wide,:root:root:root .bn-pv .bn-wide>.sfx .sfx-scene.sfx-wide{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:100%!important;opacity:1!important;color:#FFF8EE!important;fill:#FFF8EE;-webkit-mask-image:none!important;mask-image:none!important}
+:root:root:root #vd .bn-wide>.sfx>b,:root:root:root .bn-pv .bn-wide>.sfx>b{left:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+:root:root:root :is(#vd[data-bean] .bp-hero>.bp-band,.bn-pv .bp-band).bn-mine{background:#14100C!important}
+:root:root:root :is(#vd[data-bean] .bp-hero>.bp-band,.bn-pv .bp-band)>.bn-mine{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+:root:root:root #vd[data-bean] .bp-hero>.bp-band.bn-mine::after{content:"";position:absolute;left:0;right:0;top:0;height:110px;background:linear-gradient(to bottom,rgba(20,16,12,.45),rgba(20,16,12,0))}
+/* The picker: two to a row, each a small banner of the coffee with its name under it. */
+dialog#selsheet.bn-sheet{max-width:520px}
+.bn-lead{margin:-4px 20px 12px;color:var(--ink2,var(--muted));font-size:.92rem}
+.bn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 16px 8px}
+.bn-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 8px 10px;border:0;border-radius:20px;background:color-mix(in srgb,var(--surface) 80%,transparent);box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink);text-align:left;font:inherit;cursor:pointer;min-width:0}
+.bn-opt.on{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.bn-opt b{font-size:.98rem;font-weight:700;margin:6px 4px 0}.bn-opt small{font-size:.8rem;color:var(--ink2,var(--muted));margin:0 4px;line-height:1.25}
+.bn-pv{position:relative;display:block;width:100%;height:72px;border-radius:14px;overflow:hidden;isolation:isolate}
+.bn-pv .bp-band{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:color-mix(in srgb,var(--rc) 50%,#24150D)}
+.bn-pv .bp-band .bp-scene{position:absolute;left:0;bottom:0;width:46%;height:80%;color:#FFF8EE;opacity:.24}
+.bn-pv .bp-band .bp-scene svg{width:100%;height:100%;transform:scaleX(-1)}
+.bn-pv .bp-ph,.bn-pv .bp-ph *{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0;margin:0}
+.bn-pv .bp-band.bn-add{display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.bn-pv .bp-band.bn-add svg{width:26px;height:26px;fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round}
+.bn-foot{padding:6px 16px 18px;display:flex;justify-content:center}
+@media (max-width:340px){.bn-grid{gap:8px;padding:0 12px 8px}.bn-pv{height:60px}}
+
+/* Landscapes across the whole banner: the origin's (coffee page, origin page). */
+:root:root:root .bp-band>.bn-scene,:root:root:root:root:root:root:root:root:root:root #vd .og-band>.og-scene.og-wide{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:100%!important;color:#FFF8EE;fill:currentColor;opacity:1!important;-webkit-mask-image:none!important;mask-image:none!important;transform:none!important}
+/* The picker: Automatic on its own (three banners fanned out, what it shows now), then the fixed choices. */
+.bn-auto{display:flex;align-items:center;gap:14px;width:calc(100% - 32px);margin:0 16px 6px;padding:12px 14px 12px 12px;border:0;border-radius:22px;background:color-mix(in srgb,var(--accent) 11%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 26%,transparent);color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative}
+.bn-auto.on{box-shadow:inset 0 0 0 2.5px var(--accent)}
+.bn-fan{position:relative;flex:0 0 112px;height:80px}
+.bn-fc{position:absolute;left:19px;top:12px;width:74px;height:54px;border-radius:11px;overflow:hidden;box-shadow:0 0 0 2px var(--surface),0 6px 12px -6px rgba(30,18,10,.45);transform:translateX(calc(var(--i)*26px)) rotate(calc(var(--i)*9deg))}
+.bn-fc .bn-pv{height:100%;border-radius:0}
+.bn-at{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.bn-at b{display:flex;align-items:center;gap:6px;font-size:1.04rem;font-weight:700}
+.bn-at b i{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.bn-at b i svg{width:14px;height:14px;fill:#fff;stroke:#fff;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.bn-at small{font-size:.8rem;line-height:1.3;color:var(--ink2,var(--muted))}
+.bn-at em{align-self:flex-start;font-style:normal;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:color-mix(in srgb,var(--accent) 70%,var(--ink))}
+.bn-tick{position:absolute;top:10px;right:10px;width:22px;height:22px;border-radius:50%;background:var(--accent);display:none;place-items:center}
+.bn-auto.on .bn-tick{display:grid}.bn-tick svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bn-auto.on .bn-at{padding-right:22px}
+.bn-h{margin:14px 20px 8px;font-size:.86rem;font-weight:700;color:var(--ink2,var(--muted))}
+.bn-rm{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:0;border-radius:99px;background:color-mix(in srgb,#C2362E 10%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,#C2362E 25%,transparent);color:#B4342C;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.bn-rm svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[data-theme=dark] .bn-rm{color:#F08A80}
+@media (max-width:340px){.bn-fan{flex-basis:92px}.bn-fc{left:14px;width:62px;height:46px}.bn-auto{gap:8px}}
+
+/* The banner's own button, on the banner at its lower right (the bar at the top has no room for a fifth). */
+:root:root:root #vd[data-bean] .bp-hero>.bn-btn{position:absolute;z-index:3;top:92px;right:18px;width:36px;height:36px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(20,12,8,.38);box-shadow:inset 0 0 0 1px rgba(255,248,238,.28);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);color:#FFF8EE;cursor:pointer}
+:root:root:root #vd[data-bean] .bp-hero>.bn-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root #vd[data-bean] .bp-hero>.bn-btn::after{content:"";position:absolute;inset:-4px}
 </style>
