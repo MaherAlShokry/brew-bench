@@ -557,7 +557,7 @@ function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!c
 // through with the card's own colour (--tile), sitting on the card's bottom right.
 const CUP_SCENE=(()=>{const C='currentColor',T='var(--tile)';
   // A few large, smooth shapes each: a gentle hill, one or two simple objects; one stronger tone and one softer.
-  const hill='<path d="M0 80V68C34 58 78 72 120 58v22z" fill="'+C+'" opacity=".45"/>';
+  const hill='<path d="M-600 90V72C-420 64 -220 76 -60 70S50 58 90 66s26 -6 40 -10V90z" fill="'+C+'" opacity=".45"/>';
   const flower=(x,y,r,o)=>'<g opacity="'+o+'">'+[0,72,144,216,288].map(a=>{const t=(a-90)*Math.PI/180;return '<circle cx="'+(x+Math.cos(t)*r*.62).toFixed(1)+'" cy="'+(y+Math.sin(t)*r*.62).toFixed(1)+'" r="'+(r*.55).toFixed(1)+'" fill="'+C+'"/>'}).join('')+'<circle cx="'+x+'" cy="'+y+'" r="'+(r*.3).toFixed(1)+'" fill="'+T+'" opacity=".6"/></g>';
   const bean=(x,y,a,o)=>'<g transform="translate('+x+' '+y+') rotate('+a+')" opacity="'+o+'"><ellipse rx="10" ry="14" fill="'+C+'"/><path d="M1 -12C-4 -4 5 4 0 12" stroke="'+T+'" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".55"/></g>';
   return{
