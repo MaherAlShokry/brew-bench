@@ -5804,8 +5804,8 @@ function flowSheet(c,pill,title,sub,body,icon,at,what){const d=$('vd'),n=Object.
   const bar=at?'<span class="fx-bar" aria-hidden="true">'+Object.keys(FNUM).map((k,i)=>'<i'+(i+1<at?' class="dn"':i+1===at?' class="on"':'')+'></i>').join('')+'</span>':'';
   d.querySelector('#vd-in').innerHTML='<div class="vd-head fxh" style="--c:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+c+'"></i>'+esc(pill)+'</span><h2 id="vd-title">'+esc(title)+'</h2></div>'+
     '<div class="vd-body flowd">'+(what?
-      // One card at the top: the step's icon on a disc in its phase's colour with its short line, then what happens.
-      '<div class="fx-top" style="--c:'+c+'"><div class="fx-th">'+(icon?'<span class="fx-pl">'+fIcon(icon)+'</span>':'')+'<span class="fx-t">'+(sub?'<b>'+esc(sub)+'</b>':'')+bar+'</span></div><div class="fx-td"><small>'+esc(what[0])+'</small><p>'+esc(what[1])+'</p></div></div>':
+      // Straight on the page under the title: the step's short line, where it sits on the journey, then what happens.
+      '<div class="fx-lead" style="--c:'+c+'">'+(sub?'<p class="fx-ls">'+esc(sub)+'</p>':'')+bar+'<p class="fx-ld">'+(what[0]&&what[0]!=='What happens'?'<b>'+esc(what[0])+':</b> ':'')+esc(what[1])+'</p></div>':
       '<div class="fx-hero" style="--c:'+c+'">'+(icon?'<span class="fx-pl">'+fIcon(icon)+'</span>':'')+'<span class="fx-t">'+(sub?'<b>'+esc(sub)+'</b>':'')+bar+'</span></div>')+body+'</div>';
   d.querySelector('.vd-body').onclick=e=>{if(goLink(e)||togglePnode(e))return;const n=e.target.closest('[data-fnav]');if(n)openFlowStep(n.dataset.fnav);const b=e.target.closest('[data-fb]');if(b)openFlowBranch(+b.dataset.fb)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
@@ -5822,12 +5822,20 @@ const fxWord=w=>{const g=GBY[w];if(!g)return '';return '<button type="button" cl
 const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(d<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg></span>';
   return '<div class="fx-nav">'+(prev?'<button type="button" class="fx-n prev" data-fnav="'+prev[0]+'">'+ar(-1)+'<span><small>Previous</small><b>'+esc(prev[1])+'</b></span></button>':'')+
     (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
+// A step's methods as tiles: each its own icon on a disc in its colour, the name, what it is in a line, how it tastes,
+// and an arrow; a tap opens the process.
+const FX_MI={monsooned:'M7 15a4 4 0 0 1 .5-8a5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',barrelaged:'M7 4h10c1.6 2.6 1.6 13.4 0 16H7C5.4 17.4 5.4 6.6 7 4z M6.2 9h11.6 M6.2 15h11.6',
+  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',co2decaf:'M9 12a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M15.5 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6z M17 14a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',mcdecaf:'flask'};
+const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';const ic=FX_MI[n.p]||'flask',path=/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]);
+  return '<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+path+'"/></svg></span>'+
+    '<span class="fx-mx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b><small>'+esc(n.r||P.char.split(/(?<=\.)\s/)[0])+'</small>'+
+    (P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>'+FX_AR+'</button>'}).join('')+'</div>';
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
   const chips=(f.k||[]).map(fxWord).join(''),go=(f.go||[]).map(([l,lab])=>fxGo(l,lab)).join('');
   flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,''+
     (f.n?'<h3>Good to know</h3><div class="fx-ws fx-kn">'+f.n.map((x,j)=>'<div class="fx-w fx-k"><i>'+(j+1)+'</i><span>'+esc(x)+'</span></div>').join('')+'</div>':'')+
     (f.branch?'<h3>The paths</h3><div class="fbranch" style="--c:'+c+'">'+FLOW_BRANCH.map((b,j)=>fbrHTML(b,j)).join('')+'</div>':'')+
-    (f.tree?'<h3>The methods</h3>'+ptreeHTML(f.tree,0):'')+
+    (f.tree?'<h3>The methods</h3>'+(f.tree.some(n=>n.kids)?ptreeHTML(f.tree,0):fxMethods(f.tree)):'')+
     (chips?'<h3>Words to know</h3><div class="fx-ws">'+chips+'</div>':'')+
     (go?'<h3>Go further</h3><div class="fx-gos">'+go+'</div>':'')+
     fxNav(prev&&[prev.id,prev.t.replace(/\s*\(optional\)/i,'')],next&&[next.id,next.t.replace(/\s*\(optional\)/i,'')]),f.icon,f.side?0:FNUM[f.id],['What happens',f.d])}
