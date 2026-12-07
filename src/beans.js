@@ -2011,8 +2011,10 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
           // Under it, the bag's level as a bar, then what's gone into your cups and its size side by side, and the way to set
           // what's left as a full-width pill.
           '<span class="bg2-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
-          '<span class="bg2-st"><span><small>Brewed</small><b>'+(used!=null?gfmt(used)+' g':'–')+'</b></span><span><small>Bag</small><b>'+(b.bag?b.bag+' g':'–')+'</b></span></span>'+
-          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg>Set what’s left</button></div>'})()
+          // The numbers as the app's fact tiles (each its icon on a disc), and the way to set what's left as the app's main
+          // button: its icon on an accent disc, what it does and how, and an arrow.
+          '<span class="bg2-st"><span><i aria-hidden="true">'+lIc('cup')+'</i><span><small>Brewed</small><b>'+(used!=null?gfmt(used)+' g':'–')+'</b></span></span><span><i aria-hidden="true">'+lIc('bag')+'</i><span><small>Bag</small><b>'+(b.bag?b.bag+' g':'–')+'</b></span></span></span>'+
+          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4"/></svg></i><span class="bg2-sx"><b>Set what’s left</b><small>Weigh the bag, or a good guess</small></span><span class="bg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button></div>'})()
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
