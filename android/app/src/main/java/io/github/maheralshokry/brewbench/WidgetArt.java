@@ -26,17 +26,35 @@ final class WidgetArt {
 
     static float top(boolean head) { return head ? ShelfArt.HEAD : 14; }
 
-    /** A round-ended button in a colour, its label (and an icon: 1 play, 2 pause, 3 next) centred. */
-    static void button(Canvas c, RectF r, int fill, int ink, String label, int icon) {
+    /**
+     * A round-ended button as in the app: the main one (main) in the deep colour or cream with its icon on an accent disc
+     * at its start, the other a frosted pill. Its label sits beside the icon (1 play, 2 pause, 3 next), the pair centred.
+     */
+    static void button(Canvas c, ShelfArt.Theme th, RectF r, boolean main, String label, int icon) {
         Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-        f.setColor(fill);
+        f.setColor(main ? th.btn() : th.chip());
         c.drawRoundRect(r, r.height() / 2, r.height() / 2, f);
-        Paint t = ShelfArt.text(ink, 14.5f, 700);
-        float tw = t.measureText(label), ic = icon > 0 ? 12 : 0, gap = icon > 0 ? 7 : 0, x = r.centerX() - (tw + ic + gap) / 2;
+        if (!main) {
+            Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
+            e.setStyle(Paint.Style.STROKE);
+            e.setStrokeWidth(1);
+            e.setColor(th.edge());
+            c.drawRoundRect(r, r.height() / 2, r.height() / 2, e);
+        }
+        int ink = main ? th.btnInk() : th.ink;
+        Paint t = ShelfArt.text(ink, 14.5f, 800);
+        float dz = icon > 0 ? r.height() - 10 : 0, gap = icon > 0 ? 9 : 0, tw = t.measureText(label);
+        float x = r.centerX() - (tw + dz + gap) / 2;
         Paint.FontMetrics fm = t.getFontMetrics();
         float by = r.centerY() - (fm.ascent + fm.descent) / 2;
-        if (icon > 0) icon(c, icon, x, r.centerY(), ic, ink);
-        c.drawText(label, x + ic + gap, by, t);
+        if (icon > 0) {
+            Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
+            d.setColor(main ? th.acc : th.discBg());
+            c.drawCircle(x + dz / 2, r.centerY(), dz / 2, d);
+            float s = dz * .38f;
+            icon(c, icon, x + dz / 2 - s * (icon == 2 ? .5f : .38f), r.centerY(), s, main ? 0xFF1C130D : th.discInk());
+        }
+        c.drawText(label, x + dz + gap, by, t);
     }
 
     static void icon(Canvas c, int kind, float x, float cy, float s, int col) {
@@ -88,16 +106,15 @@ final class WidgetArt {
         float top = top(head);
         boolean btnRoom = h >= 120;
         RectF btn = new RectF(PAD, h - PAD - BTN, w - PAD, h - PAD);
-        int on = ShelfArt.onAcc(t);
         if (q.brewing) {
             // Buttons along the foot: pause or resume and next while it runs, Log this brew once it's done.
             float bottom = h - PAD;
             if (btnRoom) {
-                if (q.done) { button(c, btn, t.acc, on, "Log this brew", 0); out.button = true; }
+                if (q.done) { button(c, t, btn, true, "Log this brew", 0); out.button = true; }
                 else {
                     float half = (btn.width() - 8) / 2;
-                    button(c, new RectF(btn.left, btn.top, btn.left + half, btn.bottom), t.acc, on, q.run ? "Pause" : "Resume", q.run ? 2 : 1);
-                    if (q.hasNext) button(c, new RectF(btn.right - half, btn.top, btn.right, btn.bottom), t.chip(), t.ink, "Next", 3);
+                    button(c, t, new RectF(btn.left, btn.top, btn.left + half, btn.bottom), true, q.run ? "Pause" : "Resume", q.run ? 2 : 1);
+                    if (q.hasNext) button(c, t, new RectF(btn.right - half, btn.top, btn.right, btn.bottom), false, "Next", 3);
                     out.twoButtons = true;
                 }
                 bottom = btn.top - 10;
@@ -128,7 +145,7 @@ final class WidgetArt {
             float size = Math.max(22, Math.min(40, room * .62f));
             Paint clk = ShelfArt.text(t.ink, size, 700);
             float clkH = lineH(clk) * .86f, clkW = clk.measureText("00:00");
-            Paint st = ShelfArt.text(t.acc, 14, 700), nx = ShelfArt.text(t.muted(), 12, 500);
+            Paint st = ShelfArt.text(t.ink, 14, 800), nx = ShelfArt.text(t.muted(), 12, 600);
             boolean stacked = room >= clkH + 4 + lineH(st);
             out.clock = true;
             out.clockSize = size;
@@ -150,11 +167,11 @@ final class WidgetArt {
             return bm;
         }
         // Your go-to recipe.
-        Paint title = ShelfArt.text(t.ink, 19, 800);
+        Paint title = ShelfArt.text(t.ink, 20, 800);
         at(c, ShelfArt.fit(title, q.name, w - 2 * PAD), PAD, top, title);
         float y = top + lineH(title) + 6;
         boolean btnOn = btnRoom;
-        if (btnOn) { button(c, btn, t.acc, on, q.empty ? "Recipes" : "Start brew", q.empty ? 0 : 1); out.button = true; }
+        if (btnOn) { button(c, t, btn, true, q.empty ? "Recipes" : "Start brew", q.empty ? 0 : 1); out.button = true; }
         float bottom = btnOn ? btn.top - 10 : h - PAD, area = bottom - y;
         if (q.empty || area < 58) {
             Paint ln = ShelfArt.text(t.muted(), 13, 500);
@@ -178,14 +195,13 @@ final class WidgetArt {
         for (int i = 0; i < 3; i++) {
             RectF r = new RectF(PAD + i * (tw + gap), ty, PAD + i * (tw + gap) + tw, ty + th);
             ShelfArt.pane(c, t, r, 12);
-            Paint v = ShelfArt.text(t.ink, Math.min(20, th * .3f), 800), l = ShelfArt.text(t.muted(), 9.5f, 700);
-            l.setLetterSpacing(.1f);
+            Paint v = ShelfArt.text(t.ink, Math.min(21, th * .3f), 800), l = ShelfArt.text(t.muted(), 11.5f, 600);
             l.setTextAlign(Paint.Align.CENTER);
             v.setTextAlign(Paint.Align.CENTER);
             String val = q.vals[i].isEmpty() ? "–" : q.vals[i];
             float vh = lineH(v) * .86f, lh = lineH(l), by = r.centerY() - (vh + 3 + lh) / 2;
             c.drawText(ShelfArt.fit(v, val, tw - 8), r.centerX(), by - v.getFontMetrics().ascent * .86f, v);
-            at(c, labs[i].toUpperCase(Locale.ROOT), r.centerX(), by + vh + 3, l);
+            at(c, labs[i], r.centerX(), by + vh + 3, l);
         }
         return bm;
     }
@@ -197,23 +213,11 @@ final class WidgetArt {
         Bitmap bm = ShelfArt.canvas(ctx, w, h, cc);
         Canvas c = cc[0];
         ShelfArt.background(c, t, w, h);
-        Typeface serif = Typeface.create(Typeface.SERIF, Typeface.BOLD);
-        // The word's first letter, large and faint in the corner.
-        if (!word.isEmpty() && h >= 120) {
-            Paint m = ShelfArt.text(ShelfArt.a(t.ink, .06f), 150, 800);
-            m.setTypeface(serif);
-            m.setTextAlign(Paint.Align.RIGHT);
-            c.save();
-            c.clipRect(0, 0, w, h);
-            c.drawText(word.substring(0, 1).toUpperCase(Locale.ROOT), w - 8, h + 26, m);
-            c.restore();
-        }
         boolean head = h >= 100;
         if (head) ShelfArt.head(c, t, w, "Word of the day", new SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(new Date()));
         float y = top(head);
         if (word.isEmpty()) { word = "Open Brew Bench"; text = "Today's coffee word appears here."; cat = ""; }
-        Paint wd = ShelfArt.text(t.ink, h < 130 ? 22 : 27, 800);
-        wd.setTypeface(serif);
+        Paint wd = ShelfArt.text(t.ink, h < 130 ? 22 : 26, 800);
         at(c, ShelfArt.fit(wd, word, w - 2 * PAD), PAD, y, wd);
         y += lineH(wd) * .92f;
         if (h >= 150) {
@@ -223,30 +227,50 @@ final class WidgetArt {
             y += 13;
         }
         boolean foot = h >= 160 && !cat.isEmpty();
-        float bottom = foot ? h - PAD - 24 - 8 : h - PAD;
-        Paint tx = ShelfArt.text(t.muted(), 14, 500);
+        float FH = 30, bottom = foot ? h - PAD - FH - 8 : h - PAD;
+        Paint tx = ShelfArt.text(t.ink, 14, 500);
+        tx.setColor(ShelfArt.a(t.ink, t.light ? .8f : .78f));
         float lh = lineH(tx) * 1.08f;
         int lines = Math.max(1, (int) ((bottom - y) / lh));
         for (String l : ShelfArt.wrap(tx, text, w - 2 * PAD, lines)) { at(c, l, PAD, y, tx); y += lh; }
         if (foot) {
-            // The word's part of coffee as a chip, and Read more.
-            float fy = h - PAD - 24;
-            Paint cp = ShelfArt.text(t.ink, 11, 700);
-            float cw = Math.min(w - 2 * PAD - 100, cp.measureText(cat) + 30);
-            RectF chip = new RectF(PAD, fy, PAD + cw, fy + 24);
+            // The word's part of coffee as a frosted pill with its colour on a disc, and Read more as the main button with
+            // an arrow on an accent disc at its end.
+            float fy = h - PAD - FH, dz = FH - 8;
+            Paint mt = ShelfArt.text(t.btnInk(), 12.5f, 800);
+            float mw = 12 + mt.measureText("Read more") + 8 + dz + 4;
+            RectF more = new RectF(w - PAD - mw, fy, w - PAD, fy + FH);
             Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-            f.setColor(t.chip());
-            c.drawRoundRect(chip, 12, 12, f);
-            f.setColor(catCol);
-            c.drawCircle(PAD + 12, fy + 12, 4, f);
-            Paint.FontMetrics fm = cp.getFontMetrics();
-            c.drawText(ShelfArt.fit(cp, cat, cw - 30), PAD + 22, fy + 12 - (fm.ascent + fm.descent) / 2, cp);
-            Paint mt = ShelfArt.text(ShelfArt.onAcc(t), 12, 700);
-            float mw = mt.measureText("Read more") + 28;
-            RectF more = new RectF(w - PAD - mw, fy, w - PAD, fy + 24);
+            f.setColor(t.btn());
+            c.drawRoundRect(more, FH / 2, FH / 2, f);
+            Paint.FontMetrics mf = mt.getFontMetrics();
+            c.drawText("Read more", more.left + 12, fy + FH / 2 - (mf.ascent + mf.descent) / 2, mt);
+            float ax = more.right - 4 - dz / 2;
             f.setColor(t.acc);
-            c.drawRoundRect(more, 12, 12, f);
-            c.drawText("Read more", more.left + 14, fy + 12 - (mt.getFontMetrics().ascent + mt.getFontMetrics().descent) / 2, mt);
+            c.drawCircle(ax, fy + FH / 2, dz / 2, f);
+            Paint ar = new Paint(Paint.ANTI_ALIAS_FLAG);
+            ar.setStyle(Paint.Style.STROKE);
+            ar.setStrokeWidth(1.8f);
+            ar.setStrokeCap(Paint.Cap.ROUND);
+            ar.setColor(0xFF1C130D);
+            float as = dz * .2f;
+            c.drawLine(ax - as * .4f, fy + FH / 2 - as, ax + as * .6f, fy + FH / 2, ar);
+            c.drawLine(ax + as * .6f, fy + FH / 2, ax - as * .4f, fy + FH / 2 + as, ar);
+            Paint cp = ShelfArt.text(t.ink, 12, 700);
+            float cw = Math.min(more.left - 8 - PAD, 4 + dz + 7 + cp.measureText(cat) + 12);
+            RectF chip = new RectF(PAD, fy, PAD + cw, fy + FH);
+            f.setColor(t.chip());
+            c.drawRoundRect(chip, FH / 2, FH / 2, f);
+            Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
+            e.setStyle(Paint.Style.STROKE);
+            e.setStrokeWidth(1);
+            e.setColor(t.edge());
+            c.drawRoundRect(chip, FH / 2, FH / 2, e);
+            f.setColor(catCol);
+            c.drawCircle(PAD + 4 + dz / 2, fy + FH / 2, dz / 2, f);
+            ShelfArt.bean(c, PAD + 4 + dz / 2, fy + FH / 2, dz * .5f, 0xFFFFF8EE, catCol);
+            Paint.FontMetrics fm = cp.getFontMetrics();
+            c.drawText(ShelfArt.fit(cp, cat, cw - (4 + dz + 7) - 10), PAD + 4 + dz + 7, fy + FH / 2 - (fm.ascent + fm.descent) / 2, cp);
         }
         return bm;
     }
@@ -270,7 +294,7 @@ final class WidgetArt {
         }
         // The count and "of 51 origins" on one baseline, the ring of the share collected beside them.
         float rowH = Math.min(60, Math.max(40, h - y - PAD - (h >= 115 ? 22 : 0))), ringR = rowH / 2 - 3, cy = y + rowH / 2;
-        Paint num = ShelfArt.text(t.acc, Math.min(40, rowH * .72f), 800), of = ShelfArt.text(t.muted(), 14, 500);
+        Paint num = ShelfArt.text(t.ink, Math.min(42, rowH * .74f), 800), of = ShelfArt.text(t.muted(), 14, 600);
         Paint.FontMetrics nf = num.getFontMetrics();
         float base = cy - (nf.ascent + nf.descent) / 2;
         String ns = String.valueOf(n);
@@ -295,9 +319,30 @@ final class WidgetArt {
         JSONArray next = d.optJSONArray("next");
         float bottom = h - PAD;
         if (h >= 115 && next != null && next.length() > 1) {
-            Paint nx = ShelfArt.text(t.acc, 12, 700);
-            c.drawText(ShelfArt.fit(nx, "Next to discover: " + next.optString(0, "") + " " + next.optString(1, ""), w - 2 * PAD), PAD, h - PAD - nx.getFontMetrics().descent, nx);
-            bottom = h - PAD - lineH(nx) - 8;
+            // Where to go next, as a frosted pill: the flag on a disc, "Next to discover" and the country.
+            float ph = 28, py = h - PAD - ph, dz = ph - 6;
+            Paint lb = ShelfArt.text(t.muted(), 12, 600), nm = ShelfArt.text(t.ink, 12.5f, 800);
+            String nmS = next.optString(1, "");
+            float pw = Math.min(w - 2 * PAD, 3 + dz + 8 + lb.measureText("Next to discover ") + nm.measureText(nmS) + 12);
+            RectF pr = new RectF(PAD, py, PAD + pw, py + ph);
+            Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
+            f.setColor(t.chip());
+            c.drawRoundRect(pr, ph / 2, ph / 2, f);
+            Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
+            e.setStyle(Paint.Style.STROKE);
+            e.setStrokeWidth(1);
+            e.setColor(t.edge());
+            c.drawRoundRect(pr, ph / 2, ph / 2, e);
+            f.setColor(t.light ? 0xFFFFFFFF : ShelfArt.a(0xFFFFF8EE, .12f));
+            c.drawCircle(PAD + 3 + dz / 2, py + ph / 2, dz / 2, f);
+            Paint fl = ShelfArt.text(t.ink, dz * .56f, 500);
+            fl.setTextAlign(Paint.Align.CENTER);
+            Paint.FontMetrics ff = fl.getFontMetrics(), fm = nm.getFontMetrics();
+            c.drawText(next.optString(0, ""), PAD + 3 + dz / 2, py + ph / 2 - (ff.ascent + ff.descent) / 2, fl);
+            float tx = PAD + 3 + dz + 8, by = py + ph / 2 - (fm.ascent + fm.descent) / 2;
+            c.drawText("Next to discover ", tx, by, lb);
+            c.drawText(ShelfArt.fit(nm, nmS, pr.right - 12 - tx - lb.measureText("Next to discover ")), tx + lb.measureText("Next to discover "), by, nm);
+            bottom = py - 8;
         }
         // The regions, two columns of thin bars, when there's height for them.
         JSONArray regs = d.optJSONArray("regs");
@@ -308,7 +353,7 @@ final class WidgetArt {
                 JSONArray r = regs.optJSONArray(i);
                 if (r == null) continue;
                 float x = PAD + (i % 2) * (colW + 14), yy = ry + (i / 2) * rh;
-                Paint lt = ShelfArt.text(t.muted(), 11, 500), lc = ShelfArt.text(t.ink, 11, 700);
+                Paint lt = ShelfArt.text(t.muted(), 11.5f, 600), lc = ShelfArt.text(t.ink, 11.5f, 800);
                 lc.setTextAlign(Paint.Align.RIGHT);
                 int have = r.optInt(1), all = Math.max(1, r.optInt(2, 1));
                 String cnt = have + "/" + all;

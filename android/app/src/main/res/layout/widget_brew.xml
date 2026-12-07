@@ -7,7 +7,7 @@
     android:layout_height="match_parent">
     <ImageView android:id="@+id/q_art" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:contentDescription="Quick brew" />
     <FrameLayout android:id="@+id/q_clkbox" android:layout_width="match_parent" android:layout_height="match_parent">
-        <Chronometer android:id="@+id/q_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textStyle="bold" android:fontFeatureSettings="tnum" android:visibility="gone" />
+        <Chronometer android:fontFamily="@font/bricolage_heavy" android:id="@+id/q_chrono" android:layout_width="wrap_content" android:layout_height="wrap_content" android:includeFontPadding="false" android:maxLines="1" android:textStyle="bold" android:fontFeatureSettings="tnum" android:visibility="gone" />
     </FrameLayout>
     <LinearLayout android:id="@+id/q_ctl" android:layout_width="match_parent" android:layout_height="40dp" android:layout_gravity="bottom" android:layout_margin="16dp" android:orientation="horizontal" android:visibility="gone">
         <FrameLayout android:id="@+id/q_pp" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginEnd="8dp" android:contentDescription="Pause or resume" />

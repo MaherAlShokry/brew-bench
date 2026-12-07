@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Drinking now, drawn like the shelf share card (ShelfArt.drinking) to the widget's size: the picture fills the widget
-     and opens the coffee; the round log button drawn at the top right has its tap area here (44dp, centred on it). -->
+<!-- Drinking now, drawn as the coffee's page opens (ShelfArt.drinking) to the widget's size: the picture fills the widget
+     and opens the coffee. From 150dp tall the dock along its foot logs a brew (w_log, over the drawn dock); shorter,
+     the round log button drawn at the top right does (w_logr, 44dp centred on it). -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
     <ImageView android:id="@+id/w_art" android:layout_width="match_parent" android:layout_height="match_parent"
         android:scaleType="fitXY" android:contentDescription="Drinking now" />
-    <FrameLayout android:id="@+id/w_log" android:layout_width="44dp" android:layout_height="44dp"
-        android:layout_gravity="top|end" android:layout_marginTop="2dp" android:layout_marginEnd="9dp"
+    <FrameLayout android:id="@+id/w_log" android:layout_width="match_parent" android:layout_height="48dp"
+        android:layout_gravity="bottom" android:layout_margin="16dp" android:visibility="gone"
+        android:contentDescription="Log a brew with this coffee" />
+    <FrameLayout android:id="@+id/w_logr" android:layout_width="44dp" android:layout_height="44dp"
+        android:layout_gravity="top|end" android:layout_marginTop="2dp" android:layout_marginEnd="9dp" android:visibility="gone"
         android:contentDescription="Log a brew with this coffee" />
 </FrameLayout>

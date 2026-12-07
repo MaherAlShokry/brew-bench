@@ -13205,7 +13205,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="217684049de6"</script>
+<script>const BUILD_ID="411cd3a341de"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -23798,11 +23798,14 @@ const wCups=b=>{const c=cupsLeft(b);return c==null?'':c?c+(c===1?' cup':' cups')
 function widgetCabinet(){return shelfOrder().slice(0,30).map(b=>{const g=gramsLeft(b);
   return{id:b.id,title:beanTitle(b),sub:[b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · '),roastDate:wRoast(b),win:freshWin(b).w.join(','),cups:wCups(b),
     flag:isBlend(b)?BLEND_O.flag:b.origin?flagOf(b.origin):'',rating:+b.rating||0,g:g!=null?Math.round(g):-1,bag:+b.bag||0}})}
-// A widget's colours: the share cards' own, in the style you chose for them (dark or light, the origin's colours or one
-// of the app's), worked out as the card would be and handed to the widget, which draws itself in them.
-// With the Seasons look the widgets take the season's own palette (the app's vibe colours), not the coffee's origin.
-function widgetTheme(origin){const keep=Object.assign({},BC);try{const T=cardStyle(originTheme(origin)||Object.assign({},OT.house),UI.vibe==='seasons'?Object.assign({},CARD_STYLE,{col:'classic',mode:'dark'}):CARD_STYLE);
-  return{bg:T.bg,glow:T.glow,acc:BC.HONEY,ink:BC.INK,light:!!BC.LIGHT}}catch(e){return null}finally{Object.assign(BC,keep)}}
+// A widget's colours: the app's own, as it looks now (light or dark, the house colours or the season's): the page's
+// colour behind (its card colour in dark), the accent, and the deep colour its icon discs and buttons use. Every widget
+// takes the same, so they sit together on a home screen as the app's pages do.
+const cssHex=(v,fb)=>{try{if(!v||!v.trim())return fb;const e=document.createElement('i');e.style.cssText='display:none;color:'+v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();
+  const n=(c.match(/[\d.]+/g)||[]).map(Number);if(n.length<3)return fb;const k=/^color\(/.test(c)?255:1;return '#'+n.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(255,x*k))).toString(16).padStart(2,'0')).join('')}catch(e){return fb}};
+function widgetTheme(){try{const r=document.documentElement,cs=getComputedStyle(r),dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  const acc=cssHex(cs.getPropertyValue('--accent'),dark?'#EBA868':'#C9823F'),bg=dark?cssHex(cs.getPropertyValue('--surface'),'#211A16'):cssHex(cs.getPropertyValue('--paper'),'#F5EDE2');
+  return{bg:[bg,bg,bg],glow:acc,acc,ink:dark?'#FFF8EE':'#1C130D',sv:dark?'#1C130D':cssHex(cs.getPropertyValue('--sv'),'#1C130D'),light:!dark}}catch(e){return null}}
 function widgetShelfStats(){const sh=BEANS.filter(b=>b.shelf);return{bags:sh.length,ros:new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors:new Set(sh.map(realO).filter(Boolean)).size}}
 // The cabinet's first six coffees carry a small photo (160 px, sharp at the rows' biggest). Made once per photo and kept, so a widget update
 // doesn't redo them.
