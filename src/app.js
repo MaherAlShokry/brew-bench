@@ -5599,9 +5599,9 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
    (ch.coffee?'<p class="ch-cof"><small>The coffee</small>'+esc(ch.coffee)+'</p>':'')+
    '<div class="ch-nums">'+(dose&&water?'<span><small>Ratio</small><b>'+dose+'g : '+water+'g</b></span>':dose?'<span><small>Coffee</small><b>'+dose+'g</b></span>':'')+(temps?'<span><small>Water</small><b>'+temps+'</b></span>':'')+(r.time?'<span><small>Time</small><b>'+esc(r.time)+'</b></span>':'')+'</div></div>'+
    '<h3>Gear they used</h3>'+(gear.length?'<div class="chg-list">'+gear.map((x,i)=>chGearRow(x,i)).join('')+'</div>':'<p class="hint" style="margin-top:0">Not published.</p>')+
-   '<h3>The recipe</h3>'+(r.tNote?'<p class="hint">'+esc(r.tNote)+'</p>':'')+
-   (why?'<p class="ch-why">'+esc(why)+'</p>':'')+(r.partial?'<p class="hint">'+esc(r.partial)+'</p>':'')+(steps?chSteps(steps)
-     :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+chSteps(St.steps)+'</div>'
+   '<h3>The recipe</h3>'+(why||r.tNote||r.partial?'<div class="ch-note"><span class="ch-ni" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z"/></svg></span><span class="ch-nt"><b>Their approach</b>'+
+   (why?'<span class="ch-why">'+esc(why)+'</span>':'')+(r.tNote?'<small>'+esc(r.tNote)+'</small>':'')+(r.partial?'<small>'+esc(r.partial)+'</small>':'')+'</span></div>':'')+(steps?stepList(steps)
+     :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+stepList(St.steps)+'</div>'
      :'<p class="hint">The full step-by-step was not published.</p>')+
    '<h3>Brew it with your gear</h3><div class="chg2">'+gearHTML()+'</div>'+
    (!sub&&r.alt?'<p class="hint">'+esc(r.alt)+'</p>':'')+
