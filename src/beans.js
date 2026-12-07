@@ -1880,6 +1880,18 @@ function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[..
     const have=roasteries().find(r=>roKey(r.name)===roKey(n)),name=have?have.name:addRoastery(n);if(logo)await setRoLogo(name,logo);if(cc)setRoHome(name,cc);
     d.close();BDIRTY.add('roasteries');if(BVIEW==='roasteries')afterPaint(renderRoasteriesView);renderBeansIfChanged();toast(have?(logo?'Logo added for '+name:name+' is already in your roasteries'):name+' added')};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+// What the country is like, so the page is full even before you've had a coffee from there: its notes as flavour
+// tiles, altitude, harvest and processing as rows, the growing regions as pills, the varieties grown there, and a fact.
+function ogKnow(k,col){const K=k!=='blend'&&typeof ALLO==='function'&&ALLO()[k];if(!K)return'';
+  const notes=typeof vNotes==='function'&&typeof oiNote==='function'?vNotes(K.cup):[],ico=l=>{const t=typeof tileKey==='function'&&tileKey(l);return t?t[2]:'M12 7v6 M12 16.5v.5'};
+  const vars=(K.vars||[]).map(id=>typeof VBY!=='undefined'&&VBY[id]).filter(Boolean);
+  return '<div class="og-know" style="--c:'+col+'">'+
+    (notes.length?'<h3 class="ro-h">In the cup</h3><div class="vx-nc og-nc">'+notes.map(oiNote).join('')+'</div>':'')+
+    '<div class="og-gl">'+[['Altitude',K.alt],['Harvest',K.harvest],['Processing',K.process]].filter(([,v])=>v).map(([l,v])=>'<div class="og-gt"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ico(l)+'"/></svg></i><span><small>'+l+'</small><b>'+esc(v)+'</b></span></div>').join('')+'</div>'+
+    (K.subs&&K.subs.length?'<h3 class="ro-h">Regions</h3><div class="og-rg">'+K.subs.map(s=>'<span>'+esc(s)+'</span>').join('')+'</div>':'')+
+    (vars.length?'<h3 class="ro-h">Varieties grown here</h3><div class="vt2-g">'+(K.vars||[]).map(id=>varTile(id,false)).join('')+'</div>':'')+
+    (typeof tipCard==='function'?tipCard(K.fact):'')+
+  '</div>'}
 function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const list=BEANS.filter(b=>b.origin===k).sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
   const bags=list.reduce((a,b)=>a+buys(b),0),first=list.length?list.map(beanFirst).sort()[0]:'',R=REG[o.reg],rated=list.filter(b=>b.rating),avg=rated.length?rated.reduce((a,b)=>a+b.rating,0)/rated.length:0;
     // The origin's page: a band in its region's colour with the flag drawn large, what you've had from there as tiles,
@@ -1897,15 +1909,15 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero og-hero" style="--rc:'+col+'"><div class="ro-band og-band" aria-hidden="true">'+art+'</div>'+
-        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+(STAMPS.get(k)||STAMP_WAIT)+'"></span>'+
+        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+(STAMPS.get(k)||STAMP_WAIT)+'">'+(k!=='blend'?'<span class="og-flag" aria-hidden="true">'+flagOf(k)+'</span>':'')+'</span>'+
         '<h2 id="vd-title" class="ro-name">'+esc(originName(k))+'</h2>'+
-        '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
+        '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:(o.reg&&typeof contIcon==='function'&&contIcon(o.reg))||flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
       (list.length?'<div class="ro-tix og-tix" role="group" aria-label="From '+esc(originName(k))+'">'+tk(list.length,list.length===1?'Coffee':'Coffees')+sep+tk(bags,bags===1?'Bag':'Bags')+sep+tk(first?first.slice(0,4):'–',first?'Since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short'}):'Since')+(avg?sep+tk(half(avg),'Average'):'')+'</div>':'')+
-      '<h3 class="ro-h">Your coffees from here</h3><div class="ro-cl2 ro-cg og-list">'+list.map(cf).join('')+'</div>'+
-      (k==='blend'?'':'<div class="bd-dock ro-dock og-dock"><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2-6-2z M9 4.5v13 M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span></button></div>')+
+      (list.length?'<h3 class="ro-h">Your coffees from here</h3>':'')+'<div class="ro-cl2 ro-cg og-list">'+list.map(cf).join('')+'</div>'+ogKnow(k,col)+
+      (k==='blend'?'':'<div class="bd-dock ro-dock og-dock" style="--rc:'+col+'"><button type="button" class="bd-dk-d" id="og-share" aria-label="Share this origin" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4 M8 8l4-4 4 4 M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2-6-2z M9 4.5v13 M15 6.5v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span>'+(o.reg&&typeof contIcon==='function'&&contIcon(o.reg)?'<span class="dk-art" aria-hidden="true">'+contIcon(o.reg)+'</span>':'')+'</button></div>')+
     '</div>';
   if(typeof fillStamps==='function')fillStamps($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
-  hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
+  hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
 // marked found (you tasted it), close (you tasted something next to it on the wheel) or not yet, and what else you
