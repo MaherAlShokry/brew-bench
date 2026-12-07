@@ -12651,7 +12651,7 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu.closing{animation-name:fabDropOut}
 /* Small pop-ups, new look. Questions: a floating frosted card (the page blurred behind), the icon on a small plate,
    title and line centred, the answers side by side as pills: frosted Cancel, espresso OK, a flat red for removing. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0 10px calc(var(--sa-bottom,0px) + 10px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet.is-ask{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0 10px calc(var(--sa-bottom,0px) + 10px)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){border-radius:30px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 50%,transparent),0 24px 50px -24px rgba(20,10,5,.55);overflow:hidden}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:relative;justify-content:flex-end;min-height:0;padding:10px 12px 0!important;background:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px 6px!important}
@@ -12714,7 +12714,7 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gk2-h ~ .vd-body #tips-ok{background:#F3E4CC!important;color:#1C130D!important}
 }
 /* Question card: beats the older sheet colour and header band; the close button floats in the corner. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet.is-ask{background:transparent!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){position:relative}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:absolute!important;top:10px;right:10px;left:auto;width:auto;min-height:0;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:2}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::after{display:none!important}
@@ -16268,4 +16268,12 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root:root:root #vd .bf3.raf .be-photo .raf-ph{padding:0!important;gap:0!important}
 :root:root:root:root:root:root:root:root #vd .bf3.raf .be-photo .raf-ph .ro-plate.ro-new{position:absolute;inset:0;width:100%;height:100%;background:transparent;box-shadow:none}
 :root:root:root:root:root:root:root:root #vd .bf3.raf .be-photo .raf-ph .ro-plate.ro-new>svg.ro-shop{position:absolute!important;inset:8%!important;width:84%!important;height:84%!important;transform:rotate(-5deg)!important;opacity:1!important;stroke:none!important}
+
+/* Android draws no frosted blur (each re-blurs what is behind it every frame of a scroll): the map's season card too. */
+:root.droid:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #mapseason{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Varieties: each family of cards below the first skips its style, layout and paint until scrolled near (the cards sit
+   a level inside their family, so the cards' own rule never applied: warming the page laid out all 82 drawn cards at
+   once, a near one-second pause on a slower phone). The margin keeps the cards' shadows. */
+#variety #vgrid>.vfam:nth-child(n+2){content-visibility:auto;contain-intrinsic-size:auto 900px;overflow-clip-margin:24px}
 </style>

@@ -657,7 +657,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   const CS_I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
     hic=o.ic||(/^Sort/.test(o.title)?'M8 5v14 M8 19l-3-3 M8 19l3-3 M16 19V5 M16 5l-3 3 M16 5l3 3':'M4 6h16 M7 12h10 M10 18h4');
   const nm=n=>{const m=/^(.*) · (\d+)$/.exec(String(n));return m?[m[1],m[2]]:[String(n),'']};
-  const draw=()=>{$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
+  const draw=()=>{$('selsheet').classList.remove('is-ask');$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
     secs.map(x=>{const lab=esc(x.h||o.title),role=x.multi?'group':'radiogroup',r=x.multi?'checkbox':'radio';
       // Chips may come in groups (brewers by kind): each group under a small label of its own.
       const chip=([v,n])=>{const [t,c]=nm(n),ic=x.icon?x.icon(v):'';return '<button type="button" role="'+r+'" class="chip rs-chip" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+isOn(x,String(v))+'"><i class="cs-ck" aria-hidden="true">'+CS_I(CS_TICK)+'</i>'+(ic?'<span class="cs-oi" aria-hidden="true">'+ic+'</span>':'')+'<span class="cs-t">'+esc(t)+'</span>'+(c?'<em class="cs-n">'+c+'</em>':'')+'</button>'};
@@ -684,6 +684,8 @@ function askSheet(o){return new Promise(res=>{const d=$('selsheet'),I=o.input;le
   // A floating frosted card: the question's icon on a small plate, the title and a short line centred, then the
   // number (if it asks for one) and the two answers side by side.
   const aic=o.icon||(o.danger?'del':I?'edit':o.solo?'info':'ok');
+  // Marked on the sheet itself (a :has() on the sheet was checked against everything in it on every change).
+  {const sh=$('selsheet');sh.classList.add('is-ask');sh.addEventListener('close',()=>sh.classList.remove('is-ask'),{once:true})}
   $('sel-in').innerHTML='<div class="selhead ask2-h"><div class="grab"></div><button type="button" class="vd-close" id="sel-x" aria-label="Cancel">'+XI+'</button></div>'+
     '<div class="ask ask2'+(o.danger?' dz':'')+'"><span class="ask-ic" aria-hidden="true">'+lIc(aic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3>'+(o.text?'<p class="ask-t">'+esc(o.text)+'</p>':'')+
     (I?'<div class="ask-in"><button type="button" class="ask-b" data-d="-1" aria-label="Less">'+pm(-1)+'</button><label class="ask-f"><input id="ask-v" type="number" inputmode="decimal" min="'+(I.min??0)+'"'+(I.max!=null?' max="'+I.max+'"':'')+' step="any" value="'+esc(I.value==null?'':String(I.value))+'" aria-label="'+esc(I.label||o.title)+'">'+(I.unit?'<span>'+esc(I.unit)+'</span>':'')+'</label><button type="button" class="ask-b" data-d="1" aria-label="More">'+pm(1)+'</button></div>':'')+'</div>'+

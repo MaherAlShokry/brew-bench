@@ -12266,7 +12266,7 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu:not(.closing){animation-name:fabDrop}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #b-fab .fab-menu.closing{animation-name:fabDropOut}
 
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0 10px calc(var(--sa-bottom,0px) + 10px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet.is-ask{background:transparent!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;padding:0 10px calc(var(--sa-bottom,0px) + 10px)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){border-radius:30px;background:color-mix(in srgb,var(--surface) 84%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);box-shadow:inset 0 0 0 1px color-mix(in srgb,#fff 50%,transparent),0 24px 50px -24px rgba(20,10,5,.55);overflow:hidden}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:relative;justify-content:flex-end;min-height:0;padding:10px 12px 0!important;background:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 22px 6px!important}
@@ -12328,7 +12328,7 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .gk2-h ~ .vd-body #tips-ok{background:#F3E4CC!important;color:#1C130D!important}
 }
 
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet:has(.ask2){background:transparent!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#selsheet.is-ask{background:transparent!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in:has(.ask2){position:relative}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h{position:absolute!important;top:10px;right:10px;left:auto;width:auto;min-height:0;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:2}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-h::after{display:none!important}
@@ -13207,7 +13207,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="27179a4b21f2"</script>
+<script>const BUILD_ID="3e3096d2aa0d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16966,7 +16966,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   const CS_I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
     hic=o.ic||(/^Sort/.test(o.title)?'M8 5v14 M8 19l-3-3 M8 19l3-3 M16 19V5 M16 5l-3 3 M16 5l3 3':'M4 6h16 M7 12h10 M10 18h4');
   const nm=n=>{const m=/^(.*) · (\d+)$/.exec(String(n));return m?[m[1],m[2]]:[String(n),'']};
-  const draw=()=>{$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
+  const draw=()=>{$('selsheet').classList.remove('is-ask');$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
     secs.map(x=>{const lab=esc(x.h||o.title),role=x.multi?'group':'radiogroup',r=x.multi?'checkbox':'radio';
       // Chips may come in groups (brewers by kind): each group under a small label of its own.
       const chip=([v,n])=>{const [t,c]=nm(n),ic=x.icon?x.icon(v):'';return '<button type="button" role="'+r+'" class="chip rs-chip" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+isOn(x,String(v))+'"><i class="cs-ck" aria-hidden="true">'+CS_I(CS_TICK)+'</i>'+(ic?'<span class="cs-oi" aria-hidden="true">'+ic+'</span>':'')+'<span class="cs-t">'+esc(t)+'</span>'+(c?'<em class="cs-n">'+c+'</em>':'')+'</button>'};
@@ -16993,6 +16993,8 @@ function askSheet(o){return new Promise(res=>{const d=$('selsheet'),I=o.input;le
   // A floating frosted card: the question's icon on a small plate, the title and a short line centred, then the
   // number (if it asks for one) and the two answers side by side.
   const aic=o.icon||(o.danger?'del':I?'edit':o.solo?'info':'ok');
+  // Marked on the sheet itself (a :has() on the sheet was checked against everything in it on every change).
+  {const sh=$('selsheet');sh.classList.add('is-ask');sh.addEventListener('close',()=>sh.classList.remove('is-ask'),{once:true})}
   $('sel-in').innerHTML='<div class="selhead ask2-h"><div class="grab"></div><button type="button" class="vd-close" id="sel-x" aria-label="Cancel">'+XI+'</button></div>'+
     '<div class="ask ask2'+(o.danger?' dz':'')+'"><span class="ask-ic" aria-hidden="true">'+lIc(aic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3>'+(o.text?'<p class="ask-t">'+esc(o.text)+'</p>':'')+
     (I?'<div class="ask-in"><button type="button" class="ask-b" data-d="-1" aria-label="Less">'+pm(-1)+'</button><label class="ask-f"><input id="ask-v" type="number" inputmode="decimal" min="'+(I.min??0)+'"'+(I.max!=null?' max="'+I.max+'"':'')+' step="any" value="'+esc(I.value==null?'':String(I.value))+'" aria-label="'+esc(I.label||o.title)+'">'+(I.unit?'<span>'+esc(I.unit)+'</span>':'')+'</label><button type="button" class="ask-b" data-d="1" aria-label="More">'+pm(1)+'</button></div>':'')+'</div>'+
@@ -30180,4 +30182,10 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root:root:root #vd .bf3.raf .be-photo .raf-ph{padding:0!important;gap:0!important}
 :root:root:root:root:root:root:root:root #vd .bf3.raf .be-photo .raf-ph .ro-plate.ro-new{position:absolute;inset:0;width:100%;height:100%;background:transparent;box-shadow:none}
 :root:root:root:root:root:root:root:root #vd .bf3.raf .be-photo .raf-ph .ro-plate.ro-new>svg.ro-shop{position:absolute!important;inset:8%!important;width:84%!important;height:84%!important;transform:rotate(-5deg)!important;opacity:1!important;stroke:none!important}
+
+
+:root.droid:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #mapseason{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+
+#variety #vgrid>.vfam:nth-child(n+2){content-visibility:auto;contain-intrinsic-size:auto 900px;overflow-clip-margin:24px}
 </style>
