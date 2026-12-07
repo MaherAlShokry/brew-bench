@@ -3092,20 +3092,34 @@ const VBEAN={arabica:[3,'oval','A flat-faced oval with an S-shaped crease down t
 const BEAN_SZ=['Tiny','Small','Medium','Large','Very large'],BEAN_SH={oval:'Oval',round:'Rounded',long:'Long',pointed:'Pointed',irregular:'Uneven',big:'Broad',pea:'Round',mixed:'Mixed'};
 // A bean drawn like an engraving: its outline, the crease on the flat side (or the ridge on the round back) and short
 // curved strokes shading its lower side. Two beans per variety, one face up and one turned over, drawn to its size.
-function beanOne(cx,cy,sz,sh,rot,front){const a=[13,16,19,22.5,26.5][sz-1],r={oval:.66,round:.78,long:.52,pointed:.56,irregular:.68,big:.72,pea:.88,mixed:.64}[sh]||.66,b=a*r,f=x=>x.toFixed(1);
+function beanOne(cx,cy,sz,sh,rot,front,o){o=o||{};const a=[13,16,19,22.5,26.5][sz-1],r={oval:.66,round:.78,long:.52,pointed:.56,irregular:.68,big:.72,pea:.88,mixed:.64}[sh]||.66,b=a*r,f=x=>x.toFixed(1);
   const pt=(t,e)=>{const c=Math.cos(t),s=Math.sin(t);let x=a*e*c,y=b*e*s;
     if(sh==='pointed'){x*=1+.2*Math.max(0,c);y*=1-.5*Math.pow(Math.max(0,c),2)}
     if(sh==='irregular'){y*=1+.13*Math.sin(2*t+.7);x*=1+.07*Math.sin(3*t)}return [x,y]};
   const ring=e=>{let d='';for(let i=0;i<=48;i++){const [x,y]=pt(i/48*Math.PI*2,e);d+=(i?'L':'M')+f(x)+' '+f(y)}return d+'Z'};
+  // Shading: curved strokes along the lower side; on the round back, lines across it too, so it reads as a dome.
   let h='';for(let k=0;k<4;k++){const e=.86-k*.15;let d='';for(let i=0;i<=14;i++){const t=.16*Math.PI+i/14*.68*Math.PI,[x,y]=pt(t,e);d+=(i?'L':'M')+f(x)+' '+f(y+b*(1-e)*.5)}h+='<path class="bh" d="'+d+'"/>'}
-  const line=front?'<path class="bc" d="M'+f(-.8*a)+' 0C'+f(-.3*a)+' '+f(-.36*b)+' '+f(.3*a)+' '+f(.36*b)+' '+f(.8*a)+' 0"/><path class="bc2" d="M'+f(-.7*a)+' 1.6C'+f(-.25*a)+' '+f(-.2*b+1.6)+' '+f(.25*a)+' '+f(.42*b+1.6)+' '+f(.72*a)+' 1.8"/>'
-    :'<path class="bc2" d="M'+f(-.74*a)+' '+f(-.04*b)+'Q0 '+f(-.2*b)+' '+f(.74*a)+' '+f(-.04*b)+'"/>';
-  return '<g transform="translate('+cx+' '+cy+') rotate('+rot+')"><path class="bo" d="'+ring(1)+'"/>'+h+line+'</g>'}
-function beanArt(id,cls){const [sz,sh]=VBEAN[id]||[3,'oval'];
-  const body=sh==='mixed'?beanOne(30,40,2,'oval',-30,1)+beanOne(60,30,3,'long',22,0)+beanOne(88,44,2,'round',-12,1)
-    :sh==='irregular'&&sz<3?beanOne(32,38,sz,sh,-28,1)+beanOne(60,30,sz,sh,26,0)+beanOne(86,44,sz,'round',-8,1)
-    :(a=>beanOne(Math.round(60-a*.9-2),38,sz,sh,-28,1)+beanOne(Math.round(60+a*.9+2),38,sz,sh,24,0))([13,16,19,22.5,26.5][sz-1]);
-  return '<svg class="bean-art'+(cls?' '+cls:'')+'" viewBox="0 0 120 76" aria-hidden="true">'+body+'</svg>'}
+  if(!front)for(const k of [-.5,-.17,.17,.5]){const x=k*a,hh=b*Math.sqrt(Math.max(0,1-k*k))*.9;h+='<path class="bx" d="M'+f(x)+' '+f(-hh)+'Q'+f(x+hh*.34)+' 0 '+f(x)+' '+f(hh)+'"/>'}
+  // A few dots of texture, always in the same places.
+  for(const [u,v] of [[-.42,.38],[-.1,.52],[.3,.44],[.52,.2],[-.6,.12]])h+='<circle class="bd" cx="'+f(u*a)+'" cy="'+f(v*b)+'" r=".55"/>';
+  // The crease: an S on arabica, straight on Robusta, short on a round peaberry-like bean, hooked on Liberica.
+  const cr=o.crease||(sh==='pea'?'short':sh==='irregular'&&sz>3?'hook':'s');let line='';
+  if(front){line=cr==='straight'?'<path class="bc" d="M'+f(-.8*a)+' 0L'+f(.8*a)+' 0"/>'
+    :cr==='short'?'<path class="bc" d="M'+f(-.45*a)+' '+f(.04*b)+'Q0 '+f(-.12*b)+' '+f(.45*a)+' '+f(.04*b)+'"/>'
+    :cr==='hook'?'<path class="bc" d="M'+f(-.78*a)+' '+f(.1*b)+'C'+f(-.3*a)+' '+f(-.3*b)+' '+f(.3*a)+' '+f(.3*b)+' '+f(.72*a)+' '+f(-.05*b)+'Q'+f(.86*a)+' '+f(-.2*b)+' '+f(.8*a)+' '+f(-.36*b)+'"/>'
+    :'<path class="bc" d="M'+f(-.8*a)+' 0C'+f(-.3*a)+' '+f(-.36*b)+' '+f(.3*a)+' '+f(.36*b)+' '+f(.8*a)+' 0"/>';
+    if(cr!=='short')line+='<path class="bc2" d="M'+f(-.7*a)+' 1.6C'+f(-.25*a)+' '+f(-.2*b+1.6)+' '+f(.25*a)+' '+f(.42*b+1.6)+' '+f(.72*a)+' 1.8"/>'}
+  else line='<path class="bc2" d="M'+f(-.74*a)+' '+f(-.04*b)+'Q0 '+f(-.2*b)+' '+f(.74*a)+' '+f(-.04*b)+'"/>';
+  // On the page, a measuring line along the face-up bean.
+  const dim=o.dim&&front?'<g class="bm"><path d="M'+f(-a)+' '+f(b+5)+'H'+f(a)+' M'+f(-a)+' '+f(b+2)+'v6 M'+f(a)+' '+f(b+2)+'v6"/><text x="0" y="'+f(b+15)+'">'+o.dim+'</text></g>':'';
+  return '<g transform="translate('+cx+' '+cy+') rotate('+rot+')"><path class="bo" d="'+ring(1)+'"/>'+h+line+dim+'</g>'}
+function beanLen(id){const [sz,sh]=VBEAN[id]||[3,'oval'];const n=[6.5,7.5,8.5,9.5,11][sz-1]+(sh==='long'||sh==='pointed'?.5:sh==='round'||sh==='pea'?-.5:0);return '≈ '+String(n).replace('.0','')+' mm'}
+const BEAN_SCR=['13 or less','14 to 15','15 to 16','17 to 18','19 and up'];
+function beanArt(id,cls,dim){const [sz,sh]=VBEAN[id]||[3,'oval'],o={crease:id==='robusta'?'straight':null,dim:dim?beanLen(id):null};
+  const body=sh==='mixed'?beanOne(30,38,2,'oval',-30,1,o)+beanOne(60,30,3,'long',22,0)+beanOne(90,42,2,'round',-12,1,{})
+    :sh==='irregular'&&sz<3?beanOne(32,36,sz,sh,-28,1,o)+beanOne(60,28,sz,sh,26,0)+beanOne(88,42,sz,'round',-8,1,{})
+    :(a=>beanOne(Math.round(60-a*.9-2),36,sz,sh,-28,1,o)+beanOne(Math.round(60+a*.9+2),36,sz,sh,24,0))([13,16,19,22.5,26.5][sz-1]);
+  return '<svg class="bean-art'+(cls?' '+cls:'')+'" viewBox="'+(dim?'4 4 112 74':'0 0 120 76')+'" aria-hidden="true">'+body+'</svg>'}
 // Brewing a variety, as tiles: the grind, the heat, how much to stir, the ratio, the roast it suits and the brewer.
 // The variety's own note decides where it says; the rest follows its cup (bright and light, or rich and heavy).
 function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heavy=(p.body||0)>.4;
@@ -3142,11 +3156,21 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typ
   const typeFlag=n=>{const k=Object.keys(ALLO()).find(o=>n.includes(originName(o).split(' (')[0]));return k&&ALLO()[k].flag?'<span class="vx-tf" aria-hidden="true">'+ALLO()[k].flag+'</span>':'<span class="vx-tf vx-tf0" aria-hidden="true">🌍</span>'};
   return hero+
     (lede.length?'<div class="vx-story"><p>'+esc(lede.join(' '))+'</p>'+(rest?'<p class="vx-rest" hidden>'+esc(rest)+'</p><button type="button" class="vx-more" data-vxmore aria-expanded="false">Read the whole story</button>':'')+'</div>':'')+
-    (VBEAN[v.id]?'<h3>The bean</h3><div class="vx-card vx-bean"><div class="vxb-tx"><div class="vxb-tags"><span>'+BEAN_SZ[VBEAN[v.id][0]-1]+'</span><span>'+BEAN_SH[VBEAN[v.id][1]]+'</span></div>'+
-      '<div class="vxb-sc" role="img" aria-label="Size: '+BEAN_SZ[VBEAN[v.id][0]-1]+'">'+[1,2,3,4,5].map(i=>'<i'+(i===VBEAN[v.id][0]?' class="on"':i<VBEAN[v.id][0]?' class="in"':'')+'></i>').join('')+'</div>'+
-      '<p>'+esc(VBEAN[v.id][2])+'</p></div>'+beanArt(v.id,'vxb-art')+'</div>':'')+
-    '<h3>In the cup</h3><div class="vx-card vx-cup">'+(v.notes&&v.notes.length?'<div class="chips">'+v.notes.map(n=>'<span class="chip">'+dot(n)+esc(n.charAt(0).toUpperCase()+n.slice(1))+'</span>').join('')+'</div>':'')+
-      '<div class="vx-bars">'+bars+'</div>'+(v.cup?'<p class="vx-note">'+esc(v.cup)+'</p>':'')+'</div>'+
+    (VBEAN[v.id]?(()=>{const [sz,sh,tx]=VBEAN[v.id],fact=(k,val)=>'<div class="vxb-f"><small>'+k+'</small><b>'+esc(val)+'</b></div>';
+      // The bean: the drawing on a soft stage in the family's colour with a measuring line, its size, shape, length and
+      // screen as tiles, where it sits among the sizes, and a line about it.
+      return '<h3>The bean</h3><div class="vx-card vx-bean2"><div class="vxb-stage">'+beanArt(v.id,'vxb-art',1)+'</div>'+
+        '<div class="vxb-fs">'+fact('Size',BEAN_SZ[sz-1])+fact('Shape',BEAN_SH[sh])+fact('Length',beanLen(v.id))+fact('Screen',BEAN_SCR[sz-1])+'</div>'+
+        '<div class="vxb-cmp" role="img" aria-label="Size '+sz+' of 5"><small>Size compared</small><div class="vxb-row">'+[1,2,3,4,5].map(k=>{const w=[12,14.5,17,19.5,23][k-1];return '<span class="vxb-c'+(k===sz?' on':'')+'"><svg viewBox="-12 -9 24 18" style="width:'+(w*1.7)+'px"><ellipse rx="'+(w/2)+'" ry="'+(w*.33)+'" transform="rotate(-25)"/><path d="M'+(-w*.38)+' 0C'+(-w*.12)+' '+(-w*.14)+' '+(w*.12)+' '+(w*.14)+' '+(w*.38)+' 0" transform="rotate(-25)"/></svg><small>'+BEAN_SZ[k-1]+'</small></span>'}).join('')+'</div></div>'+
+        '<p class="vxb-d">'+esc(tx)+'</p></div>'})():'')+
+    (()=>{const fam=w=>{try{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:''}catch(e){return ''}};
+      // In the cup: the notes as cards in their own colour with their family's little scene (as on the Brew page), the
+      // profile as four ring gauges, and the cup in a line.
+      const notes=(v.notes||[]).map(c=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="vx-pill" style="--nc:'+(typeof tnColor==='function'?tnColor(c)||f.color:f.color)+'"><i aria-hidden="true"></i><b>'+esc(c.charAt(0).toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'}).join('');
+      const W=['Very low','Low','Medium','High','Very high'];
+      const rings=VX_P.map(([k,n,lo,hi])=>{const x=Math.max(0,Math.min(1,((p[k]||0)-lo)/(hi-lo))),lv=Math.max(1,Math.round(x*5));
+        return '<div class="vxr" role="img" aria-label="'+n+': '+W[lv-1]+'"><span class="vxr-g"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(lv*20)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+lv+'</b></span><small>'+n+'</small><em>'+W[lv-1]+'</em></div>'}).join('');
+      return '<h3>In the cup</h3><div class="vx-card vx-cup2">'+(notes?'<div class="vx-nc">'+notes+'</div>':'')+'<div class="vxr-row">'+rings+'</div>'+(v.cup?'<p class="vx-note">'+esc(v.cup)+'</p>':'')+'</div>'})()+
     (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+vxBrewTiles(v,p)+(tip?'<p class="vx-note">'+esc(tip)+'</p>':'')+
       pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+
     (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vx-types">'+v.subs.map(s=>'<details class="vx-type">'+'<summary>'+typeFlag(s.name)+'<span class="vx-tt"><b>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</b><small>'+esc(sentences(s.cup,70))+'</small></span></summary>'+
