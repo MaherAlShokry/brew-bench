@@ -51,6 +51,7 @@ public class QuickBrewWidget extends AppWidgetProvider {
             q.next = done ? "" : s.next;
             q.hasNext = s.t.length > 0;
             q.steps = s.t.length;
+            { long sec = el / 1000; q.time = (sec / 60) + ":" + String.format(java.util.Locale.ROOT, "%02d", sec % 60); }
             q.stepAt = Math.max(1, Math.min(s.t.length, s.cur(el) + 1));
             q.frac = s.total > 0 ? Math.min(1f, el / (float) s.total) : 0;
             // The coffee it's brewing with, for the finished brew's picture.

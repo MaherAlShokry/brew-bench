@@ -514,6 +514,24 @@ final class ShelfArt {
         return w;
     }
 
+    /** The freshness as a quiet line: its coloured dot, then "At its peak · day 16" (shorter if needed). Returns its width. */
+    static float freshLine(Canvas c, Theme t, Bag b, float x, float cy, float size, float maxW, String after) {
+        int[] f = fresh(b);
+        Paint tx = text(t.muted(), size, 600);
+        String s = f[0] < 0 ? "No roast date" : BrewWidget.STAGES[f[0]] + " · day " + f[1];
+        if (f[0] >= 0 && tx.measureText(s) + size > maxW) s = SHORT[f[0]] + " · day " + f[1];
+        if (f[0] >= 0 && tx.measureText(s) + size > maxW) s = SHORT[f[0]];
+        if (after != null && !after.isEmpty() && tx.measureText(s + " · " + after) + size <= maxW) s = s + " · " + after;
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(f[0] < 0 ? a(t.ink, .3f) : FRESH[f[0]]);
+        float r = size * .3f;
+        c.drawCircle(x + r, cy, r, dot);
+        Paint.FontMetrics fm = tx.getFontMetrics();
+        String fs = fit(tx, s, maxW - 2 * r - 6);
+        c.drawText(fs, x + 2 * r + 6, cy - (fm.ascent + fm.descent) / 2, tx);
+        return 2 * r + 6 + tx.measureText(fs);
+    }
+
     /** A frosted tile (the app's glass card): a soft fill and a fine light edge. */
     static void tile(Canvas c, Theme t, RectF r, float rad) { pane(c, t, r, rad); }
 
@@ -668,7 +686,7 @@ final class ShelfArt {
         p.head = h >= 96 && w >= 180;
         float pw = w - 2 * PAD;
         for (int st = 1; st >= 0; st--) {
-            if (st == 1 && (tier(h) < 1 || !p.head)) continue;
+            if (st == 1) continue;  // the counts are in the heading; no tiles under it
             p.stats = st == 1;
             p.top = p.head ? rowsTop(p.stats ? 1 : 0) : PAD;
             float ph = h - PAD - p.top;
@@ -687,10 +705,16 @@ final class ShelfArt {
         int bc = 0;
         for (int cols = 1; cols <= n; cols++) {
             int rows = (n + cols - 1) / cols;
-            float cw = (pw - (cols - 1) * 8f) / cols, ch = (ph - (rows - 1) * 8f) / rows, sz = Math.min(cw - 16, ch - 16 - 32);
+            float cw = (pw - (cols - 1) * 8f) / cols, ch = (ph - (rows - 1) * 8f) / rows, sz = Math.min(cw - 4, ch - 4 - 32);
             if (cw >= 76 && sz >= 34 && sz > best) { best = sz; bc = cols; }
         }
         if (bc > 0) { p.mode = 1; p.cols = bc; p.rows = (n + bc - 1) / bc; p.gap = 8; p.shown = n; return p; }
+        // A short list in two columns: a small photo, the whole name beside it (a medium widget with many bags).
+        if (p.head && pw >= 200) {
+            int rows = (n + 1) / 2;
+            float rh = (ph - (rows - 1) * 6f) / rows;
+            if (rh >= 30) { p.mode = 3; p.cols = 2; p.rows = rows; p.gap = 6; p.shown = n; return p; }
+        }
         // Photos alone.
         best = 0;
         for (int cols = 1; cols <= n; cols++) {
@@ -717,7 +741,7 @@ final class ShelfArt {
         // The last row, if short, sits centred.
         int inRow = Math.min(p.cols, (p.shown + (p.more > 0 ? 1 : 0)) - r * p.cols);
         float x0 = p.side + (pw - (inRow * cw + (inRow - 1) * p.gap)) / 2;
-        float x = (inRow < p.cols ? x0 : p.side) + c * (cw + p.gap), y = p.top + r * (ch + p.gap);
+        float x = (inRow < p.cols && p.mode != 3 ? x0 : p.side) + c * (cw + p.gap), y = p.top + r * (ch + p.gap);
         return new RectF(x, y, x + cw, y + ch);
     }
 
@@ -736,7 +760,7 @@ final class ShelfArt {
         background(c, t, w, h);
         int n = bags.length;
         Plan pl = plan(n, w, h);
-        if (pl.head) head(c, t, w, "On my shelf", n > 0 && pl.mode > 0 && w >= 220 ? n + (n == 1 ? " bag" : " bags") : today());
+        if (pl.head) head(c, t, w, "On my shelf", n > 0 ? n + (n == 1 ? " bag" : " bags") : today());
         if (pl.stats && stats != null) {
             String[][] st = {{String.valueOf(stats[0]), stats[0] == 1 ? "bag open" : "bags open"}, {String.valueOf(stats[1]), stats[1] == 1 ? "roastery" : "roasteries"},
                 {String.valueOf(stats[2]), stats[2] == 1 ? "origin" : "origins"}};
@@ -765,18 +789,32 @@ final class ShelfArt {
         if (pl.mode == 1) {
             for (int i = 0; i < n; i++) {
                 RectF r = cell(pl, i, w, h);
-                tile(c, t, r, 18);
                 Paint name = text(t.ink, 12.5f, 800);
                 name.setTextAlign(Paint.Align.CENTER);
-                float sz = Math.min(r.width() - 16, r.height() - 16 - 32);
+                float sz = Math.min(r.width() - 4, r.height() - 4 - 32);
                 // The whole name: one line if it fits, else two, smaller first (never cut short).
-                String[] nl = whole(name, bags[i].title, r.width() - 12, r.height() - 16 - sz - 6, 13, 9.5f, 2);
+                String[] nl = whole(name, bags[i].title, r.width() - 4, r.height() - 4 - sz - 6, 13, 9.5f, 2);
                 Paint.FontMetrics nf = name.getFontMetrics();
                 float lh = nf.descent - nf.ascent, block = sz + 6 + nl.length * lh, y = r.centerY() - block / 2;
                 square(c, ctx, t, bags[i], new RectF(r.centerX() - sz / 2, y, r.centerX() + sz / 2, y + sz), Math.min(14, sz * .24f));
                 freshDot(c, t, bags[i], r.centerX() + sz / 2 - sz * .1f, y + sz * .1f, Math.max(3.5f, Math.min(6, sz * .09f)));
                 y += sz + 6;
                 for (String l : nl) { c.drawText(l, r.centerX(), y - nf.ascent, name); y += lh; }
+            }
+            return bm;
+        }
+        if (pl.mode == 3) {
+            for (int i = 0; i < n; i++) {
+                RectF r = cell(pl, i, w, h);
+                float s = Math.min(r.height(), 40), px = r.left + (i % 2 == 1 ? 4 : 0);
+                pic(c, ctx, t, bags[i], px, r.centerY() - s / 2, s, 1);
+                freshDot(c, t, bags[i], px + s - s * .08f, r.centerY() - s / 2 + s * .08f, Math.max(3.5f, Math.min(5, s * .11f)));
+                float tx = px + s + 8, tw = r.right - tx - 2;
+                Paint name = text(t.ink, 12.5f, 800);
+                String[] nl = whole(name, bags[i].title, tw, r.height(), 12.5f, 9.5f, 2);
+                Paint.FontMetrics nf = name.getFontMetrics();
+                float lh = nf.descent - nf.ascent, ty = r.centerY() - nl.length * lh / 2;
+                for (String l : nl) { c.drawText(l, tx, ty - nf.ascent, name); ty += lh; }
             }
             return bm;
         }
@@ -820,45 +858,25 @@ final class ShelfArt {
             return bm;
         }
         int shown = n;
+        // Rows: a plain list in the card, hairlines between (no tile inside the tile): the photo, the name, the freshness
+        // as a quiet line with the roastery, and a small log button at the end.
         float rowH = paneH / shown;
-        boolean ringOn = w >= 300 && rowH >= 50;
         for (int i = 0; i < shown; i++) {
             Bag b = bags[i];
             float ry = top + i * rowH, cy = ry + rowH / 2;
-            RectF tr = new RectF(PAD, ry + (i > 0 ? 3 : 0), w - PAD, ry + rowH - (i < shown - 1 ? 3 : 0));
-            tile(c, t, tr, Math.min(20, tr.height() / 2));
-            float s = Math.min(tr.height() - 12, 60), px = PAD + 7, rad = Math.min(14, s * .3f);
-            RectF pr = new RectF(px, tr.centerY() - s / 2, px + s, tr.centerY() + s / 2);
-            pic(c, ctx, t, b, pr.left, pr.top, s, 1);
-            float logX = w - PAD - LOG_IN;
-            logDisc(ctx, c, t, logX, tr.centerY(), LOG_R, t.discBg(), t.discInk());
-            float ringR = Math.min(tr.height() / 2 - 8, 18), rcx = logX - LOG_R - 10 - ringR;
-            boolean thisRing = ringOn && b.g >= 0 && b.bag > 0;
-            float tx = px + s + 12, tw = (thisRing ? rcx - ringR - 10 : logX - LOG_R - 10) - tx;
-            boolean big = tr.height() >= 66;
-            Paint name = text(t.ink, 15, 800), meta = text(t.muted(), 12, 600);
-            float pillH = big ? 21 : 19, inner = tr.height() - 10;
-            String sub = tr.height() >= 62 ? meta(meta, b.sub, tw) : "";
-            boolean metaOn = !sub.isEmpty();
-            // The whole name: smaller first, then on two lines (the roastery line giving way), then with the ring's
-            // room too, before any cut.
-            String[] nl = whole(name, b.title, tw, inner - 5 - pillH - (metaOn ? 16 : 0), big ? 15.5f : 14.5f, 11, 2);
-            if (metaOn && nl[nl.length - 1].endsWith("…")) { metaOn = false; nl = whole(name, b.title, tw, inner - 5 - pillH, big ? 15.5f : 14.5f, 11, 2); }
-            if (thisRing && nl[nl.length - 1].endsWith("…")) {
-                thisRing = false;
-                tw = logX - LOG_R - 10 - tx;
-                nl = whole(name, b.title, tw, inner - 5 - pillH - (metaOn ? 16 : 0), big ? 15.5f : 14.5f, 11, 2);
-            }
-            if (thisRing) ring(c, t, rcx, tr.centerY(), ringR, b.g, b.bag);
+            if (i > 0) rule(c, t, PAD + 2, ry, w - PAD - 2);
+            float s = Math.min(rowH - 10, 52), px = PAD + 2;
+            pic(c, ctx, t, b, px, cy - s / 2, s, 1);
+            float lr = Math.min(15, rowH / 2 - 6), logX = w - PAD - lr - 2;
+            logDisc(ctx, c, t, logX, cy, lr, a(t.acc, t.light ? .18f : .26f), t.light ? blend(t.acc, 0xFF1C130D, .4f) : blend(t.acc, 0xFFFFF8EE, .2f));
+            float tx = px + s + 12, tw = logX - lr - 10 - tx;
+            Paint name = text(t.ink, 15, 800);
+            String[] nl = whole(name, b.title, tw, rowH - 8 - 18, rowH >= 70 ? 16 : 15, 11, 2);
             Paint.FontMetrics nf = name.getFontMetrics();
-            float nh = nf.descent - nf.ascent, block = nl.length * nh + (metaOn ? 16 : 0) + 5 + pillH;
-            float ty = tr.centerY() - block / 2;
+            float nh = nf.descent - nf.ascent, block = nl.length * nh + 4 + 16, ty = cy - block / 2;
             for (String l : nl) { c.drawText(l, tx, ty - nf.ascent, name); ty += nh; }
-            if (metaOn) { c.drawText(sub, tx, ty + 12, meta); ty += 16; }
-            ty += 5;
-            float pw = freshPill(c, t, b, tx, ty, pillH, tw);
-            float rs = 10.5f;
-            if (b.rating > 0 && pw + 8 + 5 * rs * 1.18f <= tw) rating(c, t, b.rating, tx + pw + 8, ty + pillH / 2, rs);
+            String ro = b.sub.contains(" · ") ? b.sub.substring(0, b.sub.indexOf(" · ")) : b.sub;
+            freshLine(c, t, b, tx, ty + 4 + 8, 12, tw, ro);
         }
         return bm;
     }

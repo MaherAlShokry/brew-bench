@@ -88,6 +88,7 @@ final class WidgetArt {
         String[] vals = {"", "", ""};
         float frac = 0;
         int stepAt = 0, steps = 0;
+        String time = "";
     }
 
     /** Where things landed, for the live views and tap areas laid over the picture. */
@@ -112,7 +113,7 @@ final class WidgetArt {
             float bottom = h - PAD;
             if (btnRoom) {
                 // The dock: Pause or Resume as its cream button and Next as the round one at its end; Log this brew when done.
-                if (q.done) { startDock(ctx, c, t, w, h, "Log this brew", "Rate it, note how it tasted", 4, 0, 0); out.button = true; }
+                if (q.done) { startDock(ctx, c, t, w, h, "Log this brew", "Rate it, note the taste", 4, 0, 0, q.time.isEmpty() ? null : q.time, "brewed"); out.button = true; }
                 else { startDock(ctx, c, t, w, h, q.run ? "Pause" : "Resume", q.name, q.run ? 1 : 0, q.hasNext ? 1 : 0, 2); out.twoButtons = true; }
                 bottom = h - PAD - ShelfArt.DOCK - 10;
             }
@@ -221,11 +222,10 @@ final class WidgetArt {
             for (String l : ls) { if (y + lineH(ln) > bottom + 2) break; at(c, l, PAD, y, ln); y += lineH(ln); }
             return bm;
         }
-        // The numbers as one frosted panel in three columns, as the app's figures: an icon on a disc, the value, a label.
+        // The numbers in three columns on the card itself, hairlines between: an icon on a disc, the value, a label.
         String[] labs = {"Coffee", "Water", "Temp"};
         float th = Math.min(bottom - y, 96), ty = y + (bottom - y - th) / 2, cw = (w - 2 * PAD) / 3;
         RectF panel = new RectF(PAD, ty, w - PAD, ty + th);
-        ShelfArt.pane(c, t, panel, 20);
         boolean icons = th >= 74;
         Paint dv = new Paint(Paint.ANTI_ALIAS_FLAG);
         dv.setColor(ShelfArt.a(t.ink, .1f));
@@ -349,13 +349,26 @@ final class WidgetArt {
      * and the dripper at its end when there's room.
      */
     static RectF startDock(Context ctx, Canvas c, ShelfArt.Theme t, float w, float h, String label, String sub, int glyph, int side, int sideGlyph) {
+        return startDock(ctx, c, t, w, h, label, sub, glyph, side, sideGlyph, null, null);
+    }
+
+    /** As above, with a figure and its word on the bar's dark end (as Drinking now's grams left): "3:24", "brewed". */
+    static RectF startDock(Context ctx, Canvas c, ShelfArt.Theme t, float w, float h, String label, String sub, int glyph, int side, int sideGlyph, String info, String infoSub) {
         float H = ShelfArt.DOCK;
         RectF d = new RectF(PAD, h - PAD - H, w - PAD, h - PAD);
         Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
         dp.setColor(t.light ? t.sv : 0xFF120D0A);
         c.drawRoundRect(d, H / 2, H / 2, dp);
         float sr = H / 2 - 5;
-        RectF btn = new RectF(d.left + 5 + (side < 0 ? 2 * sr + 6 : 0), d.top + 5, d.right - 5 - (side > 0 ? 2 * sr + 6 : 0), d.bottom - 5);
+        boolean infoOn = info != null && !info.isEmpty() && side == 0;
+        float gw = infoOn ? 84 : 0;
+        RectF btn = new RectF(d.left + 5 + (side < 0 ? 2 * sr + 6 : 0), d.top + 5, d.right - 5 - (side > 0 ? 2 * sr + 6 : 0) - gw, d.bottom - 5);
+        if (infoOn) {
+            Paint gv = ShelfArt.text(0xFFFFF8EE, 15, 800), gu = ShelfArt.text(ShelfArt.a(0xFFFFF8EE, .62f), 10.5f, 600);
+            float gx = btn.right + 14;
+            c.drawText(info, gx, d.centerY() - 1, gv);
+            if (infoSub != null) c.drawText(infoSub, gx, d.centerY() + 12, gu);
+        }
         if (side != 0) {
             float scx = side < 0 ? d.left + 5 + sr : d.right - 5 - sr;
             Paint sp = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -370,7 +383,7 @@ final class WidgetArt {
         bp.setColor(t.acc);
         c.drawCircle(dcx, btn.centerY(), dr, bp);
         glyph(c, glyph, dcx, btn.centerY(), dr * .42f, 0xFF1C130D);
-        boolean art = btn.width() >= 200;
+        boolean art = !infoOn && btn.width() >= 200;
         if (art) ShelfArt.latte(c, btn.right - 4 - dr, btn.centerY(), dr, 0xFF8A5A3B);
         float tx = btn.left + 2 * dr + 14, tw = btn.right - (art ? 2 * dr + 14 : 14) - tx;
         Paint bt = ShelfArt.text(0xFF1C130D, 15, 800), bs = ShelfArt.text(ShelfArt.a(0xFF1C130D, .6f), 11.5f, 600);
@@ -481,6 +494,33 @@ final class WidgetArt {
         }
         boolean mapOn = map != null && map.optString("g", "").length() > 0 && w >= 180 && h >= 100;
         boolean big = mapOn && h >= 230;
+        if (!mapOn && !head) {
+            // Small: what it is, the count with "of 51 origins" under it, and the ring of the share had.
+            float ringR = Math.min((h - 28) / 2, Math.min(26, w * .15f)), rcx = w - PAD - ringR, rcy = h / 2;
+            float tw = rcx - ringR - 10 - PAD;
+            Paint lb = ShelfArt.text(t.muted(), 11, 700), num = ShelfArt.text(t.ink, Math.min(34, h * .36f), 800), of = ShelfArt.text(t.muted(), 11.5f, 600);
+            String ofS = "of " + total + " origins";
+            if (of.measureText(ofS) > tw) ofS = "of " + total;
+            float block = lineH(lb) + lineH(num) * .86f + lineH(of), y = (h - block) / 2;
+            at(c, lb.measureText("Coffee passport") <= tw ? "Coffee passport" : "Passport", PAD, y, lb);
+            y += lineH(lb);
+            c.drawText(String.valueOf(n), PAD - 1, y - num.getFontMetrics().ascent * .86f, num);
+            y += lineH(num) * .86f;
+            if (of.measureText(ofS) <= tw) at(c, ofS, PAD, y, of);
+            Paint rp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            rp.setStyle(Paint.Style.STROKE);
+            rp.setStrokeCap(Paint.Cap.ROUND);
+            rp.setStrokeWidth(Math.max(4, ringR * .18f));
+            rp.setColor(ShelfArt.a(t.ink, .12f));
+            RectF o = new RectF(rcx - ringR, rcy - ringR, rcx + ringR, rcy + ringR);
+            c.drawArc(o, 0, 360, false, rp);
+            rp.setColor(t.acc);
+            if (pct > 0) c.drawArc(o, -90, Math.max(4, pct * 3.6f), false, rp);
+            Paint pc = ShelfArt.text(t.ink, Math.min(13, ringR * .48f), 800);
+            pc.setTextAlign(Paint.Align.CENTER);
+            c.drawText(pct + "%", rcx, rcy - (pc.getFontMetrics().ascent + pc.getFontMetrics().descent) / 2, pc);
+            return bm;
+        }
         if (!mapOn) {
             if (head) ShelfArt.head(c, t, w, "Coffee passport", null);
             float y = top(head), rowH = Math.min(60, Math.max(40, h - y - PAD - (h >= 115 ? 22 : 0)));
@@ -584,10 +624,17 @@ final class WidgetArt {
         int cols = map.optInt("c", 64), rows = map.optInt("r", 28);
         String g = map.optString("g", "");
         if (g.length() < cols * rows || box.width() < 20 || box.height() < 20) return;
-        float cell = Math.min(box.width() / cols, box.height() / rows);
-        float ox = box.centerX() - cell * cols / 2, oy = box.centerY() - cell * rows / 2;
+        // Only the part with land, so the map fills its box (no rows of open sea above and below).
+        int x0 = cols, x1 = -1, y0 = rows, y1 = -1;
+        for (int y = 0; y < rows; y++) for (int x = 0; x < cols; x++) if (g.charAt(y * cols + x) != '.') {
+            x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+        }
+        if (x1 < 0) return;
+        int vc = x1 - x0 + 1, vr = y1 - y0 + 1;
+        float cell = Math.min(box.width() / vc, box.height() / vr);
+        float ox = box.centerX() - cell * vc / 2 - x0 * cell, oy = box.centerY() - cell * vr / 2 - y0 * cell;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        int land = ShelfArt.a(t.ink, t.light ? .13f : .16f);
+        int land = ShelfArt.a(t.ink, t.light ? .16f : .2f);
         float r0 = cell * .34f, r1 = cell * .42f;
         for (int y = 0; y < rows; y++) for (int x = 0; x < cols; x++) {
             char ch = g.charAt(y * cols + x);
