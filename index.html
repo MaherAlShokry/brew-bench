@@ -13136,12 +13136,13 @@ svg){width:100%;height:100%;object-fit:cover}
 @media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt{min-height:84px;padding:9px 9px 0} :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt b{font-size:.82rem}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt{background:var(--tile)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc:has(>.vx-nt:nth-child(2):last-child),:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc:has(>.vx-nt:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .sheet-acts:not(:has(.pbtn)){justify-content:flex-end!important;background:transparent!important;box-shadow:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="5d03befac355"</script>
+<script>const BUILD_ID="44bcebf42862"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18992,7 +18993,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     // opens the card wider to show all of it and how to brew it well.
     const DROP='<svg class="pc-drop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.3 4.3 5.5 7.1 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.1 8.7 7.3 12 3z"/></svg>';
     const card=([k,p])=>'<article class="card pcard psq" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="pc-top"><span class="pc-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.flask+'"/></svg></span><span class="pill"><i style="background:'+PCOL[p.cat]+'"></i>'+PCAT[p.cat]+'</span>'+dirTag(p.dir)+'</span>'+
-      '<h3>'+esc(p.name)+'</h3><p class="pc-c">'+esc(p.char)+'</p><p class="pc-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><div class="chips">'+p.notes.slice(0,3).map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+pbtn('cup','data-usep="'+k+'"','Brew with this')+'</article>';
+      '<h3>'+esc(p.name)+'</h3><p class="pc-c">'+esc(p.char)+'</p><p class="pc-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><div class="chips">'+p.notes.slice(0,3).map(n=>'<span class="chip">'+esc(n)+'</span>').join('')+'</div>'+''+'</article>';
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   const W=640,H=300,px=f=>60+f/1.7*540,py=a=>150-a/1.6*120;
@@ -19356,9 +19357,11 @@ function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heav
     ratio:'M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z',roast:'M6.5 17.5C3.6 13 6.5 6.5 12 5.2s9.2 2.6 7.4 8.6-9.6 8.1-12.9 3.7z M8.3 15.8c3.3-1.2 5.6-4.4 6.4-8.6',
     brewer:'M4 6h16l-5.2 7.2H9.2z M10 13.2v3.6h4v-3.6 M7 20h10'};
   const dirN=v.dir==='finer'?'Finer':v.dir==='coarser'?'Coarser':'As usual';
-  const heat=vxHeat(br)||(heavy?'93–96°C':bright?'92–94°C':'92–95°C');
+  // Heat and ratio as words: the temperature from the variety's note (or its cup) read as high, medium or low.
+  const hm=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(br),hv=hm?(+hm[1]+(+(hm[2]||hm[1])))/2:heavy?94.5:bright?93:93.5;
+  const heat=hv>=94.5?'High':hv>=92.5?'Medium':'Low';
   const agit=/minimal|gentle|light touch|low agitation|less agitation/i.test(br)?'Gentle':/more agitation|stir|swirl|firm|high agitation/i.test(br)?'Lively':heavy?'Medium':'Gentle';
-  const ratio=heavy?'1:15':bright?'1:16.5':'1:16',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour-over':'Any pour-over';
+  const ratio=heavy?'Stronger':bright?'Lighter':'Balanced',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour-over':'Any pour-over';
   const t=[['grind','Grind',dirN],['heat','Heat',heat],['agit','Agitation',agit],['ratio','Ratio',ratio],['roast','Roast',roast],['brewer','Brewer',brewer]];
   return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg></i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
 // A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
@@ -19399,10 +19402,10 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typ
       const rings=VX_P.map(([k,n,lo,hi])=>{const x=Math.max(0,Math.min(1,((p[k]||0)-lo)/(hi-lo))),lv=Math.max(1,Math.round(x*5));
         return '<div class="vxr" role="img" aria-label="'+n+': '+W[lv-1]+'"><span class="vxr-g"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(lv*20)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+lv+'</b></span><small>'+n+'</small><em>'+W[lv-1]+'</em></div>'}).join('');
       return '<h3>In the cup</h3><div class="vx-card vx-cup2">'+(notes?'<div class="vx-nc">'+notes+'</div>':'')+'<div class="vxr-row">'+rings+'</div>'+(v.cup?'<p class="vx-note">'+esc(v.cup)+'</p>':'')+'</div>'})()+
-    (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+vxBrewTiles(v,p)+(tip?'<p class="vx-note">'+esc(tip)+'</p>':'')+
-      pbtn('cup','data-use="'+v.id+'"','Brew this in the dial-in','main')+'</div>':'')+
+    (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+vxBrewTiles(v,p)+((t=>t?'<p class="vx-note">'+esc(t)+'</p>':'')(String(tip||'').replace(/,?\s*(?:at\s+)?\d{2}(?:\s*(?:to|-|–)\s*\d{2})?\s*°C/g,'').replace(/\s+([.,;])/g,'$1').trim()))+
+      '</div>':'')+
     (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vx-types">'+v.subs.map(s=>'<details class="vx-type">'+'<summary>'+typeFlag(s.name)+'<span class="vx-tt"><b>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</b><small>'+esc(sentences(s.cup,70))+'</small></span></summary>'+
-      '<p>'+esc(s.story)+'</p><p class="vx-note"><b>Cup</b> '+esc(s.cup)+'</p>'+pbtn('cup','data-use="'+v.id+':'+s.k+'"','Brew this type')+'</details>').join('')+'</div>':'')+
+      '<p>'+esc(s.story)+'</p><p class="vx-note"><b>Cup</b> '+esc(s.cup)+'</p>'+'</details>').join('')+'</div>':'')+
     (grown.length?'<h3>Where it grows</h3><div class="chips vx-where">'+grown.map(k=>'<button class="chip" data-o="'+k+'"><i class="vx-wf">'+(ALLO()[k].flag||'')+'</i>'+esc(originName(k))+'</button>').join('')+'</div>':'')}
 // A sheet's pinned action bar steps aside while you scroll down to read, so it never sits over what you're reading,
 // and comes back as soon as you scroll up, go back near the top or reach the end (where it rests below everything).
@@ -21769,7 +21772,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
    '<div class="ghead" style="margin-top:1.2rem"><h3 style="margin:0">Brew it with your gear</h3><button type="button" class="gpick-btn" data-ca="gear" aria-label="Edit your gear" title="Edit your gear">'+SWAP_ICON+'</button></div>'+brewLine+
    '<p class="hint" style="margin:.2rem 0 .5rem">'+(g?'Grind converted from the champion’s '+esc(r.grind.label)+(sub?', then adjusted for your '+esc(BREWERS[nb].name):'')+'.':'The champion’s grind: '+esc(r.grind&&r.grind.label?lcGrind(r.grind.label):'not published')+'. These are starting points for '+(nb&&MYB.length?'your '+esc(brewName(BREWERS[useB].name)):art(brewName(BREWERS[b].name))+' '+esc(brewName(BREWERS[b].name)))+'; adjust by taste.')+'</p>'+rows+
    (!sub&&r.alt?'<p class="hint">'+esc(r.alt)+'</p>':'')+
-   '<div class="actions ib-row sheet-acts">'+(U?pbtn('timer','data-ca="timer"','Start timer','main'):'')+(R2?ib('cup','data-ca="load"','Brew in the dial-in'):'')+
+   '<div class="actions ib-row sheet-acts">'+
    (g?ib('wheel','data-ca="match"','All grinders'):'')+ib('share','data-ca="share"','Share this champion')+'</div></div>';
   d.querySelector('.vd-body').onclick=e=>{const a=e.target.closest('[data-ca]');if(!a)return;const k=a.dataset.ca;if(k==='share'){openShare(champDoc(ch));return}d.close();
     if(k==='gear'){setTimeout(()=>openGearPicker('brewers',()=>openChamp(ch)),0);return}
