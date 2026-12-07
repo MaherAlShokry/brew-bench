@@ -13220,7 +13220,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1fe32663dfeb"</script>
+<script>const BUILD_ID="1029f8e834f4"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -21835,7 +21835,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   // Your gear: the brewer you own that is closest to theirs, and your grinders set for it.
   const nb=adaptBrewer(b),useB=nb||b,sub=nb&&nb!==b,shift=(brewSize(useB)??0)-(brewSize(b)??0);
   const setOn=h=>{if(g){const v=stepsFor(h,sizeOf(g,r.grind.c)+shift),H=GRINDERS[h];return v>=H.min-0.5&&v<=H.max+0.5?roundG(h,v):null}return canGrind(h,useB)?settingFor(h,useB,off):null};
-  const gItem=(ic,t,sub,v,attrs)=>'<'+(attrs?'button type="button" '+attrs:'div')+' class="chg-i'+(attrs?' tap':'')+'"><span class="chg-d">'+ic+'</span><span class="chg-tx"><b>'+t+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</span>'+(v?'<span class="chg-v">'+v+'</span>':'')+'</'+(attrs?'button':'div')+'>';
+  const gItem=(ic,t,sub,v,attrs)=>'<'+(attrs?'button type="button" '+attrs:'div')+' class="chg-i'+(attrs?' tap':'')+'"><span class="chg-tx"><span class="chg-pill"><span class="chg-d">'+ic+'</span><b>'+t+'</b>'+(attrs?'<svg class="chg-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>':'')+'</span>'+(sub?'<em>'+sub+'</em>':'')+'</span>'+(v?'<span class="chg-v">'+v+'</span>':'')+'</'+(attrs?'button':'div')+'>';
   const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const rows=MYG.map(h=>{const v=setOn(h);return gItem(KIT_IC.g,esc(GRINDERS[h].name),'',v!=null?'<b>'+esc(dial(h,v))+'</b>'+(GRINDERS[h].unit==='clicks'?'<small>clicks</small>':''):'<small>Out of range</small>','data-ca="ggear"')}).join('');
   const temps=temp?temp+'°C'+(temp2?' then '+temp2+'°C':''):'';
@@ -21845,7 +21845,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   const note=sub?adaptNote(b,nb,shift):MYB.length&&nb===null?'None of your brewers suit this recipe.':'';
   const brewLine='<div class="chg-blk"><div class="chg-bh">'+esc(poss)+' gear</div>'+gItem(KIT_IC.b,esc(theirs.charAt(0).toUpperCase()+theirs.slice(1)))+
     gItem(KIT_IC.g,gr.name?esc(gr.name):'Grind',short?'':nop?'Setting not published':esc(gr.set),short?'<b>'+esc(gr.set)+'</b>':'')+'</div>'+
-    '<span class="chg-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>'+
+    '<span class="chg-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg></span>'+
     '<div class="chg-blk me"><div class="chg-bh">Your gear</div>'+
     (MYB.length?gItem(KIT_IC.b,esc(nb!=null?BREWERS[nb].name:'Change your brewers'),note?esc(note):'','','data-ca="gear"'):gItem(PLUS,'Add your brewer','','','data-ca="gear"'))+
     (MYG.length?rows:gItem(PLUS,'Add your grinders','','','data-ca="ggear"'))+'</div>';
@@ -27845,4 +27845,46 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 
 <style>
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vd-head>.pill{max-width:calc(100% - 104px)!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important;line-height:1.3!important}
+</style>
+<style>
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg2{padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk{padding:16px 16px 10px;border-radius:28px;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 30%,rgba(255,255,255,.55)),color-mix(in srgb,var(--accent) 14%,rgba(255,255,255,.4)));box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 18px 30px -24px rgba(60,30,10,.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me{padding:22px 16px 10px;background:linear-gradient(165deg,#2A1D14,#1C130D);box-shadow:inset 0 0 0 1px rgba(255,248,238,.06),0 20px 34px -22px rgba(28,19,13,.75);color:#F6EBDD}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-bh{margin:0 0 6px;font:700 .8rem/1.2 var(--display);color:color-mix(in srgb,var(--ink) 62%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me .chg-bh{color:rgba(246,235,221,.6)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-i{gap:10px;padding:9px 0;border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me .chg-i{border-top-color:rgba(246,235,221,.09);color:#F6EBDD}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-bh+.chg-i{border-top:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-pill{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me .chg-pill{background:rgba(246,235,221,.08);box-shadow:inset 0 0 0 1px rgba(246,235,221,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-i .chg-d{width:32px;height:32px;background:var(--esp,#1C130D);color:#E2B866;box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-i .chg-d svg{width:17px;height:17px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me .chg-d{background:#E2B866;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-pill b{min-width:0;font:800 .9rem/1.25 var(--display);color:inherit;overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-cv{flex:none;width:15px;height:15px;margin-left:-2px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-i .chg-tx{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-i .chg-tx em{margin:0 4px;font:500 .8rem/1.45 var(--body);color:color-mix(in srgb,var(--ink) 65%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me .chg-tx em{color:rgba(246,235,221,.66)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-v b{font:700 1.5rem/1 var(--display);letter-spacing:-.01em;color:inherit}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-v small{color:inherit;opacity:.6}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-down{width:54px;height:54px;margin:-20px 0;z-index:2;background:#1C130D;color:#E2B866;box-shadow:0 0 0 6px var(--paper),0 8px 18px -8px rgba(0,0,0,.5)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-down svg{width:22px;height:22px;stroke-width:2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-foot{margin:12px 4px 2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .chsheet .chg-blk:not(.me){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,rgba(255,248,238,.06)),color-mix(in srgb,var(--accent) 8%,rgba(255,248,238,.03)));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .chsheet .chg-blk:not(.me) .chg-pill{background:rgba(255,248,238,.08);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .chsheet .chg-blk.me{background:linear-gradient(165deg,#3A281B,#2A1C13);box-shadow:inset 0 0 0 1px rgba(226,184,102,.22),0 20px 34px -22px rgba(0,0,0,.8)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .chsheet .chg-i:not(.tap) .chg-d{background:#E2B866;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd .chsheet .chg-down{background:#E2B866;color:#1C130D}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .chsheet .chg-blk:not(.me){background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,rgba(255,248,238,.06)),color-mix(in srgb,var(--accent) 8%,rgba(255,248,238,.03)));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .chsheet .chg-blk:not(.me) .chg-pill{background:rgba(255,248,238,.08);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .chsheet .chg-blk.me{background:linear-gradient(165deg,#3A281B,#2A1C13);box-shadow:inset 0 0 0 1px rgba(226,184,102,.22),0 20px 34px -22px rgba(0,0,0,.8)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .chsheet .chg-i:not(.tap) .chg-d{background:#E2B866;color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd .chsheet .chg-down{background:#E2B866;color:#1C130D}}
+</style>
+
+<style>
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk:not(.me){padding-bottom:26px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-blk.me{padding-top:28px}
 </style>

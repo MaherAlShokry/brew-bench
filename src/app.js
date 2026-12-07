@@ -5528,7 +5528,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   // Your gear: the brewer you own that is closest to theirs, and your grinders set for it.
   const nb=adaptBrewer(b),useB=nb||b,sub=nb&&nb!==b,shift=(brewSize(useB)??0)-(brewSize(b)??0);
   const setOn=h=>{if(g){const v=stepsFor(h,sizeOf(g,r.grind.c)+shift),H=GRINDERS[h];return v>=H.min-0.5&&v<=H.max+0.5?roundG(h,v):null}return canGrind(h,useB)?settingFor(h,useB,off):null};
-  const gItem=(ic,t,sub,v,attrs)=>'<'+(attrs?'button type="button" '+attrs:'div')+' class="chg-i'+(attrs?' tap':'')+'"><span class="chg-d">'+ic+'</span><span class="chg-tx"><b>'+t+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</span>'+(v?'<span class="chg-v">'+v+'</span>':'')+'</'+(attrs?'button':'div')+'>';
+  const gItem=(ic,t,sub,v,attrs)=>'<'+(attrs?'button type="button" '+attrs:'div')+' class="chg-i'+(attrs?' tap':'')+'"><span class="chg-tx"><span class="chg-pill"><span class="chg-d">'+ic+'</span><b>'+t+'</b>'+(attrs?'<svg class="chg-cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>':'')+'</span>'+(sub?'<em>'+sub+'</em>':'')+'</span>'+(v?'<span class="chg-v">'+v+'</span>':'')+'</'+(attrs?'button':'div')+'>';
   const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   const rows=MYG.map(h=>{const v=setOn(h);return gItem(KIT_IC.g,esc(GRINDERS[h].name),'',v!=null?'<b>'+esc(dial(h,v))+'</b>'+(GRINDERS[h].unit==='clicks'?'<small>clicks</small>':''):'<small>Out of range</small>','data-ca="ggear"')}).join('');
   const temps=temp?temp+'°C'+(temp2?' then '+temp2+'°C':''):'';
@@ -5538,7 +5538,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   const note=sub?adaptNote(b,nb,shift):MYB.length&&nb===null?'None of your brewers suit this recipe.':'';
   const brewLine='<div class="chg-blk"><div class="chg-bh">'+esc(poss)+' gear</div>'+gItem(KIT_IC.b,esc(theirs.charAt(0).toUpperCase()+theirs.slice(1)))+
     gItem(KIT_IC.g,gr.name?esc(gr.name):'Grind',short?'':nop?'Setting not published':esc(gr.set),short?'<b>'+esc(gr.set)+'</b>':'')+'</div>'+
-    '<span class="chg-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>'+
+    '<span class="chg-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/></svg></span>'+
     '<div class="chg-blk me"><div class="chg-bh">Your gear</div>'+
     (MYB.length?gItem(KIT_IC.b,esc(nb!=null?BREWERS[nb].name:'Change your brewers'),note?esc(note):'','','data-ca="gear"'):gItem(PLUS,'Add your brewer','','','data-ca="gear"'))+
     (MYG.length?rows:gItem(PLUS,'Add your grinders','','','data-ca="ggear"'))+'</div>';
