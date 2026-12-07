@@ -154,14 +154,20 @@ async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await do
 /* The Flavour wheel page in Explore. */
 let FWX=null;
 function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
-  const crumbs=n.path.map((p,i)=>'<button type="button" class="chip fw-crumb" data-fz="'+p.id+'"><i style="background:'+p.c+'"></i>'+esc(p.n)+'</button>'+(i<n.path.length-1?'<span class="fw-sep">›</span>':'')).join('');
-  const kids=n.kids.length?'<p class="fw-sub">Inside '+esc(n.n)+'</p><div class="chips">'+n.kids.map(k=>'<button type="button" class="chip" data-fz="'+k.id+'"><i class="dot" style="background:'+k.c+'"></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
+  // A note (or a group): a band in its colour with where it sits on the wheel as one line, its name and what it tastes
+  // like; then what is inside it, where to read more, how often it is in your brews and a button to add it to your next.
+  const crumbs=n.path.slice(0,-1).map(p=>'<button type="button" class="fwi-cr" data-fz="'+p.id+'">'+esc(p.n)+'</button>').join('<span aria-hidden="true">›</span>');
+  const kids=n.kids.length?'<p class="fwi-h">Inside '+esc(n.n)+'</p><div class="fwi-kids">'+n.kids.map(k=>'<button type="button" class="fwi-k" data-fz="'+k.id+'" style="--nc:'+k.c+'"><i></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
   const links=(n.l||[]).map(l=>linkChip(l)).filter(Boolean).join('');
   // Your own brews with this note (or anything inside this group), newest first.
   const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
-  const yours=n.leaf?'<p class="fw-sub">In your brews</p>'+(mine.length?'<p style="margin:0 0 6px">'+mine.length+(mine.length===1?' brew: ':' brews: ')+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':'')+'</p>':'<p class="hint" style="margin:0 0 6px">Not in your log yet.</p>')+
-    '<button type="button" class="btn ghost fw-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'+ Add to my next brew')+'</button>':(mine.length?'<p class="hint" style="margin:.6rem 0 0">In '+mine.length+(mine.length===1?' of your brews.':' of your brews.')+'</p>':'');
-  el.innerHTML='<div class="fw-crumbs">'+crumbs+'</div><h3 class="fw-name"><i style="background:'+n.c+'"></i>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p>'+kids+(links?'<p class="fw-sub">Read more</p><div class="chips">'+links+'</div>':'')+yours}
+  const cup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>';
+  const yours='<div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
+    (n.leaf?'<button type="button" class="fwi-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'Add to my next brew')+'</button>':'');
+  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-links">'+links+'</div>':'')+yours+'</div></div>';
+  document.querySelectorAll('#wheel .fwf-n').forEach(b=>b.classList.toggle('on',b.dataset.fz===n.id));
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})})}
+const fwLt=c=>{const v=parseInt(c.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255>.6};
 // The page's wheel is the petal wheel of the Add a coffee and Log a brew forms: each family a petal in its colour round
 // a cup, its name on it. Tap a petal and it lifts out in full colour, and its groups and notes open under the wheel;
 // tap a note (or a group) for what it is and where it sits. Tap the open petal or the middle to fold it away.
@@ -188,7 +194,7 @@ function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r)
   const tile=g=>'<button type="button" class="fwf-t'+(g.id===FWG?' on':'')+'" data-fg="'+g.id+'" aria-pressed="'+(g.id===FWG)+'" style="--gc:'+g.c+'"><span class="fwf-tp"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span><b>'+esc(g.n).replace(/\//g,'/<wbr>')+'</b></button>';
   box.innerHTML='<div class="fwf-hero">'+PET+'<b>'+esc(r.n)+'</b>'+(r.d?'<p>'+esc(r.d)+'</p>':'')+'</div>'+
     (gs.length>1?'<div class="fwf-row" role="group" aria-label="Groups in '+esc(r.n)+'">'+gs.map(tile).join('')+'</div>':'')+
-    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n" data-fz="'+n.id+'"><i style="background:'+n.c+'"></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
+    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n'+(fwLt(n.c)?' lt':'')+'" data-fz="'+n.id+'" style="--nc:'+n.c+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.6" ry="4.8" transform="rotate(-35 12 12)"/><path d="M7.4 14.6Q12 10.6 16.6 9.2"/></svg></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
 // Open a note or group from a chip, the search or a link: open its family and show it.
 function fwGo(id){if(!$('fw-box'))return;const n=id&&FW.byId[id];
   if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}

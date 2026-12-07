@@ -12802,12 +12802,60 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #words .wcard{background:color-mix(in srgb,var(--c) 10%,var(--surface))!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #words .wcard.open{background:color-mix(in srgb,var(--c) 16%,var(--surface))!important}
 }
+
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-grid{gap:8px}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n{gap:9px;padding:6px 12px 6px 6px;border-radius:16px;background:color-mix(in srgb,var(--nc) 18%,var(--surface));font:700 .9rem/1.2 var(--display);text-align:left;transition:background-color .2s,transform .2s}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n:hover{background:color-mix(in srgb,var(--nc) 28%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i svg{width:18px;height:18px}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i ellipse{fill:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i path{fill:none;stroke:var(--nc);stroke-width:1.5;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n.lt i ellipse{fill:#1C130D;opacity:.75}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n.on{background:var(--nc);color:#FFF8EE;box-shadow:0 0 0 3px color-mix(in srgb,var(--nc) 30%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n.lt.on{color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n.on i{background:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n.on i ellipse{fill:var(--nc);opacity:1}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n.on i path{stroke:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fw-info:has(.fwi){padding:0!important;overflow:clip;background:var(--surface)!important;border:0!important;box-shadow:0 16px 30px -24px rgba(40,20,10,.55)!important;border-radius:26px!important;scroll-margin:90px}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-top{position:relative;padding:18px 20px 20px;background:var(--nc);color:#FFF8EE;overflow:clip}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi.lt .fwi-top{color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-top::after{content:"";position:absolute;right:-26px;top:-26px;width:110px;height:110px;border-radius:50%;border:2px solid currentColor;opacity:.16;box-shadow:0 0 0 14px color-mix(in srgb,currentColor 6%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;font:700 .78rem/1.3 var(--display);opacity:.85}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-cr{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-top h3{margin:0 0 6px;padding-right:56px;font:800 1.7rem/1.1 var(--display);color:inherit}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-top p{margin:0;font:500 .93rem/1.5 var(--body);color:inherit;opacity:.88}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-body{padding:14px 16px 16px}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-h{margin:4px 2px 8px;font:800 .9rem/1.2 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-kids,:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-links{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-k{display:inline-flex;align-items:center;gap:7px;padding:7px 12px 7px 8px;border:0;border-radius:999px;background:color-mix(in srgb,var(--nc) 18%,var(--surface));color:var(--ink);font:700 .84rem/1.2 var(--display);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-k i{width:12px;height:12px;border-radius:50%;background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-links .chip{border:0!important;background:color-mix(in srgb,var(--nc) 16%,var(--surface))!important;color:var(--ink)!important;font:700 .82rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--ink) 5%,transparent);font:500 .88rem/1.4 var(--body);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-you svg{flex:none;width:22px;height:22px;fill:none;stroke:color-mix(in srgb,var(--nc) 70%,var(--ink));stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .95rem/1 var(--display);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-add:active{transform:scale(.98)}
+:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-n{background:color-mix(in srgb,var(--nc) 26%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwf-n.on{background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fw-info:has(.fwi){background:color-mix(in srgb,var(--nc) 8%,var(--surface))!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-you{background:rgba(255,248,238,.06)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-n{background:color-mix(in srgb,var(--nc) 26%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwf-n.on{background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fw-info:has(.fwi){background:color-mix(in srgb,var(--nc) 8%,var(--surface))!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-you{background:rgba(255,248,238,.06)}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-top::after{right:0;top:0;width:92px;height:92px;border:0;border-left:2px solid currentColor;border-bottom:2px solid currentColor;border-radius:0 0 0 100%;background:color-mix(in srgb,currentColor 7%,transparent);box-shadow:none;opacity:.2}
+:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n span{overflow-wrap:break-word!important;word-break:normal!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-links .chip{text-align:left;border-radius:14px!important}
+@media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n{gap:7px;padding:5px 8px 5px 5px;font-size:.82rem}
+:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i{width:24px;height:24px}
+:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwf-n i svg{width:16px;height:16px}}
 </style>
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="34a35b3f947c"</script>
+<script>const BUILD_ID="b6a1cafff11e"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15389,14 +15437,20 @@ async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await do
 /* The Flavour wheel page in Explore. */
 let FWX=null;
 function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht">How to taste with the wheel</h3><ol class="fw-how"><li><b>Start in the middle.</b> Is it fruity, sweet, nutty, roasted? Pick the broad family first.</li><li><b>Work outwards.</b> Tap the colour to open it, then look for the closer match: berry, then blueberry.</li><li><b>Trust your first word.</b> If you can’t name it exactly, the group is a good answer.</li></ol>';return}
-  const crumbs=n.path.map((p,i)=>'<button type="button" class="chip fw-crumb" data-fz="'+p.id+'"><i style="background:'+p.c+'"></i>'+esc(p.n)+'</button>'+(i<n.path.length-1?'<span class="fw-sep">›</span>':'')).join('');
-  const kids=n.kids.length?'<p class="fw-sub">Inside '+esc(n.n)+'</p><div class="chips">'+n.kids.map(k=>'<button type="button" class="chip" data-fz="'+k.id+'"><i class="dot" style="background:'+k.c+'"></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
+  // A note (or a group): a band in its colour with where it sits on the wheel as one line, its name and what it tastes
+  // like; then what is inside it, where to read more, how often it is in your brews and a button to add it to your next.
+  const crumbs=n.path.slice(0,-1).map(p=>'<button type="button" class="fwi-cr" data-fz="'+p.id+'">'+esc(p.n)+'</button>').join('<span aria-hidden="true">›</span>');
+  const kids=n.kids.length?'<p class="fwi-h">Inside '+esc(n.n)+'</p><div class="fwi-kids">'+n.kids.map(k=>'<button type="button" class="fwi-k" data-fz="'+k.id+'" style="--nc:'+k.c+'"><i></i>'+esc(k.n)+'</button>').join('')+'</div>':'';
   const links=(n.l||[]).map(l=>linkChip(l)).filter(Boolean).join('');
   // Your own brews with this note (or anything inside this group), newest first.
   const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
-  const yours=n.leaf?'<p class="fw-sub">In your brews</p>'+(mine.length?'<p style="margin:0 0 6px">'+mine.length+(mine.length===1?' brew: ':' brews: ')+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':'')+'</p>':'<p class="hint" style="margin:0 0 6px">Not in your log yet.</p>')+
-    '<button type="button" class="btn ghost fw-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'+ Add to my next brew')+'</button>':(mine.length?'<p class="hint" style="margin:.6rem 0 0">In '+mine.length+(mine.length===1?' of your brews.':' of your brews.')+'</p>':'');
-  el.innerHTML='<div class="fw-crumbs">'+crumbs+'</div><h3 class="fw-name"><i style="background:'+n.c+'"></i>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p>'+kids+(links?'<p class="fw-sub">Read more</p><div class="chips">'+links+'</div>':'')+yours}
+  const cup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>';
+  const yours='<div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
+    (n.leaf?'<button type="button" class="fwi-add" data-fadd="'+n.id+'">'+(LFL.some(([id])=>id===n.id)?'\u2713 In your next brew':'Add to my next brew')+'</button>':'');
+  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-links">'+links+'</div>':'')+yours+'</div></div>';
+  document.querySelectorAll('#wheel .fwf-n').forEach(b=>b.classList.toggle('on',b.dataset.fz===n.id));
+  requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60)el.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})})}
+const fwLt=c=>{const v=parseInt(c.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255>.6};
 // The page's wheel is the petal wheel of the Add a coffee and Log a brew forms: each family a petal in its colour round
 // a cup, its name on it. Tap a petal and it lifts out in full colour, and its groups and notes open under the wheel;
 // tap a note (or a group) for what it is and where it sits. Tap the open petal or the middle to fold it away.
@@ -15423,7 +15477,7 @@ function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r)
   const tile=g=>'<button type="button" class="fwf-t'+(g.id===FWG?' on':'')+'" data-fg="'+g.id+'" aria-pressed="'+(g.id===FWG)+'" style="--gc:'+g.c+'"><span class="fwf-tp"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span><b>'+esc(g.n).replace(/\//g,'/<wbr>')+'</b></button>';
   box.innerHTML='<div class="fwf-hero">'+PET+'<b>'+esc(r.n)+'</b>'+(r.d?'<p>'+esc(r.d)+'</p>':'')+'</div>'+
     (gs.length>1?'<div class="fwf-row" role="group" aria-label="Groups in '+esc(r.n)+'">'+gs.map(tile).join('')+'</div>':'')+
-    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n" data-fz="'+n.id+'"><i style="background:'+n.c+'"></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
+    (cur?'<div class="fwf-ns" style="--gc:'+cur.c+'"><div class="fwf-nh"><b>'+esc(cur.more?r.n:cur.n)+'</b>'+(cur.more?'':'<button type="button" class="fwf-ab" data-fz="'+cur.id+'">About</button>')+'</div><div class="fwf-grid">'+leaves(cur).map(n=>'<button type="button" class="fwf-n'+(fwLt(n.c)?' lt':'')+'" data-fz="'+n.id+'" style="--nc:'+n.c+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="6.6" ry="4.8" transform="rotate(-35 12 12)"/><path d="M7.4 14.6Q12 10.6 16.6 9.2"/></svg></i><span>'+esc(n.n)+'</span></button>').join('')+'</div></div>':'')}
 // Open a note or group from a chip, the search or a link: open its family and show it.
 function fwGo(id){if(!$('fw-box'))return;const n=id&&FW.byId[id];
   if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}
