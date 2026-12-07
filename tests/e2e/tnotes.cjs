@@ -26,7 +26,7 @@ await p.fill('#be-name','Notes Test');await p.evaluate(()=>$('be-save').click())
 const fl=await p.evaluate(()=>BEANS.find(b=>b.name==='Notes Test').flavours);ok(fl.split(', ').length===3,'saved as words',fl);
 // edit keeps
 const id=await p.evaluate(()=>BEANS.find(b=>b.name==='Notes Test').id);
-await p.evaluate(id=>openBean(id),id);await p.waitForTimeout(500);ok(await p.evaluate(()=>document.querySelectorAll('dialog[open] .chip i.dot').length>=2),'detail chips coloured');
+await p.evaluate(id=>openBean(id),id);await p.waitForTimeout(500);ok(await p.evaluate(()=>[...document.querySelectorAll('dialog[open] .bd-nc .vx-nt')].filter(e=>/^#|rgb/.test(e.style.getPropertyValue('--nc').trim())).length>=2),'detail notes as tiles in their colours');
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.evaluate(id=>openBeanEditor(beanById(id)),id);await p.waitForTimeout(400);ok((await p.$$eval('#tn-sel .tn-x',l=>l.length))===3,'edit loads notes');
 const ov=await p.evaluate(()=>{const W=innerWidth;return[...document.querySelectorAll('.tn-box *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>W+1)}).map(e=>e.className).slice(0,3)});ok(!ov.length,'nothing off screen at '+w,ov);

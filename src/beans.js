@@ -2024,7 +2024,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
       return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+
         '<span><b>'+esc(num)+'</b><small>'+esc(shortName(gn))+'</small></span>'+(bb.temp?'<span><b>'+bb.temp+'°</b><small>Heat</small></span>':'')+(bb.ra?'<span><b>1:'+(+bb.ra.toFixed(1))+'</b><small>Ratio</small></span>':'')+'</div>'+
         '<p>'+esc([bb.rec,BREWERS[bb.brewer]?'on the '+BREWERS[bb.brewer].name:''].filter(Boolean).join(' '))+'</p></div>'})():'')+
-    (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="chips cnotes">'+tnSplit(b.flavours).map((f,i)=>'<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(f)+'"><i class="dot" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></i><span><b>'+esc(f[0].toUpperCase()+f.slice(1))+'</b>'+(i===0?'<small>First on the bag</small>':'')+'</span></span>').join('')+'</div>':''))+
+    (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="vx-nc og-nc bd-nc">'+tnSplit(b.flavours).map(oiNote).join('')+'</div>':''))+
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
     // The rest, quietly at the foot: times bought (and buying it again), a recipe from it, the widget, removing it.
     // The rest, as one list: each row an icon on its own tile, what it is, and its control on the right.
