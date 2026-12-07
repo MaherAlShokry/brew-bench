@@ -5556,7 +5556,7 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const cwFact=(d,l,v)=>'<div class="cw-f"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i><span><small>'+l+'</small><b>'+v+'</b></span></div>';
   const cwRow=(d,t,c)=>'<span class="cw-r '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
-    '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small><i></i>'+esc(C.short)+' · '+esc(ch.from)+(ch.rec?'<span class="cw-rc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>Recipe</span>':'')+'</small></span>'+
+    '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small><i></i>'+esc(C.short)+' · '+esc(ch.from)+'</small></span>'+
     '<i class="cw-x" aria-hidden="true"></i></button>'+
     // Opened: the brewer, where it was won and the coffee as rows with their icons, the note with a spark, then the recipe.
     '<div class="cw-b" id="cwb'+i+'"><div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
