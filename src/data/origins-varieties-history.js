@@ -425,7 +425,7 @@ const O={
   cup:'Dried fruit, spice, cocoa, wild and winey, much like Yemen.',
   hist:'Coffee grows on mountain terraces in the Jazan region near the Yemeni border, where families have farmed the local Khawlani coffee for centuries. The country is now investing heavily to expand production.',
   fact:'The knowledge and practices of growing Khawlani coffee were added to UNESCO\u2019s intangible heritage list in 2022.',vars:['yemenia']}
- ,oman:{name:'Oman',flag:'🇴🇲',reg:'arabia',hub:true,subs:['Dhofar','Jabal Shams'],alt:'Mountain slopes and monsoon hills',harvest:'Young farms, first small harvests',process:'Natural, sun-dried',
+ ,oman:{name:'Oman',flag:'🇴🇲',reg:'arabia',hub:true,subs:['Dhofar','Jabal Shams'],alt:'800–2,000 m, on mountain slopes and monsoon hills',harvest:'Young farms, first small harvests',process:'Natural, sun-dried',
   cup:'Expect the Arabian profile: dried fruit, spice and cocoa.',
   hist:'Oman is far better known for drinking coffee than growing it: qahwa, brewed light with cardamom and served with dates, is central to Omani hospitality. Growing it is new. A government Arabica project began in 2024 across Salalah, Taqah and Mirbat in Dhofar, where the summer khareef monsoon greens the hills, and the country\u2019s first coffee farm opened on Jabal Shams with Yemeni Udaini seedlings.',
   fact:'Omani coffee, served with dates as a sign of welcome, was added to UNESCO\u2019s intangible heritage list in 2015 as part of Arabic coffee.',vars:['yemenia']}
@@ -481,15 +481,15 @@ const O={
   cup:'Arabica: sweet, cocoa, citrus. Robusta: nutty, heavy.',
   hist:'Mostly a Robusta producer, with Arabica in the western highlands. The Java variety was introduced here for its resistance to coffee berry disease, and later travelled on to the Americas.',
   fact:'The Java variety took an unlikely route: Ethiopia to Java to Cameroon to Central America.',vars:['java','robusta']}
- ,ivorycoast:{name:'Côte d\u2019Ivoire',flag:'🇨🇮',reg:'africa',subs:['Man','Daloa','Soubré'],alt:'Low-grown',harvest:'Nov to Mar',process:'Natural',
+ ,ivorycoast:{name:'Côte d\u2019Ivoire',flag:'🇨🇮',reg:'africa',subs:['Man','Daloa','Soubré'],alt:'200–600 m, low-grown',harvest:'Nov to Mar',process:'Natural',
   cup:'Robusta: heavy, nutty, dark chocolate.',
   hist:'Among the world\u2019s largest Robusta producers in the 1970s and 1980s. Production fell later as farmers moved to cocoa.',
   fact:'Côte d\u2019Ivoire is now better known as the world\u2019s biggest cocoa producer.',vars:['robusta','liberica']}
- ,sierraleone:{name:'Sierra Leone',flag:'🇸🇱',reg:'africa',subs:['Kailahun','Kenema','Kono'],alt:'Low to mid altitude',harvest:'Nov to Feb',process:'Natural',
+ ,sierraleone:{name:'Sierra Leone',flag:'🇸🇱',reg:'africa',subs:['Kailahun','Kenema','Kono'],alt:'200–700 m, low to mid altitude',harvest:'Nov to Feb',process:'Natural',
   cup:'Robusta: heavy, nutty. Stenophylla: Arabica-like, elderflower, peach.',
   hist:'Mostly Robusta, but Sierra Leone made headlines when wild Coffea stenophylla, a species feared lost, was rediscovered here in 2018. Tasting results published in 2021 found it remarkably Arabica-like.',
   fact:'Stenophylla tolerates much hotter conditions than Arabica, which could matter as the climate warms.',vars:['stenophylla','robusta']}
- ,madagascar:{name:'Madagascar',flag:'🇲🇬',reg:'africa',subs:['East coast','Central highlands'],alt:'Mostly low-grown',harvest:'May to Sep',process:'Natural',
+ ,madagascar:{name:'Madagascar',flag:'🇲🇬',reg:'africa',subs:['East coast','Central highlands'],alt:'100–1,500 m, mostly low-grown',harvest:'May to Sep',process:'Natural',
   cup:'Robusta: heavy, earthy.',
   hist:'Madagascar is home to dozens of wild Coffea species found nowhere else, some naturally almost caffeine-free. Farmed coffee is mostly Robusta.',
   fact:'A large share of the world\u2019s wild coffee species diversity is on this one island.',vars:['robusta']}
@@ -498,7 +498,7 @@ const PTS={
  kona:{name:'Hawaii (Kona)',flag:'🌺',reg:'asia',subs:['Kona','Kaʻū','Maui','Kauaʻi'],alt:'150 to 900 m',harvest:'Aug to Jan',process:'Washed and natural',
   cup:'Smooth, buttery, mild fruit.',hist:'Coffee reached Hawaii in the 1820s. Kona, on the Big Island\u2019s volcanic slopes, is the famous name, with afternoon cloud cover shading the trees.',
   fact:'One of the few places coffee is grown commercially in the United States.',vars:['kona','typica','mokka']},
- reunion:{name:'Réunion (Île Bourbon)',flag:'🇷🇪',reg:'africa',subs:['Western highlands'],alt:'Varies',harvest:'Varies',process:'Washed and natural',
+ reunion:{name:'Réunion (Île Bourbon)',flag:'🇷🇪',reg:'africa',subs:['Western highlands'],alt:'400–1,200 m',harvest:'Varies',process:'Washed and natural',
   cup:'Bourbon Pointu: delicate, sweet, low caffeine.',hist:'The French island once called Île Bourbon. Seeds from Yemen planted here between 1715 and 1718 became the Bourbon variety, and a local mutation became Laurina, also called Bourbon Pointu.',
   fact:'A tiny island that named one of the two great branches of the Arabica family.',vars:['bourbon','laurina']}
 };
