@@ -8,6 +8,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.os.ParcelFileDescriptor;
 import android.os.Build;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
@@ -66,6 +68,26 @@ public class TimerTest {
         try { return o.getClass().getMethod(m).invoke(o); } catch (Exception e) { return "n/a"; }
     }
 
+    /** A shell command as the test (the status bar, the phone's dark mode), waiting for it to finish. */
+    static void sh(String cmd) throws Exception {
+        ParcelFileDescriptor pfd = InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand(cmd);
+        try (java.io.InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(pfd)) { byte[] b = new byte[512]; while (in.read(b) != -1) { } }
+    }
+
+    /** A picture of the notification shade as it is now (widget-shots/nf-<name>-api<N>.png, kept by CI). Never fails the test. */
+    static void shade(Context ctx, String name) {
+        try {
+            sh("cmd statusbar expand-notifications");
+            Thread.sleep(1800);
+            Bitmap bm = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+            java.io.File dir = new java.io.File(ctx.getExternalFilesDir(null), "widget-shots");
+            dir.mkdirs();
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(dir, "nf-" + name + "-api" + Build.VERSION.SDK_INT + ".png"))) { bm.compress(Bitmap.CompressFormat.PNG, 100, o); }
+            sh("cmd statusbar collapse");
+            Thread.sleep(500);
+        } catch (Throwable e) { Log.w("TimerTest", "no picture of the shade (" + name + "): " + e); }
+    }
+
     static String title(StatusBarNotification s) { return String.valueOf(s.getNotification().extras.getCharSequence(Notification.EXTRA_TITLE)); }
 
     @Test
@@ -92,6 +114,7 @@ public class TimerTest {
         assertNotNull("an opened view", nn.bigContentView);
         assertEquals("buttons live in the layout", 0, nn.actions == null ? 0 : nn.actions.length);
         assertTrue("its views draw on this phone", DailyNotesTest.draws(ctx, nn));
+        shade(ctx, "brewing");
         if (Build.VERSION.SDK_INT >= 36) {
             // With the Now Bar chosen in the app's settings: what Android asks of a Live Update (all public): ongoing, a
             // title, a progress style, not colourised, and the request to be promoted. Whether the phone then promoted it
@@ -107,6 +130,7 @@ public class TimerTest {
             assertTrue("the clock counts down to the next step", ln.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN) && ln.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER));
             assertNotNull("the step ring", ln.getLargeIcon());
             assertTrue("asks to be a Live Update", ln.extras.getBoolean("android.requestPromotedOngoing"));
+            shade(ctx, "live");
             Log.i("TimerTest", "promotable=" + hidden(ln, "hasPromotableCharacteristics") + " promoted=" + hidden(ln, "isPromotedOngoing")
                 + " canPost=" + hidden(ctx.getSystemService(NotificationManager.class), "canPostPromotedNotifications"));
             // And back to the app's layout at once when it is turned off again.
@@ -132,6 +156,7 @@ public class TimerTest {
         Thread.sleep(600);
         assertEquals("paused, the clock holds", held, BrewTimer.read(ctx).elapsed(System.currentTimeMillis()));
         assertTrue(title(titled(ctx, "Paused at 0:4")).startsWith("Paused at 0:4"));
+        shade(ctx, "paused");
 
         BrewTimer.act(ctx, BrewTimer.TOGGLE);
         assertEquals("run", BrewTimer.read(ctx).state);
@@ -146,6 +171,7 @@ public class TimerTest {
         assertEquals("Brew complete", title(n));
         assertEquals("it can be swiped away once done", 0, n.getNotification().flags & Notification.FLAG_ONGOING_EVENT);
         assertTrue("the finished brew draws", DailyNotesTest.draws(ctx, n.getNotification()));
+        shade(ctx, "done");
 
         BrewTimer.act(ctx, BrewTimer.STOP);
         // The notification service applies posts and cancels in its own time: wait up to 3 s for it to go.
@@ -157,5 +183,17 @@ public class TimerTest {
         BrewTimer.act(ctx, BrewTimer.START);
         BrewTimer.act(ctx, BrewTimer.NEXT);
         assertNotNull(shown(ctx));
+        // That brew in the phone's dark mode (posted again, as the running brew's next update does).
+        try {
+            sh("cmd uimode night yes");
+            Thread.sleep(2500);
+            BrewTimer.note(ctx, BrewTimer.read(ctx), System.currentTimeMillis());
+            Thread.sleep(800);
+            shade(ctx, "brewing-dark");
+        } finally {
+            sh("cmd uimode night no");
+            Thread.sleep(1500);
+            BrewTimer.note(ctx, BrewTimer.read(ctx), System.currentTimeMillis());
+        }
     }
 }

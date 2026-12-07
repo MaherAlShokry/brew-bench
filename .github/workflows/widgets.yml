@@ -124,7 +124,7 @@ jobs:
       - name: Notification pictures in the log
         if: always()
         run: |
-          for f in widget-shots/timer-notification-*.png widget-shots/notifications-dark-*.png; do
+          for f in widget-shots/nf-*.png widget-shots/timer-notification-*.png widget-shots/notifications-dark-*.png; do
             [ -f "$f" ] || continue
             echo "BEGIN-PNG $f"; base64 -w 0 "$f" | fold -w 8000; echo; echo "END-PNG $f"
           done
