@@ -13006,6 +13006,31 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .tring.r0{opacity:.55}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .tring.r1{opacity:.28;stroke-dasharray:2 5;stroke-linecap:round}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .tring{opacity:.15}
+/* History, the tree's key: each family a chip in its colour with the tree's bean on a disc; a picked one fills
+   with its colour and lights its family up in the tree. */
+:root:root:root:root:root:root #history #treelegend{display:flex;flex-wrap:wrap;gap:8px!important;margin:4px 0 14px!important}
+:root:root:root:root:root:root #history #treelegend>.tleg{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:5px 14px 5px 5px;border:0!important;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,var(--surface))!important;box-shadow:none!important;color:var(--ink);font:700 .82rem/1.2 var(--display)!important;cursor:pointer;transition:background-color .2s,box-shadow .2s,transform .2s cubic-bezier(.3,1.5,.5,1);-webkit-tap-highlight-color:transparent}
+:root:root:root:root:root:root #history #treelegend>.tleg:active{transform:scale(.95)}
+:root:root:root:root:root:root #history #treelegend>.tleg i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c);transform:none}
+:root:root:root:root:root:root #history #treelegend>.tleg i svg{width:17px;height:17px}
+:root:root:root:root:root:root #history #treelegend>.tleg i ellipse{fill:#FFF8EE}
+:root:root:root:root:root:root #history #treelegend>.tleg i path{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round}
+:root:root:root:root:root:root #history #treelegend>.tleg[aria-pressed="true"]{background:var(--c)!important;color:#FFF8EE;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)!important}
+:root:root:root:root:root:root #history #treelegend>.tleg.lt[aria-pressed="true"]{color:#1C130D}
+:root:root:root:root:root:root #history #treelegend>.tleg[aria-pressed="true"] i{background:#FFF8EE}
+:root:root:root:root:root:root #history #treelegend>.tleg[aria-pressed="true"] i ellipse{fill:var(--c)}
+:root:root:root:root:root:root #history #treelegend>.tleg[aria-pressed="true"] i path{stroke:#FFF8EE}
+:root:root:root:root:root:root #history #treelegend>.tleg:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:root:root:root:root:root:root #history #treelegend>.tleg.dna{cursor:default;padding:8px 14px;background:color-mix(in srgb,#E2B866 24%,var(--surface))!important;font-style:normal!important;font-weight:600!important;color:var(--ink)}
+@media (max-width:370px){:root:root:root:root:root:root #history #treelegend>.tleg{font-size:.78rem!important;gap:7px;padding-right:12px}}
+:root:root:root:root:root:root[data-theme="dark"] #history #treelegend>.tleg{background:color-mix(in srgb,var(--c) 30%,var(--surface))!important}
+:root:root:root:root:root:root[data-theme="dark"] #history #treelegend>.tleg[aria-pressed="true"]{background:var(--c)!important}
+:root:root:root:root:root:root[data-theme="dark"] #history #treelegend>.tleg.dna{background:color-mix(in srgb,#E2B866 20%,var(--surface))!important}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:not([data-theme="light"]) #history #treelegend>.tleg{background:color-mix(in srgb,var(--c) 30%,var(--surface))!important}
+:root:root:root:root:root:root:not([data-theme="light"]) #history #treelegend>.tleg[aria-pressed="true"]{background:var(--c)!important}
+:root:root:root:root:root:root:not([data-theme="light"]) #history #treelegend>.tleg.dna{background:color-mix(in srgb,#E2B866 20%,var(--surface))!important}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>

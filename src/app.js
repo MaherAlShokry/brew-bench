@@ -3304,13 +3304,24 @@ function buildTree(){
   const parents={};for(const [a,b] of TREE.edges)(parents[b]=parents[b]||[]).push(a);
   const focus=id=>{const anc=new Set([id]),st=[id];while(st.length){const n=st.pop();for(const p of parents[n]||[])if(!anc.has(p)){anc.add(p);st.push(p)}}
     svg.classList.add('focus');svg.querySelectorAll('.n').forEach(n=>{n.classList.toggle('on',anc.has(n.dataset.id));n.classList.toggle('cur',n.dataset.id===id)});svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',anc.has(e.dataset.a)&&anc.has(e.dataset.b)))};
-  svg.onmouseover=e=>{const n=e.target.closest('.n');if(n)focus(n.dataset.id)};
-  svg.onmouseleave=()=>svg.classList.remove('focus');
+  svg.onmouseover=e=>{if(famOn)return;const n=e.target.closest('.n');if(n)focus(n.dataset.id)};
+  svg.onmouseleave=()=>{if(famOn)famFocus(famOn);else svg.classList.remove('focus')};
   // A note's marker takes you to its note in the key under the tree, which flashes so you can find it.
   svg.onclick=e=>{const m=e.target.closest('.tmark');if(m){const li=$('treenotes').querySelector('[data-id="'+m.dataset.id+'"]');if(li){li.scrollIntoView({block:'center',behavior:'smooth'});li.classList.remove('flash');void li.offsetWidth;li.classList.add('flash')}return}
-    const n=e.target.closest('.n');if(!n){svg.classList.remove('focus');return}focus(n.dataset.id);openVariety(n.dataset.id)};
+    famOn=null;lit();const n=e.target.closest('.n');if(!n){svg.classList.remove('focus');return}focus(n.dataset.id);openVariety(n.dataset.id)};
   svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const n=e.target.closest('.n');if(n){e.preventDefault();focus(n.dataset.id);openVariety(n.dataset.id)}}};
-  $('treelegend').innerHTML=Object.values(FAM).map(f=>'<span class="pill tleg" style="--c:'+f.color+'"><i></i>'+f.name+'</span>').join('')+'<span class="pill tleg dna">Notes in italics: where DNA overturned the old story</span>';
+  // The key: each family a chip in its colour with the tree's bean on a disc. Tap one and the tree lights up just
+  // that family (and the branches inside it); tap it again, or a variety, to let go.
+  const BEAN='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.4" ry="5.3" transform="rotate(-35 12 12)"/><path d="M6.6 15.2Q12 10.4 17.4 8.8"/></svg>',lumH=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
+  $('treelegend').innerHTML=Object.entries(FAM).map(([k,f])=>'<button type="button" class="pill tleg'+(lumH(f.color)>.5?' lt':'')+'" data-fam="'+k+'" aria-pressed="false" style="--c:'+f.color+'"><i>'+BEAN+'</i>'+esc(f.name)+'</button>').join('')+'<span class="pill tleg dna">Notes in italics: where DNA overturned the old story</span>';
+  let famOn=null;const lit=()=>{const L=$('treelegend');L.querySelectorAll('.tleg[data-fam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fam===famOn))};
+  const famFocus=k=>{const ids=new Set(TREE.nodes.map(n=>n[0]).filter(id=>VBY[id]&&VBY[id].fam===k));svg.classList.add('focus');
+    svg.querySelectorAll('.n').forEach(n=>{n.classList.toggle('on',ids.has(n.dataset.id));n.classList.remove('cur')});svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',ids.has(e.dataset.a)&&ids.has(e.dataset.b)))};
+  $('treelegend').onclick=e=>{const b=e.target.closest('.tleg[data-fam]');if(!b)return;famOn=famOn===b.dataset.fam?null:b.dataset.fam;lit();if(famOn){famFocus(famOn);
+    // Bring the family into view: the tree slides along to its first variety.
+    const tb=svg.parentElement,first=[...svg.querySelectorAll('.n.on')].map(n=>n.getBoundingClientRect()).sort((a,b)=>a.left-b.left)[0];
+    if(first){const sm=RM()?'auto':'smooth';tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-tb.getBoundingClientRect().left-24),behavior:sm});if(first.top<90||first.bottom>innerHeight-110)scrollBy({top:first.top-innerHeight*.38,behavior:sm})}}
+  else svg.classList.remove('focus')};
   const box=svg.parentElement,edge=()=>{box.classList.toggle('at-start',box.scrollLeft<8);box.classList.toggle('at-end',box.scrollLeft+box.clientWidth>=box.scrollWidth-8)};box.onscroll=edge;box.classList.add('at-start');
   // Its end is measured once it's on screen (where the layout is done anyway). A frame after building wasn't enough:
   // built in the background, that frame still laid the whole hidden page out (60 ms on a phone, in a quiet moment you
