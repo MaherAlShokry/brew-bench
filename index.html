@@ -13220,7 +13220,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="33e9c9723c9c"</script>
+<script>const BUILD_ID="a2bce2baf09b"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15839,7 +15839,7 @@ function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=
   $('fw-box').innerHTML='<svg viewBox="-8 -8 336 336" class="tn-wsvg fw-pw" role="group" aria-label="The flavour wheel">'+defs+orb+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,on=FWF===r.id,
       [tx,ty]=P(am,r0+(r1-r0)*.66),[ox,oy]=P(am,on?26:14).map(v=>v-C),name=SHORT[r.n]||r.n;
     const lt=(v=>(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255)(parseInt(r.c.slice(1),16))>.62;
-    return '<g class="tn-pet'+(on?' on':'')+(lt?' lt':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+rsec(a0,a1,r0,r1)+'"/><path class="tn-tx" d="'+rsec(a0,a1,r0,r1)+'" fill="url(#tn-hatch)"/><path class="tn-sm" d="'+rsec(a0,a1,r0,r1)+'" transform="translate('+P(am,(r0+r1)/2+8).map(f).join(' ')+') scale(.84) translate('+P(am,(r0+r1)/2+8).map(v=>f(-v)).join(' ')+')"/>'+
+    return '<g class="tn-pet'+(on?' on':'')+(lt?' lt':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+rsec(a0,a1,r0,r1)+'"/><path class="tn-tx" d="'+rsec(a0,a1,r0,r1)+'" fill="url(#tn-hatch)"/>'+
       '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="47" class="tn-hr"/><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><g class="fw-bean" transform="translate('+C+' '+C+') rotate(-35)"><ellipse rx="17" ry="12.5"/><path d="M-13.5 1.6Q0 -4.4 13.5 1.6"/></g></g></svg>';
   // The first time, the wheel spins in as it opens.
@@ -28271,4 +28271,8 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 <style>
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-sm{vector-effect:non-scaling-stroke}
+</style>
+<style>
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-pl,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .tn-pet.lt .tn-pl{stroke:none}
 </style>
