@@ -5509,6 +5509,12 @@ const brewName=s=>{s=s.replace(/, (hybrid|full immersion)$/,'');return /^(Espres
 const art=s=>/^(UFO|U[a-z]|Eu)/.test(s)?'a':/^[AEIOU]/i.test(s)?'an':'a';
 // Grind descriptions start mid-sentence: "The champion's grind: about 700 microns".
 const lcGrind=s=>/^(About|Not|Medium|Coarse|Fine|Ground|Slightly|Sifted)\b/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;
+function chGrinder(r){const L=(r.grind&&r.grind.label)||'';let name=r.grind&&r.grind.g&&GRINDERS[r.grind.g]?GRINDERS[r.grind.g].name:null,set=L;
+  const m1=L.match(/\s*\(([^)]+?) grinder\)/);if(m1){name=name||m1[1];set=L.replace(m1[0],'').trim()}
+  const gi=(r.gear||[]).find(x=>/ grinder$/.test(x));if(!name&&gi)name=gi.replace(/ grinder$/,'');
+  const m2=set.match(/^((?:1Zpresso|Comandante|Macap|Mahlkönig|Mazzer|Ditting|Kinu|Timemore|EK43)[^,(]*?)(?= at | with |\s*\(|$)/);if(m2){name=name||m2[1];set=set.slice(m2[1].length).trim()}
+  set=set.replace(/^at /,'').replace(/^\((setting )?not published\)$/i,'Not published').replace(/^Not published here$/,'Not published');if(!set)set='Not published';
+  return{name,set:set.charAt(0).toUpperCase()+set.slice(1)}}
 function champDoc(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]:null,St=!R&&ch.si!=null?RECIPES[ch.si]:null;
   const dose=R?R.dose:r.dose,water=R?R.water:r.water,temp=r.temp===null?null:R?R.temp:r.temp,temp2=r.temp===null?null:R?R.temp2:r.temp2,steps=R?R.steps:r.steps,why=R?R.why||r.why:r.why;
   const kv=[['Brewer',chDev(ch)||BREWERS[R?R.b:r.b].name]];if(dose)kv.push(['Dose : water',dose+'g'+(water?' : '+water+'g':'')]);kv.push(['Water temperature',temp?temp+'°C'+(temp2?', then '+temp2+'°C':''):'Not published']);
@@ -5522,14 +5528,20 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   // Your gear: the brewer you own that is closest to theirs, and your grinders set for it.
   const nb=adaptBrewer(b),useB=nb||b,sub=nb&&nb!==b,shift=(brewSize(useB)??0)-(brewSize(b)??0);
   const setOn=h=>{if(g){const v=stepsFor(h,sizeOf(g,r.grind.c)+shift),H=GRINDERS[h];return v>=H.min-0.5&&v<=H.max+0.5?roundG(h,v):null}return canGrind(h,useB)?settingFor(h,useB,off):null};
-  const rows=MYG.map(h=>{const v=setOn(h);return '<div class="vx-gt'+(v!=null?'':' no')+'"><i aria-hidden="true">'+KIT_IC.g+'</i><span><small>'+esc(GRINDERS[h].name)+'</small><b>'+(v!=null?esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?' <em>clicks</em>':''):'Out of range')+'</b></span></div>'}).join('');
+  const gItem=(ic,t,sub,v,attrs)=>'<'+(attrs?'button type="button" '+attrs:'div')+' class="chg-i'+(attrs?' tap':'')+'"><span class="chg-d">'+ic+'</span><span class="chg-tx"><b>'+t+'</b>'+(sub?'<em>'+sub+'</em>':'')+'</span>'+(v?'<span class="chg-v">'+v+'</span>':'')+'</'+(attrs?'button':'div')+'>';
+  const PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const rows=MYG.map(h=>{const v=setOn(h);return gItem(KIT_IC.g,esc(GRINDERS[h].name),'',v!=null?'<b>'+esc(dial(h,v))+'</b>'+(GRINDERS[h].unit==='clicks'?'<small>clicks</small>':''):'<small>Out of range</small>','data-ca="ggear"')}).join('');
   const temps=temp?temp+'°C'+(temp2?' then '+temp2+'°C':''):'';
   const gear=(r.gear||[]).concat(r.grind&&r.grind.label&&!/not published/i.test(r.grind.label)&&!(r.gear||[]).some(x=>r.grind.label.startsWith(x))?['Grind: '+r.grind.label]:[]);
   const theirs=brewName(chDev(ch)||BREWERS[b].name);
-  const chev='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const note=sub?adaptNote(b,nb,shift):MYB.length&&nb===null?'None of your brewers suit this recipe.':!MYB.length?'Add the brewers you have and the recipe adapts to them.':'';
-  const brewLine='<div class="chg-path"><div class="chg-st"><span class="chg-d">'+KIT_IC.b+'</span><span class="chg-tx"><small>They used</small><b>'+esc(theirs.charAt(0).toUpperCase()+theirs.slice(1))+'</b></span></div>'+
-    '<button type="button" class="chg-st me" data-ca="gear"><span class="chg-d">'+(nb!=null&&MYB.length?KIT_IC.b:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>')+'</span><span class="chg-tx"><small>Yours</small><b>'+(nb!=null&&MYB.length?esc(BREWERS[nb].name):MYB.length?'Change your brewers':'Add your brewers')+'</b>'+(note?'<em>'+esc(note)+'</em>':'')+'</span><span class="chg-go">'+chev+'</span></button></div>';
+  const gr=chGrinder(r),who=ch.who.split(' ')[0],poss=who+(/s$/.test(who)?'’':'’s'),nop=gr.set==='Not published',short=!nop&&gr.set.length<=14;
+  const note=sub?adaptNote(b,nb,shift):MYB.length&&nb===null?'None of your brewers suit this recipe.':'';
+  const brewLine='<div class="chg-blk"><div class="chg-bh">'+esc(poss)+' gear</div>'+gItem(KIT_IC.b,esc(theirs.charAt(0).toUpperCase()+theirs.slice(1)))+
+    gItem(KIT_IC.g,gr.name?esc(gr.name):'Grind',short?'':nop?'Setting not published':esc(gr.set),short?'<b>'+esc(gr.set)+'</b>':'')+'</div>'+
+    '<span class="chg-down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>'+
+    '<div class="chg-blk me"><div class="chg-bh">Your gear</div>'+
+    (MYB.length?gItem(KIT_IC.b,esc(nb!=null?BREWERS[nb].name:'Change your brewers'),note?esc(note):'','','data-ca="gear"'):gItem(PLUS,'Add your brewer','','','data-ca="gear"'))+
+    (MYG.length?rows:gItem(PLUS,'Add your grinders','','','data-ca="ggear"'))+'</div>';
   const R2=U&&BREWERS[useB].model;
   d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+C.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(R?favBtn(R):'')+'<span class="pill"><i style="background:'+C.color+'"></i>'+esc(C.name)+' '+ch.y+'</span>'+
    '<h2 id="vd-title">'+esc(ch.who)+'</h2></div><div class="vd-body chsheet rp-body">'+
@@ -5544,13 +5556,13 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
      :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+stepList(St.steps)+'</div>'
      :'<p class="hint">The full step-by-step was not published.</p>')+
    '<h3>Brew it with your gear</h3><div class="chg2">'+brewLine+
-   (MYG.length?'<h4 class="chg-gh">Your grind</h4><div class="vx-gl chg-gl">'+rows+'</div>':'')+
-   '<p class="chg-foot">'+(g?'Converted from the champion’s '+esc(r.grind.label)+(sub?', then adjusted for your '+esc(BREWERS[nb].name):'')+'.':'Champion’s grind: '+esc(r.grind&&r.grind.label?lcGrind(r.grind.label):'not published')+'. Starting points; adjust by taste.')+'</p></div>'+
+   
+   (MYG.length?'<p class="chg-foot">'+(g?'Your dials match '+esc(poss)+' grind'+(sub?', adjusted for your '+esc(BREWERS[nb].name):'')+'.':(nop?esc(poss)+' setting wasn’t published, so your dials':'Your dials')+' are starting points for '+esc(art(brewName(BREWERS[useB].name)))+' '+esc(brewName(BREWERS[useB].name))+'. Adjust by taste.')+'</p>':'')+'</div>'+
    (!sub&&r.alt?'<p class="hint">'+esc(r.alt)+'</p>':'')+
    '<div class="actions ib-row sheet-acts">'+(U?pbtn('timer','data-ca="timer"','Start timer','main'):'')+
    (g?ib('wheel','data-ca="match"','All grinders'):'')+ib('share','data-ca="share"','Share this champion')+'</div></div>';
   d.querySelector('.vd-body').onclick=e=>{const a=e.target.closest('[data-ca]');if(!a)return;const k=a.dataset.ca;if(k==='share'){openShare(champDoc(ch));return}d.close();
-    if(k==='gear'){setTimeout(()=>openGearPicker('brewers',()=>openChamp(ch)),0);return}
+    if(k==='gear'||k==='ggear'){setTimeout(()=>openGearPicker(k==='gear'?'brewers':'grinders',()=>openChamp(ch)),0);return}
     if(k==='timer')openTimer(ui);else if(k==='plan')planRecipe(ui);else if(k==='match')openMatch(g,r.grind.c);
     else if(k==='load'){const B=BREWERS[useB],gr=MYG.find(h=>setOn(h)!=null)||S.grinder;S.brewer=useB;S.rec=useB===U.b?ui:null;S.grinder=gr;S.setting=setOn(gr)??base(gr,useB);
       S.temp=clamp(U.temp,B.temp.min,B.temp.max);S.bloom=B.bloom.def;S.agit='med';S.ratio=clamp(Math.round(U.water/U.dose/B.ratio.step)*B.ratio.step,B.ratio.min,B.ratio.max);S.dose=U.dose;S.wfix=null;S.goal='balance';S.amt='mid';
