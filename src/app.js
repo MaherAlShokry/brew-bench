@@ -43,6 +43,14 @@ const pickNow=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.setAttribut
 // From code (a click() with no person behind it) there's nothing to answer first, so it opens at once.
 const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');afterPaint(()=>{try{fn()}finally{setTimeout(()=>el.classList.remove('tapped'),350)}})};
 const MQ=q=>!!(window.matchMedia&&window.matchMedia(q).matches);const RM=()=>MQ('(prefers-reduced-motion: reduce)')||document.documentElement.getAttribute('data-motion')==='reduced';
+// A redraw that settles in: what it replaced (the outermost parts it rewrote, outside the sheets) fades up and drops a
+// few pixels into place, so a list that changes in place (a filter, a sort, a brew deleted or brought back) is seen to
+// change rather than jump. Only opacity and a small move: the compositor draws it; none with reduced motion.
+function settleIn(fn){if(RM()||!Element.prototype.animate)return fn();const mo=new MutationObserver(()=>{});mo.observe(document.body,{childList:true,subtree:true});let r;
+  try{r=fn()}finally{const ts=new Set();for(const m of mo.takeRecords()){const t=m.target;if(t.nodeType===1&&t.isConnected&&!t.closest('dialog:not(#vd),#toast,nav'))ts.add(t)}mo.disconnect();
+    const all=[...ts],outer=all.filter(t=>!all.some(o=>o!==t&&o.contains(t)));
+    for(const t of outer.slice(0,4))t.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
+  return r}
 /* Drawn icons in place of emoji: one line style (24-grid, round strokes in the text colour) across stats, trophies,
    seasons, moments and greetings. emoIc() swaps every known emoji in a bit of HTML for its icon; anything unknown
    (country flags, for one) is left as it is. */
@@ -662,7 +670,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   draw();
   $('sel-in').onclick=e=>{if(e.target.closest('#sel-x')){d.close();return}
     if(e.target.closest('#rs-clear')){for(const x of secs)if(x.multi)dr[x.key]=[];draw();return}
-    if(e.target.closest('#rs-done')){for(const k in dr)o.set(k,dr[k]);o.render();d.close();return}
+    if(e.target.closest('#rs-done')){for(const k in dr)o.set(k,dr[k]);settleIn(()=>o.render());d.close();return}
     const b=e.target.closest('[data-ck]');if(!b)return;const x=secs.find(q=>q.key===b.dataset.ck),v=b.dataset.v;
     if(x.multi){const a=dr[x.key];if(v==='all')dr[x.key]=[];else{const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v)}}else dr[x.key]=v;
     const y=d.scrollTop;draw();d.scrollTop=y};
@@ -4459,8 +4467,10 @@ $('l-list').onclick=e=>{
   const del=()=>{const i=LOG.indexOf(l);if(i<0)return -1;if(LEDIT===l.id)endEdit();LOG.splice(i,1);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)checkTrophies();renderLog();return i};
   // Your own brew goes at once, with Undo (the shared log hears of it once Undo has passed). Someone else's entry in a
   // shared log is removed for everyone, so that still asks first.
-  if(!(GROUP&&l.by&&l.by!==ME)){const i=del();if(i<0)return;
-    undoToast('Brew deleted',()=>{LOG.splice(Math.min(i,LOG.length),0,l);save('bb-log',LOG);renderLog()},()=>queue('del',l.id));return}
+  // Your own brew goes at once (its row fading out first), with Undo; the log settles in around the gap.
+  if(!(GROUP&&l.by&&l.by!==ME)){const row=b.closest('.lg-e,.logentry'),go=()=>{const i=settleIn(del);if(i<0)return;
+    undoToast('Brew deleted',()=>{LOG.splice(Math.min(i,LOG.length),0,l);save('bb-log',LOG);settleIn(renderLog)},()=>queue('del',l.id))};
+    if(row&&!RM()&&row.animate)row.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:160,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go,go);else go();return}
   askConfirm('This removes '+l.by+'’s entry for everyone in the shared log.','Delete',true,'Delete this brew?').then(y=>{if(!y)return;if(del()<0)return;queue('del',l.id);toast('Entry deleted')})};
 $('l-csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Date','Coffee','Settings','Stars','Predicted','Notes','Flavour notes']].concat(LOG.map(l=>[l.date,l.coffee,l.settings,l.stars,l.pred,l.notes,flText(flOf(l))]));
   saveFile('brew-log.csv',new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}))};
