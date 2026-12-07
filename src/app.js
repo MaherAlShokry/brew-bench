@@ -5707,11 +5707,15 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
 let WC=[],WQ='';
 const GBY=Object.fromEntries(GLOSSARY.map(g=>[g[0],g]));
 // A link from a word or a flow step: a process, a variety, another word or a section.
+// Each link a pill with its kind as a small icon on a dark disc (a flask for a process, a leaf for a variety, a book
+// for another word, an arrow for a section) and the name beside it, so no "Process:" or "Variety:" in front.
+const LK_I={get p(){return ICO.flask},v:'M5 19c0-8 5-14 14-14c0 9-6 14-14 14z M5 19l8-8',get k(){return ICO.book},tab:'M5 12h14 M13 6l6 6-6 6'};
+const lkChip=(cls,attr,ic,txt)=>'<button type="button" class="chip lk '+cls+'" '+attr+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></i><span>'+esc(txt)+'</span></button>';
 function linkChip(l,label){const i=l.indexOf(':'),k=l.slice(0,i),v=l.slice(i+1);
-  if(k==='p')return PROCESSES[v]?'<button type="button" class="chip p" data-go-p="'+v+'">'+esc(label||'Process: '+PROCESSES[v].name.replace(/\s*\(.*$/,''))+'</button>':'';
-  if(k==='v')return VBY[v]?'<button type="button" class="chip v" data-go-v="'+v+'">'+esc(label||'Variety: '+VBY[v].name)+'</button>':'';
-  if(k==='k')return GBY[v]?'<button type="button" class="chip" data-go-k="'+esc(v)+'">'+esc(label||v)+'</button>':'';
-  if(k==='tab')return TABNAMES[v]?'<button type="button" class="chip" data-go-t="'+v+'">'+esc(label||TABNAMES[v])+'<span class="go-ar"> →</span></button>':'';return ''}
+  if(k==='p')return PROCESSES[v]?lkChip('p','data-go-p="'+v+'"',LK_I.p,label||PROCESSES[v].name.replace(/\s*\(.*$/,'')):'';
+  if(k==='v')return VBY[v]?lkChip('v','data-go-v="'+v+'"',LK_I.v,label||VBY[v].name):'';
+  if(k==='k')return GBY[v]?lkChip('k','data-go-k="'+esc(v)+'"',LK_I.k,label||v):'';
+  if(k==='tab')return TABNAMES[v]?lkChip('t','data-go-t="'+v+'"',LK_I.tab,label||TABNAMES[v]):'';return ''}
 function goLink(e){const b=e.target.closest('[data-go-p],[data-go-v],[data-go-k],[data-go-t]');if(!b)return false;const d=$('vd');
   if(b.dataset.goV){openVariety(b.dataset.goV);return true}
   if(d.open)d.close();if(b.dataset.goP)openProcess(b.dataset.goP);else if(b.dataset.goK)openWord(b.dataset.goK);else showTab(b.dataset.goT,false,true);return true}
@@ -5727,13 +5731,15 @@ function renderWords(){
   // A word of the day in an espresso card at the top (the same word all day), while nothing is searched or filtered.
   {const W=$('wday');if(W){const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),g=GLOSSARY[(day*37)%GLOSSARY.length],c=GCAT[g[1]];
     W.hidden=!!(q||WC.length);W.style.setProperty('--c',c[1]);
-    W.innerHTML='<span class="wd-k">Word of the day</span><b class="wd-w">'+esc(g[0])+'</b><p>'+esc(g[2])+'</p><span class="wd-cat"><i></i>'+esc(c[0])+'</span>'+(g[3].length?'<div class="wlinks">'+g[3].map(x=>linkChip(x)).join('')+'</div>':'')}}
+    // A frosted card in the word's group colour: the book on a disc with Word of the day and the group, the word large,
+    // its meaning, and the words it links to under a small label.
+    W.innerHTML='<div class="wd-h"><span class="wd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.book+'"/></svg></span><span class="wd-hk"><span class="wd-k">Word of the day</span><span class="wd-cat"><i></i>'+esc(c[0])+'</span></span></div><b class="wd-w">'+esc(g[0])+'</b><p>'+esc(g[2])+'</p>'+(g[3].length?'<div class="wd-rel"><small>Related</small><div class="wlinks">'+g[3].map(x=>linkChip(x)).join('')+'</div></div>':'')}}
   // Each group's words as pills in its colour, wrapping across the width; a tapped one opens into a full-width card
   // with its meaning and links.
   $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k).sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'}));if(!g.length)return '';
     return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
-      (l.length?'<div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div>':'')+'</article>').join('')+'</div></div>'}).join('')
+      (l.length?'<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>':'')+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
 const toggleWord=c=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)};
 $('wday').onclick=e=>{goLink(e)};
