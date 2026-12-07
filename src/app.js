@@ -5556,11 +5556,12 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const cwFact=(d,l,v)=>'<div class="cw-f"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i><span><small>'+l+'</small><b>'+v+'</b></span></div>';
   const cwRow=(d,t,c)=>'<span class="cw-r '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
-    '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small><i></i>'+esc(C.short)+' · '+esc(ch.from)+'</small></span>'+
+    '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small class="cw-m"><span class="cw-cc">'+esc(C.short)+'</span><span class="cw-cn">'+esc(ch.from)+'</span></small></span>'+
     '<i class="cw-x" aria-hidden="true"></i></button>'+
     // Opened: the brewer, where it was won and the coffee as rows with their icons, the note with a spark, then the recipe.
     '<div class="cw-b" id="cwb'+i+'"><div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
-    (ch.note?'<p class="cw-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+CW_I.spark+'"/></svg><span>'+esc(ch.note)+'</span></p>':'')+
+    // A note about the win as a small highlight: a star on a disc, a label, the fact in bold.
+    (ch.note?'<div class="cw-hl"><span class="cw-hi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/></svg></span><span><small>Worth knowing</small><b>'+esc(ch.note)+'</b></span></div>':'')+
     // The recipe as the app's dock button: the cup on a honey disc, what it is and whose, an arrow on a dark disc.
     (ch.rec?'<button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16 M8 3.5c-.6.8-.6 1.7 0 2.5 M11 3.5c-.6.8-.6 1.7 0 2.5"/></svg></i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it the way '+esc(ch.who.split(' ')[0])+' did</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button>':'')+'</div></div>'};
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
