@@ -837,7 +837,11 @@ function widgetCabinet(){return shelfOrder().slice(0,30).map(b=>{const g=gramsLe
 // A widget's colours: the app's own, as it looks now (light or dark, the house colours or the season's): the page's
 // colour behind (its card colour in dark), the accent, and the deep colour its icon discs and buttons use. Every widget
 // takes the same, so they sit together on a home screen as the app's pages do.
-const cssHex=(v,fb)=>{try{if(!v||!v.trim())return fb;const e=document.createElement('i');e.style.cssText='display:none;color:'+v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();
+// A colour as #rrggbb. A plain hex is taken as it is; anything else is read once through a hidden element (which costs
+// the page a style pass) and kept: the same colours come again at every widget update.
+const CSSHEX=new Map();
+const cssHex=(v,fb)=>{if(v){const t=v.trim();if(/^#[0-9a-f]{6}$/i.test(t))return t.toLowerCase();if(CSSHEX.has(t)&&!/var\(|currentcolor/i.test(t))return CSSHEX.get(t)||fb}const r=cssHex0(v,null);if(v&&r&&!/var\(|currentcolor/i.test(v)){if(CSSHEX.size>200)CSSHEX.clear();CSSHEX.set(v.trim(),r)}return r||fb};
+const cssHex0=(v,fb)=>{try{if(!v||!v.trim())return fb;const e=document.createElement('i');e.style.cssText='display:none;color:'+v;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();
   const n=(c.match(/[\d.]+/g)||[]).map(Number);if(n.length<3)return fb;const k=/^color\(/.test(c)?255:1;return '#'+n.slice(0,3).map(x=>Math.round(Math.max(0,Math.min(255,x*k))).toString(16).padStart(2,'0')).join('')}catch(e){return fb}};
 // The look for the home-screen widgets, from the app's own colours: the card, accent, ink, the dock's deep and cream
 // (--pop, --pop-ink) and, in the Seasons look, the season and its colour. When the app follows the phone's light or dark
@@ -1525,7 +1529,10 @@ function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
   dySync();
   if(BEANS.length)wireDwrite('dy',DYST,()=>beanById(DYB),(b,msg)=>{saveBeans();checkTrophies();renderBeans();toast(msg)});
   // The lines grow with what you write, so the whole entry stays in view.
-  if(BEANS.length&&$('dy-dt')){const ta=$('dy-dt'),fit=()=>{ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,206)+'px'};ta.addEventListener('input',fit);fit()}
+  // (Measured only with the diary showing, or once you start writing: measuring it while the view is built in the
+  // background laid out the whole page, a 100 ms pause on a slower phone.)
+  if(BEANS.length&&$('dy-dt')){const ta=$('dy-dt'),fit=()=>{ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,206)+'px'};ta.addEventListener('input',fit);ta.addEventListener('focus',fit,{once:true});
+    if(ta.value&&BVIEW==='diary'&&$('beans').classList.contains('on'))requestAnimationFrame(fit)}
   if(BEANS.length&&$('dy-dd'))$('dy-dd').addEventListener('change',e=>{const d=new Date((e.target.value||todayISO())+'T12:00');$('dy-day').textContent=d.getDate();$('dy-wd').textContent=d.toLocaleDateString(undefined,{weekday:'long'});$('dy-my').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'})});
   renderDiaryList();hydrateImgs(p)}
 // The timeline under the filters, by month; the newest 40 first and the rest a tap away, so a long diary opens at once.
