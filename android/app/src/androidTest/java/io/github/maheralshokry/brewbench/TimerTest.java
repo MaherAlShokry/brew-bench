@@ -77,8 +77,12 @@ public class TimerTest {
     /** A picture of the notification shade as it is now (widget-shots/nf-<name>-api<N>.png, kept by CI). Never fails the test. */
     static void shade(Context ctx, String name) {
         try {
+            // Screen on and unlocked first (the first picture caught the phone waking, the shade not yet open).
+            sh("input keyevent KEYCODE_WAKEUP");
+            sh("wm dismiss-keyguard");
+            Thread.sleep(700);
             sh("cmd statusbar expand-notifications");
-            Thread.sleep(1800);
+            Thread.sleep(2200);
             Bitmap bm = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
             java.io.File dir = new java.io.File(ctx.getExternalFilesDir(null), "widget-shots");
             dir.mkdirs();
