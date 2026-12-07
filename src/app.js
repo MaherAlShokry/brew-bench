@@ -2779,14 +2779,27 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
       if(d<m){if(d<.01){dx=1;dy=.3;d=1.04}const s=(m-d)/2/d;a.x-=dx*s;a.y-=dy*s;b.x+=dx*s;b.y+=dy*s}}
     for(const o of pts){o.x+=(o.tx-o.x)*.03;o.y+=(o.ty-o.y)*.03;o.x=Math.max(L+rd+5,Math.min(R-rd-5,o.x));o.y=Math.max(T+30,Math.min(B-30,o.y))}}
   const qw=(mx-L)-2,qh=(my-T)-2,QN=[['Bright and clean','bc'],['Bright and wild','bw'],['Soft and clean','sc'],['Soft and wild','sw']];
-  let h=QN.map(([,c],i)=>'<rect class="pm-q pm-'+c+'" x="'+(i%2?mx+2:L)+'" y="'+(i<2?T:my+2)+'" width="'+qw+'" height="'+qh+'" rx="14"/>').join('')+
-    QN.map(([n],i)=>'<text class="pm-ql" x="'+(i%2?R-12:L+12)+'" y="'+(i<2?T+20:B-11)+'"'+(i%2?' text-anchor="end"':'')+'>'+n+'</text>').join('');
+  // Each quarter carries a small icon (sun, cherry, leaf, flame) on a disc beside its name, arrows run up and right
+  // through the gaps, and each family sits on a soft flat zone of its colour: the hull of its dots, padded and rounded.
+  const QI=[ICO.sun,FICO.cherry,ICO.leaf,FICO.flame];
+  let h='<defs><marker id="pm-ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l6 4-6 4"/></marker></defs>'+
+    QN.map(([,c],i)=>'<rect class="pm-q pm-'+c+'" x="'+(i%2?mx+2:L)+'" y="'+(i<2?T:my+2)+'" width="'+qw+'" height="'+qh+'" rx="14"/>').join('')+
+    '<line class="pm-ax" x1="'+(L+14)+'" y1="'+my+'" x2="'+(R-6)+'" y2="'+my+'" marker-end="url(#pm-ar)"/><line class="pm-ax" x1="'+mx+'" y1="'+(B-14)+'" x2="'+mx+'" y2="'+(T+6)+'" marker-end="url(#pm-ar)"/>'+
+    QN.map(([n],i)=>{const cx=i%2?R-21:L+21,cy=i<2?T+18:B-18;return '<g class="pm-qg"><circle class="pm-qd" cx="'+cx+'" cy="'+cy+'" r="10"/><svg class="pm-qi" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" viewBox="0 0 24 24"><path d="'+QI[i]+'"/></svg>'+
+      '<text class="pm-ql" x="'+(i%2?cx-15:cx+15)+'" y="'+(cy+4.5)+'"'+(i%2?' text-anchor="end"':'')+'>'+n+'</text></g>'}).join('');
+  const hull=a=>{a=[...a].sort((p,q)=>p.x-q.x||p.y-q.y);if(a.length<3)return a;const cr=(o,p,q)=>(p.x-o.x)*(q.y-o.y)-(p.y-o.y)*(q.x-o.x),lo=[],up=[];
+    for(const p of a){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+    for(const p of a.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
+  for(const c of Object.keys(PCAT)){const hp=hull(pts.filter(o=>o.p.cat===c));if(!hp.length)continue;
+    h+='<path class="pm-z" data-f="'+c+'" style="--c:'+PCOL[c]+'" d="M'+hp.map(o=>o.x.toFixed(1)+' '+o.y.toFixed(1)).join(' L')+(hp.length>1?' Z':' l.01 0')+'"/>'}
   if(!pts.some(o=>o.k===PMK))PMK=pts.length?pts[0].k:null;
-  for(const o of pts)h+='<g class="pdg'+(o.k===PMK?' on':'')+'" data-k="'+o.k+'" data-f="'+o.p.cat+'" style="--c:'+PCOL[o.p.cat]+'" tabindex="0" role="button" aria-label="'+esc(o.p.name)+'"><circle class="pm-hit" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+5)+'"/><circle class="pm-ring" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+6)+'"/><circle class="pd" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+rd+'"><title>'+esc(o.p.name)+'</title></circle></g>';
+  [...pts].sort((a,b)=>a.x-b.x).forEach((o,i)=>o.i=i);
+  for(const o of pts)h+='<g class="pdg'+(o.k===PMK?' on':'')+'" data-k="'+o.k+'" data-f="'+o.p.cat+'" style="--c:'+PCOL[o.p.cat]+';--i:'+o.i+'" tabindex="0" role="button" aria-label="'+esc(o.p.name)+'"><circle class="pm-hit" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+5)+'"/><circle class="pm-ring" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+6)+'"/><circle class="pd" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+rd+'"><title>'+esc(o.p.name)+'</title></circle></g>';
+  h+='<g id="pm-tip" aria-hidden="true"><path class="pm-tp"/><rect class="pm-tr" height="24" rx="12"/><text class="pm-tt" text-anchor="middle"></text></g>';
   $('pmap').innerHTML=h;
   const fams=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));if(!fams.includes(PMF))PMF=null;
   $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true"></i>'+PMSHORT[c]+'</button>').join('');
-  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();
+  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();pmTip();pmBloom();
 }
 // The picked process under the map, made like its card below: the flask disc and its name, what it is in a sentence,
 // its quarter and notes as pills, and a foot that takes you to its card and opens it.
@@ -2796,7 +2809,18 @@ function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){
   el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.flask+'"/></svg></span><b>'+esc(p.name)+'</b></span>'+
     '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>'<span><i></i>'+esc(n)+'</span>').join('')+'</span>'+
     '<span class="pm-f"><span>Open its card</span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
-function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel()}
+function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel();pmTip()}
+// The picked dot's name on an espresso tag just above it (below it near the top), kept inside the map.
+function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySelector('#pmap .pdg.on .pd');tip.style.display=d?'':'none';if(!d)return;
+  const x=+d.getAttribute('cx'),y=+d.getAttribute('cy'),t=tip.querySelector('text'),nm=PROCESSES[PMK].name;t.textContent=nm;
+  let w=0;try{w=t.getComputedTextLength()}catch(e){}if(!w)w=nm.length*6.4;w+=22;
+  const up=y-41>=38,ty=up?y-41:y+17,tx=Math.max(8+w/2,Math.min(352-w/2,x));
+  tip.querySelector('rect').setAttribute('x',(tx-w/2).toFixed(1));tip.querySelector('rect').setAttribute('y',ty.toFixed(1));tip.querySelector('rect').setAttribute('width',w.toFixed(1));
+  t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));
+  tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')}
+// The dots pop in, left to right, the first time the map scrolls into view.
+let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');
+  PMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1800)},{threshold:.3});PMIO.observe(s)}
 $('psearch').oninput=()=>soon(renderProcesses);
 $('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k)};
 $('pmap').onkeydown=e=>{const g=e.target.closest('.pdg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pmPick(g.dataset.k)}};
