@@ -3132,7 +3132,8 @@ function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heav
   const hm=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(br),hv=hm?(+hm[1]+(+(hm[2]||hm[1])))/2:heavy?94.5:bright?93:93.5;
   const heat=hv>=94.5?'High':hv>=92.5?'Medium':'Low';
   const agit=/minimal|gentle|light touch|low agitation|less agitation/i.test(br)?'Gentle':/more agitation|stir|swirl|firm|high agitation/i.test(br)?'Lively':heavy?'Medium':'Gentle';
-  const ratio=heavy?'Stronger':bright?'Lighter':'Balanced',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour-over':'Any pour-over';
+  // Ratio as lower (less water to each gram: a stronger cup), medium or higher (more water: a lighter cup).
+  const ratio=heavy?'Lower':bright?'Higher':'Medium',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour-over':'Any pour-over';
   const t=[['grind','Grind',dirN],['heat','Heat',heat],['agit','Agitation',agit],['ratio','Ratio',ratio],['roast','Roast',roast],['brewer','Brewer',brewer]];
   return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg></i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
 // A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
@@ -3176,7 +3177,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typ
     (v.id!=='arabica'?'<h3>Brewing it</h3><div class="vx-card vx-brew">'+vxBrewTiles(v,p)+((t=>t?'<p class="vx-note">'+esc(t)+'</p>':'')(String(tip||'').replace(/,?\s*(?:at\s+)?\d{2}(?:\s*(?:to|-|–)\s*\d{2})?\s*°C/g,'').replace(/\s+([.,;])/g,'$1').trim()))+
       '</div>':'')+
     (v.subs?'<h3>Types of '+esc(v.name.split(' ')[0])+'</h3><div class="vx-types">'+v.subs.map(s=>'<details class="vx-type">'+'<summary>'+typeFlag(s.name)+'<span class="vx-tt"><b>'+esc(s.name.replace(/\s*\(.*\)\s*$/,''))+'</b><small>'+esc(sentences(s.cup,70))+'</small></span></summary>'+
-      '<p>'+esc(s.story)+'</p><p class="vx-note"><b>Cup</b> '+esc(s.cup)+'</p>'+'</details>').join('')+'</div>':'')+
+      '<p>'+esc(s.story)+'</p><p class="vx-note vxt-cup"><b>In the cup</b>'+esc(s.cup)+'</p>'+'</details>').join('')+'</div>':'')+
     (grown.length?'<h3>Where it grows</h3><div class="chips vx-where">'+grown.map(k=>'<button class="chip" data-o="'+k+'"><i class="vx-wf">'+(ALLO()[k].flag||'')+'</i>'+esc(originName(k))+'</button>').join('')+'</div>':'')}
 // A sheet's pinned action bar steps aside while you scroll down to read, so it never sits over what you're reading,
 // and comes back as soon as you scroll up, go back near the top or reach the end (where it rests below everything).
@@ -5523,8 +5524,9 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
   const temps=temp?temp+'°C'+(temp2?' then '+temp2+'°C':''):'';
   const gear=(r.gear||[]).concat(r.grind&&r.grind.label&&!/not published/i.test(r.grind.label)&&!(r.gear||[]).some(x=>r.grind.label.startsWith(x))?['Grind: '+r.grind.label]:[]);
   const theirs=brewName(chDev(ch)||BREWERS[b].name);
-  const brewLine=!MYB.length?'<p class="hint">They brewed on '+art(theirs)+' <b>'+esc(theirs)+'</b>. <button type="button" class="linkbtn" data-ca="gear">Tell the app which brewers you have</button> and the recipe adapts to them.</p>'
-    :nb===null?'<p class="hint">None of your brewers suit this recipe. <button type="button" class="linkbtn" data-ca="gear">Edit your gear</button></p>'
+  const gAdd=t=>'<button type="button" class="chg-add" data-ca="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'+t+'</button>';
+  const brewLine=!MYB.length?'<p class="hint chg-line">They brewed on '+art(theirs)+' <b>'+esc(theirs)+'</b>. Add the brewers you have and the recipe adapts to them.</p>'+gAdd('Add your brewers')
+    :nb===null?'<p class="hint chg-line">None of your brewers suit this recipe.</p>'+gAdd('Edit your gear')
     :sub?'<p><b>Brew it on your '+esc(brewName(BREWERS[nb].name))+'</b> instead of their '+esc(theirs)+'. '+esc(adaptNote(b,nb,shift))+'</p>'
     :'<p><b>You have the right brewer</b>: brew it on your '+esc(brewName(BREWERS[b].name))+(chDev(ch)&&!BREWERS[b].name.includes(chDev(ch))&&chDev(ch)!=='Espresso machine'?' (they used '+art(chDev(ch))+' '+esc(chDev(ch))+')':'')+'.</p>';
   const R2=U&&BREWERS[useB].model;
