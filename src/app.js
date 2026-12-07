@@ -552,7 +552,7 @@ function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!c
   // most likely first, wider and marked.
   const fam=w=>{try{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:''}catch(e){return ''}};
   $('o-chips').innerHTML=cn.map((c,i)=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'">'+
-    '<i class="dot" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CUP_FAM[k]||CUP_FAM.other)+'</svg></i><span>'+(i===0?'<em class="cn-most">Most likely</em>':'')+'<b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.replace('/',' and '))+'</small>':'')+'</span></span>'}).join('');LASTR=r}
+    '<svg class="cn-wm" viewBox="0 0 24 24" aria-hidden="true">'+(CUP_FAM[k]||CUP_FAM.other)+'</svg><i class="dot" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CUP_FAM[k]||CUP_FAM.other)+'</svg></i><span>'+(i===0?'<em class="cn-most">Most likely</em>':'')+'<b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.replace('/',' and '))+'</small>':'')+'</span></span>'}).join('');LASTR=r}
 // The flavour families drawn small, for the likely notes: a blossom, cherries, a lemon slice, a leaf, a bean, a star
 // anise, a hazelnut, a drop of honey, and a cup for the rest.
 const CUP_FAM={floral:'<circle cx="12" cy="6.6" r="3"/><circle cx="17.1" cy="10.3" r="3"/><circle cx="15.2" cy="16.4" r="3"/><circle cx="8.8" cy="16.4" r="3"/><circle cx="6.9" cy="10.3" r="3"/><circle cx="12" cy="12" r="1.8"/>',
