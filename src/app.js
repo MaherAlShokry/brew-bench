@@ -2771,19 +2771,41 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
       '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f">'+dirTag(p.dir)+'<span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
-  const W=640,H=300,px=f=>60+f/1.7*540,py=a=>150-a/1.6*120;
-  let h='<rect x="60" y="20" width="540" height="250" rx="14" fill="var(--paper)"/><line x1="60" y1="150" x2="600" y2="150" stroke="var(--line)"/><line x1="330" y1="20" x2="330" y2="270" stroke="var(--line)"/>'+
-   '<text class="ax" x="64" y="292">Clean</text><text class="ax" x="596" y="292" text-anchor="end">Wild and fruity</text>'+
-   '<text class="ax" x="70" y="40">Bright</text><text class="ax" x="70" y="260">Soft</text>';
-  const used={};
-  for(const [k,p] of Object.entries(PROCESSES)){if(!pKeep(p))continue;let x=px(p.funk),y=py(p.acid);const key=Math.round(x/10)+'_'+Math.round(y/10);used[key]=(used[key]||0)+1;x+=(used[key]-1)*9;
-    h+='<g class="pdg" data-k="'+k+'"><circle class="pd" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="'+PCOL[p.cat]+'" stroke="var(--surface)" stroke-width="2"><title>'+esc(p.name)+'</title></circle></g>'}
-  h+='<text id="pm-label" x="330" y="8" text-anchor="middle"></text>';
+  // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
+  // until none hides another. The picked one wears a ring and the row under the map says what it is, with a way to its card.
+  const L=8,T=8,R=352,B=268,mx=(L+R)/2,my=(T+B)/2,rd=8,px=f=>L+20+f/1.7*(R-L-46),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*98;
+  const pts=pl.map(([k,p],i)=>({k,p,tx:px(p.funk),ty:py(p.acid),x:px(p.funk)+((i*37)%7-3)*.4,y:py(p.acid)+((i*53)%7-3)*.4}));
+  for(let it=0;it<200;it++){for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const m=2*rd+4;
+      if(d<m){if(d<.01){dx=1;dy=.3;d=1.04}const s=(m-d)/2/d;a.x-=dx*s;a.y-=dy*s;b.x+=dx*s;b.y+=dy*s}}
+    for(const o of pts){o.x+=(o.tx-o.x)*.03;o.y+=(o.ty-o.y)*.03;o.x=Math.max(L+rd+5,Math.min(R-rd-5,o.x));o.y=Math.max(T+30,Math.min(B-30,o.y))}}
+  const qw=(mx-L)-2,qh=(my-T)-2,QN=[['Bright and clean','bc'],['Bright and wild','bw'],['Soft and clean','sc'],['Soft and wild','sw']];
+  let h=QN.map(([,c],i)=>'<rect class="pm-q pm-'+c+'" x="'+(i%2?mx+2:L)+'" y="'+(i<2?T:my+2)+'" width="'+qw+'" height="'+qh+'" rx="14"/>').join('')+
+    QN.map(([n],i)=>'<text class="pm-ql" x="'+(i%2?R-12:L+12)+'" y="'+(i<2?T+20:B-11)+'"'+(i%2?' text-anchor="end"':'')+'>'+n+'</text>').join('');
+  if(!pts.some(o=>o.k===PMK))PMK=pts.length?pts[0].k:null;
+  for(const o of pts)h+='<g class="pdg'+(o.k===PMK?' on':'')+'" data-k="'+o.k+'" data-f="'+o.p.cat+'" style="--c:'+PCOL[o.p.cat]+'" tabindex="0" role="button" aria-label="'+esc(o.p.name)+'"><circle class="pm-hit" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+5)+'"/><circle class="pm-ring" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+6)+'"/><circle class="pd" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+rd+'"><title>'+esc(o.p.name)+'</title></circle></g>';
   $('pmap').innerHTML=h;
+  const fams=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));if(!fams.includes(PMF))PMF=null;
+  $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true"></i>'+PMSHORT[c]+'</button>').join('');
+  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();
 }
+// The picked process under the map, made like its card below: the flask disc and its name, what it is in a sentence,
+// its quarter and notes as pills, and a foot that takes you to its card and opens it.
+let PMK=null,PMF=null;const PMSHORT={classic:'Classic',honey:'Honey',ferment:'Fermented',regional:'Regional',decaf:'Decaf'};
+function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){el.innerHTML='';return}
+  const q=(p.acid>=0?'Bright':'Soft')+' and '+(p.funk<.85?'clean':'wild'),first=String(p.char).split(/(?<=[.!?])\s+/)[0];
+  el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.flask+'"/></svg></span><b>'+esc(p.name)+'</b></span>'+
+    '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>'<span><i></i>'+esc(n)+'</span>').join('')+'</span>'+
+    '<span class="pm-f"><span>Open its card</span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
+function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel()}
 $('psearch').oninput=()=>soon(renderProcesses);
-$('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(!g)return;const k=g.dataset.k;$('pm-label').textContent=PROCESSES[k].name;const c=$('pc-'+k);if(c){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center'})}};
-$('pmap').onmousemove=e=>{const g=e.target.closest('.pdg');if(g)$('pm-label').textContent=PROCESSES[g.dataset.k].name};
+$('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k)};
+$('pmap').onkeydown=e=>{const g=e.target.closest('.pdg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pmPick(g.dataset.k)}};
+$('pm-leg').onclick=e=>{const b=e.target.closest('[data-pf]');if(!b)return;PMF=PMF===b.dataset.pf?null:b.dataset.pf;
+  for(const x of $('pm-leg').children)x.setAttribute('aria-pressed',x.dataset.pf===PMF);$('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';
+  if(PMF&&PROCESSES[PMK]&&PROCESSES[PMK].cat!==PMF){const g=document.querySelector('#pmap .pdg[data-f="'+PMF+'"]');if(g)pmPick(g.dataset.k)}};
+$('pm-sel').onclick=e=>{const b=e.target.closest('.pm-row');if(!b)return;const c=$('pc-'+b.dataset.k);if(!c)return;
+  if(!c.classList.contains('open')){c.classList.add('open');c.setAttribute('aria-expanded','true')}
+  c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center',inline:'center'})};
 $('pgrid').onclick=e=>{const b=e.target.closest('[data-usep]');if(b){S.process=b.dataset.usep;render();showTab('dial');toast('Process set to '+PROCESSES[S.process].name);return}
   const c=e.target.closest('.psq');if(c){const on=!c.classList.contains('open');c.classList.toggle('open',on);c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM()?'auto':'smooth'}))}};
 
