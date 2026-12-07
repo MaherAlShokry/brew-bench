@@ -2773,19 +2773,19 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
   // until none hides another. The picked one wears a ring and the row under the map says what it is, with a way to its card.
-  const L=8,T=8,R=352,B=268,mx=(L+R)/2,my=(T+B)/2,rd=8,px=f=>L+20+f/1.7*(R-L-46),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*98;
+  const L=2,T=2,R=358,B=346,mx=(L+R)/2,my=(T+B)/2,rd=9.5,px=f=>L+22+f/1.7*(R-L-50),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*128;
   const pts=pl.map(([k,p],i)=>({k,p,tx:px(p.funk),ty:py(p.acid),x:px(p.funk)+((i*37)%7-3)*.4,y:py(p.acid)+((i*53)%7-3)*.4}));
   for(let it=0;it<200;it++){for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const a=pts[i],b=pts[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const m=2*rd+4;
       if(d<m){if(d<.01){dx=1;dy=.3;d=1.04}const s=(m-d)/2/d;a.x-=dx*s;a.y-=dy*s;b.x+=dx*s;b.y+=dy*s}}
-    for(const o of pts){o.x+=(o.tx-o.x)*.03;o.y+=(o.ty-o.y)*.03;o.x=Math.max(L+rd+5,Math.min(R-rd-5,o.x));o.y=Math.max(T+30,Math.min(B-30,o.y))}}
+    for(const o of pts){o.x+=(o.tx-o.x)*.03;o.y+=(o.ty-o.y)*.03;o.x=Math.max(L+rd+5,Math.min(R-rd-5,o.x));o.y=Math.max(T+36,Math.min(B-36,o.y))}}
   const qw=(mx-L)-2,qh=(my-T)-2,QN=[['Bright and clean','bc'],['Bright and wild','bw'],['Soft and clean','sc'],['Soft and wild','sw']];
   // Each quarter carries a small icon (sun, cherry, leaf, flame) on a disc beside its name, arrows run up and right
   // through the gaps, and each family sits on a soft flat zone of its colour: the hull of its dots, padded and rounded.
   const QI=[ICO.sun,FICO.cherry,ICO.leaf,FICO.flame];
   let h='<defs><marker id="pm-ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l6 4-6 4"/></marker></defs>'+
-    QN.map(([,c],i)=>'<rect class="pm-q pm-'+c+'" x="'+(i%2?mx+2:L)+'" y="'+(i<2?T:my+2)+'" width="'+qw+'" height="'+qh+'" rx="14"/>').join('')+
+    QN.map(([,c],i)=>'<rect class="pm-q pm-'+c+'" x="'+(i%2?mx+2:L)+'" y="'+(i<2?T:my+2)+'" width="'+qw+'" height="'+qh+'" rx="18"/>').join('')+
     '<line class="pm-ax" x1="'+(L+14)+'" y1="'+my+'" x2="'+(R-6)+'" y2="'+my+'" marker-end="url(#pm-ar)"/><line class="pm-ax" x1="'+mx+'" y1="'+(B-14)+'" x2="'+mx+'" y2="'+(T+6)+'" marker-end="url(#pm-ar)"/>'+
-    QN.map(([n],i)=>{const cx=i%2?R-21:L+21,cy=i<2?T+18:B-18;return '<g class="pm-qg"><circle class="pm-qd" cx="'+cx+'" cy="'+cy+'" r="10"/><svg class="pm-qi" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" viewBox="0 0 24 24"><path d="'+QI[i]+'"/></svg>'+
+    QN.map(([n],i)=>{const cx=i%2?R-22:L+22,cy=i<2?T+20:B-20;return '<g class="pm-qg"><circle class="pm-qd" cx="'+cx+'" cy="'+cy+'" r="10"/><svg class="pm-qi" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" viewBox="0 0 24 24"><path d="'+QI[i]+'"/></svg>'+
       '<text class="pm-ql" x="'+(i%2?cx-15:cx+15)+'" y="'+(cy+4.5)+'"'+(i%2?' text-anchor="end"':'')+'>'+n+'</text></g>'}).join('');
   const hull=a=>{a=[...a].sort((p,q)=>p.x-q.x||p.y-q.y);if(a.length<3)return a;const cr=(o,p,q)=>(p.x-o.x)*(q.y-o.y)-(p.y-o.y)*(q.x-o.x),lo=[],up=[];
     for(const p of a){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
@@ -2814,7 +2814,7 @@ function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))
 function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySelector('#pmap .pdg.on .pd');tip.style.display=d?'':'none';if(!d)return;
   const x=+d.getAttribute('cx'),y=+d.getAttribute('cy'),t=tip.querySelector('text'),nm=PROCESSES[PMK].name;t.textContent=nm;
   let w=0;try{w=t.getComputedTextLength()}catch(e){}if(!w)w=nm.length*6.4;w+=22;
-  const up=y-41>=38,ty=up?y-41:y+17,tx=Math.max(8+w/2,Math.min(352-w/2,x));
+  const up=y-44>=44,ty=up?y-44:y+20,tx=Math.max(4+w/2,Math.min(356-w/2,x));
   tip.querySelector('rect').setAttribute('x',(tx-w/2).toFixed(1));tip.querySelector('rect').setAttribute('y',ty.toFixed(1));tip.querySelector('rect').setAttribute('width',w.toFixed(1));
   t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));
   tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')}
