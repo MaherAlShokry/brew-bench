@@ -2481,15 +2481,17 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
-function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=beanTitle(b);if(!t)return 0;
+// (batch: the coffee's brews already found, [brew, index] pairs; nothing is written or drawn, [changed, shown] returned.)
+function logFollowBean(b,old,batch){if(typeof LOG==='undefined'||!b)return batch?[0,0]:0;const t=beanTitle(b);if(!t)return batch?[0,0]:0;
   const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
-  const linked=LOG.map((l,i)=>[l,i]).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
+  const linked=(batch?batch.map(([,i])=>[LOG[i],i]):LOG.map((l,i)=>[l,i])).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
   // The names it went by: the one it just had, and those kept with its brews from the dial-in.
   const was=new Set([old,...linked.map(([l])=>sbOf(l)&&sbOf(l).name)].filter(x=>x&&x!==t));let n=0,shown=0;
   for(const [l,i] of linked){const sb=sbOf(l),u=Object.assign({},l);let ch=false;
     if(!l.coffee||was.has(l.coffee)){if(l.coffee!==t){u.coffee=t;ch=true;shown++}}
     if(sb&&sb.name!==t&&(was.has(sb.name)||!sb.name)){u.snap=Object.assign({},l.snap,{bean:Object.assign({},sb,{name:t})});ch=true}
     if(ch){LOG[i]=u;n++;if(typeof queue==='function'&&typeof GROUP!=='undefined'&&GROUP)try{queue('put',u.id,u)}catch(e){}}}
+  if(batch)return [n,shown];
   // Pages are drawn again only when a name you'd see changed (the coffee kept inside a brew isn't shown on them): drawing
   // the log and Recipes again for nothing, as the app settles, moved the page you were on.
   // Only what's kept inside brews changed: written quietly, without marking the log changed (which has every page
@@ -2497,7 +2499,15 @@ function logFollowBean(b,old){if(typeof LOG==='undefined'||!b)return 0;const t=b
   if(n&&!shown)try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}
   if(n&&shown){save('bb-log',LOG);{try{if(typeof renderLog==='function')renderLog()}catch(e){}try{if(typeof renderRHome==='function')renderRHome()}catch(e){}}}return n}
 // Once: brews named after a coffee that has since been renamed take its name now.
-addEventListener('load',()=>setTimeout(()=>{try{if(localStorage.getItem('bb-logname')==='1'||!window.BEANS_OK)return;for(const b of BEANS)logFollowBean(b,null);localStorage.setItem('bb-logname','1')}catch(e){}},3000));
+// One pass over the log (each brew filed under its coffee), then one write: coffee by coffee over the whole log, with a
+// write for each, froze the screen for over a second on a big collection.
+addEventListener('load',()=>setTimeout(()=>{try{if(localStorage.getItem('bb-logname')==='1'||!window.BEANS_OK)return;
+  const by=new Map(),add=(id,e)=>{if(!id)return;let a=by.get(id);if(!a)by.set(id,a=[]);if(a[a.length-1]!==e)a.push(e)};
+  LOG.forEach((l,i)=>{if(!l)return;const sb=l.snap&&typeof l.snap==='object'&&l.snap.bean,e=[l,i];add(sb&&sb.id,e);if(l.beanId!==(sb&&sb.id))add(l.beanId,e)});
+  let n=0,shown=0;for(const b of BEANS){const a=by.get(b.id);if(!a)continue;const r=logFollowBean(b,null,a);n+=r[0];shown+=r[1]}
+  if(n&&!shown)localStorage.setItem('bb-log',JSON.stringify(LOG));
+  if(n&&shown){save('bb-log',LOG);try{if(typeof renderLog==='function')renderLog()}catch(e){}try{if(typeof renderRHome==='function')renderRHome()}catch(e){}}
+  localStorage.setItem('bb-logname','1')}catch(e){}},3000));
 
 /* ---------- Your favourites of the year: a top 5 and honourable mentions ---------- */
 // Five places across the top: pick a place, then the coffee for it (a coffee already placed swaps places). The second
