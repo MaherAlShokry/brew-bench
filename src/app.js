@@ -48,7 +48,7 @@ const MQ=q=>!!(window.matchMedia&&window.matchMedia(q).matches);const RM=()=>MQ(
 // change rather than jump. Only opacity and a small move: the compositor draws it; none with reduced motion.
 function settleIn(fn){if(RM()||!Element.prototype.animate)return fn();const mo=new MutationObserver(()=>{});mo.observe(document.body,{childList:true,subtree:true});let r;
   try{r=fn()}finally{const ts=new Set();for(const m of mo.takeRecords()){const t=m.target;if(t.nodeType===1&&t.isConnected&&!t.closest('dialog:not(#vd),#toast,nav'))ts.add(t)}mo.disconnect();
-    const all=[...ts],outer=all.filter(t=>!all.some(o=>o!==t&&o.contains(t)));
+    const outer=[];for(const t of ts){let p=t.parentElement,inner=false;while(p){if(ts.has(p)){inner=true;break}p=p.parentElement}if(!inner)outer.push(t)}
     for(const t of outer.slice(0,4))t.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
   return r}
 /* Drawn icons in place of emoji: one line style (24-grid, round strokes in the text colour) across stats, trophies,
@@ -4177,7 +4177,7 @@ let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
 // The log in two tabs, to keep it short: Overview (the month, your figures, the week, your top coffee, your palate) and
 // History (search, filters and every brew). The tab you were on is remembered; History first.
 let LG_TAB=vwGet('ltab','hi',v=>v==='ov'||v==='hi'||v==='fr');
-function logTab(k){if(k)LG_TAB=k;vwSet('ltab',LG_TAB);const s=$('log');if(s)s.dataset.lt=LG_TAB;
+function logTab(k){if(k)LG_TAB=k;vwSet('ltab',LG_TAB);const s=$('log');if(s)s.dataset.lt=LG_TAB;if(LG_TAB!=='hi'&&LOG_REST)renderLogRest();
   document.querySelectorAll('#l-tabs [data-lt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lt===LG_TAB))}
 document.addEventListener('click',e=>{const b=e.target.closest('#l-tabs [data-lt]');if(b){logTab(b.dataset.lt);const t=$('l-tabs');if(t&&t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})}});
 // Each friend keeps one colour in the shared log, from their name.
@@ -4315,6 +4315,12 @@ document.addEventListener('click',e=>{const t=e.target;let b;
   if(t.closest('#l-friends [data-finvite]')){const s=$('l-sharebtn');if(s){if(!LSH_OPEN)s.click();$('l-share').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}}});
 function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){renderLog.late=1;document.addEventListener('DOMContentLoaded',()=>renderLog(),{once:true})}return}renderShare();renderLastBrew();logTab();
   renderLogList();
+  // On your history the figures, flavours and friends above it are hidden: they're drawn in the next quiet moment
+  // (or at once on switching to them). Drawing them with every change held up a delete or a new brew on a big log.
+  if(LG_TAB==='hi'){LOG_REST=1;clearTimeout(renderLog._t);renderLog._t=setTimeout(()=>(typeof whenIdle==='function'?whenIdle:f=>f())(()=>{if(LOG_REST)renderLogRest()}),0);return}
+  renderLogRest()}
+var LOG_REST=0;
+function renderLogRest(){LOG_REST=0;
   renderPalate();
   renderFriends();
   const rated=LOG.filter(l=>+l.stars>0),avg=rated.length?(rated.reduce((a,l)=>a+ +l.stars,0)/rated.length).toFixed(1):'–';

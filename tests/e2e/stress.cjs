@@ -40,6 +40,8 @@ console.log('stored '+Math.round(size/1024)+' KB; load '+load+' ms');
 for(const [k,v] of Object.entries(T))console.log('  '+k.padEnd(26)+String(v.ms).padStart(6)+' ms   longest pause '+v.longest+' ms');
 ok('stores the big collection',size<4.5e6,Math.round(size/1024)+' KB');
 ok('opens in under 15 s at 4× slower CPU',load<15000,load);
-const slow=Object.entries(T).filter(([k,v])=>v.longest>2500);ok('no action freezes the screen for more than 2.5 s',!slow.length,slow);
+// Each action's longest pause at 4× slower CPU (about a mid-range phone): kept well under half a second (today's
+// worst is about 250 ms; the margin is for slower machines), so a regression shows here rather than on a phone.
+const slow=Object.entries(T).filter(([k,v])=>v.longest>450);ok('no action freezes the screen for more than 450 ms',!slow.length,slow);
 ok('counts right',await p.evaluate(()=>BEANS.length===500&&LOG.length===2000));
 ok('no errors',!errs.length,errs);await b.close()})();

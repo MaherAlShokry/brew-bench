@@ -160,7 +160,14 @@ const placeShort=(rk,y)=>MEDALN[rk]+' in '+y;
 
 /* ---------- On the shelf: freshness and what's left in the bag ---------- */
 // The brews you logged from the dial-in with this coffee picked (yours only, in a shared log).
-const beanBrews=b=>LOG.filter(l=>l&&((l.snap&&l.snap.bean&&l.snap.bean.id===b.id)||l.beanId===b.id)&&isMine(l));
+// A coffee's brews (yours), in the log's order. The log is filed by coffee once and the index kept only for the work in
+// hand (dropped as it ends, when the log changes length, or when it's saved): a page about every coffee asked the whole
+// log about each one in turn, a million checks on a big collection.
+let BB_IDX=null,BB_LOG=null,BB_N=-1,BB_V=-1;
+const beanBrews=b=>{if(!BB_IDX||BB_LOG!==LOG||BB_N!==LOG.length||BB_V!==LOGV){BB_IDX=new Map();BB_LOG=LOG;BB_N=LOG.length;BB_V=LOGV;
+    for(const l of LOG){if(!l||!isMine(l))continue;const sid=l.snap&&l.snap.bean&&l.snap.bean.id,add=id=>{if(!id)return;let a=BB_IDX.get(id);if(!a)BB_IDX.set(id,a=[]);a.push(l)};add(sid);if(l.beanId&&l.beanId!==sid)add(l.beanId)}
+    queueMicrotask(()=>{BB_IDX=null})}
+  return (BB_IDX.get(b.id)||[]).slice()};
 // Grams left: what you last said was left (or the full bag), less every brew logged since. null when the bag size isn't known.
 // The coffee a brew used: from the dial-in's snapshot, or read from the settings line of a brew logged by hand.
 function brewDose(l){const d=l&&l.snap&&+l.snap.dose;if(d>0)return d;const q=typeof parseSettings==='function'?parseSettings(l&&l.settings||''):{};return q.dose>0?q.dose:0}
@@ -1648,7 +1655,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   const onMap=got.filter(k=>ALLO()[k]).length,T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
   // A leather cover (how far you are, by region) over cream pages holding the stamps.
   const pct=total?Math.round(onMap/total*100):0,off=got.filter(k=>k!=='blend').length-onMap;
-  p.innerHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k pp-k2"><span class="pp-em" aria-hidden="true">'+PP_GLOBE+'</span><span class="pp-kt"><b>Coffee passport</b><small>'+esc([window.PROFILE_OK&&PROFILE&&PROFILE.nick?PROFILE.nick:'',got.length?'Since '+first(got[0]).slice(0,4):''].filter(Boolean).join(' · ')||'Your origins')+'</small></span></span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
+  const ppHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k pp-k2"><span class="pp-em" aria-hidden="true">'+PP_GLOBE+'</span><span class="pp-kt"><b>Coffee passport</b><small>'+esc([window.PROFILE_OK&&PROFILE&&PROFILE.nick?PROFILE.nick:'',got.length?'Since '+first(got[0]).slice(0,4):''].filter(Boolean).join(' · ')||'Your origins')+'</small></span></span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     // The coffee belt as a map, your origins lit in their regions' colours (drawn once the map's shapes are in).
     '<div class="pp-map" id="pp-map" aria-hidden="true"></div>'+
     // The ring on the left with the share it shows, the count beside it, and your latest stamp.
@@ -1681,7 +1688,11 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
       :'<div class="bg-empty il-on pp-none">'+epl(EMPTY_IL.pass)+'<b>No stamps yet</b><p>One for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
-      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck();
+      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';
+  // Drawn again only when what it shows changed (with the look it's drawn in): a brew logged or deleted redrew the
+  // whole passport and its world map behind the scenes, a 250 ms pause on a slower phone.
+  const ppKey=ppHTML+'|'+(document.documentElement.getAttribute('data-theme')||'')+'|'+(document.documentElement.getAttribute('data-vibe')||'')+'|'+(document.documentElement.getAttribute('data-accent')||'');
+  if(p.firstChild&&p._pp===ppKey)return;p._pp=ppKey;p.innerHTML=ppHTML;fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck();
   if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got);
     // The map frames your stamps: the countries you've collected with room around them, widening as you add origins
     // further afield (Asia included) and closing in when they sit together; with none yet, the whole coffee belt.
