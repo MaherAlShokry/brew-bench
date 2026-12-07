@@ -5511,12 +5511,18 @@ function renderCountdown(){const ev=upcoming().filter(e=>inSel(CHF,e.c)),box=$('
   const [n,...rest]=ev,C=COMPS[n.c],live=Date.now()>=n.start,nx=live?rest[0]:null,rest2=nx?rest.slice(1):rest,day=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'});
   // A final already under way says so, with the days it runs.
   const when=n.sd===n.ed?day(n.sd):day(n.sd)+' to '+day(n.ed);
-  box.innerHTML='<div class="cd" style="--c:'+C.color+'"><span class="pill"><i style="background:'+C.color+'"></i>'+(live?'World final happening now':'Next world final')+'</span><h3>'+esc(C.name)+' '+n.y+'</h3>'+
-   '<p class="hint" style="margin:0">'+esc(n.city)+(n.venue?' · '+esc(n.venue):'')+' · '+when+'</p>'+
-   '<div class="cdclock" id="cd-clock" aria-live="off"></div>'+(n.note?'<p class="hint" style="margin:.4rem 0 0">'+esc(n.note)+'</p>':'')+
+  // The next final as a frosted card in its competition's colour: the trophy on a disc beside the name, where and
+  // when as two rows with their icons, the clock as four frosted tiles, and its note as a line with a spark.
+  const PIN='M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',CAL='M4 6.5h16v13H4z M4 10.5h16 M8 4v4 M16 4v4',SPK='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z';
+  const row=(d,t)=>'<span class="cd-r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
+  box.innerHTML='<div class="cd cd2" style="--c:'+C.color+'"><div class="cd-h"><span class="cd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></span><span class="cd-t"><small>'+(live?'World final happening now':'Next world final')+'</small><h3>'+esc(C.name)+' '+n.y+'</h3></span></div>'+
+   '<div class="cd-rs">'+row(PIN,esc(n.city)+(n.venue?' · '+esc(n.venue):''))+row(CAL,when)+'</div>'+
+   '<div class="cdclock" id="cd-clock" aria-live="off"></div>'+(n.note?'<p class="cd-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+SPK+'"/></svg><span>'+esc(n.note)+'</span></p>':'')+
    // While a final is under way, the clock counts down to the one after it.
    (live&&nx?'<div class="cd-nx"><span class="cd-nxk">Next final · '+esc(COMPS[nx.c].short)+' '+nx.y+' · '+esc(nx.city.split(',')[0])+'</span><div class="cdclock cdc2" id="cd-clock2" aria-live="off"></div></div>':'')+'</div>'+
-   (rest2.length?'<div class="cdnext">'+rest2.map(e=>'<div><span class="pill"><i style="background:'+COMPS[e.c].color+'"></i>'+COMPS[e.c].short+' '+e.y+'</span><b>'+esc(e.city)+'</b><small>'+new Date(e.sd+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+' · in '+Math.max(0,Math.ceil((e.start-Date.now())/864e5))+' days</small></div>').join('')+'</div>':'');
+   // The finals after it as frosted rows: the trophy on a disc in the competition's colour, the name and year with the
+   // city and date under it, and how far off it is on the right.
+   (rest2.length?'<div class="cdnext cdn2">'+rest2.map(e=>'<div class="cdn-r" style="--c:'+COMPS[e.c].color+'"><span class="cd-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></span><span class="cdn-t"><b>'+esc(COMPS[e.c].short)+' '+e.y+'</b><small>'+esc(e.city)+' · '+new Date(e.sd+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</small></span><span class="cdn-d">in '+Math.max(0,Math.ceil((e.start-Date.now())/864e5))+' days</span></div>').join('')+'</div>':'');
   // The clock is drawn at once, even while the page is still opening; it stops ticking once you leave the page.
   let first=true;const tick=()=>{const el=$('cd-clock');if(!el||(!first&&!document.getElementById('champs').classList.contains('on'))){if(el)el.classList.remove('tick');clearInterval(CDT);CDT=null;return}
     // The seconds pulse only while the clock ticks (the page open), not on a hidden page.
@@ -5956,7 +5962,7 @@ const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee sp
   settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
 // Drawn as the app's tab strip: each part a round icon, the one you are on showing its name.
 const JICO={'Family tree':ICO.leaf,'Species':FICO.sprout,'Timeline':ICO.hourglass,'People':ICO.text,'Quiz':ICO.bulb,'Ratio calculator':ICO.drop,'Fix the taste':FICO.cup,'Bloom':FICO.flower,'Extraction':ICO.flask,'Grinders and brewers':ICO.cog,'Troubleshoot':ICO.bulb,
-  'Coffee details':ICO.clipboard,'Details':ICO.clipboard,'Scan':'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z','Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':ICO.flag,'Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
+  'Coffee details':ICO.clipboard,'Details':ICO.clipboard,'Scan':'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z','Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':'M8.5 3l2.2 5.4 M15.5 3l-2.2 5.4 M7 3h3 M14 3h3 M12 21a6 6 0 1 0 0-12a6 6 0 1 0 0 12z M12 12.2l.95 1.95 2.15.3-1.55 1.5.37 2.13L12 17.05l-1.92 1.03.37-2.13-1.55-1.5 2.15-.3z','Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
 for(const [sec,items] of Object.entries(JUMPS)){const s=$(sec);if(!s)continue;const at=s.querySelector('.lede')||s.querySelector('h2');
   at.insertAdjacentHTML('afterend','<div class="seg scrollrow ntab jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n],i)=>'<button type="button" data-jump="'+esc(t)+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(JICO[n]||ICO.info)+'"/></svg><span>'+esc(n)+'</span></button>').join('')+'</div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=b.dataset.jump,sec=b.closest('section');
