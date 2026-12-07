@@ -1779,7 +1779,7 @@ function paintValve(el){const b=$('tm-valve');if(!b)return;let i=-1;TM.ev.forEac
   v=document.createElement('span');v.className='tm-vflip '+fl;v.dataset.to=fl;v.innerHTML=VALVE_SVG(fl==='open',true);now.prepend(v)}
 /* ================= TABS ================= */
 // Heavy tabs are built the first time they are opened, which keeps startup quick.
-const LAZY={champs:renderChamps,words:renderWords,wheel:renderWheelTab,flow:renderFlow,gear:buildGear,recipes:renderRecipes,tech:renderTech,process:renderProcesses,variety:renderVarieties,map:buildMap,history:()=>{buildTree();startQuiz()}},BUILT={};
+const LAZY={champs:renderChamps,words:renderWords,wheel:renderWheelTab,flow:renderFlow,gear:buildGear,recipes:renderRecipes,tech:renderTech,process:renderProcesses,variety:renderVarieties,map:buildMap,history:()=>{buildTree()}},BUILT={};
 // Explore and More re-render each visit: the word of the day, your counts and the theme can change.
 const ALWAYS={explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()=>{if(window.BEANS_OK){renderBeansIfChanged();requestAnimationFrame(()=>setTimeout(()=>loadNear($('beans')),30))}},
   // The Beans row on the dial-in follows the gallery: a coffee added, renamed or removed shows on the next visit.
@@ -3564,18 +3564,6 @@ function buildTree(){
   // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
   // restyle every list item in the app the moment this page was built.
   if('IntersectionObserver' in window&&!RM()){$('timeline').classList.add('js-anim');const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$('timeline').querySelectorAll('li').forEach(li=>io.observe(li))}
-}
-let QZ={i:0,score:0,order:[],answered:false};
-function startQuiz(){QZ={i:0,score:0,order:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,8),answered:false};drawQuiz()}
-function drawQuiz(){const el=$('quiz');
-  if(QZ.i>=QZ.order.length){const s=QZ.score,n=QZ.order.length;el.innerHTML='<h3 style="margin-top:0">You scored '+s+' out of '+n+'</h3><p>'+(s===n?'Perfect. You could run a roastery.':s>=6?'Great result. A real coffee nerd.':s>=4?'Solid. The History and Varieties tabs have the rest.':'Good start. Explore the tabs and try again.')+'</p><div class="actions"><button class="btn" id="qz-again">Play again</button></div>';$('qz-again').onclick=startQuiz;if(s>=6)beans(30);return}
-  const q=QUIZ[QZ.order[QZ.i]];
-  el.innerHTML='<div class="qprog"><b style="width:'+(QZ.i/QZ.order.length*100)+'%"></b></div><p class="hint" style="margin:0">Question '+(QZ.i+1)+' of '+QZ.order.length+'. Score '+QZ.score+'</p><h3 style="margin-top:.3rem">'+esc(q[0])+'</h3>'+q[1].map((o,i)=>'<button type="button" class="qopt" data-a="'+i+'">'+esc(o)+'</button>').join('')+'<div id="qz-fb"></div>';
-  QZ.answered=false;
-  el.onclick=e=>{const b=e.target.closest('.qopt');if(b&&!QZ.answered){QZ.answered=true;const a=+b.dataset.a,ok=a===q[2];if(ok)QZ.score++;
-      el.querySelectorAll('.qopt').forEach((x,i)=>{if(i===q[2])x.classList.add('right');else if(i===a)x.classList.add('wrong')});
-      $('qz-fb').innerHTML='<p><b>'+(ok?'Correct.':'Not quite.')+'</b> '+esc(q[3])+'</p><button class="btn" id="qz-next">'+(QZ.i+1<QZ.order.length?'Next question':'See my score')+'</button>';
-      $('qz-next').onclick=()=>{QZ.i++;drawQuiz()}}};
 }
 
 /* ================= GUIDE ================= */
@@ -5968,7 +5956,7 @@ const HUB={explore:[['Where coffee comes from',['map','variety','process','flow'
   settings:[['Your tools',['gear','guide','log']]]};
 // "On this page": buttons that jump to a section of a long page. A target is an element id, or (with @) the start of a
 // heading's text, found when tapped so pages that re-render their headings keep working.
-const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People'],['@Test yourself','Quiz']],
+const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
   champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
   scan:[['scan-drop','Scan'],['@Coffee profile','Profile'],['@Coffee details','Details']],
