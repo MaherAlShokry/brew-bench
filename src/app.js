@@ -5620,7 +5620,7 @@ function linkChip(l,label){const i=l.indexOf(':'),k=l.slice(0,i),v=l.slice(i+1);
   if(k==='p')return PROCESSES[v]?'<button type="button" class="chip p" data-go-p="'+v+'">'+esc(label||'Process: '+PROCESSES[v].name.replace(/\s*\(.*$/,''))+'</button>':'';
   if(k==='v')return VBY[v]?'<button type="button" class="chip v" data-go-v="'+v+'">'+esc(label||'Variety: '+VBY[v].name)+'</button>':'';
   if(k==='k')return GBY[v]?'<button type="button" class="chip" data-go-k="'+esc(v)+'">'+esc(label||v)+'</button>':'';
-  if(k==='tab')return TABNAMES[v]?'<button type="button" class="chip" data-go-t="'+v+'">'+esc(label||TABNAMES[v])+' →</button>':'';return ''}
+  if(k==='tab')return TABNAMES[v]?'<button type="button" class="chip" data-go-t="'+v+'">'+esc(label||TABNAMES[v])+'<span class="go-ar"> →</span></button>':'';return ''}
 function goLink(e){const b=e.target.closest('[data-go-p],[data-go-v],[data-go-k],[data-go-t]');if(!b)return false;const d=$('vd');
   if(b.dataset.goV){openVariety(b.dataset.goV);return true}
   if(d.open)d.close();if(b.dataset.goP)openProcess(b.dataset.goP);else if(b.dataset.goK)openWord(b.dataset.goK);else showTab(b.dataset.goT,false,true);return true}
@@ -5712,18 +5712,21 @@ function flowSheet(c,pill,title,sub,body,icon,at){const d=$('vd'),n=Object.keys(
     '<div class="vd-body flowd"><div class="fx-hero" style="--c:'+c+'">'+(icon?'<span class="fx-pl">'+fIcon(icon)+'</span>':'')+'<span class="fx-t">'+(sub?'<b>'+esc(sub)+'</b>':'')+bar+'</span></div>'+body+'</div>';
   d.querySelector('.vd-body').onclick=e=>{if(goLink(e)||togglePnode(e))return;const n=e.target.closest('[data-fnav]');if(n)openFlowStep(n.dataset.fnav);const b=e.target.closest('[data-fb]');if(b)openFlowBranch(+b.dataset.fb)};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(d<0?'M15 6l-6 6 6 6':'M9 6l6 6-6 6')+'"/></svg></span>';
+  return '<div class="fx-nav">'+(prev?'<button type="button" class="fx-n prev" data-fnav="'+prev[0]+'">'+ar(-1)+'<span><small>Previous</small><b>'+esc(prev[1])+'</b></span></button>':'')+
+    (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
-  const chips=(f.k||[]).map(t=>linkChip('k:'+t)).join(''),go=(f.go||[]).map(([l,lab])=>linkChip(l,lab)).join('');
+  const chips=(f.k||[]).map(t=>linkChip('k:'+t)).join(''),go=(f.go||[]).map(([l,lab])=>linkChip(l,lab&&lab.replace(/\s*[→›]\s*$/,''))).join('');
   flowSheet(c,pn+(f.side?' · optional':' · step '+FNUM[f.id]+' of '+Object.keys(FNUM).length),f.t.replace(/\s*\(optional\)/i,''),f.s,'<p>'+esc(f.d)+'</p>'+
-    (f.n?'<ul class="fnotes">'+f.n.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'')+
+    (f.n?'<div class="fx-know"><div class="fx-kh"><span class="fx-ki" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><b>Good to know</b></div>'+f.n.map(x=>'<p><i></i>'+esc(x)+'</p>').join('')+'</div>':'')+
     (f.branch?'<h3>The paths</h3><div class="fbranch" style="--c:'+c+'">'+FLOW_BRANCH.map((b,j)=>fbrHTML(b,j)).join('')+'</div>':'')+
     (f.tree?'<h3>The methods</h3>'+ptreeHTML(f.tree,0):'')+
     (go?'<h3>Go further</h3><div class="chips">'+go+'</div>':'')+
     (chips?'<h3>Words to know</h3><div class="chips">'+chips+'</div>':'')+
-    '<div class="actions">'+(prev?'<button type="button" class="btn ghost" data-fnav="'+prev.id+'">← '+esc(prev.t)+'</button>':'')+(next?'<button type="button" class="btn" data-fnav="'+next.id+'">'+esc(next.t)+' →</button>':'')+'</div>',f.icon,f.side?0:FNUM[f.id])}
+    fxNav(prev&&[prev.id,prev.t.replace(/\s*\(optional\)/i,'')],next&&[next.id,next.t.replace(/\s*\(optional\)/i,'')]),f.icon,f.side?0:FNUM[f.id])}
 function openFlowBranch(i){const b=FLOW_BRANCH[i],c=FLOW_PHASES.mill[1];
   flowSheet(c,'Processing path',b.t,b.s,'<p><b>In the cup:</b> '+esc(b.d.toLowerCase())+'.</p><h3>'+(treeKeys(b.tree).length>1?'The processes on this path':'The process')+'</h3>'+ptreeHTML(b.tree,0)+
-    '<div class="actions"><button type="button" class="btn ghost" data-fnav="process">\u2190 Processing</button><button type="button" class="btn" data-fnav="dry">Drying \u2192</button></div>')}
+    fxNav(['process','Processing'],['dry','Drying']))}
 function flowDoc(){const txt=f=>f.d.replace(/\s*Tap [^.]*\./g,'')+(f.branch?' Paths: '+FLOW_BRANCH.map(b=>b.t+' ('+b.d.toLowerCase()+')').join(', ')+'.':'');
   return withCard({link:SITE_URL+'#flow',title:'From seed to cup',sub:'How coffee is made, step by step',file:'seed-to-cup',cardTitle:'Seed to cup card',cardSub:'Every step from the seed to your cup, in one image.',
     blocks:[{h:'Step by step',tl:FLOW.map(f=>[f.side?'Optional':'Step '+FNUM[f.id],f.t,txt(f)]),list:FLOW.map(f=>(f.side?'Optional: ':FNUM[f.id]+'. ')+f.t+': '+txt(f))}]})}
