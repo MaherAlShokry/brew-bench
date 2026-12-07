@@ -5522,6 +5522,16 @@ function champDoc(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]:
   return{link:SITE_URL+'#c='+chKey(ch),title:ch.who+': '+C.name+' '+ch.y,sub:[ch.from,ch.city].filter(Boolean).join(' | '),file:'champion-'+ch.who,blocks:[
     ch.coffee&&{h:'The coffee',p:ch.coffee},(r.gear||[]).length&&{h:'Gear they used',list:r.gear},{h:'The recipe',kv},why&&{p:why},r.partial&&{p:r.partial},
     steps?{h:'Steps',num:true,list:steps}:St?{h:'Starting recipe: '+St.name,num:true,list:St.steps}:{p:'The full step-by-step was not published.'}].filter(Boolean)}}
+// One piece of a champion's gear as a row: an icon for what it is, the kind above, the name, and any detail under it.
+const CHG_IC={Brewer:'M5 4h14l-5 8v6h-4v-6z M9 20h6',Grinder:'M7 4h10l-1 5H8z M8 9h8v6a4 4 0 0 1-8 0z M12 19v2',Grind:'M7 8h.01 M12 8h.01 M17 8h.01 M9.5 12.5h.01 M14.5 12.5h.01 M12 17h.01',
+  Filter:'M5 5h14l-2.5 14h-9z M9.2 5l.9 14 M14.8 5l-.9 14',Water:'M12 3c3.5 4.5 6 7.7 6 10.5a6 6 0 0 1-12 0C6 10.7 8.5 7.5 12 3z',Kettle:'M6 10h11v8a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z M17 12h2.5l-2.5 4 M9 10V7a3 3 0 0 1 6 0v3',
+  Milk:'M8 3h8v3l2 4v11H6V10l2-4z M6 13h12',Cups:'M5 8h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z M17 10h1.5a2 2 0 0 1 0 4H17',Tool:'M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z'};
+function chGearKind(x,i){return /^Grind:/.test(x)?'Grind':/kettle|temperatures/i.test(x)?'Kettle':/milk/i.test(x)?'Milk':/cups/i.test(x)?'Cups':/filter/i.test(x)?'Filter':/water|ppm/i.test(x)?'Water':
+  /grinder$|^1Zpresso|^Comandante|^Mazzer|^Ditting|^Mahlk|^EK43|^Kinu/.test(x)?'Grinder':/dripper|V60|AeroPress|Chemex|Kalita|Orea|Gina|SOLO|UFO|Arduino|Switch|Clever|Origami/i.test(x)||i===0?'Brewer':'Tool'}
+function chGearRow(x,i){const k=chGearKind(x,i);let s=x.replace(/^Grind:\s*/,'').replace(/ grinder$/,'');let m=s.match(/^(.*?)\s*\(([^)]+)\)\s*$/),main=s,det='';
+  if(m){main=m[1];det=m[2]}else{const c=s.indexOf(', ');if(c>0){main=s.slice(0,c);det=s.slice(c+2)}}det=det&&det.charAt(0).toUpperCase()+det.slice(1);
+  if(k==='Water')main=main.replace(/^Water at /,'');if(k==='Grind')main=main.replace(/^.*? at /,'');main=main.charAt(0).toUpperCase()+main.slice(1);
+  return '<div class="chg-li"><span class="chg-lic'+(k==='Grind'?' dots':'')+'" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+CHG_IC[k]+'"/></svg></span><span class="chg-lt"><small>'+k+'</small><b>'+esc(main)+'</b>'+(det?'<em>'+esc(det)+'</em>':'')+'</span></div>'}
 let CHG_G=null,CHG_B=null;
 // The brewers you own that can stand in for theirs, closest first.
 function chBrewCands(b){if(!MYB.length)return[];const d=adaptBrewer(b);if(d==null)return[];
@@ -5581,7 +5591,7 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
    '<div class="ch-hero" style="--c:'+C.color+'"><div class="ch-hh"><span class="ch-fl">'+(FLAGS[ch.from]||'')+'</span><span><b>'+esc(ch.from)+'</b><small>Won in '+esc(ch.city)+'</small></span></div>'+
    (ch.coffee?'<p class="ch-cof"><small>The coffee</small>'+esc(ch.coffee)+'</p>':'')+
    '<div class="ch-nums">'+(dose&&water?'<span><small>Ratio</small><b>'+dose+'g : '+water+'g</b></span>':dose?'<span><small>Coffee</small><b>'+dose+'g</b></span>':'')+(temps?'<span><small>Water</small><b>'+temps+'</b></span>':'')+(r.time?'<span><small>Time</small><b>'+esc(r.time)+'</b></span>':'')+'</div></div>'+
-   '<h3>Gear they used</h3>'+(gear.length?'<ul class="chgear">'+gear.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="hint" style="margin-top:0">Not published.</p>')+
+   '<h3>Gear they used</h3>'+(gear.length?'<div class="chg-list">'+gear.map((x,i)=>chGearRow(x,i)).join('')+'</div>':'<p class="hint" style="margin-top:0">Not published.</p>')+
    '<h3>The recipe</h3>'+(r.tNote?'<p class="hint">'+esc(r.tNote)+'</p>':'')+
    (why?'<p>'+esc(why)+'</p>':'')+(r.partial?'<p class="hint">'+esc(r.partial)+'</p>':'')+(steps?stepList(steps)
      :St?'<div class="chstart"><p class="hint" style="margin:0 0 .4rem">Start from a recipe in the same style: <b>'+esc(St.name)+'</b></p><div class="meta"><span>'+St.dose+'g : '+St.water+'g</span>'+(St.temp?'<span>'+St.temp+'°C</span>':'')+'</div>'+stepList(St.steps)+'</div>'
