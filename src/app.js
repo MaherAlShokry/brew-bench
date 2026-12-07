@@ -3385,10 +3385,11 @@ function selectOrigin(k,zoom){
   $('info').style.setProperty('--c',r.color);
   $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill"><i style="background:'+r.color+'"></i>'+r.name+'</span>'+(vNotes(o.cup).length?'<div class="oi-notes">'+vNotes(o.cup).map(n=>'<i>'+esc(n)+'</i>').join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
-   factCard([['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,esc(v),t&&t[1]]}))+
+   // Altitude, harvest and processing in the same grid as a variety's Brewing it: an icon on a disc, the label, the value.
+   '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+svgI(t?t[2]:'M12 7v6 M12 16.5v.5')+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+
    '<h3>In the cup</h3><p class="oi-cup">'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+
    '<h3>Varieties grown here</h3><div class="chips">'+o.vars.map(vbtn).join('')+'</div>'+
-   '<div class="fact"><b>Did you know?</b> '+esc(o.fact)+'</div>';
+   '<div class="oi-tip"><span class="oi-ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span><b>Did you know?</b>'+esc(o.fact)+'</span></div>';
   const info=$('info');replay(info,'flash');
   if(MQ('(max-width:959px)')&&!zoom)info.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});
 }
