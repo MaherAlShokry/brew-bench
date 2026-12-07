@@ -168,14 +168,7 @@ function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h
     else return '';
     return '<button type="button" class="fwi-row" '+at+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+LI[k]+'"/></svg></i><span><small>'+kind+'</small><b>'+esc(name)+'</b></span><em aria-hidden="true"></em></button>'};
   const links=(n.l||[]).map(row).filter(Boolean).join('');
-  // Your own brews with this note (or anything inside this group), newest first.
-  const ids=new Set(n.leaf?[n.id]:FW.all.filter(x=>x.leaf&&x.path.includes(n)).map(x=>x.id)),mine=LOG.filter(l=>flOf(l).some(([id])=>ids.has(id)));
-  const cup='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/></svg>';
-  // The foot: whether it is in your brews on the left, and a honey button to add it to your next brew on the right.
-  const on=LFL.some(([id])=>id===n.id);
-  const yours='<div class="fwi-foot"><div class="fwi-you">'+cup+'<span>'+(mine.length?'In '+mine.length+(mine.length===1?' of your brews':' of your brews')+': '+mine.slice(0,3).map(l=>'<b>'+esc(l.coffee||'Untitled')+'</b>').join(', ')+(mine.length>3?' and more':''):'Not in your brews yet')+'</span></div>'+
-    (n.leaf?'<button type="button" class="fwi-add'+(on?' on':'')+'" data-fadd="'+n.id+'">'+(on?'\u2713 In your next brew':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add to next brew')+'</button>':'')+'</div>';
-  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-rows">'+links+'</div>':'')+yours+'</div></div>';
+  el.innerHTML='<div class="fwi'+(fwLt(n.c)?' lt':'')+'" style="--nc:'+n.c+'"><div class="fwi-top">'+(crumbs?'<div class="fwi-path">'+crumbs+'</div>':'')+'<h3>'+esc(n.n)+'</h3><p>'+esc(n.d)+'</p></div><div class="fwi-body">'+kids+(links?'<p class="fwi-h">Read more</p><div class="fwi-rows">'+links+'</div>':'')+'</div></div>';
   document.querySelectorAll('#wheel .fwf-n').forEach(b=>b.classList.toggle('on',b.dataset.fz===n.id));
   requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.top>innerHeight-160||r.top<60||r.bottom>innerHeight-110)el.scrollIntoView({block:r.height>innerHeight-200?'start':'center',behavior:RM()?'auto':'smooth'})})}
 const fwLt=c=>{const v=parseInt(c.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255>.6};
