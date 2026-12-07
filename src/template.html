@@ -12960,6 +12960,36 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree path.e{opacity:.6}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .tguide{stroke:color-mix(in srgb,var(--ink) 18%,transparent)}
 }
+/* History tree, drawn like a recipe's steps: hollow rings on a quiet rail, the lit step an espresso card, the steps
+   before it done (filled rings with a honey tick), the way back lit in the accent, Coffea arabica the finish card. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treewrap{background:var(--surface)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree path.e{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:2;opacity:1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus path.e{opacity:.35}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus path.e.on{stroke:var(--accent);stroke-width:3;opacity:1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n rect{fill:var(--surface);stroke:none;transition:fill .3s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n:hover rect,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n:focus-visible rect{fill:color-mix(in srgb,var(--c) 14%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n:focus-visible rect{stroke:var(--ink);stroke-width:2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n .tk{fill:var(--surface);stroke:var(--c);stroke-width:2.6;transition:fill .3s,stroke .3s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n .ck{display:none;fill:none;stroke:#E2B866;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n text{font:700 13.5px var(--display);fill:var(--ink);transition:fill .3s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big rect{fill:color-mix(in srgb,var(--accent) 18%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big .tk{fill:var(--accent);stroke:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big .bean{fill:#1E140D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big .crease{stroke:var(--accent);stroke-width:1.4;fill:none;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big text{font:800 16px var(--display);fill:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .tmark{opacity:.4}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.on{opacity:1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.done .tk{fill:var(--ink);stroke:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.done .ck{display:block}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.big.done .tk{fill:var(--accent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.cur rect{fill:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.cur text{fill:var(--paper)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.cur .tk{fill:var(--c);stroke:var(--paper);stroke-width:2.4}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n.big.cur .tk{fill:var(--accent);stroke:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n{opacity:1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n:not(.on) text,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n:not(.on) .tk,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .n:not(.on) .bean{opacity:.4}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n .ck{stroke:#1C130D}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n .ck{stroke:#1C130D}}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
