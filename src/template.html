@@ -12895,6 +12895,71 @@ svg){width:100%;height:100%;object-fit:cover}
 }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m{align-self:stretch!important;width:100%!important;margin:0!important;padding-left:0!important;padding-right:0!important;text-align:left!important;align-items:flex-start!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .oplan-o .oplan-m+.oplan-m{border-left:0!important}
+/* History, the family tree redrawn: filled pills in each family's colour with a bean on a disc, the arabica as an
+   espresso trunk, espresso generation pills along the top over dotted column guides, branches in the child's colour
+   with joints where they meet. Flat colours, no striped columns. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treewrap::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treewrap::after{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treebox{background:transparent;border:0;box-shadow:none;border-radius:26px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .band{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .tguide{stroke:color-mix(in srgb,var(--ink) 14%,transparent);stroke-width:1.5;stroke-dasharray:1 7;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .th rect{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .th circle{fill:#E2B866;stroke:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .th text{font:700 12.5px var(--display);fill:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .th .thn{font:800 11px var(--display);text-anchor:middle;fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree path.e{stroke:var(--c);stroke-width:2.4;opacity:.5}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus path.e{opacity:.1}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus path.e.on{opacity:.95;stroke-width:3.2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .tj{fill:var(--surface);stroke:var(--c);stroke-width:2.2;pointer-events:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree.focus .tj{opacity:.25}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n rect{fill:color-mix(in srgb,var(--c) 20%,var(--surface));stroke:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n .disc{fill:var(--c)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n .bean{fill:rgba(255,248,238,.95)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n .crease{stroke:var(--c);stroke-width:1.2;fill:none;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n text{font:700 13px var(--display);fill:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n:hover rect,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n:focus-visible rect{fill:color-mix(in srgb,var(--c) 34%,var(--surface));stroke-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n:focus-visible rect{stroke:var(--ink);stroke-width:2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big rect{fill:#1C130D;filter:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big .disc{fill:#E2B866}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big .bean{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big .crease{stroke:#E2B866;stroke-width:1.5}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big text{font:800 16px var(--display);fill:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big:hover rect,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .n.big:focus-visible rect{fill:#33241A}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .tmark circle:not(.tm-hit){fill:#E2B866;stroke:var(--surface);stroke-width:2.5}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history #tree .tmark text{font:800 11px var(--display);text-anchor:middle;fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n rect{fill:color-mix(in srgb,var(--c) 30%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n:hover rect,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n:focus-visible rect{fill:color-mix(in srgb,var(--c) 44%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n .bean{fill:rgba(20,12,9,.85)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n .crease{stroke:var(--c)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n.big rect{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n.big:hover rect{fill:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n.big .disc{fill:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n.big .bean{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n.big .crease{stroke:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .n.big text{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .th rect{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .th text{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .th circle{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .th .thn{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree path.e{opacity:.6}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #history #tree .tguide{stroke:color-mix(in srgb,var(--ink) 18%,transparent)}
+@media (prefers-color-scheme:dark){
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n rect{fill:color-mix(in srgb,var(--c) 30%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n:hover rect,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n:focus-visible rect{fill:color-mix(in srgb,var(--c) 44%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n .bean{fill:rgba(20,12,9,.85)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n .crease{stroke:var(--c)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n.big rect{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n.big:hover rect{fill:#FFF3E3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n.big .disc{fill:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n.big .bean{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n.big .crease{stroke:#8A5030}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .n.big text{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .th rect{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .th text{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .th circle{fill:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .th .thn{fill:#F3E4CC}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree path.e{opacity:.6}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #history #tree .tguide{stroke:color-mix(in srgb,var(--ink) 18%,transparent)}
+}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
