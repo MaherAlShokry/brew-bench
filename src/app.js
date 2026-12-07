@@ -3136,7 +3136,7 @@ function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heav
   const heat=hv>=94.5?'High':hv>=92.5?'Medium':'Low';
   const agit=/minimal|gentle|light touch|low agitation|less agitation/i.test(br)?'Gentle':/more agitation|stir|swirl|firm|high agitation/i.test(br)?'Lively':heavy?'Medium':'Gentle';
   // Ratio as lower (less water to each gram: a stronger cup), medium or higher (more water: a lighter cup).
-  const ratio=heavy?'Lower':bright?'Higher':'Medium',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour-over':'Any pour-over';
+  const ratio=heavy?'Lower':bright?'Higher':'Medium',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour‑over':'Any pour‑over';
   const t=[['grind','Grind',dirN],['heat','Heat',heat],['agit','Agitation',agit],['ratio','Ratio',ratio],['roast','Roast',roast],['brewer','Brewer',brewer]];
   return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg></i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
 // A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
