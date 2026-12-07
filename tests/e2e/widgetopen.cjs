@@ -8,11 +8,11 @@ for(const [want,tab] of [['passport','beans'],['log','log'],['scan','scan'],['wo
   const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});
   await c.addInitScript(w=>{const ok=()=>Promise.resolve({});let left=w;
     window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{LocalNotifications:{checkPermissions:()=>Promise.resolve({display:'granted'}),requestPermissions:()=>Promise.resolve({display:'granted'}),schedule:ok,cancel:ok,getPending:()=>Promise.resolve({notifications:[]}),addListener:ok,createChannel:ok},App:{addListener:ok,getInfo:()=>Promise.resolve({version:'1.0'})},
-      Widget:{pending:()=>{const r={open:left};left='';return Promise.resolve(r)},update:o=>{window.__wup=o;return Promise.resolve({})},timer:ok,timerState:()=>Promise.resolve({state:'stop'}),cabinet:ok,quick:ok,passport:ok,words:ok,schedule:ok,accent:ok}}};
+      Widget:{pending:()=>{const r={open:left};left='';return Promise.resolve(r)},update:o=>{window.__wup=o;return Promise.resolve({})},timer:ok,timerState:()=>Promise.resolve({state:'stop'}),cabinet:ok,quick:ok,passport:ok,words:ok,schedule:ok,accent:ok,shown:()=>{window.__shown=window.__shown||performance.now();return Promise.resolve({})}}}};
     // What shows once the opening scene is gone: watched every frame from the start.
     // (From when the page has been read: before that there is no page at all to see.)
     // Who ended the scene: the app lifting it (window.bbSplashEnd, called by liftSplash) or the scene's own timer.
-    {let e=null;Object.defineProperty(window,'bbSplashEnd',{configurable:true,set(f){e=f},get(){return e&&(()=>{window.__byLift=window.__byLift||performance.now();e()})}})}
+    {let e=null;Object.defineProperty(window,'bbSplashEnd',{configurable:true,set(f){e=f},get(){return e&&((...a)=>{window.__byLift=window.__byLift||performance.now();window.__cut=a[0]===true;e(...a)})}})}
     window.__seen=[];const look=()=>{const h=document.documentElement,s=document.getElementById('splash');if(document.readyState==='loading'){requestAnimationFrame(look);return}
       if(s&&h.classList.contains('splashing')&&!s.classList.contains('out')){requestAnimationFrame(look);return}
       const on=document.querySelector('main section.on');window.__seen.push(on&&on.id);window.__lift=window.__lift||performance.now();if(window.__seen.length<30)requestAnimationFrame(look)};
@@ -21,10 +21,12 @@ for(const [want,tab] of [['passport','beans'],['log','log'],['scan','scan'],['wo
   // A slow phone (and a busy test machine): six times slower, so a page switch spans several frames.
   const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});
   await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(4500);
-  const r=await p.evaluate(()=>({seen:[...new Set(window.__seen)],lift:Math.round(window.__lift||0),byLift:!!window.__byLift,on:(document.querySelector('main section.on')||{}).id}));
+  const r=await p.evaluate(()=>({seen:[...new Set(window.__seen)],lift:Math.round(window.__lift||0),byLift:!!window.__byLift,cut:!!window.__cut,shown:Math.round(window.__shown||0),gone:!document.getElementById('splash'),on:(document.querySelector('main section.on')||{}).id}));
   ok(want+': opens straight on '+tab+' (never the start page first)',r.seen.length===1&&r.seen[0]===tab&&r.on===tab,r);
   // The app lifts it as soon as the place is showing, not the scene's own timer (whatever the machine's speed).
   ok(want+': the opening scene lifts at once',r.lift>0&&r.byLift,r);
+  // Cut, not faded, and only then the phone's own opening screen (held up meanwhile) is told to go.
+  ok(want+': the scene is cut, not faded, and the phone\'s opening screen told after',r.cut&&r.gone&&r.shown>=r.lift,r);
   ok(want+': no page errors',!errs.length,errs);await c.close()}
 // What the app sends the Drinking now and Your shelf widgets: the share card's colours, and each bag as its row shows it.
 {const c=await b.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});

@@ -234,7 +234,8 @@ final class BrewTimer {
         nm.createNotificationChannel(c);
     }
 
-    static final int ACCENT = 0xFFB0703A;
+    /** The app's accent (its theme, accent and season), lighter on a dark shade. */
+    static int accent(Context ctx) { return DailyNotes.accentFor(ctx, NotifViews.night(ctx)); }
     /** What the brew's notification last showed (below Android 16), so a second that changes nothing isn't posted again. */
     private static String LAST_SIG = null;
 
@@ -266,13 +267,13 @@ final class BrewTimer {
             if (na < 0) na = s.total;
             long sa = c0 >= 0 ? s.t[c0] : 0;
             String sig = s.state + "|" + done + "|" + c0 + "|" + s.name + "|" + s.step + "|" + (na > sa ? (e - sa) * 24 / (na - sa) : 24)
-                + "|" + (s.total > 0 ? e * 200 / s.total : 0) + "|" + NotifViews.night(ctx) + "|" + (now / 30000);
+                + "|" + (s.total > 0 ? e * 200 / s.total : 0) + "|" + NotifViews.night(ctx) + "|" + accent(ctx) + "|" + (now / 30000);
             if (sig.equals(LAST_SIG)) return;
             LAST_SIG = sig;
         } else LAST_SIG = null;  // back in the app's layout (the Now Bar turned off), it is posted again at once
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
         b.setSmallIcon(R.drawable.ic_stat_bean)
-            .setColor(ACCENT)
+            .setColor(accent(ctx))
             .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(done ? Notification.CATEGORY_STATUS : Notification.CATEGORY_STOPWATCH)
@@ -292,8 +293,8 @@ final class BrewTimer {
                     JSONObject o = new JSONObject().put("title", "Brew complete · " + clock(e)).put("line", recipe).put("meta", recipe)
                         .put("icon", "check").put("tile", "#4F8A3E").put("acts", new JSONArray()
                             .put(new JSONArray().put("Log this brew").put("log")));
-                    b.setCustomContentView(DailyNotes.small(ctx, o, ACCENT));
-                    android.widget.RemoteViews big = DailyNotes.big(ctx, o, ACCENT, 41);
+                    b.setCustomContentView(DailyNotes.small(ctx, o, accent(ctx)));
+                    android.widget.RemoteViews big = DailyNotes.big(ctx, o, accent(ctx), 41);
                     // Brew again restarts here, without opening the app.
                     big.setTextViewText(R.id.nf_b2, "Brew again");
                     big.setViewVisibility(R.id.nf_b2, android.view.View.VISIBLE);
@@ -329,7 +330,7 @@ final class BrewTimer {
                 .setContentTitle(pause ? "Paused at " + clock(e) : head)  // paused, no clock runs: the title holds the time
                 .setContentText(pause ? step : aside + nxs)
                 .setSubText(recipe);
-            android.graphics.Bitmap ring = n > 0 ? NotifViews.ring(ctx, Math.max(1, c + 1), n, Math.max(0, Math.min(1, frac)), ACCENT, pause) : null;
+            android.graphics.Bitmap ring = n > 0 ? NotifViews.ring(ctx, Math.max(1, c + 1), n, Math.max(0, Math.min(1, frac)), accent(ctx), pause) : null;
             if (custom) {
                 b.setShowWhen(false);
                 try { custom(ctx, b, s, e, now, nextAt, c, n, ring, step, nx, run, pause); }
@@ -343,7 +344,7 @@ final class BrewTimer {
                 b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, run ? R.drawable.nfi_pause : R.drawable.nfi_play), run ? "Pause" : "Resume", action(ctx, TOGGLE, 43)).build());
                 if (s.t.length > 0) b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.nfi_next), "Next", action(ctx, NEXT, 44)).build());
                 b.addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.nfi_stop), "Stop", action(ctx, STOP, 45)).build());
-                progress(b, s, e);
+                progress(ctx, b, s, e);
                 // Android 16: ask to be a Live Update (the clock in a status-bar chip, on the lock screen and in Samsung's
                 // Now Bar). The chip shows the running clock; paused, it says so.
                 Bundle x = new Bundle();
@@ -414,7 +415,7 @@ final class BrewTimer {
                        android.graphics.Bitmap ring, String step, String nx, boolean run, boolean pause) {
         String pkg = ctx.getPackageName();
         long rt = android.os.SystemClock.elapsedRealtime();
-        int tint = NotifViews.night(ctx) ? 0xFFE2A877 : ACCENT;
+        int tint = accent(ctx);
         android.widget.RemoteViews sm = new android.widget.RemoteViews(pkg, R.layout.nf_timer);
         if (ring != null) sm.setImageViewBitmap(R.id.nf_ring, ring); else sm.setViewVisibility(R.id.nf_ring, android.view.View.GONE);
         // One line each: the step's action as the title ("Pour 45g at 90°C"), the rest of it ("Valve closed") leading
@@ -449,7 +450,7 @@ final class BrewTimer {
         if (m.find()) { bg.setTextViewText(R.id.nf_nexttag, m.group(1)); bg.setTextViewText(R.id.nf_next, calm(m.group(2))); }
         else if (!nx.isEmpty()) { bg.setTextViewText(R.id.nf_nexttag, "Last"); bg.setTextViewText(R.id.nf_next, "Then it's done"); }
         else bg.setViewVisibility(R.id.nf_nextrow, android.view.View.GONE);
-        bg.setInt(R.id.nf_toggle_bg, "setColorFilter", ACCENT);
+        bg.setInt(R.id.nf_toggle_bg, "setColorFilter", tint);
         bg.setImageViewResource(R.id.nf_toggle_ic, run ? R.drawable.nfi_pause : R.drawable.nfi_play);
         bg.setContentDescription(R.id.nf_toggle, run ? "Pause" : "Resume");
         bg.setOnClickPendingIntent(R.id.nf_toggle, action(ctx, TOGGLE, 43));
@@ -467,8 +468,9 @@ final class BrewTimer {
      * centred in a square (the status-bar icon, white on a pale bar, could vanish or sit off the line).
      */
     private static android.graphics.Bitmap TRACKER = null;
-    static android.graphics.Bitmap tracker() {
-        if (TRACKER != null) return TRACKER;
+    private static int TRACKER_C = 0;
+    static android.graphics.Bitmap tracker(int accent) {
+        if (TRACKER != null && TRACKER_C == accent) return TRACKER;
         int z = 96;
         float c = z / 2f;
         android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(z, z, android.graphics.Bitmap.Config.ARGB_8888);
@@ -478,13 +480,13 @@ final class BrewTimer {
         cv.drawCircle(c, c + 2, c - 2, p);
         p.setColor(0xFFFFFFFF);
         cv.drawCircle(c, c, c - 4, p);
-        p.setColor(ACCENT);
+        p.setColor(accent);
         cv.drawCircle(c, c, c - 14, p);
         cv.save();
         cv.rotate(-38, c, c);
         p.setColor(0xFFFFFFFF);
         cv.drawOval(new android.graphics.RectF(c - 11, c - 16, c + 11, c + 16), p);
-        p.setColor(ACCENT);
+        p.setColor(accent);
         p.setStyle(android.graphics.Paint.Style.STROKE);
         p.setStrokeWidth(3.5f);
         p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
@@ -494,6 +496,7 @@ final class BrewTimer {
         cv.drawPath(crease, p);
         cv.restore();
         TRACKER = bm;
+        TRACKER_C = accent;
         return bm;
     }
 
@@ -502,7 +505,8 @@ final class BrewTimer {
      * Samsung's One UI draws nothing for the segmented style (the brew showed no progress at all on its lock screen and
      * in the shade), so Samsung phones get the plain bar, which every Android draws.
      */
-    static void progress(Notification.Builder b, St s, long e) {
+    static void progress(Context ctx, Notification.Builder b, St s, long e) {
+        final int ACCENT = accent(ctx);
         int max = (int) Math.max(1, s.total / 1000), at = (int) Math.min(max, e / 1000);
         if (s.total <= 0) return;
         if (Build.VERSION.SDK_INT >= 36 && !"samsung".equalsIgnoreCase(Build.MANUFACTURER)) {
@@ -516,7 +520,7 @@ final class BrewTimer {
             if (max > last) segs.add(new Notification.ProgressStyle.Segment(max - last).setColor(ACCENT));
             ps.setProgressSegments(segs).setStyledByProgress(true).setProgress(at)
                 // A bean rides along the bar to where the brew is.
-                .setProgressTrackerIcon(android.graphics.drawable.Icon.createWithBitmap(tracker()));
+                .setProgressTrackerIcon(android.graphics.drawable.Icon.createWithBitmap(tracker(ACCENT)));
             b.setStyle(ps);
         } else {
             b.setProgress(max, at, false);

@@ -21,6 +21,11 @@ import org.json.JSONArray;
 public class WidgetPlugin extends Plugin {
     static final String EXTRA = "bb_widget_open";
     private static String pendingOpen = null;
+    /**
+     * Started from a widget: the phone's own opening screen stays up until the page has moved to what the tap asked
+     * for (shown()), so the app opens straight onto it, with no start page or opening scene first.
+     */
+    static volatile boolean hold = false;
 
     /** Keeps what a widget tap asked to open, from the intent that started or resumed the app. */
     static boolean take(Intent intent) {
@@ -135,13 +140,14 @@ public class WidgetPlugin extends Plugin {
     public void daily(PluginCall call) {
         JSONArray list = call.getArray("items", new JSArray());
         DailyNotes.schedule(getContext(), call.getString("kind", "cabinet"), list, call.getString("accent", null));
+        if (call.getData().has("dark")) DailyNotes.accent(getContext(), call.getString("accent", null), call.getBoolean("dark", false));
         call.resolve();
     }
 
     /** The app's look changed: the coming notes take its colour. */
     @PluginMethod
     public void dailyLook(PluginCall call) {
-        DailyNotes.accent(getContext(), call.getString("accent", null));
+        DailyNotes.accent(getContext(), call.getString("accent", null), call.getData().has("dark") ? call.getBoolean("dark", false) : null);
         call.resolve();
     }
 
@@ -179,7 +185,15 @@ public class WidgetPlugin extends Plugin {
     public void pending(PluginCall call) {
         JSObject r = new JSObject();
         r.put("open", pendingOpen == null ? "" : pendingOpen);
+        if (pendingOpen == null) hold = false;
         pendingOpen = null;
         call.resolve(r);
+    }
+
+    /** The page is showing what the widget asked for: the opening screen can go. */
+    @PluginMethod
+    public void shown(PluginCall call) {
+        hold = false;
+        call.resolve();
     }
 }

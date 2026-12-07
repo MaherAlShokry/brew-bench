@@ -55,8 +55,14 @@ public class DailyNotes extends BroadcastReceiver {
     }
 
     /** The app's look changed: the next notifications use the new colour (the icon is read when each one is posted). */
-    static void accent(Context ctx, String accent) {
-        if (accent != null && accent.matches("#[0-9A-Fa-f]{6}")) prefs(ctx).edit().putString(ACCENT, accent).apply();
+    static void accent(Context ctx, String accent) { accent(ctx, accent, null); }
+
+    /** The app's accent (its theme, accent and season) and whether it was taken from the dark look. */
+    static void accent(Context ctx, String accent, Boolean dark) {
+        if (accent == null || !accent.matches("#[0-9A-Fa-f]{6}")) return;
+        SharedPreferences.Editor e = prefs(ctx).edit().putString(ACCENT, accent);
+        if (dark != null) e.putBoolean("accent_dark", dark);
+        e.apply();
     }
 
     private static JSONArray read(Context ctx) {
@@ -155,7 +161,7 @@ public class DailyNotes extends BroadcastReceiver {
         if (nm == null) return;
         channel(ctx);
         String title = o.optString("title"), body = o.optString("body"), tag = o.optString("tag");
-        int id = o.optInt("id"), accent = color(ctx);
+        int id = o.optInt("id"), accent = accentFor(ctx, NotifViews.night(ctx));
         String open = o.optString("open", "beans");
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(ctx, CHANNEL) : new Notification.Builder(ctx);
         b.setSmallIcon(R.drawable.ic_stat_bean)
@@ -265,7 +271,25 @@ public class DailyNotes extends BroadcastReceiver {
         else v.setTextViewText(id, t);
     }
 
-    private static int color(Context ctx) {
-        try { return Color.parseColor(prefs(ctx).getString(ACCENT, "#8A5A3B")); } catch (Exception e) { return 0xFF8A5A3B; }
+    /**
+     * The app's accent for a light or a dark shade: as the app last sent it when it was in that look, else mixed
+     * toward white (a dark shade) or black (a light one) so it still reads there. Coffee brown before the app sends one.
+     */
+    static int accentFor(Context ctx, boolean night) {
+        SharedPreferences p = prefs(ctx);
+        String h = p.getString(ACCENT, null);
+        int c;
+        try { c = h == null ? 0 : Color.parseColor(h); } catch (Exception e) { c = 0; }
+        if (c == 0) return night ? 0xFFE2A877 : 0xFFB0703A;
+        boolean dark = p.getBoolean("accent_dark", false);
+        if (dark == night) return c;
+        return night ? mix(c, 0xFFFFFFFF, 0.32f) : mix(c, 0xFF000000, 0.22f);
+    }
+
+    static int mix(int a, int b, float t) {
+        int r = Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t);
+        int g = Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t);
+        int bl = Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
+        return 0xFF000000 | (r << 16) | (g << 8) | bl;
     }
 }

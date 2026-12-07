@@ -776,9 +776,10 @@ async function cabinetNote(c,id,at,ph){const b=c.b,mem=c.k==='mem'&&c.e,day=mem?
 // The daily notes are drawn by the Android app itself (DailyNotes.java), in the app's look: a header saying what it is
 // ("From your cabinet"), the coffee or fact as the title, your chosen icon as the picture and your vibe's colour.
 // Elsewhere, and in an app from before that, they go through the notifications plugin as before.
-const accentHex=()=>{try{const c=document.createElement('canvas').getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--cherry').trim()||'#8A5A3B';return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#8A5A3B'}catch(e){return '#8A5A3B'}};
+// The app's accent as it looks now (theme, accent and season) and whether that is the dark look, for the notes and the brew timer.
+const lookAcc=()=>{const t=widgetTheme();return t&&/^#[0-9a-f]{6}$/i.test(t.acc)?{accent:t.acc,dark:!t.light}:{accent:'#C9823F',dark:false}};
 async function dailyNotes(kind,list){const w=plugin('Widget');
-  if(w&&w.daily){try{await w.daily({kind,accent:accentHex(),items:list.map(x=>Object.assign({},x,{at:+x.at}))});return true}catch(e){}}
+  if(w&&w.daily){try{await w.daily({kind,...lookAcc(),items:list.map(x=>Object.assign({},x,{at:+x.at}))});return true}catch(e){}}
   const ln=LN();if(!ln)return false;
   try{if(list.length)await ln.schedule({notifications:list.map(x=>({id:x.id,title:x.title,body:x.body,largeBody:x.body,summaryText:x.tag,schedule:{at:x.at,allowWhileIdle:true},isExactNotification:false,
     extra:/^bean:/.test(x.open)?{bean:x.open.slice(5)}:/^fact:/.test(x.open)?{fact:(()=>{try{return JSON.parse(x.open.slice(5))}catch(e){return null}})()}:{}}))});return true}catch(e){return false}}
@@ -804,9 +805,11 @@ async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
   try{ln.addListener('localNotificationActionPerformed',a=>{pend=a&&a.notification;run()})}catch(e){}
   if(REMIND.on)setTimeout(scheduleReminders,3000)})();
 // The opening scene lifts at once onto the place the app moved to.
-function liftSplash(){if(!document.documentElement.classList.contains('splashing')||!window.bbSplashEnd)return;let n=0;
+// From a widget (cut): no fade, and the phone's own opening screen, kept up meanwhile, goes once the place is drawn.
+function liftSplash(cut){const fin=()=>{if(cut){const w=plugin('Widget');if(w&&w.shown)w.shown().catch(()=>{})}};
+  if(!document.documentElement.classList.contains('splashing')||!window.bbSplashEnd){if(cut)requestAnimationFrame(()=>requestAnimationFrame(fin));return}let n=0;
   // Only once the place it went to is showing (a page switch can take a few frames on a slow phone), and drawn.
-  const f=()=>{if(curSec()||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>window.bbSplashEnd()));else requestAnimationFrame(f)};requestAnimationFrame(f)}
+  const f=()=>{if(curSec()||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.bbSplashEnd(cut?true:undefined);requestAnimationFrame(fin)}));else requestAnimationFrame(f)};requestAnimationFrame(f)}
 // The home-screen widget (Android, see BrewWidget.java): the coffee you're drinking, meaning the cabinet coffee you
 // brewed most recently (or added most recently, before any brews), sent when the app starts and each time you leave
 // it. The widget works out the day's freshness itself from the roast date and window. Tapping it opens that coffee;
@@ -894,7 +897,7 @@ async function updWidget(){const w=plugin('Widget');if(!w)return;try{const b=wid
   // the start page never shows first. Started from the icon with a brew still running on the phone: its timer opens
   // where the brew is, once the scene is over.
   const ready=()=>NAV_READY&&!document.documentElement.classList.contains('splashing');
-  let first=true;const ask=()=>{if(!NAV_READY){setTimeout(ask,60);return}const cold=first;first=false;plugin('Widget').pending().then(r=>{if(r&&r.open){go(r.open);liftSplash()}else if(cold){const t=()=>ready()?tmResume(true):setTimeout(t,150);t()}}).catch(()=>{})};
+  let first=true;const ask=()=>{if(!NAV_READY){setTimeout(ask,60);return}const cold=first;first=false;plugin('Widget').pending().then(r=>{if(r&&r.open){go(r.open);liftSplash(true)}else if(cold){const t=()=>ready()?tmResume(true):setTimeout(t,150);t()}}).catch(()=>{})};
   if(W){window.bbWidget=ask;ask();return}
   // The installed web app's shortcuts (long-press its icon): the same requests, as ?open=brew, scan or log.
   let q='';try{q=new URLSearchParams(location.search).get('open')||''}catch(e){}

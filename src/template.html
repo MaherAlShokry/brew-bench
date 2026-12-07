@@ -13671,7 +13671,7 @@ svg){width:100%;height:100%;object-fit:cover}
 </div>
 <script>(function(){var h=document.documentElement,s=document.getElementById("splash");if(!h.classList.contains("splashing")){s.remove();return}
   // Whatever the scene does, it always leaves: on a timer, on a tap, and (in CSS) after 4 s even if this script fails.
-  var done=false,end=function(){if(done)return;done=true;s.classList.add("out");setTimeout(function(){s.remove();h.classList.remove("splashing")},420)};
+  var done=false,end=function(q){if(done)return;done=true;if(q===true){s.remove();h.classList.remove("splashing");return}s.classList.add("out");setTimeout(function(){s.remove();h.classList.remove("splashing")},420)};
   // Opened from a widget or a notification: the app goes to that place underneath, then the scene lifts onto it at once.
   window.bbSplashEnd=end;
   s.addEventListener("pointerdown",function(e){e.preventDefault();end()});
