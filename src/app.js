@@ -3251,7 +3251,7 @@ const SHORT={yemenia:'Yemeni landraces',liberica:'Liberica',ruiru:'Ruiru 11 / Ba
 const TCOLS=[[20,'Wild species'],[210,'The arabica'],[395,'Where it began'],[590,'Heirlooms and lines'],[790,'Selections'],[990,'Crosses'],[1170,'Modern hybrids']];
 const TTOP=56;
 function drawTree(){
-  const svg=$('tree');
+  const svg=$('tree'),lum=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
   // The data's grid, opened up so the bigger nodes have room: each generation is a column, each variety a filled pill
   // in its family's colour with a bean on a disc, Coffea arabica the espresso trunk they all grow from.
   const XS=1.22,YS=1.2,TOP=74,LEFT=18;
@@ -3270,18 +3270,32 @@ function drawTree(){
   let bands='';TCOLS.forEach(([x,lab],k)=>{const gx=Math.round(x*XS)+LEFT,tw=Math.ceil(textW(lab,'700 12.5px'))+44;
     if(k)bands+='<line class="tguide" x1="'+(gx-16)+'" y1="58" x2="'+(gx-16)+'" y2="'+(H-14)+'"/>';
     bands+='<g class="th"><rect x="'+gx+'" y="16" width="'+tw+'" height="30" rx="15"/><circle cx="'+(gx+15)+'" cy="31" r="10"/><text class="thn" x="'+(gx+15)+'" y="35">'+(k+1)+'</text><text x="'+(gx+31)+'" y="35.5">'+esc(lab)+'</text></g>'});
-  TREE.edges.forEach(([a,b],k)=>{const p=pos[a],c=pos[b],x1=p.x+p.w,y1=p.y+p.h/2,x2=c.x,y2=c.y+c.h/2,mx=x1+Math.min(90,(x2-x1)*0.5);
-    e+='<path class="e" pathLength="1" style="--i:'+k+';--c:'+c.c+'" data-a="'+a+'" data-b="'+b+'" d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+(x2-Math.min(90,(x2-x1)*0.5))+' '+y2+' '+x2+' '+y2+'"/>'});
+  // A parent's branches to the next generation leave it together: a short stem, then a bracket that splits to each
+  // child with rounded corners, so a big family reads as one clean fork instead of a fan of crossing curves. A branch
+  // that jumps generations (a cross with an older parent) is a soft curve, quieter until you tap.
+  const cols=[...new Set(TREE.nodes.map(n=>n[1]))].sort((a,b)=>a-b),ci=id=>cols.indexOf(TREE.nodes.find(n=>n[0]===id)[1]);
+  // The bracket stands just before the children's column (past the widest name in the parents' column), each parent
+  // feeding that column on its own line, a few pixels apart.
+  const fork={},lane={},colL={};TREE.edges.forEach(([a,b])=>{if(ci(b)-ci(a)===1){fork[a]=(fork[a]||0)+1;const k=ci(b);colL[k]=colL[k]||[];if(!colL[k].includes(a))colL[k].push(a)}});
+  for(const k in colL){colL[k].sort((a,b)=>pos[a].y-pos[b].y);const x0=Math.min(...TREE.nodes.filter(n=>ci(n[0])==k).map(n=>pos[n[0]].x)),n=colL[k].length;colL[k].forEach((a,i)=>lane[a]=x0-18-(n-1-i)*7)}
+  TREE.edges.forEach(([a,b],k)=>{const p=pos[a],c=pos[b],x1=p.x+p.w,y1=p.y+p.h/2,x2=c.x,y2=c.y+c.h/2,near=ci(b)-ci(a)===1;let d;
+    if(near){const bx=lane[a],dy=y2-y1,r=Math.min(10,Math.abs(dy)/2),sg=Math.sign(dy);
+      d=Math.abs(dy)<1?'M'+x1+' '+y1+'H'+x2:'M'+x1+' '+y1+'H'+(bx-r)+'Q'+bx+' '+y1+' '+bx+' '+(y1+sg*r)+'V'+(y2-sg*r)+'Q'+bx+' '+y2+' '+(bx+r)+' '+y2+'H'+x2}
+    else{const m=Math.min(90,(x2-x1)*0.5);d='M'+x1+' '+y1+'C'+(x1+m)+' '+y1+' '+(x2-m)+' '+y2+' '+x2+' '+y2}
+    e+='<path class="e'+(near?'':' far')+'" pathLength="1" style="--i:'+k+';--c:'+c.c+'" data-a="'+a+'" data-b="'+b+'" d="'+d+'"/>'});
+  for(const id in fork)if(fork[id]>1){const p=pos[id];j+='<circle class="tj fk" style="--c:'+p.c+'" cx="'+lane[id]+'" cy="'+(p.y+p.h/2)+'" r="3.4"/>'}
   for(const id in pos){const p=pos[id],cy=p.y+p.h/2,r=p.big?16:11,dx=p.x+(p.big?7:5)+r;
     // Joints where a branch leaves a variety and where one arrives.
     if(kids[id])j+='<circle class="tj" style="--c:'+p.c+'" cx="'+(p.x+p.w)+'" cy="'+cy+'" r="4.2"/>';
     if(pars[id])j+='<circle class="tj" style="--c:'+p.c+'" cx="'+p.x+'" cy="'+cy+'" r="4.2"/>';
-    n+='<g class="n'+(p.big?' big':'')+'" data-id="'+id+'" tabindex="0" role="button" aria-label="'+esc(p.lab)+'" style="--c:'+p.c+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="'+p.h/2+'"/>'+
+    n+='<g class="n'+(p.big?' big':'')+(lum(p.c)>.5?' lt':'')+'" data-id="'+id+'" tabindex="0" role="button" aria-label="'+esc(p.lab)+'" style="--c:'+p.c+'"><rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="'+p.h/2+'"/>'+
       '<circle class="disc" cx="'+dx+'" cy="'+cy+'" r="'+r+'"/>'+
       '<g transform="translate('+dx+' '+cy+') rotate(-35)"><ellipse class="bean" rx="'+(p.big?8.6:5.8)+'" ry="'+(p.big?6.2:4.2)+'"/><path class="crease" d="M'+(p.big?-6.6:-4.5)+' .7Q0 -1.8 '+(p.big?6.6:4.5)+' .7"/></g>'+
       '<text x="'+(dx+r+(p.big?10:8))+'" y="'+(cy+(p.big?5.6:4.6))+'">'+esc(p.lab)+'</text></g>'}
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.setProperty('--tw',W+'px');
-  svg.innerHTML=bands+'<g class="edges">'+e+'</g>'+n+j+t;
+  // Tree rings round the trunk every arabica grows from.
+  const A=pos.arabica;let rings='';if(A)[10,20].forEach((g,k)=>{rings+='<rect class="tring r'+k+'" x="'+(A.x-g)+'" y="'+(A.y-g)+'" width="'+(A.w+2*g)+'" height="'+(A.h+2*g)+'" rx="'+(A.h/2+g)+'"/>'});
+  svg.innerHTML=bands+rings+'<g class="edges">'+e+'</g>'+n+j+t;
 }
 function buildTree(){
   const svg=$('tree');drawTree();
@@ -3289,7 +3303,7 @@ function buildTree(){
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawTree,()=>{});
   const parents={};for(const [a,b] of TREE.edges)(parents[b]=parents[b]||[]).push(a);
   const focus=id=>{const anc=new Set([id]),st=[id];while(st.length){const n=st.pop();for(const p of parents[n]||[])if(!anc.has(p)){anc.add(p);st.push(p)}}
-    svg.classList.add('focus');svg.querySelectorAll('.n').forEach(n=>n.classList.toggle('on',anc.has(n.dataset.id)));svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',anc.has(e.dataset.a)&&anc.has(e.dataset.b)))};
+    svg.classList.add('focus');svg.querySelectorAll('.n').forEach(n=>{n.classList.toggle('on',anc.has(n.dataset.id));n.classList.toggle('cur',n.dataset.id===id)});svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',anc.has(e.dataset.a)&&anc.has(e.dataset.b)))};
   svg.onmouseover=e=>{const n=e.target.closest('.n');if(n)focus(n.dataset.id)};
   svg.onmouseleave=()=>svg.classList.remove('focus');
   // A note's marker takes you to its note in the key under the tree, which flashes so you can find it.
