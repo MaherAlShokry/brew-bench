@@ -292,12 +292,10 @@ final class BrewTimer {
                 try {
                     JSONObject o = new JSONObject().put("title", "Brew complete · " + clock(e)).put("line", recipe).put("meta", recipe)
                         .put("icon", "check").put("tile", "#4F8A3E").put("acts", new JSONArray()
-                            .put(new JSONArray().put("Log this brew").put("log")));
+                            .put(new JSONArray().put("Log this brew").put("log")).put(new JSONArray().put("Brew again").put("again")));
                     b.setCustomContentView(DailyNotes.small(ctx, o, accent(ctx)));
                     android.widget.RemoteViews big = DailyNotes.big(ctx, o, accent(ctx), 41);
                     // Brew again restarts here, without opening the app.
-                    big.setTextViewText(R.id.nf_b2, "Brew again");
-                    big.setViewVisibility(R.id.nf_b2, android.view.View.VISIBLE);
                     big.setOnClickPendingIntent(R.id.nf_b2, action(ctx, TOGGLE, 42));
                     big.setOnClickPendingIntent(R.id.nf_b1, BrewWidget.open(ctx, "log", 41));
                     b.setCustomBigContentView(big);
@@ -416,42 +414,80 @@ final class BrewTimer {
         String pkg = ctx.getPackageName();
         long rt = android.os.SystemClock.elapsedRealtime();
         int tint = accent(ctx);
+        ShelfArt.Theme th = NotifArt.theme(ctx);
+        float W = NotifArt.width(ctx);
+        int lbl = NotifArt.label(th);
         android.widget.RemoteViews sm = new android.widget.RemoteViews(pkg, R.layout.nf_timer);
         if (ring != null) sm.setImageViewBitmap(R.id.nf_ring, ring); else sm.setViewVisibility(R.id.nf_ring, android.view.View.GONE);
         // One line each: the step's action as the title ("Pour 45g at 90°C"), the rest of it ("Valve closed") leading
         // the line with what's next, as in Android's own layout.
         String[] st = split(step);
         String nxc = nx.startsWith("Next at") && nx.indexOf(" · ") > 0 ? nx.substring(0, nx.indexOf(" · ") + 3) + calm(nx.substring(nx.indexOf(" · ") + 3)) : nx;
-        sm.setTextViewText(R.id.nf_title, pause ? "Paused at " + clock(e) : calm(st[0]));
-        sm.setTextViewText(R.id.nf_line, pause ? calm(step) : (st[1].isEmpty() ? "" : calm(st[1]) + " · ") + nxc);
+        String tt = pause ? "Paused at " + clock(e) : calm(st[0]), tl = pause ? calm(step) : (st[1].isEmpty() ? "" : calm(st[1]) + " · ") + nxc;
         boolean cd = run && nextAt > e;
+        android.graphics.Bitmap stx = NotifArt.block(ctx, W - 44 - 12 - (cd ? 96 : 0),
+            new NotifArt.Line(tt, 15.5f, 800, th.ink, 1, 0), new NotifArt.Line(tl, 13, 500, th.muted(), 1, 2));
+        if (stx != null) sm.setImageViewBitmap(R.id.nf_txt, stx);
+        sm.setContentDescription(R.id.nf_txt, tt + ". " + tl);
         if (cd) {
             sm.setChronometer(R.id.nf_cd, rt + (nextAt - e), null, true);
             sm.setChronometerCountDown(R.id.nf_cd, true);
-            sm.setTextColor(R.id.nf_cd, tint);
-        } else sm.setViewVisibility(R.id.nf_cd, android.view.View.GONE);
+            sm.setTextColor(R.id.nf_cd, lbl);
+        } else sm.setViewVisibility(R.id.nf_cdbox, android.view.View.GONE);
 
         android.widget.RemoteViews bg = new android.widget.RemoteViews(pkg, R.layout.nf_timer_big);
         bg.setChronometer(R.id.nf_clock, rt - e, null, run);
-        String of = (s.total > 0 ? "of " + clock(s.total) : "") + (n > 0 && c >= 0 ? (s.total > 0 ? " · " : "") + "step " + (c + 1) + " of " + n : "");
-        DailyNotes.text(bg, R.id.nf_of, pause ? "Paused" + (of.isEmpty() ? "" : " · " + of) : of);
+        bg.setTextColor(R.id.nf_clock, th.ink);
+        String of = (pause ? "Paused" : "") + (s.total > 0 ? (pause ? " · " : "") + "of " + clock(s.total) : "");
+        android.graphics.Bitmap ob = NotifArt.block(ctx, W - 130, new NotifArt.Line(of, 13, 600, th.muted(), 1, 0));
+        if (ob != null) { bg.setImageViewBitmap(R.id.nf_of, ob); bg.setContentDescription(R.id.nf_of, of); }
+        else bg.setViewVisibility(R.id.nf_of, android.view.View.GONE);
+        // The countdown to the next step in a frosted pill.
         if (cd) {
-            bg.setTextViewText(R.id.nf_nextlbl, nextAt >= s.total && s.total > 0 ? "Done in" : "Next in");
+            android.graphics.Bitmap nl = NotifArt.block(ctx, 120, new NotifArt.Line(nextAt >= s.total && s.total > 0 ? "Done in" : "Next in", 11.5f, 800, th.muted(), 1, 0));
+            if (nl != null) bg.setImageViewBitmap(R.id.nf_nextlbl, nl);
             bg.setChronometer(R.id.nf_cd, rt + (nextAt - e), null, true);
             bg.setChronometerCountDown(R.id.nf_cd, true);
-            bg.setTextColor(R.id.nf_cd, tint);
+            bg.setTextColor(R.id.nf_cd, lbl);
         } else bg.setViewVisibility(R.id.nf_nextbox, android.view.View.GONE);
         if (s.total > 0) bg.setImageViewBitmap(R.id.nf_bar, NotifViews.bar(ctx, s.t, s.total, e, tint));
         else bg.setViewVisibility(R.id.nf_bar, android.view.View.GONE);
-        bg.setTextViewText(R.id.nf_nowtag, "Now");
-        bg.setTextViewText(R.id.nf_now, calm(step));
-        // The next step: its time in a small pill, then what it is.
+        // The frosted card: the step now on an accent disc, the next one on a quiet disc.
+        float cw = W - 24 - 34 - 12 - 4;
+        bg.setInt(R.id.nf_now_disc, "setColorFilter", tint);
+        bg.setInt(R.id.nf_now_ic, "setColorFilter", th.deep());
+        android.graphics.Bitmap nw = NotifArt.block(ctx, cw,
+            new NotifArt.Line(pause ? "Paused on" : "Now", 11.5f, 800, lbl, 1, 0), new NotifArt.Line(calm(step), 15.5f, 800, th.ink, 2, 1));
+        if (nw != null) bg.setImageViewBitmap(R.id.nf_now, nw);
+        bg.setContentDescription(R.id.nf_now, (pause ? "Paused on " : "Now: ") + calm(step));
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("^Next at (\\d+:\\d\\d) · (.*)$").matcher(nx);
-        if (m.find()) { bg.setTextViewText(R.id.nf_nexttag, m.group(1)); bg.setTextViewText(R.id.nf_next, calm(m.group(2))); }
-        else if (!nx.isEmpty()) { bg.setTextViewText(R.id.nf_nexttag, "Last"); bg.setTextViewText(R.id.nf_next, "Then it's done"); }
-        else bg.setViewVisibility(R.id.nf_nextrow, android.view.View.GONE);
-        bg.setInt(R.id.nf_toggle_bg, "setColorFilter", tint);
+        String nTag = null, nTxt = null;
+        if (m.find()) { nTag = "At " + m.group(1); nTxt = calm(m.group(2)); }
+        else if (!nx.isEmpty()) { nTag = "Last step"; nTxt = "Then it's done"; }
+        if (nTag == null) bg.setViewVisibility(R.id.nf_nextrow, android.view.View.GONE);
+        else {
+            bg.setInt(R.id.nf_next_disc, "setColorFilter", ShelfArt.blend(th.light ? 0xFFFFFFFF : 0xFF2A211B, tint, th.light ? .22f : .3f));
+            bg.setInt(R.id.nf_next_ic, "setColorFilter", lbl);
+            android.graphics.Bitmap xb = NotifArt.block(ctx, cw,
+                new NotifArt.Line(nTag, 11.5f, 800, th.muted(), 1, 0), new NotifArt.Line(nTxt, 14, 600, ShelfArt.a(th.ink, .82f), 2, 1));
+            if (xb != null) bg.setImageViewBitmap(R.id.nf_next, xb);
+            bg.setContentDescription(R.id.nf_next, nTag + ": " + nTxt);
+        }
+        // The dock, as the app's: a deep bar, the cream Pause or Resume with its icon on an accent disc, round Next and Stop.
+        bg.setInt(R.id.nf_dock_bg, "setColorFilter", th.deep());
+        bg.setInt(R.id.nf_toggle_bg, "setColorFilter", th.cream());
+        bg.setInt(R.id.nf_toggle_disc, "setColorFilter", tint);
         bg.setImageViewResource(R.id.nf_toggle_ic, run ? R.drawable.nfi_pause : R.drawable.nfi_play);
+        bg.setInt(R.id.nf_toggle_ic, "setColorFilter", th.deep());
+        android.graphics.Bitmap tb = NotifArt.block(ctx, W - 10 - 2 * 50 - 4 - 36 - 10 - 12,
+            new NotifArt.Line(run ? "Pause" : "Resume", 15, 800, th.deep(), 1, 0),
+            new NotifArt.Line(n > 0 && c >= 0 ? "Step " + (c + 1) + " of " + n : "", 11.5f, 600, ShelfArt.a(th.deep(), .6f), 1, 0));
+        if (tb != null) bg.setImageViewBitmap(R.id.nf_toggle_t, tb);
+        for (int[] k : new int[][] {{R.id.nf_skip_bg, R.id.nf_skip_ic}, {R.id.nf_stop_bg, R.id.nf_stop_ic}}) {
+            bg.setInt(k[0], "setColorFilter", th.cream());
+            bg.setInt(k[0], "setImageAlpha", 34);
+            bg.setInt(k[1], "setColorFilter", th.cream());
+        }
         bg.setContentDescription(R.id.nf_toggle, run ? "Pause" : "Resume");
         bg.setOnClickPendingIntent(R.id.nf_toggle, action(ctx, TOGGLE, 43));
         if (s.t.length > 0) { bg.setOnClickPendingIntent(R.id.nf_skip, action(ctx, NEXT, 44)); bg.setContentDescription(R.id.nf_skip, "Next step"); }
