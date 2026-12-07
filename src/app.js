@@ -3340,7 +3340,11 @@ $('vgrid').onclick=e=>{const c=e.target.closest('[data-cmp]');if(c){e.stopPropag
 
 /* ================= MAP ================= */
 // The world view is cropped to where coffee grows (Hawaii to Papua New Guinea, Mexico to Bolivia) so the map reads larger.
-const WORLD=[55,40,900,468];let MAPZI={};let SEL=null,VIEW=WORLD.slice(),HL=null;
+const WORLD=[55,40,900,468];let MAPZI={};
+// A taste note as the tile the variety pages use: its flavour family's colour, a small scene for that family, the
+// note and the family under it.
+const oiNote=c=>{let fm='';try{const n=tnLeaf(c),f=n&&(FW.byId[n.id]||n);fm=f&&f.cat?f.cat.n:''}catch(e){}const k=(fm.split('/')[0]||'').toLowerCase();
+  return '<span class="vx-nt" style="--nc:'+(typeof tnColor==='function'?tnColor(c)||'#A0785A':'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><b>'+esc(c.charAt(0).toUpperCase()+c.slice(1))+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==String(c).toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'};let SEL=null,VIEW=WORLD.slice(),HL=null;
 const BIG=['brazil','china','india','indonesia','drc','mexico','peru','colombia','ethiopia','bolivia','tanzania','kenya','vietnam','myanmar','thailand','png','yemen','uganda','malawi','venezuela','zambia','zimbabwe','cameroon','ivorycoast','madagascar','southsudan','saudi','philippines','laos','nepal','cuba'];
 function buildMap(){const svg=$('worldmap');
   // The map's shapes (about 360 KB) arrive on first use, not with the page; the bar, legend and list don't wait for them.
@@ -3444,7 +3448,7 @@ function selectOrigin(k,zoom){
   // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
   $('info').style.setProperty('--c',r.color);
   $('info').style.setProperty('--c',(REG[o.reg]||{}).color||'var(--accent)');
-  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(MAPZI[{africa:'africa',arabia:'asia',asia:'asia',central:'americas',south:'americas'}[o.reg]]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+MAPZI[{africa:'africa',arabia:'asia',asia:'asia',central:'americas',south:'americas'}[o.reg]]+'"/></svg>':'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="oi-notes">'+vNotes(o.cup).map(n=>'<i>'+esc(n)+'</i>').join('')+'</div>':'')+
+  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(MAPZI[{africa:'africa',arabia:'asia',asia:'asia',central:'americas',south:'americas'}[o.reg]]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+MAPZI[{africa:'africa',arabia:'asia',asia:'asia',central:'americas',south:'americas'}[o.reg]]+'"/></svg>':'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    // Altitude, harvest and processing in the same grid as a variety's Brewing it: an icon on a disc, the label, the value.
    '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+svgI(t?t[2]:'M12 7v6 M12 16.5v.5')+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+
