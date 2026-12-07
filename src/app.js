@@ -2739,11 +2739,13 @@ function renderTech(){
   // Each group a row you swipe, its techniques as square cards: a tile in the group's colour with its icon on a plate and
   // rings spreading behind it, then the name and what it is. A tap opens the card wider to add why and when.
   const TICO={bloom:FICO.flower,pour:ICO.drop,bed:ICO.motion,structure:ICO.flask,temp:FICO.flame,cold:ICO.moon,espresso:FICO.cup,taste:ICO.wheel};
-  const card=t=>'<button type="button" class="card tcard tsq" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="tc-top" aria-hidden="true"><span class="tc-pl"><svg viewBox="0 0 24 24"><path d="'+TICO[t[0]]+'"/></svg></span></span><h3>'+esc(t[1])+'</h3><p class="tc-w">'+esc(t[2])+'</p><p class="more"><b>Why and when</b>'+esc(t[3])+'</p></button>';
+  // Each group under its icon on a disc in the group's colour, its techniques as a numbered list in a soft panel, like
+  // the steps from seed to cup: the number, the name and what it is; a tap opens why and when.
+  const card=(t,k)=>'<button type="button" class="card tcard tli" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="tl-n" aria-hidden="true">'+(k+1)+'</span><span class="tl-tx"><h3>'+esc(t[1])+'</h3><p class="tc-w">'+esc(t[2])+'</p><p class="more"><b>Why and when</b>'+esc(t[3])+'</p></span><i class="tl-x" aria-hidden="true"></i></button>';
   const cats=Object.keys(TCAT).filter(c=>list.some(t=>t[0]===c));
-  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(TCAT[c])+'</h3><div class="vrow trow">'+list.filter(t=>t[0]===c).map(card).join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
+  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam tfam2" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><span class="tf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+TICO[c]+'"/></svg></span>'+esc(TCAT[c])+'</h3><div class="tlist">'+list.filter(t=>t[0]===c).map(card).join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
 }
-$('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;const on=c.getAttribute('aria-expanded')!=='true';c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM()?'auto':'smooth'}))};
+$('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;const on=c.getAttribute('aria-expanded')!=='true';c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'}))};
 $('tsearch').oninput=e=>{TQ=e.target.value;soon(renderTech)};
 $('tlt-f').onclick=()=>pickOne('Filter techniques','technique',[['all','All techniques'],...Object.entries(TCAT)],()=>TC,v=>{TC=v},renderTech,()=>TECH.filter(t=>inSel(TC,t[0])&&(!TQ||t.join(' ').toLowerCase().includes(TQ.toLowerCase()))).length);
 
