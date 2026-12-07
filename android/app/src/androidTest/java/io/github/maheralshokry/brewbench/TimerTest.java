@@ -192,7 +192,9 @@ public class TimerTest {
             shade(ctx, "brewing-dark");
         } finally {
             sh("cmd uimode night no");
-            Thread.sleep(1500);
+            // Until the phone is light again everywhere (the next test opens the app: switching under it restyles the page).
+            for (int i = 0; i < 20 && (ctx.getApplicationContext().getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES; i++) Thread.sleep(250);
+            Thread.sleep(4000);
             BrewTimer.note(ctx, BrewTimer.read(ctx), System.currentTimeMillis());
         }
     }
