@@ -348,6 +348,8 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
     $('tn-sug').innerHTML=(fst.length?'<div class="tn-lbl">On the bag</div><div class="tn-cs">'+fst.map(n=>chip(n,false)).join('')+'</div>':'')+(s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':'')};
   const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;host.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
     if(!f)return;$('tn-fam').style.setProperty('--fc',f.c);
+    // Switching families while one is open eases the new notes in (opening one runs the panel's own entry).
+    if(drawFam._f&&drawFam._f!==fam){const e=$('tn-fam');e.classList.remove('again');void e.offsetWidth;e.classList.add('again')}drawFam._f=fam;
     $('tn-fam').innerHTML='<div class="tn-fh"><i style="background:'+f.c+'"></i><b>'+esc(f.n)+'</b></div>'+f.kids.map(g=>{const ls=g.leaf?[g]:g.kids.flatMap(k=>k.leaf?[k]:k.kids);return'<div class="tn-g"><small>'+esc(g.n)+'</small><div class="tn-cs">'+ls.map(n=>chip(n,has(n.n))).join('')+'</div></div>'}).join('')};
   // A chip on the wheel toggles (tap it again to take it off); a note typed or picked from the search never removes
   // one you already have: it's shown as already there.

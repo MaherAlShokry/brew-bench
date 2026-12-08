@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0e41699b557d"</script>
+<script>const BUILD_ID="20f169b348e6"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18669,12 +18669,14 @@ const ICED=r=>BREWERS[r.b].type==='Cold'||/\b(iced|cold|flash)\b|đá/i.test(r.n
 // Cup-type icons come from the app's own set (the brewer and hub icons): 24-unit paths, round strokes, in a frosted tile.
 const CI=p=>'<span class="cuptile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></span>';
 const CUPS=[
-  ['pour','Pour-over','Clean, bright, layered','color-mix(in srgb,#D8A15A,#8A5A3B)',r=>['Cone dripper','Flat-bottom dripper','Machine'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Cone dripper'])],
-  ['imm','Immersion','Presses, switches, siphons','color-mix(in srgb,#9C7A5B,#4F3A2A)',r=>(BREWERS[r.b].type==='Valve and hybrid'||['frenchpress','siphon'].includes(r.b))&&!ICED(r),()=>CI(BT_ICON['Immersion and pressure'])],
-  ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>CI('M8 3h8v3H8z M7 6h10v11H7z M10 10h4 M9 17h6v2H9z M5 21h14')],
-  ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Espresso and stovetop'])],
-  ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>CI(BT_ICON['Cold'])],
-  ['champ','Champions','Recipes that won world titles','color-mix(in srgb,#E2B866,#9A6A1E)',r=>!!r.champ,()=>CI(ICO.trophy)]];
+  // Champions first: the recipes that won world titles lead the row. Each kind wears the app's solid art: the
+  // brewer drawings the brewer tiles use, and the trophy.
+  ['champ','Champions','Recipes that won world titles','color-mix(in srgb,#E2B866,#9A6A1E)',r=>!!r.champ,()=>SXI.trophy],
+  ['pour','Pour-over','Clean, bright, layered','color-mix(in srgb,#D8A15A,#8A5A3B)',r=>['Cone dripper','Flat-bottom dripper','Machine'].includes(BREWERS[r.b].type)&&!ICED(r),()=>brewArt('v60')],
+  ['imm','Immersion','Presses, switches, siphons','color-mix(in srgb,#9C7A5B,#4F3A2A)',r=>(BREWERS[r.b].type==='Valve and hybrid'||['frenchpress','siphon'].includes(r.b))&&!ICED(r),()=>brewArt('frenchpress')],
+  ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>brewArt('aeropress')],
+  ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>brewArt('moka')],
+  ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>brewArt('cold')]];
 const CUPBY=Object.fromEntries(CUPS.map(c=>[c[0],c]));
 /* What a recipe asks of you, worked out from its steps: how long it takes, how many pours, and how hard it is. */
 // A pour adds water: not a press that ends "and pour", the cup poured out at the end, "the pour should end about here"
@@ -20425,7 +20427,7 @@ $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if
   if(k==='grind'){if(!o.g)o.g=MYG[0];const G=GRINDERS[o.g];if(!G)return;if(o.c==null){const sf=settingFor(o.g,o.b||(o.rec&&o.rec.b)||'v60',o.rec&&o.rec.off||0);o.c=sf!=null?Math.round(sf):Math.round(((G.min||0)+(G.max||100))/2)}else o.c=clamp(o.c+d,G.min||0,G.max||400)}
   else if(o[k]==null){o[k]=lsDefault(k);if(k==='dose'&&o.water==null)o.water=lsDefault('water');if(k==='water'&&o.dose==null)o.dose=Math.max(1,Math.round(o.water/16*2)/2)}
   else{const st={dose:.5,water:10,temp:1}[k],lim={dose:[1,100],water:[10,2000],temp:[1,100]}[k];o[k]=clamp(Math.round((o[k]+d*st)/st)*st,lim[0],lim[1])}
-  lsWrite();drawLSet()});
+  lsWrite();drawLSet();{const v=$('lset').querySelector('.tk-st .ls-v');if(v&&!RM())v.classList.add('bump')}});
 $('lset').addEventListener('change',e=>{const t=e.target,o=LS;
   if(t.id==='ls-b'){o.b=t.value||null;if(o.rec&&o.b&&o.rec.b!==o.b&&(BREWERS[o.rec.b]||{}).of!==o.b)o.rec=null}
   else if(t.id==='ls-r'){const r=t.value===''?null:RECIPES[+t.value];o.rec=r;if(r){o.b=r.b;o.dose=o.dose||r.dose;o.water=o.water||r.water;o.temp=o.temp||r.temp||null}}
@@ -23782,6 +23784,8 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
     $('tn-sug').innerHTML=(fst.length?'<div class="tn-lbl">On the bag</div><div class="tn-cs">'+fst.map(n=>chip(n,false)).join('')+'</div>':'')+(s.length?'<div class="tn-lbl">Known in this coffee</div><div class="tn-cs">'+s.map(n=>chip(n,false)).join('')+'</div>':'')};
   const drawFam=()=>{const f=fam&&FW.byId[fam];$('tn-fam').hidden=!f;host.querySelectorAll('#tn-fams [data-fam]').forEach(b=>{const on=b.dataset.fam===fam;b.setAttribute('aria-expanded',on);b.classList.toggle('on',on)});
     if(!f)return;$('tn-fam').style.setProperty('--fc',f.c);
+    // Switching families while one is open eases the new notes in (opening one runs the panel's own entry).
+    if(drawFam._f&&drawFam._f!==fam){const e=$('tn-fam');e.classList.remove('again');void e.offsetWidth;e.classList.add('again')}drawFam._f=fam;
     $('tn-fam').innerHTML='<div class="tn-fh"><i style="background:'+f.c+'"></i><b>'+esc(f.n)+'</b></div>'+f.kids.map(g=>{const ls=g.leaf?[g]:g.kids.flatMap(k=>k.leaf?[k]:k.kids);return'<div class="tn-g"><small>'+esc(g.n)+'</small><div class="tn-cs">'+ls.map(n=>chip(n,has(n.n))).join('')+'</div></div>'}).join('')};
   // A chip on the wheel toggles (tap it again to take it off); a note typed or picked from the search never removes
   // one you already have: it's shown as already there.
@@ -33011,4 +33015,44 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips{display:block!important;grid-template-columns:none!important;margin:0 -16px!important;padding:0!important;gap:0!important;background:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips>.ntrow{padding:2px 16px 4px;scroll-padding:0 16px;margin:0}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .nt-most{position:relative;z-index:1;display:block;margin:0 0 3px;font:800 .68rem/1 var(--display);font-style:normal;letter-spacing:.01em;color:#F5D48A}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock{display:flex!important;justify-content:stretch;padding:5px!important;border-radius:999px!important;background:#1C130D!important;box-shadow:0 14px 28px -14px rgba(0,0,0,.6)!important;margin:18px 0 4px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock .pbtn.main{flex:1 1 auto;width:100%!important;max-width:none!important;margin:0!important;justify-content:flex-start;height:56px!important;padding:4px 20px 4px 4px!important;background:#FFF8EE!important;color:#1C130D!important;box-shadow:none!important;font:800 1rem/1 var(--display)!important;transition:transform var(--dur-1,.12s) var(--ease-out)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock .pbtn.main:active{transform:scale(.98)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock .pbtn.main svg{width:48px!important;height:48px!important;background:#C9823F!important;stroke:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock #l-cancel:not([hidden]){flex:none;height:56px;margin:0 0 0 5px!important;padding:0 18px!important;border-radius:999px!important;background:rgba(255,248,238,.1)!important;color:#FFF8EE!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st{grid-template-columns:44px minmax(0,1fr) 44px!important;gap:6px!important;padding:5px!important;background:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>button{width:44px!important;height:44px!important;background:rgba(255,248,238,.12)!important;color:#FFF8EE!important;font:700 1.3rem/1 var(--display)!important;transition:transform var(--dur-1,.12s) var(--ease-out),background var(--dur-1,.12s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>button:last-child{background:#E2B866!important;color:#1C130D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>.tk-sv{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .tk-st .tk-sv .ls-v{color:#1C130D!important;-webkit-text-fill-color:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .tk-st.empty .tk-sv .ls-v{color:rgba(28,19,13,.45)!important;-webkit-text-fill-color:rgba(28,19,13,.45)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st .tk-sv :is(.tk-sl,.tk-gsel){color:rgba(28,19,13,.66)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st .ls-v.bump{animation:lsBump .26s var(--ease-out)}
+@keyframes lsBump{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-note #l-notes{display:block;width:100%;box-sizing:border-box;height:96px;min-height:0!important;padding:14px 16px!important;border-radius:20px!important;background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent)!important;font:500 1rem/1.5 var(--body);color:var(--ink);resize:none;outline:none!important;
+  transition:height var(--dur-3,.36s) var(--ease-out),box-shadow var(--dur-2,.24s) var(--ease-out),background var(--dur-2,.24s) var(--ease-out)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-note #l-notes:focus,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-note #l-notes:not(:placeholder-shown){height:156px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-note #l-notes:focus{background:color-mix(in srgb,var(--accent) 8%,var(--surface))!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent),0 12px 28px -18px color-mix(in srgb,var(--accent) 70%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-note .lf-sh{transition:color var(--dur-2,.24s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-note:focus-within .lf-sh{color:var(--accent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-sug{padding:14px 16px!important;border-radius:22px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-sug:empty{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-sug>*+*{margin-top:14px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-fam:not([hidden]){animation:tnIn var(--dur-3,.36s) var(--ease-out) both}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-fam.again{animation:tnIn2 var(--dur-3,.36s) var(--ease-out) both}
+@keyframes tnIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes tnIn2{from{opacity:.2;transform:translateY(-6px)}to{opacity:1;transform:none}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-c{transition:transform var(--dur-1,.12s) var(--ease-out),background var(--dur-2,.24s) var(--ease-out),box-shadow var(--dur-2,.24s) var(--ease-out)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-c:active{transform:scale(.94)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-pet{transform-box:view-box;transform-origin:160px 160px;transition:transform var(--dur-2,.24s) var(--ease-out),opacity var(--dur-2,.24s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-pet.on{transform:scale(1.035)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .tn-sel .npill{animation:tnPop .28s var(--ease-out) both}
+@keyframes tnPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form :is(.tn-fam,.tn-sel .npill,.tn-pet,#l-notes){animation:none!important;transition:none!important}}
+
+:root:root:root:root:root:root:root:root:root:root:root:root #recipes .cupcard .cupart{color:#FFF8EE!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #recipes .cupcard .cupart>svg{width:40px!important;height:40px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #recipes .cupcard .cupart>svg.sxi{width:30px!important;height:30px!important;--icx:var(--g);--icl:#fff}
 </style>

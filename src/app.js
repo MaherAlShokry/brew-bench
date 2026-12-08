@@ -2354,12 +2354,14 @@ const ICED=r=>BREWERS[r.b].type==='Cold'||/\b(iced|cold|flash)\b|đá/i.test(r.n
 // Cup-type icons come from the app's own set (the brewer and hub icons): 24-unit paths, round strokes, in a frosted tile.
 const CI=p=>'<span class="cuptile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg></span>';
 const CUPS=[
-  ['pour','Pour-over','Clean, bright, layered','color-mix(in srgb,#D8A15A,#8A5A3B)',r=>['Cone dripper','Flat-bottom dripper','Machine'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Cone dripper'])],
-  ['imm','Immersion','Presses, switches, siphons','color-mix(in srgb,#9C7A5B,#4F3A2A)',r=>(BREWERS[r.b].type==='Valve and hybrid'||['frenchpress','siphon'].includes(r.b))&&!ICED(r),()=>CI(BT_ICON['Immersion and pressure'])],
-  ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>CI('M8 3h8v3H8z M7 6h10v11H7z M10 10h4 M9 17h6v2H9z M5 21h14')],
-  ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>CI(BT_ICON['Espresso and stovetop'])],
-  ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>CI(BT_ICON['Cold'])],
-  ['champ','Champions','Recipes that won world titles','color-mix(in srgb,#E2B866,#9A6A1E)',r=>!!r.champ,()=>CI(ICO.trophy)]];
+  // Champions first: the recipes that won world titles lead the row. Each kind wears the app's solid art: the
+  // brewer drawings the brewer tiles use, and the trophy.
+  ['champ','Champions','Recipes that won world titles','color-mix(in srgb,#E2B866,#9A6A1E)',r=>!!r.champ,()=>SXI.trophy],
+  ['pour','Pour-over','Clean, bright, layered','color-mix(in srgb,#D8A15A,#8A5A3B)',r=>['Cone dripper','Flat-bottom dripper','Machine'].includes(BREWERS[r.b].type)&&!ICED(r),()=>brewArt('v60')],
+  ['imm','Immersion','Presses, switches, siphons','color-mix(in srgb,#9C7A5B,#4F3A2A)',r=>(BREWERS[r.b].type==='Valve and hybrid'||['frenchpress','siphon'].includes(r.b))&&!ICED(r),()=>brewArt('frenchpress')],
+  ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>brewArt('aeropress')],
+  ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>brewArt('moka')],
+  ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>brewArt('cold')]];
 const CUPBY=Object.fromEntries(CUPS.map(c=>[c[0],c]));
 /* What a recipe asks of you, worked out from its steps: how long it takes, how many pours, and how hard it is. */
 // A pour adds water: not a press that ends "and pour", the cup poured out at the end, "the pour should end about here"
@@ -4110,7 +4112,7 @@ $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if
   if(k==='grind'){if(!o.g)o.g=MYG[0];const G=GRINDERS[o.g];if(!G)return;if(o.c==null){const sf=settingFor(o.g,o.b||(o.rec&&o.rec.b)||'v60',o.rec&&o.rec.off||0);o.c=sf!=null?Math.round(sf):Math.round(((G.min||0)+(G.max||100))/2)}else o.c=clamp(o.c+d,G.min||0,G.max||400)}
   else if(o[k]==null){o[k]=lsDefault(k);if(k==='dose'&&o.water==null)o.water=lsDefault('water');if(k==='water'&&o.dose==null)o.dose=Math.max(1,Math.round(o.water/16*2)/2)}
   else{const st={dose:.5,water:10,temp:1}[k],lim={dose:[1,100],water:[10,2000],temp:[1,100]}[k];o[k]=clamp(Math.round((o[k]+d*st)/st)*st,lim[0],lim[1])}
-  lsWrite();drawLSet()});
+  lsWrite();drawLSet();{const v=$('lset').querySelector('.tk-st .ls-v');if(v&&!RM())v.classList.add('bump')}});
 $('lset').addEventListener('change',e=>{const t=e.target,o=LS;
   if(t.id==='ls-b'){o.b=t.value||null;if(o.rec&&o.b&&o.rec.b!==o.b&&(BREWERS[o.rec.b]||{}).of!==o.b)o.rec=null}
   else if(t.id==='ls-r'){const r=t.value===''?null:RECIPES[+t.value];o.rec=r;if(r){o.b=r.b;o.dose=o.dose||r.dose;o.water=o.water||r.water;o.temp=o.temp||r.temp||null}}
