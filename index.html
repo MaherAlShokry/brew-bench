@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="3fca0cdeacf7"</script>
+<script>const BUILD_ID="fc0ca61a6484"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -27407,8 +27407,8 @@ function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W
     if(what){ty+=34;x.textAlign='center';x.font='700 21px '+F;x.fillStyle=BC.HONEY;x.fillText(bcWrap(x,what,tw,1)[0],cx,ty);x.textAlign='left'}
     // Three figures.
     const fy=top+CH-170;x.fillStyle=bcI(.1);x.fillRect(tx,fy,tw,2);const c3=tw/3;
-    const fig=(k,lab,val,dot)=>{const fx=tx+c3*k+c3/2;if(k){x.fillStyle=bcI(.1);x.fillRect(tx+c3*k,fy+22,2,70)}x.textAlign='center';x.font='600 19px '+F;x.fillStyle=BC.MUTED;x.fillText(lab,fx,fy+44);
-      let fs=28;x.font='800 28px '+D;while(x.measureText(val).width+(dot?26:0)>c3-16&&fs>18){fs--;x.font='800 '+fs+'px '+D}x.fillStyle=BC.INK;const vw=x.measureText(val).width;x.fillText(val,fx+(dot?10:0),fy+84);if(dot){x.beginPath();x.arc(fx-vw/2-6,fy+75,7,0,TAU);x.fillStyle=dot;x.fill()}x.textAlign='left'};
+    const fig=(k,lab,val,dot)=>{const fx=tx+c3*k+c3/2;if(k){x.fillStyle=bcI(.1);x.fillRect(tx+c3*k,fy+22,2,70)}x.textAlign='center';let ls=19;x.font='600 19px '+F;while(x.measureText(lab).width+(dot?24:0)>c3-14&&ls>14){ls--;x.font='600 '+ls+'px '+F}x.fillStyle=BC.MUTED;const lw=x.measureText(lab).width;x.fillText(lab,fx+(dot?9:0),fy+44);if(dot){x.beginPath();x.arc(fx-lw/2-3,fy+38,6,0,TAU);x.fillStyle=dot;x.fill()}
+      let fs=28;x.font='800 28px '+D;while(x.measureText(val).width>c3-16&&fs>18){fs--;x.font='800 '+fs+'px '+D}x.fillStyle=BC.INK;x.fillText(val,fx,fy+84);x.textAlign='left'};
     fig(0,f?f.label:'Freshness',f?'Day '+f.d:'–',f?BC_FRESH[f.k]:null);fig(1,'Rating',b.rating?String(b.rating).replace('.5','½'):'–',null);fig(2,'Left',hasBag?gfmt(g)+' g':'–',null);
     if(hasBag){const by=top+CH-50;bcRound(x,tx,by,tw,12,6);x.fillStyle=bcI(.12);x.fill();bcRound(x,tx,by,Math.max(12,tw*clamp(g/b.bag,0,1)),12,6);x.fillStyle=BC.HONEY;x.fill()}
     if(i%2===1||i===list.length-1)bcBrk(y+RH-gp/2)});
@@ -27922,10 +27922,11 @@ async function yearCardImg(y){const D=typeof yicFor==='function'&&yicFor(y);if(!
         x.textAlign='center';x.font=(i===bi?'800 ':'600 ')+'22px '+F;x.fillStyle=i===bi?BC.INK:BC.MUTED;x.fillText(MN(i).charAt(0),cx,base+40);x.textAlign='left'});
       Y+=h;
       // Your seasons: the cups in each, your season in cream.
-      Y+=24;const th=210,tg=16,tw=(IW-tg*3)/4;
+      Y+=36;const th=210,tg=16,tw=(IW-tg*3)/4;
       YIC_SS.forEach((s,i)=>{const X=P+i*(tw+tg),top1=ssc[i]===smx;bcRound(x,X,Y,tw,th,28);x.fillStyle=top1?(BC.LIGHT?hexA(s[2],.42):'#FFF8EE'):PF;x.fill();
         const cx=X+tw/2;x.beginPath();x.arc(cx,Y+62,36,0,TAU);x.fillStyle=s[2];x.fill();if(sIcs[i])x.drawImage(sIcs[i],cx-22,Y+40,44,44);
-        x.textAlign='center';x.font='800 42px '+DD;x.fillStyle=top1?'#1C130D':BC.INK;x.fillText(String(ssc[i]),cx,Y+148);x.font='600 22px '+F;x.fillStyle=top1?'#6B5647':BC.MUTED;x.fillText(s[1],cx,Y+182);x.textAlign='left'});
+        x.textAlign='center';x.font='800 42px '+DD;x.fillStyle=top1?'#1C130D':BC.INK;x.fillText(String(ssc[i]),cx,Y+148);x.font='600 22px '+F;x.fillStyle=top1?'#6B5647':BC.MUTED;x.fillText(s[1],cx,Y+182);
+        if(top1){x.font='800 18px '+F;const t='Your season',pw=Math.min(tw-16,x.measureText(t).width+26);bcRound(x,cx-pw/2,Y-15,pw,30,15);x.fillStyle=BC.LIGHT?'#7A3F14':'#E2B866';x.fill();x.fillStyle=BC.LIGHT?'#FFF8EE':'#1C130D';x.fillText(t,cx,Y+6)}x.textAlign='left'});
       Y+=th;bcBrk(Y+20)}
     // Your taste, as a quote.
     if(D.line){Y+=gap;x.font='700 34px '+DD;const ql=bcWrap(x,D.line,IW-130,4),h=96+ql.length*46;pane(P,Y,IW,h);x.font='800 96px '+DD;x.fillStyle=BC.HONEY;x.fillText('“',P+30,Y+100);
@@ -32744,6 +32745,8 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 #bv-coffees .yc-s>b{font:800 1rem/1 var(--display);color:#FFF8EE}
 #bv-coffees .yc-s>small{font:600 .66rem/1.1 var(--body);color:rgba(255,248,238,.65)}
 #bv-coffees .yc-s.top{background:#FFF8EE}
+#bv-coffees .yc-s{position:relative}
+#bv-coffees .yc-s.top::after{content:'Yours';position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .58rem/1 var(--body);white-space:nowrap}
 #bv-coffees .yc-s.top>b{color:#1C130D}
 #bv-coffees .yc-s.top>small{color:#6B5647}
 :root[data-theme="dark"] #bv-coffees .yc-s.top{background:#F3E8DA}
