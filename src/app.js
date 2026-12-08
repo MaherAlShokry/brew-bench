@@ -5841,8 +5841,8 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
     '<div class="cw-b" id="cwb'+i+'"><div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
     // A note about the win as a honey strip: a small star by the label, the fact in bold.
     (ch.note?'<div class="cw-hl cw-hl2"><small><i aria-hidden="true">'+SXI.star+'</i>Worth knowing</small><b>'+esc(ch.note)+'</b></div>':'')+
-    // The recipe as the app's dock button: the cup on a honey disc, what it is and whose, an arrow on a dark disc.
-    (ch.rec?'<button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it like '+esc(ch.who.split(' ')[0])+'</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button>':'')+'</div></div>'};
+    // The recipe as the app's dock: an espresso capsule holding a cream pill, the cup on a caramel disc, an arrow disc.
+    (ch.rec?'<div class="cw-dock"><button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it like '+esc(ch.who.split(' ')[0])+'</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button></div>':'')+'</div></div>'};
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
     if(!w.length&&!gp.length)return'';
     return '<li><span class="when">'+y+(w.length>1?'<small class="ch-yn">'+w.length+' champions</small>':'')+'</span>'+(w.length?'<div class="chrow chsw'+(w.length<2?' one':'')+'">'+w.map(card).join('')+'</div>':'')+gp.map(g=>'<p class="hint">'+esc(g[2])+'</p>').join('')+'</li>'}).join('');
