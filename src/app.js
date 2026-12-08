@@ -1735,8 +1735,15 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
       if(!pad.classList.contains('drag')){const x=a?TT.indexOf(a.dataset.tt)/2:.5,y=c?TB.indexOf(c.dataset.tb)/2:.5;dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)}};
     const at=e=>{const r=pad.querySelector('.tm-pg').getBoundingClientRect();return[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]};
     const pick=(x,y)=>{const tt=TT[Math.round(x*2)],tb=TB[Math.round(y*2)];for(const[k,v]of[['tt',tt],['tb',tb]]){const b=box.querySelector('[data-'+k+'="'+v+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}};
-    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.classList.add('drag');const mv=ev=>{const[x,y]=at(ev);dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)};mv(e);
-      pad.onpointermove=mv;pad.onpointerup=pad.onpointercancel=ev=>{pad.onpointermove=pad.onpointerup=pad.onpointercancel=null;pad.classList.remove('drag');const[x,y]=at(ev);pick(x,y);tapBuzz();sync()}};
+    // A finger on the dot drags it; anywhere else on the pad the page scrolls as usual, and a plain tap (no slide) moves
+    // the dot there. A mouse drags from anywhere.
+    const end=()=>{pad.onpointermove=pad.onpointerup=pad.onpointercancel=null};
+    pad.onpointerdown=e=>{if(e.button)return;const grab=e.pointerType==='mouse'||!!e.target.closest('.tm-pd');
+      if(!grab){const x0=e.clientX,y0=e.clientY,t0=performance.now();let moved=false;
+        pad.onpointermove=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)moved=true};pad.onpointercancel=end;
+        pad.onpointerup=ev=>{end();if(moved||performance.now()-t0>600)return;const[x,y]=at(ev);pick(x,y);tapBuzz();sync()};return}
+      e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}pad.classList.add('drag');const mv=ev=>{const[x,y]=at(ev);dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)};mv(e);
+      pad.onpointermove=mv;pad.onpointerup=ev=>{end();pad.classList.remove('drag');const[x,y]=at(ev);pick(x,y);tapBuzz();sync()};pad.onpointercancel=()=>{end();pad.classList.remove('drag');sync()}};
     box.addEventListener('click',()=>setTimeout(sync,0));sync()}
   $('tm-next').appendChild(box);const whyEl=box.querySelector('.tm-why');
   // One change for next time (tasteNext), kept with the coffee under this brewer and used when you next pick it on the
@@ -6966,7 +6973,9 @@ renderWelcome();
 // The small result bar floats in only while you're changing settings (the setup, the knobs or the sliders are on
 // screen) and the cup and its verdict have scrolled up out of sight; elsewhere it would sit on the page's headings.
 {const mr=$('minires'),vd=document.querySelector('#dial .dverdict'),zones=['#dial .dsetup','#dknobs','#dial .dtune'].map(s=>document.querySelector(s)).filter(Boolean);
-  if(mr&&vd&&'IntersectionObserver' in window){let vdOff=false;const zon=new Set();const upd=()=>mr.classList.toggle('mr-show',vdOff&&zon.size>0);
+  if(mr&&vd&&'IntersectionObserver' in window){let vdOff=false;const zon=new Set();let shown=false;const upd=()=>{const on=vdOff&&zon.size>0;if(on===shown)return;shown=on;
+      // The band hangs from the top bar's lower edge (its height depends on the phone's status bar), read once per showing.
+      if(on){const ab=$('appbar');if(ab)mr.style.setProperty('--mr-top',Math.round(ab.getBoundingClientRect().bottom)+'px')}mr.classList.toggle('mr-show',on)};
     new IntersectionObserver(es=>{for(const e of es)vdOff=!e.isIntersecting&&e.boundingClientRect.top<0;upd()},{rootMargin:'-90px 0px 0px 0px'}).observe(vd);
     const io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?zon.add(e.target):zon.delete(e.target);upd()},{rootMargin:'-140px 0px -35% 0px'});zones.forEach(z=>io.observe(z))}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderWelcome()});

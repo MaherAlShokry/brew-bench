@@ -9294,7 +9294,7 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .tm-donep{align-self:center}
 #timer .tm-sheet .tm-thank{display:block;text-align:center;font:800 1.4rem/1.15 var(--display)!important;margin-top:8px}
 #timer .tm-sheet .tm-thsub{display:block;text-align:center;font:600 .92rem/1.3 var(--body)!important;color:var(--muted)!important}
-#timer .tm-pad{position:relative;aspect-ratio:1.15;margin:4px 0 10px;border-radius:28px;background:#1C130D;overflow:hidden;touch-action:none;cursor:pointer;user-select:none}
+#timer .tm-pad{position:relative;aspect-ratio:1.15;margin:4px 0 10px;border-radius:28px;background:#1C130D;overflow:hidden;touch-action:pan-y;cursor:pointer;user-select:none}
 #timer .tm-pb{position:absolute;left:24%;top:20%;width:52%;height:60%;border-radius:46% 54% 58% 42%/52% 40% 60% 48%;background:radial-gradient(circle at 48% 55%,#1C130D 10%,#7A6258 100%);box-shadow:0 0 0 1.5px rgba(255,248,238,.75),0 20px 40px -14px rgba(0,0,0,.6);transform:rotate(-8deg)}
 #timer .tm-pl{position:absolute;font:700 .72rem/1 var(--display);font-style:normal;color:rgba(255,248,238,.62)}
 #timer .tm-pl.t{top:12px;left:50%;transform:translateX(-50%)}
@@ -9305,6 +9305,8 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-pd{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;transform:translate(-50%,-50%);background:#FFF8EE;box-shadow:0 0 0 6px rgba(255,248,238,.18),0 8px 18px rgba(0,0,0,.45);transition:left var(--dur-2) var(--ease-out),top var(--dur-2) var(--ease-out),opacity var(--dur-2)}
 #timer .tm-pad:not(.set) .tm-pd{opacity:.45}
 #timer .tm-pad.drag .tm-pd{transition:none}
+
+#timer .tm-pd{touch-action:none}#timer .tm-pd::after{content:'';position:absolute;inset:-16px;border-radius:50%}
 #timer .tm-pad~.tm-tseg{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important;border:0!important}
 
 #timer .tm-sheet .tm-yb{display:block;margin-top:14px;padding:0!important;background:none!important;box-shadow:none!important}
@@ -13208,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="601d028efb61"</script>
+<script>const BUILD_ID="a4a7b87d7158"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18048,8 +18050,15 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
       if(!pad.classList.contains('drag')){const x=a?TT.indexOf(a.dataset.tt)/2:.5,y=c?TB.indexOf(c.dataset.tb)/2:.5;dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)}};
     const at=e=>{const r=pad.querySelector('.tm-pg').getBoundingClientRect();return[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]};
     const pick=(x,y)=>{const tt=TT[Math.round(x*2)],tb=TB[Math.round(y*2)];for(const[k,v]of[['tt',tt],['tb',tb]]){const b=box.querySelector('[data-'+k+'="'+v+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}};
-    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.classList.add('drag');const mv=ev=>{const[x,y]=at(ev);dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)};mv(e);
-      pad.onpointermove=mv;pad.onpointerup=pad.onpointercancel=ev=>{pad.onpointermove=pad.onpointerup=pad.onpointercancel=null;pad.classList.remove('drag');const[x,y]=at(ev);pick(x,y);tapBuzz();sync()}};
+    // A finger on the dot drags it; anywhere else on the pad the page scrolls as usual, and a plain tap (no slide) moves
+    // the dot there. A mouse drags from anywhere.
+    const end=()=>{pad.onpointermove=pad.onpointerup=pad.onpointercancel=null};
+    pad.onpointerdown=e=>{if(e.button)return;const grab=e.pointerType==='mouse'||!!e.target.closest('.tm-pd');
+      if(!grab){const x0=e.clientX,y0=e.clientY,t0=performance.now();let moved=false;
+        pad.onpointermove=ev=>{if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>10)moved=true};pad.onpointercancel=end;
+        pad.onpointerup=ev=>{end();if(moved||performance.now()-t0>600)return;const[x,y]=at(ev);pick(x,y);tapBuzz();sync()};return}
+      e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch(_){}pad.classList.add('drag');const mv=ev=>{const[x,y]=at(ev);dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)};mv(e);
+      pad.onpointermove=mv;pad.onpointerup=ev=>{end();pad.classList.remove('drag');const[x,y]=at(ev);pick(x,y);tapBuzz();sync()};pad.onpointercancel=()=>{end();pad.classList.remove('drag');sync()}};
     box.addEventListener('click',()=>setTimeout(sync,0));sync()}
   $('tm-next').appendChild(box);const whyEl=box.querySelector('.tm-why');
   // One change for next time (tasteNext), kept with the coffee under this brewer and used when you next pick it on the
@@ -23279,7 +23288,9 @@ renderWelcome();
 // The small result bar floats in only while you're changing settings (the setup, the knobs or the sliders are on
 // screen) and the cup and its verdict have scrolled up out of sight; elsewhere it would sit on the page's headings.
 {const mr=$('minires'),vd=document.querySelector('#dial .dverdict'),zones=['#dial .dsetup','#dknobs','#dial .dtune'].map(s=>document.querySelector(s)).filter(Boolean);
-  if(mr&&vd&&'IntersectionObserver' in window){let vdOff=false;const zon=new Set();const upd=()=>mr.classList.toggle('mr-show',vdOff&&zon.size>0);
+  if(mr&&vd&&'IntersectionObserver' in window){let vdOff=false;const zon=new Set();let shown=false;const upd=()=>{const on=vdOff&&zon.size>0;if(on===shown)return;shown=on;
+      // The band hangs from the top bar's lower edge (its height depends on the phone's status bar), read once per showing.
+      if(on){const ab=$('appbar');if(ab)mr.style.setProperty('--mr-top',Math.round(ab.getBoundingClientRect().bottom)+'px')}mr.classList.toggle('mr-show',on)};
     new IntersectionObserver(es=>{for(const e of es)vdOff=!e.isIntersecting&&e.boundingClientRect.top<0;upd()},{rootMargin:'-90px 0px 0px 0px'}).observe(vd);
     const io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?zon.add(e.target):zon.delete(e.target);upd()},{rootMargin:'-140px 0px -35% 0px'});zones.forEach(z=>io.observe(z))}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderWelcome()});
@@ -32857,4 +32868,23 @@ html body #beans .bcc-top .bpic:has(img){box-shadow:0 0 0 4px var(--surface),0 6
 html body .bgh-fan .bpic{box-shadow:0 8px 12px -8px rgba(0,0,0,.6),0 0 0 2px rgba(255,248,236,.9)!important}
 html body #bv-coffees .yc-cup{filter:none!important}
 html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-radius:50%;box-shadow:0 8px 14px -8px rgba(0,0,0,.45)}
+
+
+:root:root:root:root:root #settings #st-me .mt b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:break-word;word-break:normal}
+
+@media (max-width:759px){
+  :root:root:root #dial .minires{position:fixed!important;left:0!important;right:0!important;top:0!important;margin:0!important;z-index:19!important;
+    display:flex!important;align-items:center;gap:12px;min-height:58px;padding:calc(var(--mr-top,64px) + 6px) 12px 14px 20px!important;border-radius:0 0 22px 22px!important;border:0!important;
+    background:var(--paper)!important;color:var(--ink)!important;box-shadow:0 10px 18px -14px rgba(0,0,0,.45),0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent)!important;
+    opacity:0;transform:translateY(-100%);pointer-events:none;transition:transform var(--dur-3) var(--ease-out),opacity var(--dur-2) var(--ease-out)}
+  :root:root:root #dial .minires.mr-show{opacity:1;transform:none;pointer-events:auto}
+  :root:root:root #dial .minires>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  :root:root:root #dial .minires b{display:block;font:800 1rem/1.2 var(--display)!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  :root:root:root #dial .minires span{display:block;font:500 .8rem/1.25 var(--body)!important;color:var(--muted)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  :root:root:root #dial .minires .gauge.mini{position:absolute!important;left:20px;right:20px;bottom:6px;height:3px!important;margin:0!important;flex:none;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)!important;box-shadow:none!important}
+  :root:root:root #dial .minires .gauge.mini::before{content:'';position:absolute;left:41%;width:18%;top:0;bottom:0;border-radius:2px;background:var(--honey)}
+  :root:root:root #dial .minires .gauge.mini i{top:50%!important;width:11px!important;height:11px!important;border-radius:50%!important;transform:translate(-50%,-50%)!important;background:var(--ink)!important;box-shadow:0 0 0 2px var(--paper)!important}
+  :root:root:root #dial .minires .mr-play{flex:none;width:42px;height:42px;margin:0!important;background:var(--pop)!important;color:var(--pop-ink)!important;border:0!important}
+  :root:root:root #dial .minires .mr-play[hidden]{display:none}
+}
 </style>

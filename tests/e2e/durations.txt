@@ -122,3 +122,4 @@ roview 12
 keyframes 1
 dialplan 4
 topbar 20
+tastepad 25
