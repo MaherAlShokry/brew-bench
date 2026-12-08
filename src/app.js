@@ -1732,7 +1732,7 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
       const keep=gb&&rec.g?'<span class="tm-nk">Saved for '+esc(beanTitle(gb))+': the Brew page starts here next time</span>':'';
       const good=!nx.ch&&(taste==='good'||body==='ok')&&!(taste&&taste!=='good')&&!(body&&body!=='ok');
       whyEl.innerHTML=(nx.note?'<span class="tm-nxn">'+esc(nx.note)+'</span>':'')+(nx.ch&&nx.items&&nx.items.length?
-        '<span class="tm-nx"><span class="tm-nxh">Next time</span>'+nx.items.map(i=>'<span class="tm-chg k-'+i.k+'"><span class="tm-cr"><span class="tm-cl">'+esc(i.lab)+'</span><b>'+esc(i.v)+'</b><em>'+esc(i.note)+'</em></span>'+(i.tip?'<span class="tm-ct">'+esc(i.tip)+'</span>':'')+'</span>').join('')+
+        '<span class="tm-nx"><span class="tm-nxh">Next time</span><span class="tm-chgs">'+nx.items.map(i=>'<span class="tm-chg k-'+i.k+'"><span class="tm-ci">'+svgI(NX_ICO[i.k]||ICO.drop)+'</span><span class="tm-cr"><span class="tm-cl">'+esc(i.lab)+'</span><b>'+esc(i.v)+'</b><em>'+esc(i.note)+'</em></span>'+(i.tip?'<span class="tm-ct">'+esc(i.tip)+'</span>':'')+'</span>').join('')+'</span>'+
         grid+(nx.why2&&nx.why2.length?'<span class="tm-nxw">Why: '+nx.why2.map(esc).join(' · ')+'</span>':'')+keep+'</span>'
         :good?'<span class="tm-nx tm-nx-ok"><span class="tm-nxh">Next time</span><span class="tm-nxok">'+esc(nx.why)+'.</span>'+grid+keep+'</span>'
         :nx.ch&&nx.act?'<b>Next time: '+esc(nx.act.charAt(0).toLowerCase()+nx.act.slice(1))+'.</b> '+esc(nx.why):nx.why&&!nx.ch?'<span class="tm-nxok">'+esc(nx.why)+'.</span>':'')}
@@ -5910,6 +5910,8 @@ function flowDoc(){const txt=f=>f.d.replace(/\s*Tap [^.]*\./g,'')+(f.branch?' Pa
 
 /* ================= APP SHELL ================= */
 /* Line icons for the sheets, drawn to match the bottom navigation. */
+// Next time's changes, each on its own disc: the grinder's dial, the kettle's flame, the water drop, the steep's hourglass.
+const NX_ICO={grind:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 4v2.6 M20 12h-2.6 M12 20v-2.6 M4 12h2.6 M12 12l3.2-3.2',temp:'M12 21c3.6 0 6-2.4 6-5.6 0-3.9-3.6-5.9-4.6-9.9-2 1.5-3 3.5-3 5.6-1-.6-1.6-1.6-1.8-2.7C7 10 6 12 6 15.4 6 18.6 8.4 21 12 21z',ratio:'M12 3.5c3.4 4.3 5.8 7.3 5.8 10.2a5.8 5.8 0 0 1-11.6 0C6.2 10.8 8.6 7.8 12 3.5z',weak:'M12 3.5c3.4 4.3 5.8 7.3 5.8 10.2a5.8 5.8 0 0 1-11.6 0C6.2 10.8 8.6 7.8 12 3.5z',steep:'M7 3.5h10 M7 20.5h10 M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5 M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5'};
 const ICO={flag:'M6 21V4 M6 4h11.5l-2.2 4.2 2.2 4.3H6',
   seedcup:'M12 11V6 M12 8c-2.5 0-4-1.6-4-4 2.5 0 4 1.6 4 4z M12 8c2.5 0 4-1.6 4-4-2.5 0-4 1.6-4 4z M5 13h12v3a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z M17 14h1.5a2 2 0 0 1 0 4H17',trash:'M4 7h16 M9.5 7V4.5h5V7 M6.5 7l1 13h9l1-13 M10 11v5.5 M14 11v5.5',sliders:'M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4',motion:'M3 12c2.5-5 5-5 7.5 0s5 5 7.5 0 M3 6h4 M17 18h4',bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0',
   bulb:'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z',palette:'M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.9 1.2-1.8c-.5-1 .2-2.2 1.3-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z M7.5 11.5h.01 M10.5 7.5h.01 M15.5 8.5h.01',

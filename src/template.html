@@ -16332,9 +16332,9 @@ dialog#selsheet.bn-sheet{max-width:520px}
    middle marked). The taste pad folds away with the questions. */
 #timer .tm-sheet .tm-folded .tm-taste>.tm-pad{display:none}
 #timer .tm-sheet .tm-how:has(.tm-sum){position:relative;padding:16px 0 0!important;background:none!important;box-shadow:none!important}
-#timer .tm-sheet .tm-how:has(.tm-sum)>.tm-sh{display:block;margin:0 2px 14px!important;line-height:28px;text-align:left!important}
-#timer .tm-sheet .tm-sum-ed{top:-28px;right:0;height:28px;padding:0 13px;font:700 .76rem/1 var(--display);color:#8A5A1C;background:rgba(226,184,102,.3)}
-#timer .tm-sheet .tm-sum{padding:2px 16px;border-radius:22px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
+#timer .tm-sheet .tm-how:has(.tm-sum)>.tm-sh{display:block;margin:0 2px 10px!important;line-height:28px!important;text-align:left!important}
+#timer .tm-sheet .tm-sum-ed{top:-34px;right:0;height:28px;padding:0 13px;font:700 .76rem/1 var(--display);color:#8A5A1C;background:rgba(226,184,102,.3)}
+#timer .tm-sheet .tm-sum{position:relative;padding:2px 16px;border-radius:22px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
 #timer .tm-sheet .tm-sr{gap:12px;padding:12px 0;--sc:#A8662A}
 #timer .tm-sheet .tm-sr.ok{--sc:#3F8A6E}
 #timer .tm-sheet .tm-sr+.tm-sr{border-top:1px solid rgba(28,19,13,.08)}
@@ -16376,4 +16376,24 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer #tm-in .tm-bub path{fill:color-mix(in srgb,var(--feat) 28%,#1C130D)}
 :root[data-motion="reduced"] #timer #tm-in .tm-bub path{transition:none}
 @media (prefers-reduced-motion:reduce){#timer #tm-in .tm-bub path{transition:none}}
+
+/* Next time as the answers above it: "Next time" on the left like "How did it go?", the changes as rows on one frosted
+   panel (the setting's icon on a honey disc, what and from → to large, which way as a honey pill on the right, the
+   reason under it in line with the words); the next brew's figures on the dark strip; the answers' summary line is
+   left to the panel above (still read out). */
+#timer .tm-sheet .tm-why .tm-nxh{margin:0 2px 10px!important;line-height:28px!important}
+#timer .tm-sheet .tm-chgs{display:block;padding:2px 16px;border-radius:22px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)}
+:root:root:root #timer .tm-sheet .tm-chgs .tm-chg{display:grid!important;grid-template-columns:36px minmax(0,1fr);column-gap:12px;row-gap:6px;align-items:center;margin:0!important;padding:12px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+#timer .tm-sheet .tm-chgs .tm-chg+.tm-chg{border-top:1px solid rgba(28,19,13,.08)!important}
+#timer .tm-sheet .tm-ci{grid-column:1;grid-row:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,#C98A3E 18%,#FFF8EE);color:#A8662A}
+#timer .tm-sheet .tm-ci svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#timer .tm-sheet .tm-chgs .tm-cr{grid-column:2;grid-row:1;row-gap:1px!important}
+#timer .tm-sheet .tm-chgs .tm-cl{font:600 .72rem/1.2 var(--body)!important;color:rgba(28,19,13,.6)!important}
+#timer .tm-sheet .tm-chgs .tm-cr b{font:700 1.02rem/1.25 var(--display)!important;color:#1C130D!important}
+#timer .tm-sheet .tm-chgs .tm-cr em{padding:6px 11px!important;font:800 .72rem/1 var(--display)!important}
+#timer .tm-sheet .tm-chgs .tm-ct{grid-column:2;grid-row:2;margin:0!important;font:600 .78rem/1.4 var(--body)!important;color:rgba(28,19,13,.6)!important}
+#timer .tm-sheet .tm-why .tm-nb{margin-top:12px}
+#timer .tm-sheet .tm-nx>.tm-nxw{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important}
+#timer .tm-sheet .tm-nk{margin:14px 2px 0!important}
+#timer .tm-sheet .tm-why .tm-nx{max-width:none;margin-left:0;margin-right:0}
 </style>
