@@ -513,7 +513,9 @@ function yicData(y){const bs=BEANS.filter(b=>beanYear(b)===y),cups=myCups(y);if(
 const YIC_HR={early:'Early mornings',morning:'Mornings',afternoon:'Afternoons',evening:'Evenings',late:'Late nights'};
 // The year's seasons (the app's: December to February is winter), each with its colour on the card, its icon and the
 // shape drawn in the foam of the year's cup.
-const YIC_SS=[['winter','Winter','#9CCBEA','snow',[11,0,1]],['spring','Spring','#A8D98F','flower',[2,3,4]],['summer','Summer','#F2C94C','sun',[5,6,7]],['autumn','Autumn','#E8955A','leaf',[8,9,10]]];
+// Each season: key, name, its colour, icon, months, and a deeper ink of it for text on a light ground.
+const YIC_SS=[['winter','Winter','#9CCBEA','snow',[11,0,1],'#2F6E9E'],['spring','Spring','#A8D98F','flower',[2,3,4],'#3F7A2A'],['summer','Summer','#F2C94C','sun',[5,6,7],'#8A6400'],['autumn','Autumn','#E8955A','leaf',[8,9,10],'#A84F17']];
+const yicInk=(s,light)=>light?s[5]:s[2];
 const yicSsnOf=m=>YIC_SS.find(x=>x[4].includes(m));
 const YIC_FOAM={winter:'<g fill="none" stroke="#F6E9D6" stroke-width="2.6" stroke-linecap="round"><path d="M50 36v28 M37.9 43l24.2 14 M37.9 57l24.2-14 M45.5 38.5L50 43l4.5-4.5 M45.5 61.5L50 57l4.5 4.5 M38.6 48.6l5.4-1.4-1.4-5.4 M61.4 51.4l-5.4 1.4 1.4 5.4 M38.6 51.4l5.4 1.4-1.4 5.4 M61.4 48.6l-5.4-1.4 1.4-5.4"/></g>',
   spring:'<g fill="#F6E9D6"><path d="M50 34c4.6 3.8 4.6 9.8 0 13.6-4.6-3.8-4.6-9.8 0-13.6z M66 50c-3.8 4.6-9.8 4.6-13.6 0 3.8-4.6 9.8-4.6 13.6 0z M50 66c-4.6-3.8-4.6-9.8 0-13.6 4.6 3.8 4.6 9.8 0 13.6z M34 50c3.8-4.6 9.8-4.6 13.6 0-3.8 4.6-9.8 4.6-13.6 0z"/><circle cx="50" cy="50" r="3.4" opacity=".7"/></g>',

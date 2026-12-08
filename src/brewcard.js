@@ -28,6 +28,12 @@ const bcHex=c=>{if(!c)return null;if(/^#[0-9a-f]{6}$/i.test(c))return c;const m=
 function bcGlass(x,X,Y,w,h,r,tint){const L=BC.LIGHT;r=r==null?30:r;
   if(L){x.save();x.shadowColor='rgba(60,36,20,.1)';x.shadowBlur=24;x.shadowOffsetY=8;bcRound(x,X,Y,w,h,r);x.fillStyle='rgba(255,252,246,.92)';x.fill();x.restore()}
   else{bcRound(x,X,Y,w,h,r);x.fillStyle='rgba(255,248,238,.07)';x.fill()}}
+// One figure: a label (with an optional coloured dot before it) over its value, centred in a column w wide. Both shrink
+// to stay inside the column. y is the label's baseline; the value sits o.gap below it.
+function bcFig(x,cx,y,w,lab,val,o){o=o||{};const F=BC.F,D=BC.D,lw=o.lw||'700',dw=o.dot?24:0;let ls=o.ls||22,vs=o.vs||34;x.textAlign='center';
+  x.font=lw+' '+ls+'px '+F;while(x.measureText(lab).width+dw>w-14&&ls>14){ls--;x.font=lw+' '+ls+'px '+F}
+  x.fillStyle=o.lc||BC.MUTED;const tw=x.measureText(lab).width;x.fillText(lab,cx+(o.dot?9:0),y);if(o.dot){x.beginPath();x.arc(cx-tw/2-3,y-6,6,0,TAU);x.fillStyle=o.dot;x.fill()}
+  x.font='800 '+vs+'px '+D;while(x.measureText(val).width>w-(o.pad||16)&&vs>(o.min||18)){vs--;x.font='800 '+vs+'px '+D}x.fillStyle=o.vc||BC.INK;x.fillText(val,cx,y+(o.gap||40));x.textAlign='left'}
 function bcPane(x,X,Y,w,h,r,tint){bcGlass(x,X,Y,w,h,r||30,tint)}
 // The app's solid icons (SXI), drawn on the card: each shape of the icon in its part's colour (the icon's colour, its lit
 // side, or the colour behind it for the cut-outs), from the same drawing the app uses, so the cards and the app match.
@@ -435,7 +441,7 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
     const cell=(i,k,v,big,ic,dc)=>{const X=gx+i*cw+cw/2;if(i){x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx+i*cw,ty+10,2,big?166:80)}x.textAlign='center';
       if(big){if(ic)bcDisc(x,X,ty+30,30,dc,ic);let fs=62;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-30&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=CR;x.fillText(v,X,ty+124);
         x.font='700 24px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(k,X,ty+160)}
-      else{x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(k,X,ty+30);let fs=34;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-30&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=CR;x.fillText(v,X,ty+76)}
+      else bcFig(x,X,ty+30,cw,k,v,{lc:'rgba(255,248,238,.65)',vc:CR,gap:46,pad:30,min:22})
       x.textAlign='left'};
     // The coffee the brew used: its photo (or a latte) on a plate, its name, and its roaster and origin with the flag.
     if(bn){const pr=50,cx=gx+pr+8,cy=ty+pr+6;bcPlate(x,cx,cy,pr,BC.BEANPIC,bn.origin);const tx=cx+pr+30,tw=gx+gw-tx;
@@ -898,8 +904,7 @@ function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W
     if(what){ty+=34;x.textAlign='center';x.font='700 21px '+F;x.fillStyle=BC.HONEY;x.fillText(bcWrap(x,what,tw,1)[0],cx,ty);x.textAlign='left'}
     // Three figures.
     const fy=top+CH-170;x.fillStyle=bcI(.1);x.fillRect(tx,fy,tw,2);const c3=tw/3;
-    const fig=(k,lab,val,dot)=>{const fx=tx+c3*k+c3/2;if(k){x.fillStyle=bcI(.1);x.fillRect(tx+c3*k,fy+22,2,70)}x.textAlign='center';let ls=19;x.font='600 19px '+F;while(x.measureText(lab).width+(dot?24:0)>c3-14&&ls>14){ls--;x.font='600 '+ls+'px '+F}x.fillStyle=BC.MUTED;const lw=x.measureText(lab).width;x.fillText(lab,fx+(dot?9:0),fy+44);if(dot){x.beginPath();x.arc(fx-lw/2-3,fy+38,6,0,TAU);x.fillStyle=dot;x.fill()}
-      let fs=28;x.font='800 28px '+D;while(x.measureText(val).width>c3-16&&fs>18){fs--;x.font='800 '+fs+'px '+D}x.fillStyle=BC.INK;x.fillText(val,fx,fy+84);x.textAlign='left'};
+    const fig=(k,lab,val,dot)=>{if(k){x.fillStyle=bcI(.1);x.fillRect(tx+c3*k,fy+22,2,70)}bcFig(x,tx+c3*k+c3/2,fy+44,c3,lab,val,{lw:'600',ls:19,vs:28,dot})};
     fig(0,f?f.label:'Freshness',f?'Day '+f.d:'–',f?BC_FRESH[f.k]:null);fig(1,'Rating',b.rating?String(b.rating).replace('.5','½'):'–',null);fig(2,'Left',hasBag?gfmt(g)+' g':'–',null);
     if(hasBag){const by=top+CH-50;bcRound(x,tx,by,tw,12,6);x.fillStyle=bcI(.12);x.fill();bcRound(x,tx,by,Math.max(12,tw*clamp(g/b.bag,0,1)),12,6);x.fillStyle=BC.HONEY;x.fill()}
     if(i%2===1||i===list.length-1)bcBrk(y+RH-gp/2)});
@@ -1391,7 +1396,7 @@ async function yearCardImg(y){const D=typeof yicFor==='function'&&yicFor(y);if(!
     Promise.all(YIC_SS.map(s=>bcSvgPx(icSvg(s),96,96))),Promise.all(HL.map(h=>bcSvgPx(hlIc(h[0]),96,96))),live&&live.img?(async()=>bcLoad(await BIMG.get(live.id)))():null]);
   const notes=(D.notes||[]).map(id=>FW.byId[id]).filter(Boolean).map(n=>n.n);
   const fmtG=g=>g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g',MN=i=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'});
-  return bcBlob({style,theme:originTheme(best&&best.origin),minH:3900,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,DD=BC.D,gap=84,PF=BC.LIGHT?'rgba(255,252,246,.92)':'rgba(255,248,238,.07)',SD={winter:'#2F6E9E',spring:'#3F7A2A',summer:'#8A6400',autumn:'#A84F17'},sTxt=s=>BC.LIGHT?SD[s[0]]||s[2]:s[2],pane=(X,Y,w,h)=>{bcRound(x,X,Y,w,h,30);x.fillStyle=PF;x.fill()};
+  return bcBlob({style,theme:originTheme(best&&best.origin),minH:3900,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,DD=BC.D,gap=84,PF=BC.LIGHT?'rgba(255,252,246,.92)':'rgba(255,248,238,.07)',sTxt=s=>yicInk(s,BC.LIGHT),pane=(X,Y,w,h)=>{bcRound(x,X,Y,w,h,30);x.fillStyle=PF;x.fill()};
     // The year's season behind the cup, not the app's.
     const ss0=BC.SS;BC.SS=Object.assign({feat:'#3A2418'},ss0||{},{wide});
     let Y=bcHeroCard(x,{pic:{img:cup},tag:nick?nick+'’s year in coffee':'My year in coffee',title:String(y),hl:'in coffee',
