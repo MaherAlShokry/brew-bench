@@ -22,7 +22,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),Q=
   o.shuffle={beans:beans.size,lockedPressed:Q('[data-lock="b"]').getAttribute('aria-pressed')};
   // Save opens the saved recipe.
   // One of the brewer's own recipes (Brew it) opens that recipe and adds nothing; a recipe made here (Save and brew it) is saved and opened.
-  const n=RECIPES.length,shown=name(),lib=/^Brew it$/.test($('mk-save').textContent.trim());$('mk-save').click();await w(500);const tt=(document.querySelector('dialog[open] #vd-title')||{}).textContent;
+  const n=RECIPES.length,shown=name(),lib=/^Brew it$/.test(($('mk-save').querySelector('b')||$('mk-save')).textContent.trim());$('mk-save').click();await w(500);const tt=(document.querySelector('dialog[open] #vd-title')||{}).textContent;
   o.saved=lib?RECIPES.length===n&&tt===shown:RECIPES.length===n+1&&tt===RECIPES[RECIPES.length-1].name;o.lib=lib;
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
   // Make a recipe for a coffee: no locks, "Another version", instant too.
