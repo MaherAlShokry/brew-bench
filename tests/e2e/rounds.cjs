@@ -81,6 +81,11 @@ const nd=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));s
   const n=$('dnudge');if(!n)return{n:false};n.querySelector('[data-nstep="1"]').click();await w(150);const v1=+$('i-temp').value,shown=$('dc-t').textContent;document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await w(50);
   return{n:true,v0,v1,shown,closed:!$('dnudge')}});
 ok('Brew page: tap a number on the cup, nudge it with + right there; a tap elsewhere closes it',nd.n&&nd.v1===nd.v0+1&&nd.shown===nd.v1+'°'&&nd.closed,nd);
+// Scanner: one scan line while a label is read, kept inside the viewfinder's corners
+const sl=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('scan');await w(500);const d=$('scan-drop');d.classList.add('scanning');await w(100);
+  const after=getComputedStyle(d,'::after').content,ln=d.querySelector('.sx-line'),cs=getComputedStyle(ln),c=[...d.querySelectorAll('.sc-corner i')].map(i=>i.getBoundingClientRect()),r=d.getBoundingClientRect();
+  const lo=r.top+r.height*.10,hi=r.top+r.height*.62;d.classList.remove('scanning');return{after,line:cs.display!=='none'&&cs.visibility!=='hidden',anim:cs.animationName,inside:lo>=Math.min(...c.map(x=>x.top))-1&&hi<=Math.max(...c.map(x=>x.bottom))+1}});
+ok('Scanner: one scan line sweeping inside the viewfinder while reading',(sl.after==='none'||sl.after==='normal')&&sl.line&&sl.anim==='sxScan'&&sl.inside,sl);
 // Your gear in dark mode
 await p.evaluate(()=>{document.documentElement.dataset.theme='dark';openGearPickerNow('brewers')});await p.waitForTimeout(700);
 const g=await p.evaluate(()=>{const a=document.querySelector('#vd .gpick .gp-art'),c=getComputedStyle(a).color.match(/\d+/g).map(Number);return{c,lum:(.299*c[0]+.587*c[1]+.114*c[2])/255}});

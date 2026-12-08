@@ -11692,7 +11692,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root #scan .sx-cam .sc-corner i:nth-child(3){left:22px;bottom:70px;border-right:0;border-top:0;border-radius:0 0 0 16px}
 :root:root:root:root:root:root #scan .sx-cam .sc-corner i:nth-child(4){right:22px;bottom:70px;border-left:0;border-top:0;border-radius:0 0 16px 0}
 :root:root:root:root:root:root #scan .sx-line{position:absolute;left:30px;right:30px;top:30%;height:2px;z-index:2;border-radius:2px;background:linear-gradient(90deg,transparent,#E2B866,transparent);box-shadow:0 0 18px 4px rgba(226,184,102,.45);animation:sxScan 3.2s ease-in-out infinite alternate}
-@keyframes sxScan{from{top:14%}to{top:70%}}
+@keyframes sxScan{from{top:10%}to{top:62%}}
 :root[data-motion="reduced"] #scan .sx-line{animation:none}
 :root:root:root:root:root:root #scan #scan-empty{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:-50px}
 :root:root:root:root:root:root #scan #scan-empty[hidden]{display:none}
@@ -18885,4 +18885,9 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 :root:root #dial .dcup .orb.on{box-shadow:0 0 0 2px var(--accent)}
 @keyframes dn-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){:root:root #dial .dcup .dnudge{animation:none}}
+/* Scanner: one scan line. The viewfinder's own line does the sweeping while a label is read (quicker), and the
+   older overlay line is not drawn on top of it. */
+:root:root:root:root:root:root:root #scan .sx-cam.scanning::after{display:none!important;content:none!important}
+:root:root:root:root:root:root:root #scan .sx-cam.scanning .sx-line{display:block!important;z-index:3;animation:sxScan 1.3s ease-in-out infinite alternate!important}
+:root:root:root:root:root:root:root[data-motion="reduced"] #scan .sx-cam.scanning .sx-line{animation:none!important;top:50%}
 </style>
