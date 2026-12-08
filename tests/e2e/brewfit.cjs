@@ -17,7 +17,8 @@ for(const w of [360,412])for(const mode of ['light','dark'])for(const long of [f
    if(own){const fs=parseFloat(cs.fontSize);if(fs<10.5||fs>40)out.push('font '+fs+'px: '+t);
      if((cs.textOverflow==='ellipsis'||cs.webkitLineClamp!=='none')&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+2))out.push('cut: '+t);
      const r=e.getBoundingClientRect();for(let a=e.parentElement;a&&a!==R;a=a.parentElement){const ac=getComputedStyle(a);if(ac.overflow!=='visible'||ac.overflowX!=='visible'){const ar=a.getBoundingClientRect();if(r.right>ar.right+1.5||r.left<ar.left-1.5||r.bottom>ar.bottom+1.5)out.push('spills out of '+(a.className||a.tagName)+': '+t);break}}
-     if(r.right>innerWidth+1)out.push('off screen: '+t)}}
+     // A swiped row (overflow-x scroll) runs past the edge on purpose.
+     if(r.right>innerWidth+1&&![...(function*(){for(let a=e.parentElement;a&&a!==R;a=a.parentElement)yield a})()].some(a=>/auto|scroll/.test(getComputedStyle(a).overflowX)))out.push('off screen: '+t)}}
   // siblings overlapping inside the same tile/card
   for(const box of R.querySelectorAll('.ds-card,.ftile,.drs,.knob,.orb,.cnote,.ccol,.dr-band,.lastbrew,.drd-row,.dr-top,.onote,.dacts button')){if(!vis(box))continue;const kids=[...box.children].filter(k=>vis(k)&&getComputedStyle(k).position!=='absolute'&&!k.matches('.selw,select'));
    for(let i=0;i<kids.length;i++)for(let j=i+1;j<kids.length;j++){const a=kids[i].getBoundingClientRect(),c=kids[j].getBoundingClientRect();if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)out.push('overlap in '+box.className+': '+(kids[i].textContent||'').trim().slice(0,16)+' × '+(kids[j].textContent||'').trim().slice(0,16))}}
