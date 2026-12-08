@@ -3076,12 +3076,27 @@ $('glib').onclick=e=>{if(gLibAct(e))return;const t=e.target.closest('[data-glib]
 // One grinder on its own sheet, as a brewer's: its drawing on a stage with its brand and kind as a pill, the name;
 // where it sits for four brewers as figure tiles with their drawings; the details as a frosted list; the dock (add to
 // or remove from yours, compare, and delete for your own).
+// One grinder on its own sheet, as a brewer's: its drawing on a stage with its brand and kind as a pill, the name and
+// its burrs; four facts as big-figure tiles (burr size, microns a click, clicks a turn or settings, espresso); its
+// dial as a ruler from finest to coarsest with the brewers drawn where they sit; how you set it, the cup and what to
+// reach for it as frosted cards; the dock (add to or remove from yours, compare, and delete for your own).
 function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=gkind(g),c=k==='electric'?'#4F8A9A':'#C9823F';
+  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+GXI[ic]+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
+  const mm=(String(G.burr||'').match(/(\d+(?:\.\d+)?)\s?mm/)||[])[1],shape=/flat/i.test(G.burr||'')?'flat burrs':/conical/i.test(G.burr||'')?'conical burrs':'burrs';
+  const facts=[mm?['burr',mm+'<small>mm</small>',shape]:null,G.um?['dial',G.um+'<small>µm</small>','a click']:null,
+    G.fmt==='rot'&&G.per?['range',G.per+'',G.unit==='clicks'||G.fmt==='rot'?'clicks a turn':'a turn']:['range',String(G.max-G.min+1),'settings'],
+    ['cupx',G.espresso?'Yes':'No','espresso']].filter(Boolean);
   const draw=()=>{const mine=MYG.includes(g),cmp=GCMP.includes(g);
-    const figs=[['espresso','Espresso',G.espresso?base(g,'espresso'):null,G.espresso],['aeropress','AeroPress',base(g,'aeropress'),1],['v60','V60',base(g,'v60'),1],['frenchpress','French press',base(g,'frenchpress'),1]].filter(x=>x[3]);
-    $('vd-in').innerHTML='<div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="gx-kp"><i aria-hidden="true">'+GICO[k]+'</i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span></div><h2 id="vd-title">'+esc(G.full)+'</h2></div>'+
-      '<div class="vd-body gx-sb" style="--gc:'+c+'"><h4 class="gx-h">Where it sits</h4><div class="gx-figs">'+figs.map(([bk,n,v])=>'<span class="gx-fig" style="--fc:'+TYCOL[BREWERS[bk].type]+'"><i aria-hidden="true">'+brewArt(bk)+'</i><small>'+n+'</small><b>'+(v!=null?esc(dial(g,v)):'n/a')+'</b></span>').join('')+'</div>'+
-      '<dl class="gx-spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['In the cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+esc(b)+'</dd></div>').join('')+'</dl>'+
+    const pts=[['espresso','Espresso',G.espresso?base(g,'espresso'):null,G.espresso],['aeropress','AeroPress',base(g,'aeropress'),1],['v60','V60',base(g,'v60'),1],['frenchpress','French press',base(g,'frenchpress'),1]].filter(x=>x[3]&&x[2]!=null);
+    const pc=v=>((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100);let last=-99,up=false;
+    const marks=pts.sort((x,y)=>x[2]-y[2]).map(([bk,n,v])=>{const p=pc(v);up=p-last<24?!up:false;last=p;
+      return '<span class="gx-rm'+(up?' up':'')+'" style="left:'+p.toFixed(1)+'%;--fc:'+TYCOL[BREWERS[bk].type]+'"><i aria-hidden="true">'+brewArt(bk)+'</i><b>'+esc(dial(g,v))+'</b><small>'+n+'</small></span>'}).join('');
+    $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="gx-kp"><i aria-hidden="true">'+GICO[k]+'</i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span></div><h2 id="vd-title">'+esc(G.full)+'</h2>'+(G.burr?'<p class="gx-lede">'+esc(G.burr)+'</p>':'')+'</div>'+
+      '<div class="vd-body gx-sb" style="--gc:'+c+'"><div class="gx-facts">'+facts.map(([ic,v,l])=>'<span class="gx-fact"><i aria-hidden="true">'+GXI[ic]+'</i><b>'+v+'</b><small>'+l+'</small></span>').join('')+'</div>'+
+      '<h4 class="gx-h">Where it sits</h4><div class="gx-ruler"><div class="gx-rends"><span><b aria-hidden="true">‹</b>Finer</span><span>Coarser<b aria-hidden="true">›</b></span></div>'+'<div class="gx-rt"><span class="gx-rtrack">'+Array.from({length:41},(_,i)=>'<i'+(i%5?'':' class="M"')+' style="left:'+(i*2.5)+'%"></i>').join('')+'</span>'+
+        (pts.length>1?'<span class="gx-rzone" style="left:'+pc(pts[0][2]).toFixed(1)+'%;right:'+(100-pc(pts[pts.length-1][2])).toFixed(1)+'%"></span>':'')+marks+'</div>'+
+        ''+(G.range?'<p class="gx-rnote"><i aria-hidden="true">'+GXI.range+'</i>'+esc(G.range)+'</p>':'')+'</div>'+
+      '<div class="gx-cards">'+card('How you set it','dial',G.adjust)+card('In the cup','cupx',G.cup)+card('Reach for it','target',G.use)+'</div>'+
       gxDock({a:'data-gmine="'+g+'"',ic:mine?'ok':'plus',t:mine?'Remove from mine':'Add to my grinders',s:mine?'It is in your kit':'Put it in your kit'},[{a:'data-gcmp="'+g+'" aria-pressed="'+cmp+'"',ic:'cmp',t:cmp?'Comparing':'Compare',on:cmp}].concat(G.custom?[{a:'data-gdel="'+g+'"',ic:'del',t:'Delete this grinder',danger:1}]:[]))+'</div>';
     $('vd-x').onclick=()=>d.close()};
   draw();$('vd-in').onclick=e=>{const del=e.target.closest('[data-gdel]');if(gLibAct(e)){if(del){d.close();return}draw()}};showDlg(d);d.scrollTop=0}
@@ -3180,19 +3195,34 @@ $('gear-brewers').onclick=e=>{const t=e.target.closest('[data-gbr]');if(!t)retur
 // your grinders' settings for it as figures, and the ways to brew it.
 // A sheet's foot as the timer's dock: the main action a cream pill with its icon on a honey disc and a line under it,
 // the others round beside it.
-function gxDock(main,rounds){return '<div class="gx-dock">'+(main?'<button type="button" class="gx-dm" '+main.a+'><i aria-hidden="true">'+lIc(main.ic)+'</i><span><b>'+esc(main.t)+'</b>'+(main.s?'<small>'+esc(main.s)+'</small>':'')+'</span></button>':'')+
-  rounds.map(r=>'<button type="button" class="gx-dr'+(r.on?' on':'')+(r.danger?' danger':'')+'" '+r.a+' aria-label="'+esc(r.t)+'" title="'+esc(r.t)+'">'+lIc(r.ic)+'</button>').join('')+'</div>'}
+// Solid icons for the docks and detail rows (24 box), in the same lit style as the gear drawings.
+const GXI=(()=>{const w=x=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+x+'</svg>',F=(d,o)=>'<path d="'+d+'" fill="currentColor"'+(o!=null?' fill-opacity="'+o+'"':'')+'/>',
+  Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?1:o)+'"/>',S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||2.4)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  return{cup:w(F('M4 9h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6z')+S('M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16')+S('M8.5 3.5v2.5 M11.5 3.5v2.5',2)),
+  book:w(F('M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5z')+Xf('M8 3h1.6v18H8z',.45)+Xf('M12 7h4.5v1.6H12z M12 10.5h3.5v1.6H12z',.8)),
+  plus:w(S('M12 5v14 M5 12h14',3)),ok:w(S('M5 12.5l4.5 4.5L19 7.5',3)),
+  cmp:w(F('M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z')+F('M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z',.5)+S('M12 2v20',2)),
+  del:w(F('M6 7h12l-1 12.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.5z')+S('M4 7h16 M9.5 7V4.5h5V7',2.2)),
+  burr:w(F('M12 2.5l1.9 2.4 3-.7.6 3 2.7 1.5-1.3 2.8 1.3 2.8-2.7 1.5-.6 3-3-.7L12 21.5l-1.9-2.4-3 .7-.6-3-2.7-1.5L5.1 12 3.8 9.2l2.7-1.5.6-3 3 .7z')+Xf('M12 8.5a3.5 3.5 0 1 0 .01 0z')),
+  dial:w(F('M12 3a9 9 0 1 0 .01 0z')+Xf('M12 6.5a5.5 5.5 0 1 0 .01 0z',.35)+'<path d="M12 12l3.6-3.6" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="2.4" stroke-linecap="round"/>'),
+  range:w(F('M3 9.5h18v5H3z',.4)+F('M8 9.5h8v5H8z')+S('M3 6v12 M21 6v12',2.2)),
+  cupx:w(F('M4 9h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6z')+S('M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16')),
+  target:w(F('M12 3a9 9 0 1 0 .01 0z',.35)+F('M12 7a5 5 0 1 0 .01 0z',.7)+F('M12 10.2a1.8 1.8 0 1 0 .01 0z')),
+  timer:w(F('M12 5a8 8 0 1 0 .01 0z')+'<path d="M12 9v4.2l2.6 1.6" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+S('M9.5 2.5h5',2.2)),
+  bulb:w(F('M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.6 1.1 1.3 1.1 2.2h5.2c0-.9.4-1.6 1.1-2.2A6.2 6.2 0 0 0 12 2.8z')+S('M9.5 19h5 M10.5 21.5h3',2))}})();
+function gxDock(main,rounds){return '<div class="gx-dock">'+(main?'<button type="button" class="gx-dm" '+main.a+'><i aria-hidden="true">'+(GXI[main.ic]||lIc(main.ic))+'</i><span><b>'+esc(main.t)+'</b>'+(main.s?'<small>'+esc(main.s)+'</small>':'')+'</span></button>':'')+
+  rounds.map(r=>'<button type="button" class="gx-dr'+(r.on?' on':'')+(r.danger?' danger':'')+'" '+r.a+' aria-label="'+esc(r.t)+'" title="'+esc(r.t)+'">'+(GXI[r.ic]||lIc(r.ic))+'</button>').join('')+'</div>'}
 // One brewer on its own sheet: its drawing on a stage in its kind's colour with the kind as a pill, the name, what it
 // is; its setting on each of your grinders as figure tiles; how it behaves and what it's best for as two frosted cards;
 // the dock (Dial it in, its recipes, add to or remove from your brewers).
 function openGearBrewer(k){const b=BREWERS[k],d=$('vd');if(!b)return;const c=TYCOL[b.type];
   const fig=(g,x)=>'<span class="gx-fig"><i aria-hidden="true">'+GICO[gkind(g)]+'</i><small>'+esc(gname(g))+'</small><b>'+(canGrind(g,x)?esc(dial(g,base(g,x)))+(GRINDERS[g].unit==='clicks'?'<sup>clicks</sup>':''):'n/a')+'</b></span>';
-  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+lIc(ic)+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
+  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+(GXI[ic]||lIc(ic))+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
   const draw=()=>{const mine=MYB.includes(k),recs=RECIPES.some(r=>RFAM(r.b)===RFAM(k));
     const my={a:'data-gmyb="'+k+'"',ic:mine?'ok':'plus',t:mine?'Remove from my brewers':'Add to my brewers',on:mine};
     const main=b.model?{a:'data-gdial="'+k+'"',ic:'cup',t:'Dial it in',s:'With the '+b.name}:recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes',s:'For the '+b.name}:Object.assign({},my,{s:''});
     const rounds=[b.model&&recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes'}:null,main.a===my.a?null:my].filter(Boolean);
-    $('vd-in').innerHTML='<div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
+    $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
       '<div class="vd-body gx-sb" style="--gc:'+c+'"><h4 class="gx-h">On your grinders</h4><div class="gx-figs">'+MYG.map(g=>fig(g,k)).join('')+'</div>'+
       METHODS(k).map(x=>'<div class="gx-meth"><h4 class="gx-h">'+esc(BREWERS[x].method)+'</h4><div class="gx-figs sm">'+MYG.map(g=>fig(g,x)).join('')+'</div></div>').join('')+
       '<div class="gx-cards">'+card('How it behaves','timer',b.how)+card('Best for','bulb',b.best)+'</div>'+gxDock(main,rounds)+'</div>';

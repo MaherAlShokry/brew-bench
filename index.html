@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="a829d94cfc36"</script>
+<script>const BUILD_ID="789f9a6ab9a7"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19389,12 +19389,27 @@ $('glib').onclick=e=>{if(gLibAct(e))return;const t=e.target.closest('[data-glib]
 // One grinder on its own sheet, as a brewer's: its drawing on a stage with its brand and kind as a pill, the name;
 // where it sits for four brewers as figure tiles with their drawings; the details as a frosted list; the dock (add to
 // or remove from yours, compare, and delete for your own).
+// One grinder on its own sheet, as a brewer's: its drawing on a stage with its brand and kind as a pill, the name and
+// its burrs; four facts as big-figure tiles (burr size, microns a click, clicks a turn or settings, espresso); its
+// dial as a ruler from finest to coarsest with the brewers drawn where they sit; how you set it, the cup and what to
+// reach for it as frosted cards; the dock (add to or remove from yours, compare, and delete for your own).
 function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=gkind(g),c=k==='electric'?'#4F8A9A':'#C9823F';
+  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+GXI[ic]+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
+  const mm=(String(G.burr||'').match(/(\d+(?:\.\d+)?)\s?mm/)||[])[1],shape=/flat/i.test(G.burr||'')?'flat burrs':/conical/i.test(G.burr||'')?'conical burrs':'burrs';
+  const facts=[mm?['burr',mm+'<small>mm</small>',shape]:null,G.um?['dial',G.um+'<small>µm</small>','a click']:null,
+    G.fmt==='rot'&&G.per?['range',G.per+'',G.unit==='clicks'||G.fmt==='rot'?'clicks a turn':'a turn']:['range',String(G.max-G.min+1),'settings'],
+    ['cupx',G.espresso?'Yes':'No','espresso']].filter(Boolean);
   const draw=()=>{const mine=MYG.includes(g),cmp=GCMP.includes(g);
-    const figs=[['espresso','Espresso',G.espresso?base(g,'espresso'):null,G.espresso],['aeropress','AeroPress',base(g,'aeropress'),1],['v60','V60',base(g,'v60'),1],['frenchpress','French press',base(g,'frenchpress'),1]].filter(x=>x[3]);
-    $('vd-in').innerHTML='<div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="gx-kp"><i aria-hidden="true">'+GICO[k]+'</i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span></div><h2 id="vd-title">'+esc(G.full)+'</h2></div>'+
-      '<div class="vd-body gx-sb" style="--gc:'+c+'"><h4 class="gx-h">Where it sits</h4><div class="gx-figs">'+figs.map(([bk,n,v])=>'<span class="gx-fig" style="--fc:'+TYCOL[BREWERS[bk].type]+'"><i aria-hidden="true">'+brewArt(bk)+'</i><small>'+n+'</small><b>'+(v!=null?esc(dial(g,v)):'n/a')+'</b></span>').join('')+'</div>'+
-      '<dl class="gx-spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['In the cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+esc(b)+'</dd></div>').join('')+'</dl>'+
+    const pts=[['espresso','Espresso',G.espresso?base(g,'espresso'):null,G.espresso],['aeropress','AeroPress',base(g,'aeropress'),1],['v60','V60',base(g,'v60'),1],['frenchpress','French press',base(g,'frenchpress'),1]].filter(x=>x[3]&&x[2]!=null);
+    const pc=v=>((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100);let last=-99,up=false;
+    const marks=pts.sort((x,y)=>x[2]-y[2]).map(([bk,n,v])=>{const p=pc(v);up=p-last<24?!up:false;last=p;
+      return '<span class="gx-rm'+(up?' up':'')+'" style="left:'+p.toFixed(1)+'%;--fc:'+TYCOL[BREWERS[bk].type]+'"><i aria-hidden="true">'+brewArt(bk)+'</i><b>'+esc(dial(g,v))+'</b><small>'+n+'</small></span>'}).join('');
+    $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="gx-kp"><i aria-hidden="true">'+GICO[k]+'</i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span></div><h2 id="vd-title">'+esc(G.full)+'</h2>'+(G.burr?'<p class="gx-lede">'+esc(G.burr)+'</p>':'')+'</div>'+
+      '<div class="vd-body gx-sb" style="--gc:'+c+'"><div class="gx-facts">'+facts.map(([ic,v,l])=>'<span class="gx-fact"><i aria-hidden="true">'+GXI[ic]+'</i><b>'+v+'</b><small>'+l+'</small></span>').join('')+'</div>'+
+      '<h4 class="gx-h">Where it sits</h4><div class="gx-ruler"><div class="gx-rends"><span><b aria-hidden="true">‹</b>Finer</span><span>Coarser<b aria-hidden="true">›</b></span></div>'+'<div class="gx-rt"><span class="gx-rtrack">'+Array.from({length:41},(_,i)=>'<i'+(i%5?'':' class="M"')+' style="left:'+(i*2.5)+'%"></i>').join('')+'</span>'+
+        (pts.length>1?'<span class="gx-rzone" style="left:'+pc(pts[0][2]).toFixed(1)+'%;right:'+(100-pc(pts[pts.length-1][2])).toFixed(1)+'%"></span>':'')+marks+'</div>'+
+        ''+(G.range?'<p class="gx-rnote"><i aria-hidden="true">'+GXI.range+'</i>'+esc(G.range)+'</p>':'')+'</div>'+
+      '<div class="gx-cards">'+card('How you set it','dial',G.adjust)+card('In the cup','cupx',G.cup)+card('Reach for it','target',G.use)+'</div>'+
       gxDock({a:'data-gmine="'+g+'"',ic:mine?'ok':'plus',t:mine?'Remove from mine':'Add to my grinders',s:mine?'It is in your kit':'Put it in your kit'},[{a:'data-gcmp="'+g+'" aria-pressed="'+cmp+'"',ic:'cmp',t:cmp?'Comparing':'Compare',on:cmp}].concat(G.custom?[{a:'data-gdel="'+g+'"',ic:'del',t:'Delete this grinder',danger:1}]:[]))+'</div>';
     $('vd-x').onclick=()=>d.close()};
   draw();$('vd-in').onclick=e=>{const del=e.target.closest('[data-gdel]');if(gLibAct(e)){if(del){d.close();return}draw()}};showDlg(d);d.scrollTop=0}
@@ -19493,19 +19508,34 @@ $('gear-brewers').onclick=e=>{const t=e.target.closest('[data-gbr]');if(!t)retur
 // your grinders' settings for it as figures, and the ways to brew it.
 // A sheet's foot as the timer's dock: the main action a cream pill with its icon on a honey disc and a line under it,
 // the others round beside it.
-function gxDock(main,rounds){return '<div class="gx-dock">'+(main?'<button type="button" class="gx-dm" '+main.a+'><i aria-hidden="true">'+lIc(main.ic)+'</i><span><b>'+esc(main.t)+'</b>'+(main.s?'<small>'+esc(main.s)+'</small>':'')+'</span></button>':'')+
-  rounds.map(r=>'<button type="button" class="gx-dr'+(r.on?' on':'')+(r.danger?' danger':'')+'" '+r.a+' aria-label="'+esc(r.t)+'" title="'+esc(r.t)+'">'+lIc(r.ic)+'</button>').join('')+'</div>'}
+// Solid icons for the docks and detail rows (24 box), in the same lit style as the gear drawings.
+const GXI=(()=>{const w=x=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+x+'</svg>',F=(d,o)=>'<path d="'+d+'" fill="currentColor"'+(o!=null?' fill-opacity="'+o+'"':'')+'/>',
+  Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?1:o)+'"/>',S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||2.4)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  return{cup:w(F('M4 9h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6z')+S('M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16')+S('M8.5 3.5v2.5 M11.5 3.5v2.5',2)),
+  book:w(F('M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A1.5 1.5 0 0 1 5 19.5z')+Xf('M8 3h1.6v18H8z',.45)+Xf('M12 7h4.5v1.6H12z M12 10.5h3.5v1.6H12z',.8)),
+  plus:w(S('M12 5v14 M5 12h14',3)),ok:w(S('M5 12.5l4.5 4.5L19 7.5',3)),
+  cmp:w(F('M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z')+F('M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z',.5)+S('M12 2v20',2)),
+  del:w(F('M6 7h12l-1 12.5a2 2 0 0 1-2 1.5H9a2 2 0 0 1-2-1.5z')+S('M4 7h16 M9.5 7V4.5h5V7',2.2)),
+  burr:w(F('M12 2.5l1.9 2.4 3-.7.6 3 2.7 1.5-1.3 2.8 1.3 2.8-2.7 1.5-.6 3-3-.7L12 21.5l-1.9-2.4-3 .7-.6-3-2.7-1.5L5.1 12 3.8 9.2l2.7-1.5.6-3 3 .7z')+Xf('M12 8.5a3.5 3.5 0 1 0 .01 0z')),
+  dial:w(F('M12 3a9 9 0 1 0 .01 0z')+Xf('M12 6.5a5.5 5.5 0 1 0 .01 0z',.35)+'<path d="M12 12l3.6-3.6" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="2.4" stroke-linecap="round"/>'),
+  range:w(F('M3 9.5h18v5H3z',.4)+F('M8 9.5h8v5H8z')+S('M3 6v12 M21 6v12',2.2)),
+  cupx:w(F('M4 9h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6z')+S('M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16')),
+  target:w(F('M12 3a9 9 0 1 0 .01 0z',.35)+F('M12 7a5 5 0 1 0 .01 0z',.7)+F('M12 10.2a1.8 1.8 0 1 0 .01 0z')),
+  timer:w(F('M12 5a8 8 0 1 0 .01 0z')+'<path d="M12 9v4.2l2.6 1.6" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'+S('M9.5 2.5h5',2.2)),
+  bulb:w(F('M12 2.8a6.2 6.2 0 0 0-3.7 11.2c.7.6 1.1 1.3 1.1 2.2h5.2c0-.9.4-1.6 1.1-2.2A6.2 6.2 0 0 0 12 2.8z')+S('M9.5 19h5 M10.5 21.5h3',2))}})();
+function gxDock(main,rounds){return '<div class="gx-dock">'+(main?'<button type="button" class="gx-dm" '+main.a+'><i aria-hidden="true">'+(GXI[main.ic]||lIc(main.ic))+'</i><span><b>'+esc(main.t)+'</b>'+(main.s?'<small>'+esc(main.s)+'</small>':'')+'</span></button>':'')+
+  rounds.map(r=>'<button type="button" class="gx-dr'+(r.on?' on':'')+(r.danger?' danger':'')+'" '+r.a+' aria-label="'+esc(r.t)+'" title="'+esc(r.t)+'">'+(GXI[r.ic]||lIc(r.ic))+'</button>').join('')+'</div>'}
 // One brewer on its own sheet: its drawing on a stage in its kind's colour with the kind as a pill, the name, what it
 // is; its setting on each of your grinders as figure tiles; how it behaves and what it's best for as two frosted cards;
 // the dock (Dial it in, its recipes, add to or remove from your brewers).
 function openGearBrewer(k){const b=BREWERS[k],d=$('vd');if(!b)return;const c=TYCOL[b.type];
   const fig=(g,x)=>'<span class="gx-fig"><i aria-hidden="true">'+GICO[gkind(g)]+'</i><small>'+esc(gname(g))+'</small><b>'+(canGrind(g,x)?esc(dial(g,base(g,x)))+(GRINDERS[g].unit==='clicks'?'<sup>clicks</sup>':''):'n/a')+'</b></span>';
-  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+lIc(ic)+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
+  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+(GXI[ic]||lIc(ic))+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
   const draw=()=>{const mine=MYB.includes(k),recs=RECIPES.some(r=>RFAM(r.b)===RFAM(k));
     const my={a:'data-gmyb="'+k+'"',ic:mine?'ok':'plus',t:mine?'Remove from my brewers':'Add to my brewers',on:mine};
     const main=b.model?{a:'data-gdial="'+k+'"',ic:'cup',t:'Dial it in',s:'With the '+b.name}:recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes',s:'For the '+b.name}:Object.assign({},my,{s:''});
     const rounds=[b.model&&recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes'}:null,main.a===my.a?null:my].filter(Boolean);
-    $('vd-in').innerHTML='<div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
+    $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
       '<div class="vd-body gx-sb" style="--gc:'+c+'"><h4 class="gx-h">On your grinders</h4><div class="gx-figs">'+MYG.map(g=>fig(g,k)).join('')+'</div>'+
       METHODS(k).map(x=>'<div class="gx-meth"><h4 class="gx-h">'+esc(BREWERS[x].method)+'</h4><div class="gx-figs sm">'+MYG.map(g=>fig(g,x)).join('')+'</div></div>').join('')+
       '<div class="gx-cards">'+card('How it behaves','timer',b.how)+card('Best for','bulb',b.best)+'</div>'+gxDock(main,rounds)+'</div>';
@@ -31425,4 +31455,90 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-kp{height:38px!important;padding:0 16px 0 4px!important;gap:9px!important}
 #vd .gx-kp i{display:grid;place-items:center;width:30px!important;height:30px!important;background:var(--gc)!important;color:#FFF8EE;--icx:var(--gc)}
 #vd .gx-kp i svg{width:22px;height:22px}
+
+
+#vd .gx-dm>i svg,#vd .gx-dr svg,#vd .gx-card>i svg{stroke:none!important}
+#vd .gx-dm>i{--icx:#C9823F}#vd .gx-dm>i svg{width:24px!important;height:24px!important}
+#vd .gx-dr{--icx:#3A2D24}#vd .gx-dr.on{--icx:#E2B866}#vd .gx-dr svg{width:21px!important;height:21px!important}
+#vd .gx-card>i{--icx:var(--gc)}#vd .gx-card>i svg{width:20px!important;height:20px!important}
+#vd .gx-spec2{padding:6px 14px!important}
+#vd .gx-spec2>div{display:flex!important;gap:12px;align-items:flex-start;padding:12px 0!important}
+#vd .gx-spec2>div>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--gc) 16%,#FFFDF9);color:color-mix(in srgb,var(--gc) 85%,#1C130D);--icx:color-mix(in srgb,var(--gc) 16%,#FFFDF9)}
+#vd .gx-spec2>div>i svg{width:19px;height:19px}
+#vd .gx-spec2>div>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:1px}
+#vd .gx-spec2 dt{font:800 .72rem/1.2 var(--display)!important;letter-spacing:.02em;color:color-mix(in srgb,var(--gc) 75%,var(--ink))!important}
+#vd .gx-spec2 dd{font:500 .86rem/1.45 var(--body)!important;color:var(--ink)}
+:root[data-theme="dark"] #vd .gx-dock{background:#2A1F18!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 28px -18px rgba(0,0,0,.8)!important}
+:root[data-theme="dark"] #vd .gx-dr{background:rgba(255,248,238,.12)!important;--icx:#3D3029}
+:root[data-theme="dark"] #vd .gx-spec2>div>i{background:color-mix(in srgb,var(--gc) 25%,#1E1510);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE);--icx:color-mix(in srgb,var(--gc) 25%,#1E1510)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-dock{background:#2A1F18!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 28px -18px rgba(0,0,0,.8)!important}
+:root:not([data-theme="light"]) #vd .gx-dr{background:rgba(255,248,238,.12)!important;--icx:#3D3029}
+:root:not([data-theme="light"]) #vd .gx-spec2>div>i{background:color-mix(in srgb,var(--gc) 25%,#1E1510);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE);--icx:color-mix(in srgb,var(--gc) 25%,#1E1510)}}
+
+#vd .vd-head.gx-sh2{position:relative!important;top:auto!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+#vd .gx-xw{position:sticky;top:12px;z-index:6;height:0;display:flex;justify-content:flex-end;padding-right:20px;pointer-events:none}
+#vd .gx-xw .vd-close{position:relative!important;top:8px!important;right:auto!important;pointer-events:auto;box-shadow:0 6px 16px -8px rgba(28,19,13,.45)}
+
+
+#vd .gx-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
+#vd .gx-fact{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px;border-radius:20px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 6px 14px -12px rgba(40,25,15,.35)}
+#vd .gx-fact i{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gc);color:#FFF8EE;--icx:var(--gc)}
+#vd .gx-fact i svg{width:20px;height:20px}
+#vd .gx-fact b{font:800 1.5rem/1 var(--display);color:var(--ink);letter-spacing:-.01em}
+#vd .gx-fact b small{margin-left:3px;font:700 .72rem/1 var(--display);color:var(--muted)}
+#vd .gx-fact>small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#vd .gx-ruler{padding:14px 14px 12px;border-radius:22px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95)}
+#vd .gx-rt{position:relative;height:150px;margin:0 18px}
+#vd .gx-rtrack{position:absolute;left:-18px;right:-18px;top:75px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--gc) 22%,transparent)}
+#vd .gx-rm{position:absolute;top:83px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+#vd .gx-rm::before{content:"";position:absolute;top:-12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 3px #FFFDF9}
+#vd .gx-rm i{display:grid;place-items:center;width:34px;height:34px;margin-top:8px;border-radius:50%;background:color-mix(in srgb,var(--fc) 16%,#FFFDF9);color:color-mix(in srgb,var(--fc) 82%,#1C130D)}
+#vd .gx-rm i svg{width:26px;height:26px}
+#vd .gx-rm b{font:800 .95rem/1 var(--display)}#vd .gx-rm small{font:600 .64rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#vd .gx-rm.up{top:auto;bottom:75px;flex-direction:column-reverse}
+#vd .gx-rm.up::before{top:auto;bottom:-12px}
+#vd .gx-rm.up i{margin:0 0 8px}
+#vd .gx-rends{display:flex;justify-content:space-between;margin-top:6px;font:600 .68rem/1.2 var(--body);color:var(--muted)}
+#vd .gx-rends span{display:flex;flex-direction:column;gap:2px}#vd .gx-rends span:last-child{text-align:right}
+#vd .gx-rends b{font:800 .82rem/1 var(--display);color:var(--ink)}
+#vd .gx-ruler>p{margin:10px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent);font:500 .8rem/1.45 var(--body);color:var(--muted)}
+:root[data-theme="dark"] #vd :is(.gx-fact,.gx-ruler){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510}
+:root[data-theme="dark"] #vd .gx-rm i{background:color-mix(in srgb,var(--fc) 25%,#1E1510);color:color-mix(in srgb,var(--fc) 55%,#FFF8EE)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd :is(.gx-fact,.gx-ruler){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510}
+:root:not([data-theme="light"]) #vd .gx-rm i{background:color-mix(in srgb,var(--fc) 25%,#1E1510);color:color-mix(in srgb,var(--fc) 55%,#FFF8EE)}}
+
+
+#vd .gx-ruler{padding:4px 0 0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#vd .gx-rt{height:178px!important;margin:0 26px!important}
+#vd .gx-rtrack{top:88px!important;left:-14px!important;right:-14px!important;height:4px!important;border-radius:2px!important;background:color-mix(in srgb,var(--ink) 14%,transparent)!important}
+#vd .gx-rtrack i{position:absolute;top:-5px;width:1.5px;height:14px;margin-left:-.75px;border-radius:1px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#vd .gx-rtrack i.M{top:-9px;height:22px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+#vd .gx-rzone{position:absolute;top:82px;height:16px;border-radius:8px;background:color-mix(in srgb,#E2B866 55%,transparent)}
+#vd .gx-rm{top:98px!important}
+#vd .gx-rm.up{top:auto!important;bottom:calc(178px - 82px)!important}
+#vd .gx-rm::before{top:-16px!important;width:18px!important;height:18px!important;margin-left:-9px!important;box-shadow:0 0 0 3px var(--paper,#F4ECE1),0 3px 8px -2px rgba(40,25,15,.4)!important}
+#vd .gx-rm.up::before{top:auto!important;bottom:-16px!important}
+#vd .gx-rm i{width:44px!important;height:44px!important;margin-top:10px!important;box-shadow:0 8px 16px -12px rgba(40,25,15,.5)}
+#vd .gx-rm.up i{margin:0 0 10px!important}
+#vd .gx-rm i svg{width:32px!important;height:32px!important}
+#vd .gx-rm b{font-size:1.1rem!important;margin-top:4px}
+#vd .gx-rm small{font:700 .68rem/1 var(--display)!important}
+#vd .gx-rends{margin:2px 0 0!important;font:700 .76rem/1 var(--display)!important;color:var(--muted)}
+#vd .gx-rends span{flex-direction:row!important;align-items:center;gap:6px}
+#vd .gx-rends b{font:800 1rem/1 var(--display)!important;color:var(--gc)!important}
+#vd .gx-rnote{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0!important;padding:0!important;border:0!important;font:500 .82rem/1.5 var(--body)!important;color:var(--muted)!important}
+#vd .gx-rnote i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc);--icx:transparent}
+#vd .gx-rnote i svg{width:16px;height:16px}
+:root[data-theme="dark"] #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510!important}}
+
+#vd .gx-ruler .gx-rends{margin:0 0 2px!important;padding:0 6px}
+#vd .gx-rtrack i{background:color-mix(in srgb,var(--ink) 12%,transparent)!important}#vd .gx-rtrack i.M{background:color-mix(in srgb,var(--ink) 24%,transparent)!important}
+:root[data-theme="dark"] #vd .gx-rzone{background:rgba(226,184,102,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-rzone{background:rgba(226,184,102,.35)}}
+
+#vd .gx-ruler .gx-rnote{margin-top:22px!important}
 </style>

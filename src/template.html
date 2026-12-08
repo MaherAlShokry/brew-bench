@@ -17316,4 +17316,92 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-kp{height:38px!important;padding:0 16px 0 4px!important;gap:9px!important}
 #vd .gx-kp i{display:grid;place-items:center;width:30px!important;height:30px!important;background:var(--gc)!important;color:#FFF8EE;--icx:var(--gc)}
 #vd .gx-kp i svg{width:22px;height:22px}
+
+/* Docks and detail rows: solid icons; in dark mode the dock a lifted espresso so it doesn't sink into the sheet. */
+#vd .gx-dm>i svg,#vd .gx-dr svg,#vd .gx-card>i svg{stroke:none!important}
+#vd .gx-dm>i{--icx:#C9823F}#vd .gx-dm>i svg{width:24px!important;height:24px!important}
+#vd .gx-dr{--icx:#3A2D24}#vd .gx-dr.on{--icx:#E2B866}#vd .gx-dr svg{width:21px!important;height:21px!important}
+#vd .gx-card>i{--icx:var(--gc)}#vd .gx-card>i svg{width:20px!important;height:20px!important}
+#vd .gx-spec2{padding:6px 14px!important}
+#vd .gx-spec2>div{display:flex!important;gap:12px;align-items:flex-start;padding:12px 0!important}
+#vd .gx-spec2>div>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--gc) 16%,#FFFDF9);color:color-mix(in srgb,var(--gc) 85%,#1C130D);--icx:color-mix(in srgb,var(--gc) 16%,#FFFDF9)}
+#vd .gx-spec2>div>i svg{width:19px;height:19px}
+#vd .gx-spec2>div>span{display:flex;flex-direction:column;gap:3px;min-width:0;padding-top:1px}
+#vd .gx-spec2 dt{font:800 .72rem/1.2 var(--display)!important;letter-spacing:.02em;color:color-mix(in srgb,var(--gc) 75%,var(--ink))!important}
+#vd .gx-spec2 dd{font:500 .86rem/1.45 var(--body)!important;color:var(--ink)}
+:root[data-theme="dark"] #vd .gx-dock{background:#2A1F18!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 28px -18px rgba(0,0,0,.8)!important}
+:root[data-theme="dark"] #vd .gx-dr{background:rgba(255,248,238,.12)!important;--icx:#3D3029}
+:root[data-theme="dark"] #vd .gx-spec2>div>i{background:color-mix(in srgb,var(--gc) 25%,#1E1510);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE);--icx:color-mix(in srgb,var(--gc) 25%,#1E1510)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-dock{background:#2A1F18!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 14px 28px -18px rgba(0,0,0,.8)!important}
+:root:not([data-theme="light"]) #vd .gx-dr{background:rgba(255,248,238,.12)!important;--icx:#3D3029}
+:root:not([data-theme="light"]) #vd .gx-spec2>div>i{background:color-mix(in srgb,var(--gc) 25%,#1E1510);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE);--icx:color-mix(in srgb,var(--gc) 25%,#1E1510)}}
+
+#vd .vd-head.gx-sh2{position:relative!important;top:auto!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+#vd .gx-xw{position:sticky;top:12px;z-index:6;height:0;display:flex;justify-content:flex-end;padding-right:20px;pointer-events:none}
+#vd .gx-xw .vd-close{position:relative!important;top:8px!important;right:auto!important;pointer-events:auto;box-shadow:0 6px 16px -8px rgba(28,19,13,.45)}
+
+/* Grinder sheet: facts as big-figure tiles, the dial as a ruler with the brewers drawn on it. */
+#vd .gx-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
+#vd .gx-fact{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:12px;border-radius:20px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 6px 14px -12px rgba(40,25,15,.35)}
+#vd .gx-fact i{grid-row:1/3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gc);color:#FFF8EE;--icx:var(--gc)}
+#vd .gx-fact i svg{width:20px;height:20px}
+#vd .gx-fact b{font:800 1.5rem/1 var(--display);color:var(--ink);letter-spacing:-.01em}
+#vd .gx-fact b small{margin-left:3px;font:700 .72rem/1 var(--display);color:var(--muted)}
+#vd .gx-fact>small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#vd .gx-ruler{padding:14px 14px 12px;border-radius:22px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95)}
+#vd .gx-rt{position:relative;height:150px;margin:0 18px}
+#vd .gx-rtrack{position:absolute;left:-18px;right:-18px;top:75px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--gc) 22%,transparent)}
+#vd .gx-rm{position:absolute;top:83px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+#vd .gx-rm::before{content:"";position:absolute;top:-12px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 3px #FFFDF9}
+#vd .gx-rm i{display:grid;place-items:center;width:34px;height:34px;margin-top:8px;border-radius:50%;background:color-mix(in srgb,var(--fc) 16%,#FFFDF9);color:color-mix(in srgb,var(--fc) 82%,#1C130D)}
+#vd .gx-rm i svg{width:26px;height:26px}
+#vd .gx-rm b{font:800 .95rem/1 var(--display)}#vd .gx-rm small{font:600 .64rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#vd .gx-rm.up{top:auto;bottom:75px;flex-direction:column-reverse}
+#vd .gx-rm.up::before{top:auto;bottom:-12px}
+#vd .gx-rm.up i{margin:0 0 8px}
+#vd .gx-rends{display:flex;justify-content:space-between;margin-top:6px;font:600 .68rem/1.2 var(--body);color:var(--muted)}
+#vd .gx-rends span{display:flex;flex-direction:column;gap:2px}#vd .gx-rends span:last-child{text-align:right}
+#vd .gx-rends b{font:800 .82rem/1 var(--display);color:var(--ink)}
+#vd .gx-ruler>p{margin:10px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--ink) 7%,transparent);font:500 .8rem/1.45 var(--body);color:var(--muted)}
+:root[data-theme="dark"] #vd :is(.gx-fact,.gx-ruler){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510}
+:root[data-theme="dark"] #vd .gx-rm i{background:color-mix(in srgb,var(--fc) 25%,#1E1510);color:color-mix(in srgb,var(--fc) 55%,#FFF8EE)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd :is(.gx-fact,.gx-ruler){background:rgba(255,248,238,.06);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510}
+:root:not([data-theme="light"]) #vd .gx-rm i{background:color-mix(in srgb,var(--fc) 25%,#1E1510);color:color-mix(in srgb,var(--fc) 55%,#FFF8EE)}}
+
+/* The dial ruler straight on the sheet: a ruler with ticks (every fifth taller), the span your brewers use shaded in
+   honey, each brewer a dot on the line with its drawing, setting and name; Finer and Coarser at the ends; the
+   grinder's range as a quiet note under it. */
+#vd .gx-ruler{padding:4px 0 0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+#vd .gx-rt{height:178px!important;margin:0 26px!important}
+#vd .gx-rtrack{top:88px!important;left:-14px!important;right:-14px!important;height:4px!important;border-radius:2px!important;background:color-mix(in srgb,var(--ink) 14%,transparent)!important}
+#vd .gx-rtrack i{position:absolute;top:-5px;width:1.5px;height:14px;margin-left:-.75px;border-radius:1px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#vd .gx-rtrack i.M{top:-9px;height:22px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+#vd .gx-rzone{position:absolute;top:82px;height:16px;border-radius:8px;background:color-mix(in srgb,#E2B866 55%,transparent)}
+#vd .gx-rm{top:98px!important}
+#vd .gx-rm.up{top:auto!important;bottom:calc(178px - 82px)!important}
+#vd .gx-rm::before{top:-16px!important;width:18px!important;height:18px!important;margin-left:-9px!important;box-shadow:0 0 0 3px var(--paper,#F4ECE1),0 3px 8px -2px rgba(40,25,15,.4)!important}
+#vd .gx-rm.up::before{top:auto!important;bottom:-16px!important}
+#vd .gx-rm i{width:44px!important;height:44px!important;margin-top:10px!important;box-shadow:0 8px 16px -12px rgba(40,25,15,.5)}
+#vd .gx-rm.up i{margin:0 0 10px!important}
+#vd .gx-rm i svg{width:32px!important;height:32px!important}
+#vd .gx-rm b{font-size:1.1rem!important;margin-top:4px}
+#vd .gx-rm small{font:700 .68rem/1 var(--display)!important}
+#vd .gx-rends{margin:2px 0 0!important;font:700 .76rem/1 var(--display)!important;color:var(--muted)}
+#vd .gx-rends span{flex-direction:row!important;align-items:center;gap:6px}
+#vd .gx-rends b{font:800 1rem/1 var(--display)!important;color:var(--gc)!important}
+#vd .gx-rnote{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0!important;padding:0!important;border:0!important;font:500 .82rem/1.5 var(--body)!important;color:var(--muted)!important}
+#vd .gx-rnote i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--gc) 16%,transparent);color:var(--gc);--icx:transparent}
+#vd .gx-rnote i svg{width:16px;height:16px}
+:root[data-theme="dark"] #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-rm::before{box-shadow:0 0 0 3px #1E1510!important}}
+
+#vd .gx-ruler .gx-rends{margin:0 0 2px!important;padding:0 6px}
+#vd .gx-rtrack i{background:color-mix(in srgb,var(--ink) 12%,transparent)!important}#vd .gx-rtrack i.M{background:color-mix(in srgb,var(--ink) 24%,transparent)!important}
+:root[data-theme="dark"] #vd .gx-rzone{background:rgba(226,184,102,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-rzone{background:rgba(226,184,102,.35)}}
+
+#vd .gx-ruler .gx-rnote{margin-top:22px!important}
 </style>
