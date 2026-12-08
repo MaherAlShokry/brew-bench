@@ -17404,4 +17404,15 @@ dialog#selsheet.bn-sheet{max-width:520px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-rzone{background:rgba(226,184,102,.35)}}
 
 #vd .gx-ruler .gx-rnote{margin-top:22px!important}
+
+/* The grinder's range under the ruler: a honey band with its icon on a disc, a label, then each part on its own line. */
+#vd .gx-ruler .gx-rnote{display:flex!important;gap:12px!important;align-items:flex-start!important;margin:34px 0 0!important;padding:14px!important;border-radius:20px!important;background:color-mix(in srgb,#E2B866 20%,transparent)!important}
+#vd .gx-rnote>i{width:36px!important;height:36px!important;background:#C9823F!important;color:#FFF8EE!important;--icx:#C9823F!important}
+#vd .gx-rnote>i svg{width:20px!important;height:20px!important}
+#vd .gx-rnote>span{display:flex;flex-direction:column;gap:6px;min-width:0}
+#vd .gx-rnote b{font:800 .76rem/1.2 var(--display);color:#8A5A1C}
+#vd .gx-rnote em{position:relative;padding-left:14px;font:500 .84rem/1.45 var(--body);font-style:normal;color:var(--ink)}
+#vd .gx-rnote em::before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:50%;background:#C9823F}
+:root[data-theme="dark"] #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root[data-theme="dark"] #vd .gx-rnote b{color:#E2B866}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root:not([data-theme="light"]) #vd .gx-rnote b{color:#E2B866}}
 </style>

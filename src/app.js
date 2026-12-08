@@ -3095,7 +3095,7 @@ function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=g
       '<div class="vd-body gx-sb" style="--gc:'+c+'"><div class="gx-facts">'+facts.map(([ic,v,l])=>'<span class="gx-fact"><i aria-hidden="true">'+GXI[ic]+'</i><b>'+v+'</b><small>'+l+'</small></span>').join('')+'</div>'+
       '<h4 class="gx-h">Where it sits</h4><div class="gx-ruler"><div class="gx-rends"><span><b aria-hidden="true">‹</b>Finer</span><span>Coarser<b aria-hidden="true">›</b></span></div>'+'<div class="gx-rt"><span class="gx-rtrack">'+Array.from({length:41},(_,i)=>'<i'+(i%5?'':' class="M"')+' style="left:'+(i*2.5)+'%"></i>').join('')+'</span>'+
         (pts.length>1?'<span class="gx-rzone" style="left:'+pc(pts[0][2]).toFixed(1)+'%;right:'+(100-pc(pts[pts.length-1][2])).toFixed(1)+'%"></span>':'')+marks+'</div>'+
-        ''+(G.range?'<p class="gx-rnote"><i aria-hidden="true">'+GXI.range+'</i>'+esc(G.range)+'</p>':'')+'</div>'+
+        ''+(G.range?'<div class="gx-rnote"><i aria-hidden="true">'+GXI.range+'</i><span><b>Its range</b>'+String(G.range).split(/(?<=[.;])\s+/).filter(Boolean).map(x=>'<em>'+esc(x.replace(/[.;]$/,''))+'</em>').join('')+'</span></div>':'')+'</div>'+
       '<div class="gx-cards">'+card('How you set it','dial',G.adjust)+card('In the cup','cupx',G.cup)+card('Reach for it','target',G.use)+'</div>'+
       gxDock({a:'data-gmine="'+g+'"',ic:mine?'ok':'plus',t:mine?'Remove from mine':'Add to my grinders',s:mine?'It is in your kit':'Put it in your kit'},[{a:'data-gcmp="'+g+'" aria-pressed="'+cmp+'"',ic:'cmp',t:cmp?'Comparing':'Compare',on:cmp}].concat(G.custom?[{a:'data-gdel="'+g+'"',ic:'del',t:'Delete this grinder',danger:1}]:[]))+'</div>';
     $('vd-x').onclick=()=>d.close()};
