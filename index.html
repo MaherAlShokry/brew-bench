@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d30e521ab455"</script>
+<script>const BUILD_ID="3169babeeb40"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17337,8 +17337,20 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
     d.open=!d.open;if(d.open)requestAnimationFrame(()=>{const y=d.getBoundingClientRect().top;if(y>innerHeight*.7||y<60)scrollBy({top:y-150,behavior:RM()?'auto':'smooth'})})};
   // An orbiting setting takes you to its knob.
-  $('dcup').onclick=e=>{const o=e.target.closest('[data-knob]');if(!o)return;const k=document.querySelector('#dknobs [data-k="'+o.dataset.knob+'"]');if(!k)return;
-    k.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash')};
+  // A number on the cup is edited where it is: a tap opens a small − / + pill on it (the same steps as its knob under
+  // Tune it); tap it again, or anywhere else, to close.
+  const nudgeOff=()=>{const n=$('dnudge');if(n){n.remove();document.querySelectorAll('#dcup .orb.on').forEach(x=>x.classList.remove('on'))}};
+  $('dcup').onclick=e=>{const st=e.target.closest('#dnudge [data-nstep]');if(st){const k=document.querySelector('#dknobs [data-k="'+st.closest('#dnudge').dataset.k+'"] [data-kstep="'+st.dataset.nstep+'"]');if(k&&!k.disabled)k.click();
+      const nd=$('dnudge');if(nd)nd.querySelectorAll('[data-nstep]').forEach(x=>{const kk=document.querySelector('#dknobs [data-k="'+nd.dataset.k+'"] [data-kstep="'+x.dataset.nstep+'"]');x.disabled=!kk||kk.disabled});return}
+    const o=e.target.closest('[data-knob]');if(!o)return;const was=$('dnudge')&&$('dnudge').dataset.k===o.dataset.knob;nudgeOff();if(was)return;
+    const k=document.querySelector('#dknobs [data-k="'+o.dataset.knob+'"]');if(!k)return;const [m,p]=k.querySelectorAll('[data-kstep]'),cup=$('dcup');
+    const n=document.createElement('div');n.id='dnudge';n.className='dnudge';n.dataset.k=o.dataset.knob;n.setAttribute('role','group');n.setAttribute('aria-label',k.querySelector('small').textContent);
+    n.innerHTML='<button type="button" data-nstep="-1" aria-label="'+esc(m.getAttribute('aria-label')||'Less')+'"'+(m.disabled?' disabled':'')+'>−</button><button type="button" data-nstep="1" aria-label="'+esc(p.getAttribute('aria-label')||'More')+'"'+(p.disabled?' disabled':'')+'>+</button>';
+    cup.appendChild(n);o.classList.add('on');const top=o.offsetTop<cup.clientHeight/2;
+    n.style.left=Math.round(Math.max(6,Math.min(cup.clientWidth-n.offsetWidth-6,o.offsetLeft+o.offsetWidth/2-n.offsetWidth/2)))+'px';
+    n.style.top=Math.round(top?o.offsetTop+o.offsetHeight+6:o.offsetTop-n.offsetHeight-6)+'px';tapBuzz()};
+  document.addEventListener('pointerdown',e=>{if($('dnudge')&&!e.target.closest('#dnudge,#dcup [data-knob]'))nudgeOff()},true);
+  addEventListener('hashchange',nudgeOff);
   $('dknobs').onclick=e=>{const b=e.target.closest('[data-kstep]');if(!b)return;const inp=$(b.dataset.inp);if(!inp)return;
     const st=+inp.step||1,v=clamp(+inp.value+st*(+b.dataset.kstep),+inp.min,+inp.max);if(v===+inp.value)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
 // The cup from above: its coffee's colour from the roast and the prediction (paler when it's under, deeper when
@@ -33640,4 +33652,15 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .vd-tools{transition:opacity .12s var(--ease-out),transform .12s var(--ease-out),visibility 0s .12s!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{transition:opacity var(--dur-2) var(--ease-out) .1s,transform var(--dur-2) var(--ease-out) .1s!important}
+
+:root:root .pgraph .pl-s0,:root:root .pgraph .pl-s1{stop-color:var(--accent);stop-opacity:.24}
+:root:root .pgraph .pl-l0,:root:root .pgraph .pl-l1{stop-color:var(--accent)}
+
+:root:root #dial .dcup .dnudge{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--ink);box-shadow:0 12px 24px -12px rgba(20,10,5,.6);animation:dn-in .16s var(--ease-out) both}
+:root:root #dial .dcup .dnudge button{width:44px;height:40px;border:0;border-radius:999px;background:color-mix(in srgb,var(--paper) 16%,transparent);color:var(--paper);font:700 1.3rem/1 var(--display);display:grid;place-items:center;cursor:pointer}
+:root:root #dial .dcup .dnudge button:active{transform:scale(.94)}
+:root:root #dial .dcup .dnudge button:disabled{opacity:.35}
+:root:root #dial .dcup .orb.on{box-shadow:0 0 0 2px var(--accent)}
+@keyframes dn-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){:root:root #dial .dcup .dnudge{animation:none}}
 </style>

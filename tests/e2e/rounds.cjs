@@ -76,6 +76,11 @@ const pf=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),m
   return{ban:/url\(/.test(ban),ed:/url\(/.test(ed),ph:/url\(/.test(ph),ms,earned,beans,tro}});
 ok('Profile: your banner shows on your page and in the editor, your photo fills your page',pf.ban&&pf.ed&&pf.ph,pf);
 ok('Profile: milestone badges (one per trophy earned, then all trophies) in place of coffee cards; a tap opens your trophies',pf.ms===Math.min(12,pf.earned)+1&&!pf.beans&&pf.tro,pf);
+// Brew page: a number on the cup is edited in place with a − / + pill
+const nd=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('dial');await w(400);const v0=+$('i-temp').value;document.querySelector('#dcup [data-knob=temp]').click();await w(150);
+  const n=$('dnudge');if(!n)return{n:false};n.querySelector('[data-nstep="1"]').click();await w(150);const v1=+$('i-temp').value,shown=$('dc-t').textContent;document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await w(50);
+  return{n:true,v0,v1,shown,closed:!$('dnudge')}});
+ok('Brew page: tap a number on the cup, nudge it with + right there; a tap elsewhere closes it',nd.n&&nd.v1===nd.v0+1&&nd.shown===nd.v1+'°'&&nd.closed,nd);
 // Your gear in dark mode
 await p.evaluate(()=>{document.documentElement.dataset.theme='dark';openGearPickerNow('brewers')});await p.waitForTimeout(700);
 const g=await p.evaluate(()=>{const a=document.querySelector('#vd .gpick .gp-art'),c=getComputedStyle(a).color.match(/\d+/g).map(Number);return{c,lum:(.299*c[0]+.587*c[1]+.114*c[2])/255}});

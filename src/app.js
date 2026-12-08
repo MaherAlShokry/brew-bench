@@ -1001,8 +1001,20 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
     d.open=!d.open;if(d.open)requestAnimationFrame(()=>{const y=d.getBoundingClientRect().top;if(y>innerHeight*.7||y<60)scrollBy({top:y-150,behavior:RM()?'auto':'smooth'})})};
   // An orbiting setting takes you to its knob.
-  $('dcup').onclick=e=>{const o=e.target.closest('[data-knob]');if(!o)return;const k=document.querySelector('#dknobs [data-k="'+o.dataset.knob+'"]');if(!k)return;
-    k.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});k.classList.remove('flash');void k.offsetWidth;k.classList.add('flash')};
+  // A number on the cup is edited where it is: a tap opens a small − / + pill on it (the same steps as its knob under
+  // Tune it); tap it again, or anywhere else, to close.
+  const nudgeOff=()=>{const n=$('dnudge');if(n){n.remove();document.querySelectorAll('#dcup .orb.on').forEach(x=>x.classList.remove('on'))}};
+  $('dcup').onclick=e=>{const st=e.target.closest('#dnudge [data-nstep]');if(st){const k=document.querySelector('#dknobs [data-k="'+st.closest('#dnudge').dataset.k+'"] [data-kstep="'+st.dataset.nstep+'"]');if(k&&!k.disabled)k.click();
+      const nd=$('dnudge');if(nd)nd.querySelectorAll('[data-nstep]').forEach(x=>{const kk=document.querySelector('#dknobs [data-k="'+nd.dataset.k+'"] [data-kstep="'+x.dataset.nstep+'"]');x.disabled=!kk||kk.disabled});return}
+    const o=e.target.closest('[data-knob]');if(!o)return;const was=$('dnudge')&&$('dnudge').dataset.k===o.dataset.knob;nudgeOff();if(was)return;
+    const k=document.querySelector('#dknobs [data-k="'+o.dataset.knob+'"]');if(!k)return;const [m,p]=k.querySelectorAll('[data-kstep]'),cup=$('dcup');
+    const n=document.createElement('div');n.id='dnudge';n.className='dnudge';n.dataset.k=o.dataset.knob;n.setAttribute('role','group');n.setAttribute('aria-label',k.querySelector('small').textContent);
+    n.innerHTML='<button type="button" data-nstep="-1" aria-label="'+esc(m.getAttribute('aria-label')||'Less')+'"'+(m.disabled?' disabled':'')+'>−</button><button type="button" data-nstep="1" aria-label="'+esc(p.getAttribute('aria-label')||'More')+'"'+(p.disabled?' disabled':'')+'>+</button>';
+    cup.appendChild(n);o.classList.add('on');const top=o.offsetTop<cup.clientHeight/2;
+    n.style.left=Math.round(Math.max(6,Math.min(cup.clientWidth-n.offsetWidth-6,o.offsetLeft+o.offsetWidth/2-n.offsetWidth/2)))+'px';
+    n.style.top=Math.round(top?o.offsetTop+o.offsetHeight+6:o.offsetTop-n.offsetHeight-6)+'px';tapBuzz()};
+  document.addEventListener('pointerdown',e=>{if($('dnudge')&&!e.target.closest('#dnudge,#dcup [data-knob]'))nudgeOff()},true);
+  addEventListener('hashchange',nudgeOff);
   $('dknobs').onclick=e=>{const b=e.target.closest('[data-kstep]');if(!b)return;const inp=$(b.dataset.inp);if(!inp)return;
     const st=+inp.step||1,v=clamp(+inp.value+st*(+b.dataset.kstep),+inp.min,+inp.max);if(v===+inp.value)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
 // The cup from above: its coffee's colour from the roast and the prediction (paler when it's under, deeper when
