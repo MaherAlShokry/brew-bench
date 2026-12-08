@@ -16396,4 +16396,29 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #timer .tm-sheet .tm-nx>.tm-nxw{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important}
 #timer .tm-sheet .tm-nk{margin:14px 2px 0!important}
 #timer .tm-sheet .tm-why .tm-nx{max-width:none;margin-left:0;margin-right:0}
+
+/* Your next brew, redone: "Your next brew" on the left like the other headings, then a tile per setting on frosted
+   glass (icon on a disc, the figure large with its unit raised, the name under it); the ones that change get a honey
+   disc and a honey ring. */
+:root #timer .tm-sheet .tm-why .tm-nb{display:block;margin-top:18px!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbh{display:block;margin:0 2px 10px!important;line-height:28px!important;text-align:left!important;color:var(--muted)!important}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbg{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px!important;padding:0!important;background:none!important}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc{display:flex!important;flex-direction:column!important;align-items:center;gap:3px;min-width:0;padding:12px 4px 11px!important;border:0!important;border-radius:20px!important;background:rgba(255,255,255,.5)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.75)!important}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc+.tm-nbc{border-left:0!important}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on{box-shadow:inset 0 0 0 1.5px #E2B866!important}
+#timer .tm-sheet .tm-why .tm-nb .tm-nbc>i{display:grid;place-items:center;width:30px;height:30px;margin-bottom:4px;border-radius:50%;background:color-mix(in srgb,#C98A3E 18%,#FFF8EE);color:#A8662A}
+#timer .tm-sheet .tm-why .tm-nb .tm-nbc.on>i{background:#E2B866;color:#1C130D}
+#timer .tm-sheet .tm-why .tm-nb .tm-nbc>i svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc b{font:800 1.22rem/1.1 var(--display)!important;color:#1C130D!important;white-space:nowrap}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc b sup{margin-left:1px;font:700 .6rem/1 var(--body);vertical-align:.8em;color:rgba(28,19,13,.6)}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc small{font:600 .7rem/1.2 var(--body)!important;color:rgba(28,19,13,.6)!important}
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on small::before{content:none}
+/* The bag as a frosted row: its icon on a disc, the coffee and what came off it, Undo as a pill on the same line. */
+#timer #tm-next>.tm-bag{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;margin:16px 0 0;padding:10px 10px 10px 14px;border:0;border-radius:22px;background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75);text-align:left}
+#timer #tm-next>.tm-bag .tm-bgi{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,#C98A3E 18%,#FFF8EE);color:#A8662A}
+#timer #tm-next>.tm-bag .tm-bgi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#timer #tm-next>.tm-bag .tm-bgt{display:flex;flex-direction:column;gap:1px;min-width:0}
+#timer #tm-next>.tm-bag .tm-bgt b{font:700 .96rem/1.25 var(--display);color:#1C130D;overflow-wrap:anywhere}
+#timer #tm-next>.tm-bag .tm-bgt small{font:600 .74rem/1.3 var(--body);color:rgba(28,19,13,.6)}
+#timer #tm-next>.tm-bag #tm-bagundo{height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(226,184,102,.3);color:#8A5A1C;font:700 .8rem/1 var(--display);text-decoration:none}
 </style>
