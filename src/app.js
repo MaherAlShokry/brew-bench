@@ -3691,8 +3691,11 @@ function buildMap(){const svg=$('worldmap');
     const ocCup=c=>String(c||'').replace(/^[^:]{0,14}:\s*/,'').split(/[.;]/)[0].trim();
     const MTN='<svg class="oc-m" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 22l12-14 7 8 9-12 16 18z"/></svg>';
     return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top">'+MTN+'<span class="oc-pl">'+(o.flag||'')+'</span>'+'</span><b>'+esc(o.name)+'</b>'+(ocAlt(o.alt)?'<span class="oc-alt2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg>'+ocAlt(o.alt)+'</span>':'')+(ocNotes(o.cup).length?'<span class="np-row" tabindex="0">'+ocNotes(o.cup).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'')+'</button>'}).join('')+'</div></div>'}).join('');
-  $('olist').onclick=e=>{const b=e.target.closest('[data-o]');if(b){selectOrigin(b.dataset.o,true);$('worldmap').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})}};
-  renderSeason();$('mapseason').onclick=e=>{const b=e.target.closest('[data-ss]');if(b){SEASON=SEASON===b.dataset.ss?null:b.dataset.ss;renderSeason();return}const o=e.target.closest('[data-o]');if(o)selectOrigin(o.dataset.o,true)};
+  // A country picked from the list or the season card: its card (flag, story, what's in the cup) comes into view, not the
+  // map at the top.
+  const toInfo=()=>requestAnimationFrame(()=>$('info').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'}));
+  $('olist').onclick=e=>{const b=e.target.closest('[data-o]');if(b){selectOrigin(b.dataset.o,true);toInfo()}};
+  renderSeason();$('mapseason').onclick=e=>{const b=e.target.closest('[data-ss]');if(b){SEASON=SEASON===b.dataset.ss?null:b.dataset.ss;renderSeason();return}const o=e.target.closest('[data-o]');if(o){selectOrigin(o.dataset.o,true);toInfo()}};
   emptyInfo();
 }
 /* In season: which origins are being picked this month, and which have a new crop reaching roasters now (green coffee

@@ -93,16 +93,19 @@ const V=[
  story:'Yemeni farmers grow local types known as Udaini, Dawairi, Tuffahi and Jaadi on ancient terraces. A genetic study published in 2021 identified a distinct group, named Yemenia, separate from known Ethiopian groups. Yemen\u2019s coffees are the ancestors of Typica and Bourbon, and so of most coffee grown outside Africa.',
  cup:'Dried fruit, spice, cocoa, raisin, wild and winey.',brew:'Coarser for naturals, 91 to 92°C. Grind unevenly sized beans a touch coarser.',dir:'coarser',notes:['dried fruit','spice','cocoa'],grown:['yemen']},
 
-{id:'udaini',name:'Udaini (Odaini)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (Yemenia group)',m:{t:-0.3,body:0.85,acid:0.1,clarity:-0.25,sweet:0.5},
+{id:'udaini',name:'Udaini (Odaini)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers\u2019 name: the trees under it fall in different genetic groups)',m:{t:-0.3,body:0.85,acid:0.1,clarity:-0.25,sweet:0.5},
  story:'The most widely grown of Yemen’s local types: in one survey of 148 farms it was the name farmers gave most often, about a third of the time. The name is usually traced to Udayn in Ibb. Like all Yemeni names it is a farmers’ name rather than a registered variety, so it can mean slightly different trees from one valley to the next.',
- cup:'Deep and heavy: dried fruit, cocoa and earthy spice, with a full body and a long finish.',brew:'Its weight takes a slightly coarser grind and 91 to 92°C; an immersion brewer suits it well.',dir:'coarser',notes:['dried fruit','cocoa','earthy spice'],grown:['yemen']},
-{id:'dawairi',name:'Dawairi',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (Yemenia group)',m:{t:-0.25,body:0.7,acid:0,clarity:-0.1,sweet:0.6},
+ cup:'Deep and heavy: dried fruit, cocoa and earthy spice, with a full body and a long finish.',brew:'Its weight takes a slightly coarser grind and 91 to 92°C; an immersion brewer suits it well.',dir:'coarser',notes:['dried fruit','cocoa','earthy spice'],grown:['yemen','oman']},
+{id:'khawlani',name:'Khawlani',fam:'yemen',origin:'Saudi Arabia and Yemen',parents:'Local landrace of the Khawlan mountains (not yet genetically compared with Yemen\u2019s groups)',m:{t:-0.25,body:0.7,acid:0.1,clarity:-0.2,sweet:0.5},
+ story:'The coffee of the Khawlan mountains, which run across the border of Jazan in Saudi Arabia and Saada in Yemen. Families have grown it on terraces for centuries, and in 2022 the knowledge and practices of growing it were added to UNESCO\u2019s intangible heritage list. Saudi studies find a lot of diversity among the local trees; how they relate to Yemen\u2019s genetic groups hasn\u2019t been measured yet.',
+ cup:'Dried fruit, spice and cocoa, often with a winey edge from natural drying.',brew:'A touch coarser and 91 to 92°C, as for other Arabian naturals.',dir:'coarser',notes:['dried fruit','spice','cocoa'],grown:['saudi','yemen']},
+{id:'dawairi',name:'Dawairi',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers\u2019 name: the trees under it fall in different genetic groups)',m:{t:-0.25,body:0.7,acid:0,clarity:-0.1,sweet:0.6},
  story:'The second most common Yemeni name in farm surveys, after Udaini. Often described as the most complex of the local types, it is grown on high terraces, picked by hand and usually dried whole in the cherry.',
  cup:'Complex and winey: dark fruit, chocolate and spice, low acidity and a lingering finish.',brew:'Gentle pours at 91 to 92°C keep the wine-like fruit from turning heavy.',dir:'coarser',notes:['dark fruit','chocolate','winey'],grown:['yemen']},
-{id:'tufahi',name:'Tufahi (Tuffahi)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (Yemenia group)',m:{t:-0.08,body:0.3,acid:0.5,clarity:0.2,sweet:0.6},
+{id:'tufahi',name:'Tufahi (Tuffahi)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers\u2019 name: the trees under it fall in different genetic groups)',m:{t:-0.08,body:0.3,acid:0.5,clarity:0.2,sweet:0.6},
  story:'Tufahi means apple in Arabic, and it is the third most common name in Yemeni farm surveys. Among the local types it is the one usually described as the brightest and most floral.',
  cup:'Brighter and lighter than most Yemeni coffees: apple-like fruit, florals and honeyed sweetness.',brew:'A cone dripper and 92 to 93°C bring out its brightness; keep the pours gentle.',dir:'finer',notes:['apple','floral','honey'],grown:['yemen']},
-{id:'jaadi',name:'Jaadi (Ja’adi)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (Yemenia group)',m:{t:-0.2,body:0.5,acid:0.2,clarity:0,sweet:0.5},
+{id:'jaadi',name:'Jaadi (Ja’adi)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers\u2019 name: the trees under it fall in different genetic groups)',m:{t:-0.2,body:0.5,acid:0.2,clarity:0,sweet:0.5},
  story:'A local Yemeni name more than a fixed variety: lots sold as Jaadi can differ from village to village. It is grown on the terraces of the western highlands and dried whole in the cherry like most Yemeni coffee.',
  cup:'Rounded and balanced: stone fruit, cardamom and dark chocolate, with mild acidity.',brew:'Brews easily: a standard grind for your brewer at about 92°C.',dir:'baseline',notes:['stone fruit','cardamom','dark chocolate'],grown:['yemen']},
 
@@ -424,11 +427,11 @@ const O={
  ,saudi:{name:'Saudi Arabia',flag:'🇸🇦',reg:'arabia',subs:['Jazan (Khawlani)','Al Baha','Asir'],alt:'1,000 to 2,000 m',harvest:'Autumn to winter',process:'Natural, sun-dried',
   cup:'Dried fruit, spice, cocoa, wild and winey, much like Yemen.',
   hist:'Coffee grows on mountain terraces in the Jazan region near the Yemeni border, where families have farmed the local Khawlani coffee for centuries. The country is now investing heavily to expand production.',
-  fact:'The knowledge and practices of growing Khawlani coffee were added to UNESCO\u2019s intangible heritage list in 2022.',vars:['yemenia']}
+  fact:'The knowledge and practices of growing Khawlani coffee were added to UNESCO\u2019s intangible heritage list in 2022.',vars:['khawlani']}
  ,oman:{name:'Oman',flag:'🇴🇲',reg:'arabia',hub:true,subs:['Dhofar','Jabal Shams'],alt:'800–2,000 m, on mountain slopes and monsoon hills',harvest:'Young farms, first small harvests',process:'Natural, sun-dried',
   cup:'Expect the Arabian profile: dried fruit, spice and cocoa.',
   hist:'Oman is far better known for drinking coffee than growing it: qahwa, brewed light with cardamom and served with dates, is central to Omani hospitality. Growing it is new. A government Arabica project began in 2024 across Salalah, Taqah and Mirbat in Dhofar, where the summer khareef monsoon greens the hills, and the country\u2019s first coffee farm opened on Jabal Shams with Yemeni Udaini seedlings.',
-  fact:'Omani coffee, served with dates as a sign of welcome, was added to UNESCO\u2019s intangible heritage list in 2015 as part of Arabic coffee.',vars:['yemenia']}
+  fact:'Omani coffee, served with dates as a sign of welcome, was added to UNESCO\u2019s intangible heritage list in 2015 as part of Arabic coffee.',vars:['udaini']}
  ,philippines:{name:'Philippines',flag:'🇵🇭',reg:'asia',subs:['Batangas (Barako)','Cavite','Benguet','Sagada','Mt Apo, Mindanao'],alt:'Sea level to 1,700 m',harvest:'Nov to Mar',process:'Natural and washed',
   cup:'Barako Liberica: smoky, jackfruit, bold. Highland Arabica: sweet, cocoa, citrus.',
   hist:'Coffee is said to have arrived with a Spanish friar in the 1700s. By the late 1800s the Philippines was one of the world\u2019s leading exporters, until leaf rust and pests collapsed the industry. Today it is one of the few places where Liberica is a proud local tradition.',
