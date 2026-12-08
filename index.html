@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ee0597eaa6f8"</script>
+<script>const BUILD_ID="43e4334b3c42"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -25287,7 +25287,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+lIc('book')+'</button>'+
       '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span class="dk-tx"><b>Brew it</b><small>'+esc((BREWERS[S.brewer]||{}).name||'Your brewer')+(bestBrewFor(b.id,S.brewer)?' · your best brew':'')+'</small></span><span class="dk-art" aria-hidden="true">'+brewArt(S.brewer)+'</span></button></div></div>';
   // The Origin tile carries its region's scene, as the Brew page's region tile does.
-  {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend',bpScene(b.origin,'bf-scene'))}}
+  {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend','<span class="bf-ground" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V40c70-12 140-6 210-14s130-8 190-2v36z" fill="currentColor" opacity=".35"/><path d="M0 60V50c90-8 190-4 280-10s90-2 120-4v24z" fill="currentColor" opacity=".6"/></svg></span>'+bpScene(b.origin,'bf-scene'))}}
   // With Seasons the dark top carries the season's scene too.
   try{if(typeof seasonDeck==='function')seasonDeck()}catch(e){}
   hydrateImgs($('vd-in'));
@@ -30530,4 +30530,15 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{color:color-mix(in srgb,var(--accent) 55%,#FFF8EE)!important}
 @media (prefers-color-scheme:light){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]) #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{color:color-mix(in srgb,var(--accent) 55%,#FFF8EE)!important}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i svg{stroke:currentColor!important;color:inherit!important}
+
+
+#vd .bfacts .bf.bf-reg::after{content:none!important;display:none!important}
+#vd .bfacts .bf.bf-reg .bf-ground{position:absolute;left:0;right:0;bottom:0;height:42%;z-index:0;color:var(--rc);opacity:.5;pointer-events:none;
+  -webkit-mask:linear-gradient(to right,transparent 0,#000 62%);mask:linear-gradient(to right,transparent 0,#000 62%)}
+#vd .bfacts .bf.bf-reg .bf-ground svg{display:block;width:100%;height:100%}
+#vd .bfacts.bd-tiles>.bf.bf-reg .bf-scene{bottom:0!important;height:92%!important;width:auto!important;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%)!important;mask:linear-gradient(to right,transparent 0,#000 50%)!important}
+#vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:bf-scene-in .9s var(--ease-out) .12s both}
+@keyframes bf-scene-in{from{opacity:0;transform:translateY(6px)}}
+:root[data-motion="reduced"] #vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}
+@media (prefers-reduced-motion:reduce){#vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}}
 </style>
