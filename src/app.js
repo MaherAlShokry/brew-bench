@@ -561,8 +561,10 @@ function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!c
   // Each a card in its own colour with a small flat scene of its flavour family in the corner (as the region tiles
   // have), its name and family above; the most likely first, across the row and marked.
   const fam=w=>{try{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:''}catch(e){return ''}};
-  $('o-chips').innerHTML=cn.map((c,i)=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'">'+
-    '<i class="dot cn-scene" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><span>'+(i===0?'<em class="cn-most">Most likely</em>':'')+'<b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.replace('/',' and '))+'</small>':'')+'</span></span>'}).join('');LASTR=r}
+  // As small square note tiles (the coffee page's and the log's) in one swiped row, the most likely first and marked.
+  setHTML($('o-chips'),'<div class="ntrow cupnt" tabindex="0" aria-label="Likely in the cup">'+cn.map((c,i)=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase(),nm=c[0].toUpperCase()+c.slice(1);
+    return '<span class="vx-nt'+(i===0?' lead':'')+(nm.split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+tnColor(c)+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i>'+
+      (i===0?'<em class="nt-most">Most likely</em>':'')+'<b>'+esc(typeof noteShy==='function'?noteShy(nm):nm)+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==c.toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'}).join('')+'</div>');LASTR=r}
 // The flavour families as small flat scenes, like the region tiles: drawn in currentColor at a few strengths, cut
 // through with the card's own colour (--tile), sitting on the card's bottom right.
 const CUP_SCENE=(()=>{const C='currentColor',T='var(--tile)';

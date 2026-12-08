@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7a34449e789a"</script>
+<script>const BUILD_ID="1ede52dd96d7"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16876,8 +16876,10 @@ function paintCup(r){r=r||LASTR;const cn=r?cupNotes(S,r):[];$('o-cup').hidden=!c
   // Each a card in its own colour with a small flat scene of its flavour family in the corner (as the region tiles
   // have), its name and family above; the most likely first, across the row and marked.
   const fam=w=>{try{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:''}catch(e){return ''}};
-  $('o-chips').innerHTML=cn.map((c,i)=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="chip cnote'+(i===0?' lead':'')+'" style="--nc:'+tnColor(c)+'">'+
-    '<i class="dot cn-scene" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><span>'+(i===0?'<em class="cn-most">Most likely</em>':'')+'<b>'+esc(c[0].toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.replace('/',' and '))+'</small>':'')+'</span></span>'}).join('');LASTR=r}
+  // As small square note tiles (the coffee page's and the log's) in one swiped row, the most likely first and marked.
+  setHTML($('o-chips'),'<div class="ntrow cupnt" tabindex="0" aria-label="Likely in the cup">'+cn.map((c,i)=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase(),nm=c[0].toUpperCase()+c.slice(1);
+    return '<span class="vx-nt'+(i===0?' lead':'')+(nm.split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+tnColor(c)+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i>'+
+      (i===0?'<em class="nt-most">Most likely</em>':'')+'<b>'+esc(typeof noteShy==='function'?noteShy(nm):nm)+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==c.toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'}).join('')+'</div>');LASTR=r}
 // The flavour families as small flat scenes, like the region tiles: drawn in currentColor at a few strengths, cut
 // through with the card's own colour (--tile), sitting on the card's bottom right.
 const CUP_SCENE=(()=>{const C='currentColor',T='var(--tile)';
@@ -33005,4 +33007,8 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]{padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit>button{min-width:0;flex:1 1 0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{margin:0!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips{display:block!important;grid-template-columns:none!important;margin:0 -16px!important;padding:0!important;gap:0!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips>.ntrow{padding:2px 16px 4px;scroll-padding:0 16px;margin:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .nt-most{position:relative;z-index:1;display:block;margin:0 0 3px;font:800 .6rem/1 var(--display);font-style:normal;letter-spacing:.02em;color:#F5D48A}
 </style>
