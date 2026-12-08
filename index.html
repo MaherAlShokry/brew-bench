@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e5ac12a44357"</script>
+<script>const BUILD_ID="fcba3f9f72d8"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19246,14 +19246,16 @@ function buildGear(){
 const GX=(()=>{const f='fill="currentColor" fill-opacity=".2"',L='fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"',
   w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
   const sd=d=>'<path d="'+d+'" fill="currentColor" fill-opacity=".42"/><path d="'+d+'" '+L+'/>';
+  // Drawn after the gear people know, with no logos: a Stagg-style kettle, an Acaia-style scale, a folded V60 paper,
+  // a Normcore-style WDT tool, a flat-bottom bag with its valve and tin tie.
   return{knob:w(sh('M32 10a22 22 0 1 0 .01 0z')+ln('M32 4v3 M53.5 14.5l-2 2 M60 32h-3 M10.5 14.5l2 2 M4 32h3')+sd('M32 22a10 10 0 1 0 .01 0z')+ln('M32 22v-8')),
   dial:w(sh('M6 46a26 26 0 0 1 52 0z')+ln('M13 38l3 1.5 M20 26l2 2.5 M32 21v3 M44 26l-2 2.5 M51 38l-3 1.5')+ln('M32 46l13-15')+sd('M27 46a5 5 0 0 1 10 0z')),
-  kettle:w(sh('M18 30c0-4 3-7 7-7h14c4 0 7 3 7 7v20a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z')+sd('M24 23c0-5 3.6-8 8-8s8 3 8 8z')+ln('M32 15v-4 M46 29c7 0 10 4 10 10s-3 10-10 10 M18 48C9 48 7 42 8 34S6 22 2 20')),
-  scale:w(sh('M6 36a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v14a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z')+ln('M10 26h44')+sd('M13 39h20v10H13z')+ln('M43 44h.01 M51 44h.01')+sh('M24 8h16v10a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z')+ln('M40 11h3a3 3 0 0 1 0 6h-3')),
-  filter:w(sh('M8 16h48L37 54H27z')+ln('M8 16l4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 M20 16l9 38 M32 16v38 M44 16l-9 38')),
-  water:w(sh('M32 5c11 13 18 23 18 31a18 18 0 0 1-36 0c0-8 7-18 18-31z')+ln('M23 38a9 9 0 0 0 9 9')+ln('M8 60c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 8 2.5 12 0')),
-  tool:w(sd('M23 4h18v14a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5z')+sh('M26 23h12v6H26z')+ln('M28 29l-7 28 M30.5 29l-3 29 M33.5 29l3 29 M36 29l7 28')),
-  bag:w(sh('M15 20h34l3 36a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z')+sd('M15 20l2-12h30l2 12z')+ln('M32 27a3.5 3.5 0 1 0 .01 0z')+sd('M25 47c0-6 4-10 8-9s6 7 3 11-11 4-11-2z')+ln('M29.5 40c2.5 2.5 2.5 6.5 0 10')),
+  kettle:w(sd('M7 50h50v5.5a2.5 2.5 0 0 1-2.5 2.5h-45A2.5 2.5 0 0 1 7 55.5z')+ln('M42.5 50a4.5 2 0 0 1 9 0 M13 54h5')+sh('M26.5 13h11l9 34a2 2 0 0 1-2 2.5H19.5a2 2 0 0 1-2-2.5z')+sd('M28.5 13c0-2 1.6-3.2 3.5-3.2s3.5 1.2 3.5 3.2z')+sd('M24.6 19L17.5 18.6 17 14.4 13.6 14.9 14 19 5.6 35.6a2 2 0 0 0 3.5 1.9L17.6 24.4l5.6.3z')+ln('M44.8 40.5c4.2 0 6.3-2 6.8-6L53 20c.4-3.2 2.6-5 6-5')),
+  scale:w(sh('M8 28a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v14H8z')+sd('M8 42h48v5a5 5 0 0 1-5 5H13a5 5 0 0 1-5-5z')+sd('M24 31h16v6H24z')+ln('M15 34h.01 M49 34h.01')),
+  filter:w(sh('M8 17c0 3.5 10.7 6 24 6s24-2.5 24-6L35 53h-6z')+ln('M8 17c0-3.5 10.7-6 24-6s24 2.5 24 6 M48.5 21.5L34 53 M51 20l-3-1.2 M48.6 25.4l-3-1.2 M46.2 30.8l-3-1.2 M43.8 36.2l-3-1.2 M41.4 41.6l-3-1.2 M39 47l-3-1.2')),
+  water:w(sh('M32 6c11 13 18 23 18 31a18 18 0 0 1-36 0c0-8 7-18 18-31z')+ln('M23 39a9 9 0 0 0 9 9')+sd('M38 28a3 3 0 1 0 .01 0z M41 37a2 2 0 1 0 .01 0z')),
+  tool:w(sh('M26 11a6 6 0 0 1 12 0v17H26z')+sd('M23.5 28h17v5h-17z')+ln('M26 17h12 M26 22h12 M27 33l-5 25 M30 33l-2 26 M32 33v26 M34 33l2 26 M37 33l5 25')),
+  bag:w(sh('M17 24h30l2.6 31a3 3 0 0 1-3 3.3H17.4a3 3 0 0 1-3-3.3z')+sd('M17 24l1-12h28l1 12z')+ln('M13 15.5h38')+ln('M32 30a3.2 3.2 0 1 0 .01 0z')+sd('M23 40h18v11H23z')),
   plus:w(ln('M32 16v32 M16 32h32'))+'',
   swap:w(ln('M18 22h30l-8-8 M46 42H16l8 8'))+''}})();
 const gxD=(ic,c)=>'<span class="gx-d"'+(c?' style="--gc:'+c+'"':'')+' aria-hidden="true">'+ic+'</span>';
@@ -19314,8 +19316,12 @@ let GLF=vwGet('glf',[],vwStrs),GCMP=[],GLQ='';
 // Grinders drawn like the brewers: a hand grinder with its crank and knob, an electric one with hopper, body and cup.
 const GICO=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
   w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
-  return{manual:w(sh('M21 26h22l-1 20H22z')+'<path d="M22 46h20v6a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".42"/><path d="M22 46h20v6a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" '+L+'/>'+sh('M19 20h26v6H19z')+ln('M27 31v10 M32 31v10 M37 31v10 M32 20v-8 M32 12h17')+sh('M30 9.5a2.5 2.5 0 1 1 4 0v5a2.5 2.5 0 1 1-4 0z')+'<path d="M49 4a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4z" fill="currentColor" fill-opacity=".42"/><path d="M49 4a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4z" '+L+'/>'),
-  electric:w(sh('M22 5h20l-4 13H26z')+sh('M18 18h28a2 2 0 0 1 2 2v22H16V20a2 2 0 0 1 2-2z')+ln('M40 27a3 3 0 1 0 .01 0 M30 42v4h4v-4')+sh('M24 48h16v5a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z')+ln('M12 59h40')),
+  const sd=d=>'<path d="'+d+'" fill="currentColor" fill-opacity=".42"/><path d="'+d+'" '+L+'/>';
+  // A hand grinder after the 1Zpresso ZP6 and K-Ultra: a tall slim body with a grip, the numbered ring at the top,
+  // the crank arm and its knob, the catch cup under a seam. An electric one after the Fellow Ode: a box with the big
+  // dial on its front, the hopper lid on top and the catch cup in its bay. No logos.
+  return{manual:w('<g transform="translate(4.5 0)">'+sh('M14 17h14v36a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z')+sd('M14 23h14v14H14z')+ln('M16 44l3-4 M20.5 44l3-4 M25 44l2-2.7')+sh('M13 11h16v6H13z')+ln('M16.5 14h.01 M21 14h.01 M25.5 14h.01')+sd('M18 11V7h6v4z')+ln('M24 8h11c3 0 5 1.5 6 4l1 3v14a2 2 0 0 1-2 2h-2')+sd('M40 28.5v5.4c-3.6 2.6-8.4 2.4-9.2-1.6S36 26 40 28.5z')+'</g>'),
+  electric:w(sh('M15 18a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v40H15z')+sd('M21 14l1.5-6h19l1.5 6z')+ln('M32 22a7 7 0 1 0 .01 0z M32 22v4')+sd('M22 38h20v20H22z')+ln('M26 44h12v8a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z M11 58h42')),
   custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>'}})();
 const gkind=g=>GRINDERS[g].custom?'custom':GRINDERS[g].type==='electric'?'electric':'manual';
 const gicon=k=>'<span class="gi '+k+'">'+GICO[k]+'</span>';
@@ -31127,4 +31133,6 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{width:28px!important;height:28px!important}
 :root:root:root:root:root:root #gear .gx-tune .gx-bl .stepper output{min-width:36px;height:28px}
 :root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{gap:8px!important}
+
+:root:root:root:root:root #gear .gx-ka-g svg{width:42px;height:42px}
 </style>
