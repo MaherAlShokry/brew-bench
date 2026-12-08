@@ -84,9 +84,9 @@ const V=[
 {id:'rumesudan',name:'Rume Sudan',fam:'landrace',origin:'Boma Plateau, South Sudan',year:'Collected 1940s',parents:'Wild Arabica',
  story:'Wild Arabica collected on the Boma Plateau, at the edge of Arabica’s native range, and kept in research collections. It yields little and is rarely grown on its own, but breeders prized it for disease resistance and an exceptional cup: it is a parent of Kenya’s Ruiru 11 and of modern F1 hybrids. Tiny lots appear at auctions in Central and South America.',
  cup:'Intensely floral and fruity, complex, bright.',brew:'Mid-coarse, 92 to 93°C. Treat it like a fine Ethiopian.',dir:'coarser',notes:['floral','complex','bright fruit'],m:{t:-0.3,acid:0.7,body:-0.3,sweet:0.4,clarity:0.8},grown:['southsudan','costarica','colombia']},
-{id:'papayo',name:'Papayo',fam:'landrace',origin:'Huila, Colombia',parents:'Uncertain; thought to be an Ethiopian-type selection',
- story:'A rare Colombian variety named for its elongated, papaya-shaped cherries. Its origin is uncertain and debated, but the cup points toward Ethiopian landraces. Small, prized lots appear in competitions.',
- cup:'Floral and tropical, papaya and citrus, tea-like.',brew:'Mid-coarse, 92 to 93°C, gentle.',dir:'coarser',notes:['floral','tropical','tea-like'],m:{t:-0.3,acid:0.7,body:-0.3,sweet:0.5,clarity:0.8},grown:['colombia']},
+{id:'papayo',name:'Papayo',fam:'timor',origin:'Acevedo, Huila, Colombia',parents:'Unresolved: a World Coffee Research DNA test found it 80 to 97% similar to one of Castillo\u2019s parent lines',
+ story:'A rare Colombian variety from around Acevedo in Huila, named for its long cherries that look like small papayas. Tall and productive, it was long thought to be Ethiopian or a Bourbon mutation, but a World Coffee Research test of 41 DNA markers placed it closest to a parent line of Castillo. Small, prized lots appear in competitions, often fermented.',
+ cup:'Tropical and very sweet: mango, pineapple and cherry, with a juicy body. Many lots are anaerobic, so check the process.',brew:'Mid-coarse, 92 to 93°C, gentle.',dir:'coarser',notes:['tropical','cherry','juicy'],m:{t:-0.1,acid:0.5,body:0.2,sweet:0.7,clarity:0.4},grown:['colombia']},
 
 /* yemen */
 {id:'yemenia',name:'Yemenia and Yemeni landraces',fam:'yemen',origin:'Yemen',parents:'Arabica populations carried from Ethiopia centuries ago',
@@ -147,7 +147,7 @@ const V=[
  cup:'Delicate, sweet, low bitterness, soft florals.',brew:'Mid-coarse, 92°C. Low caffeine also means less bitterness to fight.',dir:'coarser',notes:['delicate','sweet','low caffeine'],m:{t:-0.1,acid:0.2,body:-0.2,sweet:0.6,clarity:0.6}},
 {id:'caturra',name:'Caturra',fam:'bourbon',origin:'Minas Gerais, Brazil',year:'Found around 1915 to 1918, released 1937',parents:'Bourbon dwarf mutation',
  story:'A natural dwarf mutation of Bourbon. Short plants meant denser planting and higher yields per hectare, and Caturra became the standard in Colombia and Central America through the 20th century. It is a parent of Catuai, Catimor and Castillo.',
- cup:'Chocolate, balanced, medium body, bright when grown high.',brew:'Finer than baseline, 93 to 94°C. Sturdy and hard to ruin.',dir:'finer',notes:['chocolate','balanced','nutty'],m:{t:0.3,acid:-0.1,body:0.4,sweet:0.3,clarity:0},grown:['colombia','costarica','guatemala','peru','panama','bolivia','nicaragua']},
+ cup:'Bright and juicy when grown high: citrus and red fruit over a honeyed sweetness, on a medium body. Lower down, or roasted darker, it turns rounder, with chocolate and nuts.',brew:'Finer than baseline, 93 to 94°C. Sturdy and hard to ruin.',dir:'finer',notes:['citrus','red fruit','honey'],m:{t:0.3,acid:0.5,body:0.2,sweet:0.4,clarity:0.3},grown:['colombia','costarica','guatemala','peru','panama','bolivia','nicaragua']},
 {id:'villasarchi',name:'Villa Sarchi',fam:'bourbon',origin:'Sarchí, Costa Rica',year:'1950s',parents:'Bourbon dwarf mutation',
  story:'Costa Rica\u2019s own dwarf Bourbon, selected near the town of Sarchí. Handles wind well at altitude and is a parent of the Sarchimor group.',
  cup:'Bright, sweet, fruit-forward, clean.',brew:'Baseline, 93°C.',dir:'baseline',notes:['bright','sweet','fruit'],grown:['costarica']},
