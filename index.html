@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7eddab6a83aa"</script>
+<script>const BUILD_ID="835c004ed1d7"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19409,7 +19409,7 @@ function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=g
       '<h4 class="gx-h">Where it sits</h4><div class="gx-ruler"><div class="gx-rends"><span><b aria-hidden="true">‹</b>Finer</span><span>Coarser<b aria-hidden="true">›</b></span></div>'+'<div class="gx-rt"><span class="gx-rtrack">'+Array.from({length:41},(_,i)=>'<i'+(i%5?'':' class="M"')+' style="left:'+(i*2.5)+'%"></i>').join('')+'</span>'+
         (pts.length>1?'<span class="gx-rzone" style="left:'+pc(pts[0][2]).toFixed(1)+'%;right:'+(100-pc(pts[pts.length-1][2])).toFixed(1)+'%"></span>':'')+marks+'</div>'+
         ''+(G.range?'<div class="gx-rnote"><i aria-hidden="true">'+GXI.range+'</i><span><b>Its range</b>'+String(G.range).split(/(?<=[.;])\s+/).filter(Boolean).map(x=>'<em>'+esc(x.replace(/[.;]$/,''))+'</em>').join('')+'</span></div>':'')+'</div>'+
-      '<div class="gx-cards">'+card('How you set it','dial',G.adjust)+card('In the cup','cupx',G.cup)+card('Reach for it','target',G.use)+'</div>'+
+      '<div class="gx-swipe">'+[['How you set it','dial',G.adjust,'#C9823F'],['In the cup','cupx',G.cup,'#8A5A3B'],['Reach for it','target',G.use,'#6B8E4E']].filter(x=>x[2]).map(([h,ic,t,cc],i,a)=>'<div class="gx-sc" style="--sc:'+cc+'"><span class="gx-scn">'+(i+1)+' / '+a.length+'</span><i aria-hidden="true">'+GXI[ic]+'</i><h4>'+h+'</h4><p>'+esc(t)+'</p></div>').join('')+'</div>'+
       gxDock({a:'data-gmine="'+g+'"',ic:mine?'ok':'plus',t:mine?'Remove from mine':'Add to my grinders',s:mine?'It is in your kit':'Put it in your kit'},[{a:'data-gcmp="'+g+'" aria-pressed="'+cmp+'"',ic:'cmp',t:cmp?'Comparing':'Compare',on:cmp}].concat(G.custom?[{a:'data-gdel="'+g+'"',ic:'del',t:'Delete this grinder',danger:1}]:[]))+'</div>';
     $('vd-x').onclick=()=>d.close()};
   draw();$('vd-in').onclick=e=>{const del=e.target.closest('[data-gdel]');if(gLibAct(e)){if(del){d.close();return}draw()}};showDlg(d);d.scrollTop=0}
@@ -31552,4 +31552,19 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-rnote em::before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:50%;background:#C9823F}
 :root[data-theme="dark"] #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root[data-theme="dark"] #vd .gx-rnote b{color:#E2B866}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root:not([data-theme="light"]) #vd .gx-rnote b{color:#E2B866}}
+
+
+#vd .gx-swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -20px 0;padding:4px 20px 10px;scroll-padding:0 20px;scrollbar-width:none}
+#vd .gx-swipe::-webkit-scrollbar{display:none}
+#vd .gx-sc{position:relative;flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;min-height:200px;padding:18px 18px 20px;border-radius:26px;background:color-mix(in srgb,var(--sc) 12%,rgba(255,255,255,.72));box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 24px -18px rgba(40,25,15,.4);overflow:hidden}
+#vd .gx-sc>i{display:grid;place-items:center;width:52px;height:52px;margin-bottom:6px;border-radius:50%;background:var(--sc);color:#FFF8EE;--icx:var(--sc)}
+#vd .gx-sc>i svg{width:26px;height:26px}
+#vd .gx-sc h4{margin:0!important;font:800 1.05rem/1.2 var(--display)!important}
+#vd .gx-sc p{margin:0!important;font:500 .86rem/1.5 var(--body)!important;color:var(--muted)!important}
+#vd .gx-scn{position:absolute;top:18px;right:18px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.75);font:700 .66rem/1 var(--display);color:color-mix(in srgb,var(--sc) 80%,var(--ink))}
+#vd .gx-sc::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:var(--sc);opacity:.08}
+:root[data-theme="dark"] #vd .gx-sc{background:color-mix(in srgb,var(--sc) 18%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #vd .gx-scn{background:rgba(255,248,238,.1);color:#FFF8EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-sc{background:color-mix(in srgb,var(--sc) 18%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #vd .gx-scn{background:rgba(255,248,238,.1);color:#FFF8EE}}
 </style>

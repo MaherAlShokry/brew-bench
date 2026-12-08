@@ -17415,4 +17415,19 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-rnote em::before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:50%;background:#C9823F}
 :root[data-theme="dark"] #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root[data-theme="dark"] #vd .gx-rnote b{color:#E2B866}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root:not([data-theme="light"]) #vd .gx-rnote b{color:#E2B866}}
+
+/* Grinder sheet: how you set it, the cup and what to reach for it as tall cards you swipe through. */
+#vd .gx-swipe{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -20px 0;padding:4px 20px 10px;scroll-padding:0 20px;scrollbar-width:none}
+#vd .gx-swipe::-webkit-scrollbar{display:none}
+#vd .gx-sc{position:relative;flex:0 0 78%;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;min-height:200px;padding:18px 18px 20px;border-radius:26px;background:color-mix(in srgb,var(--sc) 12%,rgba(255,255,255,.72));box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 24px -18px rgba(40,25,15,.4);overflow:hidden}
+#vd .gx-sc>i{display:grid;place-items:center;width:52px;height:52px;margin-bottom:6px;border-radius:50%;background:var(--sc);color:#FFF8EE;--icx:var(--sc)}
+#vd .gx-sc>i svg{width:26px;height:26px}
+#vd .gx-sc h4{margin:0!important;font:800 1.05rem/1.2 var(--display)!important}
+#vd .gx-sc p{margin:0!important;font:500 .86rem/1.5 var(--body)!important;color:var(--muted)!important}
+#vd .gx-scn{position:absolute;top:18px;right:18px;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.75);font:700 .66rem/1 var(--display);color:color-mix(in srgb,var(--sc) 80%,var(--ink))}
+#vd .gx-sc::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:var(--sc);opacity:.08}
+:root[data-theme="dark"] #vd .gx-sc{background:color-mix(in srgb,var(--sc) 18%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #vd .gx-scn{background:rgba(255,248,238,.1);color:#FFF8EE}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-sc{background:color-mix(in srgb,var(--sc) 18%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]) #vd .gx-scn{background:rgba(255,248,238,.1);color:#FFF8EE}}
 </style>
