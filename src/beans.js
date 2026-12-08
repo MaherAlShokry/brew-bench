@@ -2335,7 +2335,11 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     (b.shelf?'':'<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
       '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
       pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
-    (b.bags&&b.bags.length?'<details class="bd-bagsd bm-bags"><summary class="bm-a bm-wide"><i aria-hidden="true">'+SXI.calendar+'</i><span>Earlier bags ('+b.bags.length+')</span></summary><ol class="bd-bags">'+b.bags.slice().reverse().map((x,i)=>'<li><b>'+ordinal(b.bags.length-i)+' bag</b><span>'+[x.rd?'Roasted '+fmtD(x.rd):'',x.g?x.g+' g':'',x.off?'finished '+fmtD(x.off):''].filter(Boolean).join(' · ')+'</span></li>').join('')+'</ol></details>':'')+
+    // Earlier bags as small cards in one swiped row, newest first: which bag, its size, when it was roasted, how long it
+    // lasted and when it was finished.
+    (b.bags&&b.bags.length?'<div class="bm-bags2"><h3 class="bd-sh bmb-h">Earlier bags <small>'+b.bags.length+'</small></h3><div class="bmb-row" tabindex="0" aria-label="Earlier bags">'+b.bags.slice().reverse().map((x,i)=>{const n=b.bags.length-i,o=ordinal(n),d=x.on&&x.off?Math.max(0,Math.round((Date.parse(x.off)-Date.parse(x.on))/864e5)):null;
+      return '<article class="bmb-c"><i class="bmb-i" aria-hidden="true">'+SXI.bag+'</i><b class="bmb-n">'+esc(o.replace(/\D+$/,''))+'<sup>'+esc(o.replace(/^\d+/,''))+'</sup></b><span class="bmb-l">bag'+(x.g?' · '+x.g+' g':'')+'</span>'+
+        '<dl>'+(x.rd?'<div><dt>Roasted</dt><dd>'+esc(fmtD(x.rd))+'</dd></div>':'')+(d!=null?'<div><dt>Lasted</dt><dd>'+d+(d===1?' day':' days')+'</dd></div>':'')+(x.off?'<div><dt>Finished</dt><dd>'+esc(fmtD(x.off))+'</dd></div>':'')+'</dl></article>'}).join('')+'</div></div>':'')+
     '<button type="button" class="bm-del bd-rdel" id="bd-del" aria-label="Remove from the gallery">'+SXI.trash+'<span>Remove this coffee</span></button></div>'+
     // Pinned to the foot: its diary, how many cups, and Brew it.
     '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+SXI.book+'</button>'+
