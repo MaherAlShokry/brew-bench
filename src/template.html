@@ -17430,4 +17430,44 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root[data-theme="dark"] #vd .gx-scn{background:rgba(255,248,238,.1);color:#FFF8EE}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-sc{background:color-mix(in srgb,var(--sc) 18%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
 :root:not([data-theme="light"]) #vd .gx-scn{background:rgba(255,248,238,.1);color:#FFF8EE}}
+
+/* Brewer sheet: body and clarity meters, and a ruler per grinder with every other brewer a faint dot. */
+#vd .gx-prof{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:2px 4px}
+#vd .gx-mtr{display:flex;flex-direction:column;gap:7px}
+#vd .gx-mh b{font:800 .86rem/1 var(--display)}
+#vd .gx-mb2{position:relative;height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+#vd .gx-mb2 i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:linear-gradient(90deg,transparent,transparent);background:var(--gc)}
+#vd .gx-me{display:flex;justify-content:space-between}#vd .gx-me small{font:600 .66rem/1 var(--body);color:var(--muted)}
+#vd .gx-br{margin:0 0 6px}
+#vd .gx-brh{display:flex;align-items:center;gap:8px;margin:0 2px}
+#vd .gx-brh i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:color-mix(in srgb,var(--gc) 14%,#FFFDF9);color:color-mix(in srgb,var(--gc) 82%,#1C130D)}
+#vd .gx-brh i svg{width:22px;height:22px}
+#vd .gx-brh b{font:800 .86rem/1 var(--display)}
+#vd .gx-brh span{margin-left:auto;font:700 .66rem/1 var(--display);color:var(--muted)}
+#vd .gx-rt.gx-rt2{height:112px!important}
+#vd .gx-rt2 .gx-rtrack{top:26px!important}
+#vd .gx-od{position:absolute;top:24px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--fc);opacity:.35}
+#vd .gx-rt2 .gx-rm{top:36px!important}
+#vd .gx-rt2 .gx-rm::before{top:-18px!important}
+#vd .gx-rt2 .gx-rm b{font-size:1rem!important}#vd .gx-rt2 .gx-rm b small{font:600 .62rem/1 var(--body);color:var(--muted)}
+:root[data-theme="dark"] #vd .gx-brh i{background:color-mix(in srgb,var(--gc) 25%,#1E1510);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE)}
+:root[data-theme="dark"] #vd .gx-mb2{background:rgba(255,248,238,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-brh i{background:color-mix(in srgb,var(--gc) 25%,#1E1510);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE)}:root:not([data-theme="light"]) #vd .gx-mb2{background:rgba(255,248,238,.1)}}
+
+#vd .gx-brh span em{font-style:normal;color:var(--gc);font-weight:800}
+#vd .gx-br+.gx-br{margin-top:8px}
+
+/* Each grinder's ruler as a card you swipe to. */
+#vd .gx-bsw{margin-top:4px!important}
+#vd .gx-brc{position:relative;flex:0 0 84%;scroll-snap-align:start;margin:0!important;padding:16px 16px 8px;border-radius:26px;background:color-mix(in srgb,var(--gc) 9%,rgba(255,255,255,.72));box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 24px -18px rgba(40,25,15,.4)}
+#vd .gx-bsw.one .gx-brc{flex:1 1 auto}
+#vd .gx-brc .gx-brh{margin:0 46px 4px 0}
+#vd .gx-brc .gx-brh span{display:none}
+#vd .gx-brc .gx-rt2{margin:0 12px!important}
+#vd .gx-brc .gx-scn{top:20px;right:16px;color:color-mix(in srgb,var(--gc) 80%,var(--ink))}
+#vd .gx-brc .gx-rt2 .gx-rtrack{left:-6px!important;right:-6px!important}
+#vd .gx-brc::before{content:"Finer";position:absolute;left:16px;bottom:12px;font:700 .64rem/1 var(--display);color:var(--muted)}
+#vd .gx-brc::after{content:"Coarser";position:absolute;right:16px;bottom:12px;font:700 .64rem/1 var(--display);color:var(--muted)}
+:root[data-theme="dark"] #vd .gx-brc{background:color-mix(in srgb,var(--gc) 14%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-brc{background:color-mix(in srgb,var(--gc) 14%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}}
 </style>

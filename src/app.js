@@ -3217,15 +3217,28 @@ function gxDock(main,rounds){return '<div class="gx-dock">'+(main?'<button type=
 // the dock (Dial it in, its recipes, add to or remove from your brewers).
 function openGearBrewer(k){const b=BREWERS[k],d=$('vd');if(!b)return;const c=TYCOL[b.type];
   const fig=(g,x)=>'<span class="gx-fig"><i aria-hidden="true">'+GICO[gkind(g)]+'</i><small>'+esc(gname(g))+'</small><b>'+(canGrind(g,x)?esc(dial(g,base(g,x)))+(GRINDERS[g].unit==='clicks'?'<sup>clicks</sup>':''):'n/a')+'</b></span>';
-  const card=(h,ic,t)=>t?'<div class="gx-card"><i aria-hidden="true">'+(GXI[ic]||lIc(ic))+'</i><span><h4>'+h+'</h4><p>'+esc(t)+'</p></span></div>':'';
+  // Its numbers as fact tiles: the usual ratio, the water heat, the recipes for it and how forgiving it is.
+  const nR=RECIPES.filter(r=>RFAM(r.b)===RFAM(k)).length,rt=b.ratio&&b.ratio.def,tp=b.temp&&b.temp.def;
+  const facts=[rt?['range','1:'+rr1(rt),'usual ratio']:null,tp?['timer',tp+'<small>°C</small>','water']:null,['book',String(nR),nR===1?'recipe':'recipes'],
+    ['bulb',(b.clarity>=.6?'Clear':b.body>=1?'Rich':'Balanced'),'cup style']].filter(Boolean);
+  // Body and clarity as two meters, a honey fill to where it sits.
+  const meter=(n,v,lo,hi,a,z)=>v==null?'':'<div class="gx-mtr"><span class="gx-mh"><b>'+n+'</b></span><span class="gx-mb2"><i style="width:'+Math.round(clamp((v-lo)/(hi-lo),.04,1)*100)+'%"></i></span><span class="gx-me"><small>'+a+'</small><small>'+z+'</small></span></div>';
+  // Each of your grinders as the grinder sheet's ruler: every brewer a faint dot, this one drawn where it sits.
+  const ruler=(g,x)=>{const G=GRINDERS[g];if(!canGrind(g,x))return '';const pc=v=>((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100).toFixed(1),v=base(g,x);
+    const others=Object.keys(BREWERS).filter(o=>o!==x&&LISTED(o)&&canGrind(g,o)).map(o=>'<span class="gx-od" style="left:'+pc(base(g,o))+'%;--fc:'+TYCOL[BREWERS[o].type]+'"></span>').join('');
+    return '<div class="gx-br"><div class="gx-brh"><i aria-hidden="true">'+GICO[gkind(g)]+'</i><b>'+esc(gname(g))+'</b><span><em>‹</em> Finer · Coarser <em>›</em></span></div><div class="gx-rt gx-rt2"><span class="gx-rtrack">'+Array.from({length:41},(_,i)=>'<i'+(i%5?'':' class="M"')+' style="left:'+(i*2.5)+'%"></i>').join('')+'</span>'+others+
+      '<span class="gx-rm gx-me1" style="left:'+pc(v)+'%;--fc:'+c+'"><i aria-hidden="true">'+brewArt(x)+'</i><b>'+esc(dial(g,v))+(G.unit==='clicks'?' <small>clicks</small>':'')+'</b></span></div></div>'};
+  const swipe=a=>{a=a.filter(x=>x[2]);return '<div class="gx-swipe">'+a.map(([h,ic,t,cc],i)=>'<div class="gx-sc" style="--sc:'+cc+'"><span class="gx-scn">'+(i+1)+' / '+a.length+'</span><i aria-hidden="true">'+GXI[ic]+'</i><h4>'+h+'</h4><p>'+esc(t)+'</p></div>').join('')+'</div>'};
   const draw=()=>{const mine=MYB.includes(k),recs=RECIPES.some(r=>RFAM(r.b)===RFAM(k));
     const my={a:'data-gmyb="'+k+'"',ic:mine?'ok':'plus',t:mine?'Remove from my brewers':'Add to my brewers',on:mine};
     const main=b.model?{a:'data-gdial="'+k+'"',ic:'cup',t:'Dial it in',s:'With the '+b.name}:recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes',s:'For the '+b.name}:Object.assign({},my,{s:''});
     const rounds=[b.model&&recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes'}:null,main.a===my.a?null:my].filter(Boolean);
     $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
-      '<div class="vd-body gx-sb" style="--gc:'+c+'"><h4 class="gx-h">On your grinders</h4><div class="gx-figs">'+MYG.map(g=>fig(g,k)).join('')+'</div>'+
+      '<div class="vd-body gx-sb" style="--gc:'+c+'"><div class="gx-facts">'+facts.map(([ic,v,l])=>'<span class="gx-fact"><i aria-hidden="true">'+GXI[ic]+'</i><b>'+v+'</b><small>'+l+'</small></span>').join('')+'</div>'+
+      '<h4 class="gx-h">In the cup</h4><div class="gx-prof">'+meter('Body',b.body,-2,3,'Light','Heavy')+meter('Clarity',b.clarity,-2,1.5,'Muddled','Crisp')+'</div>'+
+      '<h4 class="gx-h">On your grinders</h4>'+(()=>{const rs=MYG.filter(g=>GRINDERS[g]).map(g=>ruler(g,k)).filter(Boolean);return '<div class="gx-swipe gx-bsw'+(rs.length<2?' one':'')+'">'+rs.map((r,i)=>r.replace('<div class="gx-br">','<div class="gx-br gx-brc">'+(rs.length>1?'<span class="gx-scn">'+(i+1)+' / '+rs.length+'</span>':''))).join('')+'</div>'})()+
       METHODS(k).map(x=>'<div class="gx-meth"><h4 class="gx-h">'+esc(BREWERS[x].method)+'</h4><div class="gx-figs sm">'+MYG.map(g=>fig(g,x)).join('')+'</div></div>').join('')+
-      '<div class="gx-cards">'+card('How it behaves','timer',b.how)+card('Best for','bulb',b.best)+'</div>'+gxDock(main,rounds)+'</div>';
+      swipe([['How it behaves','timer',b.how,c],['Best for','bulb',b.best,'#6B8E4E']])+gxDock(main,rounds)+'</div>';
     $('vd-x').onclick=()=>d.close()};
   draw();
   $('vd-in').onclick=e=>{const a=e.target.closest('[data-grec]'),dd=e.target.closest('[data-gdial]'),m=e.target.closest('[data-gmyb]');
