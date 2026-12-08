@@ -555,7 +555,7 @@ self.onmessage=async e=>{const q=e.data;if(q.fonts){await load(q.fonts);self.pos
         else if(k==='dl'){const l=new OffscreenCanvas(o[2],o[3]);play(l.getContext('2d'),o[1]);x.drawImage(l,...o[4])}
         else if(k==='g')R[o[1]]=o[2]==='l'?x.createLinearGradient(...o[3]):x.createRadialGradient(...o[3]);else if(k==='gs')R[o[1]].addColorStop(o[2],o[3]);
         else if(k==='p')R[o[1]]=x.createPattern(B[o[2]],o[3])}};
-    play(c.getContext('2d'),q.ops);
+    play(c.getContext('2d'),typeof q.ops==='string'?JSON.parse(q.ops):q.ops);
     const out=new OffscreenCanvas(q.cw,q.ch);out.getContext('2d').drawImage(c,0,0);
     const blob=await out.convertToBlob({type:'image/jpeg',quality:q.q||0.94});B.forEach(b=>b.close&&b.close());self.postMessage({id:q.id,blob})}
   catch(err){self.postMessage({id:q.id,err:String(err&&err.message||err)})}};`;
@@ -565,7 +565,7 @@ self.onmessage=async e=>{const q=e.data;if(q.fonts){await load(q.fonts);self.pos
     w.onmessage=e=>{const p=wait.get(e.data.id);if(!p)return;wait.delete(e.data.id);e.data.blob?p.ok(e.data.blob):p.no(new Error(e.data.err||'card'))};
     w.onerror=e=>{e.preventDefault&&e.preventDefault();for(const p of wait.values())p.no(new Error('worker'));wait.clear()};
     return{paint:async r=>{const bms=await Promise.all(r.bms);const id=++seq;
-      return new Promise((ok,no)=>{wait.set(id,{ok,no});w.postMessage({id,ops:r.ops,bms,width:r.width,height:r.height,cw:r.cw,ch:r.ch,q:r.q},bms)})}}}
+      return new Promise((ok,no)=>{wait.set(id,{ok,no});w.postMessage({id,ops:JSON.stringify(r.ops),bms,width:r.width,height:r.height,cw:r.cw,ch:r.ch,q:r.q},bms)})}}}
   catch(e){return false}})();
   return BCW}
 // Where a PDF page may end: between rows, never through one (in the card's own units).

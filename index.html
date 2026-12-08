@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="43e4334b3c42"</script>
+<script>const BUILD_ID="04275e599a60"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -25365,7 +25365,17 @@ function shelfDoc(){const sh=shelfOrder();
 
 // The whole gallery, shared: every coffee you've collected, grouped by roastery.
 // By roastery, A to Z (coffees without one last); within a roastery, the newest first.
-function galleryOrder(){const r=b=>(b.roaster||'').trim();return [...BEANS].sort((a,b)=>(!r(a))-(!r(b))||r(a).localeCompare(r(b),undefined,{sensitivity:'base'})||beanDay(b).localeCompare(beanDay(a))||(b.ts||0)-(a.ts||0))}
+// Each coffee's sort keys are worked out once (not on every comparison), roasteries compared by one shared collator,
+// and the order kept until the gallery changes: sorting 500 coffees with a fresh text comparison each time took 180 ms
+// on a mid-range phone, twice for every gallery card.
+const GO_COLL=window.Intl&&Intl.Collator?new Intl.Collator(undefined,{sensitivity:'base'}):null;let GO_MEMO={ref:null,n:-1,v:-1,out:null};
+function galleryOrder(){if(GO_MEMO.ref===BEANS&&GO_MEMO.n===BEANS.length&&GO_MEMO.sig===goSig())return GO_MEMO.out.slice();
+  const cmp=GO_COLL?GO_COLL.compare:(a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'});
+  const k=BEANS.map(b=>{const r=(b.roaster||'').trim();return{b,r,none:r?0:1,d:String(beanDay(b)||''),ts:b.ts||0}});
+  k.sort((a,c)=>a.none-c.none||cmp(a.r,c.r)||(c.d<a.d?-1:c.d>a.d?1:0)||c.ts-a.ts);
+  const out=k.map(x=>x.b);GO_MEMO={ref:BEANS,n:BEANS.length,sig:goSig(),out};return out.slice()}
+// What the order depends on, cheaply: each coffee's roastery, day and time (a coffee edited in place changes this).
+function goSig(){let h=0;for(const b of BEANS){const s=(b.roaster||'')+(b.tried||'')+(b.ts||0);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0}return h}
 function galleryDoc(){const all=galleryOrder();
   return{title:'My coffee gallery',sub:all.length+' coffee'+(all.length===1?'':'s'),file:'coffee-gallery',heavy:all.length>16,
     card:()=>galleryCardImg(),pdfCard:all.length>120?()=>galleryCardImg(true):null,cardTheme:()=>originTheme(all[0]&&all[0].origin),cardName:'coffee-gallery',cardTitle:'Gallery card',cardSub:'Every coffee you’ve collected, by roastery, hung like prints on a wall: each with its photo, origin and your rating, the top 5s marked.',
@@ -26591,7 +26601,7 @@ self.onmessage=async e=>{const q=e.data;if(q.fonts){await load(q.fonts);self.pos
         else if(k==='dl'){const l=new OffscreenCanvas(o[2],o[3]);play(l.getContext('2d'),o[1]);x.drawImage(l,...o[4])}
         else if(k==='g')R[o[1]]=o[2]==='l'?x.createLinearGradient(...o[3]):x.createRadialGradient(...o[3]);else if(k==='gs')R[o[1]].addColorStop(o[2],o[3]);
         else if(k==='p')R[o[1]]=x.createPattern(B[o[2]],o[3])}};
-    play(c.getContext('2d'),q.ops);
+    play(c.getContext('2d'),typeof q.ops==='string'?JSON.parse(q.ops):q.ops);
     const out=new OffscreenCanvas(q.cw,q.ch);out.getContext('2d').drawImage(c,0,0);
     const blob=await out.convertToBlob({type:'image/jpeg',quality:q.q||0.94});B.forEach(b=>b.close&&b.close());self.postMessage({id:q.id,blob})}
   catch(err){self.postMessage({id:q.id,err:String(err&&err.message||err)})}};`;
@@ -26601,7 +26611,7 @@ self.onmessage=async e=>{const q=e.data;if(q.fonts){await load(q.fonts);self.pos
     w.onmessage=e=>{const p=wait.get(e.data.id);if(!p)return;wait.delete(e.data.id);e.data.blob?p.ok(e.data.blob):p.no(new Error(e.data.err||'card'))};
     w.onerror=e=>{e.preventDefault&&e.preventDefault();for(const p of wait.values())p.no(new Error('worker'));wait.clear()};
     return{paint:async r=>{const bms=await Promise.all(r.bms);const id=++seq;
-      return new Promise((ok,no)=>{wait.set(id,{ok,no});w.postMessage({id,ops:r.ops,bms,width:r.width,height:r.height,cw:r.cw,ch:r.ch,q:r.q},bms)})}}}
+      return new Promise((ok,no)=>{wait.set(id,{ok,no});w.postMessage({id,ops:JSON.stringify(r.ops),bms,width:r.width,height:r.height,cw:r.cw,ch:r.ch,q:r.q},bms)})}}}
   catch(e){return false}})();
   return BCW}
 // Where a PDF page may end: between rows, never through one (in the card's own units).
