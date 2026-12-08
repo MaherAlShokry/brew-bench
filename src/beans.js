@@ -583,9 +583,11 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
     D.most&&[SXI.cup,D.most.name,'Most brewed · '+D.most.n+' cups'],D.first&&[SXI.bean,D.first.name,'First of '+y+' · '+fmtMD(D.first.d)]].filter(Boolean);
   const hls=hl.length>=2?'<div class="yc-hlw"><small class="yc-hh">Highlights</small><div class="yc-hl" role="list">'+hl.map(([ic,v,k])=>'<div class="yc-hc" role="listitem"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div></div>':'';
   // Every year with something in it, as buttons under the title; the one shown is pressed.
-  const yrs=years.length>1?'<div class="yc-yrs" role="group" aria-label="Year">'+years.map(x=>'<button type="button" data-yy="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join('')+'</div>':'';
+  // Beside them, share the year as a picture.
+  const yrs='<div class="yc-row">'+'<div class="yc-yrs" role="group" aria-label="Year">'+years.map(x=>'<button type="button" data-yy="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join('')+'</div>'+
+    '<button type="button" class="yc-sh" data-ysh="'+y+'" aria-label="Share '+y+' in coffee" title="Share">'+SXI.share+'</button></div>';
   return '<div class="yic yic3" role="region" aria-label="'+y+' in coffee"><div class="yc ssn-light" data-ssn="'+SK[0]+'">'+
-      '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>'+y+' in coffee</h3></span><span class="yc-hero"><b class="yc-n"><i class="rl" data-roll="'+D.cups+'">'+D.cups+'</i></b><em>'+(D.cups===1?'cup brewed':'cups brewed')+'</em></span></span>'+
+      '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>Your year in coffee</h3></span><span class="yc-hero"><b class="yc-n"><i class="rl" data-roll="'+D.cups+'">'+D.cups+'</i></b><em>'+(D.cups===1?'cup brewed':'cups brewed')+'</em></span></span>'+
         '<span class="yc-cup" title="Your season: '+SK[1]+'" aria-hidden="true">'+yicCup(SK[0])+'<i>'+y+'</i></span></div>'+yrs+
       '<div class="yc-strip yc-st2">'+[[SXI.bag,'#E2B866',String(big[0][0]),big[0][1].toLowerCase()],g&&[SXI.scale,'#C9823F',g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','of coffee'],origins&&[SXI.globe,'#FFF8EE',String(origins),origins===1?'origin':'origins']].filter(Boolean)
         .map(([ic,c,v,k])=>'<span style="--dc:'+c+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></span>').join('')+'</div>'+
@@ -834,7 +836,7 @@ const LN=()=>plugin('LocalNotifications'),RIDS=[...Array(14)].map((_,i)=>7101+i)
 async function scheduleReminders(){const ln=LN();if(!ln)return false;
   try{await ln.cancel({notifications:RIDS.map(id=>({id}))})}catch(e){}
   if(!REMIND.on)return dailyNotes('cabinet',[]);const [h,m]=REMIND.t.split(':').map(Number),now=new Date(),list=[];
-  const ph={};for(let i=0;i<14;i++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(at<=now)continue;const c=cabinetDay(at);
+  const ph={};for(let i=0;i<14;i++){const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i,h,m);if(at<=now)continue;const c=cabinetDay(at),yn=at.getMonth()===0&&at.getDate()===1?yicNote(at.getFullYear()-1,RIDS[i],at):null;if(yn){list.push(yn);continue}
     list.push(c?await cabinetNote(c,RIDS[i],at,ph):{id:RIDS[i],at,tag:'Coffee of the day',title:'Time for a good cup',body:'Add the bag you’re drinking to your cabinet and keep its story.',line:'Add the bag you’re drinking to your cabinet.',text:'Add the bag you’re drinking to your cabinet and keep its story.',icon:'bean',open:'beans'})}
   return dailyNotes('cabinet',list)}
 // One coffee-of-the-day note, laid out for the phone's own notification (DailyNotes.java): the photo (a small copy, made
@@ -857,7 +859,7 @@ async function dailyNotes(kind,list){const w=plugin('Widget');
   if(w&&w.daily){try{await w.daily({kind,...lookAcc(),items:list.map(x=>Object.assign({},x,{at:+x.at}))});return true}catch(e){}}
   const ln=LN();if(!ln)return false;
   try{if(list.length)await ln.schedule({notifications:list.map(x=>({id:x.id,title:x.title,body:x.body,largeBody:x.body,summaryText:x.tag,schedule:{at:x.at,allowWhileIdle:true},isExactNotification:false,
-    extra:/^bean:/.test(x.open)?{bean:x.open.slice(5)}:/^fact:/.test(x.open)?{fact:(()=>{try{return JSON.parse(x.open.slice(5))}catch(e){return null}})()}:{}}))});return true}catch(e){return false}}
+    extra:/^bean:/.test(x.open)?{bean:x.open.slice(5)}:/^year:/.test(x.open)?{year:x.open.slice(5)}:/^fact:/.test(x.open)?{fact:(()=>{try{return JSON.parse(x.open.slice(5))}catch(e){return null}})()}:{}}))});return true}catch(e){return false}}
 let RST=0;function reschedule(){if(!REMIND.on||!LN())return;clearTimeout(RST);RST=setTimeout(scheduleReminders,1200)}
 // Turning it on asks Android for permission to notify, the first time.
 async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
@@ -872,6 +874,7 @@ async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
 (()=>{const ln=LN();if(!ln)return;let pend=null;
   const go=n=>{const x=(n&&n.extra)||{},id=+(n&&n.id)||0;document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     if(x.bean&&beanById(x.bean)){showTab('beans');openBean(x.bean);return}
+    if(x.year){goYear(+x.year);return}
     if(x.fact||(id>=7201&&id<7215)){if(goFact(x.fact))return;goTab('explore');setTimeout(()=>{const t=document.querySelector('#explore .today');if(t)t.scrollIntoView({block:'start',behavior:'smooth'})},400);return}
     if(id>=7101&&id<7115||x.bean)showTab('beans')};
   // The tap is acted on as soon as the app can move (under the opening scene, which then lifts straight onto the place
@@ -1004,6 +1007,8 @@ async function updWidget(){const w=plugin('Widget');if(!w)return;try{
   const go=o=>{const [k,id]=String(o||'').split(':');
     // The brew timer's notification or widget: back to the timer as it is (reopened where the brew is if it was closed).
     if(k==='resume'){if(!$('timer').open)tmResume(false);return}
+    // Your year in coffee (the 1 January note): that year's card on Beans.
+    if(k==='year'&&+id){goYear(+id);return}
     // Brew it, on a coffee of the day: the Brew page set up for that coffee, as its own Brew button does.
     if(k==='brewbean'){const b=beanById(id);if(b){document.querySelectorAll('dialog[open]').forEach(d=>d.close());useBean(b);showTab('dial');
       if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}return}}
@@ -1333,11 +1338,33 @@ function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.f
   // The year in coffee is the costliest block and sits below the fold: it's drawn once the page has opened.
   whenIdle(()=>{const e=$('bg-yic');if(e&&!e.firstChild){yicSeal();e.innerHTML=yearInCoffeeHTML();hydrateImgs(e);yicWire(e);yicDress(e)}})}
 // The card's season: its scene and drifting things at the top (the season you brewed most in), and the cups counting up.
+// The season you brewed most in, in a year's figures (else the season the year is in now).
+function yicTopSsn(D,y){const mo=D&&D.mo||[],ssc=YIC_SS.map(s=>s[4].reduce((t,m)=>t+(mo[m]||0),0)),mx=Math.max(...ssc);return mx?YIC_SS[ssc.indexOf(mx)]:yicSsnOf(y===new Date().getFullYear()?new Date().getMonth():11)}
+// Straight to a year's card on Beans (from the New Year moment or its notification).
+function goYear(y){document.querySelectorAll('dialog[open]').forEach(d=>d.close());YIC_Y=y;try{localStorage.setItem('bb-yicmoment',String(y))}catch(e){}
+  if(typeof BVIEW!=='undefined'&&BVIEW!=='coffees'){BVIEW='coffees';try{renderBeanViews()}catch(e){}}showTab('beans');
+  setTimeout(()=>{const e=$('bg-yic');if(!e)return;e.innerHTML=yearInCoffeeHTML();hydrateImgs(e);yicWire(e);yicDress(e);scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-96),behavior:RM()?'auto':'smooth'})},420)}
+// The New Year moment: in January, once, the year just gone says it's ready. A card slides up with its cup (the season
+// you brewed most in drawn in the foam), its cups and your season, See your year and Later. Not shown for a year with
+// no cups, nor while a sheet is open (it waits).
+function yicMoment(){const now=new Date(),py=now.getFullYear()-1;if(now.getMonth()!==0||now.getDate()>21||document.querySelector('.yic-mom'))return;
+  let seen='';try{seen=localStorage.getItem('bb-yicmoment')||''}catch(e){}if(seen===String(py))return;
+  const D=yicFor(py);if(!D||!D.cups)return;if(document.querySelector('dialog[open]')||document.documentElement.classList.contains('splashing')){setTimeout(yicMoment,4000);return}
+  try{localStorage.setItem('bb-yicmoment',String(py))}catch(e){}const SK=yicTopSsn(D,py);
+  const el=document.createElement('div');el.className='yic-mom';el.setAttribute('role','dialog');el.setAttribute('aria-label','Your '+py+' in coffee is ready');
+  el.innerHTML='<div class="ym-card" style="--sc:'+SK[2]+'"><span class="ym-cup" aria-hidden="true">'+yicCup(SK[0])+'<i>'+py+'</i></span><span class="ym-tx"><small>Happy new year</small><b>Your '+py+' in coffee is ready</b>'+
+    '<em>'+D.cups+' cup'+(D.cups===1?'':'s')+' · '+SK[1]+' was your season</em></span><span class="ym-acts"><button type="button" class="ym-go">See your year</button><button type="button" class="ym-x" aria-label="Later">Later</button></span></div>';
+  const bye=()=>{el.classList.add('out');setTimeout(()=>el.remove(),RM()?0:260)};
+  el.querySelector('.ym-go').onclick=()=>{bye();goYear(py)};el.querySelector('.ym-x').onclick=bye;document.body.appendChild(el);if(typeof okBuzz==='function')try{okBuzz()}catch(e){}}
+setTimeout(()=>{try{yicMoment()}catch(e){}},2600);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>{try{yicMoment()}catch(e){}},1200)});
+// The 1 January note (in place of that day's coffee of the day): the year just gone is ready, and opens it.
+function yicNote(py,id,at){const D=yicFor(py);if(!D||!D.cups)return null;const SK=yicTopSsn(D,py),S=D.best||D.reg,line=D.cups+' cup'+(D.cups===1?'':'s')+', '+SK[1].toLowerCase()+' was your season'+(S?' and '+S.name+' your coffee of the year':'')+'.';
+  return {id,at,tag:'Your year in coffee',title:'Your '+py+' in coffee is ready',body:line,line,text:line,icon:'bean',open:'year:'+py,acts:[['See your year','year:'+py]]}}
 function yicDress(e){const c=e.querySelector('.yc[data-ssn]');if(c&&typeof seasonFX==='function')try{const k=c.dataset.ssn;seasonFX(c,false,k);
   // The wide scene, edge to edge across the card's top (the small one sits in a corner).
   const sc=c.querySelector(':scope>.sfx>.sfx-scene');if(sc&&typeof SSN_WIDE!=='undefined'&&SSN_WIDE[k])sc.outerHTML='<svg class="sfx-scene yc-scn" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice">'+SSN_WIDE[k]+'</svg>'}catch(x){}rollIn(e)}
 // The year buttons redraw just the card, keeping its place on the page.
-function yicWire(e){if(e.dataset.w)return;e.dataset.w=1;e.addEventListener('click',ev=>{const t=ev.target.closest('[data-yy]');if(!t)return;ev.stopPropagation();const y=+t.dataset.yy;if(y===YIC_Y)return;YIC_Y=y;
+function yicWire(e){if(e.dataset.w)return;e.dataset.w=1;e.addEventListener('click',ev=>{const sh=ev.target.closest('[data-ysh]');if(sh){ev.stopPropagation();openShare(yearDoc(+sh.dataset.ysh));return}const t=ev.target.closest('[data-yy]');if(!t)return;ev.stopPropagation();const y=+t.dataset.yy;if(y===YIC_Y)return;YIC_Y=y;
   const top=e.getBoundingClientRect().top;e.innerHTML=yearInCoffeeHTML();hydrateImgs(e);yicDress(e);const d=e.getBoundingClientRect().top-top;if(d)scrollBy(0,d);const nb=e.querySelector('[data-yy="'+y+'"]');if(nb){nb.focus({preventScroll:true});nb.scrollIntoView({block:'nearest',inline:'center'})}})}
 // Sorting and filtering redraw only the cards and the chips' state, so the page doesn't jump.
 // The coffee list's filter and sort, in the same sheet as every other list.
@@ -2381,6 +2408,11 @@ function top5Doc(y){const it=t5Items(y),hm=t5Hm(y),line=x=>'#'+x.rk+' '+x.name+(
   return{heavy:true,title:'My top 5 of '+y,sub:it.length+' favourite coffee'+(it.length===1?'':'s')+(hm.length?' and '+hm.length+' honourable mention'+(hm.length===1?'':'s'):''),file:'top-5-'+y,
     card:()=>top5CardImg(y),cardTheme:()=>originTheme(it[0]&&it[0].origin),cardName:'top-5-'+y,cardTitle:'Top 5 card',cardSub:'Your favourite coffees of '+y+' as one image: in order, with your ratings and your honourable mentions.',
     blocks:[{h:'Top 5 of '+y,list:it.map(line)},...(hm.length?[{h:'Honourable mentions',list:hm}]:[])]}}
+// A year in coffee, shared: the year card as one image, and its figures as text.
+function yearDoc(y){const D=yicFor(y)||{},fmtG=g=>g>=1000?(g/1000).toFixed(1)+' kg':g+' g',S=D.best||D.reg;
+  return{heavy:true,title:y+' in coffee',sub:(D.cups||0)+' cup'+(D.cups===1?'':'s')+' brewed · '+(D.n||0)+' coffee'+(D.n===1?'':'s'),file:'year-in-coffee-'+y,
+    card:()=>yearCardImg(y),cardTheme:()=>originTheme(S&&S.origin),cardName:'year-in-coffee-'+y,cardTitle:'Year card',cardSub:'Your '+y+' in coffee as one image: your season, your coffee of the year, month by month and your highlights.',
+    blocks:[{kv:[['Cups brewed',String(D.cups||0)],['Coffees',String(D.n||0)],['Coffee used',D.g?fmtG(D.g):'-'],['Origins',String(D.or||0)]]},...(S?[{h:D.best?'Coffee of the year':'Your regular',p:S.name+(S.roaster?' ('+S.roaster+')':'')}]:[]),...(D.line?[{h:'Your taste',p:D.line}]:[])]}}
 // What's on the shelf, shared: every bag you're drinking, in the shelf's order, with how fresh it is and what's left.
 function shelfLine(b){const f=fresh(b),g=gramsLeft(b);return[b.roaster,b.origin?originName(b.origin):'',f?'Day '+f.d+', '+f.label.toLowerCase():'',g!=null?(g?g+' g left':'bag empty'):''].filter(Boolean).join(' · ')}
 function shelfDoc(){const sh=shelfOrder();

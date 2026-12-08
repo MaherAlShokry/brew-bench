@@ -2870,7 +2870,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   let h='<defs><marker id="pm-ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1l6 4-6 4"/></marker></defs>'+
     QN.map(([,c],i)=>'<rect class="pm-q pm-'+c+'" x="'+(i%2?mx+2:L)+'" y="'+(i<2?T:my+2)+'" width="'+qw+'" height="'+qh+'" rx="18"/>').join('')+
     '<line class="pm-ax" x1="'+(L+14)+'" y1="'+my+'" x2="'+(R-6)+'" y2="'+my+'" marker-end="url(#pm-ar)"/><line class="pm-ax" x1="'+mx+'" y1="'+(B-14)+'" x2="'+mx+'" y2="'+(T+6)+'" marker-end="url(#pm-ar)"/>'+
-    QN.map(([n],i)=>{const cx=i%2?R-22:L+22,cy=i<2?T+20:B-20;return '<g class="pm-qg"><circle class="pm-qd" cx="'+cx+'" cy="'+cy+'" r="10"/><svg class="pm-qi" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" viewBox="0 0 24 24"><path d="'+QI[i]+'"/></svg>'+
+    QN.map(([n],i)=>{const cx=i%2?R-22:L+22,cy=i<2?T+20:B-20;return '<g class="pm-qg"><circle class="pm-qd" cx="'+cx+'" cy="'+cy+'" r="10"/>'+SXI[['sun','cherry','leaf','flame'][i]].replace('<svg class="sxi"','<svg class="pm-qi sxi" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12"')+
       '<text class="pm-ql" x="'+(i%2?cx-15:cx+15)+'" y="'+(cy+4.5)+'"'+(i%2?' text-anchor="end"':'')+'>'+n+'</text></g>'}).join('');
   const hull=a=>{a=[...a].sort((p,q)=>p.x-q.x||p.y-q.y);if(a.length<3)return a;const cr=(o,p,q)=>(p.x-o.x)*(q.y-o.y)-(p.y-o.y)*(q.x-o.x),lo=[],up=[];
     for(const p of a){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
@@ -3660,7 +3660,7 @@ function buildMap(){const svg=$('worldmap');
   // Surprise me a round icon button at the end.
   const ZI=MAPZI;
   $('mapzoom').className='mapbar seg scrollrow ntab xtabs mapz';$('mapzoom').setAttribute('role','group');$('mapzoom').setAttribute('aria-label','Map view');
-  $('mapzoom').innerHTML=views.map(([k,l])=>'<button type="button" data-z="'+k+'" aria-pressed="'+(k==='all')+'" aria-label="'+l+'"><svg viewBox="0 0 24 24" aria-hidden="true"'+(k==='all'?'':' class="zf"')+'><path d="'+(ZI[k==='all'?'all':k]||ZI.pin)+'"/></svg><span>'+l+'</span></button>').join('')+
+  $('mapzoom').innerHTML=views.map(([k,l])=>'<button type="button" data-z="'+k+'" aria-pressed="'+(k==='all')+'" aria-label="'+l+'">'+(k==='all'?SXI.globe:'<svg viewBox="0 0 24 24" aria-hidden="true" class="zf"><path d="'+(ZI[k]||ZI.pin)+'"/></svg>')+'<span>'+l+'</span></button>').join('')+
     '<button type="button" data-z="rand" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ZI.rand+'"/></svg><span>Surprise me</span></button>';
   $('mapzoom').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;if(b.dataset.z==='rand'){const ks=Object.keys(ALLO());let k;do{k=ks[Math.floor(Math.random()*ks.length)]}while(k===SEL);selectOrigin(k,true)}else zoomTo(b.dataset.z)};
   $('legend').innerHTML=Object.entries(REG).map(([k,r])=>'<button type="button" data-hl="'+k+'" aria-pressed="false"><i style="background:'+r.color+'"></i>'+r.name+'</button>').join('');
@@ -3698,8 +3698,8 @@ function harvestShort(k){const r=harvestRanges((ALLO()[k]||{}).harvest);return r
 function seasonList(kind,mo){return Object.keys(ALLO()).filter(k=>{const s=seasonOf(k,mo);return s&&s[kind]}).sort((a,b)=>ALLO()[a].name.localeCompare(ALLO()[b].name))}
 function renderSeason(){const box=$('mapseason');if(!box)return;const mo=new Date().getMonth(),month=new Date().toLocaleDateString(undefined,{month:'long'});
   const now=seasonList('now',mo),arr=seasonList('arriving',mo),list=SEASON==='now'?now:SEASON==='arriving'?arr:[];
-  box.innerHTML='<div class="ms-head"><span class="ms-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+FICO.sprout+'"/></svg></span><span><b>In season · '+esc(month)+'</b>'+(SEASON?'<small>'+(SEASON==='now'?'Being picked this month.':'Picked a few months ago: new-crop bags are reaching roasters now.')+'</small>':'')+'</span></div>'+
-    '<div class="seg filters ms-seg" role="group" aria-label="Harvest season"><button type="button" data-ss="now" aria-pressed="'+(SEASON==='now')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+FICO.cherry+'"/></svg><span>Harvest now</span></button><button type="button" data-ss="arriving" aria-pressed="'+(SEASON==='arriving')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+FICO.ship+'"/></svg><span>New crop</span></button></div>'+
+  box.innerHTML='<div class="ms-head"><span class="ms-ic" aria-hidden="true">'+SXI.sprout+'</span><span><b>In season · '+esc(month)+'</b>'+(SEASON?'<small>'+(SEASON==='now'?'Being picked this month.':'Picked a few months ago: new-crop bags are reaching roasters now.')+'</small>':'')+'</span></div>'+
+    '<div class="seg filters ms-seg" role="group" aria-label="Harvest season"><button type="button" data-ss="now" aria-pressed="'+(SEASON==='now')+'">'+SXI.cherry+'<span>Harvest now</span></button><button type="button" data-ss="arriving" aria-pressed="'+(SEASON==='arriving')+'">'+SXI.ship+'<span>New crop</span></button></div>'+
     (SEASON?'<div class="ms-chips">'+list.map(k=>'<button type="button" class="ms-o" data-o="'+k+'"><span class="ms-fl" aria-hidden="true">'+ALLO()[k].flag+'</span><span class="ms-t"><b>'+esc(ALLO()[k].name)+'</b><small>'+harvestShort(k)+'</small></span></button>').join('')+'</div>':'');
   const svg=$('worldmap');if(SEASON){HL=null;$('legend').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));const set=new Set(list);svg.classList.add('dim');svg.querySelectorAll('.o').forEach(p=>p.classList.toggle('hl',set.has(p.dataset.k)));svg.querySelectorAll('.dot').forEach(p=>p.classList.toggle('off',!set.has(p.dataset.k)))}
   else if(!HL){svg.classList.remove('dim');svg.querySelectorAll('.o').forEach(p=>p.classList.remove('hl'));svg.querySelectorAll('.dot').forEach(p=>p.classList.remove('off'))}}
@@ -3809,7 +3809,7 @@ function buildTree(){
   svg.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const n=e.target.closest('.n');if(n){e.preventDefault();focus(n.dataset.id);openVariety(n.dataset.id)}}};
   // The key: each family a chip in its colour with the tree's bean on a disc. Tap one and the tree lights up just
   // that family (and the branches inside it); tap it again, or a variety, to let go.
-  const BEAN='<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7.4" ry="5.3" transform="rotate(-35 12 12)"/><path d="M6.6 15.2Q12 10.4 17.4 8.8"/></svg>',lumH=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
+  const BEAN=SXI.bean,lumH=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
   $('treelegend').innerHTML=Object.entries(FAM).map(([k,f])=>'<button type="button" class="pill tleg'+(lumH(f.color)>.5?' lt':'')+'" data-fam="'+k+'" aria-pressed="false" style="--c:'+f.color+'"><i>'+BEAN+'</i>'+esc(f.name)+'</button>').join('');
   let famOn=null;const lit=()=>{const L=$('treelegend');L.querySelectorAll('.tleg[data-fam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fam===famOn))};
   const famFocus=k=>{const ids=new Set(TREE.nodes.map(n=>n[0]).filter(id=>VBY[id]&&VBY[id].fam===k));svg.classList.add('focus');
@@ -5806,7 +5806,7 @@ function renderCountdown(){const ev=upcoming().filter(e=>inSel(CHF,e.c)),box=$('
   // The next final as a frosted card in its competition's colour: the trophy on a disc beside the name, where and
   // when as two rows with their icons, the clock as four frosted tiles, and its note as a line with a spark.
   const PIN='M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',CAL='M4 6.5h16v13H4z M4 10.5h16 M8 4v4 M16 4v4',SPK='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z';
-  const row=(d,t)=>'<span class="cd-r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
+  const row=(d,t)=>'<span class="cd-r">'+(d===PIN?SXI.pin:d===CAL?SXI.calendar:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>')+'<span>'+t+'</span></span>';
   box.innerHTML='<div class="cd cd2 cd3" style="--c:'+C.color+'"><span class="cd-wm" aria-hidden="true"><svg viewBox="0 0 200 200">'+[30,52,74,96,118,140,162].map((r,i)=>'<circle cx="200" cy="0" r="'+r+'" style="opacity:'+(0.55-i*.06).toFixed(2)+'"/>').join('')+'<circle cx="200" cy="0" r="14" class="f"/></svg></span><div class="cd-h"><span class="cd-ic" aria-hidden="true">'+SXI.trophy+'</span><span class="cd-t"><small>'+(live?'World final happening now':'Next world final')+'</small><h3>'+esc(C.name)+' <em>'+n.y+'</em></h3></span></div>'+
    '<div class="cd-rs">'+row(PIN,esc(n.city.split(',')[0]))+row(CAL,(()=>{const a=new Date(n.sd+'T12:00'),b=new Date(n.ed+'T12:00'),f=(d,o)=>d.toLocaleDateString(undefined,o);return n.sd===n.ed?f(a,{day:'numeric',month:'short',year:'numeric'}):f(a,{day:'numeric',month:'short'})+' – '+f(b,{day:'numeric',month:'short',year:'numeric'})})())+'</div>'+(n.venue?'<p class="cd-ven">'+esc(n.venue)+'</p>':'')+
    '<div class="cdclock" id="cd-clock" aria-live="off"></div>'+(n.note?'<p class="cd-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+SPK+'"/></svg><span>'+esc(n.note)+'</span></p>':'')+
@@ -6005,8 +6005,8 @@ const GBY=Object.fromEntries(GLOSSARY.map(g=>[g[0],g]));
 // A link from a word or a flow step: a process, a variety, another word or a section.
 // Each link a pill with its kind as a small icon on a dark disc (a flask for a process, a leaf for a variety, a book
 // for another word, an arrow for a section) and the name beside it, so no "Process:" or "Variety:" in front.
-const LK_I={get p(){return ICO.flask},v:'M5 19c0-8 5-14 14-14c0 9-6 14-14 14z M5 19l8-8',get k(){return ICO.book},tab:'M5 12h14 M13 6l6 6-6 6'};
-const lkChip=(cls,attr,ic,txt)=>'<button type="button" class="chip lk '+cls+'" '+attr+'><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></i><span>'+esc(txt)+'</span></button>';
+const LK_I={get p(){return SXI.flask},get v(){return SXI.sprout},get k(){return SXI.book},tab:'M5 12h14 M13 6l6 6-6 6'};
+const lkChip=(cls,attr,ic,txt)=>'<button type="button" class="chip lk '+cls+'" '+attr+'><i aria-hidden="true">'+(/^<svg/.test(ic)?ic:'<svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg>')+'</i><span>'+esc(txt)+'</span></button>';
 function linkChip(l,label){const i=l.indexOf(':'),k=l.slice(0,i),v=l.slice(i+1);
   if(k==='p')return PROCESSES[v]?lkChip('p','data-go-p="'+v+'"',LK_I.p,label||PROCESSES[v].name.replace(/\s*\(.*$/,'')):'';
   if(k==='v')return VBY[v]?lkChip('v','data-go-v="'+v+'"',LK_I.v,label||VBY[v].name):'';
@@ -6340,7 +6340,10 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   pencil:w('<g transform="rotate(45 12 12)">'+F('M10 1.8h4v15.6l-2 3.8-2-3.8z')+Lt('M10 1.8h2v19.4l-2-3.8z',.22)+Xf('M10 5h4v1.4h-4z',.85)+'</g>'),
   bag:w(F('M6 7.5h12l1 12.6a1.5 1.5 0 0 1-1.5 1.6h-11A1.5 1.5 0 0 1 5 20.1z')+Lt('M6 7.5h6v14.2H6.5A1.5 1.5 0 0 1 5 20.1z',.2)+F('M7 2.8h10l1 3.7H6z',.7)+X('M9.4 12.2c1.6 1.3 3.6 1.3 5.2 0',1.6)),
   thermo:w(F('M9.5 4.6a2.5 2.5 0 0 1 5 0v8.5a4.7 4.7 0 1 1-5 0z')+Lt('M12 2.1a2.5 2.5 0 0 0-2.5 2.5v8.5A4.7 4.7 0 0 0 12 21.8z',.2)+X('M12 6.2v9.6',1.8)),
-  scale:w(F('M11 4.2h2v14.3h-2z')+F('M6.5 18.3h11v2.9h-11z')+S('M4.2 7.2h15.6',2)+S('M5 7.4L2.8 13 M5 7.4L7.2 13 M19 7.4L16.8 13 M19 7.4L21.2 13',1.2)+F('M1.8 12.6h6.4a3.2 3.2 0 0 1-6.4 0z M15.8 12.6h6.4a3.2 3.2 0 0 1-6.4 0z')+F('M12 2.2a1.7 1.7 0 1 0 .01 0z')),
+  // A coffee scale with a cup on its plate: the cup and its handle, the plate, and the body with its display and button
+  // cut out.
+  scale:w(F('M7.6 2.8h8.8v3.6a3.4 3.4 0 0 1-3.4 3.4h-2A3.4 3.4 0 0 1 7.6 6.4z',.8)+S('M16.4 4.2h.9a1.6 1.6 0 0 1 0 3.2h-1.1',1.5)+F('M2.6 10.9h18.8v2H2.6z')+
+    F('M4.6 14.2h14.8a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1-2.2 2.2H4.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2z')+Lt('M4.6 14.2H12v7H4.6a2.2 2.2 0 0 1-2.2-2.2v-2.6a2.2 2.2 0 0 1 2.2-2.2z',.2)+Xf('M5.6 16.3h6.4v2.8H5.6z')+Xf('M17.4 16.6a1.2 1.2 0 1 0 .01 0z')),
   gauge:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M12 5v1.6 M5 12h1.6 M19 12h-1.6 M7 7l1.1 1.1',1.5)+X('M12 12l4.3-4.3',2.4)+Xf('M12 10.2a1.8 1.8 0 1 0 .01 0z')),
   bookmark:w(F('M6.6 2.8h10.8a1.1 1.1 0 0 1 1.1 1.1v16.8a.6.6 0 0 1-.95.5L12 17.1l-5.55 4.1a.6.6 0 0 1-.95-.5V3.9a1.1 1.1 0 0 1 1.1-1.1z')+Lt('M6.6 2.8H12v14.3l-5.55 4.1a.6.6 0 0 1-.95-.5V3.9a1.1 1.1 0 0 1 1.1-1.1z',.2)),
   person:w(F('M12 2.8a4.2 4.2 0 1 0 .01 0z')+Lt('M12 2.8a4.2 4.2 0 0 0 0 8.4z',.2)+F('M4.2 21.2c.6-4.8 3.7-7.5 7.8-7.5s7.2 2.7 7.8 7.5z')),
