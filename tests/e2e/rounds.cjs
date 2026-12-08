@@ -1,0 +1,51 @@
+// Output (screenshots, downloads) goes to tests/e2e/out, wherever this is run from.
+{const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
+// Round S fixes, as the user reported them on the phone:
+// - Each brewer you can pick has its own drawing (no two listed brewers share one).
+// - Your gear in dark mode: the brewer drawings read against their tiles.
+// - The Brew page: two shortcuts, three numbered steps, and a setup card's settings open right under its own row.
+// - New content: two drippers with recipes, Burai and Bernardina, the rooftop natural; many more trophies, seasonal ones too.
+// - Explore: coming back to a page starts it fresh (search, filters, swiped strips, the picked origin, the map's zoom).
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
+const ok=(n,v,x)=>console.log((v?'ok  ':'FAIL')+' '+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
+const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
+await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
+// Brewer drawings
+const br=await p.evaluate(()=>{const ks=Object.keys(BREWERS).filter(LISTED),seen={},dup=[];for(const k of ks){const a=brewArt(k);if(seen[a])dup.push(seen[a]+'='+k);else seen[a]=k}return{n:ks.length,dup}});
+ok('Brewers: each listed brewer has its own drawing',br.n>15&&!br.dup.length,br);
+// New content and trophies
+const ct=await p.evaluate(()=>({br:['staggxf','binocular'].every(k=>BREWERS[k]&&RECIPES.some(r=>r.b===k)),v:['burai','bernardina'].every(k=>vById(k)),
+  o:O.yemen.vars.includes('burai')&&O.elsalvador.vars.includes('bernardina'),p:!!PROCESSES.rooftop,n:TROPHIES.length,ids:new Set(TROPHIES.map(t=>t[0])).size,
+  descs:new Set(TROPHIES.map(t=>t[2])).size,ny:seasonNow(new Date('2027-01-01T12:00')).some(t=>t.id==='newyear'),ln:seasonNow(new Date('2026-12-21T12:00')).some(t=>t.id==='longnight'),
+  ld:seasonNow(new Date('2027-06-21T12:00')).some(t=>t.id==='longday'),bl:seasonNow(new Date('2027-04-10T12:00')).some(t=>t.id==='bloom')}));
+ok('New drippers with their recipes, Burai and Bernardina mapped to their origins, the rooftop natural',ct.br&&ct.v&&ct.o&&ct.p,ct);
+ok('Trophies: sixty or more, each one different',ct.n>=60&&ct.ids===ct.n&&ct.descs===ct.n,ct);
+ok('Seasonal trophies: first cup, longest night, longest day and In bloom run in their windows',ct.ny&&ct.ln&&ct.ld&&ct.bl,ct);
+// The Brew page
+await p.evaluate(()=>{showTab('dial');scrollTo(0,0)});await p.waitForTimeout(500);
+const bp=await p.evaluate(async()=>{const acts=[...document.querySelectorAll('#dacts [data-dact]')].map(x=>x.dataset.dact).join();
+  const nums=[...document.querySelectorAll('#dial .dsec .dsn')].map(x=>x.textContent).join();
+  const cof=document.querySelector('#dial .dstep[data-step="coffee"]');if(!cof.open)document.querySelector('[data-dsopen="coffee"]').click();await new Promise(r=>setTimeout(r,300));
+  const cr=document.querySelector('[data-dsopen="coffee"]').getBoundingClientRect(),pr=cof.getBoundingClientRect(),gr=document.querySelector('[data-dsopen="gear"]').getBoundingClientRect();
+  return{acts,nums,under:pr.top>=cr.bottom-1&&pr.top-cr.bottom<24,aboveGear:gr.top>=pr.bottom-1}});
+ok('Brew page: two shortcuts (log, save) and numbered steps 1 to 3',bp.acts==='log,save'&&bp.nums==='1,2,3',bp);
+ok('Brew page: the coffee settings open right under the Coffee card, above the gear',bp.under&&bp.aboveGear,bp);
+// Explore resets
+await p.evaluate(()=>showTab('variety'));await p.waitForTimeout(500);
+const v=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),s=$('vsearch');s.value='gei';s.dispatchEvent(new Event('input'));await w(400);
+  const n0=document.querySelectorAll('#variety .vcard').length;showTab('recipes');await w(400);showTab('variety');await w(400);
+  return{n0,n1:document.querySelectorAll('#variety .vcard').length,q:s.value,VQ}});
+ok('Explore: back on Varieties, the search is cleared and every variety shows',v.n0<v.n1&&!v.q&&!v.VQ,v);
+const m=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('map');await w(300);selectOrigin('kenya',true);await w(700);
+  const picked=SEL;showTab('explore');await w(400);showTab('map');await w(300);return{picked,sel:SEL,view:VIEW.join(),empty:!!document.querySelector('#info .mi-empty')}});
+ok('Explore: back on the map, no origin is picked and the map shows the world',m.picked==='kenya'&&m.sel===null&&m.view==='55,40,900,468'&&m.empty,m);
+const st=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('tech');await w(400);
+  const row=[...document.querySelectorAll('#tech *')].find(e=>e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX));if(!row)return{none:true};
+  row.scrollLeft=160;await w(150);const a=row.scrollLeft;showTab('recipes');await w(400);showTab('tech');await w(300);return{a,b:row.scrollLeft}});
+ok('Explore: a swiped strip is back at its start on return',st.a>0&&st.b===0,st);
+// Your gear in dark mode
+await p.evaluate(()=>{document.documentElement.dataset.theme='dark';openGearPickerNow('brewers')});await p.waitForTimeout(700);
+const g=await p.evaluate(()=>{const a=document.querySelector('#vd .gpick .gp-art'),c=getComputedStyle(a).color.match(/\d+/g).map(Number);return{c,lum:(.299*c[0]+.587*c[1]+.114*c[2])/255}});
+ok('Your gear (dark): brewer drawings are light on their tiles',g.lum>.5,g);
+ok('no errors',!errs.length,errs);await b.close()})();

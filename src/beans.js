@@ -736,7 +736,21 @@ function cabStats(){const o=new Set(BEANS.map(b=>b.origin).filter(k=>k&&k!=='ble
     two:[...o].some(k=>BEANS.some(b=>b.origin===k&&b.process==='washed')&&BEANS.some(b=>b.origin===k&&/natural/.test(b.process||''))),
     blends:bl.length,blendWide:bl.some(b=>new Set(blendParts(b).map(x=>x.o)).size>=3),
     blendRegs:bl.some(b=>new Set(blendParts(b).map(x=>(oInfo(x.o)||{}).reg).filter(Boolean)).size>=2),
-    rated:BEANS.filter(b=>b.rating).length,noted:BEANS.filter(b=>(b.flavours||'').trim()).length,again:BEANS.some(b=>b.again==='yes'||buys(b)>1),...skillStats(ml)}}
+    rated:BEANS.filter(b=>b.rating).length,noted:BEANS.filter(b=>(b.flavours||'').trim()).length,again:BEANS.some(b=>b.again==='yes'||buys(b)>1),...skillStats(ml),...funStats(ml)}}
+// Rituals, gear, recipes and rarer coffees: what the newer trophies count.
+const YEMEN_V=['udaini','dawairi','tufahi','burai','jaadi','yemenia','khawlani'],RARE_V=['sidra','laurina','eugenioides','stenophylla','bernardina','wushwush','chiroso','ombligon','aji','papayo','java'],
+  SPECIES_V=['eugenioides','robusta','liberica','stenophylla'];
+function funStats(ml){const hr=l=>{const t=+l.ts;return t?new Date(t).getHours():-1},bk=l=>l.snap&&l.snap.b?(typeof CANONB==='function'?CANONB(l.snap.b):l.snap.b):'',
+    vars=BEANS.flatMap(b=>beanVars(b).map(v=>String(v).split(':')[0])),fam=v=>{try{return (vById(v)||{}).fam||''}catch(e){return ''}},
+    days=new Set(ml.map(logDay).filter(d=>ISO_D.test(d))),mine=new Set((typeof CREC!=='undefined'?CREC:[]).map(r=>r.name));
+  return{early:ml.some(l=>{const h=hr(l);return h>=4&&h<7}),late:ml.some(l=>{const h=hr(l);return h>=22}),
+    weekend:[...days].some(d=>new Date(d+'T12:00').getDay()===6&&days.has(isoOf(new Date(Date.parse(d+'T12:00')+864e5)))),
+    recs:new Set(ml.map(l=>l.snap&&l.snap.rec).filter(r=>r&&r!=='—')).size,mine:ml.some(l=>l.snap&&mine.has(l.snap.rec)),
+    iced:ml.filter(l=>/iced|cold|flash|japanese|kyoto/i.test((l.snap&&l.snap.rec)||'')||bk(l)==='cold').length,
+    steeped:ml.some(l=>['frenchpress','clever','sw','aeropress','siphon'].includes(bk(l))),pressure:ml.some(l=>['espresso','moka'].includes(bk(l))),
+    heritage:ml.some(l=>['cezve','dallah'].includes(bk(l))),cup5n:ml.filter(l=>Math.round(+l.stars||0)===5).length,
+    yemenv:new Set(vars.filter(v=>YEMEN_V.includes(v))).size,heir:BEANS.filter(b=>beanVars(b).some(v=>fam(String(v).split(':')[0])==='landrace')).length,
+    rare:vars.some(v=>RARE_V.includes(v)),species:vars.some(v=>SPECIES_V.includes(v)),pink:vars.includes('pinkbourbon')}}
 // Skills from your brews, coffee by coffee (oldest first): dialled in within three brews, a sour or bitter cup put right
 // next time, three great cups in a row, a big step up from one cup to the next.
 function skillStats(ml){const by=new Map();for(let j=ml.length-1;j>=0;j--){const l=ml[j],k=lbNorm(l.coffee||'');if(!k)continue;if(!by.has(k))by.set(k,[]);by.get(k).push(l)}
@@ -767,7 +781,7 @@ const TROPHIES=[
   ['sl','Kenyan classics','An SL28 or SL34','🦁',s=>[+s.sl,1]],['decaf','Night owl','A decaf in the cabinet','🦉',s=>[+s.decaf,1]],
   ['fresh','Straight from the roaster','Add a coffee within three days of its roast','⏱️',s=>[+s.fresh,1]],['critic','The critic','Rate twenty coffees','🧐',s=>[s.rated,20]],
   ['notes','Tasting notes','Tasting notes on ten coffees','👃',s=>[s.noted,10]],['again','Old faithful','Buy a coffee again','💛',s=>[+s.again,1]],
-  ['rebuy','Back for more','Buy a coffee again','🔁',s=>[s.rebought,1]],['regular','The regular','Buy the same coffee three times','🤝',s=>[s.maxBuys,3]],
+  ['rebuy','Back for more','Buy two different coffees again','🔁',s=>[s.rebought,2]],['regular','The regular','Buy the same coffee three times','🤝',s=>[s.maxBuys,3]],
   ['loyal','House favourites','Buy five different coffees again','🏡',s=>[s.rebought,5]],
   ['brew10','Ten brews','Log ten brews','📝',s=>[s.brews,10]],['brew100','Centurion','Log a hundred brews','💯',s=>[s.brews,100]],
   ['streak','Daily ritual','Brew on seven days in a row','📅',s=>[s.streak,7]],['kit','Toolkit','Brew with three different brewers','🧰',s=>[s.brewers,3]],
@@ -775,7 +789,22 @@ const TROPHIES=[
   // Skills: what you did with a coffee over a few brews.
   ['dialled','Dialled in','Get a coffee to four beans within three brews','🎯',s=>[s.dialled,1]],['fixer','Put it right','Fix a sour or bitter cup on the next brew','🔧',s=>[s.fixed,1]],
   ['steady','Steady hand','Three brews in a row of one coffee at four beans or more','🤲',s=>[s.steady,1]],['climb','Big step up','Rate a cup two beans higher than the one before','📈',s=>[s.climb,1]],
-  ['cup5','Perfect cup','Rate a brew five beans','🌟',s=>[+s.cup5,1]],['dial5','Dial-in master','Dial in five different coffees within three brews','🧭',s=>[s.dialled,5]]];
+  ['cup5','Perfect cup','Rate a brew five beans','🌟',s=>[+s.cup5,1]],['dial5','Dial-in master','Dial in five different coffees within three brews','🧭',s=>[s.dialled,5]],
+  // Milestones and rituals.
+  ['brew50','Half century','Log fifty brews','🥇',s=>[s.brews,50]],['brew250','Bean counter','Log two hundred and fifty brews','🧮',s=>[s.brews,250]],
+  ['streak14','Fortnight of mornings','Brew on fourteen days in a row','🗓️',s=>[s.streak,14]],['streak30','Ritual master','Brew on thirty days in a row','🕯️',s=>[s.streak,30]],
+  ['early','Dawn patrol','Log a brew before seven in the morning','🌅',s=>[+s.early,1]],['late','Midnight pour','Log a brew after ten at night','🌙',s=>[+s.late,1]],
+  ['weekend','Slow Sunday','Brew on a Saturday and the Sunday after it','🛋️',s=>[+s.weekend,1]],['hat','Hat-trick','Rate three brews five beans','🎩',s=>[s.cup5n,3]],
+  // Gear and recipes.
+  ['kit5','Gear head','Brew with five different brewers','⚙️',s=>[s.brewers,5]],['steeped','Steeped','Brew in a French press, AeroPress, Clever, Switch or siphon','🫖',s=>[+s.steeped,1]],
+  ['pressure','Under pressure','Brew an espresso or a moka pot','💥',s=>[+s.pressure,1]],['heritage','Old ways','Brew in a cezve or a dallah','🏺',s=>[+s.heritage,1]],
+  ['iced3','Cool customer','Brew three iced or cold coffees','🍹',s=>[s.iced,3]],['recs5','Recipe tourist','Brew five different recipes','🧾',s=>[s.recs,5]],
+  ['recs15','Recipe collector','Brew fifteen different recipes','📚',s=>[s.recs,15]],['mine','Your own way','Brew a recipe you wrote yourself','✍️',s=>[+s.mine,1]],
+  // Rarer coffees.
+  ['yemen3','Yemeni names','Coffees of three Yemeni varieties, such as Udaini, Dawairi and Tufahi','🏔️',s=>[s.yemenv,3]],['heir3','Heirloom hunter','Three coffees of Ethiopian landraces','🌿',s=>[s.heir,3]],
+  ['rare','Rare find','A rare variety: Sidra, Laurina, Wush Wush, Bernardina and the like','💎',s=>[+s.rare,1]],['species','Beyond arabica','A coffee of another species: eugenioides, stenophylla, liberica or robusta','🧬',s=>[+s.species,1]],
+  ['pink','Think pink','A Pink Bourbon in the cabinet','🎀',s=>[+s.pink,1]],['procs10','Process nerd','Ten different processes','⚗️',s=>[s.procs.size,10]],
+  ['pass10','Frequent flyer','Coffees from ten origins','✈️',s=>[s.o.size,10]],['roast10','Roastery road trip','Coffees from ten roasteries','🚐',s=>[s.roasters.size,10]]];
 /* Seasonal trophies: each runs in its own window every year (northern-hemisphere seasons, coffee's new-crop arrivals,
    International Coffee Day, the month of a world final) and is earned once per year, kept with its year. Only what
    you do inside the window counts. */
@@ -785,12 +814,20 @@ const brewsIn=w=>MYLOG().filter(l=>inWin(logDay(l),w));
 const addedIn=w=>BEANS.filter(b=>inWin(beanDay(b),w));
 const months=(y,m1,m2)=>{const a=new Date(y,m1-1,1),b=new Date(y,m2,0);return{from:isoOf(a),to:isoOf(b)}};
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// A few days in one month, every year.
+const dayWin=(m,d1,d2)=>d=>{const y=d.getFullYear(),p=n=>String(n).padStart(2,'0');return d.getMonth()+1===m&&d.getDate()>=d1&&d.getDate()<=d2?{from:y+'-'+p(m)+'-'+p(d1),to:y+'-'+p(m)+'-'+p(d2),key:y}:null};
 // [id, name, what to do, icon, window for a date (or null when not running), progress in that window]
 const SEASONAL=[
   ['winter','Winter warmer','Brew fifteen times this winter (December to February)','❄️',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m===12?{...months(y,12,12),to:isoOf(new Date(y+1,2,0)),key:y}:m<=2?{from:isoOf(new Date(y-1,11,1)),to:isoOf(new Date(y,2,0)),key:y-1}:null},w=>[brewsIn(w).length,15]],
   ['spring','Spring clean','Add three new coffees this spring (March to May)','🌱',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=3&&m<=5?{...months(y,3,5),key:y}:null},w=>[addedIn(w).length,3]],
   ['summer','Iced summer','Brew five iced or cold coffees this summer (June to August)','🧊',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=6&&m<=8?{...months(y,6,8),key:y}:null},w=>[brewsIn(w).filter(l=>/iced|cold|flash|japanese|kyoto/i.test((l.snap&&l.snap.rec)||'')||(l.snap&&l.snap.b)==='cold').length,5]],
   ['autumn','Harvest moon','Coffees from three origins this autumn (September to November)','🍂',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=9&&m<=11?{...months(y,9,11),key:y}:null},w=>[new Set(addedIn(w).map(realO).filter(Boolean)).size,3]],
+  ['bloom','In bloom','Add a floral coffee this spring: jasmine, rose, bergamot, blossom (March to May)','🌸',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=3&&m<=5?{...months(y,3,5),key:y}:null},w=>[+addedIn(w).some(b=>/floral|jasmine|rose|bergamot|blossom|lavender|honeysuckle|violet/i.test(b.flavours||'')),1]],
+  ['fruitbowl','Fruit bowl','Add two natural or anaerobic coffees this summer (June to August)','🍑',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=6&&m<=8?{...months(y,6,8),key:y}:null},w=>[addedIn(w).filter(b=>/natural|anaerobic|carbonic|ferment|alchemy|rooftop/i.test(b.process||'')).length,2]],
+  ['spice','Spice route','Add a Yemeni, Indonesian or Indian coffee this autumn (September to November)','🌶️',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=9&&m<=11?{...months(y,9,11),key:y}:null},w=>[+addedIn(w).some(b=>['yemen','indonesia','india'].includes(b.origin)),1]],
+  ['newyear','First cup','Log a brew on 1 January','🎆',dayWin(1,1,1),w=>[Math.min(1,brewsIn(w).length),1]],
+  ['longnight','Longest night','Brew on the longest night of the year (20 to 22 December)','🌌',dayWin(12,20,22),w=>[Math.min(1,brewsIn(w).length),1]],
+  ['longday','Longest day','Brew on the longest day of the year (20 to 22 June)','🌞',dayWin(6,20,22),w=>[Math.min(1,brewsIn(w).length),1]],
   ['icd','International Coffee Day','Log a brew on 1 October','🎉',d=>{const y=d.getFullYear();return d.getMonth()===9&&d.getDate()===1?{from:y+'-10-01',to:y+'-10-01',key:y}:null},w=>[Math.min(1,brewsIn(w).length),1]],
   ['ethcrop','Ethiopian new crop','Add an Ethiopian coffee while the new crop arrives (June to September)','🐐',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=6&&m<=9?{...months(y,6,9),key:y}:null},w=>[+addedIn(w).some(b=>b.origin==='ethiopia'),1]],
   ['kencrop','Kenyan new crop','Add a Kenyan coffee while the new crop arrives (April to July)','🦁',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=4&&m<=7?{...months(y,4,7),key:y}:null},w=>[+addedIn(w).some(b=>b.origin==='kenya'),1]],
@@ -1702,7 +1739,9 @@ const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
 /* Trophies have their own page (a sheet), opened from the trophy row and "All trophies": the season, seasonal
    trophies and the medal grid. The passport keeps to stamps and origins. */
 // A trophy's badge: a scalloped seal in cream with ribbon tails in its kind's colour, the trophy's mark inside.
-const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass15','regions','atlas','two','sl']],
+const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass10','pass15','regions','atlas','two','sl','roast10']],
+  ritual:['#6F7FA0',['brew10','brew50','brew100','brew250','streak','streak14','streak30','early','late','weekend','hat','cup5']],gear:['#9A6B3E',['kit','kit5','steeped','pressure','heritage','iced3','recs5','recs15','mine','champ']],
+  rare:['#7A5A8E',['yemen3','heir3','rare','species','pink','procs10']],
   bean:['#8E5A7E',['procs','wild','geisha','decaf']],taste:['#B8603A',['roasters','diary','notes','critic','perfect','crowned']],blend:['#4F7393',['blend1','blendworld','blendcont','blend5']]};
 const trCol=id=>{for(const k in TR_KIND)if(TR_KIND[k][1].includes(id))return TR_KIND[k][0];return '#7B4F32'};
 const TR_SEAL='M50.0 2.0 L59.8 7.1 L70.8 6.8 L77.4 15.6 L87.5 20.1 L89.6 30.9 L96.8 39.3 L94.0 50.0 L96.8 60.7 L89.6 69.1 L87.5 79.9 L77.4 84.4 L70.8 93.2 L59.8 92.9 L50.0 98.0 L40.2 92.9 L29.2 93.2 L22.6 84.4 L12.5 79.9 L10.4 69.1 L3.2 60.7 L6.0 50.0 L3.2 39.3 L10.4 30.9 L12.5 20.1 L22.6 15.6 L29.2 6.8 L40.2 7.1z';

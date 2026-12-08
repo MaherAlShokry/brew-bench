@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="8b24ab6330fe"</script>
+<script>const BUILD_ID="deda5e1efa89"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13428,11 +13428,12 @@ svg){width:100%;height:100%;object-fit:cover}
     <div class="gauge" aria-hidden="true"><i id="o-marker"></i></div><div class="gscale" aria-hidden="true"><span>Under</span><span>Sweet spot</span><span>Over</span></div></div>
   <!-- The page's shortcuts, in a row under the verdict (nothing floats over the page): log this brew, keep it as a recipe,
        write a new recipe, scan a bag. -->
-  <div class="dacts" id="dacts" role="group" aria-label="Brew shortcuts"><button type="button" data-dact="log" class="on"></button><button type="button" data-dact="save"></button><button type="button" data-dact="recipe"></button><button type="button" data-dact="scan"></button></div>
+  <div class="dacts" id="dacts" role="group" aria-label="Brew shortcuts"><button type="button" data-dact="log" class="on"></button><button type="button" data-dact="save"></button></div>
   </div>
   <div class="dmain">
   <div class="lastbrew" id="lastbrew" hidden></div>
-  <div class="dsec"><h3>Your setup</h3></div>
+  <div class="dsec"><h3><i class="dsn" aria-hidden="true">1</i>Your setup</h3></div>
+  <div class="dsetgrid">
   <div class="dstrip" id="dstrip">
     <button type="button" class="ds-card" data-dsopen="coffee" aria-expanded="false"><span class="ds-pic" id="dsp-coffee"></span><small id="dsk-coffee">Coffee</small><b id="dsv-coffee"></b></button>
     <button type="button" class="ds-card" data-dsopen="recipe" aria-expanded="false"><span class="ds-pic" id="dsp-recipe"></span><small id="dsk-recipe">Recipe</small><b id="dsv-recipe"></b></button>
@@ -13458,7 +13459,8 @@ svg){width:100%;height:100%;object-fit:cover}
       </div>
 </div></details>
   </div>
-  <div class="dsec"><h3>Tune it</h3></div>
+  </div>
+  <div class="dsec"><h3><i class="dsn" aria-hidden="true">2</i>Tune it</h3></div>
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
@@ -13478,7 +13480,7 @@ svg){width:100%;height:100%;object-fit:cover}
         <div class="actions"><button class="btn ghost" id="calreset">Reset to defaults</button></div>
 </div></div></div></details>
   </div>
-  <div class="dsec"><h3>In the cup</h3></div>
+  <div class="dsec"><h3><i class="dsn" aria-hidden="true">3</i>In the cup</h3></div>
   <div class="dincup">
     <div class="bars" id="o-bars"></div>
     <div class="notes"><div id="o-cup"><h3 class="o-k">Likely in the cup</h3><div class="chips" id="o-chips"></div></div><div id="o-tips"></div></div>
@@ -13896,6 +13898,9 @@ const V=[
  cup:'Tropical and very sweet: mango, pineapple and cherry, with a juicy body. Many lots are anaerobic, so check the process.',brew:'Mid-coarse, 92 to 93°C, gentle.',dir:'coarser',notes:['tropical','cherry','juicy'],m:{t:-0.1,acid:0.5,body:0.2,sweet:0.7,clarity:0.4},grown:['colombia']},
 
 /* yemen */
+{id:'bernardina',name:'Bernardina',fam:'landrace',origin:'El Salvador (Finca Los Bellotos, Santa Ana)',year:'2008',parents:'An Ethiopian arabica; tests reported it close to Gesha and to the landraces of Agaro, Ethiopia',m:{t:-0.25,body:-0.2,acid:0.8,clarity:0.8,sweet:0.5},
+ story:'Found among old trees at Finca Los Bellotos, a Pacas family farm, by its farm manager Ruperto Bernardino Merche, and named after him. The seed is thought to have come from Ethiopia decades ago. It is rare and grown almost only in El Salvador.',
+ cup:'Gesha-like: florals, citrus, stone fruit and a tea-like finish.',brew:'Like a Gesha: finer, 93 to 94°C and a light touch.',dir:'finer',notes:['floral','citrus','stone fruit'],grown:['elsalvador']},
 {id:'yemenia',name:'Yemenia and Yemeni landraces',fam:'yemen',origin:'Yemen',parents:'Arabica populations carried from Ethiopia centuries ago',
  story:'Yemeni farmers grow local types known as Udaini, Dawairi, Tuffahi and Jaadi on ancient terraces. A genetic study published in 2021 identified a distinct group, named Yemenia, separate from known Ethiopian groups. Yemen\u2019s coffees are the ancestors of Typica and Bourbon, and so of most coffee grown outside Africa.',
  cup:'Dried fruit, spice, cocoa, raisin, wild and winey.',brew:'Coarser for naturals, 91 to 92°C. Grind unevenly sized beans a touch coarser.',dir:'coarser',notes:['dried fruit','spice','cocoa'],grown:['yemen']},
@@ -13912,6 +13917,9 @@ const V=[
 {id:'tufahi',name:'Tufahi (Tuffahi)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers\u2019 name: the trees under it fall in different genetic groups)',m:{t:-0.08,body:0.3,acid:0.5,clarity:0.2,sweet:0.6},
  story:'Tufahi means apple in Arabic, and it is the third most common name in Yemeni farm surveys. Among the local types it is the one usually described as the brightest and most floral.',
  cup:'Brighter and lighter than most Yemeni coffees: apple-like fruit, florals and honeyed sweetness.',brew:'A cone dripper and 92 to 93°C bring out its brightness; keep the pours gentle.',dir:'finer',notes:['apple','floral','honey'],grown:['yemen']},
+{id:'burai',name:'Burai (Bura’i)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers’ name: the trees under it fall in different genetic groups)',m:{t:-0.15,body:0.5,acid:0.3,clarity:0.1,sweet:0.5},
+ story:'One of the four names Yemeni farmers use most, with Udaini, Dawairi and Tufahi. Like them it is a local label, not a genetic line: a 2022 survey of 148 farms found the trees called Burai in more than one genetic group.',
+ cup:'Classic Yemeni: dried fruit and raisin, spice, cocoa, a winey edge.',brew:'92°C with gentle pours; a touch coarser for rooftop naturals.',dir:'baseline',notes:['dried fruit','spice','cocoa'],grown:['yemen']},
 {id:'jaadi',name:'Jaadi (Ja’adi)',fam:'yemen',origin:'Yemen',parents:'Yemeni landrace (a farmers\u2019 name: the trees under it fall in different genetic groups)',m:{t:-0.2,body:0.5,acid:0.2,clarity:0,sweet:0.5},
  story:'A local Yemeni name more than a fixed variety: lots sold as Jaadi can differ from village to village. It is grown on the terraces of the western highlands and dried whole in the cherry like most Yemeni coffee.',
  cup:'Rounded and balanced: stone fruit, cardamom and dark chocolate, with mild acidity.',brew:'Brews easily: a standard grind for your brewer at about 92°C.',dir:'baseline',notes:['stone fruit','cardamom','dark chocolate'],grown:['yemen']},
@@ -14114,7 +14122,7 @@ const O={
  yemen:{name:'Yemen',flag:'🇾🇪',reg:'arabia',subs:['Haraz','Bani Matar','Hayma',"Yafa'"],alt:'1,500 to 2,500 m',harvest:'Oct to Dec',process:'Mostly natural, dried on terraces and rooftops',
   cup:'Dried fruit, spice, cocoa, raisin, wild and winey.',
   hist:'Where coffee became a drink. Sufi communities in the 1400s drank it to stay awake through night devotions, and the port of Mocha shipped it to the world for two centuries, lending its name to a style and to chocolate coffee drinks. Almost every Arabica planted outside Africa before the 1900s descends from Yemeni seeds.',
-  fact:'Coffee grows on terraces carved into mountains over centuries, often with very little water.',vars:['yemenia','udaini','dawairi','tufahi','jaadi','typica','bourbon']},
+  fact:'Coffee grows on terraces carved into mountains over centuries, often with very little water.',vars:['yemenia','udaini','dawairi','tufahi','burai','jaadi','typica','bourbon']},
  kenya:{name:'Kenya',flag:'🇰🇪',reg:'africa',subs:['Nyeri','Kirinyaga',"Murang'a",'Kiambu','Embu','Mt Elgon'],alt:'1,400 to 2,100 m',harvest:'Main Oct to Dec, fly crop Apr to Jun',process:'Washed, often double fermented and soaked',
   cup:'Blackcurrant, tomato, grapefruit, syrupy and intensely bright.',
   hist:'French missionaries brought Bourbon from Réunion in the 1890s. In the 1930s Scott Agricultural Laboratories selected SL28 and SL34, which still define the Kenyan cup. Lots are graded by bean size (AA, AB, PB) and traditionally sold through the Nairobi auction.',
@@ -14178,7 +14186,7 @@ const O={
  elsalvador:{name:'El Salvador',flag:'🇸🇻',reg:'central',subs:['Santa Ana','Apaneca-Ilamatepec','Chalatenango'],alt:'1,000 to 1,800 m',harvest:'Nov to Mar',process:'Washed, honey, natural',
   cup:'Sweet, red fruit, caramel; Pacamara brings herbs and tropical fruit.',
   hist:'The home of Pacas and Pacamara. El Salvador kept an unusually high share of old Bourbon trees through the 20th century, which became a quality advantage when specialty buyers arrived.',
-  fact:'Orange Bourbon lots from here are often picked cherry-colour by cherry-colour.',vars:['pacas','pacamara','bourbon','orangebourbon']},
+  fact:'Orange Bourbon lots from here are often picked cherry-colour by cherry-colour.',vars:['pacas','pacamara','bourbon','orangebourbon','bernardina']},
  honduras:{name:'Honduras',flag:'🇭🇳',reg:'central',subs:['Marcala','Santa Bárbara','Copán','Montecillos','El Paraíso'],alt:'1,100 to 1,800 m',harvest:'Nov to Apr',process:'Washed, increasingly honey and natural',
   cup:'Tropical fruit, caramel, citrus.',
   hist:'Central America\u2019s largest producer. Once known for commodity coffee, Santa Bárbara and Marcala built a reputation through Cup of Excellence, including with the home-grown Parainema.',
@@ -14442,6 +14450,10 @@ const BREWERS={
   desc:'A flat-bottom dripper with swappable bottoms (such as fast, classic and open) and compatible with several flat filters.',how:'The fast bottom drains very quickly, so you can grind finer for more extraction without stalling.',best:'High-clarity flat-bottom brews; the 2024 World Brewers Cup winning cup.'}),
  april:br({name:'April Brewer',type:'Flat-bottom dripper',body:0.3,clarity:0.6,base:{zp6:54,kultra:70},
   desc:'A flat-bottom dripper designed by April Coffee Roasters in Copenhagen.',how:'Built for an even, fairly quick drawdown with few pours.',best:'Clean, balanced flat-bottom cups.'}),
+ staggxf:br({name:'Fellow Stagg XF',type:'Flat-bottom dripper',body:0.4,clarity:0.6,base:{zp6:54,kultra:68},
+  desc:'A double-walled, vacuum-insulated steel dripper with a flat bed and a pattern of holes and bumps in its base; brews up to 600 ml. Its shorter twin, the Stagg X, is made for one cup.',how:'The insulated wall holds the slurry’s heat, and the tall column lets you fill it up in one or two big pours instead of many small ones. Grind about as for a Kalita.',best:'Steady, sweet flat-bottom cups for one or two, with very little fuss.'}),
+ binocular:br({name:'Binocular Dripper',type:'Cone dripper',body:0.2,clarity:0.7,base:{zp6:54,kultra:70},
+  desc:'Two tall, narrow cones side by side, each at 30°, over one shared server. Each cone takes a V60 02 paper and 6 to 12 g of coffee. Made by UAE champion Mariam Erin and launched at World of Coffee Dubai under the Precise brand.',how:'Brew two coffees at once, each with its own grind, dose and pours, and they blend in the server as they drip: a blend made while brewing, not afterwards. Small doses in tall cones, so grind a little finer than for a V60.',best:'Blending two coffees, such as a floral Gesha with a fruity one, into one cup.'}),
  pulsar:br({name:'NextLevel Pulsar',type:'Flat-bottom dripper',body:0.6,clarity:0.6,base:{zp6:66,kultra:88},
   desc:'A flat-bottom, no-bypass brewer with a valve and a dispersion cap that showers water evenly.',how:'All water must pass through the bed, so it suits coarser grinds and larger doses. The valve allows immersion stages.',best:'Even extraction with coarse grinds; big-batch clarity.'}),
  tricolate:br({name:'Tricolate',type:'Flat-bottom dripper',body:0.4,clarity:0.9,base:{zp6:42,kultra:58},
@@ -14521,6 +14533,12 @@ const RECIPES=[
   steps:['0:00 pour 60g, bloom.','0:40 pour 60g (to 120g).','1:20 pour 50g (to 170g).','2:00 pour 100g (to 270g).','2:25 finished.'],tip:'The fast bottom lets you grind fine without stalling.'},
  {b:'april',kind:'pulse',name:'Two-pour flat bottom',by:'Classic flat-bottom technique',off:0,temp:94,dose:15,water:250,why:'A short, even brew suited to the April Brewer\u2019s quick drawdown.',
   steps:['0:00 pour 100g, swirl.','0:45 pour to 250g in a steady centre pour.','2:30 finished.'],tip:'Big first pour, then one steady top-up.'},
+ {b:'staggxf',kind:'other',name:'Stagg XF fill-up',by:'Classic technique',off:0,temp:94,dose:22,water:360,why:'The tall, insulated column is made for filling up: a bloom, then two big pours, and the heat holds while it drains.',
+  steps:['Rinse the paper, add coffee and level the bed.','0:00 pour 50g, swirl, bloom.','0:40 pour to 200g in one steady pour.','1:20 pour to 360g, then a gentle swirl.','3:30 drawdown finishes, remove the dripper.'],
+  tip:'Running long? Coarsen. Flat or hollow? Finer, or a hotter kettle.'},
+ {b:'binocular',kind:'other',name:'Two-coffee wet blend',by:'Classic technique',off:-0.3,temp:93,dose:20,water:320,why:'Two coffees, 10 g in each cone, brewed side by side and blended in the server as they drip. Pair a floral coffee with a fruity or sweet one and taste how they meet.',
+  steps:['Rinse both papers; put 10g of one coffee in the left cone and 10g of the other in the right.','0:00 pour 60g (to 60g), 30g into each cone, bloom.','0:40 pour 140g (to 200g), 100g in each cone.','1:20 pour 120g (to 320g), 160g in each cone.','3:00 both cones drained; swirl the server and serve.'],
+  tip:'Each side can have its own grind: coarser for the denser, fruit-forward coffee, finer for the lighter, floral one. Change one coffee’s dose to shift the blend.'},
  {b:'pulsar',kind:'pulsar',name:'Pulsar no-bypass',by:'Classic Pulsar technique',off:0,temp:95,dose:20,water:320,why:'All water goes through the bed, so a coarse grind still extracts fully.',
   steps:['0:00 valve closed. Pour 60g, stir.','0:45 open the valve.','0:50 pour through the dispersion cap to 200g.','1:30 pour to 320g.','3:30 finished.'],tip:'Coarser than you would think. If it stalls, open up the grind.'},
  {b:'tricolate',kind:'single',name:'Tricolate single pour',by:'Classic Tricolate technique',off:0,temp:96,dose:15,water:250,why:'Fine grind, one pour, no bypass: high, even extraction.',
@@ -14747,7 +14765,7 @@ const PROCESSES={
  blackhoney:pr({name:'Black honey',cat:'honey',t:-0.25,acid:0,body:0.8,sweet:0.6,funk:0.5,notes:['dark fruit','molasses'],dir:'coarser',char:'Maximum mucilage, slow drying, often covered. Closest to a natural: dark fruit, syrupy.',brew:'Treat almost like a natural: coarser, 91 to 92°C.'}),
  hydrohoney:pr({name:'Hydro honey',cat:'honey',t:-0.15,acid:0.4,body:0.4,sweet:0.7,funk:0.4,notes:['juicy','stone fruit','sweet'],dir:'baseline',char:'A hybrid that starts like a natural and ends like a honey. Whole cherries rest on shaded beds for about two days, ferment in tanks (often open first, then sealed), and are then pulped and dried with their mucilage on for around three to four weeks. Producers vary the timings; an older Colombian style instead rehydrates fully dried cherries in water before pulping. Expect a natural’s fruit with a honey’s cleaner finish.',brew:'Baseline to slightly coarse, 91 to 93°C. Coarsen a step if the fruit turns heavy.'}),
  anaerobic:pr({name:'Anaerobic',cat:'ferment',t:-0.6,acid:-0.2,body:1.2,sweet:0.5,funk:1.2,notes:['tropical','boozy','spice'],dir:'coarser',char:'Fermented in sealed, oxygen-free tanks. Intense ferment, tropical fruit, cinnamon and spice.',brew:'Coarsest and coolest, 88 to 91°C, a 30 to 35s bloom, minimal agitation.'}),
- anaerobicnatural:pr({name:'Anaerobic natural',cat:'ferment',t:-0.7,acid:-0.3,body:1.3,sweet:0.7,funk:1.4,notes:['candied fruit','boozy','winey'],dir:'coarser',char:'Whole cherries sealed and fermented, then dried as a natural. The loudest of the classic anaerobics.',brew:'Coarse and cool, 88 to 90°C, very gentle.'}),
+ anaerobicnatural:pr({name:'Anaerobic natural',cat:'ferment',t:-0.7,acid:-0.3,body:1.3,sweet:0.7,funk:1.4,notes:['candied fruit','boozy','winey'],dir:'coarser',char:'Whole cherries sealed and fermented, then dried as a natural. The loudest of the classic anaerobics. Roasters now commission their own: Archers’ lots from Sidama, Ethiopia (Elto, Alo, Hamasho) are sealed for 48 hours up to 192 hours.',brew:'Coarse and cool, 88 to 90°C, very gentle.'}),
  anaerobicwashed:pr({name:'Anaerobic washed',cat:'ferment',t:-0.35,acid:0.4,body:0.6,sweet:0.4,funk:0.8,notes:['tropical','clean ferment'],dir:'coarser',char:'Pulped beans fermented sealed, then washed. Ferment character with a cleaner finish.',brew:'Slightly coarse, 90 to 92°C.'}),
  anaerobichoney:pr({name:'Anaerobic honey',cat:'ferment',t:-0.45,acid:0.1,body:0.9,sweet:0.7,funk:1,notes:['tropical','syrupy','honey'],dir:'coarser',char:'Pulped, fermented sealed with the mucilage still on, then dried as a honey. Sits between anaerobic washed and anaerobic natural: ferment-forward and very sweet.',brew:'Coarse, 90 to 91°C, gentle pours.'}),
  doubleanaerobic:pr({name:'Double anaerobic',cat:'ferment',t:-0.7,acid:-0.1,body:1.2,sweet:0.7,funk:1.5,notes:['boozy','candied fruit','spice'],dir:'coarser',char:'Two sealed fermentations, usually first as whole cherries and then again after pulping, before drying. Among the most intense processes: liqueur-like, candied and spicy.',brew:'Coarsest and coolest, 88 to 90°C, minimal agitation, a longer ratio if it shouts.'}),
@@ -14771,6 +14789,7 @@ const PROCESSES={
  coferment:pr({name:'Co-ferment',cat:'ferment',t:-0.75,acid:0,body:1,sweet:0.6,funk:1.6,notes:['added fruit','candy-like'],dir:'coarser',char:'Fermented with added fruit, spices or cultures. Extremely loud, often divisive.',brew:'Coarse, cool, gentle. A longer ratio softens the intensity.'}),
  infused:pr({name:'Infused',cat:'ferment',t:-0.6,acid:-0.2,body:0.6,sweet:0.8,funk:1.3,notes:['flavoured','very sweet'],dir:'coarser',char:'Flavourings such as fruit concentrates or spices are added to the beans. Controversial, and not allowed in some competitions; ask the roaster.',brew:'Coarse and cool so the added flavour does not turn harsh.'}),
  barrelaged:pr({name:'Barrel-aged',cat:'regional',t:-0.3,acid:-0.4,body:1,sweet:0.6,funk:0.8,notes:['whisky','oak','vanilla'],dir:'coarser',char:'Green beans rested in used spirit barrels (whisky, rum, wine) before roasting.',brew:'Slightly coarse, 91 to 92°C.'}),
+ rooftop:pr({name:'Rooftop natural (Yemen)',cat:'regional',t:-0.4,acid:-0.2,body:1,sweet:0.6,funk:0.7,notes:['dried fruit','spice','cocoa'],dir:'coarser',char:'Yemen’s old way and still its most common: whole cherries dried on flat stone rooftops or raised beds in the highland villages, then the dry husk ground off, traditionally with a millstone, which leaves the beans rough and uneven. Slow, sunny drying gives raisin and dried-fruit sweetness, spice and a cocoa finish.',brew:'Coarser and a little cooler, 90 to 92°C; sort out broken beans if you can, and keep the pours gentle.'}),
  monsooned:pr({name:'Monsooned',cat:'regional',t:-0.2,acid:-1.5,body:1.2,funk:0.8,notes:['musty','spice','woody'],dir:'coarser',char:'Indian (Malabar): beans exposed to humid monsoon winds for months, swelling and turning pale. Very low acidity.',brew:'Coarser, 90°C.'}),
  aged:pr({name:'Aged green coffee',cat:'regional',t:-0.2,acid:-1,body:0.8,funk:0.6,notes:['woody','spice','cedar'],dir:'coarser',char:'Green coffee deliberately stored for years, traditionally Indonesian. Woody, spicy, low acidity.',brew:'Coarser, 90 to 92°C.'}),
  swisswater:pr({name:'Swiss Water decaf',cat:'decaf',t:-0.2,acid:-0.2,body:-0.2,notes:['soft','sweet'],dir:'coarser',char:'Caffeine removed with water and carbon filters, no added chemicals.',brew:'Decaf beans are more porous and extract fast: coarser and a bit cooler.'}),
@@ -16354,6 +16373,14 @@ const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 // Show a pick at once (the tapped option pressed, the others not); the change it makes follows with afterPaint.
 // Called from a tap: the tapped button shows pressed and is drawn, then fn runs (opening a sheet lays a lot out, which
 // held the press back). Called from code, there's no tap to answer, so the caller runs it straight away (false).
+// A tap is never lost to a redraw: when the thing under your finger is rebuilt between pressing and lifting (a list
+// refreshing as a page settles), the browser drops the click. Then the tap goes to whatever is under your finger now.
+{let P=null,clicked=0;
+  addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;P={t:e.target,x:e.clientX,y:e.clientY,at:performance.now()}},{capture:true,passive:true});
+  addEventListener('click',()=>{clicked=performance.now()},{capture:true,passive:true});
+  addEventListener('pointerup',e=>{const p=P;P=null;if(!p||!e.isPrimary||p.t.isConnected||performance.now()-p.at>700)return;
+    if(Math.abs(e.clientX-p.x)>10||Math.abs(e.clientY-p.y)>10)return;const at=performance.now();
+    setTimeout(()=>{if(clicked>=at)return;const u=document.elementFromPoint(e.clientX,e.clientY);const b=u&&u.closest&&u.closest('button,a,[role=button],summary,label,[data-bean],[data-ro],[tabindex]');if(b&&!b.disabled)b.click()},40)},{capture:true,passive:true})}
 function fromTap(fn){const ev=window.event;if(!ev||ev.type!=='click'||!ev.isTrusted)return false;
   const b=ev.target&&ev.target.closest&&ev.target.closest('button,a,[role=button],.tile,.qtool,.hubtile');if(b){b.classList.add('tapped-b');setTimeout(()=>b.classList.remove('tapped-b'),450)}
   afterPaint(fn);return true}
@@ -17307,7 +17334,7 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     if(d.open&&DS_SETUP.includes(d.dataset.step))document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});
     DSTEPS=Object.assign({},def,DSTEPS||{},{[d.dataset.step]:d.open});save('bb-dsteps',DSTEPS);syncStrip()})});
   syncStrip();
-  $('dstrip').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
+  $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
     d.open=!d.open;if(d.open)requestAnimationFrame(()=>{const y=d.getBoundingClientRect().top;if(y>innerHeight*.7||y<60)scrollBy({top:y-150,behavior:RM()?'auto':'smooth'})})};
   // An orbiting setting takes you to its knob.
   $('dcup').onclick=e=>{const o=e.target.closest('[data-knob]');if(!o)return;const k=document.querySelector('#dknobs [data-k="'+o.dataset.knob+'"]');if(!k)return;
@@ -17397,17 +17424,33 @@ const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x
   const v60=w(cone+X('M20 14l9 18 M28 13l5 17 M38 13l-2 14')+S('M52 13h4a3 3 0 0 1 0 6h-5')+neck(29,36,6)+mug),
     wedge=w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M24 18h16')+neck(28,36,8)+mug),
     sw=w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M20 12l8 14 M36 12l-4 14')+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4));
-  return{v60,neo:v60,mugen:v60,sw,swneo:sw,swi:sw,
-  origami:w(F('M10 10h44L36 36h-8z')+Lt('M10 10h22v26h-4z')+X('M19 12l10 22 M27 12l3 22 M37 12l-3 22 M45 12l-10 22')+neck(29,36,6)+mug),
-  kono:w(cone+X('M26 28l3 6 M38 28l-3 6')+neck(29,36,6)+mug),
-  cafec:w(cone+X('M18 13c3 6 3 10 0 14 M46 13c-3 6-3 10 0 14 M25 12c3 8 3 14 2 20 M39 12c-3 8-3 14-2 20')+neck(29,36,6)+mug),
+  const fine='M16 12l13 22 M21 12l9.5 22 M26.5 12l5 22 M32 12v22 M37.5 12l-5 22 M43 12l-9.5 22 M48 12l-13 22',hdl=S('M52 13h4a3 3 0 0 1 0 6h-5');
+  return{v60,sw,swi:sw,
+  // NEO: the V60 cone with dozens of fine ribs and a wide silicone foot.
+  neo:w(cone+X(fine,1.3,.55)+hdl+F('M24 36h16v4H24z',.8)+mug),
+  // MUGEN: one continuous spiral ridge, drawn as rings down the cone.
+  mugen:w(cone+X('M17 15q15 5 30 0 M21 21q11 4 22 0 M25 27q7 3 14 0',2.2,.7)+hdl+neck(29,36,6)+mug),
+  // NEO Switch: the fine-ribbed cone on the round valve base.
+  swneo:w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M17 10l12 18 M22 10l8.5 18 M27 10l4.5 18 M32 10v18 M37 10l-4.5 18 M42 10l-8.5 18 M47 10l-12 18',1.3,.55)+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4)),
+
+  origami:w(F('M10 9l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4L36 36h-8z')+Lt('M10 9l4 4 4-4 4 4 4-4 4 4 4-4V36h-4z')+X('M19 12l10 22 M27 12l3 22 M37 12l-3 22 M45 12l-10 22')+neck(29,36,6)+mug),
+  // Kono: ribs only on the lower part of the cone, under a smooth upper wall.
+  kono:w(cone+X('M14 13h36',2.4,.5)+X('M23 23l6 10 M28.5 23l2.5 10 M35.5 23l-2.5 10 M41 23l-6 10',2,.65)+neck(29,36,6)+mug),
+  cafec:w(F('M12 10q3.3-4.5 6.7 0q3.3-4.5 6.6 0q3.3-4.5 6.7 0q3.3-4.5 6.7 0q3.3-4.5 6.6 0q3.3-4.5 6.7 0L35 36h-6z')+Lt('M12 10q3.3-4.5 6.7 0q3.3-4.5 6.6 0q3.3-4.5 6.7 0V36h-3z')+X('M18 13c3 6 3 10 0 14 M46 13c-3 6-3 10 0 14 M25 12c3 8 3 14 2 20 M39 12c-3 8-3 14-2 20')+neck(29,36,6)+mug),
   deep27:w(F('M16 6h32L35 38h-6z')+Lt('M16 6h16v32h-3z')+X('M22 14h20 M25 22h14')+neck(29,38,6)+mug),
-  melitta:wedge,beehouse:wedge,
+  // Melitta: the wedge with a handle, straight ribs and a single small hole.
+  melitta:w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M21 14l3 17 M32 14v17 M43 14l-3 17',2,.6)+S('M50 13h5a3 3 0 0 1 0 6h-6')+neck(30,36,4)+mug),
+  // Bee House: a rounder ceramic wedge, two holes, and a base with a window to see the cup.
+  beehouse:w(F('M12 10h40c0 10-4 19-9 26H21c-5-7-9-16-9-26z')+Lt('M12 10h20v26H21c-5-7-9-16-9-26z')+X('M20 16h24',2,.5)+Xf('M26 30.5a2.2 2.2 0 1 0 .01 0z M38 30.5a2.2 2.2 0 1 0 .01 0z',.9)+S('M51 13h4a3 3 0 0 1 0 6h-6')+F('M21 36h6v6h-6z M37 36h6v6h-6z',.8)+F('M21 40h22v2H21z',.8)+mug),
+
   chemex:w(F('M18 6h28L36 28l12 26H16l12-26z')+Lt('M18 6h14v48H16l12-26z')+Xf('M26 23h12l-1.5 9h-9z',.45)+X('M30 32l-4 6 M34 32l4 6',2,.7)+Xf('M32 27.5a2.2 2.2 0 1 0 .01 0z',.9)),
   kalita:w(F('M10 12h44l-8 22H18z')+Lt('M10 12h22v22H18z')+X('M15 14c2 4 2 8 3.5 12 M22.5 14c2 4 2 8 3 12 M32 14v14 M41.5 14c-2 4-2 8-3 12 M49 14c-2 4-2 8-3.5 12')+neck(24,34,16)+mug),
   orea:w(F('M6 16h52l-10 16H16z')+Lt('M6 16h26v16H16z')+X('M14 20l6 9 M24 20l3 9 M40 20l-3 9 M50 20l-6 9')+F('M24 32h16v5H24z',.8)+mug),
   april:w(F('M8 16h48l-8 18H16z')+Lt('M8 16h24v18H16z')+X('M14 22h36')+neck(24,34,16)+mug),
   pulsar:w(F('M18 12h28v26H18z')+Lt('M18 12h14v26H18z')+F('M15 10h34v4H15z',.85)+F('M24 5h16v5H24z',.7)+X('M22 20h20 M22 28h20')+S('M32 38v5',3.4)+mug),
+  // Stagg XF: a tall, double-walled flat-bottom column; Binocular: two narrow cones over one server.
+  staggxf:w(F('M16 6h32l-3 30H19z')+Lt('M16 6h16v30H19z')+X('M21 10l2.4 22 M43 10l-2.4 22',2,.5)+X('M27 18h10',2.2,.6)+neck(24,36,16)+mug),
+  binocular:w(F('M6 8h22L22 31h-4z')+F('M36 8h22L46 31h-4z')+Lt('M6 8h11v23h-1z')+Lt('M36 8h11v23h-5z')+X('M12 12l6 14 M42 12l4 14',2,.55)+F('M10 31h44v4H10z',.8)+F('M18 39h28l-3 15a3 3 0 0 1-3 2H24a3 3 0 0 1-3-2z',.85)+Lt('M18 39h14v17h-8a3 3 0 0 1-3-2z',.18)),
   tricolate:w(F('M20 6h24l-2 34H22z')+Lt('M20 6h12v34H22z')+X('M24 16h16 M26 26h12')+neck(30,40,4)+mug),
   clever:w(F('M12 8h40l-6 26H18z')+Lt('M12 8h20v26H18z')+X('M20 16h24 M22 24h20')+F('M24 34h16v6H24z',.8)+S('M16 44h32')+F('M20 45h24v7a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z',.85)),
   aeropress:w(F('M22 4h20v8H22z',.7)+F('M20 12h24v30H20z')+Lt('M20 12h12v30H20z')+X('M24 20h16 M24 26h16 M24 32h16')+S('M16 43h32')+mug),
@@ -18311,6 +18354,26 @@ const BNORD=['dial','recipes','beans','explore','settings'];
 let NAV_READY=false;
 let NAV_AT=-1e9;
 const PAGE_Y={};
+// Explore's pages (not the Explore page itself, which keeps where you were) start fresh each time you come back to one: at the top, strips swiped back to their start, cards
+// closed, searches, filters and picks cleared. (The first visit is fresh anyway.) Strips are noted as they're swiped,
+// so a return only touches the ones that moved.
+const XSEEN=new Set(),XH=new Set();
+addEventListener('scroll',e=>{const t=e.target;if(t&&t.nodeType===1&&t.scrollLeft>0)XH.add(t)},{capture:true,passive:true});
+function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
+  for(const el of XH)if(!el.isConnected)XH.delete(el);else if(sec.contains(el)){el.scrollLeft=0;XH.delete(el)}
+  sec.querySelectorAll('details[open]').forEach(d=>{d.open=false});
+  sec.querySelectorAll('.open[aria-expanded="true"]').forEach(c=>{c.classList.remove('open');c.setAttribute('aria-expanded','false')});
+  sec.querySelectorAll('.jumpnav').forEach(n=>n.querySelectorAll('[data-jump]').forEach((b,i)=>{const v=String(i===0);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}));
+  sec.querySelectorAll('input[type=search]').forEach(i=>{if(i.value)i.value=''});
+  const R={variety:()=>{if(VF.length||VQ||CMP.length){VF=[];VQ='';CMP=[];renderVarieties()}},
+    process:()=>{if(PC.length||PQ){PC=[];renderProcesses()}},
+    tech:()=>{if(TC.length||TQ){TC=[];TQ='';renderTech()}},
+    words:()=>{if(WC.length||WQ){WC=[];WQ='';renderWords()}},
+    champs:()=>{if(CHF.length||CHB.length){CHF=[];CHB=[];renderChamps()}},
+    history:()=>{const t=$('tree');if(t&&t._reset)t._reset()},
+    map:()=>{if(SEL){SEL=null;document.querySelectorAll('#worldmap .sel').forEach(p=>p.classList.remove('sel'));emptyInfo();try{updShare()}catch(e){}}
+      if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
+  try{if(R[id])R[id]()}catch(e){}}
 let NAV_FORCE='';
 // The page being left: drawn where it was, at its full height (cut to a screen's height inside a box that clips it,
 // the page beneath jumped from where you were to its top as the slide ended). Opening a page, it eases left under the new one;
@@ -18356,6 +18419,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
   // Each page keeps where you were in it: going back returns to that spot, not the top (a new visit starts at the top).
   // The scroll to the top happens first, while the page you're leaving is still the one laid out: done after the new
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
+  {const was=curSec();if(was&&was.id!==id&&BNGROUP[id]==='explore'&&id!=='explore'){if(XSEEN.has(id))xReset(id);XSEEN.add(id)}}
   {const was=curSec();if(was&&was.id!==id)PAGE_Y[was.id]=scrollY;if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
   ensureTab(id);
   // A page with a + keeps room for it at its foot, and the toast sits above it. Marked on the page and the toast, not on
@@ -18410,7 +18474,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
       const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
         // size changes, made Android 12's WebView skip others and report a resize loop.)
         if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;
@@ -18512,7 +18576,7 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
   // A sheet already swiped away (see the sheet gestures) is shut at once, with no second slide.
   if(this._swiped){this._swiped=false;shut();this.style.transform='';this.style.transition='';return}
   clearTimeout(this._cov);uncover();
-  if(RM()||document.hidden)return shut();this.classList.add('closing');
+  if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
 document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true);
@@ -18546,7 +18610,9 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
 // the Share sheet). So while a sheet is open, every tap outside the top sheet stops here, and a tap outside closes it
 // the way a tap on a modal's backdrop did (a sheet's own backdrop handler runs first; any other sheet just closes). While a sheet slides away its taps
 // still stop here, so a quick second tap doesn't land on the page.
-{const topDlg=()=>{for(let i=DSTACK.length-1;i>=0;i--)if(DSTACK[i].open)return DSTACK[i];return null};
+{const topDlg=()=>{for(let i=DSTACK.length-1;i>=0;i--){const d=DSTACK[i];if(!d.open)continue;if(d.classList.contains('closing')&&performance.now()-(d._closeAt||0)>120)continue;return d}return null};
+  // A sheet already sliding away only holds taps for its first moment (a double tap on ✕ mustn't land on the page);
+  // after that a tap goes straight through to the page, so the first tap after closing a sheet always counts.
   const outside=e=>{if(!e.isTrusted)return null;const d=topDlg();if(!d||!d.hasAttribute('popover'))return null;const t=e.target;
     if(!(t instanceof Node)||d.contains(t))return null;if(t.closest&&t.closest('#toast,[popover]:not(dialog)'))return null;return d};
   let down=null;
@@ -20187,6 +20253,7 @@ function buildTree(){
   const BEAN=SXI.bean,lumH=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
   $('treelegend').innerHTML=Object.entries(FAM).map(([k,f])=>'<button type="button" class="pill tleg'+(lumH(f.color)>.5?' lt':'')+'" data-fam="'+k+'" aria-pressed="false" style="--c:'+f.color+'"><i>'+BEAN+'</i>'+esc(f.name)+'</button>').join('');
   let famOn=null;const lit=()=>{const L=$('treelegend');L.querySelectorAll('.tleg[data-fam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fam===famOn))};
+  svg._reset=()=>{famOn=null;lit();svg.classList.remove('focus');svg.querySelectorAll('.n.on,.n.cur').forEach(n=>n.classList.remove('on','cur'))};
   const famFocus=k=>{const ids=new Set(TREE.nodes.map(n=>n[0]).filter(id=>VBY[id]&&VBY[id].fam===k));svg.classList.add('focus');
     svg.querySelectorAll('.n').forEach(n=>{n.classList.toggle('on',ids.has(n.dataset.id));n.classList.remove('cur')});svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',ids.has(e.dataset.a)&&ids.has(e.dataset.b)))};
   $('treelegend').onclick=e=>{const b=e.target.closest('.tleg[data-fam]');if(!b)return;famOn=famOn===b.dataset.fam?null:b.dataset.fam;lit();if(famOn){famFocus(famOn);
@@ -24231,7 +24298,21 @@ function cabStats(){const o=new Set(BEANS.map(b=>b.origin).filter(k=>k&&k!=='ble
     two:[...o].some(k=>BEANS.some(b=>b.origin===k&&b.process==='washed')&&BEANS.some(b=>b.origin===k&&/natural/.test(b.process||''))),
     blends:bl.length,blendWide:bl.some(b=>new Set(blendParts(b).map(x=>x.o)).size>=3),
     blendRegs:bl.some(b=>new Set(blendParts(b).map(x=>(oInfo(x.o)||{}).reg).filter(Boolean)).size>=2),
-    rated:BEANS.filter(b=>b.rating).length,noted:BEANS.filter(b=>(b.flavours||'').trim()).length,again:BEANS.some(b=>b.again==='yes'||buys(b)>1),...skillStats(ml)}}
+    rated:BEANS.filter(b=>b.rating).length,noted:BEANS.filter(b=>(b.flavours||'').trim()).length,again:BEANS.some(b=>b.again==='yes'||buys(b)>1),...skillStats(ml),...funStats(ml)}}
+// Rituals, gear, recipes and rarer coffees: what the newer trophies count.
+const YEMEN_V=['udaini','dawairi','tufahi','burai','jaadi','yemenia','khawlani'],RARE_V=['sidra','laurina','eugenioides','stenophylla','bernardina','wushwush','chiroso','ombligon','aji','papayo','java'],
+  SPECIES_V=['eugenioides','robusta','liberica','stenophylla'];
+function funStats(ml){const hr=l=>{const t=+l.ts;return t?new Date(t).getHours():-1},bk=l=>l.snap&&l.snap.b?(typeof CANONB==='function'?CANONB(l.snap.b):l.snap.b):'',
+    vars=BEANS.flatMap(b=>beanVars(b).map(v=>String(v).split(':')[0])),fam=v=>{try{return (vById(v)||{}).fam||''}catch(e){return ''}},
+    days=new Set(ml.map(logDay).filter(d=>ISO_D.test(d))),mine=new Set((typeof CREC!=='undefined'?CREC:[]).map(r=>r.name));
+  return{early:ml.some(l=>{const h=hr(l);return h>=4&&h<7}),late:ml.some(l=>{const h=hr(l);return h>=22}),
+    weekend:[...days].some(d=>new Date(d+'T12:00').getDay()===6&&days.has(isoOf(new Date(Date.parse(d+'T12:00')+864e5)))),
+    recs:new Set(ml.map(l=>l.snap&&l.snap.rec).filter(r=>r&&r!=='—')).size,mine:ml.some(l=>l.snap&&mine.has(l.snap.rec)),
+    iced:ml.filter(l=>/iced|cold|flash|japanese|kyoto/i.test((l.snap&&l.snap.rec)||'')||bk(l)==='cold').length,
+    steeped:ml.some(l=>['frenchpress','clever','sw','aeropress','siphon'].includes(bk(l))),pressure:ml.some(l=>['espresso','moka'].includes(bk(l))),
+    heritage:ml.some(l=>['cezve','dallah'].includes(bk(l))),cup5n:ml.filter(l=>Math.round(+l.stars||0)===5).length,
+    yemenv:new Set(vars.filter(v=>YEMEN_V.includes(v))).size,heir:BEANS.filter(b=>beanVars(b).some(v=>fam(String(v).split(':')[0])==='landrace')).length,
+    rare:vars.some(v=>RARE_V.includes(v)),species:vars.some(v=>SPECIES_V.includes(v)),pink:vars.includes('pinkbourbon')}}
 // Skills from your brews, coffee by coffee (oldest first): dialled in within three brews, a sour or bitter cup put right
 // next time, three great cups in a row, a big step up from one cup to the next.
 function skillStats(ml){const by=new Map();for(let j=ml.length-1;j>=0;j--){const l=ml[j],k=lbNorm(l.coffee||'');if(!k)continue;if(!by.has(k))by.set(k,[]);by.get(k).push(l)}
@@ -24262,7 +24343,7 @@ const TROPHIES=[
   ['sl','Kenyan classics','An SL28 or SL34','🦁',s=>[+s.sl,1]],['decaf','Night owl','A decaf in the cabinet','🦉',s=>[+s.decaf,1]],
   ['fresh','Straight from the roaster','Add a coffee within three days of its roast','⏱️',s=>[+s.fresh,1]],['critic','The critic','Rate twenty coffees','🧐',s=>[s.rated,20]],
   ['notes','Tasting notes','Tasting notes on ten coffees','👃',s=>[s.noted,10]],['again','Old faithful','Buy a coffee again','💛',s=>[+s.again,1]],
-  ['rebuy','Back for more','Buy a coffee again','🔁',s=>[s.rebought,1]],['regular','The regular','Buy the same coffee three times','🤝',s=>[s.maxBuys,3]],
+  ['rebuy','Back for more','Buy two different coffees again','🔁',s=>[s.rebought,2]],['regular','The regular','Buy the same coffee three times','🤝',s=>[s.maxBuys,3]],
   ['loyal','House favourites','Buy five different coffees again','🏡',s=>[s.rebought,5]],
   ['brew10','Ten brews','Log ten brews','📝',s=>[s.brews,10]],['brew100','Centurion','Log a hundred brews','💯',s=>[s.brews,100]],
   ['streak','Daily ritual','Brew on seven days in a row','📅',s=>[s.streak,7]],['kit','Toolkit','Brew with three different brewers','🧰',s=>[s.brewers,3]],
@@ -24270,7 +24351,22 @@ const TROPHIES=[
   // Skills: what you did with a coffee over a few brews.
   ['dialled','Dialled in','Get a coffee to four beans within three brews','🎯',s=>[s.dialled,1]],['fixer','Put it right','Fix a sour or bitter cup on the next brew','🔧',s=>[s.fixed,1]],
   ['steady','Steady hand','Three brews in a row of one coffee at four beans or more','🤲',s=>[s.steady,1]],['climb','Big step up','Rate a cup two beans higher than the one before','📈',s=>[s.climb,1]],
-  ['cup5','Perfect cup','Rate a brew five beans','🌟',s=>[+s.cup5,1]],['dial5','Dial-in master','Dial in five different coffees within three brews','🧭',s=>[s.dialled,5]]];
+  ['cup5','Perfect cup','Rate a brew five beans','🌟',s=>[+s.cup5,1]],['dial5','Dial-in master','Dial in five different coffees within three brews','🧭',s=>[s.dialled,5]],
+  // Milestones and rituals.
+  ['brew50','Half century','Log fifty brews','🥇',s=>[s.brews,50]],['brew250','Bean counter','Log two hundred and fifty brews','🧮',s=>[s.brews,250]],
+  ['streak14','Fortnight of mornings','Brew on fourteen days in a row','🗓️',s=>[s.streak,14]],['streak30','Ritual master','Brew on thirty days in a row','🕯️',s=>[s.streak,30]],
+  ['early','Dawn patrol','Log a brew before seven in the morning','🌅',s=>[+s.early,1]],['late','Midnight pour','Log a brew after ten at night','🌙',s=>[+s.late,1]],
+  ['weekend','Slow Sunday','Brew on a Saturday and the Sunday after it','🛋️',s=>[+s.weekend,1]],['hat','Hat-trick','Rate three brews five beans','🎩',s=>[s.cup5n,3]],
+  // Gear and recipes.
+  ['kit5','Gear head','Brew with five different brewers','⚙️',s=>[s.brewers,5]],['steeped','Steeped','Brew in a French press, AeroPress, Clever, Switch or siphon','🫖',s=>[+s.steeped,1]],
+  ['pressure','Under pressure','Brew an espresso or a moka pot','💥',s=>[+s.pressure,1]],['heritage','Old ways','Brew in a cezve or a dallah','🏺',s=>[+s.heritage,1]],
+  ['iced3','Cool customer','Brew three iced or cold coffees','🍹',s=>[s.iced,3]],['recs5','Recipe tourist','Brew five different recipes','🧾',s=>[s.recs,5]],
+  ['recs15','Recipe collector','Brew fifteen different recipes','📚',s=>[s.recs,15]],['mine','Your own way','Brew a recipe you wrote yourself','✍️',s=>[+s.mine,1]],
+  // Rarer coffees.
+  ['yemen3','Yemeni names','Coffees of three Yemeni varieties, such as Udaini, Dawairi and Tufahi','🏔️',s=>[s.yemenv,3]],['heir3','Heirloom hunter','Three coffees of Ethiopian landraces','🌿',s=>[s.heir,3]],
+  ['rare','Rare find','A rare variety: Sidra, Laurina, Wush Wush, Bernardina and the like','💎',s=>[+s.rare,1]],['species','Beyond arabica','A coffee of another species: eugenioides, stenophylla, liberica or robusta','🧬',s=>[+s.species,1]],
+  ['pink','Think pink','A Pink Bourbon in the cabinet','🎀',s=>[+s.pink,1]],['procs10','Process nerd','Ten different processes','⚗️',s=>[s.procs.size,10]],
+  ['pass10','Frequent flyer','Coffees from ten origins','✈️',s=>[s.o.size,10]],['roast10','Roastery road trip','Coffees from ten roasteries','🚐',s=>[s.roasters.size,10]]];
 /* Seasonal trophies: each runs in its own window every year (northern-hemisphere seasons, coffee's new-crop arrivals,
    International Coffee Day, the month of a world final) and is earned once per year, kept with its year. Only what
    you do inside the window counts. */
@@ -24280,12 +24376,20 @@ const brewsIn=w=>MYLOG().filter(l=>inWin(logDay(l),w));
 const addedIn=w=>BEANS.filter(b=>inWin(beanDay(b),w));
 const months=(y,m1,m2)=>{const a=new Date(y,m1-1,1),b=new Date(y,m2,0);return{from:isoOf(a),to:isoOf(b)}};
 const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+// A few days in one month, every year.
+const dayWin=(m,d1,d2)=>d=>{const y=d.getFullYear(),p=n=>String(n).padStart(2,'0');return d.getMonth()+1===m&&d.getDate()>=d1&&d.getDate()<=d2?{from:y+'-'+p(m)+'-'+p(d1),to:y+'-'+p(m)+'-'+p(d2),key:y}:null};
 // [id, name, what to do, icon, window for a date (or null when not running), progress in that window]
 const SEASONAL=[
   ['winter','Winter warmer','Brew fifteen times this winter (December to February)','❄️',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m===12?{...months(y,12,12),to:isoOf(new Date(y+1,2,0)),key:y}:m<=2?{from:isoOf(new Date(y-1,11,1)),to:isoOf(new Date(y,2,0)),key:y-1}:null},w=>[brewsIn(w).length,15]],
   ['spring','Spring clean','Add three new coffees this spring (March to May)','🌱',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=3&&m<=5?{...months(y,3,5),key:y}:null},w=>[addedIn(w).length,3]],
   ['summer','Iced summer','Brew five iced or cold coffees this summer (June to August)','🧊',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=6&&m<=8?{...months(y,6,8),key:y}:null},w=>[brewsIn(w).filter(l=>/iced|cold|flash|japanese|kyoto/i.test((l.snap&&l.snap.rec)||'')||(l.snap&&l.snap.b)==='cold').length,5]],
   ['autumn','Harvest moon','Coffees from three origins this autumn (September to November)','🍂',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=9&&m<=11?{...months(y,9,11),key:y}:null},w=>[new Set(addedIn(w).map(realO).filter(Boolean)).size,3]],
+  ['bloom','In bloom','Add a floral coffee this spring: jasmine, rose, bergamot, blossom (March to May)','🌸',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=3&&m<=5?{...months(y,3,5),key:y}:null},w=>[+addedIn(w).some(b=>/floral|jasmine|rose|bergamot|blossom|lavender|honeysuckle|violet/i.test(b.flavours||'')),1]],
+  ['fruitbowl','Fruit bowl','Add two natural or anaerobic coffees this summer (June to August)','🍑',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=6&&m<=8?{...months(y,6,8),key:y}:null},w=>[addedIn(w).filter(b=>/natural|anaerobic|carbonic|ferment|alchemy|rooftop/i.test(b.process||'')).length,2]],
+  ['spice','Spice route','Add a Yemeni, Indonesian or Indian coffee this autumn (September to November)','🌶️',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=9&&m<=11?{...months(y,9,11),key:y}:null},w=>[+addedIn(w).some(b=>['yemen','indonesia','india'].includes(b.origin)),1]],
+  ['newyear','First cup','Log a brew on 1 January','🎆',dayWin(1,1,1),w=>[Math.min(1,brewsIn(w).length),1]],
+  ['longnight','Longest night','Brew on the longest night of the year (20 to 22 December)','🌌',dayWin(12,20,22),w=>[Math.min(1,brewsIn(w).length),1]],
+  ['longday','Longest day','Brew on the longest day of the year (20 to 22 June)','🌞',dayWin(6,20,22),w=>[Math.min(1,brewsIn(w).length),1]],
   ['icd','International Coffee Day','Log a brew on 1 October','🎉',d=>{const y=d.getFullYear();return d.getMonth()===9&&d.getDate()===1?{from:y+'-10-01',to:y+'-10-01',key:y}:null},w=>[Math.min(1,brewsIn(w).length),1]],
   ['ethcrop','Ethiopian new crop','Add an Ethiopian coffee while the new crop arrives (June to September)','🐐',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=6&&m<=9?{...months(y,6,9),key:y}:null},w=>[+addedIn(w).some(b=>b.origin==='ethiopia'),1]],
   ['kencrop','Kenyan new crop','Add a Kenyan coffee while the new crop arrives (April to July)','🦁',d=>{const m=d.getMonth()+1,y=d.getFullYear();return m>=4&&m<=7?{...months(y,4,7),key:y}:null},w=>[+addedIn(w).some(b=>b.origin==='kenya'),1]],
@@ -25197,7 +25301,9 @@ const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
 /* Trophies have their own page (a sheet), opened from the trophy row and "All trophies": the season, seasonal
    trophies and the medal grid. The passport keeps to stamps and origins. */
 // A trophy's badge: a scalloped seal in cream with ribbon tails in its kind's colour, the trophy's mark inside.
-const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass15','regions','atlas','two','sl']],
+const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass10','pass15','regions','atlas','two','sl','roast10']],
+  ritual:['#6F7FA0',['brew10','brew50','brew100','brew250','streak','streak14','streak30','early','late','weekend','hat','cup5']],gear:['#9A6B3E',['kit','kit5','steeped','pressure','heritage','iced3','recs5','recs15','mine','champ']],
+  rare:['#7A5A8E',['yemen3','heir3','rare','species','pink','procs10']],
   bean:['#8E5A7E',['procs','wild','geisha','decaf']],taste:['#B8603A',['roasters','diary','notes','critic','perfect','crowned']],blend:['#4F7393',['blend1','blendworld','blendcont','blend5']]};
 const trCol=id=>{for(const k in TR_KIND)if(TR_KIND[k][1].includes(id))return TR_KIND[k][0];return '#7B4F32'};
 const TR_SEAL='M50.0 2.0 L59.8 7.1 L70.8 6.8 L77.4 15.6 L87.5 20.1 L89.6 30.9 L96.8 39.3 L94.0 50.0 L96.8 60.7 L89.6 69.1 L87.5 79.9 L77.4 84.4 L70.8 93.2 L59.8 92.9 L50.0 98.0 L40.2 92.9 L29.2 93.2 L22.6 84.4 L12.5 79.9 L10.4 69.1 L3.2 60.7 L6.0 50.0 L3.2 39.3 L10.4 30.9 L12.5 20.1 L22.6 15.6 L29.2 6.8 L40.2 7.1z';
@@ -33406,4 +33512,32 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bts>.p2-bt:only-child{grid-column:1/-1}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt{align-items:center;min-height:56px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt b{overflow-wrap:normal;word-break:normal;line-height:1.2}
+
+
+@keyframes tab-in-r{from{transform:translate3d(6%,0,0);opacity:.35}to{transform:none;opacity:1}}
+@keyframes tab-in-l{from{transform:translate3d(-6%,0,0);opacity:.35}to{transform:none;opacity:1}}
+html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
+html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
+@media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
+
+
+:root[data-theme="dark"] dialog#vd#vd .gpick>button>:is(.gi,.gp-art),:root[data-theme="dark"] dialog#vd#vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
+
+
+#dial .dsetgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#dial .dsetgrid>.dstrip,#dial .dsetgrid>.dsetup{display:contents!important}
+#dial .dsetgrid [data-dsopen="coffee"]{order:1}#dial .dsetgrid [data-dsopen="recipe"]{order:2}
+#dial .dsetgrid .dstep[data-step="coffee"]{order:3}#dial .dsetgrid .dstep[data-step="recipe"]{order:4}
+#dial .dsetgrid [data-dsopen="gear"]{order:5}#dial .dsetgrid .dstep[data-step="gear"]{order:6}
+#dial .dsetgrid .dstep{grid-column:1/-1;margin:0!important}
+#dial .dsec h3{display:flex;align-items:center;gap:10px}
+#dial .dsec h3 .dsn{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pop,#1C130D);color:var(--pop-ink,#FFF8EE);font:800 .86rem/1 var(--display);font-style:normal}
+#dial .dacts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+:root:root #dial .dcup>.sfx{-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 98%);mask-image:linear-gradient(to bottom,#000 55%,transparent 98%)}
+
+#dial .dacts button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:374px){#dial .dacts button{gap:8px!important;padding-right:10px!important}#dial .dacts button>span{font-size:.84rem!important}}
+
+:root:root:root:root:root:root:root:root #vd .tro-page .tr-tt small{color:#FFF6EA!important;opacity:.92}
 </style>

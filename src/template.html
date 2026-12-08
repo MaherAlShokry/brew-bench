@@ -13846,11 +13846,12 @@ svg){width:100%;height:100%;object-fit:cover}
     <div class="gauge" aria-hidden="true"><i id="o-marker"></i></div><div class="gscale" aria-hidden="true"><span>Under</span><span>Sweet spot</span><span>Over</span></div></div>
   <!-- The page's shortcuts, in a row under the verdict (nothing floats over the page): log this brew, keep it as a recipe,
        write a new recipe, scan a bag. -->
-  <div class="dacts" id="dacts" role="group" aria-label="Brew shortcuts"><button type="button" data-dact="log" class="on"></button><button type="button" data-dact="save"></button><button type="button" data-dact="recipe"></button><button type="button" data-dact="scan"></button></div>
+  <div class="dacts" id="dacts" role="group" aria-label="Brew shortcuts"><button type="button" data-dact="log" class="on"></button><button type="button" data-dact="save"></button></div>
   </div>
   <div class="dmain">
   <div class="lastbrew" id="lastbrew" hidden></div>
-  <div class="dsec"><h3>Your setup</h3></div>
+  <div class="dsec"><h3><i class="dsn" aria-hidden="true">1</i>Your setup</h3></div>
+  <div class="dsetgrid">
   <div class="dstrip" id="dstrip">
     <button type="button" class="ds-card" data-dsopen="coffee" aria-expanded="false"><span class="ds-pic" id="dsp-coffee"></span><small id="dsk-coffee">Coffee</small><b id="dsv-coffee"></b></button>
     <button type="button" class="ds-card" data-dsopen="recipe" aria-expanded="false"><span class="ds-pic" id="dsp-recipe"></span><small id="dsk-recipe">Recipe</small><b id="dsv-recipe"></b></button>
@@ -13876,7 +13877,8 @@ svg){width:100%;height:100%;object-fit:cover}
       </div>
 </div></details>
   </div>
-  <div class="dsec"><h3>Tune it</h3></div>
+  </div>
+  <div class="dsec"><h3><i class="dsn" aria-hidden="true">2</i>Tune it</h3></div>
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
@@ -13896,7 +13898,7 @@ svg){width:100%;height:100%;object-fit:cover}
         <div class="actions"><button class="btn ghost" id="calreset">Reset to defaults</button></div>
 </div></div></div></details>
   </div>
-  <div class="dsec"><h3>In the cup</h3></div>
+  <div class="dsec"><h3><i class="dsn" aria-hidden="true">3</i>In the cup</h3></div>
   <div class="dincup">
     <div class="bars" id="o-bars"></div>
     <div class="notes"><div id="o-cup"><h3 class="o-k">Likely in the cup</h3><div class="chips" id="o-chips"></div></div><div id="o-tips"></div></div>
@@ -18758,4 +18760,34 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bts>.p2-bt:only-child{grid-column:1/-1}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt{align-items:center;min-height:56px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt b{overflow-wrap:normal;word-break:normal;line-height:1.2}
+
+/* Round S: tab switches are quicker and softer: a short slide (6%) with a fade, on an ease-out that lands gently, in a
+   quarter of a second. The old 14% over .36s read as sluggish on a phone. */
+@keyframes tab-in-r{from{transform:translate3d(6%,0,0);opacity:.35}to{transform:none;opacity:1}}
+@keyframes tab-in-l{from{transform:translate3d(-6%,0,0);opacity:.35}to{transform:none;opacity:1}}
+html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
+html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
+@media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
+
+/* Round S: gear picker icons read in dark mode (they were dark brown on dark brown). */
+:root[data-theme="dark"] dialog#vd#vd .gpick>button>:is(.gi,.gp-art),:root[data-theme="dark"] dialog#vd#vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
+
+/* Round S: the Brew page, simpler. Three numbered steps; a setup card's settings open right under its row (the coffee
+   and recipe under their pair, the gear under the gear); two shortcuts under the verdict. */
+#dial .dsetgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#dial .dsetgrid>.dstrip,#dial .dsetgrid>.dsetup{display:contents!important}
+#dial .dsetgrid [data-dsopen="coffee"]{order:1}#dial .dsetgrid [data-dsopen="recipe"]{order:2}
+#dial .dsetgrid .dstep[data-step="coffee"]{order:3}#dial .dsetgrid .dstep[data-step="recipe"]{order:4}
+#dial .dsetgrid [data-dsopen="gear"]{order:5}#dial .dsetgrid .dstep[data-step="gear"]{order:6}
+#dial .dsetgrid .dstep{grid-column:1/-1;margin:0!important}
+#dial .dsec h3{display:flex;align-items:center;gap:10px}
+#dial .dsec h3 .dsn{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pop,#1C130D);color:var(--pop-ink,#FFF8EE);font:800 .86rem/1 var(--display);font-style:normal}
+#dial .dacts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+/* The season's scene behind the Brew cup fades out at its foot and sides instead of ending on a straight edge. */
+:root:root #dial .dcup>.sfx{-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 98%);mask-image:linear-gradient(to bottom,#000 55%,transparent 98%)}
+/* The two Brew shortcuts keep their label on one line on a small phone. */
+#dial .dacts button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:374px){#dial .dacts button{gap:8px!important;padding-right:10px!important}#dial .dacts button>span{font-size:.84rem!important}}
+/* The latest trophy's small lines read on every kind's colour. */
+:root:root:root:root:root:root:root:root #vd .tro-page .tr-tt small{color:#FFF6EA!important;opacity:.92}
 </style>

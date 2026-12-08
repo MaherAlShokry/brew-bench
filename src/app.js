@@ -37,6 +37,14 @@ const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 // Show a pick at once (the tapped option pressed, the others not); the change it makes follows with afterPaint.
 // Called from a tap: the tapped button shows pressed and is drawn, then fn runs (opening a sheet lays a lot out, which
 // held the press back). Called from code, there's no tap to answer, so the caller runs it straight away (false).
+// A tap is never lost to a redraw: when the thing under your finger is rebuilt between pressing and lifting (a list
+// refreshing as a page settles), the browser drops the click. Then the tap goes to whatever is under your finger now.
+{let P=null,clicked=0;
+  addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;P={t:e.target,x:e.clientX,y:e.clientY,at:performance.now()}},{capture:true,passive:true});
+  addEventListener('click',()=>{clicked=performance.now()},{capture:true,passive:true});
+  addEventListener('pointerup',e=>{const p=P;P=null;if(!p||!e.isPrimary||p.t.isConnected||performance.now()-p.at>700)return;
+    if(Math.abs(e.clientX-p.x)>10||Math.abs(e.clientY-p.y)>10)return;const at=performance.now();
+    setTimeout(()=>{if(clicked>=at)return;const u=document.elementFromPoint(e.clientX,e.clientY);const b=u&&u.closest&&u.closest('button,a,[role=button],summary,label,[data-bean],[data-ro],[tabindex]');if(b&&!b.disabled)b.click()},40)},{capture:true,passive:true})}
 function fromTap(fn){const ev=window.event;if(!ev||ev.type!=='click'||!ev.isTrusted)return false;
   const b=ev.target&&ev.target.closest&&ev.target.closest('button,a,[role=button],.tile,.qtool,.hubtile');if(b){b.classList.add('tapped-b');setTimeout(()=>b.classList.remove('tapped-b'),450)}
   afterPaint(fn);return true}
@@ -990,7 +998,7 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     if(d.open&&DS_SETUP.includes(d.dataset.step))document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});
     DSTEPS=Object.assign({},def,DSTEPS||{},{[d.dataset.step]:d.open});save('bb-dsteps',DSTEPS);syncStrip()})});
   syncStrip();
-  $('dstrip').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
+  $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
     d.open=!d.open;if(d.open)requestAnimationFrame(()=>{const y=d.getBoundingClientRect().top;if(y>innerHeight*.7||y<60)scrollBy({top:y-150,behavior:RM()?'auto':'smooth'})})};
   // An orbiting setting takes you to its knob.
   $('dcup').onclick=e=>{const o=e.target.closest('[data-knob]');if(!o)return;const k=document.querySelector('#dknobs [data-k="'+o.dataset.knob+'"]');if(!k)return;
@@ -1080,17 +1088,33 @@ const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x
   const v60=w(cone+X('M20 14l9 18 M28 13l5 17 M38 13l-2 14')+S('M52 13h4a3 3 0 0 1 0 6h-5')+neck(29,36,6)+mug),
     wedge=w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M24 18h16')+neck(28,36,8)+mug),
     sw=w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M20 12l8 14 M36 12l-4 14')+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4));
-  return{v60,neo:v60,mugen:v60,sw,swneo:sw,swi:sw,
-  origami:w(F('M10 10h44L36 36h-8z')+Lt('M10 10h22v26h-4z')+X('M19 12l10 22 M27 12l3 22 M37 12l-3 22 M45 12l-10 22')+neck(29,36,6)+mug),
-  kono:w(cone+X('M26 28l3 6 M38 28l-3 6')+neck(29,36,6)+mug),
-  cafec:w(cone+X('M18 13c3 6 3 10 0 14 M46 13c-3 6-3 10 0 14 M25 12c3 8 3 14 2 20 M39 12c-3 8-3 14-2 20')+neck(29,36,6)+mug),
+  const fine='M16 12l13 22 M21 12l9.5 22 M26.5 12l5 22 M32 12v22 M37.5 12l-5 22 M43 12l-9.5 22 M48 12l-13 22',hdl=S('M52 13h4a3 3 0 0 1 0 6h-5');
+  return{v60,sw,swi:sw,
+  // NEO: the V60 cone with dozens of fine ribs and a wide silicone foot.
+  neo:w(cone+X(fine,1.3,.55)+hdl+F('M24 36h16v4H24z',.8)+mug),
+  // MUGEN: one continuous spiral ridge, drawn as rings down the cone.
+  mugen:w(cone+X('M17 15q15 5 30 0 M21 21q11 4 22 0 M25 27q7 3 14 0',2.2,.7)+hdl+neck(29,36,6)+mug),
+  // NEO Switch: the fine-ribbed cone on the round valve base.
+  swneo:w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M17 10l12 18 M22 10l8.5 18 M27 10l4.5 18 M32 10v18 M37 10l-4.5 18 M42 10l-8.5 18 M47 10l-12 18',1.3,.55)+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4)),
+
+  origami:w(F('M10 9l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4L36 36h-8z')+Lt('M10 9l4 4 4-4 4 4 4-4 4 4 4-4V36h-4z')+X('M19 12l10 22 M27 12l3 22 M37 12l-3 22 M45 12l-10 22')+neck(29,36,6)+mug),
+  // Kono: ribs only on the lower part of the cone, under a smooth upper wall.
+  kono:w(cone+X('M14 13h36',2.4,.5)+X('M23 23l6 10 M28.5 23l2.5 10 M35.5 23l-2.5 10 M41 23l-6 10',2,.65)+neck(29,36,6)+mug),
+  cafec:w(F('M12 10q3.3-4.5 6.7 0q3.3-4.5 6.6 0q3.3-4.5 6.7 0q3.3-4.5 6.7 0q3.3-4.5 6.6 0q3.3-4.5 6.7 0L35 36h-6z')+Lt('M12 10q3.3-4.5 6.7 0q3.3-4.5 6.6 0q3.3-4.5 6.7 0V36h-3z')+X('M18 13c3 6 3 10 0 14 M46 13c-3 6-3 10 0 14 M25 12c3 8 3 14 2 20 M39 12c-3 8-3 14-2 20')+neck(29,36,6)+mug),
   deep27:w(F('M16 6h32L35 38h-6z')+Lt('M16 6h16v32h-3z')+X('M22 14h20 M25 22h14')+neck(29,38,6)+mug),
-  melitta:wedge,beehouse:wedge,
+  // Melitta: the wedge with a handle, straight ribs and a single small hole.
+  melitta:w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M21 14l3 17 M32 14v17 M43 14l-3 17',2,.6)+S('M50 13h5a3 3 0 0 1 0 6h-6')+neck(30,36,4)+mug),
+  // Bee House: a rounder ceramic wedge, two holes, and a base with a window to see the cup.
+  beehouse:w(F('M12 10h40c0 10-4 19-9 26H21c-5-7-9-16-9-26z')+Lt('M12 10h20v26H21c-5-7-9-16-9-26z')+X('M20 16h24',2,.5)+Xf('M26 30.5a2.2 2.2 0 1 0 .01 0z M38 30.5a2.2 2.2 0 1 0 .01 0z',.9)+S('M51 13h4a3 3 0 0 1 0 6h-6')+F('M21 36h6v6h-6z M37 36h6v6h-6z',.8)+F('M21 40h22v2H21z',.8)+mug),
+
   chemex:w(F('M18 6h28L36 28l12 26H16l12-26z')+Lt('M18 6h14v48H16l12-26z')+Xf('M26 23h12l-1.5 9h-9z',.45)+X('M30 32l-4 6 M34 32l4 6',2,.7)+Xf('M32 27.5a2.2 2.2 0 1 0 .01 0z',.9)),
   kalita:w(F('M10 12h44l-8 22H18z')+Lt('M10 12h22v22H18z')+X('M15 14c2 4 2 8 3.5 12 M22.5 14c2 4 2 8 3 12 M32 14v14 M41.5 14c-2 4-2 8-3 12 M49 14c-2 4-2 8-3.5 12')+neck(24,34,16)+mug),
   orea:w(F('M6 16h52l-10 16H16z')+Lt('M6 16h26v16H16z')+X('M14 20l6 9 M24 20l3 9 M40 20l-3 9 M50 20l-6 9')+F('M24 32h16v5H24z',.8)+mug),
   april:w(F('M8 16h48l-8 18H16z')+Lt('M8 16h24v18H16z')+X('M14 22h36')+neck(24,34,16)+mug),
   pulsar:w(F('M18 12h28v26H18z')+Lt('M18 12h14v26H18z')+F('M15 10h34v4H15z',.85)+F('M24 5h16v5H24z',.7)+X('M22 20h20 M22 28h20')+S('M32 38v5',3.4)+mug),
+  // Stagg XF: a tall, double-walled flat-bottom column; Binocular: two narrow cones over one server.
+  staggxf:w(F('M16 6h32l-3 30H19z')+Lt('M16 6h16v30H19z')+X('M21 10l2.4 22 M43 10l-2.4 22',2,.5)+X('M27 18h10',2.2,.6)+neck(24,36,16)+mug),
+  binocular:w(F('M6 8h22L22 31h-4z')+F('M36 8h22L46 31h-4z')+Lt('M6 8h11v23h-1z')+Lt('M36 8h11v23h-5z')+X('M12 12l6 14 M42 12l4 14',2,.55)+F('M10 31h44v4H10z',.8)+F('M18 39h28l-3 15a3 3 0 0 1-3 2H24a3 3 0 0 1-3-2z',.85)+Lt('M18 39h14v17h-8a3 3 0 0 1-3-2z',.18)),
   tricolate:w(F('M20 6h24l-2 34H22z')+Lt('M20 6h12v34H22z')+X('M24 16h16 M26 26h12')+neck(30,40,4)+mug),
   clever:w(F('M12 8h40l-6 26H18z')+Lt('M12 8h20v26H18z')+X('M20 16h24 M22 24h20')+F('M24 34h16v6H24z',.8)+S('M16 44h32')+F('M20 45h24v7a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z',.85)),
   aeropress:w(F('M22 4h20v8H22z',.7)+F('M20 12h24v30H20z')+Lt('M20 12h12v30H20z')+X('M24 20h16 M24 26h16 M24 32h16')+S('M16 43h32')+mug),
@@ -1994,6 +2018,26 @@ const BNORD=['dial','recipes','beans','explore','settings'];
 let NAV_READY=false;
 let NAV_AT=-1e9;
 const PAGE_Y={};
+// Explore's pages (not the Explore page itself, which keeps where you were) start fresh each time you come back to one: at the top, strips swiped back to their start, cards
+// closed, searches, filters and picks cleared. (The first visit is fresh anyway.) Strips are noted as they're swiped,
+// so a return only touches the ones that moved.
+const XSEEN=new Set(),XH=new Set();
+addEventListener('scroll',e=>{const t=e.target;if(t&&t.nodeType===1&&t.scrollLeft>0)XH.add(t)},{capture:true,passive:true});
+function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
+  for(const el of XH)if(!el.isConnected)XH.delete(el);else if(sec.contains(el)){el.scrollLeft=0;XH.delete(el)}
+  sec.querySelectorAll('details[open]').forEach(d=>{d.open=false});
+  sec.querySelectorAll('.open[aria-expanded="true"]').forEach(c=>{c.classList.remove('open');c.setAttribute('aria-expanded','false')});
+  sec.querySelectorAll('.jumpnav').forEach(n=>n.querySelectorAll('[data-jump]').forEach((b,i)=>{const v=String(i===0);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}));
+  sec.querySelectorAll('input[type=search]').forEach(i=>{if(i.value)i.value=''});
+  const R={variety:()=>{if(VF.length||VQ||CMP.length){VF=[];VQ='';CMP=[];renderVarieties()}},
+    process:()=>{if(PC.length||PQ){PC=[];renderProcesses()}},
+    tech:()=>{if(TC.length||TQ){TC=[];TQ='';renderTech()}},
+    words:()=>{if(WC.length||WQ){WC=[];WQ='';renderWords()}},
+    champs:()=>{if(CHF.length||CHB.length){CHF=[];CHB=[];renderChamps()}},
+    history:()=>{const t=$('tree');if(t&&t._reset)t._reset()},
+    map:()=>{if(SEL){SEL=null;document.querySelectorAll('#worldmap .sel').forEach(p=>p.classList.remove('sel'));emptyInfo();try{updShare()}catch(e){}}
+      if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
+  try{if(R[id])R[id]()}catch(e){}}
 let NAV_FORCE='';
 // The page being left: drawn where it was, at its full height (cut to a screen's height inside a box that clips it,
 // the page beneath jumped from where you were to its top as the slide ended). Opening a page, it eases left under the new one;
@@ -2039,6 +2083,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
   // Each page keeps where you were in it: going back returns to that spot, not the top (a new visit starts at the top).
   // The scroll to the top happens first, while the page you're leaving is still the one laid out: done after the new
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
+  {const was=curSec();if(was&&was.id!==id&&BNGROUP[id]==='explore'&&id!=='explore'){if(XSEEN.has(id))xReset(id);XSEEN.add(id)}}
   {const was=curSec();if(was&&was.id!==id)PAGE_Y[was.id]=scrollY;if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
   ensureTab(id);
   // A page with a + keeps room for it at its foot, and the toast sits above it. Marked on the page and the toast, not on
@@ -2093,7 +2138,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
       const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
         // size changes, made Android 12's WebView skip others and report a resize loop.)
         if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;
@@ -2195,7 +2240,7 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
   // A sheet already swiped away (see the sheet gestures) is shut at once, with no second slide.
   if(this._swiped){this._swiped=false;shut();this.style.transform='';this.style.transition='';return}
   clearTimeout(this._cov);uncover();
-  if(RM()||document.hidden)return shut();this.classList.add('closing');
+  if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
 document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true);
@@ -2229,7 +2274,9 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
 // the Share sheet). So while a sheet is open, every tap outside the top sheet stops here, and a tap outside closes it
 // the way a tap on a modal's backdrop did (a sheet's own backdrop handler runs first; any other sheet just closes). While a sheet slides away its taps
 // still stop here, so a quick second tap doesn't land on the page.
-{const topDlg=()=>{for(let i=DSTACK.length-1;i>=0;i--)if(DSTACK[i].open)return DSTACK[i];return null};
+{const topDlg=()=>{for(let i=DSTACK.length-1;i>=0;i--){const d=DSTACK[i];if(!d.open)continue;if(d.classList.contains('closing')&&performance.now()-(d._closeAt||0)>120)continue;return d}return null};
+  // A sheet already sliding away only holds taps for its first moment (a double tap on ✕ mustn't land on the page);
+  // after that a tap goes straight through to the page, so the first tap after closing a sheet always counts.
   const outside=e=>{if(!e.isTrusted)return null;const d=topDlg();if(!d||!d.hasAttribute('popover'))return null;const t=e.target;
     if(!(t instanceof Node)||d.contains(t))return null;if(t.closest&&t.closest('#toast,[popover]:not(dialog)'))return null;return d};
   let down=null;
@@ -3870,6 +3917,7 @@ function buildTree(){
   const BEAN=SXI.bean,lumH=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
   $('treelegend').innerHTML=Object.entries(FAM).map(([k,f])=>'<button type="button" class="pill tleg'+(lumH(f.color)>.5?' lt':'')+'" data-fam="'+k+'" aria-pressed="false" style="--c:'+f.color+'"><i>'+BEAN+'</i>'+esc(f.name)+'</button>').join('');
   let famOn=null;const lit=()=>{const L=$('treelegend');L.querySelectorAll('.tleg[data-fam]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fam===famOn))};
+  svg._reset=()=>{famOn=null;lit();svg.classList.remove('focus');svg.querySelectorAll('.n.on,.n.cur').forEach(n=>n.classList.remove('on','cur'))};
   const famFocus=k=>{const ids=new Set(TREE.nodes.map(n=>n[0]).filter(id=>VBY[id]&&VBY[id].fam===k));svg.classList.add('focus');
     svg.querySelectorAll('.n').forEach(n=>{n.classList.toggle('on',ids.has(n.dataset.id));n.classList.remove('cur')});svg.querySelectorAll('path.e').forEach(e=>e.classList.toggle('on',ids.has(e.dataset.a)&&ids.has(e.dataset.b)))};
   $('treelegend').onclick=e=>{const b=e.target.closest('.tleg[data-fam]');if(!b)return;famOn=famOn===b.dataset.fam?null:b.dataset.fam;lit();if(famOn){famFocus(famOn);

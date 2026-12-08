@@ -46,7 +46,7 @@ const vf=await p.evaluate(async()=>{goTab('variety');await new Promise(r=>setTim
   const okTwo=two.every(id=>{const v=VBY[id];return vCup(v)==='acid'&&v.dir==='finer'});VF=[];renderVarieties();
   $('vlt-f').click();await new Promise(r=>setTimeout(r,500));const hs=[...document.querySelectorAll('#selsheet[open] h4, #selsheet[open] .ss-h, #selsheet[open] h3')].map(h=>h.textContent);
   $('selsheet').close();return{all,ke:ke.length,kenyaOk:ke.every(id=>(VBY[id].grown||[]).includes('kenya')),two:two.length,okTwo,hs}});
-ok('Varieties: grown-in, cup and grind filters narrow the list',vf.all===83&&vf.ke>0&&vf.ke<vf.all&&vf.kenyaOk&&vf.okTwo,vf);
+ok('Varieties: grown-in, cup and grind filters narrow the list',vf.all===85&&vf.ke>0&&vf.ke<vf.all&&vf.kenyaOk&&vf.okTwo,vf);
 ok('the filter sheet offers family, cup, grind and grown in',['Family','Cup','Grind','Grown in'].every(h=>vf.hs.some(x=>x.trim().startsWith(h))),vf.hs);
 // 8. Grind memo
 const gm=await p.evaluate(()=>{const a=settingFor('zp6','v60',0.3),t0=performance.now();for(let i=0;i<20000;i++)settingFor('zp6','v60',0.3);const fast=performance.now()-t0;
