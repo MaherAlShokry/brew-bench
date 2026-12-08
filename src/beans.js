@@ -1442,7 +1442,9 @@ const BN_COLS=[['#5A3220','Coffee'],['#2B1A12','Espresso'],['#C9823F','Caramel']
 const bnColV=()=>{const c=UI.bannerColor||'theme';return /^#[0-9a-f]{6}$/i.test(c)?c:'theme'};
 const bnCol=()=>{const c=bnColV();return c==='theme'?'color-mix(in srgb,var(--accent) 86%,#1A100A)':c};
 // c: what the page is about: {bean (a coffee, for its photo), img (it has one), origin, base (the band's own classes), tag, id}.
-function bnMode(c,want){let m=want||UI.banner||'auto';if(m==='mine'&&!bnPic())m='auto';
+// A coffee with its own photo always shows it across the top (the banner choice is for coffees without one); the
+// picker's previews (want) still show each choice.
+function bnMode(c,want){let m=want||UI.banner||'auto';if(m==='mine'&&!bnPic())m='auto';if(!want&&c&&c.img&&c.bean)m='photo';
   if(m==='auto')m=c&&c.img?'photo':ssnKey()?'season':'origin';
   if(m==='photo'&&!(c&&c.img))m='origin';
   return {m,k:m==='season'?(ssnKey()||yearSeason()):''}}
