@@ -17228,4 +17228,9 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #gear #gmatch .gx-ch .gx-d{--icx:#1C130D}
 :root[data-theme="dark"] #gear-tabs>button:not([aria-pressed="true"]){--icx:#2A1F18}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gear-tabs>button:not([aria-pressed="true"]){--icx:#2A1F18}}
+
+/* Solid drawings in dark mode: their cut-out details in the dark of the page; inside a picked (honey) tab, in honey. */
+:root[data-theme="dark"]{--icx:#1E1510}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--icx:#1E1510}}
+.ntab>button[aria-pressed="true"]{--icx:var(--accent)}
 </style>

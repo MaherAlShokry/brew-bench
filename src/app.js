@@ -1047,38 +1047,43 @@ function tileVals(){document.querySelectorAll('#dial .ftile:not(.freg):not(.fage
   const ic=t.querySelector('.ft-ic');if(!ic)return;const id=sel.id,B=BREWERS[S.brewer]||{},h=id==='i-process'?procArt(S.process):id==='i-variety'?PROC_ART.leaf:id==='i-brewer'?brewArt(S.brewer):id==='i-rec'?DS_ART.recipe:'';
   if(ic._h!==h){ic.innerHTML=h;ic._h=h}})}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#dial .ftile'))tileVals()});
-// Each brewer drawn as itself (same two tones): the V60's spiral-ribbed cone, the Origami's pleats, the Chemex's
-// hourglass and wooden collar, the Kalita's waved walls, the Switch on its valve base, the AeroPress's plunger…
-// A brewer without its own drawing uses its kind's (DS_ART).
-const BREW_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
-  w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>',
-  mug=sh('M20 46h24v3a7 7 0 0 1-7 7h-10a7 7 0 0 1-7-7z')+ln('M44 47.5h2a3 3 0 0 1 0 6h-2');
-  const v60=w(sh('M12 10h40L35 36h-6z')+ln('M20 16l8 14 M28 14l6 14 M36 14l2 12 M52 14h4a3 3 0 0 1 0 6h-6')+ln('M29 36v4h6v-4')+mug),
-    wedge=w(sh('M12 10h40l-8 26H20z')+ln('M28 36v4h8v-4 M24 18h16')+mug);
-  return{v60,neo:v60,mugen:v60,
-  origami:w(sh('M10 10h44L36 36h-8z')+ln('M10 10l3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 3 4 3-4 M19 14l10 22 M27 14l3 22 M37 14l-3 22 M45 14l-10 22')+ln('M29 36v4h6v-4')+mug),
-  kono:w(sh('M12 10h40L35 36h-6z')+ln('M26 28l3 6 M38 28l-3 6')+ln('M29 36v4h6v-4')+mug),
-  cafec:w(sh('M12 10h40L35 36h-6z')+ln('M17 13c3 6 3 10 0 14 M47 13c-3 6-3 10 0 14 M24 12c3 8 3 14 2 20 M40 12c-3 8-3 14-2 20')+ln('M29 36v4h6v-4')+mug),
-  deep27:w(sh('M16 6h32L35 38h-6z')+ln('M22 14h20 M25 22h14')+ln('M29 38v4h6v-4')+mug),
+// Each brewer drawn as itself, solid with a lit side like the gear (no outlines): the V60's spiral-ribbed cone, the
+// Origami's pleats, the Chemex's hourglass and wooden collar, the Kalita's waved walls, the Switch on its valve base,
+// the AeroPress's plunger… Details are cut out in the colour behind (--icx). A brewer without one uses its kind's.
+const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',
+  F=(d,o)=>'<path d="'+d+'" fill="currentColor"'+(o!=null?' fill-opacity="'+o+'"':'')+'/>',Lt=(d,o)=>'<path d="'+d+'" style="fill:var(--icl,#fff)" fill-opacity="'+(o||.2)+'"/>',
+  X=(d,wd,o)=>'<path d="'+d+'" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="'+(wd||2.2)+'" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="'+(o==null?.6:o)+'"/>',
+  Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?.5:o)+'"/>',
+  S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||3)+'" stroke-linecap="round" stroke-linejoin="round"/>',
+  mug=F('M20 46h24v3a7 7 0 0 1-7 7H27a7 7 0 0 1-7-7z',.85)+Lt('M20 46h12v10h-5a7 7 0 0 1-7-7z',.18)+S('M44 47.5h2a3 3 0 0 1 0 6h-2'),
+  neck=(x,y,wd)=>F('M'+x+' '+y+'h'+wd+'v4h-'+wd+'z',.8),
+  cone=F('M12 10h40L35 36h-6z')+Lt('M12 10h20v26h-3z');
+  const v60=w(cone+X('M20 14l9 18 M28 13l5 17 M38 13l-2 14')+S('M52 13h4a3 3 0 0 1 0 6h-5')+neck(29,36,6)+mug),
+    wedge=w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M24 18h16')+neck(28,36,8)+mug),
+    sw=w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M20 12l8 14 M36 12l-4 14')+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4));
+  return{v60,neo:v60,mugen:v60,sw,swneo:sw,swi:sw,
+  origami:w(F('M10 10h44L36 36h-8z')+Lt('M10 10h22v26h-4z')+X('M19 12l10 22 M27 12l3 22 M37 12l-3 22 M45 12l-10 22')+neck(29,36,6)+mug),
+  kono:w(cone+X('M26 28l3 6 M38 28l-3 6')+neck(29,36,6)+mug),
+  cafec:w(cone+X('M18 13c3 6 3 10 0 14 M46 13c-3 6-3 10 0 14 M25 12c3 8 3 14 2 20 M39 12c-3 8-3 14-2 20')+neck(29,36,6)+mug),
+  deep27:w(F('M16 6h32L35 38h-6z')+Lt('M16 6h16v32h-3z')+X('M22 14h20 M25 22h14')+neck(29,38,6)+mug),
   melitta:wedge,beehouse:wedge,
-  chemex:w(sh('M18 6h28L36 28l12 26H16l12-26z')+ln('M26 24h12l-2 8h-8z')+ln('M30 32l-4 6 M34 32l4 6')+'<circle cx="32" cy="30" r="2" fill="currentColor"/>'),
-  kalita:w(sh('M10 12h44l-8 22H18z')+ln('M14 14c2 4 2 8 4 12 M22 14c2 4 2 8 3 12 M31 14v14 M42 14c-2 4-2 8-3 12 M50 14c-2 4-2 8-4 12')+ln('M24 34v4h16v-4')+mug),
-  orea:w(sh('M6 16h52l-10 16H16z')+ln('M14 20l6 10 M24 20l3 10 M40 20l-3 10 M50 20l-6 10')+ln('M24 32v5h16v-5')+mug),
-  april:w(sh('M8 16h48l-8 18H16z')+ln('M14 22h36')+ln('M24 34v4h16v-4')+mug),
-  pulsar:w(sh('M18 12h28v26H18z')+ln('M16 12h32 M24 6h16v6H24z M32 38v4 M30 42h4')+ln('M22 20h20 M22 28h20')+mug),
-  tricolate:w(sh('M20 6h24l-2 34H22z')+ln('M24 16h16 M26 26h12')+ln('M30 40v2h4v-2')+mug),
-  sw:w(sh('M12 8h40L35 30h-6z')+ln('M20 14l8 12 M36 14l-4 12')+sh('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z')+ln('M45 38h7 M29 30v4h6v-4')),
-  clever:w(sh('M12 8h40l-6 26H18z')+ln('M20 16h24 M22 24h20')+sh('M24 34h16v6H24z')+ln('M16 44h32 M20 44v8h24v-8')),
-  aeropress:w(sh('M22 4h20v8H22z')+sh('M20 12h24v30H20z')+ln('M24 20h16 M24 26h16 M24 32h16 M16 42h32')+mug),
-  frenchpress:w(sh('M16 14h28v40a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z')+ln('M14 14h32 M30 4v10 M26 4h8 M44 22h6v20h-6 M16 30h28')),
-  siphon:w(sh('M20 6h24v20a12 12 0 0 1-24 0z')+sh('M32 42a10 10 0 1 1 0 .1z')+ln('M32 32v6 M14 58h36 M20 58l4-8 M44 58l-4-8')),
-  espresso:w(sh('M10 8h44v14H10z')+ln('M10 22v30h44V22 M20 30h24 M32 30v6 M24 44h16v8H24z M16 14h6')),
-  moka:w(sh('M20 30h24l-4 24H24z')+sh('M22 8h20l-2 20H24z')+ln('M18 29h28 M42 12l8 4v8l-8 2 M30 4h4')),
-  phin:w(sh('M18 22h28v10H18z')+ln('M14 32h36 M24 16h16v6 M30 12h4')+sh('M22 36h20l-2 20H24z')),
-  cezve:w(sh('M18 24h22l-2 28a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z')+ln('M16 24h26 M40 28l18-8')),
-  dallah:w(sh('M22 22h18l4 30H18z')+ln('M26 22c0-8 10-8 10 0 M30 12v-4 M40 30c8-2 12-10 16-16 M20 30c-6 2-8 10-4 14 M16 52h32')),
-  cold:w(sh('M18 10h28v44a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z')+ln('M16 6h32v4H16z M24 22l6 6M34 18l6 6M26 38l6 6M36 34l4 4')),
-  batch:w(sh('M12 8h40v12H12z')+ln('M12 20v34h40V20 M20 28h24l-4 16H24z M18 14h8'))}})();
+  chemex:w(F('M18 6h28L36 28l12 26H16l12-26z')+Lt('M18 6h14v48H16l12-26z')+Xf('M26 23h12l-1.5 9h-9z',.45)+X('M30 32l-4 6 M34 32l4 6',2,.7)+Xf('M32 27.5a2.2 2.2 0 1 0 .01 0z',.9)),
+  kalita:w(F('M10 12h44l-8 22H18z')+Lt('M10 12h22v22H18z')+X('M15 14c2 4 2 8 3.5 12 M22.5 14c2 4 2 8 3 12 M32 14v14 M41.5 14c-2 4-2 8-3 12 M49 14c-2 4-2 8-3.5 12')+neck(24,34,16)+mug),
+  orea:w(F('M6 16h52l-10 16H16z')+Lt('M6 16h26v16H16z')+X('M14 20l6 9 M24 20l3 9 M40 20l-3 9 M50 20l-6 9')+F('M24 32h16v5H24z',.8)+mug),
+  april:w(F('M8 16h48l-8 18H16z')+Lt('M8 16h24v18H16z')+X('M14 22h36')+neck(24,34,16)+mug),
+  pulsar:w(F('M18 12h28v26H18z')+Lt('M18 12h14v26H18z')+F('M15 10h34v4H15z',.85)+F('M24 5h16v5H24z',.7)+X('M22 20h20 M22 28h20')+S('M32 38v5',3.4)+mug),
+  tricolate:w(F('M20 6h24l-2 34H22z')+Lt('M20 6h12v34H22z')+X('M24 16h16 M26 26h12')+neck(30,40,4)+mug),
+  clever:w(F('M12 8h40l-6 26H18z')+Lt('M12 8h20v26H18z')+X('M20 16h24 M22 24h20')+F('M24 34h16v6H24z',.8)+S('M16 44h32')+F('M20 45h24v7a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z',.85)),
+  aeropress:w(F('M22 4h20v8H22z',.7)+F('M20 12h24v30H20z')+Lt('M20 12h12v30H20z')+X('M24 20h16 M24 26h16 M24 32h16')+S('M16 43h32')+mug),
+  frenchpress:w(F('M16 14h28v40a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z')+Lt('M16 14h14v42H18a2 2 0 0 1-2-2z')+S('M14 14h32')+S('M30 4v10 M26 4h8')+S('M44 22h6v20h-6',3.4)+X('M16 30h28',2.2,.5)),
+  siphon:w(F('M20 6h24v20a12 12 0 0 1-24 0z')+Lt('M20 6h12v32a12 12 0 0 1-12-12z')+F('M32 32a10 10 0 1 1-.01 0z',.85)+S('M14 58h36 M20 58l4-8 M44 58l-4-8',2.8)),
+  espresso:w(F('M10 8h44v14H10z')+F('M10 22h44v30H10z',.6)+Lt('M10 8h22v44H10z',.16)+S('M20 30h24 M32 30v6')+F('M25 41h14v6a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z')+X('M16 15h6',2.6,.8)),
+  moka:w(F('M20 30h24l-4 24H24z')+F('M22 8h20l-2 20H24z',.85)+Lt('M22 8h10v46h-8l-4-24h4z',.18)+S('M18 29h28')+S('M42 12l8 4v8l-8 2',3.2)+F('M29 3h6v5h-6z',.8)),
+  phin:w(F('M24 16h16v6H24z',.7)+F('M30 11h4v5h-4z',.7)+F('M18 22h28v10H18z')+Lt('M18 22h14v10H18z')+S('M14 32h36')+F('M22 36h20l-2 20H24z',.85)+Lt('M22 36h10v20h-8z',.18)),
+  cezve:w(F('M18 24h22l-2 28a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z')+Lt('M18 24h11v32h-5a4 4 0 0 1-4-4z')+S('M16 24h26')+S('M40 28l18-8',3.6)),
+  dallah:w(F('M22 22h18l4 30H18z')+Lt('M22 22h9v30H18z')+F('M26 22c0-8 10-8 10 0z',.8)+S('M31 14v-5')+S('M40 30c8-2 12-10 16-16')+S('M20 30c-6 2-8 10-4 14')+S('M16 52h32')),
+  cold:w(F('M18 10h28v44a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z')+Lt('M18 10h14v48H22a4 4 0 0 1-4-4z')+F('M16 5h32v5H16z',.8)+Xf('M24 22l4-2 4 4-4 2z M33 30l4-2 4 4-4 2z M26 40l4-2 4 4-4 2z',.45)),
+  batch:w(F('M12 8h40v12H12z')+F('M12 20h40v34H12z',.6)+Lt('M12 8h20v46H12z',.16)+F('M20 28h24l-4 16H24z')+X('M18 14h8',2.6,.8))}})();
 const brewArt=k=>BREW_ART[k]||DS_ART[(BREWERS[k]||{}).type]||DS_ART['Cone dripper'];
 function regionTile(){const k=S.region,o=k?oInfo(k):null,reg=o&&RG_ART[o.reg]?o.reg:'none',v=$('rg-val'),a=$('rg-art');if(!v||!a)return;
   const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):'',fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
