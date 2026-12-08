@@ -17222,4 +17222,10 @@ dialog#selsheet.bn-sheet{max-width:520px}
 
 :root:root:root:root:root:root:root:root #log .lg-st{align-items:center;text-align:center}
 :root:root:root:root:root:root:root:root #log .lg-sti{margin:0 auto 6px}
+
+/* Solid gear icons: the colour behind them for their cut-out details. */
+:root:root:root:root:root:root #gear .gx-d,#vd .gx-d{--icx:var(--gc,#1C130D)}
+:root:root:root:root:root:root #gear #gmatch .gx-ch .gx-d{--icx:#1C130D}
+:root[data-theme="dark"] #gear-tabs>button:not([aria-pressed="true"]){--icx:#2A1F18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gear-tabs>button:not([aria-pressed="true"]){--icx:#2A1F18}}
 </style>
