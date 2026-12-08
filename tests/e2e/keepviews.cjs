@@ -19,7 +19,10 @@ await p.reload();await p.waitForTimeout(1500);
 // lists that sanitise on draw get drawn once
 await p.evaluate(()=>{showTab('recipes');showTab('gear');showTab('variety');showTab('champs');showTab('beans')});await p.waitForTimeout(800);
 const kept=await state();
-for(const k of Object.keys(before))ok('kept after closing: '+k,JSON.stringify(kept[k])===JSON.stringify(before[k]),{before:before[k],after:kept[k]});
+// Explore's filters (varieties, championships) are never kept: they start clear on every visit to the app.
+const FRESH=['VF','CHF'];
+for(const k of Object.keys(before))if(!FRESH.includes(k))ok('kept after closing: '+k,JSON.stringify(kept[k])===JSON.stringify(before[k]),{before:before[k],after:kept[k]});
+ok('Explore filters start clear after closing (varieties, championships)',FRESH.every(k=>JSON.stringify(kept[k])==='[]'),FRESH.map(k=>kept[k]));
 // Settings row, then reset mode
 await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(600);
 ok('Settings has the Sorts and filters choice',await p.evaluate(()=>document.querySelector('#st-views').getAttribute('aria-checked')==='true'));

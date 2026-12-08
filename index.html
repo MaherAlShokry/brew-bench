@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="21effb286128"</script>
+<script>const BUILD_ID="1975908bad31"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16346,7 +16346,9 @@ const VW=VW_KEEP?load('bb-views',{}):{};
 const vwGet=(k,d,ok)=>{const v=VW[k];return v!==undefined&&(ok?ok(v):true)?v:d};
 const vwStrs=v=>Array.isArray(v)&&v.every(x=>typeof x==='string'||typeof x==='number');
 // Called whenever a list is drawn, so every way of changing a pick (a sheet, a shelf chip, a cleared filter) is kept.
-function vwSet(k,v){const j=JSON.stringify(v);if(JSON.stringify(VW[k])===j)return;VW[k]=JSON.parse(j);save('bb-views',VW)}
+// Explore's filters (varieties, championships) are never kept: each visit to the app starts them clear.
+const VW_FRESH=new Set(['vf','chf','chb']);
+function vwSet(k,v){if(VW_FRESH.has(k)){if(k in VW){delete VW[k];save('bb-views',VW)}return}const j=JSON.stringify(v);if(JSON.stringify(VW[k])===j)return;VW[k]=JSON.parse(j);save('bb-views',VW)}
 // Run once the tap has been answered on screen: the next frame is drawn (the pressed row, the moved highlight), then fn.
 // Building a sheet or a page inside the tap itself kept the screen still until all of it was ready.
 const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
@@ -19215,7 +19217,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   $('pmap').innerHTML=h;
   const fams=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));if(!fams.includes(PMF))PMF=null;
   $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true">'+pl.filter(([,p])=>p.cat===c).length+'</i>'+PMSHORT[c]+'</button>').join('');
-  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();pmTip();pmBloom();
+  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();pmTip();pmBloom();pmFam();
 }
 // The picked process under the map, made like its card below: the flask disc and its name, what it is in a sentence,
 // its quarter and notes as pills, and a foot that takes you to its card and opens it.
@@ -19225,7 +19227,11 @@ function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){
   el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true">'+SXI.flask+'</span><b>'+esc(p.name)+'</b></span>'+
     '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</span>'+
     '<span class="pm-f"><span class="pm-fl"><i aria-hidden="true">'+SXI.book+'</i><span class="p2-dt"><b>Open its card</b><small>How it tastes and how to brew it</small></span></span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
-function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel();pmTip()}
+// The picked process's family lights up on the map (its dots glow, its zone brightens, the other families step back),
+// so the processes like it are easy to find and pick.
+function pmFam(){const m=$('pmap');if(!m)return;const p=PMK&&PROCESSES[PMK],f=p?p.cat:'';m.classList.toggle('pm-hf',!!f&&!PMF);
+  for(const g of m.querySelectorAll('.pdg,.pm-z'))g.classList.toggle('fam',!!f&&g.dataset.f===f)}
+function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel();pmTip();pmFam()}
 // The picked dot's name on an espresso tag just above it (below it near the top), kept inside the map.
 function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySelector('#pmap .pdg.on .pd');tip.style.display=d?'':'none';if(!d)return;
   const x=+d.getAttribute('cx'),y=+d.getAttribute('cy'),t=tip.querySelector('text'),nm=PROCESSES[PMK].name;t.textContent=nm;
@@ -19850,7 +19856,7 @@ $('timer').addEventListener('click',e=>{if(e.target===$('timer')){if(TM&&TM.iv)c
 document.addEventListener('click',e=>{const b=e.target.closest('.vbtn[data-v]');if(b)openVariety(b.dataset.v)});
 
 /* ================= VARIETIES TAB ================= */
-let VF=vwGet('vf',[],vwStrs),VQ='',CMP=[];
+let VF=[],VQ='',CMP=[];
 // The filters: a family (kept as its bare key, as before), where it's grown ("g:"), the cup it leans to ("c:") and the
 // grind it wants ("d:"). Picks of one kind widen the list; kinds together narrow it.
 const vfKind=k=>/^[gcd]:/.test(k)?k[0]:'f';
@@ -20057,6 +20063,11 @@ function emptyInfo(){
   $('info').innerHTML='<div class="mi-empty"><span class="mi-k">Start here</span><h3>Where coffee began</h3><div class="chips"><button class="chip" data-o="ethiopia">🇪🇹 Ethiopia</button><button class="chip" data-o="yemen">🇾🇪 Yemen</button><button class="chip" data-o="southsudan">🇸🇸 South Sudan</button></div></div>';
 }
 $('info').onclick=e=>{const s=e.target.closest('[data-oshare]');if(s){openShare(originDoc(s.dataset.oshare));return}const b=e.target.closest('[data-o]');if(b)selectOrigin(b.dataset.o,true)};
+// A timeline's moments rise in as you scroll to them, once each (those already on screen show at once). Watched with
+// one IntersectionObserver per list, so scrolling stays smooth.
+function tlReveal(ol){if(!ol||RM()||!('IntersectionObserver' in window))return;if(ol._io)ol._io.disconnect();
+  const io=ol._io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('tl-in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
+  [...ol.children].forEach(li=>{const r=li.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0&&r.height)return;li.classList.add('tl-pre');io.observe(li)})}
 function selectOrigin(k,zoom){
   const o=ALLO()[k];if(!o)return;SEL=k;updShare();
   document.querySelectorAll('#worldmap .o,#worldmap .dot').forEach(p=>p.classList.toggle('sel',p.dataset.k===k));
@@ -20164,7 +20175,7 @@ function buildTree(){
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
   $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
-  $('timeline').innerHTML=TIMELINE.map(([w,t,d])=>'<li><span class="when">'+esc(w)+'</span><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></li>').join('');
+  $('timeline').innerHTML=TIMELINE.map(([w,t,d])=>'<li><span class="when">'+esc(w)+'</span><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></li>').join('');tlReveal($('timeline'));
   $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard pcard2"><span class="pp-pl" aria-hidden="true">'+esc(n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).slice(0,2).map(w=>w[0]).join(''))+'</span><h3>'+esc(n)+'</h3><p class="hint pp-r">'+esc(r)+'</p><p class="pp-d">'+esc(d)+'</p></div>').join('');
   // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
   // restyle every list item in the app the moment this page was built.
@@ -22120,7 +22131,7 @@ $('sharesheet').addEventListener('click',async e=>{const d=$('sharesheet');if(e.
 });
 
 /* ================= WORLD CHAMPIONSHIPS ================= */
-let CHF=vwGet('chf',[],vwStrs),CHB=vwGet('chb',[],vwStrs);
+let CHF=[],CHB=[];
 // A champion shows when its competition and its brewer are among the picks (none picked: any).
 const chMatch=ch=>inSel(CHF,ch.c)&&(!CHB.length||CHB.some(b=>b==='mine'?MYB.includes(chBrewer(ch)):chDev(ch)===b));
 // Upcoming finals and new champions come from events.json on the website, so a yearly update reaches the app without a new release.
@@ -22203,6 +22214,7 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
     if(!w.length&&!gp.length)return'';
     return '<li><span class="when">'+y+(w.length>1?'<small class="ch-yn">'+w.length+' champions</small>':'')+'</span>'+(w.length?'<div class="chrow chsw'+(w.length<2?' one':'')+'">'+w.map(card).join('')+'</div>':'')+gp.map(g=>'<p class="hint">'+esc(g[2])+'</p>').join('')+'</li>'}).join('');
   $('ch-tl').innerHTML=(html||'').replace('<div class="chwin cw2"','<div class="chwin cw2 open"').replace('aria-expanded="false"','aria-expanded="true"')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
+  tlReveal($('ch-tl'));
 $('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){openChamp(CHAMPS[+b.dataset.champ]);return}
   const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
     $('ch-tl').querySelectorAll('.chwin.cur').forEach(x=>x!==w&&x.classList.remove('cur'));w.classList.toggle('cur',o);
@@ -22747,11 +22759,11 @@ const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee sp
 const JICO={'Family tree':ICO.leaf,'Species':FICO.sprout,'Timeline':ICO.hourglass,'People':ICO.text,'Quiz':ICO.bulb,'Ratio calculator':ICO.drop,'Fix the taste':FICO.cup,'Bloom':FICO.flower,'Extraction':ICO.flask,'Grinders and brewers':ICO.cog,'Troubleshoot':ICO.bulb,
   'Coffee details':ICO.clipboard,'Details':ICO.clipboard,'Scan':'M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M12 9.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z','Profile':ICO.wheel,'Next finals':ICO.hourglass,'The competitions':ICO.trophy,'Every champion':'M8.5 3l2.2 5.4 M15.5 3l-2.2 5.4 M7 3h3 M14 3h3 M12 21a6 6 0 1 0 0-12a6 6 0 1 0 0 12z M12 12.2l.95 1.95 2.15.3-1.55 1.5.37 2.13L12 17.05l-1.92 1.03.37-2.13-1.55-1.5 2.15-.3z','Appearance':ICO.palette,'App':ICO.phone,'Reminders':ICO.bell,'Your data':ICO.download,'About':ICO.info};
 for(const [sec,items] of Object.entries(JUMPS)){const s=$(sec);if(!s)continue;const at=s.querySelector('.lede')||s.querySelector('h2');
-  at.insertAdjacentHTML('afterend','<div class="seg scrollrow ntab jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n],i)=>'<button type="button" data-jump="'+esc(t)+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'">'+(SXI[{'Family tree':'leaf','Species':'sprout','Timeline':'hourglass','People':'people','Quiz':'bulb','Ratio calculator':'drop','Fix the taste':'cup','Bloom':'flower','Extraction':'flask','Grinders and brewers':'cog','Troubleshoot':'bulb','Coffee details':'clipboard','Details':'clipboard','Scan':'scan','Profile':'wheel','Next finals':'hourglass','The competitions':'trophy','Every champion':'medal','Appearance':'palette','App':'phone','Reminders':'bell','Your data':'download','About':'info'}[n]]||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(JICO[n]||ICO.info)+'"/></svg>')+'<span>'+esc(n)+'</span></button>').join('')+'</div>')}
+  at.insertAdjacentHTML('afterend','<div class="jumpband"><div class="seg scrollrow ntab jumpnav" role="navigation" aria-label="On this page">'+items.map(([t,n],i)=>'<button type="button" data-jump="'+esc(t)+'" aria-pressed="'+(i===0)+'" aria-label="'+esc(n)+'">'+(SXI[{'Family tree':'leaf','Species':'sprout','Timeline':'hourglass','People':'people','Quiz':'bulb','Ratio calculator':'drop','Fix the taste':'cup','Bloom':'flower','Extraction':'flask','Grinders and brewers':'cog','Troubleshoot':'bulb','Coffee details':'clipboard','Details':'clipboard','Scan':'scan','Profile':'wheel','Next finals':'hourglass','The competitions':'trophy','Every champion':'medal','Appearance':'palette','App':'phone','Reminders':'bell','Your data':'download','About':'info'}[n]]||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(JICO[n]||ICO.info)+'"/></svg>')+'<span>'+esc(n)+'</span></button>').join('')+'</div></div>')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=b.dataset.jump,sec=b.closest('section');
   b.parentElement.querySelectorAll('[data-jump]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const el=t[0]==='@'?[...sec.querySelectorAll('h2,h3')].find(h=>h.offsetParent&&h.textContent.trim().startsWith(t.slice(1))):$(t);
-  if(!el){toast('Nothing to show there yet');return}el.style.scrollMarginTop='96px';el.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})});
+  if(!el){toast('Nothing to show there yet');return}el.style.scrollMarginTop=(b.parentElement.closest('#map')?96:170)+'px';el.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})});
 const hubItem=k=>[...SHEETS.explore,...SHEETS.more].find(x=>x[0]===k);
 // No count badges on cards (Recipes, Explore and the rest): the number shows once you open the section.
 // A row in a grouped list: its icon in a solid square of its colour, the name and what's inside, and an arrow.
@@ -22774,7 +22786,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.xtabs [data-xt]
 
 function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
   xStrips();if(setHTML($('explore-in'),todayCard(day,w,window.BEANS_OK?cabinetDayHTML():'')+
-    xStrip('explore')+HUB.explore.map(([h,ks],g)=>'<h3 class="xrow-h">'+h+'</h3><div class="hubgrid xrow">'+ks.map((k,i)=>hubCard(k,i+g)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
+    HUB.explore.map(([h,ks],g)=>'<h3 class="xrow-h">'+h+'</h3><div class="hubgrid xrow">'+ks.map((k,i)=>hubCard(k,i+g)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
 /* ---------- Settings: the app's look, name and your data ---------- */
 // Vibes: whole palettes, light and dark (their colours live in the styles; these are for the previews). VIBES_ALL also
 // holds the retired ones: tools/gen-app-icons.py keeps their home-screen icons, so a phone showing one keeps a way in.
@@ -32979,7 +32991,7 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 @container (max-width:290px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-acts>.bm-a>span{white-space:normal}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-x{display:none}}
 
 :root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full .vd-tools{transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .vd-tools{opacity:0;transform:translateX(10px);pointer-events:none;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out),visibility 0s var(--dur-2)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .vd-tools{opacity:0;pointer-events:none;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out),visibility 0s var(--dur-2)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{display:-webkit-box!important;max-width:calc(100% - 72px - 70px)!important;font:800 1rem/1.12 var(--display)!important;-webkit-line-clamp:2}
 
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm-bags2{margin:6px 0 0}
@@ -33083,4 +33095,21 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .oi-band .oc-pl{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;display:block!important;aspect-ratio:auto!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .oi-band .oc-pl .flg{position:relative!important;inset:auto!important;display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:4/3!important;object-fit:cover!important;border-radius:inherit}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map .ocard .oc-pl .flg{object-position:0 0!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre{opacity:0!important;transform:translateY(26px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre.tl-in{opacity:1!important;transform:none!important;transition:opacity .5s var(--ease-out),transform .6s cubic-bezier(.2,.9,.25,1.05)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre::before{transform:scale(.3);opacity:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre.tl-in::before{transform:scale(1);opacity:1;transition:transform .45s cubic-bezier(.3,1.6,.5,1) .15s,opacity .3s .15s}
+
+@media (max-width:759px){
+  :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:not(#map) .jumpband{position:sticky;top:calc(var(--sa-top,0px) + 70px);z-index:15;margin:0 -16px;padding:6px 16px 8px;background:var(--paper)}
+  :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:not(#map) .jumpband>.jumpnav{margin-top:0!important;margin-bottom:0!important}
+}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn{color:color-mix(in srgb,var(--accent) 40%,var(--ink))!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap .pdg,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap .pm-z{transition:opacity var(--dur-2,.24s) var(--ease-out),filter var(--dur-2,.24s) var(--ease-out)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-hf .pdg:not(.fam){opacity:.32}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-hf .pm-z:not(.fam){opacity:.25}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-hf .pm-z.fam{filter:brightness(1.35) saturate(1.2)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-hf .pdg.fam{filter:drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 9px color-mix(in srgb,var(--c) 70%,transparent))}
 </style>
