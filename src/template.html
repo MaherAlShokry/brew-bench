@@ -14167,7 +14167,7 @@ svg){width:100%;height:100%;object-fit:cover}
   <h2>Brew log</h2>
   <!-- Like the other sections: what you do here first (log a brew), then your numbers, then the history. The form opens
        in place under its button; the shared log is a small button beside it, its panel opening under it the same way. -->
-  <div class="l-top"><button type="button" class="pbtn main l-new" id="l-new" aria-expanded="false" aria-controls="l-form"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></i><span><b>Log a brew</b><small>Rate a cup and note what you changed</small></span></button><button type="button" class="ib l-sharebtn" id="l-sharebtn" aria-expanded="false" aria-controls="l-share" aria-label="Shared log" title="Shared log" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg><i class="l-live" aria-hidden="true"></i></button></div>
+  <div class="l-top"><button type="button" class="pbtn main l-new" id="l-new" aria-expanded="false" aria-controls="l-form"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></i><span><b>Log a brew</b><small>Rate a cup, note what changed</small></span></button><button type="button" class="ib l-sharebtn" id="l-sharebtn" aria-expanded="false" aria-controls="l-share" aria-label="Shared log" title="Shared log" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg><i class="l-live" aria-hidden="true"></i></button></div>
   <div class="panel sharepanel l-fold" id="l-share" hidden></div>
   
   <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><i class="lt-ic" data-sxi="bars" aria-hidden="true"></i><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><i class="lt-ic" data-sxi="clock" aria-hidden="true"></i><span>History</span></button><button type="button" data-lt="fr" aria-pressed="false"><i class="lt-ic" data-sxi="people" aria-hidden="true"></i><span>Friends</span></button></div>
@@ -18763,8 +18763,8 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 
 /* Round S: tab switches are quicker and softer: a short slide (6%) with a fade, on an ease-out that lands gently, in a
    quarter of a second. The old 14% over .36s read as sluggish on a phone. */
-@keyframes tab-in-r{from{transform:translate3d(6%,0,0);opacity:.35}to{transform:none;opacity:1}}
-@keyframes tab-in-l{from{transform:translate3d(-6%,0,0);opacity:.35}to{transform:none;opacity:1}}
+@keyframes tab-in-r{from{transform:translate3d(28px,0,0);opacity:.6}to{transform:none;opacity:1}}
+@keyframes tab-in-l{from{transform:translate3d(-28px,0,0);opacity:.6}to{transform:none;opacity:1}}
 html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
 html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
 @media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
@@ -18817,4 +18817,36 @@ html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l
 #history #treenotes#treenotes li>span:last-child{display:flex;flex-direction:column;gap:4px}
 #history #treenotes#treenotes li b{display:block;margin:0;font:800 1.08rem/1.2 var(--display)}
 #history #treenotes#treenotes .tn-k{width:30px;height:30px;font:800 .86rem/1 var(--display);margin:0}
+/* The banner button lives in the sheet's top row now; the one on the banner itself is hidden. */
+dialog#vd#vd .bn-band.bn-moved>.bn-btn{display:none!important}
+dialog#vd#vd .vd-tools>.bn-tool svg.sxi{width:20px!important;height:20px!important;fill:none!important;stroke:none!important;color:#FFF8EE!important;--icx:#3B2519;--icl:#000}
+dialog#vd#vd .vd-tools>.bn-tool svg.sxi path:not([style^="stroke"]){stroke:none!important}
+/* The recipe sheet's top buttons like every other sheet's: close at the right end, its tools just before it, all one
+   size (40 px) on one line. */
+dialog#vd#vd .rp-head>.vd-close{left:auto!important;right:14px!important}
+dialog#vd#vd .rp-head>.vd-tools{right:62px!important}
+dialog#vd#vd .rp-head>.vd-close,dialog#vd#vd .rp-head>.vd-tools>*{width:40px!important;height:40px!important}
+/* Bottom bar: the tab you tap turns dark at once and the one you leave turns light at once (their colours used to fade
+   through muddy greys for a third of a second); only the label eases in. */
+:root:root:root:root:root:root:root:root:root:root .bottomnav button,:root:root:root:root:root:root:root:root:root:root .bottomnav button>svg{transition:transform .16s var(--ease-out)!important}
+:root:root:root:root:root:root:root:root:root:root .bottomnav button>span{transition:opacity .12s ease-out!important}
+/* The page you leave stays visible while it eases out, even when it is also kept underneath the new one (the "kept
+   underneath" style clips it to nothing, which left a blank screen until the new page slid in). */
+:root:root main section.nav-out.under{clip-path:none!important;z-index:1!important;height:auto!important;overflow:visible!important}
+/* A page sliding in over another is solid (the page's own colour, carried on to the foot of the screen by a shadow,
+   which doesn't change the page's height), so the page it covers never shows through its gaps. */
+:root:root main section.nav-in{background-color:var(--paper);box-shadow:0 0 0 100vh var(--paper);clip-path:inset(0 0 -100vh 0)}
+/* Tab strips (Beans views, Explore parts, Gear tabs, ...): the picked tab turns dark at once and the last one light at
+   once, no fade through greys; only its name eases in, quickly. */
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button>svg{transition:transform .16s var(--ease-out)!important}
+:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button[aria-pressed="true"]>span{transition:opacity .12s ease-out!important}
+/* Editing a coffee: the banner button in the top row looks like the close button beside it (dark glass on the
+   banner, light once the header turns solid). */
+dialog#vd#vd .bf3-head .vd-tools>.bn-tool{background:rgba(20,13,9,.5)!important;color:#FFF8EE!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.16)!important}
+dialog#vd#vd .bf3-head.solid .vd-tools>.bn-tool{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 18px -10px rgba(0,0,0,.45)!important}
+dialog#vd#vd .bf3-head.solid .vd-tools>.bn-tool svg.sxi{color:var(--ink)!important;--icx:var(--surface)}
+/* Brew log cards: Brew again stands on its own (the recipe is in the chip just above it; squeezed beside the share
+   and edit buttons its name was cut short). */
+#log#log .le-again>span>small{display:none}
+@media (max-width:374px){#dial#dial .dcal-link .linkbtn{padding-left:6px!important;padding-right:6px!important;gap:5px!important;font-size:.76rem!important;white-space:nowrap}}
 </style>

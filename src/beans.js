@@ -1511,8 +1511,17 @@ function bnHead(){const h=document.querySelector('#vd-in>.vd-head.ro-full'),band
   const solid=$('vd').scrollTop>band.offsetHeight-h.offsetHeight-24;if(h.classList.contains('solid')!==solid)h.classList.toggle('solid',solid)}
 {const v=$('vd');if(v){v.addEventListener('scroll',bnHead,{passive:true});
   // Each page's band, once it is on the page: the season's scene put in, the bar over it set.
-  new MutationObserver(()=>requestAnimationFrame(()=>{document.querySelectorAll('#vd .bn-band[data-ssn]').forEach(bnFX);bnHead()})).observe($('vd-in'),{childList:true})}}
-function bnRefresh(){document.querySelectorAll('#vd .bn-band').forEach(b=>bnRedraw(b));bnHead()}
+  new MutationObserver(()=>requestAnimationFrame(()=>{document.querySelectorAll('#vd .bn-band[data-ssn]').forEach(bnFX);bnHead();bnTool()})).observe($('vd-in'),{childList:true})}}
+// The banner button sits in the sheet's top row with share, edit and close (it used to float over the banner, out of
+// line with the others). The banner's own button stays in the page for the sheet's code, hidden.
+function bnTool(){const band=document.querySelector('#vd-in .bn-band'),h=document.querySelector('#vd-in>.vd-head');if(!h)return;let t=h.querySelector('.bn-tool');
+  if(!band||!band.querySelector('.bn-btn')){if(t)t.remove();return}if(t){band.classList.add('bn-moved');return}if(h.querySelector('.vd-back'))return;let tools=h.querySelector('.vd-tools');
+  // Only into a top row made for it: a sheet with its own back button on the left keeps the banner's button where it was.
+  if(!tools){if(!h.classList.contains('bf3-head'))return;tools=document.createElement('span');tools.className='vd-tools';h.appendChild(tools)}
+  band.classList.add('bn-moved');
+  tools.insertAdjacentHTML('afterbegin','<button type="button" class="vd-tool bn-tool" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>')}
+document.addEventListener('click',e=>{if(!e.target.closest('#vd .bn-tool'))return;e.preventDefault();e.stopPropagation();const b=document.querySelector('#vd-in .bn-band');if(b)bnSheet(b)},true);
+function bnRefresh(){document.querySelectorAll('#vd .bn-band').forEach(b=>bnRedraw(b));bnHead();bnTool()}
 function bnSet(m){UI.banner=m;save('bb-ui',UI);bnRefresh()}
 // Any page's banner button opens the picker.
 // Caught on the way down: the banner itself opens its origin's map when tapped, and that closed the coffee's page
@@ -2093,9 +2102,9 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
           return (o?'<span class="rcf2-o">'+(b.origin?flagOf(b.origin):'')+'<span>'+esc(o)+'</span></span>':'')+(pm?'<span class="rcf2-p">'+esc(pm)+'</span>':'')})()+'</span></button>'+
       '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
-      '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
-        (r.list.length?'<button type="button" class="vd-tool" id="ro-share" aria-label="Share this roastery" title="Share">'+lIc('share')+'</button>'
-          :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+lIc('del')+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+
+      '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+SXI.pencil+'</button>'+
+        (r.list.length?'<button type="button" class="vd-tool" id="ro-share" aria-label="Share this roastery" title="Share">'+SXI.share+'</button>'
+          :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+SXI.trash+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero" style="--rc:'+roCol(r.name)+'">'+bnBand({origin:homeO,base:'ro-band',tag:'div'})+''+
         '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+roPlate(r.name)+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+

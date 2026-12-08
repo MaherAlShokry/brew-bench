@@ -1082,12 +1082,16 @@ const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x
   X=(d,wd,o)=>'<path d="'+d+'" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="'+(wd||2.2)+'" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="'+(o==null?.6:o)+'"/>',
   Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?.5:o)+'"/>',
   S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||3)+'" stroke-linecap="round" stroke-linejoin="round"/>',
-  mug=F('M20 46h24v3a7 7 0 0 1-7 7H27a7 7 0 0 1-7-7z',.85)+Lt('M20 46h12v10h-5a7 7 0 0 1-7-7z',.18)+S('M44 47.5h2a3 3 0 0 1 0 6h-2'),
-  neck=(x,y,wd)=>F('M'+x+' '+y+'h'+wd+'v4h-'+wd+'z',.8),
+  // One piece: the brewer's neck runs down into a base ring (y 40 to 44) that sits right on the cup's rim, so the
+  // brewer and the cup read as one object, not two drawings stacked with a gap.
+  cupOnly=F('M18 44h28v5a9 9 0 0 1-9 9H27a9 9 0 0 1-9-9z',.85)+Lt('M18 44h14v14h-5a9 9 0 0 1-9-9z',.18)+S('M46 47h2.5a3.5 3.5 0 0 1 0 7H46'),
+  ring=F('M16 40h32a2 2 0 0 1 0 4H16a2 2 0 0 1 0-4z',.95),
+  mug=ring+cupOnly,
+  neck=(x,y,wd)=>y<40?F('M'+x+' '+y+'h'+wd+'V40h-'+wd+'z',.9):'',
   cone=F('M12 10h40L35 36h-6z')+Lt('M12 10h20v26h-3z');
   const v60=w(cone+X('M20 14l9 18 M28 13l5 17 M38 13l-2 14')+S('M52 13h4a3 3 0 0 1 0 6h-5')+neck(29,36,6)+mug),
     wedge=w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M24 18h16')+neck(28,36,8)+mug),
-    sw=w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M20 12l8 14 M36 12l-4 14')+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4));
+    sw=w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M20 12l8 14 M36 12l-4 14')+F('M29 30h6v4h-6z',.9)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4));
   const fine='M16 12l13 22 M21 12l9.5 22 M26.5 12l5 22 M32 12v22 M37.5 12l-5 22 M43 12l-9.5 22 M48 12l-13 22',hdl=S('M52 13h4a3 3 0 0 1 0 6h-5');
   return{v60,sw,swi:sw,
   // NEO: the V60 cone with dozens of fine ribs and a wide silicone foot.
@@ -1095,7 +1099,7 @@ const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x
   // MUGEN: one continuous spiral ridge, drawn as rings down the cone.
   mugen:w(cone+X('M17 15q15 5 30 0 M21 21q11 4 22 0 M25 27q7 3 14 0',2.2,.7)+hdl+neck(29,36,6)+mug),
   // NEO Switch: the fine-ribbed cone on the round valve base.
-  swneo:w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M17 10l12 18 M22 10l8.5 18 M27 10l4.5 18 M32 10v18 M37 10l-4.5 18 M42 10l-8.5 18 M47 10l-12 18',1.3,.55)+neck(29,30,6)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4)),
+  swneo:w(F('M12 8h40L35 30h-6z')+Lt('M12 8h20v22h-3z')+X('M17 10l12 18 M22 10l8.5 18 M27 10l4.5 18 M32 10v18 M37 10l-4.5 18 M42 10l-8.5 18 M47 10l-12 18',1.3,.55)+F('M29 30h6v4h-6z',.9)+F('M22 34h20a3 3 0 0 1 3 3v9a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.85)+Lt('M22 34h10v20h-5a8 8 0 0 1-8-8v-9a3 3 0 0 1 3-3z',.18)+S('M45 39h7',3.4)),
 
   origami:w(F('M10 9l4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4 4 4 4-4L36 36h-8z')+Lt('M10 9l4 4 4-4 4 4 4-4 4 4 4-4V36h-4z')+X('M19 12l10 22 M27 12l3 22 M37 12l-3 22 M45 12l-10 22')+neck(29,36,6)+mug),
   // Kono: ribs only on the lower part of the cone, under a smooth upper wall.
@@ -1105,24 +1109,24 @@ const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x
   // Melitta: the wedge with a handle, straight ribs and a single small hole.
   melitta:w(F('M12 10h40l-8 26H20z')+Lt('M12 10h20v26H20z')+X('M21 14l3 17 M32 14v17 M43 14l-3 17',2,.6)+S('M50 13h5a3 3 0 0 1 0 6h-6')+neck(30,36,4)+mug),
   // Bee House: a rounder ceramic wedge, two holes, and a base with a window to see the cup.
-  beehouse:w(F('M12 10h40c0 10-4 19-9 26H21c-5-7-9-16-9-26z')+Lt('M12 10h20v26H21c-5-7-9-16-9-26z')+X('M20 16h24',2,.5)+Xf('M26 30.5a2.2 2.2 0 1 0 .01 0z M38 30.5a2.2 2.2 0 1 0 .01 0z',.9)+S('M51 13h4a3 3 0 0 1 0 6h-6')+F('M21 36h6v6h-6z M37 36h6v6h-6z',.8)+F('M21 40h22v2H21z',.8)+mug),
+  beehouse:w(F('M12 10h40c0 10-4 19-9 26H21c-5-7-9-16-9-26z')+Lt('M12 10h20v26H21c-5-7-9-16-9-26z')+X('M20 16h24',2,.5)+Xf('M26 30.5a2.2 2.2 0 1 0 .01 0z M38 30.5a2.2 2.2 0 1 0 .01 0z',.9)+S('M51 13h4a3 3 0 0 1 0 6h-6')+F('M21 36h6v4h-6z M37 36h6v4h-6z',.9)+mug),
 
   chemex:w(F('M18 6h28L36 28l12 26H16l12-26z')+Lt('M18 6h14v48H16l12-26z')+Xf('M26 23h12l-1.5 9h-9z',.45)+X('M30 32l-4 6 M34 32l4 6',2,.7)+Xf('M32 27.5a2.2 2.2 0 1 0 .01 0z',.9)),
   kalita:w(F('M10 12h44l-8 22H18z')+Lt('M10 12h22v22H18z')+X('M15 14c2 4 2 8 3.5 12 M22.5 14c2 4 2 8 3 12 M32 14v14 M41.5 14c-2 4-2 8-3 12 M49 14c-2 4-2 8-3.5 12')+neck(24,34,16)+mug),
-  orea:w(F('M6 16h52l-10 16H16z')+Lt('M6 16h26v16H16z')+X('M14 20l6 9 M24 20l3 9 M40 20l-3 9 M50 20l-6 9')+F('M24 32h16v5H24z',.8)+mug),
+  orea:w(F('M6 16h52l-10 16H16z')+Lt('M6 16h26v16H16z')+X('M14 20l6 9 M24 20l3 9 M40 20l-3 9 M50 20l-6 9')+F('M24 32h16v8H24z',.9)+mug),
   april:w(F('M8 16h48l-8 18H16z')+Lt('M8 16h24v18H16z')+X('M14 22h36')+neck(24,34,16)+mug),
-  pulsar:w(F('M18 12h28v26H18z')+Lt('M18 12h14v26H18z')+F('M15 10h34v4H15z',.85)+F('M24 5h16v5H24z',.7)+X('M22 20h20 M22 28h20')+S('M32 38v5',3.4)+mug),
+  pulsar:w(F('M18 12h28v26H18z')+Lt('M18 12h14v26H18z')+F('M15 10h34v4H15z',.85)+F('M24 5h16v5H24z',.7)+X('M22 20h20 M22 28h20')+neck(29,38,6)+mug),
   // Stagg XF: a tall, double-walled flat-bottom column; Binocular: two narrow cones over one server.
   staggxf:w(F('M16 6h32l-3 30H19z')+Lt('M16 6h16v30H19z')+X('M21 10l2.4 22 M43 10l-2.4 22',2,.5)+X('M27 18h10',2.2,.6)+neck(24,36,16)+mug),
-  binocular:w(F('M6 8h22L22 31h-4z')+F('M36 8h22L46 31h-4z')+Lt('M6 8h11v23h-1z')+Lt('M36 8h11v23h-5z')+X('M12 12l6 14 M42 12l4 14',2,.55)+F('M10 31h44v4H10z',.8)+F('M18 39h28l-3 15a3 3 0 0 1-3 2H24a3 3 0 0 1-3-2z',.85)+Lt('M18 39h14v17h-8a3 3 0 0 1-3-2z',.18)),
+  binocular:w(F('M6 8h22L22 31h-4z')+F('M36 8h22L46 31h-4z')+Lt('M6 8h11v23h-1z')+Lt('M36 8h11v23h-5z')+X('M12 12l6 14 M42 12l4 14',2,.55)+F('M10 31h44v4H10z',.8)+F('M17 35h30l-3.5 19a3 3 0 0 1-3 2.5H23.5a3 3 0 0 1-3-2.5z',.85)+Lt('M17 35h15v21.5h-8.5a3 3 0 0 1-3-2.5z',.18)),
   tricolate:w(F('M20 6h24l-2 34H22z')+Lt('M20 6h12v34H22z')+X('M24 16h16 M26 26h12')+neck(30,40,4)+mug),
-  clever:w(F('M12 8h40l-6 26H18z')+Lt('M12 8h20v26H18z')+X('M20 16h24 M22 24h20')+F('M24 34h16v6H24z',.8)+S('M16 44h32')+F('M20 45h24v7a3 3 0 0 1-3 3H23a3 3 0 0 1-3-3z',.85)),
-  aeropress:w(F('M22 4h20v8H22z',.7)+F('M20 12h24v30H20z')+Lt('M20 12h12v30H20z')+X('M24 20h16 M24 26h16 M24 32h16')+S('M16 43h32')+mug),
+  clever:w(F('M12 8h40l-6 26H18z')+Lt('M12 8h20v26H18z')+X('M20 16h24 M22 24h20')+F('M24 34h16v6H24z',.9)+mug),
+  aeropress:w(F('M22 4h20v8H22z',.7)+F('M20 12h24v28H20z')+Lt('M20 12h12v28H20z')+X('M24 20h16 M24 26h16 M24 32h16')+mug),
   frenchpress:w(F('M16 14h28v40a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z')+Lt('M16 14h14v42H18a2 2 0 0 1-2-2z')+S('M14 14h32')+S('M30 4v10 M26 4h8')+S('M44 22h6v20h-6',3.4)+X('M16 30h28',2.2,.5)),
   siphon:w(F('M20 6h24v20a12 12 0 0 1-24 0z')+Lt('M20 6h12v32a12 12 0 0 1-12-12z')+F('M32 32a10 10 0 1 1-.01 0z',.85)+S('M14 58h36 M20 58l4-8 M44 58l-4-8',2.8)),
   espresso:w(F('M10 8h44v14H10z')+F('M10 22h44v30H10z',.6)+Lt('M10 8h22v44H10z',.16)+S('M20 30h24 M32 30v6')+F('M25 41h14v6a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3z')+X('M16 15h6',2.6,.8)),
   moka:w(F('M20 30h24l-4 24H24z')+F('M22 8h20l-2 20H24z',.85)+Lt('M22 8h10v46h-8l-4-24h4z',.18)+S('M18 29h28')+S('M42 12l8 4v8l-8 2',3.2)+F('M29 3h6v5h-6z',.8)),
-  phin:w(F('M24 16h16v6H24z',.7)+F('M30 11h4v5h-4z',.7)+F('M18 22h28v10H18z')+Lt('M18 22h14v10H18z')+S('M14 32h36')+F('M22 36h20l-2 20H24z',.85)+Lt('M22 36h10v20h-8z',.18)),
+  phin:w(F('M24 16h16v6H24z',.7)+F('M30 11h4v5h-4z',.7)+F('M18 22h28v10H18z')+Lt('M18 22h14v10H18z')+F('M13 32h38a2 2 0 0 1 0 4H13a2 2 0 0 1 0-4z',.95)+F('M22 36h20l-2 20H24z',.85)+Lt('M22 36h10v20h-8z',.18)),
   cezve:w(F('M18 24h22l-2 28a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z')+Lt('M18 24h11v32h-5a4 4 0 0 1-4-4z')+S('M16 24h26')+S('M40 28l18-8',3.6)),
   dallah:w(F('M22 22h18l4 30H18z')+Lt('M22 22h9v30H18z')+F('M26 22c0-8 10-8 10 0z',.8)+S('M31 14v-5')+S('M40 30c8-2 12-10 16-16')+S('M20 30c-6 2-8 10-4 14')+S('M16 52h32')),
   cold:w(F('M18 10h28v44a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z')+Lt('M18 10h14v48H22a4 4 0 0 1-4-4z')+F('M16 5h32v5H16z',.8)+Xf('M24 22l4-2 4 4-4 2z M33 30l4-2 4 4-4 2z M26 40l4-2 4 4-4 2z',.45)),
@@ -2672,8 +2676,8 @@ function openCompareNow(i,j){const d=$('vd'),a=RECIPES[i],b=RECIPES[j],A=recipeF
   $('rc-back').onclick=()=>openRecipe(i);$('rc-swap').onclick=()=>openCompare(j,i);$('rc-other').onclick=()=>openComparePick(i);$('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.custom&&r.author&&r.author!==ME);
   // Share and Edit sit in the sheet's header with Save, as on a coffee's page.
-  const tools='<span class="vd-tools">'+favBtn(r)+'<button type="button" class="vd-tool" data-rshare="'+i+'" aria-label="Share this recipe" title="Share">'+lIc('share')+'</button>'+
-    (r.custom?'<button type="button" class="vd-tool" data-redit="'+esc(r.id)+'" aria-label="Edit this recipe" title="Edit">'+bIc('edit')+'</button>':'')+'</span>';
+  const tools='<span class="vd-tools">'+favBtn(r)+'<button type="button" class="vd-tool" data-rshare="'+i+'" aria-label="Share this recipe" title="Share">'+SXI.share+'</button>'+
+    (r.custom?'<button type="button" class="vd-tool" data-redit="'+esc(r.id)+'" aria-label="Edit this recipe" title="Edit">'+SXI.pencil+'</button>':'')+'</span>';
   // The recipe's page: a dark top with its brewer on a big round plate breaking out of it, the recipe's shape as chips
   // under it, then its name and who it's from.
   const rm=rmeta(r),rpCh=[r.champ?champTag(r)+' champion':''].filter(Boolean);
@@ -3419,7 +3423,7 @@ function vbtn(id){const v=VBY[id];if(!v)return'';return'<button type="button" cl
 function openVariety(id){
   const v=VBY[id];if(!v)return;const f=FAM[v.fam];
   const grown=(v.grown||Object.keys(ALLO()).filter(k=>(ALLO()[k].vars||[]).includes(id))).filter(k=>ALLO()[k]);
-  $('vd-in').innerHTML='<div class="vd-head vxh" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+lIc('share')+'</button></span>':'')+
+  $('vd-in').innerHTML='<div class="vd-head vxh" style="--c:'+f.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(v.id!=='arabica'?'<span class="vd-tools"><button type="button" class="vd-tool" data-vshare="'+v.id+'" aria-label="Share this variety" title="Share">'+SXI.share+'</button></span>':'')+
    '<span class="pill"><i style="background:'+f.color+'"></i>'+f.name+'</span><h2 id="vd-title">'+esc(v.name)+'</h2></div>'+
    '<div class="vd-body vx" style="--vc:'+(typeof ssnKey==='function'&&ssnKey()?'var(--cherry)':f.color)+'">'+vxHTML(v,f,grown)+'</div>';
   if(typeof seasonFX==='function')try{seasonFX(document.querySelector('#vd-in .vx-hero'))}catch(e){}

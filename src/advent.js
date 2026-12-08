@@ -88,7 +88,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // With its photo the page is laid out as a coffee's is: the name over the photo, the total rating in a glass chip on
   // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
   $('vd-in').innerHTML='<div class="vd-head ab-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
-    '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+lIc('share')+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+lIc('edit')+'</button></span>'+
+    '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+SXI.pencil+'</button></span>'+
     '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+
     '</div>'+
     '<div class="vd-body ab">'+
