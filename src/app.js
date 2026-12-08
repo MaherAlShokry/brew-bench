@@ -2829,6 +2829,14 @@ let PC=[];const PCOL={classic:'#4F8A74',honey:'#D2A04A',ferment:'#B5533C',region
 const dirTag=d=>'<span class="dir '+(d==='coarser'?'coarse':'')+'">'+(d==='finer'?'Go finer':d==='coarser'?'Go coarser':'Baseline')+'</span>';
 $('plt-f').onclick=()=>pickOne('Filter processes','process',[['all','All processes'],...Object.entries(PCAT)],()=>PC,v=>{PC=v},renderProcesses,()=>Object.values(PROCESSES).filter(p=>inSel(PC,p.cat)).length,'processes');
 // Search: the name, its group, what it is, how to brew it and its notes. The list and the map's dots both follow it.
+// How to brew a process, as the opened card shows it: the water's heat and the grind as two tiles with their solid
+// icons, then whatever else the advice says on a line under them.
+function pBrewHTML(p){const t=String(p.brew||''),m=t.match(/(\d{2})(?:\s*to\s*(\d{2}))?\s?°C/),first=t.split(/[,.]/)[0].trim();
+  let rest=t.replace(first,'');if(m)rest=rest.replace(m[0],'');
+  rest=rest.replace(/^[\s,.]+/,'').replace(/\s*,\s*([,.])/g,'$1').replace(/,\s*$/,'').replace(/\s+/g,' ').trim();
+  if(rest&&!/[.!?]$/.test(rest))rest+='.';if(rest)rest=rest.charAt(0).toUpperCase()+rest.slice(1);
+  const tile=(ic,k,v)=>'<span class="p2-bt"><i aria-hidden="true">'+SXI[ic]+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></span>';
+  return '<div class="p2-b p2-bw"><b class="p2-bh">Brewing it well</b><span class="p2-bts">'+tile('gauge','Grind',first)+(m?tile('thermo','Water',m[2]?m[1]+'–'+m[2]+'°C':m[1]+'°C'):'')+'</span>'+(rest?'<p>'+esc(rest)+'</p>':'')+'</div>'}
 let PQ='';const pKeep=p=>inSel(PC,p.cat)&&(!PQ||(p.name+' '+PCAT[p.cat]+' '+p.char+' '+p.brew+' '+p.notes.join(' ')).toLowerCase().includes(PQ));
 function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLowerCase();
   {const n=Object.values(PROCESSES).filter(pKeep).length;{const nm=selName(PC,k=>PCAT[k],'All processes');ltSync('plt',{on:PC.length>0,filter:nm,k:(PQ||PC.length?n+' of '+Object.keys(PROCESSES).length:n)+' processes'})}}
@@ -2843,7 +2851,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
       return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
       '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
-      '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f"><span class="dir p2-dir'+(p.dir==='coarser'?' coarse':'')+'"><i aria-hidden="true">'+SXI[p.dir==='finer'||p.dir==='coarser'?'gauge':'target']+'</i>'+(p.dir==='finer'?'Go finer':p.dir==='coarser'?'Go coarser':'Baseline grind')+'</span><span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
+      pBrewHTML(p)+'<span class="p2-f"><span class="dir p2-dir'+(p.dir==='coarser'?' coarse':'')+'"><i aria-hidden="true">'+SXI[p.dir==='finer'||p.dir==='coarser'?'gauge':'target']+'</i>'+(p.dir==='finer'?'Go finer':p.dir==='coarser'?'Go coarser':'Baseline grind')+'</span><span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
