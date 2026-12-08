@@ -167,6 +167,25 @@ public class WidgetPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /**
+     * The page's background colour behind the whole window and the WebView: while the keyboard opens or closes the
+     * window shows through for a moment, and it was black.
+     */
+    @PluginMethod
+    public void windowBg(PluginCall call) {
+        String c = call.getString("c", "");
+        try {
+            final int col = android.graphics.Color.parseColor(c);
+            getActivity().runOnUiThread(() -> {
+                try {
+                    getActivity().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(col));
+                    if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(col);
+                } catch (Exception ignored) { }
+            });
+        } catch (Exception ignored) { }
+        call.resolve();
+    }
+
     /** The phone's Android version (API level), so the app shows only the settings this phone can use. */
     @PluginMethod
     public void sdk(PluginCall call) {

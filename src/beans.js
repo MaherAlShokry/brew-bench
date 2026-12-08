@@ -1262,14 +1262,14 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
       top=[...r.list].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)))[0];
     return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" aria-label="'+(picked?'Your favourite roastery':'Your top rated roastery')+': '+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
       '<span class="rv-bg" aria-hidden="true">'+(hO?bpScene(hO,'rv-scene'):'')+'</span>'+
-      '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
+      '<span class="bnc-pl" aria-hidden="true">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'</span>'+
       '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
         (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
       '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>'};
   const star=(n,on)=>'<button type="button" class="rv-star" data-rvfav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Your favourite roastery: '+esc(n)+'. Tap to clear':'Make '+esc(n)+' your favourite roastery')+'">'+RO_STAR+'</button>';
   const card=(r,i)=>'<div class="rv-cw"><button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
-      '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
+      (()=>{const pb=!roLogo(r.name)&&roPhotoBean(r.name);return '<span class="bcc-top'+(pb?' ph':'')+'">'+(pb?beanPic(pb,'card'):roPlate(r.name))})()+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
       '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small>'+pics(r,3)+'</span></button>'+star(r.name,false)+'</div>';
   const xcard=n=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(n)+'" style="--rc:'+roCol(n)+'"><span class="bcc-top">'+roPlate(n)+'</span><span class="cr-tx"><b>'+esc(n)+'</b><small>No coffees yet</small></span></button>';
   const rest=roSorted(all).filter(r=>!fav||r!==fav);
@@ -1750,15 +1750,16 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Each region as a tile in its colour: its landscape drawn behind, its name, how many of its origins you have, and a
   // ring filling to that share. Blends get a tile of their own, counted in coffees.
   const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
-  const tile=(name,have,of,col,art,lab,fl,todo)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
+  // A tap on a region shows only its stamps (tap it again, or Show all, for every stamp).
+  const tile=(name,have,of,col,art,lab,fl,todo,rk)=>'<button type="button" class="pp-rt" data-ppreg="'+(rk||'')+'" aria-pressed="false" style="--rc:'+col+'" aria-label="'+esc(lab)+'. Show its stamps">'+
       (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
       '<span class="pp-rt-top"><em>'+esc(name)+'</em><span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="gt"/>'+(have?'<circle cx="20" cy="20" r="15" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span></span>'+
       '<b class="pp-rt-n">'+have+(of?'<small>/'+of+'</small>':'')+'</b>'+
-      (fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</span>';
+      (fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</button>';
   const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
-    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk),all.filter(k=>!got.includes(k)))}).join('');
+    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk),all.filter(k=>!got.includes(k)),rk)}).join('');
   const nbl=(by.blend||[]).length;
-  const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl).replace('class="pp-rt"','class="pp-rt pp-blend"');
+  const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl,null,null,'blend').replace('class="pp-rt"','class="pp-rt pp-blend"');
   // A few origins still to collect, different each day.
   const todo=Object.keys(ALLO()).filter(k=>!by[k]),seed=Math.floor(Date.now()/864e5),next=[];for(let i=0;i<Math.min(6,todo.length);i++)next.push(todo[(seed*7+i*11)%todo.length]);
   // The count is of the map's origins; countries off the map still get a stamp, counted on their own.
@@ -1794,7 +1795,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
           '<span class="pp-pass-f"><span><small>Region</small><b>'+esc((R.name||'').replace(' and Caribbean','').replace(' and Pacific',''))+'</b></span>'+(O.harvest?'<span><small>Harvest</small><b>'+esc(O.harvest)+'</b></span>':'')+(O.alt?'<span><small>Altitude</small><b>'+esc(O.alt.replace(/ to /,'–'))+'</b></span>':'')+'</span></span>'+
         '<span class="pp-pass-r" aria-hidden="true"><span class="pp-bar"></span><b>'+code(to)+'</b></span></button>'})()+
     '<div class="pp-pages">'+
-    (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
+    (got.length?'<div class="pp-ph" id="pp-sth"><span>Stamps</span><button type="button" class="pp-all" data-ppreg="" hidden>Show all</button></div><div class="pp-grid" id="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" data-reg="'+(k==='blend'?'blend':(ALLO()[k]||{}).reg||'other')+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+epl(EMPTY_IL.pass)+'<b>No stamps yet</b><p>One for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
@@ -1851,6 +1852,12 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   const dyb=e.target.closest('[data-dyb]');if(dyb){if(dyb.dataset.dyb==='more')openDiaryPick();else setDyBean(dyb.dataset.dyb);return}
   if(e.target.closest('#dy-more')){DLIM+=60;renderDiaryList();return}
   if(e.target.closest('[data-tro]')){openTrophies();return}
+  const pr=e.target.closest('[data-ppreg]');if(pr){const g=$('pp-grid');if(!g)return;const cur=g.dataset.f||'',k=pr.dataset.ppreg,f=k&&k!==cur?k:'';g.dataset.f=f;
+    let n=0;for(const st of g.children){const on=!f||st.dataset.reg===f;st.hidden=!on;if(on){st.style.setProperty('--d',(n++*30)+'ms');replay(st,'pp-in')}}
+    document.querySelectorAll('#bv-passport .pp-rt').forEach(t=>t.setAttribute('aria-pressed',String(!!f&&t.dataset.ppreg===f)));
+    const sh=$('pp-sth');sh.querySelector('span').textContent=f?'Stamps · '+(f==='blend'?'Blends':(REG[f]?REG[f].name.replace(' and Caribbean','').replace(' and Pacific',''):''))+' ('+n+')':'Stamps';sh.querySelector('.pp-all').hidden=!f;
+    if(!n&&f){sh.querySelector('span').textContent+=' · none yet'}
+    if(pr.classList.contains('pp-rt'))sh.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
   const po=e.target.closest('[data-ppo]');if(po){openOrigin(po.dataset.ppo);return}
   const oo=e.target.closest('[data-o]');if(oo){showTab('map');selectOrigin(oo.dataset.o,true);return}
   const py=e.target.closest('[data-py]');if(py){BPOD=+py.dataset.py;renderTop3View();if(py.classList.contains('t3tile'))$('bv-top3').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
@@ -1982,6 +1989,9 @@ function roShop(ini){const sc=[0,1,2,3,4,5].map(i=>'<path class="rs-aw'+(i%2?'b'
     '<path class="rs-bg1" d="M32 66.5v-6.2l1.6-1.3h3.6l1.6 1.3v6.2z"/><path class="rs-bg2" d="M40.5 66.5v-5l1.3-1.1h3l1.3 1.1v5z"/><path class="rs-bg2" d="M33 73v-4.6l1.2-1h2.8l1.2 1v4.6z"/>'+
     '<rect class="rs-dr" x="55" y="57" width="15" height="27" rx="2"/><rect class="rs-dw" x="58" y="60.5" width="9" height="8" rx="1.2"/><circle class="rs-kb" cx="67" cy="73" r="1.2"/>'+
     '<path class="rs-gd" d="M24 84h52"/></svg>'}
+// A roastery without a logo shows its best coffee's photo (highest rated, then the latest) when there is one.
+const roPhotoBean=name=>{const r=roasteries().find(x=>roKey(x.name)===roKey(name));if(!r)return null;
+  return [...r.list].filter(b=>b.img).sort((a,b)=>(b.rating||0)-(a.rating||0)||beanDay(b).localeCompare(beanDay(a)))[0]||null};
 function roPlate(name){const lg=roLogo(name),ini=roIni(name);return '<span class="ro-plate'+(lg?'':' ro-def')+'" style="--h:'+roHue(name)+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':roShop(ini)+'<b>'+esc(ini)+'</b>')+'</span>'}
 const roRateHTML=v=>v?'<span class="ro-rate">'+beanSVG+'<b>'+v.toFixed(1)+'</b></span>':'<span class="ro-rate none">Not rated</span>';
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
@@ -2035,13 +2045,11 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   // bags bought, and its first two notes.
   const cf=(b,i)=>{const o=b.origin?originName(b.origin):'',P=b.process&&PROCESSES[b.process],fav=!!best&&best.id===b.id;
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'">'+
-      '<span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+      '<span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
       '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
-        // One line of chips that scrolls sideways: origin, process, variety, then the notes.
-        (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',
-            c=[o?'<span class="rc-ch o">'+(b.origin?flagOf(b.origin):'')+esc(o)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',v?'<span class="rc-ch">'+esc(v)+'</span>':'',
-              ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true">'+SXI.drop+'</i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
-          return c.length?'<span class="rc-chs" tabindex="0">'+c.join('')+'</span>':''})()+'</span></button>'+
+        // Where it's from (flag and country), then how it was made (process · variety) on its own quieter line.
+        (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',pm=[P?P.name.replace(/\s*\(.*\)$/,''):'',v].filter(Boolean).join(' · ');
+          return (o?'<span class="rcf2-o">'+(b.origin?flagOf(b.origin):'')+'<span>'+esc(o)+'</span></span>':'')+(pm?'<span class="rcf2-p">'+esc(pm)+'</span>':'')})()+'</span></button>'+
       '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
@@ -2161,7 +2169,7 @@ function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[..
   {const ta=$('ra-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',()=>{fit();mark()});ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
   const menu=on=>{$('ra-menu').hidden=!on;$('ra-ed').setAttribute('aria-expanded',on)};
   $('ra-pick').onclick=()=>logo?menu(true):$('ra-file').click();$('ra-pick').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ra-pick').click()}};
-  $('ra-ed').onclick=e=>{e.stopPropagation();menu($('ra-menu').hidden)};
+  $('ra-ed').onclick=e=>{e.stopPropagation();if(!logo){menu(false);$('ra-file').click();return}menu($('ra-menu').hidden)};
   $('ra-ch').onclick=()=>{menu(false);$('ra-file').click()};$('ra-rm').onclick=()=>{menu(false);logo='';mark()};
   $('ra-file').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{logo=await logoPicture(f);mark()}catch(err){toast('Couldn’t use that picture. Try another.')}};
   $('ra-home').onclick=()=>openCC($('ra-cc').hidden);$('ra-q').oninput=e=>{q=e.target.value;list()};
@@ -2565,8 +2573,21 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // A blend's share of each origin: optional, and only once there are two. The total is shown when it isn't 100.
   const pctSum=()=>{const v=PL.slice(0,OL.length).map(x=>+x||0);return v.some(Boolean)?v.reduce((a,b)=>a+b,0):0};
   const pctNote=()=>{const n=$('be-opct');if(!n)return;const t=pctSum();n.hidden=OL.length<2||!t||t===100;n.textContent='The shares add up to '+t+'%, not 100%.'};
-  const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
-    $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
+  // A blend: a bar showing the split in each origin's colour, then a row per origin (its flag, the country, its share
+  // stepped in 5s with no keyboard, and remove), and Split evenly. Two origins always add up to 100.
+  const SHI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',SHP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>';
+  const blendBar=()=>{const b=$('be-oblbar');if(!b)return;const v=OL.map((o,i)=>+PL[i]||0),t=v.reduce((a,c)=>a+c,0);
+    b.innerHTML=OL.map((o,i)=>'<i style="flex:'+(t?v[i]||0:1)+' 1 0;--c:'+(o?regCol(o):'var(--muted)')+'"></i>').join('');
+    $('be-origins').querySelectorAll('.bl-row').forEach((r,i)=>{const o=r.querySelector('select').value;r.style.setProperty('--rc',o?regCol(o):'var(--muted)');r.querySelector('.bl-fl').innerHTML=o?flagOf(o):SXI.globe;
+      const n=+PL[i]||0;r.querySelector('.bl-v').textContent=n?n+'%':'–';r.querySelector('[data-pm="-1"]').disabled=n<=0;r.querySelector('[data-pm="1"]').disabled=n>=100})};
+  const drawOrigins=()=>{const many=OL.length>1;
+    $('be-origins').innerHTML=(many?'<div class="bl-bar" id="be-oblbar" aria-hidden="true"></div>':'')+OL.map((o,i)=>many
+      ?'<div class="bvar bl-row"><span class="bl-fl" aria-hidden="true"></span><span class="bl-sel"><select data-oi="'+i+'" aria-label="Origin '+(i+1)+'">'+oOpts+'</select></span>'+
+        '<span class="bl-st" role="group" aria-label="Share of origin '+(i+1)+'"><button type="button" data-pm="-1" data-pi="'+i+'" aria-label="Less">'+SHI+'</button><input type="hidden" data-op="'+i+'" value="'+esc(PL[i]||'')+'"><b class="bl-v" aria-live="polite"></b><button type="button" data-pm="1" data-pi="'+i+'" aria-label="More">'+SHP+'</button></span>'+
+        '<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      :'<div class="bvar"><select data-oi="'+i+'" aria-label="Origin">'+oOpts+'</select></div>').join('')+
+      (many?'<div class="bl-foot"><button type="button" class="bl-even" data-even="1">Split evenly</button><small>Shares are optional</small></div>':'');
+    $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'A blend of '+OL.length:'Origin';$('be-addo').hidden=OL.length>=4;pctNote();blendBar()};
   // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
   const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon,.bf6-chips) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
     const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():s.dataset.ph||(s.closest('#be-vars')?'Variety':'Not sure');if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
@@ -2576,9 +2597,15 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');if(bd.dataset.o!==o){bd.dataset.o=o;bnRedraw(bd,true)}}
       const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.length?os.slice(0,2).map(x=>'<span>'+flagOf(x)+'</span>').join(''):'<i class="bf4-i">'+tk('pin')+'</i>'}}};
-  drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror()})));$('be-process').addEventListener('change',band);
-  $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};
-  $('be-origins').onclick=e=>{const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
+  drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror();readOrigins();blendBar()})));$('be-process').addEventListener('change',band);
+  $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();pickAdd($('be-origins'),()=>{readOrigins();OL.pop();PL.pop();if(!OL.length){OL=[''];PL=['']}},()=>{drawOrigins();band();mirror()})};
+  $('be-origins').onclick=e=>{
+    const pm=e.target.closest('[data-pm]');if(pm){readOrigins();const i=+pm.dataset.pi,n=Math.max(0,Math.min(100,(+PL[i]||0)+5*pm.dataset.pm));PL[i]=n?String(n):'';
+      if(OL.length===2){const o=1-i;PL[o]=n?String(100-n):''}
+      $('be-origins').querySelectorAll('[data-op]').forEach((x,k)=>x.value=PL[k]||'');pctNote();blendBar();if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}return}
+    if(e.target.closest('[data-even]')){readOrigins();const n=OL.length,b=Math.floor(100/n);PL=OL.map((_,k)=>String(b+(k<100-b*n?1:0)));
+      $('be-origins').querySelectorAll('[data-op]').forEach((x,k)=>x.value=PL[k]);pctNote();blendBar();return}
+    const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
   $('be-origins').addEventListener('input',e=>{if(e.target.matches('[data-op]')){readOrigins();pctNote()}});
   // What the form says now: one origin, or a blend of the different origins picked.
   const pickedOrigins=()=>{readOrigins();return[...new Set(OL.filter(Boolean))]};
@@ -2591,7 +2618,12 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const drawVars=()=>{const many=VL.length>1;$('be-vars').innerHTML=VL.map((v,i)=>'<div class="bvar"><select data-vi="'+i+'" aria-label="'+(many?'Variety '+(i+1):'Variety')+'">'+vOpts+'</select>'+(many?'<button type="button" class="bvar-x" data-vx="'+i+'" aria-label="Remove variety '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-vars').querySelectorAll('select').forEach((x,i)=>x.value=base(VL[i]));$('be-vlbl').textContent=many?'Varieties':'Variety';$('be-addv').hidden=VL.length>=4};
   drawVars();mirror();['change','click'].forEach(k=>$('be-vars').addEventListener(k,()=>setTimeout(mirror)));
-  $('be-addv').onclick=()=>{readVars();VL.push('');drawVars();const l=$('be-vars').querySelectorAll('select');l[l.length-1].focus()};
+  // + opens the list straight away; the row appears (with a small pop) only once something is picked, and nothing is
+  // left behind if the list is closed without a choice.
+  const pickAdd=(box,undo,redraw)=>{const l=box.querySelectorAll('select'),s=l[l.length-1];if(!s)return;const row=s.closest('.bvar');row.classList.add('b-pending');
+    const d=$('selsheet');d.addEventListener('close',()=>setTimeout(()=>{if(!s.isConnected)return;if(!s.value){undo();redraw();return}row.classList.remove('b-pending');replay(row,'b-new');if(typeof TN!=='undefined')TN.suggest()},0),{once:true});
+    if(typeof openSelectNow==='function')openSelectNow(s);else s.focus()};
+  $('be-addv').onclick=()=>{readVars();VL.push('');drawVars();pickAdd($('be-vars'),()=>{readVars();VL.pop();if(!VL.length)VL=['']},drawVars)};
   $('be-vars').onclick=e=>{const x=e.target.closest('[data-vx]');if(!x)return;readVars();VL.splice(+x.dataset.vx,1);if(!VL.length)VL=[''];drawVars()};
   // Tapping the chosen roast again clears it: not every bag says.
   const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv){rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'Not set');rv.classList.toggle('none',!B.roast)}$('be-roast').dataset.v=B.roast||''};roastSeg();

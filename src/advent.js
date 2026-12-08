@@ -203,7 +203,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   // it; then the box in three tiles (doors, grams behind each, the year), each − value +, and its doors drawn as you set them.
   const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   const ring=(id,lab,v,min,max,unit)=>'<div class="acf-d" data-acd="'+id+'"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tk-tr" cx="32" cy="32" r="27"/><circle class="tk-ar" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"/></svg>'+
-    '<span class="acf-dv"><input id="'+id+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+lab+'">'+(unit?'<small>'+unit+'</small>':'')+'</span><span class="acf-dl">'+lab+'</span></div>';
+    '<span class="acf-dv"><input id="'+id+'" type="number" inputmode="none" readonly tabindex="-1" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+lab+'">'+(unit?'<small>'+unit+'</small>':'')+'</span><span class="acf-dl">'+lab+'</span></div>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3 acf">'+
    '<div class="bf3-hero">'+bnBand({origin:'',base:'bf3-band'})+''+
@@ -232,7 +232,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
     for(const el of $('vd-in').querySelectorAll('[data-acd]')){const k=el.dataset.acd,[lo,hi]=RG[k],v=+$(k).value||0,fr=k==='ac-year'?(n?open/n:0):clamp((v-lo)/(hi-lo),.04,1);
       el.querySelector('.tk-ar').setAttribute('stroke-dasharray',(Math.max(fr,.02)*100).toFixed(1)+' 100');el.classList.toggle('on',k===AK)}
     const lab={'ac-n':'Doors','ac-g':'Grams behind each door','ac-year':'Year'}[AK];
-    setHTML($('acf-sv'),'<b>'+esc(String($(AK).value||'–'))+(AK==='ac-g'?'<small>g</small>':'')+'</b><span>'+lab+'</span>');
+    setHTML($('acf-sv'),'<b>'+esc(String($(AK).value||'–'))+(AK==='ac-g'?'<small>g</small>':'')+'</b><span class="vh">'+lab+'</span>');
     setHTML($('acf-strip'),Array.from({length:n},(_,i)=>'<i class="'+(i<open?'op':'')+(y===ty&&dec&&i+1===now.getDate()?' td':'')+'"><b>'+(i+1)+'</b></i>').join(''));
     setTxt($('acf-kg'),kg>=1000?(Math.round(kg/100)/10)+' kg':kg+' g');
     setTxt($('acf-sum'),'1 to '+n+' December'+(y?' '+y:'')+' · '+n+' × '+g+' g')};strip();

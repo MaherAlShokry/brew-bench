@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7383d2a17ab6"</script>
+<script>const BUILD_ID="dc41d43d83bd"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13435,9 +13435,8 @@ svg){width:100%;height:100%;object-fit:cover}
   <div class="dsec"><h3>Your setup</h3></div>
   <div class="dstrip" id="dstrip">
     <button type="button" class="ds-card" data-dsopen="coffee" aria-expanded="false"><span class="ds-pic" id="dsp-coffee"></span><small id="dsk-coffee">Coffee</small><b id="dsv-coffee"></b></button>
-    <button type="button" class="ds-card" data-dsopen="gear" aria-expanded="false"><span class="ds-pic" id="dsp-gear"></span><small id="dsk-gear">Brewer</small><b id="dsv-gear"></b></button>
-    <button type="button" class="ds-card" data-dsopen="gear" data-dsk="grinder" aria-expanded="false"><span class="ds-pic" id="dsp-grinder"></span><small id="dsk-grinder">Grinder</small><b id="dsv-grinder"></b></button>
     <button type="button" class="ds-card" data-dsopen="recipe" aria-expanded="false"><span class="ds-pic" id="dsp-recipe"></span><small id="dsk-recipe">Recipe</small><b id="dsv-recipe"></b></button>
+    <button type="button" class="ds-card ds-gear" data-dsopen="gear" aria-expanded="false"><small class="dsg-h">Your gear</small><span class="dsg-row"><span class="dsg-t"><span class="ds-pic" id="dsp-gear"></span><small id="dsk-gear">Brewer</small><b id="dsv-gear"></b></span><span class="dsg-t"><span class="ds-pic" id="dsp-grinder"></span><small id="dsk-grinder">Grinder</small><b id="dsv-grinder"></b></span></span></button>
   </div>
   <div class="dsetup">
 <details class="dstep" data-step="coffee" open><summary><span class="dst"><b>Your coffee</b><small id="ds-coffee"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">      <div class="field"><div class="lbl">Beans</div><div id="d-bean"></div></div>
@@ -14156,7 +14155,7 @@ const O={
   cup:'Soft, sweet, cocoa, citrus, gentle acidity.',
   hist:'A large producer of organic and fair-trade coffee from smallholders in the Andes and upper Amazon. High-altitude lots from Cajamarca and Puno have become Cup of Excellence standouts.',
   fact:'Much Peruvian coffee is grown by families on plots of a few hectares.',vars:['typica','caturra','bourbon','geisha','catimor']},
- bolivia:{name:'Bolivia',flag:'🇧🇴',reg:'south',subs:['Caranavi','Yungas','Samaipata'],alt:'1,400 to 2,300 m',harvest:'May to Sep',process:'Washed; experimental lots growing',
+ bolivia:{name:'Bolivia',flag:'🇧🇴',reg:'south',subs:['Caranavi','Yungas','Samaipata'],alt:'1,400 to 2,300 m',harvest:'Jun to Oct',process:'Washed; experimental lots growing',
   cup:'Bright, sweet, florals, stone fruit.',
   hist:'A small producer with some of South America\u2019s highest farms. A few quality-driven producers have planted Java and Geisha and built a reputation well beyond the country\u2019s size.',
   fact:'Coffee in the Yungas grows on some of the steepest slopes in the Andes.',vars:['java','geisha','caturra','typica']},
@@ -18326,7 +18325,31 @@ function navOut(L,kind,y){const el=L.el;if(el._out)clearTimeout(el._out);el.styl
 addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main section.nav-out');if(!out)return;
   e.preventDefault();e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;if(out._end)out._end();
   const u=document.elementFromPoint(x,y);if(u&&!u.closest('main section.nav-out'))u.click()},true);
-function showTab(id,fromHistory,pure){if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
+// A pinned strip (Beans views, Explore sections, Gear tabs) sits on a solid band of the page's colour reaching up
+// behind the top bar, so nothing scrolls into view above it or shows through it. The band is the strip's own
+// shadow, clipped to the strip's height and what's above it, and only while it is pinned.
+{let q=0;const SEL='#bg-views,.jumpband,#gear-tabs';
+  const run=()=>{q=0;for(const el of document.querySelectorAll(SEL)){const sec=el.closest('body>main>section,section');
+      if(sec&&!sec.classList.contains('on')){el.classList.remove('pinned');continue}
+      const t=parseFloat(getComputedStyle(el).top)||0,r=el.getBoundingClientRect();
+      el.classList.toggle('pinned',scrollY>4&&r.height>0&&Math.abs(r.top-t)<1.5)}};
+  const go=()=>{if(!q)q=requestAnimationFrame(run)};addEventListener('scroll',go,{passive:true});addEventListener('bb-tab',go);
+  window.pinCheck=go}
+// The keyboard. While it is up (a text field has focus and the screen got shorter), the bottom bar and the floating
+// buttons in sheets step aside, and the field you're typing in is brought into view: clear of the pinned bars at the
+// top and above the keyboard, with one smooth move once the keyboard has settled (not a jump on every frame).
+{let H=innerHeight,rq=0,tm=0;const TX=/^(range|checkbox|radio|button|submit|file|color|hidden|reset|image)$/;
+  const isTxt=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!TX.test(e.type))||e.isContentEditable);
+  const vh=()=>window.visualViewport?visualViewport.height:innerHeight;
+  const scroller=el=>{for(let x=el.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowY;if((o==='auto'||o==='scroll')&&x.scrollHeight>x.clientHeight+2)return x}return null};
+  const reveal=el=>{if(rq)cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{rq=0;if(document.activeElement!==el)return;const r=el.getBoundingClientRect(),inSheet=!!el.closest('dialog'),
+      top=inSheet?84:160,bot=vh()-(inSheet?28:24);let d=0;if(r.top<top)d=r.top-top;else if(r.bottom>bot)d=Math.min(r.bottom-bot,r.top-top);if(Math.abs(d)<6)return;
+      const s=scroller(el),b=RM()?'auto':'smooth';if(s)s.scrollBy({top:d,behavior:b});else scrollBy({top:d,behavior:b})})};
+  const upd=()=>{const a=document.activeElement,t=isTxt(a);if(!t)H=Math.max(H,innerHeight,vh());const kb=t&&vh()<H*.8;
+    document.documentElement.classList.toggle('kbup',kb);if(kb){clearTimeout(tm);tm=setTimeout(()=>reveal(a),120)}};
+  addEventListener('resize',upd,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',upd,{passive:true});
+  addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140))}
+function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
   // place is read here, before anything changes, while it is still laid out (no extra layout).
   let LV=null;if(NAV_READY&&!RM()){const lv=curSec();if(lv&&lv.id!==id){const dr=lv.classList.contains('bk-drag');if(dr)lv.classList.remove('bk-drag');const r=lv.getBoundingClientRect(),cs=getComputedStyle(lv);if(dr)lv.classList.add('bk-drag');LV={el:lv,top:r.top,left:r.left+scrollX,w:r.width,pt:cs.paddingTop}}}
@@ -18927,7 +18950,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
      // The coffee as the app's dock: less and more as round buttons either side of a cream pill with the bean and the grams.
      '<div class="rs-dock">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><i aria-hidden="true">'+SXI.bean+'</i><span class="rs-vt"><span class="rs-k">Your brew</span><b id="rs-d"></b></span></span>'+ib('plus','data-rsd="1"','More coffee','sm')+'</div>'+
      // Under it, three tiles: the water it takes, the ratio, and the iced switch.
-     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span></button></span></div><div id="rs-body"></div>'+'</div>';
+     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span><i class="rs-sw" aria-hidden="true"></i></button></span></div><div id="rs-body"></div>'+'</div>';
   // Scale it: the coffee in 1 g steps (the water, pours and pour chart follow at the recipe's ratio; in a dripper the
   // grind and the pour times follow too, see doseOff),
   // and Iced brews the same coffee with 60 % of the water hot, straight onto the rest as ice.
@@ -18947,6 +18970,8 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   d.querySelector('.vd-body').onclick=e=>{const cm=e.target.closest('[data-rcmp]');if(cm){openComparePick(+cm.dataset.rcmp);return}
     const og=e.target.closest('[data-rorig]');if(og){openCompare(i,+og.dataset.rorig);return}
     const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;const sh=e.target.closest('[data-rshare]');if(!sh)d.close();recipeAct(e)};
+  // With Seasons the band at the top carries the season's scene (it was a plain block of colour).
+  {const h=d.querySelector('.rp-head');if(h&&typeof ssnKey==='function'&&ssnKey()&&typeof seasonFX==='function'){const sb=document.createElement('div');sb.className='rp-ssn bn-wide ssn-light';sb.setAttribute('aria-hidden','true');h.prepend(sb);seasonFX(sb,true)}}
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer)&&!swV60(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
   showTab('dial');tune('Tuned '+r.name+' for your coffee')}
@@ -19478,16 +19503,21 @@ function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grin
     return h||'<p class="hint">Nothing matches.</p>'};
   const draw=()=>{$('vd-in').innerHTML=glScene(false)+'<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
      '<div class="seg scrollrow ntab" id="gp-tab" role="group" aria-label="Grinders or brewers"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
-     '<div class="actions"><button type="button" class="btn" id="gp-done">Done</button></div></div>';
+     '</div>';
     seg('gp-tab',[['grinders',GICO.manual+'<span>Grinders</span>'],['brewers',brewArt('v60')+'<span>Brewers</span>']],()=>T,v=>{T=v;q='';draw()});
     $('gp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('gp-list').innerHTML=list()};
     $('gp-list').onclick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;const k=b.dataset.gp;let on;
       if(T==='grinders'){on=!MYG.includes(k);if(!on&&MYG.length<=1){toast('Keep at least one grinder');return}setMine(k,on,true)}else{on=!MYB.includes(k);setMyBrewer(k,on)}
-      b.setAttribute('aria-pressed',on);b.querySelector('.tick').innerHTML=on?TI:'';
+      // Applied at once: the list redraws (it joins or leaves Your grinders/brewers) and everything showing your
+      // gear follows; nothing to confirm.
+      const y=d.scrollTop;$('gp-list').innerHTML=list();d.scrollTop=y;applyGear();
+      const n=T==='grinders'?GRINDERS[k].full:BREWERS[k].name;toast(on?n+' added':n+' removed');
+      const nb=$('gp-list').querySelector('.gp-kit [data-gp="'+k+'"]');if(nb&&on){nb.classList.add('gp-new');setTimeout(()=>nb.classList.remove('gp-new'),700)}
 };
-    $('gp-done').onclick=$('vd-x').onclick=()=>d.close()};
+    $('vd-x').onclick=()=>d.close()};
+  const applyGear=()=>{try{grindersChanged();if(BUILT.champs)renderChamps();if(BUILT.gear)renderMyBrewers()}catch(e){}};
   draw();
-  const finish=()=>{d.removeEventListener('close',finish);grindersChanged();if(BUILT.champs)renderChamps();if(BUILT.gear)renderMyBrewers();if(after)setTimeout(after,0)};d.addEventListener('close',finish);
+  const finish=()=>{d.removeEventListener('close',finish);applyGear();if(after)setTimeout(after,0)};d.addEventListener('close',finish);
   showDlg(d);d.scrollTop=0}
 const openGrinderPicker=()=>openGearPicker('grinders');
 // Your kit: the grinders and brewers you own, at the top of Gear, each with a button to change them.
@@ -22390,7 +22420,13 @@ function renderWords(){
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
       (l.length?'<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>':'')+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
-const toggleWord=c=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)};
+// One word open at a time, in its place in the alphabet; the tapped card stays where your finger was while the others
+// close around it (the page used to jump as cards above it opened and shut).
+const toggleWord=c=>{const o=!c.classList.contains('open'),y0=c.getBoundingClientRect().top;
+  if(o)document.querySelectorAll('#wlist .wcard.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}});
+  c.classList.toggle('open',o);c.setAttribute('aria-expanded',o);
+  const dy=c.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy);
+  if(o)requestAnimationFrame(()=>{const r=c.getBoundingClientRect();if(r.bottom>innerHeight-96)scrollBy({top:Math.min(r.bottom-innerHeight+110,r.top-150),behavior:RM()?'auto':'smooth'})})};
 $('wday').onclick=e=>{goLink(e)};
 $('wlist').onclick=e=>{if(goLink(e))return;const c=e.target.closest('.wcard');if(c)toggleWord(c)};
 $('wlist').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('wcard')){e.preventDefault();toggleWord(e.target)}};
@@ -22812,6 +22848,11 @@ function usePhoneAcc(o){PHONE_ACC=o;const i=ACCENTS.findIndex(a=>a[0]==='phone')
   let st=document.getElementById('bb-phoneacc');if(!st){st=document.createElement('style');st.id='bb-phoneacc';document.head.appendChild(st)}st.textContent=phoneAccCSS(o)}
 if(PHONE_ACC)usePhoneAcc(PHONE_ACC);
 // Asked again on each start: a new wallpaper brings new colours.
+// The phone's window takes the page's colour (theme and season), so the moment the keyboard opens shows no black.
+let WBG='';function syncWindowBg(){if(!NATIVE)return;const w=plugin('Widget');if(!w||!w.windowBg)return;
+  const m=getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);if(!m||m.length<3)return;
+  const h='#'+m.slice(0,3).map(x=>(+x|0).toString(16).padStart(2,'0')).join('');if(h===WBG)return;WBG=h;w.windowBg({c:h}).catch(()=>{})}
+setTimeout(syncWindowBg,400);new MutationObserver(()=>setTimeout(syncWindowBg,60)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-season','class','style']});
 setTimeout(()=>{const w=plugin('Widget');if(!NATIVE||!w||!w.wallColors)return;w.wallColors().then(r=>{const o=okPhoneAcc(r);if(JSON.stringify(o)===JSON.stringify(PHONE_ACC))return;
   try{if(o){localStorage.setItem('bb-phoneacc',JSON.stringify(o));localStorage.setItem('bb-phoneacc-css',phoneAccCSS(o))}else{localStorage.removeItem('bb-phoneacc');localStorage.removeItem('bb-phoneacc-css')}}catch(e){}
   usePhoneAcc(o);if(!o&&UI.accent==='phone'){UI.accent='classic';saveUI();applyUI()}if($('settings').classList.contains('on')){SET_H='';renderSettings()}}).catch(()=>{})},400);
@@ -24716,14 +24757,14 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
       top=[...r.list].filter(b=>b.rating).sort((a,b)=>b.rating-a.rating||beanDay(b).localeCompare(beanDay(a)))[0];
     return '<button type="button" class="crow now bnc rv-fav" data-ro="'+esc(r.name)+'" aria-label="'+(picked?'Your favourite roastery':'Your top rated roastery')+': '+esc(r.name)+'" style="--rc:'+roCol(r.name)+'">'+
       '<span class="rv-bg" aria-hidden="true">'+(hO?bpScene(hO,'rv-scene'):'')+'</span>'+
-      '<span class="bnc-pl" aria-hidden="true">'+roPlate(r.name)+'</span>'+
+      '<span class="bnc-pl" aria-hidden="true">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'</span>'+
       '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
         (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
       '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>'};
   const star=(n,on)=>'<button type="button" class="rv-star" data-rvfav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Your favourite roastery: '+esc(n)+'. Tap to clear':'Make '+esc(n)+' your favourite roastery')+'">'+RO_STAR+'</button>';
   const card=(r,i)=>'<div class="rv-cw"><button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
-      '<span class="bcc-top">'+roPlate(r.name)+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
+      (()=>{const pb=!roLogo(r.name)&&roPhotoBean(r.name);return '<span class="bcc-top'+(pb?' ph':'')+'">'+(pb?beanPic(pb,'card'):roPlate(r.name))})()+(r.avg?'<span class="bcc-rate">'+beanSVG+half(r.avg)+'</span>':'')+'</span>'+
       '<span class="cr-tx"><b>'+esc(r.name)+'</b>'+(roHome(r.name)?'<span class="rvc-fl rvc-home">'+flags(r,1)+'</span>':'')+'<small class="rvc-n">'+cnt2(r)+'</small>'+pics(r,3)+'</span></button>'+star(r.name,false)+'</div>';
   const xcard=n=>'<button type="button" class="crow bcc rv-card" data-ro="'+esc(n)+'" style="--rc:'+roCol(n)+'"><span class="bcc-top">'+roPlate(n)+'</span><span class="cr-tx"><b>'+esc(n)+'</b><small>No coffees yet</small></span></button>';
   const rest=roSorted(all).filter(r=>!fav||r!==fav);
@@ -25204,15 +25245,16 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Each region as a tile in its colour: its landscape drawn behind, its name, how many of its origins you have, and a
   // ring filling to that share. Blends get a tile of their own, counted in coffees.
   const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
-  const tile=(name,have,of,col,art,lab,fl,todo)=>'<span class="pp-rt" style="--rc:'+col+'" role="img" aria-label="'+esc(lab)+'">'+
+  // A tap on a region shows only its stamps (tap it again, or Show all, for every stamp).
+  const tile=(name,have,of,col,art,lab,fl,todo,rk)=>'<button type="button" class="pp-rt" data-ppreg="'+(rk||'')+'" aria-pressed="false" style="--rc:'+col+'" aria-label="'+esc(lab)+'. Show its stamps">'+
       (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
       '<span class="pp-rt-top"><em>'+esc(name)+'</em><span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="gt"/>'+(have?'<circle cx="20" cy="20" r="15" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span></span>'+
       '<b class="pp-rt-n">'+have+(of?'<small>/'+of+'</small>':'')+'</b>'+
-      (fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</span>';
+      (fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</button>';
   const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
-    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk),all.filter(k=>!got.includes(k)))}).join('');
+    return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk),all.filter(k=>!got.includes(k)),rk)}).join('');
   const nbl=(by.blend||[]).length;
-  const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl).replace('class="pp-rt"','class="pp-rt pp-blend"');
+  const blendReg=tile('Blends',nbl,0,'#4F8A74','none','Blends: '+nbl,null,null,'blend').replace('class="pp-rt"','class="pp-rt pp-blend"');
   // A few origins still to collect, different each day.
   const todo=Object.keys(ALLO()).filter(k=>!by[k]),seed=Math.floor(Date.now()/864e5),next=[];for(let i=0;i<Math.min(6,todo.length);i++)next.push(todo[(seed*7+i*11)%todo.length]);
   // The count is of the map's origins; countries off the map still get a stamp, counted on their own.
@@ -25248,7 +25290,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
           '<span class="pp-pass-f"><span><small>Region</small><b>'+esc((R.name||'').replace(' and Caribbean','').replace(' and Pacific',''))+'</b></span>'+(O.harvest?'<span><small>Harvest</small><b>'+esc(O.harvest)+'</b></span>':'')+(O.alt?'<span><small>Altitude</small><b>'+esc(O.alt.replace(/ to /,'–'))+'</b></span>':'')+'</span></span>'+
         '<span class="pp-pass-r" aria-hidden="true"><span class="pp-bar"></span><b>'+code(to)+'</b></span></button>'})()+
     '<div class="pp-pages">'+
-    (got.length?'<div class="pp-ph"><span>Stamps</span></div><div class="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
+    (got.length?'<div class="pp-ph" id="pp-sth"><span>Stamps</span><button type="button" class="pp-all" data-ppreg="" hidden>Show all</button></div><div class="pp-grid" id="pp-grid">'+got.map((k,i)=>'<button type="button" class="pp-st" data-ppo="'+k+'" data-reg="'+(k==='blend'?'blend':(ALLO()[k]||{}).reg||'other')+'" style="--r:'+(((i*37)%19)-9)+'deg"><img alt="" src="'+(STAMPS.get(k)||STAMP_WAIT)+'" data-stamp="'+k+'"><b>'+(k==='blend'?'':flagOf(k))+esc(originName(k))+'</b><small>'+(k==='blend'?by.blend.length+' blend'+(by.blend.length===1?'':'s'):nBags(k)+' bag'+(nBags(k)===1?'':'s'))+' · '+first(k).slice(0,4)+'</small></button>').join('')+'</div>'
       :'<div class="bg-empty il-on pp-none">'+epl(EMPTY_IL.pass)+'<b>No stamps yet</b><p>One for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
@@ -25305,6 +25347,12 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   const dyb=e.target.closest('[data-dyb]');if(dyb){if(dyb.dataset.dyb==='more')openDiaryPick();else setDyBean(dyb.dataset.dyb);return}
   if(e.target.closest('#dy-more')){DLIM+=60;renderDiaryList();return}
   if(e.target.closest('[data-tro]')){openTrophies();return}
+  const pr=e.target.closest('[data-ppreg]');if(pr){const g=$('pp-grid');if(!g)return;const cur=g.dataset.f||'',k=pr.dataset.ppreg,f=k&&k!==cur?k:'';g.dataset.f=f;
+    let n=0;for(const st of g.children){const on=!f||st.dataset.reg===f;st.hidden=!on;if(on){st.style.setProperty('--d',(n++*30)+'ms');replay(st,'pp-in')}}
+    document.querySelectorAll('#bv-passport .pp-rt').forEach(t=>t.setAttribute('aria-pressed',String(!!f&&t.dataset.ppreg===f)));
+    const sh=$('pp-sth');sh.querySelector('span').textContent=f?'Stamps · '+(f==='blend'?'Blends':(REG[f]?REG[f].name.replace(' and Caribbean','').replace(' and Pacific',''):''))+' ('+n+')':'Stamps';sh.querySelector('.pp-all').hidden=!f;
+    if(!n&&f){sh.querySelector('span').textContent+=' · none yet'}
+    if(pr.classList.contains('pp-rt'))sh.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
   const po=e.target.closest('[data-ppo]');if(po){openOrigin(po.dataset.ppo);return}
   const oo=e.target.closest('[data-o]');if(oo){showTab('map');selectOrigin(oo.dataset.o,true);return}
   const py=e.target.closest('[data-py]');if(py){BPOD=+py.dataset.py;renderTop3View();if(py.classList.contains('t3tile'))$('bv-top3').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
@@ -25436,6 +25484,9 @@ function roShop(ini){const sc=[0,1,2,3,4,5].map(i=>'<path class="rs-aw'+(i%2?'b'
     '<path class="rs-bg1" d="M32 66.5v-6.2l1.6-1.3h3.6l1.6 1.3v6.2z"/><path class="rs-bg2" d="M40.5 66.5v-5l1.3-1.1h3l1.3 1.1v5z"/><path class="rs-bg2" d="M33 73v-4.6l1.2-1h2.8l1.2 1v4.6z"/>'+
     '<rect class="rs-dr" x="55" y="57" width="15" height="27" rx="2"/><rect class="rs-dw" x="58" y="60.5" width="9" height="8" rx="1.2"/><circle class="rs-kb" cx="67" cy="73" r="1.2"/>'+
     '<path class="rs-gd" d="M24 84h52"/></svg>'}
+// A roastery without a logo shows its best coffee's photo (highest rated, then the latest) when there is one.
+const roPhotoBean=name=>{const r=roasteries().find(x=>roKey(x.name)===roKey(name));if(!r)return null;
+  return [...r.list].filter(b=>b.img).sort((a,b)=>(b.rating||0)-(a.rating||0)||beanDay(b).localeCompare(beanDay(a)))[0]||null};
 function roPlate(name){const lg=roLogo(name),ini=roIni(name);return '<span class="ro-plate'+(lg?'':' ro-def')+'" style="--h:'+roHue(name)+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':roShop(ini)+'<b>'+esc(ini)+'</b>')+'</span>'}
 const roRateHTML=v=>v?'<span class="ro-rate">'+beanSVG+'<b>'+v.toFixed(1)+'</b></span>':'<span class="ro-rate none">Not rated</span>';
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
@@ -25489,13 +25540,11 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   // bags bought, and its first two notes.
   const cf=(b,i)=>{const o=b.origin?originName(b.origin):'',P=b.process&&PROCESSES[b.process],fav=!!best&&best.id===b.id;
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'">'+
-      '<span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+      '<span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
       '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
-        // One line of chips that scrolls sideways: origin, process, variety, then the notes.
-        (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',
-            c=[o?'<span class="rc-ch o">'+(b.origin?flagOf(b.origin):'')+esc(o)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',v?'<span class="rc-ch">'+esc(v)+'</span>':'',
-              ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true">'+SXI.drop+'</i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
-          return c.length?'<span class="rc-chs" tabindex="0">'+c.join('')+'</span>':''})()+'</span></button>'+
+        // Where it's from (flag and country), then how it was made (process · variety) on its own quieter line.
+        (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',pm=[P?P.name.replace(/\s*\(.*\)$/,''):'',v].filter(Boolean).join(' · ');
+          return (o?'<span class="rcf2-o">'+(b.origin?flagOf(b.origin):'')+'<span>'+esc(o)+'</span></span>':'')+(pm?'<span class="rcf2-p">'+esc(pm)+'</span>':'')})()+'</span></button>'+
       '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
@@ -25615,7 +25664,7 @@ function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[..
   {const ta=$('ra-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',()=>{fit();mark()});ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}
   const menu=on=>{$('ra-menu').hidden=!on;$('ra-ed').setAttribute('aria-expanded',on)};
   $('ra-pick').onclick=()=>logo?menu(true):$('ra-file').click();$('ra-pick').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('ra-pick').click()}};
-  $('ra-ed').onclick=e=>{e.stopPropagation();menu($('ra-menu').hidden)};
+  $('ra-ed').onclick=e=>{e.stopPropagation();if(!logo){menu(false);$('ra-file').click();return}menu($('ra-menu').hidden)};
   $('ra-ch').onclick=()=>{menu(false);$('ra-file').click()};$('ra-rm').onclick=()=>{menu(false);logo='';mark()};
   $('ra-file').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;try{logo=await logoPicture(f);mark()}catch(err){toast('Couldn’t use that picture. Try another.')}};
   $('ra-home').onclick=()=>openCC($('ra-cc').hidden);$('ra-q').oninput=e=>{q=e.target.value;list()};
@@ -26019,8 +26068,21 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // A blend's share of each origin: optional, and only once there are two. The total is shown when it isn't 100.
   const pctSum=()=>{const v=PL.slice(0,OL.length).map(x=>+x||0);return v.some(Boolean)?v.reduce((a,b)=>a+b,0):0};
   const pctNote=()=>{const n=$('be-opct');if(!n)return;const t=pctSum();n.hidden=OL.length<2||!t||t===100;n.textContent='The shares add up to '+t+'%, not 100%.'};
-  const drawOrigins=()=>{const many=OL.length>1;$('be-origins').innerHTML=OL.map((o,i)=>'<div class="bvar"><select data-oi="'+i+'" aria-label="'+(many?'Origin '+(i+1):'Origin')+'">'+oOpts+'</select>'+(many?'<label class="bpct"><input type="number" inputmode="numeric" min="1" max="99" step="1" data-op="'+i+'" value="'+esc(PL[i]||'')+'" placeholder="–" aria-label="Share of origin '+(i+1)+' in percent"><span aria-hidden="true">%</span></label>':'')+(many?'<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
-    $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'Origins (a blend)':'Origin';$('be-addo').hidden=OL.length>=4;pctNote()};
+  // A blend: a bar showing the split in each origin's colour, then a row per origin (its flag, the country, its share
+  // stepped in 5s with no keyboard, and remove), and Split evenly. Two origins always add up to 100.
+  const SHI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>',SHP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg>';
+  const blendBar=()=>{const b=$('be-oblbar');if(!b)return;const v=OL.map((o,i)=>+PL[i]||0),t=v.reduce((a,c)=>a+c,0);
+    b.innerHTML=OL.map((o,i)=>'<i style="flex:'+(t?v[i]||0:1)+' 1 0;--c:'+(o?regCol(o):'var(--muted)')+'"></i>').join('');
+    $('be-origins').querySelectorAll('.bl-row').forEach((r,i)=>{const o=r.querySelector('select').value;r.style.setProperty('--rc',o?regCol(o):'var(--muted)');r.querySelector('.bl-fl').innerHTML=o?flagOf(o):SXI.globe;
+      const n=+PL[i]||0;r.querySelector('.bl-v').textContent=n?n+'%':'–';r.querySelector('[data-pm="-1"]').disabled=n<=0;r.querySelector('[data-pm="1"]').disabled=n>=100})};
+  const drawOrigins=()=>{const many=OL.length>1;
+    $('be-origins').innerHTML=(many?'<div class="bl-bar" id="be-oblbar" aria-hidden="true"></div>':'')+OL.map((o,i)=>many
+      ?'<div class="bvar bl-row"><span class="bl-fl" aria-hidden="true"></span><span class="bl-sel"><select data-oi="'+i+'" aria-label="Origin '+(i+1)+'">'+oOpts+'</select></span>'+
+        '<span class="bl-st" role="group" aria-label="Share of origin '+(i+1)+'"><button type="button" data-pm="-1" data-pi="'+i+'" aria-label="Less">'+SHI+'</button><input type="hidden" data-op="'+i+'" value="'+esc(PL[i]||'')+'"><b class="bl-v" aria-live="polite"></b><button type="button" data-pm="1" data-pi="'+i+'" aria-label="More">'+SHP+'</button></span>'+
+        '<button type="button" class="bvar-x" data-ox="'+i+'" aria-label="Remove origin '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+      :'<div class="bvar"><select data-oi="'+i+'" aria-label="Origin">'+oOpts+'</select></div>').join('')+
+      (many?'<div class="bl-foot"><button type="button" class="bl-even" data-even="1">Split evenly</button><small>Shares are optional</small></div>':'');
+    $('be-origins').querySelectorAll('select').forEach((x,i)=>x.value=OL[i]);$('be-olbl').textContent=many?'A blend of '+OL.length:'Origin';$('be-addo').hidden=OL.length>=4;pctNote();blendBar()};
   // Each picked value shown as text in its tile (names wrap, never cut), the picker laid over it to tap.
   const mirror=()=>document.querySelectorAll('#vd .bf3 :is(.bf5-orig,.bf5-hon,.bf6-chips) select').forEach(s=>{const w=s.parentElement;(s.closest('.bvar,.bf5-chip')||w).querySelectorAll('.bf4-sv').forEach(x=>{if(x.parentElement!==w)x.remove()});let v=w.querySelector(':scope>.bf4-sv');if(!v){v=document.createElement('b');v.className='bf4-sv';v.setAttribute('aria-hidden','true');w.appendChild(v)}
     const o=s.selectedOptions[0],tx=s.value&&o?o.textContent.replace(/\s*\(.*\)$/,'').trim():s.dataset.ph||(s.closest('#be-vars')?'Variety':'Not sure');if(v.textContent!==tx)v.textContent=tx;if(v.classList.contains('none')===!!s.value)v.classList.toggle('none',!s.value)});
@@ -26030,9 +26092,15 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
     {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');if(bd.dataset.o!==o){bd.dataset.o=o;bnRedraw(bd,true)}}
       const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.length?os.slice(0,2).map(x=>'<span>'+flagOf(x)+'</span>').join(''):'<i class="bf4-i">'+tk('pin')+'</i>'}}};
-  drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror()})));$('be-process').addEventListener('change',band);
-  $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();const l=$('be-origins').querySelectorAll('select');l[l.length-1].focus()};
-  $('be-origins').onclick=e=>{const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
+  drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror();readOrigins();blendBar()})));$('be-process').addEventListener('change',band);
+  $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();pickAdd($('be-origins'),()=>{readOrigins();OL.pop();PL.pop();if(!OL.length){OL=[''];PL=['']}},()=>{drawOrigins();band();mirror()})};
+  $('be-origins').onclick=e=>{
+    const pm=e.target.closest('[data-pm]');if(pm){readOrigins();const i=+pm.dataset.pi,n=Math.max(0,Math.min(100,(+PL[i]||0)+5*pm.dataset.pm));PL[i]=n?String(n):'';
+      if(OL.length===2){const o=1-i;PL[o]=n?String(100-n):''}
+      $('be-origins').querySelectorAll('[data-op]').forEach((x,k)=>x.value=PL[k]||'');pctNote();blendBar();if(navigator.vibrate)try{navigator.vibrate(6)}catch(_){}return}
+    if(e.target.closest('[data-even]')){readOrigins();const n=OL.length,b=Math.floor(100/n);PL=OL.map((_,k)=>String(b+(k<100-b*n?1:0)));
+      $('be-origins').querySelectorAll('[data-op]').forEach((x,k)=>x.value=PL[k]);pctNote();blendBar();return}
+    const x=e.target.closest('[data-ox]');if(!x)return;readOrigins();OL.splice(+x.dataset.ox,1);PL.splice(+x.dataset.ox,1);if(!OL.length){OL=[''];PL=['']}drawOrigins();TN.suggest()};
   $('be-origins').addEventListener('input',e=>{if(e.target.matches('[data-op]')){readOrigins();pctNote()}});
   // What the form says now: one origin, or a blend of the different origins picked.
   const pickedOrigins=()=>{readOrigins();return[...new Set(OL.filter(Boolean))]};
@@ -26045,7 +26113,12 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const drawVars=()=>{const many=VL.length>1;$('be-vars').innerHTML=VL.map((v,i)=>'<div class="bvar"><select data-vi="'+i+'" aria-label="'+(many?'Variety '+(i+1):'Variety')+'">'+vOpts+'</select>'+(many?'<button type="button" class="bvar-x" data-vx="'+i+'" aria-label="Remove variety '+(i+1)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>':'')+'</div>').join('');
     $('be-vars').querySelectorAll('select').forEach((x,i)=>x.value=base(VL[i]));$('be-vlbl').textContent=many?'Varieties':'Variety';$('be-addv').hidden=VL.length>=4};
   drawVars();mirror();['change','click'].forEach(k=>$('be-vars').addEventListener(k,()=>setTimeout(mirror)));
-  $('be-addv').onclick=()=>{readVars();VL.push('');drawVars();const l=$('be-vars').querySelectorAll('select');l[l.length-1].focus()};
+  // + opens the list straight away; the row appears (with a small pop) only once something is picked, and nothing is
+  // left behind if the list is closed without a choice.
+  const pickAdd=(box,undo,redraw)=>{const l=box.querySelectorAll('select'),s=l[l.length-1];if(!s)return;const row=s.closest('.bvar');row.classList.add('b-pending');
+    const d=$('selsheet');d.addEventListener('close',()=>setTimeout(()=>{if(!s.isConnected)return;if(!s.value){undo();redraw();return}row.classList.remove('b-pending');replay(row,'b-new');if(typeof TN!=='undefined')TN.suggest()},0),{once:true});
+    if(typeof openSelectNow==='function')openSelectNow(s);else s.focus()};
+  $('be-addv').onclick=()=>{readVars();VL.push('');drawVars();pickAdd($('be-vars'),()=>{readVars();VL.pop();if(!VL.length)VL=['']},drawVars)};
   $('be-vars').onclick=e=>{const x=e.target.closest('[data-vx]');if(!x)return;readVars();VL.splice(+x.dataset.vx,1);if(!VL.length)VL=[''];drawVars()};
   // Tapping the chosen roast again clears it: not every bag says.
   const roastSeg=()=>{seg('be-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>B.roast,v=>{B.roast=B.roast===v?'':v;roastSeg();band()});const rv=$('bf3-roastv');if(rv){rv.textContent=({light:'Light',medium:'Medium',dark:'Dark'}[B.roast]||'Not set');rv.classList.toggle('none',!B.roast)}$('be-roast').dataset.v=B.roast||''};roastSeg();
@@ -26237,7 +26310,7 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 // With Seasons the whole app takes the season, not only the two big cards: each page's top has the season's scene and
 // its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
 // "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
-var SSN_PAGES=['recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
+var SSN_PAGES=['dial','recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
@@ -26495,7 +26568,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   // it; then the box in three tiles (doors, grams behind each, the year), each − value +, and its doors drawn as you set them.
   const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   const ring=(id,lab,v,min,max,unit)=>'<div class="acf-d" data-acd="'+id+'"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tk-tr" cx="32" cy="32" r="27"/><circle class="tk-ar" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"/></svg>'+
-    '<span class="acf-dv"><input id="'+id+'" type="number" inputmode="numeric" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+lab+'">'+(unit?'<small>'+unit+'</small>':'')+'</span><span class="acf-dl">'+lab+'</span></div>';
+    '<span class="acf-dv"><input id="'+id+'" type="number" inputmode="none" readonly tabindex="-1" min="'+min+'" max="'+max+'" value="'+v+'" aria-label="'+lab+'">'+(unit?'<small>'+unit+'</small>':'')+'</span><span class="acf-dl">'+lab+'</span></div>';
   $('vd-in').innerHTML='<div class="vd-head bf3-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
    '<div class="vd-body beform bf3 acf">'+
    '<div class="bf3-hero">'+bnBand({origin:'',base:'bf3-band'})+''+
@@ -26524,7 +26597,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
     for(const el of $('vd-in').querySelectorAll('[data-acd]')){const k=el.dataset.acd,[lo,hi]=RG[k],v=+$(k).value||0,fr=k==='ac-year'?(n?open/n:0):clamp((v-lo)/(hi-lo),.04,1);
       el.querySelector('.tk-ar').setAttribute('stroke-dasharray',(Math.max(fr,.02)*100).toFixed(1)+' 100');el.classList.toggle('on',k===AK)}
     const lab={'ac-n':'Doors','ac-g':'Grams behind each door','ac-year':'Year'}[AK];
-    setHTML($('acf-sv'),'<b>'+esc(String($(AK).value||'–'))+(AK==='ac-g'?'<small>g</small>':'')+'</b><span>'+lab+'</span>');
+    setHTML($('acf-sv'),'<b>'+esc(String($(AK).value||'–'))+(AK==='ac-g'?'<small>g</small>':'')+'</b><span class="vh">'+lab+'</span>');
     setHTML($('acf-strip'),Array.from({length:n},(_,i)=>'<i class="'+(i<open?'op':'')+(y===ty&&dec&&i+1===now.getDate()?' td':'')+'"><b>'+(i+1)+'</b></i>').join(''));
     setTxt($('acf-kg'),kg>=1000?(Math.round(kg/100)/10)+' kg':kg+' g');
     setTxt($('acf-sum'),'1 to '+n+' December'+(y?' '+y:'')+' · '+n+' × '+g+' g')};strip();
@@ -28022,7 +28095,7 @@ function enhanceSelect(s){if(s.dataset.ui||s.multiple||s.size>1||s.closest('#sel
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openSelect(s){if(fromTap(()=>openSelectNow(s)))return;openSelectNow(s)}
 function openSelectNow(s){const d=$('selsheet'),opts=[...s.options],long=opts.length>=SEL_SEARCH_AT,cur=s.value;
-  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'>'+(()=>{try{if(/origin/i.test(s.id)){const f=oInfo(o.value);return f&&f.flag?'<span class="so-fl" aria-hidden="true">'+f.flag+'</span>':''}if(/process/i.test(s.id)&&PROCESSES[o.value])return '<span class="so-fl so-pa" aria-hidden="true">'+procArt(o.value)+'</span>'}catch(e){}return ''})()+'<span>'+esc(o.textContent)+'</span>'+'<i aria-hidden="true">'+TI+'</i></button>';
+  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'>'+(()=>{try{if(/origin/i.test(s.id)){const f=oInfo(o.value);return f&&f.flag?'<span class="so-fl" aria-hidden="true">'+f.flag+'</span>':''}if(/process/i.test(s.id)&&PROCESSES[o.value])return '<span class="so-fl so-pa" aria-hidden="true">'+procArt(o.value)+'</span>';if(typeof BREWERS!=='undefined'&&BREWERS[o.value]&&/brew|chg-bs/i.test(s.id))return '<span class="so-fl so-pa so-br" aria-hidden="true">'+brewArt(o.value)+'</span>';{const vv=typeof VBY!=='undefined'&&VBY[String(o.value).split(':')[0]];if(vv&&(/variet/i.test(s.id)||s.matches('[data-vi]')))return '<span class="so-fl so-pa so-vi" style="--fc:'+FAM[vv.fam].color+'" aria-hidden="true">'+SXI.leaf+'</span>'}}catch(e){}return ''})()+'<span>'+esc(o.textContent)+'</span>'+'<i aria-hidden="true">'+TI+'</i></button>';
   let body='';for(const k of s.children){if(k.tagName==='OPTGROUP'){const kids=[...k.children].filter(o=>o.tagName==='OPTION');if(kids.length)body+='<div class="selgrp" role="group" aria-label="'+esc(k.label)+'" style="--gc:'+(()=>{try{const r=Object.values(REG).find(r=>r.name===k.label||k.label.startsWith(r.name.split(' ')[0]));return r?r.color:'var(--cherry)'}catch(e){return 'var(--cherry)'}})()+'"><h4><span>'+esc(k.label)+'</span></h4>'+kids.map(row).join('')+'</div>'}else if(k.tagName==='OPTION')body+=row(k)}
   $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(selLabel(s))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
     (long?'<input type="search" id="sel-q" placeholder="Search" aria-label="Search the list" autocomplete="off">':'')+'<div class="sellist'+(/origin/i.test(s.id)?' sel-flags':'')+'" role="listbox" aria-labelledby="sel-title">'+body+'</div><p class="hint selnone" hidden>Nothing matches.</p>';
@@ -28112,6 +28185,43 @@ function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:
   if(on&&!narrow)on.focus({preventScroll:true});else{const c=$('sel-in');c.tabIndex=-1;c.focus({preventScroll:true})}}
 document.querySelectorAll('input[type=date]').forEach(enhanceDate);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=date]'))enhanceDate(n);else n.querySelectorAll&&n.querySelectorAll('input[type=date]').forEach(enhanceDate)}}).observe(document.body,{childList:true,subtree:true});
+
+/* ================= TIMES ================= */
+// A time field (the daily notes) opens the app's own picker, not the phone's clock: the time large, hours and minutes
+// each with − and + (minutes in fives), AM or PM where the phone uses a 12-hour clock, a few common times, and Set.
+const TP12=(()=>{try{return /[ap]\.?m/i.test(new Date(2000,0,1,13).toLocaleTimeString([], {hour:'numeric'}))}catch(e){return false}})();
+const tpWords=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');if(!m)return '';const h=+m[1],mi=m[2];return TP12?((h%12)||12)+':'+mi+' '+(h<12?'AM':'PM'):m[1]+':'+mi};
+const CLOCK_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19z" fill="currentColor" fill-opacity=".22"/><path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function enhanceTime(inp){if(inp.dataset.ui)return;inp.dataset.ui=1;
+  const w=document.createElement('span');w.className='timew '+(inp.className||'');w.tabIndex=0;w.setAttribute('role','button');
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);w.insertAdjacentHTML('beforeend','<i class="tw-ic" aria-hidden="true">'+CLOCK_ICO+'</i><span class="tw-t"></span><i class="tw-ch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></i>');
+  inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');inp.inert=true;
+  const paint=()=>{w.querySelector('.tw-t').textContent=tpWords(inp.value)||'Choose a time';w.setAttribute('aria-label',(inp.getAttribute('aria-label')||'Time')+': '+(tpWords(inp.value)||'not set'));w.classList.toggle('off',inp.disabled)};paint();
+  inp.addEventListener('change',paint);new MutationObserver(paint).observe(inp,{attributes:true,attributeFilter:['disabled','value']});
+  const open=()=>{if(inp.disabled)return;if(fromTap(()=>openTime(inp,paint)))return;openTime(inp,paint)};
+  w.addEventListener('click',e=>{e.preventDefault();open()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}
+function openTime(inp,paint){const d=$('selsheet');let [h,m]=(/^\d\d:\d\d$/.test(inp.value)?inp.value:'09:00').split(':').map(Number);m=Math.round(m/5)*5%60;
+  const pad=n=>String(n).padStart(2,'0'),Q=['07:00','08:00','09:00','12:00','15:00','18:00'];
+  const draw=()=>{$('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(inp.getAttribute('aria-label')||'Time')+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
+    '<div class="tp"><div class="tp-face">'+
+      '<div class="tp-col"><button type="button" data-tp="h1" aria-label="Later hour"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b aria-live="polite">'+(TP12?((h%12)||12):pad(h))+'</b><button type="button" data-tp="h-1" aria-label="Earlier hour"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
+      '<span class="tp-sep">:</span>'+
+      '<div class="tp-col"><button type="button" data-tp="m5" aria-label="Five minutes later"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b aria-live="polite">'+pad(m)+'</b><button type="button" data-tp="m-5" aria-label="Five minutes earlier"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
+      (TP12?'<div class="tp-ap" role="group" aria-label="Morning or afternoon"><button type="button" data-ap="am" aria-pressed="'+(h<12)+'">AM</button><button type="button" data-ap="pm" aria-pressed="'+(h>=12)+'">PM</button></div>':'')+
+    '</div><div class="tp-quick">'+Q.map(q=>'<button type="button" data-tq="'+q+'" aria-pressed="'+(q===pad(h)+':'+pad(m))+'">'+esc(tpWords(q))+'</button>').join('')+'</div>'+
+    '<button type="button" class="tp-set" id="tp-set">'+TI+'<span>Set '+esc(tpWords(pad(h)+':'+pad(m)))+'</span></button></div>';
+    $('sel-x').onclick=()=>d.close()};
+  draw();
+  $('sel-in').onclick=e=>{const b=e.target.closest('[data-tp],[data-ap],[data-tq],#tp-set');if(!b)return;
+    if(b.id==='tp-set'){inp.value=pad(h)+':'+pad(m);inp.dispatchEvent(new Event('change',{bubbles:true}));paint();d.close();return}
+    if(b.dataset.tq){[h,m]=b.dataset.tq.split(':').map(Number)}
+    else if(b.dataset.ap){if(b.dataset.ap==='am'&&h>=12)h-=12;if(b.dataset.ap==='pm'&&h<12)h+=12}
+    else{const k=b.dataset.tp,n=+k.slice(1);if(k[0]==='h')h=(h+n+24)%24;else{m=m+n;if(m>=60){m=0;h=(h+1)%24}if(m<0){m=55;h=(h+23)%24}}}
+    try{webBuzz(4)}catch(_){}draw();const f=$('sel-in').querySelector('.tp-face');if(f)replay(f,'pop')};
+  d.classList.add('pop','times');d.classList.toggle('pop',!matchMedia('(max-width:759px)').matches);Object.assign(d.style,{left:'',width:'',top:'',bottom:'',maxHeight:''});
+  d.addEventListener('close',()=>d.classList.remove('times'),{once:true});showDlg(d)}
+document.querySelectorAll('input[type=time]').forEach(enhanceTime);
+new MutationObserver(ms=>{for(const mm of ms)for(const n of mm.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=time]'))enhanceTime(n);else n.querySelectorAll&&n.querySelectorAll('input[type=time]').forEach(enhanceTime)}}).observe(document.body,{childList:true,subtree:true});
 
 /* ================= SLIDERS ================= */
 // Every slider gets a filled track and a bigger thumb, and, where its value is shown in the label, a − and + at the
@@ -33099,7 +33209,7 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre{opacity:0!important;transform:translateY(26px)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre.tl-in{opacity:1!important;transform:none!important;transition:opacity .5s var(--ease-out),transform .6s cubic-bezier(.2,.9,.25,1.05)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre::before{transform:scale(.3);opacity:0}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre.tl-in::before{transform:scale(1);opacity:1;transition:transform .45s cubic-bezier(.3,1.6,.5,1) .15s,opacity .3s .15s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#history #timeline,#champs #ch-tl)>li.tl-pre.tl-in::before{transform:scale(1);opacity:1;transition:transform .45s cubic-bezier(.3,1.25,.5,1) .15s,opacity .3s .15s}
 
 @media (max-width:759px){
   :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:not(#map) .jumpband{position:sticky;top:calc(var(--sa-top,0px) + 70px);z-index:15;margin:0 -16px;padding:6px 16px 8px;background:var(--paper)}
@@ -33115,4 +33225,176 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .flowd .fx-bar i.dn{background:color-mix(in srgb,var(--c,var(--accent)) 78%,transparent)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .flowd .fx-bar i.on{background:var(--c,var(--accent))!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--c,var(--accent)) 30%,transparent)!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-top.ph,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-card .bcc-top.ph{padding:0!important;height:150px!important;display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-top.ph .bpic,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-card .bcc-top.ph .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-top.ph .bpic>img,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-card .bcc-top.ph .bpic>img{object-fit:cover}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-top.ph .bpic .bfl,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-card .bcc-top.ph .bpic .bfl{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-top.ph .rcf2-rt,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-card .bcc-top.ph .bcc-rate{z-index:2;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ro-cg .ro-bstar{z-index:3}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-fav .ro-plate.ro-ph{display:block;overflow:hidden;border-radius:50%;padding:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .rv-fav .ro-plate.ro-ph .bpic{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:50%!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-o{display:flex;align-items:center;gap:6px;margin-top:6px;font:700 .82rem/1.2 var(--body);color:var(--ink);min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-o>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-o .flag,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-o svg,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-o img{flex:none;width:20px;height:14px;border-radius:3px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-p{display:block;margin-top:3px;font:500 .76rem/1.25 var(--body);color:var(--muted);overflow-wrap:anywhere}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rcf2-tx{padding-bottom:12px!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#bg-views,#gear-tabs).pinned,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .jumpband.pinned{box-shadow:0 0 0 100vmax var(--paper)!important;clip-path:inset(-100vh -100vmax -8px -100vmax)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(#bg-views,#gear-tabs).ntab.pinned{background:color-mix(in srgb,var(--ink) 6%,var(--paper))!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bn-band>.bn-btn svg.sxi{width:20px!important;height:20px!important;fill:none!important;stroke:none!important;color:#FFF8EE!important;--icx:#3B2519;--icl:#000}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bn-band>.bn-btn svg.sxi path:not([style^="stroke"]){stroke:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ro-band.bn-band:not(.bn-photo)>.bn-btn{bottom:auto!important;top:calc(var(--sa-top,0px) + 70px)!important;right:16px!important}
+html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph) .bd-cap .bd-caprl.bd-caprl{color:var(--ink)!important;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:6px;padding:3px 12px 3px 3px!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--paper))!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bf6-pair:has(.bl-row){grid-template-columns:minmax(0,1fr)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bf6-orig:has(.bl-row) :is(.bf4-ob,.bf4-vrow){width:100%!important;min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bf6-orig:has(.bl-row) .bvars{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-bar{display:flex;gap:3px;height:10px;margin:2px 0 4px;border-radius:999px;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-bar>i{display:block;min-width:6px;background:var(--c);transition:flex-grow var(--dur-2,.24s) var(--ease-out,ease)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bvar.bl-row{display:grid!important;grid-template-columns:30px minmax(0,1fr) auto 36px!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:52px;padding:7px 7px 7px 10px!important;border-radius:18px!important;background:color-mix(in srgb,var(--rc,var(--ink)) 9%,var(--surface))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc,var(--ink)) 16%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-fl{display:grid;place-items:center;width:30px;height:22px;border-radius:5px;overflow:hidden;color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-fl>*{width:100%!important;height:100%!important;object-fit:cover;border-radius:4px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-fl svg.sxi{width:20px!important;height:20px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-sel{position:relative;min-width:0;display:block}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-sel .bf4-sv{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font:800 1rem/1.2 var(--display)!important;color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-st{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--surface)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-st>button{width:30px;height:30px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--ink) 7%,var(--surface));color:var(--ink);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-st>button:disabled{opacity:.35}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-st>button:active{transform:scale(.9)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-st svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-v{min-width:3.4ch;text-align:center;font:800 .9rem/1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-row>.bvar-x{width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--surface)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-even{min-height:36px;padding:0 14px;border:0;border-radius:999px;background:var(--btn-cap,#1C130D);color:#FFF8EE;font:700 .82rem var(--body);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-foot small{font:500 .74rem var(--body);color:var(--muted)}
+@media (max-width:359px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bvar.bl-row{grid-template-columns:26px minmax(0,1fr) auto 32px!important;gap:6px!important;padding:6px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bl-st>button{width:28px;height:28px}}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.kbup .bottomnav,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.kbup #vd .bf3 .actions.bf5-acts,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.kbup :is(#vd,#lsheet) :is(.bd-dock,.le-act){opacity:0!important;transform:translateY(24px)!important;pointer-events:none!important;transition:opacity .16s ease,transform .2s ease!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.kbup #lsheet #l-form .ls-dock{opacity:0!important;pointer-events:none!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root dialog#vd#vd .vd-head:not(.bd-full):not(.ro-full):not(.bf3-head):not(.gx-sh2){background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gpick .gp-new{animation:gpNew .6s var(--ease-out,ease) both}
+@keyframes gpNew{0%{transform:scale(.86);opacity:.4}60%{transform:scale(1.04);opacity:1}100%{transform:none}}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar .ab-brand{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar #ab-back:not([hidden]){order:-2;flex:none;display:grid!important;place-items:center;width:46px!important;height:46px!important;margin:0 6px 0 -4px!important;border-radius:50%!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 6px 18px -12px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar:has(#ab-back:not([hidden])) #ab-me{margin-left:0!important;max-width:calc(100% - 164px)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar #ab-me{order:-1!important;flex:none;display:flex!important;align-items:center;gap:10px;width:auto!important;height:auto!important;min-height:52px;max-width:calc(100% - 112px);margin:0 auto 0 -4px!important;padding:5px 18px 5px 5px!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink);text-align:left;justify-content:flex-start!important;box-shadow:0 6px 18px -12px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar .me-tx{display:flex!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-tab="dial"]):not([data-tab="recipes"]):not([data-tab="beans"]):not([data-tab="explore"]):not([data-tab="settings"]) .appbar #ab-me .pav{--s:42px!important;width:42px;height:42px}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .selhead{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:6!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet #sel-q{position:relative;z-index:5}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .selgrp>h4{z-index:4}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-pa.so-vi{background:color-mix(in srgb,var(--fc) 20%,var(--surface))!important;color:var(--fc)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-pa.so-vi svg{width:22px;height:22px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-pa.so-br svg{width:26px;height:26px}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-card.ds-gear{grid-column:1/-1;gap:8px;padding:12px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-gear .dsg-h{padding:0 4px;font:700 .74rem var(--body)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-gear .dsg-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-gear .dsg-t{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px 8px 10px;border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-gear[aria-expanded="true"] .dsg-t{background:color-mix(in srgb,var(--pop-ink) 10%,var(--pop))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-gear .dsg-t .ds-pic{height:64px!important;margin:0 0 6px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .ds-gear .dsg-t .ds-ic svg{width:50px!important;height:50px!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-rt{cursor:pointer;border:0;font:inherit;text-align:left;color:inherit;transition:transform var(--dur-1,.12s) var(--ease-out,ease),box-shadow var(--dur-2,.2s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-rt:active{transform:scale(.97)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-rt[aria-pressed="true"]{box-shadow:0 0 0 3px var(--rc),0 14px 26px -16px color-mix(in srgb,var(--rc) 80%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-regs2:has(.pp-rt[aria-pressed="true"]) .pp-rt[aria-pressed="false"]{opacity:.55}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-ph#pp-sth{display:flex;align-items:center;justify-content:space-between;gap:10px;scroll-margin-top:150px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-all{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--btn-cap,#1C130D);color:#FFF8EE;font:700 .8rem var(--body);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-st[hidden]{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-st.pp-in{animation:ppIn .36s var(--ease-out,ease) var(--d,0ms) both}
+@keyframes ppIn{from{opacity:0;transform:translateY(10px) rotate(var(--r,0deg)) scale(.94)}to{opacity:1}}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #settings-in .st-rem .timew.st-time{display:flex!important;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px 0 6px!important;border:0!important;outline:0;border-radius:999px!important;background:rgba(255,248,238,.18)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.16)!important;color:#FFF6EA;cursor:pointer;transition:transform var(--dur-1,.12s),background var(--dur-2,.2s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #settings-in .st-rem .timew.st-time:active{transform:scale(.97)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #settings-in .st-rem .timew.st-time:focus-visible{box-shadow:0 0 0 2px #FFF6EA!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #settings-in .st-rem .timew.st-time.off{opacity:.5;pointer-events:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .timew>input[type=time]{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .timew .tw-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:rgba(255,248,238,.92);color:#3B2519}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .timew .tw-ic svg{width:20px;height:20px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .timew .tw-t{flex:1 1 auto;min-width:0;font:800 1.05rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .timew .tw-ch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp{display:flex;flex-direction:column;gap:16px;padding:6px 18px calc(18px + var(--sa-bottom,0px))}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-face{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:28px;background:var(--btn-cap,#1C130D);color:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-col{display:flex;flex-direction:column;align-items:center;gap:4px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-col>b{min-width:2.2ch;text-align:center;font:800 3.4rem/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-col>button{width:52px;height:40px;border:0;border-radius:999px;background:rgba(255,248,238,.12);color:#FFF8EE;display:grid;place-items:center;cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-col>button:active{transform:scale(.92);background:rgba(255,248,238,.22)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-col svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-sep{font:800 3rem/1 var(--display);opacity:.7;margin-top:-6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-ap{display:flex;flex-direction:column;gap:6px;margin-left:6px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-ap>button{min-width:56px;height:40px;border:0;border-radius:999px;background:rgba(255,248,238,.12);color:#FFF8EE;font:800 .9rem var(--display);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-ap>button[aria-pressed="true"]{background:var(--btn-hy,#E2B866);color:#1E140D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-quick>button{min-height:44px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .9rem var(--body);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-quick>button[aria-pressed="true"]{background:var(--btn-cap,#1C130D);color:#FFF8EE;box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-set{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:0;border-radius:999px;background:var(--btn-hy,#E2B866);color:#1E140D;font:800 1.05rem var(--display);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-set svg{width:22px;height:22px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet.times .tp-face.pop{animation:tpPop .22s var(--ease-out,ease)}
+@keyframes tpPop{50%{transform:scale(1.02)}}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words #wlist .wgroup .wgrid{grid-auto-flow:row!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words #wlist{overflow-anchor:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words #wlist .wcard.open .wdef,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words #wlist .wcard.open .w-rel{animation:wOpen .26s var(--ease-out,ease) both}
+@keyframes wOpen{from{opacity:0;transform:translateY(-4px)}}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root section>.pg-ssn{top:calc(-1 * (var(--sa-top,0px) + 78px))!important;height:calc(var(--sa-top,0px) + 330px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root section>.pg-ssn>.sfx .sfx-scene{top:calc(var(--sa-top,0px) + 64px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial>.pg-ssn>.sfx .sfx-scene{opacity:.22!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .acf-dv input{pointer-events:none;caret-color:transparent;-webkit-user-select:none;user-select:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .acf-d{cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .acf-st{align-items:center!important;min-height:64px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .acf-sv{display:flex!important;align-items:center;justify-content:center}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .acf-sv>b{font-size:1.9rem!important;line-height:1!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .acf-box{margin-bottom:84px}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vsq .ib.addcmp{width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:color-mix(in srgb,var(--surface) 88%,transparent)!important;box-shadow:0 4px 10px -6px rgba(0,0,0,.35)!important;transition:transform var(--dur-1,.12s),background var(--dur-2,.2s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vsq .ib.addcmp:active{transform:scale(.9)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vsq .ib.addcmp[aria-pressed="true"]{background:var(--btn-hy,#E2B866)!important;color:#1E140D!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--btn-hy,#E2B866) 35%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vsq .ib.addcmp[aria-pressed="true"] svg{color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vsq .ib.addcmp[aria-pressed="true"]::after{content:"";position:absolute;right:-3px;bottom:-3px;width:15px;height:15px;border-radius:50%;background:#1E140D url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23FFF8EE' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px no-repeat;box-shadow:0 0 0 2px var(--surface)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vsq:has(.ib.addcmp[aria-pressed="true"]){box-shadow:0 0 0 3px var(--btn-hy,#E2B866),0 14px 26px -18px rgba(0,0,0,.4)!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bvar.b-pending{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bvar.b-new{animation:bNew .34s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes bNew{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bf5-vars .bvar>.bvar-x{width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;margin:0 4px 0 -2px!important;padding:0!important;border:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:color-mix(in srgb,var(--ink) 8%,transparent)!important;align-self:center}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bf3 .bf5-vars .bvar>.bvar-x svg{width:12px!important;height:12px!important;stroke-width:2.6!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rp-head>.rp-ssn{position:absolute;left:0;right:0;top:0;height:calc(220px + var(--cut-top,0px));border-radius:0 0 40px 40px;overflow:hidden;pointer-events:none;z-index:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rp-head>.rp-ssn>.sfx{position:absolute;inset:0}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rp-head>.rp-ssn .sfx-scene{position:absolute;left:0;right:0;bottom:0;width:100%!important;height:72%!important;opacity:.5!important;color:#FFF8EE}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rp-head>:not(.rp-ssn){position:relative;z-index:1}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rp-body .rscale.rs2 .rs-ice{display:flex!important;align-items:center!important;gap:10px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rp-body .rscale.rs2 .rs-ice>span{flex:1 1 auto;text-align:left}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rs-ice>.rs-sw{position:relative;flex:none;width:40px;height:24px;margin-right:6px;border-radius:999px;background:color-mix(in srgb,var(--ink) 18%,transparent);transition:background var(--dur-2,.2s)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rs-ice>.rs-sw::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#FFF8EE;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform var(--dur-2,.2s) var(--ease-out,ease)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rs-ice[aria-pressed="true"]>.rs-sw{background:#1C130D}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .rs-ice[aria-pressed="true"]>.rs-sw::after{transform:translateX(16px);background:var(--btn-hy,#E2B866)}
 </style>

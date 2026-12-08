@@ -6,7 +6,7 @@ await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));await p.rou
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1200);await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(800);
 ok(!(await p.$('.adv-invite')),'no separate invite card: it is in the + menu ('+mode+')');
 await p.click('#b-fab-add');await p.waitForTimeout(300);await p.click('[data-fab=advent]');await p.waitForTimeout(600);
-await p.fill('#ac-name','Coffee Advent 2026');await p.fill('#ac-roaster','Archers');await p.fill('#ac-year','2026');
+await p.fill('#ac-name','Coffee Advent 2026');await p.fill('#ac-roaster','Archers');await p.evaluate(()=>{const y=$('ac-year');y.value='2026';y.dispatchEvent(new Event('input',{bubbles:true}));y.dispatchEvent(new Event('change',{bubbles:true}))});
 await p.screenshot({path:'adv-ed-'+mode+'.png'});
 await p.click('#ac-save');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>CALS.length===1&&CALS[0].n===24&&CALS[0].g===50),'calendar saved with 24 × 50 g');

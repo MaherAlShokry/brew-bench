@@ -2008,7 +2008,31 @@ function navOut(L,kind,y){const el=L.el;if(el._out)clearTimeout(el._out);el.styl
 addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main section.nav-out');if(!out)return;
   e.preventDefault();e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;if(out._end)out._end();
   const u=document.elementFromPoint(x,y);if(u&&!u.closest('main section.nav-out'))u.click()},true);
-function showTab(id,fromHistory,pure){if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
+// A pinned strip (Beans views, Explore sections, Gear tabs) sits on a solid band of the page's colour reaching up
+// behind the top bar, so nothing scrolls into view above it or shows through it. The band is the strip's own
+// shadow, clipped to the strip's height and what's above it, and only while it is pinned.
+{let q=0;const SEL='#bg-views,.jumpband,#gear-tabs';
+  const run=()=>{q=0;for(const el of document.querySelectorAll(SEL)){const sec=el.closest('body>main>section,section');
+      if(sec&&!sec.classList.contains('on')){el.classList.remove('pinned');continue}
+      const t=parseFloat(getComputedStyle(el).top)||0,r=el.getBoundingClientRect();
+      el.classList.toggle('pinned',scrollY>4&&r.height>0&&Math.abs(r.top-t)<1.5)}};
+  const go=()=>{if(!q)q=requestAnimationFrame(run)};addEventListener('scroll',go,{passive:true});addEventListener('bb-tab',go);
+  window.pinCheck=go}
+// The keyboard. While it is up (a text field has focus and the screen got shorter), the bottom bar and the floating
+// buttons in sheets step aside, and the field you're typing in is brought into view: clear of the pinned bars at the
+// top and above the keyboard, with one smooth move once the keyboard has settled (not a jump on every frame).
+{let H=innerHeight,rq=0,tm=0;const TX=/^(range|checkbox|radio|button|submit|file|color|hidden|reset|image)$/;
+  const isTxt=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!TX.test(e.type))||e.isContentEditable);
+  const vh=()=>window.visualViewport?visualViewport.height:innerHeight;
+  const scroller=el=>{for(let x=el.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowY;if((o==='auto'||o==='scroll')&&x.scrollHeight>x.clientHeight+2)return x}return null};
+  const reveal=el=>{if(rq)cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{rq=0;if(document.activeElement!==el)return;const r=el.getBoundingClientRect(),inSheet=!!el.closest('dialog'),
+      top=inSheet?84:160,bot=vh()-(inSheet?28:24);let d=0;if(r.top<top)d=r.top-top;else if(r.bottom>bot)d=Math.min(r.bottom-bot,r.top-top);if(Math.abs(d)<6)return;
+      const s=scroller(el),b=RM()?'auto':'smooth';if(s)s.scrollBy({top:d,behavior:b});else scrollBy({top:d,behavior:b})})};
+  const upd=()=>{const a=document.activeElement,t=isTxt(a);if(!t)H=Math.max(H,innerHeight,vh());const kb=t&&vh()<H*.8;
+    document.documentElement.classList.toggle('kbup',kb);if(kb){clearTimeout(tm);tm=setTimeout(()=>reveal(a),120)}};
+  addEventListener('resize',upd,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',upd,{passive:true});
+  addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140))}
+function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
   // place is read here, before anything changes, while it is still laid out (no extra layout).
   let LV=null;if(NAV_READY&&!RM()){const lv=curSec();if(lv&&lv.id!==id){const dr=lv.classList.contains('bk-drag');if(dr)lv.classList.remove('bk-drag');const r=lv.getBoundingClientRect(),cs=getComputedStyle(lv);if(dr)lv.classList.add('bk-drag');LV={el:lv,top:r.top,left:r.left+scrollX,w:r.width,pt:cs.paddingTop}}}
@@ -2609,7 +2633,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
      // The coffee as the app's dock: less and more as round buttons either side of a cream pill with the bean and the grams.
      '<div class="rs-dock">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><i aria-hidden="true">'+SXI.bean+'</i><span class="rs-vt"><span class="rs-k">Your brew</span><b id="rs-d"></b></span></span>'+ib('plus','data-rsd="1"','More coffee','sm')+'</div>'+
      // Under it, three tiles: the water it takes, the ratio, and the iced switch.
-     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span></button></span></div><div id="rs-body"></div>'+'</div>';
+     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span><i class="rs-sw" aria-hidden="true"></i></button></span></div><div id="rs-body"></div>'+'</div>';
   // Scale it: the coffee in 1 g steps (the water, pours and pour chart follow at the recipe's ratio; in a dripper the
   // grind and the pour times follow too, see doseOff),
   // and Iced brews the same coffee with 60 % of the water hot, straight onto the rest as ice.
@@ -2629,6 +2653,8 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   d.querySelector('.vd-body').onclick=e=>{const cm=e.target.closest('[data-rcmp]');if(cm){openComparePick(+cm.dataset.rcmp);return}
     const og=e.target.closest('[data-rorig]');if(og){openCompare(i,+og.dataset.rorig);return}
     const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;const sh=e.target.closest('[data-rshare]');if(!sh)d.close();recipeAct(e)};
+  // With Seasons the band at the top carries the season's scene (it was a plain block of colour).
+  {const h=d.querySelector('.rp-head');if(h&&typeof ssnKey==='function'&&ssnKey()&&typeof seasonFX==='function'){const sb=document.createElement('div');sb.className='rp-ssn bn-wide ssn-light';sb.setAttribute('aria-hidden','true');h.prepend(sb);seasonFX(sb,true)}}
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function loadRecipe(i){const r=RECIPES[i];if(!r||!BREWERS[r.b].model)return;if(!sameFam(r.b,S.brewer)&&!swV60(r.b,S.brewer))S.brewer=CANONB(r.b);S.rec=i;S.dose=r.dose;S.wfix=null;if(!canGrind(S.grinder,r.b))S.grinder=capable(r.b);
   showTab('dial');tune('Tuned '+r.name+' for your coffee')}
@@ -3160,16 +3186,21 @@ function openGearPickerNow(tab,after){let q='',T=tab==='brewers'?'brewers':'grin
     return h||'<p class="hint">Nothing matches.</p>'};
   const draw=()=>{$('vd-in').innerHTML=glScene(false)+'<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your gear</span><h2 id="vd-title">What do you brew with?</h2>'+
      '<div class="seg scrollrow ntab" id="gp-tab" role="group" aria-label="Grinders or brewers"></div></div><div class="vd-body"><input class="gpick-search" id="gp-q" type="search" placeholder="Search '+T+'" aria-label="Search '+T+'"><div class="gpick" id="gp-list">'+list()+'</div>'+
-     '<div class="actions"><button type="button" class="btn" id="gp-done">Done</button></div></div>';
+     '</div>';
     seg('gp-tab',[['grinders',GICO.manual+'<span>Grinders</span>'],['brewers',brewArt('v60')+'<span>Brewers</span>']],()=>T,v=>{T=v;q='';draw()});
     $('gp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('gp-list').innerHTML=list()};
     $('gp-list').onclick=e=>{const b=e.target.closest('[data-gp]');if(!b)return;const k=b.dataset.gp;let on;
       if(T==='grinders'){on=!MYG.includes(k);if(!on&&MYG.length<=1){toast('Keep at least one grinder');return}setMine(k,on,true)}else{on=!MYB.includes(k);setMyBrewer(k,on)}
-      b.setAttribute('aria-pressed',on);b.querySelector('.tick').innerHTML=on?TI:'';
+      // Applied at once: the list redraws (it joins or leaves Your grinders/brewers) and everything showing your
+      // gear follows; nothing to confirm.
+      const y=d.scrollTop;$('gp-list').innerHTML=list();d.scrollTop=y;applyGear();
+      const n=T==='grinders'?GRINDERS[k].full:BREWERS[k].name;toast(on?n+' added':n+' removed');
+      const nb=$('gp-list').querySelector('.gp-kit [data-gp="'+k+'"]');if(nb&&on){nb.classList.add('gp-new');setTimeout(()=>nb.classList.remove('gp-new'),700)}
 };
-    $('gp-done').onclick=$('vd-x').onclick=()=>d.close()};
+    $('vd-x').onclick=()=>d.close()};
+  const applyGear=()=>{try{grindersChanged();if(BUILT.champs)renderChamps();if(BUILT.gear)renderMyBrewers()}catch(e){}};
   draw();
-  const finish=()=>{d.removeEventListener('close',finish);grindersChanged();if(BUILT.champs)renderChamps();if(BUILT.gear)renderMyBrewers();if(after)setTimeout(after,0)};d.addEventListener('close',finish);
+  const finish=()=>{d.removeEventListener('close',finish);applyGear();if(after)setTimeout(after,0)};d.addEventListener('close',finish);
   showDlg(d);d.scrollTop=0}
 const openGrinderPicker=()=>openGearPicker('grinders');
 // Your kit: the grinders and brewers you own, at the top of Gear, each with a button to change them.
@@ -6072,7 +6103,13 @@ function renderWords(){
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
       (l.length?'<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>':'')+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
-const toggleWord=c=>{const o=!c.classList.contains('open');c.classList.toggle('open',o);c.setAttribute('aria-expanded',o)};
+// One word open at a time, in its place in the alphabet; the tapped card stays where your finger was while the others
+// close around it (the page used to jump as cards above it opened and shut).
+const toggleWord=c=>{const o=!c.classList.contains('open'),y0=c.getBoundingClientRect().top;
+  if(o)document.querySelectorAll('#wlist .wcard.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}});
+  c.classList.toggle('open',o);c.setAttribute('aria-expanded',o);
+  const dy=c.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy);
+  if(o)requestAnimationFrame(()=>{const r=c.getBoundingClientRect();if(r.bottom>innerHeight-96)scrollBy({top:Math.min(r.bottom-innerHeight+110,r.top-150),behavior:RM()?'auto':'smooth'})})};
 $('wday').onclick=e=>{goLink(e)};
 $('wlist').onclick=e=>{if(goLink(e))return;const c=e.target.closest('.wcard');if(c)toggleWord(c)};
 $('wlist').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('wcard')){e.preventDefault();toggleWord(e.target)}};
@@ -6494,6 +6531,11 @@ function usePhoneAcc(o){PHONE_ACC=o;const i=ACCENTS.findIndex(a=>a[0]==='phone')
   let st=document.getElementById('bb-phoneacc');if(!st){st=document.createElement('style');st.id='bb-phoneacc';document.head.appendChild(st)}st.textContent=phoneAccCSS(o)}
 if(PHONE_ACC)usePhoneAcc(PHONE_ACC);
 // Asked again on each start: a new wallpaper brings new colours.
+// The phone's window takes the page's colour (theme and season), so the moment the keyboard opens shows no black.
+let WBG='';function syncWindowBg(){if(!NATIVE)return;const w=plugin('Widget');if(!w||!w.windowBg)return;
+  const m=getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);if(!m||m.length<3)return;
+  const h='#'+m.slice(0,3).map(x=>(+x|0).toString(16).padStart(2,'0')).join('');if(h===WBG)return;WBG=h;w.windowBg({c:h}).catch(()=>{})}
+setTimeout(syncWindowBg,400);new MutationObserver(()=>setTimeout(syncWindowBg,60)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-season','class','style']});
 setTimeout(()=>{const w=plugin('Widget');if(!NATIVE||!w||!w.wallColors)return;w.wallColors().then(r=>{const o=okPhoneAcc(r);if(JSON.stringify(o)===JSON.stringify(PHONE_ACC))return;
   try{if(o){localStorage.setItem('bb-phoneacc',JSON.stringify(o));localStorage.setItem('bb-phoneacc-css',phoneAccCSS(o))}else{localStorage.removeItem('bb-phoneacc');localStorage.removeItem('bb-phoneacc-css')}}catch(e){}
   usePhoneAcc(o);if(!o&&UI.accent==='phone'){UI.accent='classic';saveUI();applyUI()}if($('settings').classList.contains('on')){SET_H='';renderSettings()}}).catch(()=>{})},400);

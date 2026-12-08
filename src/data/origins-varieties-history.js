@@ -348,7 +348,7 @@ const O={
   cup:'Soft, sweet, cocoa, citrus, gentle acidity.',
   hist:'A large producer of organic and fair-trade coffee from smallholders in the Andes and upper Amazon. High-altitude lots from Cajamarca and Puno have become Cup of Excellence standouts.',
   fact:'Much Peruvian coffee is grown by families on plots of a few hectares.',vars:['typica','caturra','bourbon','geisha','catimor']},
- bolivia:{name:'Bolivia',flag:'🇧🇴',reg:'south',subs:['Caranavi','Yungas','Samaipata'],alt:'1,400 to 2,300 m',harvest:'May to Sep',process:'Washed; experimental lots growing',
+ bolivia:{name:'Bolivia',flag:'🇧🇴',reg:'south',subs:['Caranavi','Yungas','Samaipata'],alt:'1,400 to 2,300 m',harvest:'Jun to Oct',process:'Washed; experimental lots growing',
   cup:'Bright, sweet, florals, stone fruit.',
   hist:'A small producer with some of South America\u2019s highest farms. A few quality-driven producers have planted Java and Geisha and built a reputation well beyond the country\u2019s size.',
   fact:'Coffee in the Yungas grows on some of the steepest slopes in the Andes.',vars:['java','geisha','caturra','typica']},

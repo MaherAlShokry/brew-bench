@@ -12,9 +12,9 @@ const one=await p.evaluate(()=>({n:$('be-origins').querySelectorAll('select').le
 ok('one origin picker to start, and no Blend option to pick',one.n===1&&one.lbl==='Origin'&&!one.blendOpt,one);
 await p.fill('#be-name','House Blend');
 await p.selectOption('#be-origins select[data-oi="0"]','brazil');
-await p.click('#be-addo');await p.waitForTimeout(150);await p.selectOption('#be-origins select[data-oi="1"]','ethiopia');
+await p.click('#be-addo');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="ethiopia"]');await p.waitForTimeout(300);
 const two=await p.evaluate(()=>$('be-olbl').textContent);ok('a second origin says it\u2019s a blend',/blend/i.test(two),two);
-await p.click('#be-addo');await p.waitForTimeout(150);await p.selectOption('#be-origins select[data-oi="2"]','colombia');
+await p.click('#be-addo');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="colombia"]');await p.waitForTimeout(300);
 await p.click('#be-save');await p.waitForTimeout(700);
 const saved=await p.evaluate(()=>{const b=BEANS.find(x=>x.name==='House Blend');return b&&{origin:b.origin,blend:b.blend,id:b.id}});
 ok('saved as a blend of its three origins',saved&&saved.origin==='blend'&&JSON.stringify(saved.blend)===JSON.stringify([{o:'brazil'},{o:'ethiopia'},{o:'colombia'}]),saved);
@@ -55,7 +55,7 @@ const single=await p.evaluate(()=>{applyInfo(parseLabel('KENYA NYERI\nWashed SL2
 // Optional shares: 60/40 is kept and shown; a total that isn't 100 is pointed out; a single origin has no share box.
 const pct=await p.evaluate(async()=>{openBeanEditor(null);const one=!document.querySelector('#be-origins [data-op]');$('be-name').value='Sixty Forty';
   const s0=$('be-origins').querySelector('select');s0.value='brazil';s0.dispatchEvent(new Event('change',{bubbles:true}));$('be-addo').click();await new Promise(r=>setTimeout(r,50));
-  const s1=$('be-origins').querySelectorAll('select')[1];s1.value='ethiopia';s1.dispatchEvent(new Event('change',{bubbles:true}));
+  const s1=$('be-origins').querySelectorAll('select')[1];s1.value='ethiopia';s1.dispatchEvent(new Event('change',{bubbles:true}));$('selsheet').close();await new Promise(r=>setTimeout(r,60));
   const a=$('be-origins').querySelector('[data-op="0"]'),b2=$('be-origins').querySelector('[data-op="1"]');a.value='60';a.dispatchEvent(new Event('input',{bubbles:true}));b2.value='30';b2.dispatchEvent(new Event('input',{bubbles:true}));
   const warn=!$('be-opct').hidden&&/90%/.test($('be-opct').textContent);b2.value='40';b2.dispatchEvent(new Event('input',{bubbles:true}));const fine=$('be-opct').hidden;
   $('be-save').click();await new Promise(r=>setTimeout(r,500));const b=BEANS.find(x=>x.name==='Sixty Forty');openBean(b.id);const page=$('vd-in').textContent;$('vd').close();
