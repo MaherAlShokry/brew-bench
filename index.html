@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="348dff5e1c35"</script>
+<script>const BUILD_ID="70d5ce924c46"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -26513,7 +26513,7 @@ function calDoc(c){const s=calStats(c),doors=[...s.doors.entries()].sort((a,b)=>
 // from a plain description (a "model"): the dial-in, the log and the gallery each build their own.
 // The colours are set per card by its style (see cardStyle): INK is the text, MUTED the quieter text, PANE and CHIP the
 // backings that text sits on. Dark is the default; a light card swaps them all.
-const BC={W:1080,PAD:72,BG1:'#211A16',BG2:'#16110E',INK:'#FFF8EE',MUTED:'rgba(255,248,238,.8)',LINE:'rgba(255,248,238,.16)',HONEY:'#E2B07E',LIGHT:false,PANE:'rgba(22,17,14,.9)',CHIP:'rgba(44,35,30,.86)'};
+const BC={W:920,PAD:56,BG1:'#211A16',BG2:'#16110E',INK:'#FFF8EE',MUTED:'rgba(255,248,238,.8)',LINE:'rgba(255,248,238,.16)',HONEY:'#E2B07E',LIGHT:false,PANE:'rgba(22,17,14,.9)',CHIP:'rgba(44,35,30,.86)'};
 // Titles, numbers and labels in the app's display face (Bricolage Grotesque), loaded ahead so the first card has it.
 Object.defineProperty(BC,'D',{get(){return '"Bricolage Grotesque",'+(BC.F||'sans-serif')}});
 try{document.fonts&&document.fonts.load('800 40px "Bricolage Grotesque"').catch(()=>{})}catch(e){}
@@ -26858,7 +26858,7 @@ function bcDraw(m){const W=BC.W,P=BC.PAD,IW=W-2*P;BC.BRK=[];if(!BC_CV){BC_CV=doc
   // very tall gallery a little less to keep memory in hand;
   // everything is laid out in the card's own 1080-wide units and scaled once here.
   // A card that knows its height draws on a canvas just that tall (the background is most of the drawing work).
-  const H0=m.minH?Math.ceil(m.minH)+700:4400,S=BC.S=Math.min((m.style||CARD_STYLE).pdf?1:1.5,Math.sqrt(26e6/(W*H0)));
+  const H0=m.minH?Math.ceil(m.minH)+700:4400,S=BC.S=Math.min((m.style||CARD_STYLE).pdf?1080/W:1620/W,Math.sqrt(26e6/(W*H0)));
   // Recording (see bcRec): the same drawing, written down to be painted in the background instead of on this canvas.
   let c,x;if(m.rec){c={width:Math.round(W*S),height:Math.round(H0*S),rec:true};x=bcRec(c)}
   else{if(BC_CV.width!==Math.round(W*S)||BC_CV.height!==Math.round(H0*S)){BC_CV.width=Math.round(W*S);BC_CV.height=Math.round(H0*S)}c=BC_CV;x=c.getContext('2d')}
@@ -26924,7 +26924,7 @@ function bcCheck(x,W,T,Hbg){const key=JSON.stringify([T.bg,T.glow,T.acc,T.acc2,T
 function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   // The top, as every card's: the photo of the bag, the origin's stamp or the bean on its plate, the label and date as a
   // tag, the title, who made it, the rating; then the pills, centred.
-  let y=bcHeroCard(x,{pic:m.photo?{img:m.photo}:BC.BREWIMG?{draw:(x,cx,cy,R)=>{x.beginPath();x.arc(cx,cy,R,0,TAU);x.fillStyle='#F1E2CE';x.fill();x.drawImage(BC.BREWIMG,cx-R*.78,cy-R*.78,R*1.56,R*1.56)}}:(T.key?{stamp:T}:null),tag:[m.kicker||'The Brew Bench',m.date].filter(Boolean).join('  ·  '),title:m.title,sub:[m.by,m.sub,...(m.pills||[]).map(p=>p[0])].filter(Boolean).join('  ·  '),stats:m.heroStats||null,rating:m.rating&&m.rating.v?m.rating.v:0});
+  let y=bcHeroCard(x,{pic:m.photo?{img:m.photo}:BC.BREWIMG?{draw:(x,cx,cy,R)=>{x.beginPath();x.arc(cx,cy,R,0,TAU);x.fillStyle='#F1E2CE';x.fill();x.drawImage(BC.BREWIMG,cx-R*.78,cy-R*.78,R*1.56,R*1.56)}}:(T.key&&!m.origin?{stamp:T}:null),origin:m.origin,tag:[m.kicker||'The Brew Bench',m.date].filter(Boolean).join('  ·  '),title:m.title,sub:[m.by,m.sub,...(m.pills||[]).map(p=>p[0])].filter(Boolean).join('  ·  '),stats:m.heroStats||null,rating:m.rating&&m.rating.v?m.rating.v:0});
   y+=50;
   // The spec sheet: the coffee on one row, the numbers on the next, in one panel divided by fine lines.
   // A figure that isn't known isn't shown: a bar of dashes reads as broken.
@@ -26936,12 +26936,16 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   // its scale from strong to light, the grind on its scale from fine to coarse.
   const isBrew=tv('coffee')&&tv('water');
   if(isBrew){const hasG=m.grind&&GRINDERS[m.grind.g],cof=(m.coffee||[]).filter(([k,v])=>v&&v!=='–'&&!/beans/i.test(k)).slice(0,3),rv=parseFloat(String(tv('ratio')||'').replace(/^1:/,''));
-    const H=40+150+(cof.length?40+110:0)+(isFinite(rv)?40+200:0)+(hasG?40+200:0)+30;bcStage(x,36,y,W-72,H,48,false);
+    const H=40+196+(cof.length?40+110:0)+(isFinite(rv)?40+200:0)+(hasG?40+200:0)+30;bcStage(x,36,y,W-72,H,48,false);
     const gx=P+12,gw=IW-24,cw=gw/3;let ty=y+40;
     const hair=yy=>{x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx,yy,gw,2)};
-    const cell=(i,k,v,big)=>{const X=gx+i*cw+(i?28:0);if(i){x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx+i*cw,ty+10,2,big?120:80)}
-      x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(k,X,ty+30);let fs=big?66:32;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-40&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=big?HN:CR;x.fillText(v,X,ty+(big?104:74))};
-    [['Coffee',tv('coffee')],['Water',tv('water')],['Temp',tv('temp')||'–']].forEach(([k,v],i)=>cell(i,k,v,true));ty+=150;
+    // Each figure centred in its column; the three big ones with their icon on a disc above (as the app's brew tiles).
+    const cell=(i,k,v,big,ic,dc)=>{const X=gx+i*cw+cw/2;if(i){x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx+i*cw,ty+10,2,big?166:80)}x.textAlign='center';
+      if(big){if(ic)bcDisc(x,X,ty+30,30,dc,ic);let fs=62;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-30&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=CR;x.fillText(v,X,ty+124);
+        x.font='700 24px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(k,X,ty+160)}
+      else{x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(k,X,ty+30);let fs=34;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-30&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=CR;x.fillText(v,X,ty+76)}
+      x.textAlign='left'};
+    [['Coffee',tv('coffee'),'bean','#E2B866'],['Water',tv('water'),'drop','#8EC5E8'],['Temp',tv('temp')||'–','thermo','#E8955A']].forEach(([k,v,ic,dc],i)=>cell(i,k,v,true,ic,dc));ty+=196;
     if(cof.length){hair(ty);ty+=40;cof.forEach(([k,v],i)=>cell(i,bcCap(k),v,false));ty+=110}
     // A scale: a track, its ticks and labels, the value marked with a pill above.
     const scale=(lab,val,sub,fr,ticks,l0,l1,grad)=>{hair(ty);ty+=40;x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(lab,gx,ty+30);
@@ -26956,12 +26960,12 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
     y+=H+28;bcBrk(y-14)}
   else if(m.tiles&&m.tiles.length){const r=m.tiles.filter(([,v])=>v&&v!=='–'),hasJ=r.some(([k])=>/roasted|tried/i.test(k));
     if(hasJ){// The bag's journey: where it grew, when it was roasted, when you tried it, the days between on the line.
-      const H=290;bcStage(x,36,y,W-72,H,44,false);const ly=y+150,n=r.length,xs=r.map((_,i)=>P+60+i*(IW-120)/Math.max(1,n-1));
+      const H=250;bcStage(x,36,y,W-72,H,44,false);const ly=y+108,n=r.length,xs=r.map((_,i)=>P+120+i*(IW-240)/Math.max(1,n-1));
       x.fillStyle='rgba(255,248,238,.18)';x.fillRect(xs[0],ly-2,xs[n-1]-xs[0],4);
       const dd=(a,b)=>{const t=Date.parse(a),u=Date.parse(b);return isFinite(t)&&isFinite(u)?Math.round((u-t)/864e5):null},iR=r.findIndex(([k])=>/roasted/i.test(k)),iT=r.findIndex(([k])=>/tried/i.test(k));
       if(iR>=0&&iT>=0){const dn=dd(r[iR][1],r[iT][1]);if(dn!=null&&dn>=0){const mx=(xs[iR]+xs[iT])/2;x.font='700 22px '+F;const t=dn+' days resting',tw=x.measureText(t).width+28;bcRound(x,mx-tw/2,ly-56,tw,36,18);x.fillStyle='rgba(255,248,238,.12)';x.fill();x.fillStyle=CR;x.textAlign='center';x.fillText(t,mx,ly-31);x.textAlign='left'}}
       r.forEach(([k,v],i)=>{const X=xs[i];x.beginPath();x.arc(X,ly,18,0,TAU);x.fillStyle=HN;x.fill();x.beginPath();x.arc(X,ly,8,0,TAU);x.fillStyle=SS.feat;x.fill();
-        x.textAlign=i===0?'left':i===n-1?'right':'center';const ax=i===0?X-18:i===n-1?X+18:X;x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(bcCap(k),ax,ly+56);x.font='800 32px '+D;x.fillStyle=CR;x.fillText(v,ax,ly+96);x.textAlign='left'});
+        x.textAlign='center';const ax=X;x.font='700 24px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(bcCap(k),ax,ly+56);x.font='800 32px '+D;x.fillStyle=CR;x.fillText(v,ax,ly+96);x.textAlign='left'});
       y+=H+28}
     else{// Big figures, side by side, thin lines between.
       const n=r.length,cw=IW/n,H=170;r.forEach(([k,v],i)=>{const cx=P+cw*i+cw/2;if(i){x.fillStyle=bcI(.14);x.fillRect(P+cw*i,y+30,2,H-60)}x.textAlign='center';x.font='800 72px '+D;x.fillStyle=BC.HONEY;x.fillText(v,cx,y+92);x.font='600 24px '+F;x.fillStyle=BC.MUTED;x.fillText(bcCap(k),cx,y+134);x.textAlign='left'});y+=H+20}}
@@ -27248,14 +27252,14 @@ function logSumCard(){const L=LOG.filter(l=>l&&!(l.by&&l.by!==ME)),rated=L.filte
   return bcBlob({kicker:'My brew log',title:nick?nick+'’s brew log':'My brew log',sub:L.length+(L.length===1?' brew':' brews')+'  ·  '+coffees.size+(coffees.size===1?' coffee':' coffees'),
     rating:avg?{kind:'beans',v:Math.round(avg*2)/2,word:'average'}:null,
     pills:[...(best?[['Favourite: '+(best.coffee||'a brew'),1]]:[]),...(top?[['Most brewed on '+top[0]]]:[])],
-    heroStats:[[L.length,L.length===1?'brew':'brews'],[coffees.size,coffees.size===1?'coffee':'coffees'],[rated.length,'rated',L.length?rated.length/L.length:0]],
+    heroStats:[[L.length,L.length===1?'brew':'brews'],[coffees.size,coffees.size===1?'coffee':'coffees'],[rated.length,'rated']],
     expect:P?{label:'My palate',items:P.fl.slice(0,8).map(([id,v])=>({t:FW.byId[id].n,c:bcGroupC(id)})),bar:flFamilies(P.fl)}:null,
     list:{label:'Latest cups',items:L.slice(0,6).map(l=>({t:l.coffee||'A brew',d:fmtDate(l),s:clamp(Math.round(+l.stars||0),0,5)}))},
     footer:'Logged with The Brew Bench'})}
 // A coffee from the gallery: the bag, your rating in beans, where it is from and what you tasted.
 async function beanCardImg(b){const style=Object.assign({},CARD_STYLE),P=b.process&&PROCESSES[b.process],rk=beanRank(b),fmt=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'–';
   const photo=b.img?await bcLoad(await BIMG.get(b.id)):null;
-  return bcBlob({style,theme:originTheme(b.origin),kicker:'From my bean gallery',date:fmt(beanDay(b)),photo,title:beanTitle(b),by:b.roaster,
+  return bcBlob({style,theme:originTheme(b.origin),origin:b.origin||'',kicker:'From my bean gallery',date:fmt(beanDay(b)),photo,title:beanTitle(b),by:b.roaster,
     sub:[b.variety?vName(b.variety):'',P?P.name:'',b.roast?bcCap(b.roast)+' roast':''].filter(Boolean).join('  ·  '),
     rating:b.rating?{kind:'beans',v:b.rating,word:rateWord(b.rating)}:null,
     pills:rk?[[rk<=3?'#'+rk+' · '+MEDALN[rk]+' of '+beanYear(b):'#'+rk+' of '+beanYear(b),1]]:beanMention(b)?[['Honourable mention · '+beanYear(b),1]]:[],
@@ -27383,7 +27387,7 @@ function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W
 function bcPlate(x,cx,cy,r,img,origin,rim){x.save();x.beginPath();x.arc(cx,cy,r+Math.max(5,r*.09),0,TAU);x.fillStyle=rim||'#FFF8EE';x.shadowColor='rgba(0,0,0,.32)';x.shadowBlur=r*.35;x.shadowOffsetY=r*.12;x.fill();x.restore();bcPic(x,img,origin,cx-r,cy-r,r*2,r*2,r)}
 // A deep panel in the season's colour (espresso without Seasons) with its drifting things: the stage the best stand on.
 function bcStage(x,X,Y,w,h,r,beam){const SS=BC.SS||{feat:'#3A2418'};bcRound(x,X,Y,w,h,r);x.fillStyle=SS.feat;x.fill();x.save();bcRound(x,X,Y,w,h,r);x.clip();
-  if(SS.wide){x.globalAlpha=.14;const sh=Math.round(w*150/400);x.drawImage(SS.wide,X,Y+h-sh,w,sh);x.globalAlpha=1}
+  if(SS.wide&&beam){x.globalAlpha=.14;const sh=Math.round(w*150/400);x.drawImage(SS.wide,X,Y+h-sh,w,sh);x.globalAlpha=1}
   if(false){const bm=x.createLinearGradient(0,Y,0,Y+h);bm.addColorStop(0,'rgba(255,236,190,.28)');bm.addColorStop(1,'rgba(255,236,190,0)');x.fillStyle=bm;x.beginPath();x.moveTo(X+w/2-60,Y);x.lineTo(X+w/2+60,Y);x.lineTo(X+w/2+300,Y+h);x.lineTo(X+w/2-300,Y+h);x.closePath();x.fill()}
   if(SS.dustD){x.globalAlpha=.45;x.fillStyle=x.createPattern(SS.dustD,'repeat');x.fillRect(X,Y,w,h)}x.globalAlpha=1;x.restore();
 }
@@ -27651,9 +27655,10 @@ function docCardLay(x,doc,draw){const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F;let Y=bcHe
     if(b.kv&&b.kv.length){Y+=18;const G=16,hw=(IW-G)/2;x.font='700 31px '+F;
       const it=b.kv.map(([k,v])=>{const s=String(v),half=bcWrap(x,s,hw-52,9);return{k:bcCap(String(k)),s,wide:half.length>3}}),rows=[];
       for(let i=0;i<it.length;i++){const a=it[i],n=it[i+1];if(!a.wide&&n&&!n.wide){rows.push([a,n]);i++}else rows.push([a])}
-      rows.forEach(r=>{const w=r.length===2?hw:IW;r.forEach(c=>{x.font='700 31px '+F;c.L=bcWrap(x,c.s,w-52,8)});const h=64+Math.max(...r.map(c=>c.L.length))*40+20;
-        if(draw){if(Y>P)bcBrk(Y-G/2);r.forEach((c,ci)=>{const X=P+ci*(hw+G);bcGlass(x,X,Y,w,h,26);
-          x.font='600 22px '+F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,c.k,w-52,1)[0],X+26,Y+44);c.L.forEach((l,j)=>T(l,'700 31px '+F,BC.INK,X+26,Y+90+j*40))})}
+      rows.forEach(r=>{const w=r.length===2?hw:IW;r.forEach(c=>{x.font='700 31px '+F;c.L=bcWrap(x,c.s,w-52,8)});const h=124+Math.max(...r.map(c=>c.L.length))*40+20;
+        // Each fact centred in its tile, its icon on a disc above (as the app's fact tiles).
+        if(draw){if(Y>P)bcBrk(Y-G/2);r.forEach((c,ci)=>{const X=P+ci*(hw+G),cx=X+w/2;bcGlass(x,X,Y,w,h,26);bcChip(x,c.k,cx,Y+46);
+          x.textAlign='center';x.font='600 23px '+F;x.fillStyle=BC.MUTED;x.fillText(bcWrap(x,c.k,w-52,1)[0],cx,Y+106);c.L.forEach((l,j)=>T(l,'700 31px '+F,BC.INK,cx,Y+150+j*40));x.textAlign='left'})}
         Y+=h+G});Y-=G}
     if(b.review){Y+=18;const h=bcReview(x,Y,b.review,b,!draw);Y+=h}
     // Doors (an advent box): square frosted cards two across like the shelf, tinted with the coffee's region, the coffee
