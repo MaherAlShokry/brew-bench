@@ -4662,7 +4662,14 @@ function renderLogRest(){LOG_REST=0;
 // With none yet, the add button sits in the brew's row of pills (see logEntryHTML).
 function flEntry(l,i){const fl=flOf(l);if(!fl.length)return '';
   // The wheel, then the notes as a row of chips that wraps, the edit button at its end (not on a line of its own).
-  return'<div class="fl-entry"><button type="button" class="fl-mini" data-flview="'+i+'" aria-label="Open the flavour profile">'+fwStatic(fl)+'</button><div class="chips fl-chips">'+flChips(fl)+icoBtn('edit','data-fledit="'+i+'"','Edit the flavour notes')+'</div></div>'}
+  // As the coffee page's tasting notes: one swiped row of small square tiles, each in its note's colour with its family's
+  // drawing, the family and how strong it was (three dots). The wheel leads the row (it opens the flavour profile) and
+  // the last tile edits the notes.
+  return'<div class="fl-entry fl-tiles"><div class="ntrow" tabindex="0" aria-label="Flavour notes"><button type="button" class="fl-mini nt-wheel" data-flview="'+i+'" aria-label="Open the flavour profile">'+fwStatic(fl)+'</button>'+fl.map(([id,v])=>flTile(id,v)).join('')+
+    '<button type="button" class="nt-edit" data-fledit="'+i+'" aria-label="Edit the flavour notes"><i aria-hidden="true">'+lIc('edit')+'</i><b>Edit</b></button></div></div>'}
+function flTile(id,v){const n=FW.byId[id];if(!n)return'';const f=FW.byId[n.id]||n,fm=((f.cat&&f.cat.n)||'').split('/')[0],k=fm.toLowerCase(),nm=String(n.n||'');v=clamp(+v||0,0,3);
+  return '<span class="vx-nt fl-nt'+(nm.split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+(n.c||'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><b>'+esc(typeof noteShy==='function'?noteShy(nm):nm)+'</b>'+
+    (fm&&k!==nm.toLowerCase()?'<small>'+esc(fm)+'</small>':'')+(v?'<span class="nt-lv" role="img" aria-label="'+FL_LV[v]+'">'+[1,2,3].map(j=>'<i'+(j<=v?' class="on"':'')+'></i>').join('')+'</span>':'')+'</span>'}
 // What you tasted: the Add a coffee form's notes field (chips, a box to find or type one, the notes this coffee is
 // known for, the petal wheel). Notes on the flavour wheel are kept as the brew's flavours (LFL, with how strong each
 // was); words that aren't on it as its own words (LFLX).
