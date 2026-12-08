@@ -18335,4 +18335,14 @@ html:is(#bb-a11y,html) #vd .bf3 .br-w small,html:is(#bb-a11y,html) #vd .bf3 .bf6
 html:is(#bb-a11y,html) #vd .bf3 .bf5-big.none{color:color-mix(in srgb,var(--ink) 58%,transparent)!important}
 html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph) .bd-caprl{color:#FFF8EE!important}
 html:is(#bb-a11y,html) #beans .pp-facts b small{opacity:.88!important}
+
+/* Beans scroll smoothly: the plates and fanned bags keep a soft shadow with a small blur (a large blurred shadow is
+   drawn again for every tile it touches as the page scrolls), and the year card's cup drops its filter shadow for a
+   plain one (a filter makes the cup a layer of its own to draw). */
+html body #beans .bnc-pl{box-shadow:0 8px 12px -8px rgba(0,0,0,.5)!important}
+html body #beans .bcc-top .bpic{box-shadow:0 6px 10px -7px rgba(0,0,0,.45)!important}
+html body #beans .bcc-top .bpic:has(img){box-shadow:0 0 0 4px var(--surface),0 6px 10px -7px rgba(0,0,0,.45)!important}
+html body .bgh-fan .bpic{box-shadow:0 8px 12px -8px rgba(0,0,0,.6),0 0 0 2px rgba(255,248,236,.9)!important}
+html body #bv-coffees .yc-cup{filter:none!important}
+html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-radius:50%;box-shadow:0 8px 14px -8px rgba(0,0,0,.45)}
 </style>

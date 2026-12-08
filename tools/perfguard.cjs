@@ -47,6 +47,8 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   // The log form folds away on newer builds (opened with its button); older ones show it open.
   await p.evaluate(()=>{showTab('log');if(typeof openLogForm==='function')openLogForm(false)});await p.waitForTimeout(900);
   await meas('tap a rating',i=>p.tap('#l-stars [data-s="'+(i%2?4:3)+'"]'));
+  // Newer builds show the log form as a sheet over the page: it is closed before the next page is used.
+  await p.evaluate(()=>{if(typeof openDialogs==='function')openDialogs(1).forEach(d=>d.close())});await p.waitForTimeout(400);
   await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(900);
   await meas('roast choice',i=>p.tap('#dial .seg button:has-text("'+(i%2?'Medium':'Light')+'")'));
   await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(900);
