@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="c09c638d6efb"</script>
+<script>const BUILD_ID="3fca0cdeacf7"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -26535,7 +26535,7 @@ const bcHex=c=>{if(!c)return null;if(/^#[0-9a-f]{6}$/i.test(c))return c;const m=
   const h=+m[1]/360,s=+m[2]/100,l=+m[3]/100,f=n=>{const k=(n+h*12)%12,a=s*Math.min(l,1-l);return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return hexOf([f(0),f(8),f(4)].map(v=>v*255))};
 // A panel, as the app's: one flat frosted colour (no sheen, no tint), a soft shadow under it on paper.
 function bcGlass(x,X,Y,w,h,r,tint){const L=BC.LIGHT;r=r==null?30:r;
-  if(L){x.save();x.shadowColor='rgba(60,36,20,.1)';x.shadowBlur=24;x.shadowOffsetY=8;bcRound(x,X,Y,w,h,r);x.fillStyle='rgba(255,255,255,.7)';x.fill();x.restore()}
+  if(L){x.save();x.shadowColor='rgba(60,36,20,.1)';x.shadowBlur=24;x.shadowOffsetY=8;bcRound(x,X,Y,w,h,r);x.fillStyle='rgba(255,252,246,.92)';x.fill();x.restore()}
   else{bcRound(x,X,Y,w,h,r);x.fillStyle='rgba(255,248,238,.07)';x.fill()}}
 function bcPane(x,X,Y,w,h,r,tint){bcGlass(x,X,Y,w,h,r||30,tint)}
 // The app's solid icons (SXI), drawn on the card: each shape of the icon in its part's colour (the icon's colour, its lit
@@ -27394,7 +27394,7 @@ function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W
   list.forEach((b,i)=>{const X=P+(i%2)*(cw+gp),y=Y+Math.floor(i/2)*RH,top=y+OV,cx=X+cw/2,pr=92,f=fresh(b),g=gramsLeft(b),hasBag=g!=null&&b.bag>0;
     const base=typeof regCol==='function'?regCol(b.origin):'#8A5A3B',tint=/^#/.test(base)?base:'#8A5A3B';
     // The glass.
-    x.save();x.shadowColor='rgba(0,0,0,'+(L?.12:.3)+')';x.shadowBlur=30;x.shadowOffsetY=12;bcRound(x,X,top,cw,CH,44);x.fillStyle=L?'rgba(255,255,255,.62)':'rgba(255,248,238,.07)';x.fill();x.restore();
+    x.save();x.shadowColor='rgba(0,0,0,'+(L?.12:.3)+')';x.shadowBlur=30;x.shadowOffsetY=12;bcRound(x,X,top,cw,CH,44);x.fillStyle=L?'rgba(255,252,246,.92)':'rgba(255,248,238,.07)';x.fill();x.restore();
     x.save();bcRound(x,X,top,cw,CH,44);x.clip();x.fillStyle=hexA(tint,L?.12:.16);x.fillRect(X,top,cw,CH);x.restore();
     bcPlate(x,cx,top+8,pr,imgs[i],b.origin);
     if(o.pid&&b.id===o.pid){x.beginPath();x.arc(cx+pr*.76,top+8-pr*.76,24,0,TAU);x.fillStyle='#E2B866';x.fill();x.font='800 26px '+D;x.fillStyle='#24160E';x.textAlign='center';x.fillText('★',cx+pr*.76,top+8-pr*.76+10);x.textAlign='left'}
@@ -27408,7 +27408,7 @@ function bcCoffeeCards(x,Y,list,imgs,flags,o){o=o||{};const W=BC.W,P=BC.PAD,IW=W
     // Three figures.
     const fy=top+CH-170;x.fillStyle=bcI(.1);x.fillRect(tx,fy,tw,2);const c3=tw/3;
     const fig=(k,lab,val,dot)=>{const fx=tx+c3*k+c3/2;if(k){x.fillStyle=bcI(.1);x.fillRect(tx+c3*k,fy+22,2,70)}x.textAlign='center';x.font='600 19px '+F;x.fillStyle=BC.MUTED;x.fillText(lab,fx,fy+44);
-      x.font='800 28px '+D;x.fillStyle=BC.INK;const vw=x.measureText(val).width;x.fillText(val,fx+(dot?10:0),fy+84);if(dot){x.beginPath();x.arc(fx-vw/2-6,fy+75,7,0,TAU);x.fillStyle=dot;x.fill()}x.textAlign='left'};
+      let fs=28;x.font='800 28px '+D;while(x.measureText(val).width+(dot?26:0)>c3-16&&fs>18){fs--;x.font='800 '+fs+'px '+D}x.fillStyle=BC.INK;const vw=x.measureText(val).width;x.fillText(val,fx+(dot?10:0),fy+84);if(dot){x.beginPath();x.arc(fx-vw/2-6,fy+75,7,0,TAU);x.fillStyle=dot;x.fill()}x.textAlign='left'};
     fig(0,f?f.label:'Freshness',f?'Day '+f.d:'–',f?BC_FRESH[f.k]:null);fig(1,'Rating',b.rating?String(b.rating).replace('.5','½'):'–',null);fig(2,'Left',hasBag?gfmt(g)+' g':'–',null);
     if(hasBag){const by=top+CH-50;bcRound(x,tx,by,tw,12,6);x.fillStyle=bcI(.12);x.fill();bcRound(x,tx,by,Math.max(12,tw*clamp(g/b.bag,0,1)),12,6);x.fillStyle=BC.HONEY;x.fill()}
     if(i%2===1||i===list.length-1)bcBrk(y+RH-gp/2)});
@@ -27900,7 +27900,7 @@ async function yearCardImg(y){const D=typeof yicFor==='function'&&yicFor(y);if(!
     Promise.all(YIC_SS.map(s=>bcSvgPx(icSvg(s),96,96))),Promise.all(HL.map(h=>bcSvgPx(hlIc(h[0]),96,96))),live&&live.img?(async()=>bcLoad(await BIMG.get(live.id)))():null]);
   const notes=(D.notes||[]).map(id=>FW.byId[id]).filter(Boolean).map(n=>n.n);
   const fmtG=g=>g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g',MN=i=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'});
-  return bcBlob({style,theme:originTheme(best&&best.origin),minH:3900,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,DD=BC.D,gap=84,PF=BC.LIGHT?'rgba(255,255,255,.55)':'rgba(255,248,238,.07)',pane=(X,Y,w,h)=>{bcRound(x,X,Y,w,h,30);x.fillStyle=PF;x.fill()};
+  return bcBlob({style,theme:originTheme(best&&best.origin),minH:3900,draw:(x,c)=>{const W=BC.W,P=BC.PAD,IW=W-2*P,F=BC.F,DD=BC.D,gap=84,PF=BC.LIGHT?'rgba(255,252,246,.92)':'rgba(255,248,238,.07)',SD={winter:'#2F6E9E',spring:'#3F7A2A',summer:'#8A6400',autumn:'#A84F17'},sTxt=s=>BC.LIGHT?SD[s[0]]||s[2]:s[2],pane=(X,Y,w,h)=>{bcRound(x,X,Y,w,h,30);x.fillStyle=PF;x.fill()};
     // The year's season behind the cup, not the app's.
     const ss0=BC.SS;BC.SS=Object.assign({feat:'#3A2418'},ss0||{},{wide});
     let Y=bcHeroCard(x,{pic:{img:cup},tag:nick?nick+'’s year in coffee':'My year in coffee',title:String(y),hl:'in coffee',
@@ -27915,15 +27915,15 @@ async function yearCardImg(y){const D=typeof yicFor==='function'&&yicFor(y);if(!
       Y+=h;bcBrk(Y+20)}
     // Month by month: a bar a month in its season's colour, the busiest full and counted.
     const mx=Math.max(0,...mo);
-    if(mx){Y+=gap;const bi=mo.indexOf(mx),bs=yicSsnOf(bi);bcLabel(x,'Month by month',P,Y);x.textAlign='right';x.font='700 25px '+F;x.fillStyle=BC.MUTED;const bt=MN(bi);x.fillText('Busiest ',W-P-x.measureText(bt).width-4,Y);x.font='800 25px '+F;x.fillStyle=bs[2];x.fillText(bt,W-P,Y);x.textAlign='left';
+    if(mx){Y+=gap;const bi=mo.indexOf(mx),bs=yicSsnOf(bi);bcLabel(x,'Month by month',P,Y);x.textAlign='right';x.font='700 25px '+F;x.fillStyle=BC.MUTED;const bt=MN(bi);x.fillText('Busiest ',W-P-x.measureText(bt).width-4,Y);x.font='800 25px '+F;x.fillStyle=sTxt(bs);x.fillText(bt,W-P,Y);x.textAlign='left';
       Y+=34;const h=300;pane(P,Y,IW,h);const ix=P+36,iw=IW-72,cw=iw/12,bw=Math.min(36,cw-14),base=Y+h-64,top=Y+70;
       mo.forEach((n,i)=>{const cx=ix+cw*i+cw/2,s=yicSsnOf(i),bh=n?Math.max(12,(base-top)*n/mx):8;bcRound(x,cx-bw/2,base-bh,bw,bh,[10,10,5,5]);x.fillStyle=n?(i===bi?s[2]:hexA(s[2],.45)):bcI(.12);x.fill();
-        if(i===bi){x.textAlign='center';x.font='800 26px '+DD;x.fillStyle=s[2];x.fillText(String(n),cx,base-bh-14)}
+        if(i===bi){x.textAlign='center';x.font='800 26px '+DD;x.fillStyle=sTxt(s);x.fillText(String(n),cx,base-bh-14)}
         x.textAlign='center';x.font=(i===bi?'800 ':'600 ')+'22px '+F;x.fillStyle=i===bi?BC.INK:BC.MUTED;x.fillText(MN(i).charAt(0),cx,base+40);x.textAlign='left'});
       Y+=h;
       // Your seasons: the cups in each, your season in cream.
       Y+=24;const th=210,tg=16,tw=(IW-tg*3)/4;
-      YIC_SS.forEach((s,i)=>{const X=P+i*(tw+tg),top1=ssc[i]===smx;bcRound(x,X,Y,tw,th,28);x.fillStyle=top1?'#FFF8EE':PF;x.fill();
+      YIC_SS.forEach((s,i)=>{const X=P+i*(tw+tg),top1=ssc[i]===smx;bcRound(x,X,Y,tw,th,28);x.fillStyle=top1?(BC.LIGHT?hexA(s[2],.42):'#FFF8EE'):PF;x.fill();
         const cx=X+tw/2;x.beginPath();x.arc(cx,Y+62,36,0,TAU);x.fillStyle=s[2];x.fill();if(sIcs[i])x.drawImage(sIcs[i],cx-22,Y+40,44,44);
         x.textAlign='center';x.font='800 42px '+DD;x.fillStyle=top1?'#1C130D':BC.INK;x.fillText(String(ssc[i]),cx,Y+148);x.font='600 22px '+F;x.fillStyle=top1?'#6B5647':BC.MUTED;x.fillText(s[1],cx,Y+182);x.textAlign='left'});
       Y+=th;bcBrk(Y+20)}
