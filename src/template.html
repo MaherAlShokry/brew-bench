@@ -16583,7 +16583,9 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root #timer .tm-sheet .tm-dseg button>small{font:600 .7rem/1 var(--body);color:rgba(28,19,13,.5);font-variant-numeric:tabular-nums}
 :root:root #timer .tm-sheet .tm-dseg button[aria-pressed="true"]>i::before{width:34px;height:34px;background:#E2B866;box-shadow:0 6px 14px -6px rgba(140,90,30,.6)}
 :root:root #timer .tm-sheet .tm-dseg button[data-dd="0"][aria-pressed="true"]>i::before{background:#7CC9A8;box-shadow:0 6px 14px -6px rgba(40,110,80,.5)}
-:root:root #timer .tm-sheet .tm-dleg{margin:4px 6px 0}
+/* Early and Late went: the stops' signs and clock times already say it. */
+:root:root #timer .tm-sheet .tm-dleg{display:none}
+:root:root #timer .tm-sheet .tm-now.fin .tm-draw+.tm-taste{margin-top:22px}
 /* The bag: one quiet line under how the time went (the cup came off that coffee's bag), Undo beside it. */
 #timer #tm-now>.tm-bag{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-self:stretch;align-items:center;gap:10px;margin:2px 0 0;padding:0;border:0;background:none;text-align:left}
 #timer #tm-now>.tm-bag .tm-bgi{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,#C98A3E 18%,#FFF8EE);color:#A8662A}
