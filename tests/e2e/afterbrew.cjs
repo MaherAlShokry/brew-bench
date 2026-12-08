@@ -10,7 +10,8 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seedbig.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(600);
 await p.evaluate(()=>{openTimer(RECIPES.findIndex(r=>r.name==='Rao-style V60'))});await p.waitForTimeout(600);await p.evaluate(()=>{TM.el=TM.total;done()});await p.waitForTimeout(500);
 ok('the head: the time in the closed ring, on time against the recipe, the brew at a glance',await p.evaluate(()=>$('tm-big').textContent===mmss(TM.el)&&$('tm-of').textContent==='Brew complete'&&/^(On time|.+ (early|over))Recipe \d+:\d\d$/.test(document.querySelector('.tm-onp').textContent)&&[...document.querySelectorAll('#timer .tm-meta .tm-mf small')].length>=3));
-ok('Seasons: the finished card carries the season’s scene',await p.evaluate(()=>!!document.querySelector('#tm-card>.sfx')));
+// The season's scene is the timer's horizon (full width along the foot of the stage), not a second scene on the card.
+ok('Seasons: the timer carries the season’s scene as its horizon',await p.evaluate(()=>!!document.querySelector('#timer .tm-stage>.sfx .sfx-wide')&&!document.querySelector('#tm-card>.sfx')));
 await p.evaluate(()=>{document.querySelector('[data-dd="-15"]').click();document.querySelector('[data-tt="sour"]').click()});await p.waitForTimeout(1200);
 ok('not folded while a question is open',await p.evaluate(()=>!$('tm-next').classList.contains('tm-folded')));
 await p.evaluate(()=>document.querySelector('[data-tb="weak"]').click());await p.waitForTimeout(1300);

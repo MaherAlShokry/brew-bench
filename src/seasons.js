@@ -46,7 +46,7 @@ function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#CDE9B5',summ
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 // k: a season asked for by the card itself (a banner set to show the season all year), else the app's.
-function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),wide=card.classList.contains('bn-wide');let fx=card.querySelector(':scope>.sfx');
+function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),wide=card.classList.contains('bn-wide')||card.classList.contains('tm-stage');let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
   const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light')||wide,key=k+'|'+(wide?'w|':'')+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();

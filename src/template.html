@@ -9723,7 +9723,9 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 /* Seasons on the timer: the scene in light lines across the top of the dark body and its things drifting behind the
    dial; the glow, the step marks, the lit ticks' tips and the sheet's warm touches take the season's colour. */
 #timer .tm-stage>.sfx{z-index:-1;color:#FFF8EE;border-radius:0}
-#timer .tm-stage>.sfx .sfx-scene{top:0;bottom:auto;right:0;width:min(78%,320px);height:180px;opacity:.16}
+/* The season's scene as the timer's horizon: full width along the foot of the stage, the sheet rising out of it, faint,
+   never a block on its own behind the dial. */
+#timer .tm-stage>.sfx .sfx-scene{top:auto;bottom:0;left:0;right:0;width:100%;height:auto;aspect-ratio:400/150;opacity:.13;-webkit-mask-image:none;mask-image:none}
 #timer .tm-stage>.sfx :is(.sfx-far,.sfx-near){opacity:.7}
 #timer .tm-stage>:not(.sfx){position:relative;z-index:1}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer{--tms:color-mix(in srgb,var(--feat) 55%,#FFF8EE)}
@@ -16492,4 +16494,47 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root #timer .tm-sheet .tm-st small{font:600 .74rem/1.2 var(--body);color:rgba(28,19,13,.55)}
 :root:root #timer .tm-sheet .tm-sc{display:none}
 @media (max-width:359px){:root:root #timer .tm-sheet .tm-si{width:44px;height:44px}:root:root #timer .tm-sheet .tm-st b{font-size:1rem}}
+
+/* The running step, as the scale you pour onto. In order: which step (honey words, the valve chip on the right); the
+   step track, a segment per step (done espresso, the current one filling honey with its time); what the scale should
+   read, large, over a pour gauge from empty to the brew's water (what's in already espresso, this pour honey, a pin
+   where to stop, ticks for what's still to come); then the steps as a little timeline: this one with a honey dot that
+   breathes, a dotted line down to the next one's open dot, when it comes and what it is, quieter. */
+:root:root #timer .tm-sheet .tm-now:not(.fin){gap:14px}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-cardtop{order:1}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-bar{order:2}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-target{order:3}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-text{order:4}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next{order:5}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-step{height:auto;padding:0;border-radius:0;background:none;font:800 .8rem/1.2 var(--display)!important;color:#8A5A1C!important}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-bar{display:flex;gap:5px;height:6px;margin:0;border-radius:0;background:none;overflow:visible}
+#timer .tm-sheet .tm-now:not(.fin) .tm-sg{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(28,19,13,.1);overflow:hidden}
+#timer .tm-sheet .tm-now:not(.fin) .tm-sg.done{background:#1C130D}
+#timer .tm-sheet .tm-now:not(.fin) .tm-sg.cur{background:rgba(201,138,62,.28)}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-sg>i{display:block;height:100%;width:100%;border-radius:3px;background:#C98A3E}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-target{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:4px 0 0}
+#timer .tm-sheet .tm-gv{display:flex;align-items:baseline;gap:10px;min-width:0}
+#timer .tm-sheet .tm-gv b{font:800 3.4rem/.95 var(--display);letter-spacing:-.03em;color:#1C130D}
+#timer .tm-sheet .tm-gv b sup{margin-left:3px;font:800 1.5rem/1 var(--display);vertical-align:baseline;letter-spacing:-.01em;color:rgba(28,19,13,.5)}
+#timer .tm-sheet .tm-gv small{font:600 .84rem/1.2 var(--body);color:rgba(28,19,13,.6)}
+:root:root #timer .tm-sheet .tm-gv em{align-self:center;margin-left:auto;padding:6px 11px;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .76rem/1 var(--display);font-style:normal}
+#timer .tm-sheet .tm-gauge{position:relative;display:block}
+#timer .tm-sheet .tm-gr{position:relative;display:block;height:14px;border-radius:7px;overflow:hidden;background:rgba(28,19,13,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14' preserveAspectRatio='none'%3E%3Cpath d='M.5 4.5v5' stroke='%231C130D' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E") left center/5% 100% repeat-x}
+#timer .tm-sheet .tm-gin{position:absolute;left:0;top:0;bottom:0;width:var(--a);background:#1C130D}
+#timer .tm-sheet .tm-gp{position:absolute;top:0;bottom:0;left:var(--a);width:calc(var(--b) - var(--a));background:#E2B866;transition:left var(--dur-3) var(--ease-out),width var(--dur-3) var(--ease-out)}
+#timer .tm-sheet .tm-gm{display:none}
+#timer .tm-sheet .tm-gauge::after{content:"";position:absolute;left:min(var(--b),calc(100% - 2px));top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#1C130D;box-shadow:0 0 0 2px #F3EDE4;transition:left var(--dur-3) var(--ease-out)}
+#timer .tm-sheet .tm-gl{display:flex;justify-content:space-between;margin-top:7px;font:600 .7rem/1 var(--body);color:rgba(28,19,13,.5)}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-text{position:relative;padding-left:34px}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text::before{content:"";position:absolute;left:7px;top:.4em;width:12px;height:12px;border-radius:50%;background:#C98A3E;box-shadow:0 0 0 4px rgba(201,138,62,.22);animation:tm-breathe 2.4s var(--ease-out) infinite}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text::after{content:"";position:absolute;left:12px;top:calc(.4em + 20px);bottom:-14px;border-left:2px dotted rgba(28,19,13,.25)}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text:has(+.tm-next:empty)::after,#timer .tm-sheet .tm-now:not(.fin):has(.tm-next:empty) .tm-text::after{display:none}
+@keyframes tm-breathe{50%{box-shadow:0 0 0 7px rgba(201,138,62,.1)}}
+:root[data-motion="reduced"] #timer .tm-sheet .tm-now .tm-text::before{animation:none}
+@media (prefers-reduced-motion:reduce){#timer .tm-sheet .tm-now .tm-text::before{animation:none}}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next{position:relative;display:block;padding:0 0 0 34px!important;border-radius:0;background:none;box-shadow:none;font:700 .74rem/1.3 var(--display);color:#8A5A1C}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next::before{content:"";position:absolute;left:7px;top:2px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(28,19,13,.3);background:#F3EDE4}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next>span:not(.tm-nx){display:block;margin-bottom:3px}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next b{color:#8A5A1C}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next .tm-nx{font:600 .98rem/1.35 var(--display);color:rgba(28,19,13,.62)}
 </style>

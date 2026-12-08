@@ -9416,7 +9416,8 @@ html dialog#timer{background:#15100C!important;color:#FFF8EE;--tmg:var(--accent)
 #timer .tm-sheet .tm-why .tm-nb{border-radius:24px!important;padding:14px 8px!important}
 
 #timer .tm-stage>.sfx{z-index:-1;color:#FFF8EE;border-radius:0}
-#timer .tm-stage>.sfx .sfx-scene{top:0;bottom:auto;right:0;width:min(78%,320px);height:180px;opacity:.16}
+
+#timer .tm-stage>.sfx .sfx-scene{top:auto;bottom:0;left:0;right:0;width:100%;height:auto;aspect-ratio:400/150;opacity:.13;-webkit-mask-image:none;mask-image:none}
 #timer .tm-stage>.sfx :is(.sfx-far,.sfx-near){opacity:.7}
 #timer .tm-stage>:not(.sfx){position:relative;z-index:1}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer{--tms:color-mix(in srgb,var(--feat) 55%,#FFF8EE)}
@@ -13207,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1c109a2ab695"</script>
+<script>const BUILD_ID="243f4fcc0e49"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17929,7 +17930,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   const when=Math.abs(d)<5?'Right on the recipe’s time':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total):mmss(d)+' over the recipe’s '+mmss(TM.total),onTime=Math.abs(d)<5;
   // A brew that ends on a waiting step (Open the valve, then it drains) drops that step's look: no flip icon, no wait.
   TM.hold=null;{const c=$('tm-card');c.classList.remove('hold');const v=c.querySelector('.tm-vflip');if(v)v.remove()}
-  $('tm-card').classList.add('fin');try{if(ssnKey())seasonFX($('tm-card'))}catch(e){}$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
+  $('tm-card').classList.add('fin');$('tm-step').textContent='Brew complete';tmGauge(null);
   // The finished card's head: a "Brew complete" pill, the timer's ring closed with your time in it, the thank-you, and
   // how the time compared to the recipe's as a pill (green when on it).
   // The finished card's head: the dial above has your time; here a "Brew complete" pill, the recipe and coffee, and
@@ -18094,6 +18095,21 @@ function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}
+// The step track: a segment per timed step, the ones done filled, the current one filling with its time (the bar's
+// fill moves into it).
+function tmSegs(n,k){const bar=document.querySelector('#tm-card .tm-bar'),f=$('tm-barfill');if(!bar||!f||!(n>0))return;
+  if(+bar.dataset.n!==n){bar.dataset.n=n;bar.textContent='';for(let i=0;i<n;i++){const s=document.createElement('span');s.className='tm-sg';bar.appendChild(s)}}
+  const sg=bar.children;for(let i=0;i<sg.length;i++){sg[i].classList.toggle('done',i<k-1);sg[i].classList.toggle('cur',i===k-1)}
+  const host=sg[Math.max(0,k-1)];if(host&&f.parentElement!==host)host.appendChild(f)}
+// What the scale should read, as a pour gauge: the reading large, then a rule from empty to the brew's water with what
+// is already in (espresso), this pour (honey) and a pin where to stop. Drawn only when it changes.
+function tmGauge(pr,cur){let h='';
+  if(pr&&pr.to){TM.lv=TM.lv||pourLevels(TM.ev.map(e=>e.s));let prev=pr.add?pr.to-pr.add:0;if(!pr.add)for(let i=cur-1;i>=0;i--){const v=TM.lv[i];if(v&&v.to){prev=v.to;break}}
+    const W=Math.max(+((TM.p&&TM.p.water)||(TM.r&&TM.r.water))||0,pr.to,...TM.lv.map(v=>v&&v.to||0)),pc=x=>(Math.max(0,Math.min(1,x/W))*100).toFixed(1)+'%';
+    const ad=pr.add||pr.to-prev;
+    h='<span class="tm-gv"><b>'+pr.to+'<sup>g</sup></b><small>on the scale</small>'+(ad>0&&ad!==pr.to?'<em>+'+ad+' g</em>':'')+'</span><span class="tm-gauge" style="--a:'+pc(prev)+';--b:'+pc(pr.to)+'"><span class="tm-gr"><i class="tm-gin"></i><i class="tm-gp"></i><i class="tm-gm"></i></span><span class="tm-gl"><span>0</span><span>'+W+' g</span></span></span>'}
+  else if(pr&&pr.add)h='<span class="tm-gv"><b>+'+pr.add+'<sup>g</sup></b><small>this pour</small></span>';
+  const tg=$('tm-target');if(tg.dataset.k!==h){tg.dataset.k=h;tg.innerHTML=h}}
 function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);paintValve(el);
   $('tm-arc').setAttribute('stroke-dashoffset',(C*(1-el/TM.total)).toFixed(1));
   let cur=-1;TM.ev.forEach((e,i)=>{if(e.t>=0&&e.t<=el&&!(e.h&&!TM.held.has(i)&&i!==TM.hold))cur=i});if(TM.hold!=null)cur=TM.hold;
@@ -18105,19 +18121,19 @@ function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);
   $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});
   const sk=$('tm-skip'),last=el>0&&!TM.ev.some(e=>e.t>el+0.5);if(sk&&sk.dataset.last!==String(last)){sk.dataset.last=last;sk.innerHTML=TMI(last?'M5 12.5l4.5 4.5L19 7':'M6 5l9 7-9 7z M18 5v14');sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step')}if(sk)sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step');
   const nTimed=TM.ev.filter(e=>e.t>=0).length,stepNo=cur>=0?TM.ev.slice(0,cur+1).filter(e=>e.t>=0).length:0;
-  if(TM.hold!=null){const e=TM.ev[TM.hold];$('tm-step').textContent='Your move';$('tm-now').textContent=stepTxt(e.s);$('tm-target').innerHTML='';$('tm-barfill').style.transform='translateX(-100%)';
+  if(TM.hold!=null){const e=TM.ev[TM.hold];$('tm-step').textContent='Your move';$('tm-now').textContent=stepTxt(e.s);tmGauge(null);tmSegs(nTimed,stepNo);$('tm-barfill').style.transform='translateX(-100%)';
     $('tm-next').innerHTML='<span>Tap <b>Next</b> when it\u2019s done</span>'+(next?'<span class="tm-nx">Then: '+esc(stepTxt(next.s))+'</span>':'');$('tm-card').classList.remove('warn');
     $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});const sk=$('tm-skip');if(sk){sk.dataset.last='hold';sk.innerHTML=TMI('M5 12.5l4.5 4.5L19 7');sk.setAttribute('aria-label','Done, carry on')}return}
   if(el>0&&el<TM.total||TM.run){const txt=cur>=0?TM.ev[cur].s.replace(/^\s*\d+:\d\d\s*/,''):'Get ready.';let pr=cur>=0?pourOf(TM.ev[cur].s):null;
     // A pour that gives only its amount (the first one) still shows what the scale should read.
     if(pr&&!pr.to&&pr.add&&(TM.ev[cur].s.match(/\d\s?g\b/gi)||[]).length===1){TM.lv=TM.lv||pourLevels(TM.ev.map(e=>e.s));const v=TM.lv[cur];if(v&&v.to)pr={to:v.to,add:v.to===pr.add?null:pr.add}}
     $('tm-step').textContent=cur>=0?'Step '+stepNo+' of '+nTimed:'Starting';$('tm-now').textContent=txt.charAt(0).toUpperCase()+txt.slice(1);
-    $('tm-target').innerHTML=pr?(pr.to?'<b>'+pr.to+'</b><small> g on the scale</small>'+(pr.add?'<em>+'+pr.add+' g</em>':''):'<b>+'+pr.add+'</b><small> g</small>'):'';
+    tmGauge(pr,cur);tmSegs(nTimed,stepNo);
     const from=cur>=0?TM.ev[cur].t:0,span=(next?next.t:TM.total)-from;$('tm-barfill').style.transform='translateX('+((span>0?Math.min(100,(el-from)/span*100):100)-100)+'%)';
     $('tm-next').innerHTML=next?'<span>Next in <b>'+Math.ceil(left)+'s</b></span><span class="tm-nx">'+esc(stepTxt(next.s))+'</span>':'<div class="tm-last"><span>Finishing in <b>'+Math.ceil(left)+'s</b></span><button type="button" class="btn" id="tm-fin">Finish brew</button></div>';
     if(!next)$('tm-fin').onclick=finishBrew;
     $('tm-card').classList.toggle('warn',!!(TM.run&&next&&left<=3))}
-  else if(el===0){$('tm-step').textContent='Ready when you are';$('tm-target').innerHTML='';$('tm-now').textContent='Get your gear ready, then press start.';$('tm-barfill').style.transform='';$('tm-next').innerHTML=TM.ev[0]?'<span class="tm-nx">First: '+esc(stepTxt(TM.ev[0].s))+'</span>':''}}
+  else if(el===0){$('tm-step').textContent='Ready when you are';tmGauge(null);tmSegs(nTimed,0);$('tm-now').textContent='Get your gear ready, then press start.';$('tm-barfill').style.transform='';$('tm-next').innerHTML=TM.ev[0]?'<span class="tm-nx">First: '+esc(stepTxt(TM.ev[0].s))+'</span>':''}}
 
 // The valve, for brewers that have one: in the step card, opposite the step count, Valve closed / Valve open as the
 // brew goes. At the moment to flip it, the card shows the valve with its lever turning to where it should go.
@@ -25670,7 +25686,7 @@ function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#CDE9B5',summ
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 // k: a season asked for by the card itself (a banner set to show the season all year), else the app's.
-function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),wide=card.classList.contains('bn-wide');let fx=card.querySelector(':scope>.sfx');
+function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),wide=card.classList.contains('bn-wide')||card.classList.contains('tm-stage');let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
   const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light')||wide,key=k+'|'+(wide?'w|':'')+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
@@ -30412,4 +30428,43 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root #timer .tm-sheet .tm-st small{font:600 .74rem/1.2 var(--body);color:rgba(28,19,13,.55)}
 :root:root #timer .tm-sheet .tm-sc{display:none}
 @media (max-width:359px){:root:root #timer .tm-sheet .tm-si{width:44px;height:44px}:root:root #timer .tm-sheet .tm-st b{font-size:1rem}}
+
+
+:root:root #timer .tm-sheet .tm-now:not(.fin){gap:14px}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-cardtop{order:1}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-bar{order:2}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-target{order:3}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-text{order:4}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next{order:5}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-step{height:auto;padding:0;border-radius:0;background:none;font:800 .8rem/1.2 var(--display)!important;color:#8A5A1C!important}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-bar{display:flex;gap:5px;height:6px;margin:0;border-radius:0;background:none;overflow:visible}
+#timer .tm-sheet .tm-now:not(.fin) .tm-sg{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(28,19,13,.1);overflow:hidden}
+#timer .tm-sheet .tm-now:not(.fin) .tm-sg.done{background:#1C130D}
+#timer .tm-sheet .tm-now:not(.fin) .tm-sg.cur{background:rgba(201,138,62,.28)}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-sg>i{display:block;height:100%;width:100%;border-radius:3px;background:#C98A3E}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-target{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:4px 0 0}
+#timer .tm-sheet .tm-gv{display:flex;align-items:baseline;gap:10px;min-width:0}
+#timer .tm-sheet .tm-gv b{font:800 3.4rem/.95 var(--display);letter-spacing:-.03em;color:#1C130D}
+#timer .tm-sheet .tm-gv b sup{margin-left:3px;font:800 1.5rem/1 var(--display);vertical-align:baseline;letter-spacing:-.01em;color:rgba(28,19,13,.5)}
+#timer .tm-sheet .tm-gv small{font:600 .84rem/1.2 var(--body);color:rgba(28,19,13,.6)}
+:root:root #timer .tm-sheet .tm-gv em{align-self:center;margin-left:auto;padding:6px 11px;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .76rem/1 var(--display);font-style:normal}
+#timer .tm-sheet .tm-gauge{position:relative;display:block}
+#timer .tm-sheet .tm-gr{position:relative;display:block;height:14px;border-radius:7px;overflow:hidden;background:rgba(28,19,13,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14' preserveAspectRatio='none'%3E%3Cpath d='M.5 4.5v5' stroke='%231C130D' stroke-opacity='.2' stroke-width='1'/%3E%3C/svg%3E") left center/5% 100% repeat-x}
+#timer .tm-sheet .tm-gin{position:absolute;left:0;top:0;bottom:0;width:var(--a);background:#1C130D}
+#timer .tm-sheet .tm-gp{position:absolute;top:0;bottom:0;left:var(--a);width:calc(var(--b) - var(--a));background:#E2B866;transition:left var(--dur-3) var(--ease-out),width var(--dur-3) var(--ease-out)}
+#timer .tm-sheet .tm-gm{display:none}
+#timer .tm-sheet .tm-gauge::after{content:"";position:absolute;left:min(var(--b),calc(100% - 2px));top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:#1C130D;box-shadow:0 0 0 2px #F3EDE4;transition:left var(--dur-3) var(--ease-out)}
+#timer .tm-sheet .tm-gl{display:flex;justify-content:space-between;margin-top:7px;font:600 .7rem/1 var(--body);color:rgba(28,19,13,.5)}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-text{position:relative;padding-left:34px}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text::before{content:"";position:absolute;left:7px;top:.4em;width:12px;height:12px;border-radius:50%;background:#C98A3E;box-shadow:0 0 0 4px rgba(201,138,62,.22);animation:tm-breathe 2.4s var(--ease-out) infinite}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text::after{content:"";position:absolute;left:12px;top:calc(.4em + 20px);bottom:-14px;border-left:2px dotted rgba(28,19,13,.25)}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text:has(+.tm-next:empty)::after,#timer .tm-sheet .tm-now:not(.fin):has(.tm-next:empty) .tm-text::after{display:none}
+@keyframes tm-breathe{50%{box-shadow:0 0 0 7px rgba(201,138,62,.1)}}
+:root[data-motion="reduced"] #timer .tm-sheet .tm-now .tm-text::before{animation:none}
+@media (prefers-reduced-motion:reduce){#timer .tm-sheet .tm-now .tm-text::before{animation:none}}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next{position:relative;display:block;padding:0 0 0 34px!important;border-radius:0;background:none;box-shadow:none;font:700 .74rem/1.3 var(--display);color:#8A5A1C}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next::before{content:"";position:absolute;left:7px;top:2px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid rgba(28,19,13,.3);background:#F3EDE4}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next>span:not(.tm-nx){display:block;margin-bottom:3px}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next b{color:#8A5A1C}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next .tm-nx{font:600 .98rem/1.35 var(--display);color:rgba(28,19,13,.62)}
 </style>

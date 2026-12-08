@@ -1617,7 +1617,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   const when=Math.abs(d)<5?'Right on the recipe’s time':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total):mmss(d)+' over the recipe’s '+mmss(TM.total),onTime=Math.abs(d)<5;
   // A brew that ends on a waiting step (Open the valve, then it drains) drops that step's look: no flip icon, no wait.
   TM.hold=null;{const c=$('tm-card');c.classList.remove('hold');const v=c.querySelector('.tm-vflip');if(v)v.remove()}
-  $('tm-card').classList.add('fin');try{if(ssnKey())seasonFX($('tm-card'))}catch(e){}$('tm-step').textContent='Brew complete';$('tm-target').innerHTML='';
+  $('tm-card').classList.add('fin');$('tm-step').textContent='Brew complete';tmGauge(null);
   // The finished card's head: a "Brew complete" pill, the timer's ring closed with your time in it, the thank-you, and
   // how the time compared to the recipe's as a pill (green when on it).
   // The finished card's head: the dial above has your time; here a "Brew complete" pill, the recipe and coffee, and
@@ -1782,6 +1782,21 @@ function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}
+// The step track: a segment per timed step, the ones done filled, the current one filling with its time (the bar's
+// fill moves into it).
+function tmSegs(n,k){const bar=document.querySelector('#tm-card .tm-bar'),f=$('tm-barfill');if(!bar||!f||!(n>0))return;
+  if(+bar.dataset.n!==n){bar.dataset.n=n;bar.textContent='';for(let i=0;i<n;i++){const s=document.createElement('span');s.className='tm-sg';bar.appendChild(s)}}
+  const sg=bar.children;for(let i=0;i<sg.length;i++){sg[i].classList.toggle('done',i<k-1);sg[i].classList.toggle('cur',i===k-1)}
+  const host=sg[Math.max(0,k-1)];if(host&&f.parentElement!==host)host.appendChild(f)}
+// What the scale should read, as a pour gauge: the reading large, then a rule from empty to the brew's water with what
+// is already in (espresso), this pour (honey) and a pin where to stop. Drawn only when it changes.
+function tmGauge(pr,cur){let h='';
+  if(pr&&pr.to){TM.lv=TM.lv||pourLevels(TM.ev.map(e=>e.s));let prev=pr.add?pr.to-pr.add:0;if(!pr.add)for(let i=cur-1;i>=0;i--){const v=TM.lv[i];if(v&&v.to){prev=v.to;break}}
+    const W=Math.max(+((TM.p&&TM.p.water)||(TM.r&&TM.r.water))||0,pr.to,...TM.lv.map(v=>v&&v.to||0)),pc=x=>(Math.max(0,Math.min(1,x/W))*100).toFixed(1)+'%';
+    const ad=pr.add||pr.to-prev;
+    h='<span class="tm-gv"><b>'+pr.to+'<sup>g</sup></b><small>on the scale</small>'+(ad>0&&ad!==pr.to?'<em>+'+ad+' g</em>':'')+'</span><span class="tm-gauge" style="--a:'+pc(prev)+';--b:'+pc(pr.to)+'"><span class="tm-gr"><i class="tm-gin"></i><i class="tm-gp"></i><i class="tm-gm"></i></span><span class="tm-gl"><span>0</span><span>'+W+' g</span></span></span>'}
+  else if(pr&&pr.add)h='<span class="tm-gv"><b>+'+pr.add+'<sup>g</sup></b><small>this pour</small></span>';
+  const tg=$('tm-target');if(tg.dataset.k!==h){tg.dataset.k=h;tg.innerHTML=h}}
 function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);paintValve(el);
   $('tm-arc').setAttribute('stroke-dashoffset',(C*(1-el/TM.total)).toFixed(1));
   let cur=-1;TM.ev.forEach((e,i)=>{if(e.t>=0&&e.t<=el&&!(e.h&&!TM.held.has(i)&&i!==TM.hold))cur=i});if(TM.hold!=null)cur=TM.hold;
@@ -1793,19 +1808,19 @@ function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);
   $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});
   const sk=$('tm-skip'),last=el>0&&!TM.ev.some(e=>e.t>el+0.5);if(sk&&sk.dataset.last!==String(last)){sk.dataset.last=last;sk.innerHTML=TMI(last?'M5 12.5l4.5 4.5L19 7':'M6 5l9 7-9 7z M18 5v14');sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step')}if(sk)sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step');
   const nTimed=TM.ev.filter(e=>e.t>=0).length,stepNo=cur>=0?TM.ev.slice(0,cur+1).filter(e=>e.t>=0).length:0;
-  if(TM.hold!=null){const e=TM.ev[TM.hold];$('tm-step').textContent='Your move';$('tm-now').textContent=stepTxt(e.s);$('tm-target').innerHTML='';$('tm-barfill').style.transform='translateX(-100%)';
+  if(TM.hold!=null){const e=TM.ev[TM.hold];$('tm-step').textContent='Your move';$('tm-now').textContent=stepTxt(e.s);tmGauge(null);tmSegs(nTimed,stepNo);$('tm-barfill').style.transform='translateX(-100%)';
     $('tm-next').innerHTML='<span>Tap <b>Next</b> when it\u2019s done</span>'+(next?'<span class="tm-nx">Then: '+esc(stepTxt(next.s))+'</span>':'');$('tm-card').classList.remove('warn');
     $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});const sk=$('tm-skip');if(sk){sk.dataset.last='hold';sk.innerHTML=TMI('M5 12.5l4.5 4.5L19 7');sk.setAttribute('aria-label','Done, carry on')}return}
   if(el>0&&el<TM.total||TM.run){const txt=cur>=0?TM.ev[cur].s.replace(/^\s*\d+:\d\d\s*/,''):'Get ready.';let pr=cur>=0?pourOf(TM.ev[cur].s):null;
     // A pour that gives only its amount (the first one) still shows what the scale should read.
     if(pr&&!pr.to&&pr.add&&(TM.ev[cur].s.match(/\d\s?g\b/gi)||[]).length===1){TM.lv=TM.lv||pourLevels(TM.ev.map(e=>e.s));const v=TM.lv[cur];if(v&&v.to)pr={to:v.to,add:v.to===pr.add?null:pr.add}}
     $('tm-step').textContent=cur>=0?'Step '+stepNo+' of '+nTimed:'Starting';$('tm-now').textContent=txt.charAt(0).toUpperCase()+txt.slice(1);
-    $('tm-target').innerHTML=pr?(pr.to?'<b>'+pr.to+'</b><small> g on the scale</small>'+(pr.add?'<em>+'+pr.add+' g</em>':''):'<b>+'+pr.add+'</b><small> g</small>'):'';
+    tmGauge(pr,cur);tmSegs(nTimed,stepNo);
     const from=cur>=0?TM.ev[cur].t:0,span=(next?next.t:TM.total)-from;$('tm-barfill').style.transform='translateX('+((span>0?Math.min(100,(el-from)/span*100):100)-100)+'%)';
     $('tm-next').innerHTML=next?'<span>Next in <b>'+Math.ceil(left)+'s</b></span><span class="tm-nx">'+esc(stepTxt(next.s))+'</span>':'<div class="tm-last"><span>Finishing in <b>'+Math.ceil(left)+'s</b></span><button type="button" class="btn" id="tm-fin">Finish brew</button></div>';
     if(!next)$('tm-fin').onclick=finishBrew;
     $('tm-card').classList.toggle('warn',!!(TM.run&&next&&left<=3))}
-  else if(el===0){$('tm-step').textContent='Ready when you are';$('tm-target').innerHTML='';$('tm-now').textContent='Get your gear ready, then press start.';$('tm-barfill').style.transform='';$('tm-next').innerHTML=TM.ev[0]?'<span class="tm-nx">First: '+esc(stepTxt(TM.ev[0].s))+'</span>':''}}
+  else if(el===0){$('tm-step').textContent='Ready when you are';tmGauge(null);tmSegs(nTimed,0);$('tm-now').textContent='Get your gear ready, then press start.';$('tm-barfill').style.transform='';$('tm-next').innerHTML=TM.ev[0]?'<span class="tm-nx">First: '+esc(stepTxt(TM.ev[0].s))+'</span>':''}}
 
 // The valve, for brewers that have one: in the step card, opposite the step count, Valve closed / Valve open as the
 // brew goes. At the moment to flip it, the card shows the valve with its lever turning to where it should go.
