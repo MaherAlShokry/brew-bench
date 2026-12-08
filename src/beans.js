@@ -1476,7 +1476,9 @@ function bnHead(){const h=document.querySelector('#vd-in>.vd-head.ro-full'),band
 function bnRefresh(){document.querySelectorAll('#vd .bn-band').forEach(b=>bnRedraw(b));bnHead()}
 function bnSet(m){UI.banner=m;save('bb-ui',UI);bnRefresh()}
 // Any page's banner button opens the picker.
-document.addEventListener('click',e=>{const x=e.target.closest('#vd .bn-btn');if(x)bnSheet(x.closest('.bn-band'))});
+// Caught on the way down: the banner itself opens its origin's map when tapped, and that closed the coffee's page
+// under the picker. The button only opens the picker, over the page you're on.
+document.addEventListener('click',e=>{const x=e.target.closest('#vd .bn-btn');if(!x)return;e.preventDefault();e.stopPropagation();bnSheet(x.closest('.bn-band'))},true);
 const BN_OPTS=[['season','Season','All year round'],['origin','Origin','Its landscape'],['plain','Plain','A colour you pick'],['mine','Your picture','From your phone']];
 const BN_NOW={photo:'its photo',season:'the season',origin:'its origin'};
 // The picker. Automatic on its own at the top (it changes by itself: the coffee's photo, the season with the Seasons
@@ -2353,7 +2355,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   hydrateImgs($('vd-in'));
   if($('bd-wpin'))$('bd-wpin').onclick=()=>{const on=wPinned()!==b.id;try{on?localStorage.setItem('bb-wbean',b.id):localStorage.removeItem('bb-wbean')}catch(e){}updWidget();
     $('bd-wpin').lastChild.textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
-  const refresh=(msg)=>{saveBeans();checkTrophies();renderBeans();openBean(b.id);if(msg)toast(msg)};
+  // A change made on the page (freeze, a cup off the bag, the roast date…) redraws it where you were, not at the top.
+  const refresh=(msg)=>{const d=$('vd'),y=d.scrollTop;saveBeans();checkTrophies();renderBeans();openBean(b.id);d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y});if(msg)toast(msg)};
   if($('bd-rd'))$('bd-rd').onchange=e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>todayISO())return;b.roastDate=v;refresh('Roast date added')};
   $('bd-edit').onclick=()=>{if(calBack)ADVRET=cal.id;openBeanEditor(b)};
   $('bd-mkrec').onclick=()=>openMakeRecipe(b.id);if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
@@ -2396,7 +2399,7 @@ function openBeanDiary(id,focus){const b=beanById(id);if(!b)return;const d=$('vd
     '<span class="pill"><i style="background:var(--cherry)"></i>Diary</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2></div>'+
     '<div class="vd-body bd-diaryp"><h3 id="bd-dh" class="vh">Diary</h3>'+dwriteHTML('bd',st)+'<h3 class="bd-sh">This bag so far</h3><div id="bd-tl">'+timelineHTML(beanTimeline(b),false)+'</div></div>';
   hydrateImgs($('vd-in'));
-  const refresh=msg=>{saveBeans();checkTrophies();renderBeans();openBeanDiary(b.id);if(msg)toast(msg)};
+  const refresh=msg=>{const d=$('vd'),y=d.scrollTop;saveBeans();checkTrophies();renderBeans();openBeanDiary(b.id);d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y});if(msg)toast(msg)};
   wireDwrite('bd',st,()=>b,(_,msg)=>refresh(msg));
   $('bd-tl').onclick=e=>{const x=e.target.closest('[data-deldiary]');if(!x)return;const id=x.dataset.deldiary;const was=b.diary,gone=was.filter(en=>en.id===id);b.diary=was.filter(en=>en.id!==id);refresh();
     undoToast('Diary entry deleted',()=>{const cur=BEANS.find(x=>x.id===b.id);if(!cur)return;cur.diary=was;saveBeans();checkTrophies();renderBeans();if($('vd').open&&$('bd-tl')&&$('vd').dataset.bean===b.id)openBeanDiary(b.id)},()=>dropDiaryPhotos(gone))};
