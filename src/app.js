@@ -5832,15 +5832,15 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   // and the recipe. Most years fit on a screen this way instead of three tall cards.
   const CW_I={pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',bean:'M12 3.5c4.2 0 7 3.6 7 8.5s-2.8 8.5-7 8.5-7-3.6-7-8.5 2.8-8.5 7-8.5z M12 3.5c-2 2.6-2 5.4 0 8.5s2 5.9 0 8.5',
     brew:'M4 6h16l-6 7v5h-4v-5z M7 20h10',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'};
-  const cwFact=(d,l,v)=>'<div class="cw-f"><i aria-hidden="true">'+(d===CW_I.pin?SXI.pin:d===CW_I.bean?SXI.bean:SXI.funnel)+'</i><span><small>'+l+'</small><b>'+v+'</b></span></div>';
+  const cwFact=(d,l,v)=>'<div class="cw-f'+(d===CW_I.bean?' cw-fw':'')+'"><i aria-hidden="true">'+(d===CW_I.pin?SXI.pin:d===CW_I.bean?SXI.bean:SXI.funnel)+'</i><span><small>'+l+'</small><b>'+v+'</b></span></div>';
   const cwRow=(d,t,c)=>'<span class="cw-r '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
     '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small class="cw-m"><span class="cw-cc">'+esc(C.short)+'</span><span class="cw-cn">'+esc(ch.from)+'</span></small></span>'+
     '<i class="cw-x" aria-hidden="true"></i></button>'+
-    // Opened: the brewer, where it was won and the coffee as rows with their icons, the note with a spark, then the recipe.
+    // Opened: the brewer and where it was won as two tiles, the coffee as a wide tile under them, the note with a spark, then the recipe.
     '<div class="cw-b" id="cwb'+i+'"><div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
-    // A note about the win as a small highlight: a star on a disc, a label, the fact in bold.
-    (ch.note?'<div class="cw-hl"><span class="cw-hi" aria-hidden="true">'+SXI.star+'</span><span><small>Worth knowing</small><b>'+esc(ch.note)+'</b></span></div>':'')+
+    // A note about the win as a honey strip: a small star by the label, the fact in bold.
+    (ch.note?'<div class="cw-hl cw-hl2"><small><i aria-hidden="true">'+SXI.star+'</i>Worth knowing</small><b>'+esc(ch.note)+'</b></div>':'')+
     // The recipe as the app's dock button: the cup on a honey disc, what it is and whose, an arrow on a dark disc.
     (ch.rec?'<button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it the way '+esc(ch.who.split(' ')[0])+' did</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button>':'')+'</div></div>'};
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
