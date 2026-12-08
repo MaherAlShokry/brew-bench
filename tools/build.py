@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the site from src/.
 
-Usage: python3 tools/build.py [--artifact | --app] [--site DIR] [--site-url URL]
+Usage: python3 tools/build.py [--artifact | --app [--test]] [--site DIR] [--site-url URL]
        python3 tools/build.py --moved DIR
 
   (no flags)   builds index.html (the website, with manifest and service worker)
@@ -9,6 +9,8 @@ Usage: python3 tools/build.py [--artifact | --app] [--site DIR] [--site-url URL]
                (no manifest or service worker)
   --app        builds for the Android app: no service worker, since the app
                already ships every file inside the APK
+  --test       with --app: the test app. It starts with demo coffees, brews and a profile, keeps nothing in the
+               cloud (no sync, no shared logs) and never offers the released app as an update
   --site DIR   also copies everything the site needs into DIR, ready to deploy
                (used by the website deploy and the Android build)
   --site-url   the address links and share cards point to, instead of the
@@ -23,6 +25,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
 args = sys.argv[1:]
 artifact, app = '--artifact' in args, '--app' in args
+test = app and '--test' in args
 site = pathlib.Path(args[args.index('--site') + 1]).resolve() if '--site' in args else None
 # The website's address. Old apps and the Play listing still use the old one, which keeps serving these files.
 NEW_URL, OLD_URL = 'https://brew-bench.web.app/', 'https://maheralshokry.github.io/brew-bench/'
@@ -78,11 +81,24 @@ if not artifact:
         # The Android app knows its own version, to offer newer ones (see APP UPDATES in app.js).
         import os, re
         v = os.environ.get('VERSION_NAME', '')
-        if re.fullmatch(r'\d+(\.\d+)*', v):
+        if re.fullmatch(r'\d+(\.\d+)*', v) and not test:
             pwa += '<script>const APP_VERSION="' + v + '"</script>\n'
     out = out.replace('</head>', pwa + '</head>', 1)
     out = out.replace('rel="apple-touch-icon" href="data:', 'rel="apple-touch-icon-legacy" href="data:', 1)
     out = out.replace('</head>', '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n</head>', 1)
+
+if test:
+    # The test app: no cloud database (so nothing it holds reaches the real one), and on first open the same demo bench
+    # the tests use (tests/e2e/seed2.cjs), written before the app reads its storage.
+    db = "const FIREBASE_DB_URL='https://brew-bench-default-rtdb.europe-west1.firebasedatabase.app';"
+    assert db in out, 'FIREBASE_DB_URL in app.js changed; update build.py'
+    out = out.replace(db, "const FIREBASE_DB_URL='';", 1)
+    seed = (root / 'tests' / 'e2e' / 'seed2.cjs').read_text(encoding='utf-8')
+    assert 'module.exports=demo;' in seed, 'seed2.cjs changed shape; update build.py'
+    seed = seed.replace('module.exports=demo;', '')
+    pre = ('<script>window.BB_TEST=true;try{if(!localStorage.getItem("bb-test-seeded")){' + seed.replace('</', '<\\/')
+           + ';if(!localStorage.getItem("bb-beans"))demo();localStorage.setItem("bb-test-seeded","1")}}catch(e){}</script>\n')
+    out = out.replace('<head>', '<head>\n' + pre, 1)
 
 if artifact:
     # The PDF engine loads when it's first needed (see loadPDF in app.js).
