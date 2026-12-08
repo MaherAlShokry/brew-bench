@@ -18177,4 +18177,83 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 :root[data-theme="dark"] #vd[data-bean] #vd-in .rps .rps-g>i svg.sxi{color:#1C130D!important;--icx:var(--accent);--icl:#fff}
 :root[data-theme="dark"] #vd[data-bean] #vd-in .bd-dk-d svg.sxi{--icx:#3E3430}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd[data-bean] #vd-in .rps .rps-g>i svg.sxi{color:#1C130D!important;--icx:var(--accent);--icl:#fff}:root:not([data-theme="light"]) #vd[data-bean] #vd-in .bd-dk-d svg.sxi{--icx:#3E3430}}
+
+/* Year in coffee: a button for every year with something in it. The row scrolls sideways once there are many. */
+#bv-coffees .yc-yrs{display:flex;gap:6px;margin:14px -16px 0;padding:0 16px;overflow-x:auto;scrollbar-width:none;scroll-padding-inline:16px}
+#bv-coffees .yc-yrs::-webkit-scrollbar{display:none}
+#bv-coffees .yc-yrs>button{flex:none;min-width:64px;height:36px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:.88rem;font-weight:700;font-variant-numeric:tabular-nums;cursor:pointer;color:rgba(255,248,238,.82);background:rgba(255,248,238,.1);box-shadow:inset 0 0 0 1px rgba(255,248,238,.12);transition:background .2s,color .2s}
+#bv-coffees .yc-yrs>button[aria-pressed="true"]{color:#1C130D;background:#FFF8EE;box-shadow:none}
+#bv-coffees .yc-yrs>button:focus-visible{outline:2px solid #E2B866;outline-offset:2px}
+
+/* Year in coffee: solid tile icons (their cut-outs in the disc's colour), the year month by month, and highlights as
+   cream cards you swipe. */
+#bv-coffees .yic3 .yfp .bf-i svg.sxi{stroke:none!important;color:#2A1A0E!important;--icx:color-mix(in srgb,var(--tc) 55%,#FFF8EE);--icl:#fff}
+#bv-coffees .yic3 .yfp .bf-i svg.sxi path:not([style^="stroke"]):not([stroke]){stroke:none!important}
+#bv-coffees .yc-mo{margin:16px 0 0;padding:14px 14px 12px;border-radius:20px;background:rgba(255,248,238,.08)}
+#bv-coffees .yc-moh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+#bv-coffees .yc-moh small{font:700 .78rem/1.2 var(--body);color:rgba(255,248,238,.7)}
+#bv-coffees .yc-moh span{font:600 .78rem/1.2 var(--body);color:rgba(255,248,238,.7);white-space:nowrap}
+#bv-coffees .yc-moh b{font:800 .82rem/1.2 var(--display);color:#E2B866}
+#bv-coffees .yc-bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:94px;margin-top:10px}
+#bv-coffees .yc-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;min-width:0}
+#bv-coffees .yc-bar>b{display:block;width:100%;max-width:16px;border-radius:6px 6px 3px 3px;background:rgba(255,248,238,.3)}
+#bv-coffees .yc-bar.top>b{background:#E2B866}
+#bv-coffees .yc-bar.fut>b{background:none;box-shadow:inset 0 0 0 1px rgba(255,248,238,.2)}
+#bv-coffees .yc-bar>i{font:800 .72rem/1 var(--display);font-style:normal;color:#E2B866}
+#bv-coffees .yc-bar>em{font:700 .62rem/1 var(--body);font-style:normal;color:rgba(255,248,238,.5)}
+#bv-coffees .yc-bar.top>em{color:#FFF8EE}
+#bv-coffees .yc-hlw{margin:18px 0 0}
+#bv-coffees .yc-hh{display:block;margin:0 0 10px;font:800 .95rem/1.2 var(--display);color:#FFF8EE}
+#bv-coffees .yc-hl{display:flex;gap:10px;margin:0 -16px;padding:0 16px 2px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;scrollbar-width:none;overscroll-behavior-x:contain}
+#bv-coffees .yc-hl::-webkit-scrollbar{display:none}
+#bv-coffees .yc-hc{flex:none;width:min(44%,170px);scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:22px;background:#FFF8EE;color:#1C130D}
+#bv-coffees .yc-hc>i{flex:none;display:grid;place-items:center;width:40px;height:40px;margin-bottom:6px;border-radius:50%;background:#C9823F;color:#FFF8EE;--icx:#C9823F;--icl:#fff}
+#bv-coffees .yc-hc>i svg{width:20px;height:20px}
+#bv-coffees .yc-hc>b{font:800 1rem/1.15 var(--display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#bv-coffees .yc-hc>small{font:600 .72rem/1.25 var(--body);color:#6B5647}
+:root[data-theme="dark"] #bv-coffees .yc-hc{background:#F3E8DA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bv-coffees .yc-hc{background:#F3E8DA}}
+
+/* Year in coffee, in its season: the scene and drifting things of the season you brewed most in across the card's top
+   (faded out down the card), bars in each month's season colour, your seasons in a row, and the year against the one
+   before. */
+#bv-coffees .yic3 .yc{position:relative;overflow:hidden;isolation:isolate}
+#bv-coffees .yic3 .yc>:not(.sfx){position:relative;z-index:1}
+#bv-coffees .yic3 .yc>.sfx{bottom:auto;height:300px;z-index:0;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+#bv-coffees .yic3 .yc>.sfx .sfx-scene{top:0;bottom:auto;height:170px;width:min(78%,300px);opacity:.2}
+#bv-coffees .yic3 .yc>.sfx>b{left:30%}
+#bv-coffees .yc-vs{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:5px 10px 5px 8px;border-radius:999px;background:rgba(255,248,238,.12);font:700 .74rem/1 var(--body);color:#FFF8EE;white-space:nowrap}
+#bv-coffees .yc-vs svg{width:11px;height:11px;fill:#A8D98F}
+#bv-coffees .yc-vs.dn svg{fill:#E8955A}
+#bv-coffees .yic3 .yc-tx{display:flex;flex-direction:column;align-items:flex-start}
+#bv-coffees .yc-bar>b{background:color-mix(in srgb,var(--sc,#FFF8EE) 42%,transparent)}
+#bv-coffees .yc-bar.top>b{background:var(--sc,#E2B866)}
+#bv-coffees .yc-bar.top>i{color:var(--sc,#E2B866)}
+#bv-coffees .yc-bar.fut>b{background:none}
+#bv-coffees .yc-bar.z>b{background:rgba(255,248,238,.14)}#bv-coffees .yc-bar.fut.z>b{background:none}
+#bv-coffees .yic3 .yc>.sfx{color:#FFF8EE}#bv-coffees .yic3 .yc>.sfx .sfx-scene{opacity:.13}
+#bv-coffees .yc-ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+#bv-coffees .yc-s{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:10px 4px 9px;border-radius:16px;background:rgba(255,248,238,.06)}
+#bv-coffees .yc-s>i{display:grid;place-items:center;width:34px;height:34px;margin-bottom:3px;border-radius:50%;background:var(--sc);color:#1C130D;--icx:var(--sc);--icl:#fff}
+#bv-coffees .yc-s>i svg{width:18px;height:18px}
+#bv-coffees .yc-s>b{font:800 1rem/1 var(--display);color:#FFF8EE}
+#bv-coffees .yc-s>small{font:600 .66rem/1.1 var(--body);color:rgba(255,248,238,.65)}
+#bv-coffees .yc-s.top{background:#FFF8EE}
+#bv-coffees .yc-s.top>b{color:#1C130D}
+#bv-coffees .yc-s.top>small{color:#6B5647}
+:root[data-theme="dark"] #bv-coffees .yc-s.top{background:#F3E8DA}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #bv-coffees .yc-s.top{background:#F3E8DA}}
+
+/* Year in coffee: the year's figures as three tiles, each with its icon on a honey, caramel or cream disc. */
+#bv-coffees .yc-strip.yc-st2{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:0;background:none}
+#bv-coffees .yc-st2>span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 6px 12px;border:0!important;border-radius:20px;background:rgba(255,248,238,.08)}
+#bv-coffees .yc-st2>span>i{display:grid;place-items:center;width:38px;height:38px;margin-bottom:6px;border-radius:50%;background:var(--dc);color:#1C130D;--icx:var(--dc);--icl:#fff}
+#bv-coffees .yc-st2>span>i svg{width:19px;height:19px}
+#bv-coffees .yc-st2 b{font:800 1.35rem/1 var(--display);color:#FFF8EE;white-space:nowrap}
+#bv-coffees .yc-st2 small{font:600 .72rem/1.2 var(--body);color:rgba(255,248,238,.7);text-align:center}
+
+/* The year card's scene across its whole width, its hills under the year buttons; the drifting things across it too. */
+#bv-coffees .yic3 .yc>.sfx{height:190px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+#bv-coffees .yic3 .yc>.sfx>.yc-scn{left:0;right:0;top:0;bottom:auto;width:100%;height:190px;opacity:.16;-webkit-mask-image:none;mask-image:none}
+#bv-coffees .yic3 .yc>.sfx>b{left:0;-webkit-mask-image:none;mask-image:none}
 </style>

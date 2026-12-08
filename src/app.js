@@ -120,7 +120,7 @@ const EMO_P={
 };
 const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 // Where the solid set has the same thing, the emoji draws as that (lit side, cut-out details); otherwise the line drawing.
-const EMO_SX={'☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
+const EMO_SX={'☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
 const emoSVG=ch=>{if(!EMO_P[ch])return ch;try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
 const EMO_TEST=new RegExp(EMO_RE.source,'u');
@@ -6222,7 +6222,7 @@ const FACT_DATE=/^(\d{1,2} )?[A-Z][a-z]{2,8}\.? (\d{1,2}, )?\d{4}$|^[A-Z][a-z]{2
 // A country's flag as a fact tile's icon, the same size everywhere.
 // A fact tile's drawn icon by its label, the same one the coffee page uses.
 // The solid icon for each kind of tile, in TILE_K's order (none: the line drawing stays).
-const TILE_SX=['bean','drop','scale','thermo','clock',null,'globe','mountain','cherry','flask','sprout','flame','calendar','cup','bean',null,'medal','gauge'];
+const TILE_SX=['bean','drop','scale','thermo','clock',null,'globe','mountain','cherry','flask','sprout','flame','calendar','cup','bean','dripper','medal','gauge'];
 // A tile's icon from its TILE_K row: the solid one where there is one, else the line drawing (a dot for none).
 function tileSV(t){if(!t)return svgI('M12 7v6 M12 16.5v.5');const k=TILE_SX[TILE_K.indexOf(t)];return k&&SXI[k]?SXI[k]:svgI(t[2])}
 function tileIc(label){const t=tileKey(label);return t?tileSV(t):''}
@@ -6380,6 +6380,10 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   mountain:w(F('M1.8 20.5L9 7.2l4.3 7.4 2.4-3.6 6.5 9.5z')+Lt('M1.8 20.5L9 7.2v13.3z',.22)+Xf('M7.2 10.6L9 7.2l1.9 3.3-1 .9-.9-.9-.9.9z',.9)),
   map:w(F('M2.8 6.4L8.6 4l6.8 2.6L21.2 4.2v13.4l-5.8 2.4-6.8-2.6-5.8 2.4z')+Lt('M2.8 6.4L8.6 4v13.4l-5.8 2.4z',.22)+F('M8.6 4v13.4l6.8 2.6V6.6z',.75)),
   flake:w(S('M12 2.6v18.8 M3.86 7.3l16.28 9.4 M3.86 16.7l16.28-9.4',2.4)+S('M9.3 4.4L12 7.1l2.7-2.7 M9.3 19.6L12 16.9l2.7 2.7 M3.6 10.4l3.7-1-1-3.7 M20.4 13.6l-3.7 1 1 3.7 M3.6 13.6l3.7 1-1 3.7 M20.4 10.4l-3.7-1 1-3.7',1.9)+F('M12 9.5a2.5 2.5 0 1 0 .01 0z')),
+  // A pour-over dripper on its cup: the cone with two ribs cut in, its ring and the cup below.
+  dripper:w(F('M3.5 4.5h17l-5.4 9.3H8.9z')+Lt('M3.5 4.5H12v9.3H8.9z',.2)+X('M9.6 7.3l1.4 3.6 M14.4 7.3l-1.4 3.6',1.4,.85)+F('M7.2 15.2h9.6v1.9H7.2z')+F('M8.4 18.4h7.2l-.7 2.6H9.1z',.7)),
+  // A price tag with its hole cut out (a roastery).
+  tag:w(F('M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8a1.4 1.4 0 0 1 0 2l-7 7a1.4 1.4 0 0 1-2 0z')+Lt('M3.5 12.5V4.5a1 1 0 0 1 1-1H9v14.5z',.2)+Xf('M8 6.4a1.6 1.6 0 1 0 .01 0z')),
   pin:w(F('M12 2.5a7 7 0 0 1 7 7c0 5.3-7 12-7 12s-7-6.7-7-12a7 7 0 0 1 7-7z')+Lt('M12 2.5a7 7 0 0 0-7 7c0 5.3 7 12 7 12z',.2)+Xf('M12 6.8a2.7 2.7 0 1 0 .01 0z')),
   bean:w('<g transform="rotate(30 12 12)">'+F('M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z')+Lt('M12 2.6c-4.1 0-6.6 4.3-6.6 9.4s2.5 9.4 6.6 9.4z',.18)+X('M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8',1.6)+'</g>'),
   funnel:w(F('M3.5 5h17l-6.5 7.5v6l-4 2.5v-8.5z')+Lt('M3.5 5H12v16l-2-1.5V12.5z',.18)),

@@ -490,46 +490,109 @@ function tasteLine(t){const o=t.origin&&oInfo(t.origin.k),B=t.brewer&&BREWERS[t.
 // This year in coffee: the counts, then what you bought most (origin, region, variety, process, roast, roastery), how you
 // brewed, and the notes you came back to.
 // Kept until your coffees, your brews or the day change, so redrawing the page doesn't work it all out again.
-let YIC_MEMO={k:'',h:''};
-function yearInCoffeeHTML(){const k=beansSig();if(YIC_MEMO.k===k)return YIC_MEMO.h;const h=yearInCoffeeHTML0();YIC_MEMO={k,h};return h}
+// Every year keeps its own card: the year buttons switch between them. A year that is over is saved as it ended
+// (bb-yearly), so deleting a coffee or a brew later doesn't change it; anything added to it later still counts.
+let YIC_MEMO={k:'',h:''},YIC_Y=null;
+let YIC_SNAP=(o=>{const r={};if(o&&typeof o==='object')for(const [y,v] of Object.entries(o))if(/^\d{4}$/.test(y)&&v&&typeof v==='object'&&+v.y===+y)r[y]=v;return r})(load('bb-yearly',{}));
+const saveYic=()=>save('bb-yearly',YIC_SNAP);
+function yearInCoffeeHTML(){const k=beansSig()+'|'+YIC_Y;if(YIC_MEMO.k===k)return YIC_MEMO.h;const h=yearInCoffeeHTML0();YIC_MEMO={k,h};return h}
 // Bags opened in a year: earlier bags by the day they were opened, and each coffee's current bag by its latest
 // "opened" entry (or the day it was added). Bags bought before the app have no date and stay out of a year's count.
 const bagOn=b=>{const e=b.diary.find(x=>x.k==='opened');return (e&&e.d)||beanDay(b)};
 const bagsIn=y=>{const k=String(y);return BEANS.reduce((a,b)=>a+(b.bags||[]).filter(x=>(x.on||'').slice(0,4)===k).length+(String(bagOn(b)).slice(0,4)===k?1:0),0)};
-function yearInCoffeeHTML0(){const cy=new Date().getFullYear(),bs=BEANS.filter(b=>beanYear(b)===cy),ls=LOG.filter(l=>isMine(l)&&new Date(brewTs(l)).getFullYear()===cy);
-  // The counts are this year's: coffees first tried or added this year (and the bags of them, when some were bought
-  // again), every cup made (logged brews and timer cups), and the coffee those cups used.
-  const cups=myCups(cy);if(!bs.length&&!cups.length)return '';const g=Math.round(cups.reduce((s,c)=>s+(c.g||0),0)),t=tasteOf(bs,ls),origins=new Set(bs.map(realO).filter(Boolean)).size,bags=bagsIn(cy);
-  const big=[[bs.length,(bs.length===1?'Coffee':'Coffees')+(bags>bs.length?' · '+bags+' bags':'')],[cups.length,cups.length===1?'Cup brewed':'Cups brewed'],g?[g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','Coffee used']:[origins,origins===1?'origin':'origins']];
-  const o=t.origin&&oInfo(t.origin.k),R=t.region&&REG[t.region.k],v=t.variety&&VBY[t.variety.k],pr=t.process&&PROCESSES[t.process.k],B=t.brewer&&BREWERS[t.brewer.k];
-  // The facts, without counts: short ones as tiles two to a row, then the coffees (your regular, the best of the year)
-  // full width, each opening its coffee. An odd tile out at the end of the short ones spans the row too.
-  // Each fact in its own colour, the same as the taste tiles on your profile: icon and name on top, the answer below,
-  // every tile the same size. Your regular and the best of the year follow full width, with the coffee's photo.
-  const half=[o&&[flagIc(t.origin.k),'Origin',o.name],R&&['🗺️','Region',R.name],
-    v&&['🌱','Variety',shortName(v.name)],pr&&['🧪','Process',pr.name.replace(/\s*\(.*\)$/,'')],t.roast&&['🔥','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1)],
-    t.roaster&&['🏷️','Roastery',t.roaster.k],B&&[tileIc('Brewer'),'Brewer',B.name]].filter(Boolean);
-  const wide=[t.regular&&[t.regular,'Your regular','#0EA5E9'],t.best&&[t.best,'Best of the year',TASTE_C['Rated best']]].filter(Boolean);
-  // The year as the Brew log's month: the season's dark card, the cups large with the coffees and the grams beside them,
-  // your taste in a line, then what your year was made of as rows of marks in accent circles, two to a row, and the
-  // notes you came back to. Under it the best of the year as the log's top coffee: on its plate, breaking out of a card in
-  // its region's colour, its rating in a laurel.
+// One year worked out from your coffees and brews: the counts, what you bought most, your taste and notes, and the
+// coffees to show (kept by name too, so a saved year still shows them once they're gone).
+function yicData(y){const bs=BEANS.filter(b=>beanYear(b)===y),cups=myCups(y);if(!bs.length&&!cups.length)return null;
+  const ls=LOG.filter(l=>isMine(l)&&new Date(brewTs(l)).getFullYear()===y),t=tasteOf(bs,ls),K=x=>x?x.k:'';
+  const pick=b=>b?{id:b.id,name:beanTitle(b),roaster:b.roaster||'',origin:b.origin||'',rating:b.rating||0,tried:b.tried||'',nb:beanBrews(b).length}:null;
+  return {y,n:bs.length,bags:bagsIn(y),cups:cups.length,g:Math.round(cups.reduce((s,c)=>s+(c.g||0),0)),or:new Set(bs.map(realO).filter(Boolean)).size,
+    line:bs.length>1?tasteLine(t):'',o:K(t.origin),r:K(t.region),v:K(t.variety),p:K(t.process),ro:K(t.roast),rs:K(t.roaster),br:K(t.brewer),
+    notes:t.notes.map(n=>n.id),reg:pick(t.regular),best:pick(t.best),...yicRhythm(y,bs,cups)}}
+// How the year went: cups each month, the longest run of days with a cup, the day of the week and the time of day you
+// brew most, the coffee you brewed most and the first coffee of the year.
+const YIC_HR={early:'Early mornings',morning:'Mornings',afternoon:'Afternoons',evening:'Evenings',late:'Late nights'};
+// The year's seasons (the app's: December to February is winter), each with its colour on the card, its icon and the
+// shape drawn in the foam of the year's cup.
+const YIC_SS=[['winter','Winter','#9CCBEA','snow',[11,0,1]],['spring','Spring','#A8D98F','flower',[2,3,4]],['summer','Summer','#F2C94C','sun',[5,6,7]],['autumn','Autumn','#E8955A','leaf',[8,9,10]]];
+const yicSsnOf=m=>YIC_SS.find(x=>x[4].includes(m));
+const YIC_FOAM={winter:'<g fill="none" stroke="#F6E9D6" stroke-width="2.6" stroke-linecap="round"><path d="M50 36v28 M37.9 43l24.2 14 M37.9 57l24.2-14 M45.5 38.5L50 43l4.5-4.5 M45.5 61.5L50 57l4.5 4.5 M38.6 48.6l5.4-1.4-1.4-5.4 M61.4 51.4l-5.4 1.4 1.4 5.4 M38.6 51.4l5.4 1.4-1.4 5.4 M61.4 48.6l-5.4-1.4 1.4-5.4"/></g>',
+  spring:'<g fill="#F6E9D6"><path d="M50 34c4.6 3.8 4.6 9.8 0 13.6-4.6-3.8-4.6-9.8 0-13.6z M66 50c-3.8 4.6-9.8 4.6-13.6 0 3.8-4.6 9.8-4.6 13.6 0z M50 66c-4.6-3.8-4.6-9.8 0-13.6 4.6 3.8 4.6 9.8 0 13.6z M34 50c3.8-4.6 9.8-4.6 13.6 0-3.8 4.6-9.8 4.6-13.6 0z"/><circle cx="50" cy="50" r="3.4" opacity=".7"/></g>',
+  summer:'<g fill="#F6E9D6"><circle cx="50" cy="50" r="8"/></g><g fill="none" stroke="#F6E9D6" stroke-width="3" stroke-linecap="round"><path d="M50 34.5v4 M50 61.5v4 M34.5 50h4 M61.5 50h4 M39 39l2.8 2.8 M58.2 58.2L61 61 M39 61l2.8-2.8 M58.2 41.8L61 39"/></g>',
+  autumn:'<path fill="#F6E9D6" d="M36 63c-1.6-15 7.6-26 28-27 0 20-11 29-28 27z"/><path fill="none" stroke="#B5773F" stroke-width="2.2" stroke-linecap="round" d="M37 62l17-17 M46 53h7 M50 49v-6"/>'};
+const yicCup=k=>LATTE_SVG.replace(/<path class="lt-ht"[^>]*\/>/,YIC_FOAM[k]||'');
+function yicRhythm(y,bs,cups){const mo=Array(12).fill(0),dw=Array(7).fill(0),hb={},per=new Map(),days=new Set();let timed=0;
+  for(const c of cups){const d=new Date(c.ts);mo[d.getMonth()]++;dw[d.getDay()]++;days.add(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime());
+    // Only cups with a real time of day count for when you brew (a brew logged with just a date has none).
+    const real=c.log?+c.log.ts:c.ts;if(real){const h=new Date(real).getHours(),k=h<5||h>=22?'late':h<9?'early':h<12?'morning':h<17?'afternoon':'evening';hb[k]=(hb[k]||0)+1;timed++}
+    const l=c.log,id=l?(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId:c.bean&&c.bean.id;if(id)per.set(id,(per.get(id)||0)+1)}
+  let st=0,run=0,prev=0;for(const t of [...days].sort((a,b)=>a-b)){run=prev&&Math.round((t-prev)/864e5)===1?run+1:1;if(run>st)st=run;prev=t}
+  const top=o=>{let k=null,n=0;for(const [a,v] of Object.entries(o))if(v>n){k=a;n=v}return k};
+  let most=null;for(const [id,n] of per){const b=beanById(id);if(b&&n>=2&&(!most||n>most.n))most={id,name:beanTitle(b),n}}
+  const f=[...bs].sort((a,b)=>beanDay(a).localeCompare(beanDay(b))||(a.ts||0)-(b.ts||0))[0];
+  return {mo,st,dw:cups.length>=4?+top(dw):-1,hr:timed>=4?top(hb):'',most,first:f&&bs.length>1?{id:f.id,name:beanTitle(f),d:beanDay(f)}:null}}
+const yicSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+// A year as the card shows it. This year is always worked out afresh. A year that's over uses what's saved, unless
+// your coffees and brews now hold at least as much (a brew logged late), and then that is saved instead.
+function yicFor(y){const cy=new Date().getFullYear(),live=yicData(y);if(y>=cy)return live;const s=YIC_SNAP[y];
+  if(live&&(!s||live.cups>=s.cups&&live.n>=s.n)){if(!s||!yicSame(live,s)){YIC_SNAP[y]=live;saveYic()}return live}
+  return s||live}
+// The years with something in them, newest first.
+function yicYears(){const ys=new Set(Object.keys(YIC_SNAP).map(Number));for(const b of BEANS)ys.add(beanYear(b));for(const c of myCups())ys.add(new Date(c.ts).getFullYear());
+  return [...ys].filter(y=>y>1999&&y<3000).sort((a,b)=>b-a)}
+// Once a year is over it is saved straight away, so it's kept even if you never open it.
+function yicSeal(){const cy=new Date().getFullYear();for(const y of yicYears())if(y<cy)yicFor(y)}
+function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
+  // The card opens on the year you picked, else this year, else the latest one with something in it (so in early
+  // January last year's card stays until the new year has a coffee or a cup).
+  const cy=new Date().getFullYear(),y=years.includes(YIC_Y)?YIC_Y:years[0],D=yicFor(y);if(!D)return '';
+  const now=y===cy,g=D.g,origins=D.or,bags=D.bags,n=D.n;
+  // The season you brewed most in: its scene and drifting things at the top of the card and its shape in the cup's foam.
+  const ssc=YIC_SS.map(x=>x[4].reduce((t,m)=>t+((D.mo||[])[m]||0),0)),smx=Math.max(...ssc),SK=smx?YIC_SS[ssc.indexOf(smx)]:yicSsnOf(now?new Date().getMonth():11);
+
+  const big=[[n,(n===1?'Coffee':'Coffees')+(bags>n?' · '+bags+' bags':'')]];
+  const o=D.o&&oInfo(D.o),R=D.r&&REG[D.r],v=D.v&&VBY[D.v],pr=D.p&&PROCESSES[D.p],B=D.br&&BREWERS[D.br];
+  // The facts, without counts: short ones as tiles, each in its own colour, the same as the taste tiles on your profile.
+  const half=[o&&[flagIc(D.o),'Origin',o.name],R&&[SXI.globe,'Region',R.name],
+    v&&[SXI.sprout,'Variety',shortName(v.name)],pr&&[SXI.flask,'Process',pr.name.replace(/\s*\(.*\)$/,'')],D.ro&&[SXI.flame,'Roast',D.ro.charAt(0).toUpperCase()+D.ro.slice(1)],
+    D.rs&&[SXI.tag,'Roastery',D.rs],B&&[SXI.dripper,'Brewer',B.name]].filter(Boolean);
   const fp=(half.length>6?half.filter(x=>x[1]!=='Roast'):half).slice(0,6);
-  const best=t.best||t.regular,bo=best&&best.origin&&best.origin!=='blend'?best.origin:'',bb=best?beanBrews(best):[];
-  const fav=best?'<button type="button" class="lg-fav yfav" data-bean="'+best.id+'" style="--rc:'+regCol(bo)+'"><span class="lg-fbg" aria-hidden="true">'+(bo?bpScene(bo,'lg-fsc'):'')+'</span>'+
-      '<span class="lg-fpl" aria-hidden="true">'+beanPic(best,'card')+'</span><small class="yfav-k">'+(t.best?'Best of the year':'Your regular')+'</small><b class="lg-fn">'+esc(beanTitle(best))+'</b>'+
+  const notes=(D.notes||[]).map(id=>FW.byId[id]).filter(Boolean);
+  // The best of the year as the log's top coffee: on its plate, breaking out of a card in its region's colour, its
+  // rating in a laurel. A coffee that's been removed since still shows, from what was saved, but doesn't open.
+  const S=D.best||D.reg,live=S&&beanById(S.id),best=live||S,bo=S&&S.origin&&S.origin!=='blend'?S.origin:'',nb=live?beanBrews(live).length:S?S.nb:0,tried=live?live.tried:S&&S.tried;
+  const tag=live?'button type="button"':'div',end=live?'button':'div';
+  const fav=S?'<'+tag+' class="lg-fav yfav"'+(live?' data-bean="'+S.id+'"':'')+' style="--rc:'+regCol(bo)+'"><span class="lg-fbg" aria-hidden="true">'+(bo?bpScene(bo,'lg-fsc'):'')+'</span>'+
+      '<span class="lg-fpl" aria-hidden="true">'+beanPic(best,'card')+'</span><small class="yfav-k">'+(D.best?'Best of the year':'Your regular')+'</small><b class="lg-fn">'+esc(live?beanTitle(live):S.name)+'</b>'+
       '<small class="lg-fm">'+[best.roaster?esc(best.roaster):'',bo?flagOf(bo)+' '+esc(originName(bo)):''].filter(Boolean).join(' · ')+'</small>'+
       '<span class="lg-ff">'+(best.rating?'<span class="lg-flr" role="img" aria-label="Rated '+best.rating+' of 5">'+LAUREL+'<b>'+String(best.rating).replace('.5','½')+'</b></span>':'')+
-        '<span class="lg-fs"><b>'+bb.length+'</b><small>'+(bb.length===1?'brew':'brews')+'</small></span>'+(best.tried?'<span class="lg-fs"><b>'+esc(new Date(best.tried+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</b><small>first tried</small></span>':'')+'</span></button>':'';
-  return '<div class="yic yic3" role="region" aria-label="'+cy+' in coffee"><div class="yc">'+
-      // The year's hero: the cups large beside the year's cup on its plate, then the year's figures in a strip (as the
-      // journal's), and your taste as a quote.
-      '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>'+cy+' in coffee</h3></span><span class="yc-hero"><b class="yc-n">'+cups.length+'</b><em>'+(cups.length===1?'cup brewed':'cups brewed')+'</em></span></span>'+
-        '<span class="yc-cup" aria-hidden="true">'+LATTE_SVG+'<i>'+cy+'</i></span></div>'+
-      '<div class="yc-strip"><span><b>'+esc(String(big[0][0]))+'</b><small>'+esc(big[0][1].toLowerCase())+'</small></span>'+(g?'<span><b>'+esc(big[2][0])+'</b><small>of coffee</small></span>':'')+(origins?'<span><b>'+origins+'</b><small>'+(origins===1?'origin':'origins')+'</small></span>':'')+'</div>'+
-      (bs.length>1?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>Your taste this year</small>'+esc(tasteLine(t))+'</span></p>':'')+
+        '<span class="lg-fs"><b>'+nb+'</b><small>'+(nb===1?'brew':'brews')+'</small></span>'+(tried?'<span class="lg-fs"><b>'+esc(new Date(tried+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}))+'</b><small>first tried</small></span>':'')+'</span></'+end+'>':'';
+  // The year month by month: a bar for each month's cups, the busiest in honey with its count; months still to come
+  // this year are outlines.
+  const MN=i=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}),mo=D.mo||[],mx=Math.max(0,...mo),bi=mx?mo.indexOf(mx):-1,cm=now?new Date().getMonth():11;
+  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:'+yicSsnOf(bi)[2]+'">'+esc(MN(bi))+'</b></span></div>'+
+      '<div class="yc-bars" role="img" aria-label="'+esc(mo.map((n,i)=>MN(i)+' '+n).join(', '))+'">'+mo.map((n,i)=>'<span class="yc-bar'+(i===bi?' top':'')+(i>cm?' fut':'')+(n?'':' z')+'" style="--sc:'+yicSsnOf(i)[2]+'">'+(i===bi?'<i>'+n+'</i>':'')+
+        '<b style="height:'+(n?Math.round(6+n/mx*56):4)+'px"></b><em>'+esc(MN(i).charAt(0))+'</em></span>').join('')+'</div>'+
+      // Your seasons: the cups in each, your season (the most) in cream.
+      '<div class="yc-ss" role="list">'+YIC_SS.map((x,i)=>'<span class="yc-s'+(ssc[i]===smx?' top':'')+'" role="listitem" style="--sc:'+x[2]+'"><i aria-hidden="true">'+SXI[x[3]]+'</i><b>'+ssc[i]+'</b><small>'+x[1]+'</small></span>').join('')+'</div>'+
+      '</div>':'';
+  // Highlights as cards you swipe: your longest streak, your coffee day, when you brew, the coffee you brewed most and
+  // the first coffee of the year.
+  const WD=i=>new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'long'})+'s';
+  const fmtMD=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  const hl=[D.st>=2&&[SXI.repeat,D.st+' days','Your longest streak'],D.dw>=0&&[SXI.calendar,WD(D.dw),'Your coffee day'],D.hr&&YIC_HR[D.hr]&&[SXI.clock,YIC_HR[D.hr],'When you brew most'],
+    D.most&&[SXI.cup,D.most.name,'Most brewed · '+D.most.n+' cups'],D.first&&[SXI.bean,D.first.name,'First of '+y+' · '+fmtMD(D.first.d)]].filter(Boolean);
+  const hls=hl.length>=2?'<div class="yc-hlw"><small class="yc-hh">Highlights</small><div class="yc-hl" role="list">'+hl.map(([ic,v,k])=>'<div class="yc-hc" role="listitem"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div></div>':'';
+  // Every year with something in it, as buttons under the title; the one shown is pressed.
+  const yrs=years.length>1?'<div class="yc-yrs" role="group" aria-label="Year">'+years.map(x=>'<button type="button" data-yy="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join('')+'</div>':'';
+  return '<div class="yic yic3" role="region" aria-label="'+y+' in coffee"><div class="yc ssn-light" data-ssn="'+SK[0]+'">'+
+      '<div class="yc-top"><span class="yc-tx"><span class="yic-h"><h3>'+y+' in coffee</h3></span><span class="yc-hero"><b class="yc-n"><i class="rl" data-roll="'+D.cups+'">'+D.cups+'</i></b><em>'+(D.cups===1?'cup brewed':'cups brewed')+'</em></span></span>'+
+        '<span class="yc-cup" title="Your season: '+SK[1]+'" aria-hidden="true">'+yicCup(SK[0])+'<i>'+y+'</i></span></div>'+yrs+
+      '<div class="yc-strip yc-st2">'+[[SXI.bag,'#E2B866',String(big[0][0]),big[0][1].toLowerCase()],g&&[SXI.scale,'#C9823F',g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','of coffee'],origins&&[SXI.globe,'#FFF8EE',String(origins),origins===1?'origin':'origins']].filter(Boolean)
+        .map(([ic,c,v,k])=>'<span style="--dc:'+c+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></span>').join('')+'</div>'+
+      bars+(D.line?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>'+(now?'Your taste this year':'Your taste in '+y)+'</small>'+esc(D.line)+'</span></p>':'')+
       (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
-      (t.notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(t.notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+t.notes.map(n=>npill(n.n,n.c,'tn-x')).join('')+'</div></div>':'')+
+      hls+
+      (notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+notes.map(n=>npill(n.n,n.c,'tn-x')).join('')+'</div></div>':'')+
     '</div>'+fav+'</div>'}
 
 /* ================= FOR YOU ================= */
@@ -1266,7 +1329,14 @@ function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.f
   hydrateImgs(p);
   renderBeanSort();
   // The year in coffee is the costliest block and sits below the fold: it's drawn once the page has opened.
-  whenIdle(()=>{const e=$('bg-yic');if(e&&!e.firstChild){e.innerHTML=yearInCoffeeHTML();hydrateImgs(e)}})}
+  whenIdle(()=>{const e=$('bg-yic');if(e&&!e.firstChild){yicSeal();e.innerHTML=yearInCoffeeHTML();hydrateImgs(e);yicWire(e);yicDress(e)}})}
+// The card's season: its scene and drifting things at the top (the season you brewed most in), and the cups counting up.
+function yicDress(e){const c=e.querySelector('.yc[data-ssn]');if(c&&typeof seasonFX==='function')try{const k=c.dataset.ssn;seasonFX(c,false,k);
+  // The wide scene, edge to edge across the card's top (the small one sits in a corner).
+  const sc=c.querySelector(':scope>.sfx>.sfx-scene');if(sc&&typeof SSN_WIDE!=='undefined'&&SSN_WIDE[k])sc.outerHTML='<svg class="sfx-scene yc-scn" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice">'+SSN_WIDE[k]+'</svg>'}catch(x){}rollIn(e)}
+// The year buttons redraw just the card, keeping its place on the page.
+function yicWire(e){if(e.dataset.w)return;e.dataset.w=1;e.addEventListener('click',ev=>{const t=ev.target.closest('[data-yy]');if(!t)return;ev.stopPropagation();const y=+t.dataset.yy;if(y===YIC_Y)return;YIC_Y=y;
+  const top=e.getBoundingClientRect().top;e.innerHTML=yearInCoffeeHTML();hydrateImgs(e);yicDress(e);const d=e.getBoundingClientRect().top-top;if(d)scrollBy(0,d);const nb=e.querySelector('[data-yy="'+y+'"]');if(nb){nb.focus({preventScroll:true});nb.scrollIntoView({block:'nearest',inline:'center'})}})}
 // Sorting and filtering redraw only the cards and the chips' state, so the page doesn't jump.
 // The coffee list's filter and sort, in the same sheet as every other list.
 const BSORTS=[['recent','Recent'],['rated','Top rated'],['roaster','Roastery'],['origin','Origin']];
