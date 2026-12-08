@@ -583,7 +583,7 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
   const fmtMD=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
   const hl=[D.st>=2&&[SXI.repeat,D.st+' days','Your longest streak'],D.dw>=0&&[SXI.calendar,WD(D.dw),'Your coffee day'],D.hr&&YIC_HR[D.hr]&&[SXI.clock,YIC_HR[D.hr],'When you brew most'],
     D.most&&[SXI.cup,D.most.name,'Most brewed · '+D.most.n+' cups'],D.first&&[SXI.bean,D.first.name,'First of '+y+' · '+fmtMD(D.first.d)]].filter(Boolean);
-  const hls=hl.length>=2?'<div class="yc-hlw"><small class="yc-hh">Highlights</small><div class="yc-hl" role="list">'+hl.map(([ic,v,k])=>'<div class="yc-hc" role="listitem"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div></div>':'';
+  const hls=hl.length>=2?'<div class="yc-hlw"><small class="yc-hh">Highlights</small><div class="yc-hl" tabindex="0" role="list">'+hl.map(([ic,v,k])=>'<div class="yc-hc" role="listitem"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div></div>':'';
   // Every year with something in it, as buttons under the title; the one shown is pressed.
   // Beside them, share the year as a picture.
   const yrs='<div class="yc-row">'+'<div class="yc-yrs" role="group" aria-label="Year">'+years.map(x=>'<button type="button" data-yy="'+x+'" aria-pressed="'+(x===y)+'">'+x+'</button>').join('')+'</div>'+
@@ -1519,8 +1519,8 @@ function bpScene(o,cls){if(typeof RG_ART==='undefined'||!o)return '';const i=typ
 // button that brews it.
 function nowCard(b,i){const f=fresh(b),g=gramsLeft(b),rk=beanRank(b),isNew=!BSEEN.has(b.id)&&(i||0)<12;BSEEN.add(b.id);
   const o=b.origin?originName(b.origin):'',fl=isBlend(b)&&(b.blend||[]).length?b.blend.map(x=>flagOf(x.o)).join(''):b.origin?flagOf(b.origin):'';
-  return '<article class="crow now bnc'+(isNew?' enter':'')+(f&&f.fz?' frz':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'" role="button" tabindex="0">'+
-    '<span class="bnc-pl" aria-hidden="true">'+beanPic(b,'card')+'</span>'+(f&&f.fz?'<i class="bnc-frost" aria-hidden="true">'+SXI.flake+'</i>':'')+
+  return '<article class="crow now bnc'+(isNew?' enter':'')+(f&&f.fz?' frz':'')+'" data-bean="'+b.id+'" style="--i:'+Math.min(i||0,12)+';--rc:'+regCol(b.origin)+'">'+
+    '<button type="button" class="vh" data-bean="'+b.id+'">Open '+esc(beanTitle(b))+'</button><span class="bnc-pl" aria-hidden="true">'+beanPic(b,'card')+'</span>'+(f&&f.fz?'<i class="bnc-frost" aria-hidden="true">'+SXI.flake+'</i>':'')+
     '<span class="bnc-chip f-'+(f?(f.fz?'frz':f.k):'none')+'">'+(f&&f.fz?'':'<i aria-hidden="true">'+SXI.bean+'</i>')+(f?(f.fz?'Frozen · day '+f.d:'Day '+f.d+' · '+esc(f.label)):'No roast date')+'</span>'+
     '<b class="bnc-n">'+esc(beanTitle(b))+'</b><small class="bnc-m">'+esc([b.roaster,o?(fl?fl+' ':'')+o:''].filter(Boolean).join(' · '))+'</small>'+
     '<span class="bnc-f"><span class="bnc-left">'+(g!=null?(g?'<b>'+g+' g</b> left':'<b>Bag empty</b>'):(b.rating?'<b>'+String(b.rating).replace('.5','½')+'</b> beans':''))+'</span>'+
@@ -1711,17 +1711,17 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
     '<div class="tr-near">'+left.slice(0,3).map(([t,v])=>'<div><i class="tr-ni" aria-hidden="true">'+t[3]+'</i><span><b>'+esc(t[1])+'</b><em><i style="width:'+Math.round(v*100)+'%"></i></em></span></div>').join('')+'</div></div>';
   // This season: each challenge a tall coloured card, swiped; the next one to come at the end.
   const now=seasonNow(),nx=seasonNext(),SC=['#B8763E','#4F8A74','#6F7FA0','#9A5B78'];
-  const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
+  const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn" tabindex="0">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
       '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00'))):esc(t.desc.replace(/\s*\([^)]*\)\s*$/,'')))+'</small>'+
       '<span class="tr-scf"><em><i style="width:'+Math.round(t.h/t.need*100)+'%"></i></em><span>'+(t.done?'✓':t.h+'/'+t.need)+'</span></span><span class="tr-left">'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</span></div>').join('')+
       (nx?'<div class="tr-sc tr-next"><span class="tr-sci" aria-hidden="true">'+nx.ic+'</span><b>'+esc(nx.n)+'</b><span class="tr-left">In '+nx.days+' day'+(nx.days===1?'':'s')+'</span></div>':'')+'</div>':'';
   const se=seasonEarned();
-  const sEarn=se.length?'<h3 class="rh">Seasonal trophies</h3><div class="tr-bgrid">'+se.map((t,i)=>'<div class="tr-bc ssnm" style="--kc:'+SC[i%SC.length]+'" title="Earned '+esc(dfmt(Date.parse(t.at+'T12:00')))+'">'+trBadge(t.ic)+'<b>'+esc(t.n)+'</b><small>'+esc(t.y)+'</small></div>').join('')+'</div>':'';
+  const sEarn=se.length?'<h3 class="rh">Seasonal trophies</h3><div class="tr-bgrid" tabindex="0">'+se.map((t,i)=>'<div class="tr-bc ssnm" style="--kc:'+SC[i%SC.length]+'" title="Earned '+esc(dfmt(Date.parse(t.at+'T12:00')))+'">'+trBadge(t.ic)+'<b>'+esc(t.n)+'</b><small>'+esc(t.y)+'</small></div>').join('')+'</div>':'';
   // Earned: the latest as a wide card with its badge large, the rest as badge cards in their kind's colour.
   const gs=[...got].sort((a,b)=>T[b[0]].localeCompare(T[a[0]])||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)),top=gs[0];
   const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><em>'+esc(top[2])+'</em><small>'+day(T[top[0]])+'</small></span></div>'+
-    (gs.length>1?'<div class="tr-bgrid">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
-  const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b><small>'+esc(desc)+'</small></div>'}).join('')+'</div>':'';
+    (gs.length>1?'<div class="tr-bgrid" tabindex="0">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
+  const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win" tabindex="0">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b><small>'+esc(desc)+'</small></div>'}).join('')+'</div>':'';
   return hero+ssn+sEarn+earnH+winH}
 function openTrophies(){const d=$('vd');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">Trophies</h2></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
@@ -2037,7 +2037,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
         (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',
             c=[o?'<span class="rc-ch o">'+(b.origin?flagOf(b.origin):'')+esc(o)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',v?'<span class="rc-ch">'+esc(v)+'</span>':'',
               ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true">'+SXI.drop+'</i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
-          return c.length?'<span class="rc-chs">'+c.join('')+'</span>':''})()+'</span></button>'+
+          return c.length?'<span class="rc-chs" tabindex="0">'+c.join('')+'</span>':''})()+'</span></button>'+
       '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+lIc('edit')+'</button>'+
@@ -2191,7 +2191,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
   const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process],c=[b.roaster?'<span class="rc-ch">'+esc(b.roaster)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',
       ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true">'+SXI.drop+'</i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
-      '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+(c.length?'<span class="rc-chs">'+c.join('')+'</span>':'')+'</span></button></div>'};
+      '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+(c.length?'<span class="rc-chs" tabindex="0">'+c.join('')+'</span>':'')+'</span></button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero og-hero" style="--rc:'+col+'">'+bnBand({origin:k,base:'ro-band og-band',tag:'div'})+''+
