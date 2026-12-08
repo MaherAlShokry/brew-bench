@@ -5792,14 +5792,16 @@ function renderCountdown(){const ev=upcoming().filter(e=>inSel(CHF,e.c)),box=$('
   // when as two rows with their icons, the clock as four frosted tiles, and its note as a line with a spark.
   const PIN='M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',CAL='M4 6.5h16v13H4z M4 10.5h16 M8 4v4 M16 4v4',SPK='M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z';
   const row=(d,t)=>'<span class="cd-r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
-  box.innerHTML='<div class="cd cd2 cd3" style="--c:'+C.color+'"><span class="cd-wm" aria-hidden="true">'+SXI.trophy+'</span><div class="cd-h"><span class="cd-ic" aria-hidden="true">'+SXI.trophy+'</span><span class="cd-t"><small>'+(live?'World final happening now':'Next world final')+'</small><h3>'+esc(C.name)+' <em>'+n.y+'</em></h3></span></div>'+
-   '<div class="cd-rs">'+row(PIN,esc(n.city)+(n.venue?' · '+esc(n.venue):''))+row(CAL,when)+'</div>'+
+  box.innerHTML='<div class="cd cd2 cd3" style="--c:'+C.color+'"><span class="cd-wm" aria-hidden="true"><svg viewBox="0 0 200 200">'+[30,52,74,96,118,140,162].map((r,i)=>'<circle cx="200" cy="0" r="'+r+'" style="opacity:'+(0.55-i*.06).toFixed(2)+'"/>').join('')+'<circle cx="200" cy="0" r="14" class="f"/></svg></span><div class="cd-h"><span class="cd-ic" aria-hidden="true">'+SXI.trophy+'</span><span class="cd-t"><small>'+(live?'World final happening now':'Next world final')+'</small><h3>'+esc(C.name)+' <em>'+n.y+'</em></h3></span></div>'+
+   '<div class="cd-rs">'+row(PIN,esc(n.city.split(',')[0]))+row(CAL,(()=>{const a=new Date(n.sd+'T12:00'),b=new Date(n.ed+'T12:00'),f=(d,o)=>d.toLocaleDateString(undefined,o);return n.sd===n.ed?f(a,{day:'numeric',month:'short',year:'numeric'}):f(a,{day:'numeric',month:'short'})+' – '+f(b,{day:'numeric',month:'short',year:'numeric'})})())+'</div>'+(n.venue?'<p class="cd-ven">'+esc(n.venue)+'</p>':'')+
    '<div class="cdclock" id="cd-clock" aria-live="off"></div>'+(n.note?'<p class="cd-note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+SPK+'"/></svg><span>'+esc(n.note)+'</span></p>':'')+
    // While a final is under way, the clock counts down to the one after it.
    (live&&nx?'<div class="cd-nx"><span class="cd-nxk">Next final · '+esc(COMPS[nx.c].short)+' '+nx.y+' · '+esc(nx.city.split(',')[0])+'</span><div class="cdclock cdc2" id="cd-clock2" aria-live="off"></div></div>':'')+'</div>'+
    // The finals after it as frosted rows: the trophy on a disc in the competition's colour, the name and year with the
    // city and date under it, and how far off it is on the right.
    (rest2.length?'<div class="cdnext cdn2">'+rest2.map(e=>'<div class="cdn-r" style="--c:'+COMPS[e.c].color+'"><span class="cd-ic" aria-hidden="true">'+SXI.trophy+'</span><span class="cdn-t"><b>'+esc(COMPS[e.c].short)+' '+e.y+'</b><small>'+esc(e.city)+' · '+new Date(e.sd+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'</small></span><span class="cdn-d">in '+Math.max(0,Math.ceil((e.start-Date.now())/864e5))+' days</span></div>').join('')+'</div>':'');
+  // With Seasons on, the season's scene sits in the card in place of the ripples.
+  {const cd=box.querySelector('.cd3');if(cd&&typeof seasonFX==='function'){try{seasonFX(cd,false)}catch(e){}}}
   // The clock is drawn at once, even while the page is still opening; it stops ticking once you leave the page.
   let first=true;const tick=()=>{const el=$('cd-clock');if(!el||(!first&&!document.getElementById('champs').classList.contains('on'))){if(el)el.classList.remove('tick');clearInterval(CDT);CDT=null;return}
     // The seconds pulse only while the clock ticks (the page open), not on a hidden page.
