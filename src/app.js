@@ -2843,7 +2843,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
       return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
       '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
-      '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f">'+dirTag(p.dir)+'<span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
+      '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f"><span class="dir p2-dir'+(p.dir==='coarser'?' coarse':'')+'"><i aria-hidden="true">'+SXI[p.dir==='finer'||p.dir==='coarser'?'gauge':'target']+'</i>'+(p.dir==='finer'?'Go finer':p.dir==='coarser'?'Go coarser':'Baseline grind')+'</span><span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
