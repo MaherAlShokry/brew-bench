@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-tab="dial">
 <head>
 <meta charset="utf-8">
 <script>try{var pc=localStorage.getItem("bb-phoneacc-css");if(pc&&/^[^<]*$/.test(pc)){var ps=document.createElement("style");ps.id="bb-phoneacc";ps.textContent=pc;document.head.appendChild(ps)}}catch(e){}try{var t=localStorage.getItem("bb-theme"),d=document.documentElement;if(window.Capacitor)d.classList.add("app");if(/Android/i.test(navigator.userAgent))d.classList.add("droid");if(t)d.setAttribute("data-theme",t);var u=JSON.parse(localStorage.getItem("bb-ui")||"{}");if(u&&typeof u==="object"){if(u.accent)d.setAttribute("data-accent",u.accent);if(u.vibe&&/^(pure|black|nordic)$/.test(u.vibe))d.setAttribute("data-vibe",u.vibe);if(u.vibe==="seasons")d.setAttribute("data-vibe",/^(winter|spring|summer|autumn)$/.test(u.season)?u.season:["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][new Date().getMonth()]);if(u.text)d.setAttribute("data-text",u.text);if(u.motion==="reduced")d.setAttribute("data-motion","reduced")}}catch(e){}</script>
@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7f796d62cf0f"</script>
+<script>const BUILD_ID="601d028efb61"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -23313,7 +23313,7 @@ catch(err){let retried=false;try{retried=sessionStorage.getItem('bb-reset')==='1
   if(!retried){try{['bb-state','bb-plan','bb-scan','bb-calc','bb-base3'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()}throw err}
 try{sessionStorage.removeItem('bb-reset')}catch(e){}
 applyUI();
-{let h=location.hash.slice(1);if(h==='more')h='settings';if(!openRoute(h)){if(h&&$(h)&&$(h).tagName==='SECTION')showTab(h,true);else if(!h&&UI.start!=='dial'&&$(UI.start))showTab(UI.start,true);else syncShell('dial')}}
+{let h=location.hash.slice(1);if(h==='more')h='settings';if(!openRoute(h)){if(h&&$(h)&&$(h).tagName==='SECTION')showTab(h,true);else if(!h&&UI.start!=='dial'&&$(UI.start))showTab(UI.start,true);else{document.documentElement.dataset.tab='dial';syncShell('dial')}}}
 // Moves animate only once the app has opened: the first page appears in place.
 requestAnimationFrame(()=>{NAV_READY=true});
 // The + on a page slips away while you scroll down through it and comes back as soon as you scroll up, stop near the
