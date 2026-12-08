@@ -17233,4 +17233,23 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root[data-theme="dark"]{--icx:#1E1510}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--icx:#1E1510}}
 .ntab>button[aria-pressed="true"]{--icx:var(--accent)}
+
+/* Region tile as the coffee page's Origin tile: no strip at the foot, the flag (or a globe) on a disc, the region's
+   scene at the right over its ground, both fading in from the left. */
+:root:root:root:root:root:root #dial .ftile.freg{background:var(--tile)!important;background-image:none!important;overflow:hidden;isolation:isolate;padding-left:78px!important}
+:root:root:root:root:root:root #dial .freg .rg-flag{display:grid!important;width:52px;height:52px;border-radius:50%!important;background:var(--surface)!important;color:var(--accent)}
+:root:root:root:root:root:root #dial .freg .rg-flag.globe svg{width:32px;height:32px}
+:root:root:root:root:root:root #dial .freg .rg-art{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;-webkit-mask:none!important;mask:none!important;z-index:0;color:var(--rc,var(--accent))}
+:root:root:root:root:root:root #dial .freg .rg-ground{position:absolute;left:0;right:0;bottom:0;height:42%;opacity:.5;-webkit-mask:linear-gradient(to right,transparent 0,#000 62%);mask:linear-gradient(to right,transparent 0,#000 62%)}
+:root:root:root:root:root:root #dial .freg .rg-ground svg{display:block;width:100%;height:100%}
+:root:root:root:root:root:root #dial .freg .rg-scene{position:absolute;right:30px;bottom:0;height:92%;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%);mask:linear-gradient(to right,transparent 0,#000 50%)}
+:root:root:root:root:root:root #dial .freg .rg-scene svg{display:block;width:100%;height:100%}
+:root:root:root:root:root:root #dial .freg :is(.rg-ground,.rg-scene){animation:bf-scene-in .9s var(--ease-out) .12s both}
+:root:root:root:root:root:root #dial .freg>label,:root:root:root:root:root:root #dial .freg .ft-val,:root:root:root:root:root:root #dial .freg .rg-flag,:root:root:root:root:root:root #dial .freg::after{z-index:2}
+
+:root:root:root:root:root:root:root #dial .freg .rg-flag{position:absolute!important;left:14px!important;top:50%!important;right:auto!important;margin:0!important;transform:translateY(-50%)!important}
+:root:root:root:root:root:root:root #dial .freg .rg-scene{right:0}
+:root:root:root:root:root:root:root #dial .freg.has-flag>label{left:78px!important}:root:root:root:root:root:root:root #dial .freg.has-flag .ft-val{left:78px!important}
+
+:root:root:root:root:root:root:root:root #dial .freg .rg-flag{grid-area:auto!important;grid-column:auto!important;grid-row:auto!important;inset:50% auto auto 14px!important}
 </style>

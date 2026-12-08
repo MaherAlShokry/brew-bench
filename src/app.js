@@ -1096,10 +1096,13 @@ const BREW_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x
   cold:w(F('M18 10h28v44a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z')+Lt('M18 10h14v48H22a4 4 0 0 1-4-4z')+F('M16 5h32v5H16z',.8)+Xf('M24 22l4-2 4 4-4 2z M33 30l4-2 4 4-4 2z M26 40l4-2 4 4-4 2z',.45)),
   batch:w(F('M12 8h40v12H12z')+F('M12 20h40v34H12z',.6)+Lt('M12 8h20v46H12z',.16)+F('M20 28h24l-4 16H24z')+X('M18 14h8',2.6,.8))}})();
 const brewArt=k=>BREW_ART[k]||DS_ART[(BREWERS[k]||{}).type]||DS_ART['Cone dripper'];
+const RG_GLOBE='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8a24 24 0 1 0 .01 0z" fill="currentColor"/><path d="M32 8a24 24 0 0 0 0 48z" style="fill:var(--icl,#fff)" fill-opacity=".18"/><path d="M8 32h48 M32 8c-8 7-10 17-10 24s2 17 10 24 M32 8c8 7 10 17 10 24s-2 17-10 24 M12 20h40 M12 44h40" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="2.2" stroke-opacity=".6" stroke-linecap="round"/></svg>';
 function regionTile(){const k=S.region,o=k?oInfo(k):null,reg=o&&RG_ART[o.reg]?o.reg:'none',v=$('rg-val'),a=$('rg-art');if(!v||!a)return;
-  const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):'',fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
-  if(fl&&fl._h!==fh){fl.innerHTML=fh;fl._h=fh;v.closest('.freg').classList.toggle('has-flag',!!fh)}
-  if(a.dataset.r!==reg){a.dataset.r=reg;a.innerHTML='<svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+RG_ART[reg]+'</svg>'}
+  // As the coffee page's Origin tile: the flag on a disc (a solid globe when you're not sure), the name, and the
+  // region's scene at the right over its ground rolling across the tile, fading in from the left; no strip at the foot.
+  const h=esc(o?o.name:'Not sure'),fh=o&&o.flag?esc(o.flag):RG_GLOBE,fl=$('rg-flag');if(v._h!==h){v.innerHTML=h;v._h=h}
+  if(fl&&fl._h!==fh){fl.innerHTML=fh;fl._h=fh;v.closest('.freg').classList.add('has-flag');fl.classList.toggle('globe',fh===RG_GLOBE)}
+  if(a.dataset.r!==reg){a.dataset.r=reg;a.innerHTML=reg==='none'?'':'<span class="rg-ground"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V40c70-12 140-6 210-14s130-8 190-2v36z" fill="currentColor" opacity=".35"/><path d="M0 60V50c90-8 170-4 250-10s110-4 150 0v20z" fill="currentColor" opacity=".55"/></svg></span><span class="rg-scene"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+RG_ART[reg]+'</svg></span>'}
   const col=o&&typeof REG!=='undefined'&&REG[o.reg]?REG[o.reg].color:'';a.closest('.freg').style.setProperty('--rc',col||'var(--accent)')}
 function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brewer],G=GRINDERS[S.grinder],bl=B.bloom.label,showB=!$('i-bloom').closest('.field').hidden,showS=!$('i-steep').closest('.field').hidden;
   const ks=[['grind','i-grind','Grind',G.name,String(dial(S.grinder,S.setting)),'finer','coarser'],['temp','i-temp','Water','°C',S.temp+'°','cooler','hotter'],['ratio','i-ratio','Ratio','coffee : water','1:'+rr1(S.ratio),'stronger','lighter'],
