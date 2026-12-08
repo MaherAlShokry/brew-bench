@@ -119,7 +119,9 @@ const EMO_P={
  '🌟':'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z M19 3v3 M17.5 4.5h3'
 };
 const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
-const emoSVG=ch=>EMO_P[ch]?'<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>':ch;
+// Where the solid set has the same thing, the emoji draws as that (lit side, cut-out details); otherwise the line drawing.
+const EMO_SX={'☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
+const emoSVG=ch=>{if(!EMO_P[ch])return ch;try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
 const EMO_TEST=new RegExp(EMO_RE.source,'u');
 // Country flags are drawn, not the phone's emoji (which differ from phone to phone and look flat or cartoonish):
@@ -634,7 +636,7 @@ const IC_FILT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h
   IC_SORT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h8M4 17h5M18 6v12M15 15l3 3 3-3"/></svg>',
   IC_FIND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4"/></svg>';
 function ltHTML(id,o){return '<div class="lf-top lt" id="'+id+'">'+(o.q?'<label class="lf-q">'+IC_FIND+'<input type="search" id="'+o.q.id+'" placeholder="'+esc(o.q.ph)+'" aria-label="'+esc(o.q.label)+'" value="'+esc(o.q.value||'')+'"></label>':'<p class="lt-k" id="'+id+'-k"></p>')+
-  (o.filter?'<button type="button" class="rsortw" id="'+id+'-f" aria-pressed="false" aria-label="Filter">'+IC_FILT+'</button>':'')+(o.sort?'<button type="button" class="rsortw" id="'+id+'-s" aria-label="Sort">'+IC_SORT+'</button>':'')+'</div>'}
+  (o.filter?'<button type="button" class="rsortw" id="'+id+'-f" aria-pressed="false" aria-label="Filter">'+SXI.sliders+'</button>':'')+(o.sort?'<button type="button" class="rsortw" id="'+id+'-s" aria-label="Sort">'+SXI.sortd+'</button>':'')+'</div>'}
 function ltSync(id,o){const f=$(id+'-f'),s=$(id+'-s'),k=$(id+'-k');
   if(f){const on=String(!!o.on);if(f.getAttribute('aria-pressed')!==on)f.setAttribute('aria-pressed',on);f.setAttribute('aria-label','Filter: '+o.filter);f.title='Filter: '+o.filter}
   if(s){s.setAttribute('aria-label','Sort: '+o.sort);s.title='Sort: '+o.sort}
@@ -1146,7 +1148,7 @@ function render(){schedulePreCard();
   // track filled to it (the same rows as a scanned coffee's profile).
   {const CI={sweet:['#D27A3A','M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z'],acid:['#D4A72C','M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'],body:['#9A6240','M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z'],clar:['#2E9C9A','M12 3l7 9-7 9-7-9z M12 8l3.4 4-3.4 4-3.4-4z'],bitt:['#9C4A36','M7 4h10l-1.2 8.5a3.8 3.8 0 0 1-7.6 0z M12 16v4 M8.5 20h7']};
     const h=[['Sweetness','Sweet',r.sweet,'sweet'],['Acidity','Acid',r.acid,'acid'],['Body','Body',r.body,'body'],['Clarity','Clear',r.clarity,'clar'],['Bitterness','Bitter',r.bitter,'bitt']]
-    .map(([n,sn,v,c])=>'<div class="ccol cupr t-'+c+'" role="img" aria-label="'+n+' '+v.toFixed(1)+' of 10" style="--v:'+clamp(v/10,0,1).toFixed(3)+';--tc:'+CI[c][0]+'"><span class="cr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+CI[c][1]+'"/></svg></span><small>'+n+'</small><b>'+v.toFixed(1)+'</b><span class="cc-t"><i aria-hidden="true"></i></span></div>').join('');
+    .map(([n,sn,v,c])=>'<div class="ccol cupr t-'+c+'" role="img" aria-label="'+n+' '+v.toFixed(1)+' of 10" style="--v:'+clamp(v/10,0,1).toFixed(3)+';--tc:'+CI[c][0]+'"><span class="cr-ic" aria-hidden="true">'+(SXI[c]||'<svg viewBox="0 0 24 24"><path d="'+CI[c][1]+'"/></svg>')+'</span><small>'+n+'</small><b>'+v.toFixed(1)+'</b><span class="cc-t"><i aria-hidden="true"></i></span></div>').join('');
     if($('o-bars')._h!==h){$('o-bars').innerHTML=h;$('o-bars')._h=h}}
   drawCup(r);
   const P=PROCESSES[S.process];
@@ -2289,7 +2291,7 @@ function recipeBody(r,i,compact,inSheet){const B=BREWERS[r.b],sc=compact?{dose:r
   const m=rmeta(r);
   return (compact?'<div class="meta"><span>'+esc(B.name)+'</span><span>'+r.dose+'g : '+r.water+'g</span>'+(r.temp?'<span>'+r.temp+'°C'+(r.temp2?' then '+r.temp2+'°C':'')+'</span>':'')+'</div>'
      :inSheet?rpStats(r,m):('<p class="hint" style="margin:0 0 .2rem">'+esc(B.name)+' · '+esc(B.type)+'</p>')+factCard([[r.dose+'g','Coffee'],[r.water+'g',r.iced?'Hot water':'Water'],[r.iced?'1:'+Math.round(r.total/r.dose*10)/10:m.ratio||'–','Ratio'+(r.iced?' with ice':'')],
-       [r.temp?r.temp+'°C':'–','Temperature',r.temp2?'Then '+r.temp2+'°C':''],[m.time!=null?mmss(m.time):'By eye','Total time'],[m.level,'Level',m.pours?m.pours+' pour'+(m.pours===1?'':'s'):'']].map(([v,l,sub])=>{const t=tileKey(l,v);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),l,esc(String(v))+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),t&&t[1]]}),{cls:'rfacts'}))+
+       [r.temp?r.temp+'°C':'–','Temperature',r.temp2?'Then '+r.temp2+'°C':''],[m.time!=null?mmss(m.time):'By eye','Total time'],[m.level,'Level',m.pours?m.pours+' pour'+(m.pours===1?'':'s'):'']].map(([v,l,sub])=>{const t=tileKey(l,v);return [tileSV(t),l,esc(String(v))+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),t&&t[1]]}),{cls:'rfacts'}))+
    '<div class="meta">'+gs.map(([g,v])=>'<span>'+esc(v!=null?gLabel(g,v):gname(g)+': n/a')+'</span>').join('')+'</div>'+
    (r.why?'<p>'+esc(r.why)+'</p>':'')+(compact?'<details class="rsteps"><summary>Steps ('+r.steps.length+')</summary>':'')+(compact?'':inSheet?'<h3 class="rp-h">Steps</h3>'+pourBars(sc.steps,sc.water):pourGraph(sc.steps,sc.water))+stepList(sc.steps,r.temp)+tipBox(r.tip)+(compact?'</details>':'')+
    // In the recipe sheet the actions ride along at the bottom, always in reach however far down you are.
@@ -2839,7 +2841,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     // A process as a compact frosted card in its family's colour: the flask on a disc beside the name, what it is in a
     // sentence, its notes, and a foot with the grind it wants and an arrow. A tap opens it to the rest and how to brew it.
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
-      return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.flask+'"/></svg></span><h3>'+esc(p.name)+'</h3></span>'+
+      return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
       '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
       '<p class="p2-b"><b>Brewing it well</b>'+esc(p.brew)+'</p><span class="p2-f">'+dirTag(p.dir)+'<span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
@@ -3722,7 +3724,7 @@ function selectOrigin(k,zoom){
   $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    // Altitude, harvest and processing in the same grid as a variety's Brewing it: an icon on a disc, the label, the value.
-   '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+svgI(t?t[2]:'M12 7v6 M12 16.5v.5')+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+
+   '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+tileSV(t)+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+
    '<h3>In the cup</h3><p class="oi-cup">'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+
    '<h3>Varieties grown here</h3><div class="vt2-g">'+o.vars.map(id=>varTile(id,true)).join('')+'</div>'+
    tipCard(o.fact);
@@ -3834,7 +3836,7 @@ function renderCalc(){
   // Espresso ratios are written as the shot's weight in the cup, not the water that went through, so there is nothing to
   // take off for the grounds. Elsewhere the grounds hold back about twice their weight. Blooms and 4:6 pours are for filter.
   // The results in the same fact card as everywhere: the figure, and what it means beneath.
-  const cell=(k,v,n)=>{const t=tileKey(k,v);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,esc(v)+'<em class="bf-sub">'+esc(n)+'</em>',t&&t[1]]};
+  const cell=(k,v,n)=>{const t=tileKey(k,v);return [tileSV(t),k,esc(v)+'<em class="bf-sub">'+esc(n)+'</em>',t&&t[1]]};
   $('c-out').innerHTML=factCard(CALC.ratio<=4?[cell('Shot weight',w+'g','In the cup, from '+CALC.dose+'g of coffee'),cell('Shot time','25 to 30s','From the moment the pump starts')]
     :[cell('Water',w+'g','About '+w+' ml'),cell('In the cup',Math.round(w-CALC.dose*2)+'g','After the grounds hold some back'),
      ...(CALC.ratio<10?[cell('Steep','12 to 18 hours','In the fridge, then filter. Dilute to taste')]:[cell('Bloom water',Math.round(CALC.dose*2.5)+'g','About 2.5 times the dose'),cell('4:6 pours',Math.round(w/5)+'g','Five equal pours')])]);
@@ -4162,7 +4164,7 @@ const LI={book:'M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1
 // hover, not a word on the button. A form's own Save keeps its word. cls: 'main' for the one to press, 'danger' to delete.
 // A labelled pill (an icon and a word) for an action an icon alone wouldn't make clear.
 function pbtn(k,attrs,label,cls){return '<button type="button" class="pbtn'+(cls?' '+cls:'')+'" '+(attrs||'')+'>'+lIc(k)+'<span>'+esc(label)+'</span></button>'}
-function ib(k,attrs,label,cls){return '<button type="button" class="ib'+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label)+'" title="'+esc(label)+'">'+lIc(k)+'</button>'}
+function ib(k,attrs,label,cls){return '<button type="button" class="ib'+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label)+'" title="'+esc(label)+'">'+(k==='cmp'&&typeof GXI!=='undefined'?GXI.cmp:lIc(k))+'</button>'}
 LI.auto='M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z M18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z';
 LI.banner='M3.5 5.5h17v13h-17z M3.5 15.5l5-4.5 4 3.5 3-2.5 5 4 M15.5 9.2h.01';
 // A taste note as a pill: a petal in its flavour family's colour on a small disc, then the note (capitalised). One
@@ -4299,7 +4301,7 @@ const lfKeep=l=>{const q=LF.q.trim().toLowerCase();return (+l.stars||0)>=LF.min&
 function renderLogFilter(){const el=$('l-filter');if(!el)return;el.hidden=LOG.length<2;if(el.hidden)return;
   // The filter and sort buttons sit on the History line (with download), the search under it.
   if(!$('lf-q'))el.innerHTML=ltHTML('lf',{q:{id:'lf-q',ph:'Search your brews',label:'Search your brews: coffee, recipe or notes',value:LF.q}});
-  for(const [id,ic] of [['lf-f',IC_FILT],['lf-s',IC_SORT]]){const b=$(id);if(b&&b.hidden){b.innerHTML=ic;b.hidden=false}}{const n=$('l-hn');const t=LOG.length+' brew'+(LOG.length===1?'':'s');if(n&&n.textContent!==t)n.textContent=t}
+  for(const [id,ic] of [['lf-f',SXI.sliders],['lf-s',SXI.sortd]]){const b=$(id);if(b&&b.hidden){b.innerHTML=ic;b.hidden=false}}{const n=$('l-hn');const t=LOG.length+' brew'+(LOG.length===1?'':'s');if(n&&n.textContent!==t)n.textContent=t}
   ltSync('lf',{on:lfOn()>0,filter:lfName(),sort:LOG_SORTS.find(x=>x[0]===LF.sort)[1]})}
 // The filter sheet: rating and period, then what you brewed (coffee, its origin and region), how (brewer, recipe), how
 // it tasted, and who (a shared log). A section shows only when there's a choice to make; the most brewed come first.
@@ -4576,7 +4578,7 @@ function renderLogRest(){LOG_REST=0;
   const rated=LOG.filter(l=>+l.stars>0),avg=rated.length?(rated.reduce((a,l)=>a+ +l.stars,0)/rated.length).toFixed(1):'–';
   const cnt={};LOG.forEach(l=>{if(l.brewer)cnt[l.brewer]=(cnt[l.brewer]||0)+1});const fav=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const best=rated.slice().sort((a,b)=>b.stars-a.stars||b.ts-a.ts)[0];
-  const stat=(k,v,small)=>{const t=tileKey(k,v);return [svgI(t?t[2]:'M12 7v6 M12 16.5v.5'),k,v+(small?'<em class="bf-sub">'+small+'</em>':''),t&&t[1]]};
+  const stat=(k,v,small)=>{const t=tileKey(k,v);return [tileSV(t),k,v+(small?'<em class="bf-sub">'+small+'</em>':''),t&&t[1]]};
   // Your numbers: a ring for the average cup (out of five), the counts beside it, and the coffee you rated highest in
   // a bold strip under them (its picture, tapping it opens it).
   const coffees=new Set(LOG.map(l=>(l.snap&&l.snap.bean&&l.snap.bean.id)||String(l.coffee||'').trim().toLowerCase()).filter(Boolean)).size;
@@ -6206,7 +6208,11 @@ const ffWatch=n=>{if(!FF_RO||n.nodeType!==1)return;const has=n.classList&&n.clas
 const FACT_DATE=/^(\d{1,2} )?[A-Z][a-z]{2,8}\.? (\d{1,2}, )?\d{4}$|^[A-Z][a-z]{2} \d{1,2}$/;
 // A country's flag as a fact tile's icon, the same size everywhere.
 // A fact tile's drawn icon by its label, the same one the coffee page uses.
-function tileIc(label){const t=tileKey(label);return t?svgI(t[2]):''}
+// The solid icon for each kind of tile, in TILE_K's order (none: the line drawing stays).
+const TILE_SX=['bean','drop','scale','thermo','clock',null,'globe',null,'cherry','flask','sprout','flame','calendar','cup','bean',null,'medal','gauge'];
+// A tile's icon from its TILE_K row: the solid one where there is one, else the line drawing (a dot for none).
+function tileSV(t){if(!t)return svgI('M12 7v6 M12 16.5v.5');const k=TILE_SX[TILE_K.indexOf(t)];return k&&SXI[k]?SXI[k]:svgI(t[2])}
+function tileIc(label){const t=tileKey(label);return t?tileSV(t):''}
 function flagIc(k){return '<span class="bf-flag">'+flagOf(k)+'</span>'}
 // Which pattern a fact tile carries, from what it is and what it says (see [data-pat] in the stylesheet).
 function patOf(k,v){k=String(k||'');v=String(v||'').toLowerCase();
@@ -6325,6 +6331,39 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   gauge:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M12 5v1.6 M5 12h1.6 M19 12h-1.6 M7 7l1.1 1.1',1.5)+X('M12 12l4.3-4.3',2.4)+Xf('M12 10.2a1.8 1.8 0 1 0 .01 0z')),
   bookmark:w(F('M6.6 2.8h10.8a1.1 1.1 0 0 1 1.1 1.1v16.8a.6.6 0 0 1-.95.5L12 17.1l-5.55 4.1a.6.6 0 0 1-.95-.5V3.9a1.1 1.1 0 0 1 1.1-1.1z')+Lt('M6.6 2.8H12v14.3l-5.55 4.1a.6.6 0 0 1-.95-.5V3.9a1.1 1.1 0 0 1 1.1-1.1z',.2)),
   person:w(F('M12 2.8a4.2 4.2 0 1 0 .01 0z')+Lt('M12 2.8a4.2 4.2 0 0 0 0 8.4z',.2)+F('M4.2 21.2c.6-4.8 3.7-7.5 7.8-7.5s7.2 2.7 7.8 7.5z')),
+  store:w(F('M4.5 10.5h15v9.3a1.2 1.2 0 0 1-1.2 1.2H5.7a1.2 1.2 0 0 1-1.2-1.2z')+Lt('M4.5 10.5H12V21H5.7a1.2 1.2 0 0 1-1.2-1.2z',.2)+F('M5.6 3.5h12.8l2.3 5.6a2.3 2.3 0 0 1-4.3 1.4 2.4 2.4 0 0 1-4.4 0 2.4 2.4 0 0 1-4.4 0 2.3 2.3 0 0 1-4.3-1.4z',.75)+Xf('M9.8 15h4.4v6H9.8z',.9)),
+  camera:w(F('M4.6 7.3h3l1.6-2.3h5.6l1.6 2.3h3a1.6 1.6 0 0 1 1.6 1.6v9.6a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 18.5V8.9a1.6 1.6 0 0 1 1.6-1.6z')+Lt('M4.6 7.3H12v12.8H4.6A1.6 1.6 0 0 1 3 18.5V8.9a1.6 1.6 0 0 1 1.6-1.6z',.2)+Xf('M12 9.6a3.9 3.9 0 1 0 .01 0z')+F('M12 11.4a2.1 2.1 0 1 0 .01 0z')),
+  image:w(F('M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z')+Lt('M5 4h7v16H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',.2)+Xf('M5 17.5l4.5-5 3.4 3.4 2.3-2.4 3.8 4z',.9)+Xf('M15.5 7.2a1.7 1.7 0 1 0 .01 0z',.9)),
+  calendar:w(F('M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z')+Lt('M5 5h7v16H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z',.2)+Xf('M3 9.6h18v1.4H3z',.85)+F('M7 2.8h2.2v4.4H7z M14.8 2.8H17v4.4h-2.2z')+Xf('M7 13.5h3v3H7z',.9)),
+  share:w(F('M3 13h4v5.4h10V13h4v6.2a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19.2z')+Lt('M3 13h4v5.4h5V21H4.8A1.8 1.8 0 0 1 3 19.2z',.2)+F('M10.7 16.2V7.4H7.5L12 2.6l4.5 4.8h-3.2v8.8z')),
+  sortd:w(F('M3.5 5.5h11a1.3 1.3 0 0 1 0 2.6h-11a1.3 1.3 0 0 1 0-2.6z')+F('M3.5 10.7h8a1.3 1.3 0 0 1 0 2.6h-8a1.3 1.3 0 0 1 0-2.6z',.75)+F('M3.5 15.9h5a1.3 1.3 0 0 1 0 2.6h-5a1.3 1.3 0 0 1 0-2.6z',.5)+F('M16.9 4.5h2.2v10.3h2.6L18 19.5l-3.7-4.7h2.6z')),
+  sweet:w(F('M12 2.8c3.5 4.4 6 7.8 6 10.8a6 6 0 0 1-12 0c0-3 2.5-6.4 6-10.8z')+Lt('M12 2.8C8.5 7.2 6 10.6 6 13.6a6 6 0 0 0 6 6z',.2)+X('M9.2 14.2a2.9 2.9 0 0 0 2.4 2.7',1.5,.7)),
+  acid:w(F('M12 2.5l2.4 6.3 6.6 2.2-6.6 2.2L12 19.5l-2.4-6.3L3 11l6.6-2.2z')+Lt('M12 2.5v17l-2.4-6.3L3 11l6.6-2.2z',.2)+F('M18.6 15.2l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z',.7)),
+  body:w(F('M12 3a9 9 0 1 0 .01 0z')+Lt('M12 3a9 9 0 0 0 0 18z',.18)+Xf('M12 8.2a3.8 3.8 0 1 0 .01 0z',.9)),
+  clar:w(F('M12 2.5l7.5 9.5-7.5 9.5L4.5 12z')+Lt('M12 2.5v19L4.5 12z',.2)+Xf('M12 8l3.2 4-3.2 4-3.2-4z',.85)),
+  bitt:w(F('M6.5 3.5h11l-1.3 8.6a4.3 4.3 0 0 1-8.4 0z')+Lt('M6.5 3.5H12v12.9a4.3 4.3 0 0 1-4.2-4.3z',.2)+F('M11 16.2h2v3.4h-2z')+F('M8 19.3h8v1.9H8z')),
+  bars:w(F('M4 13h3.6v7.5H4z',.55)+F('M10.2 8h3.6v12.5h-3.6z',.8)+F('M16.4 3.5H20v17h-3.6z')+Lt('M16.4 3.5h1.8v17h-1.8z M10.2 8H12v12.5h-1.8z',.2)),
+  clock:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M12 6.8V12l3.6 2.2',2.2)),
+  grid:w(F('M4.5 3.8h5.4a.7.7 0 0 1 .7.7v5.4a.7.7 0 0 1-.7.7H4.5a.7.7 0 0 1-.7-.7V4.5a.7.7 0 0 1 .7-.7z M14.1 3.8h5.4a.7.7 0 0 1 .7.7v5.4a.7.7 0 0 1-.7.7h-5.4a.7.7 0 0 1-.7-.7V4.5a.7.7 0 0 1 .7-.7z M4.5 13.4h5.4a.7.7 0 0 1 .7.7v5.4a.7.7 0 0 1-.7.7H4.5a.7.7 0 0 1-.7-.7v-5.4a.7.7 0 0 1 .7-.7z')+F('M14.1 13.4h5.4a.7.7 0 0 1 .7.7v5.4a.7.7 0 0 1-.7.7h-5.4a.7.7 0 0 1-.7-.7v-5.4a.7.7 0 0 1 .7-.7z',.55)),
+  crown:w(F('M3 7.5l4.6 4.2L12 4.5l4.4 7.2L21 7.5l-1.9 10.3H4.9z')+Lt('M3 7.5l4.6 4.2L12 4.5v13.3H4.9z',.2)+F('M4.9 18.8h14.2v2.2H4.9z')+Xf('M12 12.3a1.5 1.5 0 1 0 .01 0z',.85)),
+  columns:w(F('M12 2.5l9.5 5v1.8h-19V7.5z')+Lt('M12 2.5v6.8H2.5V7.5z',.2)+F('M4.5 10.8h2.6v7.4H4.5z M10.7 10.8h2.6v7.4h-2.6z M16.9 10.8h2.6v7.4h-2.6z',.8)+F('M2.5 19.4h19v2.1h-19z')),
+  goat:w(S('M8.6 7.5C7 5.8 5.4 4.8 3.4 4.6 M15.4 7.5c1.6-1.7 3.2-2.7 5.2-2.9',2)+F('M12 5.5c3 0 4.6 2.6 4.6 5.9v3.4c0 3.2-2 5.7-4.6 5.7s-4.6-2.5-4.6-5.7v-3.4c0-3.3 1.6-5.9 4.6-5.9z')+Lt('M12 5.5c-3 0-4.6 2.6-4.6 5.9v3.4c0 3.2 2 5.7 4.6 5.7z',.2)+F('M4.2 9.6l3.4 1.2-.3 2-3.2-1.4z M19.8 9.6l-3.4 1.2.3 2 3.2-1.4z',.8)+Xf('M9.8 11a1 1 0 1 0 .01 0z M14.2 11a1 1 0 1 0 .01 0z')+F('M10.6 20.3l1.4 2.2 1.4-2.2z',.8)),
+  suitcase:w(S('M9 7V4.8a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 4.8V7',1.9)+F('M4.8 7h14.4a1.8 1.8 0 0 1 1.8 1.8v10.4a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 19.2V8.8A1.8 1.8 0 0 1 4.8 7z')+Lt('M4.8 7H12v14H4.8A1.8 1.8 0 0 1 3 19.2V8.8A1.8 1.8 0 0 1 4.8 7z',.2)+X('M8 7.5v13 M16 7.5v13',1.5)),
+  bridge:w(F('M2 9.5h20v2.6H2z')+Lt('M2 9.5h10v2.6H2z',.2)+F('M4 12.1h2.4v8.4H4z M17.6 12.1H20v8.4h-2.4z',.85)+F('M6.4 12.1h11.2v2.2c-2.5.4-4 2-4.4 4.6h-2.4c-.4-2.6-1.9-4.2-4.4-4.6z',.6)+S('M3 9.5C6 6 9 4.5 12 4.5s6 1.5 9 5',1.6)),
+  yinyang:w(F('M12 2.8a9.2 9.2 0 1 0 .01 0z')+Xf('M12 2.8a9.2 9.2 0 0 1 0 18.4 4.6 4.6 0 0 1 0-9.2 4.6 4.6 0 0 0 0-9.2z',.9)+Xf('M12 6.2a1.4 1.4 0 1 0 .01 0z',.9)+F('M12 15a1.4 1.4 0 1 0 .01 0z')),
+  lion:w(F('M12 2.3l2 1.9 2.7-.6.9 2.6 2.6.9-.6 2.7 1.9 2-1.9 2 .6 2.7-2.6.9-.9 2.6-2.7-.6-2 1.9-2-1.9-2.7.6-.9-2.6-2.6-.9.6-2.7-1.9-2 1.9-2-.6-2.7 2.6-.9.9-2.6 2.7.6z',.6)+F('M12 6.6c3 0 5 2.2 5 5.3 0 3.3-2.2 5.6-5 5.6s-5-2.3-5-5.6c0-3.1 2-5.3 5-5.3z')+Lt('M12 6.6c-3 0-5 2.2-5 5.3 0 3.3 2.2 5.6 5 5.6z',.2)+Xf('M10 10.6a.9.9 0 1 0 .01 0z M14 10.6a.9.9 0 1 0 .01 0z M10.8 13.6h2.4L12 15z')),
+  owl:w(F('M6 4.5l2.6 2.2h6.8L18 4.5v9.3c0 4-2.7 7.2-6 7.2s-6-3.2-6-7.2z')+Lt('M6 4.5l2.6 2.2H12V21c-3.3 0-6-3.2-6-7.2z',.2)+Xf('M9.3 9a2.3 2.3 0 1 0 .01 0z M14.7 9a2.3 2.3 0 1 0 .01 0z')+F('M9.3 10.5a.9.9 0 1 0 .01 0z M14.7 10.5a.9.9 0 1 0 .01 0z')+Xf('M11 13.6h2L12 15.4z',.85)),
+  stopwatch:w(F('M10.3 1.8h3.4v2.4h-3.4z')+F('M12 5a8 8 0 1 0 .01 0z')+Lt('M12 5a8 8 0 0 0 0 16z',.18)+F('M17.6 5.6l1.6-1.6 1.5 1.5-1.6 1.6z',.8)+X('M12 9v4.3l2.8 1.7',2)),
+  lens:w(F('M10 2.8a7.2 7.2 0 1 0 .01 0z')+Lt('M10 2.8a7.2 7.2 0 0 0 0 14.4z',.2)+Xf('M10 5.6a4.4 4.4 0 1 0 .01 0z',.8)+F('M14.6 15.8l1.6-1.6 5.3 5.3a1.1 1.1 0 0 1 0 1.6 1.1 1.1 0 0 1-1.6 0z')),
+  heart:w(F('M12 20.6S3 15.3 3 8.9A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9 2.3c0 6.4-9 11.7-9 11.7z')+Lt('M12 20.6S3 15.3 3 8.9A4.6 4.6 0 0 1 12 6.6z',.2)),
+  repeat:w(S('M4.5 12V9.6A3.4 3.4 0 0 1 7.9 6.2h9.6 M19.5 12v2.4a3.4 3.4 0 0 1-3.4 3.4H6.5',2.6)+F('M16 2.6l4.6 3.6L16 9.8z M8 14.2l-4.6 3.6L8 21.4z')),
+  house:w(F('M12 3l9 7.6v.9h-2.2v8.6a1.4 1.4 0 0 1-1.4 1.4H6.6a1.4 1.4 0 0 1-1.4-1.4v-8.6H3v-.9z')+Lt('M12 3v18.5H6.6a1.4 1.4 0 0 1-1.4-1.4v-8.6H3v-.9z',.2)+Xf('M10 14.2h4v7.3h-4z',.9)),
+  toolbox:w(S('M9 8V5.6a1.2 1.2 0 0 1 1.2-1.2h3.6A1.2 1.2 0 0 1 15 5.6V8',1.9)+F('M4.6 8h14.8a1.6 1.6 0 0 1 1.6 1.6v9.8a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 19.4V9.6A1.6 1.6 0 0 1 4.6 8z')+Lt('M4.6 8H12v13H4.6A1.6 1.6 0 0 1 3 19.4V9.6A1.6 1.6 0 0 1 4.6 8z',.2)+Xf('M3 12.8h18v1.4H3z',.8)+F('M10.6 12h2.8v3h-2.8z')),
+  wrench:w('<g transform="rotate(45 12 12)">'+F('M10.6 9h2.8v11.2a1.4 1.4 0 0 1-2.8 0z')+F('M8.2 2.8a4.8 4.8 0 0 0 1.6 6.6h4.4a4.8 4.8 0 0 0 1.6-6.6v3.2l-2 1.2h-3.6l-2-1.2z')+Lt('M10.6 9H12v12.6a1.4 1.4 0 0 1-1.4-1.4z',.2)+'</g>'),
+  cube:w(F('M12 2.6l8.4 4.6v9.6L12 21.4l-8.4-4.6V7.2z')+Lt('M3.6 7.2L12 11.8v9.6l-8.4-4.6z',.28)+F('M12 2.6l8.4 4.6L12 11.8 3.6 7.2z',.55)+Xf('M7.2 8.4l1.6-.9 1.6.9-1.6.9z',.7)),
+  party:w(F('M3.2 20.8l4.4-12.4 8 8z')+Lt('M3.2 20.8l4.4-12.4 3.6 3.6z',.2)+F('M14.4 3.2l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z M19.4 10.4l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z',.8)+S('M11 6.5c.8-1.2.6-2.6-.4-3.6 M17.5 13c1.2-.8 2.6-.6 3.6.4',1.6)),
+  volcano:w(F('M2 21l5.4-9.6h9.2L22 21z')+Lt('M2 21l5.4-9.6H12V21z',.2)+Xf('M9.3 11.4h5.4l-1.4 3-1.3-1.6-1.3 1.6z',.85)+F('M10 3.2a2.3 2.3 0 0 1 4 0 2.1 2.1 0 0 1 1.6 3.8 2.3 2.3 0 0 1-3.6 2 2.3 2.3 0 0 1-3.6-2A2.1 2.1 0 0 1 10 3.2z',.55)),
+  tv:w(S('M8.5 2.8L12 6.4l3.5-3.6',1.8)+F('M4.6 6.4h14.8a1.8 1.8 0 0 1 1.8 1.8v10a1.8 1.8 0 0 1-1.8 1.8H4.6a1.8 1.8 0 0 1-1.8-1.8v-10a1.8 1.8 0 0 1 1.8-1.8z')+Lt('M4.6 6.4H12V20H4.6a1.8 1.8 0 0 1-1.8-1.8v-10a1.8 1.8 0 0 1 1.8-1.8z',.2)+Xf('M5.4 9h10.4v8.4H5.4z',.85)+F('M17.8 9.4h1.4v1.4h-1.4z M17.8 12h1.4v1.4h-1.4z',.7)+F('M7 20h10v1.5H7z',.8)),
   pin:w(F('M12 2.5a7 7 0 0 1 7 7c0 5.3-7 12-7 12s-7-6.7-7-12a7 7 0 0 1 7-7z')+Lt('M12 2.5a7 7 0 0 0-7 7c0 5.3 7 12 7 12z',.2)+Xf('M12 6.8a2.7 2.7 0 1 0 .01 0z')),
   bean:w('<g transform="rotate(30 12 12)">'+F('M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z')+Lt('M12 2.6c-4.1 0-6.6 4.3-6.6 9.4s2.5 9.4 6.6 9.4z',.18)+X('M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8',1.6)+'</g>'),
   funnel:w(F('M3.5 5h17l-6.5 7.5v6l-4 2.5v-8.5z')+Lt('M3.5 5H12v16l-2-1.5V12.5z',.18)),
@@ -6333,6 +6372,8 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   outward:w(F('M12 9a3 3 0 1 0 .01 0z')+S('M12 5V2.8 M12 19v2.2 M5 12H2.8 M19 12h2.2 M7 7L5.4 5.4 M17 17l1.6 1.6 M17 7l1.6-1.6 M7 17l-1.6 1.6',2)+F('M12 2l-1.8 2.4h3.6z M12 22l1.8-2.4h-3.6z M2 12l2.4 1.8v-3.6z M22 12l-2.4-1.8v3.6z')),
   check:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M7.5 12.3l3 3 6-6.3',2.4,1)),
   sun:w(F('M12 7a5 5 0 1 0 .01 0z')+Lt('M12 7a5 5 0 0 0 0 10z',.2)+S('M12 2v2.4 M12 19.6V22 M2 12h2.4 M19.6 12H22 M4.9 4.9l1.7 1.7 M17.4 17.4l1.7 1.7 M4.9 19.1l1.7-1.7 M17.4 6.6l1.7-1.7',2))}})();
+// Template slots for solid icons: a slot marked lt-ic or sx-ri becomes the icon itself (its button sizes a direct svg); others hold it.
+document.querySelectorAll('[data-sxi]').forEach(e=>{const x=SXI[e.dataset.sxi];if(!x)return;if(e.matches('.lt-ic,.sx-ri'))e.outerHTML=x;else e.innerHTML=x});
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
   champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
