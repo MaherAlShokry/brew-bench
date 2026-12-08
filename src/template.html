@@ -16537,4 +16537,30 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next>span:not(.tm-nx){display:block;margin-bottom:3px}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next b{color:#8A5A1C}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next .tm-nx{font:600 .98rem/1.35 var(--display);color:rgba(28,19,13,.62)}
+
+/* Finished, top: one left edge like the rest of the sheet. "Brew complete" in honey words, the recipe large, how the
+   time went as a disc and words (green on time, honey early or late) with the recipe's time quieter; "Rate this cup"
+   as a heading over five big bean discs across the width (honey once picked); the notes in a row from the left. */
+:root:root #timer .tm-sheet .tm-now.fin{text-align:left}
+:root:root #timer .tm-sheet .tm-now.fin .tm-cardtop{display:flex;justify-content:flex-start;margin:0}
+:root:root #timer .tm-sheet .tm-now.fin .tm-step{display:block;padding:0;background:none;font:800 .8rem/1.2 var(--display)!important;color:#8A5A1C!important;text-align:left}
+:root:root #timer .tm-sheet .tm-now.fin .tm-text{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:4px;text-align:left}
+:root:root #timer .tm-sheet .tm-now.fin .tm-thank{margin:0;text-align:left;font:800 1.7rem/1.12 var(--display)!important;letter-spacing:-.02em;color:#1C130D}
+:root:root #timer .tm-sheet .tm-now.fin .tm-onp{align-self:flex-start;margin:0;padding:0;gap:10px;border-radius:0;background:none;box-shadow:none;overflow:visible;--sc2:#A8662A}
+:root:root #timer .tm-sheet .tm-now.fin .tm-onp.ok{--sc2:#3F8A6E}
+:root:root #timer .tm-sheet .tm-now.fin .tm-onl{gap:8px;padding:0;background:none;color:var(--sc2);font:800 .92rem/1 var(--display)}
+:root:root #timer .tm-sheet .tm-now.fin .tm-onl svg{width:28px;height:28px;padding:6px;border-radius:50%;background:color-mix(in srgb,var(--sc2) 18%,#FFF8EE);color:var(--sc2);stroke-width:2.6}
+:root:root #timer .tm-sheet .tm-now.fin .tm-onr{padding:0 0 0 10px;border-left:1px solid rgba(28,19,13,.14);background:none;color:rgba(28,19,13,.55);font:600 .84rem/1 var(--body)}
+:root:root #timer .tm-sheet .tm-now.fin .tm-quick{display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:left}
+:root:root #timer .tm-sheet .tm-now.fin .tm-quick>.tm-dq{margin:0 2px!important;line-height:28px!important;text-align:left!important}
+:root:root #timer .tm-sheet .tm-now.fin .tm-qstars{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px!important;padding:0!important;border-radius:0;background:none}
+:root:root #timer .tm-sheet .tm-now.fin .tm-qstars button{width:auto!important;height:auto!important;aspect-ratio:1;max-height:62px;justify-self:center;width:100%!important;max-width:62px;border-radius:50%!important;background:rgba(28,19,13,.07)!important;color:rgba(28,19,13,.38)!important;transition:background var(--dur-1) var(--ease-out),transform var(--dur-1) var(--spring)}
+:root:root #timer .tm-sheet .tm-now.fin .tm-qstars button svg{width:24px;height:24px}
+:root:root #timer .tm-sheet .tm-now.fin .tm-qstars button.lit{background:#E2B866!important;color:#1C130D!important}
+:root:root #timer .tm-sheet .tm-now.fin .tm-qstars button:active{transform:scale(.92)}
+:root:root #timer .tm-sheet .tm-now.fin .tm-qfl{justify-content:flex-start;gap:8px}
+
+/* The two questions as headings on the same left edge as the rest: the question, the recipe's time under it. */
+:root:root #timer .tm-sheet .tm-now.fin :is(.tm-draw,.tm-taste)>.tm-dq{margin:0 2px 12px!important;text-align:left!important}
+:root:root #timer .tm-sheet .tm-now.fin .tm-draw>.tm-dq small{display:block;margin-top:2px;text-align:left}
 </style>
