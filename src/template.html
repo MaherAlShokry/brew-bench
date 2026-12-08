@@ -13881,7 +13881,7 @@ svg){width:100%;height:100%;object-fit:cover}
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
-      <div class="field"><label for="i-grind">Grind <span><span class="num" id="v-grind"></span></span></label><input type="range" id="i-grind"><div class="dialrow"><svg id="dialsvg" class="dialmini" viewBox="0 0 160 160" aria-hidden="true"></svg><p class="hint" style="margin:0"><button type="button" class="linkbtn" data-gearto="dials"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8"/></svg>How each grinder reads</button></p></div></div>
+      <div class="field"><label for="i-grind">Grind <span><span class="num" id="v-grind"></span></span></label><input type="range" id="i-grind"><div class="dialrow"><svg id="dialsvg" class="dialmini" viewBox="0 0 160 160" aria-hidden="true"></svg><p class="hint" style="margin:0"><button type="button" class="linkbtn" data-gearto="dials"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8"/></svg>Grinder scales</button></p></div></div>
       <div class="two">
         <div class="field"><label for="i-temp">Water <span class="num" id="v-temp"></span></label><input type="range" id="i-temp" min="85" max="100" step="1"></div>
         <div class="field"><label for="i-ratio">Ratio <span class="num" id="v-ratio"></span></label><input type="range" id="i-ratio" min="13" max="18" step="0.5"></div>
@@ -18459,4 +18459,25 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dl>div{display:flex;flex-direction:column}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dt{font:600 .68rem/1.2 var(--body);color:rgba(28,19,13,.6)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dd{margin:0;font:800 .86rem/1.2 var(--display)}
+/* Tune it is the one place for the settings: the knobs, then what they don't cover (agitation, and the way to your
+   grinder's settings) as one quiet card. The sliders the knobs drive stay for them, out of sight, so nothing is shown
+   twice; the "All the dials" fold is gone. */
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>summary{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind)>:not(.dialrow),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #dialsvg,
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .two:has(#i-temp),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-bloom){display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dialrow{display:block!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind){margin:0!important;padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in>*{min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){grid-column:1/-1;order:-1;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind){order:1}:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{order:2}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link){margin:0!important;display:block}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn{display:flex!important;align-items:center;gap:6px;width:100%;justify-content:center;min-height:44px;margin:0!important;padding:8px 10px!important;font-size:.82rem!important;white-space:nowrap;box-sizing:border-box;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn svg{flex:none;position:static!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit)>.lbl{margin:0 2px 8px!important;padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]{padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit>button{min-width:0;flex:1 1 0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{margin:0!important}
 </style>

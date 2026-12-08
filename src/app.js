@@ -977,7 +977,9 @@ function dialSteps(){const r=dialRec(),sb=S.bean,B=BREWERS[S.brewer],gb=sb&&sb.i
     if($('dsk-'+k).textContent!==kk)$('dsk-'+k).textContent=kk;if($('dsv-'+k).textContent!==vv)$('dsv-'+k).textContent=vv}
   document.body.classList.toggle('dial-ready',!!r)}
 function syncStrip(){document.querySelectorAll('#dstrip [data-dsopen]').forEach(b=>{const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');b.setAttribute('aria-expanded',String(!!(d&&d.open)))})}
-function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:false},st=Object.assign(def,DSTEPS||{});
+function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true},st=Object.assign(def,DSTEPS||{});
+  // The tune part is no longer a fold: what's left in it (agitation, the grinder links) sits under the knobs, always open.
+  st.tune=true;
   // Only one part of the setup open at a time.
   let one=false;for(const k of DS_SETUP){if(st[k]&&one)st[k]=false;if(st[k])one=true}
   document.querySelectorAll('#dial .dstep').forEach(d=>{d.open=!!st[d.dataset.step];d.addEventListener('toggle',()=>{

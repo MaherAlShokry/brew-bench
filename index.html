@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="9cb8b7f671ab"</script>
+<script>const BUILD_ID="7a34449e789a"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13463,7 +13463,7 @@ svg){width:100%;height:100%;object-fit:cover}
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
-      <div class="field"><label for="i-grind">Grind <span><span class="num" id="v-grind"></span></span></label><input type="range" id="i-grind"><div class="dialrow"><svg id="dialsvg" class="dialmini" viewBox="0 0 160 160" aria-hidden="true"></svg><p class="hint" style="margin:0"><button type="button" class="linkbtn" data-gearto="dials"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8"/></svg>How each grinder reads</button></p></div></div>
+      <div class="field"><label for="i-grind">Grind <span><span class="num" id="v-grind"></span></span></label><input type="range" id="i-grind"><div class="dialrow"><svg id="dialsvg" class="dialmini" viewBox="0 0 160 160" aria-hidden="true"></svg><p class="hint" style="margin:0"><button type="button" class="linkbtn" data-gearto="dials"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8"/></svg>Grinder scales</button></p></div></div>
       <div class="two">
         <div class="field"><label for="i-temp">Water <span class="num" id="v-temp"></span></label><input type="range" id="i-temp" min="85" max="100" step="1"></div>
         <div class="field"><label for="i-ratio">Ratio <span class="num" id="v-ratio"></span></label><input type="range" id="i-ratio" min="13" max="18" step="0.5"></div>
@@ -17292,7 +17292,9 @@ function dialSteps(){const r=dialRec(),sb=S.bean,B=BREWERS[S.brewer],gb=sb&&sb.i
     if($('dsk-'+k).textContent!==kk)$('dsk-'+k).textContent=kk;if($('dsv-'+k).textContent!==vv)$('dsv-'+k).textContent=vv}
   document.body.classList.toggle('dial-ready',!!r)}
 function syncStrip(){document.querySelectorAll('#dstrip [data-dsopen]').forEach(b=>{const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');b.setAttribute('aria-expanded',String(!!(d&&d.open)))})}
-function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:false},st=Object.assign(def,DSTEPS||{});
+function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true},st=Object.assign(def,DSTEPS||{});
+  // The tune part is no longer a fold: what's left in it (agitation, the grinder links) sits under the knobs, always open.
+  st.tune=true;
   // Only one part of the setup open at a time.
   let one=false;for(const k of DS_SETUP){if(st[k]&&one)st[k]=false;if(st[k])one=true}
   document.querySelectorAll('#dial .dstep').forEach(d=>{d.open=!!st[d.dataset.step];d.addEventListener('toggle',()=>{
@@ -32984,4 +32986,23 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dl>div{display:flex;flex-direction:column}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dt{font:600 .68rem/1.2 var(--body);color:rgba(28,19,13,.6)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dd{margin:0;font:800 .86rem/1.2 var(--display)}
+
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>summary{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind)>:not(.dialrow),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #dialsvg,
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .two:has(#i-temp),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-bloom){display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dialrow{display:block!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind){margin:0!important;padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;padding:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in>*{min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){grid-column:1/-1;order:-1;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind){order:1}:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{order:2}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link){margin:0!important;display:block}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn{display:flex!important;align-items:center;gap:6px;width:100%;justify-content:center;min-height:44px;margin:0!important;padding:8px 10px!important;font-size:.82rem!important;white-space:nowrap;box-sizing:border-box;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn svg{flex:none;position:static!important;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit)>.lbl{margin:0 2px 8px!important;padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]{padding:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit>button{min-width:0;flex:1 1 0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{margin:0!important}
 </style>
