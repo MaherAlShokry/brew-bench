@@ -16594,4 +16594,8 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #timer #tm-now>.tm-bag .tm-bgt b{font:700 .84rem/1.3 var(--display);color:#1C130D}
 #timer #tm-now>.tm-bag .tm-bgt small{font:inherit;color:inherit}
 #timer #tm-now>.tm-bag #tm-bagundo{flex:none;margin-left:auto;height:30px;padding:0 12px;border:0;border-radius:999px;background:rgba(226,184,102,.3);color:#8A5A1C;font:700 .76rem/1 var(--display);text-decoration:none}
+
+/* The family tree's lines draw together in about half a second (one after another they took some 3 s, so the tree
+   looked cut while they caught up). */
+#history #tree path.e{animation-duration:.6s!important;animation-delay:0s!important}
 </style>
