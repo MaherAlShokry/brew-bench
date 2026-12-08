@@ -427,7 +427,8 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
   // its scale from strong to light, the grind on its scale from fine to coarse.
   const isBrew=tv('coffee')&&tv('water');
   if(isBrew){const hasG=m.grind&&GRINDERS[m.grind.g],cof=(m.coffee||[]).filter(([k,v])=>v&&v!=='–'&&!/beans/i.test(k)).slice(0,3),rv=parseFloat(String(tv('ratio')||'').replace(/^1:/,''));
-    const H=40+196+(cof.length?40+110:0)+(isFinite(rv)?40+200:0)+(hasG?40+200:0)+30;bcStage(x,36,y,W-72,H,48,false);
+    const bn=m.bean&&m.bean.name&&m.bean.name!==m.title?m.bean:null;
+    const H=40+(bn?180:0)+196+(cof.length?40+110:0)+(isFinite(rv)?40+200:0)+(hasG?40+200:0)+30;bcStage(x,36,y,W-72,H,48,false);
     const gx=P+12,gw=IW-24,cw=gw/3;let ty=y+40;
     const hair=yy=>{x.fillStyle='rgba(255,248,238,.12)';x.fillRect(gx,yy,gw,2)};
     // Each figure centred in its column; the three big ones with their icon on a disc above (as the app's brew tiles).
@@ -436,6 +437,13 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
         x.font='700 24px '+F;x.fillStyle='rgba(255,248,238,.7)';x.fillText(k,X,ty+160)}
       else{x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText(k,X,ty+30);let fs=34;x.font='800 '+fs+'px '+D;while(x.measureText(v).width>cw-30&&fs>22){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=CR;x.fillText(v,X,ty+76)}
       x.textAlign='left'};
+    // The coffee the brew used: its photo (or a latte) on a plate, its name, and its roaster and origin with the flag.
+    if(bn){const pr=50,cx=gx+pr+8,cy=ty+pr+6;bcPlate(x,cx,cy,pr,BC.BEANPIC,bn.origin);const tx=cx+pr+30,tw=gx+gw-tx;
+      x.font='700 22px '+F;x.fillStyle='rgba(255,248,238,.65)';x.fillText('Beans',tx,cy-38);
+      let fs=40;x.font='800 '+fs+'px '+D;while(x.measureText(bn.name).width>tw&&fs>26){fs-=2;x.font='800 '+fs+'px '+D}x.fillStyle=CR;x.fillText(bcWrap(x,bn.name,tw,1)[0],tx,cy+8);
+      const fl=BC.BEANFLAG,ln=[bn.roaster,bn.origin&&bn.origin!=='blend'?originName(bn.origin):''].filter(Boolean).join('  ·  ');
+      if(ln){x.font='600 24px '+F;x.fillStyle=HN;let lx=tx;if(fl){x.save();bcRound(x,tx,cy+24,36,27,5);x.clip();x.drawImage(fl,tx,cy+24,36,27);x.restore();lx+=48}x.fillText(bcWrap(x,ln,tw-(lx-tx),1)[0],lx,cy+46)}
+      ty+=140;hair(ty);ty+=40}
     [['Coffee',tv('coffee'),'bean','#E2B866'],['Water',tv('water'),'drop','#8EC5E8'],['Temp',tv('temp')||'–','thermo','#E8955A']].forEach(([k,v,ic,dc],i)=>cell(i,k,v,true,ic,dc));ty+=196;
     if(cof.length){hair(ty);ty+=40;cof.forEach(([k,v],i)=>cell(i,bcCap(k),v,false));ty+=110}
     // A scale: a track, its ticks and labels, the value marked with a pill above.
@@ -544,6 +552,7 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
 // here as before.
 const bcBlob=m=>{const st=m.style||Object.assign({},CARD_STYLE);return (async()=>{if(document.fonts&&document.fonts.ready)await document.fonts.ready;try{BC.SS=await bcSeason()}catch(e){BC.SS=null}
   BC.BREWIMG=null;if(m.brewer&&typeof brewArt==='function'){try{BC.BREWIMG=await bcLoadPx('data:image/svg+xml,'+encodeURIComponent(brewArt(m.brewer).replace('<svg viewBox="0 0 64 64" aria-hidden="true">','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" color="#6B3E26">')),256,256)}catch(e){}}
+  BC.BEANPIC=BC.BEANFLAG=null;if(m.bean){try{const b=m.bean;[BC.BEANPIC,BC.BEANFLAG]=await Promise.all([b.id?bcLoad(BIMG.peekThumb(b.id)||await BIMG.thumb(b.id)):null,b.origin&&b.origin!=='blend'?bcLoadPx(bcFlagSrc(b.origin),72,54):null])}catch(e){}}
   const w=await bcWorker();
   if(w){try{const r=bcDraw(Object.assign({},m,{style:st,rec:true})),brk=(BC.BRK||[]).map(y=>Math.round(y*BC.S));
       if(r&&r.recOut){r.q=st.pdf?0.9:0.94;const b=await w.paint(r);if(b){b._brk=brk;BC.BGN=(BC.BGN||0)+1;return b}}}catch(e){}}
@@ -621,7 +630,7 @@ const bcBy=t=>t?String(t).split(',')[0].trim():t;
 const bcShort=t=>String(t||'').replace(/\s*\([^)]*\)\s*$/,'');
 const bcCoffee=(bean,v,p,ro)=>[...(bean?[['Beans',bean.name]]:[]),['Variety',v?bcShort(vName(v)):''],['Process',p&&PROCESSES[p]?bcShort(PROCESSES[p].name):''],['Roast',ro?bcCap(ro):'']];
 function brewCard(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],dp=dialPlan(),water=dp?dp.water:+gfmt(S.dose*S.ratio);
-  return bcBlob({brewer:S.brewer,theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
+  return bcBlob({brewer:S.brewer,theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',bean:bcBeanOf(S.bean),by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
     pills:[...(dp?[[goalLabel(S.goal,S.amt)+' cup',1]]:[]),[B.name],...(S.age?[[S.age+' days off roast']]:[])],
     tiles:[['Coffee',gfmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
     grind:{g:S.grinder,c:S.setting,line:BREWERS[S.brewer].bloom.label+' '+S.bloom+' s  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}})}
@@ -674,12 +683,16 @@ addEventListener('load',()=>setTimeout(()=>{try{snapMend()}catch(e){}},2500));
 // A brew from the log: what you rated and tasted, with the brew itself when it was logged from the dial-in.
 function logCard(l){return bcBlob(logModel(l))}
 // What a logged brew's card shows (read by the tests too).
+// The coffee a brew was made with, for the bean row on the card: its name, roaster and origin, and its photo when it has one.
+function bcBeanOf(b){if(!b)return null;const id=b.id,bn=id&&window.BEANS_OK?beanById(id):null,name=bn?beanTitle(bn):b.name;if(!name)return null;
+  return{name,roaster:(bn?bn.roaster:b.roaster)||'',origin:(bn?bn.origin:b.origin)||'',id:bn&&bn.img?bn.id:null}}
 function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id]),B=s&&BREWERS[s.b],stars=clamp(Math.round(+l.stars||0),0,5);
   const m={brewer:(s&&s.b)||l.brewer||null,taste:l.taste||null,theme:originTheme(s&&s.bean&&s.bean.origin),kicker:'From my brew log',date:fmtDate(l),title:l.coffee||(s&&s.rec)||'A brew',by:s&&s.rec&&l.coffee?s.rec+(s.by?' · '+bcBy(s.by):''):s&&bcBy(s.by),
     coffee:s&&s.v?bcCoffee(s.bean&&s.bean.name!==l.coffee?s.bean:null,s.v,s.p,s.ro):null,
     rating:stars?{kind:'beans',v:stars,word:STARW[stars]}:null,
     pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(l.by===ME?'me':l.by)]]:[])],
     footer:'Logged with The Brew Bench'};
+  if(s&&s.bean)m.bean=bcBeanOf(s.bean);
   if(s){m.tiles=[['Coffee',s.dose!=null?gfmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
     if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s  ·  '+AGITW[s.ag]+' pours'};
     if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs};
@@ -708,7 +721,7 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
   {const id=(s&&s.bean&&s.bean.id)||l.beanId,bn=id&&window.BEANS_OK?beanById(id):(window.BEANS_OK?BEANS.find(b=>beanTitle(b)===l.coffee):null);
     if(bn){if(!m.coffee||!m.coffee.some(c=>c[1]&&c[0]!=='Beans'))m.coffee=bcCoffee(null,bn.variety,bn.process,bn.roast).filter(c=>c[1]);
       if(bn.origin&&bn.origin!=='blend')m.coffee=[['Origin',originName(bn.origin)],...(m.coffee||[])].slice(0,3);
-      if(!m.theme||!s||!s.bean)m.theme=originTheme(bn.origin);m.origin=bn.origin||'';
+      if(!m.theme||!s||!s.bean)m.theme=originTheme(bn.origin);m.origin=bn.origin||'';m.bean=bcBeanOf(bn);
       if(!fl.length&&bn.flavours&&bbReady(()=>tnSplit))m.expect={label:'On the bag',items:tnSplit(bn.flavours).slice(0,8).map(t=>({t,c:bbReady(()=>tnColor)?tnColor(t):null}))}}}
   if(fl.length)m.expect={label:'What I tasted',items:fl.map(([id,v])=>({t:FW.byId[id].n+(v>1?' '+'●'.repeat(v):''),c:bcGroupC(id)})),bar:flFamilies(fl)};
   if(l.notes)m.quote={label:'My notes',text:l.notes};
