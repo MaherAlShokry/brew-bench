@@ -1732,7 +1732,10 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
       // Your next brew as tiles: each setting's icon on a disc (honey where it changed), the figure large with its unit
       // small and raised, what it is under it.
       const fg=x=>{const m=/^([\d.,:]+)\s*(.*)$/.exec(String(x));return m?esc(m[1])+(m[2]?'<sup>'+esc(m[2])+'</sup>':''):esc(String(x))};
-      const grid=cells.length?'<span class="tm-nb"><span class="tm-nbh">Your next brew</span><span class="tm-nbg">'+cells.map(([k,l,v])=>'<span class="tm-nbc k-'+k+(chg.has(k)?' on':'')+'"><i aria-hidden="true">'+svgI(NX_ICO[k]||NX_ICO.grind)+'</i><b>'+fg(v)+'</b><small>'+l+'</small></span>').join('')+'</span></span>':'';
+      // Each tile also says what it was and which way it moves (a honey pill), or "same".
+      const itm={};(nx.items||[]).forEach(i=>{itm[i.k]=i});
+      const grid=cells.length?'<span class="tm-nb"><span class="tm-nbh">Your next brew</span><span class="tm-nbg">'+cells.map(([k,l,v])=>{const it=itm[k],was=it&&String(it.v).split(' → ')[0];
+        return '<span class="tm-nbc k-'+k+(chg.has(k)?' on':'')+'"><i aria-hidden="true">'+svgI(NX_ICO[k]||NX_ICO.grind)+'</i><b>'+fg(v)+'</b><small>'+l+'</small>'+(was&&was!==String(it.v)?'<span class="tm-nbw">was '+esc(was)+'</span>':'')+(it?'<em>'+esc(it.note)+'</em>':'<em class="same">same</em>')+'</span>'}).join('')+'</span></span>':'';
       const keep=gb&&rec.g?'<span class="tm-nk">Saved for '+esc(beanTitle(gb))+': the Brew page starts here next time</span>':'';
       const good=!nx.ch&&(taste==='good'||body==='ok')&&!(taste&&taste!=='good')&&!(body&&body!=='ok');
       whyEl.innerHTML=(nx.note?'<span class="tm-nxn">'+esc(nx.note)+'</span>':'')+(nx.ch&&nx.items&&nx.items.length?
