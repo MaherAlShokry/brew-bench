@@ -1017,30 +1017,41 @@ const RG_WIDE={africa:'<g opacity=".55"><circle cx="300" cy="44" r="22"/></g><g 
   none:'<g opacity=".5"><circle cx="330" cy="40" r="16"/></g><path d="M0 150V102c60-20 120-18 190-6s140-12 210-2V150z" opacity=".2"/><path d="M0 150V118c80-14 160-12 230-4s110-6 170-4V150z" opacity=".32"/><path d="M-4 30C40 34 74 52 104 86" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".5"/><g opacity=".5"><path d="M30 36c4-12 14-14 20-10-4 8-12 12-20 10zM58 48c-10-6-12-16-6-20 6 6 8 12 6 20zM82 64c4-12 14-14 20-10-4 8-12 12-20 10z"/></g><g opacity=".9"><circle cx="44" cy="44" r="4" fill="#D8433A"/><circle cx="51" cy="47" r="4" fill="#C2362E"/><circle cx="72" cy="58" r="4" fill="#D8433A"/><circle cx="92" cy="76" r="3.6" fill="#C2362E"/></g><g opacity=".5"><g transform="translate(330 110) rotate(30) scale(1)"><ellipse rx="7" ry="10"/><path d="M-0.5-8c-3 5 2 10-1 16" stroke="#000" stroke-opacity=".25" stroke-width="1.6" fill="none"/></g><g transform="translate(356 118) rotate(-20) scale(0.8)"><ellipse rx="7" ry="10"/><path d="M-0.5-8c-3 5 2 10-1 16" stroke="#000" stroke-opacity=".25" stroke-width="1.6" fill="none"/></g><g transform="translate(372 100) rotate(60) scale(0.7)"><ellipse rx="7" ry="10"/><path d="M-0.5-8c-3 5 2 10-1 16" stroke="#000" stroke-opacity=".25" stroke-width="1.6" fill="none"/></g></g><path d="M0 150V132c120-8 280-8 400-2V150z" opacity=".6"/>'};
 // The setup cards' pictures: each kind of brewer drawn in two tones (a soft fill of the accent under a firm line),
 // the recipe as a card with its pour curve, a coffee bean when there's no bag.
-const DS_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
-  mug='<path d="M20 44h24v4a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" '+f+'/><path d="M20 44h24v4a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z M44 46h2.5a3.5 3.5 0 0 1 0 7H44" '+L+'/>';
-  const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>';
-  return{'Cone dripper':w('<path d="M12 12h40L38 34H26z" '+f+'/><path d="M12 12h40L38 34H26z M18 18h28 M24 24h16 M29 34v5h6v-5" '+L+'/>'+mug),
-  'Flat-bottom dripper':w('<path d="M12 12h40l-7 22H19z" '+f+'/><path d="M12 12h40l-7 22H19z M15 19h34 M17 26h30 M28 34v5h8v-5" '+L+'/>'+mug),
-  'Valve and hybrid':w('<path d="M12 10h40L38 30H26z" '+f+'/><path d="M12 10h40L38 30H26z M18 16h28 M25 30h14v7H25z M39 33h5" '+L+'/>'+mug),
-  'Immersion and pressure':w('<path d="M22 14h20v32H22z" '+f+'/><path d="M20 10h24 M32 4v6 M22 14h20v32H22z M22 24h20 M16 50h32 M24 46l-2 4 M40 46l2 4" '+L+'/>'),
-  'Espresso and stovetop':w('<path d="M20 30h24l-4 24H24z" '+f+'/><path d="M22 10h20l-2 18H24z M20 30h24l-4 24H24z M18 29h28 M42 14l8 4v8l-8 2 M30 6h4" '+L+'/>'),
-  'Boiled':w('<path d="M16 26c0-6 4-10 10-10h4c6 0 10 4 10 10v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z" '+f+'/><path d="M16 26c0-6 4-10 10-10h4c6 0 10 4 10 10v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z M12 16h8 M40 30l14-6" '+L+'/>'),
-  'Cold':w('<path d="M18 14h28v38a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z" '+f+'/><path d="M16 10h32 M18 14h28v38a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z M24 26l6 6M34 22l6 6M26 40l6 6" '+L+'/>'),
-  'Machine':w('<path d="M14 10h36v12H14z" '+f+'/><path d="M14 10h36v12H14z M14 22v32h36V22 M22 30h20l-4 18H26z M20 16h6" '+L+'/>'),
-  recipe:w('<path d="M14 8h28l8 8v40H14z" '+f+'/><path d="M14 8h28l8 8v40H14z M42 8v8h8 M20 46l7-8 6 4 11-14" '+L+'/><circle cx="20" cy="46" r="2.4" fill="currentColor"/><circle cx="44" cy="28" r="2.4" fill="currentColor"/><path d="M20 20h14" '+L+'/>'),
-  grinder:w('<path d="M20 22h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" '+f+'/><path d="M20 22h24v30a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z M18 22h28 M20 30h24 M32 22v-8 M32 14h16 M48 14v-4 M44 10h8 M27 40h10 M27 46h10" '+L+'/><circle cx="32" cy="14" r="2.6" fill="currentColor"/>'),
-  bean:w('<ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" '+f+'/><ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" '+L+'/><path d="M38 14c-8 7-2 15-8 22-4 5-1 10-4 14" '+L+'/>')}})();
+// The setup cards' pictures, solid with a lit side like the brewers: each kind of brewer, the recipe as a card with its
+// pour curve, a hand grinder, a coffee bean when there's no bag.
+const DS_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',F=(d,o)=>'<path d="'+d+'" fill="currentColor"'+(o!=null?' fill-opacity="'+o+'"':'')+'/>',
+  Lt=(d,o)=>'<path d="'+d+'" style="fill:var(--icl,#fff)" fill-opacity="'+(o||.2)+'"/>',
+  X=(d,wd,o)=>'<path d="'+d+'" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="'+(wd||2.4)+'" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="'+(o==null?.65:o)+'"/>',
+  Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?.6:o)+'"/>',
+  S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||3)+'" stroke-linecap="round" stroke-linejoin="round"/>',
+  mug=F('M20 44h24v4a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z',.85)+Lt('M20 44h12v12h-4a8 8 0 0 1-8-8z',.18)+S('M44 46h2.5a3.5 3.5 0 0 1 0 7H44');
+  return{'Cone dripper':w(F('M12 12h40L38 34H26z')+Lt('M12 12h20v22h-6z')+X('M18 18h28 M24 24h16')+F('M29 34h6v5h-6z',.8)+mug),
+  'Flat-bottom dripper':w(F('M12 12h40l-7 22H19z')+Lt('M12 12h20v22H19z')+X('M15 19h34 M17 26h30')+F('M28 34h8v5h-8z',.8)+mug),
+  'Valve and hybrid':w(F('M12 10h40L38 30H26z')+Lt('M12 10h20v20h-6z')+X('M18 16h28')+F('M25 30h14v7H25z',.8)+S('M39 33.5h5')+mug),
+  'Immersion and pressure':w(F('M22 14h20v32H22z')+Lt('M22 14h10v32H22z')+S('M20 10h24 M32 4v6')+X('M22 24h20')+S('M16 50h32 M24 46l-2 4 M40 46l2 4')),
+  'Espresso and stovetop':w(F('M20 30h24l-4 24H24z')+F('M22 10h20l-2 18H24z',.85)+Lt('M22 10h10v44h-8l-4-24h4z',.18)+S('M18 29h28')+S('M42 14l8 4v8l-8 2')+F('M30 5h4v5h-4z',.8)),
+  'Boiled':w(F('M16 26c0-6 4-10 10-10h4c6 0 10 4 10 10v18a8 8 0 0 1-8 8h-8a8 8 0 0 1-8-8z')+Lt('M16 26c0-6 4-10 10-10h2v36h-4a8 8 0 0 1-8-8z')+S('M12 16h8')+S('M40 30l14-6',3.6)),
+  'Cold':w(F('M18 14h28v38a4 4 0 0 1-4 4H22a4 4 0 0 1-4-4z')+Lt('M18 14h14v42H22a4 4 0 0 1-4-4z')+F('M16 9h32v5H16z',.8)+Xf('M24 26l4-2 4 4-4 2z M34 22l4-2 4 4-4 2z M26 40l4-2 4 4-4 2z',.45)),
+  'Machine':w(F('M14 10h36v12H14z')+F('M14 22h36v32H14z',.6)+Lt('M14 10h18v44H14z',.16)+F('M22 30h20l-4 18H26z')+X('M20 16h6',2.6,.8)),
+  recipe:w(F('M14 8h28l8 8v40H14z')+Lt('M14 8h18v48H14z',.16)+Xf('M42 8v8h8z',.55)+X('M20 46l7-8 6 4 11-14',2.6,.85)+Xf('M20 43.6a2.4 2.4 0 1 0 .01 0z M44 25.6a2.4 2.4 0 1 0 .01 0z',.95)+X('M20 20h14',2.6,.7)),
+  grinder:w('<g transform="translate(4.5 0)">'+F('M14 17h14v36a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z',.62)+F('M14 23h14v14H14z')+Lt('M14 17h5v41a5 5 0 0 1-5-5z',.3)+X('M16 44l3-4 M20.5 44l3-4 M25 44l2-2.7',1.8,.55)+F('M13 11h16v6H13z')+X('M16.5 14h.01 M21 14h.01 M25.5 14h.01',2.4,.9)+F('M18 11V7h6v4z')+S('M24 8h11c3 0 5 1.5 6 4l1 3v14a2 2 0 0 1-2 2h-2',3.2)+F('M40 28.5v5.4c-3.6 2.6-8.4 2.4-9.2-1.6S36 26 40 28.5z',.85)+'</g>'),
+  bean:w('<ellipse cx="32" cy="32" rx="15" ry="21" transform="rotate(30 32 32)" fill="currentColor"/>'+Lt('M21.5 13.8A15 21 30 0 0 14.4 41L32 32z',.18)+X('M38 14c-8 7-2 15-8 22-4 5-1 10-4 14',3,.7))}})();
+// The processes and the variety, solid like the rest: washed a drop of water, natural the sun, honey a drop with its
+// dipper, anaerobic a sealed tank, anything else a flask, the variety a coffee leaf.
+const PROC_ART=(()=>{const w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',F=(d,o)=>'<path d="'+d+'" fill="currentColor"'+(o!=null?' fill-opacity="'+o+'"':'')+'/>',
+  Lt=(d,o)=>'<path d="'+d+'" style="fill:var(--icl,#fff)" fill-opacity="'+(o||.2)+'"/>',
+  X=(d,wd,o)=>'<path d="'+d+'" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="'+(wd||2.4)+'" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="'+(o==null?.65:o)+'"/>',
+  Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?.6:o)+'"/>',
+  S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||3)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  return{washed:w(F('M32 8c10 13 16 22 16 30a16 16 0 0 1-32 0c0-8 6-17 16-30z')+Lt('M32 8c-10 13-16 22-16 30a16 16 0 0 0 16 16z',.16)+X('M24 40a8 8 0 0 0 8 8',3,.8)),
+  natural:w(F('M32 21a11 11 0 1 0 .01 0z')+Lt('M32 21a11 11 0 0 0 0 22z',.2)+S('M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4',3.2)),
+  honey:w(F('M32 12c9 12 14 20 14 27a14 14 0 0 1-28 0c0-7 5-15 14-27z')+Lt('M32 12c-9 12-14 20-14 27a14 14 0 0 0 14 14z',.16)+S('M14 12h12 M20 6v6')+X('M26 40h12 M28 46h8',2.4,.7)),
+  anaerobic:w(F('M20 18h24v34a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z')+Lt('M20 18h12v38h-8a4 4 0 0 1-4-4z')+S('M16 18h32')+F('M26 10h12v8H26z',.8)+Xf('M32 30a4 4 0 1 0 .01 0z M36.5 41.5a2.5 2.5 0 1 0 .01 0z',.6)),
+  other:w(F('M28 8h8v16l12 26a4 4 0 0 1-4 6H20a4 4 0 0 1-4-6l12-26z',.55)+F('M20 42h24l4 8a4 4 0 0 1-4 6H20a4 4 0 0 1-4-6z')+Lt('M28 8h4v48H20a4 4 0 0 1-4-6l12-26z',.18)+S('M26 8h12')),
+  leaf:w(F('M14 50C12 28 26 12 52 12c0 26-16 40-38 38z')+Lt('M14 50C12 28 26 12 52 12z',.16)+X('M14 50l26-26 M28 36h10 M34 30v-8',2.4,.7))}})();
 // Each list tile's picked option as plain text (it wraps; a list's own box would cut a long name), with its picture:
 // the process by its method (washed a drop of water, natural the sun, honey a drop of honey, anaerobic a sealed
 // tank, experimental a flask), the variety a coffee leaf, the brewer and recipe their drawings.
-const PROC_ART=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>';
-  return{washed:w('<path d="M32 8c10 13 16 22 16 30a16 16 0 0 1-32 0c0-8 6-17 16-30z" '+f+'/><path d="M32 8c10 13 16 22 16 30a16 16 0 0 1-32 0c0-8 6-17 16-30z M24 40a8 8 0 0 0 8 8" '+L+'/>'),
-  natural:w('<circle cx="32" cy="32" r="11" '+f+'/><circle cx="32" cy="32" r="11" '+L+'/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4" '+L+'/>'),
-  honey:w('<path d="M32 12c9 12 14 20 14 27a14 14 0 0 1-28 0c0-7 5-15 14-27z" '+f+'/><path d="M32 12c9 12 14 20 14 27a14 14 0 0 1-28 0c0-7 5-15 14-27z M14 12h12 M20 6v6" '+L+'/><path d="M26 40h12M28 46h8" '+L+'/>'),
-  anaerobic:w('<path d="M20 18h24v34a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z" '+f+'/><path d="M20 18h24v34a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4z M16 18h32 M26 10h12v8H26z M28 34a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M34 44a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0" '+L+'/>'),
-  other:w('<path d="M26 8h12 M28 8v16L16 50a4 4 0 0 0 4 6h24a4 4 0 0 0 4-6L36 24V8" '+L+'/><path d="M20 42h24l4 8a4 4 0 0 1-4 6H20a4 4 0 0 1-4-6z" '+f+'/>'),
-  leaf:w('<path d="M14 50C12 28 26 12 52 12c0 26-16 40-38 38z" '+f+'/><path d="M14 50C12 28 26 12 52 12c0 26-16 40-38 38z M14 50l26-26 M28 36h10 M34 30v-8" '+L+'/>')}})();
 function procArt(k){const n=String((PROCESSES[k]||{}).name||k).toLowerCase();return /anaerob|carbonic|thermal|ferment|co-?ferm|yeast|lactic/.test(n)?PROC_ART.anaerobic:/honey/.test(n)?PROC_ART.honey:/natural|dry/.test(n)?PROC_ART.natural:/wash|wet|pulp/.test(n)?PROC_ART.washed:PROC_ART.other}
 function tileVals(){document.querySelectorAll('#dial .ftile:not(.freg):not(.fage)').forEach(t=>{const sel=t.querySelector('select'),v=t.querySelector('.ft-val');if(!sel||!v)return;
   const o=sel.options[sel.selectedIndex],x=o?o.textContent.trim():'';if(v.textContent!==x)v.textContent=x;
