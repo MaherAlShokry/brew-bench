@@ -1,3 +1,6 @@
+// Is a name from further down ready yet? Every app file shares one script, so `typeof X` on a const declared further down
+// throws while start-up code is still running (opening the app straight on a page did this). This asks safely.
+function bbReady(f){try{return f()!==undefined}catch(e){if(e instanceof ReferenceError)return false;throw e}}
 // The close and tick marks, drawn (the ✕ and ✓ characters came out in the phone's own font, heavier or lighter than
 // the app's icons).
 var XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';

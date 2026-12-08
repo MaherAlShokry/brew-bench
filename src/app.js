@@ -150,7 +150,7 @@ let toastT,toastQ=null;function toast(m,kind){const t=$('toast');if(t.classList.
 // a few minutes into a later visit (never on the very first one, and never over an open sheet), and again from
 // Settings. TIPS_V goes up when there's something new to tell.
 const TIPS_V=1;
-function tipsList(){const sync=typeof syncOn==='function'&&syncOn();return[
+function tipsList(){const sync=bbReady(()=>syncOn)&&syncOn();return[
   ['pencil','#8A5A3B','Changed your mind? Tap Undo','Deleting happens at once, with Undo at the bottom for a few seconds.'],
   ['download','#4F8A74',sync?'Your coffees follow your account':'Keep a backup',sync?'Signed in, everything you save syncs to your account.':'Everything stays on this phone. Save a backup in Settings, Your data.'],
   ['share','#C9964A','Share as an image or a PDF','Every Share makes a designed image in the look you pick, or a PDF.'],
@@ -535,12 +535,12 @@ function compute(st){
 // The roast adds caramel and chocolate only when it's medium or dark, and a light roast plays down roasty notes. The
 // extraction leans the order: underdone brings the fruity, floral notes forward, heavier the sweet and chocolate ones.
 // The tasting-note helpers live in beans.js, which loads after the first render: until then the list is empty.
-const tnReady=()=>{try{return typeof tnLeaf==='function'&&typeof tnSplit==='function'&&typeof tnColor==='function'}catch(e){return false}};
+const tnReady=()=>{try{return bbReady(()=>tnLeaf)&&bbReady(()=>tnSplit)&&bbReady(()=>tnColor)}catch(e){return false}};
 const CUP_LEAN={Fruity:'bright','Sour/Fermented':'bright',Floral:'bright','Green/Vegetative':'bright',Sweet:'sweet','Nutty/Cocoa':'sweet',Roasted:'sweet',Spices:'sweet'};
 // Variety and process notes the wheel names differently; the rest (earthy, woody, clean, complex…) are left out.
 const CUP_ALIAS={'tea-like':'black tea',berry:'raspberry',berries:'raspberry','red berries':'raspberry','dark fruit':'plum','white grape':'grape',malty:'malt',whisky:'whiskey',spice:'brown spice','earthy spice':'brown spice',buttery:'butter',honeyed:'honey',jammy:'jam',tropical:'tropical fruit',candied:'candied fruit','candy-like':'candied fruit'};
 function cupNotes(st,r){if(!tnReady())return[];const P=PROCESSES[st.process]||{},Vv=vById(st.variety)||{},sc=new Map();
-  const gb=window.BEANS_OK&&st.bean&&st.bean.id&&typeof beanById==='function'?beanById(st.bean.id):null;
+  const gb=window.BEANS_OK&&st.bean&&st.bean.id&&bbReady(()=>beanById)?beanById(st.bean.id):null;
   const catOf=w=>{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:null};
   const add=(w,v,any)=>{w=String(w||'').trim();w=CUP_ALIAS[fold(w)]||w;const k=fold(w);if(!k)return;const c=catOf(w);if(!c&&!any)return;const o=sc.get(k);sc.set(k,{w:o?o.w:w,c:o?o.c:c,v:(o?o.v:0)+v})};
   if(gb&&gb.flavours)tnSplit(gb.flavours).forEach((w,i)=>add(w,6-i*0.3,1));
@@ -1485,7 +1485,9 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 // bag stays taken (that brew happened); the next finish takes the next one.
 function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o&&TM.total)o.textContent='of '+mmss(TM.total)}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.classList.remove('done','cur'))}
-function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run)}
+function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run);
+  // The recipe's name on the line under it, on the sheet's dock (as the coffee page's Brew it).
+  const rc=TM.r||RECIPES[TM.idx];b.dataset.sub=rc&&rc.name||''}
 // Keep the screen on while a brew timer runs (where the browser supports it).
 let WL=null;function wake(on){try{if(on&&!WL&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>{WL=l;l.addEventListener('release',()=>{WL=null})}).catch(()=>{});else if(!on&&WL){WL.release();WL=null}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TM&&TM.run)wake(true)});
@@ -1567,7 +1569,7 @@ function finishBrew(){if(TM.fin)return;if(TM.run){cueSay('Brew complete. Enjoy y
 function bagNotes(s){const seen=new Set();return String(s||'').split(/\s*(?:[,;·\/&+|]|\band\b|\bwith\b)\s*/i).map(x=>x.replace(/^[\s.\-–]+|[\s.\-–]+$/g,'')).filter(x=>x&&x.length<40&&!seen.has(fold(x))&&seen.add(fold(x)))}
 // A bag's note on the wheel: the whole phrase, else its longest part that is one (the first word winning a tie, so
 // "Plum jam" is plum and "Strawberry jam" strawberry), trying plurals and the usual stand-ins (berries, cacao…).
-function noteLeaf(w){if(typeof tnLeaf!=='function')return null;const one=x=>{const k=fold(x);const a=CUP_ALIAS[k];return tnLeaf(a||x)||(/ies$/.test(k)?tnLeaf(x.slice(0,-3)+'y'):/s$/.test(k)?tnLeaf(x.slice(0,-1)):null)||(/y$/.test(k)&&k.length>4?tnLeaf(x.slice(0,-1)):null)};
+function noteLeaf(w){if(!bbReady(()=>tnLeaf))return null;const one=x=>{const k=fold(x);const a=CUP_ALIAS[k];return tnLeaf(a||x)||(/ies$/.test(k)?tnLeaf(x.slice(0,-3)+'y'):/s$/.test(k)?tnLeaf(x.slice(0,-1)):null)||(/y$/.test(k)&&k.length>4?tnLeaf(x.slice(0,-1)):null)};
   const ws=String(w).trim().split(/\s+/);for(let n=ws.length;n>=1;n--)for(let i=0;i+n<=ws.length;i++){const l=one(ws.slice(i,i+n).join(' '));if(l)return l}return null}
 function quickNotes(){const p=TM.p;let own=[];try{
     const id=(p&&p.bean)||(S.bean&&S.bean.id),gb=id&&window.BEANS_OK?beanById(id):null;
@@ -1579,7 +1581,7 @@ function quickLogBox(){const box=document.createElement('div');box.className='tm
   box.innerHTML='<p class="tm-dq">Rate this cup</p><div class="tm-qstars" role="radiogroup" aria-label="Rating">'+[1,2,3,4,5].map(n=>'<button type="button" data-qs="'+n+'" role="radio" aria-checked="false" aria-label="'+n+' bean'+(n>1?'s':'')+', '+STARW[n]+'">'+RB_SVG+'</button>').join('')+'</div>'+
     // The coffee's likely notes to tap, and More for anything else, from the flavour wheel.
     '<div class="tm-qfl" role="group" aria-label="What you taste">'+notes.map(w=>{const l=noteLeaf(w);return '<button type="button" class="chip npill" data-qf="'+esc(w)+'" aria-pressed="false">'+npD(l&&l.c||tnColor(w))+esc(capW(w))+'</button>'}).join('')+
-      '<span class="tm-qmore"></span><button type="button" class="chip tm-qadd" id="tm-qadd">'+lIc('plus')+'More</button></div>';
+      '<span class="tm-qmore"></span><button type="button" class="chip npill tm-qadd" id="tm-qadd" style="--nc:#A8662A"><i class="np-d" aria-hidden="true">'+lIc('plus')+'</i>More</button></div>';
   // No save button of its own: the tick under the card saves what's picked here (see tmQuickSave).
   TM.qget=()=>({st,fl:[...fl],more});
   box.onclick=e=>{const q=e.target.closest('[data-qs]');if(q){st=+q.dataset.qs;box.querySelectorAll('[data-qs]').forEach(b=>{b.classList.toggle('lit',+b.dataset.qs<=st);b.setAttribute('aria-checked',b===q)});tapBuzz();return}
@@ -1693,13 +1695,25 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
   // The two rows as one map, as a coffee machine's taste pad: sour to bitter across, weak to strong up; tap or drag the
   // dot and it answers both rows (they stay for screen readers and keyboards).
   {const pad=document.createElement('div');pad.className='tm-pad';pad.setAttribute('aria-hidden','true');
-    pad.innerHTML='<span class="tm-pb"></span><i class="tm-pl t">Strong</i><i class="tm-pl b">Weak</i><i class="tm-pl l">Sour</i><i class="tm-pl r">Bitter</i><span class="tm-pg"><span class="tm-pd"></span></span>';
+    pad.innerHTML='<svg class="tm-bub" viewBox="0 0 118 100" aria-hidden="true"><path/></svg><i class="tm-pl t">Strong</i><i class="tm-pl b">Weak</i><i class="tm-pl l">Sour</i><i class="tm-pl r">Bitter</i><span class="tm-pg"><span class="tm-pd"></span></span>';
     box.querySelector('.tm-tseg').before(pad);const dot=pad.querySelector('.tm-pd'),TT=['sour','good','bitter'],TB=['strong','ok','weak'];
+    // The puck is a bubble: its edge leans out toward the dot and gives a little on the far side, so the dot always sits
+    // inside it, and it eases into each new shape (follows the finger while dragging). Fourteen points round an oval,
+    // joined as a smooth closed curve; the path keeps the same pieces so the browser can ease between shapes.
+    const bp=pad.querySelector('.tm-bub path'),WOB=[1,.97,1.02,.99,1.03,.98,1,1.02,.97,1.01,.99,1.03,.98,1],N=WOB.length;
+    const bub=(fx,fy)=>{const cx=59,cy=50,dx=(.31+.38*fx)*118-cx,dy=(.27+.46*fy)*100-cy,D=Math.hypot(dx,dy),ph=Math.atan2(dy,dx),pts=[];
+      for(let i=0;i<N;i++){const a=i/N*2*Math.PI-Math.PI/2,da=Math.atan2(Math.sin(a-ph),Math.cos(a-ph)),near=Math.exp(-da*da/.4),far=Math.exp(-((Math.PI-Math.abs(da))**2)/.8);
+        let r=WOB[i]/Math.hypot(Math.cos(a)/42,Math.sin(a)/39);r+=(Math.max(0,D+11-r)+D*.42)*near-D*.2*far;
+        // Kept clear of the four words round the edge.
+        const c=Math.cos(a),sn=Math.sin(a);r=Math.min(r,c?Math.abs(50/c):r,sn?Math.abs(43/sn):r);pts.push([cx+r*c,cy+r*sn])}
+      const f=n=>n.toFixed(1);let d='M'+f(pts[0][0])+' '+f(pts[0][1]);
+      for(let i=0;i<N;i++){const p0=pts[(i+N-1)%N],p1=pts[i],p2=pts[(i+1)%N],p3=pts[(i+2)%N];d+='C'+[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]].map(f).join(' ')}
+      d+='Z';bp.setAttribute('d',d);bp.style.d='path("'+d+'")'};
     const sync=()=>{const a=box.querySelector('[data-tt][aria-pressed="true"]'),c=box.querySelector('[data-tb][aria-pressed="true"]');pad.classList.toggle('set',!!(a||c));
-      if(!pad.classList.contains('drag'))dot.style.cssText='left:'+(a?TT.indexOf(a.dataset.tt)*50:50)+'%;top:'+(c?TB.indexOf(c.dataset.tb)*50:50)+'%'};
+      if(!pad.classList.contains('drag')){const x=a?TT.indexOf(a.dataset.tt)/2:.5,y=c?TB.indexOf(c.dataset.tb)/2:.5;dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)}};
     const at=e=>{const r=pad.querySelector('.tm-pg').getBoundingClientRect();return[clamp((e.clientX-r.left)/r.width,0,1),clamp((e.clientY-r.top)/r.height,0,1)]};
     const pick=(x,y)=>{const tt=TT[Math.round(x*2)],tb=TB[Math.round(y*2)];for(const[k,v]of[['tt',tt],['tb',tb]]){const b=box.querySelector('[data-'+k+'="'+v+'"]');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}};
-    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.classList.add('drag');const mv=ev=>{const[x,y]=at(ev);dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%'};mv(e);
+    pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);pad.classList.add('drag');const mv=ev=>{const[x,y]=at(ev);dot.style.cssText='left:'+x*100+'%;top:'+y*100+'%';bub(x,y)};mv(e);
       pad.onpointermove=mv;pad.onpointerup=pad.onpointercancel=ev=>{pad.onpointermove=pad.onpointerup=pad.onpointercancel=null;pad.classList.remove('drag');const[x,y]=at(ev);pick(x,y);tapBuzz();sync()}};
     box.addEventListener('click',()=>setTimeout(sync,0));sync()}
   $('tm-next').appendChild(box);const whyEl=box.querySelector('.tm-why');
@@ -1757,7 +1771,7 @@ function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
   const opts=[[-30,'−30s','30 s early'],[-15,'−15s','15 s early'],[0,'On time','On time'],[15,'+15s','15 s late'],[30,'+30s','30 s late']];
   const box=document.createElement('div');box.className='tm-draw';
-  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for '+mmss(TM.total)+'</small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'">'+t+'</button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
+  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for <b>'+mmss(TM.total)+'</b></small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'">'+t+'</button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}
@@ -3212,7 +3226,7 @@ function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heav
 // and the heat as tiles, the tip under them, and the button to brew it), its types and where it grows.
 const VX_P=[['acid','Bright',-2,1.6],['sweet','Sweet',-0.5,1.2],['body','Body',-0.6,1.5],['clarity','Clean',-0.6,1]];
 function vxHeat(t){const m=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(t||'');return m?(m[2]?m[1]+'–'+m[2]:m[1])+'°C':''}
-function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typeof tnColor==='function'?tnColor(n)||f.color:f.color)+'"></i>';
+function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbReady(()=>tnColor)?tnColor(n)||f.color:f.color)+'"></i>';
   const facts=[v.origin?[svgI(ICO.globe),'From',esc(v.origin),'#4F8A74']:null,v.year?[svgI(ICO.hourglass),'Since',esc(v.year.replace(/^Collected\s+/i,'')),'#8A5A3B']:null,
     v.parents?[svgI(ICO.leaf),'Parentage',esc(v.parents),f.color]:null].filter(Boolean);
   const parts=sentenceParts(String(v.story||'').replace(/\s+/g,' ').trim()),lede=[];for(const x of parts){if(lede.length&&(lede.join(' ')+' '+x).length>170)break;lede.push(x)}
@@ -3240,7 +3254,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(typ
     (()=>{const fam=w=>{try{const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n);return f&&f.cat?f.cat.n:''}catch(e){return ''}};
       // In the cup: the notes as cards in their own colour with their family's little scene (as on the Brew page), the
       // profile as four ring gauges, and the cup in a line.
-      const notes=(v.notes||[]).map(c=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="vx-nt" style="--nc:'+(typeof tnColor==='function'?tnColor(c)||f.color:f.color)+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><b>'+esc(c.charAt(0).toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'}).join('');
+      const notes=(v.notes||[]).map(c=>{const fm=fam(c),k=(fm.split('/')[0]||'').toLowerCase();return '<span class="vx-nt" style="--nc:'+(bbReady(()=>tnColor)?tnColor(c)||f.color:f.color)+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><b>'+esc(c.charAt(0).toUpperCase()+c.slice(1))+'</b>'+(fm?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'}).join('');
       const W=['Very low','Low','Medium','High','Very high'];
       const rings=VX_P.map(([k,n,lo,hi])=>{const x=Math.max(0,Math.min(1,((p[k]||0)-lo)/(hi-lo))),lv=Math.max(1,Math.round(x*5));
         return '<div class="vxr" role="img" aria-label="'+n+': '+W[lv-1]+'"><span class="vxr-g"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+(lv*20)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+lv+'</b></span><small>'+n+'</small><em>'+W[lv-1]+'</em></div>'}).join('');
@@ -3324,7 +3338,7 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   // with the coffee's leaf drawn large and faint, the flag of where it's grown on a round plate, the compare toggle; then
   // the name, where from, the cup in a line or two and the grind it wants.
   const LEAF='<svg class="vc-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>';
-  const card=v=>{const g=(v.grown||[])[0],fl=g&&typeof flagOf==='function'?flagOf(g):'',c=FAM[v.fam].color;
+  const card=v=>{const g=(v.grown||[])[0],fl=g&&bbReady(()=>flagOf)?flagOf(g):'',c=FAM[v.fam].color;
     return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
       ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
       vPlant(v)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
@@ -3379,7 +3393,7 @@ const tipCard=f=>f?'<div class="tip2"><div class="tip2-h"><span class="tip2-i" a
 const NOTE_SPLIT=/(currant|berry|berries|fruit|scotch|suckle|flower|blossom|mallow|apple|sugar|wood|nut|cream|bread|grass|melon)$/i;
 const noteShy=w=>String(w).split(' ').map(x=>{const m=x.length>8&&x.match(NOTE_SPLIT);return m&&m.index>2?x.slice(0,m.index)+'\u00AD'+x.slice(m.index):x}).join(' ');
 const oiNote=c=>{let fm='';try{const n=tnLeaf(c),f=n&&(FW.byId[n.id]||n);fm=f&&f.cat?f.cat.n:''}catch(e){}const k=(fm.split('/')[0]||'').toLowerCase();
-  return '<span class="vx-nt'+(String(c).split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+(typeof tnColor==='function'?tnColor(c)||'#A0785A':'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><b>'+esc(noteShy(c.charAt(0).toUpperCase()+c.slice(1)))+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==String(c).toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'};let SEL=null,VIEW=WORLD.slice(),HL=null;
+  return '<span class="vx-nt'+(String(c).split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+(bbReady(()=>tnColor)?tnColor(c)||'#A0785A':'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+(CUP_SCENE[k]||CUP_SCENE.other)+'</svg></i><b>'+esc(noteShy(c.charAt(0).toUpperCase()+c.slice(1)))+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==String(c).toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'};let SEL=null,VIEW=WORLD.slice(),HL=null;
 const BIG=['brazil','china','india','indonesia','drc','mexico','peru','colombia','ethiopia','bolivia','tanzania','kenya','vietnam','myanmar','thailand','png','yemen','uganda','malawi','venezuela','zambia','zimbabwe','cameroon','ivorycoast','madagascar','southsudan','saudi','philippines','laos','nepal','cuba'];
 function buildMap(){const svg=$('worldmap');
   // The map's shapes (about 360 KB) arrive on first use, not with the page; the bar, legend and list don't wait for them.
@@ -3929,7 +3943,9 @@ LI.banner='M3.5 5.5h17v13h-17z M3.5 15.5l5-4.5 4 3.5 3-2.5 5 4 M15.5 9.2h.01';
 const NP_PET='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg>';
 const npD=c=>'<i class="np-d" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true">'+NP_PET+'</i>';
 // A note's family colour, or '' for a word that isn't a flavour (clean, juicy…).
-const npFam=n=>{const c=typeof tnColor==='function'?tnColor(String(n)):'';return c&&c!=='#9AA0A8'?c:''};
+// (Asked inside try: a page drawn as the app starts, before the flavour list's script has run, met it not yet defined,
+// and even typeof throws on a const not yet set up: opening the app on Map or Varieties stopped its start-up.)
+const npFam=n=>{let c='';try{c=tnColor(String(n))}catch(e){}return c&&c!=='#9AA0A8'?c:''};
 const npCol=n=>npFam(n)||'#9AA0A8';
 const npCap=s=>String(s).replace(/^./,c=>c.toUpperCase());
 const npill=(n,c,cls)=>'<span class="npill'+(cls?' '+cls:'')+'">'+npD(c||npCol(n))+esc(npCap(n))+'</span>';
@@ -4132,7 +4148,7 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
     // a quieter line under it (recipe, dose, brewer) with your rating. The newest is the dark card (the recipe's first
     // step), your best the light card with a tick (its finish).
     const row=(k)=>{const [l,i]=rows[k],sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);const f=brewFacts(l);
-    const who=GROUP&&l.by&&!(window.BEANS_OK&&typeof isMine==='function'?isMine(l):l.by===ME)?l.by:'',wc=who?whoCol(who):'';
+    const who=GROUP&&l.by&&!(window.BEANS_OK&&bbReady(()=>isMine)?isMine(l):l.by===ME)?l.by:'',wc=who?whoCol(who):'';
     const best=l===LBEST||(!LBEST&&k===LG_TOP),lb=logBean(l),o=lOrigin(l),ro=lb&&lb.roaster||'';
     // Each brew a card with its coffee's identity: its photo (or cup) on a plate on the line, a stripe in its region's
     // colour, its roastery and origin under its name, then what you brewed as chips (the brewer drawn, the recipe, the
@@ -4196,7 +4212,7 @@ const fgAv=(n,cls)=>'<i class="lgf-av'+(cls?' '+cls:'')+'" style="--wc:'+(n?whoC
 const FTASTE_C={sour:'#D9A441',good:'#4E9A6A',bitter:'#8A4B32',weak:'#9AA3A8',strong:'#5A3B2E'};
 const fgTaste=k=>TASTEW[k]?'<span class="lgf-tt" style="--tc:'+FTASTE_C[k]+'">'+TASTEW[k]+'</span>':'';
 const fgRate=s=>s?'<span class="lg-rt">'+beanSVG+s+'</span>':'<span class="lg-rt none">Not rated</span>';
-function fAdventHTML(){if(!window.BEANS_OK||typeof CALS==='undefined'||!CALS.length)return '';
+function fAdventHTML(){if(!window.BEANS_OK||!bbReady(()=>CALS)||!CALS.length)return '';
   const c=CALS.find(calLive)||CALS.slice().sort((a,b)=>b.year-a.year||b.ts-a.ts)[0],s=calStats(c),t=calToday(c),sc=calScore(c,s);
   // Who brewed each door's coffee: you (your rating of the coffee) and each friend (the rating of their latest brew of it).
   const byDoor=new Map();for(const [d,b] of s.doors){const ppl=new Map();
@@ -4213,7 +4229,7 @@ function fAdventHTML(){if(!window.BEANS_OK||typeof CALS==='undefined'||!CALS.len
     (top?'<button type="button" class="lgf-top" data-bopen="'+top.b.id+'"><span class="lgf-tk">Best door so far</span><span class="lgf-tn"><b class="lgf-tdn">'+top.d+'</b><b>'+esc(beanTitle(top.b))+'</b></span><span class="lgf-tw">'+top.r.map(x=>'<span class="lgf-tp">'+fgAv(x.n)+fgRate(x.st)+'</span>').join('')+'</span></button>':'')+
     '</div>'}
 // A brew from one of your advent calendars: the calendar and its door.
-function lAdv(l){if(!window.BEANS_OK||typeof calById!=='function')return null;const b=logBean(l);if(!b||!b.cal)return null;const c=calById(b.cal.id);return c?{c,d:b.cal.d,b}:null}
+function lAdv(l){if(!window.BEANS_OK||!bbReady(()=>calById))return null;const b=logBean(l);if(!b||!b.cal)return null;const c=calById(b.cal.id);return c?{c,d:b.cal.d,b}:null}
 // Friends' ratings of a brew (each kept under the brew, one each), not counting whoever brewed it.
 function fRaters(l){const r=l&&l.rates&&typeof l.rates==='object'?Object.values(l.rates):[],seen=new Set();
   return r.filter(x=>x&&typeof x.n==='string'&&x.n.trim()&&+x.s>=1&&+x.s<=5&&x.n!==l.by&&!seen.has(x.n)&&seen.add(x.n)).map(x=>({n:x.n.trim().slice(0,30),s:Math.round(+x.s)}))}
@@ -4319,7 +4335,7 @@ function renderLog(){if(document.readyState==='loading'){if(!renderLog.late){ren
   renderLogList();
   // On your history the figures, flavours and friends above it are hidden: they're drawn in the next quiet moment
   // (or at once on switching to them). Drawing them with every change held up a delete or a new brew on a big log.
-  if(LG_TAB==='hi'){LOG_REST=1;clearTimeout(renderLog._t);renderLog._t=setTimeout(()=>(typeof whenIdle==='function'?whenIdle:f=>f())(()=>{if(LOG_REST)renderLogRest()}),0);return}
+  if(LG_TAB==='hi'){LOG_REST=1;clearTimeout(renderLog._t);renderLog._t=setTimeout(()=>{let wi;try{wi=whenIdle}catch(e){wi=f=>setTimeout(f,200)}wi(()=>{if(LOG_REST)renderLogRest()})},0);return}
   renderLogRest()}
 var LOG_REST=0;
 function renderLogRest(){LOG_REST=0;
@@ -4358,7 +4374,7 @@ function renderLogRest(){LOG_REST=0;
   // Your figures as the recipe page's ring tiles: the mark in a ring that fills to where the figure sits, the figure,
   // its name.
   const rt=(ic,v,k,p)=>'<div class="rps"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Math.round(p)))+' 100" transform="rotate(-90 20 20)"/></svg><i>'+svgI(ic)+'</i></span><b>'+v+'</b><small>'+k+'</small></div>';
-  const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'},nB=window.BEANS_OK&&typeof BEANS!=='undefined'?BEANS.length:0;
+  const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'},nB=window.BEANS_OK&&bbReady(()=>BEANS)?BEANS.length:0;
   const tiles='<div class="rps-grid lg-rps">'+rt(tk('Rating'),avg,'Average',av/5*100)+rt(LI.bag,coffees,coffees===1?'Coffee':'Coffees',coffees/Math.max(coffees,nB,1)*100)+rt(ICO.globe,ctry,ctry===1?'Country':'Countries',ctry/12*100)+'</div>';
   // The last seven days as the recipe page's chart: a line in the accent over a soft fill, a ringed dot and its cups
   // on each day you brewed, the days along the foot.
@@ -4379,7 +4395,7 @@ function renderLogRest(){LOG_REST=0;
         '<span class="lg-fbg" aria-hidden="true">'+(o&&typeof bpScene==='function'?bpScene(o,'lg-fsc'):'')+'</span>'+
         '<span class="lg-fpl" aria-hidden="true">'+(bb?beanPic(bb,'card'):'<span class="bpic card" style="--rc:'+regCol(o)+'"><span class="bph">'+LATTE_SVG+'</span></span>')+'</span>'+
         '<b class="lg-fn">'+esc(best.coffee||'Untitled')+'</b>'+(meta.length?'<small class="lg-fm">'+meta.join(' · ')+'</small>':'')+
-        '<span class="lg-ff"><span class="lg-flr" role="img" aria-label="Rated '+best.stars+' of 5">'+(typeof LAUREL!=='undefined'?LAUREL:'')+'<b>'+String(best.stars).replace('.5','½')+'</b></span>'+
+        '<span class="lg-ff"><span class="lg-flr" role="img" aria-label="Rated '+best.stars+' of 5">'+(bbReady(()=>LAUREL)?LAUREL:'')+'<b>'+String(best.stars).replace('.5','½')+'</b></span>'+
           '<span class="lg-fs"><b>'+mine.length+'</b><small>'+(mine.length===1?'brew':'brews')+'</small></span><span class="lg-fs"><b>'+esc(fmtDate(last))+'</b><small>last brewed</small></span></span></button>'})():''):'';
   $('l-stats').onclick=e=>{const m=e.target.closest('[data-lmon]');if(m){LG_MON=Math.min(0,LG_MON+ +m.dataset.lmon);renderLog();return}
     const d=e.target.closest('[data-lday]');if(d){logTab('hi');const i=+d.dataset.lday;if(LOG_OPEN(i,true))return;LF.q='';for(const k of ['who','coffee','origin','region','brewer','recipe','taste'])LF[k]=[];LF.min=0;LF.period='';renderLogList(true);LOG_OPEN(i,true)}};
@@ -4398,7 +4414,7 @@ let LTN=null,LFLX=[],LTN_SYNC=false;
 const lflNames=()=>[...LFL.map(x=>(FW.byId[x[0]]||{}).n).filter(Boolean),...LFLX];
 function lTnCtx(){const b=lBean();return b?{origin:b.origin&&b.origin!=='blend'?b.origin:'',origins:b.origin&&b.origin!=='blend'?[b.origin]:[],process:b.process||'',vars:b.variety?[b.variety]:[]}:{origin:'',origins:[],process:'',vars:[]}}
 function lTnChange(ws){if(LTN_SYNC)return;const old=new Map(LFL.map(x=>[x[0],x[1]])),fl=[],xs=[];
-  for(const w of ws){const n=typeof tnLeaf==='function'&&tnLeaf(w),leaf=n&&FW.byId[n.id];if(leaf&&leaf.leaf){if(!fl.some(x=>x[0]===leaf.id))fl.push([leaf.id,old.get(leaf.id)||2])}else xs.push(w)}
+  for(const w of ws){const n=bbReady(()=>tnLeaf)&&tnLeaf(w),leaf=n&&FW.byId[n.id];if(leaf&&leaf.leaf){if(!fl.some(x=>x[0]===leaf.id))fl.push([leaf.id,old.get(leaf.id)||2])}else xs.push(w)}
   LFL=fl;LFLX=xs;renderBagNotes()}
 function renderFlForm(){if(typeof tasteInput==='function'){const h=$('l-tn');
     if(!LTN&&h)LTN=tasteInput(h,'',lTnCtx,{count:$('l-tnn'),onChange:lTnChange,first:()=>{const b=lBean();return b&&b.flavours?tnSplit(b.flavours):[]}});
@@ -4778,8 +4794,8 @@ const RO_GENERIC=new Set(['coffee','coffees','roastery','roasters','roaster','ro
 let RMEM=(()=>{const o=load('bb-romem',null);return{t:o&&o.t&&typeof o.t==='object'?o.t:{},v:o&&o.v&&typeof o.v==='object'?o.v:{}}})();
 const saveRmem=()=>save('bb-romem',RMEM);
 const roNorm=n=>fold(String(n||'')).replace(/&/g,' and ').replace(/[^a-z0-9 ]+/g,' ').split(' ').filter(w=>w&&!RO_GENERIC.has(w)).join('');
-function knownRoasters(){const m=new Map();for(const b of (typeof BEANS!=='undefined'?BEANS:[]))if(b.roaster&&b.roaster.trim())m.set(b.roaster.trim(),(m.get(b.roaster.trim())||0)+1);
-  for(const x of SCANS){const r=scRoaster(x);if(r&&!m.has(r.trim()))m.set(r.trim(),0)}for(const n of (typeof roAdded==='function'?roAdded():[]))if(!m.has(n))m.set(n,0);return [...m.keys()].sort((a,b)=>m.get(b)-m.get(a))}
+function knownRoasters(){const m=new Map();for(const b of (bbReady(()=>BEANS)?BEANS:[]))if(b.roaster&&b.roaster.trim())m.set(b.roaster.trim(),(m.get(b.roaster.trim())||0)+1);
+  for(const x of SCANS){const r=scRoaster(x);if(r&&!m.has(r.trim()))m.set(r.trim(),0)}for(const n of (bbReady(()=>roAdded)?roAdded():[]))if(!m.has(n))m.set(n,0);return [...m.keys()].sort((a,b)=>m.get(b)-m.get(a))}
 // 1. A name read off a label, in the spelling you already use for that roastery (or as read, if it's new to you).
 function roCanon(name){const k=roNorm(name);if(k.length<2)return name;
   // The same once "Roastery", "Coffee" and the like are set aside; or one a long start of the other ("Spirit Hub" and
@@ -4811,7 +4827,7 @@ async function roByLook(src){const v=await roLook(src);if(!v)return'';const best
   const top=Object.entries(best).sort((a,b)=>a[1]-b[1]);if(!top.length||top[0][1]>.085)return'';if(top[1]&&top[1][1]-top[0][1]<.03)return'';return top[0][0]}
 // The gallery's bag photos are learnt a few at a time while the phone is idle: each coffee once (and again if its
 // photo or roastery changes, see roForget).
-function roLearnGallery(){if(typeof BEANS==='undefined'||!window.BEANS_OK)return;const ids=new Set(BEANS.map(b=>b.id));let ch=false;
+function roLearnGallery(){if(!bbReady(()=>BEANS)||!window.BEANS_OK)return;const ids=new Set(BEANS.map(b=>b.id));let ch=false;
   for(const k of Object.keys(RMEM.v))if(!k.startsWith('s:')&&!ids.has(k)){delete RMEM.v[k];ch=true}
   for(const b of BEANS){const e=RMEM.v[b.id];if(e&&e[0]!==(b.roaster||'').trim()){e[0]=(b.roaster||'').trim();ch=true}}if(ch)saveRmem();
   const todo=BEANS.filter(b=>b.img&&b.roaster&&b.roaster.trim()&&!RMEM.v[b.id]).slice(0,6);if(!todo.length)return;
@@ -5095,7 +5111,7 @@ function autoList(inp,box,all){if(inp.dataset.ac)return;inp.dataset.ac=1;let at=
    initials and how many of its coffees you have; while you type, roasteries from the app's list that match too. The
    letters you typed are picked out. */
 function roasterRows(extra){const own=new Map();const add=(n,c)=>{n=String(n||'').trim();if(!n)return;const k=n.toLowerCase();const o=own.get(k);if(o)o.c+=c;else own.set(k,{n,c})};
-  for(const b of (typeof BEANS!=='undefined'?BEANS:[]))add(b.roaster,1);for(const x of SCANS)add(scRoaster(x),0);for(const n of extra||[])add(n,0);for(const n of (typeof roAdded==='function'?roAdded():[]))add(n,0);
+  for(const b of (bbReady(()=>BEANS)?BEANS:[]))add(b.roaster,1);for(const x of SCANS)add(scRoaster(x),0);for(const n of extra||[])add(n,0);for(const n of (bbReady(()=>roAdded)?roAdded():[]))add(n,0);
   const mine=[...own.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n));
   const mark=n=>typeof roMark==='function'?roMark(n):'<span class="ro-mark" aria-hidden="true">'+esc(n[0].toUpperCase())+'</span>';
   return q=>{const f=fold(q).trim(),hit=n=>!f||fold(n).includes(f);
@@ -5366,7 +5382,7 @@ function dialDoc(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],d
 // quiet moment: not while you touch, scroll or a page slides in). Its painting happens in the card worker, off the page.
 // Opening Share with the same brew then shows the card at once; any change draws it again next time things are still.
 var PRE_CARD=null,PRE_T=0;
-const dialKey=doc=>doc.link+'|'+doc.title+'|'+JSON.stringify(doc.blocks)+'|'+(S.bean&&S.bean.id||'')+'|'+CARD_STYLE.col;
+const dialKey=doc=>{let col='';try{col=CARD_STYLE.col}catch(e){}return doc.link+'|'+doc.title+'|'+JSON.stringify(doc.blocks)+'|'+(S.bean&&S.bean.id||'')+'|'+col};
 function schedulePreCard(){clearTimeout(PRE_T);PRE_T=setTimeout(preDrawDial,2500)}
 function preDrawDial(){const quiet=()=>!document.hidden&&!document.documentElement.classList.contains('splashing')&&!sliding()&&performance.now()-USER_AT>1200&&!anyOpen();
   if(!quiet()){PRE_T=setTimeout(preDrawDial,1500);return}if(!$('dial').classList.contains('on'))return;
@@ -5870,7 +5886,7 @@ const fxPath=ic=>/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]||ICO.flask);
 const fxTile=n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';const K=!P&&n.kids&&n.kids.map(k=>PROCESSES[k.p]).find(Boolean),c=P?PCOL[P.cat]:K?PCOL[K.cat]:'#8A5A3B',name=P?P.name.replace(/\s*\(.*$/,''):n.g,line=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s||'');
   const body='<span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||(P?'flask':/ingredient/i.test(n.g||'')?'leaf':'flask'))+'"/></svg></span>'+
     '<span class="fx-mx"><b>'+esc(name)+'</b>'+(line?'<small>'+esc(line)+'</small>':'')+
-    (P&&P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(typeof tnColor==='function'?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>';
+    (P&&P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(bbReady(()=>tnColor)?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>';
   return P?'<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+c+'">'+body+FX_AR+'</button>':'<div class="fx-mt grp" style="--c:'+c+'">'+body+'</div>'};
 // A variation under its process: a slim row (a small disc in its colour, the name, what changes, an arrow).
 const fxVar=n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';return '<button type="button" class="fx-vr" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||'flask')+'"/></svg></span>'+
@@ -6146,7 +6162,7 @@ const lastBak=()=>{try{return +localStorage.getItem('bb-lastbak')||0}catch(e){re
 function lastBakText(){const t=lastBak();if(!t)return'No backup saved yet.';const d=Math.floor((Date.now()-t)/864e5);return'Last backup '+(d<1?'today':d===1?'yesterday':d+' days ago')+'.'}
 // A gentle reminder, at most once a week: only with a few things worth keeping, when they don't already follow an
 // account (signed in, everything syncs), and when the last backup is a month old or there has never been one.
-function bakNudge(){try{if(typeof syncOn==='function'&&syncOn())return;const now=Date.now(),ask=+localStorage.getItem('bb-bakask')||0;if(now-ask<7*864e5)return;
+function bakNudge(){try{if(bbReady(()=>syncOn)&&syncOn())return;const now=Date.now(),ask=+localStorage.getItem('bb-bakask')||0;if(now-ask<7*864e5)return;
   const n=k=>{try{const v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.length:0}catch(e){return 0}},have=n('bb-beans')+n('bb-log')+n('bb-myrecipes');if(have<5)return;
   const t=lastBak();if(t&&now-t<30*864e5)return;
   // Someone new to the app gets a week before the first reminder.
@@ -6219,7 +6235,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
     fi=(d,l,v,sub,pc)=>'<div><span class="st-ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'+l+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+(pc!=null?'<i class="st-bar"><i style="width:'+Math.round(pc*100)+'%"></i></i>':'')+'</div>';
   // Cups this week, coffees still on the shelf and trophies won of all there are, to fill out the figures.
   const wk=LOG.filter(l=>l&&(!l.by||l.by===ME)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
-    nT=window.BEANS_OK&&typeof TROPHIES!=='undefined'?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
+    nT=window.BEANS_OK&&bbReady(()=>TROPHIES)?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
   if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
@@ -6458,7 +6474,7 @@ function factFor(day){const k=FACT_KINDS[((day%7)+7)%7],round=Math.floor(day/7),
 // A fact's notification with some character: a label that reads like a heading (a postcard from an origin, a plant to
 // meet), the hook in a soft panel and the rest under it, a line of quick facts, coloured chips, and on an origin's (or a
 // variety's homeland's) tile its flag.
-function factExtra(f){const g=f.go||{},dots=a=>a.filter(Boolean).slice(0,3).map(n=>[n,typeof tnColor==='function'?tnColor(n)||'#A59C93':'#A59C93']);
+function factExtra(f){const g=f.go||{},dots=a=>a.filter(Boolean).slice(0,3).map(n=>[n,bbReady(()=>tnColor)?tnColor(n)||'#A59C93':'#A59C93']);
   try{if(f.k==='origin'&&O[g.origin]){const o=O[g.origin],fl=(ALLO()[g.origin]||{}).flag||'';
       return{eyebrow:'Coffee atlas · '+(o.reg?o.reg[0].toUpperCase()+o.reg.slice(1):'Origin'),label:'Postcard from '+o.name,emoji:fl,meta:[o.alt?'⛰ '+o.alt:'',o.harvest&&o.harvest!=='Varies'?'🧺 '+o.harvest:''].filter(Boolean).join('  ·  '),
         chips:(o.vars||[]).slice(0,3).map(v=>[VBY[v]?VBY[v].name.replace(/\s*\(.*\)$/,''):v,'#6B8E4E'])}}

@@ -793,7 +793,7 @@ function bcHPill(x,v,X,cy,right){const t=String(Math.round(v*10)/10).replace(/\.
   bcRound(x,X0,cy-ph/2,pw,ph,ph/2);x.fillStyle=BC.LIGHT?'#7A4A2E':'#E2B866';x.fill();bcBean(x,X0+17,cy,15,BC.LIGHT?'#FFF8EE':'#24160E');x.fillStyle=BC.LIGHT?'#FFF8EE':'#24160E';x.fillText(t,X0+30,cy+8);return pw}
 // Flavours on the petal wheel, on a cream plate: each family filled as far as it is tasted. Returns where it ends.
 function bcWheelPlate(x,words,y,R1){const FAMS=typeof tnFams==='function'?tnFams():[],cnt={};let res=0;
-  for(const w of words){const n=typeof tnLeaf==='function'&&tnLeaf(String(typeof w==='string'?w:w.t).replace(/\s*●+$/,'')),f=n&&(FW.byId[n.id]||n),id=f&&f.cat?f.cat.id:null;if(id){cnt[id]=(cnt[id]||0)+1;res++}}
+  for(const w of words){const n=bbReady(()=>tnLeaf)&&tnLeaf(String(typeof w==='string'?w:w.t).replace(/\s*●+$/,'')),f=n&&(FW.byId[n.id]||n),id=f&&f.cat?f.cat.id:null;if(id){cnt[id]=(cnt[id]||0)+1;res++}}
   if(!res||!FAMS.length)return y;R1=R1||210;const R0=54,cx=BC.W/2,cy=y+R1+30,N=FAMS.length,mx=Math.max(1,...Object.values(cnt)),F=BC.F;
   x.save();x.beginPath();x.arc(cx,cy,R1+26,0,TAU);x.fillStyle='#FFF8EE';x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=36;x.shadowOffsetY=14;x.fill();x.restore();
   FAMS.forEach((f,i)=>{const a0=-Math.PI/2+i*TAU/N+.035,a1=-Math.PI/2+(i+1)*TAU/N-.035,n=cnt[f.id]||0,sec=(ra,rb)=>{x.beginPath();x.arc(cx,cy,rb,a0,a1);x.arc(cx,cy,ra,a1,a0,true);x.closePath()};
@@ -801,7 +801,7 @@ function bcWheelPlate(x,words,y,R1){const FAMS=typeof tnFams==='function'?tnFams
     const am=(a0+a1)/2,tr=R0+(R1-R0)*.74;x.textAlign='center';x.font='700 19px '+F;x.fillStyle='rgba(42,26,14,.8)';x.fillText(({'Sour/Fermented':'Sour','Green/Vegetative':'Green','Nutty/Cocoa':'Nutty','Spices':'Spice'})[f.n]||f.n,cx+Math.cos(am)*tr,cy+Math.sin(am)*tr+7);x.textAlign='left'});
   x.beginPath();x.arc(cx,cy,R0-8,0,TAU);x.fillStyle='#FFF8EE';x.fill();bcBean(x,cx,cy,34,'#8A5A3B');bcBrk(cy+R1+40);return cy+R1+60}
 // Notes as bubbles in their family's colours, the stronger ones larger, rows centred with a gentle wave.
-function bcBubbles(x,items,y){const W=BC.W,IW=W-2*BC.PAD,D=BC.D;const its=items.slice(0,12).map(it=>{const t0=typeof it==='string'?it:it.t,st=(/●+$/.exec(t0)||[''])[0].length,t=t0.replace(/\s*●+$/,'');x.font='800 26px '+D;const r=Math.max(56,x.measureText(t).width/2+24)+st*8;const lf=typeof tnLeaf==='function'?tnLeaf(t):null;return{t,c:typeof it!=='string'&&it.c?it.c:lf&&lf.c?lf.c:typeof tnColor==='function'?tnColor(t):'#B07A56',r}});
+function bcBubbles(x,items,y){const W=BC.W,IW=W-2*BC.PAD,D=BC.D;const its=items.slice(0,12).map(it=>{const t0=typeof it==='string'?it:it.t,st=(/●+$/.exec(t0)||[''])[0].length,t=t0.replace(/\s*●+$/,'');x.font='800 26px '+D;const r=Math.max(56,x.measureText(t).width/2+24)+st*8;const lf=bbReady(()=>tnLeaf)?tnLeaf(t):null;return{t,c:typeof it!=='string'&&it.c?it.c:lf&&lf.c?lf.c:bbReady(()=>tnColor)?tnColor(t):'#B07A56',r}});
     const rows=[[]];let rw=0;for(const b of its){if(rw+2*b.r>IW&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push(b);rw+=2*b.r+8}
     rows.forEach(row=>{const tw=row.reduce((a,b)=>a+2*b.r,0)+8*(row.length-1),rh=Math.max(...row.map(b=>b.r))*2;let X=(W-tw)/2;
       row.forEach((b,i)=>{const cx=X+b.r,cy=y+rh/2+(i%2?14:-14);x.save();x.beginPath();x.arc(cx,cy,b.r,0,TAU);x.fillStyle=b.c;x.shadowColor='rgba(0,0,0,.25)';x.shadowBlur=18;x.shadowOffsetY=8;x.fill();x.restore();
@@ -861,7 +861,7 @@ const BC_FOOT=244;
 // A tasting note on a card carries its wheel group's colour (Tropical amber, Candy pink…), the same for a bag's words,
 // a brew's notes and your palate.
 const bcGroupC=id=>{const n=FW.byId[id];return n?n.hue||n.c:null};
-const bcNote=w=>{const n=typeof tnLeaf==='function'&&tnLeaf(w);return{t:w,c:(n&&bcGroupC(n.id))||(typeof tnColor==='function'?tnColor(w):null)}};
+const bcNote=w=>{const n=bbReady(()=>tnLeaf)&&tnLeaf(w);return{t:w,c:(n&&bcGroupC(n.id))||(bbReady(()=>tnColor)?tnColor(w):null)}};
 function bcChipLine(x,items,y){const W=BC.W,P=BC.PAD;x.font='500 27px '+BC.F;let used=P,k=0;items=items.map(it=>typeof it==='string'?bcNote(it):it);
   for(;k<items.length;k++){const w=x.measureText(items[k].t).width+48+(items[k].c?26:0),more=items.length-k-1,mw=more?x.measureText('+'+more+' more').width+48+12:0;if(used+w+mw>W-P)break;used+=w+12}
   const shown=items.slice(0,Math.max(1,k)),rest=items.length-shown.length;return bcChips(x,rest?[...shown,'+'+rest+' more']:shown,y)}
@@ -1230,7 +1230,7 @@ async function calCardImg(c){const style=Object.assign({},CARD_STYLE),s=calStats
   const rk=calRank(c,[...s.doors.values()].filter(b=>b.rating)),top=rk.slice(0,3),hm=rk.slice(3,6),D={1:[250,250,104],2:[210,210,76],3:[210,210,54]},CG=26;
   const orc=new Map();doors.forEach(b=>{if(b&&b.origin&&b.origin!=='blend')orc.set(b.origin,(orc.get(b.origin)||0)+1)});const topO=[...orc].sort((a,b)=>b[1]-a[1])[0],ol=[...orc].sort((a,b)=>b[1]-a[1]).slice(0,9);
   const flags=await Promise.all(ol.map(([o])=>bcLoadPx(bcFlagSrc(o),76,56)));
-  const notes=[];doors.forEach(b=>{if(b&&b.flavours&&typeof tnSplit==='function')for(const w of tnSplit(b.flavours))notes.push(w)});
+  const notes=[];doors.forEach(b=>{if(b&&b.flavours&&bbReady(()=>tnSplit))for(const w of tnSplit(b.flavours))notes.push(w)});
   const FAMS=typeof tnFams==='function'?tnFams():[],cnt={};for(const w of notes){const n=tnLeaf(w),f=n&&(FW.byId[n.id]||n),id=f&&f.cat?f.cat.id:null;if(id)cnt[id]=(cnt[id]||0)+1}
   const famN=Object.keys(cnt).length,maxC=Math.max(1,...Object.values(cnt)),today=new Date(),td=today.getFullYear()===+c.year&&today.getMonth()===11?today.getDate():0;
   const HERO=880,STAGE=top.length?720:0,minH=40+HERO+100+rows*(ch+gap)+(top.length?140+STAGE:0)+(hm.length?120+hm.length*120:0)+(famN?160+640:0)+(ol.length?120+Math.ceil(ol.length/3)*76:0)+(c.notes?380:0)+BC_FOOT+160;

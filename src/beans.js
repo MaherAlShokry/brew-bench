@@ -465,7 +465,7 @@ function tasteOf(bs,ls){const top=(items,f,w)=>{const m=new Map();for(const x of
   const t={origin:top(bs,realO,buys),region:top(bs,b=>{const o=b.origin&&b.origin!=='blend'&&oInfo(b.origin);return o&&o.reg},buys),variety:top(bs,b=>beanVars(b).map(v=>v.split(':')[0]),buys),
     process:top(bs,b=>b.process,buys),roast:top(bs,b=>b.roast,buys),roaster:top(bs,b=>b.roaster&&b.roaster.trim(),buys),
     likedOrigin:best(bs,realO),likedProcess:best(bs,b=>b.process),
-    brewer:top(ls,l=>{const b=(l.snap&&l.snap.b)||l.brewer;return b&&CANONB(b)}),regionOrigin:null,recipe:top(ls,l=>{if(!l.snap||!l.snap.rec)return'';const r=typeof snapRecipe==='function'?snapRecipe(l.snap):null;return r?r.name:l.snap.rec}),goal:top(ls,l=>l.snap&&l.snap.goal)};
+    brewer:top(ls,l=>{const b=(l.snap&&l.snap.b)||l.brewer;return b&&CANONB(b)}),regionOrigin:null,recipe:top(ls,l=>{if(!l.snap||!l.snap.rec)return'';const r=bbReady(()=>snapRecipe)?snapRecipe(l.snap):null;return r?r.name:l.snap.rec}),goal:top(ls,l=>l.snap&&l.snap.goal)};
   // Flavours: the families of the notes on the bags you liked and of what you tasted in your brews.
   const fam=new Map(),note=new Map();
   for(const b of bs){const w=like(b);for(const wd of tnSplit(b.flavours)){const n=tnLeaf(wd),leaf=n&&FW.byId[n.id];if(!leaf)continue;fam.set(leaf.cat.id,(fam.get(leaf.cat.id)||0)+w);note.set(leaf.id,(note.get(leaf.id)||0)+w)}}
@@ -778,7 +778,7 @@ async function cabinetNote(c,id,at,ph){const b=c.b,mem=c.k==='mem'&&c.e,day=mem?
   if(!(b.id in ph))ph[b.id]=await widgetThumb(b).catch(()=>'')||'';
   const P=b.process&&typeof PROCESSES!=='undefined'&&PROCESSES[b.process],meta=[b.roaster,b.origin?originName(b.origin):'',P?P.name.replace(/\s*\(.*\)$/,''):''].filter(Boolean).join(' · ');
   const note=mem?(c.e.t.length>160?c.e.t.slice(0,157).replace(/\s+\S*$/,'')+'…':c.e.t):'';
-  const chips=b.flavours&&typeof tnSplit==='function'?tnSplit(b.flavours).slice(0,3).map(f=>[f,tnColor(f)]):[];
+  const chips=b.flavours&&bbReady(()=>tnSplit)?tnSplit(b.flavours).slice(0,3).map(f=>[f,tnColor(f)]):[];
   return {id,at,tag:mem?'From your diary':DAYK[c.k],title:mem?beanTitle(b):c.title,body:c.text,open:'bean:'+b.id,
     line:mem?'“'+note+'” · '+day:meta||c.text,meta,note,noteLabel:mem?'Your note · '+day:'',text:mem?'':c.text,chips,icon:'bean',photo:ph[b.id],
     acts:[['Brew it','brewbean:'+b.id],[mem?'Open diary':'Open','bean:'+b.id]]}}
@@ -1779,7 +1779,7 @@ function openBeanCmpPick(id){const d=$('vd'),a=beanById(id);if(!a)return;let q='
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBeanCmp(id,b.dataset.bcp)};
   $('bcp-back').onclick=()=>openBean(id);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)return;const A=beanCmpFacts(a),B=beanCmpFacts(b);
-  const notes=x=>x.flavours&&typeof tnSplit==='function'?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip npill">'+npD(tnColor(f))+esc(npCap(f))+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
+  const notes=x=>x.flavours&&bbReady(()=>tnSplit)?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip npill">'+npD(tnColor(f))+esc(npCap(f))+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
     '<div class="vd-body"><div class="bc-pics"><button type="button" class="bc-pic" data-bco="'+a.id+'">'+beanPic(a)+'<b>'+esc(beanTitle(a))+'</b></button><button type="button" class="bc-pic" data-bco="'+b.id+'">'+beanPic(b)+'<b>'+esc(beanTitle(b))+'</b></button></div>'+
       '<table class="rc-tab bc-tab"><thead class="sr"><tr><th scope="col">Detail</th><th scope="col">'+esc(beanTitle(a))+'</th><th scope="col">'+esc(beanTitle(b))+'</th></tr></thead><tbody>'+
@@ -2381,7 +2381,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
      '<button type="button" class="ro-logo-ed bf5-ed" id="be-phed" aria-label="Photo of the bag" aria-haspopup="menu" aria-expanded="false" title="Photo">'+I('M4 20h4L19 9l-4-4L4 16z')+'</button>'+
      '<div class="ro-logo-menu bf5-menu" id="be-phmenu" role="menu" hidden><button type="button" role="menuitem" id="be-cam">'+I(MK.cam)+'Take a photo</button><button type="button" role="menuitem" id="be-pick">'+I(MK.pic)+'Choose a photo</button><button type="button" role="menuitem" class="danger" id="bf5-rm" hidden>'+I('M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12')+'Remove the photo</button></div></div>'+
    '<input type="file" id="be-camf" accept="image/*" capture="environment" hidden><input type="file" id="be-file" accept="image/*" hidden>'+
-   '<div class="bf3-lab"><h2 class="bf3-k'+(isNew&&B.cal?' bf3-door':'')+'" id="vd-title">'+(isNew?(B.cal?'<span class="bf3-dn">'+advBoxSVG+'Door '+B.cal.d+'</span>'+(typeof calById==='function'&&calById(B.cal.id)?'<span class="bf3-dc">'+esc(calName(calById(B.cal.id)))+'</span>':'')+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
+   '<div class="bf3-lab"><h2 class="bf3-k'+(isNew&&B.cal?' bf3-door':'')+'" id="vd-title">'+(isNew?(B.cal?'<span class="bf3-dn">'+advBoxSVG+'Door '+B.cal.d+'</span>'+(bbReady(()=>calById)&&calById(B.cal.id)?'<span class="bf3-dc">'+esc(calName(calById(B.cal.id)))+'</span>':'')+'<span class="vh">: add its coffee</span>':'Add a coffee'):'Edit<span class="vh"> '+esc(beanTitle(B))+'</span>')+'</h2>'+
      '<label class="vh" for="be-name">Coffee name</label><textarea id="be-name" class="bf3-name" rows="1" maxlength="60" autocomplete="off" placeholder="Coffee name">'+esc(B.name)+'</textarea>'+
      '<div class="bf3-ro"><span class="bf3-romk" id="bf3-romk" aria-hidden="true"></span><div class="acw"><label class="vh" for="be-roaster">Roastery</label><input id="be-roaster" maxlength="50" value="'+esc(B.roaster)+'" autocomplete="off" placeholder="Roastery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="be-rsug"><div class="acl" id="be-rsug" role="listbox" aria-label="Roasteries you’ve had" hidden></div></div></div>'+
      '<div class="seg bf5-shelf" id="be-shelf" role="group" aria-label="On the shelf"></div></div>'+
