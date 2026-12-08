@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="8b522457d067"</script>
+<script>const BUILD_ID="8ab2ad9b7c43"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -22821,7 +22821,7 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{th
 function saveUI(){save('bb-ui',UI);applyUI()}
 /* Your data: everything the app saves on this device, in one file you can keep or move to another phone. */
 // Sign-in tokens never go into a backup file.
-const DATA_SKIP=['bb-calreset1','bb-splash-test','bb-reset','bb-pending','bb-account','bb-fbcfg','bb-syncshadow','bb-syncat','bb-syncdb','bb-bio','bb-bio-no','bb-upd','bb-lastbak','bb-bakask','bb-tips','bb-visits','bb-wbean'];
+const DATA_SKIP=['bb-calreset1','bb-splash-test','bb-reset','bb-pending','bb-account','bb-fbcfg','bb-syncshadow','bb-syncat','bb-syncdb','bb-bio','bb-bio-no','bb-upd','bb-lastbak','bb-bakask','bb-tips','bb-visits','bb-wbean','bb-test-hello','bb-test-seeded'];
 function dataKeys(){const k=[];try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith('bb-')&&!DATA_SKIP.includes(n))k.push(n)}}catch(e){}return k.sort()}
 async function exportData(){const data={};for(const k of dataKeys()){try{data[k]=localStorage.getItem(k)}catch(e){}}
   const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -22868,6 +22868,12 @@ if(location.hash==='#move'&&window.opener&&!NATIVE&&location.origin!==OLD_ORIGIN
   // Say hello until the old page answers (it may still be gathering photos).
   let n=0;const hi=()=>{if(got||n++>20)return;try{from.postMessage({kind:'bb-move-ready'},OLD_ORIGIN)}catch(_){}setTimeout(hi,500)};hi()}
 try{if(sessionStorage.getItem('bb-movedin')){sessionStorage.removeItem('bb-movedin');setTimeout(()=>toast('Your coffees, brews and settings are here'),700)}}catch(e){}
+// The test app (built with --test): on its first open, says what it is and offers to bring your own coffees in from a
+// Brew Bench backup (Settings, Back up in the real app); Restore in Settings does the same any time.
+function testHello(){askSheet({title:'This is Brew Bench Test',icon:'info',danger:false,ok:'Restore my backup',cancel:'Keep demo data',
+  text:'It runs beside your real Brew Bench with its own storage and starts with demo coffees. To test with yours: in Brew Bench open Settings, tap Back up and save the file, then restore it here. Nothing here reaches your real app or account.'})
+  .then(y=>{if(!y)return;const i=document.createElement('input');i.type='file';i.accept='application/json,.json';i.onchange=()=>importData(i.files[0]);i.click()})}
+if(window.BB_TEST)try{if(!localStorage.getItem('bb-test-hello')){localStorage.setItem('bb-test-hello','1');setTimeout(testHello,1500)}}catch(e){}
 // A pick in Settings (soft) updates what changed in place; the page is only rebuilt when you open it. Rebuilding on
 // every tap made the pictures flash, the strips jump and the page lose its place.
 // "Vibe's own" shows the chosen vibe's accent in the current light or dark mode, so it is worked out again whenever

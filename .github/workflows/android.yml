@@ -53,9 +53,11 @@ jobs:
           else python3 tools/build.py --app $T --site www --site-url https://maheralshokry.github.io/brew-bench/; fi
       - name: Copy web files into the Android project
         run: npx cap sync android
-      - name: Name the test app
+      - name: Name the test app and give it its own icon
         if: env.TEST_APP == 'true'
-        run: sed -i -E 's#(<string name="(app_name|title_activity_main)">)[^<]*#\1Brew Bench Test#' android/app/src/main/res/values/strings.xml && grep -n 'Brew Bench Test' android/app/src/main/res/values/strings.xml
+        run: |
+          python3 tools/test_icons.py android/app/src/main/res
+          sed -i -E 's#(<string name="(app_name|title_activity_main)">)[^<]*#\1Brew Bench Test#' android/app/src/main/res/values/strings.xml && grep -n 'Brew Bench Test' android/app/src/main/res/values/strings.xml
 
       - name: Load signing key
         if: env.HAS_KEY == 'true'
