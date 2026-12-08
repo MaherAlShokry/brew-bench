@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="77c198c82d09"</script>
+<script>const BUILD_ID="07a71a0e7fa4"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -20835,15 +20835,17 @@ function renderLogRest(){LOG_REST=0;
   // its name.
   const rt=(ic,v,k,p)=>'<div class="rps"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Math.round(p)))+' 100" transform="rotate(-90 20 20)"/></svg><i>'+svgI(ic)+'</i></span><b>'+v+'</b><small>'+k+'</small></div>';
   const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'},nB=window.BEANS_OK&&bbReady(()=>BEANS)?BEANS.length:0;
-  const tiles='<div class="rps-grid lg-rps">'+rt(tk('Rating'),avg,'Average',av/5*100)+rt(LI.bag,coffees,coffees===1?'Coffee':'Coffees',coffees/Math.max(coffees,nB,1)*100)+rt(ICO.globe,ctry,ctry===1?'Country':'Countries',ctry/12*100)+'</div>';
+  // Your figures as three frosted tiles: the mark on a disc in its colour, the figure large, its name, and a slim bar for
+  // how far along it is.
+  const st=(ic,v,k,c,p)=>'<div class="lg-st" style="--c:'+c+'"><span class="lg-sti" aria-hidden="true">'+svgI(ic)+'</span><b>'+v+'</b><small>'+k+'</small><span class="lg-stb" aria-hidden="true"><i style="width:'+Math.max(4,Math.min(100,Math.round(p)))+'%"></i></span></div>';
+  const tiles='<div class="lg-sts">'+st(tk('Rating'),avg,'Average','#C9823F',av/5*100)+st(LI.bag,coffees,coffees===1?'Coffee':'Coffees','#6B8E4E',coffees/Math.max(coffees,nB,1)*100)+st(ICO.globe,ctry,ctry===1?'Country':'Countries','#4F8A9A',ctry/12*100)+'</div>';
   // The last seven days as the recipe page's chart: a line in the accent over a soft fill, a ringed dot and its cups
   // on each day you brewed, the days along the foot.
   const wk=[];for(let k=6;k>=0;k--){const d=new Date(now);d.setDate(now.getDate()-k);const v=byDay.get(dk(d));wk.push({d,n:v?v.n:0})}
-  const mx=Math.max(1,...wk.map(x=>x.n)),X=k=>16+k*(268/6),Y=n=>96-n/mx*64,pts=wk.map((x,k)=>[X(k),Y(x.n)]);
-  const ln='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
-  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgch"><svg viewBox="0 0 300 112" aria-hidden="true"><path class="lgch-a" d="'+ln+' L'+X(6)+' 104 L'+X(0)+' 104 Z"/><path class="lgch-b" d="M16 104 H284"/><path class="lgch-l" d="'+ln+'"/>'+
-    wk.map((x,k)=>x.n?'<circle cx="'+X(k).toFixed(1)+'" cy="'+Y(x.n).toFixed(1)+'" r="5.5" class="lgch-d'+(k===6?' now':'')+'"/><text x="'+X(k).toFixed(1)+'" y="'+(Y(x.n)-12).toFixed(1)+'" class="lgch-v">'+x.n+'</text>':'').join('')+'</svg>'+
-    '<div class="lgch-x">'+wk.map((x,k)=>'<span'+(k===6?' class="now"':'')+'>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</span>').join('')+'</div></div>';
+  // The last seven days as capsules, as the timer's gauge: each day a rounded track filled honey to its cups (today
+  // espresso), the cups over it and the day under it.
+  const mx=Math.max(1,...wk.map(x=>x.n));
+  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgwk">'+wk.map((x,k)=>'<div class="lgwk-c'+(k===6?' now':'')+(x.n?' on':'')+'"><b>'+(x.n||'')+'</b><span class="lgwk-t" aria-hidden="true"><i style="height:'+(x.n?Math.max(22,Math.round(x.n/mx*100)):0)+'%"></i></span><small>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</small></div>').join('')+'</div>';
   const advH=fAdventHTML();
   $('l-stats').innerHTML=LOG.length?cal+(advH?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+advH:'')+tiles+week+
     // Your top coffee, as the favourite roastery's card: the coffee on its plate breaking out of a card in its region's
@@ -31211,4 +31213,81 @@ dialog#selsheet.bn-sheet{max-width:520px}
 @media (max-width:359px){:root:root:root:root:root:root:root:root #log .le-act .le-acts{flex-wrap:nowrap!important;gap:4px!important}:root:root:root:root:root:root:root:root #log .le-chip{flex:1 1 0;gap:4px;height:34px;padding:2px 8px 2px 2px;font-size:.7rem}:root:root:root:root:root:root:root:root #log .le-chip i{width:28px;height:28px}:root:root:root:root:root:root:root:root #log .le-chip svg{width:14px;height:14px}}
 
 @media (max-width:359px){:root:root:root:root:root:root:root:root:root #log .le-act,:root:root:root:root:root:root:root:root:root #log .le-dock,:root:root:root:root:root:root:root:root:root #log .le-act .le-acts{min-width:0;max-width:100%}:root:root:root:root:root:root:root:root:root #log .le-dock{gap:4px;padding:4px}:root:root:root:root:root:root:root:root:root #log .le-dock .le-again>i{width:34px!important;height:34px!important}:root:root:root:root:root:root:root:root:root #log .le-dock .le-again{height:44px!important;gap:6px!important;padding:4px 8px 4px 4px!important}:root:root:root:root:root:root:root:root:root #log .le-dock .le-again b{font-size:.84rem}:root:root:root:root:root:root:root:root:root #log .le-dock .le-again small{font-size:.66rem}:root:root:root:root:root:root:root:root:root #log .le-dock .ib.dk{width:34px!important;height:34px!important}:root:root:root:root:root:root:root:root:root #log .le-dock .ib.dk svg{width:16px!important;height:16px!important}:root:root:root:root:root:root:root:root:root #log .le-chip{justify-content:center;padding:0 6px;overflow:hidden}:root:root:root:root:root:root:root:root:root #log .le-chip i{display:none}}
+
+
+
+:root:root:root:root:root:root:root #log .lgc{padding:18px 16px 16px!important;border:0!important;border-radius:30px!important;background:#1C130D!important;background-image:none!important;box-shadow:0 18px 36px -24px rgba(28,19,13,.8)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root #log .lgc-h b{font:800 1.05rem/1 var(--display)!important;color:#E2B866!important}
+:root:root:root:root:root:root:root #log .lgc-arr{width:40px!important;height:40px!important;border:0!important;border-radius:50%!important;background:rgba(255,248,238,.1)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root #log .lgc-arr:disabled{opacity:.3!important}
+:root:root:root:root:root:root:root #log .lgc-n{font:800 3.4rem/1 var(--display)!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root #log .lgc-ht em{font:800 1.05rem/1.2 var(--display)!important;font-style:normal!important;color:#FFF8EE!important}
+:root:root:root:root:root:root:root #log .lgc-ht small{font:600 .78rem/1.3 var(--body)!important;color:rgba(255,248,238,.6)!important}
+:root:root:root:root:root:root:root #log .lgc-st{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;padding:4px 12px 4px 4px!important;border-radius:999px!important;background:#E2B866!important;color:#1C130D!important;box-shadow:none!important}
+:root:root:root:root:root:root:root #log .lgc-st svg{box-sizing:border-box;width:34px!important;height:34px!important;padding:8px;border-radius:50%;background:#1C130D;fill:#E2B866!important;stroke:none!important;color:#E2B866}
+:root:root:root:root:root:root:root #log .lgc-st b{font:800 1.1rem/1 var(--display)!important;color:#1C130D!important}
+:root:root:root:root:root:root:root #log .lgc-st small{font:700 .64rem/1.1 var(--display)!important;color:rgba(28,19,13,.75)!important}
+:root:root:root:root:root:root:root #log .lgc-w span{font:700 .7rem/1 var(--display)!important;color:rgba(255,248,238,.45)!important}
+:root:root:root:root:root:root:root #log .lgc-g{gap:6px!important}
+:root:root:root:root:root:root:root #log .lgc-d{aspect-ratio:1!important;height:auto!important;min-height:0!important;border:0!important;border-radius:50%!important;background:rgba(255,248,238,.06)!important;box-shadow:none!important;display:grid!important;place-items:center!important}
+:root:root:root:root:root:root:root #log .lgc-d.none{background:none!important}
+:root:root:root:root:root:root:root #log .lgc-d b{font:700 .8rem/1 var(--display)!important;color:rgba(255,248,238,.55)!important}
+:root:root:root:root:root:root:root #log .lgc-d.fut b{color:rgba(255,248,238,.25)!important}
+:root:root:root:root:root:root:root #log .lgc-d.on{background:rgba(226,184,102,.55)!important}
+:root:root:root:root:root:root:root #log .lgc-d.on.l2{background:rgba(226,184,102,.8)!important}
+:root:root:root:root:root:root:root #log .lgc-d.on.l3{background:#E2B866!important}
+:root:root:root:root:root:root:root #log .lgc-d.on b{color:#1C130D!important;font-weight:800!important}
+:root:root:root:root:root:root:root #log .lgc-d.lg-now{box-shadow:0 0 0 2px #1C130D,0 0 0 4px #FFF8EE!important}
+
+:root:root:root:root:root:root:root #log .lg-sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0}
+:root:root:root:root:root:root:root #log .lg-st{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px 12px 12px;border-radius:24px;background:color-mix(in srgb,var(--c) 10%,rgba(255,255,255,.72));box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 10px 22px -18px rgba(40,25,15,.35)}
+:root:root:root:root:root:root:root #log .lg-sti{display:grid;place-items:center;width:38px;height:38px;margin-bottom:6px;border-radius:50%;background:var(--c);color:#FFF8EE}
+:root:root:root:root:root:root:root #log .lg-sti svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root:root #log .lg-st b{font:800 1.7rem/1 var(--display);color:color-mix(in srgb,var(--c) 75%,#1C130D);letter-spacing:-.01em}
+:root:root:root:root:root:root:root #log .lg-st small{font:600 .74rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root #log .lg-stb{align-self:stretch;height:5px;margin-top:6px;border-radius:3px;background:color-mix(in srgb,var(--c) 18%,transparent);overflow:hidden}
+:root:root:root:root:root:root:root #log .lg-stb i{display:block;height:100%;border-radius:3px;background:var(--c)}
+
+:root:root:root:root:root:root:root #log .lgwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:16px 12px 12px;border-radius:26px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 10px 22px -18px rgba(40,25,15,.3)}
+:root:root:root:root:root:root:root #log .lgwk-c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+:root:root:root:root:root:root:root #log .lgwk-c>b{height:14px;font:800 .8rem/14px var(--display);color:#8A5A1C}
+:root:root:root:root:root:root:root #log .lgwk-t{position:relative;display:block;width:100%;max-width:34px;height:96px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
+:root:root:root:root:root:root:root #log .lgwk-t i{position:absolute;left:0;right:0;bottom:0;border-radius:999px;background:#E2B866}
+:root:root:root:root:root:root:root #log .lgwk-c.now .lgwk-t i{background:#1C130D}
+:root:root:root:root:root:root:root #log .lgwk-c>small{font:700 .68rem/1 var(--display);color:var(--muted);white-space:nowrap}
+:root:root:root:root:root:root:root #log .lgwk-c.now>small{color:var(--ink)}
+
+:root:root:root:root:root:root:root #log .lg-fav{background:#1C130D!important;background-image:none!important}
+:root:root:root:root:root:root:root #log .lg-fav .lg-fbg{opacity:.35}
+:root:root:root:root:root:root:root #log .lg-fav .lg-ff{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lgc,:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lg-fav{background:#0F0A07!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lgc-d.lg-now{box-shadow:0 0 0 2px #0F0A07,0 0 0 4px #FFF8EE!important}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lg-st{background:color-mix(in srgb,var(--c) 15%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lg-st b{color:color-mix(in srgb,var(--c) 55%,#FFF8EE)}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lgwk{background:rgba(255,248,238,.05);box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lgwk-t{background:rgba(255,248,238,.08)}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lgwk-c.now .lgwk-t i{background:#FFF8EE}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #log .lgwk-c>b{color:#E2B866}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lgc,:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lg-fav{background:#0F0A07!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lgc-d.lg-now{box-shadow:0 0 0 2px #0F0A07,0 0 0 4px #FFF8EE!important}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lg-st{background:color-mix(in srgb,var(--c) 15%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lg-st b{color:color-mix(in srgb,var(--c) 55%,#FFF8EE)}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lgwk{background:rgba(255,248,238,.05);box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lgwk-t{background:rgba(255,248,238,.08)}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lgwk-c.now .lgwk-t i{background:#FFF8EE}
+:root:not([data-theme="light"]):root:root:root:root:root:root:root #log .lgwk-c>b{color:#E2B866}
+}
+
+
+:root:root:root:root:root:root:root:root #gear-tabs.ntab>button>svg{width:30px!important;height:30px!important}
+
+:root:root:root:root:root:root:root:root #gear-tabs.ntab>button[aria-pressed="true"]>svg{width:calc(var(--bn) - 8px)!important;height:calc(var(--bn) - 8px)!important;padding:calc((var(--bn) - 8px) * .16)!important}
+:root:root:root:root:root:root:root:root #log .lgc-d.on,:root:root:root:root:root:root:root:root #log .lgc-d.on.l2,:root:root:root:root:root:root:root:root #log .lgc-d.on.l3{background:#E2B866!important}
+:root:root:root:root:root:root:root:root #log .lgc-d.on.l2::after,:root:root:root:root:root:root:root:root #log .lgc-d.on.l3::after{content:"";position:absolute;bottom:14%;width:4px;height:4px;border-radius:50%;background:#1C130D}
+:root:root:root:root:root:root:root:root #log .lgc-d.on{position:relative}
+
+:root:root:root:root:root:root:root:root #log .lg-st{align-items:center;text-align:center}
+:root:root:root:root:root:root:root:root #log .lg-sti{margin:0 auto 6px}
 </style>

@@ -4522,15 +4522,17 @@ function renderLogRest(){LOG_REST=0;
   // its name.
   const rt=(ic,v,k,p)=>'<div class="rps"><span class="rps-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,Math.round(p)))+' 100" transform="rotate(-90 20 20)"/></svg><i>'+svgI(ic)+'</i></span><b>'+v+'</b><small>'+k+'</small></div>';
   const tk=k=>{const m=tileKey(k);return m?m[2]:'M12 7v6'},nB=window.BEANS_OK&&bbReady(()=>BEANS)?BEANS.length:0;
-  const tiles='<div class="rps-grid lg-rps">'+rt(tk('Rating'),avg,'Average',av/5*100)+rt(LI.bag,coffees,coffees===1?'Coffee':'Coffees',coffees/Math.max(coffees,nB,1)*100)+rt(ICO.globe,ctry,ctry===1?'Country':'Countries',ctry/12*100)+'</div>';
+  // Your figures as three frosted tiles: the mark on a disc in its colour, the figure large, its name, and a slim bar for
+  // how far along it is.
+  const st=(ic,v,k,c,p)=>'<div class="lg-st" style="--c:'+c+'"><span class="lg-sti" aria-hidden="true">'+svgI(ic)+'</span><b>'+v+'</b><small>'+k+'</small><span class="lg-stb" aria-hidden="true"><i style="width:'+Math.max(4,Math.min(100,Math.round(p)))+'%"></i></span></div>';
+  const tiles='<div class="lg-sts">'+st(tk('Rating'),avg,'Average','#C9823F',av/5*100)+st(LI.bag,coffees,coffees===1?'Coffee':'Coffees','#6B8E4E',coffees/Math.max(coffees,nB,1)*100)+st(ICO.globe,ctry,ctry===1?'Country':'Countries','#4F8A9A',ctry/12*100)+'</div>';
   // The last seven days as the recipe page's chart: a line in the accent over a soft fill, a ringed dot and its cups
   // on each day you brewed, the days along the foot.
   const wk=[];for(let k=6;k>=0;k--){const d=new Date(now);d.setDate(now.getDate()-k);const v=byDay.get(dk(d));wk.push({d,n:v?v.n:0})}
-  const mx=Math.max(1,...wk.map(x=>x.n)),X=k=>16+k*(268/6),Y=n=>96-n/mx*64,pts=wk.map((x,k)=>[X(k),Y(x.n)]);
-  const ln='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
-  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgch"><svg viewBox="0 0 300 112" aria-hidden="true"><path class="lgch-a" d="'+ln+' L'+X(6)+' 104 L'+X(0)+' 104 Z"/><path class="lgch-b" d="M16 104 H284"/><path class="lgch-l" d="'+ln+'"/>'+
-    wk.map((x,k)=>x.n?'<circle cx="'+X(k).toFixed(1)+'" cy="'+Y(x.n).toFixed(1)+'" r="5.5" class="lgch-d'+(k===6?' now':'')+'"/><text x="'+X(k).toFixed(1)+'" y="'+(Y(x.n)-12).toFixed(1)+'" class="lgch-v">'+x.n+'</text>':'').join('')+'</svg>'+
-    '<div class="lgch-x">'+wk.map((x,k)=>'<span'+(k===6?' class="now"':'')+'>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</span>').join('')+'</div></div>';
+  // The last seven days as capsules, as the timer's gauge: each day a rounded track filled honey to its cups (today
+  // espresso), the cups over it and the day under it.
+  const mx=Math.max(1,...wk.map(x=>x.n));
+  const week='<h3 class="lg-sec"><span>Last 7 days</span></h3><div class="lgwk">'+wk.map((x,k)=>'<div class="lgwk-c'+(k===6?' now':'')+(x.n?' on':'')+'"><b>'+(x.n||'')+'</b><span class="lgwk-t" aria-hidden="true"><i style="height:'+(x.n?Math.max(22,Math.round(x.n/mx*100)):0)+'%"></i></span><small>'+(k===6?'Today':x.d.toLocaleDateString(undefined,{weekday:'short'}))+'</small></div>').join('')+'</div>';
   const advH=fAdventHTML();
   $('l-stats').innerHTML=LOG.length?cal+(advH?'<h3 class="lg-sec"><span>Advent calendar</span></h3>'+advH:'')+tiles+week+
     // Your top coffee, as the favourite roastery's card: the coffee on its plate breaking out of a card in its region's
