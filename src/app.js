@@ -2852,7 +2852,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   h+='<g id="pm-tip" aria-hidden="true"><path class="pm-tp"/><rect class="pm-tr" height="24" rx="12"/><text class="pm-tt" text-anchor="middle"></text></g>';
   $('pmap').innerHTML=h;
   const fams=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));if(!fams.includes(PMF))PMF=null;
-  $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true"></i>'+PMSHORT[c]+'</button>').join('');
+  $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true">'+pl.filter(([,p])=>p.cat===c).length+'</i>'+PMSHORT[c]+'</button>').join('');
   $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();pmTip();pmBloom();
 }
 // The picked process under the map, made like its card below: the flask disc and its name, what it is in a sentence,
@@ -2908,25 +2908,56 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gear-tabs [data
     // The tab shows as picked at once; the page under it is drawn in the next frame.
     pickNow('#gear-tabs [data-gtab]',b);const go=()=>{gearTab(b.dataset.gtab);const t=$('gear-tabs');if(t.getBoundingClientRect().top<0||scrollY>t.offsetTop)t.scrollIntoView({block:'start'})};if(!fromTap(go))go();return}
   const g=e.target.closest('[data-gearto]');if(g)goGear(g.dataset.gearto)});
+
+// More gear as a bento of illustrated tiles: water wide with the SCA's three numbers, the rest in pairs.
+const GEAR_IC={Kettle:'kettle',Scale:'scale',Filters:'filter',Water:'water','Distribution tools':'tool',Freshness:'bag'};
+const GEAR_C={Kettle:'#C9823F',Scale:'#6E8FA8',Filters:'#A8662A',Water:'#4F8A9A','Distribution tools':'#8A6A9A',Freshness:'#6B8E4E'};
+function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||'';return d};
+  // Each tile frosted in its colour: the icon on a disc beside the name, one figure or a few tags, the line, and the
+  // drawing large and faint in the corner.
+  const fig=(b,s)=>'<span class="gx-bf"><b>'+b+'</b><small>'+s+'</small></span>',tag=a=>'<span class="gx-tags">'+a.map(([ic,t])=>'<i><em aria-hidden="true">'+ic+'</em>'+t+'</i>').join('')+'</span>';
+  const tile=(n,cls,extra)=>'<article class="gx-bt'+(cls?' '+cls:'')+'" style="--gc:'+GEAR_C[n]+'"><span class="gx-wm" aria-hidden="true">'+GX[GEAR_IC[n]]+'</span><div class="gx-bh">'+gxD(GX[GEAR_IC[n]])+'<h3>'+esc(n)+'</h3></div>'+(extra||'')+'<p>'+esc(T(n))+'</p></article>';
+  $('gear-acc').innerHTML='<div class="gx-bento">'+
+    tile('Water','wide','<div class="gx-wn"><span><b>150</b><small>mg/L dissolved</small></span><span><b>68</b><small>hardness</small></span><span><b>40</b><small>alkalinity</small></span></div>')+
+    tile('Kettle','',fig('90–96','°C brew water'))+tile('Scale','',fig('0.1','g, with a timer'))+
+    tile('Filters','wide',tag([[brewArt('v60'),'Cone'],[brewArt('kalita'),'Flat'],[brewArt('chemex'),'Chemex']]))+
+    tile('Distribution tools','',tag([[GX.tool,'WDT'],[GX.water,'RDT']]))+tile('Freshness','',fig('7–30','days after roast'))+'</div>'}
 function buildGear(){
   gearTab(GTAB);renderGrindSet();
   renderMyGrinders();renderMyBrewers();renderMatch();renderLibrary();renderCustomForm();
-  $('gear-acc').innerHTML=GEAR_A.map(([n,d])=>'<div class="card hovercard"><h3>'+n+'</h3><p style="margin:0">'+d+'</p></div>').join('');
+  renderGearAcc();
   renderGearBrewers();renderGrindMap();
 }
+// Gear's bold two-tone icons (a soft fill under a strong line, as the brewers' drawings): the grind knob, a dial,
+// a kettle, scales, a filter, water, a needle tool, a bag, a plus and a swap.
+const GX=(()=>{const f='fill="currentColor" fill-opacity=".2"',L='fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"',
+  w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
+  const sd=d=>'<path d="'+d+'" fill="currentColor" fill-opacity=".42"/><path d="'+d+'" '+L+'/>';
+  return{knob:w(sh('M32 10a22 22 0 1 0 .01 0z')+ln('M32 4v3 M53.5 14.5l-2 2 M60 32h-3 M10.5 14.5l2 2 M4 32h3')+sd('M32 22a10 10 0 1 0 .01 0z')+ln('M32 22v-8')),
+  dial:w(sh('M6 46a26 26 0 0 1 52 0z')+ln('M13 38l3 1.5 M20 26l2 2.5 M32 21v3 M44 26l-2 2.5 M51 38l-3 1.5')+ln('M32 46l13-15')+sd('M27 46a5 5 0 0 1 10 0z')),
+  kettle:w(sh('M18 30c0-4 3-7 7-7h14c4 0 7 3 7 7v20a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z')+sd('M24 23c0-5 3.6-8 8-8s8 3 8 8z')+ln('M32 15v-4 M46 29c7 0 10 4 10 10s-3 10-10 10 M18 48C9 48 7 42 8 34S6 22 2 20')),
+  scale:w(sh('M6 36a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v14a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z')+ln('M10 26h44')+sd('M13 39h20v10H13z')+ln('M43 44h.01 M51 44h.01')+sh('M24 8h16v10a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z')+ln('M40 11h3a3 3 0 0 1 0 6h-3')),
+  filter:w(sh('M8 16h48L37 54H27z')+ln('M8 16l4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 M20 16l9 38 M32 16v38 M44 16l-9 38')),
+  water:w(sh('M32 5c11 13 18 23 18 31a18 18 0 0 1-36 0c0-8 7-18 18-31z')+ln('M23 38a9 9 0 0 0 9 9')+ln('M8 60c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 8 2.5 12 0')),
+  tool:w(sd('M23 4h18v14a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5z')+sh('M26 23h12v6H26z')+ln('M28 29l-7 28 M30.5 29l-3 29 M33.5 29l3 29 M36 29l7 28')),
+  bag:w(sh('M15 20h34l3 36a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z')+sd('M15 20l2-12h30l2 12z')+ln('M32 27a3.5 3.5 0 1 0 .01 0z')+sd('M25 47c0-6 4-10 8-9s6 7 3 11-11 4-11-2z')+ln('M29.5 40c2.5 2.5 2.5 6.5 0 10')),
+  plus:w(ln('M32 16v32 M16 32h32'))+'',
+  swap:w(ln('M18 22h30l-8-8 M46 42H16l8 8'))+''}})();
+const gxD=(ic,c)=>'<span class="gx-d"'+(c?' style="--gc:'+c+'"':'')+' aria-hidden="true">'+ic+'</span>';
 const gtype=g=>GRINDERS[g].custom?'Your grinder':GRINDERS[g].type==='electric'?'Electric':'Manual';
 const startFor=g=>base(g,'v60')??Math.round((GRINDERS[g].min+GRINDERS[g].max)/2);
 function specList(g){const G=GRINDERS[g];return '<details class="gspec"><summary>Details</summary><dl class="spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['Cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>'}
 let GDIAL=null;
 function renderMyGrinders(){if(!MYG.includes(GDIAL))GDIAL=MYG[0];
   seg('gear-dialpick',MYG.length>1?MYG.map(g=>[g,esc(gname(g))]):[],()=>GDIAL,v=>{GDIAL=v;renderMyGrinders()});
-  $('gear-grinders').innerHTML=MYG.map(g=>{const G=GRINDERS[g];return '<div class="card'+(g===GDIAL?' on':'')+'" data-g="'+g+'"><div class="ghead"><div><span class="hint">'+gtype(g)+'</span><h3 style="margin:.1rem 0 0">'+esc(G.full)+'</h3></div></div><svg class="dialbig" id="gd-'+g+'" viewBox="0 0 160 160" aria-hidden="true"></svg>'+
-   '<input type="range" min="'+G.min+'" max="'+G.max+'" step="1" value="'+startFor(g)+'" data-gd="'+g+'" aria-label="'+esc(G.name)+' dial position"><p class="hint" id="gh-'+g+'" style="text-align:center"></p>'+specList(g)+'</div>'}).join('');
+  $('gear-grinders').innerHTML=MYG.map(g=>{const G=GRINDERS[g];return '<div class="gx-dial'+(g===GDIAL?' on':'')+'" data-g="'+g+'"><div class="gx-dh"><small>'+gtype(g)+'</small><b>'+esc(G.full)+'</b></div><svg class="dialbig" id="gd-'+g+'" viewBox="0 0 160 160" aria-hidden="true"></svg>'+
+   '<input type="range" min="'+G.min+'" max="'+G.max+'" step="1" value="'+startFor(g)+'" data-gd="'+g+'" aria-label="'+esc(G.name)+' dial position"><p class="gx-dhint" id="gh-'+g+'"></p>'+specList(g)+'</div>'}).join('');
   const upd=g=>{const c=+document.querySelector('[data-gd="'+g+'"]').value;drawDial('gd-'+g,g,c);$('gh-'+g).textContent=dialHint(g,c)+nearestBrew(sizeOf(g,c))};
   $('gear-grinders').oninput=e=>{const g=e.target.dataset.gd;if(g)upd(g)};MYG.forEach(upd);
 }
 // "About a V60 grind": the brewer whose place on the shared scale is closest.
-function nearestBrew(size){let best=null,d=1e9;for(const k of MODEL){const E=brewSize(k);if(E!=null&&Math.abs(E-size)<d){d=Math.abs(E-size);best=k}}return best&&d<140?' · about a '+BREWERS[best].name+' grind':''}
+function nearestBrewK(size){let best=null,d=1e9;for(const k of MODEL){const E=brewSize(k);if(E!=null&&Math.abs(E-size)<d){d=Math.abs(E-size);best=k}}return best&&d<140?best:null}
+function nearestBrew(size){const k=nearestBrewK(size);return k?' · about a '+BREWERS[k].name+' grind':''}
 function grinderSelect(id,val,short){return '<select id="'+id+'">'+[['manual','Manual'],['electric','Electric'],['custom','Your grinders']].map(([t,l])=>{const ks=Object.keys(GRINDERS).filter(g=>t==='custom'?GRINDERS[g].custom:!GRINDERS[g].custom&&GRINDERS[g].type===t);
   return ks.length?'<optgroup label="'+l+'">'+ks.map(g=>'<option value="'+g+'"'+(g===val?' selected':'')+'>'+esc(GRINDERS[g][short?'name':'full'])+'</option>').join('')+'</optgroup>':''}).join('')+'</select>'}
 let MATCH={g:null,v:'',to:null};
@@ -2936,60 +2967,86 @@ const matchSteps=(g,c,h)=>stepsFor(h,sizeOf(g,c));
 function matchVal(g,c,h){const v=matchSteps(g,c,h),H=GRINDERS[h],size=sizeOf(g,c);return v>=H.min-0.5&&v<=H.max+0.5&&(size>=V60_SIZE*0.6||H.espresso)?roundG(h,v):null}
 function renderMatch(){if(!MATCH.g||!GRINDERS[MATCH.g])MATCH={g:MYG[0],v:dial(MYG[0],startFor(MYG[0])),to:null};
   if(!MATCH.to||!GRINDERS[MATCH.to]||MATCH.to===MATCH.g)MATCH.to=MYG.find(h=>h!==MATCH.g)||(MATCH.g==='kultra'?'zp6':'kultra');
-  $('gmatch').innerHTML='<h3 style="margin-top:0">Match a grind size</h3><p class="hint" style="margin-top:0">Type a setting on one grinder to get the same grind on another. For 1Zpresso dials, type the dial (5.4) or clicks (54).</p>'+
-   '<div class="mswap"><div class="field"><label for="gm-from">From</label>'+grinderSelect('gm-from',MATCH.g,1)+'</div><button type="button" class="gpick-btn mswapbtn" id="gm-swap" aria-label="Swap grinders" title="Swap grinders">'+SWAP_ICON+'</button><div class="field"><label for="gm-to">To</label>'+grinderSelect('gm-to',MATCH.to,1)+'</div></div>'+
-   '<div class="field"><label for="gm-val">Setting on the '+esc(GRINDERS[MATCH.g].name)+'</label><input id="gm-val" inputmode="decimal" style="width:100%" value="'+esc(MATCH.v)+'"></div><div id="gm-out"></div>';
+  // The converter as two stacked tiles, like a currency converter: the grinder you have on top with its setting large
+  // between − and +, the swap on the seam, the grinder you want below with the same grind large in honey. Under them
+  // the brewer that grind suits, your other grinders as an espresso strip, and every other grinder folded as tiles.
+  const G=GRINDERS[MATCH.g];
+  $('gmatch').innerHTML='<div class="gx-ch">'+gxD(GX.swap)+'<span><b>Match a grind size</b><small>Same grind, another grinder</small></span></div>'+
+   '<div class="gx-cv"><div class="gx-ct from"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(MATCH.g)]+'</span><span class="field"><label for="gm-from">From</label>'+grinderSelect('gm-from',MATCH.g,1)+'</span></div>'+
+   '<div class="gx-cf"><button type="button" data-gmstep="-1" aria-label="One click finer">−</button><span class="field gx-in"><label for="gm-val" class="sr">Setting on the '+esc(G.name)+'</label><input id="gm-val" inputmode="decimal" value="'+esc(MATCH.v)+'" aria-label="Setting on the '+esc(G.name)+'"></span><button type="button" data-gmstep="1" aria-label="One click coarser">+</button></div>'+
+   '<small class="gx-chn" id="gm-fh"></small></div>'+
+   '<button type="button" class="mswapbtn" id="gm-swap" aria-label="Swap grinders" title="Swap grinders">'+SWAP_ICON+'</button><div id="gm-out"></div></div>';
   $('gm-from').onchange=e=>{MATCH.g=e.target.value;MATCH.v=dial(MATCH.g,startFor(MATCH.g));renderMatch()};
-  $('gm-to').onchange=e=>{MATCH.to=e.target.value;if(MATCH.to===MATCH.g){MATCH.g=MYG.find(h=>h!==MATCH.to)||'zp6';MATCH.v=dial(MATCH.g,startFor(MATCH.g))}renderMatch()};
+  $('gmatch').onchange=e=>{if(e.target.id!=='gm-to')return;MATCH.to=e.target.value;if(MATCH.to===MATCH.g){MATCH.g=MYG.find(h=>h!==MATCH.to)||'zp6';MATCH.v=dial(MATCH.g,startFor(MATCH.g))}renderMatch()};
   $('gm-swap').onclick=()=>{const c=parseDial(MATCH.g,MATCH.v),v=c==null?null:matchVal(MATCH.g,c,MATCH.to);[MATCH.g,MATCH.to]=[MATCH.to,MATCH.g];MATCH.v=dial(MATCH.g,v??startFor(MATCH.g));renderMatch()};
-  $('gm-val').oninput=e=>{MATCH.v=e.target.value;soon(matchOut)};matchOut()}
-function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g];
-  if(c==null||c<G.min-2||c>G.max+2){$('gm-out').innerHTML='<p class="hint">Type a setting the '+esc(G.name)+' can reach ('+dial(g,G.min)+' to '+dial(g,G.max)+').</p>';return}
-  const size=sizeOf(g,c),lab=(h,v)=>esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?' <small>clicks</small>':''),
-    row=h=>{const v=matchVal(g,c,h);return '<div class="mrow'+(MYG.includes(h)?' mine':'')+'"><span>'+esc(GRINDERS[h].name)+'</span><b>'+(v!=null?lab(h,v):'<small>out of range</small>')+'</b></div>'};
-  const to=MATCH.to,tv=matchVal(g,c,to),T=GRINDERS[to];
-  const others=Object.keys(GRINDERS).filter(h=>h!==g&&h!==to&&!MYG.includes(h));
-  $('gm-out').innerHTML='<div class="mbig"><span>'+esc(G.name)+' <b>'+lab(g,c)+'</b></span><span class="eq">=</span><span>'+esc(T.name)+' <b>'+(tv!=null?lab(to,tv):'out of range')+'</b></span></div>'+
-   '<p class="hint" style="margin:.2rem 0 .6rem">'+esc(dialHint(g,c))+(tv!=null?' → '+esc(dialHint(to,tv)):'')+nearestBrew(size)+'</p>'+
-   (MYG.filter(h=>h!==g&&h!==to).length?'<div class="mgroup"><h4>Your grinders</h4>'+MYG.filter(h=>h!==g&&h!==to).map(row).join('')+'</div>':'')+
-   [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4>'+ks.map(row).join('')+'</div>':''}).join('')+
-   '<p class="hint" style="margin-top:.6rem">Estimates from typical settings; burr shape changes the taste, so fine-tune by taste.</p>'}
+  $('gmatch').onclick=e=>{const st=e.target.closest('[data-gmstep]');if(!st)return;const g=MATCH.g,Gg=GRINDERS[g],c=parseDial(g,MATCH.v);
+    MATCH.v=dial(g,clamp((c==null?startFor(g):Math.round(c))+(+st.dataset.gmstep),Gg.min,Gg.max));$('gm-val').value=MATCH.v;matchOut()};
+  $('gm-val').oninput=e=>{MATCH.v=e.target.value;soon(matchOut)};$('gm-out').addEventListener('toggle',e=>{if(e.target.matches('.gx-more'))MATCH.more=e.target.open},true);matchOut()}
+function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g],to=MATCH.to,T=GRINDERS[to];
+  const toTile=(fig,hint)=>'<div class="gx-ct to"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(to)]+'</span><span class="field"><label for="gm-to">To</label>'+grinderSelect('gm-to',to,1)+'</span></div><div class="gx-cr">'+fig+'</div><small class="gx-chn">'+hint+'</small></div>';
+  if(c==null||c<G.min-2||c>G.max+2){$('gm-fh').textContent='';$('gm-out').innerHTML=toTile('<b>–</b>','Type a setting the '+esc(G.name)+' can reach ('+esc(dial(g,G.min))+' to '+esc(dial(g,G.max))+')');return}
+  $('gm-fh').textContent=dialHint(g,c);
+  const size=sizeOf(g,c),tv=matchVal(g,c,to),nb=nearestBrewK(size),lab=(h,v)=>esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?'<sup>clicks</sup>':'');
+  const mine=MYG.filter(h=>h!==g&&h!==to),others=Object.keys(GRINDERS).filter(h=>h!==g&&h!==to&&!MYG.includes(h));
+  const tile=h=>{const v=matchVal(g,c,h);return '<span class="mrow"><small>'+esc(GRINDERS[h].name)+'</small><b>'+(v!=null?lab(h,v):'<i>out of range</i>')+'</b></span>'};
+  $('gm-out').innerHTML=toTile(tv!=null?'<b>'+lab(to,tv)+'</b>':'<b>–</b>',tv!=null?esc(dialHint(to,tv)):'Out of the '+esc(T.name)+'’s range')+
+   (nb?'<span class="gx-nb" style="--c:'+TYCOL[BREWERS[nb].type]+'"><i aria-hidden="true">'+brewArt(nb)+'</i>About a '+esc(BREWERS[nb].name)+' grind</span>':'')+
+   (mine.length?'<div class="gx-cs"><small>Your other grinders</small><div>'+mine.map(h=>{const v=matchVal(g,c,h);return '<span><b>'+(v!=null?esc(dial(h,v)):'–')+'</b><small>'+esc(GRINDERS[h].name)+'</small></span>'}).join('')+'</div></div>':'')+
+   '<details class="gx-more"'+(MATCH.more?' open':'')+'><summary><i>'+others.length+'</i>On every other grinder</summary>'+
+   [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4><div class="gx-mg">'+ks.map(tile).join('')+'</div></div>':''}).join('')+'</details>'+
+   '<p class="gx-fn">Estimates from typical settings. Burr shape changes the taste, so fine-tune by taste.</p>'}
 
 let GLF=vwGet('glf',[],vwStrs),GCMP=[],GLQ='';
 // Line icons for grinder types: a hand grinder with its crank, and a plug-in (electric) bolt.
 // Grinders drawn like the brewers: a hand grinder with its crank and knob, an electric one with hopper, body and cup.
 const GICO=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
   w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
-  return{manual:w(sh('M23 24h18v26a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z')+sh('M20 19h24v5H20z')+ln('M23 34h18 M23 41h18 M32 19v-8 M32 11h16')+sh('M48 5a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V8a3 3 0 0 1 3-3z')),
+  return{manual:w(sh('M21 26h22l-1 20H22z')+'<path d="M22 46h20v6a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".42"/><path d="M22 46h20v6a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" '+L+'/>'+sh('M19 20h26v6H19z')+ln('M27 31v10 M32 31v10 M37 31v10 M32 20v-8 M32 12h17')+sh('M30 9.5a2.5 2.5 0 1 1 4 0v5a2.5 2.5 0 1 1-4 0z')+'<path d="M49 4a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4z" fill="currentColor" fill-opacity=".42"/><path d="M49 4a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4z" '+L+'/>'),
   electric:w(sh('M22 5h20l-4 13H26z')+sh('M18 18h28a2 2 0 0 1 2 2v22H16V20a2 2 0 0 1 2-2z')+ln('M40 27a3 3 0 1 0 .01 0 M30 42v4h4v-4')+sh('M24 48h16v5a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z')+ln('M12 59h40')),
   custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>'}})();
 const gkind=g=>GRINDERS[g].custom?'custom':GRINDERS[g].type==='electric'?'electric':'manual';
 const gicon=k=>'<span class="gi '+k+'">'+GICO[k]+'</span>';
+// The Gear tabs in the same bold drawings.
+{const TAB={set:()=>GX.knob,dials:()=>GX.dial,brew:()=>brewArt('v60'),lib:()=>GICO.manual,acc:()=>GX.kettle};
+  document.querySelectorAll('#gear-tabs [data-gtab]').forEach(b=>{const f=TAB[b.dataset.gtab],sv=b.querySelector('svg');if(f&&sv){try{sv.outerHTML=f()}catch(e){}}})}
 function renderLibrary(){GLF=GLF.filter(k=>['manual','electric','custom'].includes(k));vwSet('glf',GLF);
   ltSync('glt',{on:GLF.length>0,filter:selName(GLF,k=>({manual:'Manual',electric:'Electric',custom:'Your own'})[k],'All grinders')});
   const q=fold(GLQ.trim()),hit=g=>{const G=GRINDERS[g];return !q||fold([G.full,G.brand,G.burr,G.use].join(' ')).includes(q)};
   const groups=[['manual','Manual grinders'],['electric','Electric grinders'],['custom','Your own grinders']].filter(([t])=>inSel(GLF,t));
   let html='';
   for(const [t,title] of groups){const ks=Object.keys(GRINDERS).filter(g=>gkind(g)===t&&hit(g));if(!ks.length)continue;
-    // Brands with the most grinders first, then alphabetical.
-    const brands=[...new Set(ks.map(g=>GRINDERS[g].brand||'Other'))].sort((a,b)=>ks.filter(g=>(GRINDERS[g].brand||'Other')===b).length-ks.filter(g=>(GRINDERS[g].brand||'Other')===a).length||a.localeCompare(b));
-    html+='<div class="gtype">'+gicon(t)+'<div><h4>'+title+'</h4><small>'+ks.length+(ks.length===1?' grinder':' grinders')+(brands.length>1?' from '+brands.length+' brands':'')+'</small></div></div>';
-    for(const br of brands){const bk=ks.filter(g=>(GRINDERS[g].brand||'Other')===br);
-      html+=(t==='custom'?'':'<div class="gbrand">'+esc(br)+'<small>'+bk.length+'</small></div>')+'<div class="grid">'+bk.map(g=>{const G=GRINDERS[g],mine=MYG.includes(g),v6=base(g,'v60'),ap=base(g,'aeropress'),fp=base(g,'frenchpress'),es=base(g,'espresso');
-        return '<div class="card gcard"><div class="gtop">'+gicon(gkind(g))+'<span class="hint">'+esc(G.brand||gtype(g))+' · '+(t==='custom'?'your grinder':t)+(G.espresso?' · espresso':'')+'</span>'+(mine?'<span class="mine-tag">✓ Yours</span>':'')+'</div>'+
-          '<div class="ghead"><h3 style="margin:.35rem 0 0">'+esc(G.full)+'</h3>'+(G.custom?ib('del','data-gdel="'+g+'"','Delete this grinder','danger sm'):'')+'</div>'+
-          '<div class="meta">'+[['Espresso',G.espresso?es:null],['AeroPress',ap],['V60',v6],['French press',fp]].filter(([n,v])=>n!=='Espresso'||v!=null).map(([n,v])=>'<span>'+n+' '+(v!=null?esc(dial(g,v)):'n/a')+'</span>').join('')+'</div>'+specList(g)+
-          '<div class="actions">'+pbtn(mine?'ok':'plus','data-gmine="'+g+'"',mine?'Remove from mine':'Add to my grinders',mine?'':'main')+pbtn('cmp','data-gcmp="'+g+'" aria-pressed="'+GCMP.includes(g)+'"',GCMP.includes(g)?'Comparing':'Compare',GCMP.includes(g)?'on':'')+'</div></div>'}).join('')+'</div>'}}
+    // Brands with the most grinders first, then alphabetical; brands with one or two share a "More brands" row.
+    const bOf=g=>GRINDERS[g].brand||'Other',cnt=b=>ks.filter(g=>bOf(g)===b).length;
+    const all=[...new Set(ks.map(bOf))],few=all.filter(b=>cnt(b)<3),grp=g=>few.length>1&&few.includes(bOf(g))?'More brands':bOf(g);
+    const brands=[...new Set(ks.map(grp))].sort((a,b)=>(a==='More brands')-(b==='More brands')||cnt(b)-cnt(a)||a.localeCompare(b));
+    html+='<div class="gtype">'+gicon(t)+'<div><h4>'+title+'</h4><small>'+ks.length+(ks.length===1?' grinder':' grinders')+(all.length>1?' from '+all.length+' brands':'')+'</small></div></div>';
+    for(const br of brands){const bk=ks.filter(g=>grp(g)===br),mix=br==='More brands';
+      html+=(t==='custom'?'':'<div class="gbrand">'+esc(br)+'<small>'+bk.length+'</small></div>')+'<div class="gx-grid">'+bk.map(g=>{const G=GRINDERS[g],mine=MYG.includes(g),v6=base(g,'v60');
+        return '<button type="button" class="gx-tile gx-gt'+(mine?' mine':'')+'" data-glib="'+g+'">'+(mine?'<i class="gx-mine" aria-label="Yours">'+TI+'</i>':'')+(GCMP.includes(g)?'<i class="gx-cmp" aria-label="Comparing">'+GX.swap+'</i>':'')+
+          '<span class="gx-ta" aria-hidden="true">'+GICO[gkind(g)]+'</span>'+(mix&&G.brand?'<em>'+esc(G.brand)+'</em>':'')+'<b>'+esc(G.name)+'</b><small>'+(v6!=null?'V60 '+esc(dial(g,v6)):esc(G.brand||gtype(g)))+'</small></button>'}).join('')+'</div>'}}
   $('glib').innerHTML=html||'<p class="hint">No grinders match. Try a brand name, or pick All.</p>';
   renderGCompare()}
 $('glib-search').oninput=e=>{GLQ=e.target.value;soon(renderLibrary)};
 $('glt-f').onclick=()=>pickOne('Filter grinders','grinder',[['all','All grinders'],['manual','Manual'],['electric','Electric']].concat(Object.values(GRINDERS).some(G=>G.custom)?[['custom','Your own']]:[]),()=>GLF,v=>{GLF=v},renderLibrary,()=>Object.keys(GRINDERS).filter(g=>inSel(GLF,gkind(g))).length);
-$('glib').onclick=e=>{const m=e.target.closest('[data-gmine]'),c=e.target.closest('[data-gcmp]'),d=e.target.closest('[data-gdel]');
-  if(m){setMine(m.dataset.gmine,!MYG.includes(m.dataset.gmine));return}
-  if(c){const g=c.dataset.gcmp;if(GCMP.includes(g))GCMP=GCMP.filter(x=>x!==g);else{if(GCMP.length>=3){toast('Compare up to three at a time');return}GCMP.push(g)}renderLibrary();if(GCMP.length)$('gcmp').scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});return}
-  if(d){const g=d.dataset.gdel;if(!GRINDERS[g])return;const kc=CUSTOM_G[g],kg=GRINDERS[g],mine=MYG.includes(g),cmp=GCMP.includes(g);
+// A grinder's actions, from its sheet: yours or not, compare, delete (your own).
+function gLibAct(e){const m=e.target.closest('[data-gmine]'),c=e.target.closest('[data-gcmp]'),d=e.target.closest('[data-gdel]');
+  if(m){setMine(m.dataset.gmine,!MYG.includes(m.dataset.gmine));return true}
+  if(c){const g=c.dataset.gcmp;if(GCMP.includes(g))GCMP=GCMP.filter(x=>x!==g);else{if(GCMP.length>=3){toast('Compare up to three at a time');return true}GCMP.push(g)}renderLibrary();return true}
+  if(d){const g=d.dataset.gdel;if(!GRINDERS[g])return true;const kc=CUSTOM_G[g],kg=GRINDERS[g],mine=MYG.includes(g),cmp=GCMP.includes(g);
     delete CUSTOM_G[g];save('bb-custom-grinders',CUSTOM_G);setMine(g,false,true);delete GRINDERS[g];GCMP=GCMP.filter(x=>x!==g);grindersChanged();
-    undoToast('Grinder deleted',()=>{CUSTOM_G[g]=kc;save('bb-custom-grinders',CUSTOM_G);GRINDERS[g]=kg;if(mine)setMine(g,true,true);if(cmp&&!GCMP.includes(g))GCMP.push(g);grindersChanged()})}};
+    undoToast('Grinder deleted',()=>{CUSTOM_G[g]=kc;save('bb-custom-grinders',CUSTOM_G);GRINDERS[g]=kg;if(mine)setMine(g,true,true);if(cmp&&!GCMP.includes(g))GCMP.push(g);grindersChanged()});return true}}
+$('glib').onclick=e=>{if(gLibAct(e))return;const t=e.target.closest('[data-glib]');if(!t)return;const go=()=>openGearGrinder(t.dataset.glib);if(!fromTap(go))go()};
+// One grinder on its own sheet: its drawing, what it is, its settings for four ways of brewing as figures, its details,
+// and yours / compare / delete.
+function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=gkind(g);
+  const draw=()=>{const mine=MYG.includes(g),cmp=GCMP.includes(g);
+    const figs=[['Espresso',G.espresso?base(g,'espresso'):null,G.espresso],['AeroPress',base(g,'aeropress'),1],['V60',base(g,'v60'),1],['French press',base(g,'frenchpress'),1]].filter(x=>x[2]);
+    $('vd-in').innerHTML='<div class="vd-head gx-sh" style="--gc:#A8662A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="pill"><i style="background:#A8662A"></i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span><h2 id="vd-title">'+esc(G.full)+'</h2></div>'+
+      '<div class="vd-body gx-sb"><div class="gx-figs">'+figs.map(([n,v])=>'<span class="gx-fig"><small>'+n+'</small><b>'+(v!=null?esc(dial(g,v)):'n/a')+'</b></span>').join('')+'</div>'+
+      '<dl class="gx-spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['In the cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl>'+
+      '<div class="actions ib-row">'+pbtn(mine?'ok':'plus','data-gmine="'+g+'"',mine?'Remove from mine':'Add to my grinders',mine?'':'main')+pbtn('cmp','data-gcmp="'+g+'" aria-pressed="'+cmp+'"',cmp?'Comparing':'Compare',cmp?'on':'')+(G.custom?ib('del','data-gdel="'+g+'"','Delete this grinder','danger'):'')+'</div></div>';
+    $('vd-x').onclick=()=>d.close()};
+  draw();$('vd-in').onclick=e=>{const del=e.target.closest('[data-gdel]');if(gLibAct(e)){if(del){d.close();return}draw()}};showDlg(d);d.scrollTop=0}
 function renderGCompare(){if(!GCMP.length){$('gcmp').innerHTML='';return}
   const rows=[['Type',g=>gtype(g)],['Burrs',g=>GRINDERS[g].burr||'–'],['Dial',g=>GRINDERS[g].adjust||'–'],['Microns per step',g=>GRINDERS[g].um?'about '+GRINDERS[g].um:'–'],['Espresso',g=>GRINDERS[g].espresso?'Yes':'No'],
     ['Espresso setting',g=>{const v=base(g,'espresso');return v!=null?dial(g,v):'n/a'}],['AeroPress',g=>{const v=base(g,'aeropress');return v!=null?dial(g,v):'n/a'}],['V60',g=>{const v=base(g,'v60');return v!=null?dial(g,v):'n/a'}],['French press',g=>{const v=base(g,'frenchpress');return v!=null?dial(g,v):'n/a'}],['In the cup',g=>GRINDERS[g].cup||'–']];
@@ -3035,15 +3092,15 @@ const openGrinderPicker=()=>openGearPicker('grinders');
 const KIT_IC={g:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1 5H8z"/><path d="M8 9h8v6a4 4 0 0 1-8 0z"/><path d="M12 19v2"/><path d="M17 6h3"/></svg>',
   b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v4h-4v-4z"/><path d="M8 21h8"/></svg>'};
 function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
-  const row=(ic,title,sub,btn,attr,chips)=>'<div class="kit-row"><div class="kit-h"><span class="kit-ic">'+ic+'</span><div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><button type="button" class="btn ghost" '+attr+'>'+btn+'</button></div><div class="kit-chips">'+chips+'</div></div>';
-  el.innerHTML='<h3 style="margin:0">Your kit</h3>'+
-    row(KIT_IC.g,'Grinders','','Add or change','data-gpick',MYG.map(g=>'<button type="button" class="chip" data-kitg="'+g+'">'+esc(gname(g))+'</button>').join(''))+
-    row(KIT_IC.b,'Brewers','',MYB.length?'Add or change':'Choose','data-gpick-b',MYB.length?MYB.map(b=>'<button type="button" class="chip" data-kitb="'+b+'">'+esc(BREWERS[b].name)+'</button>').join(''):'');
+  // Your kit as a shelf on an espresso panel: each grinder and brewer a tile with its drawing on a disc (tap one to
+  // jump to it), then a tile to add more.
+  const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
+  const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
+  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+GX.plus+'<span>Edit</span></button></div>'+
+    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b><small>'+(MYB.length?'Or change them':'Pick what you use')+'</small></button></div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
-    if(b){GF=[];renderGearBrewers();const c=$('gb-'+b.dataset.kitb);if(c){c.style.scrollMarginTop='16px';c.scrollIntoView({block:'start'});
-      // Cards further down are laid out only when near the screen, so settle once they are, then land exactly.
-      requestAnimationFrame(()=>requestAnimationFrame(()=>c.scrollIntoView({block:'start'})));c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}}}}
+    if(b){const k=b.dataset.kitb;const go=()=>openGearBrewer(k);if(!fromTap(go))go()}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-gpick-b]'))openGearPicker('brewers')});
 document.addEventListener('click',e=>{if(e.target.closest('[data-gpick]'))openGrinderPicker()});
 // Everything that shows grinder settings follows your grinders.
@@ -3074,28 +3131,85 @@ function renderGearBrewers(){
   const types=[...new Set(Object.values(BREWERS).map(b=>b.type))];GF=GF.filter(t=>types.includes(t));vwSet('gf',GF);
   {const n=Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)).length;{const nm=selName(GF,k=>k,'All brewers');ltSync('gblt',{on:GF.length>0,filter:nm,k:nm+' · '+n})}
    $('gblt-f').onclick=()=>pickOne('Filter brewers','brewer',[['all','All brewers'],...types.map(t=>[t,t])],()=>GF,v=>{GF=v},renderGearBrewers,()=>Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)).length)}
-  $('gear-brewers').innerHTML=Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)).map(([k,b])=>'<div class="card hovercard pcard" id="gb-'+k+'"><span class="pill"><i style="background:'+TYCOL[b.type]+'"></i>'+b.type+'</span><h3>'+esc(b.name)+'</h3><p>'+esc(b.desc)+'</p><p><b>How it behaves.</b> '+esc(b.how)+'</p><p><b>Best for.</b> '+esc(b.best)+'</p>'+
-   '<div class="meta">'+MYG.map(g=>'<span>'+esc(canGrind(g,k)?gLabel(g,base(g,k)):gname(g)+': n/a')+'</span>').join('')+'</div>'+
-   METHODS(k).map(x=>'<p class="hint" style="margin:.5rem 0 .2rem">'+esc(BREWERS[x].method)+'</p><div class="meta">'+MYG.map(g=>'<span>'+esc(canGrind(g,x)?gLabel(g,base(g,x)):gname(g)+': n/a')+'</span>').join('')+'</div>').join('')+
-   '<div class="actions">'+(RECIPES.some(r=>RFAM(r.b)===RFAM(k))?pbtn('log','data-grec="'+k+'"','See recipes'):'')+(b.model?pbtn('cup','data-gdial="'+k+'"','Dial it in'):'')+'</div></div>').join('');
+  // Brewers grouped by kind, each kind under its own coloured heading; every brewer a drawing on a disc, straight on the page.
+  const es=Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)),kinds=[...new Set(es.map(([,b])=>b.type))];
+  $('gear-brewers').innerHTML=kinds.map(t=>{const ks=es.filter(([,b])=>b.type===t);
+    return '<div class="gx-kind" style="--gc:'+TYCOL[t]+'"><h4><i aria-hidden="true"></i>'+esc(t)+'<small>'+ks.length+'</small></h4><div class="gx-dots">'+ks.map(([k,b])=>'<button type="button" class="gx-dot" id="gb-'+k+'" data-gbr="'+k+'">'+
+    (MYB.includes(k)?'<i class="gx-mine" aria-label="Yours">'+TI+'</i>':'')+'<span class="gx-ta" aria-hidden="true">'+brewArt(k)+'</span><b>'+esc(b.name)+'</b></button>').join('')+'</div></div>'}).join('');
 }
-$('gear-brewers').onclick=e=>{const a=e.target.closest('[data-grec]'),d=e.target.closest('[data-gdial]');
-  if(a){RF=['b:'+RFAM(a.dataset.grec)];RQ='';$('rsearch').value='';showTab('recipes');showRecipeList()}
-  if(d){$('i-brewer').value=d.dataset.gdial;$('i-brewer').dispatchEvent(new Event('change'));showTab('dial')}};
-function renderGrindMap(){
-  let h='';for(const g of MYG){const G=GRINDERS[g];const pos=c=>((c-G.min)/(G.max-G.min)*100).toFixed(2)+'%';
-    // Markers closer than about one marker width go into separate lanes, so none hides another.
+$('gear-brewers').onclick=e=>{const t=e.target.closest('[data-gbr]');if(!t)return;const go=()=>openGearBrewer(t.dataset.gbr);if(!fromTap(go))go()};
+// One brewer on its own sheet: the drawing on a coloured stage, what it is, how it behaves and what it's best for, then
+// your grinders' settings for it as figures, and the ways to brew it.
+function openGearBrewer(k){const b=BREWERS[k],d=$('vd');if(!b)return;const c=TYCOL[b.type];
+  const fig=(g,x)=>'<span class="gx-fig"><small>'+esc(gname(g))+'</small><b>'+(canGrind(g,x)?esc(dial(g,base(g,x)))+(GRINDERS[g].unit==='clicks'?'<sup>clicks</sup>':''):'n/a')+'</b></span>';
+  const sec=(h,t)=>t?'<div class="gx-sec"><h4>'+h+'</h4><p>'+esc(t)+'</p></div>':'';
+  $('vd-in').innerHTML='<div class="vd-head gx-sh" style="--gc:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="pill"><i style="background:'+c+'"></i>'+esc(b.type)+'</span><h2 id="vd-title">'+esc(b.name)+'</h2></div>'+
+    '<div class="vd-body gx-sb">'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+
+    '<div class="gx-figs">'+MYG.map(g=>fig(g,k)).join('')+'</div>'+
+    METHODS(k).map(x=>'<div class="gx-meth"><small>'+esc(BREWERS[x].method)+'</small><div class="gx-figs sm">'+MYG.map(g=>fig(g,x)).join('')+'</div></div>').join('')+
+    sec('How it behaves',b.how)+sec('Best for',b.best)+
+    '<div class="actions ib-row">'+(b.model?pbtn('cup','data-gdial="'+k+'"','Dial it in','main'):'')+(RECIPES.some(r=>RFAM(r.b)===RFAM(k))?pbtn('log','data-grec="'+k+'"','See recipes'):'')+
+    '<button type="button" class="btn ghost" data-gmyb="'+k+'">'+(MYB.includes(k)?'Remove from my brewers':'Add to my brewers')+'</button></div></div>';
+  $('vd-in').onclick=e=>{const a=e.target.closest('[data-grec]'),dd=e.target.closest('[data-gdial]'),m=e.target.closest('[data-gmyb]');
+    if(a){d.close();RF=['b:'+RFAM(a.dataset.grec)];RQ='';$('rsearch').value='';showTab('recipes');showRecipeList()}
+    if(dd){d.close();$('i-brewer').value=dd.dataset.gdial;$('i-brewer').dispatchEvent(new Event('change'));showTab('dial')}
+    if(m){const on=!MYB.includes(k);setMyBrewer(k,on);m.textContent=on?'Remove from my brewers':'Add to my brewers';renderMyBrewers();renderGearBrewers();if(BUILT.champs)renderChamps();toast(on?b.name+' added to your brewers':b.name+' removed')}};
+  $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+// Where each brewer sits on your grinders, made like the process map: each grinder a frosted panel in three parts
+// (fine, medium, coarse) with the brewers as dots in their kind's colour, a soft shape round each kind, a dashed arrow
+// to coarser along the foot with the dial's numbers; tap a dot for its name on a tag and its card below. The kinds
+// as pills that pick one out.
+let GMK=null,GMF=null;
+function renderGrindMap(){const W=360,L=14,R=346,sp=18,rd=7.4;let h='';const ty={};
+  const FI='M7 8h.01M12 6h.01M17 9h.01M9 13h.01M15 14h.01M11 18h.01',CI='M8 9a2.5 2.5 0 1 0 .01 0M16 14a3 3 0 1 0 .01 0';
+  if(!BREWERS[GMK]||!LISTED(GMK))GMK=LISTED('v60')?'v60':Object.keys(BREWERS).find(LISTED);
+  for(const g of MYG){const G=GRINDERS[g];if(!G)continue;const X=c=>L+12+(clamp(c,G.min,G.max)-G.min)/(G.max-G.min)*(R-L-24);
     const ms=Object.keys(BREWERS).filter(k=>LISTED(k)&&canGrind(g,k)).map(k=>({k,v:base(g,k)})).sort((a,b)=>a.v-b.v);
-    const lanes=[],gap=(G.max-G.min)*0.06;for(const m of ms){let l=lanes.findIndex(x=>m.v-x>=gap);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=m.v;m.lane=l}
-    h+='<h3 style="margin:0">'+esc(G.name)+'</h3><div class="grindtrack" data-g="'+g+'" style="--lanes:'+Math.max(1,lanes.length)+'">';
-    const tick=G.fmt==='rot'||G.sub===10?10:Math.max(1,Math.round((G.max-G.min)/8/(G.sub||1))*(G.sub||1));for(let c=Math.ceil(G.min/tick)*tick;c<=G.max;c+=tick)h+='<span class="scale" style="left:'+pos(c)+'">'+dial(g,c)+'</span>';
-    for(const {k,v,lane} of ms)h+='<button type="button" class="gm" data-k="'+k+'" data-g="'+g+'" style="--lane:'+lane+';left:'+pos(clamp(v,G.min,G.max))+';background:'+TYCOL[BREWERS[k].type]+'" aria-label="'+esc(BREWERS[k].name)+' '+dial(g,v)+'" title="'+esc(BREWERS[k].name)+'"></button>';
-    h+='</div><div class="gmlabel" id="gml-'+g+'">Tap a marker</div>'}
-  h+='<div class="chips">'+Object.entries(TYCOL).map(([t,c])=>'<span class="pill"><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>';
-  $('grindmap').innerHTML=h;
-}
-$('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(!m)return;const g=m.dataset.g,k=m.dataset.k;$('grindmap').querySelectorAll('.gm').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
-  for(const gg of MYG){const el=$('gml-'+gg);if(el)el.textContent=BREWERS[k].name+': '+(canGrind(gg,k)?gLabel(gg,base(gg,k)):'not possible')}};
+    // Lanes alternate above and below the middle line, so close brewers swarm instead of stacking.
+    const lanes=[];for(const m of ms){m.x=X(m.v);let l=0;for(;;l++){if(lanes[l]==null||m.x-lanes[l]>=sp)break}lanes[l]=m.x;m.l=l}
+    const up=Math.max(0,...ms.map(m=>m.l%2?(m.l+1)/2:0)),dn=Math.max(0,...ms.map(m=>m.l%2?0:m.l/2));
+    const T=40,mid=T+12+up*sp,B=mid+dn*sp+16,H=B+34;ms.forEach(m=>{m.y=mid+(m.l%2?-(m.l+1)/2:m.l/2)*sp});
+    let s='<svg class="gx-gmap" data-g="'+g+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Brewers on the '+esc(G.name)+'">';
+    const pw=(R-L-8)/3;['Fine','Medium','Coarse'].forEach((n,i)=>{const x=L+i*(pw+4);s+='<rect class="gz" x="'+x.toFixed(1)+'" y="8" width="'+pw.toFixed(1)+'" height="'+(B-8)+'" rx="16"/>'+
+      (i===1?'<text class="gzl" x="'+(x+pw/2).toFixed(1)+'" y="27" text-anchor="middle">'+n+'</text>':'<circle class="gzd" cx="'+(i?x+pw-17:x+17).toFixed(1)+'" cy="23" r="10"/><svg class="gzi" x="'+(i?x+pw-23:x+11).toFixed(1)+'" y="17" width="12" height="12" viewBox="0 0 24 24"><path d="'+(i?CI:FI)+'"/></svg><text class="gzl" x="'+(i?x+pw-32:x+32).toFixed(1)+'" y="27"'+(i?' text-anchor="end"':'')+'>'+n+'</text>')});
+    s+='<line class="gax" x1="'+(L+6)+'" y1="'+(B+10)+'" x2="'+(R-8)+'" y2="'+(B+10)+'" marker-end="url(#gm-ar)"/>';
+    let tk=G.fmt==='rot'||G.sub===10?10:Math.max(1,Math.round((G.max-G.min)/6/(G.sub||1))*(G.sub||1));while((G.max-G.min)/tk>7)tk*=2;
+    for(let c=Math.ceil(G.min/tk)*tk;c<=G.max+1e-9;c+=tk)s+='<text class="gtk" x="'+X(c).toFixed(1)+'" y="'+(B+28)+'" text-anchor="middle">'+esc(dial(g,c))+'</text>';
+    // A soft shape round each kind's dots.
+    const kinds={};ms.forEach(m=>{(kinds[BREWERS[m.k].type]=kinds[BREWERS[m.k].type]||[]).push(m)});
+    for(const [t,a] of Object.entries(kinds)){const hp=gmHull(a);s+='<path class="gzk" data-f="'+esc(t)+'" style="--c:'+TYCOL[t]+'" d="M'+hp.map(o=>o.x.toFixed(1)+' '+o.y.toFixed(1)).join(' L')+(hp.length>1?' Z':' l.01 0')+'"/>'}
+    [...ms].sort((a,b)=>a.x-b.x).forEach((m,i)=>m.i=i);
+    for(const m of ms){const t=BREWERS[m.k].type;ty[t]=1;s+='<g class="gm'+(m.k===GMK?' on':'')+'" data-k="'+m.k+'" data-g="'+g+'" data-f="'+esc(t)+'" style="--c:'+TYCOL[t]+';--i:'+m.i+'" tabindex="0" role="button" aria-label="'+esc(BREWERS[m.k].name)+' '+esc(dial(g,m.v))+'">'+
+      '<circle class="gmh" cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+(rd+4)+'"/><circle class="gmr" cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+(rd+5.5)+'"/><circle class="gmd" cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+rd+'"/></g>'}
+    s+='<g class="gm-tip" aria-hidden="true"><path/><rect height="24" rx="12"/><text text-anchor="middle"></text></g></svg>';
+    h+='<div class="gx-gmw"><div class="gx-gmh"><b>'+esc(G.name)+'</b><small>'+esc(dial(g,G.min))+' to '+esc(dial(g,G.max))+'</small></div>'+s+'</div>'}
+  if(!ty[GMF])GMF=null;
+  h+='<svg width="0" height="0" style="position:absolute"><defs><marker id="gm-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>';
+  h+='<div class="gx-leg">'+Object.keys(TYCOL).filter(t=>ty[t]).map(t=>'<button type="button" data-gmf="'+esc(t)+'" style="--c:'+TYCOL[t]+'" aria-pressed="'+(GMF===t)+'"><i aria-hidden="true">'+Object.keys(BREWERS).filter(k=>LISTED(k)&&BREWERS[k].type===t).length+'</i>'+esc(t)+'</button>').join('')+'</div><div class="gx-gsel" aria-live="polite"></div>';
+  const el=$('grindmap');el.innerHTML=h;gmDim();gmSel();gmTip();gmBloom()}
+function gmDim(){document.querySelectorAll('#grindmap .gm,#grindmap .gzk').forEach(x=>x.classList.toggle('dim',!!GMF&&x.dataset.f!==GMF))}
+function gmHull(a){a=[...a].sort((p,q)=>p.x-q.x||p.y-q.y);if(a.length<3)return a;const cr=(o,p,q)=>(p.x-o.x)*(q.y-o.y)-(p.y-o.y)*(q.x-o.x),lo=[],up=[];
+  for(const p of a){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of a.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+// The picked brewer under the maps: its drawing on a disc in its kind's colour, its name and kind, its setting on
+// each of your grinders, and a foot that opens its card.
+function gmSel(){const el=document.querySelector('#grindmap .gx-gsel');if(!el)return;const b=BREWERS[GMK];if(!b){el.innerHTML='';return}const c=TYCOL[b.type];
+  el.innerHTML='<button type="button" class="gx-gsr" data-gbr="'+GMK+'" style="--c:'+c+'"><span class="gx-gsh"><span class="gx-gsa" aria-hidden="true">'+brewArt(GMK)+'</span><span><b>'+esc(b.name)+'</b><small>'+esc(b.type)+'</small></span></span>'+
+    '<span class="gx-gsf">'+MYG.filter(g=>GRINDERS[g]).map(g=>'<span><small>'+esc(GRINDERS[g].name)+'</small><b>'+(canGrind(g,GMK)?esc(dial(g,base(g,GMK))):'n/a')+'</b></span>').join('')+'</span>'+
+    '<span class="gx-gso"><span>Open its card</span><span class="gx-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>'}
+function gmPick(k){GMK=k;document.querySelectorAll('#grindmap .gm').forEach(x=>x.classList.toggle('on',x.dataset.k===k));gmSel();gmTip()}
+// The picked dot's name on an espresso tag above it (below it near the top), kept inside its map.
+function gmTip(){document.querySelectorAll('#grindmap .gx-gmap').forEach(sv=>{const tip=sv.querySelector('.gm-tip'),d=sv.querySelector('.gm.on .gmd');tip.style.display=d?'':'none';if(!d)return;
+  const x=+d.getAttribute('cx'),y=+d.getAttribute('cy'),t=tip.querySelector('text'),g=sv.dataset.g,nm=BREWERS[GMK].name+' · '+dial(g,base(g,GMK));t.textContent=nm;
+  let w=0;try{w=t.getComputedTextLength()}catch(e){}if(!w)w=nm.length*6.4;w+=22;const up=y-40>=2,ty=up?y-40:y+16,tx=Math.max(4+w/2,Math.min(356-w/2,x));
+  const r=tip.querySelector('rect');r.setAttribute('x',(tx-w/2).toFixed(1));r.setAttribute('y',ty.toFixed(1));r.setAttribute('width',w.toFixed(1));
+  t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')})}
+let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('gm-wait');
+  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1800)},{threshold:.2});GMIO.observe(s)}
+$('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(m){gmPick(m.dataset.k);return}
+  const f=e.target.closest('[data-gmf]');if(f){GMF=GMF===f.dataset.gmf?null:f.dataset.gmf;const el=$('grindmap');el.querySelectorAll('[data-gmf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gmf===GMF));gmDim();if(GMF&&BREWERS[GMK].type!==GMF){const d=el.querySelector('.gm[data-f="'+CSS.escape(GMF)+'"]');if(d)gmPick(d.dataset.k)}return}
+  const o=e.target.closest('.gx-gsr');if(o)openGearBrewer(o.dataset.gbr)};
+$('grindmap').onkeydown=e=>{const m=e.target.closest('.gm');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gmPick(m.dataset.k)}};
 
 /* ================= VARIETY DIALOG ================= */
 function vbtn(id){const v=VBY[id];if(!v)return'';return'<button type="button" class="vbtn" data-v="'+id+'"><i style="background:'+FAM[v.fam].color+'"></i>'+esc(v.name)+'</button>'}
@@ -6562,16 +6676,31 @@ setTimeout(()=>document.documentElement.classList.add('deco-rest'),14000);
 // the dial-in, the brew timer and grinder conversions all read from these.
 function grindChanged(){BOFF={};save('bb-base3',BASE);save('bb-goff',GOFF);retuneIfAuto();if(BUILT.recipes){renderRecipes();renderRHome()}
   if(typeof renderGrindMap==='function'&&BUILT.process)try{renderGrindMap()}catch(e){}if(BUILT.gear)renderMatch();renderCal();renderGrindSet()}
-function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.g));
-  const nudge=g=>{const n=gOff(g);return n?Math.abs(n)+' click'+(Math.abs(n)===1?'':'s')+' '+(n<0?'finer':'coarser'):'As the app sets them'};
-  el.innerHTML=''+
-    MYG.filter(g=>GRINDERS[g]).map(g=>{const G=GRINDERS[g],bs=MODEL.filter(LISTED).filter(b=>canGrind(g,b)),mine=bs.filter(b=>BASE[g]&&BASE[g][b]!=null).length;
-      return '<div class="setgroup gs" data-g="'+g+'"><div class="setrow"><div class="sl">'+ico('wheel','#6E8FA8')+'<span class="mt"><b>'+esc(G.full||G.name)+'</b><small>All recipes: '+nudge(g)+'</small></span></div>'+
-        '<div class="stepper gs-all"><button type="button" data-gall="-1" aria-label="All recipes one click finer">−</button><output>'+(gOff(g)>0?'+':'')+gOff(g)+'</output><button type="button" data-gall="1" aria-label="All recipes one click coarser">+</button></div></div>'+
-        '<details class="gs-each" data-g="'+g+'"'+(open.has(g)?' open':'')+'><summary>Each brewer'+(mine?' <i>'+mine+' set by you</i>':'')+'</summary><div class="gs-list">'+
-        bs.map(b=>{const v=base(g,b),own=BASE[g]&&BASE[g][b]!=null;return '<div class="gs-row'+(own?' own':'')+'" data-b="'+b+'"><span class="gs-n">'+esc(BREWERS[b].name)+(own?'<small>Set by you <button type="button" class="linkbtn" data-gbreset>Reset</button></small>':'')+'</span>'+
-          '<div class="stepper"><button type="button" data-gb="-1" aria-label="'+esc(BREWERS[b].name)+': one click finer">−</button><output title="'+esc(dialHint(g,v))+'">'+esc(dial(g,v))+'</output><button type="button" data-gb="1" aria-label="'+esc(BREWERS[b].name)+': one click coarser">+</button></div></div>'}).join('')+
-        '</div>'+(mine||gOff(g)?'<div class="actions"><button type="button" class="btn ghost" data-greset>Back to the app’s settings for '+esc(G.name)+'</button></div>':'')+'</details></div>'}).join('')}
+let GSPREV={};
+function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.g)),sx=el.scrollLeft;
+  const nudge=g=>{const n=gOff(g);return n?Math.abs(n)+' click'+(Math.abs(n)===1?'':'s')+' '+(n<0?'finer':'coarser')+' on every recipe':'Every recipe as the app sets it'};
+  // Each grinder as a card you swipe to: its drawing and name, then a real knob, knurled, that turns a notch for each
+  // click, with finer and coarser either side and the V60 setting it gives under it. Each brewer folds below.
+  const knob=(g,n)=>{let kn='';for(let i=0;i<48;i++){const A=i/48*Math.PI*2;kn+='<line x1="'+(100+Math.cos(A)*74).toFixed(1)+'" y1="'+(100+Math.sin(A)*74).toFixed(1)+'" x2="'+(100+Math.cos(A)*80).toFixed(1)+'" y2="'+(100+Math.sin(A)*80).toFixed(1)+'"/>'}
+    // Round the knob, a track from finer (left) to coarser (right), lit from the top to where the knob sits.
+    const P=d=>{const A=(d-90)*Math.PI/180;return (100+Math.cos(A)*93).toFixed(1)+' '+(100+Math.sin(A)*93).toFixed(1)},arc=(a,z,c)=>'<path class="arc '+c+'" d="M'+P(a)+' A93 93 0 0 '+(z>a?1:0)+' '+P(z)+'"/>';
+    const dd=clamp(n,-10,10)*12;let sc=arc(-120,-3,'f')+arc(3,120,'c')+(n?arc(0,dd,'on'+(n<0?' fn':'')):'')+'<circle class="zero" cx="100" cy="7" r="3"/>';
+    const deg=clamp(n,-10,10)*12,from=clamp(GSPREV[g]!=null?GSPREV[g]:n,-10,10)*12;
+    return '<svg class="gx-knob" viewBox="0 0 200 200" aria-hidden="true"><g class="sc">'+sc+'</g><circle class="rim" cx="100" cy="100" r="80"/><g class="kn">'+kn+'</g>'+
+      '<g class="turn" style="--from:'+from+'deg;--to:'+deg+'deg"><circle class="face" cx="100" cy="100" r="66"/><circle class="dot" cx="100" cy="46" r="7"/></g></svg>'};
+  const gs=MYG.filter(g=>GRINDERS[g]);el.classList.toggle('gx-one',gs.length<2);
+  el.innerHTML=gs.map(g=>{const G=GRINDERS[g],bs=MODEL.filter(LISTED).filter(b=>canGrind(g,b)),mine=bs.filter(b=>BASE[g]&&BASE[g][b]!=null).length,n=gOff(g),k=gkind(g),v6=canGrind(g,'v60')?base(g,'v60'):null;
+      return '<div class="setgroup gs gx-tune gx-'+k+(n?' moved':'')+'" data-g="'+g+'"><div class="gx-th">'+gxD(GICO[k])+'<span class="mt"><b>'+esc(G.full||G.name)+'</b><small>'+nudge(g)+'</small></span></div>'+
+        '<div class="gx-kn"><div class="gx-kb gs-all"><button type="button" data-gall="-1" aria-label="All recipes one click finer"><span>−</span><small>Finer</small></button>'+
+        '<div class="gx-kw">'+knob(g,n)+'<output class="gx-kv"><b>'+(n>0?'+':'')+n+'</b><small>'+(n?'click'+(Math.abs(n)===1?'':'s'):'as set')+'</small></output></div>'+
+        '<button type="button" data-gall="1" aria-label="All recipes one click coarser"><span>+</span><small>Coarser</small></button></div>'+
+        (v6!=null?'<span class="gx-v6">'+brewArt('v60')+'V60 now <b>'+esc(dial(g,v6))+'</b></span>':'')+'</div>'+
+        '<details class="gs-each" data-g="'+g+'"'+(open.has(g)?' open':'')+'><summary>Each brewer'+(mine?' <i><b>'+mine+'</b>set by you</i>':'')+'</summary><div class="gs-list gx-bl">'+
+        [...new Set(bs.map(b=>BREWERS[b].type))].map(t=>'<div class="gx-blk" style="--gc:'+TYCOL[t]+'"><h5><i aria-hidden="true"></i>'+esc(t)+'</h5>'+bs.filter(b=>BREWERS[b].type===t).map(b=>{const v=base(g,b),own=BASE[g]&&BASE[g][b]!=null,pc=((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100).toFixed(1);
+          return '<div class="gs-row'+(own?' own':'')+'" data-b="'+b+'"><span class="gx-ba" aria-hidden="true">'+brewArt(b)+'</span><span class="gs-n"><b>'+esc(BREWERS[b].name)+'</b><span class="gx-mb"><span class="gx-mt" aria-hidden="true"><i style="left:'+pc+'%"></i></span>'+(own?'<button type="button" class="gx-yr" data-gbreset aria-label="'+esc(BREWERS[b].name)+': back to the app’s setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Reset</button>':'')+'</span></span>'+
+          '<div class="stepper"><button type="button" data-gb="-1" aria-label="'+esc(BREWERS[b].name)+': one click finer">−</button><output title="'+esc(dialHint(g,v))+'">'+esc(dial(g,v))+'</output><button type="button" data-gb="1" aria-label="'+esc(BREWERS[b].name)+': one click coarser">+</button></div></div>'}).join('')+'</div>').join('')+
+        '</div>'+(mine||gOff(g)?'<div class="actions"><button type="button" class="btn ghost" data-greset>Back to the app’s settings for '+esc(G.name)+'</button></div>':'')+'</details></div>'}).join('');
+  el.scrollLeft=sx;gs.forEach(g=>{GSPREV[g]=gOff(g)})}
 document.addEventListener('click',e=>{const el=e.target.closest('#st-grind [data-gall],#st-grind [data-gb],#st-grind [data-gbreset],#st-grind [data-greset]');if(!el)return;
   const g=el.closest('[data-g]').dataset.g,G=GRINDERS[g];
   if(el.dataset.gall){GOFF[g]=clamp(gOff(g)+(+el.dataset.gall),-40,40);if(!GOFF[g])delete GOFF[g]}

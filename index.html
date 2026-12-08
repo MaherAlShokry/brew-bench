@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="04275e599a60"</script>
+<script>const BUILD_ID="e5ac12a44357"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13552,7 +13552,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <!-- GEAR -->
 <section id="gear">
   <h2>Gear and dials</h2>
-  <div class="card kit" id="gear-kit"></div>
+  <div class="gx-kit" id="gear-kit"></div>
   <div class="seg filters scrollrow gtabs ntab" id="gear-tabs" role="group" aria-label="Gear and dials">
     <button type="button" data-gtab="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 12l4.5-4.5 M12 6.5v1 M6.5 12h1 M16.5 12h1 M8.2 8.2l.7.7"/></svg><span>Grind</span></button><button type="button" data-gtab="dials"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9 M17 7h3 M4 17h3 M11 17h9 M15 5v4 M9 15v4"/></svg><span>Dials</span></button><button type="button" data-gtab="brew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6 8v4h-4v-4z M8 21h8"/></svg><span>Brewers</span></button><button type="button" data-gtab="lib"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l-1 5H8z M8 9h8v6a4 4 0 0 1-8 0z M12 19v2 M17 6h3"/></svg><span>Grinders</span></button><button type="button" data-gtab="acc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3z M12 10.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3z M19 10.5a1.5 1.5 0 1 1 0 3a1.5 1.5 0 1 1 0-3z"/></svg><span>More</span></button>
   </div>
@@ -19165,7 +19165,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   h+='<g id="pm-tip" aria-hidden="true"><path class="pm-tp"/><rect class="pm-tr" height="24" rx="12"/><text class="pm-tt" text-anchor="middle"></text></g>';
   $('pmap').innerHTML=h;
   const fams=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));if(!fams.includes(PMF))PMF=null;
-  $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true"></i>'+PMSHORT[c]+'</button>').join('');
+  $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true">'+pl.filter(([,p])=>p.cat===c).length+'</i>'+PMSHORT[c]+'</button>').join('');
   $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();pmTip();pmBloom();
 }
 // The picked process under the map, made like its card below: the flask disc and its name, what it is in a sentence,
@@ -19221,25 +19221,56 @@ document.addEventListener('click',e=>{const b=e.target.closest('#gear-tabs [data
     // The tab shows as picked at once; the page under it is drawn in the next frame.
     pickNow('#gear-tabs [data-gtab]',b);const go=()=>{gearTab(b.dataset.gtab);const t=$('gear-tabs');if(t.getBoundingClientRect().top<0||scrollY>t.offsetTop)t.scrollIntoView({block:'start'})};if(!fromTap(go))go();return}
   const g=e.target.closest('[data-gearto]');if(g)goGear(g.dataset.gearto)});
+
+// More gear as a bento of illustrated tiles: water wide with the SCA's three numbers, the rest in pairs.
+const GEAR_IC={Kettle:'kettle',Scale:'scale',Filters:'filter',Water:'water','Distribution tools':'tool',Freshness:'bag'};
+const GEAR_C={Kettle:'#C9823F',Scale:'#6E8FA8',Filters:'#A8662A',Water:'#4F8A9A','Distribution tools':'#8A6A9A',Freshness:'#6B8E4E'};
+function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||'';return d};
+  // Each tile frosted in its colour: the icon on a disc beside the name, one figure or a few tags, the line, and the
+  // drawing large and faint in the corner.
+  const fig=(b,s)=>'<span class="gx-bf"><b>'+b+'</b><small>'+s+'</small></span>',tag=a=>'<span class="gx-tags">'+a.map(([ic,t])=>'<i><em aria-hidden="true">'+ic+'</em>'+t+'</i>').join('')+'</span>';
+  const tile=(n,cls,extra)=>'<article class="gx-bt'+(cls?' '+cls:'')+'" style="--gc:'+GEAR_C[n]+'"><span class="gx-wm" aria-hidden="true">'+GX[GEAR_IC[n]]+'</span><div class="gx-bh">'+gxD(GX[GEAR_IC[n]])+'<h3>'+esc(n)+'</h3></div>'+(extra||'')+'<p>'+esc(T(n))+'</p></article>';
+  $('gear-acc').innerHTML='<div class="gx-bento">'+
+    tile('Water','wide','<div class="gx-wn"><span><b>150</b><small>mg/L dissolved</small></span><span><b>68</b><small>hardness</small></span><span><b>40</b><small>alkalinity</small></span></div>')+
+    tile('Kettle','',fig('90–96','°C brew water'))+tile('Scale','',fig('0.1','g, with a timer'))+
+    tile('Filters','wide',tag([[brewArt('v60'),'Cone'],[brewArt('kalita'),'Flat'],[brewArt('chemex'),'Chemex']]))+
+    tile('Distribution tools','',tag([[GX.tool,'WDT'],[GX.water,'RDT']]))+tile('Freshness','',fig('7–30','days after roast'))+'</div>'}
 function buildGear(){
   gearTab(GTAB);renderGrindSet();
   renderMyGrinders();renderMyBrewers();renderMatch();renderLibrary();renderCustomForm();
-  $('gear-acc').innerHTML=GEAR_A.map(([n,d])=>'<div class="card hovercard"><h3>'+n+'</h3><p style="margin:0">'+d+'</p></div>').join('');
+  renderGearAcc();
   renderGearBrewers();renderGrindMap();
 }
+// Gear's bold two-tone icons (a soft fill under a strong line, as the brewers' drawings): the grind knob, a dial,
+// a kettle, scales, a filter, water, a needle tool, a bag, a plus and a swap.
+const GX=(()=>{const f='fill="currentColor" fill-opacity=".2"',L='fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"',
+  w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
+  const sd=d=>'<path d="'+d+'" fill="currentColor" fill-opacity=".42"/><path d="'+d+'" '+L+'/>';
+  return{knob:w(sh('M32 10a22 22 0 1 0 .01 0z')+ln('M32 4v3 M53.5 14.5l-2 2 M60 32h-3 M10.5 14.5l2 2 M4 32h3')+sd('M32 22a10 10 0 1 0 .01 0z')+ln('M32 22v-8')),
+  dial:w(sh('M6 46a26 26 0 0 1 52 0z')+ln('M13 38l3 1.5 M20 26l2 2.5 M32 21v3 M44 26l-2 2.5 M51 38l-3 1.5')+ln('M32 46l13-15')+sd('M27 46a5 5 0 0 1 10 0z')),
+  kettle:w(sh('M18 30c0-4 3-7 7-7h14c4 0 7 3 7 7v20a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z')+sd('M24 23c0-5 3.6-8 8-8s8 3 8 8z')+ln('M32 15v-4 M46 29c7 0 10 4 10 10s-3 10-10 10 M18 48C9 48 7 42 8 34S6 22 2 20')),
+  scale:w(sh('M6 36a4 4 0 0 1 4-4h44a4 4 0 0 1 4 4v14a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z')+ln('M10 26h44')+sd('M13 39h20v10H13z')+ln('M43 44h.01 M51 44h.01')+sh('M24 8h16v10a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z')+ln('M40 11h3a3 3 0 0 1 0 6h-3')),
+  filter:w(sh('M8 16h48L37 54H27z')+ln('M8 16l4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 4-5 4 5 M20 16l9 38 M32 16v38 M44 16l-9 38')),
+  water:w(sh('M32 5c11 13 18 23 18 31a18 18 0 0 1-36 0c0-8 7-18 18-31z')+ln('M23 38a9 9 0 0 0 9 9')+ln('M8 60c4-2.5 8-2.5 12 0s8 2.5 12 0 8-2.5 12 0 8 2.5 12 0')),
+  tool:w(sd('M23 4h18v14a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5z')+sh('M26 23h12v6H26z')+ln('M28 29l-7 28 M30.5 29l-3 29 M33.5 29l3 29 M36 29l7 28')),
+  bag:w(sh('M15 20h34l3 36a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z')+sd('M15 20l2-12h30l2 12z')+ln('M32 27a3.5 3.5 0 1 0 .01 0z')+sd('M25 47c0-6 4-10 8-9s6 7 3 11-11 4-11-2z')+ln('M29.5 40c2.5 2.5 2.5 6.5 0 10')),
+  plus:w(ln('M32 16v32 M16 32h32'))+'',
+  swap:w(ln('M18 22h30l-8-8 M46 42H16l8 8'))+''}})();
+const gxD=(ic,c)=>'<span class="gx-d"'+(c?' style="--gc:'+c+'"':'')+' aria-hidden="true">'+ic+'</span>';
 const gtype=g=>GRINDERS[g].custom?'Your grinder':GRINDERS[g].type==='electric'?'Electric':'Manual';
 const startFor=g=>base(g,'v60')??Math.round((GRINDERS[g].min+GRINDERS[g].max)/2);
 function specList(g){const G=GRINDERS[g];return '<details class="gspec"><summary>Details</summary><dl class="spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['Cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>'}
 let GDIAL=null;
 function renderMyGrinders(){if(!MYG.includes(GDIAL))GDIAL=MYG[0];
   seg('gear-dialpick',MYG.length>1?MYG.map(g=>[g,esc(gname(g))]):[],()=>GDIAL,v=>{GDIAL=v;renderMyGrinders()});
-  $('gear-grinders').innerHTML=MYG.map(g=>{const G=GRINDERS[g];return '<div class="card'+(g===GDIAL?' on':'')+'" data-g="'+g+'"><div class="ghead"><div><span class="hint">'+gtype(g)+'</span><h3 style="margin:.1rem 0 0">'+esc(G.full)+'</h3></div></div><svg class="dialbig" id="gd-'+g+'" viewBox="0 0 160 160" aria-hidden="true"></svg>'+
-   '<input type="range" min="'+G.min+'" max="'+G.max+'" step="1" value="'+startFor(g)+'" data-gd="'+g+'" aria-label="'+esc(G.name)+' dial position"><p class="hint" id="gh-'+g+'" style="text-align:center"></p>'+specList(g)+'</div>'}).join('');
+  $('gear-grinders').innerHTML=MYG.map(g=>{const G=GRINDERS[g];return '<div class="gx-dial'+(g===GDIAL?' on':'')+'" data-g="'+g+'"><div class="gx-dh"><small>'+gtype(g)+'</small><b>'+esc(G.full)+'</b></div><svg class="dialbig" id="gd-'+g+'" viewBox="0 0 160 160" aria-hidden="true"></svg>'+
+   '<input type="range" min="'+G.min+'" max="'+G.max+'" step="1" value="'+startFor(g)+'" data-gd="'+g+'" aria-label="'+esc(G.name)+' dial position"><p class="gx-dhint" id="gh-'+g+'"></p>'+specList(g)+'</div>'}).join('');
   const upd=g=>{const c=+document.querySelector('[data-gd="'+g+'"]').value;drawDial('gd-'+g,g,c);$('gh-'+g).textContent=dialHint(g,c)+nearestBrew(sizeOf(g,c))};
   $('gear-grinders').oninput=e=>{const g=e.target.dataset.gd;if(g)upd(g)};MYG.forEach(upd);
 }
 // "About a V60 grind": the brewer whose place on the shared scale is closest.
-function nearestBrew(size){let best=null,d=1e9;for(const k of MODEL){const E=brewSize(k);if(E!=null&&Math.abs(E-size)<d){d=Math.abs(E-size);best=k}}return best&&d<140?' · about a '+BREWERS[best].name+' grind':''}
+function nearestBrewK(size){let best=null,d=1e9;for(const k of MODEL){const E=brewSize(k);if(E!=null&&Math.abs(E-size)<d){d=Math.abs(E-size);best=k}}return best&&d<140?best:null}
+function nearestBrew(size){const k=nearestBrewK(size);return k?' · about a '+BREWERS[k].name+' grind':''}
 function grinderSelect(id,val,short){return '<select id="'+id+'">'+[['manual','Manual'],['electric','Electric'],['custom','Your grinders']].map(([t,l])=>{const ks=Object.keys(GRINDERS).filter(g=>t==='custom'?GRINDERS[g].custom:!GRINDERS[g].custom&&GRINDERS[g].type===t);
   return ks.length?'<optgroup label="'+l+'">'+ks.map(g=>'<option value="'+g+'"'+(g===val?' selected':'')+'>'+esc(GRINDERS[g][short?'name':'full'])+'</option>').join('')+'</optgroup>':''}).join('')+'</select>'}
 let MATCH={g:null,v:'',to:null};
@@ -19249,60 +19280,86 @@ const matchSteps=(g,c,h)=>stepsFor(h,sizeOf(g,c));
 function matchVal(g,c,h){const v=matchSteps(g,c,h),H=GRINDERS[h],size=sizeOf(g,c);return v>=H.min-0.5&&v<=H.max+0.5&&(size>=V60_SIZE*0.6||H.espresso)?roundG(h,v):null}
 function renderMatch(){if(!MATCH.g||!GRINDERS[MATCH.g])MATCH={g:MYG[0],v:dial(MYG[0],startFor(MYG[0])),to:null};
   if(!MATCH.to||!GRINDERS[MATCH.to]||MATCH.to===MATCH.g)MATCH.to=MYG.find(h=>h!==MATCH.g)||(MATCH.g==='kultra'?'zp6':'kultra');
-  $('gmatch').innerHTML='<h3 style="margin-top:0">Match a grind size</h3><p class="hint" style="margin-top:0">Type a setting on one grinder to get the same grind on another. For 1Zpresso dials, type the dial (5.4) or clicks (54).</p>'+
-   '<div class="mswap"><div class="field"><label for="gm-from">From</label>'+grinderSelect('gm-from',MATCH.g,1)+'</div><button type="button" class="gpick-btn mswapbtn" id="gm-swap" aria-label="Swap grinders" title="Swap grinders">'+SWAP_ICON+'</button><div class="field"><label for="gm-to">To</label>'+grinderSelect('gm-to',MATCH.to,1)+'</div></div>'+
-   '<div class="field"><label for="gm-val">Setting on the '+esc(GRINDERS[MATCH.g].name)+'</label><input id="gm-val" inputmode="decimal" style="width:100%" value="'+esc(MATCH.v)+'"></div><div id="gm-out"></div>';
+  // The converter as two stacked tiles, like a currency converter: the grinder you have on top with its setting large
+  // between − and +, the swap on the seam, the grinder you want below with the same grind large in honey. Under them
+  // the brewer that grind suits, your other grinders as an espresso strip, and every other grinder folded as tiles.
+  const G=GRINDERS[MATCH.g];
+  $('gmatch').innerHTML='<div class="gx-ch">'+gxD(GX.swap)+'<span><b>Match a grind size</b><small>Same grind, another grinder</small></span></div>'+
+   '<div class="gx-cv"><div class="gx-ct from"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(MATCH.g)]+'</span><span class="field"><label for="gm-from">From</label>'+grinderSelect('gm-from',MATCH.g,1)+'</span></div>'+
+   '<div class="gx-cf"><button type="button" data-gmstep="-1" aria-label="One click finer">−</button><span class="field gx-in"><label for="gm-val" class="sr">Setting on the '+esc(G.name)+'</label><input id="gm-val" inputmode="decimal" value="'+esc(MATCH.v)+'" aria-label="Setting on the '+esc(G.name)+'"></span><button type="button" data-gmstep="1" aria-label="One click coarser">+</button></div>'+
+   '<small class="gx-chn" id="gm-fh"></small></div>'+
+   '<button type="button" class="mswapbtn" id="gm-swap" aria-label="Swap grinders" title="Swap grinders">'+SWAP_ICON+'</button><div id="gm-out"></div></div>';
   $('gm-from').onchange=e=>{MATCH.g=e.target.value;MATCH.v=dial(MATCH.g,startFor(MATCH.g));renderMatch()};
-  $('gm-to').onchange=e=>{MATCH.to=e.target.value;if(MATCH.to===MATCH.g){MATCH.g=MYG.find(h=>h!==MATCH.to)||'zp6';MATCH.v=dial(MATCH.g,startFor(MATCH.g))}renderMatch()};
+  $('gmatch').onchange=e=>{if(e.target.id!=='gm-to')return;MATCH.to=e.target.value;if(MATCH.to===MATCH.g){MATCH.g=MYG.find(h=>h!==MATCH.to)||'zp6';MATCH.v=dial(MATCH.g,startFor(MATCH.g))}renderMatch()};
   $('gm-swap').onclick=()=>{const c=parseDial(MATCH.g,MATCH.v),v=c==null?null:matchVal(MATCH.g,c,MATCH.to);[MATCH.g,MATCH.to]=[MATCH.to,MATCH.g];MATCH.v=dial(MATCH.g,v??startFor(MATCH.g));renderMatch()};
-  $('gm-val').oninput=e=>{MATCH.v=e.target.value;soon(matchOut)};matchOut()}
-function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g];
-  if(c==null||c<G.min-2||c>G.max+2){$('gm-out').innerHTML='<p class="hint">Type a setting the '+esc(G.name)+' can reach ('+dial(g,G.min)+' to '+dial(g,G.max)+').</p>';return}
-  const size=sizeOf(g,c),lab=(h,v)=>esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?' <small>clicks</small>':''),
-    row=h=>{const v=matchVal(g,c,h);return '<div class="mrow'+(MYG.includes(h)?' mine':'')+'"><span>'+esc(GRINDERS[h].name)+'</span><b>'+(v!=null?lab(h,v):'<small>out of range</small>')+'</b></div>'};
-  const to=MATCH.to,tv=matchVal(g,c,to),T=GRINDERS[to];
-  const others=Object.keys(GRINDERS).filter(h=>h!==g&&h!==to&&!MYG.includes(h));
-  $('gm-out').innerHTML='<div class="mbig"><span>'+esc(G.name)+' <b>'+lab(g,c)+'</b></span><span class="eq">=</span><span>'+esc(T.name)+' <b>'+(tv!=null?lab(to,tv):'out of range')+'</b></span></div>'+
-   '<p class="hint" style="margin:.2rem 0 .6rem">'+esc(dialHint(g,c))+(tv!=null?' → '+esc(dialHint(to,tv)):'')+nearestBrew(size)+'</p>'+
-   (MYG.filter(h=>h!==g&&h!==to).length?'<div class="mgroup"><h4>Your grinders</h4>'+MYG.filter(h=>h!==g&&h!==to).map(row).join('')+'</div>':'')+
-   [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4>'+ks.map(row).join('')+'</div>':''}).join('')+
-   '<p class="hint" style="margin-top:.6rem">Estimates from typical settings; burr shape changes the taste, so fine-tune by taste.</p>'}
+  $('gmatch').onclick=e=>{const st=e.target.closest('[data-gmstep]');if(!st)return;const g=MATCH.g,Gg=GRINDERS[g],c=parseDial(g,MATCH.v);
+    MATCH.v=dial(g,clamp((c==null?startFor(g):Math.round(c))+(+st.dataset.gmstep),Gg.min,Gg.max));$('gm-val').value=MATCH.v;matchOut()};
+  $('gm-val').oninput=e=>{MATCH.v=e.target.value;soon(matchOut)};$('gm-out').addEventListener('toggle',e=>{if(e.target.matches('.gx-more'))MATCH.more=e.target.open},true);matchOut()}
+function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g],to=MATCH.to,T=GRINDERS[to];
+  const toTile=(fig,hint)=>'<div class="gx-ct to"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(to)]+'</span><span class="field"><label for="gm-to">To</label>'+grinderSelect('gm-to',to,1)+'</span></div><div class="gx-cr">'+fig+'</div><small class="gx-chn">'+hint+'</small></div>';
+  if(c==null||c<G.min-2||c>G.max+2){$('gm-fh').textContent='';$('gm-out').innerHTML=toTile('<b>–</b>','Type a setting the '+esc(G.name)+' can reach ('+esc(dial(g,G.min))+' to '+esc(dial(g,G.max))+')');return}
+  $('gm-fh').textContent=dialHint(g,c);
+  const size=sizeOf(g,c),tv=matchVal(g,c,to),nb=nearestBrewK(size),lab=(h,v)=>esc(dial(h,v))+(GRINDERS[h].unit==='clicks'?'<sup>clicks</sup>':'');
+  const mine=MYG.filter(h=>h!==g&&h!==to),others=Object.keys(GRINDERS).filter(h=>h!==g&&h!==to&&!MYG.includes(h));
+  const tile=h=>{const v=matchVal(g,c,h);return '<span class="mrow"><small>'+esc(GRINDERS[h].name)+'</small><b>'+(v!=null?lab(h,v):'<i>out of range</i>')+'</b></span>'};
+  $('gm-out').innerHTML=toTile(tv!=null?'<b>'+lab(to,tv)+'</b>':'<b>–</b>',tv!=null?esc(dialHint(to,tv)):'Out of the '+esc(T.name)+'’s range')+
+   (nb?'<span class="gx-nb" style="--c:'+TYCOL[BREWERS[nb].type]+'"><i aria-hidden="true">'+brewArt(nb)+'</i>About a '+esc(BREWERS[nb].name)+' grind</span>':'')+
+   (mine.length?'<div class="gx-cs"><small>Your other grinders</small><div>'+mine.map(h=>{const v=matchVal(g,c,h);return '<span><b>'+(v!=null?esc(dial(h,v)):'–')+'</b><small>'+esc(GRINDERS[h].name)+'</small></span>'}).join('')+'</div></div>':'')+
+   '<details class="gx-more"'+(MATCH.more?' open':'')+'><summary><i>'+others.length+'</i>On every other grinder</summary>'+
+   [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4><div class="gx-mg">'+ks.map(tile).join('')+'</div></div>':''}).join('')+'</details>'+
+   '<p class="gx-fn">Estimates from typical settings. Burr shape changes the taste, so fine-tune by taste.</p>'}
 
 let GLF=vwGet('glf',[],vwStrs),GCMP=[],GLQ='';
 // Line icons for grinder types: a hand grinder with its crank, and a plug-in (electric) bolt.
 // Grinders drawn like the brewers: a hand grinder with its crank and knob, an electric one with hopper, body and cup.
 const GICO=(()=>{const f='fill="currentColor" fill-opacity=".18"',L='fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"',
   w=x=>'<svg viewBox="0 0 64 64" aria-hidden="true">'+x+'</svg>',sh=d=>'<path d="'+d+'" '+f+'/><path d="'+d+'" '+L+'/>',ln=d=>'<path d="'+d+'" '+L+'/>';
-  return{manual:w(sh('M23 24h18v26a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z')+sh('M20 19h24v5H20z')+ln('M23 34h18 M23 41h18 M32 19v-8 M32 11h16')+sh('M48 5a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V8a3 3 0 0 1 3-3z')),
+  return{manual:w(sh('M21 26h22l-1 20H22z')+'<path d="M22 46h20v6a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" fill="currentColor" fill-opacity=".42"/><path d="M22 46h20v6a6 6 0 0 1-6 6h-8a6 6 0 0 1-6-6z" '+L+'/>'+sh('M19 20h26v6H19z')+ln('M27 31v10 M32 31v10 M37 31v10 M32 20v-8 M32 12h17')+sh('M30 9.5a2.5 2.5 0 1 1 4 0v5a2.5 2.5 0 1 1-4 0z')+'<path d="M49 4a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4z" fill="currentColor" fill-opacity=".42"/><path d="M49 4a4 4 0 0 1 4 4v8a4 4 0 0 1-8 0V8a4 4 0 0 1 4-4z" '+L+'/>'),
   electric:w(sh('M22 5h20l-4 13H26z')+sh('M18 18h28a2 2 0 0 1 2 2v22H16V20a2 2 0 0 1 2-2z')+ln('M40 27a3 3 0 1 0 .01 0 M30 42v4h4v-4')+sh('M24 48h16v5a4 4 0 0 1-4 4h-8a4 4 0 0 1-4-4z')+ln('M12 59h40')),
   custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M13 7l4 4"/></svg>'}})();
 const gkind=g=>GRINDERS[g].custom?'custom':GRINDERS[g].type==='electric'?'electric':'manual';
 const gicon=k=>'<span class="gi '+k+'">'+GICO[k]+'</span>';
+// The Gear tabs in the same bold drawings.
+{const TAB={set:()=>GX.knob,dials:()=>GX.dial,brew:()=>brewArt('v60'),lib:()=>GICO.manual,acc:()=>GX.kettle};
+  document.querySelectorAll('#gear-tabs [data-gtab]').forEach(b=>{const f=TAB[b.dataset.gtab],sv=b.querySelector('svg');if(f&&sv){try{sv.outerHTML=f()}catch(e){}}})}
 function renderLibrary(){GLF=GLF.filter(k=>['manual','electric','custom'].includes(k));vwSet('glf',GLF);
   ltSync('glt',{on:GLF.length>0,filter:selName(GLF,k=>({manual:'Manual',electric:'Electric',custom:'Your own'})[k],'All grinders')});
   const q=fold(GLQ.trim()),hit=g=>{const G=GRINDERS[g];return !q||fold([G.full,G.brand,G.burr,G.use].join(' ')).includes(q)};
   const groups=[['manual','Manual grinders'],['electric','Electric grinders'],['custom','Your own grinders']].filter(([t])=>inSel(GLF,t));
   let html='';
   for(const [t,title] of groups){const ks=Object.keys(GRINDERS).filter(g=>gkind(g)===t&&hit(g));if(!ks.length)continue;
-    // Brands with the most grinders first, then alphabetical.
-    const brands=[...new Set(ks.map(g=>GRINDERS[g].brand||'Other'))].sort((a,b)=>ks.filter(g=>(GRINDERS[g].brand||'Other')===b).length-ks.filter(g=>(GRINDERS[g].brand||'Other')===a).length||a.localeCompare(b));
-    html+='<div class="gtype">'+gicon(t)+'<div><h4>'+title+'</h4><small>'+ks.length+(ks.length===1?' grinder':' grinders')+(brands.length>1?' from '+brands.length+' brands':'')+'</small></div></div>';
-    for(const br of brands){const bk=ks.filter(g=>(GRINDERS[g].brand||'Other')===br);
-      html+=(t==='custom'?'':'<div class="gbrand">'+esc(br)+'<small>'+bk.length+'</small></div>')+'<div class="grid">'+bk.map(g=>{const G=GRINDERS[g],mine=MYG.includes(g),v6=base(g,'v60'),ap=base(g,'aeropress'),fp=base(g,'frenchpress'),es=base(g,'espresso');
-        return '<div class="card gcard"><div class="gtop">'+gicon(gkind(g))+'<span class="hint">'+esc(G.brand||gtype(g))+' · '+(t==='custom'?'your grinder':t)+(G.espresso?' · espresso':'')+'</span>'+(mine?'<span class="mine-tag">✓ Yours</span>':'')+'</div>'+
-          '<div class="ghead"><h3 style="margin:.35rem 0 0">'+esc(G.full)+'</h3>'+(G.custom?ib('del','data-gdel="'+g+'"','Delete this grinder','danger sm'):'')+'</div>'+
-          '<div class="meta">'+[['Espresso',G.espresso?es:null],['AeroPress',ap],['V60',v6],['French press',fp]].filter(([n,v])=>n!=='Espresso'||v!=null).map(([n,v])=>'<span>'+n+' '+(v!=null?esc(dial(g,v)):'n/a')+'</span>').join('')+'</div>'+specList(g)+
-          '<div class="actions">'+pbtn(mine?'ok':'plus','data-gmine="'+g+'"',mine?'Remove from mine':'Add to my grinders',mine?'':'main')+pbtn('cmp','data-gcmp="'+g+'" aria-pressed="'+GCMP.includes(g)+'"',GCMP.includes(g)?'Comparing':'Compare',GCMP.includes(g)?'on':'')+'</div></div>'}).join('')+'</div>'}}
+    // Brands with the most grinders first, then alphabetical; brands with one or two share a "More brands" row.
+    const bOf=g=>GRINDERS[g].brand||'Other',cnt=b=>ks.filter(g=>bOf(g)===b).length;
+    const all=[...new Set(ks.map(bOf))],few=all.filter(b=>cnt(b)<3),grp=g=>few.length>1&&few.includes(bOf(g))?'More brands':bOf(g);
+    const brands=[...new Set(ks.map(grp))].sort((a,b)=>(a==='More brands')-(b==='More brands')||cnt(b)-cnt(a)||a.localeCompare(b));
+    html+='<div class="gtype">'+gicon(t)+'<div><h4>'+title+'</h4><small>'+ks.length+(ks.length===1?' grinder':' grinders')+(all.length>1?' from '+all.length+' brands':'')+'</small></div></div>';
+    for(const br of brands){const bk=ks.filter(g=>grp(g)===br),mix=br==='More brands';
+      html+=(t==='custom'?'':'<div class="gbrand">'+esc(br)+'<small>'+bk.length+'</small></div>')+'<div class="gx-grid">'+bk.map(g=>{const G=GRINDERS[g],mine=MYG.includes(g),v6=base(g,'v60');
+        return '<button type="button" class="gx-tile gx-gt'+(mine?' mine':'')+'" data-glib="'+g+'">'+(mine?'<i class="gx-mine" aria-label="Yours">'+TI+'</i>':'')+(GCMP.includes(g)?'<i class="gx-cmp" aria-label="Comparing">'+GX.swap+'</i>':'')+
+          '<span class="gx-ta" aria-hidden="true">'+GICO[gkind(g)]+'</span>'+(mix&&G.brand?'<em>'+esc(G.brand)+'</em>':'')+'<b>'+esc(G.name)+'</b><small>'+(v6!=null?'V60 '+esc(dial(g,v6)):esc(G.brand||gtype(g)))+'</small></button>'}).join('')+'</div>'}}
   $('glib').innerHTML=html||'<p class="hint">No grinders match. Try a brand name, or pick All.</p>';
   renderGCompare()}
 $('glib-search').oninput=e=>{GLQ=e.target.value;soon(renderLibrary)};
 $('glt-f').onclick=()=>pickOne('Filter grinders','grinder',[['all','All grinders'],['manual','Manual'],['electric','Electric']].concat(Object.values(GRINDERS).some(G=>G.custom)?[['custom','Your own']]:[]),()=>GLF,v=>{GLF=v},renderLibrary,()=>Object.keys(GRINDERS).filter(g=>inSel(GLF,gkind(g))).length);
-$('glib').onclick=e=>{const m=e.target.closest('[data-gmine]'),c=e.target.closest('[data-gcmp]'),d=e.target.closest('[data-gdel]');
-  if(m){setMine(m.dataset.gmine,!MYG.includes(m.dataset.gmine));return}
-  if(c){const g=c.dataset.gcmp;if(GCMP.includes(g))GCMP=GCMP.filter(x=>x!==g);else{if(GCMP.length>=3){toast('Compare up to three at a time');return}GCMP.push(g)}renderLibrary();if(GCMP.length)$('gcmp').scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});return}
-  if(d){const g=d.dataset.gdel;if(!GRINDERS[g])return;const kc=CUSTOM_G[g],kg=GRINDERS[g],mine=MYG.includes(g),cmp=GCMP.includes(g);
+// A grinder's actions, from its sheet: yours or not, compare, delete (your own).
+function gLibAct(e){const m=e.target.closest('[data-gmine]'),c=e.target.closest('[data-gcmp]'),d=e.target.closest('[data-gdel]');
+  if(m){setMine(m.dataset.gmine,!MYG.includes(m.dataset.gmine));return true}
+  if(c){const g=c.dataset.gcmp;if(GCMP.includes(g))GCMP=GCMP.filter(x=>x!==g);else{if(GCMP.length>=3){toast('Compare up to three at a time');return true}GCMP.push(g)}renderLibrary();return true}
+  if(d){const g=d.dataset.gdel;if(!GRINDERS[g])return true;const kc=CUSTOM_G[g],kg=GRINDERS[g],mine=MYG.includes(g),cmp=GCMP.includes(g);
     delete CUSTOM_G[g];save('bb-custom-grinders',CUSTOM_G);setMine(g,false,true);delete GRINDERS[g];GCMP=GCMP.filter(x=>x!==g);grindersChanged();
-    undoToast('Grinder deleted',()=>{CUSTOM_G[g]=kc;save('bb-custom-grinders',CUSTOM_G);GRINDERS[g]=kg;if(mine)setMine(g,true,true);if(cmp&&!GCMP.includes(g))GCMP.push(g);grindersChanged()})}};
+    undoToast('Grinder deleted',()=>{CUSTOM_G[g]=kc;save('bb-custom-grinders',CUSTOM_G);GRINDERS[g]=kg;if(mine)setMine(g,true,true);if(cmp&&!GCMP.includes(g))GCMP.push(g);grindersChanged()});return true}}
+$('glib').onclick=e=>{if(gLibAct(e))return;const t=e.target.closest('[data-glib]');if(!t)return;const go=()=>openGearGrinder(t.dataset.glib);if(!fromTap(go))go()};
+// One grinder on its own sheet: its drawing, what it is, its settings for four ways of brewing as figures, its details,
+// and yours / compare / delete.
+function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=gkind(g);
+  const draw=()=>{const mine=MYG.includes(g),cmp=GCMP.includes(g);
+    const figs=[['Espresso',G.espresso?base(g,'espresso'):null,G.espresso],['AeroPress',base(g,'aeropress'),1],['V60',base(g,'v60'),1],['French press',base(g,'frenchpress'),1]].filter(x=>x[2]);
+    $('vd-in').innerHTML='<div class="vd-head gx-sh" style="--gc:#A8662A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="pill"><i style="background:#A8662A"></i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span><h2 id="vd-title">'+esc(G.full)+'</h2></div>'+
+      '<div class="vd-body gx-sb"><div class="gx-figs">'+figs.map(([n,v])=>'<span class="gx-fig"><small>'+n+'</small><b>'+(v!=null?esc(dial(g,v)):'n/a')+'</b></span>').join('')+'</div>'+
+      '<dl class="gx-spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['In the cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b)+'</dd>').join('')+'</dl>'+
+      '<div class="actions ib-row">'+pbtn(mine?'ok':'plus','data-gmine="'+g+'"',mine?'Remove from mine':'Add to my grinders',mine?'':'main')+pbtn('cmp','data-gcmp="'+g+'" aria-pressed="'+cmp+'"',cmp?'Comparing':'Compare',cmp?'on':'')+(G.custom?ib('del','data-gdel="'+g+'"','Delete this grinder','danger'):'')+'</div></div>';
+    $('vd-x').onclick=()=>d.close()};
+  draw();$('vd-in').onclick=e=>{const del=e.target.closest('[data-gdel]');if(gLibAct(e)){if(del){d.close();return}draw()}};showDlg(d);d.scrollTop=0}
 function renderGCompare(){if(!GCMP.length){$('gcmp').innerHTML='';return}
   const rows=[['Type',g=>gtype(g)],['Burrs',g=>GRINDERS[g].burr||'–'],['Dial',g=>GRINDERS[g].adjust||'–'],['Microns per step',g=>GRINDERS[g].um?'about '+GRINDERS[g].um:'–'],['Espresso',g=>GRINDERS[g].espresso?'Yes':'No'],
     ['Espresso setting',g=>{const v=base(g,'espresso');return v!=null?dial(g,v):'n/a'}],['AeroPress',g=>{const v=base(g,'aeropress');return v!=null?dial(g,v):'n/a'}],['V60',g=>{const v=base(g,'v60');return v!=null?dial(g,v):'n/a'}],['French press',g=>{const v=base(g,'frenchpress');return v!=null?dial(g,v):'n/a'}],['In the cup',g=>GRINDERS[g].cup||'–']];
@@ -19348,15 +19405,15 @@ const openGrinderPicker=()=>openGearPicker('grinders');
 const KIT_IC={g:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10l-1 5H8z"/><path d="M8 9h8v6a4 4 0 0 1-8 0z"/><path d="M12 19v2"/><path d="M17 6h3"/></svg>',
   b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v4h-4v-4z"/><path d="M8 21h8"/></svg>'};
 function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
-  const row=(ic,title,sub,btn,attr,chips)=>'<div class="kit-row"><div class="kit-h"><span class="kit-ic">'+ic+'</span><div><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</div><button type="button" class="btn ghost" '+attr+'>'+btn+'</button></div><div class="kit-chips">'+chips+'</div></div>';
-  el.innerHTML='<h3 style="margin:0">Your kit</h3>'+
-    row(KIT_IC.g,'Grinders','','Add or change','data-gpick',MYG.map(g=>'<button type="button" class="chip" data-kitg="'+g+'">'+esc(gname(g))+'</button>').join(''))+
-    row(KIT_IC.b,'Brewers','',MYB.length?'Add or change':'Choose','data-gpick-b',MYB.length?MYB.map(b=>'<button type="button" class="chip" data-kitb="'+b+'">'+esc(BREWERS[b].name)+'</button>').join(''):'');
+  // Your kit as a shelf on an espresso panel: each grinder and brewer a tile with its drawing on a disc (tap one to
+  // jump to it), then a tile to add more.
+  const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
+  const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
+  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+GX.plus+'<span>Edit</span></button></div>'+
+    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b><small>'+(MYB.length?'Or change them':'Pick what you use')+'</small></button></div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
-    if(b){GF=[];renderGearBrewers();const c=$('gb-'+b.dataset.kitb);if(c){c.style.scrollMarginTop='16px';c.scrollIntoView({block:'start'});
-      // Cards further down are laid out only when near the screen, so settle once they are, then land exactly.
-      requestAnimationFrame(()=>requestAnimationFrame(()=>c.scrollIntoView({block:'start'})));c.classList.add('flash');setTimeout(()=>c.classList.remove('flash'),1400)}}}}
+    if(b){const k=b.dataset.kitb;const go=()=>openGearBrewer(k);if(!fromTap(go))go()}}}
 document.addEventListener('click',e=>{if(e.target.closest('[data-gpick-b]'))openGearPicker('brewers')});
 document.addEventListener('click',e=>{if(e.target.closest('[data-gpick]'))openGrinderPicker()});
 // Everything that shows grinder settings follows your grinders.
@@ -19387,28 +19444,85 @@ function renderGearBrewers(){
   const types=[...new Set(Object.values(BREWERS).map(b=>b.type))];GF=GF.filter(t=>types.includes(t));vwSet('gf',GF);
   {const n=Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)).length;{const nm=selName(GF,k=>k,'All brewers');ltSync('gblt',{on:GF.length>0,filter:nm,k:nm+' · '+n})}
    $('gblt-f').onclick=()=>pickOne('Filter brewers','brewer',[['all','All brewers'],...types.map(t=>[t,t])],()=>GF,v=>{GF=v},renderGearBrewers,()=>Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)).length)}
-  $('gear-brewers').innerHTML=Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)).map(([k,b])=>'<div class="card hovercard pcard" id="gb-'+k+'"><span class="pill"><i style="background:'+TYCOL[b.type]+'"></i>'+b.type+'</span><h3>'+esc(b.name)+'</h3><p>'+esc(b.desc)+'</p><p><b>How it behaves.</b> '+esc(b.how)+'</p><p><b>Best for.</b> '+esc(b.best)+'</p>'+
-   '<div class="meta">'+MYG.map(g=>'<span>'+esc(canGrind(g,k)?gLabel(g,base(g,k)):gname(g)+': n/a')+'</span>').join('')+'</div>'+
-   METHODS(k).map(x=>'<p class="hint" style="margin:.5rem 0 .2rem">'+esc(BREWERS[x].method)+'</p><div class="meta">'+MYG.map(g=>'<span>'+esc(canGrind(g,x)?gLabel(g,base(g,x)):gname(g)+': n/a')+'</span>').join('')+'</div>').join('')+
-   '<div class="actions">'+(RECIPES.some(r=>RFAM(r.b)===RFAM(k))?pbtn('log','data-grec="'+k+'"','See recipes'):'')+(b.model?pbtn('cup','data-gdial="'+k+'"','Dial it in'):'')+'</div></div>').join('');
+  // Brewers grouped by kind, each kind under its own coloured heading; every brewer a drawing on a disc, straight on the page.
+  const es=Object.entries(BREWERS).filter(([k,b])=>LISTED(k)&&inSel(GF,b.type)),kinds=[...new Set(es.map(([,b])=>b.type))];
+  $('gear-brewers').innerHTML=kinds.map(t=>{const ks=es.filter(([,b])=>b.type===t);
+    return '<div class="gx-kind" style="--gc:'+TYCOL[t]+'"><h4><i aria-hidden="true"></i>'+esc(t)+'<small>'+ks.length+'</small></h4><div class="gx-dots">'+ks.map(([k,b])=>'<button type="button" class="gx-dot" id="gb-'+k+'" data-gbr="'+k+'">'+
+    (MYB.includes(k)?'<i class="gx-mine" aria-label="Yours">'+TI+'</i>':'')+'<span class="gx-ta" aria-hidden="true">'+brewArt(k)+'</span><b>'+esc(b.name)+'</b></button>').join('')+'</div></div>'}).join('');
 }
-$('gear-brewers').onclick=e=>{const a=e.target.closest('[data-grec]'),d=e.target.closest('[data-gdial]');
-  if(a){RF=['b:'+RFAM(a.dataset.grec)];RQ='';$('rsearch').value='';showTab('recipes');showRecipeList()}
-  if(d){$('i-brewer').value=d.dataset.gdial;$('i-brewer').dispatchEvent(new Event('change'));showTab('dial')}};
-function renderGrindMap(){
-  let h='';for(const g of MYG){const G=GRINDERS[g];const pos=c=>((c-G.min)/(G.max-G.min)*100).toFixed(2)+'%';
-    // Markers closer than about one marker width go into separate lanes, so none hides another.
+$('gear-brewers').onclick=e=>{const t=e.target.closest('[data-gbr]');if(!t)return;const go=()=>openGearBrewer(t.dataset.gbr);if(!fromTap(go))go()};
+// One brewer on its own sheet: the drawing on a coloured stage, what it is, how it behaves and what it's best for, then
+// your grinders' settings for it as figures, and the ways to brew it.
+function openGearBrewer(k){const b=BREWERS[k],d=$('vd');if(!b)return;const c=TYCOL[b.type];
+  const fig=(g,x)=>'<span class="gx-fig"><small>'+esc(gname(g))+'</small><b>'+(canGrind(g,x)?esc(dial(g,base(g,x)))+(GRINDERS[g].unit==='clicks'?'<sup>clicks</sup>':''):'n/a')+'</b></span>';
+  const sec=(h,t)=>t?'<div class="gx-sec"><h4>'+h+'</h4><p>'+esc(t)+'</p></div>':'';
+  $('vd-in').innerHTML='<div class="vd-head gx-sh" style="--gc:'+c+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="pill"><i style="background:'+c+'"></i>'+esc(b.type)+'</span><h2 id="vd-title">'+esc(b.name)+'</h2></div>'+
+    '<div class="vd-body gx-sb">'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+
+    '<div class="gx-figs">'+MYG.map(g=>fig(g,k)).join('')+'</div>'+
+    METHODS(k).map(x=>'<div class="gx-meth"><small>'+esc(BREWERS[x].method)+'</small><div class="gx-figs sm">'+MYG.map(g=>fig(g,x)).join('')+'</div></div>').join('')+
+    sec('How it behaves',b.how)+sec('Best for',b.best)+
+    '<div class="actions ib-row">'+(b.model?pbtn('cup','data-gdial="'+k+'"','Dial it in','main'):'')+(RECIPES.some(r=>RFAM(r.b)===RFAM(k))?pbtn('log','data-grec="'+k+'"','See recipes'):'')+
+    '<button type="button" class="btn ghost" data-gmyb="'+k+'">'+(MYB.includes(k)?'Remove from my brewers':'Add to my brewers')+'</button></div></div>';
+  $('vd-in').onclick=e=>{const a=e.target.closest('[data-grec]'),dd=e.target.closest('[data-gdial]'),m=e.target.closest('[data-gmyb]');
+    if(a){d.close();RF=['b:'+RFAM(a.dataset.grec)];RQ='';$('rsearch').value='';showTab('recipes');showRecipeList()}
+    if(dd){d.close();$('i-brewer').value=dd.dataset.gdial;$('i-brewer').dispatchEvent(new Event('change'));showTab('dial')}
+    if(m){const on=!MYB.includes(k);setMyBrewer(k,on);m.textContent=on?'Remove from my brewers':'Add to my brewers';renderMyBrewers();renderGearBrewers();if(BUILT.champs)renderChamps();toast(on?b.name+' added to your brewers':b.name+' removed')}};
+  $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
+// Where each brewer sits on your grinders, made like the process map: each grinder a frosted panel in three parts
+// (fine, medium, coarse) with the brewers as dots in their kind's colour, a soft shape round each kind, a dashed arrow
+// to coarser along the foot with the dial's numbers; tap a dot for its name on a tag and its card below. The kinds
+// as pills that pick one out.
+let GMK=null,GMF=null;
+function renderGrindMap(){const W=360,L=14,R=346,sp=18,rd=7.4;let h='';const ty={};
+  const FI='M7 8h.01M12 6h.01M17 9h.01M9 13h.01M15 14h.01M11 18h.01',CI='M8 9a2.5 2.5 0 1 0 .01 0M16 14a3 3 0 1 0 .01 0';
+  if(!BREWERS[GMK]||!LISTED(GMK))GMK=LISTED('v60')?'v60':Object.keys(BREWERS).find(LISTED);
+  for(const g of MYG){const G=GRINDERS[g];if(!G)continue;const X=c=>L+12+(clamp(c,G.min,G.max)-G.min)/(G.max-G.min)*(R-L-24);
     const ms=Object.keys(BREWERS).filter(k=>LISTED(k)&&canGrind(g,k)).map(k=>({k,v:base(g,k)})).sort((a,b)=>a.v-b.v);
-    const lanes=[],gap=(G.max-G.min)*0.06;for(const m of ms){let l=lanes.findIndex(x=>m.v-x>=gap);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=m.v;m.lane=l}
-    h+='<h3 style="margin:0">'+esc(G.name)+'</h3><div class="grindtrack" data-g="'+g+'" style="--lanes:'+Math.max(1,lanes.length)+'">';
-    const tick=G.fmt==='rot'||G.sub===10?10:Math.max(1,Math.round((G.max-G.min)/8/(G.sub||1))*(G.sub||1));for(let c=Math.ceil(G.min/tick)*tick;c<=G.max;c+=tick)h+='<span class="scale" style="left:'+pos(c)+'">'+dial(g,c)+'</span>';
-    for(const {k,v,lane} of ms)h+='<button type="button" class="gm" data-k="'+k+'" data-g="'+g+'" style="--lane:'+lane+';left:'+pos(clamp(v,G.min,G.max))+';background:'+TYCOL[BREWERS[k].type]+'" aria-label="'+esc(BREWERS[k].name)+' '+dial(g,v)+'" title="'+esc(BREWERS[k].name)+'"></button>';
-    h+='</div><div class="gmlabel" id="gml-'+g+'">Tap a marker</div>'}
-  h+='<div class="chips">'+Object.entries(TYCOL).map(([t,c])=>'<span class="pill"><i style="background:'+c+'"></i>'+t+'</span>').join('')+'</div>';
-  $('grindmap').innerHTML=h;
-}
-$('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(!m)return;const g=m.dataset.g,k=m.dataset.k;$('grindmap').querySelectorAll('.gm').forEach(x=>x.classList.toggle('on',x.dataset.k===k));
-  for(const gg of MYG){const el=$('gml-'+gg);if(el)el.textContent=BREWERS[k].name+': '+(canGrind(gg,k)?gLabel(gg,base(gg,k)):'not possible')}};
+    // Lanes alternate above and below the middle line, so close brewers swarm instead of stacking.
+    const lanes=[];for(const m of ms){m.x=X(m.v);let l=0;for(;;l++){if(lanes[l]==null||m.x-lanes[l]>=sp)break}lanes[l]=m.x;m.l=l}
+    const up=Math.max(0,...ms.map(m=>m.l%2?(m.l+1)/2:0)),dn=Math.max(0,...ms.map(m=>m.l%2?0:m.l/2));
+    const T=40,mid=T+12+up*sp,B=mid+dn*sp+16,H=B+34;ms.forEach(m=>{m.y=mid+(m.l%2?-(m.l+1)/2:m.l/2)*sp});
+    let s='<svg class="gx-gmap" data-g="'+g+'" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Brewers on the '+esc(G.name)+'">';
+    const pw=(R-L-8)/3;['Fine','Medium','Coarse'].forEach((n,i)=>{const x=L+i*(pw+4);s+='<rect class="gz" x="'+x.toFixed(1)+'" y="8" width="'+pw.toFixed(1)+'" height="'+(B-8)+'" rx="16"/>'+
+      (i===1?'<text class="gzl" x="'+(x+pw/2).toFixed(1)+'" y="27" text-anchor="middle">'+n+'</text>':'<circle class="gzd" cx="'+(i?x+pw-17:x+17).toFixed(1)+'" cy="23" r="10"/><svg class="gzi" x="'+(i?x+pw-23:x+11).toFixed(1)+'" y="17" width="12" height="12" viewBox="0 0 24 24"><path d="'+(i?CI:FI)+'"/></svg><text class="gzl" x="'+(i?x+pw-32:x+32).toFixed(1)+'" y="27"'+(i?' text-anchor="end"':'')+'>'+n+'</text>')});
+    s+='<line class="gax" x1="'+(L+6)+'" y1="'+(B+10)+'" x2="'+(R-8)+'" y2="'+(B+10)+'" marker-end="url(#gm-ar)"/>';
+    let tk=G.fmt==='rot'||G.sub===10?10:Math.max(1,Math.round((G.max-G.min)/6/(G.sub||1))*(G.sub||1));while((G.max-G.min)/tk>7)tk*=2;
+    for(let c=Math.ceil(G.min/tk)*tk;c<=G.max+1e-9;c+=tk)s+='<text class="gtk" x="'+X(c).toFixed(1)+'" y="'+(B+28)+'" text-anchor="middle">'+esc(dial(g,c))+'</text>';
+    // A soft shape round each kind's dots.
+    const kinds={};ms.forEach(m=>{(kinds[BREWERS[m.k].type]=kinds[BREWERS[m.k].type]||[]).push(m)});
+    for(const [t,a] of Object.entries(kinds)){const hp=gmHull(a);s+='<path class="gzk" data-f="'+esc(t)+'" style="--c:'+TYCOL[t]+'" d="M'+hp.map(o=>o.x.toFixed(1)+' '+o.y.toFixed(1)).join(' L')+(hp.length>1?' Z':' l.01 0')+'"/>'}
+    [...ms].sort((a,b)=>a.x-b.x).forEach((m,i)=>m.i=i);
+    for(const m of ms){const t=BREWERS[m.k].type;ty[t]=1;s+='<g class="gm'+(m.k===GMK?' on':'')+'" data-k="'+m.k+'" data-g="'+g+'" data-f="'+esc(t)+'" style="--c:'+TYCOL[t]+';--i:'+m.i+'" tabindex="0" role="button" aria-label="'+esc(BREWERS[m.k].name)+' '+esc(dial(g,m.v))+'">'+
+      '<circle class="gmh" cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+(rd+4)+'"/><circle class="gmr" cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+(rd+5.5)+'"/><circle class="gmd" cx="'+m.x.toFixed(1)+'" cy="'+m.y.toFixed(1)+'" r="'+rd+'"/></g>'}
+    s+='<g class="gm-tip" aria-hidden="true"><path/><rect height="24" rx="12"/><text text-anchor="middle"></text></g></svg>';
+    h+='<div class="gx-gmw"><div class="gx-gmh"><b>'+esc(G.name)+'</b><small>'+esc(dial(g,G.min))+' to '+esc(dial(g,G.max))+'</small></div>'+s+'</div>'}
+  if(!ty[GMF])GMF=null;
+  h+='<svg width="0" height="0" style="position:absolute"><defs><marker id="gm-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1l7 4-7 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs></svg>';
+  h+='<div class="gx-leg">'+Object.keys(TYCOL).filter(t=>ty[t]).map(t=>'<button type="button" data-gmf="'+esc(t)+'" style="--c:'+TYCOL[t]+'" aria-pressed="'+(GMF===t)+'"><i aria-hidden="true">'+Object.keys(BREWERS).filter(k=>LISTED(k)&&BREWERS[k].type===t).length+'</i>'+esc(t)+'</button>').join('')+'</div><div class="gx-gsel" aria-live="polite"></div>';
+  const el=$('grindmap');el.innerHTML=h;gmDim();gmSel();gmTip();gmBloom()}
+function gmDim(){document.querySelectorAll('#grindmap .gm,#grindmap .gzk').forEach(x=>x.classList.toggle('dim',!!GMF&&x.dataset.f!==GMF))}
+function gmHull(a){a=[...a].sort((p,q)=>p.x-q.x||p.y-q.y);if(a.length<3)return a;const cr=(o,p,q)=>(p.x-o.x)*(q.y-o.y)-(p.y-o.y)*(q.x-o.x),lo=[],up=[];
+  for(const p of a){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(const p of a.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+// The picked brewer under the maps: its drawing on a disc in its kind's colour, its name and kind, its setting on
+// each of your grinders, and a foot that opens its card.
+function gmSel(){const el=document.querySelector('#grindmap .gx-gsel');if(!el)return;const b=BREWERS[GMK];if(!b){el.innerHTML='';return}const c=TYCOL[b.type];
+  el.innerHTML='<button type="button" class="gx-gsr" data-gbr="'+GMK+'" style="--c:'+c+'"><span class="gx-gsh"><span class="gx-gsa" aria-hidden="true">'+brewArt(GMK)+'</span><span><b>'+esc(b.name)+'</b><small>'+esc(b.type)+'</small></span></span>'+
+    '<span class="gx-gsf">'+MYG.filter(g=>GRINDERS[g]).map(g=>'<span><small>'+esc(GRINDERS[g].name)+'</small><b>'+(canGrind(g,GMK)?esc(dial(g,base(g,GMK))):'n/a')+'</b></span>').join('')+'</span>'+
+    '<span class="gx-gso"><span>Open its card</span><span class="gx-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span></button>'}
+function gmPick(k){GMK=k;document.querySelectorAll('#grindmap .gm').forEach(x=>x.classList.toggle('on',x.dataset.k===k));gmSel();gmTip()}
+// The picked dot's name on an espresso tag above it (below it near the top), kept inside its map.
+function gmTip(){document.querySelectorAll('#grindmap .gx-gmap').forEach(sv=>{const tip=sv.querySelector('.gm-tip'),d=sv.querySelector('.gm.on .gmd');tip.style.display=d?'':'none';if(!d)return;
+  const x=+d.getAttribute('cx'),y=+d.getAttribute('cy'),t=tip.querySelector('text'),g=sv.dataset.g,nm=BREWERS[GMK].name+' · '+dial(g,base(g,GMK));t.textContent=nm;
+  let w=0;try{w=t.getComputedTextLength()}catch(e){}if(!w)w=nm.length*6.4;w+=22;const up=y-40>=2,ty=up?y-40:y+16,tx=Math.max(4+w/2,Math.min(356-w/2,x));
+  const r=tip.querySelector('rect');r.setAttribute('x',(tx-w/2).toFixed(1));r.setAttribute('y',ty.toFixed(1));r.setAttribute('width',w.toFixed(1));
+  t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')})}
+let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('gm-wait');
+  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1800)},{threshold:.2});GMIO.observe(s)}
+$('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(m){gmPick(m.dataset.k);return}
+  const f=e.target.closest('[data-gmf]');if(f){GMF=GMF===f.dataset.gmf?null:f.dataset.gmf;const el=$('grindmap');el.querySelectorAll('[data-gmf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gmf===GMF));gmDim();if(GMF&&BREWERS[GMK].type!==GMF){const d=el.querySelector('.gm[data-f="'+CSS.escape(GMF)+'"]');if(d)gmPick(d.dataset.k)}return}
+  const o=e.target.closest('.gx-gsr');if(o)openGearBrewer(o.dataset.gbr)};
+$('grindmap').onkeydown=e=>{const m=e.target.closest('.gm');if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();gmPick(m.dataset.k)}};
 
 /* ================= VARIETY DIALOG ================= */
 function vbtn(id){const v=VBY[id];if(!v)return'';return'<button type="button" class="vbtn" data-v="'+id+'"><i style="background:'+FAM[v.fam].color+'"></i>'+esc(v.name)+'</button>'}
@@ -22875,16 +22989,31 @@ setTimeout(()=>document.documentElement.classList.add('deco-rest'),14000);
 // the dial-in, the brew timer and grinder conversions all read from these.
 function grindChanged(){BOFF={};save('bb-base3',BASE);save('bb-goff',GOFF);retuneIfAuto();if(BUILT.recipes){renderRecipes();renderRHome()}
   if(typeof renderGrindMap==='function'&&BUILT.process)try{renderGrindMap()}catch(e){}if(BUILT.gear)renderMatch();renderCal();renderGrindSet()}
-function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.g));
-  const nudge=g=>{const n=gOff(g);return n?Math.abs(n)+' click'+(Math.abs(n)===1?'':'s')+' '+(n<0?'finer':'coarser'):'As the app sets them'};
-  el.innerHTML=''+
-    MYG.filter(g=>GRINDERS[g]).map(g=>{const G=GRINDERS[g],bs=MODEL.filter(LISTED).filter(b=>canGrind(g,b)),mine=bs.filter(b=>BASE[g]&&BASE[g][b]!=null).length;
-      return '<div class="setgroup gs" data-g="'+g+'"><div class="setrow"><div class="sl">'+ico('wheel','#6E8FA8')+'<span class="mt"><b>'+esc(G.full||G.name)+'</b><small>All recipes: '+nudge(g)+'</small></span></div>'+
-        '<div class="stepper gs-all"><button type="button" data-gall="-1" aria-label="All recipes one click finer">−</button><output>'+(gOff(g)>0?'+':'')+gOff(g)+'</output><button type="button" data-gall="1" aria-label="All recipes one click coarser">+</button></div></div>'+
-        '<details class="gs-each" data-g="'+g+'"'+(open.has(g)?' open':'')+'><summary>Each brewer'+(mine?' <i>'+mine+' set by you</i>':'')+'</summary><div class="gs-list">'+
-        bs.map(b=>{const v=base(g,b),own=BASE[g]&&BASE[g][b]!=null;return '<div class="gs-row'+(own?' own':'')+'" data-b="'+b+'"><span class="gs-n">'+esc(BREWERS[b].name)+(own?'<small>Set by you <button type="button" class="linkbtn" data-gbreset>Reset</button></small>':'')+'</span>'+
-          '<div class="stepper"><button type="button" data-gb="-1" aria-label="'+esc(BREWERS[b].name)+': one click finer">−</button><output title="'+esc(dialHint(g,v))+'">'+esc(dial(g,v))+'</output><button type="button" data-gb="1" aria-label="'+esc(BREWERS[b].name)+': one click coarser">+</button></div></div>'}).join('')+
-        '</div>'+(mine||gOff(g)?'<div class="actions"><button type="button" class="btn ghost" data-greset>Back to the app’s settings for '+esc(G.name)+'</button></div>':'')+'</details></div>'}).join('')}
+let GSPREV={};
+function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.g)),sx=el.scrollLeft;
+  const nudge=g=>{const n=gOff(g);return n?Math.abs(n)+' click'+(Math.abs(n)===1?'':'s')+' '+(n<0?'finer':'coarser')+' on every recipe':'Every recipe as the app sets it'};
+  // Each grinder as a card you swipe to: its drawing and name, then a real knob, knurled, that turns a notch for each
+  // click, with finer and coarser either side and the V60 setting it gives under it. Each brewer folds below.
+  const knob=(g,n)=>{let kn='';for(let i=0;i<48;i++){const A=i/48*Math.PI*2;kn+='<line x1="'+(100+Math.cos(A)*74).toFixed(1)+'" y1="'+(100+Math.sin(A)*74).toFixed(1)+'" x2="'+(100+Math.cos(A)*80).toFixed(1)+'" y2="'+(100+Math.sin(A)*80).toFixed(1)+'"/>'}
+    // Round the knob, a track from finer (left) to coarser (right), lit from the top to where the knob sits.
+    const P=d=>{const A=(d-90)*Math.PI/180;return (100+Math.cos(A)*93).toFixed(1)+' '+(100+Math.sin(A)*93).toFixed(1)},arc=(a,z,c)=>'<path class="arc '+c+'" d="M'+P(a)+' A93 93 0 0 '+(z>a?1:0)+' '+P(z)+'"/>';
+    const dd=clamp(n,-10,10)*12;let sc=arc(-120,-3,'f')+arc(3,120,'c')+(n?arc(0,dd,'on'+(n<0?' fn':'')):'')+'<circle class="zero" cx="100" cy="7" r="3"/>';
+    const deg=clamp(n,-10,10)*12,from=clamp(GSPREV[g]!=null?GSPREV[g]:n,-10,10)*12;
+    return '<svg class="gx-knob" viewBox="0 0 200 200" aria-hidden="true"><g class="sc">'+sc+'</g><circle class="rim" cx="100" cy="100" r="80"/><g class="kn">'+kn+'</g>'+
+      '<g class="turn" style="--from:'+from+'deg;--to:'+deg+'deg"><circle class="face" cx="100" cy="100" r="66"/><circle class="dot" cx="100" cy="46" r="7"/></g></svg>'};
+  const gs=MYG.filter(g=>GRINDERS[g]);el.classList.toggle('gx-one',gs.length<2);
+  el.innerHTML=gs.map(g=>{const G=GRINDERS[g],bs=MODEL.filter(LISTED).filter(b=>canGrind(g,b)),mine=bs.filter(b=>BASE[g]&&BASE[g][b]!=null).length,n=gOff(g),k=gkind(g),v6=canGrind(g,'v60')?base(g,'v60'):null;
+      return '<div class="setgroup gs gx-tune gx-'+k+(n?' moved':'')+'" data-g="'+g+'"><div class="gx-th">'+gxD(GICO[k])+'<span class="mt"><b>'+esc(G.full||G.name)+'</b><small>'+nudge(g)+'</small></span></div>'+
+        '<div class="gx-kn"><div class="gx-kb gs-all"><button type="button" data-gall="-1" aria-label="All recipes one click finer"><span>−</span><small>Finer</small></button>'+
+        '<div class="gx-kw">'+knob(g,n)+'<output class="gx-kv"><b>'+(n>0?'+':'')+n+'</b><small>'+(n?'click'+(Math.abs(n)===1?'':'s'):'as set')+'</small></output></div>'+
+        '<button type="button" data-gall="1" aria-label="All recipes one click coarser"><span>+</span><small>Coarser</small></button></div>'+
+        (v6!=null?'<span class="gx-v6">'+brewArt('v60')+'V60 now <b>'+esc(dial(g,v6))+'</b></span>':'')+'</div>'+
+        '<details class="gs-each" data-g="'+g+'"'+(open.has(g)?' open':'')+'><summary>Each brewer'+(mine?' <i><b>'+mine+'</b>set by you</i>':'')+'</summary><div class="gs-list gx-bl">'+
+        [...new Set(bs.map(b=>BREWERS[b].type))].map(t=>'<div class="gx-blk" style="--gc:'+TYCOL[t]+'"><h5><i aria-hidden="true"></i>'+esc(t)+'</h5>'+bs.filter(b=>BREWERS[b].type===t).map(b=>{const v=base(g,b),own=BASE[g]&&BASE[g][b]!=null,pc=((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100).toFixed(1);
+          return '<div class="gs-row'+(own?' own':'')+'" data-b="'+b+'"><span class="gx-ba" aria-hidden="true">'+brewArt(b)+'</span><span class="gs-n"><b>'+esc(BREWERS[b].name)+'</b><span class="gx-mb"><span class="gx-mt" aria-hidden="true"><i style="left:'+pc+'%"></i></span>'+(own?'<button type="button" class="gx-yr" data-gbreset aria-label="'+esc(BREWERS[b].name)+': back to the app’s setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Reset</button>':'')+'</span></span>'+
+          '<div class="stepper"><button type="button" data-gb="-1" aria-label="'+esc(BREWERS[b].name)+': one click finer">−</button><output title="'+esc(dialHint(g,v))+'">'+esc(dial(g,v))+'</output><button type="button" data-gb="1" aria-label="'+esc(BREWERS[b].name)+': one click coarser">+</button></div></div>'}).join('')+'</div>').join('')+
+        '</div>'+(mine||gOff(g)?'<div class="actions"><button type="button" class="btn ghost" data-greset>Back to the app’s settings for '+esc(G.name)+'</button></div>':'')+'</details></div>'}).join('');
+  el.scrollLeft=sx;gs.forEach(g=>{GSPREV[g]=gOff(g)})}
 document.addEventListener('click',e=>{const el=e.target.closest('#st-grind [data-gall],#st-grind [data-gb],#st-grind [data-gbreset],#st-grind [data-greset]');if(!el)return;
   const g=el.closest('[data-g]').dataset.g,G=GRINDERS[g];
   if(el.dataset.gall){GOFF[g]=clamp(gOff(g)+(+el.dataset.gall),-40,40);if(!GOFF[g])delete GOFF[g]}
@@ -30551,4 +30680,451 @@ dialog#selsheet.bn-sheet{max-width:520px}
 @keyframes bf-scene-in{from{opacity:0;transform:translateY(6px)}}
 :root[data-motion="reduced"] #vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}
 @media (prefers-reduced-motion:reduce){#vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}}
+
+
+:root:root:root:root #gear{--gx-pan:#FFFBF4;--gx-hair:rgba(28,19,13,.08)}
+:root:root:root:root #gear .gx-d{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--gc,#C9823F) 18%,var(--surface,#FFF8EE));color:var(--gc,#A8662A)}
+:root:root:root:root #gear .gx-d svg{width:28px;height:28px}
+
+:root:root:root:root #gear .gx-kit{margin:6px 0 16px;padding:18px 0 18px;border-radius:30px;background:#1C130D;color:#FFF8EE;box-shadow:0 18px 40px -24px rgba(28,19,13,.7);overflow:hidden}
+:root:root:root:root #gear .gx-kh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px 14px}
+:root:root:root:root #gear .gx-kh>span{display:flex;flex-direction:column;gap:2px}
+:root:root:root:root #gear .gx-kh small{font:700 .74rem/1 var(--display);color:#E2B866}
+:root:root:root:root #gear .gx-kh b{font:800 1.2rem/1.2 var(--display)}
+:root:root:root:root #gear .gx-edit{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 6px;border:0;border-radius:999px;background:rgba(255,248,238,.1);color:#FFF8EE;font:700 .82rem/1 var(--display)}
+:root:root:root:root #gear .gx-edit svg{width:26px;height:26px;padding:5px;border-radius:50%;background:#E2B866;color:#1C130D;box-sizing:border-box}
+:root:root:root:root #gear .gx-shelf{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 2px;scrollbar-width:none}
+:root:root:root:root #gear .gx-shelf::-webkit-scrollbar{display:none}
+:root:root:root:root #gear .gx-kt{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:124px;padding:12px;border:0;border-radius:22px;background:rgba(255,248,238,.07);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);color:#FFF8EE;text-align:left}
+:root:root:root:root #gear .gx-ka{display:grid;place-items:center;width:54px;height:54px;margin-bottom:8px;border-radius:50%;background:color-mix(in srgb,var(--gc,#E2B866) 30%,#2A1E17);color:color-mix(in srgb,var(--gc,#E2B866) 45%,#FFF8EE)}
+:root:root:root:root #gear .gx-ka-g{background:#E2B866;color:#1C130D}
+:root:root:root:root #gear .gx-ka svg{width:34px;height:34px}
+:root:root:root:root #gear .gx-kt b{font:700 .9rem/1.2 var(--display);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:root:root:root #gear .gx-kt small{font:600 .7rem/1.2 var(--body);color:rgba(255,248,238,.55);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:root:root:root #gear .gx-kadd{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,248,238,.18)}
+:root:root:root:root #gear .gx-kadd .gx-ka{background:rgba(255,248,238,.1);color:#E2B866}
+
+:root:root:root:root #gear .gsec{margin:22px 2px 12px!important;font:800 1.05rem/1.2 var(--display)!important;color:var(--ink)}
+
+:root:root:root:root #gear #st-grind{display:flex;flex-direction:column;gap:14px}
+:root:root:root:root #gear .gx-tune{margin:0!important;padding:16px!important;border:0!important;border-radius:28px!important;background:var(--gx-pan)!important;box-shadow:inset 0 0 0 1px var(--gx-hair),0 10px 26px -22px rgba(40,20,10,.45)!important}
+:root:root:root:root #gear .gx-th{display:flex;align-items:center;gap:12px}
+:root:root:root:root #gear .gx-th .mt{display:flex;flex-direction:column;gap:2px;min-width:0}
+:root:root:root:root #gear .gx-th b{font:800 1.02rem/1.25 var(--display)}
+:root:root:root:root #gear .gx-th small{font:600 .76rem/1.3 var(--body);color:var(--muted)}
+:root:root:root:root #gear .gx-kn{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;margin:8px 0 4px}
+:root:root:root:root #gear .gx-knob{width:min(78%,250px);height:auto;overflow:visible}
+:root:root:root:root #gear .gx-knob .tr{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:10;stroke-linecap:round}
+:root:root:root:root #gear .gx-knob .on{fill:none;stroke:#C9823F;stroke-width:10;stroke-linecap:round}
+:root:root:root:root #gear .gx-knob .tk line{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1.6;stroke-linecap:round}
+:root:root:root:root #gear .gx-knob .nd{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;transition:all var(--dur-2) var(--spring)}
+:root:root:root:root #gear .gx-knob .hub{fill:var(--ink)}
+:root:root:root:root #gear .gx-kv{display:flex;align-items:baseline;gap:6px;margin-top:-6px;font:800 2.2rem/1 var(--display);color:var(--ink)}
+:root:root:root:root #gear .gx-kv small{font:600 .78rem/1 var(--body);color:var(--muted)}
+:root:root:root:root #gear .gx-kb{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:14px;padding:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root #gear .gx-kb button{display:flex!important;align-items:center;justify-content:center;gap:10px;width:auto!important;height:52px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;color:var(--ink)!important;box-shadow:none!important}
+:root:root:root:root #gear .gx-kb button span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1C130D;color:#FFF8EE;font:800 1.2rem/1 var(--display)}
+:root:root:root:root #gear .gx-kb button:last-child span{background:#C9823F}
+:root:root:root:root #gear .gx-kb button small{font:700 .86rem/1 var(--display)}
+:root:root:root:root #gear .gx-tune .gs-each{margin-top:14px;border-top:1px solid var(--gx-hair)}
+:root:root:root:root #gear .gx-tune .gs-each>summary{display:flex;align-items:center;gap:8px;padding:14px 2px 4px;font:700 .9rem/1.2 var(--display);color:var(--ink);cursor:pointer;list-style:none}
+:root:root:root:root #gear .gx-tune .gs-each>summary::-webkit-details-marker{display:none}
+:root:root:root:root #gear .gx-tune .gs-each>summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.5;transition:transform var(--dur-2)}
+:root:root:root:root #gear .gx-tune .gs-each[open]>summary::after{transform:rotate(-135deg)}
+:root:root:root:root #gear .gx-tune .gs-each>summary i{font:600 .72rem/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(226,184,102,.3);color:#8A5A1C}
+:root:root:root:root #gear .gx-bl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+:root:root:root:root #gear .gx-bl .gs-row{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"a n" "s s";align-items:center;gap:8px 10px;margin:0!important;padding:12px!important;border:0!important;border-radius:20px!important;background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
+:root:root:root:root #gear .gx-bl .gs-row.own{background:rgba(226,184,102,.2)!important}
+:root:root:root:root #gear .gx-ba{grid-area:a;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gx-pan);color:#A8662A}
+:root:root:root:root #gear .gx-ba svg{width:24px;height:24px}
+:root:root:root:root #gear .gx-bl .gs-n{grid-area:n;display:flex;flex-direction:column;gap:2px;min-width:0;font:700 .84rem/1.2 var(--display)}
+:root:root:root:root #gear .gx-bl .gs-n small{font:600 .68rem/1.2 var(--body);color:#8A5A1C}
+:root:root:root:root #gear .gx-bl .stepper{grid-area:s;justify-self:stretch;display:flex;justify-content:space-between}
+
+:root:root:root:root #gear .gdials{display:block!important}
+:root:root:root:root #gear .gx-dial{display:none;padding:18px 16px 16px;border-radius:28px;background:var(--gx-pan);box-shadow:inset 0 0 0 1px var(--gx-hair),0 10px 26px -22px rgba(40,20,10,.45);text-align:center}
+:root:root:root:root #gear .gx-dial.on{display:block}
+:root:root:root:root #gear .gx-dh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+:root:root:root:root #gear .gx-dh small{font:700 .72rem/1 var(--display);color:#8A5A1C}
+:root:root:root:root #gear .gx-dh b{font:800 1.1rem/1.2 var(--display)}
+:root:root:root:root #gear .gx-dial .dialbig{width:min(64%,230px);height:auto;margin:4px auto 10px;display:block}
+:root:root:root:root #gear .gx-dhint{margin:8px 0 0;font:600 .82rem/1.4 var(--body);color:var(--muted)}
+:root:root:root:root #gear .gx-dial .gspec{margin-top:12px;text-align:left}
+
+:root:root:root:root #gear .gx-ch{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+:root:root:root:root #gear .gx-ch .gx-d{background:#E2B866;color:#1C130D}
+:root:root:root:root #gear .gx-ch span{display:flex;flex-direction:column;gap:3px}
+:root:root:root:root #gear .gx-ch b{font:800 1.05rem/1.2 var(--display)}
+:root:root:root:root #gear .gx-ch small{font:600 .76rem/1.3 var(--body);color:rgba(255,248,238,.6)}
+:root:root:root:root #gear #grindmap{padding:16px!important;border:0!important;border-radius:28px!important;background:var(--gx-pan)!important;box-shadow:inset 0 0 0 1px var(--gx-hair)!important}
+:root:root:root:root #gear [data-gpanel="dials"]>details.card{border:0!important;border-radius:24px!important;background:var(--gx-pan)!important;box-shadow:inset 0 0 0 1px var(--gx-hair)!important}
+
+:root:root:root:root #gear #gear-brewers,:root:root:root:root #gear .gx-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+:root:root:root:root #gear .gx-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:18px 10px 14px;border:0;border-radius:24px;background:var(--gx-pan);box-shadow:inset 0 0 0 1px var(--gx-hair),0 10px 22px -22px rgba(40,20,10,.5);color:var(--ink);text-align:center;transition:transform var(--dur-1) var(--spring)}
+:root:root:root:root #gear .gx-tile:active{transform:scale(.97)}
+:root:root:root:root #gear .gx-ta{display:grid;place-items:center;width:74px;height:74px;margin-bottom:8px;border-radius:50%;background:color-mix(in srgb,var(--gc,#C9823F) 16%,var(--surface,#FFF8EE));color:color-mix(in srgb,var(--gc,#A8662A) 85%,#1C130D)}
+:root:root:root:root #gear .gx-ta svg{width:48px;height:48px}
+:root:root:root:root #gear .gx-tile b{font:700 .9rem/1.2 var(--display);width:100%;overflow-wrap:anywhere}
+:root:root:root:root #gear .gx-tile small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root #gear .gx-mine,:root:root:root:root #gear .gx-cmp{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#E2B866;color:#1C130D}
+:root:root:root:root #gear .gx-cmp{right:auto;left:10px;background:#1C130D;color:#E2B866}
+:root:root:root:root #gear .gx-mine svg,:root:root:root:root #gear .gx-cmp svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:3}
+:root:root:root:root #gear .gx-gt.mine{box-shadow:inset 0 0 0 2px #E2B866,0 10px 22px -22px rgba(40,20,10,.5)}
+:root:root:root:root #gear .gtype{display:flex;align-items:center;gap:12px;margin:22px 2px 10px}
+:root:root:root:root #gear .gtype h4{margin:0;font:800 1.05rem/1.2 var(--display)}
+:root:root:root:root #gear .gbrand{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 .8rem/1 var(--display);color:#8A5A1C}
+:root:root:root:root #gear .gbrand small{padding:3px 7px;border-radius:999px;background:rgba(226,184,102,.28);font:700 .68rem/1 var(--display)}
+
+:root:root:root:root #gear .gx-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+:root:root:root:root #gear .gx-bt{display:flex;flex-direction:column;gap:8px;min-width:0;padding:16px;border-radius:26px;background:color-mix(in srgb,var(--gc) 10%,var(--gx-pan));box-shadow:inset 0 0 0 1px var(--gx-hair)}
+:root:root:root:root #gear .gx-bt.wide{grid-column:1/-1}
+:root:root:root:root #gear .gx-bt h3{margin:2px 0 0;font:800 1rem/1.2 var(--display)}
+:root:root:root:root #gear .gx-bt p{margin:0;font:500 .8rem/1.45 var(--body);color:var(--muted)}
+:root:root:root:root #gear .gx-bt .gx-d{background:var(--gc);color:#FFF8EE}
+:root:root:root:root #gear .gx-wn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:root:root:root:root #gear .gx-wn span{display:flex;flex-direction:column;gap:3px;padding:10px 8px;border-radius:16px;background:var(--gx-pan);text-align:center}
+:root:root:root:root #gear .gx-wn b{font:800 1.3rem/1 var(--display);color:var(--gc)}
+:root:root:root:root #gear .gx-wn small{font:600 .66rem/1.2 var(--body);color:var(--muted)}
+
+:root[data-theme="dark"] #gear{--gx-pan:rgba(255,248,238,.05);--gx-hair:rgba(255,248,238,.09)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gear{--gx-pan:rgba(255,248,238,.05);--gx-hair:rgba(255,248,238,.09)}}
+
+#vd .gx-sh{text-align:center}
+#vd .gx-sa{display:grid;place-items:center;width:110px;height:110px;margin:6px auto 12px;border-radius:50%;background:color-mix(in srgb,var(--gc) 18%,var(--surface));color:color-mix(in srgb,var(--gc) 85%,#1C130D)}
+#vd .gx-sa svg{width:72px;height:72px}
+#vd .gx-sh .pill{margin:0 auto}
+#vd .gx-lede{margin:0 0 14px;font:500 .95rem/1.5 var(--body)}
+#vd .gx-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:0 0 12px}
+#vd .gx-figs.sm{margin:6px 0 0}
+#vd .gx-fig{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:18px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+#vd .gx-fig small{font:600 .72rem/1.2 var(--body);color:var(--muted)}
+#vd .gx-fig b{font:800 1.4rem/1 var(--display)}
+#vd .gx-fig sup{font:600 .6rem/1 var(--body);margin-left:2px;color:var(--muted)}
+#vd .gx-meth{margin:0 0 12px}
+#vd .gx-meth>small{font:700 .76rem/1.3 var(--display);color:#8A5A1C}
+#vd .gx-sec{margin:14px 0 0}
+#vd .gx-sec h4{margin:0 0 4px;font:800 .9rem/1.2 var(--display)}
+#vd .gx-sec p{margin:0;font:500 .86rem/1.5 var(--body);color:var(--muted)}
+#vd .gx-spec{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:6px 0 4px;font:500 .84rem/1.45 var(--body)}
+#vd .gx-spec dt{font:700 .76rem/1.45 var(--display);color:var(--muted)}
+#vd .gx-spec dd{margin:0}
+@media (max-width:359px){:root:root:root:root #gear .gx-kt{width:112px}:root:root:root:root #gear #gear-brewers,:root:root:root:root #gear .gx-grid{grid-template-columns:repeat(2,minmax(0,1fr))}:root:root:root:root #gear .gx-ta{width:64px;height:64px}:root:root:root:root #gear .gx-ta svg{width:42px;height:42px}:root:root:root:root #gear .gx-bl{grid-template-columns:1fr}}
+
+:root:root:root:root #gear .gx-shelf{scroll-padding:0 18px}
+
+:root:root:root:root #gear #glib .gx-grid{display:flex!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 2px;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+:root:root:root:root #gear #glib .gx-grid::-webkit-scrollbar{display:none}
+:root:root:root:root #gear #glib .gx-tile{flex:none;width:136px;scroll-snap-align:start}
+:root:root:root:root #gear #glib .gx-ta{width:62px;height:62px}
+:root:root:root:root #gear #glib .gx-ta svg{width:40px;height:40px}
+
+
+
+
+:root:root:root:root:root #gear #gear-brewers{display:flex!important;flex-direction:column;gap:24px}
+:root:root:root:root:root #gear .gx-kind h4{display:flex;align-items:center;gap:8px;margin:0 2px 14px;font:800 1rem/1.2 var(--display);color:var(--ink)}
+:root:root:root:root:root #gear .gx-kind h4 i{width:10px;height:10px;border-radius:50%;background:var(--gc)}
+:root:root:root:root:root #gear .gx-kind h4 small{padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--gc) 16%,transparent);color:color-mix(in srgb,var(--gc) 80%,var(--ink));font:700 .7rem/1 var(--display)}
+:root:root:root:root:root #gear .gx-dots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}
+:root:root:root:root:root #gear .gx-dot{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:center;cursor:pointer;transition:transform var(--dur-1) var(--spring)}
+:root:root:root:root:root #gear .gx-dot:active{transform:scale(.94)}
+:root:root:root:root:root #gear .gx-dot .gx-ta{width:84px;height:84px;margin:0;background:color-mix(in srgb,var(--gc) 14%,rgba(255,255,255,.7));box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 10px 20px -16px color-mix(in srgb,var(--gc) 80%,#000)}
+:root:root:root:root:root #gear .gx-dot .gx-ta svg{width:54px;height:54px}
+:root:root:root:root:root #gear .gx-dot b{font:700 .82rem/1.2 var(--display);width:100%;overflow-wrap:anywhere}
+:root:root:root:root:root #gear .gx-dot .gx-mine{top:0;right:calc(50% - 46px)}
+:root:root:root:root:root #gear #glib .gx-tile em{font:700 .66rem/1 var(--display);font-style:normal;color:#8A5A1C}
+
+:root:root:root:root:root #gear #st-grind{flex-direction:row!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none;align-items:flex-start}
+:root:root:root:root:root #gear #st-grind::-webkit-scrollbar{display:none}
+:root:root:root:root:root #gear #st-grind>.gx-tune{flex:0 0 86%;min-width:0;scroll-snap-align:start}
+:root:root:root:root:root #gear #st-grind.gx-one>.gx-tune{flex:1 1 auto}
+:root:root:root:root:root #gear .gx-tune{--kc:#C9823F;padding:18px 16px 8px!important;border-radius:30px!important;background:color-mix(in srgb,var(--kc) 10%,rgba(255,255,255,.66))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 12px 26px -18px rgba(40,25,15,.35)!important}
+:root:root:root:root:root #gear .gx-tune.gx-electric{--kc:#4F8A9A}
+:root:root:root:root:root #gear .gx-tune .gx-th .gx-d{background:var(--kc);color:#FFF8EE}
+:root:root:root:root:root #gear .gx-tune .gx-th small{color:color-mix(in srgb,var(--kc) 70%,var(--ink))}
+:root:root:root:root:root #gear .gx-tune .gx-kn{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
+:root:root:root:root:root #gear .gx-tune .gx-kb{display:grid!important;grid-template-columns:58px minmax(0,1fr) 58px;align-items:center;gap:4px;width:100%;margin:0!important}
+:root:root:root:root:root #gear .gx-tune .gx-kb>button{display:flex!important;flex-direction:column;align-items:center;gap:6px;width:58px!important;height:auto!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;cursor:pointer}
+:root:root:root:root:root #gear .gx-tune .gx-kb>button span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#1C130D;color:#FFF8EE;font:800 1.5rem/1 var(--display);box-shadow:0 8px 16px -10px rgba(28,19,13,.7);transition:transform var(--dur-1) var(--spring)}
+:root:root:root:root:root #gear .gx-tune .gx-kb>button:last-child span{background:var(--kc)}
+:root:root:root:root:root #gear .gx-tune .gx-kb>button:active span{transform:scale(.9)}
+:root:root:root:root:root #gear .gx-tune .gx-kb>button small{font:700 .74rem/1 var(--display)}
+:root:root:root:root:root #gear .gx-kw{position:relative;justify-self:center;width:100%;max-width:200px;aspect-ratio:1}
+:root:root:root:root:root #gear .gx-tune .gx-knob{display:block;width:100%!important;height:100%;overflow:visible}
+:root:root:root:root:root #gear .gx-knob .sc line{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:2.4;stroke-linecap:round}
+:root:root:root:root:root #gear .gx-knob .sc .f{stroke:#6E8FA8}:root:root:root:root:root #gear .gx-knob .sc .c{stroke:var(--kc)}:root:root:root:root:root #gear .gx-knob .sc .z{stroke:var(--ink);stroke-width:3}
+:root:root:root:root:root #gear .gx-knob .rim{fill:color-mix(in srgb,var(--ink) 9%,rgba(255,255,255,.6));stroke:rgba(255,255,255,.9);stroke-width:1}
+:root:root:root:root:root #gear .gx-knob .kn line{stroke:color-mix(in srgb,var(--ink) 20%,transparent);stroke-width:2;stroke-linecap:round}
+:root:root:root:root:root #gear .gx-knob .turn{transform-box:view-box;transform-origin:100px 100px;transform:rotate(var(--to));animation:gxTurn .6s var(--spring) both}
+:root:root:root:root:root #gear .gx-knob .face{fill:#1C130D}
+:root:root:root:root:root #gear .gx-knob .dot{fill:#E2B866}
+:root:root:root:root:root #gear .gx-tune.moved .gx-knob .dot{fill:var(--kc)}
+@keyframes gxTurn{from{transform:rotate(var(--from))}to{transform:rotate(var(--to))}}
+:root:root:root:root:root #gear .gx-kw .gx-kv{position:absolute;inset:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0!important;pointer-events:none}
+:root:root:root:root:root #gear .gx-kw .gx-kv b{font:800 2.3rem/1 var(--display);color:#FFF8EE}
+:root:root:root:root:root #gear .gx-kw .gx-kv small{font:600 .72rem/1 var(--body);color:rgba(255,248,238,.65)}
+:root:root:root:root:root #gear .gx-v6{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);font:600 .8rem/1 var(--body);color:var(--muted)}
+:root:root:root:root:root #gear .gx-v6 svg{box-sizing:border-box;width:28px;height:28px;padding:3px;border-radius:50%;background:color-mix(in srgb,var(--kc) 18%,#FFFDF9);color:color-mix(in srgb,var(--kc) 85%,#1C130D)}
+:root:root:root:root:root #gear .gx-v6 b{font:800 .95rem/1 var(--display);color:var(--ink)}
+:root:root:root:root:root #gear .gx-tune .gs-each{margin-top:16px!important;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+
+:root:root:root:root:root #gear .gx-tune .gx-bl{display:flex!important;flex-direction:column;gap:0!important;margin:4px 0 8px!important}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-areas:none!important;align-items:center;gap:12px!important;padding:9px 2px!important;border-radius:0!important;background:none!important;box-shadow:none!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent)!important}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row:last-child{border-bottom:0!important}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own .gx-ba{box-shadow:0 0 0 2px #E2B866}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{grid-area:auto!important;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--gc) 16%,#FFFDF9);color:color-mix(in srgb,var(--gc) 85%,#1C130D)}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba svg{width:28px;height:28px}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n{grid-area:auto!important;font:700 .86rem/1.2 var(--display)}
+:root:root:root:root:root #gear .gx-tune .gx-bl .stepper{grid-area:auto!important;display:flex!important;align-items:center;gap:2px;width:auto!important;padding:3px!important;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.75)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)!important}
+:root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{display:grid!important;place-items:center;width:30px!important;height:30px!important;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important;font:800 1rem/1 var(--display)!important}
+:root:root:root:root:root #gear .gx-tune .gx-bl .stepper output{min-width:44px;text-align:center;font:800 .9rem/1 var(--display)!important;color:var(--ink)}
+
+:root:root:root:root:root #gear #grindmap{padding:16px!important;border-radius:28px!important;background:rgba(255,255,255,.5)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 10px 24px -18px rgba(40,25,15,.3)!important}
+:root:root:root:root:root #gear .gx-gmw{margin:0 0 14px}
+:root:root:root:root:root #gear .gx-gmh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 4px 6px}
+:root:root:root:root:root #gear .gx-gmh b{font:800 1rem/1.2 var(--display)}:root:root:root:root:root #gear .gx-gmh small{font:600 .72rem/1 var(--body);color:var(--muted)}
+:root:root:root:root:root #gear .gx-gmap{display:block;width:100%;height:auto;overflow:visible}
+:root:root:root:root:root #gear .gx-gmap .gz{fill:color-mix(in srgb,var(--accent) 7%,rgba(255,255,255,.55));stroke:rgba(255,255,255,.85);stroke-width:1}
+:root:root:root:root:root #gear .gx-gmap .gzd{fill:var(--sv,#1C130D)}
+:root:root:root:root:root #gear .gx-gmap .gzi path{fill:none;stroke:var(--accent);stroke-width:2.8;stroke-linecap:round}
+:root:root:root:root:root #gear .gx-gmap .gzl{font:700 11.5px var(--display);fill:color-mix(in srgb,var(--ink) 62%,transparent)}
+:root:root:root:root:root #gear .gx-gmap .gax{stroke:color-mix(in srgb,var(--ink) 35%,transparent);stroke-width:1.4;stroke-dasharray:3 4}
+:root:root:root:root:root #gear #gm-ar{color:color-mix(in srgb,var(--ink) 45%,transparent)}
+:root:root:root:root:root #gear .gx-gmap .gtk{font:600 10px var(--body);fill:var(--muted)}
+:root:root:root:root:root #gear .gx-gmap .gzk{fill:var(--c);stroke:var(--c);stroke-width:26;stroke-linejoin:round;stroke-linecap:round;opacity:.11;transition:opacity var(--dur-2)}
+:root:root:root:root:root #gear .gx-gmap .gzk.dim{opacity:0}
+:root:root:root:root:root #gear .gx-gmap .gm{cursor:pointer;outline:none;transition:opacity var(--dur-2)}
+:root:root:root:root:root #gear .gx-gmap .gm.dim{opacity:.16}
+:root:root:root:root:root #gear .gx-gmap .gmh{fill:transparent}
+:root:root:root:root:root #gear .gx-gmap .gmd{fill:var(--c);stroke:#FFFDF9;stroke-width:2.2}
+:root:root:root:root:root #gear .gx-gmap .gmr{fill:none;stroke:var(--c);stroke-width:2.2;opacity:0;transition:opacity var(--dur-2)}
+:root:root:root:root:root #gear .gx-gmap .gm.on .gmr,:root:root:root:root:root #gear .gx-gmap .gm:focus-visible .gmr{opacity:1}
+:root:root:root:root:root #gear .gx-gmap .gm-tip rect,:root:root:root:root:root #gear .gx-gmap .gm-tip path{fill:var(--sv,#1C130D)}
+:root:root:root:root:root #gear .gx-gmap .gm-tip text{font:800 11.5px var(--display);fill:#FFF8EE}
+:root:root:root:root:root #gear #grindmap.gm-wait .gm{opacity:0}
+:root:root:root:root:root #gear #grindmap.gm-in .gm .gmd{transform-box:fill-box;transform-origin:center;animation:pmPop .5s var(--spring) both;animation-delay:calc(var(--i)*18ms)}
+:root:root:root:root:root #gear .gx-gsel{margin:14px 0 0}
+:root:root:root:root:root #gear .gx-gsr{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;background:color-mix(in srgb,var(--c) 11%,rgba(255,255,255,.66));box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28);cursor:pointer}
+:root:root:root:root:root #gear .gx-gsr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:root:root:root:root:root #gear .gx-gsh{display:flex;align-items:center;gap:12px}
+:root:root:root:root:root #gear .gx-gsh>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+:root:root:root:root:root #gear .gx-gsh b{font:800 1.05rem/1.2 var(--display);color:var(--ink)}:root:root:root:root:root #gear .gx-gsh small{font:600 .74rem/1.2 var(--body);color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+:root:root:root:root:root #gear .gx-gsa{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:color-mix(in srgb,var(--c) 18%,#FFFDF9);color:color-mix(in srgb,var(--c) 85%,#1C130D)}
+:root:root:root:root:root #gear .gx-gsa svg{width:36px;height:36px}
+:root:root:root:root:root #gear .gx-gsf{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+:root:root:root:root:root #gear .gx-gsf>span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.66)}
+:root:root:root:root:root #gear .gx-gsf small{font:600 .7rem/1.2 var(--body);color:var(--muted)}:root:root:root:root:root #gear .gx-gsf b{font:800 1.35rem/1 var(--display);color:var(--ink)}
+:root:root:root:root:root #gear .gx-gso{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(40,25,15,.08);font:700 .8rem/1 var(--display);color:var(--ink)}
+:root:root:root:root:root #gear .gx-go{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sv,#1C130D);color:var(--accent)}
+:root:root:root:root:root #gear .gx-go svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+:is(#process .pm-leg,#gear .gx-leg){display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:8px!important;overflow-x:auto!important;margin:14px -16px 0!important;padding:2px 16px 6px!important;scrollbar-width:none;scroll-padding:0 16px}
+:is(#process .pm-leg,#gear .gx-leg)::-webkit-scrollbar{display:none}
+:is(#process .pm-leg,#gear .gx-leg) button{all:unset!important;box-sizing:border-box!important;flex:none!important;display:inline-flex!important;align-items:center!important;gap:8px!important;height:40px!important;padding:4px 14px 4px 4px!important;border-radius:999px!important;background:color-mix(in srgb,var(--c) 12%,rgba(255,255,255,.72))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 4px 10px -8px rgba(40,25,15,.35)!important;font:700 .8rem/1 var(--display)!important;color:var(--ink)!important;white-space:nowrap!important;cursor:pointer!important;transition:background var(--dur-2),color var(--dur-2)!important}
+:is(#process .pm-leg,#gear .gx-leg) button i{flex:none!important;display:grid!important;place-items:center!important;width:32px!important;height:32px!important;margin:0!important;border-radius:50%!important;background:var(--c)!important;color:#FFF8EE!important;font:800 .74rem/1 var(--display)!important;font-style:normal!important}
+:is(#process .pm-leg,#gear .gx-leg) button[aria-pressed="true"]{background:var(--c)!important;color:#FFF8EE!important;box-shadow:0 8px 16px -10px var(--c)!important}
+:is(#process .pm-leg,#gear .gx-leg) button[aria-pressed="true"] i{background:#FFF8EE!important;color:var(--c)!important}
+:is(#process .pm-leg,#gear .gx-leg) button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important}
+
+:root:root:root:root:root #gear .gx-bento{gap:12px}
+:root:root:root:root:root #gear .gx-bt{position:relative;overflow:hidden;gap:10px;padding:16px;border-radius:26px;background:color-mix(in srgb,var(--gc) 11%,rgba(255,255,255,.66));box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 10px 22px -16px rgba(40,25,15,.32)}
+:root:root:root:root:root #gear .gx-bt>*:not(.gx-wm){position:relative}
+:root:root:root:root:root #gear .gx-wm{position:absolute;right:-22px;bottom:-26px;width:128px;height:128px;color:var(--gc);opacity:.14;transform:rotate(-12deg);pointer-events:none}
+:root:root:root:root:root #gear .gx-wm svg{width:100%;height:100%}
+:root:root:root:root:root #gear .gx-bh{display:flex;align-items:center;gap:10px}
+:root:root:root:root:root #gear .gx-bh .gx-d{width:40px;height:40px;flex:none}
+:root:root:root:root:root #gear .gx-bh h3{margin:0!important;font:800 1rem/1.2 var(--display)}
+:root:root:root:root:root #gear .gx-bf{display:flex;flex-direction:column;gap:3px}
+:root:root:root:root:root #gear .gx-bf b{font:800 1.9rem/1 var(--display);color:color-mix(in srgb,var(--gc) 80%,#1C130D);letter-spacing:-.01em}
+:root:root:root:root:root #gear .gx-bf small{font:600 .74rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root:root #gear .gx-wn{gap:0!important;padding:10px 0;border-radius:18px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+:root:root:root:root:root #gear .gx-wn span{background:none!important;padding:2px 6px!important;border-radius:0!important}
+:root:root:root:root:root #gear .gx-wn span+span{border-left:1px solid color-mix(in srgb,var(--gc) 22%,transparent)}
+:root:root:root:root:root #gear .gx-wn b{font-size:1.6rem!important;color:color-mix(in srgb,var(--gc) 80%,#1C130D)!important}
+:root:root:root:root:root #gear .gx-tags{display:flex;flex-wrap:wrap;gap:6px}
+:root:root:root:root:root #gear .gx-tags i{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);font:700 .74rem/1.1 var(--display);font-style:normal;color:var(--ink)}
+:root:root:root:root:root #gear .gx-tags i::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--gc)}
+:root:root:root:root:root #gear .gx-bt p{font:500 .8rem/1.5 var(--body)!important}
+
+:root[data-theme="dark"] #gear{--gxd:1}
+@media (max-width:359px){:root:root:root:root:root #gear .gx-dot .gx-ta{width:72px;height:72px}:root:root:root:root:root #gear .gx-dot .gx-ta svg{width:46px;height:46px}:root:root:root:root:root #gear .gx-dot .gx-mine{right:calc(50% - 40px)}:root:root:root:root:root #gear .gx-tune .gx-kb{grid-template-columns:50px minmax(0,1fr) 50px}:root:root:root:root:root #gear .gx-tune .gx-kb>button{width:50px!important}:root:root:root:root:root #gear .gx-tune .gx-kb>button span{width:46px;height:46px}}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-dot .gx-ta{background:color-mix(in srgb,var(--gc) 22%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 14%,rgba(255,248,238,.05))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 12px 26px -18px rgba(0,0,0,.6)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-th small{color:color-mix(in srgb,var(--kc) 50%,#FFF8EE)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-knob .rim{fill:rgba(255,248,238,.07);stroke:rgba(255,248,238,.1)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-knob .face{fill:#120C08}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-kb>button span{background:rgba(255,248,238,.12)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-v6,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .stepper{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-v6 svg,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,#1E1510);color:color-mix(in srgb,var(--gc,var(--kc)) 55%,#FFF8EE)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{background:rgba(255,248,238,.1)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear #grindmap{background:rgba(255,248,238,.04)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gz{fill:rgba(255,248,238,.05);stroke:rgba(255,248,238,.08)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gzl{fill:rgba(255,248,238,.55)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gzd{fill:var(--accent)}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gzi path{stroke:#1C130D}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gmd{stroke:#1E1510}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gzk{opacity:.13}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gm-tip rect,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gm-tip path{fill:var(--accent)}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gm-tip text{fill:#1C130D}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gsr{background:color-mix(in srgb,var(--c) 16%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 8px 18px -10px rgba(0,0,0,.6)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gsh b,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gsf b,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gso{color:#FFF8EE}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gsh small{color:color-mix(in srgb,var(--c) 55%,#FFF8EE)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gsf>span{background:rgba(255,248,238,.06)}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gso{border-top-color:rgba(255,248,238,.1)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-gsa{background:color-mix(in srgb,var(--c) 25%,#1E1510);color:color-mix(in srgb,var(--c) 55%,#FFF8EE)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-go{background:var(--accent);color:#1C130D}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-bt{background:color-mix(in srgb,var(--gc) 15%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 10px 22px -16px rgba(0,0,0,.6)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-wm{opacity:.18}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-bf b,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-wn b{color:color-mix(in srgb,var(--gc) 55%,#FFF8EE)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-wn,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tags i{background:rgba(255,248,238,.07);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);color:#FFF8EE}
+[data-theme="dark"] :is(#process .pm-leg,#gear .gx-leg) button{background:color-mix(in srgb,var(--c) 18%,rgba(255,248,238,.06))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE!important}
+[data-theme="dark"] :is(#process .pm-leg,#gear .gx-leg) button[aria-pressed="true"]{background:var(--c)!important;color:#FFF8EE!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-dot .gx-ta{background:color-mix(in srgb,var(--gc) 22%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);color:color-mix(in srgb,var(--gc) 55%,#FFF8EE)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 14%,rgba(255,248,238,.05))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 12px 26px -18px rgba(0,0,0,.6)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-th small{color:color-mix(in srgb,var(--kc) 50%,#FFF8EE)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-knob .rim{fill:rgba(255,248,238,.07);stroke:rgba(255,248,238,.1)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-knob .face{fill:#120C08}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-kb>button span{background:rgba(255,248,238,.12)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-v6,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .stepper{background:rgba(255,248,238,.08)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-v6 svg,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,#1E1510);color:color-mix(in srgb,var(--gc,var(--kc)) 55%,#FFF8EE)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{background:rgba(255,248,238,.1)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear #grindmap{background:rgba(255,248,238,.04)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gz{fill:rgba(255,248,238,.05);stroke:rgba(255,248,238,.08)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gzl{fill:rgba(255,248,238,.55)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gzd{fill:var(--accent)}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gzi path{stroke:#1C130D}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gmd{stroke:#1E1510}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gzk{opacity:.13}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gm-tip rect,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gm-tip path{fill:var(--accent)}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gm-tip text{fill:#1C130D}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gsr{background:color-mix(in srgb,var(--c) 16%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.12),0 8px 18px -10px rgba(0,0,0,.6)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gsh b,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gsf b,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gso{color:#FFF8EE}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gsh small{color:color-mix(in srgb,var(--c) 55%,#FFF8EE)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gsf>span{background:rgba(255,248,238,.06)}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gso{border-top-color:rgba(255,248,238,.1)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gsa{background:color-mix(in srgb,var(--c) 25%,#1E1510);color:color-mix(in srgb,var(--c) 55%,#FFF8EE)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-go{background:var(--accent);color:#1C130D}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-bt{background:color-mix(in srgb,var(--gc) 15%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1),0 10px 22px -16px rgba(0,0,0,.6)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-wm{opacity:.18}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-bf b,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-wn b{color:color-mix(in srgb,var(--gc) 55%,#FFF8EE)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-wn,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tags i{background:rgba(255,248,238,.07);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1);color:#FFF8EE}
+:root:not([data-theme="light"]) :is(#process .pm-leg,#gear .gx-leg) button{background:color-mix(in srgb,var(--c) 18%,rgba(255,248,238,.06))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE!important}
+:root:not([data-theme="light"]) :is(#process .pm-leg,#gear .gx-leg) button[aria-pressed="true"]{background:var(--c)!important;color:#FFF8EE!important}
+}
+
+:root:root:root:root:root #gear .gx-knob .arc{fill:none;stroke-width:5;stroke-linecap:round}
+:root:root:root:root:root #gear .gx-knob .arc.f{stroke:color-mix(in srgb,#6E8FA8 30%,transparent)}
+:root:root:root:root:root #gear .gx-knob .arc.c{stroke:color-mix(in srgb,var(--kc) 30%,transparent)}
+:root:root:root:root:root #gear .gx-knob .arc.on{stroke:var(--kc);stroke-width:6}
+:root:root:root:root:root #gear .gx-knob .arc.on.fn{stroke:#6E8FA8}
+:root:root:root:root:root #gear .gx-knob .zero{fill:var(--ink)}
+:root:root:root:root:root #gear .gx-tune .gx-bl .stepper output{display:grid!important;place-items:center;height:30px;padding:0!important;line-height:1!important}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n small{display:flex;align-items:center;gap:6px;margin-top:3px;white-space:nowrap;font:600 .7rem/1.2 var(--body);color:#8A5A1C}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n .linkbtn{all:unset;cursor:pointer;padding:3px 8px;border-radius:999px;background:rgba(226,184,102,.3);font:700 .68rem/1 var(--display);color:#8A5A1C}
+
+
+:root:root:root:root:root:root #gear #gmatch{margin-top:14px!important;padding:16px!important;border:0!important;border-radius:30px!important;background:rgba(255,255,255,.5)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 10px 24px -18px rgba(40,25,15,.3)!important}
+:root:root:root:root:root:root #gear #gmatch .gx-ch{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+:root:root:root:root:root:root #gear #gmatch .gx-ch .gx-d{width:44px;height:44px;flex:none;background:#1C130D;color:#E2B866}
+:root:root:root:root:root:root #gear #gmatch .gx-ch>span:last-child{display:flex;flex-direction:column;gap:3px}
+:root:root:root:root:root:root #gear #gmatch .gx-ch b{font:800 1.08rem/1.2 var(--display)}:root:root:root:root:root:root #gear #gmatch .gx-ch small{font:600 .78rem/1.3 var(--body);color:var(--muted)}
+:root:root:root:root:root:root #gear .gx-cv{position:relative;display:flex;flex-direction:column;gap:0}
+:root:root:root:root:root:root #gear .gx-ct{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:24px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 6px 16px -12px rgba(40,25,15,.3)}
+:root:root:root:root:root:root #gear .gx-ct.to{background:#1C130D;box-shadow:0 14px 28px -18px rgba(28,19,13,.8);color:#FFF8EE}
+:root:root:root:root:root:root #gear .gx-cth{display:flex;align-items:center;gap:10px}
+:root:root:root:root:root:root #gear .gx-ci{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(226,184,102,.3);color:#8A5A1C}
+:root:root:root:root:root:root #gear .gx-ct.to .gx-ci{background:#E2B866;color:#1C130D}
+:root:root:root:root:root:root #gear .gx-ci svg{width:30px;height:30px}
+:root:root:root:root:root:root #gear .gx-cth .field{flex:1;min-width:0;margin:0!important;display:flex;flex-direction:column;gap:2px}
+:root:root:root:root:root:root #gear .gx-cth label{margin:0!important;font:700 .68rem/1 var(--display)!important;letter-spacing:.02em;color:var(--muted)!important}
+:root:root:root:root:root:root #gear .gx-ct.to .gx-cth label{color:rgba(255,248,238,.6)!important}
+:root:root:root:root:root:root #gear .gx-cth select{width:100%;height:auto!important;min-height:0!important;padding:2px 22px 2px 0!important;border:0!important;border-radius:0!important;background-color:transparent!important;box-shadow:none!important;font:800 1rem/1.25 var(--display)!important;color:inherit!important;-webkit-appearance:none;appearance:none;background-image:none!important;cursor:pointer}
+:root:root:root:root:root:root #gear .gx-cth .field{position:relative}
+
+:root:root:root:root:root:root #gear .gx-cth select option{color:#1C130D}
+:root:root:root:root:root:root #gear .gx-cf{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px}
+:root:root:root:root:root:root #gear .gx-cf>button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#1C130D;color:#FFF8EE;font:800 1.4rem/1 var(--display);cursor:pointer;transition:transform var(--dur-1) var(--spring)}
+:root:root:root:root:root:root #gear .gx-cf>button:last-child{background:#C9823F}
+:root:root:root:root:root:root #gear .gx-cf>button:active{transform:scale(.9)}
+:root:root:root:root:root:root #gear .gx-cf .gx-in{margin:0!important}
+:root:root:root:root:root:root #gear .gx-cf input{width:100%;height:56px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;text-align:center;font:800 2.6rem/1 var(--display)!important;color:var(--ink)!important;letter-spacing:-.02em}
+:root:root:root:root:root:root #gear .gx-cf input:focus{outline:none}:root:root:root:root:root:root #gear .gx-cf input:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:14px!important}
+:root:root:root:root:root:root #gear .gx-chn{display:block;text-align:center;font:600 .74rem/1.35 var(--body);color:var(--muted)}
+:root:root:root:root:root:root #gear .gx-ct.to .gx-chn{color:rgba(255,248,238,.6)}
+:root:root:root:root:root:root #gear .gx-cr{display:flex;justify-content:center;align-items:baseline;min-height:56px}
+:root:root:root:root:root:root #gear .gx-cr b{font:800 2.6rem/56px var(--display);color:#E2B866;letter-spacing:-.02em}
+:root:root:root:root:root:root #gear .gx-cr sup,:root:root:root:root:root:root #gear .gx-mg sup{margin-left:4px;font:600 .7rem/1 var(--body);vertical-align:super;opacity:.6}
+:root:root:root:root:root:root #gear #gmatch .mswapbtn{position:relative;align-self:center;z-index:2;display:grid;place-items:center;width:52px;height:52px;margin:-27px 0!important;padding:0;border:4px solid #F4ECE1!important;border-radius:50%;background:#E2B866!important;color:#1C130D!important;box-shadow:0 6px 14px -8px rgba(28,19,13,.6);cursor:pointer}
+:root:root:root:root:root:root #gear #gmatch .mswapbtn svg{width:20px;height:20px}
+:root:root:root:root:root:root #gear #gm-out{display:flex;flex-direction:column;gap:12px}
+:root:root:root:root:root:root #gear .gx-nb{align-self:center;display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:color-mix(in srgb,var(--c) 12%,rgba(255,255,255,.72));box-shadow:inset 0 0 0 1px rgba(255,255,255,.92);font:700 .8rem/1 var(--display);color:var(--ink)}
+:root:root:root:root:root:root #gear .gx-nb i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#FFF8EE}
+:root:root:root:root:root:root #gear .gx-nb i svg{width:24px;height:24px}
+:root:root:root:root:root:root #gear .gx-cs{padding:12px 14px;border-radius:20px;background:#1C130D;color:#FFF8EE}
+:root:root:root:root:root:root #gear .gx-cs>small{display:block;margin-bottom:8px;text-align:center;font:700 .74rem/1 var(--display);color:rgba(255,248,238,.6)}
+:root:root:root:root:root:root #gear .gx-cs>div{display:flex}:root:root:root:root:root:root #gear .gx-cs>div>span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+:root:root:root:root:root:root #gear .gx-cs>div>span+span{border-left:1px solid rgba(255,248,238,.12)}
+:root:root:root:root:root:root #gear .gx-cs b{font:800 1.3rem/1 var(--display);color:#E2B866}:root:root:root:root:root:root #gear .gx-cs>div small{font:600 .72rem/1 var(--body);color:rgba(255,248,238,.65)}
+:root:root:root:root:root:root #gear #gmatch .gx-more{margin:0!important;border:0!important}
+:root:root:root:root:root:root #gear #gmatch .gx-more>summary{display:flex;align-items:center;gap:10px;height:44px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.92);font:700 .86rem/1 var(--display);color:var(--ink);cursor:pointer;list-style:none}
+:root:root:root:root:root:root #gear #gmatch .gx-more>summary::-webkit-details-marker{display:none}
+:root:root:root:root:root:root #gear #gmatch .gx-more>summary i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1C130D;color:#E2B866;font:800 .78rem/1 var(--display);font-style:normal}
+:root:root:root:root:root:root #gear #gmatch .gx-more>summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);opacity:.55;transition:transform var(--dur-2)}
+:root:root:root:root:root:root #gear #gmatch .gx-more[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+:root:root:root:root:root:root #gear #gmatch .mgroup{display:block!important;margin:14px 0 0!important}
+:root:root:root:root:root:root #gear #gmatch .mgroup h4{margin:0 4px 8px!important;font:800 .82rem/1 var(--display)!important;color:var(--ink)!important}
+:root:root:root:root:root:root #gear .gx-mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+:root:root:root:root:root:root #gear .gx-mg .mrow{display:flex!important;flex-direction:column;gap:4px;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:16px!important;background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)!important}
+:root:root:root:root:root:root #gear .gx-mg .mrow small{font:600 .7rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root:root:root #gear .gx-mg .mrow b{font:800 1.05rem/1.1 var(--display);color:var(--ink)}:root:root:root:root:root:root #gear .gx-mg .mrow i{font:600 .72rem/1.2 var(--body);font-style:normal;color:var(--muted)}
+:root:root:root:root:root:root #gear .gx-fn{margin:2px 4px 0!important;font:500 .74rem/1.45 var(--body)!important;color:var(--muted)!important;text-align:center}
+
+:root:root:root:root:root:root #gear .gx-tune .gx-bl{display:flex!important;flex-direction:column;gap:14px!important;margin:8px 0 10px!important}
+:root:root:root:root:root:root #gear .gx-blk{display:flex;flex-direction:column;gap:6px}
+:root:root:root:root:root:root #gear .gx-blk h5{display:flex;align-items:center;gap:7px;margin:0 2px 2px;font:800 .74rem/1 var(--display);color:color-mix(in srgb,var(--gc) 75%,var(--ink))}
+:root:root:root:root:root:root #gear .gx-blk h5 i{width:8px;height:8px;border-radius:50%;background:var(--gc)}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center;gap:10px!important;padding:8px 8px 8px 6px!important;border:0!important;border-radius:20px!important;background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)!important}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own{background:rgba(226,184,102,.2)!important;box-shadow:inset 0 0 0 1.5px rgba(226,184,102,.7)!important}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own .gx-ba{box-shadow:none}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n{display:flex!important;flex-direction:column;gap:6px;min-width:0}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n>b{font:700 .84rem/1.2 var(--display);overflow-wrap:anywhere}
+:root:root:root:root:root:root #gear .gx-mb{display:flex;align-items:center;gap:6px;min-width:0}
+:root:root:root:root:root:root #gear .gx-mt{position:relative;flex:1;min-width:24px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+:root:root:root:root:root:root #gear .gx-mt i{position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--gc);box-shadow:0 0 0 2px #FFFDF9;transform:translate(-50%,-50%)}
+:root:root:root:root:root:root #gear .gx-yr{all:unset;flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;background:#E2B866;color:#1C130D;font:800 .64rem/1 var(--display);cursor:pointer}
+:root:root:root:root:root:root #gear .gx-yr svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root #gear .gx-yr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i{display:inline-flex!important;align-items:center;gap:6px;padding:3px 10px 3px 3px!important;background:rgba(226,184,102,.3)!important}
+:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i{color:#8A5A1C}:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#E2B866;color:#1C130D;font:800 .66rem/1 var(--display)}
+
+:root:root:root:root:root:root #gear .gx-tags{gap:8px!important}
+:root:root:root:root:root:root #gear .gx-tags i{gap:8px!important;padding:4px 14px 4px 4px!important;font:700 .8rem/1 var(--display)!important;background:color-mix(in srgb,var(--gc) 10%,rgba(255,255,255,.75))!important}
+:root:root:root:root:root:root #gear .gx-tags i::before{display:none!important}
+:root:root:root:root:root:root #gear .gx-tags em{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--gc);color:#FFF8EE}
+:root:root:root:root:root:root #gear .gx-tags em svg{width:24px;height:24px}
+
+:root[data-theme="dark"]:root:root:root:root:root #gear #gmatch{background:rgba(255,248,238,.04)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear #gmatch .gx-ch .gx-d{background:#E2B866;color:#1C130D}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ct{background:rgba(255,248,238,.07);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ct.to{background:#120C08;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ci{background:rgba(226,184,102,.2);color:#E2B866}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-cf>button{background:rgba(255,248,238,.12)}
+:root[data-theme="dark"]:root:root:root:root:root #gear #gmatch .mswapbtn{border-color:#1E1510!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-nb,:root[data-theme="dark"]:root:root:root:root:root #gear #gmatch .gx-more>summary,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-mg .mrow{background:rgba(255,248,238,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-cs{background:#120C08}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own{background:rgba(226,184,102,.14)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-mt{background:rgba(255,248,238,.12)}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-mt i{box-shadow:0 0 0 2px #1E1510}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tags i{background:color-mix(in srgb,var(--gc) 18%,rgba(255,248,238,.06))!important}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch{background:rgba(255,248,238,.04)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch .gx-ch .gx-d{background:#E2B866;color:#1C130D}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ct{background:rgba(255,248,238,.07);box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ct.to{background:#120C08;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ci{background:rgba(226,184,102,.2);color:#E2B866}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-cf>button{background:rgba(255,248,238,.12)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch .mswapbtn{border-color:#1E1510!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-nb,:root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch .gx-more>summary,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-mg .mrow{background:rgba(255,248,238,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important;color:#FFF8EE}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-cs{background:#120C08}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.08)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own{background:rgba(226,184,102,.14)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-mt{background:rgba(255,248,238,.12)}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-mt i{box-shadow:0 0 0 2px #1E1510}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tags i{background:color-mix(in srgb,var(--gc) 18%,rgba(255,248,238,.06))!important}
+}
+
+:root:root:root:root:root:root #gear .gx-ct.from{padding-bottom:30px}:root:root:root:root:root:root #gear #gm-out>.gx-ct.to{padding-top:30px}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{width:28px!important;height:28px!important}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .stepper output{min-width:36px;height:28px}
+:root:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{gap:8px!important}
 </style>
