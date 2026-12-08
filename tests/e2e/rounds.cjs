@@ -54,6 +54,17 @@ const bs=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));s
   row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));
   bbBackStart('right');const a=bbBack();await w(400);const stay=curSec().id;await w(1300);const b=bbBack();await w(700);return{a,stay,after:curSec().id,b}});
 ok('Back swipe: a swipe from the edge on a strip scrolls the strip and stays on the page; back still works after',bs.a===true&&bs.stay==='variety'&&bs.after!=='variety',bs);
+// A coffee opened from its roastery: the banner button sits in the top row, nothing overlaps; back from the roastery shows no stale back label
+await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
+await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.click('#vd-in [data-bean]');await p.waitForTimeout(900);
+const hd=await p.evaluate(()=>{const h=document.querySelector('#vd-in>.vd-head'),R=e=>e.getBoundingClientRect(),bk=h.querySelector(':scope>.vd-back'),ts=[...h.querySelectorAll('.vd-tool,.vd-close')];
+  const over=ts.some(t=>R(t).left<R(bk).right-1&&R(t).right>R(bk).left+1);return{tool:!!h.querySelector('.vd-tools>.bn-tool'),band:getComputedStyle(document.querySelector('#vd-in .bn-band .bn-btn')).display,over,tops:[...new Set(ts.map(t=>Math.round(R(t).top)))]}});
+ok('Coffee from its roastery: the banner button is in the top row with the others, the back button clear of them',hd.tool&&hd.band==='none'&&!hd.over&&hd.tops.length===1,hd);
+await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
+await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.evaluate(()=>bbBack());await p.waitForTimeout(800);
+const rb=await p.evaluate(()=>({bean:$('vd').dataset.bean,back:!!document.querySelector('#vd-in>.vd-head>.vd-back')}));
+ok('Coffee, its roastery, then back: the coffee shows no back button to the roastery',rb.bean&&!rb.back,rb);
+await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
 // Your gear in dark mode
 await p.evaluate(()=>{document.documentElement.dataset.theme='dark';openGearPickerNow('brewers')});await p.waitForTimeout(700);
 const g=await p.evaluate(()=>{const a=document.querySelector('#vd .gpick .gp-art'),c=getComputedStyle(a).color.match(/\d+/g).map(Number);return{c,lum:(.299*c[0]+.587*c[1]+.114*c[2])/255}});

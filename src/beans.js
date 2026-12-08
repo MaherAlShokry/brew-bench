@@ -1515,11 +1515,13 @@ function bnHead(){const h=document.querySelector('#vd-in>.vd-head.ro-full'),band
 // The banner button sits in the sheet's top row with share, edit and close (it used to float over the banner, out of
 // line with the others). The banner's own button stays in the page for the sheet's code, hidden.
 function bnTool(){const band=document.querySelector('#vd-in .bn-band'),h=document.querySelector('#vd-in>.vd-head');if(!h)return;let t=h.querySelector('.bn-tool');
-  if(!band||!band.querySelector('.bn-btn')){if(t)t.remove();return}if(t){band.classList.add('bn-moved');return}if(h.querySelector('.vd-back'))return;let tools=h.querySelector('.vd-tools');
-  // Only into a top row made for it: a sheet with its own back button on the left keeps the banner's button where it was.
+  if(!band||!band.querySelector('.bn-btn')){if(t)t.remove();return}if(t){band.classList.add('bn-moved');requestAnimationFrame(()=>bkFit(h));return}let tools=h.querySelector('.vd-tools');
   if(!tools){if(!h.classList.contains('bf3-head'))return;tools=document.createElement('span');tools.className='vd-tools';h.appendChild(tools)}
   band.classList.add('bn-moved');
-  tools.insertAdjacentHTML('afterbegin','<button type="button" class="vd-tool bn-tool" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>')}
+  tools.insertAdjacentHTML('afterbegin','<button type="button" class="vd-tool bn-tool" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>');requestAnimationFrame(()=>bkFit(h))}
+// A back button whose label would run under the top icons becomes a round back button (its label stays for screen readers).
+function bkFit(h){const bk=h&&h.querySelector(':scope>.vd-back'),f=h&&h.querySelector('.vd-tools>.vd-tool');if(!bk||!f||h.classList.contains('bk-tight'))return;
+  if(bk.getBoundingClientRect().right>f.getBoundingClientRect().left-6){bk.setAttribute('aria-label',bk.textContent.replace(/^\W+/,'Back to '));h.classList.add('bk-tight')}}
 document.addEventListener('click',e=>{if(!e.target.closest('#vd .bn-tool'))return;e.preventDefault();e.stopPropagation();const b=document.querySelector('#vd-in .bn-band');if(b)bnSheet(b)},true);
 function bnRefresh(){document.querySelectorAll('#vd .bn-band').forEach(b=>bnRedraw(b));bnHead();bnTool()}
 function bnSet(m){UI.banner=m;save('bb-ui',UI);bnRefresh()}
@@ -2055,7 +2057,7 @@ function openRoastersNow(){const d=$('vd'),all=roasteries();
 function openRoaster(name,fromList){if(fromTap(()=>openRoasterNow(name,fromList)))return;openRoasterNow(name,fromList)}
 const RO_STAR=SXI.star;
 function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){openRoasters();return}delete d.dataset.bean;
-  RFROM={name:r.name,list:!!fromList};
+  RFROM=null;
   // Your favourite from them: the coffee you starred, else the best rated.
   const list=[...r.list].sort((a,b)=>(b.rating||0)-(a.rating||0)||beanDay(b).localeCompare(beanDay(a))),pid=roFavBeans()[roKey(r.name)],best=list.find(b=>b.id===pid)||list.find(b=>b.rating)||null;
   const tot=r.list.length;
