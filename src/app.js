@@ -1642,7 +1642,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   if(gb&&dz>0&&!TM.cup&&TM.el>=20&&gramsLeft(gb)!=null){TM.cup={bean:gb.id,id:takeCup(gb,dz)};LAST_CUP=Object.assign({ts:Date.now()},TM.cup)}
   if(gb&&TM.cup){const bag=document.createElement('div');bag.className='tm-bag';const draw=()=>{const g=gramsLeft(gb);// The bag as a row: its icon on a disc, the coffee and what came off it, Undo on the right.
       bag.innerHTML='<i class="tm-bgi" aria-hidden="true">'+svgI('M6 8.5h12l-1 11.5H7L6 8.5z M9.2 8.5V7a2.8 2.8 0 0 1 5.6 0v1.5')+'</i><span class="tm-bgt"><b>'+esc(beanTitle(gb))+'</b><small>'+(TM.cup?gfmt(dz)+'&nbsp;g off your bag · '+(g?g+'&nbsp;g left':'bag empty'):'Not taken off the bag')+'</small></span>'+(TM.cup?'<button type="button" class="linkbtn" id="tm-bagundo">Undo</button>':'');
-      const u=bag.querySelector('#tm-bagundo');if(u)u.onclick=()=>{untakeCup(gb,TM.cup.id);if(LAST_CUP&&LAST_CUP.id===TM.cup.id)LAST_CUP=null;TM.cup=null;draw();if(window.BEANS_OK)renderBeans()}};draw();$('tm-next').prepend(bag);if(window.BEANS_OK)renderBeans()}
+      const u=bag.querySelector('#tm-bagundo');if(u)u.onclick=()=>{untakeCup(gb,TM.cup.id);if(LAST_CUP&&LAST_CUP.id===TM.cup.id)LAST_CUP=null;TM.cup=null;draw();if(window.BEANS_OK)renderBeans()}};draw();($('tm-now')||$('tm-next')).append(bag);if(window.BEANS_OK)renderBeans()}
   // From the dial-in, the log is filled in from the dial-in itself: the coffee, the full settings and the cup.
   TM.log=()=>{const p=TM.p,B=BREWERS[r.b];LTASTE=TM.tasteRec&&TM.tasteRec.taste||null;$('timer').close();
     // Already kept with the quick rating: the log opens on that entry, to add the rest.
@@ -1778,7 +1778,7 @@ function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
   const opts=[[-30,'−30s','30 s early'],[-15,'−15s','15 s early'],[0,'On time','On time'],[15,'+15s','15 s late'],[30,'+30s','30 s late']];
   const box=document.createElement('div');box.className='tm-draw';
-  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for <b>'+mmss(TM.total)+'</b></small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'">'+t+'</button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
+  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for <b>'+mmss(TM.total)+'</b></small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'"><i aria-hidden="true"></i><b>'+t+'</b><small aria-hidden="true">'+mmss(Math.max(0,TM.total+d))+'</small></button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}

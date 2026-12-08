@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="c662c29ba3a4"</script>
+<script>const BUILD_ID="837ceb1e4c27"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17955,7 +17955,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   if(gb&&dz>0&&!TM.cup&&TM.el>=20&&gramsLeft(gb)!=null){TM.cup={bean:gb.id,id:takeCup(gb,dz)};LAST_CUP=Object.assign({ts:Date.now()},TM.cup)}
   if(gb&&TM.cup){const bag=document.createElement('div');bag.className='tm-bag';const draw=()=>{const g=gramsLeft(gb);// The bag as a row: its icon on a disc, the coffee and what came off it, Undo on the right.
       bag.innerHTML='<i class="tm-bgi" aria-hidden="true">'+svgI('M6 8.5h12l-1 11.5H7L6 8.5z M9.2 8.5V7a2.8 2.8 0 0 1 5.6 0v1.5')+'</i><span class="tm-bgt"><b>'+esc(beanTitle(gb))+'</b><small>'+(TM.cup?gfmt(dz)+'&nbsp;g off your bag · '+(g?g+'&nbsp;g left':'bag empty'):'Not taken off the bag')+'</small></span>'+(TM.cup?'<button type="button" class="linkbtn" id="tm-bagundo">Undo</button>':'');
-      const u=bag.querySelector('#tm-bagundo');if(u)u.onclick=()=>{untakeCup(gb,TM.cup.id);if(LAST_CUP&&LAST_CUP.id===TM.cup.id)LAST_CUP=null;TM.cup=null;draw();if(window.BEANS_OK)renderBeans()}};draw();$('tm-next').prepend(bag);if(window.BEANS_OK)renderBeans()}
+      const u=bag.querySelector('#tm-bagundo');if(u)u.onclick=()=>{untakeCup(gb,TM.cup.id);if(LAST_CUP&&LAST_CUP.id===TM.cup.id)LAST_CUP=null;TM.cup=null;draw();if(window.BEANS_OK)renderBeans()}};draw();($('tm-now')||$('tm-next')).append(bag);if(window.BEANS_OK)renderBeans()}
   // From the dial-in, the log is filled in from the dial-in itself: the coffee, the full settings and the cup.
   TM.log=()=>{const p=TM.p,B=BREWERS[r.b];LTASTE=TM.tasteRec&&TM.tasteRec.taste||null;$('timer').close();
     // Already kept with the quick rating: the log opens on that entry, to add the rest.
@@ -18091,7 +18091,7 @@ function drawCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st&
   const g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=p&&p.set&&p.set[g]!=null?p.set[g]:g?settingFor(g,b,r.off||0):null;if(g==null||v==null)return;
   const opts=[[-30,'−30s','30 s early'],[-15,'−15s','15 s early'],[0,'On time','On time'],[15,'+15s','15 s late'],[30,'+30s','30 s late']];
   const box=document.createElement('div');box.className='tm-draw';
-  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for <b>'+mmss(TM.total)+'</b></small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'">'+t+'</button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
+  box.innerHTML='<p class="tm-dq">When did the drawdown finish? <small>The recipe aims for <b>'+mmss(TM.total)+'</b></small></p><div class="seg tm-dseg" role="group" aria-label="Drawdown timing">'+opts.map(([d,t,l])=>'<button type="button" data-dd="'+d+'" aria-pressed="false" aria-label="'+l+'"><i aria-hidden="true"></i><b>'+t+'</b><small aria-hidden="true">'+mmss(Math.max(0,TM.total+d))+'</small></button>').join('')+'</div><div class="tm-dleg" aria-hidden="true"><span>Early</span><span>Late</span></div>';
   $('tm-next').appendChild(box);
   box.querySelector('.tm-dseg').onclick=e=>{const bt=e.target.closest('[data-dd]');if(!bt)return;TM.dd=+bt.dataset.dd;if(TM.tasteDraw)TM.tasteDraw();
     box.querySelectorAll('[data-dd]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}}
@@ -30491,4 +30491,32 @@ dialog#selsheet.bn-sheet{max-width:520px}
 
 :root:root #timer .tm-sheet .tm-now.fin :is(.tm-draw,.tm-taste)>.tm-dq{margin:0 2px 12px!important;text-align:left!important}
 :root:root #timer .tm-sheet .tm-now.fin .tm-draw>.tm-dq small{display:block;margin-top:2px;text-align:left}
+
+
+:root:root #timer .tm-sheet .tm-dseg{position:relative;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0!important;padding:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;min-height:0}
+:root:root #timer .tm-sheet .tm-dseg .seg-ind{display:none!important}
+:root:root #timer .tm-sheet .tm-dseg::before,:root:root #timer .tm-sheet .tm-dseg::after{content:"";position:absolute;top:17px;height:4px;border-radius:2px;pointer-events:none}
+:root:root #timer .tm-sheet .tm-dseg::before{left:10%;right:10%;background:rgba(28,19,13,.12)}
+:root:root #timer .tm-sheet .tm-dseg::after{left:50%;right:50%;background:#E2B866;transition:left var(--dur-2) var(--ease-out),right var(--dur-2) var(--ease-out)}
+:root:root #timer .tm-sheet .tm-dseg:has([data-dd="-30"][aria-pressed="true"])::after{left:10%}
+:root:root #timer .tm-sheet .tm-dseg:has([data-dd="-15"][aria-pressed="true"])::after{left:30%}
+:root:root #timer .tm-sheet .tm-dseg:has([data-dd="15"][aria-pressed="true"])::after{right:30%}
+:root:root #timer .tm-sheet .tm-dseg:has([data-dd="30"][aria-pressed="true"])::after{right:10%}
+:root:root #timer .tm-sheet .tm-dseg button{position:relative;z-index:1;display:flex!important;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:0!important;height:auto!important;padding:0 0 4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:rgba(28,19,13,.55)!important}
+:root:root #timer .tm-sheet .tm-dseg button>i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%}
+:root:root #timer .tm-sheet .tm-dseg button>i::before{content:"";width:12px;height:12px;border-radius:50%;background:#F3EDE4;box-shadow:inset 0 0 0 2.5px rgba(28,19,13,.3);transition:all var(--dur-2) var(--spring)}
+:root:root #timer .tm-sheet .tm-dseg button[data-dd="0"]>i::before{width:18px;height:18px;box-shadow:inset 0 0 0 3px #1C130D,0 0 0 4px rgba(28,19,13,.08)}
+:root:root #timer .tm-sheet .tm-dseg button>b{font:800 .86rem/1.1 var(--display);color:#1C130D;white-space:nowrap}
+:root:root #timer .tm-sheet .tm-dseg button>small{font:600 .7rem/1 var(--body);color:rgba(28,19,13,.5);font-variant-numeric:tabular-nums}
+:root:root #timer .tm-sheet .tm-dseg button[aria-pressed="true"]>i::before{width:34px;height:34px;background:#E2B866;box-shadow:0 6px 14px -6px rgba(140,90,30,.6)}
+:root:root #timer .tm-sheet .tm-dseg button[data-dd="0"][aria-pressed="true"]>i::before{background:#7CC9A8;box-shadow:0 6px 14px -6px rgba(40,110,80,.5)}
+:root:root #timer .tm-sheet .tm-dleg{margin:4px 6px 0}
+
+#timer #tm-now>.tm-bag{display:flex;flex-wrap:nowrap;justify-content:flex-start;align-self:stretch;align-items:center;gap:10px;margin:2px 0 0;padding:0;border:0;background:none;text-align:left}
+#timer #tm-now>.tm-bag .tm-bgi{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,#C98A3E 18%,#FFF8EE);color:#A8662A}
+#timer #tm-now>.tm-bag .tm-bgi svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#timer #tm-now>.tm-bag .tm-bgt{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;min-width:0;font:600 .8rem/1.3 var(--body);color:rgba(28,19,13,.6)}
+#timer #tm-now>.tm-bag .tm-bgt b{font:700 .84rem/1.3 var(--display);color:#1C130D}
+#timer #tm-now>.tm-bag .tm-bgt small{font:inherit;color:inherit}
+#timer #tm-now>.tm-bag #tm-bagundo{flex:none;margin-left:auto;height:30px;padding:0 12px;border:0;border-radius:999px;background:rgba(226,184,102,.3);color:#8A5A1C;font:700 .76rem/1 var(--display);text-decoration:none}
 </style>
