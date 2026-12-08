@@ -24,6 +24,8 @@ for(const vibe of ['roastery','pure','black','nordic'])for(const theme of ['ligh
       // on an espresso disc), else against the tile.
       .concat([...root.querySelectorAll('.rps-g>i svg')].map(g=>{const d=g.parentElement,own=!/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(d).backgroundColor);return [g,own?d:g.closest('.rps'),'stroke']}));
     for(let [g,c,prop] of pairs){if(!g.getClientRects().length)continue;
+      // A solid icon (the app's svg.sxi) is drawn in its colour, not a stroke.
+      if(g.classList&&g.classList.contains('sxi'))prop='color';
       // A coffee's fact tiles draw their icon straight on the tile (no chip): it is read against the tile.
       if(c.closest('.bfacts,.bd-tiles,.me-nums,.jr-hl')&&/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor))c=c.closest('.bf,.me-nums>span,.me-nums')||c;// An icon without a chip of its own (the design draws them plain) is read against whatever it sits on.
       while(c.parentElement&&/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(c).backgroundColor)&&!c.matches('dialog,body'))c=c.parentElement;const gc=getComputedStyle(g)[prop],bc=getComputedStyle(c).backgroundColor;if(/rgba\(0, 0, 0, 0\)|transparent/.test(bc)){out.push({tile:(c.textContent||'').trim().slice(0,24),chip:'none'});continue}const r=cr(rgb(gc),rgb(bc));
