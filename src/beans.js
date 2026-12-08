@@ -972,7 +972,11 @@ async function updWidget(){const w=plugin('Widget');if(!w)return;try{
   let q='';try{q=new URLSearchParams(location.search).get('open')||''}catch(e){}
   if(/^(brew|scan|log)$/.test(q)){try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}const t=()=>ready()?go(q):setTimeout(t,150);t()}})();
 function cabinetDayHTML(){const c=cabinetDay();if(!c)return '';
-  return '<button type="button" class="cday k-'+c.k+'" data-bean="'+c.b.id+'">'+beanPic(c.b,'cd')+'<span class="cd-tx"><small>'+(c.k==='fav'?'From your cabinet':'From your cabinet · '+DAYK[c.k])+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span></span></button>'}
+  // The coffee on its plate inside a ring that fills with its days off roast (green at its peak, honey while good,
+  // terracotta once it's fading), the reason as a pill, the title and the line, and a round arrow to open it.
+  const f=typeof fresh==='function'?fresh(c.b):null,fc={rest:'#6E8FA8',peak:'#4F8A3C',good:'#C9823F',fade:'#B5533C'}[f&&f.k]||'#C9823F',fr=f?Math.max(.06,Math.min(1,f.d/60)):0,C=2*Math.PI*36;
+  return '<button type="button" class="cday cday2 k-'+c.k+'" data-bean="'+c.b.id+'" style="--fc:'+fc+'"><span class="cd-pl">'+(f?'<svg class="cd-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" class="t"/><circle cx="40" cy="40" r="36" class="a" stroke-dasharray="'+(fr*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 40 40)"/></svg>':'')+beanPic(c.b,'cd')+(f?'<span class="cd-day"><b>'+f.d+'</b>days</span>':'')+'</span>'+
+    '<span class="cd-tx"><small class="cd-k">'+esc(c.k==='fav'?'From your cabinet':DAYK[c.k])+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span></span><span class="cd-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>'}
 
 /* Ratings are drawn as coffee beans: a filled bean, half a bean, or an empty one. */
 const BEAN_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';

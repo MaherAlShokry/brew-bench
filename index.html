@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="79e21c884031"</script>
+<script>const BUILD_ID="87960886900f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19129,7 +19129,7 @@ function renderTech(){
   // the steps from seed to cup: the number, the name and what it is; a tap opens why and when.
   const card=(t,k)=>'<button type="button" class="card tcard tli" aria-expanded="false" style="--c:'+TCOL[t[0]]+'"><span class="tl-n" aria-hidden="true">'+(k+1)+'</span><span class="tl-tx"><h3>'+esc(t[1])+'</h3><p class="tc-w">'+esc(t[2])+'</p><p class="more"><b>Why and when</b>'+esc(t[3])+'</p></span><i class="tl-x" aria-hidden="true"></i></button>';
   const cats=Object.keys(TCAT).filter(c=>list.some(t=>t[0]===c));
-  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam tfam2'+((v=>(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255)(parseInt(TCOL[c].slice(1),16))>.55?' lt':'')+'" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><span class="tf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+TICO[c]+'"/></svg></span>'+esc(TCAT[c])+'<svg class="tf-wm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+TICO[c]+'"/></svg></h3><div class="tlist">'+list.filter(t=>t[0]===c).map(card).join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
+  $('tgrid').innerHTML=list.length?cats.map(c=>'<div class="vfam tfam tfam2'+((v=>(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255)(parseInt(TCOL[c].slice(1),16))>.55?' lt':'')+'" style="--c:'+TCOL[c]+'"><h3 class="vfam-h"><span class="tf-ic" aria-hidden="true">'+(SXI[{bloom:'flower',pour:'drop',bed:'swirl',structure:'flask',temp:'flame',cold:'snow',espresso:'cup',taste:'wheel'}[c]]||'<svg viewBox="0 0 24 24"><path d="'+TICO[c]+'"/></svg>')+'</span>'+esc(TCAT[c])+'<svg class="tf-wm" viewBox="0 0 24 24" aria-hidden="true"><path d="'+TICO[c]+'"/></svg><small class="tf-n">'+list.filter(t=>t[0]===c).length+'</small></h3><div class="tlist tswipe">'+list.filter(t=>t[0]===c).map((t,k)=>'<article class="tsc" style="--c:'+TCOL[t[0]]+'"><span class="tsc-n">'+(k+1)+'</span><h4>'+esc(t[1])+'</h4><p>'+esc(t[2])+'</p>'+(t[3]?'<div class="tsc-w"><b>Why and when</b><p>'+esc(t[3])+'</p></div>':'')+'</article>').join('')+'</div></div>').join(''):'<p class="hint">Nothing matches. Try a broader word.</p>';
 }
 $('tgrid').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;const on=c.getAttribute('aria-expanded')!=='true';c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'}))};
 $('tsearch').oninput=e=>{TQ=e.target.value;soon(renderTech)};
@@ -22356,7 +22356,7 @@ function wordsDoc(){const cats=Object.entries(GCAT).map(([k,[n,c]])=>[n,c,GLOSSA
 /* ================= FROM SEED TO CUP ================= */
 const FBY=Object.fromEntries(FLOW.map(f=>[f.id,f]));
 const FNUM={};{let n=0;for(const f of FLOW)if(!f.side)FNUM[f.id]=++n}
-const fIcon=n=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(FICO[n]||ICO[n])+'"/></svg>';
+const fIcon=n=>(typeof SXI!=='undefined'&&SXI[n])||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(FICO[n]||ICO[n])+'"/></svg>';
 function renderFlow(){
   // The journey across the top: one stop per phase, joined by a line; a tap glides to that phase.
   // As a navbar strip, like the map's: each phase an icon, the one you're reading opens out with its name.
@@ -22611,12 +22611,38 @@ const HC_ARR='<svg class="hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d
 // roast with a cream plate on top holding its line icon, a frosted tag, its name and a round arrow.
 const HUB_TAG={map:'Atlas',variety:'Plants',process:'At the farm',flow:'The journey',tech:'Brewing',wheel:'Tasting',words:'Glossary',history:'The story',champs:'The people'};
 const HUB_ROAST=['52%','40%','60%','34%'];
-const xIco=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICO[k==='map'?'globe':k==='variety'?'leaf':k==='process'?'flask':k==='flow'?'seedcup':k==='tech'?'drop':k==='wheel'?'wheel':k==='words'?'book':k==='history'?'hourglass':'trophy'])+'"/></svg>';
+// Explore's pictures, solid with a lit side like the gear and brewers (24 box): the colour fills each, a soft white
+// facet gives depth and the details are cut out in the colour behind (--icx).
+const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true">'+x+'</svg>',F=(d,o)=>'<path d="'+d+'" fill="currentColor"'+(o!=null?' fill-opacity="'+o+'"':'')+'/>',
+  Lt=(d,o)=>'<path d="'+d+'" style="fill:var(--icl,#fff)" fill-opacity="'+(o||.22)+'"/>',X=(d,wd,o)=>'<path d="'+d+'" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="'+(wd||1.6)+'" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="'+(o==null?.85:o)+'"/>',
+  Xf=(d,o)=>'<path d="'+d+'" style="fill:var(--icx,#FFF8EE)" fill-opacity="'+(o==null?.9:o)+'"/>',S=(d,wd)=>'<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+(wd||2.2)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  return{globe:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M2.8 12h18.4 M12 2.6c-2.8 2.6-3.8 6-3.8 9.4s1 6.8 3.8 9.4 M12 2.6c2.8 2.6 3.8 6 3.8 9.4s-1 6.8-3.8 9.4 M4.6 7.5h14.8 M4.6 16.5h14.8',1.3,.7)),
+  leaf:w(F('M5 20C4 10 10 3.5 20.5 3.5 20.5 14 14 20 5 20z')+Lt('M5 20C4 10 10 3.5 20.5 3.5z',.16)+X('M5 20L15 10 M10.5 14.5h4.5 M12.5 12.5V8.5',1.5)),
+  flask:w(F('M9.5 2.5h5v6.2l5.3 9.4a2.4 2.4 0 0 1-2.1 3.6H6.3a2.4 2.4 0 0 1-2.1-3.6l5.3-9.4z',.45)+F('M7 14.5h10l2.8 3.6a2.4 2.4 0 0 1-2.1 3.6H6.3a2.4 2.4 0 0 1-2.1-3.6z')+S('M8 2.5h8',2)+Xf('M10 17.5a1 1 0 1 0 .01 0z M13.6 18.6a.8.8 0 1 0 .01 0z',.8)),
+  seedcup:w(F('M4.5 12.5h13v3.2a5.3 5.3 0 0 1-5.3 5.3h-2.4a5.3 5.3 0 0 1-5.3-5.3z')+Lt('M4.5 12.5H11V21H9.8a5.3 5.3 0 0 1-5.3-5.3z',.18)+S('M17.5 13.8h1.3a2.2 2.2 0 0 1 0 4.4h-1.3',1.8)+F('M11 11V7.3C8.4 7.3 7 5.8 7 3.4c2.6 0 4 1.5 4 3.9z M11 7.3c2.6 0 4-1.5 4-3.9-2.6 0-4 1.5-4 3.9z',.85)),
+  drop:w(F('M12 2.5c3.4 4.4 6.5 8.3 6.5 12a6.5 6.5 0 0 1-13 0c0-3.7 3.1-7.6 6.5-12z')+Lt('M12 2.5c-3.4 4.4-6.5 8.3-6.5 12A6.5 6.5 0 0 0 12 21z',.16)+X('M8.8 15a3.3 3.3 0 0 0 3.2 3.2',1.6)),
+  wheel:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0-8.2 14.3L12 12z',.18)+X('M12 2.6V12l8.1 4.7 M12 12l-8.1 4.7',1.6)+Xf('M12 10a2 2 0 1 0 .01 0z',.9)),
+  book:w(F('M4 5a2.5 2.5 0 0 1 2.5-2.5H19v15H6.5A2.5 2.5 0 0 0 4 20z')+F('M4 20a2.5 2.5 0 0 1 2.5-2.5H19v4H6.5A2.5 2.5 0 0 1 4 20z',.55)+Lt('M4 5a2.5 2.5 0 0 1 2.5-2.5H8v15H6.5A2.5 2.5 0 0 0 4 20z',.2)+X('M10.5 7h5 M10.5 10h3.5',1.5)),
+  hourglass:w(F('M6 2.5h12v4.2L12 12 6 6.7z')+F('M6 21.5h12v-4.2L12 12l-6 5.3z',.55)+Lt('M6 2.5h6V12L6 6.7z',.2)+Xf('M9 19.2h6l-3-2.6z',.85)+S('M4.5 2.5h15 M4.5 21.5h15',1.8)),
+  trophy:w(F('M7 3h10v6a5 5 0 0 1-10 0z')+Lt('M7 3h5v11a5 5 0 0 1-5-5z',.2)+S('M7 5H4.5a3 3 0 0 0 3 4 M17 5h2.5a3 3 0 0 1-3 4',1.8)+F('M11 13.8h2V17h-2z',.8)+F('M8 17h8v4.5H8z')+Xf('M10.5 19h3v1h-3z',.6)),
+  compass:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+Xf('M16.2 7.8l-2.8 5.6-5.6 2.8 2.8-5.6z',.95)+F('M12 10.8a1.2 1.2 0 1 0 .01 0z')),
+  sprout:w(F('M11 21V12.5h2V21z',.8)+F('M12 13C12 8.6 9 6.5 4 6.5 4 10.9 7 13 12 13z')+F('M12 11c0-4 2.8-6.6 7.5-6.6 0 4-2.8 6.6-7.5 6.6z',.75)+Lt('M12 13C12 8.6 9 6.5 4 6.5z',.2)+S('M7 21h10',1.8)),
+  flower:w(F('M12 2c2.8 2.3 2.8 6 0 8.3-2.8-2.3-2.8-6 0-8.3z M22 12c-2.3 2.8-6 2.8-8.3 0 2.3-2.8 6-2.8 8.3 0z M12 22c-2.8-2.3-2.8-6 0-8.3 2.8 2.3 2.8 6 0 8.3z M2 12c2.3-2.8 6-2.8 8.3 0-2.3 2.8-6 2.8-8.3 0z')+F('M12 9.5a2.5 2.5 0 1 0 .01 0z',.6)+Xf('M12 11a1 1 0 1 0 .01 0z',.9)),
+  cherry:w(S('M8.5 12c.5-4 3.5-7 8.5-8.5 M15.5 13c-.5-3.5 0-6.5 1.5-9.5',1.8)+F('M8.5 11.5a4 4 0 1 0 .01 0z')+F('M15.5 12.5a4 4 0 1 0 .01 0z',.75)+Xf('M7 14a1 1 0 1 0 .01 0z M14 15a1 1 0 1 0 .01 0z',.7)),
+  clipboard:w(F('M5 4.5h14V21H5z')+Lt('M5 4.5h5V21H5z',.18)+F('M9 2.5h6v3.5H9z',.6)+X('M8.5 10.5h7 M8.5 14h7 M8.5 17.5h4.5',1.6)),
+  cog:w(F('M12 2.5l1.9 2.4 3-.7.6 3 2.7 1.5-1.3 2.8 1.3 2.8-2.7 1.5-.6 3-3-.7L12 21.5l-1.9-2.4-3 .7-.6-3-2.7-1.5L5.1 12 3.8 9.2l2.7-1.5.6-3 3 .7z')+Xf('M12 8.6a3.4 3.4 0 1 0 .01 0z')),
+  cup:w(F('M4 9h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6z')+Lt('M4 9h6v11a6 6 0 0 1-6-6z',.2)+S('M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16',1.8)+S('M8.5 3.5v2.5 M11.5 3.5v2.5',1.8)),
+  flame:w(F('M12 2.5c1.2 3.6 6 5.8 6 11.5a6 6 0 0 1-12 0c0-2.6 1.3-4.4 2.5-5.6 0 2.4 1.2 3.6 2.5 3.6 0-3.6-1.2-6 1-9.5z')+Lt('M12 2.5c-2.2 3.5-1 5.9-1 9.5-1.3 0-2.5-1.2-2.5-3.6C7.3 9.6 6 11.4 6 14a6 6 0 0 0 6 6z',.18)+Xf('M12 13.5c1.5 1.4 2.5 2.6 2.5 3.8a2.5 2.5 0 0 1-5 0c0-1.2 1-2.4 2.5-3.8z',.75)),
+  ship:w(F('M3 14h18l-2.6 5H5.6z')+F('M6 9h12v5H6z',.6)+F('M9 5h6v4H9z',.8)+Xf('M8.5 11h1.2v1.2H8.5z M11.4 11h1.2v1.2h-1.2z M14.3 11h1.2v1.2h-1.2z',.9)+S('M2.5 21.5c1.6-1 3.2-1 4.8 0s3.2 1 4.7 0 3.2-1 4.7 0 3.2 1 4.8 0',1.4)),
+  swirl:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M12 12c0-1.4 1.6-2 2.6-1.2 1.6 1.2.8 4-1.6 4.2-3 .2-4.6-2.8-3.4-5.4 1.4-3 5.6-3.6 8-1.2',1.6)),
+  snow:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M12 6v12 M6.8 9l10.4 6 M6.8 15l10.4-6 M10.4 6.8L12 8.4l1.6-1.6 M10.4 17.2L12 15.6l1.6 1.6',1.5)),
+  sun:w(F('M12 7a5 5 0 1 0 .01 0z')+Lt('M12 7a5 5 0 0 0 0 10z',.2)+S('M12 2v2.4 M12 19.6V22 M2 12h2.4 M19.6 12H22 M4.9 4.9l1.7 1.7 M17.4 17.4l1.7 1.7 M4.9 19.1l1.7-1.7 M17.4 6.6l1.7-1.7',2))}})();
+const xIco=k=>SXI[k==='map'?'globe':k==='variety'?'leaf':k==='process'?'flask':k==='flow'?'seedcup':k==='tech'?'drop':k==='wheel'?'wheel':k==='words'?'book':k==='history'?'hourglass':'trophy'];
 const hubCard=(k,i)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard xcard2" data-go="'+k+'" style="--rc:'+HUB_ROAST[i%HUB_ROAST.length]+'"><span class="xc-pl">'+xIco(k)+'</span><span class="xc-foot"><span class="xc-tag">'+HUB_TAG[k]+'</span><span class="xc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></span><b class="xc-n">'+n+'</b></button>'};
 // The strip of Explore's parts, as the Beans page's tabs: Explore itself and each part as a round icon; the one you are
 // on shows its name. A tap opens that page. It sits on Explore and at the top of each of its pages.
 const XPARTS=['map','variety','process','flow','tech','wheel','words','history','champs'];
-const xStrip=cur=>'<div class="seg scrollrow ntab xtabs" role="group" aria-label="Explore">'+[['explore','Explore']].concat(XPARTS.map(k=>[k,hubItem(k)[1]])).map(([k,n])=>'<button type="button" data-xt="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+esc(n)+'">'+(k==='explore'?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M15.5 8.5l-2 5-5 2 2-5z"/></svg>':xIco(k))+'<span>'+esc(n)+'</span></button>').join('')+'</div>';
+const xStrip=cur=>'<div class="seg scrollrow ntab xtabs" role="group" aria-label="Explore">'+[['explore','Explore']].concat(XPARTS.map(k=>[k,hubItem(k)[1]])).map(([k,n])=>'<button type="button" data-xt="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+esc(n)+'">'+(k==='explore'?SXI.compass:xIco(k))+'<span>'+esc(n)+'</span></button>').join('')+'</div>';
 function xStrips(){for(const k of XPARTS){const sec=$(k);if(!sec||sec.querySelector(':scope>.xtabs'))continue;const h=sec.querySelector(':scope>h2');if(!h)continue;h.insertAdjacentHTML('afterend',xStrip(k))}}
 try{xStrips()}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('.xtabs [data-xt]');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return;showTab(b.dataset.xt)});
@@ -24255,7 +24281,11 @@ async function updWidget(){const w=plugin('Widget');if(!w)return;try{
   let q='';try{q=new URLSearchParams(location.search).get('open')||''}catch(e){}
   if(/^(brew|scan|log)$/.test(q)){try{history.replaceState(history.state,'',location.pathname+location.hash)}catch(e){}const t=()=>ready()?go(q):setTimeout(t,150);t()}})();
 function cabinetDayHTML(){const c=cabinetDay();if(!c)return '';
-  return '<button type="button" class="cday k-'+c.k+'" data-bean="'+c.b.id+'">'+beanPic(c.b,'cd')+'<span class="cd-tx"><small>'+(c.k==='fav'?'From your cabinet':'From your cabinet · '+DAYK[c.k])+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span></span></button>'}
+  // The coffee on its plate inside a ring that fills with its days off roast (green at its peak, honey while good,
+  // terracotta once it's fading), the reason as a pill, the title and the line, and a round arrow to open it.
+  const f=typeof fresh==='function'?fresh(c.b):null,fc={rest:'#6E8FA8',peak:'#4F8A3C',good:'#C9823F',fade:'#B5533C'}[f&&f.k]||'#C9823F',fr=f?Math.max(.06,Math.min(1,f.d/60)):0,C=2*Math.PI*36;
+  return '<button type="button" class="cday cday2 k-'+c.k+'" data-bean="'+c.b.id+'" style="--fc:'+fc+'"><span class="cd-pl">'+(f?'<svg class="cd-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" class="t"/><circle cx="40" cy="40" r="36" class="a" stroke-dasharray="'+(fr*C).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 40 40)"/></svg>':'')+beanPic(c.b,'cd')+(f?'<span class="cd-day"><b>'+f.d+'</b>days</span>':'')+'</span>'+
+    '<span class="cd-tx"><small class="cd-k">'+esc(c.k==='fav'?'From your cabinet':DAYK[c.k])+'</small><b>'+esc(c.title)+'</b><span>'+esc(c.text)+'</span></span><span class="cd-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button>'}
 
 /* Ratings are drawn as coffee beans: a filled bean, half a bean, or an empty one. */
 const BEAN_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
@@ -31620,4 +31650,62 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-brc::after{content:"Coarser";position:absolute;right:16px;bottom:12px;font:700 .64rem/1 var(--display);color:var(--muted)}
 :root[data-theme="dark"] #vd .gx-brc{background:color-mix(in srgb,var(--gc) 14%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .gx-brc{background:color-mix(in srgb,var(--gc) 14%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}}
+
+
+svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
+.ntab>button:not([aria-pressed="true"]) svg.sxi{--icx:var(--surface,#FFFBF5)}
+
+:root:root:root:root:root:root:root:root #explore #explore-in .xc-pl svg.sxi{width:40px!important;height:40px!important;color:color-mix(in srgb,var(--cherry) 78%,#140C0A);--icx:#FFF8EE}
+:root:root:root:root:root:root:root:root #flow .fico svg.sxi{width:27px!important;height:27px!important;color:color-mix(in srgb,var(--c) 78%,var(--ink));--icx:color-mix(in srgb,var(--c) 16%,#FFFDF9)}
+:root:root:root:root:root:root:root:root #flow .sc-body>.fstep.key .fico svg.sxi{color:#1C130D;--icx:#E2B866}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #flow .fico svg.sxi{color:color-mix(in srgb,var(--c) 60%,#fff);--icx:#2A201A}
+:root[data-theme="dark"]:root:root:root:root:root:root:root #explore #explore-in .xc-pl svg.sxi{color:#5A3A2A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):root:root:root:root:root:root:root #flow .fico svg.sxi{color:color-mix(in srgb,var(--c) 60%,#fff);--icx:#2A201A}:root:not([data-theme="light"]):root:root:root:root:root:root:root #explore #explore-in .xc-pl svg.sxi{color:#5A3A2A}}
+
+:root:root:root:root:root:root:root:root #tech .tf-ic svg.sxi{width:22px!important;height:22px!important;color:#FFF8EE;--icx:var(--c)}
+
+
+:root:root:root:root:root:root:root #explore #explore-in >.cday.cday2{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;align-items:center!important;gap:14px!important;padding:14px 14px 14px 12px!important;border-radius:28px!important;background:color-mix(in srgb,var(--fc) 10%,rgba(255,255,255,.74))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 26px -20px rgba(40,25,15,.4)!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-pl{position:relative;display:grid;place-items:center;width:84px;height:84px}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-ring{position:absolute;inset:0;width:100%;height:100%}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-ring .t{stroke:color-mix(in srgb,var(--fc) 18%,transparent)}:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-ring .a{stroke:var(--fc)}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .bpic{width:60px!important;height:60px!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .bph{width:60px!important;height:60px!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-day{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:baseline;gap:3px;padding:3px 8px;border-radius:999px;background:var(--fc);color:#FFF8EE;font:600 .6rem/1 var(--body);white-space:nowrap}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-day b{font:800 .78rem/1 var(--display)}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-tx{display:flex!important;flex-direction:column;gap:4px;min-width:0}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-k{align-self:flex-start;display:inline-flex!important;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;background:color-mix(in srgb,var(--fc) 16%,transparent);color:color-mix(in srgb,var(--fc) 80%,var(--ink))!important;font:800 .68rem/1 var(--display)!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-k::before{background:var(--fc)!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-tx b{font:800 1.05rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-tx>span{font:500 .8rem/1.4 var(--body)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-go{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1C130D;color:#E2B866}
+:root:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+:root[data-theme="dark"]:root:root:root:root:root:root #explore #explore-in >.cday.cday2{background:color-mix(in srgb,var(--fc) 14%,rgba(255,248,238,.05))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}
+:root[data-theme="dark"]:root:root:root:root:root:root #explore #explore-in >.cday2 .cd-go{background:#E2B866;color:#1C130D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):root:root:root:root:root:root #explore #explore-in >.cday.cday2{background:color-mix(in srgb,var(--fc) 14%,rgba(255,248,238,.05))!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)!important}:root:not([data-theme="light"]):root:root:root:root:root:root #explore #explore-in >.cday2 .cd-go{background:#E2B866;color:#1C130D}}
+
+
+:root:root:root:root:root:root:root:root #tech .tfam2{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0 0 22px!important}
+:root:root:root:root:root:root:root:root #tech .tfam2 .vfam-h{display:flex!important;align-items:center;gap:10px;margin:0 2px 10px!important;padding:0!important;border:0!important;font:800 1.05rem/1.2 var(--display)!important}
+:root:root:root:root:root:root:root:root #tech .tfam2 .tf-wm{display:none!important}
+:root:root:root:root:root:root:root:root #tech .tf-n{padding:4px 9px;border-radius:999px;background:color-mix(in srgb,var(--c) 18%,transparent);font:800 .7rem/1 var(--display);color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+:root:root:root:root:root:root:root:root #tech .tswipe{display:flex!important;flex-direction:row!important;gap:10px!important;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px!important;padding:4px 16px 10px!important;scroll-padding:0 16px;scrollbar-width:none;border:0!important;background:none!important}
+:root:root:root:root:root:root:root:root #tech .tswipe::-webkit-scrollbar{display:none}
+#tech .tsc{flex:0 0 76%;scroll-snap-align:start;display:flex;flex-direction:column;gap:8px;min-height:210px;padding:16px;border-radius:24px;background:color-mix(in srgb,var(--c) 11%,rgba(255,255,255,.74));box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 12px 24px -18px rgba(40,25,15,.4)}
+#tech .tsc-n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--c);color:#FFF8EE;font:800 .9rem/1 var(--display)}
+#tech .tsc h4{margin:4px 0 0;font:800 1rem/1.25 var(--display)}
+#tech .tsc>p{margin:0;font:500 .84rem/1.45 var(--body);color:var(--ink)}
+#tech .tsc-w{margin-top:auto;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.66)}
+#tech .tsc-w b{display:block;margin-bottom:3px;font:800 .7rem/1.2 var(--display);color:color-mix(in srgb,var(--c) 75%,var(--ink))}
+#tech .tsc-w p{margin:0;font:500 .78rem/1.45 var(--body);color:var(--muted)}
+:root[data-theme="dark"] #tech .tsc{background:color-mix(in srgb,var(--c) 16%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}
+:root[data-theme="dark"] #tech .tsc-w{background:rgba(255,248,238,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #tech .tsc{background:color-mix(in srgb,var(--c) 16%,rgba(255,248,238,.05));box-shadow:inset 0 0 0 1px rgba(255,248,238,.1)}:root:not([data-theme="light"]) #tech .tsc-w{background:rgba(255,248,238,.06)}}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tech .tfam2{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;margin:0 0 24px!important;overflow:visible!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tech .tfam2 .vfam-h{display:flex!important;align-items:center!important;gap:10px!important;margin:0 2px 10px!important;padding:0!important;border:0!important;border-bottom:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tech .tfam2 .vfam-h .tf-n{margin-left:2px}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #tech .tswipe{margin:0 -10px!important;padding:4px 10px 10px!important;scroll-padding:0 10px!important}
 </style>
