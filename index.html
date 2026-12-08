@@ -13208,7 +13208,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="6dafe4563eb2"</script>
+<script>const BUILD_ID="deec7a7991af"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -23992,11 +23992,13 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
         '<span class="yc-cup" title="Your season: '+SK[1]+'" aria-hidden="true">'+yicCup(SK[0])+'<i>'+y+'</i></span></div>'+yrs+
       '<div class="yc-strip yc-st2">'+[[SXI.bag,'#E2B866',String(big[0][0]),big[0][1].toLowerCase()],g&&[SXI.scale,'#C9823F',g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','of coffee'],origins&&[SXI.globe,'#FFF8EE',String(origins),origins===1?'origin':'origins']].filter(Boolean)
         .map(([ic,c,v,k])=>'<span style="--dc:'+c+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></span>').join('')+'</div>'+
+      // The coffee of the year, inside the year: on its plate, breaking out of its own panel under the figures.
+      fav+
       bars+(D.line?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>'+(now?'Your taste this year':'Your taste in '+y)+'</small>'+esc(D.line)+'</span></p>':'')+
       (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
       hls+
       (notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+notes.map(n=>npill(n.n,n.c,'tn-x')).join('')+'</div></div>':'')+
-    '</div>'+fav+'</div>'}
+    '</div></div>'}
 
 /* ================= FOR YOU ================= */
 // Which way your taste leans: fruity and floral → brighter and clearer; chocolate, nutty and sweet → sweeter, more body.
@@ -32589,4 +32591,12 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 #bv-coffees .yic3 .yc>.sfx{height:190px;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 #bv-coffees .yic3 .yc>.sfx>.yc-scn{left:0;right:0;top:0;bottom:auto;width:100%;height:190px;opacity:.16;-webkit-mask-image:none;mask-image:none}
 #bv-coffees .yic3 .yc>.sfx>b{left:0;-webkit-mask-image:none;mask-image:none}
+
+
+#bv-coffees .yic3 .yc .yfav{margin-top:74px!important;padding:80px 14px 14px;border-radius:24px;background:rgba(255,248,238,.08)!important;box-shadow:none!important}
+#bv-coffees .yic3 .yc .yfav .lg-fbg{border-radius:24px}
+#bv-coffees .yic3 .yc .yfav .lg-fpl{width:120px;height:120px;top:-52px;background:#FFF8EE!important;box-shadow:0 0 0 6px var(--feat),0 16px 26px -14px rgba(0,0,0,.6)}
+#bv-coffees .yic3 .yc .yfav .yfav-k{font:700 .78rem/1.2 var(--body);color:#E2B866}
+#bv-coffees .yic3 .yc .yfav .lg-fn{font-size:1.35rem;color:#FFF8EE}
+#bv-coffees .yic3 .yc .yfav .lg-ff{background:rgba(255,248,238,.08)}
 </style>

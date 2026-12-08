@@ -589,11 +589,13 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
         '<span class="yc-cup" title="Your season: '+SK[1]+'" aria-hidden="true">'+yicCup(SK[0])+'<i>'+y+'</i></span></div>'+yrs+
       '<div class="yc-strip yc-st2">'+[[SXI.bag,'#E2B866',String(big[0][0]),big[0][1].toLowerCase()],g&&[SXI.scale,'#C9823F',g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':g+' g','of coffee'],origins&&[SXI.globe,'#FFF8EE',String(origins),origins===1?'origin':'origins']].filter(Boolean)
         .map(([ic,c,v,k])=>'<span style="--dc:'+c+'"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></span>').join('')+'</div>'+
+      // The coffee of the year, inside the year: on its plate, breaking out of its own panel under the figures.
+      fav+
       bars+(D.line?'<p class="yic-line"><b class="yq" aria-hidden="true">“</b><span><small>'+(now?'Your taste this year':'Your taste in '+y)+'</small>'+esc(D.line)+'</span></p>':'')+
       (fp.length?factCard(fp.map(([ic,k,vv,sub])=>[ic,k,esc(vv)+(sub?'<em class="bf-sub">'+esc(sub)+'</em>':''),TASTE_C[k]]),{cols:3,cls:'yic-f yfp'}):'')+
       hls+
       (notes.length?'<div class="yic-notes"><small>Notes you keep coming back to</small><div class="yn-plate">'+noteWheelSVG(notes.map(n=>n.n))+'</div><div class="tn-chips yn-chips">'+notes.map(n=>npill(n.n,n.c,'tn-x')).join('')+'</div></div>':'')+
-    '</div>'+fav+'</div>'}
+    '</div></div>'}
 
 /* ================= FOR YOU ================= */
 // Which way your taste leans: fruity and floral → brighter and clearer; chocolate, nutty and sweet → sweeter, more body.
