@@ -32,7 +32,7 @@ const BANNERS={
 const okBanner=v=>typeof v==='string'&&(BANNERS.hasOwnProperty(v)||(v.length<300000&&PHOTO_RE.test(v)))?v:'';
 // The banner as a CSS background, darkened at the foot so your name stays readable on any picture. '' is the
 // standard roast, tinted with your colour.
-function bannerBg(p){const b=p&&p.banner;if(!b)return '';const shade='linear-gradient(180deg,rgba(18,10,6,.16),rgba(18,10,6,.62))';
+function bannerBg(p){const b=p&&p.banner;if(!b)return '';const shade='linear-gradient(rgba(18,10,6,.3),rgba(18,10,6,.3))';
   return shade+','+(BANNERS[b]?BANNERS[b].bg:"url('"+b+"') 50% "+(p.bpos??50)+'%/cover no-repeat')}
 // Anything read back (from storage, a backup or the server) is checked field by field.
 function okProfile(p){if(!p||typeof p!=='object')return null;const s=(v,n)=>str(v,n).replace(/[\u0000-\u001f\u007f]/g,'');const nick=s(p.nick,30);if(!nick)return null;const av=p.av&&typeof p.av==='object'?p.av:{};
@@ -244,12 +244,13 @@ function blankBody(){if(!blankAny())return ACCT?'<div class="me-body">'+accountH
 // Inside the profile's card: your latest coffees as a row of rounded pictures (a tap opens one), and your most recent
 // tasting note as a quote with the coffee it was about.
 // Each coffee fills its tile: its photo, or else its origin's flag edge to edge; its name on a shade at the foot.
-function mxShelf(){if(!window.BEANS_OK||typeof beanPic!=='function'||!BEANS.length)return '';const list=[...BEANS].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,10);
-  // A coffee's tile: its photo filling it, or else a card in its region's colour with a bean drawn faint; its flag as a
-  // small round badge, its name and roaster at the foot.
-  const BEAN='<svg class="mx-bs" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(30 12 12)"><path d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g></svg>';
-  return '<div class="mx-shelf" role="list" aria-label="Your coffees">'+list.map(b=>'<button type="button" role="listitem" class="mx-bean'+(b.img?' ph':'')+'" data-mxbean="'+esc(b.id)+'" aria-label="'+esc(b.name||'Coffee')+'" style="--rc:'+(typeof regCol==='function'?regCol(b.origin):'#8A5A3B')+'">'+
-    (b.img?beanPic(b,'mxp'):BEAN)+(b.origin&&flagOf(b.origin)?'<span class="mx-fl">'+flagOf(b.origin)+'</span>':'')+'<span class="mx-bn"><b>'+esc(b.name||'Coffee')+'</b>'+(b.roaster?'<small>'+esc(b.roaster)+'</small>':'')+'</span></button>').join('')+'</div>'}
+// Your milestones: the trophies you've earned as seals, newest first, then one card with how many are left. Each one
+// opens your trophies.
+function mxShelf(){if(typeof TROPHIES==='undefined'||typeof trBadge!=='function')return '';const T=(typeof TGOT==='object'&&TGOT)||{},N=TROPHIES.length;
+  const got=TROPHIES.filter(t=>T[t[0]]).sort((a,b)=>String(T[b[0]]).localeCompare(String(T[a[0]]))||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)).slice(0,12);
+  const day=iso=>{const d=new Date(iso+'T12:00');return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+  return '<h3 class="mx-msh">Milestones</h3><div class="mx-ms" role="list" aria-label="Your milestones">'+got.map(([id,n,desc,ic])=>'<button type="button" role="listitem" class="mx-m" data-mxtro="1" style="--kc:'+trCol(id)+'" aria-label="'+esc(n)+': '+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></button>').join('')+
+    '<button type="button" role="listitem" class="mx-m mx-mall" data-mxtro="1" aria-label="All trophies: '+got.length+' of '+N+' earned"><span class="mx-mn"><b>'+Object.keys(T).filter(k=>TROPHIES.some(t=>t[0]===k)).length+'</b><small>of '+N+'</small></span><b>'+(got.length?'All trophies':'Your first trophy')+'</b><small>'+(got.length?'See what’s next':'Comes with your first coffee')+'</small></button></div>'}
 function mxQuote(){const l=LOG.filter(x=>x&&isMine(x)&&x.notes&&String(x.notes).trim()).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0];if(!l)return '';
   const when=+l.ts?new Date(+l.ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
   return '<figure class="mx-q"><span class="mx-qm" aria-hidden="true">“</span><blockquote>'+esc(String(l.notes).trim().slice(0,180))+'</blockquote><figcaption><b>'+esc(l.coffee||'A brew')+'</b>'+(when?'<small>'+when+'</small>':'')+'</figcaption></figure>'}
@@ -272,7 +273,7 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // Without a photo, your symbol (or initials) is drawn huge across the whole cover in your colour, running behind the
   // card so the glass shows it blurred, as a portrait would.
   const face=p.photo?'':'<span class="mx-art" aria-hidden="true">'+(p.av.e?'<i>'+p.av.e+'</i>':'<b>'+esc(initials(p))+'</b>')+'</span>';
-  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?';background:linear-gradient(180deg,rgba(18,10,6,.1),rgba(18,10,6,.25) 55%,rgba(18,10,6,.7)),url(\''+p.photo+'\') 50% 30%/cover no-repeat':bg?';background:'+bg:'')+'">'+x+
+  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?';background:linear-gradient(rgba(18,10,6,.18),rgba(18,10,6,.18)),url(\''+p.photo+'\') 50% 30%/cover no-repeat!important':bg?';background:'+bg+'!important':'')+'">'+x+
     '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
     '<div class="me-id mx-card" style="--c:'+p.av.c+'"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
       '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small>'+
@@ -289,7 +290,7 @@ function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journ
   if(!P.length)return '';if(!P.some(x=>x[0]===MXT))MXT=P[0][0];
   return '<div class="seg scrollrow ntab jumpnav mx-tabs" role="group" aria-label="Your coffee">'+P.map(([k,n,ic])=>'<button type="button" data-mxt="'+k+'" aria-pressed="'+(k===MXT)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
     P.map(([k,,,h])=>'<div class="mx-part" data-mxp="'+k+'"'+(k===MXT?'':' hidden')+'>'+h+'</div>').join('')}
-$('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(mt){MXT=mt.dataset.mxt;const d=$('vd');d.querySelectorAll('[data-mxt]').forEach(b=>{const on=b===mt;b.setAttribute('aria-pressed',on)});d.querySelectorAll('[data-mxp]').forEach(p=>p.hidden=p.dataset.mxp!==MXT);return}const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
+$('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(mt){MXT=mt.dataset.mxt;const d=$('vd');d.querySelectorAll('[data-mxt]').forEach(b=>{const on=b===mt;b.setAttribute('aria-pressed',on)});d.querySelectorAll('[data-mxp]').forEach(p=>p.hidden=p.dataset.mxp!==MXT);return}if(e.target.closest('[data-mxtro]')&&typeof openTrophies==='function'){delete $('vd').dataset.me;openTrophies();return}const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}
   if(e.target.closest('#pf-verify')){sendVerify().then(()=>toast('We sent a link to '+ACCT.email+'. Open it to confirm your email.'),err=>toast(err.message));return}});
@@ -341,7 +342,7 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
    (isNew?'':'<button type="button" class="linkbtn danger" id="pf-del">'+(ACCT?'Delete my account and profile':'Delete my profile')+'</button>')+'</div>';
   edShape(J);  $('pf-brewer').value=P.brewer;$('pf-origin').value=P.origin;
   const face=()=>{edLive(P);$('pf-av').innerHTML=avatarHTML(okProfile(Object.assign({},P,{nick:$('pf-nick').value.trim()||'?'})),96);$('pf-nophoto').hidden=!P.photo;
-    const cv=$('pf-cover'),own=!!P.banner&&!BANNERS[P.banner];cv.style.setProperty('--c',P.av.c);cv.style.background=bannerBg(P);
+    const cv=$('pf-cover'),own=!!P.banner&&!BANNERS[P.banner];cv.style.setProperty('--c',P.av.c);{const g=bannerBg(P);if(g)cv.style.setProperty('background',g,'important');else cv.style.removeProperty('background')}
     $('pf-banners').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b==='photo'?own:b.dataset.b===P.banner));
     $('pf-bposrow').hidden=!own;if(own)$('pf-bpos').value=P.bpos;
     $('pf-emoji').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!P.photo&&b.dataset.e===P.av.e));$('pf-cols').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===P.av.c))};
@@ -352,7 +353,7 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
   $('pf-cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.av.c=b.dataset.c;face()};
   $('pf-banners').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='photo'){$('pf-bfile').click();return}P.banner=b.dataset.b;face()};
   $('pf-bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.banner=await widePhoto(await fileURL(f));P.bpos=50;face()}catch(_){toast('That photo couldn’t be read')}};
-  $('pf-bpos').oninput=e=>{P.bpos=+e.target.value;$('pf-cover').style.background=bannerBg(P)};
+  $('pf-bpos').oninput=e=>{P.bpos=+e.target.value;$('pf-cover').style.setProperty('background',bannerBg(P),'important')};
   $('pf-pick').onclick=()=>$('pf-file').click();$('pf-nophoto').onclick=()=>{P.photo='';face()};
   $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),192);face()}catch(_){toast('That photo couldn’t be read')}};
   const back=()=>openSignIn({M:'pw',email:J.email,known:J.known,pw:$('au-pw').value});

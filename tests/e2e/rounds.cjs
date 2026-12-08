@@ -65,6 +65,17 @@ await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);await p.
 const rb=await p.evaluate(()=>({bean:$('vd').dataset.bean,back:!!document.querySelector('#vd-in>.vd-head>.vd-back')}));
 ok('Coffee, its roastery, then back: the coffee shows no back button to the roastery',rb.bean&&!rb.back,rb);
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
+// Profile: your photo and banner show, and milestones (your trophies) replace the coffee cards
+const pf=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),mk=c=>{const cv=document.createElement('canvas');cv.width=cv.height=60;const x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,60,60);return cv.toDataURL('image/jpeg',.8)};
+  const P=Object.assign({},PROFILE||{nick:'sam',since:Date.now()});P.photo='';P.banner=mk('#3a5aa3');saveProfile(P);openMe();await w(700);
+  const ban=getComputedStyle(document.querySelector('#vd .me-cover')).backgroundImage;document.querySelector('#vd').close();await w(400);
+  openProfileEditor();await w(700);const ed=getComputedStyle($('pf-cover')).backgroundImage;document.querySelector('#vd').close();await w(400);
+  P.photo=mk('#2f6b4a');saveProfile(P);openMe();await w(700);const ph=getComputedStyle(document.querySelector('#vd .me-cover')).backgroundImage;
+  const ms=document.querySelectorAll('#vd .mx-ms .mx-m').length,earned=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]).length,beans=document.querySelectorAll('#vd .mx-bean').length;
+  document.querySelector('#vd .mx-ms [data-mxtro]').click();await w(700);const tro=!!document.querySelector('#vd .tro-page');document.querySelector('#vd').close();await w(400);
+  return{ban:/url\(/.test(ban),ed:/url\(/.test(ed),ph:/url\(/.test(ph),ms,earned,beans,tro}});
+ok('Profile: your banner shows on your page and in the editor, your photo fills your page',pf.ban&&pf.ed&&pf.ph,pf);
+ok('Profile: milestone badges (one per trophy earned, then all trophies) in place of coffee cards; a tap opens your trophies',pf.ms===Math.min(12,pf.earned)+1&&!pf.beans&&pf.tro,pf);
 // Your gear in dark mode
 await p.evaluate(()=>{document.documentElement.dataset.theme='dark';openGearPickerNow('brewers')});await p.waitForTimeout(700);
 const g=await p.evaluate(()=>{const a=document.querySelector('#vd .gpick .gp-art'),c=getComputedStyle(a).color.match(/\d+/g).map(Number);return{c,lum:(.299*c[0]+.587*c[1]+.114*c[2])/255}});
