@@ -14084,7 +14084,7 @@ svg){width:100%;height:100%;object-fit:cover}
   <h2>The story of coffee</h2>
   <h3>The coffee family tree</h3>
   <div class="legend" id="treelegend"></div>
-  <div class="treewrap"><div class="treebox"><svg id="tree" role="group" aria-label="Coffee variety family tree"></svg></div></div><ul class="treenotes" id="treenotes" aria-label="Notes on the tree" hidden></ul>
+  <div class="treewrap"><div class="treebox"><svg id="tree" role="group" aria-label="Coffee variety family tree"></svg></div></div><ul class="treenotes" id="treenotes" tabindex="0" aria-label="Notes on the tree" hidden></ul>
 
   <h3 style="margin-top:2rem">The coffee species</h3>
   <div class="grid" id="species"></div>
@@ -18787,7 +18787,34 @@ html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l
 :root:root #dial .dcup>.sfx{-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 98%);mask-image:linear-gradient(to bottom,#000 55%,transparent 98%)}
 /* The two Brew shortcuts keep their label on one line on a small phone. */
 #dial .dacts button>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:374px){#dial .dacts button{gap:8px!important;padding-right:10px!important}#dial .dacts button>span{font-size:.84rem!important}}
+@media (max-width:374px){#dial .dacts button{gap:6px!important;padding-right:6px!important}#dial .dacts button>span{font-size:.8rem!important;letter-spacing:-.01em}#dial .dacts button svg{width:38px!important;height:38px!important;padding:9px!important;flex:none}}
 /* The latest trophy's small lines read on every kind's colour. */
 :root:root:root:root:root:root:root:root #vd .tro-page .tr-tt small{color:#FFF6EA!important;opacity:.92}
+/* Variety cards: their note pills show whole, as many as fit on one line (no pill cut in half at the card's edge). */
+:root #variety#variety .vcard .np-row{flex-wrap:wrap!important;overflow:hidden!important;max-height:32px;margin:4px 0 0!important;padding:2px 0 4px!important}
+/* Dark mode: the dark-roast bean on the roast picker gets a light rim so it shows on the dark button. */
+:root[data-theme="dark"] #g-roast [data-v="dark"]::before{box-shadow:0 0 0 1.5px rgba(255,246,234,.55)}
+/* Small phones: the last brew's two buttons keep their labels on one line. */
+@media (max-width:374px){#dial .lastbrew .lb-row button{white-space:nowrap;gap:6px!important;padding-right:8px!important;font-size:.82rem!important}#dial .lastbrew .lb-row button svg{flex:none}}
+/* Profile editor cover: no fading gradient. A plain colour needs nothing over it; a photo gets an even, light shade so
+   the name reads on it. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd #vd-in.ed-on .pf-cover::after{background:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd #vd-in.ed-on .pf-cover[style*="url("]::after{background:rgba(12,7,5,.32)}
+/* Leftover gradients gone: no blurred glow behind Explore's cards, no white fades at the family tree's edges, and the
+   profile's coffee tiles shaded evenly instead of fading. */
+#explore#explore .hubgrid::before{display:none}
+#history#history .treewrap::before,#history#history .treewrap::after{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-notes>span::after{background:rgba(12,7,5,.28)}
+/* Family tree surprises: each a card you swipe, its number on a disc, the variety's name large and what its DNA said
+   under it (the colours stay the page's own, light or dark). */
+#history #treenotes#treenotes{display:flex!important;flex-direction:row!important;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+  margin:12px -10px 0!important;padding:2px 10px 6px!important;background:none!important;box-shadow:none!important;border-radius:0!important;list-style:none}
+#history #treenotes#treenotes::-webkit-scrollbar{display:none}
+#history #treenotes#treenotes li{flex:0 0 min(70vw,250px);scroll-snap-align:start;scroll-margin:0 10px;display:flex;flex-direction:column;gap:10px;margin:0;padding:14px 16px 16px;border:0!important;border-radius:22px;
+  background:rgba(255,255,255,.62);font-size:.86rem;line-height:1.45}
+:root[data-theme="dark"] #history #treenotes#treenotes li{background:rgba(255,248,238,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #history #treenotes#treenotes li{background:rgba(255,248,238,.06)}}
+#history #treenotes#treenotes li>span:last-child{display:flex;flex-direction:column;gap:4px}
+#history #treenotes#treenotes li b{display:block;margin:0;font:800 1.08rem/1.2 var(--display)}
+#history #treenotes#treenotes .tn-k{width:30px;height:30px;font:800 .86rem/1 var(--display);margin:0}
 </style>

@@ -41,9 +41,19 @@ const m=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));sh
   const picked=SEL;showTab('explore');await w(400);showTab('map');await w(300);return{picked,sel:SEL,view:VIEW.join(),empty:!!document.querySelector('#info .mi-empty')}});
 ok('Explore: back on the map, no origin is picked and the map shows the world',m.picked==='kenya'&&m.sel===null&&m.view==='55,40,900,468'&&m.empty,m);
 const st=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('tech');await w(400);
-  const row=[...document.querySelectorAll('#tech *')].find(e=>e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX));if(!row)return{none:true};
+  const row=[...document.querySelectorAll('#tech *')].find(e=>!e.matches('.xtabs,.jumpnav')&&e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX));if(!row)return{none:true};
   row.scrollLeft=160;await w(150);const a=row.scrollLeft;showTab('recipes');await w(400);showTab('tech');await w(300);return{a,b:row.scrollLeft}});
 ok('Explore: a swiped strip is back at its start on return',st.a>0&&st.b===0,st);
+const xs=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),bad=[];for(const k of XPARTS){showTab(k);await w(350);const sc=document.querySelector('#'+k+'>.xtabs');if(!sc)continue;
+  const b=sc.querySelector('[aria-pressed="true"]'),r=b.getBoundingClientRect(),q=sc.getBoundingClientRect();if(r.left<q.left-1||r.right>q.right+1)bad.push(k)}return bad});
+ok('Explore: the section you are on shows whole in the strip at the top, never cut at the edge',!xs.length,xs);
+// A sideways swipe from the edge on a strip is not back
+const bs=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('explore');await w(300);showTab('variety');await w(500);
+  const row=[...document.querySelectorAll('#variety *')].find(e=>e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.getBoundingClientRect().top>80);
+  const r=row.getBoundingClientRect(),x=innerWidth-8,y=r.top+r.height/2,t=new Touch({identifier:1,target:row,clientX:x,clientY:y});
+  row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));
+  bbBackStart('right');const a=bbBack();await w(400);const stay=curSec().id;await w(1300);const b=bbBack();await w(700);return{a,stay,after:curSec().id,b}});
+ok('Back swipe: a swipe from the edge on a strip scrolls the strip and stays on the page; back still works after',bs.a===true&&bs.stay==='variety'&&bs.after!=='variety',bs);
 // Your gear in dark mode
 await p.evaluate(()=>{document.documentElement.dataset.theme='dark';openGearPickerNow('brewers')});await p.waitForTimeout(700);
 const g=await p.evaluate(()=>{const a=document.querySelector('#vd .gpick .gp-art'),c=getComputedStyle(a).color.match(/\d+/g).map(Number);return{c,lum:(.299*c[0]+.587*c[1]+.114*c[2])/255}});

@@ -1134,7 +1134,7 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Only the large photo on a coffee's page uses the full image; every list uses the small copy.
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 // The shelf's big plates (Drinking now) need the sharper copy; every other card and row the small one.
-const SMALLPIC=el=>el.matches('.xs,.av')||!!el.closest('.crow:not(.bnc)');
+const SMALLPIC=el=>el.matches('.xs,.av')&&!el.closest('#bp-body')||!!el.closest('.crow:not(.bnc)');
 function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
   // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
   // decodes it while drawing a frame of a scroll.
