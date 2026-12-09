@@ -244,18 +244,27 @@ public class DailyNotes extends BroadcastReceiver {
         boolean layout = o.has("line");
         // An older note: its text under the title, as before.
         // With a note in the panel, the body holds what follows it (a fact's rest), if anything.
-        String bodyText = o.has("note") ? o.optString("more", "") : o.optString(layout ? "text" : "body", layout ? "" : o.optString("body"));
+        String bodyText = o.has("note") ? "" : o.optString(layout ? "text" : "body", layout ? "" : o.optString("body"));
         Bitmap head = NotifArt.block(ctx, W - 56 - 14 - 4,
             new NotifArt.Line(eyebrow, 11.5f, 800, NotifArt.label(t), 1, 0),
             new NotifArt.Line(title, 17, 800, t.ink, 2, 2),
             new NotifArt.Line(meta, 13, 500, t.muted(), 1, 3));
         if (head != null) v.setImageViewBitmap(R.id.nf_head, head);
         v.setContentDescription(R.id.nf_head, (eyebrow.isEmpty() ? "" : eyebrow + ". ") + title + (meta.isEmpty() ? "" : ". " + meta));
+        // A fact's note and what follows it share one panel, at one inset: the rest of the fact sat under the panel at the
+        // page's edge, out of line with it, and the panel's soft white was lost on a light shade, leaving gaps. The panel
+        // is a soft wash of the accent, so it reads on any shade.
+        String more = o.has("note") ? o.optString("more", "") : "";
         Bitmap nb = note.isEmpty() ? null : NotifArt.block(ctx, W - 28,
             new NotifArt.Line(o.optString("noteLabel", ""), 11.5f, 800, NotifArt.label(t), 1, 0),
-            new NotifArt.Line(note, 14, 500, t.ink, 3, 3));
+            new NotifArt.Line(note, 14, 600, t.ink, 3, 3),
+            new NotifArt.Line(more, 13.5f, 500, ShelfArt.a(t.ink, .82f), 4, 6));
         if (nb == null) v.setViewVisibility(R.id.nf_panel, android.view.View.GONE);
-        else { v.setImageViewBitmap(R.id.nf_note, nb); v.setContentDescription(R.id.nf_note, note); }
+        else {
+            v.setImageViewBitmap(R.id.nf_note, nb); v.setContentDescription(R.id.nf_note, note + (more.isEmpty() ? "" : ". " + more));
+            v.setInt(R.id.nf_panel_bg, "setColorFilter", t.light ? ShelfArt.blend(0xFFFFFFFF, t.acc, .12f) : ShelfArt.blend(t.ink, t.acc, .7f));
+            v.setInt(R.id.nf_panel_bg, "setImageAlpha", t.light ? 255 : 46);
+        }
         Bitmap bb = NotifArt.block(ctx, W, new NotifArt.Line(bodyText, 14, 500, ShelfArt.a(t.ink, .88f), 4, 0));
         if (bb == null) v.setViewVisibility(R.id.nf_body, android.view.View.GONE);
         else { v.setImageViewBitmap(R.id.nf_body, bb); v.setContentDescription(R.id.nf_body, bodyText); }
