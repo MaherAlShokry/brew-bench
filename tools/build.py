@@ -116,6 +116,12 @@ out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'/
 # Rules ending in :is(.a,.b) written out as plain selectors the browser can file by class (see tools/cssbucket.py).
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import cssbucket
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssbucket.transform(m.group(2)) + m.group(3), out, flags=re.S)
+# Long runs of :root (each one more step of specificity, so a later override wins) are a fifth of the page's size. The
+# root element always carries class Z, so :root followed by .Z repeated has exactly the same specificity and matches
+# the same element, in under half the characters: less to download and parse at every start.
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'(?::root){2,}', lambda r: ':root' + '.Z' * (len(r.group(0)) // 5 - 1), m.group(2)) + m.group(3), out, flags=re.S)
+assert '<html lang="en" data-tab="dial" class="Z">' in out, 'the root element must carry class Z for the :root runs above'
+
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
     import hashlib
