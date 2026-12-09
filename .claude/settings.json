@@ -1,0 +1,36 @@
+{
+  "enabledPlugins": {
+    "claude-mem@thedotmack": true,
+    "cmem-pro@thedotmack": true,
+    "impeccable@impeccable": true,
+    "ponytail@ponytail": true,
+    "task-observer@one-skill-to-rule-them-all": true,
+    "task-observer-flush@one-skill-to-rule-them-all": true
+  },
+  "extraKnownMarketplaces": {
+    "thedotmack": {
+      "source": {
+        "source": "github",
+        "repo": "thedotmack/claude-mem"
+      }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "one-skill-to-rule-them-all": {
+      "source": {
+        "source": "github",
+        "repo": "rebelytics/one-skill-to-rule-them-all"
+      }
+    }
+  }
+}
