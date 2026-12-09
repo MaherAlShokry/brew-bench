@@ -2046,12 +2046,34 @@ function roIni(name){return name.replace(/&/g,' ').split(/\s+/).filter(w=>/^[\p{
 function roHue(name){let h=0;for(const ch of roKey(name))h=(h*31+ch.charCodeAt(0))%360;return h}
 /* Roastery logos: one picture per roastery, added on its page, kept with the photos (and in backups) under
    "logo:" and its name. Read all at once when the app starts; the gallery is drawn again once they're in. */
-BIMG.prefix('logo:').then(o=>{for(const [k,v] of Object.entries(o))RO_LOGOS.set(k.slice(5),v);if(RO_LOGOS.size){LOGOV++;if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged()}});
+// How each logo sits on its round plate, worked out once from the picture and kept: the plate takes the logo's own
+// background colour (its edges), so the circle is filled; a logo on a see-through background gets a plate it shows up
+// on (dark for a light logo, white otherwise); a near-square logo fills the circle edge to edge, and a wide or tall one
+// (a name written out) is fitted whole inside it, never cut.
+const RO_LMETA=new Map();let RO_LM_CACHE={};try{RO_LM_CACHE=JSON.parse(localStorage.getItem('bb-logo-meta')||'{}')}catch(e){}
+const roLmKey=(k,u)=>'2|'+k+'|'+u.length+'|'+u.slice(-24);
+function roLogoMeta(k,u){const ck=roLmKey(k,u);if(RO_LM_CACHE[ck]){RO_LMETA.set(k,RO_LM_CACHE[ck]);return Promise.resolve(RO_LM_CACHE[ck])}
+  return new Promise(res=>{const im=new Image();im.onload=()=>{try{const W=48,c=document.createElement('canvas');c.width=W;c.height=W;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,W);
+      const d=x.getImageData(0,0,W,W).data,px=(i,j)=>{const o=(j*W+i)*4;return[d[o],d[o+1],d[o+2],d[o+3]]};
+      let r=0,g=0,b=0,a=0,n=0;for(let t=0;t<W;t++)for(const [i,j] of [[t,0],[t,W-1],[0,t],[W-1,t]]){const q=px(i,j);r+=q[0];g+=q[1];b+=q[2];a+=q[3];n++}
+      a/=n*255;let bg;
+      if(a<.6){let lr=0,lg=0,lb=0,m=0;for(let j=0;j<W;j++)for(let i=0;i<W;i++){const q=px(i,j);if(q[3]>140){lr+=q[0];lg+=q[1];lb+=q[2];m++}}
+        const L=m?(.299*lr+.587*lg+.114*lb)/m/255:0;bg=L>.62?'#1C130E':'#FFFFFF'}
+      else bg='rgb('+Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n)+')';
+      const ra=im.naturalWidth/Math.max(1,im.naturalHeight),sq=ra>.84&&ra<1.19;
+      // The fitted box: as big as it can be with its corners still inside the circle (a little in from the edge).
+      const fit=sq?(a>=.6?1:.74):Math.min(.8,.8/Math.sqrt(1+Math.min(ra,1/ra)**2));
+      const m={bg,fill:sq&&a>=.6,fit:+fit.toFixed(3)};RO_LMETA.set(k,m);RO_LM_CACHE[ck]=m;try{localStorage.setItem('bb-logo-meta',JSON.stringify(RO_LM_CACHE))}catch(e){}res(m)}catch(e){res(null)}};
+    im.onerror=()=>res(null);im.src=u})}
+function roLmStyle(name){const m=RO_LMETA.get(roKey(name));return m?'--lbg:'+m.bg+';--lfit:'+(m.fit*100).toFixed(1)+'%;':''}
+function roLmClass(name){const m=RO_LMETA.get(roKey(name));return m?(m.fill?' lg lg-fill':' lg lg-fit'):' lg'}
+const roLmAll=()=>Promise.all([...RO_LOGOS].map(([k,u])=>roLogoMeta(k,u))).then(()=>{LOGOV++;try{BDIRTY.add('roasteries')}catch(e){}if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged()});
+BIMG.prefix('logo:').then(o=>{for(const [k,v] of Object.entries(o))RO_LOGOS.set(k.slice(5),v);if(RO_LOGOS.size){LOGOV++;for(const [k,u] of RO_LOGOS){const c=RO_LM_CACHE[roLmKey(k,u)];if(c)RO_LMETA.set(k,c)}if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged();roLmAll()}});
 const roLogo=name=>RO_LOGOS.get(roKey(name))||'';
 function setRoLogo(name,url){const k=roKey(name);if(!k)return Promise.resolve(false);LOGOV++;
-  if(url){RO_LOGOS.set(k,url);return BIMG.put('logo:'+k,url)}RO_LOGOS.delete(k);return BIMG.del('logo:'+k)}
+  if(url){RO_LOGOS.set(k,url);RO_LMETA.delete(k);roLogoMeta(k,url).then(()=>{LOGOV++;try{BDIRTY.add('roasteries')}catch(e){}});return BIMG.put('logo:'+k,url)}RO_LOGOS.delete(k);RO_LMETA.delete(k);return BIMG.del('logo:'+k)}
 // A roastery's mark: its logo when you've added one, else its initials on a colour taken from its name, the same every time.
-function roMark(name,big){const lg=roLogo(name);if(lg)return '<span class="ro-mark logo'+(big?' big':'')+'" aria-hidden="true"><img alt="" src="'+lg+'"></span>';const h=roHue(name),ini=roIni(name);
+function roMark(name,big){const lg=roLogo(name);if(lg)return '<span class="ro-mark logo'+roLmClass(name)+(big?' big':'')+'" style="'+roLmStyle(name)+'" aria-hidden="true"><img alt="" src="'+lg+'"></span>';const h=roHue(name),ini=roIni(name);
   return '<span class="ro-mark'+(big?' big':'')+'" style="--h:'+h+'" aria-hidden="true">'+esc(ini)+'</span>'}
 // A roastery's colour (from its name, as its mark) and its mark on a round plate, as a coffee sits on its plate.
 const roCol=name=>'hsl('+roHue(name)+' 42% 42%)';
@@ -2073,7 +2095,7 @@ function roShop(ini){const sc=[0,1,2,3,4,5].map(i=>'<path class="rs-aw'+(i%2?'b'
 // A roastery without a logo shows its best coffee's photo (highest rated, then the latest) when there is one.
 const roPhotoBean=name=>{const r=roasteries().find(x=>roKey(x.name)===roKey(name));if(!r)return null;
   return [...r.list].filter(b=>b.img).sort((a,b)=>(b.rating||0)-(a.rating||0)||beanDay(b).localeCompare(beanDay(a)))[0]||null};
-function roPlate(name){const lg=roLogo(name),ini=roIni(name);return '<span class="ro-plate'+(lg?'':' ro-def')+'" style="--h:'+roHue(name)+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':roShop(ini)+'<b>'+esc(ini)+'</b>')+'</span>'}
+function roPlate(name){const lg=roLogo(name),ini=roIni(name);return '<span class="ro-plate'+(lg?roLmClass(name):' ro-def')+'" style="--h:'+roHue(name)+';'+(lg?roLmStyle(name):'')+'" aria-hidden="true">'+(lg?'<img alt="" src="'+lg+'">':roShop(ini)+'<b>'+esc(ini)+'</b>')+'</span>'}
 const roRateHTML=v=>v?'<span class="ro-rate">'+beanSVG+'<b>'+v.toFixed(1)+'</b></span>':'<span class="ro-rate none">Not rated</span>';
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openRoasters(){if(fromTap(()=>openRoastersNow()))return;openRoastersNow()}
