@@ -62,7 +62,7 @@ const rs=await p.evaluate(async()=>{document.querySelectorAll('dialog[open]').fo
 ok('Reset grind forgets what a coffee remembered, and later brews count again',rs.had&&!rs.after.mem&&!rs.after.btn&&rs.later===61,rs);
 // 10. Surprise keep coffee
 const sk=await p.evaluate(async()=>{goTab('recipes');await new Promise(r=>setTimeout(r,300));openMakeRecipe(null,true);await new Promise(r=>setTimeout(r,800));
-  const pick=()=>(document.querySelector('dialog[open] [data-mk="bean"][aria-pressed="true"]')||{}).dataset.v;const first=pick();document.querySelector('dialog[open] [data-lock="bean"]').click();
+  const pick=()=>(document.querySelector('dialog[open] .sp-reel[data-k="bean"]')||{dataset:{}}).dataset.v;const first=pick();document.querySelector('dialog[open] [data-lock="bean"]').click();
   const seen=new Set();for(let i=0;i<6;i++){$('mk-again').click();await new Promise(r=>setTimeout(r,250));seen.add(pick())}
   const lk=document.querySelector('dialog[open] [data-lock="bean"]'),pressed=lk&&lk.getAttribute('aria-pressed');document.querySelectorAll('dialog[open]').forEach(d=>d.close());return{first,seen:[...seen],pressed}});
 ok('Surprise me: locking the coffee keeps it through Shuffle',sk.pressed==='true'&&sk.seen.length===1&&sk.seen[0]===sk.first,sk);

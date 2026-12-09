@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="6f7b4a2c743e"</script>
+<script>const BUILD_ID="26d0b2240b62"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -23631,7 +23631,7 @@ function openSpeed(){const d=$('vd');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:#4F8A74"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#4F8A74"></i>Speed log</span><h2 id="vd-title">The slowest taps</h2>'+
     '<p class="hint" style="margin:0">From the tap to the next frame on screen, and the slowest frame while a page slides in, measured by this phone. Under 100 ms feels instant; over 200 ms feels slow. Kept on this phone only.</p></div>'+
     '<div class="vd-body">'+(SPEED.length?'<ol class="sp-list">'+SPEED.map(row).join('')+'</ol>':'<p class="hint">No slow taps yet. Use the app as usual and come back.</p>')+
-    '<div class="actions ib-row">'+ib('share','id="sp-share"'+(SPEED.length?'':' disabled'),'Share the list','main')+ib('reset','id="sp-clear"'+(SPEED.length?'':' disabled'),'Clear the list')+'</div></div>';
+    '<div class="actions ib-row sheet-acts">'+pbtn('share','id="sp-share"'+(SPEED.length?'':' disabled'),'Share the list','main')+ib('reset','id="sp-clear"'+(SPEED.length?'':' disabled'),'Clear the list')+'</div></div>';
   $('vd-x').onclick=()=>d.close();
   $('sp-share').onclick=async()=>{const t=speedText();try{if(navigator.share){await navigator.share({title:'Brew Bench speed log',text:t});return}}catch(e){if(e&&e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(t);toast('Copied the list')}catch(e){saveFile('brew-bench-speed.txt',new Blob([t],{type:'text/plain'}))}};
@@ -25922,10 +25922,11 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
   // the stamp on a round plate breaking out of it, the country with its flag and region; a ticket of coffees, bags,
   // since and average; your coffees from there as cards; and the map in the dock.
   const col=R?R.color:'#4F8A74',half=v=>String(Math.round(v*2)/2).replace('.5','½'),tk=(v,l)=>'<span><b>'+v+'</b><small>'+l+'</small></span>',sep='<i aria-hidden="true"></i>';
-  const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process],c=[b.roaster?'<span class="rc-ch">'+esc(b.roaster)+'</span>':'',P?'<span class="rc-ch">'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</span>':'',
-      ...(b.flavours?tnSplit(b.flavours).map(f=>'<span class="rc-ch n" style="--nc:'+tnColor(f)+'"><i aria-hidden="true">'+SXI.drop+'</i>'+esc(f[0].toUpperCase()+f.slice(1))+'</span>'):[])].filter(Boolean);
-    return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
-      '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+(c.length?'<span class="rc-chs" tabindex="0">'+c.join('')+'</span>':'')+'</span></button></div>'};
+  const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process];
+    return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+      '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
+      // Who roasted it, then how it was made (process · variety), as the roastery's cards show where from and how made.
+      (b.roaster?'<span class="rcf2-o"><span>'+esc(b.roaster)+'</span></span>':'')+(()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',pm=[P?P.name.replace(/\s*\(.*\)$/,''):'',v].filter(Boolean).join(' · ');return pm?'<span class="rcf2-p">'+esc(pm)+'</span>':''})()+'</span></button></div>'};
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero og-hero" style="--rc:'+col+'">'+bnBand({origin:k,base:'ro-band og-band',tag:'div'})+''+
