@@ -53,7 +53,7 @@ function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
   // A smaller card has the scene only (still): the drifting layers stay on the big cards and the page tops.
-  fx.innerHTML=(wide?'<svg class="sfx-scene sfx-wide" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet">'+SSN_WIDE[k]:'<svg class="sfx-scene" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMax meet">'+SSN_SCENE[k])+'</svg>'+
+  fx.innerHTML=(wide?'<svg class="sfx-scene sfx-wide" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax '+(deck?'slice':'meet')+'">'+SSN_WIDE[k]:'<svg class="sfx-scene" viewBox="0 0 200 120" preserveAspectRatio="xMaxYMax meet">'+SSN_SCENE[k])+'</svg>'+
     (still?'':'<b class="sfx-far" style="background-image:'+ssnTile(k,col,false)+'"></b><b class="sfx-near" style="background-image:'+ssnTile(k,col,true)+'"></b>');
   if(SSN_GO)fx.classList.add('go');card.prepend(fx);if(SSN_IO)SSN_IO.observe(fx)}
 // Nothing drifts until the app has settled (its pages built ahead, about 5 s after it opens): moving layers leave the

@@ -39,4 +39,9 @@ const band=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t))
   [...document.querySelectorAll('#explore .hubgrid button')].find(x=>/History/.test(x.textContent)).click();await w(900);
   $('ab-back').click();await w(40);const o=document.querySelector('main section.nav-out[data-out=pop]');return o?getComputedStyle(o).boxShadow:'none'});
 ok('Back from an Explore page: the page sliding off keeps a solid band above it',/-\d{3,}px/.test(band),band);
+// A season card's landscape runs edge to edge, even on a short card (it was drawn as a narrow strip in the middle).
+const deck=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));UI.vibe='seasons';try{applyUI()}catch(e){}openBean(BEANS[0].id);await w(1000);
+  const c=document.querySelector('#vd .ssn-deck'),sv=c&&c.querySelector(':scope>.sfx .sfx-scene');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  return sv?{par:sv.getAttribute('preserveAspectRatio'),cw:Math.round(c.getBoundingClientRect().width),sw:Math.round(sv.getBoundingClientRect().width)}:null});
+ok('Season cards: the landscape spans the whole card',!!deck&&(/slice/.test(deck.par)&&Math.abs(deck.cw-deck.sw)<=2),deck);
 ok('no errors',!errs.length,errs);await b.close()})();
