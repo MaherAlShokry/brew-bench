@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="57bbb2337b53"</script>
+<script>const BUILD_ID="ba60ef9ff930"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13266,7 +13266,14 @@ svg){width:100%;height:100%;object-fit:cover}
   s.addEventListener("pointerdown",function(e){e.preventDefault();end()});
   // The scene plays once the app has started underneath (its scripts run, the first page drawn), so nothing competes
   // with it; then 2.1 s to the end. (Never later than 1.2 s after the page began, so a slow start doesn't hold it.)
-  var went=false,go=function(){if(went)return;went=true;s.classList.add("sp-go");setTimeout(end,2100)},
+  // It leaves as its own animations end, the fade starting over the last wisp of steam (it sat still for most of a
+  // second before), and plays a little
+  // quicker: a third faster, whichever logo is chosen.
+  var went=false,go=function(){if(went)return;went=true;s.classList.add("sp-go");var R=1.35,t=0;
+    // (Not counting its own fail-safe exit, nor the season's flakes drifting in behind, which may still be settling.)
+    try{s.getAnimations({subtree:true}).forEach(function(a){var e=a.effect&&a.effect.getComputedTiming();if(!e||a.effect.target===s)return;a.playbackRate=R;
+      if(isFinite(e.endTime)&&a.animationName!=="sp-fallin")t=Math.max(t,e.endTime)})}catch(e){}
+    setTimeout(end,t?Math.min(2100,t/R-150):2100)},
     ready=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,60)})})};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();setTimeout(go,1200);
   try{(function(){
@@ -19376,9 +19383,14 @@ function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySele
   tip.querySelector('rect').setAttribute('x',(tx-w/2).toFixed(1));tip.querySelector('rect').setAttribute('y',ty.toFixed(1));tip.querySelector('rect').setAttribute('width',w.toFixed(1));
   t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));
   tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')}
-// The dots pop in, left to right, the first time the map scrolls into view.
-let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');
-  PMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1800)},{threshold:.3});PMIO.observe(s)}
+// The dots pop in, left to right, the first time the map scrolls into view: quickly (all in by about 0.7 s), so the map
+// never looks empty.
+// When the map is already on screen (it's at the top of the page) they start on the page's first frame: waiting for
+// the observer left the map empty for half a second on a phone.
+let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');let on=false;
+  const go=()=>{if(on)return;on=true;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1100)};
+  PMIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))go()},{threshold:.3});PMIO.observe(s);
+  requestAnimationFrame(()=>{if(on||!s.isConnected)return;const r=s.getBoundingClientRect();if(r.height&&r.top<innerHeight-r.height*.3&&r.bottom>r.height*.3)go()})}
 $('psearch').oninput=()=>soon(renderProcesses);
 $('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k)};
 $('pmap').onkeydown=e=>{const g=e.target.closest('.pdg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pmPick(g.dataset.k)}};
@@ -19788,7 +19800,7 @@ function gmTip(){document.querySelectorAll('#grindmap .gx-gmap').forEach(sv=>{co
   const r=tip.querySelector('rect');r.setAttribute('x',(tx-w/2).toFixed(1));r.setAttribute('y',ty.toFixed(1));r.setAttribute('width',w.toFixed(1));
   t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')})}
 let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('gm-wait');
-  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1800)},{threshold:.2});GMIO.observe(s)}
+  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1100)},{threshold:.2});GMIO.observe(s)}
 $('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(m){gmPick(m.dataset.k);return}
   const f=e.target.closest('[data-gmf]');if(f){GMF=GMF===f.dataset.gmf?null:f.dataset.gmf;const el=$('grindmap');el.querySelectorAll('[data-gmf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gmf===GMF));gmDim();if(GMF&&BREWERS[GMK].type!==GMF){const d=el.querySelector('.gm[data-f="'+CSS.escape(GMF)+'"]');if(d)gmPick(d.dataset.k)}return}
   const o=e.target.closest('.gx-gsr');if(o)openGearBrewer(o.dataset.gbr)};
@@ -30088,10 +30100,10 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap #pm-tip{pointer-events:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap .pm-tr,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap .pm-tp{fill:var(--sv,#1C130D)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap .pm-tt{font:800 12px var(--display);fill:#FFF8EE}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-wait :is(.pdg,.pm-z,#pm-tip){opacity:0}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in .pdg{transform-box:fill-box;transform-origin:center;animation:pmPop .5s var(--spring) both;animation-delay:calc(var(--i)*18ms)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in .pm-z{animation:pmFade .7s var(--ease-out) both .25s}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in #pm-tip{animation:pmFade var(--dur-3) var(--ease-out) both 1s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-wait :is(.pdg,.pm-z,#pm-tip){opacity:0!important;transition:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in .pdg{transform-box:fill-box;transform-origin:center;animation:pmPop .38s var(--spring) both;animation-delay:calc(var(--i)*7ms)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in .pm-z{animation:pmFade .45s var(--ease-out) both .1s}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in #pm-tip{animation:pmFade var(--dur-3) var(--ease-out) both .45s}
 @keyframes pmPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 @keyframes pmFade{from{opacity:0}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #pmap .pm-qd{fill:var(--accent)}
@@ -31884,7 +31896,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root #gear .gx-gmap .gm-tip rect,:root:root:root:root:root #gear .gx-gmap .gm-tip path{fill:var(--sv,#1C130D)}
 :root:root:root:root:root #gear .gx-gmap .gm-tip text{font:800 11.5px var(--display);fill:#FFF8EE}
 :root:root:root:root:root #gear #grindmap.gm-wait .gm{opacity:0}
-:root:root:root:root:root #gear #grindmap.gm-in .gm .gmd{transform-box:fill-box;transform-origin:center;animation:pmPop .5s var(--spring) both;animation-delay:calc(var(--i)*18ms)}
+:root:root:root:root:root #gear #grindmap.gm-in .gm .gmd{transform-box:fill-box;transform-origin:center;animation:pmPop .38s var(--spring) both;animation-delay:calc(var(--i)*7ms)}
 :root:root:root:root:root #gear .gx-gsel{margin:14px 0 0}
 :root:root:root:root:root #gear .gx-gsr{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;background:color-mix(in srgb,var(--c) 11%,rgba(255,255,255,.66));box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28);cursor:pointer}
 :root:root:root:root:root #gear .gx-gsr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}

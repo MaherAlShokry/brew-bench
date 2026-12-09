@@ -3040,9 +3040,14 @@ function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySele
   tip.querySelector('rect').setAttribute('x',(tx-w/2).toFixed(1));tip.querySelector('rect').setAttribute('y',ty.toFixed(1));tip.querySelector('rect').setAttribute('width',w.toFixed(1));
   t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));
   tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')}
-// The dots pop in, left to right, the first time the map scrolls into view.
-let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');
-  PMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1800)},{threshold:.3});PMIO.observe(s)}
+// The dots pop in, left to right, the first time the map scrolls into view: quickly (all in by about 0.7 s), so the map
+// never looks empty.
+// When the map is already on screen (it's at the top of the page) they start on the page's first frame: waiting for
+// the observer left the map empty for half a second on a phone.
+let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');let on=false;
+  const go=()=>{if(on)return;on=true;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1100)};
+  PMIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))go()},{threshold:.3});PMIO.observe(s);
+  requestAnimationFrame(()=>{if(on||!s.isConnected)return;const r=s.getBoundingClientRect();if(r.height&&r.top<innerHeight-r.height*.3&&r.bottom>r.height*.3)go()})}
 $('psearch').oninput=()=>soon(renderProcesses);
 $('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k)};
 $('pmap').onkeydown=e=>{const g=e.target.closest('.pdg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pmPick(g.dataset.k)}};
@@ -3452,7 +3457,7 @@ function gmTip(){document.querySelectorAll('#grindmap .gx-gmap').forEach(sv=>{co
   const r=tip.querySelector('rect');r.setAttribute('x',(tx-w/2).toFixed(1));r.setAttribute('y',ty.toFixed(1));r.setAttribute('width',w.toFixed(1));
   t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')})}
 let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('gm-wait');
-  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1800)},{threshold:.2});GMIO.observe(s)}
+  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1100)},{threshold:.2});GMIO.observe(s)}
 $('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(m){gmPick(m.dataset.k);return}
   const f=e.target.closest('[data-gmf]');if(f){GMF=GMF===f.dataset.gmf?null:f.dataset.gmf;const el=$('grindmap');el.querySelectorAll('[data-gmf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gmf===GMF));gmDim();if(GMF&&BREWERS[GMK].type!==GMF){const d=el.querySelector('.gm[data-f="'+CSS.escape(GMF)+'"]');if(d)gmPick(d.dataset.k)}return}
   const o=e.target.closest('.gx-gsr');if(o)openGearBrewer(o.dataset.gbr)};
