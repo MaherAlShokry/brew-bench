@@ -2980,7 +2980,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     // A process as a compact frosted card in its family's colour: the flask on a disc beside the name, what it is in a
     // sentence, its notes, and a foot with the grind it wants and an arrow. A tap opens it to the rest and how to brew it.
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
-      return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
+      return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" role="button" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
       '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
       pBrewHTML(p)+'<span class="p2-f"><span class="dir p2-dir'+(p.dir==='coarser'?' coarse':'')+'"><i aria-hidden="true">'+SXI[p.dir==='finer'||p.dir==='coarser'?'gauge':'target']+'</i><span class="p2-dt"><b>'+(p.dir==='finer'?'Go finer':p.dir==='coarser'?'Go coarser':'Baseline grind')+'</b><small>'+(p.dir==='finer'?'Than your washed setting':p.dir==='coarser'?'Than your washed setting':'Your usual setting')+'</small></span></span><span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
@@ -3048,6 +3048,8 @@ $('pm-leg').onclick=e=>{const b=e.target.closest('[data-pf]');if(!b)return;PMF=P
 $('pm-sel').onclick=e=>{const b=e.target.closest('.pm-row');if(!b)return;const c=$('pc-'+b.dataset.k);if(!c)return;
   if(!c.classList.contains('open')){c.classList.add('open');c.setAttribute('aria-expanded','true')}
   c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center',inline:'center'})};
+// A process card opens from the keyboard too (Enter or Space on the card itself), as a button would.
+$('pgrid').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('psq')){e.preventDefault();e.target.click()}};
 $('pgrid').onclick=e=>{const b=e.target.closest('[data-usep]');if(b){S.process=b.dataset.usep;render();showTab('dial');toast('Process set to '+PROCESSES[S.process].name);return}
   const c=e.target.closest('.psq');if(c){const on=!c.classList.contains('open');c.classList.toggle('open',on);c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM()?'auto':'smooth'}))}};
 
@@ -3972,7 +3974,11 @@ function buildTree(){
   // could tap in).
   // It opens with Coffea arabica at its left edge, where the tree starts to branch, rather than on the sparse column of
   // wild species (a swipe back shows them).
-  const toTrunk=()=>{const a=svg.querySelector('.n.big rect');if(a&&box.scrollLeft<4)box.scrollLeft=Math.max(0,+a.getAttribute('x')*(svg.getBoundingClientRect().width/svg.viewBox.baseVal.width)-28)};
+  // On a phone the tree sits in a window of its own (its full height is mostly empty above and below the trunk), opened
+  // with the trunk a little above the middle, so the first view is branches, not blank space.
+  const toTrunk=()=>{const a=svg.querySelector('.n.big rect');if(!a)return;const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
+    if(box.scrollLeft<4)box.scrollLeft=Math.max(0,+a.getAttribute('x')*k-28);
+    if(box.scrollTop<4&&box.scrollHeight>box.clientHeight+8)box.scrollTop=Math.max(0,+a.getAttribute('y')*k-box.clientHeight*.32)};
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();toTrunk();edge()}});io.observe(box)}else requestAnimationFrame(()=>{toTrunk();edge()});
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
@@ -6443,7 +6449,8 @@ function watchTitle(id,atTop){const ab=$('appbar');if(!ab)return;if(TIO&&TIO_T)T
 // page out once. top: scroll to the top first (a tab switch), so the title is measured where it will be.
 // The back button pops in when there's somewhere to go back to and shrinks away when there isn't (it used to vanish).
 function setBack(on){const b=$('ab-back');if(!b)return;clearTimeout(b._t);if(on){b.classList.remove('out');b.hidden=false;return}if(b.hidden)return;
-  if(RM()){b.hidden=true;return}b.classList.add('out');b._t=setTimeout(()=>{b.hidden=true;b.classList.remove('out')},160)}
+  // Gone at once (it used to fade for 160 ms, and the greeting that takes its place waited for it).
+  b.hidden=true;b.classList.remove('out')}
 function syncShell(id,top){TITLE_ID=id;fitTitle._at=performance.now();$('ab-title').textContent=TABNAMES[id]||'Brew Bench';requestAnimationFrame(fitTitle);setBack(NAVD>=1||!!(BNGROUP[id]&&BNGROUP[id]!==id));{const hw=document.querySelector('.herowrap');if(hw&&hw.classList.contains('on')!==(id==='dial'))hw.classList.toggle('on',id==='dial')}
   document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn));requestAnimationFrame(movePill);
   if(top===true&&scrollY)window.scrollTo({top:0});watchTitle(id,top==='done');
@@ -6926,8 +6933,22 @@ function openSearchNow(){const d=$('vd');delete d.dataset.bean;let G=[];
   const ICS={bag:LI.bag,cup:LI.cup,store:LI.store,log:LI.log,leaf:'M5 19c0-8 5-14 14-14 0 9-6 14-14 14z M5 19l7-7',flask:'M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3',text:'M5 6h14 M12 6v13 M9 19h6'};
   const hi=(t,q)=>{const f=fold(q.trim()),i=fold(t).indexOf(f);return i<0||!f?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+f.length))+'</mark>'+esc(t.slice(i+f.length))};
   const draw=()=>{const q=$('gs-q').value;G=gsResults(q);let k=0;
-    $('gs-res').innerHTML=!q.trim()||fold(q.trim()).length<2?'':!G.length?'<p class="hint">Nothing matches “'+esc(q.trim())+'”.</p>':G.map(([t,l])=>'<h3 class="gx-h">'+esc(t)+'</h3>'+l.map(x=>'<button type="button" class="gx-row" role="listitem" data-gs="'+(k++)+'"><span class="gx-ic" aria-hidden="true">'+(x.fl||'<svg viewBox="0 0 24 24"><path d="'+(ICS[x.ic]||ICS.text)+'"/></svg>')+'</span><span><b>'+hi(x.n,q)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></button>').join('')).join('')};
-  $('gs-q').oninput=draw;$('gs-res').onclick=e=>{const b=e.target.closest('[data-gs]');if(!b)return;const x=G.flatMap(g=>g[1])[+b.dataset.gs];if(!x)return;if(x.tab){d.close();setTimeout(x.go,60)}else x.go()};
+    $('gs-res').innerHTML=!q.trim()||fold(q.trim()).length<2?gsHome():!G.length?'<p class="hint">Nothing matches “'+esc(q.trim())+'”.</p>':G.map(([t,l])=>'<h3 class="gx-h">'+esc(t)+'</h3>'+l.map(x=>'<button type="button" class="gx-row" role="listitem" data-gs="'+(k++)+'"><span class="gx-ic" aria-hidden="true">'+(x.fl||'<svg viewBox="0 0 24 24"><path d="'+(ICS[x.ic]||ICS.text)+'"/></svg>')+'</span><span><b>'+hi(x.n,q)+'</b>'+(x.s?'<small>'+esc(x.s)+'</small>':'')+'</span></button>').join('')).join('')};
+  // Before you type: what you searched for lately, the coffees you're drinking, and the main places to look.
+  const GS_K='bb-gs-recent',recent=()=>{try{return JSON.parse(localStorage.getItem(GS_K)||'[]').slice(0,6)}catch(e){return[]}},
+    remember=q=>{q=q.trim();if(fold(q).length<2)return;try{localStorage.setItem(GS_K,JSON.stringify([q,...recent().filter(x=>fold(x)!==fold(q))].slice(0,6)))}catch(e){}};
+  const GO=[['map','Origins map',SXI.globe],['variety','Varieties',SXI.leaf],['process','Processes',SXI.flask],['recipes','Recipes',SXI.cup],['words','Coffee words',SXI.book]];
+  const gsHome=()=>{const r=recent(),on=window.BEANS_OK?BEANS.filter(b=>b.shelf).slice(0,4):[];
+    return (r.length?'<div class="gs-hh"><h3 class="gx-h">Recent</h3><button type="button" class="linkbtn" data-gsclr>Clear</button></div><div class="gs-chips">'+r.map(x=>'<button type="button" class="gs-chip" data-gq="'+esc(x)+'">'+SXI.clock+esc(x)+'</button>').join('')+'</div>':'')+
+      (on.length?'<h3 class="gx-h">Drinking now</h3>'+on.map(b=>'<button type="button" class="gx-row" role="listitem" data-gb="'+b.id+'"><span class="gx-ic gs-pic" aria-hidden="true">'+beanPic(b,'xs').replace(beanSVG,SXI.bean)+'</span><span><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.roaster,b.origin&&originName(b.origin)].filter(Boolean).join(' · '))+'</small></span></button>').join(''):'')+
+      '<h3 class="gx-h">Explore</h3><div class="gs-chips">'+GO.map(([t,n,ic])=>'<button type="button" class="gs-chip" data-gt="'+t+'">'+ic+esc(n)+'</button>').join('')+'</div>'};
+  const redraw=()=>{draw();hydrateImgs($('gs-res'))};
+  $('gs-q').oninput=redraw;$('gs-res').onclick=e=>{const c=e.target.closest('[data-gq]');if(c){$('gs-q').value=c.dataset.gq;redraw();$('gs-q').focus();return}
+    if(e.target.closest('[data-gsclr]')){try{localStorage.removeItem(GS_K)}catch(x){}redraw();return}
+    const gb=e.target.closest('[data-gb]');if(gb){openBean(gb.dataset.gb);return}
+    const gt=e.target.closest('[data-gt]');if(gt){d.close();setTimeout(()=>showTab(gt.dataset.gt),60);return}
+    const b=e.target.closest('[data-gs]');if(!b)return;const x=G.flatMap(g=>g[1])[+b.dataset.gs];if(!x)return;remember($('gs-q').value);if(x.tab){d.close();setTimeout(x.go,60)}else x.go()};
+  redraw();
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0;setTimeout(()=>{const i=$('gs-q');if(i)i.focus()},MQ('(pointer: coarse)')?350:60)}
 $('ab-search').onclick=openSearch;
 $('ab-share').onclick=()=>{const id=(curSec()||{}).id;

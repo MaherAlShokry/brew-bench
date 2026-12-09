@@ -20,10 +20,11 @@ const mid=await p.evaluate(()=>{const o=document.querySelector('main section.nav
 ok('back from a page inside a section: it goes at once and the page beneath fades in',mid.out===sub&&mid.on==='explore'&&mid.hid&&mid.inAnim==='page-back',mid);
 await p.waitForTimeout(500);
 ok('and leaves nothing behind',await p.evaluate(s=>!document.querySelector('.nav-out')&&!$(s).getAttribute('style'),sub));
-// The back button: shown with somewhere to go back to, shrinking away (not vanishing) when there isn't.
+// The back button: shown with somewhere to go back to, and gone at once when there isn't (the greeting takes its place
+// straight away).
 await p.evaluate(()=>{NAVD=1;setBack(true)});ok('back button shows',await p.evaluate(()=>!$('ab-back').hidden));
 await p.evaluate(()=>setBack(false));const bb=await p.evaluate(()=>({out:$('ab-back').classList.contains('out'),hidden:$('ab-back').hidden}));
-ok('back button shrinks away first',bb.out&&!bb.hidden,bb);await p.waitForTimeout(260);
+ok('back button goes at once',!bb.out&&bb.hidden,bb);await p.waitForTimeout(260);
 ok('then hides',await p.evaluate(()=>$('ab-back').hidden&&!$('ab-back').classList.contains('out')));
 // A process path folds away when its button is tapped again.
 await p.evaluate(()=>goTab('flow'));await p.waitForTimeout(700);

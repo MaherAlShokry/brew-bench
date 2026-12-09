@@ -14,7 +14,10 @@ for(const mode of MODES){const c=await b.newContext({viewport:{width:390,height:
   await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
   await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.evaluate(m=>localStorage.setItem('bb-theme',m),mode);await p.reload();await p.waitForTimeout(1800);
   await p.addScriptTag({content:AXE});const found={};
-  const run=async(name,sel)=>{await p.waitForTimeout(400);const r=await p.evaluate(async sel=>{if(!document.querySelector(sel))return[{id:'nothing to check',t:sel}];
+  // Colours are read once the page has settled: a page still fading in (a busy machine is slower to get there) reads as
+  // low contrast that isn't there.
+  const settle=()=>p.evaluate(()=>Promise.race([Promise.all(document.getAnimations().filter(a=>{const t=a.effect&&a.effect.getTiming&&a.effect.getTiming();return t&&t.iterations!==Infinity}).map(a=>a.finished.catch(()=>{}))),new Promise(r=>setTimeout(r,2000))]));
+  const run=async(name,sel)=>{await p.waitForTimeout(400);await settle();const r=await p.evaluate(async sel=>{if(!document.querySelector(sel))return[{id:'nothing to check',t:sel}];
       const res=await axe.run(sel,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},resultTypes:['violations']});
       return res.violations.map(v=>({id:v.id,t:v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(', ')}))},sel);
     for(const v of r)(found[name]=found[name]||[]).push(v.id+': '+v.t)};

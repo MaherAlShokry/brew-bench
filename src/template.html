@@ -18772,13 +18772,13 @@ html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l
 /* Round S: gear picker icons read in dark mode (they were dark brown on dark brown). */
 :root[data-theme="dark"] dialog#vd#vd .gpick>button>:is(.gi,.gp-art),:root[data-theme="dark"] dialog#vd#vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
 
-/* Round S: the Brew page, simpler. Three numbered steps; a setup card's settings open right under its row (the coffee
-   and recipe under their pair, the gear under the gear); two shortcuts under the verdict. */
+/* Round S: the Brew page, simpler. Three numbered steps; a setup card's settings open right under its row (your gear
+   first, then the coffee and recipe pair; each opens under itself); two shortcuts under the verdict. */
 #dial .dsetgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 #dial .dsetgrid>.dstrip,#dial .dsetgrid>.dsetup{display:contents!important}
-#dial .dsetgrid [data-dsopen="coffee"]{order:1}#dial .dsetgrid [data-dsopen="recipe"]{order:2}
-#dial .dsetgrid .dstep[data-step="coffee"]{order:3}#dial .dsetgrid .dstep[data-step="recipe"]{order:4}
-#dial .dsetgrid [data-dsopen="gear"]{order:5}#dial .dsetgrid .dstep[data-step="gear"]{order:6}
+#dial .dsetgrid [data-dsopen="gear"]{order:1}#dial .dsetgrid .dstep[data-step="gear"]{order:2}
+#dial .dsetgrid [data-dsopen="coffee"]{order:3}#dial .dsetgrid [data-dsopen="recipe"]{order:4}
+#dial .dsetgrid .dstep[data-step="coffee"]{order:5}#dial .dsetgrid .dstep[data-step="recipe"]{order:6}
 #dial .dsetgrid .dstep{grid-column:1/-1;margin:0!important}
 #dial .dsec h3{display:flex;align-items:center;gap:10px}
 #dial .dsec h3 .dsn{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pop,#1C130D);color:var(--pop-ink,#FFF8EE);font:800 .86rem/1 var(--display);font-style:normal}
@@ -19096,7 +19096,7 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-pick .mk-chips{padding:4px 0}
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-roll{display:flex;align-items:center;justify-content:flex-start;gap:14px;height:58px;margin-top:2px;padding:5px 22px 5px 5px;border:0;border-radius:999px;background:var(--ink);color:var(--surface);font:800 1.02rem/1 var(--display);cursor:pointer}
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#FFF8EE}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i svg{width:22px;height:22px;--icx:var(--accent);--icl:var(--accent)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i svg{width:22px;height:22px;color:#FFF8EE;--icx:#1C130D;--icl:#fff}
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:sproll .5s cubic-bezier(.3,.7,.3,1)}
 @media (max-width:359px){:root:root:root:root:root:root:root:root #vd .sp2 .sp-face{gap:10px} :root:root:root:root:root:root:root:root #vd .sp2 .sp-pl{width:44px;height:44px} :root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-art svg{width:32px;height:32px} :root:root:root:root:root:root:root:root #vd .sp2 .sp-chev{display:none} :root:root:root:root:root:root:root:root #vd .sp2 .sp-tx b{font-size:.96rem}}
 @keyframes sproll{from{rotate:0deg}to{rotate:360deg}}
@@ -19131,4 +19131,18 @@ html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab
 :root:root main section.nav-out[data-out=pop]{animation:none!important;visibility:hidden!important}
 :root:root dialog:is(#vd,#timer,#lsheet)[open]{animation-duration:.23s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
 :root:root html dialog:is(#vd,#timer,#lsheet).closing,html:root dialog:is(#vd,#timer,#lsheet).closing{animation-duration:.17s!important}
+
+/* Log a brew: its title stays pinned at the top while the form scrolls, as every other sheet's header does. */
+:root:root:root #lsheet .lsh-head{position:sticky;top:0;z-index:6;margin:calc(-12px - var(--cut-top,0px)) -16px 10px;padding:calc(12px + var(--cut-top,0px)) 16px 10px;background:var(--paper)}
+/* The family tree on a phone: a window onto the tree (scrolls both ways), opened on the trunk. */
+@media (max-width:759px){:root:root:root:root:root:root:root:root:root:root #history .treebox{max-height:min(64vh,540px);overflow:auto;overscroll-behavior-x:contain}}
+/* Search, before you type: recent searches and places to look as chips, the coffees you're drinking as rows. */
+:root:root:root #vd .gs-hh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+:root:root:root #vd .gs-hh .gx-h{flex:1}
+:root:root:root #vd .gs-hh .linkbtn{font:700 .84rem/1 var(--display);color:var(--accent);background:none;border:0;padding:8px 0;cursor:pointer}
+:root:root:root #vd .gs-chips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 14px}
+:root:root:root #vd .gs-chip{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 12px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .9rem/1 var(--display);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent);max-width:100%}
+:root:root:root #vd .gs-chip svg{flex:none;width:20px;height:20px;color:var(--accent);--icx:var(--surface);--icl:#fff}
+:root:root:root #vd .gx-ic.gs-pic{padding:0;overflow:hidden;background:none}
+:root:root:root #vd .gx-ic.gs-pic .bpic{width:100%!important;height:100%!important;margin:0!important;border-radius:inherit!important}
 </style>

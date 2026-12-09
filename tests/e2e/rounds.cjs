@@ -28,9 +28,9 @@ const bp=await p.evaluate(async()=>{const acts=[...document.querySelectorAll('#d
   const nums=[...document.querySelectorAll('#dial .dsec .dsn')].map(x=>x.textContent).join();
   const cof=document.querySelector('#dial .dstep[data-step="coffee"]');if(!cof.open)document.querySelector('[data-dsopen="coffee"]').click();await new Promise(r=>setTimeout(r,300));
   const cr=document.querySelector('[data-dsopen="coffee"]').getBoundingClientRect(),pr=cof.getBoundingClientRect(),gr=document.querySelector('[data-dsopen="gear"]').getBoundingClientRect();
-  return{acts,nums,under:pr.top>=cr.bottom-1&&pr.top-cr.bottom<24,aboveGear:gr.top>=pr.bottom-1}});
+  return{acts,nums,under:pr.top>=cr.bottom-1&&pr.top-cr.bottom<24,gearFirst:gr.bottom<=cr.top+1}});
 ok('Brew page: two shortcuts (log, save) and numbered steps 1 to 3',bp.acts==='log,save'&&bp.nums==='1,2,3',bp);
-ok('Brew page: the coffee settings open right under the Coffee card, above the gear',bp.under&&bp.aboveGear,bp);
+ok('Brew page: your gear comes first; the coffee settings open right under the Coffee card',bp.under&&bp.gearFirst,bp);
 // Explore resets
 await p.evaluate(()=>showTab('variety'));await p.waitForTimeout(500);
 const v=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),s=$('vsearch');s.value='gei';s.dispatchEvent(new Event('input'));await w(400);
