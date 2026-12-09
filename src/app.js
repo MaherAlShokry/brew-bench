@@ -2176,7 +2176,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
       const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
         // size changes, made Android 12's WebView skip others and report a resize loop.)
         if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;

@@ -12,7 +12,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  await p.evaluate(()=>history.back());await p.waitForTimeout(150);
  const at=await p.evaluate(()=>{const r=document.querySelector('#settings [data-go="log"]').getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,u=document.elementFromPoint(x,y);
    return {x,y,covered:!!(u&&u.closest('#log.nav-out')),settings:$('settings').classList.contains('on')}});
- ok('back shows Settings, the log still sliding over it',at.settings&&at.covered,at);
+ ok('back shows Settings at once (the log is gone, not over it)',at.settings&&!at.covered,at);
  await p.mouse.click(at.x,at.y);await p.waitForTimeout(900);
  ok('the tap reached Settings underneath (the log opened again)',await p.evaluate(()=>$('log').classList.contains('on')&&!$('log').classList.contains('nav-out')));
  ok('no errors',!errs.length,errs);await b.close()})();

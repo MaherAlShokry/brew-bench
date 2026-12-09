@@ -1,5 +1,5 @@
-// Pages inside a section move like a stack: opening one, the page you were on eases left beneath it; back, it slides
-// off to the right over the page beneath. The back button shrinks away when there's nowhere to go back to, the back button shrinks away when there's nowhere to go back to, and a process path folds away. Each
+// Pages inside a section move simply: opening one, the page you were on goes at once and the new one fades in rising a
+// little; back, the page you leave goes at once and the one beneath fades in (no two pages moving across the screen). The back button shrinks away when there's nowhere to go back to, the back button shrinks away when there's nowhere to go back to, and a process path folds away. Each
 // leaves nothing behind once done.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
@@ -13,10 +13,11 @@ await p.evaluate(()=>{window.__navout=null;const mo=new MutationObserver(()=>{co
 await p.click('#explore .hubgrid button >> nth=0');
 await p.waitForFunction(()=>!!window.__navout,null,{timeout:2000}).catch(()=>{});
 const op=await p.evaluate(()=>window.__navout||{out:null,anim:null});
-ok('opening a page: the one you were on eases left beneath it',op.out==='explore'&&op.anim==='vt-push-old',op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.on').id);
+const opIn=await p.evaluate(()=>getComputedStyle(document.querySelector('main section.on')).animationName);
+ok('opening a page: the one you were on goes at once, the new one fades in',op.out==='explore'&&op.anim==='none'&&opIn==='page-in',{op,opIn});await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.on').id);
 await p.click('#ab-back');await p.waitForTimeout(60);
-const mid=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out');return {out:o&&o.id,on:document.querySelector('main section.on').id,anim:o&&getComputedStyle(o).animationName}});
-ok('back from a page inside a section: it slides off over the page beneath',mid.out===sub&&mid.on==='explore'&&mid.anim==='page-out',mid);
+const mid=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out'),on=document.querySelector('main section.on');return {out:o&&o.id,on:on.id,anim:o&&getComputedStyle(o).animationName,hid:!!o&&getComputedStyle(o).visibility==='hidden',inAnim:getComputedStyle(on).animationName}});
+ok('back from a page inside a section: it goes at once and the page beneath fades in',mid.out===sub&&mid.on==='explore'&&mid.hid&&mid.inAnim==='page-back',mid);
 await p.waitForTimeout(500);
 ok('and leaves nothing behind',await p.evaluate(s=>!document.querySelector('.nav-out')&&!$(s).getAttribute('style'),sub));
 // The back button: shown with somewhere to go back to, shrinking away (not vanishing) when there isn't.

@@ -1191,8 +1191,8 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@keyframes page-in{from{transform:translateX(100%)}to{transform:none}}
-@keyframes page-out{from{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{transform:translateX(100%)}}
+@keyframes page-in{from{opacity:.4;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes page-out{from{opacity:1;transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{opacity:0;transform:translateX(var(--bk-x,0px)) translateY(10px) scale(var(--bk-s,1))}}
 
 .bk-drag{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}dialog.bk-drag{border-radius:22px}
 @keyframes sheet-down{from{transform:none}to{transform:translateY(100%)}}
@@ -3225,8 +3225,8 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
   html[data-nav=push] :is(main section,.herowrap).nav-in{animation:page-in var(--dur-3) var(--ease-sheet) both}
   html[data-nav=pop] :is(main section,.herowrap).nav-in{animation:vt-pop-new var(--dur-3) cubic-bezier(.4,0,.6,1) both}
 }
-@keyframes vt-push-old{to{transform:translateX(-18%);opacity:.7}}
-@keyframes vt-pop-new{from{transform:translateX(-18%);opacity:.7}}
+@keyframes vt-push-old{from{opacity:1}to{opacity:0}}
+@keyframes vt-pop-new{from{opacity:1}to{opacity:1}}
 
 
 .hubgrid{grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ddfb5b57406e"</script>
+<script>const BUILD_ID="6f7b4a2c743e"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18512,7 +18512,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
       const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
         // size changes, made Android 12's WebView skip others and report a resize loop.)
         if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;
@@ -33660,8 +33660,8 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt b{overflow-wrap:normal;word-break:normal;line-height:1.2}
 
 
-@keyframes tab-in-r{from{transform:translate3d(28px,0,0);opacity:.6}to{transform:none;opacity:1}}
-@keyframes tab-in-l{from{transform:translate3d(-28px,0,0);opacity:.6}to{transform:none;opacity:1}}
+@keyframes tab-in-r{from{opacity:.4;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-l{from{opacity:.4;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
 html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
 html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
 @media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
@@ -33972,4 +33972,21 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 
 
 :root:root:root:root html.kbup #beans #dy-write #dy-dt,html.kbup:root:root:root:root #beans #dy-write #dy-dt{height:132px!important;min-height:0!important;max-height:132px!important}
+
+
+
+
+
+
+
+
+:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .23s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes page-back{from{opacity:.4;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .22s cubic-bezier(.2,.8,.2,1) both!important}
+html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .2s cubic-bezier(.2,.8,.2,1) both!important}
+html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .2s cubic-bezier(.2,.8,.2,1) both!important}
+:root:root main section.nav-out:not([data-out=pop]){animation:none!important;visibility:hidden!important}
+:root:root main section.nav-out[data-out=pop]{animation:none!important;visibility:hidden!important}
+:root:root dialog:is(#vd,#timer,#lsheet)[open]{animation-duration:.23s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+:root:root html dialog:is(#vd,#timer,#lsheet).closing,html:root dialog:is(#vd,#timer,#lsheet).closing{animation-duration:.17s!important}
 </style>

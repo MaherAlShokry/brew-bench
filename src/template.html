@@ -1209,8 +1209,8 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@keyframes page-in{from{transform:translateX(100%)}to{transform:none}}
-@keyframes page-out{from{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{transform:translateX(100%)}}
+@keyframes page-in{from{opacity:.4;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes page-out{from{opacity:1;transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{opacity:0;transform:translateX(var(--bk-x,0px)) translateY(10px) scale(var(--bk-s,1))}}
 /* Android's back gesture in progress: what back will close follows the finger (see bbBackStart). */
 .bk-drag{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}dialog.bk-drag{border-radius:22px}
 @keyframes sheet-down{from{transform:none}to{transform:translateY(100%)}}
@@ -3308,8 +3308,8 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
   html[data-nav=push] :is(main section,.herowrap).nav-in{animation:page-in var(--dur-3) var(--ease-sheet) both}
   html[data-nav=pop] :is(main section,.herowrap).nav-in{animation:vt-pop-new var(--dur-3) cubic-bezier(.4,0,.6,1) both}
 }
-@keyframes vt-push-old{to{transform:translateX(-18%);opacity:.7}}
-@keyframes vt-pop-new{from{transform:translateX(-18%);opacity:.7}}
+@keyframes vt-push-old{from{opacity:1}to{opacity:0}}
+@keyframes vt-pop-new{from{opacity:1}to{opacity:1}}
 
 /* Explore, Settings' tools and By brewer: one grouped-list design. A section's pages are rows in one card, each with its
    icon in a solid square of its colour, its name and what's inside, and an arrow; brewers are pills in a row. */
@@ -18763,8 +18763,8 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 
 /* Round S: tab switches are quicker and softer: a short slide (6%) with a fade, on an ease-out that lands gently, in a
    quarter of a second. The old 14% over .36s read as sluggish on a phone. */
-@keyframes tab-in-r{from{transform:translate3d(28px,0,0);opacity:.6}to{transform:none;opacity:1}}
-@keyframes tab-in-l{from{transform:translate3d(-28px,0,0);opacity:.6}to{transform:none;opacity:1}}
+@keyframes tab-in-r{from{opacity:.4;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-l{from{opacity:.4;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
 html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
 html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
 @media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
@@ -19102,4 +19102,28 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 /* Writing in the diary with the keyboard up: the page is shorter, so the note is too, keeping Add in sight above the
    keyboard. */
 :root:root:root:root html.kbup #beans #dy-write #dy-dt,html.kbup:root:root:root:root #beans #dy-write #dy-dt{height:132px!important;min-height:0!important;max-height:132px!important}
+
+/* Motion, simpler and lighter (round X): moving a whole page across the screen, with the page left behind moving too,
+   was the heaviest thing the phone drew and read as sluggish. Now only fades and a short shift:
+   - a page or full sheet opening fades in rising a little;
+   - going back or closing, the page fades out where it is (where your finger left it, after a back swipe) and the one
+     beneath is simply there;
+   - bottom-bar tabs fade across with a small slide.
+   The keyframes themselves (page-in, page-out, vt-push-old, vt-pop-new, tab-in-r/l) are changed where they are first
+   defined, so every place that uses them follows; these rules set the timings. */
+
+
+
+
+
+
+:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .23s cubic-bezier(.2,.8,.2,1) both!important}
+@keyframes page-back{from{opacity:.4;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .22s cubic-bezier(.2,.8,.2,1) both!important}
+html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .2s cubic-bezier(.2,.8,.2,1) both!important}
+html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .2s cubic-bezier(.2,.8,.2,1) both!important}
+:root:root main section.nav-out:not([data-out=pop]){animation:none!important;visibility:hidden!important}
+:root:root main section.nav-out[data-out=pop]{animation:none!important;visibility:hidden!important}
+:root:root dialog:is(#vd,#timer,#lsheet)[open]{animation-duration:.23s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
+:root:root html dialog:is(#vd,#timer,#lsheet).closing,html:root dialog:is(#vd,#timer,#lsheet).closing{animation-duration:.17s!important}
 </style>
