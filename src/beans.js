@@ -679,7 +679,7 @@ function surpLib(b,goal,not){const all=RECIPES.map((r,i)=>i).filter(i=>RFAM(RECI
 function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)];if(!beans.length){toast('Add a coffee to your gallery first');return}
   const brewers=[...new Set([...MYB,'v60','origami','sw','frenchpress'].map(CANONB))].filter(k=>BREWERS[k]&&MK_TYPES.includes(BREWERS[k].type)&&!BREWERS[k].of).slice(0,8);
   const t=tasteOf(BEANS,LOG.filter(isMine)),lean=FY_LEAN(t),leanGoal=t.families.length?(lean==='bright'?'bright':lean==='round'?'sweet':'balanced'):null;
-  const st={bean:bid&&beanById(bid)?bid:beans[0].id,b:MYB.find(k=>brewers.includes(k))||brewers[0],goal:leanGoal||'balanced',seed:1,rec:null,lib:-1,busy:false,lock:{bean:false,b:false,goal:false},job:0};
+  const st={bean:bid&&beanById(bid)?bid:beans[0].id,b:MYB.find(k=>brewers.includes(k))||brewers[0],goal:leanGoal||'balanced',seed:1,rec:null,lib:-1,busy:false,lock:{bean:false,b:false,goal:false},job:0,open:null,spin:false};
   const mine=brewers.filter(k=>MYB.includes(k)),shelf=beans.filter(b=>b.shelf);
   // A new pick for each unlocked row, a different one where there is a choice, so Shuffle always shows something new.
   const pickNew=(list,cur)=>{const o=list.filter(v=>v!==cur);return(o.length?o:list)[Math.floor(Math.random()*(o.length?o:list).length)]};
@@ -699,27 +699,47 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
       recipeBody(r,-1).replace(/<div class="actions[^"]*">[\s\S]*$/,'').replace(/^<p class="hint"[^>]*>[^<]*<\/p>/,'')+'</div>'};
   // The main button as the coffee page's Brew it: the timer on an accent disc, what it does and, under it, the brewer.
   const mkSub=()=>((BREWERS[st.b]||{}).name||'Your brewer')+(st.lib>=0?'':' · saved to your recipes');
-  const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+'<button type="button" class="pbtn main mk-go" id="mk-save"'+(st.rec&&!st.busy?'':' disabled')+'><i aria-hidden="true">'+lIc('timer')+'</i><span class="mk-gt"><b>'+(st.lib>=0?'Brew it':'Save and brew it')+'</b><small>'+esc(mkSub())+'</small></span></button>'+(surprise?ib('dice','id="mk-again"','Shuffle'):ib('reset','id="mk-again"','Another version'))+'</div>';
+  const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+'<button type="button" class="pbtn main mk-go" id="mk-save"'+(st.rec&&!st.busy?'':' disabled')+'><i aria-hidden="true">'+lIc('timer')+'</i><span class="mk-gt"><b>'+(st.lib>=0?'Brew it':'Save and brew it')+'</b><small>'+esc(mkSub())+'</small></span></button>'+(surprise?'':ib('reset','id="mk-again"','Another version'))+'</div>';
+  // Surprise me, as a slot machine: three reels in a bold card (your coffee, the brewer, the cup), each with a lock to
+  // keep it, a big Roll button that spins the ones not kept, and the recipe it lands on beneath. Tap a reel to choose it
+  // yourself: its choices open under the reels.
+  const GOAL_IC={balanced:SXI.wheel,sweet:SXI.sweet,bright:SXI.acid,clear:SXI.clar,body:SXI.body};
+  const reel=k=>{const bean=beanById(st.bean),on=st.open===k;
+    const art=k==='bean'?(bean?beanPic(bean,'sm'):''):k==='b'?'<span class="spr-art">'+brewArt(st.b)+'</span>':'<span class="spr-ic">'+(GOAL_IC[st.goal]||SXI.wheel)+'</span>';
+    const val=k==='bean'?(bean?beanTitle(bean):''):k==='b'?(BREWERS[st.b]||{}).name||'':(MK_GOALS.find(g=>g[0]===st.goal)||[0,''])[1];
+    return '<div class="sp-reel'+(st.lock[k]?' kept':'')+(on?' open':'')+'" data-k="'+k+'" data-v="'+esc(st[k])+'"><button type="button" class="sp-face" data-reel="'+k+'" aria-expanded="'+on+'" aria-label="'+LOCKN[k]+': '+esc(val)+'. Choose">'+
+      '<span class="sp-pl">'+art+'</span><small>'+({bean:'Coffee',b:'Brewer',goal:'Cup'})[k]+'</small><b>'+esc(val)+'</b></button>'+
+      '<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button></div>'};
+  const pickHTML=()=>st.open?'<div class="sp-pick">'+(st.open==='bean'?chips('bean',beanList()):st.open==='b'?chips('b',brewers.map(k=>[k,BREWERS[k].name])):chips('goal',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal])))+'</div>':'';
+  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+pickHTML()+
+    '<button type="button" class="sp-roll" id="mk-again"><i aria-hidden="true">'+SXI.dice+'</i><b>'+(st.lock.bean&&st.lock.b&&st.lock.goal?'Another recipe':'Roll again')+'</b></button>';
   const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
-      '<div class="vd-body mk"><div class="mk-picks">'+row('bean','Coffee',beanList())+row('b','Brewer',brewers.map(k=>[k,BREWERS[k].name]))+row('goal','Cup',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal]))+'</div>'+
+      (surprise?'<div class="vd-body mk sp2"><div class="sp-slot" id="sp-slot">'+slotHTML()+'</div>':
+      '<div class="vd-body mk"><div class="mk-picks">'+row('bean','Coffee',beanList())+row('b','Brewer',brewers.map(k=>[k,BREWERS[k].name]))+row('goal','Cup',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal]))+'</div>')+
       '<div id="mk-res">'+resHTML()+'</div>'+actsHTML()+'</div>';
     hydrateImgs($('vd-in'));$('vd-x').onclick=()=>d.close();centerPicks()};
   // The picked chip in each row is brought into view (sideways only).
   const centerPicks=()=>requestAnimationFrame(()=>$('vd-in').querySelectorAll('.mk-chips').forEach(c=>{const on=c.querySelector('[aria-pressed="true"]');if(on)c.scrollTo({left:Math.max(0,on.offsetLeft-(c.clientWidth-on.offsetWidth)/2),behavior:RM()?'auto':'smooth'})}));
   // A pick changed: the chips and locks show it and the recipe is made again, in place (the sheet keeps its scroll).
-  const paint=()=>{const box=$('vd-in');if(!box.querySelector('.mk-picks')){draw();return}
+  const paint=spin=>{const box=$('vd-in');
+    if(surprise){const sl=$('sp-slot');if(!sl){draw();return}sl.innerHTML=slotHTML();hydrateImgs(sl);const sp2=spin||st.spin;st.spin=false;
+      if(sp2&&!RM())sl.querySelectorAll('.sp-reel:not(.kept)').forEach((r,i)=>{r.style.animationDelay=(i*70)+'ms';r.classList.add('spin')});
+      $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('.mk-gt b');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it';const sm=s.querySelector('.mk-gt small');if(sm)sm.textContent=mkSub()}
+      const pk=sl.querySelector('.mk-chips');if(pk)centerPicks();return}
+    if(!box.querySelector('.mk-picks')){draw();return}
     box.querySelectorAll('[data-mk]').forEach(c=>c.setAttribute('aria-pressed',String(c.dataset.v===st[c.dataset.mk])));
     if(!box.querySelector('[data-mk="bean"][aria-pressed="true"]')){box.querySelector('.mk-row').outerHTML=row('bean','Coffee',beanList());hydrateImgs(box)}
     box.querySelectorAll('[data-lock]').forEach(l=>{const k=l.dataset.lock;l.setAttribute('aria-pressed',String(st.lock[k]));l.innerHTML=lIc(st.lock[k]?'lock':'unlock')});
     $('mk-res').innerHTML=resHTML();hydrateImgs($('mk-res'));const s=$('mk-save');if(s){s.disabled=!(st.rec&&!st.busy);const sp=s.querySelector('.mk-gt b');if(sp)sp.textContent=st.lib>=0?'Brew it':'Save and brew it';const sm=s.querySelector('.mk-gt small');if(sm)sm.textContent=mkSub()}centerPicks()};
   const go=async()=>{const bean=beanById(st.bean);if(!bean)return;const job=++st.job;
-    if(surprise){const i=surpLib(st.b,st.goal,st.lib);st.lib=i;if(i>=0){st.rec=RECIPES[i];st.busy=false;paint();return}}
+    if(surprise){const i=surpLib(st.b,st.goal,st.lib);st.lib=i;if(i>=0){st.rec=RECIPES[i];st.busy=false;const sp=st.spin;st.spin=false;paint(sp);return}}
     if(!SAMPLE){st.rec=makeRecipe(bean,st.b,st.goal,st.seed);st.busy=false;paint();return}
     st.busy=true;paint();let r=null;try{r=await aiRecipe(bean,st.b,st.goal)}catch(e){r=null}if(job!==st.job)return;
     st.rec=r||makeRecipe(bean,st.b,st.goal,st.seed);st.busy=false;paint()};
-  $('vd-in').onclick=e=>{const c=e.target.closest('[data-mk]');if(c){if(st[c.dataset.mk]===c.dataset.v)return;st[c.dataset.mk]=c.dataset.v;go();return}
+  $('vd-in').onclick=e=>{const c=e.target.closest('[data-mk]');if(c){if(st[c.dataset.mk]===c.dataset.v)return;st[c.dataset.mk]=c.dataset.v;if(surprise)st.open=null;go();return}
+    const rl=e.target.closest('[data-reel]');if(rl){st.open=st.open===rl.dataset.reel?null:rl.dataset.reel;paint();return}
     const l=e.target.closest('[data-lock]');if(l){const k=l.dataset.lock;st.lock[k]=!st.lock[k];paint();tapBuzz();return}
-    if(e.target.closest('#mk-again')){if(surprise){if(st.lock.bean&&st.lock.b&&st.lock.goal)st.seed=1+Math.floor(Math.random()*999);else roll()}else st.seed++;go();return}
+    if(e.target.closest('#mk-again')){if(surprise){st.open=null;st.spin=true;tapBuzz();if(st.lock.bean&&st.lock.b&&st.lock.goal)st.seed=1+Math.floor(Math.random()*999);else roll()}else st.seed++;go();return}
     if(e.target.closest('#mk-save')&&st.rec&&!st.busy&&st.lib>=0){const i=st.lib;d.close();setTimeout(()=>openRecipe(i),250);return}
     if(e.target.closest('#mk-save')&&st.rec&&!st.busy){const r=Object.assign({},st.rec,{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),author:ME||'',ts:Date.now()});saveRecipe(r);
       const i=RECIPES.findIndex(x=>x.id===r.id);d.close();okBuzz();toast('Saved to your recipes');if(i>=0)setTimeout(()=>openRecipe(i),250)}};
