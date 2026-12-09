@@ -36,5 +36,5 @@ const f=await p.evaluate(()=>{const n=k=>{renderLogList(true);return LLN};const 
   LF.brewer=['sw'];const okB=n()>0&&LOG.filter(lfKeep).every(l=>lBrewer(l)==='sw');LF.brewer=[];LF.taste=['sour'];const okT=n()>0&&LOG.filter(lfKeep).every(l=>l.taste==='sour');LF.taste=[];
   LF.period='30';const okP=n()<all&&LOG.filter(lfKeep).every(l=>l.ts>=Date.now()-30*864e5);LF.period='';n();return{all,byC,allC,byO,okO,okB,okT,okP,name:lfName()}});
 ok('coffee, origin, brewer, taste and period each narrow the list to what they say',f.byC<f.all&&f.allC&&f.byO<f.all&&f.okO&&f.okB&&f.okT&&f.okP&&f.name==='All brews',f);
-const sw=await p.evaluate(()=>document.documentElement.scrollWidth);ok('no page sideways scroll',sw<=392,sw);
+const [sw,iw]=await p.evaluate(()=>[document.documentElement.scrollWidth,innerWidth]);ok('no page sideways scroll',sw<=iw,[sw,iw]);
 ok('no page errors',!errs.length,errs);await b.close()})();

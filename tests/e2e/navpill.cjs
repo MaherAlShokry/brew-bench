@@ -11,5 +11,5 @@ const on=r.filter(x=>x.on),off=r.filter(x=>!x.on);
 ok('the open page is the only pill, with its name showing',on.length===1&&on[0].k==='beans'&&on[0].lab>20&&on[0].op===1,on);
 ok('the others are round, with no names',off.every(x=>x.w===x.h&&x.lab===0),off);
 ok('every tab the same height',r.every(x=>x.h===r[0].h),r.map(x=>x.h));
-ok('the bar fits the screen',Math.max(...r.map(x=>x.right))<=392,r.map(x=>x.right));
+const iw=await p.evaluate(()=>innerWidth);ok('the bar fits the screen',Math.max(...r.map(x=>x.right))<=iw,r.map(x=>x.right));
 ok('icons have no jelly animation',r.every(x=>x.anim==='none'));ok('no errors',!errs.length,errs);await b.close()})()

@@ -35,6 +35,9 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetPlugin.class);
         registerPlugin(CuesPlugin.class);
         super.onCreate(savedInstanceState);
+        // The page's viewport tag sets the app's scale (zoomed out a little, so a phone shows more of each screen, as in
+        // Chrome); the WebView reads that tag only with a wide viewport.
+        if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().getSettings().setUseWideViewPort(true);
         // Opened from the home-screen widget: the app asks what to open once it has started (WidgetPlugin.pending).
         // The phone's opening screen then stays until the page is there (WidgetPlugin.hold).
         if (WidgetPlugin.take(getIntent()) && savedInstanceState == null) WidgetPlugin.hold = true;

@@ -13,6 +13,9 @@ const SHEETS={bean:'openBean(BEANS[0].id)',beanEdit:'openBeanEditor(null)',recip
 for(const mode of MODES){const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:mode,reducedMotion:'reduce'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
   await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.evaluate(m=>localStorage.setItem('bb-theme',m),mode);await p.reload();await p.waitForTimeout(1800);
+  // At the app's zoomed-out scale axe looks up what is behind text at the wrong spot and reads the page's paper there
+  // (the colours don't change with zoom), so the check runs at scale 1.
+  await p.evaluate(()=>{document.querySelector('meta[name=viewport]').content='width=device-width, initial-scale=1, minimum-scale=1, viewport-fit=cover'});await p.waitForTimeout(300);
   await p.addScriptTag({content:AXE});const found={};
   // Colours are read once the page has settled: a page still fading in (a busy machine is slower to get there) reads as
   // low contrast that isn't there.
