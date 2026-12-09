@@ -1209,6 +1209,9 @@ const planLearn=()=>{const v=load('bb-planlearn',{});return v&&typeof v==='objec
 function planWins(){const m=planLearn(),a=x=>Array.isArray(m[x])&&m[x][0]>0?m[x][1]/m[x][0]:null,g=a('grind'),w=a('water');if(g==null||w==null||Math.abs(g-w)<0.25)return '';return w>g?'water':'grind'}
 function planRated(stars){const p=load('bb-planpend',null);if(!p||!p.k||!stars||Date.now()-p.t>12*3600e3)return;const m=planLearn(),c=Array.isArray(m[p.k])?m[p.k]:[0,0];m[p.k]=[c[0]+1,c[1]+stars];save('bb-planlearn',m);localStorage.removeItem('bb-planpend')}
 function render(){schedulePreCard();
+  // A coffee from your shelf brings its own roast, region, process and variety: shown, not changed here (edit the coffee to change them).
+  {const lock=!!(S.bean&&(S.bean.id||S.bean.scan)),st=document.querySelector('#dial .dstep[data-step="coffee"]');if(st&&st.classList.contains('bean-lock')!==lock){st.classList.toggle('bean-lock',lock);
+    for(const id of ['i-region','i-process','i-variety'])$(id).disabled=lock;$('g-roast').toggleAttribute('inert',lock)}}
   const G=GRINDERS[S.grinder],B=BREWERS[S.brewer];
   grinderSeg('g-grinder',(S.brewer),()=>S.grinder,v=>{if(v!==S.grinder){const was=isTuned();S.setting=swapGrinder(v);S.grinder=v;
     // Same grind on another grinder is not a change of yours, so a tuned brew stays tuned.
@@ -2062,7 +2065,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
   setTimeout(()=>idle(next),1500)}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
-let BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
+let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
 const BNORD=['dial','recipes','beans','explore','settings'];
 // Moving between pages. Four kinds of move, each with its own motion (see "Navigation motion" in the styles):
@@ -2145,7 +2148,13 @@ addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main 
   addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140));
   // A field whose surroundings just changed (the diary's moment switched) is brought back into view.
   window.kbReveal=el=>{if(el&&document.activeElement===el&&document.documentElement.classList.contains('kbup'))reveal(el)}}
-function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
+// The Brew log is on screen: as its own page (older links) or as the Brew log view under Beans.
+// Beans' current view; empty before beans.js has run (a start straight on #log), when the Brew log waits in LOG_WANT.
+let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
+const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
+function showTab(id,fromHistory,pure){
+  // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
+  if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log';BVDIR=1}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // (The page you leave isn't measured or kept on screen: the new page carries the transition.)
   {const lv=curSec();if(lv&&lv.id!==id&&lv.classList.contains('bk-drag'))lv.classList.remove('bk-drag')}
   // Each page keeps where you were in it: going back returns to that spot, not the top (a new visit starts at the top).
@@ -2153,7 +2162,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
   {const was=curSec();if(was&&was.id!==id&&BNGROUP[id]==='explore'&&id!=='explore'){if(XSEEN.has(id))xReset(id);XSEEN.add(id)}}
   {const was=curSec();if(was&&was.id!==id)PAGE_Y[was.id]=scrollY;if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
-  ensureTab(id);
+  ensureTab(id);if(LOG_VIA){LOG_VIA=false;try{if($('bg-views'))renderBeanViews()}catch(e){}}
   // A page with a + keeps room for it at its foot, and the toast sits above it. Marked on the page and the toast, not on
   // <body>: a class on <body> restyled the whole app on every tab change.
   {const sec=$(id),f=!!(sec&&sec.querySelector(':scope>.fab'));if(sec&&sec.classList.contains('fabbed')!==f)sec.classList.toggle('fabbed',f);$('toast').classList.toggle('lift',f);
@@ -2297,7 +2306,7 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
-  el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
+  el.animate([{opacity:.5,transform:'translateX('+(dir==='back'?'-':'')+'18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openDiaryPick','openTrophies',
@@ -2393,8 +2402,8 @@ addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
     if(top&&top.id==='vd'&&VD_BACK){const f=VD_BACK;VD_BACK=null;try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}VD_RESTORING=true;try{f()}finally{VD_RESTORING=false}return}
     if(top){top.dataset.popped=1;top.close()}else open.forEach(d=>d.close());return}
   // Inside Beans, back from another view returns to Coffees first.
+  if(lstBack())return;
   if(typeof bvBack==='function'&&location.hash==='#beans'&&bvBack())return;
-  if(location.hash==='#log'&&lstBack())return;
   let h=location.hash.slice(1);if(h==='more')h='settings';if(openRoute(h))return;const id=h&&$(h)&&$(h).tagName==='SECTION'?h:'dial';if(!$(id).classList.contains('pgon')){NAVD=Math.max(0,NAVD-1);showTab(id,true,true)}});
 document.querySelector('[role=tablist]').onclick=e=>{const t=e.target.closest('.tab');if(t)showTab(t.dataset.t,false,true)};
 
@@ -4560,11 +4569,11 @@ function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();
 // The button goes back through the step it opened with, so the browser's history stays in line with the page.
 function lstLeave(){if(LST_AT&&history.state&&history.state.lst){try{history.back();return}catch(e){}}lstShut()}
 // Back while a stack is open (see the popstate handler): true when it closed one.
-function lstBack(){if(!LST_AT||!$('log').classList.contains('pgon')||LF.coffee.length!==1)return false;lstShut();return true}
+function lstBack(){if(!LST_AT||!logOn()||LF.coffee.length!==1)return false;lstShut();return true}
 // A redraw of the list, counted: the stacks kept aside while one is open (LST_PARK) are only shown again as they were
 // when nothing has been redrawn since (no brew saved, edited or rated, no filter changed) and the page wasn't left.
 let LLGEN=0,LST_PARK=null;
-function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.classList.contains('pgon')){LOGL_STALE=true;return}
+function renderLogList(force){LLGEN++;if(!force&&!logOn()){LOGL_STALE=true;return}
   // The timeline's rows use pieces from the app's later scripts: opened on the log as the app starts, it's drawn once
   // they've all run.
   if(document.readyState==='loading'){if(!LG_LATE){LG_LATE=1;document.addEventListener('DOMContentLoaded',()=>renderLogList(true),{once:true})}return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
@@ -4642,8 +4651,6 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
     const det=li.querySelector('.lg-det');if(det&&!det.hidden&&!RM()&&det.animate)det.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'})};
   // Every brew's card is ready to act on (edit, delete, brew again…), as it was: the newest few are opened at once.
   LOG_OPEN=(i,scroll)=>{let li=tl.querySelector('.lg-e[data-i="'+i+'"]');while(!li&&drawn<rows.length){more();li=tl.querySelector('.lg-e[data-i="'+i+'"]')}if(!li)return null;open(li,true);if(scroll)li.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return li};
-  // Your newest brew is shown opened: its card, ready to brew again or share.
-  {const f=tl.querySelector('.lg-e.lg-first');if(f&&!drill&&!LF.q)open(f,true)}
   {const m=$('l-more');m.onclick=more;if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)&&!m.hidden)more()},{rootMargin:'600px'});io.observe(m)}}
   {const bb=$('l-list').querySelector('[data-lbest]');if(bb)bb.onclick=()=>{const k=+bb.dataset.lbest;LOG_OPEN(rows[k][1],true)}}
 }
@@ -6070,7 +6077,7 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
     if(!w.length&&!gp.length)return'';
     return '<li><span class="when">'+y+(w.length>1?'<small class="ch-yn">'+w.length+' champions</small>':'')+'</span>'+(w.length?'<div class="chrow chsw'+(w.length<2?' one':'')+'">'+w.map(card).join('')+'</div>':'')+gp.map(g=>'<p class="hint">'+esc(g[2])+'</p>').join('')+'</li>'}).join('');
-  $('ch-tl').innerHTML=(html||'').replace('<div class="chwin cw2"','<div class="chwin cw2 open"').replace('aria-expanded="false"','aria-expanded="true"')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
+  $('ch-tl').innerHTML=(html||'')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
   tlReveal($('ch-tl'));
 $('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){openChamp(CHAMPS[+b.dataset.champ]);return}
   const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
@@ -6853,7 +6860,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // Cups this week, coffees still on the shelf and trophies won of all there are, to fill out the figures.
   const wk=LOG.filter(l=>l&&(!l.by||l.by===ME)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
     nT=window.BEANS_OK&&bbReady(()=>TROPHIES)?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
-  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+
+  if(!fresh)settingsSync();else{const h='<div class="st-top"><div class="st-row"><div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+'</div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
     '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],String(open)!==String((ps[0]||[0])[0])?open+' on the shelf':'',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
@@ -6894,7 +6901,9 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
      aRow(SITE_URL+'privacy.html','info','#8A5A3B','Privacy policy')+aRow(SITE_URL+'delete-account.html','trash','#A8432F','Delete your account','danger')+
      '</div><p class="st-foot">'+logoSVG(UI.logo,22)+'<span>The Brew Bench<small>'+esc((()=>{try{return verTag()}catch(e){return ''}})())+'</small></span></p>';
     // Built each visit, but only put in when something changed: redrawing the whole page on every visit laid it out again.
-    if(h!==SET_H||!$('st-mode')){$('settings-in').innerHTML=h;SET_H=h}}
+    if(h!==SET_H||!$('st-mode')){const si=$('settings-in'),q=':is(.vibes,.swatches,.logos,.scrollrow)',xs=[...si.querySelectorAll(q)].map(e=>e.scrollLeft);si.innerHTML=h;SET_H=h;
+      // A redraw keeps each strip where you'd scrolled it (picking Seasons sent the Vibe strip back to its start).
+      si.querySelectorAll(q).forEach((e,i)=>{if(xs[i])e.scrollLeft=xs[i]})}}
   seg('st-mode',[['light',SPK(SXI.sun,'Light')],['dark',SPK(SXI.moon,'Dark')],['auto',SPK(SXI.half,'Auto')]],()=>t,v=>lookSwap(()=>setMode(v)));
   const setMode=v=>{themeSwap();if(v==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('bb-theme')}catch(e){}}
     else{document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}syncThemeBtn();applyUI();renderSettings(1)};
@@ -6960,7 +6969,7 @@ addEventListener('resize',()=>soon(movePill));
 // A tap on the bar answers at once: its highlight moves and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
 let NAV_R=0,NAV_T=0;
-document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;
+document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;tapBuzz();
   document.querySelectorAll('.bottomnav [data-bn]').forEach(x=>x.setAttribute('aria-current',x===b));movePill();
   cancelAnimationFrame(NAV_R);clearTimeout(NAV_T);NAV_R=requestAnimationFrame(()=>{NAV_T=setTimeout(()=>{NAV_BN=true;showTab(id,false,true)},0)})};
 /* Search everything: one box, from the top bar, across your coffees, the recipes, origins, varieties, processes and
@@ -7032,7 +7041,7 @@ function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
   if(d)return d.id==='vd'||d.id==='timer'?{el:d,o:'50% 50%'}:null;
   const s=curSec();if(!s||NAVD<=0||BNGROUP[s.id]===s.id)return null;
   // Back closes the open stack in the Brew log, not the page: no page preview.
-  if(s.id==='log'&&LST_AT)return null;
+  if(LST_AT&&logOn())return null;
   // A page is taller than the screen: it shrinks around the middle of what you see.
   return{el:s,o:'50% '+Math.round(scrollY+innerHeight/2-s.getBoundingClientRect().top-scrollY)+'px'}}
 window.bbBackStart=edge=>{HBLOCK=hEdgeSwipe(500);if(HBLOCK)return;uncover();if(RM())return;bkEnd(true);const t=bkTarget();if(!t)return;BK={el:t.el,dir:edge==='right'?-1:1};

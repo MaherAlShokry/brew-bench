@@ -6,7 +6,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);
  await p.click('.bottomnav [data-bn="beans"]');await p.waitForTimeout(900);
  await p.evaluate(()=>document.querySelector('#bg-views [data-v="log"]').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
- await p.click('#bg-views [data-v="log"]');await p.waitForTimeout(900);ok('the Brew log opened',await p.evaluate(()=>$('log').classList.contains('pgon')));
+ await p.click('#bg-views [data-v="log"]');await p.waitForTimeout(900);ok('the Brew log opened',await p.evaluate(()=>logOn()));
  // Slow the slide right down so the tap surely lands while the log is still over Settings.
  await p.evaluate(()=>{const s=document.createElement('style');s.id='slow';s.textContent='main section.nav-out{animation-duration:3s!important}';document.head.appendChild(s)});
  await p.evaluate(()=>history.back());await p.waitForTimeout(150);
@@ -14,5 +14,5 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
    return {x,y,covered:!!(u&&u.closest('#log.nav-out')),beans:$('beans').classList.contains('pgon')}});
  ok('back shows Beans at once (the log is gone, not over it)',at.beans&&!at.covered,at);
  await p.mouse.click(at.x,at.y);await p.waitForTimeout(900);
- ok('the tap reached Settings underneath (the log opened again)',await p.evaluate(()=>$('log').classList.contains('pgon')&&!$('log').classList.contains('nav-out')));
+ ok('the tap reached Settings underneath (the log opened again)',await p.evaluate(()=>logOn()&&!$('beans').classList.contains('nav-out')));
  ok('no errors',!errs.length,errs);await b.close()})();

@@ -11,7 +11,7 @@ const loose=await p.evaluate(()=>{const b=BEANS.find(x=>x.img)||BEANS[0];const l
 ok('a brew finds its coffee by a loosely matching name',loose);
 await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('beans')});await p.waitForTimeout(700);
 await p.tap('#bg-views [data-v="log"]');await p.waitForTimeout(1000);
-const st=()=>p.evaluate(()=>({y:Math.round(scrollY),drill:LF.coffee.length,on:curSec().id,stacks:document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length,drl:document.querySelectorAll('#l-list .l-drl').length}));
+const st=()=>p.evaluate(()=>({bv:BVIEW,y:Math.round(scrollY),drill:LF.coffee.length,on:curSec().id,stacks:document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length,drl:document.querySelectorAll('#l-list .l-drl').length}));
 const n=(await st()).stacks;ok('sorted by coffee, the log shows stacks',n>3,n);
 await p.evaluate(()=>{const l=[...document.querySelectorAll('#l-list [data-lstack]')];l[Math.min(5,l.length-1)].scrollIntoView({block:'center'})});await p.waitForTimeout(400);
 const before=await st();
@@ -19,7 +19,7 @@ await p.evaluate(()=>{document.querySelector('#l-list .lst').dataset.mark='1'});
 await p.evaluate(()=>{const l=[...document.querySelectorAll('#l-list [data-lstack]')];l[Math.min(5,l.length-1)].click()});await p.waitForTimeout(800);
 const inside=await st();ok('a stack opens its coffee\'s brews',inside.drill===1&&inside.stacks===0,inside);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
-const back=await st();ok('back returns to the stacks, in the Brew log',back.on==='log'&&back.drill===0&&back.stacks===n,back);
+const back=await st();ok('back returns to the stacks, in the Brew log',back.bv==='log'&&back.drill===0&&back.stacks===n,back);
 ok('…the same stacks shown again, not rebuilt, and the brews gone',await p.evaluate(()=>!!document.querySelector('#l-list .lst[data-mark]'))&&back.drl===0,back);
 ok('…scrolled to where you were',Math.abs(back.y-before.y)<4,{before:before.y,after:back.y});
 // A brew rated while a stack is open: back draws the stacks again (with the new rating).
@@ -28,5 +28,5 @@ await p.evaluate(()=>{document.querySelector('#l-list .lst').dataset.mark='1';LO
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 ok('after a change inside, back draws the stacks afresh',await p.evaluate(()=>!document.querySelector('#l-list .lst[data-mark]')&&document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length>0&&!document.querySelector('#l-list .l-drl')));
 await p.evaluate(()=>history.back());await p.waitForTimeout(900);
-ok('back again leaves the Brew log',(await st()).on==='beans',await st());
+ok('back again leaves the Brew log',(await st()).bv==='coffees',await st());
 ok('no errors',!errs.length,errs);await b.close()})();

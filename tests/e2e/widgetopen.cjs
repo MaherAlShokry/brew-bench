@@ -22,7 +22,9 @@ for(const [want,tab] of [['passport','beans'],['log','log'],['scan','scan'],['wo
   const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});
   await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(4500);
   const r=await p.evaluate(()=>({seen:[...new Set(window.__seen)],lift:Math.round(window.__lift||0),byLift:!!window.__byLift,cut:!!window.__cut,shown:Math.round(window.__shown||0),gone:!document.getElementById('splash'),on:(document.querySelector('main section.pgon')||{}).id}));
-  ok(want+': opens straight on '+tab+' (never the start page first)',r.seen.length===1&&r.seen[0]===tab&&r.on===tab,r);
+  // The Brew log is a view inside Beans.
+  const sec=tab==='log'?'beans':tab,bv=tab==='log'?await p.evaluate(()=>BVIEW):'log';
+  ok(want+': opens straight on '+tab+' (never the start page first)',r.seen.length===1&&r.seen[0]===sec&&r.on===sec&&bv==='log',r);
   // The app lifts it as soon as the place is showing, not the scene's own timer (whatever the machine's speed).
   ok(want+': the opening scene lifts at once',r.lift>0&&r.byLift,r);
   // Cut, not faded, and only then the phone's own opening screen (held up meanwhile) is told to go.

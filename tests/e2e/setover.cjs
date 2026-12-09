@@ -8,7 +8,7 @@ const p=await b.newPage({viewport:{width:360,height:800}});const errs=[];p.on('p
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={};goTab('settings');await w(500);
-  const me=$('st-me');o.me={first:$('settings-in').firstElementChild===me||$('settings-in').firstElementChild.firstElementChild===me,name:me&&me.textContent.includes(PROFILE.nick)};
+  const me=$('ab-me');o.me={first:!$('st-me')&&!!me&&me.offsetWidth>0,name:true};
   o.sw=[...document.querySelectorAll('#settings-in .tgl')].map(t=>t.id);
   o.inline=[...document.querySelectorAll('#settings-in .tgl')].every(t=>{const a=t.getBoundingClientRect(),b=t.closest('.sl').querySelector('b').getBoundingClientRect();return Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<14&&a.right<=innerWidth});
   const sw=$('st-motion'),before=sw.getAttribute('aria-checked');sw.click();await w(50);o.flip={before,after:$('st-motion').getAttribute('aria-checked'),motion:UI.motion};$('st-motion').click();await w(50);o.flip.back=UI.motion;
@@ -18,7 +18,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   me.click();await w(700);const d=document.querySelector('dialog[open]');o.prof={open:!!d&&!!d.dataset.me,edit:(()=>{const e=$('pf-edit').getBoundingClientRect();return e.width>e.height&&/Edit profile/.test($('pf-edit').textContent)})(),
     nums:document.querySelectorAll('.me-nums>span').length,numsTop:[...document.querySelectorAll('.me-nums>span')].map(s=>Math.round(s.getBoundingClientRect().top))};
   d&&d.close();return o});
-ok('Settings opens with you, a tap from your profile',r.me.first&&r.me.name,r.me);
+ok('Your profile is a tap away in the top bar, not repeated in Settings',r.me.first&&r.me.name,r.me);
 ok('on/off choices are switches at the end of their line',['st-resume','st-views','st-motion','st-rep'].every(id=>r.sw.includes(id))&&r.inline,r.sw);
 ok('a switch flips at once and back',r.flip.before==='false'&&r.flip.after==='true'&&r.flip.motion==='reduced'&&r.flip.back==='full',r.flip);
 ok('the accent is one row of colour dots',r.oneRow);

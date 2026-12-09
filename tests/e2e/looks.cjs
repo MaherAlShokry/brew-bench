@@ -25,7 +25,7 @@ await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(500);
 const nav=p.evaluate(()=>new Promise(res=>{const o=new MutationObserver(()=>{const n=document.documentElement.dataset.nav;if(n){o.disconnect();res(n)}});o.observe(document.documentElement,{attributes:true,attributeFilter:['data-nav']});setTimeout(()=>res(document.documentElement.dataset.nav),2000)}));
 await p.evaluate(()=>{document.documentElement.dataset.nav=''});
 await p.click('#dacts [data-dact="log"]');const kind=await nav;await p.waitForTimeout(700);
-ok('Log this brew opens the log as a page rising in',kind==='push'&&await p.evaluate(()=>$('log').classList.contains('pgon')),kind);
+ok('Log this brew opens the log as a page rising in',kind==='push'&&await p.evaluate(()=>logOn()),kind);
 // A ranked coffee opened as a full page has no coloured rule across the top (it sat under the status bar).
 const rule=await p.evaluate(async()=>{showTab('beans');openBean(BEANS[0].id);await new Promise(r=>setTimeout(r,500));const h=document.querySelector('#vd .vd-head'),w=getComputedStyle(h).borderTopWidth;$('vd').close();return w});
 ok('a coffee page has no stray line at the top',rule==='0px',rule);

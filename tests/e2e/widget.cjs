@@ -22,7 +22,7 @@ ok('sends again when leaving the app',(await p.evaluate(()=>window.__w.sent.leng
 await p.evaluate(id=>{window.__w.open='bean:'+id;window.bbWidget()},want.id);await p.waitForTimeout(1200);
 ok('tap opens that coffee',await p.evaluate(id=>$('vd').open&&$('vd').dataset.bean===id&&!!$('bd-del'),want.id));
 await p.evaluate(id=>{window.__w.open='log:'+id;window.bbWidget()},want.id);await p.waitForTimeout(1200);
-ok('Log brew opens the form with that coffee',await p.evaluate(id=>document.querySelector('main section.pgon').id==='log'&&LBEAN===id&&!$('vd').open,want.id));
+ok('Log brew opens the form with that coffee',await p.evaluate(id=>logOn()&&LBEAN===id&&!$('vd').open,want.id));
 ok('no errors',!errs.length,errs);
 // Your cabinet, Quick brew and Word of the day
 const more=await p.evaluate(()=>{const s=window.__w.sent.slice(-1)[0];return{cab:JSON.parse(s.cabinet||'[]'),brew:JSON.parse(s.brew||'{}'),words:JSON.parse(s.words||'[]'),shelf:BEANS.filter(b=>b.shelf).length,

@@ -41,10 +41,10 @@ function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.ca
 // calendar out of the door, cut to shape: a clip animation the phone draws on its main thread, so it skipped frames,
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
-function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.style.opacity='0';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity='';v.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,0,0,1)'})}))}
+// Page turns inside the sheet start from half strength: from nothing, a heavy first frame showed a blank sheet.
+function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.animate([{opacity:.5,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'})}
 function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
-function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null;const v=$('vd-in');if(!RM()&&v.animate)v.animate([{opacity:0},{opacity:1}],{duration:200,easing:'cubic-bezier(.2,0,0,1)'})}
+function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null;const v=$('vd-in');if(!RM()&&v.animate)v.animate([{opacity:.5},{opacity:1}],{duration:200,easing:'cubic-bezier(.2,0,0,1)'})}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 // One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
@@ -163,9 +163,12 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // has loaded, instead of a short strip that cut the box off. Once it has scrolled away, a small copy sits by the name
   // in the top bar.
   {const band=$('vd-in').querySelector('.ab-band.ph'),head=$('vd-in').querySelector('.ab-head');if(band&&head){
+    // As a coffee's page: the photo runs up under a clear header; the bar, the small photo and the name come in once it has scrolled away.
+    head.classList.add('ab-ph');requestAnimationFrame(()=>head.parentElement.style.setProperty('--abh',head.offsetHeight+'px'));
     const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight));band.style.aspectRatio=r.toFixed(3);band.classList.add('fit')}};
     band.addEventListener('load',fit,true);fit();
-    if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{for(const e of es)head.classList.toggle('ab-past',!e.isIntersecting&&e.boundingClientRect.top<200)},{threshold:0,rootMargin:'-90px 0px 0px 0px'});io.observe(band)}}}
+    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const on=band.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom+8;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
+    sc.addEventListener('scroll',past,{passive:true});requestAnimationFrame(past)}}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
   $('adv-edit').onclick=()=>openCalEditor(c);

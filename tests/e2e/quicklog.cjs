@@ -25,10 +25,10 @@ const nm=await p.evaluate(()=>{const e=LOG[0],t=beanTitle(BEANS[0]);renderLogLis
   const had=e.coffee===t,shown=card&&card.textContent;e.coffee='';nameLogBeans();return{had,shown,t,fixed:LOG[0].coffee===t}});
 ok('the quick-logged brew is named after its coffee, and an unnamed one is repaired',nm.had&&nm.shown===nm.t&&nm.fixed,nm);
 await p.click('#toast .tact');await p.waitForTimeout(900);
-const f=await p.evaluate(n=>({same:LOG.length===n+1,editing:LEDIT===LOG[0].id,tab:document.querySelector('main section.pgon').id}),a.n);
+const f=await p.evaluate(n=>({same:LOG.length===n+1,editing:LEDIT===LOG[0].id,tab:logOn()?'log':curSec().id}),a.n);
 ok('Open on the note shows that entry to add more, not a second one',f.same&&f.editing&&f.tab==='log',f);
 // With nothing picked, the tick opens the log form as before.
 const g=await p.evaluate(async n=>{goTab('dial');dialTimer();await new Promise(r=>setTimeout(r,300));$('tm-go').click();TM.t0=performance.now()-90000;finishBrew();await new Promise(r=>setTimeout(r,300));
-  $('tm-skip').click();await new Promise(r=>setTimeout(r,900));return{same:LOG.length===n+1,tab:document.querySelector('main section.pgon').id,closed:!$('timer').open}},a.n);
+  $('tm-skip').click();await new Promise(r=>setTimeout(r,900));return{same:LOG.length===n+1,tab:logOn()?'log':curSec().id,closed:!$('timer').open}},a.n);
 ok('with nothing picked, the tick opens the log form (nothing saved by itself)',g.same&&g.tab==='log'&&g.closed,g);
 ok('no page errors',!errs.length,errs);await b.close()})();

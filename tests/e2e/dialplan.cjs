@@ -21,5 +21,5 @@ if(two){const k0=await p.evaluate(()=>PLAN.opts.map(o=>o.k));
 else ok('found a spot with two options',false);
 ok('the shortcuts sit in a row under the verdict (log, save), nothing floats over the page',await p.evaluate(()=>getComputedStyle($('d-fab')).display==='none'&&[...document.querySelectorAll('#dacts [data-dact]')].map(x=>x.dataset.dact).join()==='log,save'));
 await p.evaluate(()=>document.querySelector('#dacts [data-dact=log]').click());await p.waitForTimeout(700);
-ok('Log this brew from the row goes to the log form',await p.evaluate(()=>document.querySelector('main section.pgon').id==='log'&&$('d-fab-menu')===null||document.querySelector('main section.pgon').id==='log'));
+ok('Log this brew from the row goes to the log form',await p.evaluate(()=>logOn()&&$('d-fab-menu')===null||logOn()));
 ok('no errors',!errs.length,errs);await b.close()})();
