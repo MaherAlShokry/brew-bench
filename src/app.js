@@ -5579,18 +5579,19 @@ function scanVars(sc,inf){const k=inf&&Array.isArray(inf.variety_keys)?inf.varie
 function scanTitle(sc,inf){const n=sc.name||(inf&&plausibleName(inf.coffee_name)?niceName(inf.coffee_name):'')||(inf&&inf.producer_or_farm)||'';const o=sc.origin?originName(sc.origin):'',v=sc.variety!=='arabica'?vName(sc.variety):'';return n||(o&&v?o+' '+v:o?o+' coffee':v||'A coffee')}
 // The roastery gets its own spotlight card, with how many of their coffees you've scanned.
 function renderScanHead(){const h=$('scan-head');if(!h)return;const r=SC.roaster,n=r?SCANS.filter(x=>scRoaster(x).toLowerCase()===r.toLowerCase()).length:0;
-  const ti=scanTitle(SC,SC.info),sub=[SC.origin&&(SC.origin==='blend'&&(SC.blend||[]).length?'Blend of '+SC.blend.map(x=>originName(x.o)).join(', '):originName(SC.origin)),SC.variety!=='arabica'&&vName(SC.variety)].filter(Boolean).join(' · ');
+  const ti=scanTitle(SC,SC.info);
   // A cover in the origin's colour with its flag large, and a glass card over it: where it's from, the name big,
-  // the roastery with its logo, and three figures (days off roast, process, roast).
+  // the roastery with its logo, and up to three figures (days off roast, process, roast) as matching tiles.
   const o=SC.origin&&SC.origin!=='blend'?oInfo(SC.origin):null,col=(()=>{try{return o?regCol(SC.origin):'#8A5030'}catch(e){return '#8A5030'}})(),age=SC.date?daysSince(SC.date):null,P=PROCESSES[SC.process];
   h.className='sx-cov';h.style.setProperty('--rc',col);
   h.innerHTML='<div class="sx-art" aria-hidden="true">'+(o&&o.flag?'<span class="sx-flag">'+o.flag+'</span>':'')+'<svg class="sx-beans" viewBox="0 0 200 120"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><ellipse cx="30" cy="30" rx="12" ry="17" transform="rotate(30 30 30)"/><path d="M33 14c-6 6-1 13-4 20s3 13-1 19" transform="rotate(30 30 30)"/><ellipse cx="160" cy="90" rx="12" ry="17" transform="rotate(-25 160 90)"/><path d="M163 74c-6 6-1 13-4 20s3 13-1 19" transform="rotate(-25 160 90)"/><ellipse cx="90" cy="100" rx="9" ry="13" transform="rotate(60 90 100)"/></g></svg></div>'+
-    '<div class="sx-gc"><span class="sx-eb">'+esc([sub,SC.roast?String(SC.roast).replace(/^./,c=>c.toUpperCase())+' roast':''].filter(Boolean).join(' · '))+'</span>'+'<h2>'+esc(ti)+'</h2>'+
+    '<div class="sx-gc"><div class="sx-top">'+(o&&o.flag?'<span class="sx-fl" aria-hidden="true">'+o.flag+'</span>':'')+'<span class="sx-eb">'+esc([SC.origin&&(SC.origin==='blend'&&(SC.blend||[]).length?'Blend of '+SC.blend.map(x=>originName(x.o)).join(', '):originName(SC.origin)),SC.roast?String(SC.roast).replace(/^./,c=>c.toUpperCase())+' roast':''].filter(Boolean).join(' · '))+'</span></div>'+'<h2>'+esc(ti)+'</h2>'+
     (r?'<div class="roastery">'+(()=>{try{return '<span class="ri">'+roMark(r,true)+'</span>'}catch(e){return ''}})()+'<div><small>Roasted by</small><b>'+esc(r)+'</b></div></div>':'')+
     // Two figures: how long since roasting, on a ring that fills over a month with where that puts it, and the process
     // with its drawing.
     '<div class="sx-figs">'+(age!=null?'<div class="sx-fr"><span class="sx-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="gt"/><circle cx="50" cy="50" r="42" class="ga" pathLength="100" stroke-dasharray="'+Math.max(3,Math.round(Math.min(1,age/30)*100))+' 100" transform="rotate(-90 50 50)"/></svg><b>'+age+'</b></span><small>Day'+(age===1?'':'s')+' off roast</small><em>'+(age<7?'Resting':age<=21?'At its best':age<=35?'Past its peak':'Getting old')+'</em></div>':'')+
-      (P?'<div class="sx-pr"><span class="sx-pa" aria-hidden="true">'+procArt(SC.process)+'</span><small>Process</small><em>'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</em></div>':'')+'</div></div>'}
+      (P?'<div class="sx-pr"><span class="sx-pa" aria-hidden="true">'+procArt(SC.process)+'</span><small>Process</small><em>'+esc(P.name.replace(/\s*\(.*\)$/,''))+'</em></div>':'')+
+      (SC.roast?'<div class="sx-rs"><span class="sx-pa" aria-hidden="true">'+RBEAN({light:'#C9925A',medium:'#8A5530',dark:'#3E2416'}[SC.roast]||'#8A5530','')+'</span><small>Roast</small><em>'+esc(String(SC.roast).replace(/^./,c=>c.toUpperCase()))+'</em></div>':'')+'</div></div>'}
 /* A scanned coffee's profile, in words: how it should taste, what its origin, variety and process bring, and how to
    brew it well. No recipe, no grind numbers or temperatures: those come when you dial it in.
 
@@ -6395,13 +6396,20 @@ const svgI=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 // card appears or the screen changes width.
 // Tiles not drawn yet (further down a sheet still sliding in, see vdLite) are fitted once they are, not measured now:
 // measuring them would lay them out early.
-function fitCard(c){const d=c.querySelectorAll('b.nw');if(!d.length||!c.getClientRects().length)return;
-  if(c.checkVisibility&&c.closest('#vd.vd-lite')&&!c.checkVisibility({contentVisibilityAuto:true}))return;
-  const w=c.clientWidth;if(c._fw===w)return;c._fw=w;let f=1;if(c.style.getPropertyValue('--bfs')&&c.style.getPropertyValue('--bfs')!=='1')c.style.setProperty('--bfs','1');
-  for(let i=0;i<8&&[...d].some(e=>e.scrollWidth>e.clientWidth+1);i++){f=+(f-0.05).toFixed(2);c.style.setProperty('--bfs',String(f))}
-  // Marked as fitted after measuring, so the mark doesn't cost a second layout.
-  if(!c.style.getPropertyValue('--bfs'))c.style.setProperty('--bfs','1')}
-function fitFacts(root){(root||document).querySelectorAll('.bfacts').forEach(fitCard)}
+// All cards are reset, then all measured, then all shrunk: one layout for the lot instead of one per card per step.
+// The shrink is worked out from how far the widest value overflows (text width follows the font size), not by trying
+// smaller sizes one at a time.
+function fitCards(cs){
+  const todo=cs.filter(c=>{if(!c.isConnected||!c.querySelector('b.nw')||!c.getClientRects().length)return false;
+    if(c.checkVisibility&&c.closest('#vd.vd-lite')&&!c.checkVisibility({contentVisibilityAuto:true}))return false;return true});
+  const chg=todo.filter(c=>{const w=c.clientWidth;if(c._fw===w)return false;c._fw=w;return true});
+  chg.forEach(c=>{const v=c.style.getPropertyValue('--bfs');if(v&&v!=='1')c.style.setProperty('--bfs','1')});
+  const plan=[];for(const c of chg){let r=1;
+    for(const e of c.querySelectorAll('b.nw')){const sw=e.scrollWidth,cw=e.clientWidth;if(sw>cw+1)r=Math.min(r,cw/sw)}
+    plan.push([c,r<1?Math.max(0.6,Math.floor(r*20)/20):1])}
+  plan.forEach(([c,f])=>c.style.setProperty('--bfs',String(f)))}
+function fitCard(c){fitCards([c])}
+function fitFacts(root){fitCards([...(root||document).querySelectorAll('.bfacts')])}
 // Each card is watched for its own size: it's fitted when it first gets one and again when it changes (the phone
 // turning, a text size), after the browser has laid it out. Watching the whole page for any change instead ran this
 // over every card, measuring each, whenever anything changed (every photo loading in), forcing a layout each time.
@@ -6409,7 +6417,7 @@ function fitFacts(root){(root||document).querySelectorAll('.bfacts').forEach(fit
 // card's height there, which the browser reports as a resize loop (a page error on Android 12's WebView).
 const FF_Q=new Set();let FF_R=0;
 const FF_RO=window.ResizeObserver?new ResizeObserver(es=>{for(const e of es){const c=e.target;if(!c.isConnected){FF_RO.unobserve(c);continue}FF_Q.add(c)}
-  if(FF_Q.size&&!FF_R)FF_R=requestAnimationFrame(()=>{FF_R=0;const q=[...FF_Q];FF_Q.clear();q.forEach(c=>{if(c.isConnected)fitCard(c)})})}):null;
+  if(FF_Q.size&&!FF_R)FF_R=requestAnimationFrame(()=>{FF_R=0;const q=[...FF_Q];FF_Q.clear();fitCards(q)})}):null;
 // Cards in a sheet aren't watched: a coffee page draws its lower part only as it comes into view while sliding in,
 // and a watched card there woke up in the middle of the browser's size checks, which Android 12's WebView reports as a
 // resize loop. They're fitted in the next frame instead, and again once the sheet has slid in (vdLite).
