@@ -9,7 +9,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
   if(app)await c.addInitScript(()=>{const ok=()=>Promise.resolve({});window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{LocalNotifications:{checkPermissions:()=>Promise.resolve({display:'granted'}),requestPermissions:()=>Promise.resolve({display:'granted'}),schedule:ok,cancel:ok,getPending:()=>Promise.resolve({notifications:[]}),addListener:ok,createChannel:ok},App:{addListener:ok,getInfo:()=>Promise.resolve({version:'1.0'})}}}});
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
   await p.goto('http://localhost:8099/index.html#'+t);await p.waitForTimeout(3600);
-  const st=await p.evaluate(t=>[typeof BEANS,(document.querySelector('main section.on')||{}).id],t);
+  const st=await p.evaluate(t=>[typeof BEANS,(document.querySelector('main section.pgon')||{}).id],t);
   if(errs.length||st[0]!=='object'){bad++;console.log('FAIL',app?'app':'web',t,st,errs.slice(0,2))}
   if(t==='settings'&&app){const has=await p.evaluate(()=>!!document.getElementById('st-learn')&&!!document.getElementById('st-remind'));if(!has){bad++;console.log('FAIL app settings: reminder switches missing')}
     // The time sits in its reminder tile on one line, inside the tile.

@@ -7,7 +7,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  await p.goto('http://localhost:8099/index.html');await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:60000});await p.waitForTimeout(1000);
  const r=await p.evaluate(async()=>{const errs=[];addEventListener('error',e=>errs.push(String(e.message)));const c=document.createElement('div');c.className='bfacts c2';c.style.width='160px';
    c.innerHTML='<div class="bf"><span><small>Roasted</small><b class="nw" style="font-size:calc(1.6rem * var(--bfs,1));white-space:nowrap;display:block;overflow:hidden">September 28, 2026</b></span></div>';
-   document.querySelector('main section.on').prepend(c);await new Promise(r=>setTimeout(r,800));const b=c.querySelector('b');return {errs,bfs:+c.style.getPropertyValue('--bfs'),fits:b.scrollWidth<=b.clientWidth+1}});
+   document.querySelector('main section.pgon').prepend(c);await new Promise(r=>setTimeout(r,800));const b=c.querySelector('b');return {errs,bfs:+c.style.getPropertyValue('--bfs'),fits:b.scrollWidth<=b.clientWidth+1}});
  ok('the long date is shrunk to fit',r.bfs<1,r);
  ok('no resize-loop error',!r.errs.length,r.errs);
  ok('no errors',!errs.length,errs);await b.close()})();

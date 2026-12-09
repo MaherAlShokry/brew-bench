@@ -79,11 +79,20 @@ function seasonPages(only){const k=ssnKey();
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
 var SSN_DECK='#d-recipe .dr-band,#vd[data-bean] .bp-hon,#vd .ro-band,#beans .rv-fav,#beans .pp-cover,#log .lg-fav,#lsheet .lf-band,#vd .ab-best1,#vd .ab-band:not(.ph),#beans .t5-stage,#vd .ab-t5 .t5-stage,#vd .og-band,#vd .bf3-band,#vd .ro-hero~.bp-hon,#recipes .rc-top,#recipes .rfeat,.cday,.diary-h,.lst-bestc,.season,#explore div.cd:not(.bpic),#vd .vd-head.og-head,:is(#explore,#settings) .hubgrid>.hubcard,#settings .bfacts.qtools>.bf';
-function seasonDeck(){const k=ssnKey();for(const c of document.querySelectorAll(k?SSN_DECK:'.ssn-deck')){if(c.classList.contains('bn-band'))continue;c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}
+// Given a part of the page (what was just drawn), only that part is looked through: the whole app, with its long list
+// of card kinds, cost a phone a few hundred ms, and it ran after every change anywhere (each frame something was drawn).
+function seasonDeck(root){const k=ssnKey(),sel=k?SSN_DECK:'.ssn-deck',r=root&&root.nodeType===1?root:null;
+  const list=r?[...(r.matches(sel)?[r]:[]),...r.querySelectorAll(sel)]:document.querySelectorAll(sel);
+  for(const c of list){if(c.classList.contains('bn-band'))continue;c.classList.toggle('ssn-deck',!!k);seasonFX(c,true)}
   // The coffee page's banner follows its own setting (see bnBand).
   if(typeof bnRefresh==='function')bnRefresh()}
 var SSN_MO=null,SSN_RAF=0;
-function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(()=>{if(!SSN_RAF)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;try{seasonDeck()}catch(e){}})});
+// What was added since the last frame is gathered and only those parts are looked through, once each.
+var SSN_ADD=new Set();
+function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)SSN_ADD.add(n);
+      if(!SSN_RAF&&SSN_ADD.size)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;const add=[...SSN_ADD].filter(n=>n.isConnected);SSN_ADD.clear();
+        for(const n of add){let p=n.parentElement,inner=false;while(p){if(SSN_ADD.has(p)||add.includes(p)){inner=true;break}p=p.parentElement}if(!inner)try{seasonDeck(n)}catch(e){}}
+        if(typeof bnRefresh==='function')try{bnRefresh()}catch(e){}})});
     for(const el of [document.querySelector('main'),document.getElementById('vd'),document.getElementById('lsheet')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}
   else if(!on&&SSN_MO){SSN_MO.disconnect();SSN_MO=null}try{seasonDeck()}catch(e){}}
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
@@ -92,7 +101,7 @@ function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserv
 // The Brew page's season is one scene: from under the top bar down to just below the cup (its own copy in the cup is
 // not drawn), so the sky behind the title and the ground the cup sits on are the same picture. Its height follows
 // the page (the title and the season's words wrap differently on each phone).
-function dialScene(){const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c||!s.classList.contains('on')||!c.offsetHeight)return;
+function dialScene(){const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c||!s.classList.contains('pgon')||!c.offsetHeight)return;
   const h=Math.round(c.getBoundingClientRect().bottom-s.getBoundingClientRect().top);if(h>0&&s._dsc!==h){s._dsc=h;s.style.setProperty('--dsc',h+'px')}}
 if(window.ResizeObserver){const go=()=>{const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c){setTimeout(go,300);return}
   const ro=new ResizeObserver(()=>requestAnimationFrame(dialScene));ro.observe(c);ro.observe(s)};go()}

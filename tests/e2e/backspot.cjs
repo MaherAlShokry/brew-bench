@@ -6,7 +6,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const ok=(n,v,x)=>console.log((v?'ok  ':'FAIL')+' '+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
-const at=()=>p.evaluate(()=>({tab:document.querySelector('main section.on').id,y:Math.round(scrollY)}));
+const at=()=>p.evaluate(()=>({tab:document.querySelector('main section.pgon').id,y:Math.round(scrollY)}));
 const back=async()=>{await p.evaluate(()=>window.bbBack());await p.waitForTimeout(600)};
 // Explore, scrolled down a little, then the word of the day.
 await p.click('[data-bn="explore"]');await p.waitForTimeout(600);await p.evaluate(()=>scrollTo(0,140));await p.waitForTimeout(200);

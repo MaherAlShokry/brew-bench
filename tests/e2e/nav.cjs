@@ -5,7 +5,7 @@ const ok=(c,m,x)=>console.log((c?'  ok  ':'  FAIL')+' '+m+(x!==undefined?'  ('+x
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'});
  await ctx.route(/.*/,r=>r.request().url().startsWith('http://localhost')?r.continue():r.abort());
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(800);
- const on=()=>p.evaluate(()=>document.querySelector('main section.on').id);
+ const on=()=>p.evaluate(()=>document.querySelector('main section.pgon').id);
  await p.evaluate(()=>{window.__vt=0;const o=document.startViewTransition.bind(document);document.startViewTransition=f=>{__vt++;return o(f)}});
  // a tap on the bottom bar: the new page swings in on its own (no view transition), the highlight moves at once
  // The highlight answers the tap at once; the page follows in the next frame.
@@ -23,10 +23,10 @@ await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(()=>req
  await p.goBack();await p.waitForTimeout(80);const k2=await p.evaluate(()=>document.documentElement.dataset.nav);await p.screenshot({path:S+'pop-80.png'});await p.waitForTimeout(150);await p.screenshot({path:S+'pop-230.png'});await p.waitForTimeout(600);
  ok(await on()==='explore'&&k2==='pop','back: pops out to Explore',k2);
  // an action that jumps to a page then scrolls stays in place, at once
- const sync=await p.evaluate(()=>{const before=__vt;openProcess(Object.keys(PROCESSES)[8]);return[document.querySelector('main section.on').id,__vt===before]});
+ const sync=await p.evaluate(()=>{const before=__vt;openProcess(Object.keys(PROCESSES)[8]);return[document.querySelector('main section.pgon').id,__vt===before]});
  ok(sync[0]==='process'&&sync[1],'actions switch at once, no view transition',sync.join());await p.waitForTimeout(900);
  ok(await p.evaluate(()=>scrollY>100),'and their scroll to the card still works',await p.evaluate(()=>Math.round(scrollY)));
- await p.evaluate(()=>openWord(GLOSSARY[40][0]));await p.waitForTimeout(900);ok(await p.evaluate(()=>document.querySelector('main section.on').id==='words'&&!!document.querySelector('#wlist .wcard.open')),'jump to a word: opened');
+ await p.evaluate(()=>openWord(GLOSSARY[40][0]));await p.waitForTimeout(900);ok(await p.evaluate(()=>document.querySelector('main section.pgon').id==='words'&&!!document.querySelector('#wlist .wcard.open')),'jump to a word: opened');
  // cascade
  await p.tap('.bottomnav [data-bn="dial"]');await p.waitForTimeout(150);const lat=await p.evaluate(()=>document.querySelectorAll('.cascade').length);ok(lat===0,'bottom bar: the page swings in whole, no block cascade',lat);
  await p.waitForTimeout(900);await p.tap('.bottomnav [data-bn="explore"]');await p.waitForTimeout(900);

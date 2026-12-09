@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 for(const [w,th] of [[320,'light'],[390,'dark']]){const c=await b.newContext({viewport:{width:w,height:844},serviceWorkers:'block',hasTouch:true});
 await c.addInitScript(t=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-theme',t)},th);const p=await c.newPage();
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(800);
-const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[],W=innerWidth;const root=document.querySelector('dialog[open]')||document.querySelector('main section.on');if(!root)return out;
+const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[],W=innerWidth;const root=document.querySelector('dialog[open]')||document.querySelector('main section.pgon');if(!root)return out;
   const vis=e=>{if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
   const name=e=>(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):'')+' "'+(e.textContent||'').trim().replace(/\s+/g,' ').slice(0,28)+'"';
   // off screen to the right / left

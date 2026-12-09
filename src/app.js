@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 // The pages, the section tabs and the sheets, kept as lists the browser keeps up to date: searching the whole document
 // for them (20,000 elements with a big gallery and log) cost a phone a few ms each time, several times on every tap.
 const SECS=(document.querySelector('main')||document).getElementsByTagName('section'),TABS=document.getElementsByClassName('tab'),DIALOGS=document.getElementsByTagName('dialog');
-const curSec=()=>{for(const s of SECS)if(s.classList.contains('on'))return s;return null};
+const curSec=()=>{for(const s of SECS)if(s.classList.contains('pgon'))return s;return null};
 const anyOpen=()=>{for(const d of DIALOGS)if(d.open)return true;return false};
 const openDialogs=all=>[...DIALOGS].filter(d=>d.open&&(all||!d.classList.contains('closing')));
 // Coalesce redraws from sliders and typing into one per frame, so dragging stays smooth.
@@ -1954,7 +1954,7 @@ let EXPLORE_PRE=0;
 // unseen (it keeps no height), and a hidden page keeps that layout, so the first visit costs what a later one does.
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
-function warmPage(id){const s=$(id);if(!s||s.classList.contains('on')||WARM.has(id))return false;WARM.add(id);
+function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
   // The strips' highlights are placed while it's laid out, so showing the page later moves none of them.
@@ -1973,10 +1973,10 @@ function settleSoon(ms){if(SETTLE_T)return;SETTLE_T=setTimeout(()=>{SETTLE_T=0;i
 // A looping one (an empty page's floating picture) is paused while its page is hidden and goes on when it's shown.
 var SETTLE_PAUSED=new Set();
 function settleWake(){for(const a of SETTLE_PAUSED){const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');if(!el||!el.isConnected){SETTLE_PAUSED.delete(a);continue}
-  if(s&&s.classList.contains('on')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
+  if(s&&s.classList.contains('pgon')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
 function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}const keep=[];let more=false,did=0;
   for(const a of l){if(!a.effect)continue;const el=a.effect.target,s=el&&el.closest&&el.closest('main>section');
-    if(!s||s.classList.contains('on')||s.classList.contains('nav-out'))continue;
+    if(!s||s.classList.contains('pgon')||s.classList.contains('nav-out'))continue;
     // One still playing (an intro on a page built out of sight) is put at its end: it's over before you could open the page.
     if(a.playState==='running'){if(a.effect.getComputedTiming().iterations===Infinity){try{a.pause();SETTLE_PAUSED.add(a);did++}catch(e){}continue}try{a.finish()}catch(e){more=true;continue}}
     if(a.playState!=='finished')continue;const t=a.effect.getComputedTiming().fill;
@@ -2003,11 +2003,11 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
     if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
     // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
     if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
-    if(!EXPLORE_PRE&&!$('explore').classList.contains('on')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
-    if(!$('st-mode')&&!$('settings').classList.contains('on')){try{renderSettings()}catch(e){}idle(next);return}
+    if(!EXPLORE_PRE&&!$('explore').classList.contains('pgon')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
+    if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
     if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), then the pages inside sections as they're built.
-    const cold=['recipes','beans','explore','settings','dial','log'].find(k=>(BUILT[k]||!LAZY[k])&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('on'));
+    const cold=['recipes','beans','explore','settings','dial','log'].find(k=>(BUILT[k]||!LAZY[k])&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
     // A page's first warming comes soon (you may tap it any moment after the app opens); warming it again (after it
     // changed, or the look did) waits for 3 s without a touch, so it doesn't land just before your next tap.
     if(cold&&WARMED.has(cold)&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}
@@ -2015,7 +2015,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
     // Then the sheets are opened once out of sight (so the first real one opens quickly): after the bottom-bar pages,
     // and only after 3 s without a touch, as each costs a phone a few dozen ms.
     if(SHEETS_WARM<2&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets();idle(next);return}
-    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<2){warmSheets();idle(next);return}const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('on'));
+    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<2){warmSheets();idle(next);return}const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
       // The pages inside sections are warmed only after 3 s without a touch: each costs a phone a few dozen ms, which
       // landed on the next tap while you were using the app (opening a coffee measured slower for it).
       if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next)}return}
@@ -2024,7 +2024,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
     if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}idle(next)};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
-  try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('on')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
+  try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
     .observe(document.querySelector('main'),{childList:true,subtree:true})}catch(e){}
   setTimeout(()=>idle(next),1500)}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
@@ -2113,9 +2113,8 @@ addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main 
   // A field whose surroundings just changed (the diary's moment switched) is brought back into view.
   window.kbReveal=el=>{if(el&&document.activeElement===el&&document.documentElement.classList.contains('kbup'))reveal(el)}}
 function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
-  // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
-  // place is read here, before anything changes, while it is still laid out (no extra layout).
-  let LV=null;if(NAV_READY&&!RM()){const lv=curSec();if(lv&&lv.id!==id){const dr=lv.classList.contains('bk-drag');if(dr)lv.classList.remove('bk-drag');const r=lv.getBoundingClientRect(),cs=getComputedStyle(lv);if(dr)lv.classList.add('bk-drag');LV={el:lv,top:r.top,left:r.left+scrollX,w:r.width,pt:cs.paddingTop}}}
+  // (The page you leave isn't measured or kept on screen: the new page carries the transition.)
+  {const lv=curSec();if(lv&&lv.id!==id&&lv.classList.contains('bk-drag'))lv.classList.remove('bk-drag')}
   // Each page keeps where you were in it: going back returns to that spot, not the top (a new visit starts at the top).
   // The scroll to the top happens first, while the page you're leaving is still the one laid out: done after the new
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
@@ -2144,8 +2143,8 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
     // A page inside a section (the map, the log…) lights up that section's tab.
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
     // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
-    if((kind==='pop'||kind==='push')&&LV&&NAV_READY)navOut(LV,kind,backY!=null?backY:0);
-    for(const s of SECS)if(s.classList.contains('on')!==(s.id===id))s.classList.toggle('on',s.id===id);
+    // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
+    for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
@@ -2158,7 +2157,7 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
     // Placed now as well: when the switch itself runs inside a frame (a page transition), the next frame is one later,
     // and the page was drawn once with its highlights where they were last (off by up to the page's padding).
     try{segShown($(id))}catch(e){}if(SETTLE_PAUSED.size)settleWake();
-    requestAnimationFrame(()=>{try{if($(id).classList.contains('on')){segShown($(id));stripShow($(id))}}catch(e){}});
+    requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
     if(kind&&NAV_READY)spSlide(id);
     // Opening a page inside a section slides it over the one you were on, which eases a little to the left; back is the
     // reverse (the page slides off to the right over the one beneath). Not on a bottom-bar tab switch: drawing the page
@@ -2353,7 +2352,7 @@ addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
   // Inside Beans, back from another view returns to Coffees first.
   if(typeof bvBack==='function'&&location.hash==='#beans'&&bvBack())return;
   if(location.hash==='#log'&&lstBack())return;
-  let h=location.hash.slice(1);if(h==='more')h='settings';if(openRoute(h))return;const id=h&&$(h)&&$(h).tagName==='SECTION'?h:'dial';if(!$(id).classList.contains('on')){NAVD=Math.max(0,NAVD-1);showTab(id,true,true)}});
+  let h=location.hash.slice(1);if(h==='more')h='settings';if(openRoute(h))return;const id=h&&$(h)&&$(h).tagName==='SECTION'?h:'dial';if(!$(id).classList.contains('pgon')){NAVD=Math.max(0,NAVD-1);showTab(id,true,true)}});
 document.querySelector('[role=tablist]').onclick=e=>{const t=e.target.closest('.tab');if(t)showTab(t.dataset.t,false,true)};
 
 /* ================= RECIPES ================= */
@@ -4504,11 +4503,11 @@ function lstShut(){const at=LST_AT;LST_AT=null;LF.coffee=[];saveLF();
 // The button goes back through the step it opened with, so the browser's history stays in line with the page.
 function lstLeave(){if(LST_AT&&history.state&&history.state.lst){try{history.back();return}catch(e){}}lstShut()}
 // Back while a stack is open (see the popstate handler): true when it closed one.
-function lstBack(){if(!LST_AT||!$('log').classList.contains('on')||LF.coffee.length!==1)return false;lstShut();return true}
+function lstBack(){if(!LST_AT||!$('log').classList.contains('pgon')||LF.coffee.length!==1)return false;lstShut();return true}
 // A redraw of the list, counted: the stacks kept aside while one is open (LST_PARK) are only shown again as they were
 // when nothing has been redrawn since (no brew saved, edited or rated, no filter changed) and the page wasn't left.
 let LLGEN=0,LST_PARK=null;
-function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.classList.contains('on')){LOGL_STALE=true;return}
+function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.classList.contains('pgon')){LOGL_STALE=true;return}
   // The timeline's rows use pieces from the app's later scripts: opened on the log as the app starts, it's drawn once
   // they've all run.
   if(document.readyState==='loading'){if(!LG_LATE){LG_LATE=1;document.addEventListener('DOMContentLoaded',()=>renderLogList(true),{once:true})}return}LOGL_STALE=false;renderLogFilter();const q=LF.q.trim().toLowerCase();
@@ -5794,7 +5793,7 @@ var PRE_CARD=null,PRE_T=0;
 const dialKey=doc=>{let col='';try{col=CARD_STYLE.col}catch(e){}return doc.link+'|'+doc.title+'|'+JSON.stringify(doc.blocks)+'|'+(S.bean&&S.bean.id||'')+'|'+col};
 function schedulePreCard(){clearTimeout(PRE_T);PRE_T=setTimeout(preDrawDial,2500)}
 function preDrawDial(){const quiet=()=>!document.hidden&&!document.documentElement.classList.contains('splashing')&&!sliding()&&performance.now()-USER_AT>1200&&!anyOpen();
-  if(!quiet()){PRE_T=setTimeout(preDrawDial,1500);return}if(!$('dial').classList.contains('on'))return;
+  if(!quiet()){PRE_T=setTimeout(preDrawDial,1500);return}if(!$('dial').classList.contains('pgon'))return;
   (window.requestIdleCallback||(f=>setTimeout(f,50)))(()=>{if(!quiet())return schedulePreCard();let doc;try{doc=dialDoc()}catch(e){return}const k=dialKey(doc);
     if(PRE_CARD&&PRE_CARD.key===k)return;doc._cards=new Map();PRE_CARD={key:k,cards:doc._cards};
     shCardFor(doc,{mode:curTheme()==='dark'?'dark':'light',col:CARD_STYLE.col}).catch(()=>{PRE_CARD=null})},{timeout:3000})}
@@ -5978,7 +5977,7 @@ function renderCountdown(){const ev=upcoming().filter(e=>inSel(CHF,e.c)),box=$('
   // With Seasons on, the season's scene sits in the card in place of the ripples.
   {const cd=box.querySelector('.cd3');if(cd&&typeof seasonFX==='function'){try{seasonFX(cd,false)}catch(e){}}}
   // The clock is drawn at once, even while the page is still opening; it stops ticking once you leave the page.
-  let first=true;const tick=()=>{const el=$('cd-clock');if(!el||(!first&&!document.getElementById('champs').classList.contains('on'))){if(el)el.classList.remove('tick');clearInterval(CDT);CDT=null;return}
+  let first=true;const tick=()=>{const el=$('cd-clock');if(!el||(!first&&!document.getElementById('champs').classList.contains('pgon'))){if(el)el.classList.remove('tick');clearInterval(CDT);CDT=null;return}
     // The seconds pulse only while the clock ticks (the page open), not on a hidden page.
     if(first||!el.classList.contains('tick'))el.classList.add('tick');first=false;
     const now=Date.now();if(now>=n.end){clearInterval(CDT);CDT=null;renderCountdown();return}
@@ -6660,7 +6659,7 @@ let WBG='';function syncWindowBg(){if(!NATIVE)return;const w=plugin('Widget');if
 setTimeout(syncWindowBg,400);new MutationObserver(()=>setTimeout(syncWindowBg,60)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-season','class','style']});
 setTimeout(()=>{const w=plugin('Widget');if(!NATIVE||!w||!w.wallColors)return;w.wallColors().then(r=>{const o=okPhoneAcc(r);if(JSON.stringify(o)===JSON.stringify(PHONE_ACC))return;
   try{if(o){localStorage.setItem('bb-phoneacc',JSON.stringify(o));localStorage.setItem('bb-phoneacc-css',phoneAccCSS(o))}else{localStorage.removeItem('bb-phoneacc');localStorage.removeItem('bb-phoneacc-css')}}catch(e){}
-  usePhoneAcc(o);if(!o&&UI.accent==='phone'){UI.accent='classic';saveUI();applyUI()}if($('settings').classList.contains('on')){SET_H='';renderSettings()}}).catch(()=>{})},400);
+  usePhoneAcc(o);if(!o&&UI.accent==='phone'){UI.accent='classic';saveUI();applyUI()}if($('settings').classList.contains('pgon')){SET_H='';renderSettings()}}).catch(()=>{})},400);
 if(!ACCENTS.some(a=>a[0]===UI.accent))UI.accent='classic';
 // The logos: the bean drawn in the top bar's own markup, the rest from data/logos.json (which also makes the Android
 // home-screen icons). Colours are the vibe's, so a logo follows your look.
@@ -6697,7 +6696,7 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
   const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
 // The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
-function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('on'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
+function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('pgon'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)seasonCheck()});setInterval(()=>{if(!document.hidden)seasonCheck()},36e5);
 function setAppIcon(){const ai=plugin('AppIcon');if(ai)ai.set({name:UI.logo,vibe:UI.vibe==='seasons'?(liveVibe()==='winter'?'nordic':'roastery'):UI.vibe,mode:document.documentElement.hasAttribute('data-theme')?(curTheme()==='dark'?'dark':'light'):'auto'}).catch(()=>{});const w=plugin('Widget');if(w&&w.dailyLook)requestAnimationFrame(()=>w.dailyLook(lookAcc()).catch(()=>{}));
   // The home-screen widgets take a new look too, once the change settles (not at start: the app sends them then anyway).
@@ -6864,7 +6863,7 @@ var TLIVE=(()=>{try{return localStorage.getItem('bb-tlive')==='1'}catch(e){retur
 let ANDROID_SDK=(()=>{try{return +localStorage.getItem('bb-sdk')||0}catch(e){return 0}})();
 function androidSdk(){return ANDROID_SDK}
 (()=>{const w=plugin('Widget');if(!w||!w.sdk)return;w.sdk().then(r=>{if(r&&r.terr)noteProblem('error','Brew timer notification fell back to Android’s layout: '+r.terr);const v=+(r&&r.sdk)||0;if(!v||v===ANDROID_SDK)return;ANDROID_SDK=v;try{localStorage.setItem('bb-sdk',String(v))}catch(e){}
-  if($('settings')&&$('settings').classList.contains('on')){SET_H='';renderSettings()}}).catch(()=>{})})();
+  if($('settings')&&$('settings').classList.contains('pgon')){SET_H='';renderSettings()}}).catch(()=>{})})();
 // The switches: each flips at once, then does its work.
 const SET_SW={'st-resume':on=>{UI.resume=on?'keep':'fresh';saveUI();toast(on?'The app will remember your last scan and dial-in':'Scan and Brew will start fresh next time')},
   'st-views':on=>{UI.views=on?'keep':'reset';saveUI();toast(on?'Your sorts and filters will stay as you set them':'Lists will open in their default order next time')},
@@ -6962,13 +6961,14 @@ $('ab-back').onclick=()=>navBack();
 // there (its slide-out starts where the drag left it: --bk-x, --bk-s); change your mind and it springs back. The phone
 // sends the drag (MainActivity: bbBackStart, bbBackMove, bbBackCancel); back itself is bbBack below.
 let BK=null;
-// A swipe that starts near the screen's edge on a strip you swipe sideways (cards, chips, tabs) is the strip, not back:
-// Android took such swipes as a back gesture and left the page. Noted when the finger lands; a back that follows from
-// that swipe is dropped (the button and a swipe elsewhere still go back).
-let HEDGE=0,HBLOCK=false;
+// A swipe that starts near the screen's edge on a strip you swipe sideways (cards, chips, tabs) can be the strip, not
+// back: Android took such swipes as a back gesture and left the page. Noted when the finger lands, with where the strip
+// was; a back that follows is dropped only if the strip really moved (it was being scrolled). A back gesture over a
+// strip that didn't move goes back as usual: Explore's pages are mostly strips, and back did nothing there.
+let HEDGE=0,HBLOCK=false,HEL=null,HSL=0;
 addEventListener('touchstart',e=>{const t=e.touches[0];if(!t||e.touches.length>1)return;const x=t.clientX;if(x>48&&x<innerWidth-48)return;
-  for(let el=e.target;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const ox=getComputedStyle(el).overflowX;if(ox==='auto'||ox==='scroll'){HEDGE=performance.now();return}}}},{capture:true,passive:true});
-const hEdgeSwipe=ms=>performance.now()-HEDGE<ms;
+  for(let el=e.target;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const ox=getComputedStyle(el).overflowX;if(ox==='auto'||ox==='scroll'){HEDGE=performance.now();HEL=el;HSL=el.scrollLeft;return}}}},{capture:true,passive:true});
+const hEdgeSwipe=ms=>performance.now()-HEDGE<ms&&!!HEL&&Math.abs(HEL.scrollLeft-HSL)>2;
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
   // Back inside a sheet (a door's coffee back to its calendar, a roastery back to its coffee) goes back a page in the
   // same sheet, not out of it: no shrinking preview of the whole sheet (it showed a faded copy of the page and, let go,
@@ -6988,7 +6988,7 @@ window.bbBackCancel=()=>{HBLOCK=false;const top=openDialogs().pop();if(top)cover
 // Back went ahead: the drag's look stays for the slide-out to start from, and is cleared once that's over.
 function bkEnd(now){if(!BK)return;const el=BK.el;BK=null;if(now)bkClear(el);else setTimeout(()=>bkClear(el),450)}
 function bkClear(el){el.classList.remove('bk-drag');for(const k of ['--bk-x','--bk-s','transform-origin','transition'])el.style.removeProperty(k)}
-window.bbBack=()=>{const blk=HBLOCK||hEdgeSwipe(1500);HBLOCK=false;HEDGE=0;if(blk){bkEnd(true);return true}bkEnd(false);
+window.bbBack=()=>{const blk=HBLOCK||hEdgeSwipe(1500);HBLOCK=false;HEDGE=0;HEL=null;if(blk){bkEnd(true);return true}bkEnd(false);
   // An open + menu: back closes only it (before, back here found nothing to go back to and left the app).
   if(FAB_OPEN){history.state&&history.state.fab?history.back():FAB_OPEN();return true}
   const d=openDialogs().pop();
@@ -7251,7 +7251,7 @@ requestAnimationFrame(()=>{NAV_READY=true});
 // the + floats (it covered Add). An intersection watch on the bottom band of the screen, so scrolling reads nothing.
 var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;const hits=new Set();
   const mk=()=>{h=innerHeight;if(io)io.disconnect();io=new IntersectionObserver(es=>{for(const e of es)e.isIntersecting?hits.add(e.target):hits.delete(e.target);
-    for(const x of [...hits])if(!x.isConnected)hits.delete(x);const on=hits.size>0;document.querySelectorAll('main section.on>.fab').forEach(f=>{if(f.classList.contains('shy')!==on)f.classList.toggle('shy',on)})},
+    for(const x of [...hits])if(!x.isConnected)hits.delete(x);const on=hits.size>0;document.querySelectorAll('main section.pgon>.fab').forEach(f=>{if(f.classList.contains('shy')!==on)f.classList.toggle('shy',on)})},
     {rootMargin:'-'+Math.max(0,h-220)+'px 0px 0px 0px'})};
   const all=new Set();addEventListener('resize',()=>{if(Math.abs(innerHeight-h)<60||!io)return;mk();for(const x of [...all])x.isConnected?io.observe(x):all.delete(x)},{passive:true});
   return el=>{if(!io)mk();for(const x of [...all])if(!x.isConnected){all.delete(x);io.unobserve(x)}all.add(el);io.observe(el)}})();

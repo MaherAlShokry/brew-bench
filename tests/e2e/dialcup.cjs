@@ -14,7 +14,7 @@ await p.click('#tm-bagundo');await p.waitForTimeout(200);ok('undo puts it back',
 await p.click('#tm-go');await p.waitForTimeout(300);await p.evaluate(()=>{TM.t0=performance.now()-90000;finishBrew()});await p.waitForTimeout(300);
 ok('brew again takes another cup',await p.evaluate(g0=>gramsLeft(BEANS[0])===g0-15,g0));
 await p.click('#tm-skip');await p.waitForTimeout(900);
-ok('log opens filled from the dial-in',await p.evaluate(()=>$('log').classList.contains('on')&&LBEAN===BEANS[0].id&&/15g/.test($('l-settings').value)));
+ok('log opens filled from the dial-in',await p.evaluate(()=>$('log').classList.contains('pgon')&&LBEAN===BEANS[0].id&&/15g/.test($('l-settings').value)));
 await p.evaluate(()=>{STAR=4});await p.click('#l-save');await p.waitForTimeout(300);
 ok('logging the same cup does not count twice',await p.evaluate(g0=>gramsLeft(BEANS[0])===g0-15&&!!LOG[0].cup,g0),await p.evaluate(()=>[gramsLeft(BEANS[0]),LOG[0].cup]));
 // a recipe timer (not dial-in) takes nothing

@@ -188,7 +188,7 @@ const SEG_SEL='.seg:not(.filters):not(.ntab),.seg.gtabs:not(.ntab)';
 function segBatch(list,instant){const items=[];
   for(const el of new Set(list)){if(!el||!el.isConnected||!el.matches(SEG_SEL))continue;
     // A strip on a page that isn't shown waits until that page opens: measuring it would lay out the hidden page.
-    if(el.closest('main section:not(.on):not(.warm)')){el._stale=1;continue}const on=el.querySelector(':scope>button[aria-pressed="true"]');items.push({el,on,ind:el.querySelector(':scope>.seg-ind')})}
+    if(el.closest('main section:not(.pgon):not(.warm)')){el._stale=1;continue}const on=el.querySelector(':scope>button[aria-pressed="true"]');items.push({el,on,ind:el.querySelector(':scope>.seg-ind')})}
   if(!items.length)return;
   // Reads, part 1: which strips are shown, and which need a positioned parent for their highlight.
   for(const it of items){it.ok=!!(it.on&&it.on.offsetWidth);if(it.ok&&!it.el.classList.contains('ind-rel'))it.stat=getComputedStyle(it.el).position==='static'}
@@ -225,7 +225,7 @@ function segBatch(list,instant){const items=[];
 // 30 ms and more on a phone with a big gallery, on every tab switch. A strip never placed shows its own pressed look.
 function segShown(sec){const all=[...sec.querySelectorAll(SEG_SEL)];if(!all.length)return;all.forEach(x=>x._stale=0);
   const near=[],far=all.filter(x=>x.classList.contains('has-ind')||x._later||(near.push(x),false));all.forEach(x=>{x._later=false});
-  if(near.length)segBatch(near,true);if(far.length){const go=()=>{if(sec.classList.contains('on'))segBatch(far.filter(x=>x.isConnected),true)};
+  if(near.length)segBatch(near,true);if(far.length){const go=()=>{if(sec.classList.contains('pgon'))segBatch(far.filter(x=>x.isConnected),true)};
     // Strips below the screen are placed after the page has finished sliding in, not during it.
     setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:600}):go(),650)}}
 // One watcher for every control's size (a tab coming into view, the phone turning); controls that have left the page are dropped.
@@ -260,7 +260,7 @@ uiScan(document.body);
 // on the page shown is placed again at its option, so none is left where the old font put it.
 // (Placed in the next frame, never inside the font event: measuring the strips there, while the browser was handing
 // out size changes, made Android 12's WebView report a resize loop.)
-if(document.fonts){const again=()=>requestAnimationFrame(()=>{const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind')&&x.isConnected&&!x.closest('main section:not(.on):not(.warm)'));all.forEach(x=>segQueue(x))});
+if(document.fonts){const again=()=>requestAnimationFrame(()=>{const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind')&&x.isConnected&&!x.closest('main section:not(.pgon):not(.warm)'));all.forEach(x=>segQueue(x))});
   if(document.fonts.ready)document.fonts.ready.then(again,()=>{});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',again)}
 // A change of look (light/dark, following the phone, a vibe or an accent): every highlight takes its colours again
 // (they're copied from the picked option, so they'd otherwise stay in the old look), and so does the cup-fit badge.

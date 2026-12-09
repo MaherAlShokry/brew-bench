@@ -2,7 +2,7 @@
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');
 const TABS=['dial','recipes','beans','explore','settings','log','gear'];
-const grab=()=>{const out={};let i=0;document.querySelectorAll('main section.on *, .appbar *, .bottomnav, .bottomnav *').forEach(e=>{i++;if(!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)return;
+const grab=()=>{const out={};let i=0;document.querySelectorAll('main section.pgon *, .appbar *, .bottomnav, .bottomnav *').forEach(e=>{i++;if(!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return;const s=getComputedStyle(e);if(s.visibility==='hidden'||+s.opacity===0)return;
   const key=(e.id?'#'+e.id:'')+e.tagName+'.'+[...e.classList].join('.')+'@'+Math.round(r.left)+','+Math.round(r.top+scrollY);out[key]=[s.backgroundColor,s.color,s.borderTopColor,s.fill,s.stroke,s.backgroundImage.slice(0,60)].join('|')});return out};
 (async()=>{const b=await chromium.launch();
  const mk=async(theme)=>{const c=await b.newContext({viewport:{width:392,height:800},isMobile:true,hasTouch:true});const p=await c.newPage();await p.addInitScript(t=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-theme',t)},theme);

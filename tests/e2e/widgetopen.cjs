@@ -15,13 +15,13 @@ for(const [want,tab] of [['passport','beans'],['log','log'],['scan','scan'],['wo
     {let e=null;Object.defineProperty(window,'bbSplashEnd',{configurable:true,set(f){e=f},get(){return e&&((...a)=>{window.__byLift=window.__byLift||performance.now();window.__cut=a[0]===true;e(...a)})}})}
     window.__seen=[];const look=()=>{const h=document.documentElement,s=document.getElementById('splash');if(document.readyState==='loading'){requestAnimationFrame(look);return}
       if(s&&h.classList.contains('splashing')&&!s.classList.contains('out')){requestAnimationFrame(look);return}
-      const on=document.querySelector('main section.on');window.__seen.push(on&&on.id);window.__lift=window.__lift||performance.now();if(window.__seen.length<30)requestAnimationFrame(look)};
+      const on=document.querySelector('main section.pgon');window.__seen.push(on&&on.id);window.__lift=window.__lift||performance.now();if(window.__seen.length<30)requestAnimationFrame(look)};
     requestAnimationFrame(look)},want);
   const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
   // A slow phone (and a busy test machine): six times slower, so a page switch spans several frames.
   const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});
   await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(4500);
-  const r=await p.evaluate(()=>({seen:[...new Set(window.__seen)],lift:Math.round(window.__lift||0),byLift:!!window.__byLift,cut:!!window.__cut,shown:Math.round(window.__shown||0),gone:!document.getElementById('splash'),on:(document.querySelector('main section.on')||{}).id}));
+  const r=await p.evaluate(()=>({seen:[...new Set(window.__seen)],lift:Math.round(window.__lift||0),byLift:!!window.__byLift,cut:!!window.__cut,shown:Math.round(window.__shown||0),gone:!document.getElementById('splash'),on:(document.querySelector('main section.pgon')||{}).id}));
   ok(want+': opens straight on '+tab+' (never the start page first)',r.seen.length===1&&r.seen[0]===tab&&r.on===tab,r);
   // The app lifts it as soon as the place is showing, not the scene's own timer (whatever the machine's speed).
   ok(want+': the opening scene lifts at once',r.lift>0&&r.byLift,r);

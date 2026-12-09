@@ -51,9 +51,16 @@ ok('Explore: the section you are on shows whole in the strip at the top, never c
 const bs=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('explore');await w(300);showTab('variety');await w(500);
   const row=[...document.querySelectorAll('#variety *')].find(e=>e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.getBoundingClientRect().top>80);
   const r=row.getBoundingClientRect(),x=innerWidth-8,y=r.top+r.height/2,t=new Touch({identifier:1,target:row,clientX:x,clientY:y});
-  row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));
+  row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));row.scrollLeft=220;await w(50);
   bbBackStart('right');const a=bbBack();await w(400);const stay=curSec().id;await w(1300);const b=bbBack();await w(700);return{a,stay,after:curSec().id,b}});
-ok('Back swipe: a swipe from the edge on a strip scrolls the strip and stays on the page; back still works after',bs.a===true&&bs.stay==='variety'&&bs.after!=='variety',bs);
+ok('Back swipe: a swipe from the edge that scrolls a strip stays on the page; back still works after',bs.a===true&&bs.stay==='variety'&&bs.after!=='variety',bs);
+// A back swipe that starts over a strip but doesn't move it is back (Explore's pages are mostly strips).
+const bs2=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('explore');await w(300);showTab('process');await w(500);
+  const row=[...document.querySelectorAll('#process *')].find(e=>e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.getBoundingClientRect().top>80);
+  const r=row.getBoundingClientRect(),t=new Touch({identifier:2,target:row,clientX:4,clientY:r.top+r.height/2});
+  row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));
+  bbBackStart('left');bbBack();await w(700);return curSec().id});
+ok('Back swipe over a strip that did not move goes back',bs2!=='process',bs2);
 // A coffee opened from its roastery: the banner button sits in the top row, nothing overlaps; back from the roastery shows no stale back label
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
 await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.click('#vd-in [data-bean]');await p.waitForTimeout(900);

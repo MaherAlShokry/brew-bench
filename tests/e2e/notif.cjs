@@ -7,7 +7,7 @@ const run=async(name,payload,early)=>{const c=await b.newContext({viewport:{widt
     if(!early)sessionStorage.setItem('bb-splashed','1')},[payload,early]);
   await p.goto('http://localhost:8099/index.html');if(!early){await p.evaluate(require('./seed2.cjs'));await p.reload()}await p.waitForTimeout(early?6000:2500);
   if(!early){await p.evaluate(pl=>window.__ln(pl),payload);await p.waitForTimeout(1500)}
-  const st=await p.evaluate(()=>({tab:(document.querySelector('main section.on')||{}).id,dlg:(document.querySelector('dialog[open] #vd-title')||{}).textContent||'',hash:location.hash,splash:document.documentElement.classList.contains('splashing')}));
+  const st=await p.evaluate(()=>({tab:(document.querySelector('main section.pgon')||{}).id,dlg:(document.querySelector('dialog[open] #vd-title')||{}).textContent||'',hash:location.hash,splash:document.documentElement.classList.contains('splashing')}));
   await c.close();return{st,errs}};
 // seed once on a context to get a bean id
 const {st:s0}=await run('seed',{notification:{id:7101,extra:{}}},false);

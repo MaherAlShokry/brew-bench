@@ -8,16 +8,16 @@ const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('p
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(2500);
 await p.click('.bottomnav [data-bn="beans"]');await p.waitForTimeout(700);await p.click('.bottomnav [data-bn="explore"]');await p.waitForTimeout(700);
-// The page being left is recorded the moment it starts to slide (looking after the tap missed it on a busy machine).
-await p.evaluate(()=>{window.__navout=null;const mo=new MutationObserver(()=>{const o=document.querySelector('main section.nav-out');if(o&&!window.__navout){window.__navout={out:o.id,anim:getComputedStyle(o).animationName};mo.disconnect()}});mo.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['class']})});
-await p.click('#explore .hubgrid button >> nth=0');
-await p.waitForFunction(()=>!!window.__navout,null,{timeout:2000}).catch(()=>{});
-const op=await p.evaluate(()=>window.__navout||{out:null,anim:null});
-const opIn=await p.evaluate(()=>getComputedStyle(document.querySelector('main section.on')).animationName);
-ok('opening a page: the one you were on goes at once, the new one fades in',op.out==='explore'&&op.anim==='none'&&opIn==='page-in',{op,opIn});await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.on').id);
-await p.click('#ab-back');await p.waitForTimeout(60);
-const mid=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out'),on=document.querySelector('main section.on');return {out:o&&o.id,on:on.id,anim:o&&getComputedStyle(o).animationName,hid:!!o&&getComputedStyle(o).visibility==='hidden',inAnim:getComputedStyle(on).animationName}});
-ok('back from a page inside a section: it goes at once and the page beneath fades in',mid.out===sub&&mid.on==='explore'&&mid.hid&&mid.inAnim==='page-back',mid);
+// The page you leave goes at once (nothing of it is kept on screen); the new page slides in from the side it comes
+// from and fades up. Recorded the moment the new page is shown (looking after the tap missed it on a busy machine).
+const watch=()=>p.evaluate(()=>{window.__nav=null;const mo=new MutationObserver(()=>{const on=document.querySelector('main section.pgon');if(on&&on.classList.contains('nav-in')&&!window.__nav){window.__nav={on:on.id,anim:getComputedStyle(on).animationName,kept:!!document.querySelector('main section.nav-out'),others:[...document.querySelectorAll('main section.pgon')].length};mo.disconnect()}});mo.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['class']})});
+await watch();await p.click('#explore .hubgrid button >> nth=0');
+await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
+const op=await p.evaluate(()=>window.__nav||{});
+ok('opening a page: the one you were on goes at once, the new one slides in',op.on&&op.on!=='explore'&&op.anim==='page-in'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
+await watch();await p.click('#ab-back');await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
+const mid=await p.evaluate(()=>window.__nav||{});
+ok('back from a page inside a section: it goes at once and the page beneath slides back in',mid.on==='explore'&&mid.anim==='page-back'&&!mid.kept&&mid.others===1,mid);
 await p.waitForTimeout(500);
 ok('and leaves nothing behind',await p.evaluate(s=>!document.querySelector('.nav-out')&&!$(s).getAttribute('style'),sub));
 // The back button: shown with somewhere to go back to, and gone at once when there isn't (the greeting takes its place

@@ -7,7 +7,7 @@ const p=await b.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={stripes:[]};
-  const stripes=tag=>document.querySelectorAll('main section.on .card, dialog[open] .vd-head').forEach(e=>{const s=getComputedStyle(e);
+  const stripes=tag=>document.querySelectorAll('main section.pgon .card, dialog[open] .vd-head').forEach(e=>{const s=getComputedStyle(e);
     const bw=['Top','Right','Bottom','Left'].map(d=>parseFloat(s['border'+d+'Width'])||0);if(Math.max(...bw)>=3&&Math.max(...bw)-Math.min(...bw)>=2)o.stripes.push(tag+': '+e.className)});
   for(const t of ['variety','process','tech','words','champs','history','gear','flow']){goTab(t);await w(500);stripes(t)}
   goTab('gear');await w(300);const bb=[...document.querySelectorAll('#gear button')].find(b=>b.textContent.trim()==='Brewers');bb&&bb.click();await w(400);stripes('gear brewers');

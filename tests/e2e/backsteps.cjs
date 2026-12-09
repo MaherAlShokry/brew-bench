@@ -6,7 +6,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
-const where=()=>p.evaluate(()=>{const s=document.querySelector('main section.on');return s?s.id+(s.id==='beans'?':'+BVIEW:''):'gone'});
+const where=()=>p.evaluate(()=>{const s=document.querySelector('main section.pgon');return s?s.id+(s.id==='beans'?':'+BVIEW:''):'gone'});
 const tab=async t=>{await p.evaluate(t=>document.querySelector('[role=tablist] .tab[data-t='+t+']').click(),t);await p.waitForTimeout(500)};
 const view=async v=>{await p.evaluate(v=>[...document.querySelectorAll('#bg-views button')].find(x=>x.textContent.trim()===v).click(),v);await p.waitForTimeout(400)};
 const back=async()=>{await p.goBack();await p.waitForTimeout(600);return where()};

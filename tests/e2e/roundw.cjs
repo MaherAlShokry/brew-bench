@@ -33,12 +33,12 @@ await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.clos
 // A backup keeps roastery logos
 const bk=await p.evaluate(()=>{const j={app:'brew-bench',data:{'bb-beans':'[]'},images:{'logo:the barn':'data:image/png;base64,iVBORw0KGgo=','abcd1234':'data:image/jpeg;base64,AAAA','stamp:x:1':'data:image/png;base64,AA'}};const b=backupParts(j);return b.imgs.map(x=>x[0]).sort()});
 ok('A backup restored keeps roastery logos (and photos), not cached stamps',JSON.stringify(bk)===JSON.stringify(['abcd1234','logo:the barn']),bk);
-// Going back from an Explore page, the page sliding off covers the strip above its title (the page coming back,
-// scrolled down, showed through there).
+// Going back from an Explore page, nothing of the page you leave stays on screen over the one coming back (it
+// showed through the strip above the title).
 const band=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));goTab('explore');await w(700);scrollTo(0,380);await w(300);
   [...document.querySelectorAll('#explore .hubgrid button')].find(x=>/History/.test(x.textContent)).click();await w(900);
-  $('ab-back').click();await w(40);const o=document.querySelector('main section.nav-out[data-out=pop]');return o?getComputedStyle(o).boxShadow:'none'});
-ok('Back from an Explore page: the page sliding off keeps a solid band above it',/-\d{3,}px/.test(band),band);
+  $('ab-back').click();await w(40);return{kept:!!document.querySelector('main section.nav-out'),on:document.querySelectorAll('main section.pgon').length}});
+ok('Back from an Explore page: nothing of the page you leave is left showing over the one coming back',!band.kept&&band.on===1,band);
 // A season card's landscape runs edge to edge, even on a short card (it was drawn as a narrow strip in the middle).
 const deck=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));UI.vibe='seasons';try{applyUI()}catch(e){}openBean(BEANS[0].id);await w(1000);
   const c=document.querySelector('#vd .ssn-deck'),sv=c&&c.querySelector(':scope>.sfx .sfx-scene');document.querySelectorAll('dialog[open]').forEach(d=>d.close());

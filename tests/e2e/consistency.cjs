@@ -16,7 +16,7 @@ const SHEETS={bean:'openBean(BEANS[0].id)',beanEdit:'openBeanEditor(null)',recip
 const bad=[];
 for(const [name,open] of Object.entries(SHEETS)){await p.evaluate(()=>scrollTo(0,500));await p.waitForTimeout(150);const y0=await p.evaluate(()=>Math.round(scrollY));
   await p.evaluate(o=>eval(o),open);await p.waitForTimeout(650);const opened=await p.evaluate(()=>!!document.querySelector('dialog[open]'));
-  await back();const s=await p.evaluate(()=>({open:!!document.querySelector('dialog[open]:not(.closing)'),y:Math.round(scrollY),beans:$('beans').classList.contains('on')}));
+  await back();const s=await p.evaluate(()=>({open:!!document.querySelector('dialog[open]:not(.closing)'),y:Math.round(scrollY),beans:$('beans').classList.contains('pgon')}));
   if(!opened||s.open||!s.beans||Math.abs(s.y-y0)>4)bad.push([name,{opened,...s,y0}]);
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(300)}
 ok('every sheet: back closes it, the page behind where it was',!bad.length,bad);
@@ -24,7 +24,7 @@ ok('every sheet: back closes it, the page behind where it was',!bad.length,bad);
 await p.evaluate(()=>showTab('explore'));await p.waitForTimeout(500);const subs=['tech','gear','map','variety','champs','flow','words','wheel','history','process','guide'];const bad2=[];
 for(const id of subs){await p.evaluate(()=>scrollTo(0,400));await p.waitForTimeout(150);const y0=await p.evaluate(()=>Math.round(scrollY));
   await p.evaluate(id=>showTab(id),id);await p.waitForTimeout(500);await p.evaluate(()=>scrollTo(0,200));await back();
-  const s=await p.evaluate(()=>({on:(document.querySelector('main section.on')||{}).id,y:Math.round(scrollY)}));if(s.on!=='explore'||Math.abs(s.y-y0)>4){bad2.push([id,s,y0]);await p.evaluate(()=>showTab('explore'));await p.waitForTimeout(400)}}
+  const s=await p.evaluate(()=>({on:(document.querySelector('main section.pgon')||{}).id,y:Math.round(scrollY)}));if(s.on!=='explore'||Math.abs(s.y-y0)>4){bad2.push([id,s,y0]);await p.evaluate(()=>showTab('explore'));await p.waitForTimeout(400)}}
 ok('every Explore page: back returns to Explore where you were',!bad2.length,bad2);
 // 3. The forms share one look per kind of control.
 const FORMS={beanEdit:['openBeanEditor(null)','dialog[open]'],recipeEdit:['openRecipeEditor(null)','dialog[open]'],log:["goTab('log')",'#log'],settings:["goTab('settings')",'#settings'],scan:["goTab('scan')",'#scan'],dial:["goTab('dial')",'#dial'],recipes:["goTab('recipes');showRecipeList&&showRecipeList()",'#recipes'],beans:["goTab('beans')",'#beans'],words:["showTab('words')",'#words']};

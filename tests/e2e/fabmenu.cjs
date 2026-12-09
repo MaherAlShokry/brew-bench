@@ -10,7 +10,7 @@ await p.evaluate(()=>goTab('beans'));await p.waitForFunction(()=>window.BEANS_OK
 const got={};
 for(const k of ['scan','bean','advent','roastery']){await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());goTab('beans')});await p.waitForTimeout(300);
   await p.click('#b-fab-add');await p.waitForTimeout(250);if(k==='scan')ok(sc+': the + opens a menu of four',await p.evaluate(()=>!$('b-fab-menu').hidden&&document.querySelectorAll('#b-fab-menu .fab-mi').length===4&&$('b-fab-add').getAttribute('aria-expanded')==='true'));
-  await p.click('[data-fab='+k+']');await p.waitForTimeout(500);got[k]=await p.evaluate(()=>(document.querySelector('dialog[open] #vd-title')||{}).textContent||document.querySelector('main section.on').id);}
+  await p.click('[data-fab='+k+']');await p.waitForTimeout(500);got[k]=await p.evaluate(()=>(document.querySelector('dialog[open] #vd-title')||{}).textContent||document.querySelector('main section.pgon').id);}
 ok(sc+': each item opens its form',got.scan==='scan'&&got.bean==='Add a coffee'&&got.advent==='Add an advent calendar'&&got.roastery==='Add a roastery',got);
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());goTab('beans')});await p.click('#b-fab-add');await p.waitForTimeout(200);await p.keyboard.press('Escape');await p.waitForTimeout(450);
 ok(sc+': Escape closes it',await p.evaluate(()=>$('b-fab-menu').hidden));
@@ -26,9 +26,9 @@ await p.click('#b-fab-add');await p.waitForTimeout(250);
 const y0=await p.evaluate(()=>scrollY);await p.mouse.wheel(0,600);await p.waitForTimeout(300);
 ok(sc+': the page doesn\'t scroll under the open menu',await p.evaluate(y=>Math.abs(scrollY-y)<2&&document.documentElement.classList.contains('fab-lock'),y0));
 await p.goBack();await p.waitForTimeout(400);
-ok(sc+': back closes the menu and stays on Beans',await p.evaluate(()=>$('b-fab-menu').hidden&&document.querySelector('main section.on').id==='beans'&&!document.documentElement.classList.contains('fab-lock')));
+ok(sc+': back closes the menu and stays on Beans',await p.evaluate(()=>$('b-fab-menu').hidden&&document.querySelector('main section.pgon').id==='beans'&&!document.documentElement.classList.contains('fab-lock')));
 await p.click('#b-fab-add');await p.waitForTimeout(250);await p.click('[data-fab=bean]');await p.waitForTimeout(600);await p.goBack();await p.waitForTimeout(600);
-ok(sc+': after a pick, back closes its sheet and stays on Beans',await p.evaluate(()=>!document.querySelector('dialog[open]')&&document.querySelector('main section.on').id==='beans'));
+ok(sc+': after a pick, back closes its sheet and stays on Beans',await p.evaluate(()=>!document.querySelector('dialog[open]')&&document.querySelector('main section.pgon').id==='beans'));
 ok(sc+': no new-recipe button on Recipes',await p.evaluate(()=>{goTab('recipes');return !document.querySelector('#recipes .fab')}));
 await p.evaluate(()=>{CARD_STYLE.mode='light';openShare(recipeDoc(0))});await p.waitForTimeout(500);
 ok(sc+': a share image follows the app\'s look',await p.evaluate(m=>CARD_STYLE.mode===m,sc));

@@ -13,7 +13,7 @@ ok('2 cups → 495 g water',/Water=495g/.test(calc['2']),calc['2']);
 ok('espresso: 18 g at 1:2 → a 36 g shot, no bloom or 4:6',/Shot weight=36g/.test(calc.esp)&&!/Bloom|4:6/.test(calc.esp),calc.esp);
 ok('cold brew: 50 g at 1:8 → 400 g water, steep, no 4:6',/Water=400g/.test(calc.cold)&&/Steep/.test(calc.cold)&&!/4:6/.test(calc.cold),calc.cold);
 // Load a recipe into the dial-in
-const ld=await p.evaluate(()=>{showTab('recipes');const i=RECIPES.findIndex(r=>r.b==='v60'&&BREWERS[r.b].model);openRecipe(i);const btn=document.querySelector('#vd [data-load]');btn.click();return{rec:S.rec,i,brewer:S.brewer,tab:document.querySelector('main section.on').id}});
+const ld=await p.evaluate(()=>{showTab('recipes');const i=RECIPES.findIndex(r=>r.b==='v60'&&BREWERS[r.b].model);openRecipe(i);const btn=document.querySelector('#vd [data-load]');btn.click();return{rec:S.rec,i,brewer:S.brewer,tab:document.querySelector('main section.pgon').id}});
 ok('recipe loads into the dial-in',ld.rec===ld.i&&ld.tab==='dial',JSON.stringify(ld));
 await p.waitForTimeout(500);
 // Grinder swap there and back keeps the setting

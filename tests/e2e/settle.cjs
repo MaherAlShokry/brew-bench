@@ -8,9 +8,9 @@ const c=await b.newContext({...devices['Pixel 7']});const p=await c.newPage();p.
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});
 // Build the wheel and the variety tree out of sight, as the app does in the background, and let their intros finish.
-await p.evaluate(()=>{for(const k of ['wheel','history','variety'])if(LAZY[k]&&!BUILT[k]){BUILT[k]=1;LAZY[k]()}});await p.waitForFunction(()=>{const l=document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('on')&&a.effect.getComputedTiming().iterations!==Infinity});
+await p.evaluate(()=>{for(const k of ['wheel','history','variety'])if(LAZY[k]&&!BUILT[k]){BUILT[k]=1;LAZY[k]()}});await p.waitForFunction(()=>{const l=document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('pgon')&&a.effect.getComputedTiming().iterations!==Infinity});
   return l.length&&l.every(a=>a.playState==='finished')},null,{timeout:20000,polling:250});
-const hiddenDone=()=>p.evaluate(()=>document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('on')&&a.playState==='finished'}).length);
+const hiddenDone=()=>p.evaluate(()=>document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('pgon')&&a.playState==='finished'}).length);
 const before=await hiddenDone();
 await p.evaluate(()=>settleHidden());const after=await hiddenDone();
 ok('finished animations on hidden pages are let go',before>0&&after===0,{before,after});

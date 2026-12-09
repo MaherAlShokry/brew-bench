@@ -12,7 +12,7 @@ const run=async(name,sel,done)=>{await p.waitForTimeout(500);const el=await p.$(
 await p.evaluate(()=>loadRecipe(0));await p.waitForTimeout(600);
 await run('start timer','#d-recipe [data-dtimer]',()=>!!document.querySelector('dialog[open]'));
 await run('share','#ab-share',()=>$('sharesheet').open);
-await p.evaluate(()=>goTab('explore'));await run('explore tile','#explore [data-go="map"]',()=>$('map').classList.contains('on'));
+await p.evaluate(()=>goTab('explore'));await run('explore tile','#explore [data-go="map"]',()=>$('map').classList.contains('pgon'));
 // From code it still opens at once.
 const now=await p.evaluate(()=>{openShare(dialDoc());return $('sharesheet').open});ok('from code: opens at once',now);
 ok('no errors',!errs.length,errs);await b.close()})();

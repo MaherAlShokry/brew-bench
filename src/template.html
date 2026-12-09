@@ -81,11 +81,11 @@ nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 /* Pages you've left stay laid out but aren't drawn (content-visibility keeps their layout), so coming back to one is
    immediate instead of laying it all out again. Only the page on screen takes room. */
 main section{display:block;content-visibility:hidden;height:0;overflow:hidden;padding:0!important}
-main section.on{content-visibility:visible;height:auto;overflow:visible;padding:22px 0 64px!important}
+main section.pgon{content-visibility:visible;height:auto;overflow:visible;padding:22px 0 64px!important}
 /* The page a sub-page opened from: kept styled and laid out underneath (see swap), unseen, untouchable and out of the
    page's scroll, so going back only shows it again. Clipped away rather than made invisible: visibility and
    pointer-events pass down to every element of the page, so showing it again restyled all of them. */
-main section.under:not(.on){content-visibility:visible;clip-path:inset(0 0 100% 0);position:fixed;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
+main section.under:not(.pgon){content-visibility:visible;clip-path:inset(0 0 100% 0);position:fixed;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
 /* Warming a hidden page (see warmPage): laid out once while still hidden, at no height. */
 main section.warm{content-visibility:visible}
 /* Beans' other views (Roastery, Diary, Passport…) are warmed with it: skipped, the first switch to each styled and
@@ -685,7 +685,7 @@ dialog#navsheet::backdrop,dialog#sharesheet::backdrop{background:rgba(30,20,14,.
   .bottomnav button[aria-current="true"]{color:var(--cherry)}
   .bottomnav button[aria-current="true"] svg{stroke-width:2.3}
   .wrap{padding:0 10px}
-  main section.on,main section.under:not(.on){padding:16px 0 28px!important}
+  main section.pgon,main section.under:not(.pgon){padding:16px 0 28px!important}
   h2{font-size:1.35rem}
   .panel{padding:16px;border-radius:18px}
   .stick{position:static}
@@ -1209,7 +1209,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@keyframes page-in{from{opacity:.4;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes page-in{from{opacity:.2;transform:translate3d(40px,0,0)}to{opacity:1;transform:none}}
 @keyframes page-out{from{opacity:1;transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{opacity:0;transform:translateX(var(--bk-x,0px)) translateY(10px) scale(var(--bk-s,1))}}
 /* Android's back gesture in progress: what back will close follows the finger (see bbBackStart). */
 .bk-drag{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}dialog.bk-drag{border-radius:22px}
@@ -3405,7 +3405,7 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
 @media (prefers-reduced-motion:reduce){.fab{transition:opacity var(--dur-1)}.fab.away,.fab.shy{transform:none}}
 .fab .ib{width:56px;height:56px;background:var(--surface);box-shadow:0 10px 24px -10px rgba(0,0,0,.5),inset 0 0 0 1px var(--hair)}
 .fab .ib.main{background:var(--cherry);color:var(--surface-ink,var(--surface))}.fab .ib svg{width:24px;height:24px;stroke-width:2.2}.fab .ib.main svg{stroke-width:2.6}
-main section.on.fabbed{padding-bottom:160px!important}
+main section.pgon.fabbed{padding-bottom:160px!important}
 @media (max-width:759px){#toast.lift{bottom:calc(var(--sa-bottom) + 166px)}}
 /* A logged brew's actions: icons only. */
 .le-b{width:40px;padding:0!important;justify-content:center}.le-b.again{width:40px;height:40px;padding:0!important}
@@ -13831,7 +13831,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <!-- DIAL-IN: the Brew page. The cup you'll get leads (seen from above, its colour from the prediction, its four settings
      around it); then the coffee, brewer and recipe as a strip of cards that open their settings; four knobs to tune;
      what's in the cup; and the recipe with its timer. -->
-<section id="dial" class="on">
+<section id="dial" class="pgon">
  <div class="dgrid">
   <div class="dlead">
   <div class="welcome" id="welcome"></div>
@@ -18763,8 +18763,8 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 
 /* Round S: tab switches are quicker and softer: a short slide (6%) with a fade, on an ease-out that lands gently, in a
    quarter of a second. The old 14% over .36s read as sluggish on a phone. */
-@keyframes tab-in-r{from{opacity:.4;transform:translate3d(12px,0,0)}to{opacity:1;transform:none}}
-@keyframes tab-in-l{from{opacity:.4;transform:translate3d(-12px,0,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-r{from{opacity:.2;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-l{from{opacity:.2;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
 html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
 html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
 @media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
@@ -19122,13 +19122,14 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 
 
 
-:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .23s cubic-bezier(.2,.8,.2,1) both!important}
-@keyframes page-back{from{opacity:.4;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
-:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .22s cubic-bezier(.2,.8,.2,1) both!important}
-html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .2s cubic-bezier(.2,.8,.2,1) both!important}
-html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .2s cubic-bezier(.2,.8,.2,1) both!important}
-:root:root main section.nav-out:not([data-out=pop]){animation:none!important;visibility:hidden!important}
-:root:root main section.nav-out[data-out=pop]{animation:none!important;visibility:hidden!important}
+:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .34s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes page-back{from{opacity:.2;transform:translate3d(-40px,0,0)}to{opacity:1;transform:none}}
+:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .34s cubic-bezier(.22,1,.36,1) both!important}
+html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .3s cubic-bezier(.22,1,.36,1) both!important}
+html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .3s cubic-bezier(.22,1,.36,1) both!important}
+/* The page you leave isn't kept on screen while the new one comes in (keeping it cost a full restyle and relayout of it:
+   half a second for Varieties on a phone). The new page carries the motion: it slides in from the side it comes from and
+   fades up, with transform and opacity only, so the phone's compositor runs it. */
 :root:root dialog:is(#vd,#timer,#lsheet)[open]{animation-duration:.23s!important;animation-timing-function:cubic-bezier(.2,.8,.2,1)!important}
 :root:root html dialog:is(#vd,#timer,#lsheet).closing,html:root dialog:is(#vd,#timer,#lsheet).closing{animation-duration:.17s!important}
 
@@ -19145,4 +19146,13 @@ html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab
 :root:root:root #vd .gs-chip svg{flex:none;width:20px;height:20px;color:var(--accent);--icx:var(--surface);--icl:#fff}
 :root:root:root #vd .gx-ic.gs-pic{padding:0;overflow:hidden;background:none}
 :root:root:root #vd .gx-ic.gs-pic .bpic{width:100%!important;height:100%!important;margin:0!important;border-radius:inherit!important}
+/* Speed: the repeated cards of the big pages (85 varieties, 44 processes, 58 champions, recipes, origins, coffees) are
+   only styled, laid out and drawn when they come near the screen, including the ones further along a sideways strip.
+   Their usual size stands in until then (and the size they last had, once they've been seen). */
+:root #variety .vcard{content-visibility:auto;contain-intrinsic-size:auto 176px auto 318px}
+:root #process .pcard{content-visibility:auto;contain-intrinsic-size:auto 328px auto 209px}
+:root #champs .chwin{content-visibility:auto;contain-intrinsic-size:auto 324px auto 67px}
+:root #recipes .rcard{content-visibility:auto;contain-intrinsic-size:auto 180px auto 172px}
+:root #map .ocard{content-visibility:auto;contain-intrinsic-size:auto 152px auto 268px}
+:root #beans .crow.bcl{content-visibility:auto;contain-intrinsic-size:auto 370px auto 124px}
 </style>

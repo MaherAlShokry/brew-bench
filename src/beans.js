@@ -1345,7 +1345,7 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
     (()=>{const o=new Set(all.flatMap(r=>r.list.map(realO)).filter(Boolean)).size,rated=BEANS.filter(b=>b.roaster&&b.rating),av=rated.length?rated.reduce((n,b)=>n+b.rating,0)/rated.length:0,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
       return '<div class="ro-tix rv-tix" role="group" aria-label="Your roasteries">'+tk(all.length,all.length===1?'Roastery':'Roasteries')+'<i aria-hidden="true"></i>'+tk(o,o===1?'Origin':'Origins')+'<i aria-hidden="true"></i>'+tk(av?av.toFixed(1).replace(/\.0$/,''):'–','Average')+'</div>'})()+
     '<div class="clist bccgrid rov2">'+rest.map(card).join('')+extra.map(xcard).join('')+'</div>';
-  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck()}
+  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck(p)}
 // The journal's season, in the corner of the Beans header (northern-hemisphere seasons, as the seasonal trophies).
 // With the Seasons look, the season it shows (one you picked included).
 const seasonTag=()=>{const k=UI.vibe==='seasons'?liveVibe():yearSeason();return {winter:'❄️ Winter',spring:'🌱 Spring',summer:'☀️ Summer',autumn:'🍂 Autumn'}[k]+' · '};
@@ -1368,7 +1368,7 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
 // Coffees rather than leaving Beans. Moving between the other views replaces that step, so back is still one step.
 let BV_SILENT=false;
 function bvStep(from,to){if(from===to)return;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
-function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('on')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();return true}
+function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();return true}
 function renderBeanViews(){const cy=new Date().getFullYear();
   seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);const K=Object.keys(BVIEWS);BVDIR=K.indexOf(v)>K.indexOf(BVIEW)?1:-1;BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
@@ -1678,7 +1678,7 @@ function trophyRowHTML(){const got=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]);
 // The year buttons under the title reach every earlier year, so no list of them below.
 function renderTop3View(){const p=$('bv-top3'),years=beanYears(),cy=new Date().getFullYear();if(BPOD==null||!(years.includes(BPOD)||BPOD===cy))BPOD=cy;
   p.innerHTML='<div class="t5">'+podiumHTML(BPOD,years)+'</div>';
-  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck()}
+  hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck(p)}
 /* ---------- The diary: every coffee's story in one timeline ---------- */
 let DLIM=40,DYF=vwGet('dyf',[],vwStrs),DYB=null,DYI=[];const DYST={mom:'note',ph:null,t:'',d:''};
 const DYFILTERS=[['all','All'],['written','Written'],['photos','Photos'],['brews','Brews'],['best','Best cups'],['dial','Dialled in']];
@@ -1728,7 +1728,7 @@ function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
   // (Measured only with the diary showing, or once you start writing: measuring it while the view is built in the
   // background laid out the whole page, a 100 ms pause on a slower phone.)
   if(BEANS.length&&$('dy-dt')){const ta=$('dy-dt'),fit=()=>{ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,206)+'px'};ta.addEventListener('input',fit);ta.addEventListener('focus',fit,{once:true});
-    if(ta.value&&BVIEW==='diary'&&$('beans').classList.contains('on'))requestAnimationFrame(fit)}
+    if(ta.value&&BVIEW==='diary'&&$('beans').classList.contains('pgon'))requestAnimationFrame(fit)}
   if(BEANS.length&&$('dy-dd'))$('dy-dd').addEventListener('change',e=>{const d=new Date((e.target.value||todayISO())+'T12:00');$('dy-day').textContent=d.getDate();$('dy-wd').textContent=d.toLocaleDateString(undefined,{weekday:'long'});$('dy-my').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'})});
   renderDiaryList();hydrateImgs(p)}
 // The timeline under the filters, by month; the newest 40 first and the rest a tap away, so a long diary opens at once.
@@ -1884,7 +1884,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // Drawn again only when what it shows changed (with the look it's drawn in): a brew logged or deleted redrew the
   // whole passport and its world map behind the scenes, a 250 ms pause on a slower phone.
   const ppKey=ppHTML+'|'+(document.documentElement.getAttribute('data-theme')||'')+'|'+(document.documentElement.getAttribute('data-vibe')||'')+'|'+(document.documentElement.getAttribute('data-accent')||'');
-  if(p.firstChild&&p._pp===ppKey)return;p._pp=ppKey;p.innerHTML=ppHTML;fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck();
+  if(p.firstChild&&p._pp===ppKey)return;p._pp=ppKey;p.innerHTML=ppHTML;fillStamps(p);rollIn(p);if(typeof seasonDeck==='function')seasonDeck(p);
   if(typeof loadMap==='function')loadMap().then(M=>{const el=$('pp-map');if(!el||!M)return;const have=new Set(got);
     // The map frames your stamps: the countries you've collected with room around them, widening as you add origins
     // further afield (Asia included) and closing in when they sit together; with none yet, the whole coffee belt.
@@ -2046,7 +2046,7 @@ function roIni(name){return name.replace(/&/g,' ').split(/\s+/).filter(w=>/^[\p{
 function roHue(name){let h=0;for(const ch of roKey(name))h=(h*31+ch.charCodeAt(0))%360;return h}
 /* Roastery logos: one picture per roastery, added on its page, kept with the photos (and in backups) under
    "logo:" and its name. Read all at once when the app starts; the gallery is drawn again once they're in. */
-BIMG.prefix('logo:').then(o=>{for(const [k,v] of Object.entries(o))RO_LOGOS.set(k.slice(5),v);if(RO_LOGOS.size){LOGOV++;if($('beans')&&$('beans').classList.contains('on'))renderBeansIfChanged()}});
+BIMG.prefix('logo:').then(o=>{for(const [k,v] of Object.entries(o))RO_LOGOS.set(k.slice(5),v);if(RO_LOGOS.size){LOGOV++;if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged()}});
 const roLogo=name=>RO_LOGOS.get(roKey(name))||'';
 function setRoLogo(name,url){const k=roKey(name);if(!k)return Promise.resolve(false);LOGOV++;
   if(url){RO_LOGOS.set(k,url);return BIMG.put('logo:'+k,url)}RO_LOGOS.delete(k);return BIMG.del('logo:'+k)}
@@ -2149,7 +2149,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
       '<div class="bd-dock ro-dock"><button type="button" class="bd-dk-d ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
         '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b></span></button></div>'+
     '</div>';
-  hydrateImgs($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
+  hydrateImgs($('vd-in'));if(typeof seasonDeck==='function')seasonDeck($('vd'));
   $('vd-in').onclick=e=>{const b=e.target.closest('#vd-in [data-bean]');if(b){RFROM={name:r.name,list:!!fromList};openBean(b.dataset.bean);return}
     if(e.target.closest('#ro-add')){openBeanEditor(null,{roaster:r.name});return}
     {const f=e.target.closest('#ro-fav');if(f){const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);setFavRo(on?r.name:'');toast(on?r.name+' is your favourite roastery':'Favourite roastery cleared');return}}
@@ -2297,7 +2297,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
       (list.length?'<h3 class="ro-h">Your coffees from here</h3>':'')+'<div class="ro-cl2 ro-cg og-list">'+list.map(cf).join('')+'</div>'+ogKnow(k,col)+
       (k==='blend'?'':'<div class="bd-dock ro-dock og-dock" style="--rc:'+col+'"><button type="button" class="bd-dk-d" id="og-share" aria-label="Share this origin" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4 M8 8l4-4 4 4 M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true">'+SXI.map+'</i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span>'+(o.reg&&typeof contIcon==='function'&&contIcon(o.reg)?'<span class="dk-art" aria-hidden="true">'+contIcon(o.reg)+'</span>':'')+'</button></div>')+
     '</div>';
-  if(typeof fillStamps==='function')fillStamps($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
+  if(typeof fillStamps==='function')fillStamps($('vd-in'));if(typeof seasonDeck==='function')seasonDeck($('vd'));
   hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
@@ -2450,7 +2450,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   // The Origin tile carries its region's scene, as the Brew page's region tile does.
   {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend','<span class="bf-ground" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V40c70-12 140-6 210-14s130-8 190-2v36z" fill="currentColor" opacity=".35"/><path d="M0 60V50c90-8 190-4 280-10s90-2 120-4v24z" fill="currentColor" opacity=".6"/></svg></span>'+bpScene(b.origin,'bf-scene'))}}
   // With Seasons the dark top carries the season's scene too.
-  try{if(typeof seasonDeck==='function')seasonDeck()}catch(e){}
+  try{if(typeof seasonDeck==='function')seasonDeck($('vd'))}catch(e){}
   hydrateImgs($('vd-in'));
   if($('bd-wpin'))$('bd-wpin').onclick=()=>{const on=wPinned()!==b.id;try{on?localStorage.setItem('bb-wbean',b.id):localStorage.removeItem('bb-wbean')}catch(e){}updWidget();
     $('bd-wpin').lastChild.textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
@@ -2751,7 +2751,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     if(n.cal&&ADVRET===n.cal.id&&calById(n.cal.id)){ADVRET=null;checkTrophies();renderBeans();if(isNew){openCal(n.cal.id,{back:n.cal.d});toast('Door '+n.cal.d+' added'+note)}else{vdBack(()=>calBackTo(n));toast('Saved'+note)}return}
     // Edited from its page: back to the page, showing the changes.
     if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
-    d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('on'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
+    d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('pgon'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
   showDlg(d);d.scrollTop=0;requestAnimationFrame(()=>setTimeout(mirror,0))}
 
 // A coffee's brews follow it when it changes: the name they show (where it was the coffee's own name, not one typed
@@ -2836,5 +2836,5 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
 function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&l.by!==ME))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
 window.BEANS_OK=1;nameLogBeans();
 // The log may have been drawn before the gallery was read (its photos then fell back to letters): drawn again now.
-if($('log').classList.contains('on'))renderLogList();else LOGL_STALE=true;renderPatterns();
-if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('on'))renderBeans();if($('settings').classList.contains('on'))renderSettings();
+if($('log').classList.contains('pgon'))renderLogList();else LOGL_STALE=true;renderPatterns();
+if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('pgon'))renderBeans();if($('settings').classList.contains('pgon'))renderSettings();

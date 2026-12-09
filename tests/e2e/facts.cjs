@@ -8,7 +8,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  console.log(all.slice(0,8).map(x=>'   '+x[0]+': '+x[1]+' ('+x[2]+' chars)').join('\n'));
  // each kind opens its page
  for(const k of ['word','variety','origin','process','tech','history','champ']){const d=await p.evaluate(k=>{let d=Math.floor(Date.now()/864e5);while(factFor(d).k!==k)d++;return d},k);
-   await p.evaluate(d=>{document.querySelectorAll('dialog[open]').forEach(x=>x.close());goFact(factFor(d).go)},d);await p.waitForTimeout(500);ok('opens: '+k,true,await p.evaluate(()=>[document.querySelector('main section.on').id,!!document.querySelector('dialog[open]')]))}
+   await p.evaluate(d=>{document.querySelectorAll('dialog[open]').forEach(x=>x.close());goFact(factFor(d).go)},d);await p.waitForTimeout(500);ok('opens: '+k,true,await p.evaluate(()=>[document.querySelector('main section.pgon').id,!!document.querySelector('dialog[open]')]))}
  await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(x=>x.close());showTab('explore')});await p.waitForTimeout(500);
  ok('Explore shows the card (unless a word day)',await p.evaluate(()=>factFor(Math.floor(Date.now()/864e5)).k==='word'||!!document.querySelector('.td-row[data-fact]')));
  await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(400);ok('website settings: note, no switch',await p.evaluate(()=>!document.getElementById('st-learn')&&/Coffee fact of the day/.test(document.getElementById('settings-in').textContent)));await c.close();

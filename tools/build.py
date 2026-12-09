@@ -113,6 +113,9 @@ out = address(out)
 # The styles' comments are for whoever edits template.html; the app doesn't need them (about 20 KB). Only comments in
 # <style> blocks are taken out, whole, so no rule or string is touched.
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S) + m.group(3), out, flags=re.S)
+# Rules ending in :is(.a,.b) written out as plain selectors the browser can file by class (see tools/cssbucket.py).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import cssbucket
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssbucket.transform(m.group(2)) + m.group(3), out, flags=re.S)
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
     import hashlib
