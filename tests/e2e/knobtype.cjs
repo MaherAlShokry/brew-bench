@@ -9,6 +9,13 @@ await p.evaluate(()=>{showTab('dial');$('dknobs').scrollIntoView({block:'center'
 const typ=async(k,t,key='Enter')=>{await p.tap('#dknobs .knob[data-k="'+k+'"]>b');await p.waitForTimeout(80);const f=await p.evaluate(()=>!!document.querySelector('#dknobs .kin')&&document.activeElement.classList.contains('kin'));await p.keyboard.press('Control+A');await p.keyboard.type(t);
   if(key==='blur')await p.evaluate(()=>document.activeElement.blur());else await p.keyboard.press(key);await p.waitForTimeout(250);return f};
 const val=k=>p.evaluate(k=>document.querySelector('#dknobs .knob[data-k="'+k+'"]>b').textContent,k);
+await p.tap('#dknobs .knob[data-k="ratio"]>b');await p.waitForTimeout(80);
+const fm=await p.evaluate(()=>{const f=document.querySelector('#dknobs .kin'),w=f.closest('.kin-w'),b=f.closest('.knob').querySelector(':scope>b'),fr=f.getBoundingClientRect(),cr=f.closest('.knob').getBoundingClientRect();
+  return {im:f.inputMode,ek:f.enterKeyHint,pre:w.firstChild.textContent,wide:Math.round(fr.width),inCard:fr.left>=cr.left&&fr.right<=cr.right,sel:f.selectionEnd-f.selectionStart===f.value.length}});
+await p.keyboard.press('Escape');await p.waitForTimeout(150);
+ok('The number pad, with Done',fm.im==='decimal'&&fm.ek==='done',fm);
+ok('Ratio keeps its "1:" outside the field; the number is selected to type over',fm.pre==='1:'&&fm.sel,fm);
+ok('The field sits inside its dial, sized to its number',fm.inCard&&fm.wide>20&&fm.wide<80,fm);
 ok('Tapping a number opens a focused field',await typ('grind','4.8'));
 ok('Grind takes the grinder number',await val('grind')==='4.8',await val('grind'));
 await typ('ratio','1:16.2');ok('Ratio takes 1:16.2',await val('ratio')==='1:16.2',await val('ratio'));

@@ -1172,16 +1172,24 @@ function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brew
     const [m,p]=box.querySelectorAll('[data-kstep]');m.dataset.inp=p.dataset.inp=id;m.setAttribute('aria-label',n+': '+lo);p.setAttribute('aria-label',n+': '+hi);m.disabled=+inp.value<=+inp.min;p.disabled=+inp.value>=+inp.max});
   // The same four, around the cup.
   const o=ks.map(x=>x[4]);$('dc-g').textContent=o[0];$('dc-gl').textContent=shortName(G.name);$('dc-t').textContent=o[1];$('dc-r').textContent=o[2];$('dc-b').textContent=o[3];$('dc-bl').textContent=ks[3][2].toLowerCase()}
-function knobType(box){if(!box||box.querySelector('.kin'))return;const b=box.querySelector(':scope>b'),k=box.dataset.k,id=box.querySelector('[data-kstep]').dataset.inp,inp=$(id);if(!inp)return;
+function knobType(box){if(!box||box.querySelector('.kin-w'))return;const b=box.querySelector(':scope>b'),k=box.dataset.k,id=box.querySelector('[data-kstep]').dataset.inp,inp=$(id);if(!inp)return;
   const secs=t=>{const m=String(t).trim().match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseFloat(String(t).replace(',','.'))};
   const raw=k==='grind'?dial(S.grinder,S.setting):k==='temp'?String(S.temp):k==='ratio'?String(rr1(S.ratio)):String(+inp.value);
   const parse=t=>{t=String(t).trim();if(!t)return null;if(k==='grind')return parseDial(S.grinder,t);if(k==='ratio')return parseFloat(t.split(':').pop().replace(',','.'));if(k==='temp')return parseFloat(t.replace(',','.'));return secs(t)};
-  const f=document.createElement('input');f.type='text';f.className='kin';f.inputMode=k==='grind'||k==='bloom'?'text':'decimal';f.enterKeyHint='done';f.autocomplete='off';f.value=raw;
-  f.setAttribute('aria-label',(box.querySelector('small').textContent||'Value')+': type a value');b.hidden=true;b.after(f);f.focus();f.select();
-  let gone=false;const done=(ok,kb)=>{if(gone)return;gone=true;const v=ok?parse(f.value):null;f.remove();b.hidden=false;
+  // The number turns editable in place: the same size and spot, on a soft tint of the season's colour, with its "1:",
+  // "°" or "s" staying put around it so only the number is typed. The phone's number pad, its Done key sets it.
+  const w=document.createElement('span');w.className='kin-w';const pre=k==='ratio'?'1:':'',suf=k==='temp'?'°':k==='bloom'?'s':'';
+  const f=document.createElement('input');f.type='text';f.className='kin';f.inputMode='decimal';f.enterKeyHint='done';f.autocomplete='off';f.spellcheck=false;f.value=raw;
+  f.setAttribute('aria-label',(box.querySelector('small').textContent||'Value')+': type a value');
+  let cx=null;const fit=()=>{if(!f.isConnected)return;const cs=getComputedStyle(f);cx=cx||document.createElement('canvas').getContext('2d');cx.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const t=f.value||'0';
+    f.style.setProperty('width',Math.ceil(cx.measureText(t).width+(parseFloat(cs.letterSpacing)||0)*t.length+3)+'px','important')};f.addEventListener('input',fit);
+  if(pre)w.append(Object.assign(document.createElement('i'),{textContent:pre}));w.append(f);if(suf)w.append(Object.assign(document.createElement('i'),{textContent:suf}));
+  w.addEventListener('pointerdown',e=>{if(e.target!==f){e.preventDefault();f.focus()}});
+  b.hidden=true;b.after(w);box.classList.add('typing');fit();f.focus({preventScroll:true});f.select();
+  let gone=false;const done=(ok,back)=>{if(gone)return;gone=true;const v=ok?parse(f.value):null;w.remove();b.hidden=false;box.classList.remove('typing');
     if(v!=null&&Number.isFinite(v)){const c=clamp(v,+inp.min,+inp.max);if(String(c)!==inp.value){inp.value=c;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
-    if(kb)b.focus({preventScroll:true})};
-  f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done(true,true)}else if(e.key==='Escape'){e.preventDefault();done(false,true)}});f.addEventListener('blur',()=>done(true))}
+    if(back)b.focus({preventScroll:true})};
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();f.blur()}else if(e.key==='Escape'){e.preventDefault();done(false,true)}});f.addEventListener('blur',()=>done(true))}
 let PLAN=null;
 // Which sweet-spot option works for you: when you apply one and then log the brew (within half a day), its rating
 // counts for that kind of change. The one with the better average comes first next time, once both have been tried.
@@ -2118,7 +2126,7 @@ addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main 
   const reveal=el=>{if(rq)cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{rq=0;if(document.activeElement!==el)return;const r=el.getBoundingClientRect(),inSheet=!!el.closest('dialog'),
       top=inSheet?84:Math.max(96,pinBottom()+14),bot=vh()-(inSheet?28:24);
       // The diary's note brings its Add button into view with it.
-      const ex=el.closest('#dy-write')&&$('dy-dadd'),rb=ex?Math.max(r.bottom,ex.getBoundingClientRect().bottom):r.bottom;let d=0;if(r.top<top)d=r.top-top;else if(rb>bot)d=Math.min(rb-bot,r.top-top);if(Math.abs(d)<6)return;
+      const ex=el.closest('#dy-write')&&$('dy-dadd')||el.closest('.knob'),rb=ex?Math.max(r.bottom,ex.getBoundingClientRect().bottom):r.bottom;let d=0;if(r.top<top)d=r.top-top;else if(rb>bot)d=Math.min(rb-bot,r.top-top);if(Math.abs(d)<6)return;
       const s=scroller(el),b=RM()?'auto':'smooth';if(s)s.scrollBy({top:d,behavior:b});else scrollBy({top:d,behavior:b})})};
   const upd=()=>{const a=document.activeElement,t=isTxt(a);if(!t)H=Math.max(H,innerHeight,vh());const kb=t&&vh()<H*.8;
     document.documentElement.classList.toggle('kbup',kb);if(kb){clearTimeout(tm);tm=setTimeout(()=>reveal(a),120)}};
