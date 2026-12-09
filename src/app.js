@@ -1915,7 +1915,9 @@ function tmGauge(pr,cur){let h='';
     h='<span class="tm-gv"><b>'+pr.to+'<sup>g</sup></b><small>on the scale</small>'+(ad>0&&ad!==pr.to?'<em>+'+ad+' g</em>':'')+'</span><span class="tm-gauge" style="--a:'+pc(prev)+';--b:'+pc(pr.to)+'"><span class="tm-gr"><i class="tm-gin"></i><i class="tm-gp"></i><i class="tm-gm"></i></span><span class="tm-gl"><span>0</span><span>'+W+' g</span></span></span>'}
   else if(pr&&pr.add)h='<span class="tm-gv"><b>+'+pr.add+'<sup>g</sup></b><small>this pour</small></span>';
   const tg=$('tm-target');if(tg.dataset.k!==h){tg.dataset.k=h;tg.innerHTML=h}}
-function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);paintValve(el);
+// Timer text is written only when it changes: rewriting it five times a second restarted its animations (a flicker).
+const setTx=(e,t)=>{if(e&&e.textContent!==t)e.textContent=t},setHt=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
+function paint(){const el=TM.el,C=2*Math.PI*96;setTx($('tm-big'),mmss(el));paintValve(el);
   $('tm-arc').setAttribute('stroke-dashoffset',(C*(1-el/TM.total)).toFixed(1));
   let cur=-1;TM.ev.forEach((e,i)=>{if(e.t>=0&&e.t<=el&&!(e.h&&!TM.held.has(i)&&i!==TM.hold))cur=i});if(TM.hold!=null)cur=TM.hold;
   if(cur!==TM.lastIdx&&TM.run&&cur>=0){replay(document.querySelector('#timer .tm-ringwrap'),'tm-pulse');beep();cueStep(TM.ev[cur],TM.ev[TM.ev.findIndex(e=>e.t>TM.ev[cur].t)]);TM.lastIdx=cur}
@@ -1926,19 +1928,19 @@ function paint(){const el=TM.el,C=2*Math.PI*96;$('tm-big').textContent=mmss(el);
   $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});
   const sk=$('tm-skip'),last=el>0&&!TM.ev.some(e=>e.t>el+0.5);if(sk&&sk.dataset.last!==String(last)){sk.dataset.last=last;sk.innerHTML=TMI(last?'M5 12.5l4.5 4.5L19 7':'M6 5l9 7-9 7z M18 5v14');sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step')}if(sk)sk.setAttribute('aria-label',TM.fin?'Log this brew':last?'Finish brew':'Next step');
   const nTimed=TM.ev.filter(e=>e.t>=0).length,stepNo=cur>=0?TM.ev.slice(0,cur+1).filter(e=>e.t>=0).length:0;
-  if(TM.hold!=null){const e=TM.ev[TM.hold];$('tm-step').textContent='Your move';$('tm-now').textContent=stepTxt(e.s);tmGauge(null);tmSegs(nTimed,stepNo);$('tm-barfill').style.transform='translateX(-100%)';
-    $('tm-next').innerHTML='<span>Tap <b>Next</b> when it\u2019s done</span>'+(next?'<span class="tm-nx">Then: '+esc(stepTxt(next.s))+'</span>':'');$('tm-card').classList.remove('warn');
+  if(TM.hold!=null){const e=TM.ev[TM.hold];setTx($('tm-step'),'Your move');setTx($('tm-now'),stepTxt(e.s));tmGauge(null);tmSegs(nTimed,stepNo);$('tm-barfill').style.transform='translateX(-100%)';
+    setHt($('tm-next'),'<span>Tap <b>Next</b> when it\u2019s done</span>'+(next?'<span class="tm-nx">Then: '+esc(stepTxt(next.s))+'</span>':''));$('tm-card').classList.remove('warn');
     $('tm-list').querySelectorAll('li').forEach((li,i)=>{li.classList.toggle('done',i<cur);li.classList.toggle('cur',i===cur)});const sk=$('tm-skip');if(sk){sk.dataset.last='hold';sk.innerHTML=TMI('M5 12.5l4.5 4.5L19 7');sk.setAttribute('aria-label','Done, carry on')}return}
   if(el>0&&el<TM.total||TM.run){const txt=cur>=0?TM.ev[cur].s.replace(/^\s*\d+:\d\d\s*/,''):'Get ready.';let pr=cur>=0?pourOf(TM.ev[cur].s):null;
     // A pour that gives only its amount (the first one) still shows what the scale should read.
     if(pr&&!pr.to&&pr.add&&(TM.ev[cur].s.match(/\d\s?g\b/gi)||[]).length===1){TM.lv=TM.lv||pourLevels(TM.ev.map(e=>e.s));const v=TM.lv[cur];if(v&&v.to)pr={to:v.to,add:v.to===pr.add?null:pr.add}}
-    $('tm-step').textContent=cur>=0?'Step '+stepNo+' of '+nTimed:'Starting';$('tm-now').textContent=txt.charAt(0).toUpperCase()+txt.slice(1);
+    setTx($('tm-step'),cur>=0?'Step '+stepNo+' of '+nTimed:'Starting');setTx($('tm-now'),txt.charAt(0).toUpperCase()+txt.slice(1));
     tmGauge(pr,cur);tmSegs(nTimed,stepNo);
     const from=cur>=0?TM.ev[cur].t:0,span=(next?next.t:TM.total)-from;$('tm-barfill').style.transform='translateX('+((span>0?Math.min(100,(el-from)/span*100):100)-100)+'%)';
-    $('tm-next').innerHTML=next?'<span>Next in <b>'+Math.ceil(left)+'s</b></span><span class="tm-nx">'+esc(stepTxt(next.s))+'</span>':'<div class="tm-last"><span>Finishing in <b>'+Math.ceil(left)+'s</b></span><button type="button" class="btn" id="tm-fin">Finish brew</button></div>';
+    setHt($('tm-next'),next?'<span>Next in <b>'+Math.ceil(left)+'s</b></span><span class="tm-nx">'+esc(stepTxt(next.s))+'</span>':'<div class="tm-last"><span>Finishing in <b>'+Math.ceil(left)+'s</b></span><button type="button" class="btn" id="tm-fin">Finish brew</button></div>');
     if(!next)$('tm-fin').onclick=finishBrew;
     $('tm-card').classList.toggle('warn',!!(TM.run&&next&&left<=3))}
-  else if(el===0){$('tm-step').textContent='Ready when you are';tmGauge(null);tmSegs(nTimed,0);$('tm-now').textContent='Get your gear ready, then press start.';$('tm-barfill').style.transform='';$('tm-next').innerHTML=TM.ev[0]?'<span class="tm-nx">First: '+esc(stepTxt(TM.ev[0].s))+'</span>':''}}
+  else if(el===0){setTx($('tm-step'),'Ready when you are');tmGauge(null);tmSegs(nTimed,0);setTx($('tm-now'),'Get your gear ready, then press start.');$('tm-barfill').style.transform='';setHt($('tm-next'),TM.ev[0]?'<span class="tm-nx">First: '+esc(stepTxt(TM.ev[0].s))+'</span>':'')}}
 
 // The valve, for brewers that have one: in the step card, opposite the step count, Valve closed / Valve open as the
 // brew goes. At the moment to flip it, the card shows the valve with its lever turning to where it should go.
@@ -6865,7 +6867,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   if(!fresh)settingsSync();else{const h='<div class="st-top"><div class="st-row"><div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+'</div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
-    '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],String(open)!==String((ps[0]||[0])[0])?open+' on the shelf':'',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
+    '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],String(open)!==String((ps[0]||[0])[0])?open+' on the shelf':open?'All on the shelf':'',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     (!window.Capacitor&&!IOS()?'<div class="st-apk"><span class="st-apk-i">'+SXI.phone+'</span><b>Get the Android app</b><a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a></div>':'')+

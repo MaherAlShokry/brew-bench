@@ -17975,4 +17975,10 @@ html[data-theme="dark"] #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!imp
 html:is([data-theme="dark"]) #timer #tm-in .tm-bub{filter:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #timer #tm-card.fin #tm-valve{display:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph{height:calc(min(56vh,420px) + var(--abh,0px))!important;aspect-ratio:auto!important;min-height:0!important}
+
+/* Pickers, share and navigation sheets: up in .3s, away in .18s (they took up to .44s and felt slow). */
+@media (prefers-reduced-motion:no-preference){
+  html:root dialog:is(#selsheet,#navsheet,#sharesheet)[open]{animation-duration:.3s!important}
+  html:root dialog:is(#selsheet,#navsheet,#sharesheet).closing{animation-duration:.18s!important}
+}
 </style>
