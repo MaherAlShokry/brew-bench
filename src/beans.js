@@ -704,18 +704,19 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
   // The main button as the coffee page's Brew it: the timer on an accent disc, what it does and, under it, the brewer.
   const mkSub=()=>((BREWERS[st.b]||{}).name||'Your brewer')+(st.lib>=0?'':' · saved to your recipes');
   const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+'<button type="button" class="pbtn main mk-go" id="mk-save"'+(st.rec&&!st.busy?'':' disabled')+'><i aria-hidden="true">'+lIc('timer')+'</i><span class="mk-gt"><b>'+(st.lib>=0?'Brew it':'Save and brew it')+'</b><small>'+esc(mkSub())+'</small></span></button>'+(surprise?'':ib('reset','id="mk-again"','Another version'))+'</div>';
-  // Surprise me, as a slot machine: three reels in a bold card (your coffee, the brewer, the cup), each with a lock to
-  // keep it, a big Roll button that spins the ones not kept, and the recipe it lands on beneath. Tap a reel to choose it
-  // yourself: its choices open under the reels.
+  // Surprise me: one card with three rows (your coffee, the brewer, the cup), each a picture on a plate, what it is
+  // with room for a long name, and its own lock to keep it. Tap a row to choose it yourself: its choices open right
+  // under it. Roll again picks the rows that aren't kept, and the recipe it lands on is beneath.
   const GOAL_IC={balanced:SXI.wheel,sweet:SXI.sweet,bright:SXI.acid,clear:SXI.clar,body:SXI.body};
+  const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>';
   const reel=k=>{const bean=beanById(st.bean),on=st.open===k;
     const art=k==='bean'?(bean?beanPic(bean,'sm'):''):k==='b'?'<span class="spr-art">'+brewArt(st.b)+'</span>':'<span class="spr-ic">'+(GOAL_IC[st.goal]||SXI.wheel)+'</span>';
     const val=k==='bean'?(bean?beanTitle(bean):''):k==='b'?(BREWERS[st.b]||{}).name||'':(MK_GOALS.find(g=>g[0]===st.goal)||[0,''])[1];
     return '<div class="sp-reel'+(st.lock[k]?' kept':'')+(on?' open':'')+'" data-k="'+k+'" data-v="'+esc(st[k])+'"><button type="button" class="sp-face" data-reel="'+k+'" aria-expanded="'+on+'" aria-label="'+LOCKN[k]+': '+esc(val)+'. Choose">'+
-      '<span class="sp-pl">'+art+'</span><small>'+({bean:'Coffee',b:'Brewer',goal:'Cup'})[k]+'</small><b>'+esc(val)+'</b></button>'+
-      '<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button></div>'};
-  const pickHTML=()=>st.open?'<div class="sp-pick">'+(st.open==='bean'?chips('bean',beanList()):st.open==='b'?chips('b',brewers.map(k=>[k,BREWERS[k].name])):chips('goal',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal])))+'</div>':'';
-  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+pickHTML()+
+      '<span class="sp-pl'+(k==='bean'&&bean&&bean.img?' ph':'')+'">'+art+'</span><span class="sp-tx"><small>'+({bean:'Coffee',b:'Brewer',goal:'Cup'})[k]+'</small><b>'+esc(val)+'</b></span><i class="sp-chev" aria-hidden="true">'+CHEV+'</i></button>'+
+      '<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button></div>'+
+      (on?'<div class="sp-pick">'+(k==='bean'?chips('bean',beanList()):k==='b'?chips('b',brewers.map(x=>[x,BREWERS[x].name])):chips('goal',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal])))+'</div>':'')};
+  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+
     '<button type="button" class="sp-roll" id="mk-again"><i aria-hidden="true">'+SXI.dice+'</i><b>'+(st.lock.bean&&st.lock.b&&st.lock.goal?'Another recipe':'Roll again')+'</b></button>';
   const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
       (surprise?'<div class="vd-body mk sp2"><div class="sp-slot" id="sp-slot">'+slotHTML()+'</div>':

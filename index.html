@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="26d0b2240b62"</script>
+<script>const BUILD_ID="8e90f9687820"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -24345,18 +24345,19 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
   // The main button as the coffee page's Brew it: the timer on an accent disc, what it does and, under it, the brewer.
   const mkSub=()=>((BREWERS[st.b]||{}).name||'Your brewer')+(st.lib>=0?'':' · saved to your recipes');
   const actsHTML=()=>'<div class="actions ib-row sheet-acts mk-acts">'+'<button type="button" class="pbtn main mk-go" id="mk-save"'+(st.rec&&!st.busy?'':' disabled')+'><i aria-hidden="true">'+lIc('timer')+'</i><span class="mk-gt"><b>'+(st.lib>=0?'Brew it':'Save and brew it')+'</b><small>'+esc(mkSub())+'</small></span></button>'+(surprise?'':ib('reset','id="mk-again"','Another version'))+'</div>';
-  // Surprise me, as a slot machine: three reels in a bold card (your coffee, the brewer, the cup), each with a lock to
-  // keep it, a big Roll button that spins the ones not kept, and the recipe it lands on beneath. Tap a reel to choose it
-  // yourself: its choices open under the reels.
+  // Surprise me: one card with three rows (your coffee, the brewer, the cup), each a picture on a plate, what it is
+  // with room for a long name, and its own lock to keep it. Tap a row to choose it yourself: its choices open right
+  // under it. Roll again picks the rows that aren't kept, and the recipe it lands on is beneath.
   const GOAL_IC={balanced:SXI.wheel,sweet:SXI.sweet,bright:SXI.acid,clear:SXI.clar,body:SXI.body};
+  const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z" fill="currentColor"/></svg>';
   const reel=k=>{const bean=beanById(st.bean),on=st.open===k;
     const art=k==='bean'?(bean?beanPic(bean,'sm'):''):k==='b'?'<span class="spr-art">'+brewArt(st.b)+'</span>':'<span class="spr-ic">'+(GOAL_IC[st.goal]||SXI.wheel)+'</span>';
     const val=k==='bean'?(bean?beanTitle(bean):''):k==='b'?(BREWERS[st.b]||{}).name||'':(MK_GOALS.find(g=>g[0]===st.goal)||[0,''])[1];
     return '<div class="sp-reel'+(st.lock[k]?' kept':'')+(on?' open':'')+'" data-k="'+k+'" data-v="'+esc(st[k])+'"><button type="button" class="sp-face" data-reel="'+k+'" aria-expanded="'+on+'" aria-label="'+LOCKN[k]+': '+esc(val)+'. Choose">'+
-      '<span class="sp-pl">'+art+'</span><small>'+({bean:'Coffee',b:'Brewer',goal:'Cup'})[k]+'</small><b>'+esc(val)+'</b></button>'+
-      '<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button></div>'};
-  const pickHTML=()=>st.open?'<div class="sp-pick">'+(st.open==='bean'?chips('bean',beanList()):st.open==='b'?chips('b',brewers.map(k=>[k,BREWERS[k].name])):chips('goal',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal])))+'</div>':'';
-  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+pickHTML()+
+      '<span class="sp-pl'+(k==='bean'&&bean&&bean.img?' ph':'')+'">'+art+'</span><span class="sp-tx"><small>'+({bean:'Coffee',b:'Brewer',goal:'Cup'})[k]+'</small><b>'+esc(val)+'</b></span><i class="sp-chev" aria-hidden="true">'+CHEV+'</i></button>'+
+      '<button type="button" class="sp-lock" data-lock="'+k+'" aria-pressed="'+st.lock[k]+'" aria-label="Keep this '+LOCKN[k]+'" title="Keep this '+LOCKN[k]+'">'+lIc(st.lock[k]?'lock':'unlock')+'</button></div>'+
+      (on?'<div class="sp-pick">'+(k==='bean'?chips('bean',beanList()):k==='b'?chips('b',brewers.map(x=>[x,BREWERS[x].name])):chips('goal',MK_GOALS.map(([v,n])=>[v,n,'',v===leanGoal])))+'</div>':'')};
+  const slotHTML=()=>'<div class="sp-reels">'+reel('bean')+reel('b')+reel('goal')+'</div>'+
     '<button type="button" class="sp-roll" id="mk-again"><i aria-hidden="true">'+SXI.dice+'</i><b>'+(st.lock.bean&&st.lock.b&&st.lock.goal?'Another recipe':'Roll again')+'</b></button>';
   const draw=()=>{$('vd-in').innerHTML='<div class="vd-head" style="--c:#8A5A3B"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>'+(SAMPLE?'Made with AI':surprise?'Surprise me':'Made for you')+'</span><h2 id="vd-title">'+(surprise?'A surprise recipe':'A recipe for your coffee')+'</h2></div>'+
       (surprise?'<div class="vd-body mk sp2"><div class="sp-slot" id="sp-slot">'+slotHTML()+'</div>':
@@ -33943,33 +33944,38 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i){animation:none!important}
 
 
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-slot{position:relative;margin:4px 0 18px;padding:16px 12px 14px;border-radius:28px;background:var(--feat);color:#FFF6EA;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 30px -20px rgba(0,0,0,.6)}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-reels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel{position:relative;min-width:0}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-face{width:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 6px 12px;border:0;border-radius:22px;background:rgba(255,246,234,.1);color:inherit;font:inherit;text-align:center;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(255,246,234,.1)}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.open .sp-face{background:rgba(255,246,234,.2);box-shadow:inset 0 0 0 2px var(--btn-hy,#E2B866)}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.kept .sp-face{box-shadow:inset 0 0 0 2px rgba(255,246,234,.55)}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#FFF6EA;color:#2A1A0E;overflow:hidden;margin-bottom:6px;flex:none}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .bpic{width:100%!important;height:100%!important;border-radius:50%!important;margin:0!important;box-shadow:none!important}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-art{display:grid;place-items:center} :root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-art svg{width:40px;height:40px}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-ic{display:grid;place-items:center} :root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-ic svg{width:30px;height:30px;color:var(--accent-ink,#8A5A3B)}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-face small{font:700 .72rem/1 var(--body);color:rgba(255,246,234,.65);letter-spacing:.02em}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-face b{font:800 .86rem/1.15 var(--display);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:normal;-webkit-hyphens:auto;hyphens:auto;max-width:100%}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-lock{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,246,234,.14);color:#FFF6EA;cursor:pointer}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-lock svg{width:16px;height:16px}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-lock[aria-pressed="true"]{background:var(--btn-hy,#E2B866);color:#2A1A0E}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pick{margin:0 -12px;padding:0 12px}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pick .mk-chips{padding:2px 0 4px}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pick .mk-chips button{background:rgba(255,246,234,.12);color:#FFF6EA;box-shadow:none}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-pick .mk-chips button[aria-pressed="true"]{background:#FFF6EA;color:#2A1A0E}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border:0;border-radius:999px;background:var(--btn-hy,#E2B866);color:#2A1A0E;font:800 1.02rem/1 var(--display);cursor:pointer}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(42,26,14,.12)}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i svg{width:20px;height:20px}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-slot{margin:4px 0 18px;padding:8px;border-radius:26px;background:var(--surface);color:var(--ink);display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 color-mix(in srgb,var(--ink) 6%,transparent),0 14px 28px -22px rgba(30,20,13,.45)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-reels{display:flex;flex-direction:column;gap:6px}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel{display:flex;align-items:center;gap:8px;padding:0 10px 0 0;border-radius:20px;background:color-mix(in srgb,var(--ink) 4%,transparent);transition:background var(--dur-1)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.open{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 45%,transparent)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-face{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;min-height:76px;padding:10px 0 10px 10px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:20px}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl{position:relative;flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:50%!important;margin:0!important;box-shadow:none!important}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .bpic img{object-fit:cover}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-art,:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-ic{display:grid;place-items:center;color:var(--accent);--icl:#fff;--icx:#FFF8EE}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-art svg{width:38px;height:38px;display:block}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-ic svg{width:28px;height:28px;display:block;fill:currentColor}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-tx small{font:600 .76rem/1.1 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-tx b{font:800 1.02rem/1.2 var(--display);letter-spacing:-.01em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;overflow-wrap:break-word;text-wrap:pretty}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-chev{flex:none;display:grid;place-items:center;width:18px;margin-left:-4px;color:var(--muted);transition:transform var(--dur-1)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-chev svg{width:18px;height:18px}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.open .sp-chev{transform:rotate(180deg);color:var(--accent)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-lock{flex:none;width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--surface);color:var(--ink);cursor:pointer;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 10%,transparent);transition:background var(--dur-1),color var(--dur-1)}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-lock svg{width:18px;height:18px;fill:currentColor}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-lock[aria-pressed="true"]{background:var(--accent);color:#FFF8EE;box-shadow:none}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.kept .sp-tx small::after{content:" · kept";color:var(--accent);font-weight:700}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pick{margin:-2px 0 4px;padding:0 2px}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-pick .mk-chips{padding:4px 0}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll{display:flex;align-items:center;justify-content:flex-start;gap:14px;height:58px;margin-top:2px;padding:5px 22px 5px 5px;border:0;border-radius:999px;background:var(--ink);color:var(--surface);font:800 1.02rem/1 var(--display);cursor:pointer}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#FFF8EE}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll i svg{width:22px;height:22px;--icx:var(--accent);--icl:var(--accent)}
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:sproll .5s cubic-bezier(.3,.7,.3,1)}
+@media (max-width:359px){:root:root:root:root:root:root:root:root #vd .sp2 .sp-face{gap:10px} :root:root:root:root:root:root:root:root #vd .sp2 .sp-pl{width:44px;height:44px} :root:root:root:root:root:root:root:root #vd .sp2 .sp-pl .spr-art svg{width:32px;height:32px} :root:root:root:root:root:root:root:root #vd .sp2 .sp-chev{display:none} :root:root:root:root:root:root:root:root #vd .sp2 .sp-tx b{font-size:.96rem}}
 @keyframes sproll{from{rotate:0deg}to{rotate:360deg}}
-:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-face>*{animation:spreel .5s cubic-bezier(.2,.8,.3,1.15) both;animation-delay:inherit}
-@keyframes spreel{0%{opacity:0;translate:0 -26px}60%{opacity:1}100%{opacity:1;translate:0 0}}
-@media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-face>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:none}}
+:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-pl>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-tx b{animation:spreel .45s cubic-bezier(.2,.8,.3,1.1) both;animation-delay:inherit}
+@keyframes spreel{0%{opacity:0;translate:0 -14px}100%{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-pl>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-tx b,:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:none}}
 
 
 :root:root:root:root html.kbup #beans #dy-write #dy-dt,html.kbup:root:root:root:root #beans #dy-write #dy-dt{height:132px!important;min-height:0!important;max-height:132px!important}
