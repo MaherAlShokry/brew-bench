@@ -1000,11 +1000,11 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
   syncStrip();
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
     // A tile opens its picker straight away: the brewer or grinder half of Your gear its list, Recipe the recipes (the
-    // recipe's own settings open under the strip once one is picked), Coffee your bean gallery. Without saved coffees,
-    // Coffee still opens its settings under the strip.
+    // recipe's own settings open under the strip once one is picked), Coffee your bean gallery, with the coffee's own
+    // settings (roast, region, days since roast) opened under the strip for when you come back from it.
     {const k=b.dataset.dsopen,half=e.target.closest('.dsg-t');
       if(k==='recipe'){const r=$('i-rec');r.addEventListener('change',()=>{if(r.value&&!d.open)d.open=true},{once:true});openSelect(r);return}
-      if(k==='coffee'&&BEANS.length){openBeanPick();return}
+      if(k==='coffee'&&BEANS.length){if(!d.open){document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});d.open=true}openBeanPick();return}
       if(k==='gear'&&half){if(!half.previousElementSibling){openSelect($('i-brewer'));return}
         // Your grinders as a list to pick from, with a way to change which grinders you have at its foot.
         const sel=document.createElement('select');sel.setAttribute('aria-label','Grinder');
@@ -6856,7 +6856,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
-    '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],open+' on the shelf',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
+    '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],String(open)!==String((ps[0]||[0])[0])?open+' on the shelf':'',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     (!window.Capacitor&&!IOS()?'<div class="st-apk"><span class="st-apk-i">'+SXI.phone+'</span><b>Get the Android app</b><a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a></div>':'')+

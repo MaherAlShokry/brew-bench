@@ -11807,7 +11807,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="29aac764f8c9"</script>
+<script>const BUILD_ID="8ed69a245b41"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15944,11 +15944,11 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
   syncStrip();
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
     // A tile opens its picker straight away: the brewer or grinder half of Your gear its list, Recipe the recipes (the
-    // recipe's own settings open under the strip once one is picked), Coffee your bean gallery. Without saved coffees,
-    // Coffee still opens its settings under the strip.
+    // recipe's own settings open under the strip once one is picked), Coffee your bean gallery, with the coffee's own
+    // settings (roast, region, days since roast) opened under the strip for when you come back from it.
     {const k=b.dataset.dsopen,half=e.target.closest('.dsg-t');
       if(k==='recipe'){const r=$('i-rec');r.addEventListener('change',()=>{if(r.value&&!d.open)d.open=true},{once:true});openSelect(r);return}
-      if(k==='coffee'&&BEANS.length){openBeanPick();return}
+      if(k==='coffee'&&BEANS.length){if(!d.open){document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});d.open=true}openBeanPick();return}
       if(k==='gear'&&half){if(!half.previousElementSibling){openSelect($('i-brewer'));return}
         // Your grinders as a list to pick from, with a way to change which grinders you have at its foot.
         const sel=document.createElement('select');sel.setAttribute('aria-label','Grinder');
@@ -21800,7 +21800,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
-    '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],open+' on the shelf',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
+    '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],String(open)!==String((ps[0]||[0])[0])?open+' on the shelf':'',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     // On the website (not iPhone, where there's no Android app to get): the Android app, one round button to download.
     (!window.Capacitor&&!IOS()?'<div class="st-apk"><span class="st-apk-i">'+SXI.phone+'</span><b>Get the Android app</b><a class="ib main" id="st-getapk" href="'+APK_URL+'" rel="noopener" aria-label="Download for Android" title="Download for Android">'+lIc('dl')+'</a></div>':'')+
@@ -24113,15 +24113,15 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
     '<div class="tr-near">'+left.slice(0,3).map(([t,v])=>'<div><i class="tr-ni" aria-hidden="true">'+t[3]+'</i><span><b>'+esc(t[1])+'</b><em><i style="width:'+Math.round(v*100)+'%"></i></em></span></div>').join('')+'</div></div>';
   // This season: each challenge a tall coloured card, swiped; the next one to come at the end.
   const now=seasonNow(),nx=seasonNext(),SC=['#B8763E','#4F8A74','#6F7FA0','#9A5B78'];
-  const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn" tabindex="0">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
-      '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00'))):esc(t.desc.replace(/\s*\([^)]*\)\s*$/,'')))+'</small>'+
+  const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn" tabindex="0">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'" title="'+esc(t.desc)+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
+      '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b>'+(t.done?'<small>Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00')))+'</small>':'')+
       '<span class="tr-scf"><em><i style="width:'+Math.round(t.h/t.need*100)+'%"></i></em><span>'+(t.done?'✓':t.h+'/'+t.need)+'</span></span><span class="tr-left">'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</span></div>').join('')+
       (nx?'<div class="tr-sc tr-next"><span class="tr-sci" aria-hidden="true">'+nx.ic+'</span><b>'+esc(nx.n)+'</b><span class="tr-left">In '+nx.days+' day'+(nx.days===1?'':'s')+'</span></div>':'')+'</div>':'';
   const se=seasonEarned();
   const sEarn=se.length?'<h3 class="rh">Seasonal trophies</h3><div class="tr-bgrid" tabindex="0">'+se.map((t,i)=>'<div class="tr-bc ssnm" style="--kc:'+SC[i%SC.length]+'" title="Earned '+esc(dfmt(Date.parse(t.at+'T12:00')))+'">'+trBadge(t.ic)+'<b>'+esc(t.n)+'</b><small>'+esc(t.y)+'</small></div>').join('')+'</div>':'';
   // Earned: the latest as a wide card with its badge large, the rest as badge cards in their kind's colour.
   const gs=[...got].sort((a,b)=>T[b[0]].localeCompare(T[a[0]])||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)),top=gs[0];
-  const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><em>'+esc(top[2])+'</em><small>'+day(T[top[0]])+'</small></span></div>'+
+  const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><small>'+day(T[top[0]])+'</small></span></div>'+
     (gs.length>1?'<div class="tr-bgrid" tabindex="0">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
   const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win" tabindex="0">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b></div>'}).join('')+'</div>':'';
   return hero+ssn+sEarn+earnH+winH}
@@ -32743,8 +32743,6 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bp-hon .hon-rk small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;text-align:center}
 
 
-:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vrow>.vcard{content-visibility:auto;contain-intrinsic-size:auto 176px auto 300px}
-
 
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .pp-slot b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance}
 
@@ -32758,4 +32756,7 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums b{font-size:1.4rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .mx .mx-m .tr-bdg .tro-ic{color:var(--kc,#7B4F32)!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .mx .mx-m svg.sxi{stroke:none!important;fill:currentColor;color:inherit!important;--icx:#FFF8EE;--icl:#fff;width:50%!important;height:50%!important}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .tro-page .tr-sc{min-height:0!important}
 </style>

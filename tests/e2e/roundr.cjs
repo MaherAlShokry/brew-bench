@@ -27,9 +27,9 @@ ok('Coffee words: one word open at a time',w.open===1,w);
 // Blend and variety: + opens the list first
 await p.evaluate(()=>openBeanEditor(BEANS[0]));await p.waitForTimeout(900);
 const o=await p.evaluate(async()=>{const n=()=>[...document.querySelectorAll('#be-origins select')].filter(s=>s.closest('.bvar:not(.b-pending)')).length,n0=n();
-  $('be-addo').click();await new Promise(r=>setTimeout(r,500));const opened=$('selsheet').open,visible=n();
-  $('sel-x').click();await new Promise(r=>setTimeout(r,300));const afterCancel=document.querySelectorAll('#be-origins select').length;
-  $('be-addo').click();await new Promise(r=>setTimeout(r,500));[...document.querySelectorAll('#selsheet .selopt')].find(x=>x.dataset.v==='kenya').click();await new Promise(r=>setTimeout(r,300));
+  $('be-addo').click();{const e=performance.now()+3000;while(!$('selsheet').open&&performance.now()<e)await new Promise(r=>setTimeout(r,50))}await new Promise(r=>setTimeout(r,150));const opened=$('selsheet').open,visible=n();
+  $('sel-x').click();{const e=performance.now()+3000;while(document.querySelectorAll('#be-origins select').length!==n0&&performance.now()<e)await new Promise(r=>setTimeout(r,50))}const afterCancel=document.querySelectorAll('#be-origins select').length;
+  $('be-addo').click();{const e=performance.now()+3000;while(!$('selsheet').open&&performance.now()<e)await new Promise(r=>setTimeout(r,50))}await new Promise(r=>setTimeout(r,150));[...document.querySelectorAll('#selsheet .selopt')].find(x=>x.dataset.v==='kenya').click();{const e=performance.now()+3000;while(![...document.querySelectorAll('#be-origins select')].some(s=>s.value==='kenya')&&performance.now()<e)await new Promise(r=>setTimeout(r,50))}
   const vals=[...document.querySelectorAll('#be-origins select')].map(s=>s.value);return{n0,opened,visible,afterCancel,vals}});
 ok('+ origin opens the list straight away, with no empty row showing',o.opened&&o.visible===o.n0,o);
 ok('closing the list without a choice adds nothing',o.afterCancel===o.n0,o);
