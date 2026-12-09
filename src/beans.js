@@ -1211,7 +1211,7 @@ function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).
   const at=i=>{const id=t&&t.ids[i];return id?t5v(t,id):null};
   const open=(i,lab)=>(n?' data-top3="'+y+'" data-slot="'+i+'" aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': crown a coffee of '+y+'"':' disabled aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': open"');
   const go=(x,i)=>x.b?' data-bean="'+x.b.id+'"':' data-top3="'+y+'" data-slot="'+i+'"';
-  const col=i=>{const x=at(i),rk=i+1,cr=rk===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>':'';
+  const col=i=>{const x=at(i),rk=i+1,cr=rk===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>'+(x?'<span class="t5-spk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''):'';
     return '<button type="button" class="t5-col t5-c'+rk+(x?'':' empty')+'" style="--m:'+MEDAL[rk]+'"'+(x?go(x,i):open(i))+'><span class="t5-sp" aria-hidden="true"></span>'+cr+
       (x?t5pl(x):T5_PLUS)+'<span class="t5-blk"><b class="t5-nm">'+(x?esc(x.name):n?'Crown a coffee':'Open')+'</b>'+(x&&x.ro?'<small>'+esc(x.ro)+'</small>':'')+'<em class="t5-no" aria-hidden="true">'+rk+'</em></span></button>'};
   const run=i=>{const x=at(i),rk=i+1,lr='<span class="t5-lr" aria-hidden="true">'+LAUREL+'<b>'+ORDS[rk]+'</b></span>';
@@ -2107,7 +2107,8 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
         (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',pm=[P?P.name.replace(/\s*\(.*\)$/,''):'',v].filter(Boolean).join(' · ');
           return (o?'<span class="rcf2-o">'+(b.origin?flagOf(b.origin):'')+'<span>'+esc(o)+'</span></span>':'')+(pm?'<span class="rcf2-p">'+esc(pm)+'</span>':'')})()+'</span></button>'+
       '<button type="button" class="ro-bstar" data-rofav="'+b.id+'" aria-pressed="'+fav+'" aria-label="Your favourite from '+esc(r.name)+': '+esc(beanTitle(b))+'">'+RO_STAR+'</button></div>'};
-  $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
+  // Once the roastery's name has scrolled under the top bar, its logo and name come in at the bar's left, as a coffee's do.
+  $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="ro-hm" aria-hidden="true">'+roMark(r.name)+'<b>'+esc(r.name)+'</b></span>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+SXI.pencil+'</button>'+
         (r.list.length?'<button type="button" class="vd-tool" id="ro-share" aria-label="Share this roastery" title="Share">'+SXI.share+'</button>'
           :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+SXI.trash+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+

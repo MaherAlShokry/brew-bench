@@ -19021,4 +19021,50 @@ dialog#vd#vd .vd-head.named>.vd-back::before{content:'';width:10px;height:10px;b
 :is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz{background:#E1F0F9!important;color:#1F5677!important}
 :is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz i{background:#4E8FBA!important;color:#fff!important}
 :is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz i svg{color:#fff!important;--icx:#fff;--icl:#CFE7F5;width:12px;height:12px}
+
+/* A roastery's page, scrolled: its logo and name slide in at the bar's left (the back pill folds to an arrow first). */
+dialog#vd#vd .vd-head.ro-full>.ro-hm{position:absolute;left:16px;top:calc(32px + var(--cut-top,0px));transform:translateY(-50%) translateX(-6px);display:flex;align-items:center;gap:10px;max-width:calc(100% - 16px - 220px);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out);z-index:2}
+dialog#vd#vd .vd-head.ro-full:has(>.vd-back)>.ro-hm{left:68px;max-width:calc(100% - 68px - 220px)}
+dialog#vd#vd .vd-head.ro-full.ro-named>.ro-hm{opacity:1;transform:translateY(-50%)}
+dialog#vd#vd .vd-head.ro-full>.ro-hm .ro-mark{flex:none;width:36px!important;height:36px!important;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(255,248,238,.9)}
+dialog#vd#vd .vd-head.ro-full>.ro-hm .ro-mark img{width:100%;height:100%;object-fit:cover}
+dialog#vd#vd .vd-head.ro-full>.ro-hm b{min-width:0;font:800 1rem/1.12 var(--display);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center}
+dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px;margin-left:4px;transform:rotate(45deg)}
+
+/* The top five's podium, with some life (as the first app had): the steps rise and the coffees drop onto them as it
+   opens, the winner glows in gold with a sheen passing over it and sparkles around, second and third lean in, and the
+   crown bobs. Names wrap at whole words (hyphenated if a word is too long), never one letter on its own line. */
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-nm{overflow-wrap:normal!important;word-break:normal!important;-webkit-hyphens:auto!important;hyphens:auto!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:clamp(.8rem,3.6vw,.98rem)!important}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-nm{font-size:clamp(.9rem,4vw,1.1rem)!important}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-plt{box-shadow:0 0 0 5px var(--m),0 0 38px 4px color-mix(in srgb,var(--m) 55%,transparent),0 16px 26px -12px rgba(0,0,0,.6)!important}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-plt{rotate:-5deg}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-plt{rotate:5deg}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-pi::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:26%;background:rgba(255,248,230,.42);transform:translateX(-260%) skewX(-18deg);animation:t5sheen 5.5s ease-in-out 1.4s infinite;pointer-events:none;z-index:2}
+@keyframes t5sheen{0%,64%{transform:translateX(-260%) skewX(-18deg)}86%,100%{transform:translateX(480%) skewX(-18deg)}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-blk{transform-origin:50% 100%;animation:t5rise .62s cubic-bezier(.2,.8,.2,1) both}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-blk{animation-delay:.06s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-blk{animation-delay:.14s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-blk{animation-delay:.22s}
+@keyframes t5rise{from{transform:scaleY(.35);opacity:0}to{transform:none;opacity:1}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-col>.t5-plt{animation:t5drop .6s cubic-bezier(.2,.9,.25,1.2) both}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2>.t5-plt{animation-delay:.28s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1>.t5-plt{animation-delay:.36s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3>.t5-plt{animation-delay:.44s}
+@keyframes t5drop{from{opacity:0;translate:0 -22px;scale:.82}to{opacity:1;translate:0 0;scale:1}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-cr{animation:t5bob 3.2s ease-in-out .9s infinite}
+@keyframes t5bob{50%{translate:0 -4px}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-beam{animation:t5beam 4.5s ease-in-out infinite}
+@keyframes t5beam{50%{opacity:.55}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1{position:relative}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk{position:absolute;inset:0;pointer-events:none;z-index:3}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i{position:absolute;width:12px;height:12px;background:#FFE7A8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:t5tw 2.6s ease-in-out infinite}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(1){left:6%;top:14%;animation-delay:.9s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(2){right:4%;top:6%;width:9px;height:9px;animation-delay:1.5s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(3){right:10%;top:34%;width:14px;height:14px;animation-delay:2.1s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(4){left:12%;top:40%;width:8px;height:8px;animation-delay:2.6s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(5){left:46%;top:-2%;width:8px;height:8px;animation-delay:3.1s}
+@keyframes t5tw{0%,100%{opacity:0;scale:.3;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}70%{opacity:0;scale:.5}}
+@media (prefers-reduced-motion:reduce){:root:root:root:root :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i,.t5-pi::after){animation:none!important}:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk{display:none}}
+:root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i){animation:none!important}
 </style>

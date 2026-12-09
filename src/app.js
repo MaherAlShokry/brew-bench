@@ -2243,6 +2243,9 @@ function bdSolid(){const h=document.querySelector('#vd-in .vd-head.bd-full');if(
   // The bar's picture and name come in only once the page's own name has gone under the bar.
   const nm=hero&&hero.querySelector('.bd-capt>b'),named=solid&&(!nm||nm.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom);if(h.classList.contains('named')!==named)h.classList.toggle('named',named)}
 $('vd').addEventListener('scroll',bdSolid,{passive:true});
+// A roastery's page: its logo and name in the bar once its own name has gone under the bar.
+$('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .vd-head.ro-full');if(!h)return;const nm=$('vd-in').querySelector('.ro-name');
+  const on=!!nm&&nm.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom;if(h.classList.contains('ro-named')!==on)h.classList.toggle('ro-named',on)},{passive:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
