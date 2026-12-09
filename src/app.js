@@ -6534,6 +6534,33 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   outward:w(F('M12 9a3 3 0 1 0 .01 0z')+S('M12 5V2.8 M12 19v2.2 M5 12H2.8 M19 12h2.2 M7 7L5.4 5.4 M17 17l1.6 1.6 M17 7l1.6-1.6 M7 17l-1.6 1.6',2)+F('M12 2l-1.8 2.4h3.6z M12 22l1.8-2.4h-3.6z M2 12l2.4 1.8v-3.6z M22 12l-2.4-1.8v3.6z')),
   check:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M7.5 12.3l3 3 6-6.3',2.4,1)),
   sun:w(F('M12 7a5 5 0 1 0 .01 0z')+Lt('M12 7a5 5 0 0 0 0 10z',.2)+S('M12 2v2.4 M12 19.6V22 M2 12h2.4 M19.6 12H22 M4.9 4.9l1.7 1.7 M17.4 17.4l1.7 1.7 M4.9 19.1l1.7-1.7 M17.4 6.6l1.7-1.7',2))}})();
+// Two more solid pictures in the same style: upload (a tray with the arrow going up) and a die.
+SXI.upload='<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h5l1.5 2.6h5L16 14h5v5.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 19.2z" fill="currentColor"/><path d="M3 14h5l1.5 2.6H12v4.8H5.2A2.2 2.2 0 0 1 3 19.2z" style="fill:var(--icl,#fff)" fill-opacity=".2"/><path d="M10.7 13V7.6H7.5L12 2.8l4.5 4.8h-3.2V13z" fill="currentColor"/></svg>';
+SXI.dice='<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11A3.5 3.5 0 0 1 21 6.5v11a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3z" fill="currentColor"/><path d="M6.5 3H12v18H6.5A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3z" style="fill:var(--icl,#fff)" fill-opacity=".18"/><path d="M8.3 6.8a1.5 1.5 0 1 0 .01 0z M15.7 6.8a1.5 1.5 0 1 0 .01 0z M12 10.5a1.5 1.5 0 1 0 .01 0z M8.3 14.2a1.5 1.5 0 1 0 .01 0z M15.7 14.2a1.5 1.5 0 1 0 .01 0z" style="fill:var(--icx,#FFF8EE)" fill-opacity=".92"/></svg>';
+// One icon style app-wide: an outline picture that still comes from an older builder (or sits in the page from the
+// start) is swapped for its solid twin, matched by its drawing. Arrows, chevrons, ✕, ✓, + and the search glass stay
+// as strokes on purpose.
+try{if(typeof GXI==='object'&&GXI.cmp)SXI.compare=GXI.cmp.replace('<svg ','<svg class="sxi" ')}catch(e){}
+const SX_D=(()=>{const m=new Map(),n=d=>String(d||'').replace(/\s+/g,' ').trim(),put=(d,k)=>{if(d&&SXI[k])m.set(n(d),k)};
+  const L=typeof LI==='object'?LI:{},I=typeof ICO==='object'?ICO:{};
+  [['share','share'],['mark','bookmark'],['del','trash'],['dl','download'],['ul','upload'],['dice','dice'],['edit','pencil'],['bulb','bulb'],['book','book'],['cam','camera'],['phone','phone'],['reset','repeat']].forEach(([k,x])=>put(L[k],x));
+  [['info','info'],['wheel','wheel'],['hourglass','hourglass'],['trophy','trophy'],['phone','phone'],['bulb','bulb']].forEach(([k,x])=>put(I[k],x));
+  [['M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5','share'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5.2 M12 7.8h.01','info'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','info'],
+   ['M4 7h9M17 7h3M4 17h3M11 17h9','sliders'],['M4 7h9M17 7h3M4 17h3M11 17h9 M15 5v4 M9 15v4','sliders'],['M4 7h11M4 12h8M4 17h5M18 6v12M15 15l3 3 3-3','sortd'],
+   ['M8 4h8v5a4 4 0 0 1-8 0z M8 5.5H5.5a2.5 2.5 0 0 0 2.6 4 M16 5.5h2.5a2.5 2.5 0 0 1-2.6 4 M12 13v4 M8.5 20.5h7 M9.5 17h5l1 3.5h-7z','trophy'],
+   ['M12 21v-8 M12 13c0-4 3-7 8-7 0 5-3 8-8 7z M12 15c0-3-2-6-7-6 0 4 2 7 7 6z','sprout'],['M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z','grid'],
+   ['M5 6h14v13H5z M5 10h14 M9 3v4 M15 3v4','calendar'],['M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5','repeat'],['M4 20h4L19 9l-4-4L4 16z','pencil'],['M4 20h4L19 9l-4-4L4 16z M13 7l4 4','pencil'],
+   ['M5 19l1-4L16 5l3 3L9 18z M14 7l3 3','pencil'],['M4 10h16 M5 10l1.5-5h11L19 10 M6 10v9h12v-9 M10 19v-5h4v5','store'],['M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','wheel'],
+   ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 3.5v8.5l7.4 4.2M12 12l-7.4 4.2','wheel'],
+   ['M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7','people'],['M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6','trophy'],
+   ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8','gauge'],['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M3.5 12h17 M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z','globe'],
+   ['M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4','calendar'],['M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','bag'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17','wheel'],['M9 4H5v16h4 M15 4h4v16h-4 M12 2v20','compare'],['M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7.3 15h9.4','flask']].forEach(([d,k])=>put(d,k));
+  if(L.timer)put(L.timer,'stopwatch');if(L.bag)put(L.bag,'bag');return {get:d=>m.get(n(d))}})();
+function sxSwap1(s){const p=s.firstElementChild;if(!p||p.tagName.toLowerCase()!=='path'||s.closest('.pgraph,.tm-ring,.brew-art,.gp-art,.knob'))return;const k=SX_D.get(p.getAttribute('d'));if(!k)return;
+  const t=document.createElement('template');t.innerHTML=SXI[k];const n=t.content.firstElementChild;const cl=s.getAttribute('class');if(cl)n.setAttribute('class','sxi '+cl);
+  for(const a of ['width','height'])if(s.hasAttribute(a))n.setAttribute(a,s.getAttribute(a));s.replaceWith(n)}
+function sxSwap(root){if(!root)return;if(root.nodeName&&root.nodeName.toLowerCase()==='svg'){if(!root.classList.contains('sxi'))sxSwap1(root);return}if(root.querySelectorAll)root.querySelectorAll('svg:not(.sxi)').forEach(sxSwap1)}
+sxSwap(document.body);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)sxSwap(n)}).observe(document.body,{childList:true,subtree:true});
 // Template slots for solid icons: a slot marked lt-ic or sx-ri becomes the icon itself (its button sizes a direct svg); others hold it.
 document.querySelectorAll('[data-sxi]').forEach(e=>{const x=SXI[e.dataset.sxi];if(!x)return;if(e.matches('.lt-ic,.sx-ri'))e.outerHTML=x;else e.innerHTML=x});
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People']],
