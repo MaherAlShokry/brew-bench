@@ -15,7 +15,8 @@ ok('Beans: back from a view returns to Coffees',await back()==='beans:coffees');
 ok('then out of Beans',await back()==='dial');
 await tab('beans');await view('Passport');await view('Coffees');
 ok('Beans: back after returning to Coffees by hand leaves Beans (no dead step)',await back()==='dial');
-for(const k of ['gear','log','guide']){await tab('settings');await p.evaluate(k=>document.querySelector('[data-go='+k+']').click(),k);await p.waitForTimeout(500);ok('Settings › '+k+': back returns to Settings',await back()==='settings')}
+for(const k of ['gear','guide']){await tab('settings');await p.evaluate(k=>document.querySelector('[data-go='+k+']').click(),k);await p.waitForTimeout(500);ok('Settings › '+k+': back returns to Settings',await back()==='settings')}
+await tab('beans');await p.evaluate(()=>document.querySelector('#bg-views [data-v="log"]').click());await p.waitForTimeout(500);{const w=await back();ok('Beans › log: back returns to Beans',w.startsWith('beans'),w)}
 await tab('explore');await p.evaluate(()=>{const t=document.querySelector('#explore [data-go]');t&&t.click()});await p.waitForTimeout(600);
 ok('Explore › a section: back returns to Explore',await back()==='explore');
 ok('no errors',!errs.length,errs);await b.close()})();

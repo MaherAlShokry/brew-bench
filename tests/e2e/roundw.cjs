@@ -39,9 +39,9 @@ const band=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t))
   [...document.querySelectorAll('#explore .hubgrid button')].find(x=>/History/.test(x.textContent)).click();await w(900);
   $('ab-back').click();await w(40);return{kept:!!document.querySelector('main section.nav-out'),on:document.querySelectorAll('main section.pgon').length}});
 ok('Back from an Explore page: nothing of the page you leave is left showing over the one coming back',!band.kept&&band.on===1,band);
-// A season card's landscape runs edge to edge, even on a short card (it was drawn as a narrow strip in the middle).
-const deck=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));UI.vibe='seasons';try{applyUI()}catch(e){}openBean(BEANS[0].id);await w(1000);
-  const c=document.querySelector('#vd .ssn-deck'),sv=c&&c.querySelector(':scope>.sfx .sfx-scene');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+// A season card's landscape (the Top 5 stage) runs edge to edge, even on a short card (it was drawn as a narrow strip in the middle).
+const deck=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));UI.vibe='seasons';try{applyUI()}catch(e){}showTab('beans');await w(600);document.querySelector('#bg-views [data-v="top3"]').click();await w(1200);
+  const c=document.querySelector('#beans .t5-stage.ssn-deck'),sv=c&&c.querySelector(':scope>.sfx .sfx-scene');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   return sv?{par:sv.getAttribute('preserveAspectRatio'),cw:Math.round(c.getBoundingClientRect().width),sw:Math.round(sv.getBoundingClientRect().width)}:null});
 ok('Season cards: the landscape spans the whole card',!!deck&&(/slice/.test(deck.par)&&Math.abs(deck.cw-deck.sw)<=2),deck);
 ok('no errors',!errs.length,errs);await b.close()})();

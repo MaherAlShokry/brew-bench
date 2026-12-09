@@ -1253,6 +1253,7 @@ function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setA
   if(!el.firstChild)el.innerHTML='<div id="bg-hero"></div><div class="seg bviews scrollrow ntab" id="bg-views" role="group" aria-label="Show"></div>'+
     '<div class="bview" role="region" id="bv-coffees" aria-label="Your coffees"></div><div class="bview" role="region" id="bv-roasteries" aria-label="Your roasteries"></div><div class="bview" role="region" id="bv-diary" aria-label="Your coffee diary"></div><div class="bview" role="region" id="bv-passport" aria-label="Your coffee passport"></div>'+
     '<div class="bview" role="region" id="bv-top3" aria-label="Top 3"></div><div class="bview" role="region" id="bv-scans" aria-label="Your scans"></div>';
+  if(!el._logTab){el._logTab=1;$('bg-views').addEventListener('click',e=>{if(e.target.closest('[data-v="log"]')){e.stopImmediatePropagation();showTab('log')}},true)}
   // "From your cabinet" lives on Explore only.
   // Only the view on screen is drawn now; the others are drawn when you switch to them.
   // The top shows at once; the long list follows a frame later, so the tab opens without a pause.
@@ -1270,7 +1271,7 @@ let BDIRTY=new Set();
 const BVIEWS={coffees:()=>renderCoffees(),roasteries:()=>renderRoasteriesView(),diary:()=>renderDiaryView(),passport:()=>renderPassport(),top3:()=>renderTop3View(),scans:()=>renderBeanScans()};
 // The views in the strip, in order. Your scans open from the Scans button on the card at the top instead (the card
 // already starts a scan), in place of the views until you pick one.
-const BVTABS=[['coffees',''+SXI.bag+'<span>Coffees</span>'],['roasteries',''+SXI.store+'<span>Roastery</span>'],['diary',''+SXI.book+'<span>Diary</span>'],['passport',''+SXI.globe+'<span>Passport</span>'],['top3',''+SXI.trophy+'<span>Top 5</span>']];
+const BVTABS=[['coffees',''+SXI.bag+'<span>Coffees</span>'],['log',''+SXI.brewlog+'<span>Brew log</span>'],['roasteries',''+SXI.store+'<span>Roastery</span>'],['diary',''+SXI.book+'<span>Diary</span>'],['passport',''+SXI.globe+'<span>Passport</span>'],['top3',''+SXI.trophy+'<span>Top 5</span>']];
 // Roastery: the roasteries you have coffee from, laid out like Drinking now. A heading with how many coffees, three
 // figures (roasteries, origins, your favourite), then one card with a row per roastery, most coffees first: its logo, name and
 // your average, how many coffees and where from, and its bags in small pictures. A tap opens its page.
@@ -2307,10 +2308,6 @@ const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180)
   for(let i=0;i<7;i++){const t=122+i*16;leaf(t,48,5.4,2.1);if(i<6)leaf(t+6,132,4.2,1.7)}leaf(230,90,5,2)
   const [x0,y0]=P(108,R),[x1,y1]=P(230,R),side='<path d="M'+f(x0)+' '+f(y0)+'A'+R+' '+R+' 0 0 1 '+f(x1)+' '+f(y1)+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor">'+l+'</g>';
   return '<svg class="hon-lr" viewBox="0 0 80 64" aria-hidden="true"><g>'+side+'</g><g transform="matrix(-1 0 0 1 80 0)">'+side+'</g></svg>'})();
-function bpHonours(b,rk,n){if(!rk&&!b.rating)return '';const ORD=['','1st','2nd','3rd','4th','5th'];
-  const rkC=rk?'<div class="hon hon-rk" style="--m:'+(rk<4?MEDAL[rk]:'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'"><span class="hon-w">'+LAUREL+'<b>'+ORD[rk]+'</b></span><small>Top 5 · '+esc(String(beanYear(b)))+'</small></div>':'';
-  const bn='<span>'+beanSVG.repeat(5)+'</span>',rtC=b.rating?'<div class="hon hon-rt" role="img" aria-label="Rated '+b.rating+' of 5"><b>'+String(b.rating).replace('.5','½')+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></div>':'';
-  return '<div class="bp-hon'+(rkC&&rtC?' two':'')+'">'+rkC+(rkC&&rtC?'<i class="hon-dv" aria-hidden="true"></i>':'')+rtC+'</div>'}
 function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
@@ -2337,9 +2334,17 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<div class="vd-body"><div class="bd-hero full bp-hero'+(bnMode(bnBeanCtx(b)).m==='photo'?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'">'+bnBand(bnBeanCtx(b))+'<span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
-      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+esc(b.roaster)+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
-      (b.rating?'<span class="bd-caprate">'+beanSVG+'<b>'+String(b.rating).replace('.5','½')+'</b><small>'+(nBrews?'from '+nBrews+' brew'+(nBrews===1?'':'s'):rateWord(b.rating))+'</small></span>':'')+'</span>'+
-      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div>'+bpHonours(b,rk,nBrews)+'</div>'+
+      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+esc(b.roaster)+(ccFlag(roHome(b.roaster))?'<span class="bd-rofl" title="'+esc(ccName(roHome(b.roaster)))+'">'+ccFlag(roHome(b.roaster))+'</span>':'')+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
+      // Right of the strip: the coffee's place in the year (a laurel with its rank, or a medallion with a rosette for an honourable mention) on
+      // top and your rating (a honey bean and the score) under it. With no place, the score is large with five beans below.
+      (()=>{const hm=!rk&&beanMention(b),y=esc(String(beanYear(b))),bn='<span>'+beanSVG.repeat(5)+'</span>';
+        const tag=rk?'<span class="bd-tag" style="--m:'+(rk<4?MEDAL[rk]:'var(--accent)')+'" role="img" aria-label="'+esc(placeShort(rk,beanYear(b)))+'">'+LAUREL+'<b>'+rk+'</b></span>'
+            :hm?'<span class="bd-tag hm" role="img" aria-label="Honourable mention, '+y+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 13.6 6 21.4l3.3-1.5 2.1 2.6 1.4-6.7zM15.8 13.6l2.2 7.8-3.3-1.5-2.1 2.6-1.4-6.7z" fill="currentColor" opacity=".72"/><circle cx="12" cy="9.2" r="6.9" fill="currentColor"/><circle cx="12" cy="9.2" r="4.1" fill="none" stroke="#2A1C0F" stroke-opacity=".35" stroke-width="1.3"/></svg></span>':'';
+        const sc=b.rating?String(b.rating).replace('.5','½'):'',lab='Rated '+b.rating+' of 5';
+        const rt=!b.rating?'':tag?'<span class="bd-hrt" role="img" aria-label="'+lab+'">'+beanSVG+'<b>'+sc+'</b></span>'
+            :'<span class="bd-hrt big" role="img" aria-label="'+lab+'"><b>'+sc+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></span>';
+        return tag||rt?'<span class="bd-hon'+(tag?'':' solo')+'">'+tag+rt+'</span>':''})()+'</span>'+
+      (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
     // grams left and cups left (their rings how much of the bag is left).
     (b.shelf?(()=>{const ic=d=>'<i aria-hidden="true">'+d+'</i>',fr=x=>Math.max(0,Math.min(1,x)),full=b.bag>0?Math.floor(b.bag/beanDose(b)):null,

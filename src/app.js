@@ -2003,7 +2003,8 @@ function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}con
     if(t==='forwards'||t==='both'){const kf=a.effect.getKeyframes(),f=kf[kf.length-1]||{};keep.push([a,el,a.effect.pseudoElement||null,Object.entries(f).filter(([k])=>!['offset','easing','composite','computedOffset'].includes(k))])}
     a.cancel();did++}
   const same=(k,v,c)=>c===v||(k==='transform'&&v==='none'&&c==='matrix(1, 0, 0, 1, 0, 0)')||(k==='opacity'&&parseFloat(c)===parseFloat(v));
-  for(const [a,el,pe,props] of keep){const cs=getComputedStyle(el,pe);if(!props.every(([k,v])=>same(k,v,cs[k])))a.finish()}
+  // All reads first, then the finishes: a finish between reads made every next read restyle the whole page again.
+  const fin=keep.filter(([a,el,pe,props])=>{const cs=getComputedStyle(el,pe);return !props.every(([k,v])=>same(k,v,cs[k]))});fin.forEach(([a])=>a.finish())
   // A pass that found something looks again a little later (a page built out of sight can start a transition after its
   // intro, and a hidden page doesn't say when one ends), until a pass finds nothing. (Listening for every animation and
   // transition event instead made the browser send one for each element when the look changed: light/dark twice as slow.)
@@ -2248,18 +2249,23 @@ let VD_TURN=null,VD_TURN_T=0;
 function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_T=setTimeout(()=>{VD_TURN=null},1500)}
 // A sheet header's pill or back button that doesn't fit beside its round buttons moves under them (see .hd-below).
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
+// Every measurement is taken first and every change made after: changing the header between measurements made the
+// browser lay the page out again for each one.
 function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
   // A coffee's page: its picture runs up under the header, by the header's height.
-  if(h.classList.contains('bd-full')){$('vd-in').style.setProperty('--hd-h',h.offsetHeight+'px');bdSolid()}
-  if([...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1))h.classList.add('hd-below');
+  const full=h.classList.contains('bd-full'),hh=full?h.offsetHeight:0;
+  const below=[...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1);
   // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
   // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
   // in the header's corner it sat on the close button.
-  const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');
-  if(m&&pl&&h.classList.contains('has-photo')&&!h.classList.contains('hd-below')){
+  const m=h.querySelector('.bd-mini'),pl=h.querySelector(':scope>.pill');let mini=null;
+  if(m&&pl&&h.classList.contains('has-photo')&&!below){
     const bk=h.querySelector(':scope>.vd-back'),bkR=bk&&bk.offsetWidth&&Math.abs((bk.offsetTop+bk.offsetHeight/2)-(pl.offsetTop+pl.offsetHeight/2))<44?bk.offsetLeft+bk.offsetWidth+8:0;
     // Clear of a back button on the same row (‹ Calendar).
-    h.style.setProperty('--mini-l',Math.max(pl.offsetLeft,bkR)+'px');h.style.setProperty('--mini-t',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px');h.classList.add('mini-pill')}}
+    mini=[Math.max(pl.offsetLeft,bkR)+'px',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px']}
+  if(full)$('vd-in').style.setProperty('--hd-h',hh+'px');if(below)h.classList.add('hd-below');
+  if(mini){h.style.setProperty('--mini-l',mini[0]);h.style.setProperty('--mini-t',mini[1]);h.classList.add('mini-pill')}
+  if(full)bdSolid()}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 // Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
 // under it (read on scroll: one comparison, the class changes only at the crossing).
@@ -4504,7 +4510,7 @@ const lfKeep=l=>{const q=LF.q.trim().toLowerCase();return (+l.stars||0)>=LF.min&
   (!q||[l.coffee,l.settings,l.notes,l.by,flText(flOf(l)),lOrigin(l)&&originName(lOrigin(l)),lBrewer(l)&&BREWERS[lBrewer(l)].name].join(' ').toLowerCase().includes(q))};
 function renderLogFilter(){const el=$('l-filter');if(!el)return;el.hidden=LOG.length<2;if(el.hidden)return;
   // The filter and sort buttons sit on the History line (with download), the search under it.
-  if(!$('lf-q'))el.innerHTML=ltHTML('lf',{q:{id:'lf-q',ph:'Search your brews',label:'Search your brews: coffee, recipe or notes',value:LF.q}});
+  if(!$('lf-q')){el.innerHTML=ltHTML('lf',{q:{id:'lf-q',ph:'Search brews',label:'Search your brews: coffee, recipe or notes',value:LF.q}});const a=document.querySelector('#l-head .lh-acts');if(a)el.appendChild(a)}
   for(const [id,ic] of [['lf-f',SXI.sliders],['lf-s',SXI.sortd]]){const b=$(id);if(b&&b.hidden){b.innerHTML=ic;b.hidden=false}}{const n=$('l-hn');const t=LOG.length+' brew'+(LOG.length===1?'':'s');if(n&&n.textContent!==t)n.textContent=t}
   ltSync('lf',{on:lfOn()>0,filter:lfName(),sort:LOG_SORTS.find(x=>x[0]===LF.sort)[1]})}
 // The filter sheet: rating and period, then what you brewed (coffee, its origin and region), how (brewer, recipe), how
@@ -4641,7 +4647,7 @@ const WHO_C=['#3E8A6E','#3E6E9A','#B5527A','#8A6BBE','#C2571F','#7A8B2E','#2E8A9
 const whoCol=n=>{let h=0;for(const c of String(n).toLowerCase())h=(h*31+c.charCodeAt(0))>>>0;return WHO_C[h%WHO_C.length]};
 // A brew's time of day (its date is the heading it sits under), or its date where the heading isn't a day.
 function fmtTime(l){const g=logGroup(l);if(!l.ts||LF.sort==='top'||(LF.sort==='az'&&!(LF.coffee.length===1))||(g!=='Today'&&g!=='Yesterday'))return fmtDate(l);return new Date(l.ts).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
-$('l-head').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
+$('log').addEventListener('click',e=>{if(e.target.closest('#lf-f'))openLogFilter();else if(e.target.closest('#lf-s'))openLogSort()});
 $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e.target.value;renderLogList()});
 /* ---------- Brew log, Friends: your advent calendar door by door, and the coffees you and your friends both brewed ---------- */
 // Whose brew: yours, or a friend's (by name).
@@ -6391,8 +6397,10 @@ const svgI=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 // measuring them would lay them out early.
 function fitCard(c){const d=c.querySelectorAll('b.nw');if(!d.length||!c.getClientRects().length)return;
   if(c.checkVisibility&&c.closest('#vd.vd-lite')&&!c.checkVisibility({contentVisibilityAuto:true}))return;
-  const w=c.clientWidth;if(c._fw===w)return;c._fw=w;let f=1;c.style.setProperty('--bfs','1');
-  for(let i=0;i<8&&[...d].some(e=>e.scrollWidth>e.clientWidth+1);i++){f=+(f-0.05).toFixed(2);c.style.setProperty('--bfs',String(f))}}
+  const w=c.clientWidth;if(c._fw===w)return;c._fw=w;let f=1;if(c.style.getPropertyValue('--bfs')&&c.style.getPropertyValue('--bfs')!=='1')c.style.setProperty('--bfs','1');
+  for(let i=0;i<8&&[...d].some(e=>e.scrollWidth>e.clientWidth+1);i++){f=+(f-0.05).toFixed(2);c.style.setProperty('--bfs',String(f))}
+  // Marked as fitted after measuring, so the mark doesn't cost a second layout.
+  if(!c.style.getPropertyValue('--bfs'))c.style.setProperty('--bfs','1')}
 function fitFacts(root){(root||document).querySelectorAll('.bfacts').forEach(fitCard)}
 // Each card is watched for its own size: it's fitted when it first gets one and again when it changes (the phone
 // turning, a text size), after the browser has laid it out. Watching the whole page for any change instead ran this
@@ -6443,7 +6451,7 @@ const HUB_C={map:'#14B8A6',variety:'#22C55E',process:'#F59E0B',flow:'#0EA5E9',te
 const ico=(n,bg)=>'<span class="ic tk-i" style="--tc:'+(ICO_MOD[String(bg).toUpperCase()]||bg||'#64748B')+'">'+(typeof SXI!=='undefined'&&SXI[n]||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO[n]+'"/></svg>')+'</span>';
 
 const TABNAMES={explore:'Explore',settings:'Settings',champs:'World championships',words:'Coffee words',wheel:'Flavour wheel',flow:'From seed to cup',dial:'Dial-in',scan:'Scan beans',gear:'Gear and dials',recipes:'Recipes',tech:'Techniques',process:'Processes',map:'Origins map',variety:'Varieties',history:'History',guide:'Guide',log:'Brew log',beans:'Beans'};
-const BNGROUP={explore:'explore',settings:'settings',champs:'explore',words:'explore',wheel:'explore',flow:'explore',dial:'dial',recipes:'recipes',scan:'beans',map:'explore',variety:'explore',history:'explore',process:'explore',tech:'explore',gear:'settings',guide:'settings',log:'settings',beans:'beans'};
+const BNGROUP={explore:'explore',settings:'settings',champs:'explore',words:'explore',wheel:'explore',flow:'explore',dial:'dial',recipes:'recipes',scan:'beans',map:'explore',variety:'explore',history:'explore',process:'explore',tech:'explore',gear:'settings',guide:'settings',log:'beans',beans:'beans'};
 // The title stays on one line: a long one ("World championships") is set a little smaller until it fits.
 // If it still doesn't fit at the smallest size, the page's short name takes its place.
 const TABSHORT={flow:'Seed to cup',champs:'Championships',wheel:'Flavours',words:'Words',gear:'Gear',variety:'Varieties',map:'Origins'};
@@ -6489,7 +6497,7 @@ const SHEETS={explore:[['map','Origins map',Object.keys(ALLO()).length+' origins
   more:[['gear','Gear and dials','Grinders, brewers and dial reading','#6E8FA8','cog'],['guide','Guide','Ratio calculator and troubleshooting','#C9964A','book'],['log','Brew log','Your brews, ratings and exports','#6B8E4E','pencil']]};
 /* Explore and More are pages, like Brew, Recipes and Scan: tiles grouped by what they're for. */
 const HUB={explore:[['Where coffee comes from',['map','variety','process','flow']],['How to brew and taste',['tech','wheel','words']],['The people and the story',['history','champs']]],
-  settings:[['Your tools',['gear','guide','log']]]};
+  settings:[['Your tools',['gear','guide']]]};
 // "On this page": buttons that jump to a section of a long page. A target is an element id, or (with @) the start of a
 // heading's text, found when tapped so pages that re-render their headings keep working.
 // Explore's pictures, solid with a lit side like the gear and brewers (24 box): the colour fills each, a soft white
@@ -6503,6 +6511,8 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   seedcup:w(F('M4.5 12.5h13v3.2a5.3 5.3 0 0 1-5.3 5.3h-2.4a5.3 5.3 0 0 1-5.3-5.3z')+Lt('M4.5 12.5H11V21H9.8a5.3 5.3 0 0 1-5.3-5.3z',.18)+S('M17.5 13.8h1.3a2.2 2.2 0 0 1 0 4.4h-1.3',1.8)+F('M11 11V7.3C8.4 7.3 7 5.8 7 3.4c2.6 0 4 1.5 4 3.9z M11 7.3c2.6 0 4-1.5 4-3.9-2.6 0-4 1.5-4 3.9z',.85)),
   drop:w(F('M12 2.5c3.4 4.4 6.5 8.3 6.5 12a6.5 6.5 0 0 1-13 0c0-3.7 3.1-7.6 6.5-12z')+Lt('M12 2.5c-3.4 4.4-6.5 8.3-6.5 12A6.5 6.5 0 0 0 12 21z',.16)+X('M8.8 15a3.3 3.3 0 0 0 3.2 3.2',1.6)),
   wheel:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0-8.2 14.3L12 12z',.18)+X('M12 2.6V12l8.1 4.7 M12 12l-8.1 4.7',1.6)+Xf('M12 10a2 2 0 1 0 .01 0z',.9)),
+  // The Brew log: a clipboard with a cup and two written lines.
+  brewlog:w(F('M9.5 1.6h5a1 1 0 0 1 1 1v2h-7v-2a1 1 0 0 1 1-1z',.55)+F('M5.5 5A1.5 1.5 0 0 1 7 3.5h10A1.5 1.5 0 0 1 18.5 5v14.5A1.5 1.5 0 0 1 17 21H7a1.5 1.5 0 0 1-1.5-1.5z')+Lt('M5.5 5A1.5 1.5 0 0 1 7 3.5h2V21H7a1.5 1.5 0 0 1-1.5-1.5z',.2)+Xf('M8.6 8h5.6v2.4a2.8 2.8 0 0 1-5.6 0z')+X('M14.2 8.6h.7a1.3 1.3 0 0 1 0 2.6h-.9',1.3)+X('M8.6 16h6.8 M8.6 18.6h4.2',1.5)),
   book:w(F('M4 5a2.5 2.5 0 0 1 2.5-2.5H19v15H6.5A2.5 2.5 0 0 0 4 20z')+F('M4 20a2.5 2.5 0 0 1 2.5-2.5H19v4H6.5A2.5 2.5 0 0 1 4 20z',.55)+Lt('M4 5a2.5 2.5 0 0 1 2.5-2.5H8v15H6.5A2.5 2.5 0 0 0 4 20z',.2)+X('M10.5 7h5 M10.5 10h3.5',1.5)),
   hourglass:w(F('M6 2.5h12v4.2L12 12 6 6.7z')+F('M6 21.5h12v-4.2L12 12l-6 5.3z',.55)+Lt('M6 2.5h6V12L6 6.7z',.2)+Xf('M9 19.2h6l-3-2.6z',.85)+S('M4.5 2.5h15 M4.5 21.5h15',1.8)),
   trophy:w(F('M7 3h10v6a5 5 0 0 1-10 0z')+Lt('M7 3h5v11a5 5 0 0 1-5-5z',.2)+S('M7 5H4.5a3 3 0 0 0 3 4 M17 5h2.5a3 3 0 0 1-3 4',1.8)+F('M11 13.8h2V17h-2z',.8)+F('M8 17h8v4.5H8z')+Xf('M10.5 19h3v1h-3z',.6)),
@@ -6691,7 +6701,7 @@ const logoParts=parts=>parts.map(p=>{const col='var(--'+(p.fill||p.stroke)+')',o
   const paint=p.fill?'fill="'+col+'"':'fill="none" stroke="'+col+'" stroke-width="'+p.w+'" stroke-linecap="round" stroke-linejoin="round"';
   return p.c?'<circle cx="'+p.c[0]+'" cy="'+p.c[1]+'" r="'+p.c[2]+'" '+paint+op+'/>':'<path d="'+p.d+'" '+paint+op+'/>'}).join('');
 const LOGOS=Object.assign({bean:['Bean',null]},Object.fromEntries(['bench','dripper','cherry'].filter(k=>LOGO_DATA[k]).map(k=>[k,LOGO_DATA[k]]).map(([k,v])=>[k,[v.name,logoParts(v.parts)]])));
-if(!LOGOS[UI.logo]){UI.logo='bean';try{save('bb-ui',UI)}catch(e){}}delete UI.name;if(!['s','m','l','xl'].includes(UI.text))UI.text='m';if(!['full','reduced'].includes(UI.motion))UI.motion='full';if(UI.start==='scan')UI.start='beans';if(!['dial','recipes','beans','explore'].includes(UI.start))UI.start='dial';
+if(!LOGOS[UI.logo]){UI.logo='bean';try{save('bb-ui',UI)}catch(e){}}delete UI.name;if(!['s','m','l','xl'].includes(UI.text))UI.text='l';if(!['full','reduced'].includes(UI.motion))UI.motion='full';if(UI.start==='scan')UI.start='beans';if(!['dial','recipes','beans','explore'].includes(UI.start))UI.start='dial';
 const BEAN_SVG=$('ab-logo').innerHTML;
 // Each copy of the bean gets its own clip id: two elements with one id can draw the wrong (or no) bean.
 const logoSVG=(k,sz)=>k==='bean'?BEAN_SVG.replace(/width="24" height="24"/,'width="'+sz+'" height="'+sz+'"').replace(/abBean/g,sz===24?'abBean':'abBean'+sz):'<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" aria-hidden="true">'+LOGOS[k][1]+'</svg>';
@@ -6823,7 +6833,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // Cups this week, coffees still on the shelf and trophies won of all there are, to fill out the figures.
   const wk=LOG.filter(l=>l&&(!l.by||l.by===ME)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
     nT=window.BEANS_OK&&bbReady(()=>TROPHIES)?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
-  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('log','Brew log',LOG.length?LOG.length+' brew'+(LOG.length>1?'s':''):'Rate and keep your brews'),qt('guide','Guide','Ratios, fixes')],{cols:3,top:true,cls:'qtools'})+
+  if(!fresh)settingsSync();else{const h='<div class="st-top">'+meRowHTML()+'<div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).
     appverHTML()+
     '<div class="st-two">'+fi(SXI.bag,'Coffees',(ps[0]||[0])[0],open+' on the shelf',nB?open/nB:null)+fi(SXI.trophy,'Trophies',gotT,nT?'of '+nT+' to win':'',nT?gotT/nT:null)+'</div></div>'+

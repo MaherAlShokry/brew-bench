@@ -66,7 +66,9 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   await p.tap('#bg-views [data-v="coffees"]');await p.waitForTimeout(600);
   // Settings, then the Brew log over it and back: the page you reported, with the year of brews in it.
   await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(900);
-  await meas('brew log and back',async i=>{await p.tap('#settings [data-go="log"]');await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);
+  // The log's way in: the Beans button (older builds: Settings).
+  await p.evaluate(()=>showTab(document.querySelector('#bg-views [data-v="log"]')?'beans':'settings'));await p.waitForTimeout(900);
+  await meas('brew log and back',async i=>{await p.tap('#bg-views [data-v="log"], #settings [data-go="log"]');await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);
   // Sorted by coffee: a coffee's stack opened, then back to the stacks.
   await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)});await p.waitForTimeout(900);
   await meas('coffee stack and back',async i=>{await p.tap('#l-list [data-lstack] >> nth='+(i%3));await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);

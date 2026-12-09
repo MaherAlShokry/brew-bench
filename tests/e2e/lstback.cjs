@@ -9,8 +9,8 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 // A coffee's brews typed a little differently from its name in the gallery, with no link to it: still its photo.
 const loose=await p.evaluate(()=>{const b=BEANS.find(x=>x.img)||BEANS[0];const l={coffee:'  '+beanTitle(b).toUpperCase()+'!  ',ts:Date.now()};return logBean(l)===b});
 ok('a brew finds its coffee by a loosely matching name',loose);
-await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('settings')});await p.waitForTimeout(700);
-await p.tap('#settings [data-go="log"]');await p.waitForTimeout(1000);
+await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('beans')});await p.waitForTimeout(700);
+await p.tap('#bg-views [data-v="log"]');await p.waitForTimeout(1000);
 const st=()=>p.evaluate(()=>({y:Math.round(scrollY),drill:LF.coffee.length,on:curSec().id,stacks:document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length,drl:document.querySelectorAll('#l-list .l-drl').length}));
 const n=(await st()).stacks;ok('sorted by coffee, the log shows stacks',n>3,n);
 await p.evaluate(()=>{const l=[...document.querySelectorAll('#l-list [data-lstack]')];l[Math.min(5,l.length-1)].scrollIntoView({block:'center'})});await p.waitForTimeout(400);
@@ -28,5 +28,5 @@ await p.evaluate(()=>{document.querySelector('#l-list .lst').dataset.mark='1';LO
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 ok('after a change inside, back draws the stacks afresh',await p.evaluate(()=>!document.querySelector('#l-list .lst[data-mark]')&&document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length>0&&!document.querySelector('#l-list .l-drl')));
 await p.evaluate(()=>history.back());await p.waitForTimeout(900);
-ok('back again leaves the Brew log',(await st()).on==='settings',await st());
+ok('back again leaves the Brew log',(await st()).on==='beans',await st());
 ok('no errors',!errs.length,errs);await b.close()})();
