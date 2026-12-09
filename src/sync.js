@@ -32,7 +32,7 @@ const syncBase=()=>SYNC_DB.replace(/\/+$/,'');
 // The lists as stored, keyed by id. The brew log isn't synced while you're in a shared log (the group carries it),
 // and entries other people added to a shared log are never copied into your account.
 function localList(k){let a;try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){a=[]}if(!Array.isArray(a))a=[];const m=new Map();
-  for(const x of a)if(x&&typeof x.id==='string'&&SYNC_ID.test(x.id)&&!(k==='bb-log'&&x.by&&x.by!==ME))m.set(x.id,JSON.stringify(x));return{a,m}}
+  for(const x of a)if(x&&typeof x.id==='string'&&SYNC_ID.test(x.id)&&!(k==='bb-log'&&GROUP&&!ownLog(x)))m.set(x.id,JSON.stringify(x));return{a,m}}
 // One item, three ways. Returns 'push', 'pull' or '' (nothing to do), and settles the shadow when both already agree.
 // The last agreed copy of each coffee and recipe is kept too, so when one was changed in two places the two
 // changes can be put together field by field: tasting notes added on the phone and a brew that updated the bag on the
@@ -65,7 +65,7 @@ async function sync(apply){if(!syncOn())return false;if(SYNC_BUSY){SYNC_MORE=Mat
     const up={},done=[],pulls=[];const txt=r=>r&&!r.del&&typeof r.d==='string'?r.d:null;
     // Lists, item by item.
     const RAW={};
-    for(const k of SYNC_COLS){if(k==='bb-log'&&GROUP)continue;RAW[k]=localStorage.getItem(k);const L=localList(k),RC=(R.col&&R.col[k])||{},pre='c|'+k+'|';
+    for(const k of SYNC_COLS){RAW[k]=localStorage.getItem(k);const L=localList(k),RC=(R.col&&R.col[k])||{},pre='c|'+k+'|';
       const ids=new Set([...L.m.keys(),...Object.keys(RC).filter(i=>SYNC_ID.test(i)),...Object.keys(H).filter(x=>x.startsWith(pre)).map(x=>x.slice(pre.length))]);
       const sets=new Map(),dels=new Set();
       for(const id of ids){const l=L.m.has(id)?L.m.get(id):null,r=txt(RC[id]),bt=SYNC_BASE_COLS.includes(k)&&SHADOW.b?SHADOW.b[pre+id]:null;
@@ -127,8 +127,10 @@ function syncSoon(){if(!syncOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout((
 {const put=BIMG.put,del=BIMG.del;BIMG.put=(k,v)=>put(k,v).then(r=>{syncSoon();return r});BIMG.del=k=>del(k).then(r=>{syncSoon();return r})}
 // Signing out or into another account starts the comparison afresh; deleting the account removes its data.
 function syncForget(){SHADOW=null;SYNC_AT=0;try{localStorage.removeItem('bb-syncshadow');localStorage.removeItem('bb-syncat')}catch(e){}}
+// Throws when any part couldn't be removed, so the account itself is kept until its data is gone.
 async function syncWipe(tok){const uid=encodeURIComponent(ACCT.uid),q='.json?auth='+encodeURIComponent(tok);
-  for(const p of ['/users/'+uid,'/userimg/'+uid])try{await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}syncForget()}
+  for(const p of ['/users/'+uid,'/userimg/'+uid]){let r;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){r=null}
+    if(!r||!r.ok)throw new Error('Couldn’t delete your saved data just now, so your account is kept. Check your connection and try again.')}syncForget()}
 // When to sync: on opening, on coming back to the app, when back online, and when a sheet that held it up closes.
 // The first one waits until the app has settled (after the opening scene and the first page), in an idle moment.
 if(syncOn())setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>syncNow(),{timeout:1500}),2400);

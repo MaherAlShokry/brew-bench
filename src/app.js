@@ -19,7 +19,9 @@ function load(k,d){let v;try{const t=localStorage.getItem(k);v=t?JSON.parse(t):d
 const num=(v,d,a=-Infinity,b=Infinity)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const oneOf=(v,list,d)=>list.includes(v)?v:d;
 // LOGV counts changes to the brew log, so summaries built from it know when to work it out again.
-var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){saveFailed(e)}}
+// A save that doesn't fit is said out loud (once a minute), not lost quietly.
+var SAVE_WARN=0;function saveFailed(e){if(Date.now()-SAVE_WARN<60000)return;SAVE_WARN=Date.now();setTimeout(()=>{try{toast('Your phone’s storage for the app is full, so this didn’t save. Export a backup in Settings, then remove old photos or scans.')}catch(x){}},0)}
 // Sorts and filters you pick are kept for next time (Settings: "Sorts and filters"), all in one saved object. Set to
 // reset, every list opens in its default order with nothing filtered; what you pick still applies while the app is open.
 const VW_KEEP=(()=>{try{return (JSON.parse(localStorage.getItem('bb-ui')||'{}')||{}).views!=='reset'}catch(e){return true}})();
@@ -1704,7 +1706,7 @@ function quickLog(stars,notes,more){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDia
   if(TM.tasteRec&&TM.tasteRec.taste)e.taste=TM.tasteRec.taste;
   const fl=notes.map(w=>{const n=noteLeaf(w);return n&&[n.id,3]}).filter(Boolean);for(const [id,v] of more||[])if(!fl.some(x=>x[0]===id))fl.push([id,v]);if(fl.length)e.fl=fl;
   const cb=e.snap&&e.snap.bean&&e.snap.bean.id,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}
-  if(GROUP)e.by=ME;LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
+  if(GROUP){e.by=ME;e.byId=myId()}LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
   if(window.BEANS_OK){const gb=cb&&beanById(cb);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);renderLog();return e}
 // A thank-you to end on: the brew time against the recipe's, and a line to go with the cup.
 const TM_THANKS=['Enjoy it while it’s warm.','Take the first sip slowly: it changes as it cools.','Smell it before you sip. That’s half the flavour.','Good coffee, made by you.','Sit down with it. You earned this one.'];
@@ -4073,6 +4075,22 @@ const SYNC_DB=(()=>{try{return localStorage.getItem('bb-syncdb')||''}catch(e){re
 let GROUP=load('bb-group',null);if(GROUP&&!(typeof GROUP.code==='string'&&/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(GROUP.code)))GROUP=null;
 let ME=(()=>{try{return localStorage.getItem('bb-name')||''}catch(e){return''}})();
 let PENDING=load('bb-pending',[]),STREAM=null,SYNC_STATE='off';
+// Who wrote a brew: your account (when signed in) or this phone, kept with each brew you log in a shared log. Names can
+// repeat in a group, so ownership no longer rests on the name.
+const DEV_ID=(()=>{let v='';try{v=localStorage.getItem('bb-devid')||''}catch(e){}if(!/^[a-z0-9]{12,24}$/.test(v)){v=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>(x%36).toString(36)).join('');try{localStorage.setItem('bb-devid',v)}catch(e){}}return v})();
+// (ACCT is set up further down the script, so this guards the moment before it exists.)
+const acctUid=()=>{try{return ACCT&&ACCT.uid||''}catch(e){return''}};
+const myId=()=>acctUid()||DEV_ID;
+// Brews from before the id existed fall back to the name.
+const ownLog=l=>!!l&&(l.byId?(l.byId===DEV_ID||l.byId===acctUid()):(!l.by||l.by===ME));
+// Brews you deleted from the shared log, so one missing from the server isn't sent back up.
+let GDEL=new Set(load('bb-gdel',[]));
+// A brew from the shared log is someone else's data: keep plain values only, cap the text, and drop anything odd.
+const BADKEY=k=>k==='__proto__'||k==='constructor'||k==='prototype';
+function sanLog(e,id){if(!e||typeof e!=='object'||Array.isArray(e))return null;let size=0;try{size=JSON.stringify(e).length}catch(x){return null}if(size>60000)return null;
+  const o={};for(const k of Object.keys(e)){if(BADKEY(k))continue;const v=e[k];if(typeof v==='string')o[k]=v.slice(0,4000);else if(typeof v==='number'||typeof v==='boolean'||(v&&typeof v==='object'))o[k]=v}
+  o.id=id;o.ts=+o.ts||0;if('stars' in o)o.stars=Math.max(0,Math.min(5,+o.stars||0));if(o.rates&&(typeof o.rates!=='object'||Array.isArray(o.rates)))delete o.rates;
+  if(o.by!=null)o.by=String(o.by).slice(0,30);return o}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 // Older entries had no id or timestamp; give them one so they can be shared.
 LOG.forEach(l=>{if(!l.id)l.id=uid();if(!l.ts){const t=Date.parse(l.date);l.ts=isNaN(t)?Date.now():t}});LOG.sort((a,b)=>b.ts-a.ts);save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();
@@ -4089,11 +4107,14 @@ async function flush(){if(!GROUP||!SYNC_DB||!navigator.onLine||flush.busy)return
     if(!r.ok&&(op.col||'log')==='cabinet'){CAB_REFUSED=true;try{localStorage.setItem('bb-cabno',GROUP.code)}catch(e){}}
     PENDING.shift();save('bb-pending',PENDING)}if(SYNC_STATE==='offline')setSync('live')}finally{flush.busy=false}}
 // Shared data lives in collections under the group: 'log' (brews) and 'recipes'.
-function queue(op,id,data,col='log'){if(!GROUP||!SYNC_DB)return;PENDING=PENDING.filter(p=>!(p.id===id&&(p.col||'log')===col));PENDING.push({col,op,id,data});save('bb-pending',PENDING);flush()}
+function queue(op,id,data,col='log'){if(!GROUP||!SYNC_DB)return;if(col==='log'&&typeof id==='string'&&!id.includes('/')){if(op==='del')GDEL.add(id);else GDEL.delete(id);save('bb-gdel',[...GDEL].slice(-500))}PENDING=PENDING.filter(p=>!(p.id===id&&(p.col||'log')===col));PENDING.push({col,op,id,data});save('bb-pending',PENDING);flush()}
 // Replace a collection with what the server has, keeping local changes that have not been sent yet.
 function mergeRemote(col,entries){const pend=new Map(PENDING.filter(p=>(p.col||'log')===col&&!p.sub).map(p=>[p.id,p]));const out=[];
-  for(const [id,e] of Object.entries(entries||{})){if(!e||typeof e!=='object'||pend.get(id)&&pend.get(id).op==='del')continue;out.push(Object.assign({},e,{id}))}
+  for(const [id,e] of Object.entries(entries&&typeof entries==='object'?entries:{})){if(BADKEY(id)||!e||typeof e!=='object'||pend.get(id)&&pend.get(id).op==='del')continue;const c=col==='log'?sanLog(e,id):Object.assign({},e,{id});if(c)out.push(c)}
   for(const p of pend.values())if(p.op==='put'&&!out.some(e=>e.id===p.id))out.push(p.data);
+  // Your own brews stay yours: one the shared log no longer has (wiped by someone with the code, or by a bad write) is
+  // kept here and sent back up, unless you deleted it yourself.
+  if(col==='log'){const have=new Set(out.map(e=>e.id));for(const l of LOG)if(l&&typeof l.id==='string'&&!have.has(l.id)&&ownLog(l)&&!GDEL.has(l.id)){out.push(l);have.add(l.id);setTimeout(()=>queue('put',l.id,l),0)}}
   // A rating you gave a friend's brew that hasn't gone up yet stays on it.
   for(const p of PENDING)if(p.sub&&(p.col||'log')===col){const [eid,,rk]=p.id.split('/'),e=out.find(x=>x.id===eid);if(e){e.rates=Object.assign({},e.rates&&typeof e.rates==='object'?e.rates:{});if(p.op==='del')delete e.rates[rk];else e.rates[rk]=p.data}}
   return out}
@@ -4125,7 +4146,7 @@ function applyRemoteNow(snap){const pend=JSON.stringify(PENDING),sl=JSON.stringi
 function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='undefined')return;setSync('connecting');
   let snap={};const es=STREAM=new EventSource(dbUrl(''));
   // Apply a streamed change at its path, e.g. "/log/abc" or "/recipes/xyz/name".
-  const onData=(ev,merge)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;const segs=(m.path||'/').split('/').filter(Boolean);
+  const onData=(ev,merge)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;const segs=String(m.path||'/').split('/').filter(Boolean);if(segs.some(BADKEY))return;
     if(!segs.length)snap=merge?Object.assign(snap,m.data||{}):(m.data||{});
     else{let o=snap;for(const k of segs.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k]}const last=segs.at(-1);
       if(m.data===null)delete o[last];else o[last]=merge&&o[last]&&typeof o[last]==='object'?Object.assign({},o[last],m.data):m.data}
@@ -4134,7 +4155,7 @@ function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='u
   es.addEventListener('cancel',()=>{setSync('offline')});es.onerror=()=>setSync(navigator.onLine?'connecting':'offline')}
 function stopStream(){if(STREAM){STREAM.close();STREAM=null}}
 function joinGroup(code,name){ME=name.trim().slice(0,30);try{localStorage.setItem('bb-name',ME)}catch(e){}GROUP={code};save('bb-group',GROUP);try{CAB_REFUSED=localStorage.getItem('bb-cabno')===code}catch(e){}
-  LOG.forEach(l=>{if(!l.by)l.by=ME;queue('put',l.id,l)});CREC.forEach(r=>{if(!r.author)r.author=ME;queue('put',r.id,r,'recipes')});pushCabinet.sig='';pushCabinet();renderLog();startStream()}
+  LOG.forEach(l=>{if(ownLog(l)){if(!l.by)l.by=ME;if(!l.byId)l.byId=myId()}queue('put',l.id,l)});CREC.forEach(r=>{if(!r.author)r.author=ME;queue('put',r.id,r,'recipes')});pushCabinet.sig='';pushCabinet();renderLog();startStream()}
 function leaveGroup(){stopStream();CABS={};REM_SIG={log:'',rec:'',cab:''};clearTimeout(REM_T);REM_T=0;REM_SNAP=null;pushCabinet.sig='';GROUP=null;PENDING=[];save('bb-group',null);save('bb-pending',[]);try{localStorage.removeItem('bb-group')}catch(e){}setSync('off');renderLog()}
 addEventListener('online',()=>{if(GROUP){flush();if(!STREAM)startStream()}});addEventListener('offline',()=>{if(GROUP)setSync('offline')});
 function inviteDoc(){const link=SITE_URL+'#join='+GROUP.code;return{link,title:'Join my brew log',sub:'Shared log code '+GROUP.code,file:'brew-log-invite',blocks:[{p:'Tap the link to see and add to our shared coffee log in The Brew Bench:'},{p:link},{p:'Or open the app, go to Log and enter the code '+GROUP.code+'.'}]}}
@@ -4174,7 +4195,7 @@ const FMT_D=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short'}),FMT
 const fmtDate=l=>{const d=new Date(l.ts||Date.parse(l.date));return isNaN(d)?(l.date||''):(d.getFullYear()===new Date().getFullYear()?FMT_D:FMT_DY).format(d)};
 // Editing a brew: it goes back into the form above, which saves over it. In a shared log only your own brews.
 let LEDIT=null;
-const canEdit=l=>!GROUP||!l.by||l.by===ME;
+const canEdit=l=>!GROUP||ownLog(l);
 const LFIELDS=['l-coffee','l-settings','l-pred','l-notes'];
 // The coffee being logged, when it's one of your beans: it shows as a card, and its bag's notes sit beside what you tasted.
 let LBEAN=null;
@@ -4417,7 +4438,7 @@ function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0
     // buttons beside it; flavours, compare and delete as small pills under it.
     '<div class="le-act"><div class="le-dock">'+(ag?'<button type="button" class="le-again le-go" data-again="'+i+'" aria-label="Brew this again"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span><b>Brew again</b>'+((lp.pills.find(([k])=>k==='rec')||lp.pills.find(([k])=>k==='brew')||[])[1]?'<small>'+esc((lp.pills.find(([k])=>k==='rec')||lp.pills.find(([k])=>k==='brew'))[1])+'</small>':'')+'</span></button>':'')+
       ib('share','data-lshare="'+i+'"','Share this brew','dk')+(canEdit(l)?ib('edit','data-edit="'+i+'"','Edit this brew','dk'):'')+'</div>'+
-    '<div class="le-acts">'+(flOf(l).length?'':lchip('wheel','data-fledit="'+i+'"','Flavours','Add flavour notes'))+(LOG.length>1?lchip('cmp','data-lcmp="'+i+'"','Compare','Compare with another brew'):'')+lchip('del','data-del="'+i+'"','Delete','Delete this brew')+'</div></div></article>'}
+    '<div class="le-acts">'+(flOf(l).length?'':lchip('wheel','data-fledit="'+i+'"','Flavours','Add flavour notes'))+(LOG.length>1?lchip('cmp','data-lcmp="'+i+'"','Compare','Compare with another brew'):'')+(canEdit(l)?lchip('del','data-del="'+i+'"','Delete','Delete this brew'):'')+'</div></div></article>'}
 function lchip(k,attrs,t,label){return '<button type="button" class="le-chip k-'+k+'" '+attrs+' aria-label="'+esc(label)+'"><i aria-hidden="true">'+lIc(k)+'</i>'+esc(t)+'</button>'}
 /* Two brews side by side, as two recipes are compared: pick one brew, then another (the same coffee first), and every
    setting, the taste and the rating line up, with what changed between them at the top. */
@@ -4899,7 +4920,7 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
   if(LEDIT)endEdit();
   const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||''};if(LTN)LTN.val();if(LFL.length)e.fl=LFL.slice();if(LFLX.length)e.flx=LFLX.slice();if(LSNAP)e.snap=LSNAP;LSNAP=null;{const cb=(e.snap&&e.snap.bean&&e.snap.bean.id)||LBEAN,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}}
   if(LBEAN&&!(e.snap&&e.snap.bean&&e.snap.bean.id===LBEAN))e.beanId=LBEAN;
-  if(GROUP)e.by=ME;
+  if(GROUP){e.by=ME;e.byId=myId()}
   if(!e.coffee&&!e.settings&&!e.notes&&!LFL.length&&!LFLX.length){toast('Add a coffee name or some notes first');return}if(LTASTE)e.taste=LTASTE;LTASTE=null;LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(e.stars);if(window.BEANS_OK){
     // The first brew with a bag you hadn't tried yet is the day you tried it.
     const gid=(e.snap&&e.snap.bean&&e.snap.bean.id)||e.beanId,gb=gid&&beanById(gid);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);['l-coffee','l-settings','l-pred','l-notes'].forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];LFLX=[];LBEAN=null;renderFlForm();renderStars();renderLBean();renderPred();closeLogForm();renderLog();toastAct(GROUP?'Brew saved and shared':'Brew saved','Share it',()=>openShare(logEntryDoc(e)));beans()};
@@ -4932,10 +4953,10 @@ $('l-list').onclick=e=>{
   // Your own brew goes at once, with Undo (the shared log hears of it once Undo has passed). Someone else's entry in a
   // shared log is removed for everyone, so that still asks first.
   // Your own brew goes at once (its row fading out first), with Undo; the log settles in around the gap.
-  if(!(GROUP&&l.by&&l.by!==ME)){const row=b.closest('.lg-e,.logentry'),go=()=>{const i=settleIn(del);if(i<0)return;
+  if(!canEdit(l))return;{const row=b.closest('.lg-e,.logentry'),go=()=>{const i=settleIn(del);if(i<0)return;
     undoToast('Brew deleted',()=>{LOG.splice(Math.min(i,LOG.length),0,l);save('bb-log',LOG);settleIn(renderLog)},()=>queue('del',l.id))};
     if(row&&!RM()&&row.animate)row.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:160,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go,go);else go();return}
-  askConfirm('This removes '+l.by+'’s entry for everyone in the shared log.','Delete',true,'Delete this brew?').then(y=>{if(!y)return;if(del()<0)return;queue('del',l.id);toast('Entry deleted')})};
+};
 $('l-csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Date','Coffee','Settings','Stars','Predicted','Notes','Flavour notes']].concat(LOG.map(l=>[l.date,l.coffee,l.settings,l.stars,l.pred,l.notes,flText(flOf(l))]));
   saveFile('brew-log.csv',new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}))};
 

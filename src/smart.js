@@ -34,11 +34,10 @@ function brewerStart(brewer){if(!brewer)return null;const cb=CANONB(brewer);let 
   for(const l of MYLOG()){const s=smSnap(l),st=smStars(l);if(!s||!s.g||s.c==null||CANONB(s.b)!==cb||st<4)continue;if(st>bs||(st===bs&&best&&(+l.ts||0)>(+best.l.ts||0))){best={l,s};bs=st}}
   return best?{g:best.s.g,set:best.s.c,temp:best.s.t,ra:best.s.ra,brewer:best.s.b,at:best.l.ts,stars:bs,src:'brewer',coffee:best.l.coffee||''}:null}
 // The line under your coffee on the Brew page: where its grind, water and ratio came from.
-const esc0=x=>String(x);
 function startLine(m){if(!m||!m.g||!GRINDERS[m.g])return'';const set=[gLabel(m.g,m.set),m.temp?m.temp+'°C':'',m.ra?'1:'+(+m.ra.toFixed(1)):''].filter(Boolean).join(' · ');
   if(m.src==='best')return'From your '+m.stars+'★ brew '+smWhen(m.at)+': '+set;
   if(m.src==='next')return(['sour','bitter','weak','strong'].includes(m.taste)?'Last cup tasted '+m.taste:'Changed after your last cup')+(m.what?': '+m.what+' this time':'')+' · '+set;
-  if(m.src==='brewer')return'New on this brewer: from your best '+(BREWERS[m.b]?esc0(famName(m.b)):'')+' cup'+(m.coffee?' ('+m.coffee+')':'')+': '+set;
+  if(m.src==='brewer')return'New on this brewer: from your best '+(BREWERS[m.b]?famName(m.b):'')+' cup'+(m.coffee?' ('+m.coffee+')':'')+': '+set;
   return'As you last brewed it'+(m.at?' '+smWhen(m.at):'')+': '+set}
 // "on Tuesday" this week, else the date.
 function smWhen(t){if(!t)return'';const d=new Date(+t),days=(Date.now()-d)/864e5;if(isNaN(d))return'';

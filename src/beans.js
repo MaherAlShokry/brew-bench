@@ -459,7 +459,7 @@ function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;if(typeof
 const dropDiaryPhotos=l=>l.forEach(e=>{if(e.ph)BIMG.del(DPH(e.id))});
 
 // Your brews: your own, in a shared log too (logged under the name you joined with, or your profile's name).
-const isMine=l=>l&&(!l.by||l.by===ME||(window.PROFILE_OK&&PROFILE&&PROFILE.nick&&l.by===PROFILE.nick));
+const isMine=l=>!!l&&(ownLog(l)||(!l.byId&&!!(window.PROFILE_OK&&PROFILE&&PROFILE.nick&&l.by===PROFILE.nick)));
 // Your own brews: trophies and streaks count these, not a teammate's in a shared log.
 const MYLOG=()=>LOG.filter(isMine);
 const brewTs=l=>+l.ts||Date.parse(l.date)||0;
