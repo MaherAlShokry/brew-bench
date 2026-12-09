@@ -8,10 +8,11 @@ const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('p
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(2500);
 await p.click('.bottomnav [data-bn="beans"]');await p.waitForTimeout(700);await p.click('.bottomnav [data-bn="explore"]');await p.waitForTimeout(700);
+// The page being left is recorded the moment it starts to slide (looking after the tap missed it on a busy machine).
+await p.evaluate(()=>{window.__navout=null;const mo=new MutationObserver(()=>{const o=document.querySelector('main section.nav-out');if(o&&!window.__navout){window.__navout={out:o.id,anim:getComputedStyle(o).animationName};mo.disconnect()}});mo.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['class']})});
 await p.click('#explore .hubgrid button >> nth=0');
-// Waits for the page being left to start its slide (a fixed 60 ms missed it on a busy machine), up to half a second.
-await p.waitForFunction(()=>!!document.querySelector('main section.nav-out'),null,{timeout:500,polling:'raf'}).catch(()=>{});
-const op=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out');return {out:o&&o.id,anim:o&&getComputedStyle(o).animationName}});
+await p.waitForFunction(()=>!!window.__navout,null,{timeout:2000}).catch(()=>{});
+const op=await p.evaluate(()=>window.__navout||{out:null,anim:null});
 ok('opening a page: the one you were on eases left beneath it',op.out==='explore'&&op.anim==='vt-push-old',op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.on').id);
 await p.click('#ab-back');await p.waitForTimeout(60);
 const mid=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out');return {out:o&&o.id,on:document.querySelector('main section.on').id,anim:o&&getComputedStyle(o).animationName}});

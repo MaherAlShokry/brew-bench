@@ -12,8 +12,10 @@ for(const w of [390,320]){const c=await b.newContext({viewport:{width:w,height:8
   const coffee=()=>open(`openBean(${JSON.stringify(id)})`);
   const cls=()=>p.evaluate(()=>{const x=document.querySelector('#vd .bn-band');return x?x.className:''});
   await coffee();
-  ok(w+': the banner button is on the page',await p.isVisible('#vd .bn-btn'));
-  await p.click('#vd .bn-btn');await p.waitForTimeout(500);
+  // The banner's button sits in the top row with the page's other icons (on the banner itself where there is no row).
+  const BB='#vd .vd-head .bn-tool, #vd .bn-band:not(.bn-moved)>.bn-btn';
+  ok(w+': the banner button is in the top row with the other icons',await p.isVisible('#vd .vd-head .vd-tools>.bn-tool'));
+  await p.click(BB);await p.waitForTimeout(500);
   ok(w+': Automatic stands apart, then four to keep',await p.evaluate(()=>!!document.querySelector('#sel-in .bn-auto.on')&&document.querySelectorAll('#sel-in .bn-grid .bn-opt').length===4));
   const fit=await p.evaluate(()=>[...document.querySelectorAll('#sel-in .bn-opt b,#sel-in .bn-opt small,#sel-in .bn-auto b,#sel-in .bn-auto small,#sel-in .bn-auto em')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent));
   ok(w+': no words cut in the picker',!fit.length,fit);
@@ -43,10 +45,10 @@ for(const w of [390,320]){const c=await b.newContext({viewport:{width:w,height:8
   // the origin's and the roastery's band is clear.
   await p.evaluate(()=>bnSet('season'));
   for(const [n,f] of [['origin',"openOrigin('kenya')"],['roastery',"openRoasterNow(BEANS.find(b=>b.roaster).roaster)"],['coffee form',`openBeanEditorNow(${JSON.stringify(id)})`],['roastery form','openAddRoasteryNow()']]){
-    await open(f);g=await geo();const btn=await p.evaluate(()=>{const x=document.querySelector('#vd .bn-band>.bn-btn');return !!x&&x.getBoundingClientRect().width>20});
+    await open(f);g=await geo();const btn=await p.evaluate(()=>{const x=document.querySelector('#vd .vd-head .bn-tool')||document.querySelector('#vd .bn-band>.bn-btn');return !!x&&x.getBoundingClientRect().width>20});
     ok(w+': '+n+' has the banner, its button and the season across it',btn&&g.sw>=g.w-2&&g.w>=w-2,g);
     if(n==='origin'||n==='roastery')ok(w+': '+n+': the band runs up behind a clear bar',g.top<=0&&g.head==='rgba(0, 0, 0, 0)',g)}
-  await coffee();await p.click('#vd .bn-btn');await p.waitForTimeout(400);await p.click('#bn-rm');await p.waitForTimeout(400);
+  await coffee();await p.click(BB);await p.waitForTimeout(400);await p.click('#bn-rm');await p.waitForTimeout(400);
   ok(w+': removing your picture is offered and clears it',await p.evaluate(()=>!localStorage.getItem('bb-banner')&&!document.getElementById('bn-rm')));
   await p.screenshot({path:'shots/banner-'+w+'.png'});await c.close()}
 ok('no page errors',!errs.length,errs);await b.close()})();
