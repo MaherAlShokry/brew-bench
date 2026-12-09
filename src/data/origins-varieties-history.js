@@ -401,7 +401,7 @@ const O={
  timor:{name:'Timor-Leste',flag:'🇹🇱',reg:'asia',subs:['Ermera','Aileu','Ainaro (Maubisse)'],alt:'1,000 to 1,800 m',harvest:'May to Sep',process:'Washed and natural',
   cup:'Sweet, cocoa, spice, clean.',
   hist:'The island where the Timor Hybrid was found in 1927. Coffee is a leading export and grown largely by smallholders under shade.',
-  fact:'Nearly every rust-resistant variety on this map traces its resistance back here.',vars:['timorhybrid','typica']},
+  fact:'Most rust-resistant varieties on this map trace their resistance back here.',vars:['timorhybrid','typica']},
  china:{name:'China (Yunnan)',flag:'🇨🇳',reg:'asia',subs:["Pu'er",'Baoshan','Lincang','Dehong','Xishuangbanna'],alt:'1,000 to 2,000 m',harvest:'Nov to Mar',process:'Washed, natural, and a lot of anaerobic',
   cup:'Clean, sweet, brown sugar, herbal; anaerobic lots go fruity and boozy.',
   hist:'A French missionary is credited with planting coffee in Yunnan around the start of the 1900s. Large-scale planting began in the 1950s and expanded from the late 1980s with Catimor. Yunnan grows almost all of China\u2019s coffee, and a fast-growing specialty scene now works with Geisha and experimental processing.',
