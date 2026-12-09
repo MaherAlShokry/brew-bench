@@ -54,7 +54,8 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(900);
   await meas('light/dark',i=>p.tap('#st-mode button:has-text("'+(i%2?'Light':'Dark')+'")'),4,1500);
   await meas('bottom tabs',i=>p.tap('.bottomnav [data-bn="'+(['recipes','settings'][i%2])+'"]'),6,900);
-  await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(900);
+  // The Brew log is a view inside Beans on newer builds: back to the coffees before tapping one.
+  await p.evaluate(()=>{(typeof bvStep==='function'&&typeof BVIEW!=='undefined'&&BVIEW!=='coffees'?(BVIEW='coffees',renderBeanViews()):0);showTab('beans')});await p.waitForTimeout(900);
   await meas('open a coffee',async i=>{await p.tap('#beans .crow >> nth='+(i%3));await p.waitForTimeout(700);await p.evaluate(()=>$('vd').close())},5,700);
   await meas('passport view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'passport')+'"]')},6,900);
   await meas('diary view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'diary')+'"]')},6,900);
