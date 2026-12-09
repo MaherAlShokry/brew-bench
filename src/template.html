@@ -19199,4 +19199,11 @@ html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score{margin:4px -20px 0!important;border-radius:0 0 32px 32px!important;padding:16px 20px 20px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band{margin:-16px -20px 18px!important;border-radius:0 0 26px 26px!important;box-shadow:none!important;outline:0!important;border:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band .bpic,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band .bpic img{box-shadow:none!important;outline:0!important;border:0!important}
+
+/* Open/close sections (All the dials, Brewer and grinder, a recipe's steps...) glide open and shut instead of snapping:
+   the content's height eases to its size and fades in. Where the phone can't do this they open as before. */
+@media (prefers-reduced-motion:no-preference){
+:root:not([data-motion="reduced"]) details{interpolate-size:allow-keywords}
+:root:not([data-motion="reduced"]) details::details-content{block-size:0;opacity:0;overflow-y:clip;transition:block-size .32s cubic-bezier(.22,1,.36,1),opacity .22s ease-out,content-visibility .32s allow-discrete}
+:root:not([data-motion="reduced"]) details[open]::details-content{block-size:auto;opacity:1}}
 </style>
