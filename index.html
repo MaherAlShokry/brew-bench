@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ba60ef9ff930"</script>
+<script>const BUILD_ID="2abfefcee070"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13756,7 +13756,7 @@ svg){width:100%;height:100%;object-fit:cover}
   <h2>Brew log</h2>
   <!-- Like the other sections: what you do here first (log a brew), then your numbers, then the history. The form opens
        in place under its button; the shared log is a small button beside it, its panel opening under it the same way. -->
-  <div class="l-top"><button type="button" class="pbtn main l-new" id="l-new" aria-expanded="false" aria-controls="l-form"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></i><span><b>Log a brew</b><small>Rate a cup, note what changed</small></span></button><button type="button" class="ib l-sharebtn" id="l-sharebtn" aria-expanded="false" aria-controls="l-share" aria-label="Shared log" title="Shared log" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg><i class="l-live" aria-hidden="true"></i></button></div>
+  <div class="l-top"><button type="button" class="pbtn main l-new" id="l-new" aria-expanded="false" aria-controls="l-form"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></i><span><b>Log a brew</b></span></button><button type="button" class="ib l-sharebtn" id="l-sharebtn" aria-expanded="false" aria-controls="l-share" aria-label="Shared log" title="Shared log" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg><i class="l-live" aria-hidden="true"></i></button></div>
   <div class="panel sharepanel l-fold" id="l-share" hidden></div>
   
   <div class="l-tabs ntab" id="l-tabs" role="group" aria-label="Show"><button type="button" data-lt="ov" aria-pressed="false"><i class="lt-ic" data-sxi="bars" aria-hidden="true"></i><span>Overview</span></button><button type="button" data-lt="hi" aria-pressed="true"><i class="lt-ic" data-sxi="clock" aria-hidden="true"></i><span>History</span></button><button type="button" data-lt="fr" aria-pressed="false"><i class="lt-ic" data-sxi="people" aria-hidden="true"></i><span>Friends</span></button></div>
@@ -14218,7 +14218,7 @@ const O={
   cup:'Sweet, cocoa, spice, clean.',
   hist:'The island where the Timor Hybrid was found in 1927. Coffee is a leading export and grown largely by smallholders under shade.',
   fact:'Most rust-resistant varieties on this map trace their resistance back here.',vars:['timorhybrid','typica']},
- china:{name:'China (Yunnan)',flag:'🇨🇳',reg:'asia',subs:["Pu'er",'Baoshan','Lincang','Dehong','Xishuangbanna'],alt:'1,000 to 2,000 m',harvest:'Nov to Mar',process:'Washed, natural, and a lot of anaerobic',
+ china:{name:'China',flag:'🇨🇳',reg:'asia',subs:["Pu'er",'Baoshan','Lincang','Dehong','Xishuangbanna'],alt:'1,000 to 2,000 m',harvest:'Nov to Mar',process:'Washed, natural, and a lot of anaerobic',
   cup:'Clean, sweet, brown sugar, herbal; anaerobic lots go fruity and boozy.',
   hist:'A French missionary is credited with planting coffee in Yunnan around the start of the 1900s. Large-scale planting began in the 1950s and expanded from the late 1980s with Catimor. Yunnan grows almost all of China\u2019s coffee, and a fast-growing specialty scene now works with Geisha and experimental processing.',
   fact:'Yunnan sits in the same latitude band as some of Asia\u2019s best tea regions, including Pu\u2019er.',vars:['catimor','typica','bourbon','geisha']},
@@ -17364,6 +17364,10 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     n.style.top=Math.round(top?o.offsetTop+o.offsetHeight+6:o.offsetTop-n.offsetHeight-6)+'px';tapBuzz()};
   document.addEventListener('pointerdown',e=>{if($('dnudge')&&!e.target.closest('#dnudge,#dcup [data-knob]'))nudgeOff()},true);
   addEventListener('hashchange',nudgeOff);
+  // Tap a dial's number to type it: grind in your grinder's own numbers (5.6, 1.2.4, 24 clicks), water in degrees,
+  // ratio as 15.5 or 1:15.5, bloom in seconds (or 1:30). It's held to what the dial can do.
+  $('dknobs').addEventListener('click',e=>{const v=e.target.closest('.knob>b');if(v)knobType(v.closest('.knob'))});
+  $('dknobs').addEventListener('keydown',e=>{const v=e.target.closest('.knob>b');if(v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knobType(v.closest('.knob'))}});
   $('dknobs').onclick=e=>{const b=e.target.closest('[data-kstep]');if(!b)return;const inp=$(b.dataset.inp);if(!inp)return;
     const st=+inp.step||1,v=clamp(+inp.value+st*(+b.dataset.kstep),+inp.min,+inp.max);if(v===+inp.value)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
 // The cup from above: its coffee's colour from the roast and the prediction (paler when it's under, deeper when
@@ -17505,12 +17509,22 @@ function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brew
   const ks=[['grind','i-grind','Grind',G.name,String(dial(S.grinder,S.setting)),'finer','coarser'],['temp','i-temp','Water','°C',S.temp+'°','cooler','hotter'],['ratio','i-ratio','Ratio','coffee : water','1:'+rr1(S.ratio),'stronger','lighter'],
     showS&&!showB?['bloom','i-steep','Steep','minutes',$('v-steep').textContent,'shorter','longer']:['bloom','i-bloom',bl,'seconds',S.bloom+'s','shorter','longer']];
   if(!el.firstChild)el.innerHTML=ks.map(([k])=>'<div class="knob" data-k="'+k+'"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="kt"/><circle cx="27" cy="27" r="22" class="ka" pathLength="100" transform="rotate(-90 27 27)"/></svg>'+
-    '<small></small><b></b><div class="kpm"><button type="button" data-kstep="-1"><span aria-hidden="true">−</span></button><button type="button" data-kstep="1"><span aria-hidden="true">+</span></button></div></div>').join('');
+    '<small></small><b tabindex="0" role="button"></b><div class="kpm"><button type="button" data-kstep="-1"><span aria-hidden="true">−</span></button><button type="button" data-kstep="1"><span aria-hidden="true">+</span></button></div></div>').join('');
   ks.forEach(([k,id,n,u,v,lo,hi])=>{const box=el.querySelector('[data-k="'+k+'"]'),inp=$(id),f=clamp((+inp.value-+inp.min)/Math.max(1e-9,+inp.max-+inp.min),0,1);
-    box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;
+    box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;box.querySelector('b').setAttribute('aria-label',n+' '+v+'. Tap to type a value');
     const [m,p]=box.querySelectorAll('[data-kstep]');m.dataset.inp=p.dataset.inp=id;m.setAttribute('aria-label',n+': '+lo);p.setAttribute('aria-label',n+': '+hi);m.disabled=+inp.value<=+inp.min;p.disabled=+inp.value>=+inp.max});
   // The same four, around the cup.
   const o=ks.map(x=>x[4]);$('dc-g').textContent=o[0];$('dc-gl').textContent=shortName(G.name);$('dc-t').textContent=o[1];$('dc-r').textContent=o[2];$('dc-b').textContent=o[3];$('dc-bl').textContent=ks[3][2].toLowerCase()}
+function knobType(box){if(!box||box.querySelector('.kin'))return;const b=box.querySelector(':scope>b'),k=box.dataset.k,id=box.querySelector('[data-kstep]').dataset.inp,inp=$(id);if(!inp)return;
+  const secs=t=>{const m=String(t).trim().match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseFloat(String(t).replace(',','.'))};
+  const raw=k==='grind'?dial(S.grinder,S.setting):k==='temp'?String(S.temp):k==='ratio'?String(rr1(S.ratio)):String(+inp.value);
+  const parse=t=>{t=String(t).trim();if(!t)return null;if(k==='grind')return parseDial(S.grinder,t);if(k==='ratio')return parseFloat(t.split(':').pop().replace(',','.'));if(k==='temp')return parseFloat(t.replace(',','.'));return secs(t)};
+  const f=document.createElement('input');f.type='text';f.className='kin';f.inputMode=k==='grind'||k==='bloom'?'text':'decimal';f.enterKeyHint='done';f.autocomplete='off';f.value=raw;
+  f.setAttribute('aria-label',(box.querySelector('small').textContent||'Value')+': type a value');b.hidden=true;b.after(f);f.focus();f.select();
+  let gone=false;const done=(ok,kb)=>{if(gone)return;gone=true;const v=ok?parse(f.value):null;f.remove();b.hidden=false;
+    if(v!=null&&Number.isFinite(v)){const c=clamp(v,+inp.min,+inp.max);if(String(c)!==inp.value){inp.value=c;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
+    if(kb)b.focus({preventScroll:true})};
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done(true,true)}else if(e.key==='Escape'){e.preventDefault();done(false,true)}});f.addEventListener('blur',()=>done(true))}
 let PLAN=null;
 // Which sweet-spot option works for you: when you apply one and then log the brew (within half a day), its rating
 // counts for that kind of change. The one with the better average comes first next time, once both have been tried.
@@ -34119,4 +34133,21 @@ html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .ro-mark.logo.lg{background:var(--lbg,#FFFFFF)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .ro-mark.logo.lg>img{position:absolute!important;inset:0!important;margin:auto!important;width:var(--lfit,80%)!important;height:var(--lfit,80%)!important;object-fit:contain!important;padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .ro-mark.logo.lg.lg-fill>img{width:100%!important;height:100%!important;object-fit:cover!important}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top{padding:0!important;gap:10px!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-new{height:58px!important;gap:10px!important;padding:5px 18px 5px 5px!important;background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 10px 22px -14px rgba(0,0,0,.45)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-new>i{width:48px!important;height:48px!important;background:var(--accent)!important;color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-new>i svg{stroke:#1E140D!important;color:#1E140D!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-new b{font:700 1rem/1.2 var(--body)!important;color:var(--paper)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-new small{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-sharebtn{width:58px!important;height:58px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob b{cursor:text;border-radius:8px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin{align-self:start;box-sizing:border-box;width:100%;min-width:0;height:auto;margin:-2px 0 0 -6px;padding:1px 6px;border:0;border-radius:10px;outline:2px solid var(--accent);outline-offset:0;background:var(--tile,var(--surface2));color:var(--ink);font:800 1.35rem/1.1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score{margin:4px -20px 0!important;border-radius:0 0 32px 32px!important;padding:16px 20px 20px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band{margin:-16px -20px 18px!important;border-radius:0 0 26px 26px!important;box-shadow:none!important;outline:0!important;border:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band .bpic,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-hero.adv-score .ab-band .bpic img{box-shadow:none!important;outline:0!important;border:0!important}
 </style>

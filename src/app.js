@@ -1021,6 +1021,10 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     n.style.top=Math.round(top?o.offsetTop+o.offsetHeight+6:o.offsetTop-n.offsetHeight-6)+'px';tapBuzz()};
   document.addEventListener('pointerdown',e=>{if($('dnudge')&&!e.target.closest('#dnudge,#dcup [data-knob]'))nudgeOff()},true);
   addEventListener('hashchange',nudgeOff);
+  // Tap a dial's number to type it: grind in your grinder's own numbers (5.6, 1.2.4, 24 clicks), water in degrees,
+  // ratio as 15.5 or 1:15.5, bloom in seconds (or 1:30). It's held to what the dial can do.
+  $('dknobs').addEventListener('click',e=>{const v=e.target.closest('.knob>b');if(v)knobType(v.closest('.knob'))});
+  $('dknobs').addEventListener('keydown',e=>{const v=e.target.closest('.knob>b');if(v&&(e.key==='Enter'||e.key===' ')){e.preventDefault();knobType(v.closest('.knob'))}});
   $('dknobs').onclick=e=>{const b=e.target.closest('[data-kstep]');if(!b)return;const inp=$(b.dataset.inp);if(!inp)return;
     const st=+inp.step||1,v=clamp(+inp.value+st*(+b.dataset.kstep),+inp.min,+inp.max);if(v===+inp.value)return;inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
 // The cup from above: its coffee's colour from the roast and the prediction (paler when it's under, deeper when
@@ -1162,12 +1166,22 @@ function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brew
   const ks=[['grind','i-grind','Grind',G.name,String(dial(S.grinder,S.setting)),'finer','coarser'],['temp','i-temp','Water','°C',S.temp+'°','cooler','hotter'],['ratio','i-ratio','Ratio','coffee : water','1:'+rr1(S.ratio),'stronger','lighter'],
     showS&&!showB?['bloom','i-steep','Steep','minutes',$('v-steep').textContent,'shorter','longer']:['bloom','i-bloom',bl,'seconds',S.bloom+'s','shorter','longer']];
   if(!el.firstChild)el.innerHTML=ks.map(([k])=>'<div class="knob" data-k="'+k+'"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="kt"/><circle cx="27" cy="27" r="22" class="ka" pathLength="100" transform="rotate(-90 27 27)"/></svg>'+
-    '<small></small><b></b><div class="kpm"><button type="button" data-kstep="-1"><span aria-hidden="true">−</span></button><button type="button" data-kstep="1"><span aria-hidden="true">+</span></button></div></div>').join('');
+    '<small></small><b tabindex="0" role="button"></b><div class="kpm"><button type="button" data-kstep="-1"><span aria-hidden="true">−</span></button><button type="button" data-kstep="1"><span aria-hidden="true">+</span></button></div></div>').join('');
   ks.forEach(([k,id,n,u,v,lo,hi])=>{const box=el.querySelector('[data-k="'+k+'"]'),inp=$(id),f=clamp((+inp.value-+inp.min)/Math.max(1e-9,+inp.max-+inp.min),0,1);
-    box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;
+    box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;box.querySelector('b').setAttribute('aria-label',n+' '+v+'. Tap to type a value');
     const [m,p]=box.querySelectorAll('[data-kstep]');m.dataset.inp=p.dataset.inp=id;m.setAttribute('aria-label',n+': '+lo);p.setAttribute('aria-label',n+': '+hi);m.disabled=+inp.value<=+inp.min;p.disabled=+inp.value>=+inp.max});
   // The same four, around the cup.
   const o=ks.map(x=>x[4]);$('dc-g').textContent=o[0];$('dc-gl').textContent=shortName(G.name);$('dc-t').textContent=o[1];$('dc-r').textContent=o[2];$('dc-b').textContent=o[3];$('dc-bl').textContent=ks[3][2].toLowerCase()}
+function knobType(box){if(!box||box.querySelector('.kin'))return;const b=box.querySelector(':scope>b'),k=box.dataset.k,id=box.querySelector('[data-kstep]').dataset.inp,inp=$(id);if(!inp)return;
+  const secs=t=>{const m=String(t).trim().match(/^(\d+):(\d{1,2})$/);return m?+m[1]*60+ +m[2]:parseFloat(String(t).replace(',','.'))};
+  const raw=k==='grind'?dial(S.grinder,S.setting):k==='temp'?String(S.temp):k==='ratio'?String(rr1(S.ratio)):String(+inp.value);
+  const parse=t=>{t=String(t).trim();if(!t)return null;if(k==='grind')return parseDial(S.grinder,t);if(k==='ratio')return parseFloat(t.split(':').pop().replace(',','.'));if(k==='temp')return parseFloat(t.replace(',','.'));return secs(t)};
+  const f=document.createElement('input');f.type='text';f.className='kin';f.inputMode=k==='grind'||k==='bloom'?'text':'decimal';f.enterKeyHint='done';f.autocomplete='off';f.value=raw;
+  f.setAttribute('aria-label',(box.querySelector('small').textContent||'Value')+': type a value');b.hidden=true;b.after(f);f.focus();f.select();
+  let gone=false;const done=(ok,kb)=>{if(gone)return;gone=true;const v=ok?parse(f.value):null;f.remove();b.hidden=false;
+    if(v!=null&&Number.isFinite(v)){const c=clamp(v,+inp.min,+inp.max);if(String(c)!==inp.value){inp.value=c;inp.dispatchEvent(new Event('input',{bubbles:true}));tapBuzz()}}
+    if(kb)b.focus({preventScroll:true})};
+  f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();done(true,true)}else if(e.key==='Escape'){e.preventDefault();done(false,true)}});f.addEventListener('blur',()=>done(true))}
 let PLAN=null;
 // Which sweet-spot option works for you: when you apply one and then log the brew (within half a day), its rating
 // counts for that kind of change. The one with the better average comes first next time, once both have been tried.
