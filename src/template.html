@@ -18835,7 +18835,7 @@ dialog#vd#vd .rp-head>.vd-close,dialog#vd#vd .rp-head>.vd-tools>*{width:40px!imp
 :root:root main section.nav-out.under{clip-path:none!important;z-index:1!important;height:auto!important;overflow:visible!important}
 /* A page sliding in over another is solid (the page's own colour, carried on to the foot of the screen by a shadow,
    which doesn't change the page's height), so the page it covers never shows through its gaps. */
-:root:root main section.nav-in{background-color:var(--paper);box-shadow:0 0 0 100vh var(--paper);clip-path:inset(0 0 -100vh 0)}
+:root:root main section.nav-in{background-color:var(--paper);box-shadow:0 0 0 100vh var(--paper);clip-path:inset(-100vh 0 -100vh 0)}
 /* Tab strips (Beans views, Explore parts, Gear tabs, ...): the picked tab turns dark at once and the last one light at
    once, no fade through greys; only its name eases in, quickly. */
 :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button>svg{transition:transform .16s var(--ease-out)!important}
@@ -18916,4 +18916,21 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top .bpic.has>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top .bpic.has .bfl{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top>:not(.bpic){z-index:2}
+/* Top bar: your greeting and name stay on one line each (cut with … if they must), never wrapping when the back arrow
+   takes room */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #ab-me .me-tx{min-width:0;overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #ab-me .me-tx>*{display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar #ab-me{min-width:0;flex:0 1 auto}
+/* With the back arrow showing (a page inside a section), your pill is just your picture: no name cut short */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me .me-tx{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me{padding-right:var(--me-pad,4px)!important;gap:0!important}
+
+/* Going back, the page sliding off keeps a solid band of its own colour above it, so the page coming back (scrolled
+   down) doesn't show through between the top bar and the page's title. */
+:root:root main section.nav-out[data-out=pop]:not(.under){box-shadow:0 -100vh 0 0 var(--paper)}
+
+/* Names and short lines that were cut with an ellipsis at narrow widths wrap instead. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .yc-hc>b{-webkit-line-clamp:3!important;line-clamp:3;overflow-wrap:anywhere}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kadd>b,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kadd>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pm-row .p2-dt>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1.25}
 </style>
