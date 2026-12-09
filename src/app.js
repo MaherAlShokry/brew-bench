@@ -1593,6 +1593,9 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 }
 // Out of the finished screen (Start again, Reset or Brew again): the card goes back to the steps. The cup taken off the
 // bag stays taken (that brew happened); the next finish takes the next one.
+// Answers folding into one line (or opening again): what's left settles in place instead of the page jumping.
+function tmSettle(el,keep){if(RM()||!el.animate)return;el.animate([{opacity:.55,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,0,0,1)'});
+  if(keep){const r=keep.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)keep.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o&&TM.total)o.textContent='of '+mmss(TM.total)}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.classList.remove('done','cur'))}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run);
@@ -1873,11 +1876,11 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
       const rows=[dl?['dd','Drawdown',dd===0?'On time':(dl.getAttribute('aria-label')||dl.textContent),(dd+30)/60,'Early','Late',dd===0,SV('M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 2 M10 2h4')]:null,
         ['tt','Taste',TASTEW[taste],{sour:0,good:.5,bitter:1}[taste],'Sour','Bitter',taste==='good',SV('M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z')],
         ['tb','Strength',{weak:'Weak',ok:'Just right',strong:'Strong'}[body],{weak:0,ok:.5,strong:1}[body],'Weak','Strong',body==='ok',SV('M5 19v-5 M12 19V9 M19 19V5')]].filter(Boolean);
-      if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove()}}
+      if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove();tmSettle(nxt,null)}}
       sm.setAttribute('aria-label','Your answers: '+rows.map(x=>x[1]+' '+x[2]).join(', ')+'. Change them');
       sm.innerHTML='<span class="tm-sum-ed">Change</span>'+rows.map(([k,l,v,x,a,b2,good,ic])=>'<span class="tm-sr k-'+k+(good?' ok':' off')+'"><span class="tm-si">'+ic+'</span><span class="tm-st"><small>'+l+'</small><b>'+esc(v)+'</b></span>'+
         '<span class="tm-sc"><span class="tm-scb"><i style="left:'+(Math.round(x*100))+'%"></i></span><span class="tm-scl"><span>'+a+'</span><span>'+b2+'</span></span></span></span>').join('');
-      nxt.classList.add('tm-folded')},900)};
+      nxt.classList.add('tm-folded');tmSettle(nxt,sm)},900)};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
     if(bt.dataset.tt){taste=bt.dataset.tt;box.querySelectorAll('[data-tt]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}
@@ -6658,7 +6661,6 @@ sxSwap(document.body);new MutationObserver(ms=>{for(const m of ms)for(const n of
 document.querySelectorAll('[data-sxi]').forEach(e=>{const x=SXI[e.dataset.sxi];if(!x)return;if(e.matches('.lt-ic,.sx-ri'))e.outerHTML=x;else e.innerHTML=x});
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
-  champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
   scan:[['scan-drop','Scan'],['@Coffee profile','Profile'],['@Coffee details','Details']],
   settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
 // Drawn as the app's tab strip: each part a round icon, the one you are on showing its name.

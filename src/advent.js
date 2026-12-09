@@ -84,8 +84,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       '<div class="ab-stats"><span class="ab-st" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'"><span class="ab-v ab-lr">'+(bbReady(()=>LAUREL)?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span><small>rating</small></span>'+
         '<span class="ab-st" role="img" aria-label="'+s.open+' of '+c.n+' doors opened"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>opened</small></span>'+
         '<span class="ab-st"><span class="ab-v ab-fls">'+[...new Set([...s.doors.values()].map(realO).filter(Boolean))].slice(0,3).map(o=>'<i>'+flagOf(o)+'</i>').join('')+'<b class="ab-o">'+s.origins+'</b></span><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
-    // Today's door, when it's still shut: a call to open it.
-    (t&&!s.doors.has(t)?'<button type="button" class="ab-today" data-door="'+t+'"><span class="ab-tn">'+t+'</span><span class="ab-tt"><b>Today’s door</b><small>Add the coffee behind it</small></span><svg class="ab-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>':'')+
+
     // The doors as the box itself: an opened door shows its coffee on a plate in its region's colour, the number on a
     // tab and the rating under it; today's door glows; the ones still to come show their day; the ones you skipped wait
     // with a plus.

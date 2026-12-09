@@ -11807,7 +11807,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1b1e7a5c4c91"</script>
+<script>const BUILD_ID="d475077ca8e7"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -14499,7 +14499,7 @@ function renderWheelTab(){
     if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';a.classList.add('on');toast(FW.byId[id].n+' added to your next brew');return}
     const z=e.target.closest('[data-fz]');if(z)fwGo(z.dataset.fz)});
   $('fw-dl').onclick=()=>fwExport({title:'Coffee flavour wheel',sub:FW.leaves.length+' tasting notes in '+FW.roots.length+' families, from the middle out'},'brew-bench-flavour-wheel');
-  $('fw-log').onclick=()=>{showTab('log');openLogForm(false);openNotesPicker()}}
+  $('fw-log').onclick=()=>{openLogForm(false);openNotesPicker()}}
 function wheelDoc(){return withCard({link:SITE_URL+'#wheel',title:'Coffee flavour wheel',sub:FW.leaves.length+' tasting notes',file:'flavour-wheel',cardTitle:'Flavour wheel card',cardSub:'Every flavour family and its notes, in one image.',
   blocks:FW.roots.map(c=>({h:c.n,p:c.d,defs:c.kids.map(k=>[k.n,k.kids.map(x=>x.n).join(', '),k.c||c.c]),list:c.kids.map(k=>k.n+(k.kids.length?': '+k.kids.map(x=>x.n).join(', '):''))})).concat([{p:FW_CREDIT}])})}
 
@@ -16537,6 +16537,9 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 }
 // Out of the finished screen (Start again, Reset or Brew again): the card goes back to the steps. The cup taken off the
 // bag stays taken (that brew happened); the next finish takes the next one.
+// Answers folding into one line (or opening again): what's left settles in place instead of the page jumping.
+function tmSettle(el,keep){if(RM()||!el.animate)return;el.animate([{opacity:.55,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,0,0,1)'});
+  if(keep){const r=keep.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)keep.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o&&TM.total)o.textContent='of '+mmss(TM.total)}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.classList.remove('done','cur'))}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run);
@@ -16817,11 +16820,11 @@ function tasteCheck(){const p=TM.p,r=TM.r||RECIPES[TM.idx],b=(p&&(p.brewer||p.st
       const rows=[dl?['dd','Drawdown',dd===0?'On time':(dl.getAttribute('aria-label')||dl.textContent),(dd+30)/60,'Early','Late',dd===0,SV('M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z M12 9v4l2.5 2 M10 2h4')]:null,
         ['tt','Taste',TASTEW[taste],{sour:0,good:.5,bitter:1}[taste],'Sour','Bitter',taste==='good',SV('M12 3c3.5 4.5 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.5 12 3z')],
         ['tb','Strength',{weak:'Weak',ok:'Just right',strong:'Strong'}[body],{weak:0,ok:.5,strong:1}[body],'Weak','Strong',body==='ok',SV('M5 19v-5 M12 19V9 M19 19V5')]].filter(Boolean);
-      if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove()}}
+      if(!sm){sm=document.createElement('button');sm.type='button';sm.className='tm-sum';(dq||box).before(sm);sm.onclick=()=>{nxt.classList.remove('tm-folded');sm.remove();tmSettle(nxt,null)}}
       sm.setAttribute('aria-label','Your answers: '+rows.map(x=>x[1]+' '+x[2]).join(', ')+'. Change them');
       sm.innerHTML='<span class="tm-sum-ed">Change</span>'+rows.map(([k,l,v,x,a,b2,good,ic])=>'<span class="tm-sr k-'+k+(good?' ok':' off')+'"><span class="tm-si">'+ic+'</span><span class="tm-st"><small>'+l+'</small><b>'+esc(v)+'</b></span>'+
         '<span class="tm-sc"><span class="tm-scb"><i style="left:'+(Math.round(x*100))+'%"></i></span><span class="tm-scl"><span>'+a+'</span><span>'+b2+'</span></span></span></span>').join('');
-      nxt.classList.add('tm-folded')},900)};
+      nxt.classList.add('tm-folded');tmSettle(nxt,sm)},900)};
   TM.tasteDraw=draw;
   box.onclick=e=>{const bt=e.target.closest('[data-tt],[data-tb]');if(!bt)return;
     if(bt.dataset.tt){taste=bt.dataset.tt;box.querySelectorAll('[data-tt]').forEach(x=>x.setAttribute('aria-pressed',x===bt))}
@@ -21602,7 +21605,6 @@ sxSwap(document.body);new MutationObserver(ms=>{for(const m of ms)for(const n of
 document.querySelectorAll('[data-sxi]').forEach(e=>{const x=SXI[e.dataset.sxi];if(!x)return;if(e.matches('.lt-ic,.sx-ri'))e.outerHTML=x;else e.innerHTML=x});
 const JUMPS={history:[['@The coffee family tree','Family tree'],['@The coffee species','Species'],['@Timeline','Timeline'],['@People who','People']],
   guide:[['@Ratio calculator','Ratio calculator'],['@What does it taste like','Fix the taste'],['@The bloom','Bloom'],['@Extraction levers','Extraction'],['@Grinders and brewers','Grinders and brewers'],['@Troubleshoot','Troubleshoot']],
-  champs:[['ch-next','Next finals'],['ch-about','The competitions'],['@Timeline','Every champion']],
   scan:[['scan-drop','Scan'],['@Coffee profile','Profile'],['@Coffee details','Details']],
   settings:[['@Appearance','Appearance'],['@App','App'],['@Reminders','Reminders'],['@Your data','Your data'],['@About','About']]};
 // Drawn as the app's tab strip: each part a round icon, the one you are on showing its name.
@@ -25417,8 +25419,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       '<div class="ab-stats"><span class="ab-st" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'"><span class="ab-v ab-lr">'+(bbReady(()=>LAUREL)?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span><small>rating</small></span>'+
         '<span class="ab-st" role="img" aria-label="'+s.open+' of '+c.n+' doors opened"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>opened</small></span>'+
         '<span class="ab-st"><span class="ab-v ab-fls">'+[...new Set([...s.doors.values()].map(realO).filter(Boolean))].slice(0,3).map(o=>'<i>'+flagOf(o)+'</i>').join('')+'<b class="ab-o">'+s.origins+'</b></span><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
-    // Today's door, when it's still shut: a call to open it.
-    (t&&!s.doors.has(t)?'<button type="button" class="ab-today" data-door="'+t+'"><span class="ab-tn">'+t+'</span><span class="ab-tt"><b>Today’s door</b><small>Add the coffee behind it</small></span><svg class="ab-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14 M5 12h14"/></svg></button>':'')+
+
     // The doors as the box itself: an opened door shows its coffee on a plate in its region's colour, the number on a
     // tab and the rating under it; today's door glows; the ones still to come show their day; the ones you skipped wait
     // with a plus.
@@ -32851,4 +32852,33 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .me-hero.mx.photo .mx-card .me-pills{justify-content:center!important;flex-wrap:wrap!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .me-hero.mx.photo .mx-card .mx-m b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:break-word}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .ab-head.ab-ph+.vd-body{margin-top:calc(-1 * var(--abh,0px))!important}
+
+
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #timer .tm-sheet .tm-ctl .tm-play::after{color:color-mix(in srgb,currentColor 70%,transparent)!important}
+
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on{box-shadow:inset 0 0 0 1.5px #E2B866!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on{box-shadow:inset 0 0 0 1.5px #E2B866!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc b{color:#FFF8EE!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc b{color:#FFF8EE!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc :is(small,b sup){color:rgba(255,248,238,.72)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc :is(small,b sup){color:rgba(255,248,238,.72)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc .tm-nbw{color:rgba(255,248,238,.55)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc .tm-nbw{color:rgba(255,248,238,.55)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc>i{background:rgba(226,184,102,.16)!important;color:#E2B866!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc>i{background:rgba(226,184,102,.16)!important;color:#E2B866!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em{background:#E2B866!important;color:#1C130D!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em{background:#E2B866!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em.same{background:rgba(255,248,238,.1)!important;color:rgba(255,248,238,.72)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em.same{background:rgba(255,248,238,.1)!important;color:rgba(255,248,238,.72)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-qadd,html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sum-ed{color:#E2B866!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-qadd,html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sum-ed{color:#E2B866!important}
+
+
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!important}}
+html[data-theme="dark"] #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!important}
+html:is([data-theme="dark"]) #timer #tm-in .tm-bub{filter:none}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #timer #tm-card.fin #tm-valve{display:none!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph{height:calc(min(56vh,420px) + var(--abh,0px))!important;aspect-ratio:auto!important;min-height:0!important}
 </style>

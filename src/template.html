@@ -17946,4 +17946,33 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.photo .mx-card .me-pills{justify-content:center!important;flex-wrap:wrap!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.photo .mx-card .mx-m b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;overflow-wrap:break-word}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ab-head.ab-ph+.vd-body{margin-top:calc(-1 * var(--abh,0px))!important}
+
+/* Timer: the play button's second line takes the button's own colour (it was a fixed dark brown, unreadable on dark). */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #timer .tm-sheet .tm-ctl .tm-play::after{color:color-mix(in srgb,currentColor 70%,transparent)!important}
+/* Dark: the next-brew tiles as dark glass with cream type, and what changes in honey (like the rating), in every season. */
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc{background:rgba(255,248,238,.06)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.12)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on{box-shadow:inset 0 0 0 1.5px #E2B866!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on{box-shadow:inset 0 0 0 1.5px #E2B866!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc b{color:#FFF8EE!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc b{color:#FFF8EE!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc :is(small,b sup){color:rgba(255,248,238,.72)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc :is(small,b sup){color:rgba(255,248,238,.72)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc .tm-nbw{color:rgba(255,248,238,.55)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc .tm-nbw{color:rgba(255,248,238,.55)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc>i{background:rgba(226,184,102,.16)!important;color:#E2B866!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc>i{background:rgba(226,184,102,.16)!important;color:#E2B866!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em{background:#E2B866!important;color:#1C130D!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em{background:#E2B866!important;color:#1C130D!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em.same{background:rgba(255,248,238,.1)!important;color:rgba(255,248,238,.72)!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em.same{background:rgba(255,248,238,.1)!important;color:rgba(255,248,238,.72)!important}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"])  body:is(#bb-a11y,body) #timer :is(.tm-qadd,.tm-sum-ed){color:#E2B866!important}}
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer :is(.tm-qadd,.tm-sum-ed){color:#E2B866!important}
+
+/* Dark: the taste pad's bubble as soft glass on the sheet (in the Seasons look it fell back to near-black). */
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!important}}
+html[data-theme="dark"] #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!important}
+html:is([data-theme="dark"]) #timer #tm-in .tm-bub{filter:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #timer #tm-card.fin #tm-valve{display:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph{height:calc(min(56vh,420px) + var(--abh,0px))!important;aspect-ratio:auto!important;min-height:0!important}
 </style>
