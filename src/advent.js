@@ -178,7 +178,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
   $('adv-edit').onclick=()=>openCalEditor(c);
-  $('adv-share').onclick=()=>{d.close();openShare(calDoc(c))};
+  $('adv-share').onclick=()=>openShare(calDoc(c));
   $('adv-del').onclick=()=>askSheet({title:'Remove this calendar?',text:'Its coffees stay in your gallery.',ok:'Remove',danger:true}).then(ok=>{if(!ok)return;
     for(const b of BEANS)if(b.cal&&b.cal.id===c.id)delete b.cal;saveBeans();if(c.img)BIMG.del(c.id);CALS=CALS.filter(x=>x.id!==c.id);saveCals();d.close();renderBeans();toast('Calendar removed')});
   $('vd-in').onclick=e=>{const tb=e.target.closest('[data-abt]');if(tb){ABTAB=tb.dataset.abt;document.querySelectorAll('#ab-tabs [data-abt]').forEach(x=>x.setAttribute('aria-pressed',x===tb));document.querySelectorAll('#vd-in [data-abp]').forEach(x=>x.hidden=x.dataset.abp!==ABTAB);return}

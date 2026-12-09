@@ -46,9 +46,9 @@ function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#CDE9B5',summ
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 // k: a season asked for by the card itself (a banner set to show the season all year), else the app's.
-function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),wide=card.classList.contains('bn-wide')||card.classList.contains('tm-stage');let fx=card.querySelector(':scope>.sfx');
+function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),deck=card.classList.contains('ssn-deck')||card.classList.contains('ssn-card'),wide=card.classList.contains('bn-wide')||card.classList.contains('tm-stage')||deck;let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
-  const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light')||wide,key=k+'|'+(wide?'w|':'')+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
+  const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light')||(wide&&!deck),key=k+'|'+(wide?'w|':'')+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
@@ -68,7 +68,7 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 var SSN_PAGES=['dial','recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
-    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
+    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn'+(id==='dial'?' bn-wide':'');band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   for(const c of document.querySelectorAll('#explore .today:not(.td2), #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
   // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
   if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
@@ -87,6 +87,13 @@ function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserv
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 // Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).
 {const st=showTab;showTab=function(t){const r=st.apply(this,arguments);if(ssnKey()){const one=()=>{try{seasonPages(typeof t==='string'?t:'')}catch(e){}};requestAnimationFrame(one);setTimeout(one,450)}return r}}
+// The Brew page's season is one scene: from under the top bar down to just below the cup (its own copy in the cup is
+// not drawn), so the sky behind the title and the ground the cup sits on are the same picture. Its height follows
+// the page (the title and the season's words wrap differently on each phone).
+function dialScene(){const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c||!c.offsetHeight)return;
+  const h=Math.round(c.getBoundingClientRect().bottom-s.getBoundingClientRect().top);if(h>0&&s._dsc!==h){s._dsc=h;s.style.setProperty('--dsc',h+'px')}}
+if(window.ResizeObserver){const go=()=>{const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c){setTimeout(go,300);return}
+  const ro=new ResizeObserver(()=>requestAnimationFrame(dialScene));ro.observe(c);ro.observe(s)};go()}
 // A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
 var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
   spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',

@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="a27563f8e65b"</script>
+<script>const BUILD_ID="c404bdf33c4c"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17335,7 +17335,13 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     DSTEPS=Object.assign({},def,DSTEPS||{},{[d.dataset.step]:d.open});save('bb-dsteps',DSTEPS);syncStrip()})});
   syncStrip();
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
-    d.open=!d.open;if(d.open)requestAnimationFrame(()=>{const y=d.getBoundingClientRect().top;if(y>innerHeight*.7||y<60)scrollBy({top:y-150,behavior:RM()?'auto':'smooth'})})};
+    // The tile you tapped stays where your finger is: the other panel closes first (it used to close a moment later,
+    // after the page had already measured both open and started a long scroll, which then overshot way down), the page
+    // is held so the tile doesn't move, and only a panel opening below the fold is brought up, gently.
+    const t0=b.getBoundingClientRect().top,open=!d.open;
+    if(open)document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});
+    d.open=open;const t1=b.getBoundingClientRect().top;if(Math.abs(t1-t0)>1)scrollBy(0,t1-t0);
+    if(open)requestAnimationFrame(()=>{const r=d.getBoundingClientRect(),foot=innerHeight-110;if(r.top>foot-120)scrollBy({top:Math.min(r.top-(innerHeight*.58),r.bottom-foot),behavior:RM()?'auto':'smooth'})})};
   // An orbiting setting takes you to its knob.
   // A number on the cup is edited where it is: a tap opens a small − / + pill on it (the same steps as its knob under
   // Tune it); tap it again, or anywhere else, to close.
@@ -18359,7 +18365,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
   setTimeout(()=>idle(next),1500)}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
-let BACKING=false,PEND_TAB=null,NAVD=0;
+let BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
 const BNORD=['dial','recipes','beans','explore','settings'];
 // Moving between pages. Four kinds of move, each with its own motion (see "Navigation motion" in the styles):
@@ -18456,7 +18462,9 @@ function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60)
   // a slide across to its own tab: it belongs to what you were doing there.
   if(kind&&NAV_FORCE&&!fromHistory)kind=NAV_FORCE;NAV_FORCE='';
   // Each tab gets a history entry, so the back button (browser or Android) returns to the last tab.
-  if(!fromHistory&&location.hash!=='#'+id){NAVD++;if(BACKING)PEND_TAB=id;else try{history.pushState(null,'','#'+id)}catch(e){}}
+  // A tab picked in the bottom bar is a place of its own, not a step: back never walks you through the tabs you visited
+  // (it took you from a scrolled Brew page to Recipes). Pages you open inside one are steps, and back retraces them.
+  {const bn=NAV_BN;NAV_BN=false;if(!fromHistory&&location.hash!=='#'+id){if(bn){NAVD=0;try{history.replaceState(null,'','#'+id)}catch(e){}}else{NAVD++;if(BACKING)PEND_TAB=id;else try{history.pushState(null,'','#'+id)}catch(e){}}}else if(bn)NAVD=0}
   const swap=vt=>{
     // A page inside a section (the map, the log…) lights up that section's tab.
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
@@ -19965,7 +19973,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbR
 $('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
   const vm=e.target.closest('[data-vxmore]');if(vm){const r=vm.previousElementSibling;if(r)r.hidden=false;vm.remove();return}
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
-  const vs=e.target.closest('[data-vshare]');if(vs){d.close();openShare(varietyDoc(vs.dataset.vshare));return}
+  const vs=e.target.closest('[data-vshare]');if(vs){openShare(varietyDoc(vs.dataset.vshare));return}
   const o=e.target.closest('[data-o]');if(o){d.close();showTab('map');selectOrigin(o.dataset.o,true)}});
 $('timer').addEventListener('click',e=>{if(e.target===$('timer')){if(TM&&TM.iv)clearInterval(TM.iv);$('timer').close()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.vbtn[data-v]');if(b)openVariety(b.dataset.v)});
@@ -22758,7 +22766,7 @@ function watchTitle(id,atTop){const ab=$('appbar');if(!ab)return;if(TIO&&TIO_T)T
 // The back button pops in when there's somewhere to go back to and shrinks away when there isn't (it used to vanish).
 function setBack(on){const b=$('ab-back');if(!b)return;clearTimeout(b._t);if(on){b.classList.remove('out');b.hidden=false;return}if(b.hidden)return;
   if(RM()){b.hidden=true;return}b.classList.add('out');b._t=setTimeout(()=>{b.hidden=true;b.classList.remove('out')},160)}
-function syncShell(id,top){TITLE_ID=id;fitTitle._at=performance.now();$('ab-title').textContent=TABNAMES[id]||'Brew Bench';requestAnimationFrame(fitTitle);setBack(NAVD>=1);{const hw=document.querySelector('.herowrap');if(hw&&hw.classList.contains('on')!==(id==='dial'))hw.classList.toggle('on',id==='dial')}
+function syncShell(id,top){TITLE_ID=id;fitTitle._at=performance.now();$('ab-title').textContent=TABNAMES[id]||'Brew Bench';requestAnimationFrame(fitTitle);setBack(NAVD>=1||!!(BNGROUP[id]&&BNGROUP[id]!==id));{const hw=document.querySelector('.herowrap');if(hw&&hw.classList.contains('on')!==(id==='dial'))hw.classList.toggle('on',id==='dial')}
   document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn));requestAnimationFrame(movePill);
   if(top===true&&scrollY)window.scrollTo({top:0});watchTitle(id,top==='done');
   updShare(id)}
@@ -23039,7 +23047,8 @@ addEventListener('load',()=>setTimeout(()=>{if(!anyOpen())bakNudge()},9000));
 // A backup's lists and photos, checked: only Brew Bench keys and photos, never the account or sync state.
 function backupParts(j){if(!j||j.app!=='brew-bench'||!j.data||typeof j.data!=='object')return null;
   const ent=Object.entries(j.data).filter(([k,v])=>/^bb-[a-z0-9-]{1,40}$/.test(k)&&typeof v==='string'&&!DATA_SKIP.includes(k));
-  const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>/^(dy:)?[a-z0-9]{4,24}$/.test(k)&&typeof v==='string'&&v.startsWith('data:image/')):[];
+  const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>(/^(dy:)?[a-z0-9]{4,24}$/.test(k)||/^logo:[^.$#\[\]\/\u0000-\u001f\u007f]{1,60}$/.test(k))&&typeof v==='string'&&v.startsWith('data:image/')):[];
+  // (A roastery's logo is kept under its name, "logo:the barn": a restore used to drop those, so restored roasteries had none.)
   return{ent,imgs}}
 async function applyBackup({ent,imgs}){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v);await BIMG.clear();for(const [k,v] of imgs)await BIMG.put(k,v)}
 function importData(file){if(!file)return;if(file.size>80e6){toast('That file is too big to be a Brew Bench backup');return}
@@ -23217,7 +23226,7 @@ addEventListener('resize',()=>soon(movePill));
 let NAV_R=0,NAV_T=0;
 document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;
   document.querySelectorAll('.bottomnav [data-bn]').forEach(x=>x.setAttribute('aria-current',x===b));movePill();
-  cancelAnimationFrame(NAV_R);clearTimeout(NAV_T);NAV_R=requestAnimationFrame(()=>{NAV_T=setTimeout(()=>showTab(id,false,true),0)})};
+  cancelAnimationFrame(NAV_R);clearTimeout(NAV_T);NAV_R=requestAnimationFrame(()=>{NAV_T=setTimeout(()=>{NAV_BN=true;showTab(id,false,true)},0)})};
 /* Search everything: one box, from the top bar, across your coffees, the recipes, origins, varieties, processes and
    coffee words. The best matches first (names that start with what you typed), a few of each kind, and a tap opens it. */
 function gsResults(q){const f=fold(q.trim());if(f.length<2)return[];const rank=(name,more)=>{const n=fold(name);return n.startsWith(f)?0:n.split(/[\s\-–(]+/).some(w=>w.startsWith(f))?1:n.includes(f)?2:fold(more||'').includes(f)?3:-1};
@@ -23247,7 +23256,7 @@ $('ab-search').onclick=openSearch;
 $('ab-share').onclick=()=>{const id=(curSec()||{}).id;
   if(id==='dial')openShare(dialDoc());else if(id==='scan')$('sc-share').click();else if(id==='history')openShare(historyDoc());else if(id==='log')openShare(logDoc());else if(id==='map'){if(SEL)openShare(originDoc(SEL));else toast('Pick an origin first')}else if(id==='recipes'&&rListed())openShare(recipesDoc());else if(id==='words')openShare(wordsDoc());else if(id==='flow')openShare(flowDoc());else if(id==='wheel')openShare(wheelDoc())};
 $('dial-share').onclick=()=>openShare(dialDoc());
-$('ab-back').onclick=()=>history.back();
+$('ab-back').onclick=()=>navBack();
 // The Android back gesture asks here first: close the top sheet, step back a screen, or scroll the first screen to its top. False means there is nothing
 // left to go back to, so the app goes to the background like any other.
 // Android's predictive back (Android 14 and later): while you drag back from the screen's edge, what back will close
@@ -23286,14 +23295,18 @@ window.bbBack=()=>{const blk=HBLOCK||hEdgeSwipe(1500);HBLOCK=false;HEDGE=0;if(bl
   if(FAB_OPEN){history.state&&history.state.fab?history.back():FAB_OPEN();return true}
   const d=openDialogs().pop();
   if(d){if(history.state&&history.state.dlg)history.back();else d.close();return true}
-  // A screen to go back to: back goes there at once, to where you were on it.
+  return navBack()};
+// Back, one page at a time: a page you opened from another goes back to it, where you were on it; a page inside a
+// section reached some other way goes up to that section. On a tab itself, back first takes you to its top; at the
+// top it does nothing (it never jumps to another tab, nor leaves the app).
+function navBack(){
   if(NAVD>0){history.back();return true}
   // A step inside a page (a Beans view) that has its own history entry, even on the first page.
   if(history.state&&history.state.bv){history.back();return true}
-  // On the first screen, scrolled down: back goes to its top before it leaves the app.
-  if(scrollY>80){scrollTo({top:0,behavior:RM()?'auto':'smooth'});return true}
-  if(!document.getElementById('dial').classList.contains('on')){showTab('dial');NAVD=0;syncShell('dial');return true}
-  return false};
+  const s=curSec(),up=s&&BNGROUP[s.id];
+  if(up&&up!==s.id){try{history.replaceState(null,'','#'+up)}catch(e){}showTab(up,true);syncShell(up);return true}
+  if(scrollY>8){scrollTo({top:0,behavior:RM()?'auto':'smooth'});return true}
+  return true}
 $('hist-share').onclick=()=>openShare(historyDoc());
 // The log is shared from the top bar's share (see ab-share).
 
@@ -25724,7 +25737,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
           :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+SXI.trash+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero" style="--rc:'+roCol(r.name)+'">'+bnBand({origin:homeO,base:'ro-band',tag:'div'})+''+
-        '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+roPlate(r.name)+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+
+        '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph" aria-hidden="true">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+
         (roLogo(r.name)?'<div class="ro-logo-menu" id="ro-logo-menu" role="menu" hidden><button type="button" role="menuitem" id="ro-logo-ch">Change logo</button><button type="button" role="menuitem" class="danger" id="ro-logo-rm">Remove logo</button></div>':'')+
         '<h2 id="vd-title" class="ro-name">'+esc(r.name)+'</h2>'+
         '<button type="button" class="ro-home'+(home?'':' unset')+'" id="ro-home" aria-label="'+(home?'Based in '+esc(ccName(home))+'. Change':'Where are they based?')+'">'+(home?ccFlag(home)+'<span>'+esc(ccName(home))+'</span>':'<i aria-hidden="true">+</i><span>Where are they based?</span>')+'</button></div>'+
@@ -26035,7 +26048,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if($('bd-rd'))$('bd-rd').onchange=e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>todayISO())return;b.roastDate=v;refresh('Roast date added')};
   $('bd-edit').onclick=()=>{if(calBack)ADVRET=cal.id;openBeanEditor(b)};
   $('bd-mkrec').onclick=()=>openMakeRecipe(b.id);if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
-  $('bd-share').onclick=()=>{d.close();openShare(beanDoc(b))};
+  $('bd-share').onclick=()=>openShare(beanDoc(b));
   // Forget what the Brew page remembers for this coffee (the saved suggestion and its last brew's grind): the next brew
   // starts from the recipe again, and brews after this one are remembered as before.
   if($('bd-greset'))$('bd-greset').onclick=()=>{const prev=DIALNEXT[b.id];DIALNEXT[b.id]={reset:Date.now()};save('bb-dialnext',DIALNEXT);$('bd-greset').remove();
@@ -26463,9 +26476,9 @@ function ssnCol(k,light){if(light)return {winter:'#FFFFFF',spring:'#CDE9B5',summ
 function ssnKey(){return UI.vibe==='seasons'?liveVibe():''}
 // The scene and the drifting things in a card: put in (or swapped) when the season changes, taken out without Seasons.
 // k: a season asked for by the card itself (a banner set to show the season all year), else the app's.
-function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),wide=card.classList.contains('bn-wide')||card.classList.contains('tm-stage');let fx=card.querySelector(':scope>.sfx');
+function seasonFX(card,still,kk){if(!card||typeof SSN_SCENE==='undefined'||!SSN_SCENE)return;const k=kk||ssnKey(),deck=card.classList.contains('ssn-deck')||card.classList.contains('ssn-card'),wide=card.classList.contains('bn-wide')||card.classList.contains('tm-stage')||deck;let fx=card.querySelector(':scope>.sfx');
   if(!k){if(fx)fx.remove();return}
-  const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light')||wide,key=k+'|'+(wide?'w|':'')+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
+  const light=card.classList.contains('bg-hero')||card.classList.contains('ssn-light')||(wide&&!deck),key=k+'|'+(wide?'w|':'')+(light?'':curTheme()+'|'+(document.documentElement.dataset.accent||''));
   if(fx&&fx.dataset.k===key)return;if(fx)fx.remove();
   const col=ssnCol(k,light);
   fx=document.createElement('div');fx.className='sfx sfx-'+k;fx.dataset.k=key;fx.setAttribute('aria-hidden','true');
@@ -26485,7 +26498,7 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 var SSN_PAGES=['dial','recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
-    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
+    sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn'+(id==='dial'?' bn-wide':'');band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   for(const c of document.querySelectorAll('#explore .today:not(.td2), #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
   // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
   if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
@@ -26504,6 +26517,13 @@ function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserv
 // Pages draw their cards again as you move around: the season goes back on them after each tab change.
 // Only the page being opened is looked at (all fifteen each time made the first visit to a tab slower).
 {const st=showTab;showTab=function(t){const r=st.apply(this,arguments);if(ssnKey()){const one=()=>{try{seasonPages(typeof t==='string'?t:'')}catch(e){}};requestAnimationFrame(one);setTimeout(one,450)}return r}}
+// The Brew page's season is one scene: from under the top bar down to just below the cup (its own copy in the cup is
+// not drawn), so the sky behind the title and the ground the cup sits on are the same picture. Its height follows
+// the page (the title and the season's words wrap differently on each phone).
+function dialScene(){const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c||!c.offsetHeight)return;
+  const h=Math.round(c.getBoundingClientRect().bottom-s.getBoundingClientRect().top);if(h>0&&s._dsc!==h){s._dsc=h;s.style.setProperty('--dsc',h+'px')}}
+if(window.ResizeObserver){const go=()=>{const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c){setTimeout(go,300);return}
+  const ro=new ResizeObserver(()=>requestAnimationFrame(dialScene));ro.observe(c);ro.observe(s)};go()}
 // A word for the season on the Brew page, under the greeting: the season in the cup, no advice.
 var SSN_TIP={winter:'Short days and long pours. Steam on the window, a heavier cup warming your hands: cocoa, spice and dried fruit.',
   spring:'The first new crop arrives, bright as blossom. Jasmine, lemon and stone fruit in a cup as light as the morning.',
@@ -26715,7 +26735,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
   $('adv-edit').onclick=()=>openCalEditor(c);
-  $('adv-share').onclick=()=>{d.close();openShare(calDoc(c))};
+  $('adv-share').onclick=()=>openShare(calDoc(c));
   $('adv-del').onclick=()=>askSheet({title:'Remove this calendar?',text:'Its coffees stay in your gallery.',ok:'Remove',danger:true}).then(ok=>{if(!ok)return;
     for(const b of BEANS)if(b.cal&&b.cal.id===c.id)delete b.cal;saveBeans();if(c.img)BIMG.del(c.id);CALS=CALS.filter(x=>x.id!==c.id);saveCals();d.close();renderBeans();toast('Calendar removed')});
   $('vd-in').onclick=e=>{const tb=e.target.closest('[data-abt]');if(tb){ABTAB=tb.dataset.abt;document.querySelectorAll('#ab-tabs [data-abt]').forEach(x=>x.setAttribute('aria-pressed',x===tb));document.querySelectorAll('#vd-in [data-abp]').forEach(x=>x.hidden=x.dataset.abp!==ABTAB);return}
@@ -33699,4 +33719,24 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] #words #wday .wd-cat{color:color-mix(in srgb,var(--c) 45%,var(--ink))!important}
 @media (prefers-color-scheme:light){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]) #words #wday .wd-cat{color:color-mix(in srgb,var(--c) 45%,var(--ink))!important}}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dcup>.sfx{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial>.pg-ssn{height:calc(var(--sa-top,0px) + 78px + var(--dsc,560px) + 10px)!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent)!important;mask-image:linear-gradient(#000 calc(100% - 46px),transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial>.pg-ssn>.sfx .sfx-scene{position:absolute!important;top:auto!important;bottom:-6px!important;left:-28%!important;right:auto!important;width:156%!important;height:auto!important;max-height:none!important;opacity:.42!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #dial>.pg-ssn>.sfx .sfx-scene{opacity:.5!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #dial>.pg-ssn>.sfx .sfx-scene{opacity:.5!important}}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ro-logo-btn .ro-plate.ro-ph{position:relative;display:block!important;overflow:hidden!important;border-radius:50%!important;padding:0!important;background:var(--surface2,#eee)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ro-logo-btn .ro-plate.ro-ph .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;transform:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ro-logo-btn .ro-plate.ro-ph .bpic img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.ssn-deck,.ssn-card){overflow:hidden}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.ssn-deck,.ssn-card)>.sfx{position:absolute!important;inset:0!important;border-radius:inherit!important;overflow:hidden!important;pointer-events:none}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.ssn-deck,.ssn-card)>.sfx .sfx-scene.sfx-wide{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;max-height:62%!important;opacity:.2!important;-webkit-mask-image:none!important;mask-image:none!important;transform:none!important}
+
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top{position:relative!important;overflow:hidden!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top .bpic.has{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important;background:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top .bpic.has>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top .bpic.has .bfl{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top>:not(.bpic){z-index:2}
 </style>

@@ -2109,7 +2109,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
           :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+SXI.trash+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero" style="--rc:'+roCol(r.name)+'">'+bnBand({origin:homeO,base:'ro-band',tag:'div'})+''+
-        '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+roPlate(r.name)+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+
+        '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph" aria-hidden="true">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+
         (roLogo(r.name)?'<div class="ro-logo-menu" id="ro-logo-menu" role="menu" hidden><button type="button" role="menuitem" id="ro-logo-ch">Change logo</button><button type="button" role="menuitem" class="danger" id="ro-logo-rm">Remove logo</button></div>':'')+
         '<h2 id="vd-title" class="ro-name">'+esc(r.name)+'</h2>'+
         '<button type="button" class="ro-home'+(home?'':' unset')+'" id="ro-home" aria-label="'+(home?'Based in '+esc(ccName(home))+'. Change':'Where are they based?')+'">'+(home?ccFlag(home)+'<span>'+esc(ccName(home))+'</span>':'<i aria-hidden="true">+</i><span>Where are they based?</span>')+'</button></div>'+
@@ -2420,7 +2420,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if($('bd-rd'))$('bd-rd').onchange=e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>todayISO())return;b.roastDate=v;refresh('Roast date added')};
   $('bd-edit').onclick=()=>{if(calBack)ADVRET=cal.id;openBeanEditor(b)};
   $('bd-mkrec').onclick=()=>openMakeRecipe(b.id);if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
-  $('bd-share').onclick=()=>{d.close();openShare(beanDoc(b))};
+  $('bd-share').onclick=()=>openShare(beanDoc(b));
   // Forget what the Brew page remembers for this coffee (the saved suggestion and its last brew's grind): the next brew
   // starts from the recipe again, and brews after this one are remembered as before.
   if($('bd-greset'))$('bd-greset').onclick=()=>{const prev=DIALNEXT[b.id];DIALNEXT[b.id]={reset:Date.now()};save('bb-dialnext',DIALNEXT);$('bd-greset').remove();
