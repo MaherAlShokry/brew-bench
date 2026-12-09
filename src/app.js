@@ -2097,13 +2097,21 @@ addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main 
   const isTxt=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!TX.test(e.type))||e.isContentEditable);
   const vh=()=>window.visualViewport?visualViewport.height:innerHeight;
   const scroller=el=>{for(let x=el.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowY;if((o==='auto'||o==='scroll')&&x.scrollHeight>x.clientHeight+2)return x}return null};
+  // Clear of what is pinned at the top of the page: the top bar and any strip stuck under it (the Beans views), measured
+  // rather than guessed (a fixed margin left the diary's note under the views strip).
+  const pinBottom=()=>{let b=0;const ab=$('appbar');if(ab){const r=ab.getBoundingClientRect();if(r.height)b=r.bottom}
+    const sec=typeof curSec==='function'&&curSec();if(sec)for(const x of sec.querySelectorAll('.pinned,#bg-views')){const r=x.getBoundingClientRect(),t=parseFloat(getComputedStyle(x).top);if(r.height&&getComputedStyle(x).position==='sticky'&&Math.abs(r.top-t)<2)b=Math.max(b,r.bottom)}return b};
   const reveal=el=>{if(rq)cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{rq=0;if(document.activeElement!==el)return;const r=el.getBoundingClientRect(),inSheet=!!el.closest('dialog'),
-      top=inSheet?84:160,bot=vh()-(inSheet?28:24);let d=0;if(r.top<top)d=r.top-top;else if(r.bottom>bot)d=Math.min(r.bottom-bot,r.top-top);if(Math.abs(d)<6)return;
+      top=inSheet?84:Math.max(96,pinBottom()+14),bot=vh()-(inSheet?28:24);
+      // The diary's note brings its Add button into view with it.
+      const ex=el.closest('#dy-write')&&$('dy-dadd'),rb=ex?Math.max(r.bottom,ex.getBoundingClientRect().bottom):r.bottom;let d=0;if(r.top<top)d=r.top-top;else if(rb>bot)d=Math.min(rb-bot,r.top-top);if(Math.abs(d)<6)return;
       const s=scroller(el),b=RM()?'auto':'smooth';if(s)s.scrollBy({top:d,behavior:b});else scrollBy({top:d,behavior:b})})};
   const upd=()=>{const a=document.activeElement,t=isTxt(a);if(!t)H=Math.max(H,innerHeight,vh());const kb=t&&vh()<H*.8;
     document.documentElement.classList.toggle('kbup',kb);if(kb){clearTimeout(tm);tm=setTimeout(()=>reveal(a),120)}};
   addEventListener('resize',upd,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',upd,{passive:true});
-  addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140))}
+  addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140));
+  // A field whose surroundings just changed (the diary's moment switched) is brought back into view.
+  window.kbReveal=el=>{if(el&&document.activeElement===el&&document.documentElement.classList.contains('kbup'))reveal(el)}}
 function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
   // place is read here, before anything changes, while it is still laid out (no extra layout).

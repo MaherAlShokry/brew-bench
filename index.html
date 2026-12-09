@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="a02987427e6d"</script>
+<script>const BUILD_ID="521dc4585e4c"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18433,13 +18433,21 @@ addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main 
   const isTxt=e=>!!e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!TX.test(e.type))||e.isContentEditable);
   const vh=()=>window.visualViewport?visualViewport.height:innerHeight;
   const scroller=el=>{for(let x=el.parentElement;x&&x!==document.body;x=x.parentElement){const o=getComputedStyle(x).overflowY;if((o==='auto'||o==='scroll')&&x.scrollHeight>x.clientHeight+2)return x}return null};
+  // Clear of what is pinned at the top of the page: the top bar and any strip stuck under it (the Beans views), measured
+  // rather than guessed (a fixed margin left the diary's note under the views strip).
+  const pinBottom=()=>{let b=0;const ab=$('appbar');if(ab){const r=ab.getBoundingClientRect();if(r.height)b=r.bottom}
+    const sec=typeof curSec==='function'&&curSec();if(sec)for(const x of sec.querySelectorAll('.pinned,#bg-views')){const r=x.getBoundingClientRect(),t=parseFloat(getComputedStyle(x).top);if(r.height&&getComputedStyle(x).position==='sticky'&&Math.abs(r.top-t)<2)b=Math.max(b,r.bottom)}return b};
   const reveal=el=>{if(rq)cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{rq=0;if(document.activeElement!==el)return;const r=el.getBoundingClientRect(),inSheet=!!el.closest('dialog'),
-      top=inSheet?84:160,bot=vh()-(inSheet?28:24);let d=0;if(r.top<top)d=r.top-top;else if(r.bottom>bot)d=Math.min(r.bottom-bot,r.top-top);if(Math.abs(d)<6)return;
+      top=inSheet?84:Math.max(96,pinBottom()+14),bot=vh()-(inSheet?28:24);
+      // The diary's note brings its Add button into view with it.
+      const ex=el.closest('#dy-write')&&$('dy-dadd'),rb=ex?Math.max(r.bottom,ex.getBoundingClientRect().bottom):r.bottom;let d=0;if(r.top<top)d=r.top-top;else if(rb>bot)d=Math.min(rb-bot,r.top-top);if(Math.abs(d)<6)return;
       const s=scroller(el),b=RM()?'auto':'smooth';if(s)s.scrollBy({top:d,behavior:b});else scrollBy({top:d,behavior:b})})};
   const upd=()=>{const a=document.activeElement,t=isTxt(a);if(!t)H=Math.max(H,innerHeight,vh());const kb=t&&vh()<H*.8;
     document.documentElement.classList.toggle('kbup',kb);if(kb){clearTimeout(tm);tm=setTimeout(()=>reveal(a),120)}};
   addEventListener('resize',upd,{passive:true});if(window.visualViewport)visualViewport.addEventListener('resize',upd,{passive:true});
-  addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140))}
+  addEventListener('focusin',e=>{if(isTxt(e.target)){setTimeout(upd,60);setTimeout(upd,380)}});addEventListener('focusout',()=>setTimeout(upd,140));
+  // A field whose surroundings just changed (the diary's moment switched) is brought back into view.
+  window.kbReveal=el=>{if(el&&document.activeElement===el&&document.documentElement.classList.contains('kbup'))reveal(el)}}
 function showTab(id,fromHistory,pure){if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // The page you leave animates out as the new one comes in (the opposite way), held where it was on the screen: its
   // place is read here, before anything changes, while it is still laid out (no extra layout).
@@ -24072,8 +24080,12 @@ const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><butto
 // bean(): the coffee it's about. done(b): save and redraw.
 function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;if(typeof FAB_SHY==='function'){const bar=w.querySelector('.dw-bar');if(bar)FAB_SHY(bar)}
   const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
+  // A moment tapped while you're writing doesn't take the focus from the note (the keyboard would drop and come back).
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('[data-mom]')&&document.activeElement===$(p+'-dt'))e.preventDefault()});
   w.onclick=e=>{const m=e.target.closest('[data-mom]');
-    if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();return}
+    if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();
+      // With the keyboard up the note stays where you can see it (switching the moment moved it under the top bars).
+      requestAnimationFrame(()=>{if(window.kbReveal)kbReveal($(p+'-dt'))});return}
     if(e.target.closest('.dw-phx')){st.ph=null;ph();return}
     if(e.target.closest('.dw-cam'))$(p+'-ph').click()};
   $(p+'-dt').oninput=e=>{st.t=e.target.value};$(p+'-dd').onchange=e=>{st.d=e.target.value};
@@ -33957,4 +33969,7 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-face>*{animation:spreel .5s cubic-bezier(.2,.8,.3,1.15) both;animation-delay:inherit}
 @keyframes spreel{0%{opacity:0;translate:0 -26px}60%{opacity:1}100%{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-face>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:none}}
+
+
+:root:root:root:root html.kbup #beans #dy-write #dy-dt,html.kbup:root:root:root:root #beans #dy-write #dy-dt{height:132px!important;min-height:0!important;max-height:132px!important}
 </style>

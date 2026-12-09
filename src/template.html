@@ -19098,4 +19098,8 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-face>*{animation:spreel .5s cubic-bezier(.2,.8,.3,1.15) both;animation-delay:inherit}
 @keyframes spreel{0%{opacity:0;translate:0 -26px}60%{opacity:1}100%{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-face>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:none}}
+
+/* Writing in the diary with the keyboard up: the page is shorter, so the note is too, keeping Add in sight above the
+   keyboard. */
+:root:root:root:root html.kbup #beans #dy-write #dy-dt,html.kbup:root:root:root:root #beans #dy-write #dy-dt{height:132px!important;min-height:0!important;max-height:132px!important}
 </style>

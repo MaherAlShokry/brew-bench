@@ -439,8 +439,12 @@ const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><butto
 // bean(): the coffee it's about. done(b): save and redraw.
 function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;if(typeof FAB_SHY==='function'){const bar=w.querySelector('.dw-bar');if(bar)FAB_SHY(bar)}
   const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
+  // A moment tapped while you're writing doesn't take the focus from the note (the keyboard would drop and come back).
+  w.addEventListener('pointerdown',e=>{if(e.target.closest('[data-mom]')&&document.activeElement===$(p+'-dt'))e.preventDefault()});
   w.onclick=e=>{const m=e.target.closest('[data-mom]');
-    if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();return}
+    if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();
+      // With the keyboard up the note stays where you can see it (switching the moment moved it under the top bars).
+      requestAnimationFrame(()=>{if(window.kbReveal)kbReveal($(p+'-dt'))});return}
     if(e.target.closest('.dw-phx')){st.ph=null;ph();return}
     if(e.target.closest('.dw-cam'))$(p+'-ph').click()};
   $(p+'-dt').oninput=e=>{st.t=e.target.value};$(p+'-dd').onchange=e=>{st.d=e.target.value};

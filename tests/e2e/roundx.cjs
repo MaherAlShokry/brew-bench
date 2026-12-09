@@ -39,6 +39,14 @@ ok('Explore\'s pages have no strip of Explore\'s parts at the top',!strips.lengt
 const dy=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));BEANS[0].name='Bani Ofair Carbonic Honey Special Lot';BEANS[0].shelf=true;saveBeans();DYB=BEANS[0].id;goTab('beans');BVIEW='diary';BDIRTY.add('diary');renderBeanViews();await w(800);
   const pl=document.querySelector('#dy-beans .dyp-sel .dyb-pl');if(!pl)return null;const r=pl.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)}});
 ok('Diary: the coffee you write about keeps a round photo beside a long name (320 px)',!!dy&&dy.w===dy.h,dy);
+// Writing in the diary with the keyboard up (the screen made shorter): the note sits under the pinned strip and Add is
+// in sight; switching the moment keeps it so.
+await p.evaluate(()=>{const t=$('dy-dt');t.scrollIntoView({block:'center'})});await p.waitForTimeout(300);await p.tap('#dy-dt');await p.waitForTimeout(100);
+await p.setViewportSize({width:320,height:460});await p.waitForTimeout(1100);
+const kbm=()=>p.evaluate(()=>{const t=$('dy-dt').getBoundingClientRect(),v=$('bg-views').getBoundingClientRect(),a=$('dy-dadd').getBoundingClientRect();return {top:Math.round(t.top),strip:Math.round(v.bottom),add:Math.round(a.bottom),vh:innerHeight,kb:document.documentElement.classList.contains('kbup')}});
+const k1=await kbm();await p.tap('#dy-write [data-mom]:nth-child(4)');await p.waitForTimeout(900);const k2=await kbm();
+ok('Diary with the keyboard up: the note below the pinned strip, Add in sight, steady when the moment changes',[k1,k2].every(k=>k.kb&&k.top>=k.strip+4&&k.add<=k.vh)&&Math.abs(k1.top-k2.top)<=4,{k1,k2});
+await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.setViewportSize({width:320,height:800});await p.waitForTimeout(500);
 // The list copy of a photo
 const th=await p.evaluate(async()=>{const u=await BIMG.thumb(BEANS[0].id);if(!u)return null;const i=new Image();await new Promise(r=>{i.onload=r;i.src=u});return Math.max(i.width,i.height)});
 ok('List photos are made at 720 px (sharp on a card two columns wide)',th===720,th);
