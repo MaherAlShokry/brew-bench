@@ -130,10 +130,10 @@ const EMO_P={
  '📈':'M4 20.5h16 M4.5 16l5-5 3.5 3.5 6.5-7 M15.5 7.5h4v4',
  '🌟':'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z M19 3v3 M17.5 4.5h3'
 };
-const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 // Where the solid set has the same thing, the emoji draws as that (lit side, cut-out details); otherwise the line drawing.
-const EMO_SX={'☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
-const emoSVG=ch=>{if(!EMO_P[ch])return ch;try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
+const EMO_SX={'⚗':'flask','⚙':'cog','✈':'suitcase','🌅':'sun','🌌':'star','🌞':'sun','🌶':'flame','🌿':'leaf','🍑':'cherry','🍹':'cube','🎀':'flower','🎆':'party','🎩':'crown','🏔':'mountain','🏺':'columns','💎':'star','💥':'gauge','📚':'book','🕯':'flame','🗓':'calendar','🚐':'map','🛋':'house','🥇':'medal','🧬':'sprout','🧮':'bars','🧾':'clipboard','☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
+const EMO_RE=new RegExp('('+[...new Set([...Object.keys(EMO_P),...Object.keys(EMO_SX)])].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
+const emoSVG=ch=>{try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}if(!EMO_P[ch])return ch;return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
 const EMO_TEST=new RegExp(EMO_RE.source,'u');
 // Country flags are drawn, not the phone's emoji (which differ from phone to phone and look flat or cartoonish):
@@ -999,6 +999,18 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     DSTEPS=Object.assign({},def,DSTEPS||{},{[d.dataset.step]:d.open});save('bb-dsteps',DSTEPS);syncStrip()})});
   syncStrip();
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
+    // A tile opens its picker straight away: the brewer or grinder half of Your gear its list, Recipe the recipes (the
+    // recipe's own settings open under the strip once one is picked), Coffee your bean gallery. Without saved coffees,
+    // Coffee still opens its settings under the strip.
+    {const k=b.dataset.dsopen,half=e.target.closest('.dsg-t');
+      if(k==='recipe'){const r=$('i-rec');r.addEventListener('change',()=>{if(r.value&&!d.open)d.open=true},{once:true});openSelect(r);return}
+      if(k==='coffee'&&BEANS.length){openBeanPick();return}
+      if(k==='gear'&&half){if(!half.previousElementSibling){openSelect($('i-brewer'));return}
+        // Your grinders as a list to pick from, with a way to change which grinders you have at its foot.
+        const sel=document.createElement('select');sel.setAttribute('aria-label','Grinder');
+        sel.innerHTML=MYG.map(g=>'<option value="'+esc(g)+'"'+(g===S.grinder?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'<option value="">Change your grinders…</option>';
+        sel.onchange=()=>{if(!sel.value){openGrinderPicker();return}const t=document.querySelector('#g-grinder [data-v="'+CSS.escape(sel.value)+'"]');if(t)t.click()};
+        openSelect(sel);return}}
     // The tile you tapped stays where your finger is: the other panel closes first (it used to close a moment later,
     // after the page had already measured both open and started a long scroll, which then overshot way down), the page
     // is held so the tile doesn't move, and only a panel opening below the fold is brought up, gently.
@@ -5923,18 +5935,18 @@ const shKey=st=>st.mode+'|'+st.col+(st.pdf?'|pdf':'');
 function shCardFor(doc,st){const c=doc._cards||(doc._cards=new Map()),k=shKey(st);if(c.has(k))return c.get(k);
   const keep=Object.assign({},CARD_STYLE);Object.assign(CARD_STYLE,st);let pr;try{pr=doc.card()}finally{Object.assign(CARD_STYLE,keep);if(!('pdf' in keep))delete CARD_STYLE.pdf}
   pr=Promise.resolve(pr).then(bl=>{if(!bl)c.delete(k);return bl},e=>{c.delete(k);throw e});c.set(k,pr);return pr}
-function drawShCard(first){const d=$('sharesheet'),doc=SHDOC,n=++SHN;SHCARD=null;const pv=d.querySelector('.shcard-pv');if(pv)pv.classList.add('busy');
+function drawShCard(first){const d=$('sharesheet'),doc=SHDOC,n=++SHN;SHCARD=null;const pv=d.querySelector('.shcard-pv');if(pv&&!first)pv.classList.add('busy');
   const st={mode:CARD_STYLE.mode,col:CARD_STYLE.col};
   // Let the tapped button show as picked before the card is drawn.
   requestAnimationFrame(()=>setTimeout(()=>{if(n!==SHN)return;
-  shCardFor(doc,st).then(bl=>{if(SHDOC!==doc||n!==SHN||!bl)return;SHCARD=bl;const pv=d.querySelector('.shcard-pv');if(!pv)return;pv.classList.remove('busy');
+  shCardFor(doc,st).then(bl=>{if(SHDOC!==doc||n!==SHN||!bl)return;SHCARD=bl;const pv=d.querySelector('.shcard-pv');if(!pv)return;
     // The image is decoded off the page before it's shown, so swapping it in doesn't stall a frame.
     const u=URL.createObjectURL(bl),im=new Image();im.alt='Your brew card';im.src=u;
-    const show=()=>{if(SHDOC!==doc||n!==SHN)return;pv.replaceChildren(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};(im.decode?im.decode():Promise.resolve()).then(show,show);
+    const show=()=>{if(SHDOC!==doc||n!==SHN)return;pv.classList.remove('busy');pv.replaceChildren(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};(im.decode?im.decode():Promise.resolve()).then(show,show);
     // Then, while the sheet sits idle: the PDF's thumbnail (first time only), and the other look drawn ahead (except
     // for a card that takes long to draw, a big gallery).
     const other={mode:st.mode==='dark'?'light':'dark',col:st.col};
-    shIdle(async()=>{if(SHDOC!==doc||!d.open)return;if(first)await shPdfThumb(doc);if(!doc.heavy&&SHDOC===doc&&d.open)shIdle(()=>{if(SHDOC===doc&&d.open)shCardFor(doc,other).catch(()=>{})})})}).catch(()=>{const ph=d.querySelector('.shcard-ph');if(ph)ph.textContent='Couldn’t draw the card'})},0))}
+    shIdle(async()=>{if(SHDOC!==doc||!d.open)return;if(first)await shPdfThumb(doc);if(!doc.heavy&&SHDOC===doc&&d.open)shIdle(()=>{if(SHDOC===doc&&d.open)shCardFor(doc,other).catch(()=>{})})})}).catch(()=>{const pv=d.querySelector('.shcard-pv');if(pv)pv.classList.remove('busy');const ph=d.querySelector('.shcard-ph');if(ph)ph.textContent='Couldn’t draw the card'})},0))}
 // One swatch per colour, painted in what the card would use: its background and its accent.
 function shSwatches(doc){const T=(doc.cardTheme&&doc.cardTheme())||OT.house,keep=Object.assign({},BC);
   const h=cardCols().map(([k,n])=>{const t=cardStyle(T,{mode:CARD_STYLE.mode,col:k}),lab=k==='origin'?(T.key?T.name:'House'):n;
@@ -6283,7 +6295,7 @@ const flowMark=ph=>{const fl=$('flowlegend');let on=null;fl.querySelectorAll('[d
   if(on&&fl.scrollWidth>fl.clientWidth){const l=on.offsetLeft-fl.clientWidth/2+on.offsetWidth/2;fl.scrollTo({left:Math.max(0,l),behavior:RM()?'auto':'smooth'})}};
 let FLOWPIN=0;
 $('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(!b)return;flowMark(b.dataset.fph);FLOWPIN=Date.now();$('scph-'+b.dataset.fph).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
-{let raf=0;addEventListener('scroll',()=>{if(raf||Date.now()-FLOWPIN<900)return;raf=requestAnimationFrame(()=>{raf=0;const s=$('flow');if(!s||!s.offsetParent)return;
+{let raf=0;addEventListener('scroll',()=>{if(raf||Date.now()-FLOWPIN<900||document.documentElement.dataset.tab!=='flow')return;raf=requestAnimationFrame(()=>{raf=0;const s=$('flow');if(!s||document.documentElement.dataset.tab!=='flow')return;
   let cur=null;for(const h of s.querySelectorAll('.scph')){if(h.getBoundingClientRect().top<180)cur=h.id.slice(5);else break}
   flowMark(cur||Object.keys(FLOW_PHASES)[0])})},{passive:true})}
 $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.closest('[data-fb]');if(b){toggleBranch(b);return}const f=e.target.closest('[data-f]');if(f)openFlowStep(f.dataset.f)};
@@ -7282,8 +7294,11 @@ requestAnimationFrame(()=>{NAV_READY=true});
   // The class goes on the bar itself, not the page: on <html> it made the browser restyle every element of a long list
   // each time the bar came or went while you scrolled.
   const H=document.querySelector('.bottomnav')||document.documentElement,setNav=away=>{if(H.classList.contains('nav-away')!==away)H.classList.toggle('nav-away',away)};
-  addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=scrollY,d=lastY==null?0:y-lastY;lastY=y;const f=fabOf();if(FAB_OPEN)return;
-    if(performance.now()-gest>700){acc=0;return}
+  addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+    // An app scroll (a page opening at its top or its place) reads nothing: reading where the page is would lay the new
+    // page out on the spot, in the middle of its transition.
+    if(FAB_OPEN||performance.now()-gest>700){acc=0;lastY=null;return}
+    const y=scrollY,d=lastY==null?0:y-lastY;lastY=y;const f=fabOf();
     acc=Math.sign(d)===Math.sign(acc)?acc+d:d;
     const end=y+innerHeight>=document.documentElement.scrollHeight-80;
     if(y<80||end||acc<-12){set(f,false);setNav(false)}else if(acc>24){set(f,true);setNav(true)}})},{passive:true});

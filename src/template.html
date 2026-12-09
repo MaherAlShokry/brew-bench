@@ -1100,7 +1100,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@keyframes page-in{from{opacity:.2;transform:translate3d(40px,0,0)}to{opacity:1;transform:none}}
+@keyframes page-in{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
 @keyframes page-out{from{opacity:1;transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{opacity:0;transform:translateX(var(--bk-x,0px)) translateY(10px) scale(var(--bk-s,1))}}
 /* Android's back gesture in progress: what back will close follows the finger (see bbBackStart). */
 .bk-drag{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}dialog.bk-drag{border-radius:22px}
@@ -17280,8 +17280,8 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 
 /* Round S: tab switches are quicker and softer: a short slide (6%) with a fade, on an ease-out that lands gently, in a
    quarter of a second. The old 14% over .36s read as sluggish on a phone. */
-@keyframes tab-in-r{from{opacity:.2;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
-@keyframes tab-in-l{from{opacity:.2;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-r{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-l{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
 html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
 html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
 @media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
@@ -17630,7 +17630,8 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
    - a page or full sheet opening fades in rising a little;
    - going back or closing, the page fades out where it is (where your finger left it, after a back swipe) and the one
      beneath is simply there;
-   - bottom-bar tabs fade across with a small slide.
+   - bottom-bar tabs fade through (fade in with an 8px rise, no sideways slide: a side shift read as the page
+     changing width), the Material pattern for bottom-bar destinations.
    The keyframes themselves (page-in, page-out, vt-push-old, vt-pop-new, tab-in-r/l) are changed where they are first
    defined, so every place that uses them follows; these rules set the timings. */
 
@@ -17639,11 +17640,11 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 
 
 
-:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .34s cubic-bezier(.22,1,.36,1) both!important}
-@keyframes page-back{from{opacity:.2;transform:translate3d(-40px,0,0)}to{opacity:1;transform:none}}
-:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .34s cubic-bezier(.22,1,.36,1) both!important}
-html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .3s cubic-bezier(.22,1,.36,1) both!important}
-html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .3s cubic-bezier(.22,1,.36,1) both!important}
+:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .3s cubic-bezier(.2,0,0,1) both!important}
+@keyframes page-back{from{opacity:0}to{opacity:1}}
+:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .2s cubic-bezier(.2,0,0,1) both!important}
+html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .22s cubic-bezier(.2,0,0,1) both!important}
+html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .22s cubic-bezier(.2,0,0,1) both!important}
 /* The page you leave isn't kept on screen while the new one comes in (keeping it cost a full restyle and relayout of it:
    half a second for Varieties on a phone). The new page carries the motion: it slides in from the side it comes from and
    fades up, with transform and opacity only, so the phone's compositor runs it. */
@@ -17814,4 +17815,40 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts{margin:8px 0 0!important;background:color-mix(in srgb,var(--crm) 8%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 13%,transparent)!important;border-radius:18px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts dt{color:color-mix(in srgb,var(--crm) 68%,transparent)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts dd{color:var(--crm)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts>div{border-color:color-mix(in srgb,var(--crm) 13%,transparent)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-dock{background:color-mix(in srgb,var(--esp) 82%,transparent)!important}
+
+/* Coffee strip names wrap evenly (no lone word on a line), and the roastery's flag follows its last word instead of
+   sitting at the far end of the button. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-capt>b{text-wrap:balance}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-caprl .bd-ron{flex:0 1 auto;min-width:0;text-wrap:balance}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-caprl .bd-ron .bd-rofl{vertical-align:-1px;margin-inline-start:6px}
+
+/* Coffee page with a photo: a wider, more cinematic frame. The photo is shorter, so the name strip and everything
+   under it sit higher. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bp-band{height:calc(min(42vh,360px) + 64px + var(--cut-top,0px))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(42vh,360px) - 112px)!important}
+
+/* Trophy marks in the solid icon set, in colour: each takes its trophy's colour (the kind's on a medal, the card's on a
+   season card, on a cream disc), with the cut-out details in cream. The older line-icon stroke doesn't apply to them. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page svg.sxi{stroke:none!important;fill:currentColor;color:inherit!important;--icx:#FFF8EE;--icl:#fff}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-bdg .tro-ic{color:var(--kc,#7B4F32)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-bdg .tro-ic svg.sxi{width:50%!important;height:50%!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-sc .tr-sci{background:#FFF8EE!important;box-shadow:none!important;color:var(--sc,#7B4F32)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-sc .tr-sci svg.sxi{width:60%;height:60%}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-next .tr-sci{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-next .tr-sci svg.sxi{--icx:var(--paper)}
+
+/* Family tree: the box only scrolls sideways and is as tall as the tree, so an up or down swipe on it scrolls the page
+   (it had its own up-down scroll, which caught the page's scrolling). */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .treebox{height:auto!important;max-height:none!important;overflow-y:hidden!important;overscroll-behavior-x:contain}
+
+/* Nothing cut short: a Highlights card shows the coffee's whole name (wrapped evenly, a little smaller when long), the
+   coffee page's bag buttons wrap their label instead of ending it with "…", and a roastery's place ("of 23 roasteries")
+   wraps under its laurel. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .yc-hc>b{display:block!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important;overflow-wrap:normal!important;text-wrap:balance;font-size:clamp(.86rem,3.9vw,1rem)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-acts>.bm-a>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;line-height:1.15}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-hon .hon-rk small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;text-align:center}
+
+/* Varieties: each family's strip holds up to 17 cards (about a hundred drawn parts each, with the plant) and only two
+   or three are on screen; the rest are skipped until they scroll into view, so opening the page lays out a fraction. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #variety .vrow>.vcard{content-visibility:auto;contain-intrinsic-size:auto 176px auto 300px}
 </style>

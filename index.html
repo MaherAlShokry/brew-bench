@@ -1081,7 +1081,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@keyframes page-in{from{opacity:.2;transform:translate3d(40px,0,0)}to{opacity:1;transform:none}}
+@keyframes page-in{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
 @keyframes page-out{from{opacity:1;transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{opacity:0;transform:translateX(var(--bk-x,0px)) translateY(10px) scale(var(--bk-s,1))}}
 
 .bk-drag{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}dialog.bk-drag{border-radius:22px}
@@ -11807,7 +11807,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="14593f2f8c7b"</script>
+<script>const BUILD_ID="660a80e649e2"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -15074,10 +15074,10 @@ const EMO_P={
  '📈':'M4 20.5h16 M4.5 16l5-5 3.5 3.5 6.5-7 M15.5 7.5h4v4',
  '🌟':'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z M19 3v3 M17.5 4.5h3'
 };
-const EMO_RE=new RegExp('('+Object.keys(EMO_P).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 // Where the solid set has the same thing, the emoji draws as that (lit side, cut-out details); otherwise the line drawing.
-const EMO_SX={'☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
-const emoSVG=ch=>{if(!EMO_P[ch])return ch;try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
+const EMO_SX={'⚗':'flask','⚙':'cog','✈':'suitcase','🌅':'sun','🌌':'star','🌞':'sun','🌶':'flame','🌿':'leaf','🍑':'cherry','🍹':'cube','🎀':'flower','🎆':'party','🎩':'crown','🏔':'mountain','🏺':'columns','💎':'star','💥':'gauge','📚':'book','🕯':'flame','🗓':'calendar','🚐':'map','🛋':'house','🥇':'medal','🧬':'sprout','🧮':'bars','🧾':'clipboard','☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
+const EMO_RE=new RegExp('('+[...new Set([...Object.keys(EMO_P),...Object.keys(EMO_SX)])].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
+const emoSVG=ch=>{try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}if(!EMO_P[ch])return ch;return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
 const EMO_TEST=new RegExp(EMO_RE.source,'u');
 // Country flags are drawn, not the phone's emoji (which differ from phone to phone and look flat or cartoonish):
@@ -15943,6 +15943,18 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     DSTEPS=Object.assign({},def,DSTEPS||{},{[d.dataset.step]:d.open});save('bb-dsteps',DSTEPS);syncStrip()})});
   syncStrip();
   $('dstrip').closest('.dsetgrid').onclick=e=>{const b=e.target.closest('[data-dsopen]');if(!b)return;const d=document.querySelector('#dial .dstep[data-step="'+b.dataset.dsopen+'"]');if(!d)return;
+    // A tile opens its picker straight away: the brewer or grinder half of Your gear its list, Recipe the recipes (the
+    // recipe's own settings open under the strip once one is picked), Coffee your bean gallery. Without saved coffees,
+    // Coffee still opens its settings under the strip.
+    {const k=b.dataset.dsopen,half=e.target.closest('.dsg-t');
+      if(k==='recipe'){const r=$('i-rec');r.addEventListener('change',()=>{if(r.value&&!d.open)d.open=true},{once:true});openSelect(r);return}
+      if(k==='coffee'&&BEANS.length){openBeanPick();return}
+      if(k==='gear'&&half){if(!half.previousElementSibling){openSelect($('i-brewer'));return}
+        // Your grinders as a list to pick from, with a way to change which grinders you have at its foot.
+        const sel=document.createElement('select');sel.setAttribute('aria-label','Grinder');
+        sel.innerHTML=MYG.map(g=>'<option value="'+esc(g)+'"'+(g===S.grinder?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'<option value="">Change your grinders…</option>';
+        sel.onchange=()=>{if(!sel.value){openGrinderPicker();return}const t=document.querySelector('#g-grinder [data-v="'+CSS.escape(sel.value)+'"]');if(t)t.click()};
+        openSelect(sel);return}}
     // The tile you tapped stays where your finger is: the other panel closes first (it used to close a moment later,
     // after the page had already measured both open and started a long scroll, which then overshot way down), the page
     // is held so the tile doesn't move, and only a panel opening below the fold is brought up, gently.
@@ -20867,18 +20879,18 @@ const shKey=st=>st.mode+'|'+st.col+(st.pdf?'|pdf':'');
 function shCardFor(doc,st){const c=doc._cards||(doc._cards=new Map()),k=shKey(st);if(c.has(k))return c.get(k);
   const keep=Object.assign({},CARD_STYLE);Object.assign(CARD_STYLE,st);let pr;try{pr=doc.card()}finally{Object.assign(CARD_STYLE,keep);if(!('pdf' in keep))delete CARD_STYLE.pdf}
   pr=Promise.resolve(pr).then(bl=>{if(!bl)c.delete(k);return bl},e=>{c.delete(k);throw e});c.set(k,pr);return pr}
-function drawShCard(first){const d=$('sharesheet'),doc=SHDOC,n=++SHN;SHCARD=null;const pv=d.querySelector('.shcard-pv');if(pv)pv.classList.add('busy');
+function drawShCard(first){const d=$('sharesheet'),doc=SHDOC,n=++SHN;SHCARD=null;const pv=d.querySelector('.shcard-pv');if(pv&&!first)pv.classList.add('busy');
   const st={mode:CARD_STYLE.mode,col:CARD_STYLE.col};
   // Let the tapped button show as picked before the card is drawn.
   requestAnimationFrame(()=>setTimeout(()=>{if(n!==SHN)return;
-  shCardFor(doc,st).then(bl=>{if(SHDOC!==doc||n!==SHN||!bl)return;SHCARD=bl;const pv=d.querySelector('.shcard-pv');if(!pv)return;pv.classList.remove('busy');
+  shCardFor(doc,st).then(bl=>{if(SHDOC!==doc||n!==SHN||!bl)return;SHCARD=bl;const pv=d.querySelector('.shcard-pv');if(!pv)return;
     // The image is decoded off the page before it's shown, so swapping it in doesn't stall a frame.
     const u=URL.createObjectURL(bl),im=new Image();im.alt='Your brew card';im.src=u;
-    const show=()=>{if(SHDOC!==doc||n!==SHN)return;pv.replaceChildren(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};(im.decode?im.decode():Promise.resolve()).then(show,show);
+    const show=()=>{if(SHDOC!==doc||n!==SHN)return;pv.classList.remove('busy');pv.replaceChildren(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};(im.decode?im.decode():Promise.resolve()).then(show,show);
     // Then, while the sheet sits idle: the PDF's thumbnail (first time only), and the other look drawn ahead (except
     // for a card that takes long to draw, a big gallery).
     const other={mode:st.mode==='dark'?'light':'dark',col:st.col};
-    shIdle(async()=>{if(SHDOC!==doc||!d.open)return;if(first)await shPdfThumb(doc);if(!doc.heavy&&SHDOC===doc&&d.open)shIdle(()=>{if(SHDOC===doc&&d.open)shCardFor(doc,other).catch(()=>{})})})}).catch(()=>{const ph=d.querySelector('.shcard-ph');if(ph)ph.textContent='Couldn’t draw the card'})},0))}
+    shIdle(async()=>{if(SHDOC!==doc||!d.open)return;if(first)await shPdfThumb(doc);if(!doc.heavy&&SHDOC===doc&&d.open)shIdle(()=>{if(SHDOC===doc&&d.open)shCardFor(doc,other).catch(()=>{})})})}).catch(()=>{const pv=d.querySelector('.shcard-pv');if(pv)pv.classList.remove('busy');const ph=d.querySelector('.shcard-ph');if(ph)ph.textContent='Couldn’t draw the card'})},0))}
 // One swatch per colour, painted in what the card would use: its background and its accent.
 function shSwatches(doc){const T=(doc.cardTheme&&doc.cardTheme())||OT.house,keep=Object.assign({},BC);
   const h=cardCols().map(([k,n])=>{const t=cardStyle(T,{mode:CARD_STYLE.mode,col:k}),lab=k==='origin'?(T.key?T.name:'House'):n;
@@ -21227,7 +21239,7 @@ const flowMark=ph=>{const fl=$('flowlegend');let on=null;fl.querySelectorAll('[d
   if(on&&fl.scrollWidth>fl.clientWidth){const l=on.offsetLeft-fl.clientWidth/2+on.offsetWidth/2;fl.scrollTo({left:Math.max(0,l),behavior:RM()?'auto':'smooth'})}};
 let FLOWPIN=0;
 $('flowlegend').onclick=e=>{const b=e.target.closest('[data-fph]');if(!b)return;flowMark(b.dataset.fph);FLOWPIN=Date.now();$('scph-'+b.dataset.fph).scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
-{let raf=0;addEventListener('scroll',()=>{if(raf||Date.now()-FLOWPIN<900)return;raf=requestAnimationFrame(()=>{raf=0;const s=$('flow');if(!s||!s.offsetParent)return;
+{let raf=0;addEventListener('scroll',()=>{if(raf||Date.now()-FLOWPIN<900||document.documentElement.dataset.tab!=='flow')return;raf=requestAnimationFrame(()=>{raf=0;const s=$('flow');if(!s||document.documentElement.dataset.tab!=='flow')return;
   let cur=null;for(const h of s.querySelectorAll('.scph')){if(h.getBoundingClientRect().top<180)cur=h.id.slice(5);else break}
   flowMark(cur||Object.keys(FLOW_PHASES)[0])})},{passive:true})}
 $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.closest('[data-fb]');if(b){toggleBranch(b);return}const f=e.target.closest('[data-f]');if(f)openFlowStep(f.dataset.f)};
@@ -22226,8 +22238,11 @@ requestAnimationFrame(()=>{NAV_READY=true});
   // The class goes on the bar itself, not the page: on <html> it made the browser restyle every element of a long list
   // each time the bar came or went while you scrolled.
   const H=document.querySelector('.bottomnav')||document.documentElement,setNav=away=>{if(H.classList.contains('nav-away')!==away)H.classList.toggle('nav-away',away)};
-  addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const y=scrollY,d=lastY==null?0:y-lastY;lastY=y;const f=fabOf();if(FAB_OPEN)return;
-    if(performance.now()-gest>700){acc=0;return}
+  addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
+    // An app scroll (a page opening at its top or its place) reads nothing: reading where the page is would lay the new
+    // page out on the spot, in the middle of its transition.
+    if(FAB_OPEN||performance.now()-gest>700){acc=0;lastY=null;return}
+    const y=scrollY,d=lastY==null?0:y-lastY;lastY=y;const f=fabOf();
     acc=Math.sign(d)===Math.sign(acc)?acc+d:d;
     const end=y+innerHeight>=document.documentElement.scrollHeight-80;
     if(y<80||end||acc<-12){set(f,false);setNav(false)}else if(acc>24){set(f,true);setNav(true)}})},{passive:true});
@@ -22916,7 +22931,7 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
   const WD=i=>new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'long'})+'s';
   const fmtMD=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
   const hl=[D.st>=2&&[SXI.repeat,D.st+' days','Your longest streak'],D.dw>=0&&[SXI.calendar,WD(D.dw),'Your coffee day'],D.hr&&YIC_HR[D.hr]&&[SXI.clock,YIC_HR[D.hr],'When you brew most'],
-    D.most&&[SXI.cup,D.most.name,'Most brewed · '+D.most.n+' cups'],D.first&&[SXI.bean,D.first.name,'First of '+y+' · '+fmtMD(D.first.d)]].filter(Boolean);
+    D.most&&[SXI.cup,D.most.name,'Most brewed\u00a0· '+D.most.n+'\u00a0cups'],D.first&&[SXI.bean,D.first.name,'First of '+y+'\u00a0· '+fmtMD(D.first.d).replace(' ','\u00a0')]].filter(Boolean);
   const hls=hl.length>=2?'<div class="yc-hlw"><small class="yc-hh">Highlights</small><div class="yc-hl" tabindex="0" role="list">'+hl.map(([ic,v,k])=>'<div class="yc-hc" role="listitem"><i aria-hidden="true">'+ic+'</i><b>'+esc(v)+'</b><small>'+esc(k)+'</small></div>').join('')+'</div></div>':'';
   // Every year with something in it, as buttons under the title; the one shown is pressed.
   // Beside them, share the year as a picture.
@@ -24108,7 +24123,7 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
   const gs=[...got].sort((a,b)=>T[b[0]].localeCompare(T[a[0]])||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)),top=gs[0];
   const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><em>'+esc(top[2])+'</em><small>'+day(T[top[0]])+'</small></span></div>'+
     (gs.length>1?'<div class="tr-bgrid" tabindex="0">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
-  const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win" tabindex="0">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b><small>'+esc(desc)+'</small></div>'}).join('')+'</div>':'';
+  const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win" tabindex="0">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b></div>'}).join('')+'</div>':'';
   return hero+ssn+sEarn+earnH+winH}
 function openTrophies(){const d=$('vd');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">Trophies</h2></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
@@ -24674,7 +24689,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     '<div class="vd-body"><div class="bd-hero full bp-hero'+(bnMode(bnBeanCtx(b)).m==='photo'?' has-ph':'')+'" style="--rc:'+regCol(b.origin)+'">'+bnBand(bnBeanCtx(b))+'<span class="bp-plate">'+beanPic(b,'hero')+'</span>'+
       // Around the plate: its place in the year as a medal with ribbon tails on the left, your rating as a gold seal on the
       // right, each tilted a touch, like stickers on a bag.
-      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+esc(b.roaster)+(ccFlag(roHome(b.roaster))?'<span class="bd-rofl" title="'+esc(ccName(roHome(b.roaster)))+'">'+ccFlag(roHome(b.roaster))+'</span>':'')+'<span aria-hidden="true"> ›</span></button>':'')+'</small>'+
+      '<div class="bd-cap"><span class="bd-capt"><em class="bd-eye">'+status+'</em><b aria-hidden="true">'+esc(beanTitle(b))+'</b><small>'+(b.roaster?'<button type="button" class="bd-caprl" id="bd-ro"><span class="bd-romk" aria-hidden="true">'+roPlate(b.roaster)+'</span>'+'<span class="bd-ron">'+esc(b.roaster)+(ccFlag(roHome(b.roaster))?'<span class="bd-rofl" title="'+esc(ccName(roHome(b.roaster)))+'">'+ccFlag(roHome(b.roaster))+'</span>':'')+'</span><span aria-hidden="true"> ›</span></button>':'')+'</small>'+
       // Right of the strip: the coffee's place in the year (a laurel with its rank, or a medallion with a rosette for an honourable mention) on
       // top and your rating (a honey bean and the score) under it. With no place, the score is large with five beans below.
       (()=>{const hm=!rk&&beanMention(b),y=esc(String(beanYear(b))),bn='<span>'+beanSVG.repeat(5)+'</span>';
@@ -25343,54 +25358,15 @@ function calRanked(){return CALS.map(c=>({c,sc:calScore(c)})).filter(x=>x.sc.v).
 let ADVFROM=null,ADVRET=null;$('vd').addEventListener('close',()=>{ADVFROM=null;ADVRET=null;VD_BACK=null});
 // A door's coffee again (after editing it), with back still leading to its calendar.
 function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.cal.id,b.cal.d)}
-// Into a door and back out: the door presses in and glows, the page slides across, and on the way back the door you
-// came from glows once so you can see where you were.
+// Into a door and back out, as every other page moves: the door's coffee rises in (a fade from a little below), and on
+// the way back the calendar fades in with the door you came from glowing once. (It used to zoom a copy of the whole
+// calendar out of the door, cut to shape: a clip animation the phone draws on its main thread, so it skipped frames,
+// and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
-function calSlide(dir){const v=$('vd-in');if(RM())return;v.classList.remove('adv-fwd','adv-bwd');void v.offsetWidth;v.classList.add(dir>0?'adv-fwd':'adv-bwd')}
-function calEnter(c,n,go){const r=document.querySelector('.adv-door[data-door="'+n+'"]'),run=()=>{const rect=r&&r.getBoundingClientRect(),under=calSnap();go();VD_BACK=()=>calBackFX(c.id,n);calGrow(rect,under)};
-  if(RM()||!r){run();return}r.classList.add('opening');setTimeout(run,120)}
-// The door's page zooms out of the door you tapped, over a still picture of the calendar; back, the page zooms down into
-// its door again over the calendar. Transform, clip and opacity only, so the phone's compositor runs them. These replace
-// the sheet's usual sideways page turn here.
-// From a box to a door's square: one scale (no stretching), moved to the door, cut to its shape.
-function calZoom(r,box){const sc=r.width/box.width;return{t:'translate('+(r.left-box.left)+'px,'+(r.top-box.top)+'px) scale('+sc+')',
-  c:'inset(0px 0px '+Math.max(0,box.height-r.height/sc)+'px 0px round '+(16/sc).toFixed(1)+'px)'}}
-function calSnap(){if(RM())return null;const d=$('vd'),box=d.getBoundingClientRect(),o=document.createElement('div');o.className='vd-snap';o.setAttribute('aria-hidden','true');if(d.dataset.bean)o.dataset.bean=d.dataset.bean;
-  // Placed in the sheet's own scrolled space and kept there: going back restores the calendar's scroll right after, and
-  // a copy placed by the screen slid up with it (the page showed cut off, the calendar under its lower half).
-  const put=()=>{o.style.top=d.scrollTop+'px'};o.style.cssText='position:absolute;left:0;width:'+d.clientWidth+'px;height:'+d.clientHeight+'px';put();
-  d.addEventListener('scroll',put,{passive:true});setTimeout(()=>d.removeEventListener('scroll',put),900);
-  // The copy keeps its ids: the page's look is written against them (#vd-in, #bd-…), and without them the copy drew as a
-  // half-styled page (a grey card, a squashed Brew it bar) while it zoomed. It goes in after the real page, so lookups by
-  // id still find the real one; it is gone once the zoom ends.
-  const v=$('vd-in'),k=v.cloneNode(true),st=d.scrollTop;k.style.transform='translateY('+(-st)+'px)';
-  // The header stays pinned at the top while the page scrolls; in the copy (which doesn't scroll) it is put back where
-  // it shows, over a gap of its own height so nothing below it moves.
-  const h=v.querySelector(':scope>.vd-head'),kh=k.querySelector(':scope>.vd-head');
-  if(h&&kh&&getComputedStyle(h).position==='sticky'){const hr=h.getBoundingClientRect(),vr=v.getBoundingClientRect(),cs=getComputedStyle(h),gap=document.createElement('div');
-    gap.style.height=(hr.height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+'px';kh.before(gap);
-    kh.style.cssText+=';position:absolute;left:'+(hr.left-vr.left)+'px;width:'+hr.width+'px;top:'+(hr.top-vr.top)+'px;margin:0;z-index:5';k.style.position='relative'}
-  o.appendChild(k);return o}
-// After the next frame has been drawn (two frames on): the heavy first drawing of a page is over by then.
-const calNext=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
-function calGrow(rect,under){VD_TURN=null;const v=$('vd-in');if(RM()||!rect||!v.animate){if(under)under.remove();return}
-  if(under){under.classList.add('under');$('vd').classList.add('snap-iso');$('vd').appendChild(under)}
-  // The page starts as the door (held there while it is first drawn), and grows from the first frame it shows in.
-  const box=v.getBoundingClientRect(),z=calZoom(rect,box);
-  v.style.transformOrigin='0 0';v.style.background='var(--surface)';
-  const hold=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:z.t,clipPath:z.c,opacity:.9}],{duration:1e4,fill:'forwards'});
-  calNext(()=>{hold.cancel();
-  const a=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
-  a.onfinish=a.oncancel=done});const done=()=>{hold.cancel();v.style.transformOrigin='';v.style.background='';if(under)under.remove();$('vd').classList.remove('snap-iso')};setTimeout(done,1400)}
-function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=null;if(!o)return;const d=$('vd'),r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');d.appendChild(o);
-  if(!o.animate||!r){o.remove();return}
-  // Measured once back has put the calendar where you were on it (it does that right after this returns), so the page
-  // lands on its door.
-  // Started on the first frame the calendar is drawn in: started at once, the drawing ate the zoom (on a slow phone the
-  // page sat still, then the calendar just appeared).
-  calNext(()=>{if(!o.isConnected)return;o.style.top=d.scrollTop+'px';const box=o.getBoundingClientRect(),z=calZoom(r.getBoundingClientRect(),box);o.style.transformOrigin='0 0';
-  const a=o.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{transform:z.t,clipPath:z.c,opacity:1,offset:.82},{transform:z.t,clipPath:z.c,opacity:0}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'});
-  a.onfinish=a.oncancel=()=>o.remove()});setTimeout(()=>o.remove(),800)}
+function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.style.opacity='0';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity='';v.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,0,0,1)'})}))}
+function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
+function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null;const v=$('vd-in');if(!RM()&&v.animate)v.animate([{opacity:0},{opacity:1}],{duration:200,easing:'cubic-bezier(.2,0,0,1)'})}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 // One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
@@ -25489,16 +25465,16 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
         // How many doors got each rating, best first.
         const steps=[...new Set(rated.map(([,b])=>b.rating))].sort((a,b)=>b-a),mx=Math.max(...steps.map(v=>rated.filter(([,b])=>b.rating===v).length));
         const dist='<div class="ab-dist">'+steps.map(v=>{const n=rated.filter(([,b])=>b.rating===v).length;return '<div class="ab-dr2"><span class="bcl-rt">'+beanSVG+fr(v)+'</span><span class="ab-db"><i style="width:'+Math.round(n/mx*100)+'%"></i></span><b>'+n+' door'+(n===1?'':'s')+'</b></div>'}).join('')+'</div>';
-        // The box against the rest of your coffees.
-        const others=BEANS.filter(b=>b.rating&&!(b.cal&&b.cal.id===c.id)),oa=others.length?others.reduce((a,b)=>a+b.rating,0)/others.length:0,dd=oa?avg-oa:0;
-        // The box against your other coffees, head to head as two doors: the box's own photo behind one, your best other
-        // coffee behind the other, each with its average on the door's glass pill, the difference between them.
-        const ob=others.slice().sort((a,b)=>b.rating-a.rating)[0],same=Math.abs(dd)<.05,up=dd>0;
+        // The box against your other advent calendars (their averages), head to head as two doors: this box's photo behind
+        // one, your best other calendar's behind the other. With no other rated calendar there's nothing to set it against.
+        const others=calRanked().filter(x=>x.c.id!==c.id),oa=others.length?others.reduce((a,x)=>a+x.sc.v,0)/others.length:0,dd=oa?avg-oa:0;
+        const ob=others[0]&&others[0].c,same=Math.abs(dd)<.05,up=dd>0;
+        const pic=k=>k.img?'<span class="bpic hero" data-bimg="'+k.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-vbx" aria-hidden="true">'+advBoxSVG+'</span>';
         const vd=(pic,tab,v,cls)=>'<span class="ab-vd'+(cls?' '+cls:'')+'">'+pic+'<i class="ab-vt">'+tab+'</i><span class="adv-dr">'+beanSVG+v+'</span></span>';
-        const vs=oa?'<div class="ab-vs2"><b class="ab-vsh">'+(same?'Level with your other coffees':up?'Better than your other coffees':'Below your other coffees')+'</b>'+
-          '<div class="ab-vsr"><span class="ab-vc">'+vd(c.img?'<span class="bpic hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-vbx" aria-hidden="true">'+advBoxSVG+'</span>','Box',avg.toFixed(1),up||same?'win':'')+'<small>This box · '+rated.length+' rated</small></span>'+
+        const vs=oa?'<div class="ab-vs2"><b class="ab-vsh">'+(same?'Level with your other calendars':up?'Better than your other calendars':'Below your other calendars')+'</b>'+
+          '<div class="ab-vsr"><span class="ab-vc">'+vd(pic(c),'This box',avg.toFixed(1),up||same?'win':'')+'</span>'+
             '<span class="ab-vm" role="img" aria-label="'+(same?'Level':(up?'Up ':'Down ')+Math.abs(dd).toFixed(1))+'"><i>vs</i><b class="'+(same?'':up?'up':'dn')+'">'+(same?'=':(up?'+':'−')+Math.abs(dd).toFixed(1))+'</b></span>'+
-            '<span class="ab-vc">'+vd(beanPic(ob,'adv'),'Others',oa.toFixed(1),!up&&!same?'win':'')+'<small>Your other '+others.length+' coffee'+(others.length===1?'':'s')+'</small></span></div></div>':'';
+            '<span class="ab-vc">'+vd(pic(ob),others.length===1?esc(String(ob.year)):'Others',oa.toFixed(1),!up&&!same?'win':'')+'</span></div></div>':'';
         return figs+chart+'<p class="ab-cap ab-legend"><i></i>The dashed line is the box’s average</p>'+'<h4 class="ab-sh">How the doors rated</h4>'+dist+vs})();
       return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M5.6 13.6h1.8v5.8H5.6z M11.1 5.2h1.8v14.2h-1.8z M16.6 9.6h1.8v9.8h-1.8z','Ratings')+'</div>'+
         '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
@@ -25520,13 +25496,13 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     for(const b of BEANS)if(b.cal&&b.cal.id===c.id)delete b.cal;saveBeans();if(c.img)BIMG.del(c.id);CALS=CALS.filter(x=>x.id!==c.id);saveCals();d.close();renderBeans();toast('Calendar removed')});
   $('vd-in').onclick=e=>{const tb=e.target.closest('[data-abt]');if(tb){ABTAB=tb.dataset.abt;document.querySelectorAll('#ab-tabs [data-abt]').forEach(x=>x.setAttribute('aria-pressed',x===tb));document.querySelectorAll('#vd-in [data-abp]').forEach(x=>x.hidden=x.dataset.abp!==ABTAB);return}
     const r=e.target.closest('[data-door]');
-    if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
+    if(r){const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
     const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .ab-ties');if(t)t.scrollIntoView({block:'center'});return}
-    const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){const rect=bb.getBoundingClientRect(),under=calSnap();ADVFROM=c.id;openBean(b.id);VD_BACK=()=>calBackFX(c.id,b.cal.d);calGrow(rect,under)}}};
+    const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){ADVFROM=c.id;openBean(b.id);VD_BACK=()=>calBackFX(c.id,b.cal.d);calIn()}}};
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.
-  if(back){if(!o.fx)calSlide(-1);const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
+  if(back){const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
   else d.scrollTop=0}
 
 // Under the total: whose number it is and its place among your calendars.
@@ -32252,8 +32228,8 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard .p2-bw .p2-bt b{overflow-wrap:normal;word-break:normal;line-height:1.2}
 
 
-@keyframes tab-in-r{from{opacity:.2;transform:translate3d(28px,0,0)}to{opacity:1;transform:none}}
-@keyframes tab-in-l{from{opacity:.2;transform:translate3d(-28px,0,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-r{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes tab-in-l{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
 html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
 html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
 @media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
@@ -32577,11 +32553,11 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 
 
 
-:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .34s cubic-bezier(.22,1,.36,1) both!important}
-@keyframes page-back{from{opacity:.2;transform:translate3d(-40px,0,0)}to{opacity:1;transform:none}}
-:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .34s cubic-bezier(.22,1,.36,1) both!important}
-html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .3s cubic-bezier(.22,1,.36,1) both!important}
-html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .3s cubic-bezier(.22,1,.36,1) both!important}
+:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .3s cubic-bezier(.2,0,0,1) both!important}
+@keyframes page-back{from{opacity:0}to{opacity:1}}
+:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .2s cubic-bezier(.2,0,0,1) both!important}
+html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .22s cubic-bezier(.2,0,0,1) both!important}
+html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .22s cubic-bezier(.2,0,0,1) both!important}
 
 :root.Z dialog:is(#vd,#timer,#lsheet)[open]{animation-duration:.23s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}
 :root.Z html dialog:is(#vd,#timer,#lsheet).closing,html:root dialog:is(#vd,#timer,#lsheet).closing{animation-duration:.17s!important}
@@ -32739,4 +32715,33 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .sx-gc .sc-facts{margin:8px 0 0!important;background:color-mix(in srgb,var(--crm) 8%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 13%,transparent)!important;border-radius:18px!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .sx-gc .sc-facts dt{color:color-mix(in srgb,var(--crm) 68%,transparent)!important}:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .sx-gc .sc-facts dd{color:var(--crm)!important}:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .sx-gc .sc-facts>div{border-color:color-mix(in srgb,var(--crm) 13%,transparent)!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .sx-dock{background:color-mix(in srgb,var(--esp) 82%,transparent)!important}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-capt>b{text-wrap:balance}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-caprl .bd-ron{flex:0 1 auto;min-width:0;text-wrap:balance}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-caprl .bd-ron .bd-rofl{vertical-align:-1px;margin-inline-start:6px}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bp-band,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band{height:calc(min(42vh,360px) + 64px + var(--cut-top,0px))!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bd-cap,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(42vh,360px) - 112px)!important}
+
+
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page svg.sxi{stroke:none!important;fill:currentColor;color:inherit!important;--icx:#FFF8EE;--icl:#fff}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page .tr-bdg .tro-ic{color:var(--kc,#7B4F32)!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page .tr-bdg .tro-ic svg.sxi{width:50%!important;height:50%!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page .tr-sc .tr-sci{background:#FFF8EE!important;box-shadow:none!important;color:var(--sc,#7B4F32)!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page .tr-sc .tr-sci svg.sxi{width:60%;height:60%}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page .tr-next .tr-sci{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .tro-page .tr-next .tr-sci svg.sxi{--icx:var(--paper)}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .treebox{height:auto!important;max-height:none!important;overflow-y:hidden!important;overscroll-behavior-x:contain}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .yc-hc>b{display:block!important;-webkit-line-clamp:unset!important;line-clamp:none!important;overflow:visible!important;overflow-wrap:normal!important;text-wrap:balance;font-size:clamp(.86rem,3.9vw,1rem)!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-more.bm2 .bm-acts>.bm-a>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;line-height:1.15}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bp-hon .hon-rk small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;text-align:center}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vrow>.vcard{content-visibility:auto;contain-intrinsic-size:auto 176px auto 300px}
 </style>

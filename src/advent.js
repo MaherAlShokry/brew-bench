@@ -36,54 +36,15 @@ function calRanked(){return CALS.map(c=>({c,sc:calScore(c)})).filter(x=>x.sc.v).
 let ADVFROM=null,ADVRET=null;$('vd').addEventListener('close',()=>{ADVFROM=null;ADVRET=null;VD_BACK=null});
 // A door's coffee again (after editing it), with back still leading to its calendar.
 function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.cal.id,b.cal.d)}
-// Into a door and back out: the door presses in and glows, the page slides across, and on the way back the door you
-// came from glows once so you can see where you were.
+// Into a door and back out, as every other page moves: the door's coffee rises in (a fade from a little below), and on
+// the way back the calendar fades in with the door you came from glowing once. (It used to zoom a copy of the whole
+// calendar out of the door, cut to shape: a clip animation the phone draws on its main thread, so it skipped frames,
+// and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
-function calSlide(dir){const v=$('vd-in');if(RM())return;v.classList.remove('adv-fwd','adv-bwd');void v.offsetWidth;v.classList.add(dir>0?'adv-fwd':'adv-bwd')}
-function calEnter(c,n,go){const r=document.querySelector('.adv-door[data-door="'+n+'"]'),run=()=>{const rect=r&&r.getBoundingClientRect(),under=calSnap();go();VD_BACK=()=>calBackFX(c.id,n);calGrow(rect,under)};
-  if(RM()||!r){run();return}r.classList.add('opening');setTimeout(run,120)}
-// The door's page zooms out of the door you tapped, over a still picture of the calendar; back, the page zooms down into
-// its door again over the calendar. Transform, clip and opacity only, so the phone's compositor runs them. These replace
-// the sheet's usual sideways page turn here.
-// From a box to a door's square: one scale (no stretching), moved to the door, cut to its shape.
-function calZoom(r,box){const sc=r.width/box.width;return{t:'translate('+(r.left-box.left)+'px,'+(r.top-box.top)+'px) scale('+sc+')',
-  c:'inset(0px 0px '+Math.max(0,box.height-r.height/sc)+'px 0px round '+(16/sc).toFixed(1)+'px)'}}
-function calSnap(){if(RM())return null;const d=$('vd'),box=d.getBoundingClientRect(),o=document.createElement('div');o.className='vd-snap';o.setAttribute('aria-hidden','true');if(d.dataset.bean)o.dataset.bean=d.dataset.bean;
-  // Placed in the sheet's own scrolled space and kept there: going back restores the calendar's scroll right after, and
-  // a copy placed by the screen slid up with it (the page showed cut off, the calendar under its lower half).
-  const put=()=>{o.style.top=d.scrollTop+'px'};o.style.cssText='position:absolute;left:0;width:'+d.clientWidth+'px;height:'+d.clientHeight+'px';put();
-  d.addEventListener('scroll',put,{passive:true});setTimeout(()=>d.removeEventListener('scroll',put),900);
-  // The copy keeps its ids: the page's look is written against them (#vd-in, #bd-…), and without them the copy drew as a
-  // half-styled page (a grey card, a squashed Brew it bar) while it zoomed. It goes in after the real page, so lookups by
-  // id still find the real one; it is gone once the zoom ends.
-  const v=$('vd-in'),k=v.cloneNode(true),st=d.scrollTop;k.style.transform='translateY('+(-st)+'px)';
-  // The header stays pinned at the top while the page scrolls; in the copy (which doesn't scroll) it is put back where
-  // it shows, over a gap of its own height so nothing below it moves.
-  const h=v.querySelector(':scope>.vd-head'),kh=k.querySelector(':scope>.vd-head');
-  if(h&&kh&&getComputedStyle(h).position==='sticky'){const hr=h.getBoundingClientRect(),vr=v.getBoundingClientRect(),cs=getComputedStyle(h),gap=document.createElement('div');
-    gap.style.height=(hr.height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+'px';kh.before(gap);
-    kh.style.cssText+=';position:absolute;left:'+(hr.left-vr.left)+'px;width:'+hr.width+'px;top:'+(hr.top-vr.top)+'px;margin:0;z-index:5';k.style.position='relative'}
-  o.appendChild(k);return o}
-// After the next frame has been drawn (two frames on): the heavy first drawing of a page is over by then.
-const calNext=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
-function calGrow(rect,under){VD_TURN=null;const v=$('vd-in');if(RM()||!rect||!v.animate){if(under)under.remove();return}
-  if(under){under.classList.add('under');$('vd').classList.add('snap-iso');$('vd').appendChild(under)}
-  // The page starts as the door (held there while it is first drawn), and grows from the first frame it shows in.
-  const box=v.getBoundingClientRect(),z=calZoom(rect,box);
-  v.style.transformOrigin='0 0';v.style.background='var(--surface)';
-  const hold=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:z.t,clipPath:z.c,opacity:.9}],{duration:1e4,fill:'forwards'});
-  calNext(()=>{hold.cancel();
-  const a=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
-  a.onfinish=a.oncancel=done});const done=()=>{hold.cancel();v.style.transformOrigin='';v.style.background='';if(under)under.remove();$('vd').classList.remove('snap-iso')};setTimeout(done,1400)}
-function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=null;if(!o)return;const d=$('vd'),r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');d.appendChild(o);
-  if(!o.animate||!r){o.remove();return}
-  // Measured once back has put the calendar where you were on it (it does that right after this returns), so the page
-  // lands on its door.
-  // Started on the first frame the calendar is drawn in: started at once, the drawing ate the zoom (on a slow phone the
-  // page sat still, then the calendar just appeared).
-  calNext(()=>{if(!o.isConnected)return;o.style.top=d.scrollTop+'px';const box=o.getBoundingClientRect(),z=calZoom(r.getBoundingClientRect(),box);o.style.transformOrigin='0 0';
-  const a=o.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{transform:z.t,clipPath:z.c,opacity:1,offset:.82},{transform:z.t,clipPath:z.c,opacity:0}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'});
-  a.onfinish=a.oncancel=()=>o.remove()});setTimeout(()=>o.remove(),800)}
+function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.style.opacity='0';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{v.style.opacity='';v.animate([{opacity:0,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,0,0,1)'})}))}
+function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
+function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null;const v=$('vd-in');if(!RM()&&v.animate)v.animate([{opacity:0},{opacity:1}],{duration:200,easing:'cubic-bezier(.2,0,0,1)'})}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 // One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
@@ -182,16 +143,16 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
         // How many doors got each rating, best first.
         const steps=[...new Set(rated.map(([,b])=>b.rating))].sort((a,b)=>b-a),mx=Math.max(...steps.map(v=>rated.filter(([,b])=>b.rating===v).length));
         const dist='<div class="ab-dist">'+steps.map(v=>{const n=rated.filter(([,b])=>b.rating===v).length;return '<div class="ab-dr2"><span class="bcl-rt">'+beanSVG+fr(v)+'</span><span class="ab-db"><i style="width:'+Math.round(n/mx*100)+'%"></i></span><b>'+n+' door'+(n===1?'':'s')+'</b></div>'}).join('')+'</div>';
-        // The box against the rest of your coffees.
-        const others=BEANS.filter(b=>b.rating&&!(b.cal&&b.cal.id===c.id)),oa=others.length?others.reduce((a,b)=>a+b.rating,0)/others.length:0,dd=oa?avg-oa:0;
-        // The box against your other coffees, head to head as two doors: the box's own photo behind one, your best other
-        // coffee behind the other, each with its average on the door's glass pill, the difference between them.
-        const ob=others.slice().sort((a,b)=>b.rating-a.rating)[0],same=Math.abs(dd)<.05,up=dd>0;
+        // The box against your other advent calendars (their averages), head to head as two doors: this box's photo behind
+        // one, your best other calendar's behind the other. With no other rated calendar there's nothing to set it against.
+        const others=calRanked().filter(x=>x.c.id!==c.id),oa=others.length?others.reduce((a,x)=>a+x.sc.v,0)/others.length:0,dd=oa?avg-oa:0;
+        const ob=others[0]&&others[0].c,same=Math.abs(dd)<.05,up=dd>0;
+        const pic=k=>k.img?'<span class="bpic hero" data-bimg="'+k.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-vbx" aria-hidden="true">'+advBoxSVG+'</span>';
         const vd=(pic,tab,v,cls)=>'<span class="ab-vd'+(cls?' '+cls:'')+'">'+pic+'<i class="ab-vt">'+tab+'</i><span class="adv-dr">'+beanSVG+v+'</span></span>';
-        const vs=oa?'<div class="ab-vs2"><b class="ab-vsh">'+(same?'Level with your other coffees':up?'Better than your other coffees':'Below your other coffees')+'</b>'+
-          '<div class="ab-vsr"><span class="ab-vc">'+vd(c.img?'<span class="bpic hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-vbx" aria-hidden="true">'+advBoxSVG+'</span>','Box',avg.toFixed(1),up||same?'win':'')+'<small>This box · '+rated.length+' rated</small></span>'+
+        const vs=oa?'<div class="ab-vs2"><b class="ab-vsh">'+(same?'Level with your other calendars':up?'Better than your other calendars':'Below your other calendars')+'</b>'+
+          '<div class="ab-vsr"><span class="ab-vc">'+vd(pic(c),'This box',avg.toFixed(1),up||same?'win':'')+'</span>'+
             '<span class="ab-vm" role="img" aria-label="'+(same?'Level':(up?'Up ':'Down ')+Math.abs(dd).toFixed(1))+'"><i>vs</i><b class="'+(same?'':up?'up':'dn')+'">'+(same?'=':(up?'+':'−')+Math.abs(dd).toFixed(1))+'</b></span>'+
-            '<span class="ab-vc">'+vd(beanPic(ob,'adv'),'Others',oa.toFixed(1),!up&&!same?'win':'')+'<small>Your other '+others.length+' coffee'+(others.length===1?'':'s')+'</small></span></div></div>':'';
+            '<span class="ab-vc">'+vd(pic(ob),others.length===1?esc(String(ob.year)):'Others',oa.toFixed(1),!up&&!same?'win':'')+'</span></div></div>':'';
         return figs+chart+'<p class="ab-cap ab-legend"><i></i>The dashed line is the box’s average</p>'+'<h4 class="ab-sh">How the doors rated</h4>'+dist+vs})();
       return '<div class="l-tabs ntab ab-tabs" id="ab-tabs" role="group" aria-label="The box">'+T('top','M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M8 21h8 M9 17h6','Top coffees')+T('taste','M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5','Tastes')+T('orig','M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','Origins')+T('rate','M5.6 13.6h1.8v5.8H5.6z M11.1 5.2h1.8v14.2h-1.8z M16.6 9.6h1.8v9.8h-1.8z','Ratings')+'</div>'+
         '<div class="ab-pane" data-abp="top"'+(ABTAB==='top'?'':' hidden')+'>'+topP+'</div><div class="ab-pane" data-abp="taste"'+(ABTAB==='taste'?'':' hidden')+'>'+taste+'</div><div class="ab-pane" data-abp="orig"'+(ABTAB==='orig'?'':' hidden')+'>'+origins+'</div><div class="ab-pane" data-abp="rate"'+(ABTAB==='rate'?'':' hidden')+'>'+rates+'</div>'})()+
@@ -213,13 +174,13 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     for(const b of BEANS)if(b.cal&&b.cal.id===c.id)delete b.cal;saveBeans();if(c.img)BIMG.del(c.id);CALS=CALS.filter(x=>x.id!==c.id);saveCals();d.close();renderBeans();toast('Calendar removed')});
   $('vd-in').onclick=e=>{const tb=e.target.closest('[data-abt]');if(tb){ABTAB=tb.dataset.abt;document.querySelectorAll('#ab-tabs [data-abt]').forEach(x=>x.setAttribute('aria-pressed',x===tb));document.querySelectorAll('#vd-in [data-abp]').forEach(x=>x.hidden=x.dataset.abp!==ABTAB);return}
     const r=e.target.closest('[data-door]');
-    if(r){if(r.classList.contains('opening'))return;const n=+r.dataset.door,b=s.doors.get(n);
+    if(r){const n=+r.dataset.door,b=s.doors.get(n);
       calEnter(c,n,b?()=>{ADVFROM=c.id;openBean(b.id)}:()=>{ADVRET=c.id;openBeanEditor(null,{roaster:c.roaster,bag:c.g,shelf:false,tried:calDay(c,n),cal:{id:c.id,d:n}})});return}
     const up=e.target.closest('[data-advup]');if(up){calUp(c,up.dataset.advup);openCal(c.id);const t=document.querySelector('#vd-in .ab-ties');if(t)t.scrollIntoView({block:'center'});return}
-    const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){const rect=bb.getBoundingClientRect(),under=calSnap();ADVFROM=c.id;openBean(b.id);VD_BACK=()=>calBackFX(c.id,b.cal.d);calGrow(rect,under)}}};
+    const bb=e.target.closest('#vd-in [data-bean]');if(bb){const b=beanById(bb.dataset.bean);if(b&&b.cal){ADVFROM=c.id;openBean(b.id);VD_BACK=()=>calBackFX(c.id,b.cal.d);calIn()}}};
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.
-  if(back){if(!o.fx)calSlide(-1);const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
+  if(back){const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
   else d.scrollTop=0}
 
 // Under the total: whose number it is and its place among your calendars.
