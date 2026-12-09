@@ -11807,7 +11807,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="c151540b6750"</script>
+<script>const BUILD_ID="29aac764f8c9"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -27517,7 +27517,7 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // What you told us about yourself sits with who you are (under your words), as one line of plain facts. The numbers
   // and "Your coffee taste" below are what your coffees and cups show.
   // Your picks, in short names (one line at any text size) and the same colours as Your coffee taste.
-  const dna=[p.city&&['📍','Based in',p.city,'#0EA5E9'],p.brewer&&[tileIc('Brewer'),'Brewer',shortBrewer(BREWERS[p.brewer].name),TASTE_C.Brewer],
+  const dna=[p.city&&['📍','Based in',/^[^a-z]{4,}$/.test(p.city)?p.city.toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase()):p.city,'#0EA5E9'],p.brewer&&[tileIc('Brewer'),'Brewer',shortBrewer(BREWERS[p.brewer].name),TASTE_C.Brewer],
     p.origin&&[flagIc(p.origin),'Origin',originName(p.origin),TASTE_C.Origin]].filter(Boolean);
   const bg=bannerBg(p),since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   // A cover strip (your banner), your picture overlapping its edge, and who you are on the page under it.
@@ -32747,4 +32747,15 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 
 
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .pp-slot b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance}
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums{gap:0!important;padding:12px 4px!important;border-radius:20px!important;background:color-mix(in srgb,var(--crm) 7%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10%,transparent)!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums>span{align-items:center!important;text-align:center!important;padding:0 2px!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums>span>*{align-self:center!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums>span+span{border-left:1px solid color-mix(in srgb,var(--crm) 12%,transparent)!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums i{display:grid!important;place-items:center;margin:0 0 4px!important;color:var(--honey,#E2B866)!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums i svg{width:20px!important;height:20px!important;stroke:currentColor!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .mx .me-nums b{font-size:1.4rem!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .mx .mx-m .tr-bdg .tro-ic{color:var(--kc,#7B4F32)!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .mx .mx-m svg.sxi{stroke:none!important;fill:currentColor;color:inherit!important;--icx:#FFF8EE;--icl:#fff;width:50%!important;height:50%!important}
 </style>
