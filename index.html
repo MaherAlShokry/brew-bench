@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="ae13a8687143"</script>
+<script>const BUILD_ID="09abf21cf54d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -23700,6 +23700,33 @@ function openSpeed(){const d=$('vd');
   $('sp-clear').onclick=()=>{SPEED=[];SP_GEN++;SP_CLEAR_T=performance.now();try{localStorage.removeItem(SPEED_K)}catch(e){}openSpeed();toast('Cleared')};
   showDlg(d);d.scrollTop=0}
 {let n=0,t0=0;document.querySelector('#settings > h2').addEventListener('click',()=>{const now=Date.now();if(now-t0>3000)n=0;t0=now;if(++n>=5){n=0;openSpeed()}})}
+
+// When a tab or a choice inside a page changes what the page shows (the Brew log's Overview / History / Friends, Gear's
+// tabs, Settings' tabs, a map region, a filter, a segmented choice...), what came in eases in: a short fade and rise, the
+// blocks one after another. One rule for every section rather than each switch on its own, so none is left snapping.
+// Sheets, pages and the views that already have their own entrance aren't touched; Reduce motion turns it off.
+{const TAB='[role="group"] button,.seg button,.ntab button,[data-lt],[data-gtab],[data-bv],[role="tab"]';
+  const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
+  const blocks=root=>[...root.children].filter(e=>!/^(SCRIPT|TEMPLATE|STYLE)$/.test(e.tagName));
+  document.addEventListener('click',e=>{if(RM())return;const btn=e.target.closest(TAB);if(!btn||btn.closest('.bottomnav,#bg-views,.vd-head'))return;
+    const root=btn.closest('.vd-body')||btn.closest('main section');if(!root||!root.isConnected)return;
+    const before=new Map(blocks(root).map(b=>[b,vis(b)])),changed=new Set();
+    const mo=new MutationObserver(ms=>{for(const m of ms){let n=m.target.nodeType===1?m.target:m.target.parentElement;while(n&&n.parentElement!==root)n=n.parentElement;if(n)changed.add(n)}});
+    mo.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','data-lt','data-f','aria-hidden']});
+    requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root),vh=innerHeight;let i=0;
+      for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
+        if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
+        const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'))continue;
+        b.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})}})},true)}
+// A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
+// size instead of jumping: its old size is noted at the tap and it eases to the new one.
+{const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';
+  document.addEventListener('click',e=>{if(RM())return;const t=e.target.closest('[aria-expanded]');if(!t||t.matches(NOT)||t.closest('.vd-head'))return;
+    const cand=[t,t.parentElement].filter(x=>x&&x!==document.body&&!/^(SECTION|MAIN|DIALOG)$/.test(x.tagName)),was=cand.map(x=>[x.offsetWidth,x.offsetHeight]);
+    requestAnimationFrame(()=>{for(let i=0;i<cand.length;i++){const x=cand[i];if(!x.isConnected)continue;const [w0,h0]=was[i],w1=x.offsetWidth,h1=x.offsetHeight;
+      const dh=Math.abs(h1-h0)>4,dw=Math.abs(w1-w0)>4;if(!dh&&!dw)continue;if(x.getAnimations().some(a=>a.playState==='running'))break;
+      const k={overflow:'clip'},a={...k},b={...k};if(dh){a.height=h0+'px';b.height=h1+'px'}if(dw){a.width=w0+'px';b.width=w1+'px'}
+      x.animate([a,b],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});break}})},true)}
 
 /* ================= BEAN GALLERY ================= */
 // Every coffee you've had, with a photo and a rating in beans. Each year you can crown a top 3, and past years stay
