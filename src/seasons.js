@@ -90,7 +90,7 @@ var SSN_MO=null,SSN_RAF=0;
 // What was added since the last frame is gathered and only those parts are looked through, once each.
 var SSN_ADD=new Set();
 function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserver){SSN_MO=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1)SSN_ADD.add(n);
-      if(!SSN_RAF&&SSN_ADD.size)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;const add=[...SSN_ADD].filter(n=>n.isConnected);SSN_ADD.clear();
+      if(!SSN_RAF&&SSN_ADD.size)SSN_RAF=requestAnimationFrame(()=>{SSN_RAF=0;const add=[...SSN_ADD].filter(n=>n.isConnected&&!n.closest('.vd-snap'));SSN_ADD.clear();
         for(const n of add){let p=n.parentElement,inner=false;while(p){if(SSN_ADD.has(p)||add.includes(p)){inner=true;break}p=p.parentElement}if(!inner)try{seasonDeck(n)}catch(e){}}
         if(typeof bnRefresh==='function')try{bnRefresh()}catch(e){}})});
     for(const el of [document.querySelector('main'),document.getElementById('vd'),document.getElementById('lsheet')])if(el)SSN_MO.observe(el,{childList:true,subtree:true})}

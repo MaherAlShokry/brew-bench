@@ -61,6 +61,14 @@ const bs2=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
   row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));
   bbBackStart('left');bbBack();await w(700);return curSec().id});
 ok('Back swipe over a strip that did not move goes back',bs2!=='process',bs2);
+// Android lets a strip move a few pixels before it takes an edge swipe as back: that nudge doesn't cancel back
+// (on Varieties back failed again and again this way).
+const bs3=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('explore');await w(300);showTab('variety');await w(500);
+  const row=[...document.querySelectorAll('#variety *')].find(e=>e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&e.getBoundingClientRect().top>80);
+  row.scrollLeft=0;await w(400);const r=row.getBoundingClientRect(),t=new Touch({identifier:3,target:row,clientX:innerWidth-6,clientY:r.top+r.height/2});
+  row.dispatchEvent(new TouchEvent('touchstart',{touches:[t],targetTouches:[t],changedTouches:[t],bubbles:true}));row.scrollLeft=14;await w(50);
+  bbBackStart('right');bbBack();await w(700);return curSec().id});
+ok('Back swipe over a strip that moved only a few pixels goes back',bs3!=='variety',bs3);
 // A coffee opened from its roastery: the banner button sits in the top row, nothing overlaps; back from the roastery shows no stale back label
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
 await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.click('#vd-in [data-bean]');await p.waitForTimeout(900);

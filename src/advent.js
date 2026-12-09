@@ -48,19 +48,42 @@ function calEnter(c,n,go){const r=document.querySelector('.adv-door[data-door="'
 // From a box to a door's square: one scale (no stretching), moved to the door, cut to its shape.
 function calZoom(r,box){const sc=r.width/box.width;return{t:'translate('+(r.left-box.left)+'px,'+(r.top-box.top)+'px) scale('+sc+')',
   c:'inset(0px 0px '+Math.max(0,box.height-r.height/sc)+'px 0px round '+(16/sc).toFixed(1)+'px)'}}
-function calSnap(){if(RM())return null;const d=$('vd'),box=d.getBoundingClientRect(),o=document.createElement('div');o.className='vd-snap';o.setAttribute('aria-hidden','true');
-  o.style.cssText='left:'+box.left+'px;top:'+box.top+'px;width:'+box.width+'px;height:'+box.height+'px';
-  const k=$('vd-in').cloneNode(true);k.removeAttribute('id');k.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));k.style.transform='translateY('+(-d.scrollTop)+'px)';o.appendChild(k);return o}
+function calSnap(){if(RM())return null;const d=$('vd'),box=d.getBoundingClientRect(),o=document.createElement('div');o.className='vd-snap';o.setAttribute('aria-hidden','true');if(d.dataset.bean)o.dataset.bean=d.dataset.bean;
+  // Placed in the sheet's own scrolled space and kept there: going back restores the calendar's scroll right after, and
+  // a copy placed by the screen slid up with it (the page showed cut off, the calendar under its lower half).
+  const put=()=>{o.style.top=d.scrollTop+'px'};o.style.cssText='position:absolute;left:0;width:'+d.clientWidth+'px;height:'+d.clientHeight+'px';put();
+  d.addEventListener('scroll',put,{passive:true});setTimeout(()=>d.removeEventListener('scroll',put),900);
+  // The copy keeps its ids: the page's look is written against them (#vd-in, #bd-…), and without them the copy drew as a
+  // half-styled page (a grey card, a squashed Brew it bar) while it zoomed. It goes in after the real page, so lookups by
+  // id still find the real one; it is gone once the zoom ends.
+  const v=$('vd-in'),k=v.cloneNode(true),st=d.scrollTop;k.style.transform='translateY('+(-st)+'px)';
+  // The header stays pinned at the top while the page scrolls; in the copy (which doesn't scroll) it is put back where
+  // it shows, over a gap of its own height so nothing below it moves.
+  const h=v.querySelector(':scope>.vd-head'),kh=k.querySelector(':scope>.vd-head');
+  if(h&&kh&&getComputedStyle(h).position==='sticky'){const hr=h.getBoundingClientRect(),vr=v.getBoundingClientRect(),cs=getComputedStyle(h),gap=document.createElement('div');
+    gap.style.height=(hr.height+parseFloat(cs.marginTop)+parseFloat(cs.marginBottom))+'px';kh.before(gap);
+    kh.style.cssText+=';position:absolute;left:'+(hr.left-vr.left)+'px;width:'+hr.width+'px;top:'+(hr.top-vr.top)+'px;margin:0;z-index:5';k.style.position='relative'}
+  o.appendChild(k);return o}
+// After the next frame has been drawn (two frames on): the heavy first drawing of a page is over by then.
+const calNext=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
 function calGrow(rect,under){VD_TURN=null;const v=$('vd-in');if(RM()||!rect||!v.animate){if(under)under.remove();return}
   if(under){under.classList.add('under');$('vd').classList.add('snap-iso');$('vd').appendChild(under)}
+  // The page starts as the door (held there while it is first drawn), and grows from the first frame it shows in.
   const box=v.getBoundingClientRect(),z=calZoom(rect,box);
   v.style.transformOrigin='0 0';v.style.background='var(--surface)';
+  const hold=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:z.t,clipPath:z.c,opacity:.9}],{duration:1e4,fill:'forwards'});
+  calNext(()=>{hold.cancel();
   const a=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
-  const done=()=>{v.style.transformOrigin='';v.style.background='';if(under)under.remove();$('vd').classList.remove('snap-iso')};a.onfinish=a.oncancel=done;setTimeout(done,800)}
+  a.onfinish=a.oncancel=done});const done=()=>{hold.cancel();v.style.transformOrigin='';v.style.background='';if(under)under.remove();$('vd').classList.remove('snap-iso')};setTimeout(done,1400)}
 function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=null;if(!o)return;const d=$('vd'),r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');d.appendChild(o);
-  if(!o.animate||!r){o.remove();return}const box=o.getBoundingClientRect(),z=calZoom(r.getBoundingClientRect(),box);o.style.transformOrigin='0 0';
+  if(!o.animate||!r){o.remove();return}
+  // Measured once back has put the calendar where you were on it (it does that right after this returns), so the page
+  // lands on its door.
+  // Started on the first frame the calendar is drawn in: started at once, the drawing ate the zoom (on a slow phone the
+  // page sat still, then the calendar just appeared).
+  calNext(()=>{if(!o.isConnected)return;o.style.top=d.scrollTop+'px';const box=o.getBoundingClientRect(),z=calZoom(r.getBoundingClientRect(),box);o.style.transformOrigin='0 0';
   const a=o.animate([{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1},{transform:z.t,clipPath:z.c,opacity:1,offset:.82},{transform:z.t,clipPath:z.c,opacity:0}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'});
-  a.onfinish=a.oncancel=()=>o.remove();setTimeout(()=>o.remove(),800)}
+  a.onfinish=a.oncancel=()=>o.remove()});setTimeout(()=>o.remove(),800)}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 // One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its

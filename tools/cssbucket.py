@@ -99,6 +99,11 @@ def transform(css):
                 new.extend(e); changed = True; count += 1
             else:
                 new.append(sel)
+        # The coffee page's look hangs on the sheet's data-bean. A still copy of the page (.vd-snap, used while the
+        # Advent door zooms) carries data-bean itself, so the same rules also reach the copy once the sheet has moved on.
+        if '#vd[data-bean]' in prelude:
+            extra = [x.replace('#vd[data-bean]', '#vd>.vd-snap[data-bean]', 1) for x in new if '#vd[data-bean]' in x]
+            new.extend(extra); changed = True
         lead = prelude[:len(prelude) - len(prelude.lstrip())]
         out.append(lead + ','.join(x.strip() for x in new) if changed else prelude)
         out.append('{'); pos = j + 1

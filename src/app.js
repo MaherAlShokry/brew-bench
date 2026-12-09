@@ -2253,6 +2253,11 @@ $('vd').addEventListener('scroll',bdSolid,{passive:true});
 // A roastery's page: its logo and name in the bar once its own name has gone under the bar.
 $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .vd-head.ro-full');if(!h)return;const nm=$('vd-in').querySelector('.ro-name');
   const on=!!nm&&nm.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom;if(h.classList.contains('ro-named')!==on)h.classList.toggle('ro-named',on)},{passive:true});
+// Which kind of page the sheet holds, as a class on the sheet: the look of the profile and About pages hung on
+// #vd:has(...), and with that any change inside the sheet restyled all of it, several times a tap (opening an Advent door
+// spent most of its time there).
+new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));
+  d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
   el.animate([{opacity:0,transform:'translateX('+(dir==='back'?'-':'')+'24px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
@@ -6963,12 +6968,14 @@ $('ab-back').onclick=()=>navBack();
 let BK=null;
 // A swipe that starts near the screen's edge on a strip you swipe sideways (cards, chips, tabs) can be the strip, not
 // back: Android took such swipes as a back gesture and left the page. Noted when the finger lands, with where the strip
-// was; a back that follows is dropped only if the strip really moved (it was being scrolled). A back gesture over a
-// strip that didn't move goes back as usual: Explore's pages are mostly strips, and back did nothing there.
-let HEDGE=0,HBLOCK=false,HEL=null,HSL=0;
+// was. A back that follows is dropped only when you were plainly scrolling the strip: it was still gliding from an
+// earlier swipe when the finger landed, or it moved a long way. The first few pixels don't count: Android lets a strip
+// move a little before it takes the swipe as back, and counting those made back fail again and again on Varieties.
+let HEDGE=0,HBLOCK=false,HEL=null,HSL=0,HLIVE=false,HSCR=null,HSCRT=0;
+addEventListener('scroll',e=>{const t=e.target;if(t!==document&&t.scrollWidth>t.clientWidth){HSCR=t;HSCRT=performance.now()}},{capture:true,passive:true});
 addEventListener('touchstart',e=>{const t=e.touches[0];if(!t||e.touches.length>1)return;const x=t.clientX;if(x>48&&x<innerWidth-48)return;
-  for(let el=e.target;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const ox=getComputedStyle(el).overflowX;if(ox==='auto'||ox==='scroll'){HEDGE=performance.now();HEL=el;HSL=el.scrollLeft;return}}}},{capture:true,passive:true});
-const hEdgeSwipe=ms=>performance.now()-HEDGE<ms&&!!HEL&&Math.abs(HEL.scrollLeft-HSL)>2;
+  for(let el=e.target;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){if(el.scrollWidth>el.clientWidth+4){const ox=getComputedStyle(el).overflowX;if(ox==='auto'||ox==='scroll'){HEDGE=performance.now();HEL=el;HSL=el.scrollLeft;HLIVE=HSCR===el&&HEDGE-HSCRT<250;return}}}},{capture:true,passive:true});
+const hEdgeSwipe=ms=>performance.now()-HEDGE<ms&&!!HEL&&(HLIVE||Math.abs(HEL.scrollLeft-HSL)>40);
 function bkTarget(){if(FAB_OPEN)return null;const d=openDialogs().pop();
   // Back inside a sheet (a door's coffee back to its calendar, a roastery back to its coffee) goes back a page in the
   // same sheet, not out of it: no shrinking preview of the whole sheet (it showed a faded copy of the page and, let go,

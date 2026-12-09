@@ -1858,7 +1858,7 @@ main>section.has-ssn{position:relative;isolation:isolate}
 @keyframes upd-in{from{opacity:0;transform:translateY(-18px) scale(.96)}}@keyframes upd-out{to{opacity:0;transform:translateY(-14px)}}
 .au-hint{margin:0 0 12px;font-size:.86rem;color:var(--muted)}.au-hero .pav{margin:0 auto 10px}.au-switch{margin:14px 0 6px;text-align:center;font-size:.9rem;color:var(--muted)}
 .auth{padding-top:18px!important}
-/* (Always, not only with a profile page in it: dialog#vd:has(.me-hero) made every change inside any sheet, a photo
+/* (Always, not only with a profile page in it: dialog#vd.me-pg made every change inside any sheet, a photo
    loading, restyle the whole sheet.) */
 dialog#vd{overflow-x:hidden}
 /* The face in the top bar (phones) and the tab bar (larger screens); it opens your profile. */
@@ -6644,7 +6644,9 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .og-band.ssn-deck>.sfx .sfx-scene{color:#FFF8EE!important;opacity:.22!important;width:52%!important;height:80%!important}
 /* A coffee with a photo: the photo fills the top of the page edge to edge, fading into the page at its foot; the
    bar over it stays clear until you scroll; the plate steps aside and the name sits under the photo. */
-#vd[data-bean]:has(.bp-hero.has-ph) .vd-head.bd-full:not(.solid){background:transparent!important}
+/* The coffee page's bar is see-through over its banner (photo or not) until it turns solid. Plain selectors: as
+   #vd:has(...) they restyled the whole sheet on every change inside it. */
+#vd[data-bean] .vd-head.bd-full:not(.solid){background:transparent!important}
 #vd[data-bean] .bp-hero.has-ph .bp-band{top:calc(-64px - var(--cut-top,0px))!important;height:calc(470px + var(--cut-top,0px))!important;border-radius:0!important;background:#14100C!important}
 #vd[data-bean] .bp-hero.has-ph .bp-ph,#vd[data-bean] .bp-hero.has-ph .bp-ph .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;box-shadow:none!important;background:none!important;transform:none!important}
 #vd[data-bean] .bp-hero.has-ph .bp-ph img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
@@ -11046,37 +11048,37 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 /* Signing in and joining, as one immersive screen: a deep espresso scene (a honey glow behind the cup, beans blurred
    in the corners), the title large and centred, and the form on one dark frosted glass card: inputs frosted, the
    main button a cream pill, the fine print quiet. The same in light and dark. */
-:root:root:root #vd:has(.au-hero){background:#140C0A!important}
-:root:root:root #vd:has(.au-hero) #vd-in{min-height:100%;background:radial-gradient(60% 40% at 50% 14%,rgba(226,184,102,.38),transparent 70%),radial-gradient(40% 30% at 0% 100%,color-mix(in srgb,var(--cherry) 55%,transparent),transparent 70%),radial-gradient(45% 30% at 100% 70%,color-mix(in srgb,var(--cherry) 38%,transparent),transparent 70%),linear-gradient(180deg,#2A1A12,#140C0A 60%)!important;position:relative;isolation:isolate}
-:root:root:root #vd:has(.au-hero) #vd-in::before,:root:root:root #vd:has(.au-hero) #vd-in::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:#7B4B2A;filter:blur(18px);opacity:.55;pointer-events:none}
-:root:root:root #vd:has(.au-hero) #vd-in::before{width:120px;height:170px;left:-40px;top:300px;transform:rotate(30deg);box-shadow:inset -20px 0 0 #4A2A18}
-:root:root:root #vd:has(.au-hero) #vd-in::after{width:90px;height:130px;right:-24px;top:120px;transform:rotate(-25deg)}
-:root:root:root #vd:has(.au-hero) .au-hero{background:none!important;box-shadow:none!important;border-radius:0!important;padding:calc(64px + var(--cut-top,0px)) 24px 26px!important;text-align:center!important;align-items:center!important;color:#FFF8EE!important;min-height:0!important}
-:root:root:root #vd:has(.au-hero) .au-hero::before,:root:root:root #vd:has(.au-hero) .au-hero::after{display:none!important}
-:root:root:root #vd:has(.au-hero) .au-hero svg:not(.me-x svg){width:92px!important;height:auto!important;filter:drop-shadow(0 14px 22px rgba(226,184,102,.35))}
-:root:root:root #vd:has(.au-hero) .au-hero .me-k{display:inline-flex!important;align-items:center;gap:7px;margin-top:14px;color:#E2B866!important;font:800 .78rem/1.2 var(--display)!important}
-:root:root:root #vd:has(.au-hero) .au-hero .me-k::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--btn-hy,#E2B866)}
-:root:root:root #vd:has(.au-hero) .au-hero h2{margin:8px 0 0!important;font:800 2.3rem/1.05 var(--display)!important;letter-spacing:-.03em;color:#FFF8EE!important}
-:root:root:root #vd:has(.au-hero) .au-hero p{margin:10px auto 0!important;max-width:30ch;font:500 .95rem/1.5 var(--body)!important;color:rgba(255,248,238,.72)!important;opacity:1!important}
-:root:root:root #vd:has(.au-hero) .au-hero .me-x{background:rgba(255,248,238,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.18)!important;backdrop-filter:blur(12px)}
-:root:root:root #vd:has(.au-hero) .au-hero .me-x svg{stroke:#FFF8EE!important}
-:root:root:root #vd:has(.au-hero) .vd-body.auth{margin:0 14px 24px!important;padding:20px 18px 18px!important;border-radius:30px!important;background:linear-gradient(180deg,rgba(255,248,238,.1),rgba(255,248,238,.05))!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.2),inset 0 0 0 1px rgba(255,248,238,.08),0 30px 50px -30px rgba(0,0,0,.9)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);color:#FFF8EE!important}
-:root:root:root #vd:has(.au-hero) .auth label{color:#FFF8EE!important;font:800 .84rem/1.2 var(--display)!important}
-:root:root:root #vd:has(.au-hero) .auth label .hint{color:rgba(255,248,238,.55)!important}
-:root:root:root #vd:has(.au-hero) .auth input{min-height:54px!important;border:0!important;border-radius:18px!important;background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;font:600 1rem/1.2 var(--body)!important;padding:0 16px!important}
-:root:root:root #vd:has(.au-hero) .auth input::placeholder{color:rgba(255,248,238,.4)!important}
-:root:root:root #vd:has(.au-hero) .auth input:focus{box-shadow:inset 0 0 0 2px #E2B866!important;outline:none!important}
-:root:root:root #vd:has(.au-hero) .auth .actions .btn:not(.ghost),:root:root:root #vd:has(.au-hero) .auth #au-go{width:100%;min-height:56px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1C130D!important;font:800 1rem/1 var(--display)!important;box-shadow:0 16px 28px -18px rgba(226,184,102,.7)!important}
-:root:root:root #vd:has(.au-hero) .auth .btn.ghost{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important;border:0!important}
-:root:root:root #vd:has(.au-hero) .auth .au-or{color:rgba(255,248,238,.5)!important}
-:root:root:root #vd:has(.au-hero) .auth .au-or::before,:root:root:root #vd:has(.au-hero) .auth .au-or::after{background:rgba(255,248,238,.14)!important;border-color:rgba(255,248,238,.14)!important}
-:root:root:root #vd:has(.au-hero) .auth .au-or span{background:transparent!important;color:rgba(255,248,238,.55)!important}
-:root:root:root #vd:has(.au-hero) .auth :is(.au-fine,.au-hint,.au-err,p){color:rgba(255,248,238,.62)!important}
-:root:root:root #vd:has(.au-hero) .auth .au-err{color:#F2A08A!important}
-:root:root:root #vd:has(.au-hero) .auth a,:root:root:root #vd:has(.au-hero) .auth .linkbtn{color:#E2B866!important}
-:root:root:root #vd:has(.au-hero) .auth .au-who{background:rgba(255,248,238,.1)!important;border:0!important;color:#FFF8EE!important;border-radius:999px!important}
-:root:root:root #vd:has(.au-hero) .auth .au-bio{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important;border:0!important;border-radius:20px!important}
-:root:root:root #vd:has(.au-hero) .auth .au-pw .linkbtn{color:#E2B866!important}
+:root:root:root #vd.au-pg{background:#140C0A!important}
+:root:root:root #vd.au-pg #vd-in{min-height:100%;background:radial-gradient(60% 40% at 50% 14%,rgba(226,184,102,.38),transparent 70%),radial-gradient(40% 30% at 0% 100%,color-mix(in srgb,var(--cherry) 55%,transparent),transparent 70%),radial-gradient(45% 30% at 100% 70%,color-mix(in srgb,var(--cherry) 38%,transparent),transparent 70%),linear-gradient(180deg,#2A1A12,#140C0A 60%)!important;position:relative;isolation:isolate}
+:root:root:root #vd.au-pg #vd-in::before,:root:root:root #vd.au-pg #vd-in::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:#7B4B2A;filter:blur(18px);opacity:.55;pointer-events:none}
+:root:root:root #vd.au-pg #vd-in::before{width:120px;height:170px;left:-40px;top:300px;transform:rotate(30deg);box-shadow:inset -20px 0 0 #4A2A18}
+:root:root:root #vd.au-pg #vd-in::after{width:90px;height:130px;right:-24px;top:120px;transform:rotate(-25deg)}
+:root:root:root #vd.au-pg .au-hero{background:none!important;box-shadow:none!important;border-radius:0!important;padding:calc(64px + var(--cut-top,0px)) 24px 26px!important;text-align:center!important;align-items:center!important;color:#FFF8EE!important;min-height:0!important}
+:root:root:root #vd.au-pg .au-hero::before,:root:root:root #vd.au-pg .au-hero::after{display:none!important}
+:root:root:root #vd.au-pg .au-hero svg:not(.me-x svg){width:92px!important;height:auto!important;filter:drop-shadow(0 14px 22px rgba(226,184,102,.35))}
+:root:root:root #vd.au-pg .au-hero .me-k{display:inline-flex!important;align-items:center;gap:7px;margin-top:14px;color:#E2B866!important;font:800 .78rem/1.2 var(--display)!important}
+:root:root:root #vd.au-pg .au-hero .me-k::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--btn-hy,#E2B866)}
+:root:root:root #vd.au-pg .au-hero h2{margin:8px 0 0!important;font:800 2.3rem/1.05 var(--display)!important;letter-spacing:-.03em;color:#FFF8EE!important}
+:root:root:root #vd.au-pg .au-hero p{margin:10px auto 0!important;max-width:30ch;font:500 .95rem/1.5 var(--body)!important;color:rgba(255,248,238,.72)!important;opacity:1!important}
+:root:root:root #vd.au-pg .au-hero .me-x{background:rgba(255,248,238,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.18)!important;backdrop-filter:blur(12px)}
+:root:root:root #vd.au-pg .au-hero .me-x svg{stroke:#FFF8EE!important}
+:root:root:root #vd.au-pg .vd-body.auth{margin:0 14px 24px!important;padding:20px 18px 18px!important;border-radius:30px!important;background:linear-gradient(180deg,rgba(255,248,238,.1),rgba(255,248,238,.05))!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.2),inset 0 0 0 1px rgba(255,248,238,.08),0 30px 50px -30px rgba(0,0,0,.9)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);color:#FFF8EE!important}
+:root:root:root #vd.au-pg .auth label{color:#FFF8EE!important;font:800 .84rem/1.2 var(--display)!important}
+:root:root:root #vd.au-pg .auth label .hint{color:rgba(255,248,238,.55)!important}
+:root:root:root #vd.au-pg .auth input{min-height:54px!important;border:0!important;border-radius:18px!important;background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;font:600 1rem/1.2 var(--body)!important;padding:0 16px!important}
+:root:root:root #vd.au-pg .auth input::placeholder{color:rgba(255,248,238,.4)!important}
+:root:root:root #vd.au-pg .auth input:focus{box-shadow:inset 0 0 0 2px #E2B866!important;outline:none!important}
+:root:root:root #vd.au-pg .auth .actions .btn:not(.ghost),:root:root:root #vd.au-pg .auth #au-go{width:100%;min-height:56px!important;border:0!important;border-radius:999px!important;background:#FFF8EE!important;color:#1C130D!important;font:800 1rem/1 var(--display)!important;box-shadow:0 16px 28px -18px rgba(226,184,102,.7)!important}
+:root:root:root #vd.au-pg .auth .btn.ghost{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important;border:0!important}
+:root:root:root #vd.au-pg .auth .au-or{color:rgba(255,248,238,.5)!important}
+:root:root:root #vd.au-pg .auth .au-or::before,:root:root:root #vd.au-pg .auth .au-or::after{background:rgba(255,248,238,.14)!important;border-color:rgba(255,248,238,.14)!important}
+:root:root:root #vd.au-pg .auth .au-or span{background:transparent!important;color:rgba(255,248,238,.55)!important}
+:root:root:root #vd.au-pg .auth :is(.au-fine,.au-hint,.au-err,p){color:rgba(255,248,238,.62)!important}
+:root:root:root #vd.au-pg .auth .au-err{color:#F2A08A!important}
+:root:root:root #vd.au-pg .auth a,:root:root:root #vd.au-pg .auth .linkbtn{color:#E2B866!important}
+:root:root:root #vd.au-pg .auth .au-who{background:rgba(255,248,238,.1)!important;border:0!important;color:#FFF8EE!important;border-radius:999px!important}
+:root:root:root #vd.au-pg .auth .au-bio{background:rgba(255,248,238,.1)!important;color:#FFF8EE!important;border:0!important;border-radius:20px!important}
+:root:root:root #vd.au-pg .auth .au-pw .linkbtn{color:#E2B866!important}
 /* Editing your profile in the same look: the cover large with your face ringed in cream, the choices as frosted
    rows (symbols on round plates, colours as rings, banners as rounded tiles), fields frosted, Save an espresso pill. */
 :root:root:root #vd .pform .pf-cover{height:200px!important;border-radius:28px!important;box-shadow:0 22px 40px -28px rgba(20,10,5,.8)!important;display:grid!important;place-items:center}
@@ -11271,17 +11273,17 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root #vd #vd-in>.gl-scene .o3{width:320px;height:320px;left:-120px;top:620px;background:var(--ec,#8A5030)}
 :root:root:root:root #vd #vd-in>.gl-scene .o4{width:300px;height:300px;right:-100px;top:1050px;background:var(--btn-hy,#E2B866)}
 /* sign-in: dark base, the cup large behind the title and the glass */
-:root:root:root:root #vd:has(.au-hero) #vd-in{background:#160E0A!important}
-:root:root:root:root #vd:has(.au-hero) #vd-in::before,:root:root:root:root #vd:has(.au-hero) #vd-in::after{display:none!important}
-:root:root:root:root #vd:has(.au-hero) #vd-in .gl-cup{position:absolute;left:50%;top:calc(34px + var(--cut-top,0px));width:300px;height:300px;transform:translateX(-50%) rotate(-12deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
-:root:root:root:root #vd:has(.au-hero) #vd-in>.gl-scene i{opacity:.6}
+:root:root:root:root #vd.au-pg #vd-in{background:#160E0A!important}
+:root:root:root:root #vd.au-pg #vd-in::before,:root:root:root:root #vd.au-pg #vd-in::after{display:none!important}
+:root:root:root:root #vd.au-pg #vd-in .gl-cup{position:absolute;left:50%;top:calc(34px + var(--cut-top,0px));width:300px;height:300px;transform:translateX(-50%) rotate(-12deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+:root:root:root:root #vd.au-pg #vd-in>.gl-scene i{opacity:.6}
 :root:root:root:root #vd .au-hero{padding-top:calc(250px + var(--cut-top,0px))!important;text-shadow:0 2px 18px rgba(0,0,0,.6)}
 :root:root:root:root #vd .au-hero>svg{display:none!important}
 :root:root:root:root #vd .au-perks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 12px}
 :root:root:root:root #vd .au-perks span{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;border-radius:22px;background:rgba(255,248,238,.1);box-shadow:inset 0 1px 0 rgba(255,248,238,.25),inset 0 0 0 1px rgba(255,248,238,.1);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);font:800 .76rem/1.2 var(--display);color:#FFF8EE;text-align:center}
 :root:root:root:root #vd .au-perks i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#FFF8EE}
 :root:root:root:root #vd .au-perks svg{width:18px;height:18px;fill:none;stroke:#1C130D;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-:root:root:root:root #vd:has(.au-hero) .vd-body.auth{background:rgba(255,248,238,.1)!important;backdrop-filter:blur(26px) saturate(1.5)!important;-webkit-backdrop-filter:blur(26px) saturate(1.5)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.28),inset 0 0 0 1px rgba(255,248,238,.12),0 30px 50px -30px rgba(0,0,0,.9)!important}
+:root:root:root:root #vd.au-pg .vd-body.auth{background:rgba(255,248,238,.1)!important;backdrop-filter:blur(26px) saturate(1.5)!important;-webkit-backdrop-filter:blur(26px) saturate(1.5)!important;box-shadow:inset 0 1px 0 rgba(255,248,238,.28),inset 0 0 0 1px rgba(255,248,238,.12),0 30px 50px -30px rgba(0,0,0,.9)!important}
 /* editor: a cream base (dark in dark mode) with the orbs; glass cards over them */
 :root:root:root:root #vd #vd-in.ed-on{background:#F5EDE2!important}
 :root:root:root:root #vd #vd-in.ed-on .vd-head{background:transparent!important;box-shadow:none!important;border:0!important}
@@ -11337,9 +11339,9 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root #vd #vd-in.ed-on .vd-head .pill{display:inline-flex!important;width:auto!important;padding:6px 12px 6px 9px!important;border-radius:999px!important;background:rgba(255,255,255,.55)!important;background-image:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)!important;color:var(--ink)!important}
 :root:root:root:root:root #vd #vd-in.ed-on .vd-head .pill::before,:root:root:root:root:root #vd #vd-in.ed-on .vd-head .pill::after{display:none!important}
 :root:root:root:root:root #vd #vd-in.ed-on .pf-photo>.btn.ghost{flex:0 0 auto!important;width:auto!important;max-width:max-content}
-:root:root:root:root:root #vd:has(.au-hero) #vd-in .gl-cup{width:240px;height:240px;top:calc(30px + var(--cut-top,0px))}
-:root:root:root:root:root #vd:has(.au-hero) .auth .linkbtn{background:rgba(255,248,238,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font:800 .8rem/1.2 var(--display)!important}
-:root:root:root:root:root #vd:has(.au-hero) .auth .au-forgot{background:none!important;box-shadow:none!important;color:#E2B866!important;padding:4px 0!important}
+:root:root:root:root:root #vd.au-pg #vd-in .gl-cup{width:240px;height:240px;top:calc(30px + var(--cut-top,0px))}
+:root:root:root:root:root #vd.au-pg .auth .linkbtn{background:rgba(255,248,238,.12)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font:800 .8rem/1.2 var(--display)!important}
+:root:root:root:root:root #vd.au-pg .auth .au-forgot{background:none!important;box-shadow:none!important;color:#E2B866!important;padding:4px 0!important}
 :root:root:root:root:root #vd #vd-in.ed-on .au-who{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)!important;border:0!important;border-radius:999px!important}
 :root:root:root:root:root #vd #vd-in.ed-on .ed-card .linkbtn{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)!important;color:var(--ink)!important;border:0!important;border-radius:999px!important;padding:6px 12px!important;font:800 .8rem/1.2 var(--display)!important}
 :root:root:root:root:root[data-theme="dark"] #vd #vd-in.ed-on :is(.au-who,.ed-card .linkbtn){background:rgba(255,248,238,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,248,238,.14)!important;color:#FFF8EE!important}
@@ -12487,8 +12489,8 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd #vd-in>.gl-scene .o4{background:var(--honey,#E2B866)!important}
 
 /* One tone: sheet headers are frosted glass over what's behind them, not a solid band */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd:has(#vd-in>.gl-scene) .vd-head{background:color-mix(in srgb,var(--paper) 55%,transparent)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd:has(#vd-in>.gl-scene) .vd-head::after,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd:has(#vd-in>.gl-scene) .vd-head::before{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd#vd.gl-pg .vd-head{background:color-mix(in srgb,var(--paper) 55%,transparent)!important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);box-shadow:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd#vd.gl-pg .vd-head::after,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd#vd.gl-pg .vd-head::before{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd #vd-in>.gl-scene{top:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd #vd-in>.gl-scene .o1{top:-80px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd #vd-in>.gl-scene .o2{top:120px!important}
@@ -12504,7 +12506,7 @@ svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button:last-child:nth-child(odd){flex:none!important;width:40%!important;max-width:160px;min-width:128px;flex-direction:column!important;align-items:stretch!important;grid-column:auto!important;scroll-snap-align:start}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button:last-child:nth-child(odd)>:is(.gi,.gp-art){width:100%!important}
 
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd:has(#vd-in>.gl-scene) .vd-head{padding-bottom:22px!important;margin-bottom:-14px!important;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);background:color-mix(in srgb,var(--paper) 40%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd#vd.gl-pg .vd-head{padding-bottom:22px!important;margin-bottom:-14px!important;-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 26px),transparent);background:color-mix(in srgb,var(--paper) 40%,transparent)!important}
 
 /* Flat colours: no gradients on the redesigned pages and pickers */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .gl-scene i{display:none!important}
@@ -14592,7 +14594,7 @@ __APP__
 :root:root[data-theme="light"] #explore #explore-in .bento{background:color-mix(in srgb,color-mix(in srgb,var(--hc) 30%,rgba(255,255,255,.72)) 50%,color-mix(in srgb,var(--hc) 10%,rgba(255,255,255,.5)))!important}
 :root:root #explore #explore-in .bento{box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 16px 28px -24px rgba(40,25,15,.3)!important}
 :root:root #explore #explore-in .xhero .xh-fact{background:color-mix(in srgb,rgba(255,248,238,.13) 50%,rgba(255,248,238,.06))!important}
-:root:root:root:root:root #vd:has(.au-hero) .vd-body.auth{background:color-mix(in srgb,rgba(255,248,238,.1) 50%,rgba(255,248,238,.05))!important}
+:root:root:root:root:root #vd.au-pg .vd-body.auth{background:color-mix(in srgb,rgba(255,248,238,.1) 50%,rgba(255,248,238,.05))!important}
 :root:root:root:root:root:root:root #vd .tb-notes>span{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 22px -16px rgba(40,25,15,.3)!important}
 :root:root:root:root:root:root:root:root #settings-in .st-rem{box-shadow:0 18px 28px -22px rgba(40,25,15,.3)!important}
 :root:root:root:root:root:root:root:root #vd .tro-page .tr-sc{box-shadow:0 18px 28px -22px rgba(40,25,15,.3)!important}
@@ -16144,7 +16146,7 @@ __APP__
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bn-band>.bn-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bn-band>.bn-btn::after{content:"";position:absolute;inset:-4px}
 :root:root:root #vd[data-bean] .bp-hero>.bp-band:not(.bn-photo){top:calc(-64px - var(--cut-top,0px))!important;height:calc(214px + var(--cut-top,0px))!important}
-:root:root:root:root #vd[data-bean]:has(.bp-hero>.bp-band:not(.bn-photo)) .vd-head.bd-full:not(.solid){background:transparent!important}
+:root:root:root:root #vd[data-bean] .vd-head.bd-full:not(.solid){background:transparent!important}
 /* The picker: two to a row, each a small banner of the coffee with its name under it. */
 dialog#selsheet.bn-sheet{max-width:520px}
 .bn-lead{margin:-4px 20px 12px;color:var(--ink2,var(--muted));font-size:.92rem}
