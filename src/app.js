@@ -7373,14 +7373,14 @@ function openSpeed(){const d=$('vd');
     requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root),vh=innerHeight;let i=0;
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
-        const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'))continue;
+        const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
         b.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})}})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';
-  document.addEventListener('click',e=>{if(RM())return;const t=e.target.closest('[aria-expanded]');if(!t||t.matches(NOT)||t.closest('.vd-head'))return;
+  document.addEventListener('click',e=>{if(RM())return;const t=e.target.closest('[aria-expanded],.cw-h');if(!t||t.matches(NOT)||t.closest('.vd-head'))return;
     const cand=[t,t.parentElement].filter(x=>x&&x!==document.body&&!/^(SECTION|MAIN|DIALOG)$/.test(x.tagName)),was=cand.map(x=>[x.offsetWidth,x.offsetHeight]);
     requestAnimationFrame(()=>{for(let i=0;i<cand.length;i++){const x=cand[i];if(!x.isConnected)continue;const [w0,h0]=was[i],w1=x.offsetWidth,h1=x.offsetHeight;
-      const dh=Math.abs(h1-h0)>4,dw=Math.abs(w1-w0)>4;if(!dh&&!dw)continue;if(x.getAnimations().some(a=>a.playState==='running'))break;
+      const dh=Math.abs(h1-h0)>4,dw=Math.abs(w1-w0)>4;if(!dh&&!dw)continue;if(x.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))break;
       const k={overflow:'clip'},a={...k},b={...k};if(dh){a.height=h0+'px';b.height=h1+'px'}if(dw){a.width=w0+'px';b.width=w1+'px'}
       x.animate([a,b],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});break}})},true)}
