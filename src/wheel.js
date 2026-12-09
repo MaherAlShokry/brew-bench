@@ -155,7 +155,6 @@ async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await do
   saveFile(file+'.png',blob)}
 
 /* The Flavour wheel page in Explore. */
-let FWX=null;
 function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht"><i class="fw-hti" aria-hidden="true">'+SXI.wheel+'</i>How to taste with the wheel</h3><div class="fw-how fw-sw" tabindex="0">'+[['target','Start in the middle','Is it fruity, sweet, nutty, roasted? Pick the broad family first.'],['outward','Work outwards','Tap the colour to open it, then look for the closer match: berry, then blueberry.'],['check','Trust your first word','If you can’t name it exactly, the group is a good answer.']].map(([ic,t,d],i)=>'<div class="fw-st"><span class="fw-sn">'+(i+1)+' / 3</span><i aria-hidden="true">'+SXI[ic]+'</i><b>'+t+'</b><p>'+d+'</p></div>').join('')+'</div>';return}
   // A note (or a group): a band in its colour with where it sits on the wheel as one line, its name and what it tastes
   // like; then what is inside it, where to read more, how often it is in your brews and a button to add it to your next.
@@ -198,10 +197,10 @@ function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=
       '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="47" class="tn-hr"/><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><g class="fw-bean" transform="translate('+C+' '+C+') rotate(-35)"><ellipse rx="17" ry="12.5"/><path d="M-13.5 1.6Q0 -4.4 13.5 1.6"/></g></g></svg>';
   // The first time, the wheel spins in as it opens.
-  if(intro&&!RM()){const v=$('fw-box').firstChild;v.style.transformOrigin='50% 50%';v.animate([{opacity:0,transform:'scale(.9) rotate(-18deg)'},{opacity:1,transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+  if(intro&&!RM()){const v=$('fw-box').firstChild;v.style.transformOrigin='50% 50%';v.animate([{opacity:0,transform:'scale(.9) rotate(-18deg)'},{opacity:1,transform:'none'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
     // and the petals bloom out one after another from the middle
     v.querySelectorAll('.tn-pet').forEach((g,i)=>{const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform'))||[0,0,0],t='translate('+m[1]+'px,'+m[2]+'px)';g.style.transformBox='view-box';g.style.transformOrigin='50% 50%';
-      g.animate([{opacity:0,transform:t+' scale(.55)'},{opacity:1,transform:t+' scale(1.04)',offset:.7},{opacity:1,transform:t+' scale(1)'}],{duration:520,delay:120+i*55,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})})}}
+      g.animate([{opacity:0,transform:t+' scale(.55)'},{opacity:1,transform:t+' scale(1.04)',offset:.7},{opacity:1,transform:t+' scale(1)'}],{duration:520,delay:120+i*55,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}}
 function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r){box.innerHTML='';return}box.style.setProperty('--fc',r.c);
   const leaves=g=>g.leaf?[g]:g.kids.flatMap(leaves);
   // A hero in the family's colour (its name, what it is, a petal drawn faint). Under it the family's groups as a row of
@@ -221,7 +220,7 @@ function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r)
 // were swapped in place before, which read as a jump).
 function fwMotion(){if(RM())return;const pet=document.querySelector('#fw-box .tn-pet.on');
   if(pet){const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(pet.getAttribute('transform'))||[0,0,0],t='translate('+m[1]+'px,'+m[2]+'px)';pet.style.transformBox='view-box';pet.style.transformOrigin='50% 50%';
-    pet.animate([{transform:t+' scale(.92)'},{transform:t+' scale(1.05)',offset:.6},{transform:t+' scale(1)'}],{duration:360,easing:'cubic-bezier(.2,.8,.2,1)'})}
+    pet.animate([{transform:t+' scale(.92)'},{transform:t+' scale(1.05)',offset:.6},{transform:t+' scale(1)'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}
   let i=0;for(const id of ['fw-cats','fw-info']){const el=$(id);if(el&&!el.hidden&&el.getClientRects().length)el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:280,delay:60*i++,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})}}
 function fwGo(id){if(!$('fw-box'))return;requestAnimationFrame(fwMotion);const n=id&&FW.byId[id];
   if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}

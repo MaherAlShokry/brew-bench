@@ -114,19 +114,19 @@ The log is stored in a free [Firebase Realtime Database](https://firebase.google
         ".read": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)",
         "log": {
           "$id": {
-            ".write": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)",
+            ".write": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/) && $id.matches(/^[A-Za-z0-9_-]{1,64}$/)",
             ".validate": "newData.hasChildren(['id', 'ts'])"
           }
         },
         "recipes": {
           "$id": {
-            ".write": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)",
+            ".write": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/) && $id.matches(/^[A-Za-z0-9_-]{1,64}$/)",
             ".validate": "newData.hasChildren(['id', 'name', 'b'])"
           }
         },
         "cabinet": {
           "$who": {
-            ".write": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/)",
+            ".write": "$code.matches(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/) && $who.matches(/^[A-Za-z0-9_-]{1,64}$/)",
             ".validate": "newData.hasChildren(['by', 'ts', 'beans'])"
           }
         }

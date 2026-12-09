@@ -61,7 +61,7 @@ const MQ=q=>!!(window.matchMedia&&window.matchMedia(q).matches);const RM=()=>MQ(
 function settleIn(fn){if(RM()||!Element.prototype.animate)return fn();const mo=new MutationObserver(()=>{});mo.observe(document.body,{childList:true,subtree:true});let r;
   try{r=fn()}finally{const ts=new Set();for(const m of mo.takeRecords()){const t=m.target;if(t.nodeType===1&&t.isConnected&&!t.closest('dialog:not(#vd),#toast,nav'))ts.add(t)}mo.disconnect();
     const outer=[];for(const t of ts){let p=t.parentElement,inner=false;while(p){if(ts.has(p)){inner=true;break}p=p.parentElement}if(!inner)outer.push(t)}
-    for(const t of outer.slice(0,4))t.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}
+    for(const t of outer.slice(0,4))t.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})}
   return r}
 /* Drawn icons in place of emoji: one line style (24-grid, round strokes in the text colour) across stats, trophies,
    seasons, moments and greetings. emoIc() swaps every known emoji in a bit of HTML for its icon; anything unknown
@@ -646,9 +646,7 @@ function drawDial(id,g,c){
    A search (where the list has one), then round filter and sort buttons that open the same sheet of choices. A dot on
    the filter button says a filter is on; each button's label names what it's set to. Lists without a search say what
    they're showing in its place. */
-const IC_FILT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
-  IC_SORT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h8M4 17h5M18 6v12M15 15l3 3 3-3"/></svg>',
-  IC_FIND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4"/></svg>';
+const IC_FIND='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4"/></svg>';
 function ltHTML(id,o){return '<div class="lf-top lt" id="'+id+'">'+(o.q?'<label class="lf-q">'+IC_FIND+'<input type="search" id="'+o.q.id+'" placeholder="'+esc(o.q.ph)+'" aria-label="'+esc(o.q.label)+'" value="'+esc(o.q.value||'')+'"></label>':'<p class="lt-k" id="'+id+'-k"></p>')+
   (o.filter?'<button type="button" class="rsortw" id="'+id+'-f" aria-pressed="false" aria-label="Filter">'+SXI.sliders+'</button>':'')+(o.sort?'<button type="button" class="rsortw" id="'+id+'-s" aria-label="Sort">'+SXI.sortd+'</button>':'')+'</div>'}
 function ltSync(id,o){const f=$(id+'-f'),s=$(id+'-s'),k=$(id+'-k');
@@ -1708,8 +1706,6 @@ function quickLog(stars,notes,more){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDia
   const cb=e.snap&&e.snap.bean&&e.snap.bean.id,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}
   if(GROUP){e.by=ME;e.byId=myId()}LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
   if(window.BEANS_OK){const gb=cb&&beanById(cb);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);renderLog();return e}
-// A thank-you to end on: the brew time against the recipe's, and a line to go with the cup.
-const TM_THANKS=['Enjoy it while it’s warm.','Take the first sip slowly: it changes as it cools.','Smell it before you sip. That’s half the flavour.','Good coffee, made by you.','Sit down with it. You earned this one.'];
 function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.total),bean=S.bean&&S.bean.name;
   const when=Math.abs(d)<5?'Right on the recipe’s time':d<0?mmss(-d)+' ahead of the recipe’s '+mmss(TM.total):mmss(d)+' over the recipe’s '+mmss(TM.total),onTime=Math.abs(d)<5;
   // A brew that ends on a waiting step (Open the valve, then it drains) drops that step's look: no flip icon, no wait.
@@ -2478,8 +2474,6 @@ let FAVS=new Set(loadKeys('bb-favs'));
 let RECENT=loadKeys('bb-recent').slice(0,8);
 const rByKey=k=>{k=RALIAS[k]||k;return RECIPES.findIndex(r=>rkey(r)===k)};
 const favCount=()=>RECIPES.filter(r=>FAVS.has(rkey(r))).length;
-// Saving a recipe: a rounded bookmark drawn like the rest of the app's icons.
-const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v15.2a.6.6 0 0 1-.95.5L12 16.8l-5.55 3.9a.6.6 0 0 1-.95-.5V5A1.5 1.5 0 0 1 7 3.5z"/></svg>';
 const favBtn=r=>{const k=rkey(r),on=FAVS.has(k);return '<button type="button" class="favbtn" data-fav="'+esc(k)+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from saved':'Save this recipe')+'">'+SXI.bookmark+'</button>'};
 function toggleFav(k){if(FAVS.has(k))FAVS.delete(k);else FAVS.add(k);save('bb-favs',[...FAVS]);const on=FAVS.has(k);
   document.querySelectorAll('[data-fav]').forEach(b=>{if(b.dataset.fav===k){b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Remove from saved':'Save this recipe')}});
@@ -3001,10 +2995,6 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   {const n=Object.values(PROCESSES).filter(pKeep).length;{const nm=selName(PC,k=>PCAT[k],'All processes');ltSync('plt',{on:PC.length>0,filter:nm,k:(PQ||PC.length?n+' of '+Object.keys(PROCESSES).length:n)+' processes'})}}
   const pl=Object.entries(PROCESSES).filter(([,p])=>pKeep(p));
   $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(pl.length){
-    // Each family a row you swipe, its processes as square cards: a frosted tile in the family's colour with a drop drawn
-    // large and faint and the grind it wants; then the name, what it is in three lines, its notes and Brew with it. A tap
-    // opens the card wider to show all of it and how to brew it well.
-    const DROP='<svg class="pc-drop" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.3 4.3 5.5 7.1 5.5 10.2a5.5 5.5 0 0 1-11 0C6.5 10.1 8.7 7.3 12 3z"/></svg>';
     // A process as a compact frosted card in its family's colour: the flask on a disc beside the name, what it is in a
     // sentence, its notes, and a foot with the grind it wants and an arrow. A tap opens it to the rest and how to brew it.
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
@@ -3711,7 +3701,6 @@ const vNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].spl
 // (and Geisha, SL28, SL34) and green on the Bourbon side; cherries in the variety's colour (red, yellow, orange, pink,
 // striped, Catuai's red and yellow, Stenophylla's near black) and size, clustered where the leaves meet the stem.
 const VDWARF=new Set('caturra villasarchi pacas pache catuai pacamara maracaturra mokka catimor sarchimor castillo cenicafe1 ihcafe90 lempira parainema marsellesa obata paraiso costarica95 garnica anacafe14 villalobos arara topazio sigarar ruiru laurina'.split(' '));
-const VTALLF=new Set(['typica','bourbon','landrace','yemen','species']);
 const VBRONZE=new Set('geisha sl28 sl34 java pacamara maragogype bluemountain kona kent pache sl14 nyasaland typica typicamejorado'.split(' '));
 const VLEAF={geisha:'narrow',java:'narrow',papayo:'narrow',stenophylla:'narrow',rumesudan:'narrow',arabica:'narrow',maragogype:'big',pacamara:'big',maracaturra:'big',liberica:'big',robusta:'big',laurina:'small',eugenioides:'small',mokka:'small',kurume:'small'};
 const VCHERRY={stenophylla:['#3B2236'],pinkbourbon:['#EE95B4'],sidra:['#E9799E','#D9443A'],obata:['#C83A2E'],paraiso:['#E9B93A'],arara:['#E9B93A'],topazio:['#E9B93A'],catuai:['#C83A2E','#E9B93A'],icatu:['#C83A2E','#E9B93A'],stripedbourbon:['#E0533A','#F1C14A'],liberica:['#D2552E']};
@@ -3848,7 +3837,6 @@ function buildMap(){const svg=$('worldmap');
     // The cup as up to three short notes: what follows a lead-in ("Expect the Arabian profile:"), split at commas and
     // "and", each a word or two, capitalised; comparisons ("much like Yemen") and long phrases left out.
     const ocNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
-    const ocCup=c=>String(c||'').replace(/^[^:]{0,14}:\s*/,'').split(/[.;]/)[0].trim();
     const MTN='<svg class="oc-m" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 22l12-14 7 8 9-12 16 18z"/></svg>';
     return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top">'+MTN+'<span class="oc-pl">'+(o.flag||'')+'</span>'+'</span><b>'+esc(o.name)+'</b>'+(ocAlt(o.alt)?'<span class="oc-alt2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg>'+ocAlt(o.alt)+'</span>':'')+(ocNotes(o.cup).length?'<span class="np-row" tabindex="0">'+ocNotes(o.cup).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'')+'</button>'}).join('')+'</div></div>'}).join('');
   // A country picked from the list or the season card: its card (flag, story, what's in the cup) comes into view, not the
@@ -3927,7 +3915,6 @@ function selectOrigin(k,zoom){
 const SHORT={yemenia:'Yemeni landraces',liberica:'Liberica',ruiru:'Ruiru 11 / Batian',kent:'Kent',castillo:'Castillo',catuai:'Catuai',laurina:'Laurina',jackson:'Jackson / Mibirizi',centroamericano:'Centroamericano H1',eugenioides:'C. eugenioides',stenophylla:'C. stenophylla',arabica:'Coffea arabica',robusta:'C. canephora (Robusta)',landrace:'Ethiopian landraces',jarc:'JARC 74110 / 74112',geisha:'Geisha',bourbon:'Red Bourbon',kona:'Kona Typica'};
 // Columns of the tree, left to right: one generation of coffee each.
 const TCOLS=[[20,'Wild species'],[210,'The arabica'],[395,'Where it began'],[590,'Heirlooms and lines'],[790,'Selections'],[990,'Crosses'],[1170,'Modern hybrids']];
-const TTOP=56;
 function drawTree(){
   const svg=$('tree'),lum=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
   // The data's grid, opened up so the bigger nodes have room: each generation is a column, each variety a filled pill
@@ -4235,7 +4222,6 @@ const LSI={dose:'M12 3.5c3.6 0 5.8 3.8 5.8 8.5s-2.2 8.5-5.8 8.5-5.8-3.8-5.8-8.5 
   grind:'M8.5 9h7v10a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 8.5 19z M7.5 9h9 M12 9V6 M12 6h5.5 M17.5 6v2.4 M8.5 13h7 M10.5 16.5h3',
   rec:'M6 4h10a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2z M9 9h6 M9 12.5h4',
   brew:'M4.5 4.5h15 M6 4.5l4 6.5h4l4-6.5 M9.6 7.6h4.8 M12 12.6v.8 M7.5 15h9v1.8a3.2 3.2 0 0 1-3.2 3.2h-2.6a3.2 3.2 0 0 1-3.2-3.2z M16.5 16h.7a1.4 1.4 0 0 1 0 2.8h-.9'};
-const lsIc=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k]+'"/></svg>';
 const lsRe=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function lsParse(t){t=t||'';const q=parseSettings(t),db=$('l-settings').dataset.brewer;
   const o={rec:q.rec||null,b:db&&BREWERS[db]?db:q.brewer?Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer)||null:null,dose:q.dose||null,water:q.water||null,temp:q.temp||null,g:null,c:null,extra:''};
@@ -4635,7 +4621,7 @@ function renderLogList(force){LLGEN++;const sec=$('log');if(!force&&sec&&!sec.cl
     if(on&&!det.firstChild){det.innerHTML=logEntryHTML(LOG[i],i);{const lb=typeof logBean==='function'?logBean(LOG[i]):null,tp=det.querySelector('.le-top');if(tp&&!(lb&&lb.img))tp.classList.add('nopic')}if(typeof hydrateImgs==='function')hydrateImgs(det)}det.hidden=!on;btn.setAttribute('aria-expanded',on);li.classList.toggle('open',on)};
   tl.onclick=e=>{const b=e.target.closest('[data-lopen]');if(!b)return;const li=b.closest('.lg-e');open(li);
     // Opening settles in (a short fade and drop), drawn by the compositor; closing is at once.
-    const det=li.querySelector('.lg-det');if(det&&!det.hidden&&!RM()&&det.animate)det.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'})};
+    const det=li.querySelector('.lg-det');if(det&&!det.hidden&&!RM()&&det.animate)det.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'})};
   // Every brew's card is ready to act on (edit, delete, brew again…), as it was: the newest few are opened at once.
   LOG_OPEN=(i,scroll)=>{let li=tl.querySelector('.lg-e[data-i="'+i+'"]');while(!li&&drawn<rows.length){more();li=tl.querySelector('.lg-e[data-i="'+i+'"]')}if(!li)return null;open(li,true);if(scroll)li.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});return li};
   // Your newest brew is shown opened: its card, ready to brew again or share.
@@ -5715,18 +5701,11 @@ function beanProfile(){const P=PROCESSES[SC.process],Vp=vParams(SC.variety),Vv=v
 const CUPT={Acidity:['acid',['Soft','Mild','Bright','Lively','Sparkling']],Sweetness:['sweet',['Dry','Light','Sweet','Rich','Honeyed']],Body:['body',['Tea-like','Light','Round','Full','Syrupy']],
   Clarity:['clar',['Muddled','Soft','Clear','Clean','Crystal']],Ferment:['ferm',['Faint','Gentle','Fruity','Winey','Boozy']]};
 const CUP_BEAN='<svg viewBox="0 0 20 24" aria-hidden="true"><ellipse cx="10" cy="12" rx="7.2" ry="10" transform="rotate(18 10 12)"/><path d="M7.4 3.6c3.6 3.4-1.4 9.6 2.2 16.8" transform="rotate(18 10 12)"/></svg>';
-function cupShapeSVG(m){const n=m.length,c=60,R=40,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [c+Math.cos(a)*r,c+Math.sin(a)*r]};
-  const poly=m.map(([,v],i)=>pt(i,R*(.18+.82*v/5)).map(x=>x.toFixed(1)).join(',')).join(' ');
-  const grid=[.45,.73,1].map(f=>'<polygon class="cs-g" points="'+m.map((_,i)=>pt(i,R*f).map(x=>x.toFixed(1)).join(',')).join(' ')+'"/>').join('');
-  return '<svg class="cupshape" viewBox="0 0 132 120" role="img" aria-label="The cup’s shape: '+m.map(([k,v])=>k.toLowerCase()+' '+v+' of 5').join(', ')+'">'+
-    '<ellipse class="cs-saucer" cx="60" cy="60" rx="58" ry="58"/><path class="cs-handle" d="M112 50c14 0 14 20 0 20"/><circle class="cs-rim" cx="60" cy="60" r="50"/><circle class="cs-coffee" cx="60" cy="60" r="45"/>'+grid+
-    '<polygon class="cs-crema" points="'+poly+'"/>'+m.map(([k,v],i)=>{const [x,y]=pt(i,R*(.18+.82*v/5));return '<circle class="cs-dot t-'+CUPT[k][0]+'" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3.6"/>'}).join('')+'</svg>'}
 function beanProfileHTML(){const b=beanProfile();
   const beans=(k,n)=>'<span class="cb-row t-'+CUPT[k][0]+'" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=n?' class="lit"':'')+'>'+CUP_BEAN+'</i>').join('')+'</span>';
   const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',FL='M12 3c.8 3.6 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-3.9 2-6 1.6 1 2.6 2.6 2.6 4.6 1.2-1.8 1.3-5.4.9-9.1z';
   const tipIc=t=>/roast/i.test(t)?FL:/process|ferment|fruit|natural|washed|honey/i.test(t)?ICO.drop:/heirloom|variet|geisha|delicate|bourbon/i.test(t)?ICO.leaf:/fresh|rest|days|old/i.test(t)?ICO.hourglass:ICO.cup;
   const o=SC.origin&&SC.origin!=='blend'?oInfo(SC.origin):null,P=PROCESSES[SC.process]||{};
-  const fromIc=k=>o&&String(k).includes(o.name)&&o.flag?'<span class="bpf-fl">'+o.flag+'</span>':P.name&&P.name.toLowerCase().startsWith(String(k).toLowerCase())?'<span class="bpf-ic">'+procArt(SC.process)+'</span>':'<span class="bpf-ic">'+I(ICO.leaf)+'</span>';
   // The headline, then the cup: its shape on a dark card and the five traits as tiles; the notes as colour swatches;
   // where each part comes from as cards; how to brew it as titled cards to swipe.
   // The cup as five rows on glass over the cup's own colours: each trait's mark, its name and word, and a bar of five
@@ -5889,7 +5868,7 @@ function openShareNow(doc){SHDOC=doc;
   // The Brew page's card drawn ahead for this very brew: the preview is there at once.
   if(doc.card===brewCard&&PRE_CARD&&!doc._cards){try{if(PRE_CARD.key===dialKey(doc))doc._cards=PRE_CARD.cards}catch(e){}}
   // The image follows the app's light or dark look by default (it can still be switched here, for this share).
-  CARD_STYLE.mode=curTheme()==='dark'?'dark':'light';loadPDF().catch(()=>{});const pdfOK=true;
+  CARD_STYLE.mode=curTheme()==='dark'?'dark':'light';loadPDF().catch(()=>{});
   // The card is the centrepiece: a large preview on a plain stage, its look (dark or light, and colours) under it,
   // then Share image and Save; the apps as round buttons; other formats as a short list.
   $('sh-in').innerHTML='<div class="sheet sh3"><div class="grab"></div><button class="vd-close" id="sh-x" aria-label="Close">'+XI+'</button><span class="sh-eb">'+esc(doc.title)+'</span><h2 id="sh-title">Share</h2>'+
@@ -6060,7 +6039,6 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const CW_I={pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',bean:'M12 3.5c4.2 0 7 3.6 7 8.5s-2.8 8.5-7 8.5-7-3.6-7-8.5 2.8-8.5 7-8.5z M12 3.5c-2 2.6-2 5.4 0 8.5s2 5.9 0 8.5',
     brew:'M4 6h16l-6 7v5h-4v-5z M7 20h10',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z'};
   const cwFact=(d,l,v)=>'<div class="cw-f'+(d===CW_I.bean?' cw-fw':'')+'"><i aria-hidden="true">'+(d===CW_I.pin?SXI.pin:d===CW_I.bean?SXI.bean:SXI.funnel)+'</i><span><small>'+l+'</small><b>'+v+'</b></span></div>';
-  const cwRow=(d,t,c)=>'<span class="cw-r '+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg><span>'+t+'</span></span>';
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
     '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small class="cw-m"><span class="cw-cc">'+esc(C.short)+'</span><span class="cw-cn">'+esc(ch.from)+'</span></small></span>'+
     '<i class="cw-x" aria-hidden="true"></i></button>'+
@@ -6107,8 +6085,6 @@ function adaptNote(from,to,shift){if(from===to)return'';
 // Generic brewer names read in lower case mid-sentence ("your moka pot"); named products keep their capitals.
 const brewName=s=>{s=s.replace(/, (hybrid|full immersion)$/,'');return /^(Espresso machine|French press|Moka pot|Batch brewer|Cold brew|Siphon|Vietnamese phin|Dallah|Cezve)/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s};
 const art=s=>/^(UFO|U[a-z]|Eu)/.test(s)?'a':/^[AEIOU]/i.test(s)?'an':'a';
-// Grind descriptions start mid-sentence: "The champion's grind: about 700 microns".
-const lcGrind=s=>/^(About|Not|Medium|Coarse|Fine|Ground|Slightly|Sifted)\b/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;
 function chGrinder(r){const L=(r.grind&&r.grind.label)||'';let name=r.grind&&r.grind.g&&GRINDERS[r.grind.g]?GRINDERS[r.grind.g].name:null,set=L;
   const m1=L.match(/\s*\(([^)]+?) grinder\)/);if(m1){name=name||m1[1];set=L.replace(m1[0],'').trim()}
   const gi=(r.gear||[]).find(x=>/ grinder$/.test(x));if(!name&&gi)name=gi.replace(/ grinder$/,'');
@@ -6183,7 +6159,6 @@ function openChamp(ch){const C=COMPS[ch.c],r=ch.rec,R=ch.ri!=null?RECIPES[ch.ri]
       :pick('chg-gs',KIT_IC.g,GRINDERS[gCur].name,MYG.map(h=>[h,GRINDERS[h].name]),gCur,'Add or change grinders',gVal(gCur),gRng(gCur)))+'</div>'+
     '<div class="chg-tip"><span class="chg-ti" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><span>'+(note?'<b>'+esc(note)+'</b>':'')+
     (MYG.length?'<span class="chg-fn">'+(g?'Your dials match '+esc(poss)+' grind'+(sub?', adjusted for your '+esc(BREWERS[nb].name):'')+'.':(nop?esc(poss)+' setting wasn’t published, so your dials':'Your dials')+' are starting points for '+esc(art(brewName(BREWERS[useB].name)))+' '+esc(brewName(BREWERS[useB].name))+'. Adjust by taste.')+'</span>':!MYB.length?'<span class="chg-fn">Add your brewer and grinders and the recipe adapts to them.</span>':'')+'</span></div>'};
-  const R2=U&&BREWERS[useB].model;
   d.querySelector('#vd-in').innerHTML='<div class="vd-head" style="--c:'+C.color+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(R?favBtn(R):'')+'<span class="pill"><i style="background:'+C.color+'"></i>'+esc(C.name)+' '+ch.y+'</span>'+
    '<h2 id="vd-title">'+esc(ch.who)+'</h2></div><div class="vd-body chsheet rp-body">'+
    // The top: an espresso card with their flag on a round plate, where they are from and where they won, the coffee,
@@ -6659,9 +6634,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if
   const el=t[0]==='@'?[...sec.querySelectorAll('h2,h3')].find(h=>h.offsetParent&&h.textContent.trim().startsWith(t.slice(1))):$(t);
   if(!el){toast('Nothing to show there yet');return}el.style.scrollMarginTop=(b.parentElement.closest('#map')?96:170)+'px';el.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})});
 const hubItem=k=>[...SHEETS.explore,...SHEETS.more].find(x=>x[0]===k);
-// No count badges on cards (Recipes, Explore and the rest): the number shows once you open the section.
-// A row in a grouped list: its icon in a solid square of its colour, the name and what's inside, and an arrow.
-const HC_ARR='<svg class="hc-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 // Each place is a bold tile in its own colour, its icon drawn large and faint across the corner.
 // Tiles as a coffee shelf: a checkerboard of espresso and frosted cream, and a lone tile at the end of a group in honey.
 // Explore's parts as the Beans page's coffee cards: rows you swipe under a heading, each part an espresso card in its own
@@ -6671,7 +6643,6 @@ const HUB_ROAST=['52%','40%','60%','34%'];
 const xIco=k=>SXI[k==='map'?'globe':k==='variety'?'leaf':k==='process'?'flask':k==='flow'?'seedcup':k==='tech'?'drop':k==='wheel'?'wheel':k==='words'?'book':k==='history'?'hourglass':'trophy'];
 const hubCard=(k,i)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard xcard2" data-go="'+k+'" style="--rc:'+HUB_ROAST[i%HUB_ROAST.length]+'"><span class="xc-pl">'+xIco(k)+'</span><span class="xc-foot"><span class="xc-tag">'+HUB_TAG[k]+'</span><span class="xc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></span><b class="xc-n">'+n+'</b></button>'};
 const XPARTS=['map','variety','process','flow','tech','wheel','words','history','champs'];
-const xStrip=cur=>'<div class="seg scrollrow ntab xtabs" role="group" aria-label="Explore">'+[['explore','Explore']].concat(XPARTS.map(k=>[k,hubItem(k)[1]])).map(([k,n])=>'<button type="button" data-xt="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+esc(n)+'">'+(k==='explore'?SXI.compass:xIco(k))+'<span>'+esc(n)+'</span></button>').join('')+'</div>';
 // (No strip of Explore's parts on its pages any more: the hub's cards are the way in, and back is the way out.)
 function xStrips(){}
 try{xStrips()}catch(e){}
@@ -6826,7 +6797,6 @@ function settingsSync(){const an=$('st-accn');if(an)an.textContent=(ACCENTS.find
 let SET_H='';
 // A picker option in Settings: its picture in a round, its name under it. The tabs' pictures come from the bottom bar.
 const SPK=(d,l)=>'<i class="st-pi" aria-hidden="true">'+(d.startsWith('<svg')?d:'<svg viewBox="0 0 24 24">'+(d[0]==='<'?d:'<path d="'+d+'"/>')+'</svg>')+'</i><span>'+l+'</span>';
-const BNI=k=>{const v=document.querySelector('.bottomnav [data-bn="'+k+'"] svg');return v?v.innerHTML:''};
 // The Android app's version card: its version, whether a newer one is out, update and check buttons.
 const appverHTML=()=>(appVersion()?'<div class="appver'+(updLatest()?' new':'')+'">'+ico('download','#4F8A74')+'<span class="av-tx"><b>Brew Bench '+esc(appVersion())+'</b><small>'+esc(updNote())+'</small></span>'+
       '<div class="av-btns">'+(updLatest()?pbtn('dl','id="st-updgo"','Update now','main'):'')+pbtn('reset','id="st-upd"',updLatest()?'Check again':'Check for updates',updLatest()?'quiet':'')+'</div></div>':'');

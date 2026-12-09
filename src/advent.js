@@ -73,7 +73,7 @@ function calGrow(rect,under){VD_TURN=null;const v=$('vd-in');if(RM()||!rect||!v.
   v.style.transformOrigin='0 0';v.style.background='var(--surface)';
   const hold=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:z.t,clipPath:z.c,opacity:.9}],{duration:1e4,fill:'forwards'});
   calNext(()=>{hold.cancel();
-  const a=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  const a=v.animate([{transform:z.t,clipPath:z.c,opacity:.9},{transform:'none',clipPath:'inset(0px 0px 0px 0px round 0px)',opacity:1}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
   a.onfinish=a.oncancel=done});const done=()=>{hold.cancel();v.style.transformOrigin='';v.style.background='';if(under)under.remove();$('vd').classList.remove('snap-iso')};setTimeout(done,1400)}
 function calBackFX(id,n){const o=calSnap();openCal(id,{back:n,fx:!!o});VD_TURN=null;if(!o)return;const d=$('vd'),r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');d.appendChild(o);
   if(!o.animate||!r){o.remove();return}
