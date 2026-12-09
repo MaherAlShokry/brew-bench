@@ -2081,10 +2081,13 @@ addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main 
 // behind the top bar, so nothing scrolls into view above it or shows through it. The band is the strip's own
 // shadow, clipped to the strip's height and what's above it, and only while it is pinned.
 {let q=0;const SEL='#bg-views,.jumpband,#gear-tabs';
-  const run=()=>{q=0;for(const el of document.querySelectorAll(SEL)){const sec=el.closest('body>main>section,section');
-      if(sec&&!sec.classList.contains('on')){el.classList.remove('pinned');continue}
-      const t=parseFloat(getComputedStyle(el).top)||0,r=el.getBoundingClientRect();
-      el.classList.toggle('pinned',scrollY>4&&r.height>0&&Math.abs(r.top-t)<1.5)}};
+  // Only the page on show is looked at, its bands found once (scanning the whole app for them on every scroll frame and
+  // tab change cost a phone about 20 ms each time); a band left pinned on a page you left is unpinned.
+  const BANDS=new Map(),PIN=new Set();
+  const run=()=>{q=0;const sec=curSec();if(!sec)return;let list=BANDS.get(sec);if(!list||list.some(e=>!e.isConnected)){list=[...sec.querySelectorAll(SEL)];BANDS.set(sec,list)}
+    for(const el of PIN)if(!list.includes(el)){el.classList.remove('pinned');PIN.delete(el)}
+    for(const el of list){const t=parseFloat(getComputedStyle(el).top)||0,r=el.getBoundingClientRect(),on=scrollY>4&&r.height>0&&Math.abs(r.top-t)<1.5;
+      if(el.classList.contains('pinned')!==on)el.classList.toggle('pinned',on);if(on)PIN.add(el);else PIN.delete(el)}};
   const go=()=>{if(!q)q=requestAnimationFrame(run)};addEventListener('scroll',go,{passive:true});addEventListener('bb-tab',go);
   window.pinCheck=go}
 // The keyboard. While it is up (a text field has focus and the screen got shorter), the bottom bar and the floating
@@ -7212,7 +7215,7 @@ requestAnimationFrame(()=>{NAV_READY=true});
     if(y<80||end||acc<-12){set(f,false);setNav(false)}else if(acc>24){set(f,true);setNav(true)}})},{passive:true});
   // (Where the page is isn't read here: reading it in the middle of a tab change laid the new page out on the spot,
   // inside the tap; the next scroll starts counting from wherever that is.)
-  FAB_SHOW=()=>{lastY=null;acc=0;document.querySelectorAll('.fab.away').forEach(f=>f.classList.remove('away'));setNav(false)}}
+  FAB_SHOW=()=>{lastY=null;acc=0;for(const f of [...document.getElementsByClassName('away')])if(f.classList.contains('fab'))f.classList.remove('away');setNav(false)}}
 // The + steps aside while something you'd tap sits under it: the diary's Add bar near the bottom of the screen, where
 // the + floats (it covered Add). An intersection watch on the bottom band of the screen, so scrolling reads nothing.
 var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;const hits=new Set();

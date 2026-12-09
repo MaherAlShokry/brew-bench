@@ -69,7 +69,9 @@ var SSN_PAGES=['dial','recipes','explore','log','settings','variety','map','gear
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn'+(id==='dial'?' bn-wide':'');band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
-  for(const c of document.querySelectorAll('#explore .today:not(.td2), #st-me')){c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}
+  // (Found inside their own pages: a selector over the whole app cost a phone about 30 ms on every tab change.)
+  if(!only||only==='explore'||only==='settings'){const ex=document.getElementById('explore'),me=document.getElementById('st-me');
+    for(const c of [...(ex?ex.getElementsByClassName('today'):[]),me].filter(c=>c&&!c.classList.contains('td2'))){if(c.classList.contains('ssn-card')!==!!k)c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
   // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
   if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
     if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}
@@ -90,7 +92,7 @@ function seasonWatch(){const on=!!ssnKey();if(on&&!SSN_MO&&window.MutationObserv
 // The Brew page's season is one scene: from under the top bar down to just below the cup (its own copy in the cup is
 // not drawn), so the sky behind the title and the ground the cup sits on are the same picture. Its height follows
 // the page (the title and the season's words wrap differently on each phone).
-function dialScene(){const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c||!c.offsetHeight)return;
+function dialScene(){const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c||!s.classList.contains('on')||!c.offsetHeight)return;
   const h=Math.round(c.getBoundingClientRect().bottom-s.getBoundingClientRect().top);if(h>0&&s._dsc!==h){s._dsc=h;s.style.setProperty('--dsc',h+'px')}}
 if(window.ResizeObserver){const go=()=>{const s=document.getElementById('dial'),c=document.getElementById('dcup');if(!s||!c){setTimeout(go,300);return}
   const ro=new ResizeObserver(()=>requestAnimationFrame(dialScene));ro.observe(c);ro.observe(s)};go()}
