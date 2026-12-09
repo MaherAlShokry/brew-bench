@@ -6600,11 +6600,10 @@ const HUB_TAG={map:'Atlas',variety:'Plants',process:'At the farm',flow:'The jour
 const HUB_ROAST=['52%','40%','60%','34%'];
 const xIco=k=>SXI[k==='map'?'globe':k==='variety'?'leaf':k==='process'?'flask':k==='flow'?'seedcup':k==='tech'?'drop':k==='wheel'?'wheel':k==='words'?'book':k==='history'?'hourglass':'trophy'];
 const hubCard=(k,i)=>{const [,n]=hubItem(k);return '<button type="button" class="hubcard xcard2" data-go="'+k+'" style="--rc:'+HUB_ROAST[i%HUB_ROAST.length]+'"><span class="xc-pl">'+xIco(k)+'</span><span class="xc-foot"><span class="xc-tag">'+HUB_TAG[k]+'</span><span class="xc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></span><b class="xc-n">'+n+'</b></button>'};
-// The strip of Explore's parts, as the Beans page's tabs: Explore itself and each part as a round icon; the one you are
-// on shows its name. A tap opens that page. It sits on Explore and at the top of each of its pages.
 const XPARTS=['map','variety','process','flow','tech','wheel','words','history','champs'];
 const xStrip=cur=>'<div class="seg scrollrow ntab xtabs" role="group" aria-label="Explore">'+[['explore','Explore']].concat(XPARTS.map(k=>[k,hubItem(k)[1]])).map(([k,n])=>'<button type="button" data-xt="'+k+'" aria-pressed="'+(k===cur)+'" aria-label="'+esc(n)+'">'+(k==='explore'?SXI.compass:xIco(k))+'<span>'+esc(n)+'</span></button>').join('')+'</div>';
-function xStrips(){for(const k of XPARTS){const sec=$(k);if(!sec||sec.querySelector(':scope>.xtabs'))continue;const h=sec.querySelector(':scope>h2');if(!h)continue;h.insertAdjacentHTML('afterend',xStrip(k))}}
+// (No strip of Explore's parts on its pages any more: the hub's cards are the way in, and back is the way out.)
+function xStrips(){}
 try{xStrips()}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('.xtabs [data-xt]');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return;showTab(b.dataset.xt)});
 

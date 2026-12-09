@@ -8,18 +8,22 @@ const BIMG=(()=>{let dbp=null;const cache=new Map();
   const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('bb-images',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
   const tx=(mode,fn)=>db().then(d=>new Promise((ok,no)=>{const t=d.transaction('img',mode),r=fn(t.objectStore('img'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}));
   const get=id=>cache.has(id)?Promise.resolve(cache.get(id)):tx('readonly',s=>s.get(id)).then(v=>{if(typeof v==='string')cache.set(id,v);return v||null}).catch(()=>null);
-  // Lists show a small copy (360px) of each photo, made once from the full one and kept beside it: decoding a full
-  // photo for every row is what made long lists slow on a phone.
-  const T=id=>id+'#t',S=id=>id+'#s';
+  // Lists show a smaller copy (720px) of each photo, made once from the full one and kept beside it: decoding a full
+  // photo for every row is what made long lists slow on a phone. (It was 360px, which looked soft on a card two
+  // columns wide on a sharp phone screen; the new copies are kept under new keys, so the old ones are made again.)
+  const T=id=>id+'#t2',S=id=>id+'#s2',OLD=id=>[id+'#t',id+'#s'];
   const thumb=id=>{const k=T(id);if(cache.has(k))return Promise.resolve(cache.get(k));
-    return get(k).then(v=>v||get(id).then(full=>full?shrinkPhoto(full,360).then(t=>{cache.set(k,t);tx('readwrite',s=>s.put(t,k)).catch(()=>{});return t}).catch(()=>full):null))};
-  // The tiny round pictures (a row's avatar, a podium chip) use a still smaller copy (160px), made from the list copy:
-  // decoding a 360px photo for a 44px circle cost memory and time for nothing.
+    return get(k).then(v=>v||get(id).then(full=>full?shrinkPhoto(full,720,.86).then(t=>{cache.set(k,t);tx('readwrite',s=>s.put(t,k)).catch(()=>{});return t}).catch(()=>full):null))};
+  // The tiny round pictures (a row's avatar, a podium chip) use a still smaller copy (240px), made from the list copy:
+  // decoding the list copy for a 44px circle cost memory and time for nothing.
   const small=id=>{const k=S(id);if(cache.has(k))return Promise.resolve(cache.get(k));
-    return get(k).then(v=>v||thumb(id).then(t=>t?shrinkPhoto(t,160).then(u=>{cache.set(k,u);tx('readwrite',s=>s.put(u,k)).catch(()=>{});return u}).catch(()=>t):null))};
+    return get(k).then(v=>v||thumb(id).then(t=>t?shrinkPhoto(t,240,.86).then(u=>{cache.set(k,u);tx('readwrite',s=>s.put(u,k)).catch(()=>{});return u}).catch(()=>t):null))};
+  // The old, smaller list copies (from before they were made sharper) are cleared out once, when the phone is idle.
+  try{if(!localStorage.getItem('bb-th2'))(window.requestIdleCallback||(f=>setTimeout(f,4000)))(()=>tx('readwrite',s=>{const r=s.openKeyCursor?s.openKeyCursor():s.openCursor();
+    r.onsuccess=()=>{const c=r.result;if(!c)return;if(typeof c.key==='string'&&/#[ts]$/.test(c.key))s.delete(c.key);c.continue()};return r}).then(()=>{try{localStorage.setItem('bb-th2','1')}catch(e){}}).catch(()=>{}),{timeout:8000})}catch(e){}
   return{peek:id=>cache.get(id),peekThumb:id=>cache.get(T(id)),peekSmall:id=>cache.get(S(id)),get,thumb,small,
-    put:(id,v)=>{cache.set(id,v);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));return s.put(v,id)}).then(()=>true).catch(()=>false)},
-    del:id=>{cache.delete(id);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));return s.delete(id)}).then(()=>true).catch(()=>false)},
+    put:(id,v)=>{cache.set(id,v);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));OLD(id).forEach(k=>s.delete(k));return s.put(v,id)}).then(()=>true).catch(()=>false)},
+    del:id=>{cache.delete(id);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));OLD(id).forEach(k=>s.delete(k));return s.delete(id)}).then(()=>true).catch(()=>false)},
     // Every photo, for the backup file (not the list copies or the passport stamps, which are made again).
     all:()=>db().then(d=>new Promise(ok=>{const t=d.transaction('img','readonly'),s=t.objectStore('img'),k=s.getAllKeys(),v=s.getAll();
       t.oncomplete=()=>ok(Object.fromEntries(k.result.map((x,i)=>[x,v.result[i]]).filter(([x,u])=>typeof u==='string'&&!/#[ts]$/.test(x)&&!/^stamp:/.test(x))));t.onerror=()=>ok({})})).catch(()=>({})),
@@ -1117,15 +1121,15 @@ const WEBP=(()=>{try{const c=document.createElement('canvas');c.width=c.height=1
 // Made off the main thread where the phone can: the photo is decoded and scaled by createImageBitmap and compressed by
 // toBlob, both in the background. Compressing on the page (toDataURL) took a phone close to half a second for each
 // copy, and opening Roastery or a long list made a dozen of them at once, freezing every tap meanwhile.
-async function shrinkPhoto(src,max){max=max||900;
+async function shrinkPhoto(src,max,q){max=max||900;q=q||0.8;
   if(window.createImageBitmap&&HTMLCanvasElement.prototype.toBlob)try{const blob=await (await fetch(src)).blob(),probe=await createImageBitmap(blob);
     const s=Math.min(1,max/Math.max(probe.width,probe.height)),w=Math.max(1,Math.round(probe.width*s)),h=Math.max(1,Math.round(probe.height*s));
     const bm=s<1?await createImageBitmap(blob,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'}):probe;if(bm!==probe&&probe.close)probe.close();
     const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0);if(bm.close)bm.close();
-    const out=await new Promise(r=>c.toBlob(r,WEBP?'image/webp':'image/jpeg',0.8));if(out)return await fileURL(out)}catch(e){}
-  return shrinkPhotoMain(src,max)}
-function shrinkPhotoMain(src,max){return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,(max||900)/Math.max(img.width,img.height)),c=document.createElement('canvas');
-  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{ok(WEBP?c.toDataURL('image/webp',0.8):c.toDataURL('image/jpeg',0.8))}catch(e){no(e)}};
+    const out=await new Promise(r=>c.toBlob(r,WEBP?'image/webp':'image/jpeg',q));if(out)return await fileURL(out)}catch(e){}
+  return shrinkPhotoMain(src,max,q)}
+function shrinkPhotoMain(src,max,q){q=q||0.8;return new Promise((ok,no)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,(max||900)/Math.max(img.width,img.height)),c=document.createElement('canvas');
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);try{ok(WEBP?c.toDataURL('image/webp',q):c.toDataURL('image/jpeg',q))}catch(e){no(e)}};
   img.onerror=()=>no(new Error('image'));img.src=src})}
 const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(f)});
 // Fill in the photos once the cards are on the page. Photos already read show at once, with no fade, so sorting and
@@ -1490,10 +1494,10 @@ const bnBeanCtx=b=>({bean:b,img:!!(b&&b.img),origin:b&&b.origin||'',base:'bp-ban
 function bnBand(c,want){const {m,k}=bnMode(c,want),base=c.base||'bp-band',tag=c.tag||'span';
   const inner=m==='photo'?'<span class="bp-ph">'+beanPic(c.bean,'hero')+'</span>':m==='origin'?bnLand(c.origin):m==='mine'?'<img class="bn-mine" src="'+bnPic()+'" alt="" decoding="async">':'';
   return '<'+tag+(c.id&&!want?' id="'+c.id+'"':'')+' class="'+base+' bn-band bn-'+m+(k?' bn-wide bn-s-'+k:'')+'" data-bn="'+m+'|'+k+'|'+(m==='plain'?bnColV():'')+'"'+(k?' data-ssn="'+k+'"':'')+
-    ' data-base="'+base+'" data-o="'+esc(c.origin||'')+'"'+(c.bean?' data-bean="'+c.bean.id+'"':'')+(m==='plain'?' style="--bnc:'+bnCol()+'"':'')+'>'+inner+
+    ' data-base="'+base+'" data-bo="'+esc(c.origin||'')+'"'+(c.bean?' data-bean="'+c.bean.id+'"':'')+(m==='plain'?' style="--bnc:'+bnCol()+'"':'')+'>'+inner+
     (want?'':'<button type="button" class="bn-btn" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>')+'</'+tag+'>'}
 function bnCtx(band){const bean=band.dataset.bean?beanById(band.dataset.bean):null;
-  return {bean,img:!!(bean&&bean.img),origin:band.dataset.o||'',base:band.dataset.base,tag:band.tagName.toLowerCase(),id:band.id||''}}
+  return {bean,img:!!(bean&&bean.img),origin:band.dataset.bo||'',base:band.dataset.base,tag:band.tagName.toLowerCase(),id:band.id||''}}
 // The origin's landscape across the whole banner.
 function bnLand(o){const i=o&&typeof oInfo==='function'?oInfo(o):null,r=i&&RG_WIDE[i.reg]?i.reg:'none';
   return '<svg class="bn-scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+RG_WIDE[r]+'</svg>'}
@@ -2302,6 +2306,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
   const cal=b.cal&&calById(b.cal.id);
   const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
+  // The coffee's tiles: where it's from, then its process and roast side by side, then the rest.
+  const XORD=k=>/^(Origin|Blend of)$/.test(k)?0:k==='Process'?1:k==='Roast'?2:3;
   const kv=[isBlend(b)?['Blend of',blendParts(b).map(x=>flagOf(x.o)+' '+originName(x.o)+(x.r?' ('+x.r+')':'')+blendPct(x)).join(', ')||'Several origins']:['Origin',b.origin?originName(b.origin):''],['Process',P?P.name.replace(/\s*\(.*\)$/,''):''],[b.vars?'Varieties':'Variety',b.variety?varsName(b):''],['Roast',b.roast?b.roast[0].toUpperCase()+b.roast.slice(1):''],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet'],...(cal?[['Advent','Door '+b.cal.d,calName(cal)]]:[]),['Brewed',ls?ls.n+' time'+(ls.n===1?'':'s'):'']].filter(x=>x[1]);
   const st={mom:'note',ph:null};const g=gramsLeft(b),dose=Math.round(beanDose(b));
 
@@ -2371,12 +2377,17 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
-    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(((f=>f.length%2&&kv.find(x=>x[0]==='Roasted')?[...f,kv.find(x=>x[0]==='Roasted')]:f.length%2&&kv.find(x=>x[0]==='Brewed')?[...f,kv.find(x=>x[0]==='Brewed')]:f)(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)))).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):tileSV(m),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles',pat:1}):'')+
+    (kv.length?'<h3 class="bd-sh">The coffee</h3>'+factCard(((f=>f.length%2&&kv.find(x=>x[0]==='Roasted')?[...f,kv.find(x=>x[0]==='Roasted')]:f.length%2&&kv.find(x=>x[0]==='Brewed')?[...f,kv.find(x=>x[0]==='Brewed')]:f)(kv.filter(([k])=>/^(Origin|Blend of|Process|Variet|Roast$|Advent)/.test(k)).map((x,i)=>[x,i]).sort((p,q)=>XORD(p[0][0])-XORD(q[0][0])||p[1]-q[1]).map(x=>x[0]))).map(([k,v,sub])=>{const m=tileKey(k,v);return [k==='Origin'&&b.origin&&flagOf(b.origin)?flagIc(b.origin):tileSV(m),k,esc(v)+(sub?'<span class="bf-sub">'+esc(sub)+'</span>':''),m&&m[1]]}),{cls:'bd-tiles',pat:1}):'')+
     // Your best brew of it, in the bold panel: the grind, heat and ratio to go back to.
     (bb&&GRINDERS[bb.g]?(()=>{const gl=gLabel(bb.g,bb.set),gn=GRINDERS[bb.g].name,num=gl.replace(gn,'').trim()||gl;
-      return '<div class="bd-best pop"><div class="bd-besth"><b>Your best brew</b><small>'+bb.stars+'★'+(bb.at?' · '+dshort(bb.at):'')+'</small></div><div class="bd-bestg">'+
-        '<span><b>'+esc(num)+'</b><small>'+esc(shortName(gn))+'</small></span>'+(bb.temp?'<span><b>'+bb.temp+'°</b><small>Heat</small></span>':'')+(bb.ra?'<span><b>1:'+(+bb.ra.toFixed(1))+'</b><small>Ratio</small></span>':'')+'</div>'+
-        '<p>'+esc([bb.rec,BREWERS[bb.brewer]?'on the '+BREWERS[bb.brewer].name:''].filter(Boolean).join(' '))+'</p></div>'})():'')+
+      // A card like the page's others: a trophy and the stars at the top, the three settings as icon tiles, and the
+      // recipe and brewer as chips at the foot.
+      const ch=(ic,t)=>'<span class="bb2-chip"><i aria-hidden="true">'+ic+'</i>'+esc(t)+'</span>',br=BREWERS[bb.brewer];
+      const tile=(ic,v,k)=>'<span class="bb2-t"><i aria-hidden="true">'+ic+'</i><b>'+v+'</b><small>'+esc(k)+'</small></span>';
+      return '<div class="bd-best bb2" role="group" aria-label="Your best brew"><div class="bb2-h"><span class="bb2-ic" aria-hidden="true">'+SXI.trophy+'</span><span class="bb2-ht"><b>Your best brew</b>'+(bb.at?'<small>'+esc(dshort(bb.at))+'</small>':'')+'</span>'+
+        '<span class="bb2-st" aria-label="'+bb.stars+' stars">'+SXI.star+'<b>'+bb.stars+'</b></span></div>'+
+        '<div class="bb2-g">'+tile(SXI.gauge,esc(num),shortName(gn))+(bb.temp?tile(SXI.thermo,bb.temp+'°','Heat'):'')+(bb.ra?tile(SXI.drop,'1:'+(+bb.ra.toFixed(1)),'Ratio'):'')+'</div>'+
+        ((bb.rec||br)?'<div class="bb2-f">'+(bb.rec?ch(SXI.bookmark,bb.rec):'')+(br?ch(SXI.cup,br.name):'')+'</div>':'')+'</div>'})():'')+
     (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="vx-nc og-nc bd-nc">'+tnSplit(b.flavours).map(oiNote).join('')+'</div>':''))+
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
     // The rest, quietly at the foot: times bought (and buying it again), a recipe from it, the widget, removing it.
@@ -2647,7 +2658,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   {let q=0;new MutationObserver(()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(document.querySelector('#vd .bf5-orig'))mirror()})}).observe(document.querySelector('#vd .bf3'),{childList:true,subtree:true})}
   // Under the name, as on a bag: where it's from, how it was processed, its roast.
   const band=()=>{readOrigins();const os=OL.filter(Boolean),bd=$('bf3-band');
-    {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');if(bd.dataset.o!==o){bd.dataset.o=o;bnRedraw(bd,true)}}
+    {const o=os[0]||'';if(bd){bd.parentNode.style.setProperty('--rc',o?regCol(o):'var(--cherry)');if(bd.dataset.bo!==o){bd.dataset.bo=o;bnRedraw(bd,true)}}
       const ot=$('bf4-orig');if(ot){ot.style.setProperty('--rc',o?regCol(o):'var(--accent)');$('bf4-osc').innerHTML=o?bpScene(o,'bf4-scene'):'';$('bf4-ofl').innerHTML=os.length?os.slice(0,2).map(x=>'<span>'+flagOf(x)+'</span>').join(''):'<i class="bf4-i">'+tk('pin')+'</i>'}}};
   drawOrigins();band();mirror();['change','click'].forEach(k=>$('be-origins').addEventListener(k,()=>setTimeout(()=>{band();mirror();readOrigins();blendBar()})));$('be-process').addEventListener('change',band);
   $('be-addo').onclick=()=>{readOrigins();OL.push('');PL.push('');drawOrigins();pickAdd($('be-origins'),()=>{readOrigins();OL.pop();PL.pop();if(!OL.length){OL=[''];PL=['']}},()=>{drawOrigins();band();mirror()})};

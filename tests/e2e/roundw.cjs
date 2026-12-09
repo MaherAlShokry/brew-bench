@@ -18,7 +18,7 @@ ok('Back on a tab, scrolled down: to its top, then it stays (no other tab, no ex
 await p.click('.bottomnav [data-bn="recipes"]');await p.waitForTimeout(900);const b3=await back();
 ok('A tab picked in the bottom bar is not a step back (Recipes stays Recipes)',b3.id==='recipes',b3);
 await p.click('.bottomnav [data-bn="explore"]');await p.waitForTimeout(900);await p.click('#explore .hubgrid button >> nth=0');await p.waitForTimeout(900);const s1=(await st()).id;
-await p.evaluate(()=>{const b=document.querySelector('#'+curSec().id+' .xtabs button:not([aria-pressed="true"])');b.click()});await p.waitForTimeout(900);const s2=(await st()).id;
+await p.evaluate(()=>showTab(XPARTS.find(k=>k!==curSec().id)));await p.waitForTimeout(900);const s2=(await st()).id;
 const r1=(await back()).id,r2=(await back()).id,r3=(await back()).id;
 ok('Inside pages, back retraces them one at a time, then stays on the tab',r1===s1&&r2==='explore'&&r3==='explore'&&s2!==s1,{s1,s2,r1,r2,r3});
 // Brew page: switching setup panels keeps the tapped tile where it was

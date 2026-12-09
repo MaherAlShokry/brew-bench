@@ -107,7 +107,7 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
   // The statement big and plain; then a bento: your origin's flag filling a wide tile, your variety's plant on its
   // family's colour, the process on a cream plate, the brewer and the roastery as two small tiles; the flavours you
   // return to as chips.
-  const mini=(k,lab,val,ic)=>'<div class="tb-t tb-'+k+'"><span class="tb-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span><small>'+lab+'</small><b>'+esc(val)+'</b></div>';
+  const mini=(k,lab,val,ic)=>'<div class="tb-t tb-'+k+(k==='r'?' tb-rst':'')+'"><span class="tb-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span><small>'+lab+'</small><b>'+esc(val)+'</b></div>';
   const tiles=(o?'<div class="tb-t tb-o"><span class="tb-fl">'+(o.flag||'')+'</span><span class="tb-sh"><small>Origin</small><b>'+esc(o.name)+'</b>'+'</span></div>':'')+
     (v?'<div class="tb-t tb-v" style="--c:'+(FAM[v.fam]?FAM[v.fam].color:'#8A5A3B')+'">'+vPlant(v)+'<span class="tb-sh"><small>Variety</small><b>'+esc(shortName(v.name))+'</b></span></div>':'')+
     // Process and brewer: their drawing large across the tile, in the process's colour or espresso; the roastery: its
