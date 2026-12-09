@@ -273,9 +273,11 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // Without a photo, your symbol (or initials) is drawn huge across the whole cover in your colour, running behind the
   // card so the glass shows it blurred, as a portrait would.
   const face=p.photo?'':'<span class="mx-art" aria-hidden="true">'+(p.av.e?'<i>'+p.av.e+'</i>':'<b>'+esc(initials(p))+'</b>')+'</span>';
-  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?';background:linear-gradient(rgba(18,10,6,.18),rgba(18,10,6,.18)),url(\''+p.photo+'\') 50% 30%/cover no-repeat!important':bg?';background:'+bg+'!important':'')+'">'+x+
+  // With a photo: a short strip of it, softly blurred, at the top (a small profile photo stretched across the whole page
+  // looked coarse and took the page), and the photo itself sharp in a round frame on the card.
+  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?'':bg?';background:'+bg+'!important':'')+'">'+(p.photo?'<span class="mx-ph" aria-hidden="true" style="background-image:url(\''+p.photo+'\')"></span>':'')+x+
     '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
-    '<div class="me-id mx-card" style="--c:'+p.av.c+'"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
+    '<div class="me-id mx-card" style="--c:'+p.av.c+'">'+(p.photo?'<img class="mx-face" src="'+p.photo+'" alt="" decoding="async">':'')+'<em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
       '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small>'+
       (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
       '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
@@ -355,7 +357,7 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
   $('pf-bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.banner=await widePhoto(await fileURL(f));P.bpos=50;face()}catch(_){toast('That photo couldn’t be read')}};
   $('pf-bpos').oninput=e=>{P.bpos=+e.target.value;$('pf-cover').style.setProperty('background',bannerBg(P),'important')};
   $('pf-pick').onclick=()=>$('pf-file').click();$('pf-nophoto').onclick=()=>{P.photo='';face()};
-  $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),192);face()}catch(_){toast('That photo couldn’t be read')}};
+  $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),384);face()}catch(_){toast('That photo couldn’t be read')}};
   const back=()=>openSignIn({M:'pw',email:J.email,known:J.known,pw:$('au-pw').value});
   if(J){$('au-pw').value=J.pw||'';$('au-show').onclick=e=>{const on=$('au-pw').type==='password';$('au-pw').type=on?'text':'password';e.target.textContent=on?'Hide':'Show';e.target.setAttribute('aria-pressed',on)};
     $('au-change').onclick=()=>openSignIn({email:J.email});if($('au-again'))$('au-again').onclick=back}

@@ -13210,7 +13210,7 @@ svg){width:100%;height:100%;object-fit:cover}
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4920da3bba6d"</script>
+<script>const BUILD_ID="803f422ba0b8"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -19347,7 +19347,7 @@ function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){
   const q=(p.acid>=0?'Bright':'Soft')+' and '+(p.funk<.85?'clean':'wild'),first=String(p.char).split(/(?<=[.!?])\s+/)[0];
   el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true">'+SXI.flask+'</span><b>'+esc(p.name)+'</b></span>'+
     '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</span>'+
-    '<span class="pm-f"><span class="pm-fl"><i aria-hidden="true">'+SXI.book+'</i><span class="p2-dt"><b>Open its card</b><small>How it tastes and how to brew it</small></span></span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
+    '<span class="pm-f"><span class="pm-fl"><i aria-hidden="true">'+SXI.book+'</i><span class="p2-dt"><b>Open its card</b></span></span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
 // The picked process's family lights up on the map (its dots glow, its zone brightens, the other families step back),
 // so the processes like it are easy to find and pick.
 function pmFam(){const m=$('pmap');if(!m)return;const p=PMK&&PROCESSES[PMK],f=p?p.cat:'';m.classList.toggle('pm-hf',!!f&&!PMF);
@@ -19467,7 +19467,7 @@ function renderMatch(){if(!MATCH.g||!GRINDERS[MATCH.g])MATCH={g:MYG[0],v:dial(MY
   // between − and +, the swap on the seam, the grinder you want below with the same grind large in honey. Under them
   // the brewer that grind suits, your other grinders as an espresso strip, and every other grinder folded as tiles.
   const G=GRINDERS[MATCH.g];
-  $('gmatch').innerHTML='<div class="gx-ch">'+gxD(GX.swap)+'<span><b>Match a grind size</b><small>Same grind, another grinder</small></span></div>'+
+  $('gmatch').innerHTML='<div class="gx-ch">'+gxD(GX.swap)+'<span><b>Match a grind size</b></span></div>'+
    '<div class="gx-cv"><div class="gx-ct from"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(MATCH.g)]+'</span><span class="field"><label for="gm-from">From</label>'+grinderSelect('gm-from',MATCH.g,1)+'</span></div>'+
    '<div class="gx-cf"><button type="button" data-gmstep="-1" aria-label="One click finer">−</button><span class="field gx-in"><label for="gm-val" class="sr">Setting on the '+esc(G.name)+'</label><input id="gm-val" inputmode="decimal" value="'+esc(MATCH.v)+'" aria-label="Setting on the '+esc(G.name)+'"></span><button type="button" data-gmstep="1" aria-label="One click coarser">+</button></div>'+
    '<small class="gx-chn" id="gm-fh"></small></div>'+
@@ -19625,7 +19625,7 @@ function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
   const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
   const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
   el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+GX.plus+'<span>Edit</span></button></div>'+
-    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b><small>'+(MYB.length?'Or change them':'Pick what you use')+'</small></button></div>';
+    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b></button></div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
     if(b){const k=b.dataset.kitb;const go=()=>openGearBrewer(k);if(!fromTap(go))go()}}}
@@ -20439,7 +20439,7 @@ function renderShare(){const el=$('l-share');if(!el)return;
   // under it (open already when you came from an invite link); shared, your name and code, Invite and Leave.
   const ic='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span>';
   if(!GROUP){const open=!!JOIN_CODE||el.dataset.open==='1';
-    el.innerHTML='<div class="sh-row">'+ic+'<span class="sh-tx"><b>Shared log</b><small>Brew together with friends</small></span><button type="button" class="pbtn sm" id="sh-open" aria-expanded="'+open+'">'+(open?'Close':'Start or join')+'</button></div>'+
+    el.innerHTML='<div class="sh-row">'+ic+'<span class="sh-tx"><b>Shared log</b></span><button type="button" class="pbtn sm" id="sh-open" aria-expanded="'+open+'">'+(open?'Close':'Start or join')+'</button></div>'+
     '<div class="sh-form" id="sh-form"'+(open?'':' hidden')+'>'+
     (nick?'<div class="sh-me">'+avatarHTML(PROFILE,34)+'<span>Friends will see your brews as <b>'+esc(nick)+'</b></span></div>':'<div class="field"><label for="sh-name">Your name</label><input id="sh-name" maxlength="30" value="'+esc(ME)+'"></div>')+
     '<div class="actions"><button class="btn" id="sh-new">Start a shared log</button></div>'+
@@ -20715,7 +20715,7 @@ function brewFacts(l){const s=window.CARD_OK?okSnap(l.snap):null,f={};
   f.stars=clamp(Math.round(+l.stars||0),0,5);f.taste=TASTEW[l.taste]||'';f.fl=flOf(l).map(([id])=>(FW.byId[id]||{}).n).filter(Boolean);return f}
 // Compare's head: the two coffees' colours blurred behind frosted glass, each brew on its plate with its letter (A on
 // the left, B on the right), the coffee, when and its rating, "vs" between. Without B, an empty dashed plate.
-function bchSide(l,k){if(!l)return '<div class="bc-card b bch-c q"><span class="bch-pl q"><i class="bc-mark b">B</i></span><b>Pick a brew</b><small>From the list below</small></div>';
+function bchSide(l,k){if(!l)return '<div class="bc-card b bch-c q"><span class="bch-pl q"><i class="bc-mark b">B</i></span><b>Pick a brew</b></div>';
   const st=brewFacts(l).stars;return '<div class="bc-card '+k+' bch-c"><span class="bch-pl"><span class="bch-in">'+logThumb(l)+'</span><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i></span><b>'+esc(lCoffee(l))+'</b><small>'+esc(fmtDate(l))+'</small>'+
     (st?'<span class="lg-rt">'+beanSVG+st+'</span>':'')+'</div>'}
 function bchHero(a,b,title){const c=l=>l&&lOrigin(l)?regCol(lOrigin(l)):'var(--accent)';
@@ -25751,7 +25751,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
       (list.length?'<h3 class="ro-h">Their coffees</h3><div class="ro-cl2 ro-cg">'+list.map(cf).join('')+'</div>'
         :'<div class="bg-empty">'+epl(beanSVG)+'<b>No coffees from them yet</b><p>Add one below.</p></div>')+
       '<div class="bd-dock ro-dock"><button type="button" class="bd-dk-d ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
-        '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b><small>from '+esc(r.name)+'</small></span></button></div>'+
+        '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b></span></button></div>'+
     '</div>';
   hydrateImgs($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
   $('vd-in').onclick=e=>{const b=e.target.closest('#vd-in [data-bean]');if(b){RFROM={name:r.name,list:!!fromList};openBean(b.dataset.bean);return}
@@ -25976,8 +25976,9 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
           (()=>{const x=Math.min(97,Math.max(3,+pc(f.d)));return '<b class="fr2-now" style="left:'+x+'%"></b><span class="fr2-today" aria-hidden="true" style="left:'+x+'%;transform:translateX('+(x<14?'-14px':x>86?'calc(-100% + 14px)':'-50%')+')">Today</span>'})()+'<span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
-        (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+'<i aria-hidden="true">'+SXI.calendar+'</i>'+frozenDays(b)+' days frozen</span></div>':'')+
-        '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
+        // How long it has been frozen sits with the other facts, as a chip (a row of its own pushed the page down when
+        // you froze the bag).
+        '<div class="bd-fw fr2-chips">'+(b.frz?(n=>'<span class="fr2-chip fr2-fz"><i aria-hidden="true">'+SXI.flake+'</i>'+(n<1?'Frozen today':'Frozen '+n+' day'+(n===1?'':'s'))+'</span>')(frozenDays(b)):'')+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       // The bag, in the bold panel: what's left and about how many cups.
       // The bag drawn, filled to what's left; beside it the grams, a row of cups (one bean per cup left, the cups
@@ -26003,7 +26004,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
           // The numbers as the app's fact tiles (each its icon on a disc), and the way to set what's left as the app's main
           // button: its icon on an accent disc, what it does and how, and an arrow.
           '<span class="bg2-st"><span><i aria-hidden="true">'+SXI.cup+'</i><span><small>Brewed</small><b>'+(used!=null?gfmt(used)+' g':'–')+'</b></span></span><span><i aria-hidden="true">'+SXI.bag+'</i><span><small>Bag</small><b>'+(b.bag?b.bag+' g':'–')+'</b></span></span></span>'+
-          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><i aria-hidden="true">'+SXI.pencil+'</i><span class="bg2-sx"><b>Set what’s left</b><small>Weigh the bag, or a good guess</small></span><span class="bg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button></div>'})()
+          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><i aria-hidden="true">'+SXI.pencil+'</i><span class="bg2-sx"><b>Set what’s left</b></span><span class="bg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button></div>'})()
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
@@ -26029,7 +26030,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     // with its round buttons on the dark part (less, more in honey, and the tick in caramel).
     (b.shelf&&g!=null?'<div class="bm-dock bd-cupr"><button type="button" class="bm-r" id="bd-cm" aria-label="Less coffee">−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.cup+'</i><span class="bm-tx"><b>Brewed<span class="bm-x"> a cup</span></b><small><b id="bd-cg">'+dose+' g</b><span class="bm-x"> off the bag</span></small></span></span>'+
       '<button type="button" class="bm-r bm-hy" id="bd-cp" aria-label="More coffee">+</button>'+ib('ok','id="bd-cup"','Take it off the bag','main sm bm-ok')+'</div>':'')+
-    '<div class="bm-dock bd-buys"><button type="button" class="bm-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.bag+'</i><span class="bm-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b>'+(b.prior?'<small>Including '+b.prior+' before the app</small>':'<small>Bags of this coffee</small>')+'</span></span>'+
+    '<div class="bm-dock bd-buys"><button type="button" class="bm-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.bag+'</i><span class="bm-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b></span></span>'+
       '<output id="bd-bn" class="bm-sr" aria-live="polite">'+buys(b)+'</output><button type="button" class="bm-r bm-hy" id="bd-bp" aria-label="One more time bought">+</button></div>'+
     '<div class="bm-acts">'+
       (b.shelf?'<button type="button" class="bm-a" id="bd-done"><i aria-hidden="true">'+SXI.flag+'</i><span>Finish the bag</span></button>':'<button type="button" class="bm-a" id="bd-rbopen" aria-expanded="false"><i aria-hidden="true">'+SXI.bag+'</i><span>Bought again</span></button>'+'<button type="button" class="bm-a" id="bd-shelf"><i aria-hidden="true">'+SXI.repeat+'</i><span>Back on the shelf</span></button>')+
@@ -26080,7 +26081,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if($('bd-shelf'))$('bd-shelf').onclick=()=>{b.shelf=true;refresh('Back on the shelf')};
   if($('bd-rbopen'))$('bd-rbopen').onclick=e=>{const f=$('bd-rbform'),o=f.hidden;f.hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);if(o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})};
   const setPrior=v=>{b.prior=Math.max(0,Math.min(99,v));saveBeans();checkTrophies();renderBeans();const n=buys(b);$('bd-bn').textContent=n;$('bd-bm').disabled=!b.prior;
-    document.querySelector('.bd-bt b').textContent='Bought '+(n===1?'once':n+' times');{const sm=document.querySelector('.bd-bt small');if(sm){sm.textContent=b.prior?'Including '+b.prior+' before the app':'Bags of this coffee';sm.hidden=false}}};
+    document.querySelector('.bd-bt b').textContent='Bought '+(n===1?'once':n+' times');};
   $('bd-bm').onclick=()=>setPrior((b.prior||0)-1);$('bd-bp').onclick=()=>setPrior((b.prior||0)+1);
   if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
     if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}
@@ -26661,7 +26662,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
   $('vd-in').innerHTML='<div class="vd-head ab-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
     '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+SXI.pencil+'</button></span>'+
-    '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+
+    '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+(c.img?'<span class="bpic ab-hpic" data-bimg="'+c.id+'" aria-hidden="true"><span class="bph"></span></span>':'')+esc(calName(c))+'</h2>'+
     '</div>'+
     '<div class="vd-body ab">'+
     // The box: a dark card in the season's colour, the box's photo (or its mark) on a tile, what's in it, then its score in
@@ -26700,7 +26701,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       const w=rk[0],hm=rk.slice(3,6);
       // Coffees rated the same: the earlier door comes first, and you can put one above the other (kept with the calendar).
       const tp=rk.slice(0,6).map((b,i)=>i&&b.rating===rk[i-1].rating?[rk[i-1],b]:null).filter(Boolean);
-      const ties=tp.length?'<div class="ab-ties"><p>Rated the same? The earlier door comes first.</p><div class="ab-tiel">'+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Put <b>'+esc(beanTitle(b))+'</b> above '+esc(beanTitle(a))+'</span></button>').join('')+'</div></div>':'';
+      const ties=tp.length?'<div class="ab-ties"><p>Rated the same? The earlier door comes first.</p><div class="ab-tiel">'+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(a))+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i><span><b>'+esc(beanTitle(b))+'</b><small>Move above '+esc(beanTitle(a))+'</small></span></button>').join('')+'</div></div>':'';
       const topP=rk.length?'<div class="ab-t5"><div class="t5"><div class="t5-stage" style="--rc:'+regCol(w.origin)+'"><span class="t5-bg" aria-hidden="true">'+(realO(w)?bpScene(w.origin,'t5-scene'):'')+'</span>'+
           '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+ties+
         (hm.length?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b></div><div class="t3hm-l ab-hml">'+hm.map(b=>'<button type="button" class="t3hm-i" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span class="ab-hmt"><b>'+esc(beanTitle(b))+'</b><em>Door '+b.cal.d+'</em><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></span></button>').join('')+'</div></div>':'')+'</div></div>'
@@ -26747,6 +26748,13 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     '<button type="button" class="ab-rm" id="adv-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12"/></svg><span>Remove this calendar</span></button></div>';
   hydrateImgs($('vd-in'));
+  // The box's photo shown whole: its band takes the photo's own shape (between square and twice as wide as tall) once it
+  // has loaded, instead of a short strip that cut the box off. Once it has scrolled away, a small copy sits by the name
+  // in the top bar.
+  {const band=$('vd-in').querySelector('.ab-band.ph'),head=$('vd-in').querySelector('.ab-head');if(band&&head){
+    const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight));band.style.aspectRatio=r.toFixed(3);band.classList.add('fit')}};
+    band.addEventListener('load',fit,true);fit();
+    if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{for(const e of es)head.classList.toggle('ab-past',!e.isIntersecting&&e.boundingClientRect.top<200)},{threshold:0,rootMargin:'-90px 0px 0px 0px'});io.observe(band)}}}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
   $('adv-edit').onclick=()=>openCalEditor(c);
@@ -28829,9 +28837,11 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // Without a photo, your symbol (or initials) is drawn huge across the whole cover in your colour, running behind the
   // card so the glass shows it blurred, as a portrait would.
   const face=p.photo?'':'<span class="mx-art" aria-hidden="true">'+(p.av.e?'<i>'+p.av.e+'</i>':'<b>'+esc(initials(p))+'</b>')+'</span>';
-  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?';background:linear-gradient(rgba(18,10,6,.18),rgba(18,10,6,.18)),url(\''+p.photo+'\') 50% 30%/cover no-repeat!important':bg?';background:'+bg+'!important':'')+'">'+x+
+  // With a photo: a short strip of it, softly blurred, at the top (a small profile photo stretched across the whole page
+  // looked coarse and took the page), and the photo itself sharp in a round frame on the card.
+  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?'':bg?';background:'+bg+'!important':'')+'">'+(p.photo?'<span class="mx-ph" aria-hidden="true" style="background-image:url(\''+p.photo+'\')"></span>':'')+x+
     '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
-    '<div class="me-id mx-card" style="--c:'+p.av.c+'"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
+    '<div class="me-id mx-card" style="--c:'+p.av.c+'">'+(p.photo?'<img class="mx-face" src="'+p.photo+'" alt="" decoding="async">':'')+'<em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
       '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small>'+
       (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
       '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
@@ -28911,7 +28921,7 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
   $('pf-bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.banner=await widePhoto(await fileURL(f));P.bpos=50;face()}catch(_){toast('That photo couldn’t be read')}};
   $('pf-bpos').oninput=e=>{P.bpos=+e.target.value;$('pf-cover').style.setProperty('background',bannerBg(P),'important')};
   $('pf-pick').onclick=()=>$('pf-file').click();$('pf-nophoto').onclick=()=>{P.photo='';face()};
-  $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),192);face()}catch(_){toast('That photo couldn’t be read')}};
+  $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),384);face()}catch(_){toast('That photo couldn’t be read')}};
   const back=()=>openSignIn({M:'pw',email:J.email,known:J.known,pw:$('au-pw').value});
   if(J){$('au-pw').value=J.pw||'';$('au-show').onclick=e=>{const on=$('au-pw').type==='password';$('au-pw').type=on?'text':'password';e.target.textContent=on?'Hide':'Show';e.target.setAttribute('aria-pressed',on)};
     $('au-change').onclick=()=>openSignIn({email:J.email});if($('au-again'))$('au-again').onclick=back}
@@ -33812,4 +33822,42 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 :root:root:root:root:root:root:root:root:root:root #vd .bb2-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 12px 3px 4px;border-radius:999px;background:var(--surface2);font:700 .8rem/1.2 var(--body);color:var(--ink);max-width:100%}
 :root:root:root:root:root:root:root:root:root:root #vd .bb2-chip i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink,var(--accent))}
 :root:root:root:root:root:root:root:root:root:root #vd .bb2-chip i svg{width:14px;height:14px}
+
+
+dialog#vd#vd .vd-head.named>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center;gap:0!important}
+dialog#vd#vd .vd-head.named>.vd-back>*{display:none!important}
+dialog#vd#vd .vd-head.named>.vd-back::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px;margin-left:4px;transform:rotate(45deg)}
+
+
+:root:root:root:root #vd .ab-band.ph.fit{height:auto!important;min-height:170px}
+:root:root:root:root #vd .ab-band.ph.fit::after{height:28%}
+:root:root:root:root #vd .ab-head h2 .ab-hpic{display:inline-block;vertical-align:middle;width:0;height:36px;margin:-6px 0 0;border-radius:50%;overflow:hidden;opacity:0;transition:width var(--dur-2) var(--ease-out),margin var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out);box-shadow:0 0 0 2px var(--paper),0 2px 8px rgba(0,0,0,.2)}
+:root:root:root:root #vd .ab-head h2 .ab-hpic img{width:100%;height:100%;object-fit:cover}
+:root:root:root:root #vd .ab-head.ab-past h2 .ab-hpic{width:36px;margin-right:10px;opacity:1}
+
+
+:root:root:root:root:root:root #vd .ab-tiel{display:grid!important;gap:8px}
+:root:root:root:root:root:root #vd .ab-tie{display:flex!important;align-items:center;gap:12px!important;width:100%;min-height:60px;padding:10px 14px 10px 10px!important;border-radius:20px!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+:root:root:root:root:root:root #vd .ab-tie>i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent-ink,var(--accent))}
+:root:root:root:root:root:root #vd .ab-tie>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root #vd .ab-tie>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:root:root:root:root:root:root #vd .ab-tie b{font:800 .95rem/1.2 var(--display);overflow-wrap:anywhere}
+:root:root:root:root:root:root #vd .ab-tie small{font:600 .8rem/1.25 var(--body);color:var(--muted);overflow-wrap:anywhere}
+
+
+:root:root:root:root:root:root #vd .me-hero.mx.photo{padding-top:calc(150px + var(--cut-top,0px))!important;position:relative}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd .me-hero.mx.photo{background:#1C130E!important}
+:root:root:root:root:root:root #vd .me-hero.mx.photo>.mx-ph{position:absolute;left:0;right:0;top:0;height:calc(240px + var(--cut-top,0px));overflow:hidden;background-size:cover;background-position:50% 30%;filter:blur(14px) saturate(1.15);transform:scale(1.15);transform-origin:50% 0;opacity:.85;pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd .me-hero.mx.photo .mx-card>.mx-face{position:static!important;transform:none!important;inset:auto!important;display:block;width:84px;height:84px;margin:0 0 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,248,238,.9),0 10px 24px -8px rgba(0,0,0,.6)}
+:root:root:root:root:root:root #vd .me-hero.mx.photo>.mx-card{position:relative;z-index:1}
+
+
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2.frz .fr2-st{background:#4E8FBA!important;color:#fff!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2.frz .fr2-st b{color:#fff!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2.frz .fr2-st>i svg.sxi{color:#fff!important;--icx:#fff;--icl:#CFE7F5}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .bd-frz[aria-pressed="true"]{background:#4E8FBA!important;color:#fff!important;box-shadow:none!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .bd-frz[aria-pressed="true"] svg{color:#fff!important;--icx:#fff;--icl:#CFE7F5}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz{background:#E1F0F9!important;color:#1F5677!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz i{background:#4E8FBA!important;color:#fff!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz i svg{color:#fff!important;--icx:#fff;--icl:#CFE7F5;width:12px;height:12px}
 </style>

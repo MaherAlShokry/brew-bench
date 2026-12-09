@@ -18978,4 +18978,47 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 :root:root:root:root:root:root:root:root:root:root #vd .bb2-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 12px 3px 4px;border-radius:999px;background:var(--surface2);font:700 .8rem/1.2 var(--body);color:var(--ink);max-width:100%}
 :root:root:root:root:root:root:root:root:root:root #vd .bb2-chip i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink,var(--accent))}
 :root:root:root:root:root:root:root:root:root:root #vd .bb2-chip i svg{width:14px;height:14px}
+
+/* A coffee opened from another page (its roastery, a calendar): once you scroll and its name shows in the top bar, the
+   back pill folds to a round arrow, so the name never runs under it. */
+dialog#vd#vd .vd-head.named>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center;gap:0!important}
+dialog#vd#vd .vd-head.named>.vd-back>*{display:none!important}
+dialog#vd#vd .vd-head.named>.vd-back::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px;margin-left:4px;transform:rotate(45deg)}
+
+/* The advent calendar's photo: its band in the photo's own shape (the box shown whole), and a small copy by the name in
+   the top bar once the photo has scrolled away. */
+:root:root:root:root #vd .ab-band.ph.fit{height:auto!important;min-height:170px}
+:root:root:root:root #vd .ab-band.ph.fit::after{height:28%}
+:root:root:root:root #vd .ab-head h2 .ab-hpic{display:inline-block;vertical-align:middle;width:0;height:36px;margin:-6px 0 0;border-radius:50%;overflow:hidden;opacity:0;transition:width var(--dur-2) var(--ease-out),margin var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out);box-shadow:0 0 0 2px var(--paper),0 2px 8px rgba(0,0,0,.2)}
+:root:root:root:root #vd .ab-head h2 .ab-hpic img{width:100%;height:100%;object-fit:cover}
+:root:root:root:root #vd .ab-head.ab-past h2 .ab-hpic{width:36px;margin-right:10px;opacity:1}
+
+/* Ties in a calendar's top coffees: a list of rows, each with its arrow in a circle, the coffee to move up, and the one
+   it goes above beneath it. */
+:root:root:root:root:root:root #vd .ab-tiel{display:grid!important;gap:8px}
+:root:root:root:root:root:root #vd .ab-tie{display:flex!important;align-items:center;gap:12px!important;width:100%;min-height:60px;padding:10px 14px 10px 10px!important;border-radius:20px!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
+:root:root:root:root:root:root #vd .ab-tie>i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent-ink,var(--accent))}
+:root:root:root:root:root:root #vd .ab-tie>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+:root:root:root:root:root:root #vd .ab-tie>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+:root:root:root:root:root:root #vd .ab-tie b{font:800 .95rem/1.2 var(--display);overflow-wrap:anywhere}
+:root:root:root:root:root:root #vd .ab-tie small{font:600 .8rem/1.25 var(--body);color:var(--muted);overflow-wrap:anywhere}
+
+/* Your profile with a photo: a short, softly blurred strip of it at the top, the page's espresso below, and the photo
+   sharp in a round frame breaking out of the card's top. */
+:root:root:root:root:root:root #vd .me-hero.mx.photo{padding-top:calc(150px + var(--cut-top,0px))!important;position:relative}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd .me-hero.mx.photo{background:#1C130E!important}
+:root:root:root:root:root:root #vd .me-hero.mx.photo>.mx-ph{position:absolute;left:0;right:0;top:0;height:calc(240px + var(--cut-top,0px));overflow:hidden;background-size:cover;background-position:50% 30%;filter:blur(14px) saturate(1.15);transform:scale(1.15);transform-origin:50% 0;opacity:.85;pointer-events:none;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd .me-hero.mx.photo .mx-card>.mx-face{position:static!important;transform:none!important;inset:auto!important;display:block;width:84px;height:84px;margin:0 0 14px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,248,238,.9),0 10px 24px -8px rgba(0,0,0,.6)}
+:root:root:root:root:root:root #vd .me-hero.mx.photo>.mx-card{position:relative;z-index:1}
+
+/* Frozen: the stage pill and the freezer button in a clear icy blue (the pale pill vanished on a winter card), and how
+   long it's been frozen as a chip. */
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2.frz .fr2-st{background:#4E8FBA!important;color:#fff!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2.frz .fr2-st b{color:#fff!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2.frz .fr2-st>i svg.sxi{color:#fff!important;--icx:#fff;--icl:#CFE7F5}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .bd-frz[aria-pressed="true"]{background:#4E8FBA!important;color:#fff!important;box-shadow:none!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .bd-frz[aria-pressed="true"] svg{color:#fff!important;--icx:#fff;--icl:#CFE7F5}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz{background:#E1F0F9!important;color:#1F5677!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz i{background:#4E8FBA!important;color:#fff!important}
+:is(:root,#zz1,#zz2) :is(#zz3,body) #vd[data-bean] #vd-in .fr2-chip.fr2-fz i svg{color:#fff!important;--icx:#fff;--icl:#CFE7F5;width:12px;height:12px}
 </style>

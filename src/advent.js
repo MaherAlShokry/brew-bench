@@ -89,7 +89,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // it, and a small copy of the photo pinned in the header once the big one has scrolled away.
   $('vd-in').innerHTML='<div class="vd-head ab-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+
     '<span class="vd-tools"><button type="button" class="vd-tool" id="adv-share" aria-label="Share this calendar" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="adv-edit" aria-label="Edit this calendar" title="Edit">'+SXI.pencil+'</button></span>'+
-    '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+esc(calName(c))+'</h2>'+
+    '<span class="pill"><i style="background:var(--adv)"></i>Advent '+c.year+'</span><h2 id="vd-title">'+(c.img?'<span class="bpic ab-hpic" data-bimg="'+c.id+'" aria-hidden="true"><span class="bph"></span></span>':'')+esc(calName(c))+'</h2>'+
     '</div>'+
     '<div class="vd-body ab">'+
     // The box: a dark card in the season's colour, the box's photo (or its mark) on a tile, what's in it, then its score in
@@ -128,7 +128,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       const w=rk[0],hm=rk.slice(3,6);
       // Coffees rated the same: the earlier door comes first, and you can put one above the other (kept with the calendar).
       const tp=rk.slice(0,6).map((b,i)=>i&&b.rating===rk[i-1].rating?[rk[i-1],b]:null).filter(Boolean);
-      const ties=tp.length?'<div class="ab-ties"><p>Rated the same? The earlier door comes first.</p><div class="ab-tiel">'+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg><span>Put <b>'+esc(beanTitle(b))+'</b> above '+esc(beanTitle(a))+'</span></button>').join('')+'</div></div>':'';
+      const ties=tp.length?'<div class="ab-ties"><p>Rated the same? The earlier door comes first.</p><div class="ab-tiel">'+tp.map(([a,b])=>'<button type="button" class="ab-tie" data-advup="'+b.id+'" aria-label="Put '+esc(beanTitle(b))+' above '+esc(beanTitle(a))+'"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></i><span><b>'+esc(beanTitle(b))+'</b><small>Move above '+esc(beanTitle(a))+'</small></span></button>').join('')+'</div></div>':'';
       const topP=rk.length?'<div class="ab-t5"><div class="t5"><div class="t5-stage" style="--rc:'+regCol(w.origin)+'"><span class="t5-bg" aria-hidden="true">'+(realO(w)?bpScene(w.origin,'t5-scene'):'')+'</span>'+
           '<span class="t5-beam" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M40 0h20l40 100H0z" fill="currentColor"/><path d="M45 0h10l22 100H23z" fill="currentColor"/></svg></span><div class="t5-pod" role="group" aria-label="Podium">'+[1,0,2].map(col).join('')+'</div></div>'+ties+
         (hm.length?'<div class="t3hm t5-hm"><div class="t5-hmh"><b>'+HM_SVG+'Honourable mentions</b></div><div class="t3hm-l ab-hml">'+hm.map(b=>'<button type="button" class="t3hm-i" data-bean="'+b.id+'">'+t5pl(tv(b),'ab-hmp')+'<span class="ab-hmt"><b>'+esc(beanTitle(b))+'</b><em>Door '+b.cal.d+'</em><span class="bcl-rt">'+beanSVG+String(b.rating).replace('.5','½')+'</span></span></button>').join('')+'</div></div>':'')+'</div></div>'
@@ -175,6 +175,13 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     '<h3 class="ab-h">Your review of the box</h3><div class="adv-rev"><textarea id="adv-notes" rows="3" maxlength="600" placeholder="The box as a whole: the range of coffees, the surprises, would you get it again?">'+esc(c.notes)+'</textarea></div>'+
     '<button type="button" class="ab-rm" id="adv-del"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12"/></svg><span>Remove this calendar</span></button></div>';
   hydrateImgs($('vd-in'));
+  // The box's photo shown whole: its band takes the photo's own shape (between square and twice as wide as tall) once it
+  // has loaded, instead of a short strip that cut the box off. Once it has scrolled away, a small copy sits by the name
+  // in the top bar.
+  {const band=$('vd-in').querySelector('.ab-band.ph'),head=$('vd-in').querySelector('.ab-head');if(band&&head){
+    const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight));band.style.aspectRatio=r.toFixed(3);band.classList.add('fit')}};
+    band.addEventListener('load',fit,true);fit();
+    if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{for(const e of es)head.classList.toggle('ab-past',!e.isIntersecting&&e.boundingClientRect.top<200)},{threshold:0,rootMargin:'-90px 0px 0px 0px'});io.observe(band)}}}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
   $('adv-edit').onclick=()=>openCalEditor(c);

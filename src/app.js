@@ -3011,7 +3011,7 @@ function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){
   const q=(p.acid>=0?'Bright':'Soft')+' and '+(p.funk<.85?'clean':'wild'),first=String(p.char).split(/(?<=[.!?])\s+/)[0];
   el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true">'+SXI.flask+'</span><b>'+esc(p.name)+'</b></span>'+
     '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</span>'+
-    '<span class="pm-f"><span class="pm-fl"><i aria-hidden="true">'+SXI.book+'</i><span class="p2-dt"><b>Open its card</b><small>How it tastes and how to brew it</small></span></span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
+    '<span class="pm-f"><span class="pm-fl"><i aria-hidden="true">'+SXI.book+'</i><span class="p2-dt"><b>Open its card</b></span></span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
 // The picked process's family lights up on the map (its dots glow, its zone brightens, the other families step back),
 // so the processes like it are easy to find and pick.
 function pmFam(){const m=$('pmap');if(!m)return;const p=PMK&&PROCESSES[PMK],f=p?p.cat:'';m.classList.toggle('pm-hf',!!f&&!PMF);
@@ -3131,7 +3131,7 @@ function renderMatch(){if(!MATCH.g||!GRINDERS[MATCH.g])MATCH={g:MYG[0],v:dial(MY
   // between − and +, the swap on the seam, the grinder you want below with the same grind large in honey. Under them
   // the brewer that grind suits, your other grinders as an espresso strip, and every other grinder folded as tiles.
   const G=GRINDERS[MATCH.g];
-  $('gmatch').innerHTML='<div class="gx-ch">'+gxD(GX.swap)+'<span><b>Match a grind size</b><small>Same grind, another grinder</small></span></div>'+
+  $('gmatch').innerHTML='<div class="gx-ch">'+gxD(GX.swap)+'<span><b>Match a grind size</b></span></div>'+
    '<div class="gx-cv"><div class="gx-ct from"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(MATCH.g)]+'</span><span class="field"><label for="gm-from">From</label>'+grinderSelect('gm-from',MATCH.g,1)+'</span></div>'+
    '<div class="gx-cf"><button type="button" data-gmstep="-1" aria-label="One click finer">−</button><span class="field gx-in"><label for="gm-val" class="sr">Setting on the '+esc(G.name)+'</label><input id="gm-val" inputmode="decimal" value="'+esc(MATCH.v)+'" aria-label="Setting on the '+esc(G.name)+'"></span><button type="button" data-gmstep="1" aria-label="One click coarser">+</button></div>'+
    '<small class="gx-chn" id="gm-fh"></small></div>'+
@@ -3289,7 +3289,7 @@ function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
   const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
   const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
   el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+GX.plus+'<span>Edit</span></button></div>'+
-    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b><small>'+(MYB.length?'Or change them':'Pick what you use')+'</small></button></div>';
+    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b></button></div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
     if(b){const k=b.dataset.kitb;const go=()=>openGearBrewer(k);if(!fromTap(go))go()}}}
@@ -4103,7 +4103,7 @@ function renderShare(){const el=$('l-share');if(!el)return;
   // under it (open already when you came from an invite link); shared, your name and code, Invite and Leave.
   const ic='<span class="sh-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7"/></svg></span>';
   if(!GROUP){const open=!!JOIN_CODE||el.dataset.open==='1';
-    el.innerHTML='<div class="sh-row">'+ic+'<span class="sh-tx"><b>Shared log</b><small>Brew together with friends</small></span><button type="button" class="pbtn sm" id="sh-open" aria-expanded="'+open+'">'+(open?'Close':'Start or join')+'</button></div>'+
+    el.innerHTML='<div class="sh-row">'+ic+'<span class="sh-tx"><b>Shared log</b></span><button type="button" class="pbtn sm" id="sh-open" aria-expanded="'+open+'">'+(open?'Close':'Start or join')+'</button></div>'+
     '<div class="sh-form" id="sh-form"'+(open?'':' hidden')+'>'+
     (nick?'<div class="sh-me">'+avatarHTML(PROFILE,34)+'<span>Friends will see your brews as <b>'+esc(nick)+'</b></span></div>':'<div class="field"><label for="sh-name">Your name</label><input id="sh-name" maxlength="30" value="'+esc(ME)+'"></div>')+
     '<div class="actions"><button class="btn" id="sh-new">Start a shared log</button></div>'+
@@ -4379,7 +4379,7 @@ function brewFacts(l){const s=window.CARD_OK?okSnap(l.snap):null,f={};
   f.stars=clamp(Math.round(+l.stars||0),0,5);f.taste=TASTEW[l.taste]||'';f.fl=flOf(l).map(([id])=>(FW.byId[id]||{}).n).filter(Boolean);return f}
 // Compare's head: the two coffees' colours blurred behind frosted glass, each brew on its plate with its letter (A on
 // the left, B on the right), the coffee, when and its rating, "vs" between. Without B, an empty dashed plate.
-function bchSide(l,k){if(!l)return '<div class="bc-card b bch-c q"><span class="bch-pl q"><i class="bc-mark b">B</i></span><b>Pick a brew</b><small>From the list below</small></div>';
+function bchSide(l,k){if(!l)return '<div class="bc-card b bch-c q"><span class="bch-pl q"><i class="bc-mark b">B</i></span><b>Pick a brew</b></div>';
   const st=brewFacts(l).stars;return '<div class="bc-card '+k+' bch-c"><span class="bch-pl"><span class="bch-in">'+logThumb(l)+'</span><i class="bc-mark '+k+'">'+k.toUpperCase()+'</i></span><b>'+esc(lCoffee(l))+'</b><small>'+esc(fmtDate(l))+'</small>'+
     (st?'<span class="lg-rt">'+beanSVG+st+'</span>':'')+'</div>'}
 function bchHero(a,b,title){const c=l=>l&&lOrigin(l)?regCol(lOrigin(l)):'var(--accent)';

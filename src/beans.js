@@ -2121,7 +2121,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
       (list.length?'<h3 class="ro-h">Their coffees</h3><div class="ro-cl2 ro-cg">'+list.map(cf).join('')+'</div>'
         :'<div class="bg-empty">'+epl(beanSVG)+'<b>No coffees from them yet</b><p>Add one below.</p></div>')+
       '<div class="bd-dock ro-dock"><button type="button" class="bd-dk-d ro-star" id="ro-fav" aria-pressed="'+isFav+'" aria-label="Your favourite roastery" title="Your favourite roastery">'+RO_STAR+'</button>'+
-        '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b><small>from '+esc(r.name)+'</small></span></button></div>'+
+        '<button type="button" class="bd-dk-b" id="ro-add"><i aria-hidden="true">'+PLUS_ICO+'</i><span class="dk-tx"><b>Add a coffee</b></span></button></div>'+
     '</div>';
   hydrateImgs($('vd-in'));if(typeof seasonDeck==='function')seasonDeck();
   $('vd-in').onclick=e=>{const b=e.target.closest('#vd-in [data-bean]');if(b){RFROM={name:r.name,list:!!fromList};openBean(b.dataset.bean);return}
@@ -2346,8 +2346,9 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
           (()=>{const x=Math.min(97,Math.max(3,+pc(f.d)));return '<b class="fr2-now" style="left:'+x+'%"></b><span class="fr2-today" aria-hidden="true" style="left:'+x+'%;transform:translateX('+(x<14?'-14px':x>86?'calc(-100% + 14px)':'-50%')+')">Today</span>'})()+'<span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
-        (b.frz?'<div class="fr2-meta"><span class="bd-froast">'+'<i aria-hidden="true">'+SXI.calendar+'</i>'+frozenDays(b)+' days frozen</span></div>':'')+
-        '<div class="bd-fw fr2-chips">'+freshChips(f)+'</div></div>'})()
+        // How long it has been frozen sits with the other facts, as a chip (a row of its own pushed the page down when
+        // you froze the bag).
+        '<div class="bd-fw fr2-chips">'+(b.frz?(n=>'<span class="fr2-chip fr2-fz"><i aria-hidden="true">'+SXI.flake+'</i>'+(n<1?'Frozen today':'Frozen '+n+' day'+(n===1?'':'s'))+'</span>')(frozenDays(b)):'')+freshChips(f)+'</div></div>'})()
       :'<label class="bd-addrd"><span><b>When was it roasted?</b><small>Add the date on the bag to see how fresh it is.</small></span><input type="date" id="bd-rd" class="dateinp" max="'+todayISO()+'" aria-label="Roast date"></label>')+
       // The bag, in the bold panel: what's left and about how many cups.
       // The bag drawn, filled to what's left; beside it the grams, a row of cups (one bean per cup left, the cups
@@ -2373,7 +2374,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
           // The numbers as the app's fact tiles (each its icon on a disc), and the way to set what's left as the app's main
           // button: its icon on an accent disc, what it does and how, and an arrow.
           '<span class="bg2-st"><span><i aria-hidden="true">'+SXI.cup+'</i><span><small>Brewed</small><b>'+(used!=null?gfmt(used)+' g':'–')+'</b></span></span><span><i aria-hidden="true">'+SXI.bag+'</i><span><small>Bag</small><b>'+(b.bag?b.bag+' g':'–')+'</b></span></span></span>'+
-          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><i aria-hidden="true">'+SXI.pencil+'</i><span class="bg2-sx"><b>Set what’s left</b><small>Weigh the bag, or a good guess</small></span><span class="bg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button></div>'})()
+          '<button type="button" class="bg2-set" id="bd-left" aria-label="Set what’s left"><i aria-hidden="true">'+SXI.pencil+'</i><span class="bg2-sx"><b>Set what’s left</b></span><span class="bg2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span></button></div>'})()
         :'<p class="bd-bagt0">Add the bag size in Edit to see what’s left as you brew.</p>')+'</div>'
      :'')+
     // The coffee: its facts as tiles, two to a row.
@@ -2399,7 +2400,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     // with its round buttons on the dark part (less, more in honey, and the tick in caramel).
     (b.shelf&&g!=null?'<div class="bm-dock bd-cupr"><button type="button" class="bm-r" id="bd-cm" aria-label="Less coffee">−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.cup+'</i><span class="bm-tx"><b>Brewed<span class="bm-x"> a cup</span></b><small><b id="bd-cg">'+dose+' g</b><span class="bm-x"> off the bag</span></small></span></span>'+
       '<button type="button" class="bm-r bm-hy" id="bd-cp" aria-label="More coffee">+</button>'+ib('ok','id="bd-cup"','Take it off the bag','main sm bm-ok')+'</div>':'')+
-    '<div class="bm-dock bd-buys"><button type="button" class="bm-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.bag+'</i><span class="bm-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b>'+(b.prior?'<small>Including '+b.prior+' before the app</small>':'<small>Bags of this coffee</small>')+'</span></span>'+
+    '<div class="bm-dock bd-buys"><button type="button" class="bm-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.bag+'</i><span class="bm-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b></span></span>'+
       '<output id="bd-bn" class="bm-sr" aria-live="polite">'+buys(b)+'</output><button type="button" class="bm-r bm-hy" id="bd-bp" aria-label="One more time bought">+</button></div>'+
     '<div class="bm-acts">'+
       (b.shelf?'<button type="button" class="bm-a" id="bd-done"><i aria-hidden="true">'+SXI.flag+'</i><span>Finish the bag</span></button>':'<button type="button" class="bm-a" id="bd-rbopen" aria-expanded="false"><i aria-hidden="true">'+SXI.bag+'</i><span>Bought again</span></button>'+'<button type="button" class="bm-a" id="bd-shelf"><i aria-hidden="true">'+SXI.repeat+'</i><span>Back on the shelf</span></button>')+
@@ -2450,7 +2451,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if($('bd-shelf'))$('bd-shelf').onclick=()=>{b.shelf=true;refresh('Back on the shelf')};
   if($('bd-rbopen'))$('bd-rbopen').onclick=e=>{const f=$('bd-rbform'),o=f.hidden;f.hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);if(o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})};
   const setPrior=v=>{b.prior=Math.max(0,Math.min(99,v));saveBeans();checkTrophies();renderBeans();const n=buys(b);$('bd-bn').textContent=n;$('bd-bm').disabled=!b.prior;
-    document.querySelector('.bd-bt b').textContent='Bought '+(n===1?'once':n+' times');{const sm=document.querySelector('.bd-bt small');if(sm){sm.textContent=b.prior?'Including '+b.prior+' before the app':'Bags of this coffee';sm.hidden=false}}};
+    document.querySelector('.bd-bt b').textContent='Bought '+(n===1?'once':n+' times');};
   $('bd-bm').onclick=()=>setPrior((b.prior||0)-1);$('bd-bp').onclick=()=>setPrior((b.prior||0)+1);
   if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
     if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}

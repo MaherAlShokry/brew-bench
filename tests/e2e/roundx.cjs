@@ -42,4 +42,21 @@ ok('Diary: the coffee you write about keeps a round photo beside a long name (32
 // The list copy of a photo
 const th=await p.evaluate(async()=>{const u=await BIMG.thumb(BEANS[0].id);if(!u)return null;const i=new Image();await new Promise(r=>{i.onload=r;i.src=u});return Math.max(i.width,i.height)});
 ok('List photos are made at 720 px (sharp on a card two columns wide)',th===720,th);
+// A coffee opened from its roastery, scrolled: the back pill folds to a round arrow beside the name
+const hd=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const bn=BEANS.find(x=>x.roaster);openRoasterNow(bn.roaster);await w(900);
+  const card=document.querySelector('#vd [data-bean]:not(#vd)');if(!card)return null;card.click();await w(1100);const v=$('vd');v.scrollTop=900;await w(700);
+  const h=document.querySelector('#vd .vd-head'),bk=h.querySelector(':scope>.vd-back'),t=h.querySelector('.bd-mtitle');if(!bk||!t)return {none:true,named:h.classList.contains('named')};
+  const a=bk.getBoundingClientRect(),c=t.getBoundingClientRect();const r={named:h.classList.contains('named'),bw:Math.round(a.width),gap:Math.round(c.left-a.right)};document.querySelectorAll('dialog[open]').forEach(d=>d.close());return r});
+ok('A coffee from its roastery, scrolled: the back button never runs into the name',!!hd&&!hd.none&&hd.named&&hd.gap>=4&&hd.bw<=44,hd);
+// The freezer
+const fz=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const bn=BEANS.find(x=>x.shelf&&x.roastDate);bn.frz=null;saveBeans();openBean(bn.id);await w(900);
+  const top=()=>Math.round(document.querySelector('#vd .fr2-line').getBoundingClientRect().top),c0=document.querySelector('#vd .bd-fresh').getBoundingClientRect().height;$('bd-frz').click();await w(600);
+  const st=document.querySelector('#vd .fr2.frz .fr2-st'),bg=st?getComputedStyle(st).backgroundColor:'',chip=!!document.querySelector('#vd .fr2-chip.fr2-fz'),row=!!document.querySelector('#vd .fr2-meta');
+  const c1=document.querySelector('#vd .bd-fresh').getBoundingClientRect().height;$('bd-frz').click();await w(400);document.querySelectorAll('dialog[open]').forEach(d=>d.close());return {bg,chip,row,grow:Math.round(c1-c0)}});
+ok('Freezing a bag: a solid icy pill, how long as a chip, and the card doesn\'t grow',fz.bg==='rgb(78, 143, 186)'&&fz.chip&&!fz.row&&Math.abs(fz.grow)<=2,fz);
+// Your profile with a photo: a short strip at the top and the photo sharp on the card
+const me=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const cv=document.createElement('canvas');cv.width=cv.height=384;cv.getContext('2d').fillRect(0,0,384,384);
+  const P=Object.assign({nick:'Tester',name:'',since:Date.now(),av:{e:'',c:'#7a4a2a'}},PROFILE||{});P.photo=cv.toDataURL('image/jpeg',.8);saveProfile(P);openMe();await w(900);
+  const card=document.querySelector('#vd .mx-card'),face=document.querySelector('#vd .mx-card>.mx-face'),r={card:Math.round(card.getBoundingClientRect().top),face:face?Math.round(face.getBoundingClientRect().width):0};document.querySelectorAll('dialog[open]').forEach(d=>d.close());return r});
+ok('Profile with a photo: the card starts high (a short strip above) and the photo is sharp in a round frame',me.card<=200&&me.face>=72,me);
 ok('no errors',!errs.length,errs);await b.close()})();
