@@ -3834,7 +3834,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="329285a54723"</script>
+<script>const BUILD_ID="7eb32f116363"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6884,7 +6884,7 @@ function load(k,d){let v;try{const t=localStorage.getItem(k);v=t?JSON.parse(t):d
 const num=(v,d,a=-Infinity,b=Infinity)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const oneOf=(v,list,d)=>list.includes(v)?v:d;
 // LOGV counts changes to the brew log, so summaries built from it know when to work it out again.
-var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(typeof toast==='function')toast('Couldn’t save: this device’s storage is full');return false}}
 // Sorts and filters you pick are kept for next time (Settings: "Sorts and filters"), all in one saved object. Set to
 // reset, every list opens in its default order with nothing filtered; what you pick still applies while the app is open.
 const VW_KEEP=(()=>{try{return (JSON.parse(localStorage.getItem('bb-ui')||'{}')||{}).views!=='reset'}catch(e){return true}})();
@@ -11863,15 +11863,21 @@ addEventListener('load',()=>setTimeout(()=>{if(!anyOpen())bakNudge()},9000));
 // A backup's lists and photos, checked: only Brew Bench keys and photos, never the account or sync state.
 function backupParts(j){if(!j||j.app!=='brew-bench'||!j.data||typeof j.data!=='object')return null;
   const ent=Object.entries(j.data).filter(([k,v])=>/^bb-[a-z0-9-]{1,40}$/.test(k)&&typeof v==='string'&&!DATA_SKIP.includes(k));
-  const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>/^(dy:)?[a-z0-9]{4,24}$/.test(k)&&typeof v==='string'&&v.startsWith('data:image/')):[];
+  const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>/^((dy:)?[a-z0-9]{4,24}|logo:[^.$#\[\]\/\u0000-\u001f\u007f]{1,60})$/.test(k)&&typeof v==='string'&&v.startsWith('data:image/')):[];
   return{ent,imgs}}
-async function applyBackup({ent,imgs}){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v);await BIMG.clear();for(const [k,v] of imgs)await BIMG.put(k,v)}
+// A restore that fails half way puts the old data back. Signed in, the next sync starts afresh, so what is in the
+// account and not in the backup comes back in instead of being deleted from every device. Returns the photos not restored.
+async function applyBackup({ent,imgs}){const keep=dataKeys().map(k=>[k,localStorage.getItem(k)]);
+  try{for(const [k] of keep)localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v)}
+  catch(e){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of keep)try{localStorage.setItem(k,v)}catch(_){}throw e}
+  if(typeof syncForget==='function')syncForget();
+  await BIMG.clear();let lost=0;for(const [k,v] of imgs)if(!(await BIMG.put(k,v)))lost++;return lost}
 function importData(file){if(!file)return;if(file.size>80e6){toast('That file is too big to be a Brew Bench backup');return}
   const rd=new FileReader();rd.onload=()=>{let j;try{j=JSON.parse(rd.result)}catch(e){toast('That file isn’t a Brew Bench backup');return}
     const b=backupParts(j);if(!b){toast('That file isn’t a Brew Bench backup');return}if(!b.ent.length){toast('That backup is empty');return}
     const when=j.exported?new Date(j.exported).toLocaleDateString():'an earlier date';
     askConfirm('Your current recipes, log, scans and settings on this device are replaced by the backup from '+when+'.','Restore',true,'Restore this backup?').then(y=>{if(!y)return;
-    applyBackup(b).then(()=>{toast('Backup restored');setTimeout(()=>location.reload(),600)},()=>toast('Couldn’t restore the backup: storage is full or blocked'))})};
+    applyBackup(b).then(lost=>{toast(lost?'Backup restored, but '+lost+' photo'+(lost>1?'s':'')+' didn’t fit on this device':'Backup restored');setTimeout(()=>location.reload(),600)},()=>toast('Couldn’t restore the backup: storage is full or blocked'))})};
   rd.onerror=()=>toast('Couldn’t read that file');rd.readAsText(file)}
 // The website moved from GitHub Pages. The old address opens this one with #move and hands over what was saved
 // there (each address keeps its own storage). Only that page, and only into the tab it opened, can hand data over.
@@ -13553,7 +13559,7 @@ function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyB
 function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(it=>it.kind==='entry');
   let l=e.filter(it=>it.e.d.slice(5)===t.slice(5)&&+it.e.d.slice(0,4)<y),k='';
   if(l.length){const n=y-+l[0].e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
-  else{const m=new Date(t+'T12:00');m.setMonth(m.getMonth()-1);const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
+  else{const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
     l=e.filter(it=>it.e.d===iso);k='A month ago today'}
   const it=l.find(x=>x.e.t||x.e.ph)||l[0];if(!it)return '';const b=it.bean;
   return '<button type="button" class="otd" data-bean="'+b.id+'">'+(it.e.ph?'<span class="otd-pic tl-pic" data-bimg="'+DPH(it.e.id)+'"></span>':beanPic(b,'xs'))+
@@ -15969,10 +15975,10 @@ function journeyHTML(){const ml=LOG.filter(l=>l&&isMine(l)&&+l.ts>0).sort((a,b)=
     fav&&['🎯','Go-to recipe',esc(fav[0])+sub(nC(fav[1])),'#8B5CF6'],
     best&&['🏆','Best rated',esc(beanTitle(best))+sub([best.rating+' of 5',best.roaster].filter(Boolean).join(' · ')),'#14B8A6']].filter(Boolean).slice(0,4);
   // Milestones, oldest first.
-  const ms=[];if(bs.length)ms.push([Date.parse(beanDay(bs[0])),'First coffee',beanTitle(bs[0]),'🛍','#D2793A']);
+  const ms=[];if(bs.length)ms.push([Date.parse(beanDay(bs[0])+'T12:00'),'First coffee',beanTitle(bs[0]),'🛍','#D2793A']);
   if(ml.length)ms.push([ml[0].ts,'First cup brewed',(ml[0].snap&&ml[0].snap.rec)||ml[0].coffee||'','☕','#B07A56']);
   for(const n of [10,25,50,100,250,500])if(ml.length>=n)ms.push([ml[n-1].ts,n+' cups brewed',(ml[n-1].snap&&ml[n-1].snap.rec)||'','🏁','#8B5CF6']);
-  {const seen=new Set();for(const b of bs){const o=realO(b);if(!o||seen.has(o))continue;seen.add(o);if([5,10,15,20].includes(seen.size))ms.push([Date.parse(beanDay(b)),seen.size+' origins',originName(o),'🌍','#14B8A6'])}}
+  {const seen=new Set();for(const b of bs){const o=realO(b);if(!o||seen.has(o))continue;seen.add(o);if([5,10,15,20].includes(seen.size))ms.push([Date.parse(beanDay(b)+'T12:00'),seen.size+' origins',originName(o),'🌍','#14B8A6'])}}
   const mss=ms.filter(m=>isFinite(m[0])).sort((a,b)=>a[0]-b[0]).slice(-6);
   return '<section class="me-sec me-jr" aria-label="Your coffee journey"><h3 class="me-sh">Your coffee journey</h3>'+
     (graphs?'<div class="jr-gs">'+graphs+'</div>':'')+
@@ -16166,7 +16172,7 @@ async function idToken(){if(!ACCT)return null;if(ACCT.idToken&&Date.now()<ACCT.e
 async function sendVerify(){const t=await idToken();if(!t)throw new Error('Sign in again first.');await idt('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t})}
 function signOut(){if(NATIVE&&ACCT&&ACCT.provider==='google.com'&&plugin('SocialLogin'))plugin('SocialLogin').logout({provider:'google'}).catch(()=>{});syncForget();ACCT=null;try{localStorage.removeItem('bb-account')}catch(e){}profileChanged()}
 async function deleteAccount(){const t=await idToken();if(!t)throw new Error('Sign in again first.');
-  if(SYNC_DB){try{await fetch(profUrl(t),{method:'DELETE'})}catch(e){}await syncWipe(t)}await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
+  if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
 /* ---------- Fingerprint or face sign-in (the Android app) ---------- */
 // Turned on after a sign-in, it keeps the account's sign-in key (never the password) in the phone's keystore, and
 // hands it back only after a fingerprint or face check. Signing out keeps it, so the next sign-in is one touch;
@@ -16425,8 +16431,11 @@ function syncSoon(){if(!syncOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout((
 {const put=BIMG.put,del=BIMG.del;BIMG.put=(k,v)=>put(k,v).then(r=>{syncSoon();return r});BIMG.del=k=>del(k).then(r=>{syncSoon();return r})}
 // Signing out or into another account starts the comparison afresh; deleting the account removes its data.
 function syncForget(){SHADOW=null;SYNC_AT=0;try{localStorage.removeItem('bb-syncshadow');localStorage.removeItem('bb-syncat')}catch(e){}}
+// Every delete must go through before the account itself goes, or the data would be left behind with no way back to it.
+// A refusal (401/403) means the database's rules never let this account keep anything there, so nothing is left.
 async function syncWipe(tok){const uid=encodeURIComponent(ACCT.uid),q='.json?auth='+encodeURIComponent(tok);
-  for(const p of ['/users/'+uid,'/userimg/'+uid])try{await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}syncForget()}
+  for(const p of ['/profiles/'+uid,'/users/'+uid,'/userimg/'+uid]){let r=null;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}
+    if(!r||!(r.ok||r.status===401||r.status===403))throw new Error('Couldn’t delete your synced data. Check your connection and try again.')}syncForget()}
 // When to sync: on opening, on coming back to the app, when back online, and when a sheet that held it up closes.
 // The first one waits until the app has settled (after the opening scene and the first page), in an idle moment.
 if(syncOn())setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>syncNow(),{timeout:1500}),2400);

@@ -127,8 +127,11 @@ function syncSoon(){if(!syncOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout((
 {const put=BIMG.put,del=BIMG.del;BIMG.put=(k,v)=>put(k,v).then(r=>{syncSoon();return r});BIMG.del=k=>del(k).then(r=>{syncSoon();return r})}
 // Signing out or into another account starts the comparison afresh; deleting the account removes its data.
 function syncForget(){SHADOW=null;SYNC_AT=0;try{localStorage.removeItem('bb-syncshadow');localStorage.removeItem('bb-syncat')}catch(e){}}
+// Every delete must go through before the account itself goes, or the data would be left behind with no way back to it.
+// A refusal (401/403) means the database's rules never let this account keep anything there, so nothing is left.
 async function syncWipe(tok){const uid=encodeURIComponent(ACCT.uid),q='.json?auth='+encodeURIComponent(tok);
-  for(const p of ['/users/'+uid,'/userimg/'+uid])try{await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}syncForget()}
+  for(const p of ['/profiles/'+uid,'/users/'+uid,'/userimg/'+uid]){let r=null;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}
+    if(!r||!(r.ok||r.status===401||r.status===403))throw new Error('Couldn’t delete your synced data. Check your connection and try again.')}syncForget()}
 // When to sync: on opening, on coming back to the app, when back online, and when a sheet that held it up closes.
 // The first one waits until the app has settled (after the opening scene and the first page), in an idle moment.
 if(syncOn())setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>syncNow(),{timeout:1500}),2400);
