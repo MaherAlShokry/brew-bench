@@ -53,6 +53,20 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
+- Page entrances settle in from slightly smaller around the middle of the screen; never slide a page sideways. A side
+  slide uncovers a strip at the screen edge that a phone hasn't drawn yet, so tiles pop in there late.
+- Never start an entrance from opacity 0 or a faded first frame. Start sheets and pages solid, or at least 0.85.
+- Press feedback (the dip on tap) must wait about 90 ms for a resting finger and let go silently on a swipe or scroll.
+  Starting it at once made every swipe of a sideways strip dip and spring back a card (the "pop" the owner saw).
+- Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
+  cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
+- Background jobs (warming pages, rebuilding lists) wait until the user has stopped touching the screen (`USER_AT`),
+  and never run a whole-document `querySelectorAll` with an `:is()` subject on a timer.
+
+## Back button
+
+Back on a main tab goes to the top of the page, then stays there. The owner wants it this way; don't change it.
+Inside pages and sheets, back retraces one step at a time and returns to where you were.
 
 ## Don't touch what's done
 
@@ -90,7 +104,24 @@ After any visual change, take screenshots and send them to the owner:
 Use Playwright with `deviceScaleFactor: 2` and tile several shots into one contact sheet. For motion, record the
 sequence frame by frame (or as a short video) and check it yourself before sending.
 
+## Speed work: measure, prove, then ship
+
+- Measure against main, not against an older copy of the branch. Serve main's build on its own port and compare:
+  - `node tools/realperf.cjs MAINPORT 8099`: work and longest task per common tap.
+  - `node tools/brk.cjs 8099 "<setup js>" "<action js>"`: where one tap's time goes (style, layout, script functions).
+  - `node tools/cast.cjs 8099 TAG "<setup js>" "<selector or js:code>"`: every frame of a transition at 4× CPU, on one
+    contact sheet in `tools-out/cast/`. Use it for any "pops", "flickers" or "comes in late" report.
+- The emulator draws far faster than a phone, so late-drawn tiles and swipe pops may not show in it. Reason about what a
+  phone must draw, and ask the owner to check on the phone.
+- A speed change that should look the same is proven pixel-identical (light and dark, a few scroll spots) before it
+  ships. A speed change that alters the look is shown to the owner as before/after screenshots and waits for a yes.
+- What the branch costs, as of Dec 10: each visible element takes about twice main's styling time, from layered
+  overrides in the stylesheet. Heavy drawings are turned into one picture once drawn (Varieties plants and beans) with
+  the same look. The planned fix for the rest is a stylesheet rebuild, area by area, each proven pixel-identical.
+
 ## Commit, push, APK
+
+0. The owner's rule: commit and push only after the related tests and the full suite pass, even if a hook asks sooner.
 
 1. Build, run the related tests, and look at the screenshots.
 2. Commit with a plain-English message describing what the owner will notice.
@@ -106,6 +137,9 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - Name each screen by what the owner sees (for example "Log a brew sheet"), not by class names.
 - List what changed, show the screenshots, and say plainly what you didn't do or what still fails.
 - When they send a numbered list of asks, answer item by item using the same numbers.
+- When they send a recording, extract its frames (`ffmpeg -i rec.mp4 -vf fps=10,scale=270:-1 f%03d.jpg`) and study
+  the edges and the first frames after each tap before guessing a cause. Say what you saw, frame by frame.
+- Don't claim something is fixed until you've seen it fixed in frames or measurements. Say what only the phone can show.
 
 ## Security
 
