@@ -122,8 +122,8 @@ public class AppFlowsTest {
             assertEquals("the coffee is open", "true", js("$('vd').open"));
             shot("coffee");
             back();
-            Thread.sleep(1000);
-            assertEquals("back closed it", "false", js("$('vd').open"));
+            // A slow emulator (Android 12 in CI) takes a few seconds to run the close: wait for it rather than a fixed pause.
+            waitFor("!$('vd').open", 10000);
 
             // Beans > Brew log > back: back returns to the coffees, the app never zooms out and Beans is where it was.
             step("brew log and back");
@@ -138,8 +138,8 @@ public class AppFlowsTest {
             shot("log");
             js("(window.__ih=[],(function f(){__ih.push(innerHeight);if(__ih.length<60)requestAnimationFrame(f)})(),1)");
             back();
-            Thread.sleep(1300);
-            assertEquals("back to the coffees", "coffees", js("BVIEW"));
+            waitFor("BVIEW==='coffees'", 10000);
+            Thread.sleep(500);
             assertEquals("still in Beans", "beans", js("document.querySelector('main section.pgon').id"));
             assertEquals("never zoomed out on the way back", "1", js("String(new Set(__ih).size)"));
             assertEquals("Beans where you left it", y0, js("String(Math.round(scrollY))"));
