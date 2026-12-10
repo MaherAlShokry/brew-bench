@@ -1352,8 +1352,9 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
 // Going from Coffees into another view (Roastery, Diary, Passport, Top 5, your scans) is one step: back returns to
 // Coffees rather than leaving Beans. Moving between the other views replaces that step, so back is still one step.
 let BV_SILENT=false;
-function bvStep(from,to){if(from===to)return;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
-function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();return true}
+let BV_CY=0;
+function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
+function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
 function renderBeanViews(){const cy=new Date().getFullYear();
   seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);const K=Object.keys(BVIEWS);BVDIR=K.indexOf(v)>K.indexOf(BVIEW)?1:-1;BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
