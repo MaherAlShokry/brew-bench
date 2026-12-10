@@ -18078,4 +18078,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #timer .tm-last>span b{color:inherit!important}
 /* The calendar's header set without its slide when the page is rebuilt (back from a door). */
 :root:root:root:root:root #vd .ab-head.no-tr,:root:root:root:root:root #vd .ab-head.no-tr *{transition:none!important}
+/* Cards in a sideways strip are drawn ahead, not skipped until on screen: the strip cuts off what's past its edge, so a
+   skipped card was drawn only once it had slid in, a frame late, and showed empty at the edge first. */
+:root:root:root:root:root:root #map .orow>.chip{content-visibility:visible}
 </style>

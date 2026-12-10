@@ -11818,7 +11818,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="fc0f368db79c"</script>
+<script>const BUILD_ID="5a335c38a1f7"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -22391,12 +22391,17 @@ function openSpeed(){const d=$('vd');
 // Press feedback, the same everywhere: what you press dips under your finger and springs back when you let go. It moves
 // the separate scale property with the Web Animations API, so it never replaces an element's own transitions or
 // transform, and the graphics chip draws it. Nothing moves with reduced motion; a scroll or a drag lets it go.
-{const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null;
-  const up=()=>{if(!el)return;const e=el;el=null;if(dn)dn.cancel();dn=null;try{e.animate([{scale:.96},{scale:1}],{duration:260,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
+{const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
+  // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
+  // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
+  const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
+  const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
   addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&e.target.closest(SEL);if(!t||t.closest('.bottomnav,input,select,textarea'))return;
-    up();el=t;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},{passive:true,capture:true});
-  for(const k of ['pointerup','pointercancel','dragstart'])addEventListener(k,up,{passive:true,capture:true});
-  addEventListener('scroll',()=>{if(el){if(dn)dn.cancel();dn=null;el=null}},{passive:true,capture:true})}
+    drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
+  addEventListener('pointerup',up,{passive:true,capture:true});
+  // A scroll, a cancelled touch or a drag lets go without the spring.
+  for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}
 
 /* ================= BEAN GALLERY ================= */
 // Every coffee you've had, with a photo and a rating in beans. Each year you can crown a top 3, and past years stay
@@ -23561,7 +23566,11 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
 // A photo changed: every picture of it already on a page (a list, the log, the last brew…) takes the new one.
 function photoRefresh(id){document.querySelectorAll('.bpic[data-bid="'+id+'"]').forEach(el=>{el.querySelectorAll(':scope>img').forEach(i=>i.remove());el.classList.remove('has');el.dataset.bimg=id;loadImg(el)})}
-const BIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){BIO.unobserve(e.target);loadImg(e.target)}}),{rootMargin:'400px 0px'}):null;
+// A photo in a sideways strip loads with the rest of its strip: on its own it waited until it was inside the strip (the
+// strip cuts off what's past its edge), so each one filled in as it slid into view.
+const stripOf=el=>{for(let n=el.parentElement,k=0;n&&k<6;n=n.parentElement,k++){if(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))return n}return null};
+const BIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;BIO.unobserve(e.target);loadImg(e.target);
+  const st=stripOf(e.target);if(st)st.querySelectorAll('[data-bimg]').forEach(x=>{if(x!==e.target&&!x.classList.contains('has')){BIO.unobserve(x);loadImg(x)}})}),{rootMargin:'400px 0px'}):null;
 // Before the Beans tab is first opened, the small photos of its first coffees are read and decoded in the background, one
 // at a time, and put into the page that was built ahead: opening the tab then shows them at once instead of filling in.
 async function warmBeanPhotos(){const root=$('beans');if(!root)return;const order=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)].filter(b=>b.img).slice(0,24);
@@ -33009,4 +33018,6 @@ html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #timer .tm-last>span b{color:inherit!important}
 
 :root.Z.Z.Z.Z #vd .ab-head.no-tr,:root.Z.Z.Z.Z #vd .ab-head.no-tr *{transition:none!important}
+
+:root.Z.Z.Z.Z.Z #map .orow>.chip{content-visibility:visible}
 </style>

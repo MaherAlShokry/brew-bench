@@ -7435,9 +7435,14 @@ function openSpeed(){const d=$('vd');
 // Press feedback, the same everywhere: what you press dips under your finger and springs back when you let go. It moves
 // the separate scale property with the Web Animations API, so it never replaces an element's own transitions or
 // transform, and the graphics chip draws it. Nothing moves with reduced motion; a scroll or a drag lets it go.
-{const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null;
-  const up=()=>{if(!el)return;const e=el;el=null;if(dn)dn.cancel();dn=null;try{e.animate([{scale:.96},{scale:1}],{duration:260,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
+{const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
+  // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
+  // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
+  const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
+  const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
   addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&e.target.closest(SEL);if(!t||t.closest('.bottomnav,input,select,textarea'))return;
-    up();el=t;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},{passive:true,capture:true});
-  for(const k of ['pointerup','pointercancel','dragstart'])addEventListener(k,up,{passive:true,capture:true});
-  addEventListener('scroll',()=>{if(el){if(dn)dn.cancel();dn=null;el=null}},{passive:true,capture:true})}
+    drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
+  addEventListener('pointerup',up,{passive:true,capture:true});
+  // A scroll, a cancelled touch or a drag lets go without the spring.
+  for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}

@@ -1161,7 +1161,11 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
 // A photo changed: every picture of it already on a page (a list, the log, the last brew…) takes the new one.
 function photoRefresh(id){document.querySelectorAll('.bpic[data-bid="'+id+'"]').forEach(el=>{el.querySelectorAll(':scope>img').forEach(i=>i.remove());el.classList.remove('has');el.dataset.bimg=id;loadImg(el)})}
-const BIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){BIO.unobserve(e.target);loadImg(e.target)}}),{rootMargin:'400px 0px'}):null;
+// A photo in a sideways strip loads with the rest of its strip: on its own it waited until it was inside the strip (the
+// strip cuts off what's past its edge), so each one filled in as it slid into view.
+const stripOf=el=>{for(let n=el.parentElement,k=0;n&&k<6;n=n.parentElement,k++){if(n.scrollWidth>n.clientWidth+4&&/auto|scroll/.test(getComputedStyle(n).overflowX))return n}return null};
+const BIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;BIO.unobserve(e.target);loadImg(e.target);
+  const st=stripOf(e.target);if(st)st.querySelectorAll('[data-bimg]').forEach(x=>{if(x!==e.target&&!x.classList.contains('has')){BIO.unobserve(x);loadImg(x)}})}),{rootMargin:'400px 0px'}):null;
 // Before the Beans tab is first opened, the small photos of its first coffees are read and decoded in the background, one
 // at a time, and put into the page that was built ahead: opening the tab then shows them at once instead of filling in.
 async function warmBeanPhotos(){const root=$('beans');if(!root)return;const order=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)].filter(b=>b.img).slice(0,24);
