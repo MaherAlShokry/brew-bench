@@ -2533,7 +2533,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(
 // idle, not in the tap: redrawn there, it restyled some 300 elements of the page under the sheet in the opening frame.
 let RHOME_T=0;
 function noteRecent(r){if(!r)return;const k=rkey(r);RECENT=[k,...RECENT.filter(x=>x!==k)].slice(0,8);save('bb-recent',RECENT);
-  if(BUILT.recipes&&!RHOME_T)RHOME_T=setTimeout(()=>{const go=()=>{RHOME_T=0;renderRHome()};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go()},700)}
+  if(BUILT.recipes&&!RHOME_T){const later=()=>{RHOME_T=setTimeout(()=>{const go=()=>{RHOME_T=0;
+    // Not while the timer is open (it's opened from here): rebuilding Recipes behind it landed on the timer's first frames.
+    if($('timer').open){later();return}renderRHome()};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go()},700)};later()}}
 // Cup types: a quick way into the recipes by the kind of coffee you want.
 const ICED=r=>BREWERS[r.b].type==='Cold'||/\b(iced|cold|flash)\b|đá/i.test(r.name);
 // Cup-type icons come from the app's own set (the brewer and hub icons): 24-unit paths, round strokes, in a frosted tile.

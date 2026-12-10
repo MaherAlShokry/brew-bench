@@ -42,9 +42,9 @@ function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.ca
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
 // Page turns inside the sheet start from half strength: from nothing, a heavy first frame showed a blank sheet.
-function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.animate([{opacity:.5,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'})}
+function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.animate([{opacity:.85,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'})}
 function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
-function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null;const v=$('vd-in');if(!RM()&&v.animate)v.animate([{opacity:.5},{opacity:1}],{duration:200,easing:'cubic-bezier(.2,0,0,1)'})}
+function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 // One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
@@ -163,11 +163,12 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // in the top bar.
   {const band=$('vd-in').querySelector('.ab-band.ph'),head=$('vd-in').querySelector('.ab-head');if(band&&head){
     // As a coffee's page: the photo runs up under a clear header; the bar, the small photo and the name come in once it has scrolled away.
-    head.classList.add('ab-ph');requestAnimationFrame(()=>head.parentElement.style.setProperty('--abh',head.offsetHeight+'px'));
+    // Set at once, not a frame later: the band growing after the page had scrolled back to a door shifted it all down.
+    head.classList.add('ab-ph');head.parentElement.style.setProperty('--abh',head.offsetHeight+'px');
     const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight));band.style.aspectRatio=r.toFixed(3);band.classList.add('fit')}};
     band.addEventListener('load',fit,true);fit();
     const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const on=band.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom+8;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
-    sc.addEventListener('scroll',past,{passive:true});requestAnimationFrame(past)}}
+    sc.addEventListener('scroll',past,{passive:true});d._abPast=past;requestAnimationFrame(past)}else d._abPast=null}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
   $('adv-edit').onclick=()=>openCalEditor(c);
@@ -183,7 +184,9 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   showDlg(d);$('vd-x').onclick=()=>d.close();
   // Back from a door: the page slides back, and that door swings shut.
   if(back){const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
-  else d.scrollTop=0}
+  else d.scrollTop=0;
+  // The header takes its scrolled look for where the page now is straight away (no slide-in of the small photo over the doors).
+  if(d._abPast){const h=$('vd-in').querySelector('.ab-head');h.classList.add('no-tr');d._abPast();requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('no-tr')))}}
 
 // Under the total: whose number it is and its place among your calendars.
 let ABTAB='top';
