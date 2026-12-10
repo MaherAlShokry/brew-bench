@@ -7446,3 +7446,25 @@ function openSpeed(){const d=$('vd');
   addEventListener('pointerup',up,{passive:true,capture:true});
   // A scroll, a cancelled touch or a drag lets go without the spring.
   for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}
+// The Varieties page's drawings (a plant and a bean on every card, ~80 parts each, 7,000 in all) are turned into one
+// picture each once drawn: the same look (every part's own colours, lines and shadows copied in), but the page then
+// has two elements a card instead of eighty to restyle on every tap. Done in quiet moments, a few at a time, and
+// redone after a change of theme (the dark theme draws them in its own colours).
+{const PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','filter','display'];
+  const SEL='#vgrid svg.vc-plant,#vgrid svg.vc-bean';let FROZ=new Set(),q=[],busy=0;
+  const freeze=svg=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect();if(!r.width||!r.height){return}
+    const c=svg.cloneNode(true),src=svg.querySelectorAll('*'),dst=c.querySelectorAll('*');
+    for(let i=0;i<src.length;i++){const cs=getComputedStyle(src[i]);let s='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v)s+=p+':'+v+';'}dst[i].setAttribute('style',s);dst[i].removeAttribute('class')}
+    c.removeAttribute('class');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',Math.round(r.width*2));c.setAttribute('height',Math.round(r.height*2));
+    const im=new Image();im.className=svg.getAttribute('class');const st=svg.getAttribute('style');if(st)im.setAttribute('style',st);im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
+    im.src='data:image/svg+xml,'+encodeURIComponent(c.outerHTML);im._svg=svg;
+    im.decode().then(()=>{if(svg.isConnected){svg.replaceWith(im);FROZ.add(im)}}).catch(()=>{})};
+  const step=d=>{busy=0;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500){later(800);return}
+    const t0=performance.now();while(q.length&&performance.now()-t0<12){freeze(q.shift())}if(q.length)later(0)};
+  const later=ms=>{if(busy)return;busy=1;setTimeout(()=>window.requestIdleCallback?requestIdleCallback(step,{timeout:2000}):step(),ms)};
+  const scan=()=>{q=[...document.querySelectorAll(SEL)];if(q.length)later(300)};
+  const thaw=()=>{for(const im of FROZ)if(im.isConnected&&im._svg)im.replaceWith(im._svg);FROZ=new Set();scan()};
+  const g=()=>$('vgrid');let mo=null;const watch=()=>{const v=g();if(!v||mo)return;mo=new MutationObserver(()=>{clearTimeout(watch.t);watch.t=setTimeout(scan,400)});mo.observe(v,{childList:true,subtree:true});scan()};
+  setTimeout(function w(){if(g()&&g().firstChild)watch();else setTimeout(w,2000)},3000);
+  new MutationObserver(thaw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent','data-season']});
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thaw)}
