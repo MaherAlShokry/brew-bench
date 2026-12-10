@@ -2412,18 +2412,21 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     // The rest, as one list: each row an icon on its own tile, what it is, and its control on the right.
     // The rest: the bag's two counters as frosted tiles (cups brewed off it, times bought), then what you can do with it
     // as small tiles two to a row, its earlier bags, and Remove quietly at the end.
-    '<h3 class="bd-sh">More</h3><div class="bd-more bm2">'+
-    // Each as the app's dock: an espresso capsule holding a cream pill (icon on a caramel disc, what it is, the figure),
-    // with its round buttons on the dark part (less, more in honey, and the tick in caramel).
-    (b.shelf&&g!=null?'<div class="bm-dock bd-cupr"><button type="button" class="bm-r" id="bd-cm" aria-label="Less coffee">−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.cup+'</i><span class="bm-tx"><b>Brewed<span class="bm-x"> a cup</span></b><small><b id="bd-cg">'+dose+' g</b><span class="bm-x"> off the bag</span></small></span></span>'+
-      '<button type="button" class="bm-r bm-hy" id="bd-cp" aria-label="More coffee">+</button>'+ib('ok','id="bd-cup"','Take it off the bag','main sm bm-ok')+'</div>':'')+
-    '<div class="bm-dock bd-buys"><button type="button" class="bm-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.bag+'</i><span class="bm-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b></span></span>'+
-      '<output id="bd-bn" class="bm-sr" aria-live="polite">'+buys(b)+'</output><button type="button" class="bm-r bm-hy" id="bd-bp" aria-label="One more time bought">+</button></div>'+
-    '<div class="bm-acts">'+
-      (b.shelf?'<button type="button" class="bm-a" id="bd-done"><i aria-hidden="true">'+SXI.flag+'</i><span>Finish the bag</span></button>':'<button type="button" class="bm-a" id="bd-rbopen" aria-expanded="false"><i aria-hidden="true">'+SXI.bag+'</i><span>Bought again</span></button>'+'<button type="button" class="bm-a" id="bd-shelf"><i aria-hidden="true">'+SXI.repeat+'</i><span>Back on the shelf</span></button>')+
-      '<button type="button" class="bm-a" id="bd-mkrec"><i aria-hidden="true">'+SXI.bookmark+'</i><span>New recipe</span></button>'+
-      (grindMem(b.id)?'<button type="button" class="bm-a" id="bd-greset"><i aria-hidden="true">'+SXI.gauge+'</i><span>Reset grind</span></button>':'')+
-      (plugin('Widget')&&b.shelf?'<button type="button" class="bm-a bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" title="Keep this coffee on the Drinking now widget"><i aria-hidden="true">'+SXI.phone+'</i><span>'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'</span></button>':'')+
+    // The rest as one list card, a row each: its mark on a season disc, what it is (with a line of detail where it helps),
+    // and its control on the right. The times bought shows once: as its own counter while the bag is open, as the line
+    // under "Bought again" once it's finished (two bought counters side by side read as the same thing twice).
+    '<h3 class="bd-sh">More</h3><div class="bd-more bml"><div class="bml-card">'+
+    (b.shelf&&g!=null?'<div class="bml-row bd-cupr"><i class="bml-i" aria-hidden="true">'+SXI.cup+'</i><span class="bml-tx"><b>Brewed a cup</b><small><b id="bd-cg">'+dose+' g</b> off the bag</small></span>'+
+      '<span class="bml-ctl"><button type="button" class="bml-r" id="bd-cm" aria-label="Less coffee">−</button><button type="button" class="bml-r" id="bd-cp" aria-label="More coffee">+</button>'+
+      '<button type="button" class="bml-r bml-ok" id="bd-cup" aria-label="Take it off the bag" title="Take it off the bag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></span></div>':'')+
+    (b.shelf?'<div class="bml-row bd-buys"><i class="bml-i" aria-hidden="true">'+SXI.bag+'</i><span class="bml-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b><small>Bags of it so far</small></span>'+
+      '<span class="bml-ctl"><button type="button" class="bml-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><output id="bd-bn" class="bm-sr" aria-live="polite">'+buys(b)+'</output><button type="button" class="bml-r" id="bd-bp" aria-label="One more time bought">+</button></span></div>':'')+
+    (()=>{const row=(id,ic,lab,sub,x)=>'<button type="button" class="bml-row bml-a" id="'+id+'"'+(x||'')+'><i class="bml-i" aria-hidden="true">'+ic+'</i><span class="bml-tx"><b>'+lab+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><svg class="bml-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>';
+      return (b.shelf?row('bd-done',SXI.flag,'Finish the bag','Move it to your cabinet')
+        :row('bd-rbopen',SXI.bag,'Bought again','Bought '+(buys(b)===1?'once':buys(b)+' times')+' so far',' aria-expanded="false"')+row('bd-shelf',SXI.repeat,'Back on the shelf','Still have some? Put it back'))+
+      row('bd-mkrec',SXI.bookmark,'New recipe','A recipe made from this coffee')+
+      (grindMem(b.id)?row('bd-greset',SXI.gauge,'Reset grind','Start from the recipe next time'):'')+
+      (plugin('Widget')&&b.shelf?row('bd-wpin',SXI.phone,wPinned()===b.id?'Unpin from widget':'Pin to widget','Keep it on the Drinking now widget',' aria-pressed="'+(wPinned()===b.id)+'"'):'')})()+
     '</div>'+
     (b.shelf?'':'<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
       '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
@@ -2443,7 +2446,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   try{if(typeof seasonDeck==='function')seasonDeck($('vd'))}catch(e){}
   hydrateImgs($('vd-in'));
   if($('bd-wpin'))$('bd-wpin').onclick=()=>{const on=wPinned()!==b.id;try{on?localStorage.setItem('bb-wbean',b.id):localStorage.removeItem('bb-wbean')}catch(e){}updWidget();
-    $('bd-wpin').lastChild.textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
+    $('bd-wpin').querySelector('.bml-tx b').textContent=on?'Unpin from widget':'Pin to widget';$('bd-wpin').setAttribute('aria-pressed',on);toast(on?'Drinking now shows '+beanTitle(b):'Drinking now shows the coffee you brewed last')};
   // A change made on the page (freeze, a cup off the bag, the roast date…) redraws it where you were, not at the top.
   const refresh=(msg)=>{const d=$('vd'),y=d.scrollTop;saveBeans();checkTrophies();renderBeans();openBean(b.id);d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y});if(msg)toast(msg)};
   if($('bd-rd'))$('bd-rd').onchange=e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>todayISO())return;b.roastDate=v;refresh('Roast date added')};
@@ -2469,7 +2472,7 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
   if($('bd-rbopen'))$('bd-rbopen').onclick=e=>{const f=$('bd-rbform'),o=f.hidden;f.hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);if(o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})};
   const setPrior=v=>{b.prior=Math.max(0,Math.min(99,v));saveBeans();checkTrophies();renderBeans();const n=buys(b);$('bd-bn').textContent=n;$('bd-bm').disabled=!b.prior;
     document.querySelector('.bd-bt b').textContent='Bought '+(n===1?'once':n+' times');};
-  $('bd-bm').onclick=()=>setPrior((b.prior||0)-1);$('bd-bp').onclick=()=>setPrior((b.prior||0)+1);
+  if($('bd-bm')){$('bd-bm').onclick=()=>setPrior((b.prior||0)-1);$('bd-bp').onclick=()=>setPrior((b.prior||0)+1)}
   if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
     if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}
     rebuyBean(b,rd,g>=50&&g<=5000?Math.round(g):0);refresh('New bag on the shelf: it’s in Drinking now')};
@@ -2561,8 +2564,11 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
   // With both kinds of coffee, each gets a heading; with only one kind, the list stands on its own.
   const grp=(h,l,deck)=>l.length?(now.length&&rest.length?'<div class="bg-gh bp-gh"><b>'+h+'</b></div>':'')+'<div class="t3list'+(deck?' bp-deck':'')+'">'+l.map(deck?card:opt).join('')+'</div>':'';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your beans</span><h2 id="vd-title">'+(pick?'Which coffee did you brew?':'Which coffee are you brewing?')+'</h2></div>'+
-    '<div class="vd-body" id="bp-body">'+grp('Drinking now',now,1)+grp('Your other coffees',rest)+'</div>';
-  hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
+    '<div class="vd-body" id="bp-body">'+
+    // The coffee you're brewing can be taken out here too (the dial-in no longer repeats it with a clear button).
+    (!pick&&S.bean?'<button type="button" class="bp-clear" data-bpclear>'+XI+'<span>Remove '+esc(S.bean.name||'this coffee')+'</span></button>':'')+
+    grp('Drinking now',now,1)+grp('Your other coffees',rest)+'</div>';
+  hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{if(e.target.closest('[data-bpclear]')){S.bean=null;d.close();render();toast('Brewing without a coffee picked');return}const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
     if(dialRec())tune('Brewing '+beanTitle(b));else{render();toast('Brewing '+beanTitle(b))}};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 document.addEventListener('click',e=>{if(e.target.closest('#d-bean [data-dbpick]')){openBeanPick();return}if(e.target.closest('#d-bean [data-dbclear]')){S.bean=null;render()}});

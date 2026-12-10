@@ -197,7 +197,7 @@ function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=
       '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="47" class="tn-hr"/><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><g class="fw-bean" transform="translate('+C+' '+C+') rotate(-35)"><ellipse rx="17" ry="12.5"/><path d="M-13.5 1.6Q0 -4.4 13.5 1.6"/></g></g></svg>';
   // The first time, the wheel spins in as it opens.
-  if(intro&&!RM()){const v=$('fw-box').firstChild;v.style.transformOrigin='50% 50%';v.animate([{opacity:0,transform:'scale(.9) rotate(-18deg)'},{opacity:1,transform:'none'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+  if(intro&&!RM()&&false){const v=$('fw-box').firstChild;v.style.transformOrigin='50% 50%';v.animate([{opacity:0,transform:'scale(.9) rotate(-18deg)'},{opacity:1,transform:'none'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
     // and the petals bloom out one after another from the middle
     v.querySelectorAll('.tn-pet').forEach((g,i)=>{const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(g.getAttribute('transform'))||[0,0,0],t='translate('+m[1]+'px,'+m[2]+'px)';g.style.transformBox='view-box';g.style.transformOrigin='50% 50%';
       g.animate([{opacity:0,transform:t+' scale(.55)'},{opacity:1,transform:t+' scale(1.04)',offset:.7},{opacity:1,transform:t+' scale(1)'}],{duration:520,delay:120+i*55,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})})}}

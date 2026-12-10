@@ -89,7 +89,7 @@ const pf=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),m
   const ms=document.querySelectorAll('#vd .mx-ms .mx-m').length,earned=TROPHIES.filter(t=>TGOT&&TGOT[t[0]]).length,beans=document.querySelectorAll('#vd .mx-bean').length;
   document.querySelector('#vd .mx-ms [data-mxtro]').click();await w(700);const tro=!!document.querySelector('#vd .tro-page');document.querySelector('#vd').close();await w(400);
   return{ban:/url\(/.test(ban),ed:/url\(/.test(ed),ph:/url\(/.test(ph),ms,earned,beans,tro}});
-ok('Profile: your banner shows on your page and in the editor, your photo across the top of your page and sharp on your card',pf.ban&&pf.ed&&pf.ph,pf);
+ok('Profile: the banner shows only in the editor (never on your page), your photo across the top of your page and sharp on your card',!pf.ban&&pf.ed&&pf.ph,pf);
 ok('Profile: milestone badges (one per trophy earned, then all trophies) in place of coffee cards; a tap opens your trophies',pf.ms===Math.min(12,pf.earned)+1&&!pf.beans&&pf.tro,pf);
 // Brew page: a number on the cup is edited in place with a − / + pill
 const nd=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('dial');await w(400);const v0=+$('i-temp').value;document.querySelector('#dcup [data-knob=temp]').click();await w(150);

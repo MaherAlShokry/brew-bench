@@ -265,11 +265,11 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // Your picks, in short names (one line at any text size) and the same colours as Your coffee taste.
   const dna=[p.city&&['📍','Based in',/^[^a-z]{4,}$/.test(p.city)?p.city.toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase()):p.city,'#0EA5E9'],p.brewer&&[tileIc('Brewer'),'Brewer',shortBrewer(BREWERS[p.brewer].name),TASTE_C.Brewer],
     p.origin&&[flagIc(p.origin),'Origin',originName(p.origin),TASTE_C.Origin]].filter(Boolean);
-  const bg=bannerBg(p),since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   // A cover strip (your banner), your picture overlapping its edge, and who you are on the page under it.
   // As a coffee's page: your cover full width at the top, the close and edit buttons frosted over it, and who you are
   // on a frosted card at its foot (your picture, your role as the eyebrow, your name, since when, your picks as tiles).
-  // Who you are, as a magazine cover: your photo (or your banner with your face large in it) fills the top; a dark
+  // Who you are, as a magazine cover: your profile photo fills the top (never the banner: that's for elsewhere); a dark
   // frosted panel rises over its foot with your role, your name in big type, your name and since when, your words,
   // your numbers in a row and your picks as frosted chips. Edit sits over the cover as a cream pill.
   // Without a photo, your symbol (or initials) is drawn huge across the whole cover in your colour, running behind the
@@ -277,7 +277,7 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   const face=p.photo?'':'<span class="mx-art" aria-hidden="true">'+(p.av.e?'<i>'+p.av.e+'</i>':'<b>'+esc(initials(p))+'</b>')+'</span>';
   // With a photo: a short strip of it, softly blurred, at the top (a small profile photo stretched across the whole page
   // looked coarse and took the page), and the photo itself sharp in a round frame on the card.
-  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+(bg?' banner':'')+'" style="--c:'+p.av.c+(p.photo?'':bg?';background:'+bg+'!important':'')+'">'+(p.photo?'<span class="mx-ph" aria-hidden="true" style="background-image:url(\''+(p.banner&&!BANNERS[p.banner]?p.banner:p.photo)+'\')'+(p.banner&&!BANNERS[p.banner]?';background-position:50% '+(p.bpos??50)+'%':'')+'"></span>':'')+x+
+  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+'" style="--c:'+p.av.c+'">'+(p.photo?'<span class="mx-ph" aria-hidden="true" style="background-image:url(\''+p.photo+'\')"></span>':'')+x+
     '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
     '<div class="me-id mx-card" style="--c:'+p.av.c+'">'+(p.photo?'<img class="mx-face" src="'+p.photo+'" alt="" decoding="async">':'')+'<div class="mx-nc"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
       '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></div>'+
@@ -306,6 +306,9 @@ $('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(
 // symbol, colour and banner behind a glass switch), about you, and your coffee; a dock with Save.
 function edShape(J){const b=document.querySelector('#vd-in .pform');if(!b)return;const $$=id=>document.getElementById(id),fieldOf=el=>el&&el.closest('.field');
   $('vd-in').insertAdjacentHTML('afterbegin',glScene(false));$('vd-in').classList.add('ed-on');
+  // The editor's look goes when its form does: left on, every sheet opened after editing your profile (a recipe, a
+  // coffee, the coffee picker) took the editor's cream background, whatever the season.
+  if(!edShape.mo){const vi=$('vd-in');edShape.mo=new MutationObserver(()=>{if(!vi.querySelector('.pform'))vi.classList.remove('ed-on')});edShape.mo.observe(vi,{childList:true})}
   const cov=$$('pf-cover');cov.insertAdjacentHTML('beforeend','<span class="ed-live"><small>'+(J?'Your new account':'Your profile')+'</small><b id="pf-live"></b></span>');
   const card=(k,title,els)=>{const c=document.createElement('div');c.className='ed-card ed-'+k;c.innerHTML='<h3>'+title+'</h3>';els.filter(Boolean).forEach(e=>c.appendChild(e));return c};
   const look=card('look','Your look',[]);const sw=document.createElement('div');sw.className='ed-sw';sw.setAttribute('role','tablist');

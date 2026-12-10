@@ -925,7 +925,8 @@ function rollNow(el){const v=el.dataset.roll,to=parseFloat(v),dp=(v.split('.')[1
   const sec=el.closest('main section');if(sec&&(sec.classList.contains('nav-in')||performance.now()-NAV_AT<700)){el.textContent=v;return}
   const box=el.closest('.pp-cover,.bg-hero');if(box)replay(box,'filling');const t0=performance.now(),D=Math.min(900,420+to*40);
   el.textContent=(0).toFixed(dp);const f=n=>{const k=Math.max(0,Math.min(1,(n-t0)/D)),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dp);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-function rollIn(root){if(!root||!ROLL_IO||RM())return;root.querySelectorAll('[data-roll]').forEach((el,i)=>{const k=root.id+':'+i;
+// Pages open complete: numbers show their value at once rather than counting up from zero as you look.
+function rollIn(root){return;if(!root||!ROLL_IO||RM())return;root.querySelectorAll('[data-roll]').forEach((el,i)=>{const k=root.id+':'+i;
   if(ROLLED.has(k))return;ROLLED.add(k);ROLL_IO.observe(el)})}
 // An empty list's picture, on a round plate with a dashed honey ring: a place waiting to be filled.
 const epl=a=>'<span class="ep-pl" aria-hidden="true">'+a+'</span>';
@@ -960,11 +961,11 @@ const tileKey=(label,val)=>TILE_K.find(([re])=>re.test(String(label||'')))||(/li
 // browser restyle and lay it out again, part of what a tab change cost.
 function setHTML(el,h){if(el._h===h)return false;el._h=h;el.innerHTML=h;return true}
 const setTxt=(el,t)=>{if(el&&el.textContent!==t)el.textContent=t};
-function renderDBean(){const el=$('d-bean');if(!el||!window.BEANS_OK)return;const b=S.bean,gb=b&&b.id&&beanById(b.id);
-  if(b){setHTML(el,'<div class="dbean">'+(gb?beanPic(gb,'xs'):'<span class="bpic xs" style="--rc:'+regCol(b.origin)+'"><span class="bph">'+beanSVG+'</span></span>')+
-      '<button type="button" class="dbean-tx" data-dbpick><b>'+esc(b.name)+'</b><small>'+esc([b.roaster,b.origin?originName(b.origin):''].filter(Boolean).join(' · ')||'Tap to change')+'</small></button>'+
-      '<button type="button" class="dbean-x" data-dbclear aria-label="Clear the beans">'+XI+'</button></div>'+(S.memFrom&&S.memFrom.id===b.id?'<p class="dbean-from">'+esc(startLine(S.memFrom))+'</p>':''))&&hydrateImgs(el)}
-  else setHTML(el,BEANS.length?'<button type="button" class="btn ghost dbean-pick" data-dbpick>'+beanSVG+'Pick from your bean gallery</button>':'<p class="hint" style="margin:0">Add coffees under Beans (or scan a bag) and they show here and on your shared brew cards.</p>')}
+// A picked coffee already shows large on the Coffee tile above (tap it to change or remove it in the picker), so here it
+// keeps only the line about what changed since your last cup: the same photo and name twice read as a mistake.
+function renderDBean(){const el=$('d-bean');if(!el||!window.BEANS_OK)return;const b=S.bean,fl=el.parentElement;
+  if(b){const from=S.memFrom&&S.memFrom.id===b.id?'<p class="dbean-from">'+esc(startLine(S.memFrom))+'</p>':'';setHTML(el,from);fl.classList.add('db-on');fl.classList.toggle('db-none',!from)}
+  else{fl.classList.remove('db-on','db-none');setHTML(el,BEANS.length?'<button type="button" class="btn ghost dbean-pick" data-dbpick>'+beanSVG+'Pick from your bean gallery</button>':'<p class="hint" style="margin:0">Add coffees under Beans (or scan a bag) and they show here and on your shared brew cards.</p>')}}
 // The setup: your coffee, your brewer and grinder, and the recipe, each a card in a strip that says what's set; a card
 // opens that part's settings under the strip (one at a time). The fine-tune sliders fold under the knobs. Which are
 // open is remembered.
@@ -2024,15 +2025,21 @@ function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}con
     // One still playing (an intro on a page built out of sight) is put at its end: it's over before you could open the page.
     if(a.playState==='running'){if(a.effect.getComputedTiming().iterations===Infinity){try{a.pause();SETTLE_PAUSED.add(a);did++}catch(e){}continue}try{a.finish()}catch(e){more=true;continue}}
     if(a.playState!=='finished')continue;const t=a.effect.getComputedTiming().fill;
-    if(t==='forwards'||t==='both'){const kf=a.effect.getKeyframes(),f=kf[kf.length-1]||{};keep.push([a,el,a.effect.pseudoElement||null,Object.entries(f).filter(([k])=>!['offset','easing','composite','computedOffset'].includes(k))])}
+    if(t==='forwards'||t==='both'){const kf=a.effect.getKeyframes(),f=kf[kf.length-1]||{};keep.push([a,el,a.effect.pseudoElement||null,Object.keys(f).filter(k=>!['offset','easing','composite','computedOffset'].includes(k))]);did++;continue}
     a.cancel();did++}
-  const same=(k,v,c)=>c===v||(k==='transform'&&v==='none'&&c==='matrix(1, 0, 0, 1, 0, 0)')||(k==='opacity'&&parseFloat(c)===parseFloat(v));
+  // "No move" is written several ways (translate 0px or none, scale 1 or none, rotate 0deg or none): all the element's own look.
+  const idn=(k,x)=>x==='none'||(k==='transform'&&x==='matrix(1, 0, 0, 1, 0, 0)')||(k==='translate'&&/^0(px)?( 0(px)?)*$/.test(x))||(k==='scale'&&/^1( 1)*$/.test(x))||(k==='rotate'&&/^0(deg)?$/.test(x));
+  const same=(k,v,c)=>c===v||(idn(k,v)&&idn(k,c))||(k==='opacity'&&parseFloat(c)===parseFloat(v));
   // All reads first, then the finishes: a finish between reads made every next read restyle the whole page again.
-  const fin=keep.filter(([a,el,pe,props])=>{const cs=getComputedStyle(el,pe);return !props.every(([k,v])=>same(k,v,cs[k]))});fin.forEach(([a])=>a.finish())
+  // Its end look is read as it shows now, then the element's own look with it let go (a keyframe written with var()
+  // can't be compared as text); one that differs is put back at its end.
+  const end=keep.map(([a,el,pe,props])=>{const cs=getComputedStyle(el,pe);return props.map(k=>cs[k])});keep.forEach(([a])=>a.cancel());
+  const fin=keep.filter(([a,el,pe,props],i)=>{const cs=getComputedStyle(el,pe);return !props.every((k,j)=>same(k,end[i][j],cs[k]))});fin.forEach(([a])=>a.finish())
   // A pass that found something looks again a little later (a page built out of sight can start a transition after its
   // intro, and a hidden page doesn't say when one ends), until a pass finds nothing. (Listening for every animation and
   // transition event instead made the browser send one for each element when the look changed: light/dark twice as slow.)
   if(more||did)settleSoon(2500)}
+const FAMQ=':is(#vgrid>.vfam,#olist>.ofam,#wlist>.wgroup,#pgrid>.pfam):nth-child(n+2):not(.cv-on)';
 function prebuildTabs(){const ids=['recipes','gear','variety','process','map','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
@@ -2063,7 +2070,12 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
     const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<2){warmSheets();idle(next);return}const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
       // The pages inside sections are warmed only after 3 s without a touch: each costs a phone a few dozen ms, which
       // landed on the next tap while you were using the app (opening a coffee measured slower for it).
-      if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next)}return}
+      if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next);return}
+      // Then the long Explore pages' families below the first (drawn only when scrolled near) are styled one per quiet
+      // moment and kept drawn: left for the tap, a first Varieties visit restyled ~5000 elements over four frames.
+      const f=[...document.querySelectorAll(FAMQ)].find(x=>!x.closest('section.pgon'));if(!f)return;
+      if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}
+      const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
     // Building a page inside a section (Gear, Varieties…) waits for the same 3 s: some take a phone 50-100 ms, which
     // landed on the next tap in Beans or Recipes while you were reading them.
     if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}idle(next)};
@@ -3089,7 +3101,7 @@ function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySele
 // never looks empty.
 // When the map is already on screen (it's at the top of the page) they start on the page's first frame: waiting for
 // the observer left the map empty for half a second on a phone.
-let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');let on=false;
+let PMIO=null;function pmBloom(){return;const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');let on=false;
   const go=()=>{if(on)return;on=true;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1100)};
   PMIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))go()},{threshold:.3});PMIO.observe(s);
   requestAnimationFrame(()=>{if(on||!s.isConnected)return;const r=s.getBoundingClientRect();if(r.height&&r.top<innerHeight-r.height*.3&&r.bottom>r.height*.3)go()})}
@@ -3917,7 +3929,7 @@ function emptyInfo(){
 $('info').onclick=e=>{const s=e.target.closest('[data-oshare]');if(s){openShare(originDoc(s.dataset.oshare));return}const b=e.target.closest('[data-o]');if(b)selectOrigin(b.dataset.o,true)};
 // A timeline's moments rise in as you scroll to them, once each (those already on screen show at once). Watched with
 // one IntersectionObserver per list, so scrolling stays smooth.
-function tlReveal(ol){if(!ol||RM()||!('IntersectionObserver' in window))return;if(ol._io)ol._io.disconnect();
+function tlReveal(ol){return;if(!ol||RM()||!('IntersectionObserver' in window))return;if(ol._io)ol._io.disconnect();
   const io=ol._io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('tl-in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px'});
   [...ol.children].forEach(li=>{const r=li.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0&&r.height)return;li.classList.add('tl-pre');io.observe(li)})}
 function selectOrigin(k,zoom){

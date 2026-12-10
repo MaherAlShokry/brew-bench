@@ -14,10 +14,10 @@ const watch=()=>p.evaluate(()=>{window.__nav=null;const mo=new MutationObserver(
 await watch();await p.click('#explore .hubgrid button >> nth=0');
 await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
 const op=await p.evaluate(()=>window.__nav||{});
-ok('opening a page: the one you were on goes at once, the new one slides in',op.on&&op.on!=='explore'&&op.anim==='page-in'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
+ok('opening a page: the one you were on goes at once, the new one slides in',op.on&&op.on!=='explore'&&op.anim==='bb-push'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
 await watch();await p.click('#ab-back');await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
 const mid=await p.evaluate(()=>window.__nav||{});
-ok('back from a page inside a section: it goes at once and the page beneath slides back in',mid.on==='explore'&&mid.anim==='page-back'&&!mid.kept&&mid.others===1,mid);
+ok('back from a page inside a section: it goes at once and the page beneath slides back in',mid.on==='explore'&&mid.anim==='bb-pop'&&!mid.kept&&mid.others===1,mid);
 await p.waitForTimeout(500);
 ok('and leaves nothing behind',await p.evaluate(s=>!document.querySelector('.nav-out')&&!$(s).getAttribute('style'),sub));
 // The back button: shown with somewhere to go back to, and gone at once when there isn't (the greeting takes its place
