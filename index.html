@@ -11807,7 +11807,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="772c614c54dd"</script>
+<script>const BUILD_ID="799a84150fc3"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13537,6 +13537,7 @@ const CHAMPS=[
  {c:'wbrc',y:2011,city:'Maastricht, Netherlands',who:'Keith O’Sullivan',dev:'Chemex',from:'Ireland',coffee:'Bolivia Finca Bolinda, roasted by Has Bean',note:'A home brewer who beat the professionals, in the first World Brewers Cup.',
   rec:{b:'chemex',grind:{label:'Not published'},gear:['Chemex'],why:'He brewed on a Chemex; the full recipe was not published.',steps:null,start:'Classic Chemex'}},
  // ---------- World AeroPress Championship ----------
+ {c:'wac',y:2026,city:'Mexico City, Mexico',who:'Derlin Roa',dev:'AeroPress',from:'Colombia',coffee:'',note:'The first final held in a coffee-producing country; a coffee grower’s daughter from Huila.'},
  {c:'wac',y:2025,city:'Seoul, South Korea',who:'Némo Pop',dev:'AeroPress',from:'Australia',coffee:'Sidra from Finca La Carolina, Ecuador, roasted by Stereoscope',note:'',
   rec:{b:'aeropress',kind:'aero',dose:18,water:100,temp:84,grind:{label:'Comandante Trailmaster X25 with Tigershark burrs at 31 clicks, fines sifted at 200 microns'},
    gear:['AeroPress upright with the Flow Control cap','Two paper filters','Water at 125 ppm','Bypass water at 50°C'],why:'A sifted, cooler brew pressed straight onto warm bypass water.',
@@ -27393,8 +27394,8 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
     (t.roast&&!t.roaster?mini('r','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1),FICO.flame):'');
   return '<section class="me-taste tb" aria-label="Your coffee taste">'+(tasteLine(t)?'<p class="tb-line">'+esc(tasteLine(t))+'</p>':'')+
 (tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
-    // The flavours you return to as swatches: a small square filled with the note's colour, its name at the foot.
-    (t.notes.length?'<div class="tb-notes" tabindex="0" role="list" aria-label="Your flavours">'+t.notes.slice(0,8).map(n=>'<span role="listitem" style="--nc:'+n.c+'"><b>'+esc(n.n)+'</b></span>').join('')+'</div>':'')+'</section>'}
+    // The flavours you return to as the note tiles the variety pages use: the note, its family and the family's scene.
+    (t.notes.length?'<div class="ntrow tb-nrow" tabindex="0" role="list" aria-label="Your flavours">'+t.notes.slice(0,8).map(n=>oiNote(n.n).replace('<span ','<span role="listitem" ')).join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
@@ -32889,4 +32890,15 @@ html:is([data-theme="dark"]) #timer #tm-in .tm-bub{filter:none}
   html:root dialog:is(#selsheet,#navsheet,#sharesheet)[open]{animation-duration:.3s!important}
   html:root dialog:is(#selsheet,#navsheet,#sharesheet).closing{animation-duration:.18s!important}
 }
+
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill{white-space:normal!important;min-width:0;height:auto!important;overflow-wrap:break-word;line-height:1.15}
+
+
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #explore #explore-in>.cday2 .cd-pl .bpic{border-radius:50%!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #explore #explore-in>.cday2 .cd-pl .bfl{z-index:2}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #explore #explore-in>.cday2 .cd-pl .bpic img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .tb-nrow{margin:14px -20px 0;padding:2px 20px 8px;scroll-padding:0 20px}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-route>span.to b{color:color-mix(in srgb,var(--rc) 55%,var(--crm))}}
+html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-route>span.to b{color:color-mix(in srgb,var(--rc) 55%,var(--crm))}
 </style>

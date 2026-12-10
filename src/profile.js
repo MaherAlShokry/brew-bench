@@ -120,8 +120,8 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
     (t.roast&&!t.roaster?mini('r','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1),FICO.flame):'');
   return '<section class="me-taste tb" aria-label="Your coffee taste">'+(tasteLine(t)?'<p class="tb-line">'+esc(tasteLine(t))+'</p>':'')+
 (tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
-    // The flavours you return to as swatches: a small square filled with the note's colour, its name at the foot.
-    (t.notes.length?'<div class="tb-notes" tabindex="0" role="list" aria-label="Your flavours">'+t.notes.slice(0,8).map(n=>'<span role="listitem" style="--nc:'+n.c+'"><b>'+esc(n.n)+'</b></span>').join('')+'</div>':'')+'</section>'}
+    // The flavours you return to as the note tiles the variety pages use: the note, its family and the family's scene.
+    (t.notes.length?'<div class="ntrow tb-nrow" tabindex="0" role="list" aria-label="Your flavours">'+t.notes.slice(0,8).map(n=>oiNote(n.n).replace('<span ','<span role="listitem" ')).join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
