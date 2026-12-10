@@ -3834,7 +3834,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7eb32f116363"</script>
+<script>const BUILD_ID="8e6740968c73"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -4998,7 +4998,7 @@ const TERROIR={
 // Ratios move in tenths (1:15.6), over a range a little wider than the usual (not to the extremes).
 const RF_={ref:15.5,min:12,max:20,step:0.1,def:15,k:0.15}, TF_={min:85,max:100,def:93}, BF_={min:20,max:180,def:45,label:'Bloom'};
 function br(o){return Object.assign({model:true,ratio:RF_,temp:TF_,bloom:BF_},o)}
-const BREWERS={
+const BREWERS={__proto__:null,
  v60:br({name:'Hario V60',type:'Cone dripper',body:0,clarity:0.8,base:{zp6:56,kultra:72},
   desc:'60° cone, spiral ribs, one large hole. Sizes 01, 02 and 03; Hario V60 papers.',how:'Flow is set by your grind and pour, not the brewer. The most transparent and most technique-sensitive dripper.',best:'Clarity, acidity and aroma.'}),
  neo:br({name:'Hario V60 NEO',type:'Cone dripper',body:0.3,clarity:0.7,base:{zp6:53,kultra:69},
@@ -5317,7 +5317,7 @@ const RECIPES=[
 /* ================= PROCESSES ================= */
 const PCAT={classic:'Classic',honey:'Honey family',ferment:'Fermentation-driven',regional:'Regional and speciality',decaf:'Decaf'};
 function pr(o){return Object.assign({funk:0,sweet:0,body:0,acid:0,t:0,dir:'baseline'},o)}
-const PROCESSES={
+const PROCESSES={__proto__:null,
  washed:pr({name:'Washed',cat:'classic',t:0.25,acid:1,body:-0.3,notes:['clean','crisp acidity'],dir:'finer',char:'Skin and fruit removed, the sticky mucilage fermented off in water, then the beans dried. Clean, transparent, acid-forward.',brew:'Slightly finer than baseline, 93 to 95°C, a 45s bloom. Tolerates agitation well.'}),
  doublewashed:pr({name:'Double washed (Kenyan style)',cat:'classic',t:0.2,acid:1.3,body:-0.2,sweet:0.1,notes:['juicy','bright','very clean'],dir:'baseline',char:'Fermented, washed, then fermented or soaked again in clean water. Common in Kenya. Extra clarity and juicy acidity.',brew:'Baseline grind, 92 to 94°C. Coarsen if the acidity turns sharp.'}),
  ecopulped:pr({name:'Eco-pulped (mechanically demucilaged)',cat:'classic',t:0.15,acid:0.6,body:0,notes:['clean','balanced'],dir:'baseline',char:'The mucilage is scrubbed off by machine instead of fermented away, saving water. Tastes like a slightly softer washed coffee.',brew:'Baseline grind, a touch coarser than your washed setting, 93 to 94°C.'}),
@@ -7175,7 +7175,7 @@ const GRINDER_LIB={
 let CUSTOM_G=load('bb-custom-grinders',{});
 for(const [id,g] of Object.entries(CUSTOM_G))if(!g||typeof g.name!=='string'||!Number.isFinite(g.v60)||!Number.isFinite(g.k)||g.k<=0)delete CUSTOM_G[id];
 for(const g of Object.values(CUSTOM_G))delete g.pts;
-const GRINDERS=Object.assign({},GRINDER_LIB,CUSTOM_G);
+const GRINDERS=Object.assign(Object.create(null),GRINDER_LIB,CUSTOM_G);
 // One recipe "step" is the same change in grind size on every grinder, so offsets carry over exactly.
 for(const G of Object.values(GRINDERS)){if(G.fmt==='num'){G.sub=G.sub||1;G.first=G.first||0}G.full=G.full||G.name}
 // The grinders you use; the app shows settings for these.
@@ -7310,7 +7310,7 @@ const ALLO=()=>({...O,...PTS});
 // A blend is a coffee of several origins: its origin is 'blend' and its parts are in b.blend. It isn't a country, so it
 // stays out of ALLO and XO (the map, the origin lists and the label reader's countries).
 const BLEND_O={name:'Blend',flag:'\u{1F30D}',reg:'blend',subs:['Many origins']};
-const oInfo=k=>ALLO()[k]||XO[k]||(k==='blend'?BLEND_O:null);
+const oInfo=k=>{const a=ALLO();return Object.hasOwn(a,k)&&a[k]||Object.hasOwn(XO,k)&&XO[k]||(k==='blend'?BLEND_O:null)};
 // A coffee's country, for counting origins: a blend has several, so it counts as none (it has its own stamp).
 const realO=b=>b&&b.origin&&b.origin!=='blend'?b.origin:'';
 const okOrigin=k=>typeof k==='string'&&oInfo(k)?k:'';
@@ -7338,7 +7338,12 @@ if(S.grinder==='kultra'&&S.setting<30&&S.setting>5&&S.setting%1)S.setting=Math.r
 if(!MYG.includes(S.grinder)||!canGrind(S.grinder,S.brewer)){const g=MYG.find(x=>canGrind(x,S.brewer))||capable(S.brewer);
   S.setting=GRINDERS[S.grinder]&&canGrind(S.grinder,S.brewer)&&canGrind(g,S.brewer)?convertSetting(S,g,S.brewer):base(g,S.brewer);S.grinder=g}
 S.setting=roundG(S.grinder,S.setting);
-let LOG=load('bb-log',[]),LFL=[];
+// Brews come from friends in a shared log and from backup files too: a text field that isn't text, or a broken
+// timestamp, is dropped, so one odd entry can't stop the whole log from drawing.
+const okLog=l=>{if(!l||typeof l!=='object'||Array.isArray(l))return null;
+  for(const k of ['id','coffee','notes','settings','pred','by','taste','date','brewer','beanId'])if(l[k]!=null&&typeof l[k]!=='string')delete l[k];
+  if(l.snap!=null&&(typeof l.snap!=='object'||Array.isArray(l.snap)))delete l.snap;if(l.stars!=null&&!Number.isFinite(+l.stars))delete l.stars;if(l.ts!=null&&typeof l.ts!=='number')l.ts=+l.ts||0;return l};
+let LOG=(a=>Array.isArray(a)?a.map(okLog).filter(Boolean):[])(load('bb-log',[])),LFL=[];
 
 /* ================= MODEL ================= */
 // The recipe's own settings sit at its brewer's sweet spot; a cold or out-of-range temperature counts as the brewer's nearest one.
@@ -8299,7 +8304,7 @@ const DRAW_S=35;
 const TASTE_DS=40;
 // The timer's answer on its way to the log form (Log this brew), saved with the entry.
 var LTASTE=null;
-const TASTEW={sour:'Sour',good:'Balanced',bitter:'Bitter',weak:'Weak',strong:'Strong'};
+const TASTEW={__proto__:null,sour:'Sour',good:'Balanced',bitter:'Bitter',weak:'Weak',strong:'Strong'};
 let DIALNEXT=(()=>{const o=load('bb-dialnext',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}})();
 // Grind memory: what a coffee was last brewed at (its newest logged brew with a grind), so the Brew page can offer it.
 // A reset on the coffee's page ({reset:time} in its place) forgets the brews before it.
@@ -9922,7 +9927,7 @@ let REM_SIG={log:'',rec:'',cab:''},REM_SNAP=null,REM_T=0;
 function applyRemote(snap){REM_SNAP=snap;if(REM_T)return;REM_T=setTimeout(()=>{REM_T=0;const sn=REM_SNAP;REM_SNAP=null;if(sn)applyRemoteNow(sn)},120)}
 function applyRemoteNow(snap){const pend=JSON.stringify(PENDING),sl=JSON.stringify(snap.log||{})+pend,sr=JSON.stringify(snap.recipes||{})+pend,sc=JSON.stringify(snap.cabinet||{});
   if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};renderCabinets()}
-  if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
+  if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).map(okLog).filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
   if(sr!==REM_SIG.rec){REM_SIG.rec=sr;CREC=mergeRemote('recipes',snap.recipes).map(sanRec).filter(Boolean);save('bb-myrecipes',CREC);recipesChanged()}}
 function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='undefined')return;setSync('connecting');
   let snap={};const es=STREAM=new EventSource(dbUrl(''));
