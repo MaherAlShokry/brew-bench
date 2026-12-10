@@ -11807,7 +11807,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="18a8029414ab"</script>
+<script>const BUILD_ID="9557633a33ae"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16932,7 +16932,11 @@ function warmSheets(){if(SHEETS_WARM>=2)return;const step=SHEETS_WARM++;const d=
   try{showDlg=()=>{};d.classList.add('warm','vd-lite');
     if(step===0&&window.BEANS_OK&&BEANS.length){openBean(BEANS[0].id);d.offsetHeight}
     if(step===1&&RECIPES.length){openRecipe(0);d.offsetHeight}}catch(e){}
-  finally{showDlg=keep;d.classList.remove('warm');if(!d.open)d.classList.remove('vd-lite');if(!d.open){$('vd-in').innerHTML='';delete d.dataset.bean}}}
+  finally{showDlg=keep;
+    // The warmed page leaves nothing behind: no page for back to return to, and no sheet left open. (On a slow phone
+    // the next coffee you opened counted the hidden page as the one before it, so back showed that instead of closing.)
+    VD_CUR=null;VD_KEY=null;VD_HIST.length=0;VD_BACK=null;if(d.open&&!DSTACK.includes(d))try{d.close()}catch(e){}
+    d.classList.remove('warm');if(!d.open)d.classList.remove('vd-lite');if(!d.open){$('vd-in').innerHTML='';delete d.dataset.bean}}}
 let EXPLORE_PRE=0;
 // A page built while hidden was never styled or laid out (a hidden page skips both), so the first visit did all of it
 // on the tap: the stall on a section's first visit. Warming lays a hidden page out once in a quiet moment, still
@@ -17265,7 +17269,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
     const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(n==='openCal'?a.slice(0,1):a)}catch(e){return String(Math.random())}})();
       // (A calendar is the same page whichever door it opens back at.)
       // Drawn again as it is (after an edit) or while stepping back: no new step.
-      if(!VD_RESTORING&&d.open&&!d.classList.contains('closing')&&VD_CUR&&k!==VD_KEY){VD_HIST.push({f:VD_CUR,k:VD_KEY,y:d.scrollTop,vb:VD_BACK});VD_BACK=null;vdTurn('fwd');try{history.pushState({dlg:1,vd:1},'',location.hash||'#dial')}catch(e){}}
+      if(!VD_RESTORING&&d.open&&!d.classList.contains('closing')&&!d.classList.contains('warm')&&DSTACK.includes(d)&&VD_CUR&&k!==VD_KEY){VD_HIST.push({f:VD_CUR,k:VD_KEY,y:d.scrollTop,vb:VD_BACK});VD_BACK=null;vdTurn('fwd');try{history.pushState({dlg:1,vd:1},'',location.hash||'#dial')}catch(e){}}
       // A sheet's taps are its own: the page before it (a calendar's doors) must not keep catching them.
       $('vd-in').onclick=null;delete d.dataset.bean;delete d.dataset.me;
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};

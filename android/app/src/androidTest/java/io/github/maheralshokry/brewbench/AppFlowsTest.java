@@ -117,7 +117,7 @@ public class AppFlowsTest {
             step("open a coffee");
             js("(showTab('beans'),1)");
             Thread.sleep(900);
-            js("(openBean(BEANS[0].id),1)");
+            js("(window.__pre=JSON.stringify([$('vd').open,VD_KEY,SHEETS_WARM,DSTACK.map(function(d){return d.id})]),openBean(BEANS[0].id),1)");
             Thread.sleep(1200);
             assertEquals("the coffee is open", "true", js("$('vd').open"));
             shot("coffee");
@@ -127,7 +127,7 @@ public class AppFlowsTest {
             // A slow emulator (Android 12 in CI) takes a few seconds to run the close: wait for it rather than a fixed pause.
             try { waitFor("!$('vd').open", 10000); } catch (AssertionError e) {
                 // What the page knew when back didn't close it, then whether the page's own back closes it.
-                String st = js("JSON.stringify({state:history.state,len:history.length,hash:location.hash,backing:BACKING,fab:!!FAB_OPEN,navd:NAVD,dstack:DSTACK.map(function(d){return d.id}),hedge:HEDGE,hblock:HBLOCK,bb:typeof bbBack,vdh:VD_HIST.length,vdb:!!VD_BACK,vdcur:!!VD_CUR,closing:$('vd').className,errs:window.__errs,fabb:FAB_BACKING,lst:typeof LST_AT!=='undefined'&&LST_AT,trace:window.__bbl})");
+                String st = js("JSON.stringify({state:history.state,len:history.length,hash:location.hash,backing:BACKING,fab:!!FAB_OPEN,navd:NAVD,dstack:DSTACK.map(function(d){return d.id}),hedge:HEDGE,hblock:HBLOCK,bb:typeof bbBack,vdh:VD_HIST.length,vdb:!!VD_BACK,vdcur:!!VD_CUR,closing:$('vd').className,errs:window.__errs,fabb:FAB_BACKING,lst:typeof LST_AT!=='undefined'&&LST_AT,trace:window.__bbl,pre:window.__pre})");
                 String direct = js("String(bbBack())");
                 Thread.sleep(3000);
                 throw new AssertionError("back didn't close the coffee; page " + st + "; bbBack() said " + direct + " and then open=" + js("$('vd').open"));
