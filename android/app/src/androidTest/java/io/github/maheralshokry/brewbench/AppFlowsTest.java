@@ -98,7 +98,7 @@ public class AppFlowsTest {
             step("seeded, reloading");
             js("(location.reload(),1)");
             Thread.sleep(1500);
-            waitFor("window.BEANS_OK&&document.querySelector('main section.on')", 60000);
+            waitFor("window.BEANS_OK&&document.querySelector('main section.pgon')", 60000);
             js("(window.__errs=[],addEventListener('error',function(e){__errs.push(String(e.message))}),window.__lf=[],(function(){try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){__lf.push(e.duration)})}).observe({type:'long-animation-frame'})}catch(e){}})(),1)");
             step("reloaded, settling");
             Thread.sleep(4000);
@@ -108,7 +108,7 @@ public class AppFlowsTest {
                 step("tab " + t);
                 js("(__lf=[],document.querySelector('.bottomnav [data-bn=\"" + t + "\"]').click(),1)");
                 Thread.sleep(1200);
-                assertEquals("on " + t, t, js("document.querySelector('main section.on').id"));
+                assertEquals("on " + t, t, js("document.querySelector('main section.pgon').id"));
                 Log.i(TAG, "tab " + t + ": busy " + js("Math.round(__lf.reduce(function(a,x){return a+Math.max(0,x-16)},0))") + " ms");
                 shot("tab-" + t);
             }
@@ -125,28 +125,33 @@ public class AppFlowsTest {
             Thread.sleep(1000);
             assertEquals("back closed it", "false", js("$('vd').open"));
 
-            // Settings > Brew log > back: the app never zooms out and Settings is where it was.
+            // Beans > Brew log > back: back returns to the coffees, the app never zooms out and Beans is where it was.
             step("brew log and back");
-            js("(showTab('settings'),1)");
+            js("(showTab('beans'),1)");
             Thread.sleep(900);
             js("(scrollTo(0,200),1)");
             Thread.sleep(400);
             String y0 = js("String(Math.round(scrollY))");
-            js("(document.querySelector('#settings [data-go=\"log\"]').click(),1)");
+            js("(document.querySelector('#bg-views [data-v=\"log\"]').click(),1)");
             Thread.sleep(1200);
-            assertEquals("the log is open", "log", js("document.querySelector('main section.on').id"));
+            assertEquals("the log is open", "log", js("BVIEW"));
             shot("log");
             js("(window.__ih=[],(function f(){__ih.push(innerHeight);if(__ih.length<60)requestAnimationFrame(f)})(),1)");
             back();
             Thread.sleep(1300);
-            assertEquals("back to Settings", "settings", js("document.querySelector('main section.on').id"));
+            assertEquals("back to the coffees", "coffees", js("BVIEW"));
+            assertEquals("still in Beans", "beans", js("document.querySelector('main section.pgon').id"));
             assertEquals("never zoomed out on the way back", "1", js("String(new Set(__ih).size)"));
-            assertEquals("Settings where you left it", y0, js("String(Math.round(scrollY))"));
+            assertEquals("Beans where you left it", y0, js("String(Math.round(scrollY))"));
 
-            // The predictive back gesture (Android 14 and later report the drag): a page follows the finger, then springs back.
+            // The predictive back gesture (Android 14 and later report the drag): an Explore page follows the finger,
+            // then springs back.
             if (Build.VERSION.SDK_INT >= 34) {
-                js("(document.querySelector('#settings [data-go=\"log\"]').click(),1)");
+                js("(showTab('explore'),1)");
+                Thread.sleep(900);
+                js("(document.querySelector('#explore [data-go=\"variety\"]').click(),1)");
                 Thread.sleep(1200);
+                String pg = "document.querySelector('main section.pgon')";
                 act.runOnUiThread(() -> {
                     act.getOnBackPressedDispatcher().dispatchOnBackStarted(new BackEventCompat(10f, 900f, 0f, BackEventCompat.EDGE_LEFT));
                     act.getOnBackPressedDispatcher().dispatchOnBackProgressed(new BackEventCompat(200f, 900f, 0.6f, BackEventCompat.EDGE_LEFT));
@@ -155,14 +160,14 @@ public class AppFlowsTest {
                 if ("true".equals(js("RM()"))) {
                     // Reduce motion on (the scale didn't take): no preview, the page stays put.
                     Log.i(TAG, "reduce motion is on: checking that the page stays put");
-                    assertEquals("no drag preview with reduce motion", "false", js("$('log').classList.contains('bk-drag')"));
+                    assertEquals("no drag preview with reduce motion", "false", js(pg + ".classList.contains('bk-drag')"));
                 } else {
-                    assertEquals("the page follows the drag", "true", js("$('log').classList.contains('bk-drag')&&parseFloat($('log').style.getPropertyValue('--bk-s'))<1"));
+                    assertEquals("the page follows the drag", "true", js(pg + ".classList.contains('bk-drag')&&parseFloat(" + pg + ".style.getPropertyValue('--bk-s'))<1"));
                     shot("back-drag");
                 }
                 act.runOnUiThread(() -> act.getOnBackPressedDispatcher().dispatchOnBackCancelled());
                 Thread.sleep(700);
-                assertEquals("…and springs back when you let it go", "false", js("$('log').classList.contains('bk-drag')"));
+                assertEquals("…and springs back when you let it go", "false", js(pg + ".classList.contains('bk-drag')"));
                 back();
                 Thread.sleep(1200);
             }
