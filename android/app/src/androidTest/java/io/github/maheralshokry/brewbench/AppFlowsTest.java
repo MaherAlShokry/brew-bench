@@ -117,6 +117,11 @@ public class AppFlowsTest {
             step("open a coffee");
             js("(showTab('beans'),1)");
             Thread.sleep(900);
+            // A first run on a fresh install opens the tips sheet: close whatever is open first, so the coffee opens on its own
+            // (opened over tips, back rightly returns to the tips).
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            waitFor("!document.querySelector('dialog[open]')", 8000);
+            Thread.sleep(600);
             js("(window.__pre=JSON.stringify([$('vd').open,VD_KEY,SHEETS_WARM,DSTACK.map(function(d){return d.id})]),openBean(BEANS[0].id),1)");
             Thread.sleep(1200);
             assertEquals("the coffee is open", "true", js("$('vd').open"));
