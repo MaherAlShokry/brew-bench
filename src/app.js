@@ -7429,3 +7429,12 @@ function openSpeed(){const d=$('vd');
       const dh=Math.abs(h1-h0)>4,dw=Math.abs(w1-w0)>4;if(!dh&&!dw)continue;if(x.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))break;
       const k={overflow:'clip'},a={...k},b={...k};if(dh){a.height=h0+'px';b.height=h1+'px'}if(dw){a.width=w0+'px';b.width=w1+'px'}
       x.animate([a,b],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});break}})},true)}
+// Press feedback, the same everywhere: what you press dips under your finger and springs back when you let go. It moves
+// the separate scale property with the Web Animations API, so it never replaces an element's own transitions or
+// transform, and the graphics chip draws it. Nothing moves with reduced motion; a scroll or a drag lets it go.
+{const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null;
+  const up=()=>{if(!el)return;const e=el;el=null;if(dn)dn.cancel();dn=null;try{e.animate([{scale:.96},{scale:1}],{duration:260,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&e.target.closest(SEL);if(!t||t.closest('.bottomnav,input,select,textarea'))return;
+    up();el=t;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},{passive:true,capture:true});
+  for(const k of ['pointerup','pointercancel','dragstart'])addEventListener(k,up,{passive:true,capture:true});
+  addEventListener('scroll',()=>{if(el){if(dn)dn.cancel();dn=null;el=null}},{passive:true,capture:true})}
