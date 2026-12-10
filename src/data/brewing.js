@@ -2,7 +2,7 @@
 // Ratios move in tenths (1:15.6), over a range a little wider than the usual (not to the extremes).
 const RF_={ref:15.5,min:12,max:20,step:0.1,def:15,k:0.15}, TF_={min:85,max:100,def:93}, BF_={min:20,max:180,def:45,label:'Bloom'};
 function br(o){return Object.assign({model:true,ratio:RF_,temp:TF_,bloom:BF_},o)}
-const BREWERS={
+const BREWERS={__proto__:null,
  v60:br({name:'Hario V60',type:'Cone dripper',body:0,clarity:0.8,base:{zp6:56,kultra:72},
   desc:'60° cone, spiral ribs, one large hole. Sizes 01, 02 and 03; Hario V60 papers.',how:'Flow is set by your grind and pour, not the brewer. The most transparent and most technique-sensitive dripper.',best:'Clarity, acidity and aroma.'}),
  neo:br({name:'Hario V60 NEO',type:'Cone dripper',body:0.3,clarity:0.7,base:{zp6:53,kultra:69},
@@ -331,7 +331,7 @@ const RECIPES=[
 /* ================= PROCESSES ================= */
 const PCAT={classic:'Classic',honey:'Honey family',ferment:'Fermentation-driven',regional:'Regional and speciality',decaf:'Decaf'};
 function pr(o){return Object.assign({funk:0,sweet:0,body:0,acid:0,t:0,dir:'baseline'},o)}
-const PROCESSES={
+const PROCESSES={__proto__:null,
  washed:pr({name:'Washed',cat:'classic',t:0.25,acid:1,body:-0.3,notes:['clean','crisp acidity'],dir:'finer',char:'Skin and fruit removed, the sticky mucilage fermented off in water, then the beans dried. Clean, transparent, acid-forward.',brew:'Slightly finer than baseline, 93 to 95°C, a 45s bloom. Tolerates agitation well.'}),
  doublewashed:pr({name:'Double washed (Kenyan style)',cat:'classic',t:0.2,acid:1.3,body:-0.2,sweet:0.1,notes:['juicy','bright','very clean'],dir:'baseline',char:'Fermented, washed, then fermented or soaked again in clean water. Common in Kenya. Extra clarity and juicy acidity.',brew:'Baseline grind, 92 to 94°C. Coarsen if the acidity turns sharp.'}),
  ecopulped:pr({name:'Eco-pulped (mechanically demucilaged)',cat:'classic',t:0.15,acid:0.6,body:0,notes:['clean','balanced'],dir:'baseline',char:'The mucilage is scrubbed off by machine instead of fermented away, saving water. Tastes like a slightly softer washed coffee.',brew:'Baseline grind, a touch coarser than your washed setting, 93 to 94°C.'}),

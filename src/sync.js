@@ -127,9 +127,10 @@ function syncSoon(){if(!syncOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout((
 {const put=BIMG.put,del=BIMG.del;BIMG.put=(k,v)=>put(k,v).then(r=>{syncSoon();return r});BIMG.del=k=>del(k).then(r=>{syncSoon();return r})}
 // Signing out or into another account starts the comparison afresh; deleting the account removes its data.
 function syncForget(){SHADOW=null;SYNC_AT=0;try{localStorage.removeItem('bb-syncshadow');localStorage.removeItem('bb-syncat')}catch(e){}}
-// Throws when any part couldn't be removed, so the account itself is kept until its data is gone.
+// Every delete (profile, data, photos) must go through before the account itself goes; any refusal or failure throws,
+// so the account is kept and the data is never left behind with no account to reach it.
 async function syncWipe(tok){const uid=encodeURIComponent(ACCT.uid),q='.json?auth='+encodeURIComponent(tok);
-  for(const p of ['/users/'+uid,'/userimg/'+uid]){let r;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){r=null}
+  for(const p of ['/profiles/'+uid,'/users/'+uid,'/userimg/'+uid]){let r=null;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}
     if(!r||!r.ok)throw new Error('Couldn’t delete your saved data just now, so your account is kept. Check your connection and try again.')}syncForget()}
 // When to sync: on opening, on coming back to the app, when back online, and when a sheet that held it up closes.
 // The first one waits until the app has settled (after the opening scene and the first page), in an idle moment.

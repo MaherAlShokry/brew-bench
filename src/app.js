@@ -19,7 +19,7 @@ function load(k,d){let v;try{const t=localStorage.getItem(k);v=t?JSON.parse(t):d
 const num=(v,d,a=-Infinity,b=Infinity)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const oneOf=(v,list,d)=>list.includes(v)?v:d;
 // LOGV counts changes to the brew log, so summaries built from it know when to work it out again.
-var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){saveFailed(e)}}
+var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){saveFailed(e);return false}}
 // A save that doesn't fit is said out loud (once a minute), not lost quietly.
 var SAVE_WARN=0;function saveFailed(e){if(Date.now()-SAVE_WARN<60000)return;SAVE_WARN=Date.now();setTimeout(()=>{try{toast('Your phone’s storage for the app is full, so this didn’t save. Export a backup in Settings, then remove old photos or scans.')}catch(x){}},0)}
 // Sorts and filters you pick are kept for next time (Settings: "Sorts and filters"), all in one saved object. Set to
@@ -342,7 +342,7 @@ const GRINDER_LIB={
 let CUSTOM_G=load('bb-custom-grinders',{});
 for(const [id,g] of Object.entries(CUSTOM_G))if(!g||typeof g.name!=='string'||!Number.isFinite(g.v60)||!Number.isFinite(g.k)||g.k<=0)delete CUSTOM_G[id];
 for(const g of Object.values(CUSTOM_G))delete g.pts;
-const GRINDERS=Object.assign({},GRINDER_LIB,CUSTOM_G);
+const GRINDERS=Object.assign(Object.create(null),GRINDER_LIB,CUSTOM_G);
 // One recipe "step" is the same change in grind size on every grinder, so offsets carry over exactly.
 for(const G of Object.values(GRINDERS)){if(G.fmt==='num'){G.sub=G.sub||1;G.first=G.first||0}G.full=G.full||G.name}
 // The grinders you use; the app shows settings for these.
@@ -477,7 +477,7 @@ const ALLO=()=>({...O,...PTS});
 // A blend is a coffee of several origins: its origin is 'blend' and its parts are in b.blend. It isn't a country, so it
 // stays out of ALLO and XO (the map, the origin lists and the label reader's countries).
 const BLEND_O={name:'Blend',flag:'\u{1F30D}',reg:'blend',subs:['Many origins']};
-const oInfo=k=>ALLO()[k]||XO[k]||(k==='blend'?BLEND_O:null);
+const oInfo=k=>{const a=ALLO();return Object.hasOwn(a,k)&&a[k]||Object.hasOwn(XO,k)&&XO[k]||(k==='blend'?BLEND_O:null)};
 // A coffee's country, for counting origins: a blend has several, so it counts as none (it has its own stamp).
 const realO=b=>b&&b.origin&&b.origin!=='blend'?b.origin:'';
 const okOrigin=k=>typeof k==='string'&&oInfo(k)?k:'';
@@ -505,7 +505,12 @@ if(S.grinder==='kultra'&&S.setting<30&&S.setting>5&&S.setting%1)S.setting=Math.r
 if(!MYG.includes(S.grinder)||!canGrind(S.grinder,S.brewer)){const g=MYG.find(x=>canGrind(x,S.brewer))||capable(S.brewer);
   S.setting=GRINDERS[S.grinder]&&canGrind(S.grinder,S.brewer)&&canGrind(g,S.brewer)?convertSetting(S,g,S.brewer):base(g,S.brewer);S.grinder=g}
 S.setting=roundG(S.grinder,S.setting);
-let LOG=load('bb-log',[]),LFL=[];
+// Brews come from friends in a shared log and from backup files too: a text field that isn't text, or a broken
+// timestamp, is dropped, so one odd entry can't stop the whole log from drawing.
+const okLog=l=>{if(!l||typeof l!=='object'||Array.isArray(l))return null;
+  for(const k of ['id','coffee','notes','settings','pred','by','taste','date','brewer','beanId'])if(l[k]!=null&&typeof l[k]!=='string')delete l[k];
+  if(l.snap!=null&&(typeof l.snap!=='object'||Array.isArray(l.snap)))delete l.snap;if(l.stars!=null&&!Number.isFinite(+l.stars))delete l.stars;if(l.ts!=null&&typeof l.ts!=='number')l.ts=+l.ts||0;return l};
+let LOG=(a=>Array.isArray(a)?a.map(okLog).filter(Boolean):[])(load('bb-log',[])),LFL=[];
 
 /* ================= MODEL ================= */
 // The recipe's own settings sit at its brewer's sweet spot; a cold or out-of-range temperature counts as the brewer's nearest one.
@@ -1773,7 +1778,7 @@ const DRAW_S=35;
 const TASTE_DS=40;
 // The timer's answer on its way to the log form (Log this brew), saved with the entry.
 var LTASTE=null;
-const TASTEW={sour:'Sour',good:'Balanced',bitter:'Bitter',weak:'Weak',strong:'Strong'};
+const TASTEW={__proto__:null,sour:'Sour',good:'Balanced',bitter:'Bitter',weak:'Weak',strong:'Strong'};
 let DIALNEXT=(()=>{const o=load('bb-dialnext',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}})();
 // Grind memory: what a coffee was last brewed at (its newest logged brew with a grind), so the Brew page can offer it.
 // A reset on the coffee's page ({reset:time} in its place) forgets the brews before it.
@@ -4171,7 +4176,7 @@ let REM_SIG={log:'',rec:'',cab:''},REM_SNAP=null,REM_T=0;
 function applyRemote(snap){REM_SNAP=snap;if(REM_T)return;REM_T=setTimeout(()=>{REM_T=0;const sn=REM_SNAP;REM_SNAP=null;if(sn)applyRemoteNow(sn)},120)}
 function applyRemoteNow(snap){const pend=JSON.stringify(PENDING),sl=JSON.stringify(snap.log||{})+pend,sr=JSON.stringify(snap.recipes||{})+pend,sc=JSON.stringify(snap.cabinet||{});
   if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};renderCabinets()}
-  if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
+  if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).map(okLog).filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
   if(sr!==REM_SIG.rec){REM_SIG.rec=sr;CREC=mergeRemote('recipes',snap.recipes).map(sanRec).filter(Boolean);save('bb-myrecipes',CREC);recipesChanged()}}
 function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='undefined')return;setSync('connecting');
   let snap={};const es=STREAM=new EventSource(dbUrl(''));
@@ -6809,13 +6814,19 @@ function backupParts(j){if(!j||j.app!=='brew-bench'||!j.data||typeof j.data!=='o
   const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>(/^(dy:)?[a-z0-9]{4,24}$/.test(k)||/^logo:[^.$#\[\]\/\u0000-\u001f\u007f]{1,60}$/.test(k))&&typeof v==='string'&&v.startsWith('data:image/')):[];
   // (A roastery's logo is kept under its name, "logo:the barn": a restore used to drop those, so restored roasteries had none.)
   return{ent,imgs}}
-async function applyBackup({ent,imgs}){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v);await BIMG.clear();for(const [k,v] of imgs)await BIMG.put(k,v)}
+// A restore that fails half way puts the old data back. Signed in, the next sync starts afresh, so what is in the
+// account and not in the backup comes back in instead of being deleted from every device. Returns the photos not restored.
+async function applyBackup({ent,imgs}){const keep=dataKeys().map(k=>[k,localStorage.getItem(k)]);
+  try{for(const [k] of keep)localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v)}
+  catch(e){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of keep)try{localStorage.setItem(k,v)}catch(_){}throw e}
+  if(typeof syncForget==='function')syncForget();
+  await BIMG.clear();let lost=0;for(const [k,v] of imgs)if(!(await BIMG.put(k,v)))lost++;return lost}
 function importData(file){if(!file)return;if(file.size>80e6){toast('That file is too big to be a Brew Bench backup');return}
   const rd=new FileReader();rd.onload=()=>{let j;try{j=JSON.parse(rd.result)}catch(e){toast('That file isn’t a Brew Bench backup');return}
     const b=backupParts(j);if(!b){toast('That file isn’t a Brew Bench backup');return}if(!b.ent.length){toast('That backup is empty');return}
     const when=j.exported?new Date(j.exported).toLocaleDateString():'an earlier date';
     askConfirm('Your current recipes, log, scans and settings on this device are replaced by the backup from '+when+'.','Restore',true,'Restore this backup?').then(y=>{if(!y)return;
-    applyBackup(b).then(()=>{toast('Backup restored');setTimeout(()=>location.reload(),600)},()=>toast('Couldn’t restore the backup: storage is full or blocked'))})};
+    applyBackup(b).then(lost=>{toast(lost?'Backup restored, but '+lost+' photo'+(lost>1?'s':'')+' didn’t fit on this device':'Backup restored');setTimeout(()=>location.reload(),600)},()=>toast('Couldn’t restore the backup: storage is full or blocked'))})};
   rd.onerror=()=>toast('Couldn’t read that file');rd.readAsText(file)}
 // The website moved from GitHub Pages. The old address opens this one with #move and hands over what was saved
 // there (each address keeps its own storage). Only that page, and only into the tab it opened, can hand data over.

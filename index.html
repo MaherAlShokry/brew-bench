@@ -11818,7 +11818,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="3658354cf475"</script>
+<script>const BUILD_ID="b866dc521067"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -13038,7 +13038,7 @@ const TERROIR={
 // Ratios move in tenths (1:15.6), over a range a little wider than the usual (not to the extremes).
 const RF_={ref:15.5,min:12,max:20,step:0.1,def:15,k:0.15}, TF_={min:85,max:100,def:93}, BF_={min:20,max:180,def:45,label:'Bloom'};
 function br(o){return Object.assign({model:true,ratio:RF_,temp:TF_,bloom:BF_},o)}
-const BREWERS={
+const BREWERS={__proto__:null,
  v60:br({name:'Hario V60',type:'Cone dripper',body:0,clarity:0.8,base:{zp6:56,kultra:72},
   desc:'60° cone, spiral ribs, one large hole. Sizes 01, 02 and 03; Hario V60 papers.',how:'Flow is set by your grind and pour, not the brewer. The most transparent and most technique-sensitive dripper.',best:'Clarity, acidity and aroma.'}),
  neo:br({name:'Hario V60 NEO',type:'Cone dripper',body:0.3,clarity:0.7,base:{zp6:53,kultra:69},
@@ -13367,7 +13367,7 @@ const RECIPES=[
 /* ================= PROCESSES ================= */
 const PCAT={classic:'Classic',honey:'Honey family',ferment:'Fermentation-driven',regional:'Regional and speciality',decaf:'Decaf'};
 function pr(o){return Object.assign({funk:0,sweet:0,body:0,acid:0,t:0,dir:'baseline'},o)}
-const PROCESSES={
+const PROCESSES={__proto__:null,
  washed:pr({name:'Washed',cat:'classic',t:0.25,acid:1,body:-0.3,notes:['clean','crisp acidity'],dir:'finer',char:'Skin and fruit removed, the sticky mucilage fermented off in water, then the beans dried. Clean, transparent, acid-forward.',brew:'Slightly finer than baseline, 93 to 95°C, a 45s bloom. Tolerates agitation well.'}),
  doublewashed:pr({name:'Double washed (Kenyan style)',cat:'classic',t:0.2,acid:1.3,body:-0.2,sweet:0.1,notes:['juicy','bright','very clean'],dir:'baseline',char:'Fermented, washed, then fermented or soaked again in clean water. Common in Kenya. Extra clarity and juicy acidity.',brew:'Baseline grind, 92 to 94°C. Coarsen if the acidity turns sharp.'}),
  ecopulped:pr({name:'Eco-pulped (mechanically demucilaged)',cat:'classic',t:0.15,acid:0.6,body:0,notes:['clean','balanced'],dir:'baseline',char:'The mucilage is scrubbed off by machine instead of fermented away, saving water. Tastes like a slightly softer washed coffee.',brew:'Baseline grind, a touch coarser than your washed setting, 93 to 94°C.'}),
@@ -14975,7 +14975,7 @@ function load(k,d){let v;try{const t=localStorage.getItem(k);v=t?JSON.parse(t):d
 const num=(v,d,a=-Infinity,b=Infinity)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
 const oneOf=(v,list,d)=>list.includes(v)?v:d;
 // LOGV counts changes to the brew log, so summaries built from it know when to work it out again.
-var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){saveFailed(e)}}
+var LOGV=0;function save(k,v){if(k==='bb-log'){LOGV++;if(typeof meSoon==='function')meSoon()}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){saveFailed(e);return false}}
 // A save that doesn't fit is said out loud (once a minute), not lost quietly.
 var SAVE_WARN=0;function saveFailed(e){if(Date.now()-SAVE_WARN<60000)return;SAVE_WARN=Date.now();setTimeout(()=>{try{toast('Your phone’s storage for the app is full, so this didn’t save. Export a backup in Settings, then remove old photos or scans.')}catch(x){}},0)}
 // Sorts and filters you pick are kept for next time (Settings: "Sorts and filters"), all in one saved object. Set to
@@ -15298,7 +15298,7 @@ const GRINDER_LIB={
 let CUSTOM_G=load('bb-custom-grinders',{});
 for(const [id,g] of Object.entries(CUSTOM_G))if(!g||typeof g.name!=='string'||!Number.isFinite(g.v60)||!Number.isFinite(g.k)||g.k<=0)delete CUSTOM_G[id];
 for(const g of Object.values(CUSTOM_G))delete g.pts;
-const GRINDERS=Object.assign({},GRINDER_LIB,CUSTOM_G);
+const GRINDERS=Object.assign(Object.create(null),GRINDER_LIB,CUSTOM_G);
 // One recipe "step" is the same change in grind size on every grinder, so offsets carry over exactly.
 for(const G of Object.values(GRINDERS)){if(G.fmt==='num'){G.sub=G.sub||1;G.first=G.first||0}G.full=G.full||G.name}
 // The grinders you use; the app shows settings for these.
@@ -15433,7 +15433,7 @@ const ALLO=()=>({...O,...PTS});
 // A blend is a coffee of several origins: its origin is 'blend' and its parts are in b.blend. It isn't a country, so it
 // stays out of ALLO and XO (the map, the origin lists and the label reader's countries).
 const BLEND_O={name:'Blend',flag:'\u{1F30D}',reg:'blend',subs:['Many origins']};
-const oInfo=k=>ALLO()[k]||XO[k]||(k==='blend'?BLEND_O:null);
+const oInfo=k=>{const a=ALLO();return Object.hasOwn(a,k)&&a[k]||Object.hasOwn(XO,k)&&XO[k]||(k==='blend'?BLEND_O:null)};
 // A coffee's country, for counting origins: a blend has several, so it counts as none (it has its own stamp).
 const realO=b=>b&&b.origin&&b.origin!=='blend'?b.origin:'';
 const okOrigin=k=>typeof k==='string'&&oInfo(k)?k:'';
@@ -15461,7 +15461,12 @@ if(S.grinder==='kultra'&&S.setting<30&&S.setting>5&&S.setting%1)S.setting=Math.r
 if(!MYG.includes(S.grinder)||!canGrind(S.grinder,S.brewer)){const g=MYG.find(x=>canGrind(x,S.brewer))||capable(S.brewer);
   S.setting=GRINDERS[S.grinder]&&canGrind(S.grinder,S.brewer)&&canGrind(g,S.brewer)?convertSetting(S,g,S.brewer):base(g,S.brewer);S.grinder=g}
 S.setting=roundG(S.grinder,S.setting);
-let LOG=load('bb-log',[]),LFL=[];
+// Brews come from friends in a shared log and from backup files too: a text field that isn't text, or a broken
+// timestamp, is dropped, so one odd entry can't stop the whole log from drawing.
+const okLog=l=>{if(!l||typeof l!=='object'||Array.isArray(l))return null;
+  for(const k of ['id','coffee','notes','settings','pred','by','taste','date','brewer','beanId'])if(l[k]!=null&&typeof l[k]!=='string')delete l[k];
+  if(l.snap!=null&&(typeof l.snap!=='object'||Array.isArray(l.snap)))delete l.snap;if(l.stars!=null&&!Number.isFinite(+l.stars))delete l.stars;if(l.ts!=null&&typeof l.ts!=='number')l.ts=+l.ts||0;return l};
+let LOG=(a=>Array.isArray(a)?a.map(okLog).filter(Boolean):[])(load('bb-log',[])),LFL=[];
 
 /* ================= MODEL ================= */
 // The recipe's own settings sit at its brewer's sweet spot; a cold or out-of-range temperature counts as the brewer's nearest one.
@@ -16729,7 +16734,7 @@ const DRAW_S=35;
 const TASTE_DS=40;
 // The timer's answer on its way to the log form (Log this brew), saved with the entry.
 var LTASTE=null;
-const TASTEW={sour:'Sour',good:'Balanced',bitter:'Bitter',weak:'Weak',strong:'Strong'};
+const TASTEW={__proto__:null,sour:'Sour',good:'Balanced',bitter:'Bitter',weak:'Weak',strong:'Strong'};
 let DIALNEXT=(()=>{const o=load('bb-dialnext',{});return o&&typeof o==='object'&&!Array.isArray(o)?o:{}})();
 // Grind memory: what a coffee was last brewed at (its newest logged brew with a grind), so the Brew page can offer it.
 // A reset on the coffee's page ({reset:time} in its place) forgets the brews before it.
@@ -19127,7 +19132,7 @@ let REM_SIG={log:'',rec:'',cab:''},REM_SNAP=null,REM_T=0;
 function applyRemote(snap){REM_SNAP=snap;if(REM_T)return;REM_T=setTimeout(()=>{REM_T=0;const sn=REM_SNAP;REM_SNAP=null;if(sn)applyRemoteNow(sn)},120)}
 function applyRemoteNow(snap){const pend=JSON.stringify(PENDING),sl=JSON.stringify(snap.log||{})+pend,sr=JSON.stringify(snap.recipes||{})+pend,sc=JSON.stringify(snap.cabinet||{});
   if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};renderCabinets()}
-  if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
+  if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).map(okLog).filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
   if(sr!==REM_SIG.rec){REM_SIG.rec=sr;CREC=mergeRemote('recipes',snap.recipes).map(sanRec).filter(Boolean);save('bb-myrecipes',CREC);recipesChanged()}}
 function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='undefined')return;setSync('connecting');
   let snap={};const es=STREAM=new EventSource(dbUrl(''));
@@ -21765,13 +21770,19 @@ function backupParts(j){if(!j||j.app!=='brew-bench'||!j.data||typeof j.data!=='o
   const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>(/^(dy:)?[a-z0-9]{4,24}$/.test(k)||/^logo:[^.$#\[\]\/\u0000-\u001f\u007f]{1,60}$/.test(k))&&typeof v==='string'&&v.startsWith('data:image/')):[];
   // (A roastery's logo is kept under its name, "logo:the barn": a restore used to drop those, so restored roasteries had none.)
   return{ent,imgs}}
-async function applyBackup({ent,imgs}){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v);await BIMG.clear();for(const [k,v] of imgs)await BIMG.put(k,v)}
+// A restore that fails half way puts the old data back. Signed in, the next sync starts afresh, so what is in the
+// account and not in the backup comes back in instead of being deleted from every device. Returns the photos not restored.
+async function applyBackup({ent,imgs}){const keep=dataKeys().map(k=>[k,localStorage.getItem(k)]);
+  try{for(const [k] of keep)localStorage.removeItem(k);for(const [k,v] of ent)localStorage.setItem(k,v)}
+  catch(e){for(const k of dataKeys())localStorage.removeItem(k);for(const [k,v] of keep)try{localStorage.setItem(k,v)}catch(_){}throw e}
+  if(typeof syncForget==='function')syncForget();
+  await BIMG.clear();let lost=0;for(const [k,v] of imgs)if(!(await BIMG.put(k,v)))lost++;return lost}
 function importData(file){if(!file)return;if(file.size>80e6){toast('That file is too big to be a Brew Bench backup');return}
   const rd=new FileReader();rd.onload=()=>{let j;try{j=JSON.parse(rd.result)}catch(e){toast('That file isn’t a Brew Bench backup');return}
     const b=backupParts(j);if(!b){toast('That file isn’t a Brew Bench backup');return}if(!b.ent.length){toast('That backup is empty');return}
     const when=j.exported?new Date(j.exported).toLocaleDateString():'an earlier date';
     askConfirm('Your current recipes, log, scans and settings on this device are replaced by the backup from '+when+'.','Restore',true,'Restore this backup?').then(y=>{if(!y)return;
-    applyBackup(b).then(()=>{toast('Backup restored');setTimeout(()=>location.reload(),600)},()=>toast('Couldn’t restore the backup: storage is full or blocked'))})};
+    applyBackup(b).then(lost=>{toast(lost?'Backup restored, but '+lost+' photo'+(lost>1?'s':'')+' didn’t fit on this device':'Backup restored');setTimeout(()=>location.reload(),600)},()=>toast('Couldn’t restore the backup: storage is full or blocked'))})};
   rd.onerror=()=>toast('Couldn’t read that file');rd.readAsText(file)}
 // The website moved from GitHub Pages. The old address opens this one with #move and hands over what was saved
 // there (each address keeps its own storage). Only that page, and only into the tab it opened, can hand data over.
@@ -24104,7 +24115,7 @@ function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyB
 function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(it=>it.kind==='entry');
   let l=e.filter(it=>it.e.d.slice(5)===t.slice(5)&&+it.e.d.slice(0,4)<y),k='';
   if(l.length){const n=y-+l[0].e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
-  else{const m=new Date(t+'T12:00');m.setMonth(m.getMonth()-1);const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
+  else{const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
     l=e.filter(it=>it.e.d===iso);k='A month ago today'}
   const it=l.find(x=>x.e.t||x.e.ph)||l[0];if(!it)return '';const b=it.bean;
   return '<button type="button" class="otd" data-bean="'+b.id+'">'+(it.e.ph?'<span class="otd-pic tl-pic" data-bimg="'+DPH(it.e.id)+'"></span>':beanPic(b,'xs'))+
@@ -27501,10 +27512,10 @@ function journeyHTML(){const ml=LOG.filter(l=>l&&isMine(l)&&+l.ts>0).sort((a,b)=
     fav&&['🎯','Go-to recipe',esc(fav[0])+sub(nC(fav[1])),'#8B5CF6'],
     best&&['🏆','Best rated',esc(beanTitle(best))+sub([best.rating+' of 5',best.roaster].filter(Boolean).join(' · ')),'#14B8A6']].filter(Boolean).slice(0,4);
   // Milestones, oldest first.
-  const ms=[];if(bs.length)ms.push([Date.parse(beanDay(bs[0])),'First coffee',beanTitle(bs[0]),'🛍','#D2793A']);
+  const ms=[];if(bs.length)ms.push([Date.parse(beanDay(bs[0])+'T12:00'),'First coffee',beanTitle(bs[0]),'🛍','#D2793A']);
   if(ml.length)ms.push([ml[0].ts,'First cup brewed',(ml[0].snap&&ml[0].snap.rec)||ml[0].coffee||'','☕','#B07A56']);
   for(const n of [10,25,50,100,250,500])if(ml.length>=n)ms.push([ml[n-1].ts,n+' cups brewed',(ml[n-1].snap&&ml[n-1].snap.rec)||'','🏁','#8B5CF6']);
-  {const seen=new Set();for(const b of bs){const o=realO(b);if(!o||seen.has(o))continue;seen.add(o);if([5,10,15,20].includes(seen.size))ms.push([Date.parse(beanDay(b)),seen.size+' origins',originName(o),'🌍','#14B8A6'])}}
+  {const seen=new Set();for(const b of bs){const o=realO(b);if(!o||seen.has(o))continue;seen.add(o);if([5,10,15,20].includes(seen.size))ms.push([Date.parse(beanDay(b)+'T12:00'),seen.size+' origins',originName(o),'🌍','#14B8A6'])}}
   const mss=ms.filter(m=>isFinite(m[0])).sort((a,b)=>a[0]-b[0]).slice(-6);
   return '<section class="me-sec me-jr" aria-label="Your coffee journey"><h3 class="me-sh">Your coffee journey</h3>'+
     (graphs?'<div class="jr-gs">'+graphs+'</div>':'')+
@@ -27747,7 +27758,7 @@ async function idToken(){if(!ACCT)return null;if(ACCT.idToken&&Date.now()<ACCT.e
 async function sendVerify(){const t=await idToken();if(!t)throw new Error('Sign in again first.');await idt('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t})}
 function signOut(){if(NATIVE&&ACCT&&ACCT.provider==='google.com'&&plugin('SocialLogin'))plugin('SocialLogin').logout({provider:'google'}).catch(()=>{});syncForget();ACCT=null;try{localStorage.removeItem('bb-account')}catch(e){}profileChanged()}
 async function deleteAccount(){const t=await idToken();if(!t)throw new Error('Sign in again first.');
-  if(SYNC_DB){let r;try{r=await fetch(profUrl(t),{method:'DELETE'})}catch(e){r=null}if(!r||!r.ok)throw new Error('Couldn’t delete your profile just now, so your account is kept. Check your connection and try again.');await syncWipe(t)}await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
+  if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
 /* ---------- Fingerprint or face sign-in (the Android app) ---------- */
 // Turned on after a sign-in, it keeps the account's sign-in key (never the password) in the phone's keystore, and
 // hands it back only after a fingerprint or face check. Signing out keeps it, so the next sign-in is one touch;
@@ -28012,9 +28023,10 @@ function syncSoon(){if(!syncOn())return;clearTimeout(SYNC_T);SYNC_T=setTimeout((
 {const put=BIMG.put,del=BIMG.del;BIMG.put=(k,v)=>put(k,v).then(r=>{syncSoon();return r});BIMG.del=k=>del(k).then(r=>{syncSoon();return r})}
 // Signing out or into another account starts the comparison afresh; deleting the account removes its data.
 function syncForget(){SHADOW=null;SYNC_AT=0;try{localStorage.removeItem('bb-syncshadow');localStorage.removeItem('bb-syncat')}catch(e){}}
-// Throws when any part couldn't be removed, so the account itself is kept until its data is gone.
+// Every delete (profile, data, photos) must go through before the account itself goes; any refusal or failure throws,
+// so the account is kept and the data is never left behind with no account to reach it.
 async function syncWipe(tok){const uid=encodeURIComponent(ACCT.uid),q='.json?auth='+encodeURIComponent(tok);
-  for(const p of ['/users/'+uid,'/userimg/'+uid]){let r;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){r=null}
+  for(const p of ['/profiles/'+uid,'/users/'+uid,'/userimg/'+uid]){let r=null;try{r=await fetch(syncBase()+p+q,{method:'DELETE'})}catch(e){}
     if(!r||!r.ok)throw new Error('Couldn’t delete your saved data just now, so your account is kept. Check your connection and try again.')}syncForget()}
 // When to sync: on opening, on coming back to the app, when back online, and when a sheet that held it up closes.
 // The first one waits until the app has settled (after the opening scene and the first page), in an idle moment.
