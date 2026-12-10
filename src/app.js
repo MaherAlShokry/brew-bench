@@ -2096,7 +2096,7 @@ function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
   sec.querySelectorAll('.jumpnav').forEach(n=>n.querySelectorAll('[data-jump]').forEach((b,i)=>{const v=String(i===0);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}));
   sec.querySelectorAll('input[type=search]').forEach(i=>{if(i.value)i.value=''});
   const R={variety:()=>{if(VF.length||VQ||CMP.length){VF=[];VQ='';CMP=[];renderVarieties()}},
-    process:()=>{if(PC.length||PQ){PC=[];renderProcesses()}},
+    process:()=>{if(PMK||PMF){pmFilter(null);pmPick(null)}if(PC.length||PQ){PC=[];renderProcesses()}},
     tech:()=>{if(TC.length||TQ){TC=[];TQ='';renderTech()}},
     words:()=>{if(WC.length||WQ){WC=[];WQ='';renderWords()}},
     champs:()=>{if(CHF.length||CHB.length){CHF=[];CHB=[];renderChamps()}},
@@ -3027,14 +3027,14 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   {const n=Object.values(PROCESSES).filter(pKeep).length;{const nm=selName(PC,k=>PCAT[k],'All processes');ltSync('plt',{on:PC.length>0,filter:nm,k:(PQ||PC.length?n+' of '+Object.keys(PROCESSES).length:n)+' processes'})}}
   const pl=Object.entries(PROCESSES).filter(([,p])=>pKeep(p));
   $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(pl.length){
-    // A process as a compact frosted card in its family's colour: the flask on a disc beside the name, what it is in a
-    // sentence, its notes, and a foot with the grind it wants and an arrow. A tap opens it to the rest and how to brew it.
+    // A process as a frosted card in its family's colour: the flask on a disc beside the name, what it is, its notes and
+    // how to brew it, all shown (no tap to open it).
     const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
-      return '<article class="card pcard psq psq2" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'" tabindex="0" role="button" aria-expanded="false"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
+      return '<article class="card pcard psq psq2 open" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
       '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
-      pBrewHTML(p)+'<span class="p2-f"><span class="dir p2-dir'+(p.dir==='coarser'?' coarse':'')+'"><i aria-hidden="true">'+SXI[p.dir==='finer'||p.dir==='coarser'?'gauge':'target']+'</i><span class="p2-dt"><b>'+(p.dir==='finer'?'Go finer':p.dir==='coarser'?'Go coarser':'Baseline grind')+'</b><small>'+(p.dir==='finer'?'Than your washed setting':p.dir==='coarser'?'Than your washed setting':'Your usual setting')+'</small></span></span><span class="p2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></article>'};
+      pBrewHTML(p)+'</article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
-    $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
+    $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" data-f="'+c+'" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow" tabindex="0" aria-label="'+esc(PCAT[c])+'">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
   // until none hides another. The picked one wears a ring and the row under the map says what it is, with a way to its card.
   const L=2,T=2,R=358,B=346,mx=(L+R)/2,my=(T+B)/2,rd=9.5,px=f=>L+22+f/1.7*(R-L-50),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*128;
@@ -3056,28 +3056,23 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
     for(const p of a.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
   for(const c of Object.keys(PCAT)){const hp=hull(pts.filter(o=>o.p.cat===c));if(!hp.length)continue;
     h+='<path class="pm-z" data-f="'+c+'" style="--c:'+PCOL[c]+'" d="M'+hp.map(o=>o.x.toFixed(1)+' '+o.y.toFixed(1)).join(' L')+(hp.length>1?' Z':' l.01 0')+'"/>'}
-  if(!pts.some(o=>o.k===PMK))PMK=pts.length?pts[0].k:null;
+  if(!pts.some(o=>o.k===PMK))PMK=null;
   [...pts].sort((a,b)=>a.x-b.x).forEach((o,i)=>o.i=i);
   for(const o of pts)h+='<g class="pdg'+(o.k===PMK?' on':'')+'" data-k="'+o.k+'" data-f="'+o.p.cat+'" style="--c:'+PCOL[o.p.cat]+';--i:'+o.i+'" tabindex="0" role="button" aria-label="'+esc(o.p.name)+'"><circle class="pm-hit" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+5)+'"/><circle class="pm-ring" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(rd+6)+'"/><circle class="pd" cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+rd+'"><title>'+esc(o.p.name)+'</title></circle></g>';
   h+='<g id="pm-tip" aria-hidden="true"><path class="pm-tp"/><rect class="pm-tr" height="24" rx="12"/><text class="pm-tt" text-anchor="middle"></text></g>';
   $('pmap').innerHTML=h;
   const fams=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));if(!fams.includes(PMF))PMF=null;
   $('pm-leg').innerHTML=fams.map(c=>'<button type="button" data-pf="'+c+'" style="--c:'+PCOL[c]+'" aria-pressed="'+(PMF===c)+'" aria-label="'+esc(PCAT[c])+'"><i aria-hidden="true">'+pl.filter(([,p])=>p.cat===c).length+'</i>'+PMSHORT[c]+'</button>').join('');
-  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmSel();pmTip();pmBloom();pmFam();
+  $('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmTip();pmBloom();pmFam();
 }
-// The picked process under the map, made like its card below: the flask disc and its name, what it is in a sentence,
-// its quarter and notes as pills, and a foot that takes you to its card and opens it.
 let PMK=null,PMF=null;const PMSHORT={classic:'Classic',honey:'Honey',ferment:'Fermented',regional:'Regional',decaf:'Decaf'};
-function pmSel(){const el=$('pm-sel'),p=PMK&&PROCESSES[PMK];el.hidden=!p;if(!p){el.innerHTML='';return}
-  const q=(p.acid>=0?'Bright':'Soft')+' and '+(p.funk<.85?'clean':'wild'),first=String(p.char).split(/(?<=[.!?])\s+/)[0];
-  el.innerHTML='<button type="button" class="pm-row" data-k="'+PMK+'" style="--c:'+PCOL[p.cat]+'"><span class="pm-h"><span class="pm-d" aria-hidden="true">'+SXI.flask+'</span><b>'+esc(p.name)+'</b></span>'+
-    '<span class="pm-c">'+esc(first)+'</span><span class="pm-tags"><span class="pm-q2">'+q+'</span>'+p.notes.slice(0,2).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</span>'+
-    '<span class="pm-f"><span class="pm-fl"><i aria-hidden="true">'+SXI.book+'</i><span class="p2-dt"><b>Open its card</b></span></span><span class="pm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></span></button>'}
 // The picked process's family lights up on the map (its dots glow, its zone brightens, the other families step back),
 // so the processes like it are easy to find and pick.
-function pmFam(){const m=$('pmap');if(!m)return;const p=PMK&&PROCESSES[PMK],f=p?p.cat:'';m.classList.toggle('pm-hf',!!f&&!PMF);
+// Its family's shade shows only then (or for the family pill you picked); with nothing picked the map is just dots.
+function pmFam(){const m=$('pmap');if(!m)return;const p=PMK&&PROCESSES[PMK],f=PMF||(p?p.cat:'');m.classList.toggle('pm-hf',!!f);
   for(const g of m.querySelectorAll('.pdg,.pm-z'))g.classList.toggle('fam',!!f&&g.dataset.f===f)}
-function pmPick(k){PMK=k;for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmSel();pmTip();pmFam()}
+function pmPick(k){PMK=k;if(k&&PMF&&PROCESSES[k].cat!==PMF)pmFilter(null);for(const g of document.querySelectorAll('#pmap .pdg'))g.classList.toggle('on',g.dataset.k===k);pmTip();pmFam()}
+function pmFilter(f){PMF=f;for(const x of $('pm-leg').children)x.setAttribute('aria-pressed',x.dataset.pf===PMF);$('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';pmFam()}
 // The picked dot's name on an espresso tag just above it (below it near the top), kept inside the map.
 function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySelector('#pmap .pdg.on .pd');tip.style.display=d?'':'none';if(!d)return;
   const x=+d.getAttribute('cx'),y=+d.getAttribute('cy'),t=tip.querySelector('text'),nm=PROCESSES[PMK].name;t.textContent=nm;
@@ -3095,18 +3090,15 @@ let PMIO=null;function pmBloom(){const s=$('pmap');if(PMIO||RM()||!('Intersectio
   PMIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))go()},{threshold:.3});PMIO.observe(s);
   requestAnimationFrame(()=>{if(on||!s.isConnected)return;const r=s.getBoundingClientRect();if(r.height&&r.top<innerHeight-r.height*.3&&r.bottom>r.height*.3)go()})}
 $('psearch').oninput=()=>soon(renderProcesses);
-$('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k)};
+// A tap on the map away from the dots clears the pick and its shade.
+$('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k);else{pmFilter(null);pmPick(null)}};
 $('pmap').onkeydown=e=>{const g=e.target.closest('.pdg');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pmPick(g.dataset.k)}};
-$('pm-leg').onclick=e=>{const b=e.target.closest('[data-pf]');if(!b)return;PMF=PMF===b.dataset.pf?null:b.dataset.pf;
-  for(const x of $('pm-leg').children)x.setAttribute('aria-pressed',x.dataset.pf===PMF);$('pmap').classList.toggle('pm-f',!!PMF);$('pmap').dataset.f=PMF||'';
-  if(PMF&&PROCESSES[PMK]&&PROCESSES[PMK].cat!==PMF){const g=document.querySelector('#pmap .pdg[data-f="'+PMF+'"]');if(g)pmPick(g.dataset.k)}};
-$('pm-sel').onclick=e=>{const b=e.target.closest('.pm-row');if(!b)return;const c=$('pc-'+b.dataset.k);if(!c)return;
-  if(!c.classList.contains('open')){c.classList.add('open');c.setAttribute('aria-expanded','true')}
-  c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash');c.scrollIntoView({behavior:RM()?'auto':'smooth',block:'center',inline:'center'})};
-// A process card opens from the keyboard too (Enter or Space on the card itself), as a button would.
-$('pgrid').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('psq')){e.preventDefault();e.target.click()}};
+// A family pill shades its family on the map and takes you down to its cards; tapped again, it lets go.
+$('pm-leg').onclick=e=>{const b=e.target.closest('[data-pf]');if(!b)return;const f=PMF===b.dataset.pf?null:b.dataset.pf;
+  if(f&&PMK&&PROCESSES[PMK].cat!==f)pmPick(null);pmFilter(f);
+  const sec=f&&document.querySelector('#pgrid .pfam[data-f="'+f+'"]');if(sec)sec.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};
 $('pgrid').onclick=e=>{const b=e.target.closest('[data-usep]');if(b){S.process=b.dataset.usep;render();showTab('dial');toast('Process set to '+PROCESSES[S.process].name);return}
-  const c=e.target.closest('.psq');if(c){const on=!c.classList.contains('open');c.classList.toggle('open',on);c.setAttribute('aria-expanded',on);if(on)requestAnimationFrame(()=>c.scrollIntoView({block:'nearest',inline:'nearest',behavior:RM()?'auto':'smooth'}))}};
+};
 
 /* ================= GEAR ================= */
 const GEAR_A=[
@@ -3677,7 +3669,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbR
     (flags?'<div class="vx-flags" aria-label="Grown in '+grown.length+' '+(grown.length===1?'country':'countries')+'"><span>'+grown.slice(0,6).filter(k=>ALLO()[k].flag).map(k=>'<i>'+ALLO()[k].flag+'</i>').join('')+'</span>'+(grown.length>6?'<small>+'+(grown.length-6)+'</small>':'')+'</div>':'')+'</div>';
   const typeFlag=n=>{const k=Object.keys(ALLO()).find(o=>n.includes(originName(o).split(' (')[0]));return k&&ALLO()[k].flag?'<span class="vx-tf" aria-hidden="true">'+ALLO()[k].flag+'</span>':'<span class="vx-tf vx-tf0" aria-hidden="true">🌍</span>'};
   return hero+
-    (lede.length?'<div class="vx-story"><p>'+esc(lede.join(' '))+'</p>'+(rest?'<p class="vx-rest" hidden>'+esc(rest)+'</p><button type="button" class="vx-more" data-vxmore aria-expanded="false">Read the whole story</button>':'')+'</div>':'')+
+    (lede.length?'<div class="vx-story"><p>'+esc(lede.join(' ')+(rest?' '+rest:''))+'</p></div>':'')+
     (VBEAN[v.id]?(()=>{const [sz,sh,tx]=VBEAN[v.id],fact=(k,val)=>'<div class="vxb-f"><small>'+k+'</small><b>'+esc(val)+'</b></div>';
       // The bean: the drawing on a soft stage in the family's colour with a measuring line, its size, shape, length and
       // screen as tiles, where it sits among the sizes, and a line about it.
@@ -3706,7 +3698,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbR
   if(t<60||end||acc<-14){if(off)a.classList.remove('sa-off')}else if(acc>28&&!off)a.classList.add('sa-off')})},{passive:true});
   d.addEventListener('close',()=>{y=0;acc=0})}
 $('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
-  const vm=e.target.closest('[data-vxmore]');if(vm){const r=vm.previousElementSibling;if(r)r.hidden=false;vm.remove();return}
+  
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){openShare(varietyDoc(vs.dataset.vshare));return}
   const o=e.target.closest('[data-o]');if(o){d.close();showTab('map');selectOrigin(o.dataset.o,true)}});
