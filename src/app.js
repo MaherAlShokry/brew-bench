@@ -2039,7 +2039,8 @@ function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}con
   // intro, and a hidden page doesn't say when one ends), until a pass finds nothing. (Listening for every animation and
   // transition event instead made the browser send one for each element when the look changed: light/dark twice as slow.)
   if(more||did)settleSoon(2500)}
-const FAMQ=':is(#vgrid>.vfam,#olist>.ofam,#wlist>.wgroup,#pgrid>.pfam):nth-child(n+2):not(.cv-on)';
+// Written out per list (not one :is()): an :is() subject is tested against every element in the app, ~50 ms a phone.
+const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q=>q+':nth-child(n+2):not(.cv-on)').join();
 function prebuildTabs(){const ids=['recipes','gear','variety','process','map','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
@@ -2073,8 +2074,8 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
       if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next);return}
       // Then the long Explore pages' families below the first (drawn only when scrolled near) are styled one per quiet
       // moment and kept drawn: left for the tap, a first Varieties visit restyled ~5000 elements over four frames.
-      const f=[...document.querySelectorAll(FAMQ)].find(x=>!x.closest('section.pgon'));if(!f)return;
       if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}
+      const f=[...document.querySelectorAll(FAMQ)].find(x=>!x.closest('section.pgon'));if(!f)return;
       const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
     // Building a page inside a section (Gear, Varieties…) waits for the same 3 s: some take a phone 50-100 ms, which
     // landed on the next tap in Beans or Recipes while you were reading them.
@@ -2236,7 +2237,7 @@ function showTab(id,fromHistory,pure){
       // slides, photos coming in), never by asking for a layout: measuring every frame cost a phone more than the slide.
       const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
       const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
-      const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');unpin(el)};
+      const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
         if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
@@ -2245,7 +2246,7 @@ function showTab(id,fromHistory,pure){
             const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}q.clear()};
           NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
           NAV_RO.observe(el)}
-        requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
+        requestAnimationFrame(()=>{el.style.transformOrigin='50% '+Math.round(innerHeight/2-el.getBoundingClientRect().top)+'px';requestAnimationFrame(()=>el.classList.remove('nav-hold'))})};
       go(sec);
       // The Brew page's hero sits above the page itself: it comes in with it.
       const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)

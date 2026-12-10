@@ -18024,9 +18024,11 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* Page transitions. A page opens as one smooth slide from the right, held on its first frame until it has been
    drawn (a stronger rule used to restart it at once, so its frames were lost while the phone drew the page and it
    flashed in faded); back slides it in from the left. The page stays nearly solid throughout: no see-through flash. */
-@keyframes bb-push{0%{opacity:.85;transform:translate3d(40px,0,0)}100%{opacity:1;transform:none}}
-@keyframes bb-pop{0%{opacity:.85;transform:translate3d(-40px,0,0)}100%{opacity:1;transform:none}}
-@keyframes bb-tab{0%{opacity:.85;transform:translate3d(var(--tx,24px),0,0)}100%{opacity:1;transform:none}}
+@keyframes bb-push{0%{opacity:.85;transform:scale(.955)}100%{opacity:1;transform:none}}
+@keyframes bb-pop{0%{opacity:.85;transform:scale(.97)}100%{opacity:1;transform:none}}
+@keyframes bb-tab{0%{opacity:.85;transform:scale(.97)}100%{opacity:1;transform:none}}
+/* Pages settle in from a touch smaller, around the middle of the screen (set on the page as it starts), never sliding sideways: a slide uncovered
+   a strip of the page at the screen's edge that a phone hadn't drawn yet, so tiles and text popped in there late. */
 :is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .36s cubic-bezier(.2,0,0,1) both!important}
 :is(#bb-a11y,html)[data-nav=pop]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:bb-pop .32s cubic-bezier(.2,0,0,1) both!important}
 :is(#bb-a11y,html):is([data-nav=right],[data-nav=left]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:bb-tab .3s cubic-bezier(.2,0,0,1) both!important}
