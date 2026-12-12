@@ -27,6 +27,13 @@ Roles (the owner tells each session its role):
 - **needs-owner**: waiting for the owner to decide, approve or check on the phone. Nobody acts on it until the owner
   replies.
 
+Triage (dev is the team lead): when the owner raises a problem, dev decides first where it starts.
+- It needs a look, layout or motion decision → open a `design` issue and tell the owner it's waiting on design.
+- It needs reproducing, or it's unclear when it happens → open a `qa` issue and tell the owner it's waiting on QA.
+- It's clear and needs neither → dev does it straight away.
+Dev never does design or QA work itself. A `design`/`qa` issue is implemented only after that session has finished
+and relabelled it `dev`, and the build follows the mockup or test as handed over.
+
 Rules for everyone:
 - Start from `claude/fervent-brown-l3j4y9`, never `main`. Never push to it unless you are dev.
 - One issue per problem or request. Title in plain words ("Timer opens slowly"), body with steps, screenshots or
