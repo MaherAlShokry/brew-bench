@@ -2353,7 +2353,7 @@ new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openDiaryPick','openTrophies',
-  'openRoastersNow','openRoasterNow','openOrigin','openBean','openBeanDiary','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
+  'openRoastersNow','openRoasterNow','openOrigin','openVariety','openRecipeEditor','openBrewPickNow','openBrewCompare','openBean','openBeanDiary','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
   for(const n of names){let f;try{f=eval(n)}catch(e){continue}if(typeof f!=='function')continue;
     const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(n==='openCal'?a.slice(0,1):a)}catch(e){return String(Math.random())}})();
       // (A calendar is the same page whichever door it opens back at.)
@@ -2686,7 +2686,7 @@ function rrow(r,i,o={}){const m=rmeta(r),lv={Easy:'e',Medium:'i',Advanced:'a'}[m
   // The line under the name wraps whole items: each carries its "·" in front, and a line never starts or ends on one
   // (the separator of an item that opens a line sits in a strip clipped off at the left).
   const tags=(BTAG[r.b]?'<span class="rr-tag neo">'+BTAG[r.b]+'</span>':'');
-  const marks=(r.champ?rBadge('champ',SXI.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours',SXI.person,r.author&&r.author!==ME?'From '+r.author:'Your recipe'):'');
+  const marks=(r.champ?rBadge('champ',SXI.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours',SXI.person,r.author&&!ownRec(r)?'From '+r.author:'Your recipe'):'');
   const st=['<span class="rr-dose">'+r.dose+'<i aria-hidden="true">→</i>'+r.water+'<em>g</em></span>',m.ratio?'<span>'+m.ratio+'</span>':'',
     m.time!=null?'<span>'+RR_IC.time+mmss(m.time)+'</span>':'',r.temp?'<span>'+RR_IC.temp+r.temp+'°</span>':''].filter(Boolean).join('');
   return '<article class="rrow'+(r.custom?' mine':'')+'"><button type="button" class="rr-open" data-open="'+i+'"><span class="rr-ic" aria-hidden="true">'+(r.kind==='46'?'<b>4:6</b>':bIcon((BREWERS[r.b]||{}).type))+'</span><span class="rr-tx">'+
@@ -2698,7 +2698,7 @@ function rrow(r,i,o={}){const m=rmeta(r),lv={Easy:'e',Medium:'i',Advanced:'a'}[m
 // recipe, the bookmark opposite), its name and who it's from, then how long it takes and its ratio beside a dark round
 // play button. The whole card opens the recipe.
 function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.by.split(/,\s*/)[0].replace(/\s*\([^)]*\)\s*$/,''):(o.brewer?famName(r.b):m.level);
-  const marks=(r.champ?rBadge('champ',SXI.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours',SXI.person,r.author&&r.author!==ME?'From '+r.author:'Your recipe'):'');
+  const marks=(r.champ?rBadge('champ',SXI.trophy,champTag(r)+' champion'):'')+(r.custom?rBadge('ours',SXI.person,r.author&&!ownRec(r)?'From '+r.author:'Your recipe'):'');
   const ic=d=>'<i aria-hidden="true">'+(SXI[d]||'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>')+'</i>',g=[S.grinder,...MYG].find(q=>GRINDERS[q]&&settingFor(q,r.b,r.off||0)!=null),gv=g!=null?settingFor(g,r.b,r.off||0):null;
   // On the brewer's tile, a glass strip with the water's heat, the ratio and the grind on your grinder (the Brew page's
   // marks); under the name, one dark pill that starts the timer, with the time and the coffee and water it takes.
@@ -2807,7 +2807,7 @@ function openCompareNow(i,j){const d=$('vd'),a=RECIPES[i],b=RECIPES[j],A=recipeF
       '<div class="actions ib-row sheet-acts">'+ib('swap','id="rc-swap"','Swap sides')+ib('cmp','id="rc-other"','Compare another recipe')+'</div></div>';
   $('vd-in').onclick=e=>{const o=e.target.closest('[data-rco]');if(o){openRecipe(+o.dataset.rco);return}};
   $('rc-back').onclick=()=>openRecipe(i);$('rc-swap').onclick=()=>openCompare(j,i);$('rc-other').onclick=()=>openComparePick(i);$('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
-function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.custom&&r.author&&r.author!==ME);
+function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.custom&&r.author&&!ownRec(r));
   // Share and Edit sit in the sheet's header with Save, as on a coffee's page.
   const tools='<span class="vd-tools">'+favBtn(r)+'<button type="button" class="vd-tool" data-rshare="'+i+'" aria-label="Share this recipe" title="Share">'+SXI.share+'</button>'+
     (r.custom?'<button type="button" class="vd-tool" data-redit="'+esc(r.id)+'" aria-label="Edit this recipe" title="Edit">'+SXI.pencil+'</button>':'')+'</span>';
@@ -2833,13 +2833,14 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
   paintRS();
   d.querySelector('.rscale').onclick=e=>{const b=e.target.closest('[data-rsd]');if(b){RS.d=Math.max(6,Math.min(80,RS.d+(+b.dataset.rsd)));paintRS();return}if(e.target.closest('#rs-ice')){RS.iced=!RS.iced;paintRS()}};
   // Brewed as scaled: the timer gets the scaled steps, the dial-in the scaled dose.
-  const scaledAct=e=>{if(RS.d===r.dose&&!RS.iced)return false;const t=e.target.closest('[data-timer],[data-load]');if(!t)return false;const x=rs();d.close();
+  const scaledAct=e=>{if(RS.d===r.dose&&!RS.iced)return false;const t=e.target.closest('[data-timer],[data-load]');if(!t)return false;const x=rs();if(!t.dataset.timer)d.close();
     if(t.dataset.load){loadRecipe(i);S.dose=x.dose;S.wfix=null;retuneIfAuto();return true}
     const g=MYG.find(q=>settingFor(q,r.b,x.off)!=null);openTimer(i,{r:{dose:x.dose},water:x.water,steps:x.steps,temp:r.temp,grinder:g,set:g?{[g]:settingFor(g,r.b,x.off)}:{}});return true};
   d.querySelector('.vd-head').onclick=e=>{const t=e.target.closest('[data-rshare],[data-redit]');if(!t)return;if(t.dataset.redit)d.close();recipeAct(e)};
   d.querySelector('.vd-body').onclick=e=>{const cm=e.target.closest('[data-rcmp]');if(cm){openComparePick(+cm.dataset.rcmp);return}
     const og=e.target.closest('[data-rorig]');if(og){openCompare(i,+og.dataset.rorig);return}
-    const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;const sh=e.target.closest('[data-rshare]');if(!sh)d.close();recipeAct(e)};
+    const mn=e.target.closest('[data-rmine]');if(mn){const x=rs();openRecipeEditor({b:r.b,base:rkey(r),name:mineName(r.name),by:'Adapted from '+(r.by||r.name),dose:x.dose,water:x.water,temp:r.temp,off:r.off||0,steps:x.steps.slice(),why:r.why||'',tip:r.tip||''},true);return}if(e.target.closest('.rscale'))return;if(scaledAct(e))return;if(!e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare],[data-redit]'))return;// The timer opens over the recipe page, so back returns to the recipe (as decided, #235); the rest leave it.
+    const sh=e.target.closest('[data-rshare],[data-timer]');if(!sh)d.close();recipeAct(e)};
   // With Seasons the band at the top carries the season's scene (it was a plain block of colour).
   {const h=d.querySelector('.rp-head');if(h&&typeof ssnKey==='function'&&ssnKey()&&typeof seasonFX==='function'){const sb=document.createElement('div');sb.className='rp-ssn bn-wide ssn-light';sb.setAttribute('aria-hidden','true');h.prepend(sb);seasonFX(sb,true)}}
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
@@ -2870,7 +2871,7 @@ function recipeIssues(r){const out=[],st=(r.steps||[]).map(String),iced=/\bice|i
   if(r.temp&&(r.temp<70||r.temp>100))out.push('Water at '+r.temp+'°C is outside the usual 70 to 100°C.');
   return out}
 function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60',name:'',by:'',dose:15,water:250,temp:93,off:0,steps:['0:00 pour 50g, bloom.','0:45 pour to 150g.','1:30 pour to 250g.','3:00 finished.'],why:'',tip:''},r||{});
-  const own=!r.author||r.author===ME,imm=r.b==='swi';
+  const own=ownRec(r),imm=r.b==='swi';
   // A stepper tile: the number is still typed, the buttons nudge it.
   const tile=(id,lab,unit,v,step)=>'<div class="re-tile"><label for="'+id+'">'+lab+'</label><div class="re-num"><input id="'+id+'" type="number" inputmode="decimal" value="'+v+'"><span>'+unit+'</span></div><div class="re-pms"><button type="button" class="re-pm" data-pm="'+id+'" data-d="-'+step+'" aria-label="Less '+lab.toLowerCase()+'">−</button><button type="button" class="re-pm" data-pm="'+id+'" data-d="'+step+'" aria-label="More '+lab.toLowerCase()+'">+</button></div></div>';
   const card=(n,t,body,hint)=>'<div class="re-card"><h3 class="re-h"><i>'+n+'</i>'+t+(hint?'<small>'+hint+'</small>':'')+'</h3>'+body+'</div>';
@@ -2946,7 +2947,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&FAB_OPEN){e.prevent
 window.closeBeansFab=()=>{if(FAB_OPEN)FAB_OPEN()};
 // Beans: add to your collection.
 fabMenu('b-fab',()=>[['scan','Scan a bag','scan',()=>{showTab('scan');newScan();scrollTo(0,0)}],['bean','Add a coffee','bag',()=>openBeanEditor(null)],
-  ['advent','Add an advent calendar','gift',()=>openCalEditor(null)],['roastery','Add a roastery','store',()=>openAddRoastery()]].concat(SCANS.length?[['scans','Your scans','timer',()=>{goTab('beans');bvStep(BVIEW,'scans');BVIEW='scans';BDIRTY.add('scans');renderBeanViews()}]]:[]));
+  ['advent','Add an advent calendar','gift',()=>openCalEditor(null)],['roastery','Add a roastery','store',()=>openAddRoastery()]].concat(SCANS.length?[['scans','Your scans','timer',()=>{/* Already on Beans: no tab change, which scrolled to the top before the place was kept (#241). */if(!$('beans').classList.contains('pgon'))goTab('beans');bvStep(BVIEW,'scans');BVIEW='scans';BDIRTY.add('scans');renderBeanViews()}]]:[]));
 // Brew: log or keep this brew, write a recipe, or scan a bag to brew.
 fabMenu('d-fab',()=>[['log','Log this brew','log',()=>$('tolog').click()],['save','Save as a recipe','mark',()=>$('tosave').click()],
   ['recipe','Create a recipe','edit',()=>openRecipeEditor(null)],['scan','Scan a bag','scan',()=>{showTab('scan');newScan();scrollTo(0,0)}]]);
@@ -3746,7 +3747,9 @@ $('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();
   
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){openShare(varietyDoc(vs.dataset.vshare));return}
-  const o=e.target.closest('[data-o]');if(o){d.close();showTab('map');selectOrigin(o.dataset.o,true)}});
+  // A country under a variety opens as a page in the same sheet: back returns to the variety, then to the list where you
+  // were (closing the sheet for the map lost both, #239). Its page has the map in its dock.
+  const o=e.target.closest('[data-o]');if(o){if(typeof openOrigin==='function'&&oInfo(o.dataset.o))openOrigin(o.dataset.o);else{d.close();showTab('map');selectOrigin(o.dataset.o,true)}}});
 $('timer').addEventListener('click',e=>{if(e.target===$('timer')){if(TM&&TM.iv)clearInterval(TM.iv);$('timer').close()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.vbtn[data-v]');if(b)openVariety(b.dataset.v)});
 
@@ -4171,7 +4174,8 @@ async function flush(){if(!GROUP||!SYNC_DB||!navigator.onLine||flush.busy)return
     catch(e){setSync('offline');return}
     if(!r.ok&&!(r.status>=400&&r.status<500&&r.status!==408&&r.status!==429)){setSync('offline');return}
     if(!r.ok&&(op.col||'log')==='cabinet'){CAB_REFUSED=true;try{localStorage.setItem('bb-cabno',GROUP.code)}catch(e){}}
-    PENDING.shift();save('bb-pending',PENDING)}if(SYNC_STATE==='offline')setSync('live')}finally{flush.busy=false}}
+    // remove this op, not PENDING[0]: a re-queue during the fetch reorders PENDING and shift() would drop an unsent write
+    PENDING=PENDING.filter(p=>p!==op);save('bb-pending',PENDING)}if(SYNC_STATE==='offline')setSync('live')}finally{flush.busy=false}}
 // Shared data lives in collections under the group: 'log' (brews) and 'recipes'.
 function queue(op,id,data,col='log'){if(!GROUP||!SYNC_DB)return;if(col==='log'&&typeof id==='string'&&!id.includes('/')){if(op==='del')GDEL.add(id);else GDEL.delete(id);save('bb-gdel',[...GDEL].slice(-500))}PENDING=PENDING.filter(p=>!(p.id===id&&(p.col||'log')===col));PENDING.push({col,op,id,data});save('bb-pending',PENDING);flush()}
 // Replace a collection with what the server has, keeping local changes that have not been sent yet.
@@ -4190,12 +4194,14 @@ let CABS={};
 // Sharing your shelf is a switch on the Shared log card (on unless you turn it off). Turned off, your shelf is taken
 // down for the others too.
 let CAB_SHARE=(()=>{try{return localStorage.getItem('bb-cabshare')!=='0'}catch(e){return true}})(),CAB_REFUSED=(()=>{try{return !!GROUP&&localStorage.getItem('bb-cabno')===GROUP.code}catch(e){return false}})();
-function setCabShare(on){CAB_SHARE=on;try{localStorage.setItem('bb-cabshare',on?'1':'0')}catch(e){}pushCabinet.sig='';if(on)pushCabinet();else if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)queue('del',slug(ME)||'me',null,'cabinet')}
+// Your shelf is kept under your id, not your name: two people called Sam in one log each keep their own (#282).
+const cabKey=()=>myId();
+function setCabShare(on){CAB_SHARE=on;try{localStorage.setItem('bb-cabshare',on?'1':'0')}catch(e){}pushCabinet.sig='';if(on)pushCabinet();else if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)queue('del',cabKey(),null,'cabinet')}
 function pushCabinet(){if(!GROUP||!SYNC_DB||!window.BEANS_OK||!ME||!CAB_SHARE||CAB_REFUSED)return;
   const list=BEANS.filter(b=>b.shelf).slice(0,8).map(b=>({n:beanTitle(b).slice(0,60),r:String(b.roaster||'').slice(0,50),o:b.origin||'',p:b.process||'',f:String(b.flavours||'').slice(0,80)}));
-  const sig=JSON.stringify(list);if(sig===pushCabinet.sig)return;pushCabinet.sig=sig;queue('put',slug(ME)||'me',{by:ME,ts:Date.now(),beans:list},'cabinet')}
+  const sig=JSON.stringify(list);if(sig===pushCabinet.sig)return;pushCabinet.sig=sig;queue('put',cabKey(),{by:ME,byId:myId(),ts:Date.now(),beans:list},'cabinet')}
 let CAB_T=0;const soonCabinet=()=>{clearTimeout(CAB_T);CAB_T=setTimeout(pushCabinet,1500)};
-function cabinetHTML(){const fr=Object.values(CABS||{}).filter(c=>c&&typeof c==='object'&&typeof c.by==='string'&&c.by!==ME&&Array.isArray(c.beans)&&c.beans.length).sort((a,b)=>(+b.ts||0)-(+a.ts||0)).slice(0,6);
+function cabinetHTML(){const fr=Object.values(CABS||{}).filter(c=>c&&typeof c==='object'&&typeof c.by==='string'&&(c.byId?!ownId(c.byId):c.by!==ME)&&Array.isArray(c.beans)&&c.beans.length).sort((a,b)=>(+b.ts||0)-(+a.ts||0)).slice(0,6);
   if(!fr.length)return '';
   return '<div class="sh-cabs"><h4 class="sh-ch">On their shelves</h4>'+fr.map(c=>'<div class="sh-cab"><b>'+esc(c.by.slice(0,30))+'</b><div class="sh-cbs">'+c.beans.slice(0,4).filter(x=>x&&typeof x.n==='string').map(x=>{const o=okOrigin(x.o),P=PROCESSES[x.p];
       return '<span class="sh-cb"><span class="sh-cbf" aria-hidden="true">'+(o&&o!=='blend'?flagOf(o):'☕')+'</span><span><b>'+esc(x.n.slice(0,60))+'</b><small>'+esc([String(x.r||'').slice(0,50),o&&o!=='blend'?originName(o):'',P?P.name.replace(/\s*\(.*\)$/,''):''].filter(Boolean).join(' · '))+'</small></span></span>'}).join('')+'</div></div>').join('')+'</div>'}
@@ -4225,7 +4231,7 @@ function joinGroup(code,name){ME=name.trim().slice(0,30);try{localStorage.setIte
   LOG.forEach(l=>{if(!ownLog(l))return;if(!l.by)l.by=ME;if(!l.byId)l.byId=myId();queue('put',l.id,l)});CREC.forEach(r=>{if(!ownRec(r))return;if(!r.author)r.author=ME;if(!r.authorId)r.authorId=myId();queue('put',r.id,r,'recipes')});pushCabinet.sig='';pushCabinet();renderLog();startStream()}
 function leaveGroup(){
   // Your shelf comes down from the shared log as you leave (left up, friends kept seeing it, #243).
-  if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)try{fetch(dbUrl('/cabinet/'+(slug(ME)||'me')),{method:'DELETE'}).catch(()=>{})}catch(e){}
+  if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)try{fetch(dbUrl('/cabinet/'+cabKey()),{method:'DELETE'}).catch(()=>{})}catch(e){}
   stopStream();CABS={};REM_SIG={log:'',rec:'',cab:''};clearTimeout(REM_T);REM_T=0;REM_SNAP=null;pushCabinet.sig='';GROUP=null;PENDING=[];save('bb-group',null);save('bb-pending',[]);try{localStorage.removeItem('bb-group')}catch(e){}setSync('off');renderLog()}
 addEventListener('online',()=>{if(GROUP){flush();if(!STREAM)startStream()}});addEventListener('offline',()=>{if(GROUP)setSync('offline')});
 function inviteDoc(){const link=SITE_URL+'#join='+GROUP.code;return{link,title:'Join my brew log',sub:'Shared log code '+GROUP.code,file:'brew-log-invite',blocks:[{p:'Tap the link to see and add to our shared coffee log in The Brew Bench:'},{p:link},{p:'Or open the app, go to Log and enter the code '+GROUP.code+'.'}]}}
@@ -4412,7 +4418,7 @@ $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM()
 function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LTASTE=null;LFL=[];LFLX=[];renderStars();renderFlForm();renderLBean();renderPred();
   $('l-editing').hidden=true;$('l-savel').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
 // The Brew tab's last-brew card: your latest result, shared in one tap, and the way into the whole log.
-function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(x=>x&&(!x.by||x.by===ME));
+function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(x=>x&&ownLog(x));
   // Before your first brew the card is a way in: pick a recipe, and the page dials it in for your coffee.
   if(!l){el.hidden=false;el.classList.remove('has-bean');if(setHTML(el,'<div class="lb-photo" aria-hidden="true"><span class="lb-ph">'+(()=>{try{return LATTE_SVG}catch(e){return ''}})()+'</span></div>'+
       '<div class="lb-glass"><button type="button" class="lb-open" id="lb-open"><span class="lb-tx"><small>Start here</small><b>Your first brew</b><span class="lb-how">Pick a recipe and it’s tuned to your coffee</span></span></button>'+
@@ -4437,7 +4443,8 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
     '<button type="button" class="lb-pill" id="lb-all"><span class="lb-w"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h10M9 12h10M9 17.5h10M4.8 6.5h.01M4.8 12h.01M4.8 17.5h.01"/></svg></span><span>All '+n+' brew'+(n===1?'':'s')+'</span></button></div>');
   el.classList.toggle('has-bean',!!bean);
   if(fresh&&bean&&typeof hydrateImgs==='function')hydrateImgs(el);
-  $('lb-open').onclick=$('lb-all').onclick=()=>goTab('log');$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}
+  // A step into the log (back returns to the Brew tab where you were, #232), not a jump that replaced the Brew tab.
+  $('lb-open').onclick=$('lb-all').onclick=()=>{NAV_FORCE='push';showTab('log')};$('lb-share').onclick=()=>openShare(logEntryDoc(l));{const ag=$('lb-again');if(ag)ag.onclick=()=>brewAgain(l)}}
 /* ---------- The list of brews: search, filters, sort, and each brew as a card ---------- */
 let LF=Object.assign({q:'',who:[],min:0,sort:'new'},VW_KEEP?load('bb-logfilter',{}):{});LF.q='';if(!Array.isArray(LF.who))LF.who=LF.who&&LF.who!=='all'?[LF.who]:[];
 // The log's other filters: coffee, origin, region, brewer, recipe, how it tasted (any picked), and a period.
@@ -4467,7 +4474,7 @@ const npCap=s=>String(s).replace(/^./,c=>c.toUpperCase());
 const npill=(n,c,cls)=>'<span class="npill'+(cls?' '+cls:'')+'">'+npD(c||npCol(n))+esc(npCap(n))+'</span>';
 const lIc=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LI[k]+'"/></svg>';
 const lHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return h};
-const lWho=l=>l.by&&l.by!==ME?l.by:'me';
+const lWho=l=>l.by&&!ownLog(l)?l.by:'me';
 // What the card shows as pills: from the dial-in's snapshot when there is one, otherwise read back from the settings line.
 function logPills(l){const s=window.CARD_OK?okSnap(l.snap):null,out=[];
   if(s){if(s.rec){const rr=snapRecipe(s);out.push(['rec',rr?rr.name:s.rec+' (no longer in the app)'])}if(s.b)out.push(['brew',BREWERS[s.b].name]);if(s.dose!=null&&s.water!=null)out.push(['dose',doseFmt(s.dose)+' g : '+gfmt(s.water)+' g']);if(s.t!=null)out.push(['temp',s.t+'°C']);if(s.g&&s.c!=null)out.push(['grind',gname(s.g)+' '+dial(s.g,s.c)]);if(s.ra)out.push(['ratio','1:'+rr1(s.ra)]);return{pills:out,rest:''}}
@@ -4498,7 +4505,7 @@ function logThumb(l){const b=logBean(l);
 function logGroup(l){const d=new Date(l.ts||Date.parse(l.date));if(isNaN(d))return'Earlier';const t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const n=Math.round((t-dd)/864e5);
   return n<=0?'Today':n===1?'Yesterday':n<7?'This week':n<14?'Last week':d.getFullYear()===t.getFullYear()?new Intl.DateTimeFormat(undefined,{month:'long'}).format(d):new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric'}).format(d)}
 // The bag's photo leads each brew. Your own brews carry just the date; a teammate's brew says whose it is, by name.
-function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),gl=brewGlance(l),lp=logPills(l),rest=lp.rest,pills=gl?lp.pills.filter(([k])=>k==='rec'||k==='brew'):lp.pills,who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):l.by===ME)?l.by:'';
+function logEntryHTML(l,i){const ag=againPlan(l),st=clamp(Math.round(+l.stars||0),0,5),gl=brewGlance(l),lp=logPills(l),rest=lp.rest,pills=gl?lp.pills.filter(([k])=>k==='rec'||k==='brew'):lp.pills,who=GROUP&&l.by&&!(window.BEANS_OK?isMine(l):ownLog(l))?l.by:'';
   const rate=st?'<span class="le-stars" role="img" aria-label="'+st+' of 5 beans, '+STARW[st]+'">'+beanRate(st)+'<b>'+st+'</b></span>':'<span class="le-stars none">Not rated</span>';
   return '<article class="logentry le2'+(l.id&&l.id===JUST_SAVED?' just-saved':'')+'"><div class="le-top">'+logThumb(l)+'<div class="le-tt"><b>'+esc(l.coffee||'Untitled')+'</b><div class="le-sub"><span class="le-meta">'+(l===LBEST?'<span class="le-bestb">'+TROPHY_SVG+'Best brew</span>':'')+(who?'<span class="le-who">'+esc(who)+'</span><span aria-hidden="true">·</span>':'')+esc(fmtDate(l))+(l.edited?' · edited':'')+'</span>'+rate+'</div></div></div>'+
     (pills.length?'<div class="le-pills">'+pills.map(([k,t])=>'<span class="le-pill k-'+k+(t.length>17?' wide':'')+'">'+(LSI[k==='ratio'?'water':k]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+LSI[k==='ratio'?'water':k]+'"/></svg>':'')+esc(t)+'</span>').join('')+'</div>':'')+
@@ -4669,7 +4676,7 @@ function renderLogList(force){LLGEN++;if(!force&&!logOn()){LOGL_STALE=true;retur
     // a quieter line under it (recipe, dose, brewer) with your rating. The newest is the dark card (the recipe's first
     // step), your best the light card with a tick (its finish).
     const row=(k)=>{const [l,i]=rows[k],sn=l.snap||{},bk=sn.b||l.brewer,B=BREWERS[bk],st=clamp(Math.round(+l.stars||0),0,5);const f=brewFacts(l);
-    const who=GROUP&&l.by&&!(window.BEANS_OK&&bbReady(()=>isMine)?isMine(l):l.by===ME)?l.by:'',wc=who?whoCol(who):'';
+    const who=GROUP&&l.by&&!(window.BEANS_OK&&bbReady(()=>isMine)?isMine(l):ownLog(l))?l.by:'',wc=who?whoCol(who):'';
     const best=l===LBEST||(!LBEST&&k===LG_TOP),lb=logBean(l),o=lOrigin(l),ro=lb&&lb.roaster||'';
     // Each brew a card with its coffee's identity: its photo (or cup) on a plate on the line, a stripe in its region's
     // colour, its roastery and origin under its name, then what you brewed as chips (the brewer drawn, the recipe, the
@@ -6925,7 +6932,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   let ps=[];try{ps=profileStats()}catch(e){}const fig=(ps[1]||[LOG.length])[0],
     fi=(d,l,v,sub,pc)=>'<div><span class="st-ti">'+(d[0]==='<'?d:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>')+l+'</span><b>'+v+'</b>'+(sub?'<small>'+sub+'</small>':'')+(pc!=null?'<i class="st-bar"><i style="width:'+Math.round(pc*100)+'%"></i></i>':'')+'</div>';
   // Cups this week, coffees still on the shelf and trophies won of all there are, to fill out the figures.
-  const wk=LOG.filter(l=>l&&(!l.by||l.by===ME)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
+  const wk=LOG.filter(l=>l&&ownLog(l)&&+l.ts>Date.now()-7*864e5).length,nB=window.BEANS_OK?BEANS.length:0,open=window.BEANS_OK?BEANS.filter(b=>!(b.left===0||b.left==='0')).length:0,
     nT=window.BEANS_OK&&bbReady(()=>TROPHIES)?TROPHIES.length:0,gotT=(ps[3]||[0])[0];
   if(!fresh)settingsSync();else{const h='<div class="st-top"><div class="st-row"><div class="st-big"><small>Cups brewed</small><b>'+fig+'<span>cups</span></b><em>'+(wk?'+'+wk+' this week':'None this week yet')+'</em></div>'+factCard([qt('gear','Gear',MYG.length+' grinder'+(MYG.length>1?'s':'')+(MYB.length?', '+MYB.length+' brewer'+(MYB.length>1?'s':''):'')),qt('guide','Guide','Ratios, fixes')],{cols:2,top:true,cls:'qtools'})+'</div>'+
     // In the Android app: its version, whether a newer one is out, and a button to check now (the website updates itself).

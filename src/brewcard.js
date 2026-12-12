@@ -667,7 +667,7 @@ function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s
     if(r&&isFinite(r.D))s.r={D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}catch(e){}
   return s}
 // Brews edited before their snapshot followed the edit: put right once, on this phone (yours only in a shared log).
-function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&l.by!==ME))continue;
+function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&!ownLog(l)))continue;
     const ns=snapEdited(l.snap,l.settings,null,l.brewer);LOG[i]=Object.assign({},l,{snapOk:1},ns!==l.snap?{snap:ns}:{});seen++;if(ns!==l.snap){n++;if(typeof queue==='function'&&GROUP)queue('put',l.id,LOG[i])}}
   // Only checked (nothing to put right): written quietly, so pages that read the log aren't drawn again for nothing.
   if(n)save('bb-log',LOG);else if(seen)try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
@@ -682,7 +682,7 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
   const m={brewer:(s&&s.b)||l.brewer||null,taste:l.taste||null,theme:originTheme(s&&s.bean&&s.bean.origin),kicker:'From my brew log',date:fmtDate(l),title:l.coffee||(s&&s.rec)||'A brew',by:s&&s.rec&&l.coffee?s.rec+(s.by?' · '+bcBy(s.by):''):s&&bcBy(s.by),
     coffee:s&&s.v?bcCoffee(s.bean&&s.bean.name!==l.coffee?s.bean:null,s.v,s.p,s.ro):null,
     rating:stars?{kind:'beans',v:stars,word:STARW[stars]}:null,
-    pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(l.by===ME?'me':l.by)]]:[])],
+    pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(ownLog(l)?'me':l.by)]]:[])],
     footer:'Logged with The Brew Bench'};
   if(s&&s.bean)m.bean=bcBeanOf(s.bean);
   if(s){m.tiles=[['Coffee',s.dose!=null?doseFmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
@@ -758,7 +758,7 @@ function originCard(k){const o=ALLO()[k];if(!o)return Promise.resolve(null);
     expect:o.vars&&o.vars.length?{label:'Varieties grown here',items:o.vars.slice(0,10).map(v=>({t:VBY[v]?shortName(VBY[v].name):v,c:VBY[v]&&FAM[VBY[v].fam]?FAM[VBY[v].fam].color:BC.HONEY}))}:null,
     quote:o.fact?{label:'Did you know?',text:o.fact}:null,footer:'Shared from The Brew Bench'};
   return bcBlob(m)}
-function logSumCard(){const L=LOG.filter(l=>l&&!(l.by&&l.by!==ME)),rated=L.filter(l=>+l.stars>0),avg=rated.length?rated.reduce((a,l)=>a+ +l.stars,0)/rated.length:0;
+function logSumCard(){const L=LOG.filter(l=>l&&!(l.by&&!ownLog(l))),rated=L.filter(l=>+l.stars>0),avg=rated.length?rated.reduce((a,l)=>a+ +l.stars,0)/rated.length:0;
   const coffees=new Set(L.map(l=>(l.coffee||'').trim().toLowerCase()).filter(Boolean)),P=palate(),nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick;
   const brewers=new Map();L.forEach(l=>{const s=okSnap(l.snap),b=s&&s.b||l.brewer||(parseSettings(l.settings||'').brewer||{}).name;const n=BREWERS[b]?BREWERS[b].name:b;if(n)brewers.set(n,(brewers.get(n)||0)+1)});
   const top=[...brewers].sort((a,b)=>b[1]-a[1])[0],best=[...rated].sort((a,b)=>b.stars-a.stars||(b.ts||0)-(a.ts||0))[0];

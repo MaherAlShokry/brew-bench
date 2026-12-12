@@ -2757,7 +2757,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
 // (batch: the coffee's brews already found, [brew, index] pairs; nothing is written or drawn, [changed, shown] returned.)
 function logFollowBean(b,old,batch){if(typeof LOG==='undefined'||!b)return batch?[0,0]:0;const t=beanTitle(b);if(!t)return batch?[0,0]:0;
-  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
+  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&!ownLog(l)),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
   const linked=(batch?batch.map(([,i])=>[LOG[i],i]):LOG.map((l,i)=>[l,i])).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
   // The names it went by: the one it just had, and those kept with its brews from the dial-in.
   const was=new Set([old,...linked.map(([l])=>sbOf(l)&&sbOf(l).name)].filter(x=>x&&x!==t));let n=0,shown=0;
@@ -2832,7 +2832,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
   draw();showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 // The app may have opened on the Beans page before this part loaded.
 // Brews logged from the timer once kept the coffee only as a link to its bag, so they read "Untitled": give them its name.
-function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&l.by!==ME))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
+function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&!ownLog(l)))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
 window.BEANS_OK=1;nameLogBeans();
 // Joined a shared log before the coffees were ready: the shelf that couldn't be shared then goes up now.
 if(typeof pushCabinet==='function'&&GROUP)try{pushCabinet()}catch(e){}
