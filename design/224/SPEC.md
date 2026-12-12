@@ -42,7 +42,7 @@ text, squashed photos, and colours that ignore the season. A by-eye review used 
 ## Bag photos
 Six sample bag photos in different shapes (tall 9:16, 3:4, square, 4:3, 16:9, and a large 3000×4000) were added to every coffee (`samplephotos.cjs`). Checked: Coffees, Brew log, Roastery, Diary, Passport, Top 5, Explore, Brew, the coffee page, and Edit coffee, in light 360, dark 360, light 320, and dark 412.
 - Passed: every photo slot fills its space (`object-fit: cover`). No squashed, letterboxed, or blurred photos, and round logos stay round. In round slots, tall photos lose a bit of their top and bottom, which is fine.
-- **Fix: the Roastery view's photo tiles are soft.** The tile (`.bpic.card.bagged.has > img.now` in `.bcc-top.ph`) shows the small 240 px copy from `BIMG.small`, but it's drawn at about 167×148 CSS px. That is about 333 device px at 360 and 389 at 412, so the photo is stretched 1.4–1.6×. Use the larger copy for this slot. Close-up: `224-photo-lowres.jpg`.
+- **Fix: the Roastery view's photo tiles are soft.** The tile (`.bpic.card.bagged.has > img.now` in `.bcc-top.ph`) shows the small 240 px copy from `BIMG.small`, but it's drawn at about 167×148 CSS px. That is about 333 device px at 360 and 389 at 412, so the photo is stretched 1.4–1.6×. Fix (tested on a local build): in `src/beans.js` line 1150, change `.crow:not(.bnc)` to `.crow:not(.bnc):not(.rv-card)` in `SMALLPIC`, so this tile gets the 720 px copy. Don't use `.bcc`: that would also give the bigger copy to every card in the Coffees view, where 240 px is enough. Close-up: `224-photo-lowres.jpg`. Before/after: `224-photo-fix-ba.jpg`.
 - Crop sheets of every photo slot: `224-photos-light360.jpg`, `224-photos-dark360.jpg`.
 
 ## Not checked
