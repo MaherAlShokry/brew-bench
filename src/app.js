@@ -2059,7 +2059,7 @@ function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}con
   if(more||did)settleSoon(2500)}
 // Written out per list (not one :is()): an :is() subject is tested against every element in the app, ~50 ms a phone.
 const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q=>q+':nth-child(n+2):not(.cv-on)').join();
-function prebuildTabs(){const ids=['recipes','gear','variety','process','map','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
+function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
   const idle=window.requestIdleCallback?(f,t0=performance.now())=>requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<12&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),120);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
@@ -2097,7 +2097,7 @@ function prebuildTabs(){const ids=['recipes','gear','variety','process','map','w
       const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
     // Building a page inside a section (Gear, Varieties…) waits for the same 3 s: some take a phone 50-100 ms, which
     // landed on the next tap in Beans or Recipes while you were reading them.
-    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}idle(next)};
+    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})

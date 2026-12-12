@@ -167,8 +167,8 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     // Set at once, not a frame later: the band growing after the page had scrolled back to a door shifted it all down.
     head.classList.add('ab-ph');head.parentElement.style.setProperty('--abh',head.offsetHeight+'px');
     const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight));band.style.aspectRatio=r.toFixed(3);band.classList.add('fit')}};
-    band.addEventListener('load',fit,true);fit();
-    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const on=band.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom+8;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
+    band.addEventListener('load',()=>{fit();head.classList.add('no-tr');past();requestAnimationFrame(()=>requestAnimationFrame(()=>head.classList.remove('no-tr')))},true);fit();
+    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const on=(band.classList.contains('fit')||sc.scrollTop>0)&&band.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom+8;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
     sc.addEventListener('scroll',past,{passive:true});d._abPast=past;requestAnimationFrame(past)}else d._abPast=null}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};
