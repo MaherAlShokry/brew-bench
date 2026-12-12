@@ -477,7 +477,8 @@ const ALLO=()=>({...O,...PTS});
 // A blend is a coffee of several origins: its origin is 'blend' and its parts are in b.blend. It isn't a country, so it
 // stays out of ALLO and XO (the map, the origin lists and the label reader's countries).
 const BLEND_O={name:'Blend',flag:'\u{1F30D}',reg:'blend',subs:['Many origins']};
-const oInfo=k=>{const a=ALLO();return Object.hasOwn(a,k)&&a[k]||Object.hasOwn(XO,k)&&XO[k]||(k==='blend'?BLEND_O:null)};
+// (hasOwnProperty, not Object.hasOwn: Android 12's WebView, Chrome 91, doesn't have it and the app failed to start.)
+const oInfo=k=>{const a=ALLO(),own=Object.prototype.hasOwnProperty;return own.call(a,k)&&a[k]||own.call(XO,k)&&XO[k]||(k==='blend'?BLEND_O:null)};
 // A coffee's country, for counting origins: a blend has several, so it counts as none (it has its own stamp).
 const realO=b=>b&&b.origin&&b.origin!=='blend'?b.origin:'';
 const okOrigin=k=>typeof k==='string'&&oInfo(k)?k:'';
@@ -4186,7 +4187,7 @@ function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='u
   // Apply a streamed change at its path, e.g. "/log/abc" or "/recipes/xyz/name".
   const onData=(ev,merge)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(!m)return;const segs=String(m.path||'/').split('/').filter(Boolean);if(segs.some(BADKEY))return;
     if(!segs.length)snap=merge?Object.assign(snap,m.data||{}):(m.data||{});
-    else{let o=snap;for(const k of segs.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k]}const last=segs.at(-1);
+    else{let o=snap;for(const k of segs.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k]}const last=segs[segs.length-1];
       if(m.data===null)delete o[last];else o[last]=merge&&o[last]&&typeof o[last]==='object'?Object.assign({},o[last],m.data):m.data}
     setSync('live');applyRemote(snap);flush()};
   es.addEventListener('put',e=>onData(e,false));es.addEventListener('patch',e=>onData(e,true));
