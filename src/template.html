@@ -578,6 +578,7 @@ mark.wq{background:color-mix(in srgb,var(--honey) 40%,transparent);color:inherit
 .flowd h3{margin:1.1rem 0 .4rem}
 @keyframes flash{0%,100%{box-shadow:var(--shadow)}30%{box-shadow:0 0 0 4px var(--honey)}}
 .cmpbar{display:grid;grid-template-columns:74px repeat(var(--n),minmax(0,1fr));gap:6px 10px;align-items:center;font-family:var(--display);font-size:.86rem}
+.cmpbar .dir{width:auto;max-width:100%;box-sizing:border-box;white-space:normal}
 .cmpbar .t{position:relative;height:8px;background:var(--surface2);border-radius:4px;margin-right:26px}
 .cmpbar .t i{position:absolute;left:calc(100% + 5px);top:50%;transform:translateY(-50%);font-style:normal;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .cmpbar .t b{display:block;height:100%;border-radius:4px}
@@ -749,6 +750,8 @@ input[type=range]{touch-action:pan-y}
 .cform input,.cform select{width:100%;min-width:0;box-sizing:border-box}.cform .two>*{min-width:0}
 .cform .joinrow .selw{flex:0 0 42%;width:42%}.cform .joinrow .selw>select{width:100%;flex:none}.cform .joinrow select{flex:0 0 42%;width:42%}.cform .joinrow input{flex:1;text-transform:none;letter-spacing:normal;font-family:inherit}
 @media (max-width:560px){.cform .stackm,.panel .stackm{grid-template-columns:1fr;gap:0}}
+/* #242: on phones up to 400px, Nickname and Name stack so a full name fits */
+@media (max-width:400px){.two.stackm:has(#pf-name){grid-template-columns:1fr!important}}
 /* Recipe editor and your recipes */
 .recform input:not([type=range]),.recform select,.recform textarea{width:100%}
 .recform .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.recform .three input{min-width:0}
@@ -3961,6 +3964,7 @@ h3.rh small,h3.rh span{letter-spacing:0;text-transform:none;font-weight:600}
 .linkbtn{color:var(--accent-ink)!important}
 /* Inputs and dropdowns. */
 :is(select,input[type=text],input[type=number],input[type=search],input[type=date],input[type=email],input[type=password],textarea):not([type=range]){border:0!important;border-radius:16px!important;background:var(--surface)!important;color:var(--ink);box-shadow:none!important;min-height:48px;padding:12px 14px;font-family:var(--body)}
+:root .recform .re-num input{padding:0!important}
 .dw-moms,.dwrite textarea,.re-card textarea{border:0!important}
 :is(select,input,textarea):focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
 input[type=range]{accent-color:var(--accent)}
@@ -4908,6 +4912,8 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #vd .rp-body .sheet-acts{gap:6px!important}
 #vd .rp-body .sheet-acts>.ib:not(.main){width:46px!important;height:46px!important}
 #vd .rp-body .sheet-acts>.main{gap:8px!important;padding-right:12px!important;overflow:visible}
+/* #261: room for "Start timer" inside its pill on 320px phones (laid out at ~347px by the .92 zoom) */
+@media (max-width:360px){#vd .rp-body .sheet-acts>.main{gap:6px!important}#vd .rp-body .sheet-acts>.main svg{width:36px!important;height:36px!important;padding:9px!important}}
 @media (max-width:340px){#vd .rp-body .sheet-acts>.ib:not(.main){width:40px!important;height:40px!important}
   #vd .rp-body .sheet-acts>.main{font-size:.84rem!important;padding-right:10px!important;gap:6px!important}
   #vd .rp-body .sheet-acts>.main svg{width:38px!important;height:38px!important;padding:10px}}
