@@ -29,13 +29,17 @@ text, squashed photos, and colours that ignore the season. A by-eye review used 
 - 30 px: season card, Top 5 stage, recipe sheet
 - 32 px: Scan bento, Settings top
 
+## Coffee page, Add a coffee, add menu (checked in a second pass)
+- Line icons: the sheet close `×`, the `+` buttons (add origin, add variety, Add to the gallery), the Brew it button, the search in Tasting notes, and the add-menu icons (Scan a bag, Add a coffee, advent calendar, roastery). These join fix #1.
+- Gradient: the dark fade over the bag photo at the top of the coffee page (`.bd-hero::after`). It keeps the title readable on any photo, so it's the owner's call: keep it as the one exception, or use a solid band behind the title.
+- No cut-off text at 320/360/412 px, and buttons follow the season. The flavour wheel's pastel family colours stay the same in every season, which is deliberate (they're the wheel's own colours).
+
 ## What passed
 - **Sentence case:** every Title Case hit was a proper name (roasters, countries, people, brewers, "World Barista Championship").
 - **Cut-off text:** none at 320, 360 or 412 px. The app lays out at 391 px and shows it at 92% on purpose (`initial-scale=0.92`).
 - **Buttons and coloured panels follow the season everywhere** except Coarser (#2). Recipe cards keep a colour per recipe, which looks deliberate.
 
 ## Not checked
-- The coffee page and Add a coffee sheets: they didn't open in the test browser.
 - Photos: the test data has no bag photos, so squashing and letterboxing weren't tested.
 - Spacing was judged by eye only, not measured.
 - The real phone.
