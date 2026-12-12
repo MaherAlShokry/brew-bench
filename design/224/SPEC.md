@@ -39,8 +39,14 @@ text, squashed photos, and colours that ignore the season. A by-eye review used 
 - **Cut-off text:** none at 320, 360 or 412 px. The app lays out at 391 px and shows it at 92% on purpose (`initial-scale=0.92`).
 - **Buttons and coloured panels follow the season everywhere** except Coarser (#2). Recipe cards keep a colour per recipe, which looks deliberate.
 
+## Bag photos
+Six sample bag photos in different shapes (tall 9:16, 3:4, square, 4:3, 16:9, and a large 3000×4000) were added to every coffee (`samplephotos.cjs`). Checked: Coffees, Brew log, Roastery, Diary, Passport, Top 5, Explore, Brew, the coffee page, and Edit coffee, in light 360, dark 360, light 320, and dark 412.
+- Passed: every photo slot fills its space (`object-fit: cover`). No squashed, letterboxed, or blurred photos, and round logos stay round. In round slots, tall photos lose a bit of their top and bottom, which is fine.
+- **Fix: the Roastery view's photo tiles are soft.** The tile (`.bpic.card.bagged.has > img.now` in `.bcc-top.ph`) shows the small 240 px copy from `BIMG.small`, but it's drawn at about 167×148 CSS px. That is about 333 device px at 360 and 389 at 412, so the photo is stretched 1.4–1.6×. Use the larger copy for this slot. Close-up: `224-photo-lowres.jpg`.
+- Crop sheets of every photo slot: `224-photos-light360.jpg`, `224-photos-dark360.jpg`.
+
 ## Not checked
-- Photos: the test data has no bag photos, so squashing and letterboxing weren't tested.
+- Real phone photos and the phone itself (the photo check used drawn sample bags).
 - Spacing was judged by eye only, not measured.
 - The real phone.
 
