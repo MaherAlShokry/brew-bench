@@ -51,3 +51,7 @@ Dark and light; 320, 360 and 412 px; winter, spring, summer and autumn. The mock
 ## Noted, not changed
 - The Brewer and Grinder picker sheets rise in about 450 ms. That's longer than the 200–300 ms motion rule, but it matches the app-wide sheet motion (`bb-sheet`), so it's left for the owner to decide.
 - Right after a sheet closes, the gear panel's rows paint a frame late (seen at 3.85 s). Minor.
+
+## Follow-up (owner: "fix the things you left alone")
+- **Picker sheets rise too slowly.** `template.html:18077` animates every sheet with `bb-sheet .44s`. Change it to **.30s**, keeping the same curve (`cubic-bezier(.32,.72,0,1)`), to meet the 200–300 ms rule. The close stays at .24s (`:18079`). This changes every sheet in the app, which is intended: they all felt slow in the recording.
+- **Panel rows painting a frame late after a sheet closes.** Not reproduced on `7c7b54e`: picking Origami Dripper and recording every ~33 ms while the sheet closes, the rows stay painted throughout (`late-rows-current.jpg`). Fixed since the old build, nothing to do.
