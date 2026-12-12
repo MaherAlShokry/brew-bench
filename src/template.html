@@ -15102,8 +15102,8 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #timer .tm-sheet .tm-now:not(.fin) .tm-text::after{content:"";position:absolute;left:12px;top:calc(.4em + 20px);bottom:-14px;border-left:2px dotted color-mix(in srgb,var(--esp) 25.0%,transparent)}
 #timer .tm-sheet .tm-now:not(.fin) .tm-text:has(+.tm-next:empty)::after,#timer .tm-sheet .tm-now:not(.fin):has(.tm-next:empty) .tm-text::after{display:none}
 @keyframes tm-breathe{50%{transform:scale(1.22)}}
-:root[data-motion="reduced"] #timer .tm-sheet .tm-now .tm-text::before{animation:none}
-@media (prefers-reduced-motion:reduce){#timer .tm-sheet .tm-now .tm-text::before{animation:none}}
+:root[data-motion="reduced"] #timer .tm-sheet .tm-now .tm-text::before{animation:none!important}
+@media (prefers-reduced-motion:reduce){#timer .tm-sheet .tm-now .tm-text::before,#timer .tm-sheet .tm-now:not(.fin) .tm-text::before{animation:none!important}}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next{position:relative;display:block;padding:0 0 0 34px!important;border-radius:0;background:none;box-shadow:none;font:700 .74rem/1.3 var(--display);color:#6B4210}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next::before{content:"";position:absolute;left:7px;top:2px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,var(--esp) 30.0%,transparent);background:#F3EDE4}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next>span:not(.tm-nx){display:block;margin-bottom:3px}

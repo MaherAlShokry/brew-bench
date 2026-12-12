@@ -15,6 +15,7 @@ function calDoors(c){const m=new Map();for(const b of BEANS)if(b.cal&&b.cal.id==
 // Today's door, in December of the calendar's year. Doors open in any order, so there's no "next" otherwise.
 const calToday=c=>calLive(c)?new Date().getDate():0;
 // December of the calendar's year: the doors follow the date.
+const calAhead=c=>{const t=new Date();return t.getFullYear()<c.year||(t.getFullYear()===c.year&&t.getMonth()<11)};
 const calLive=c=>{const t=new Date();return t.getFullYear()===c.year&&t.getMonth()===11&&t.getDate()<=c.n};
 // The day a door belongs to: 1 December onwards, or today if that day hasn't come yet.
 const calDay=(c,d)=>{const iso=c.year+'-12-'+String(d).padStart(2,'0');return iso<=todayISO()?iso:todayISO()};
@@ -90,7 +91,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     // with a plus.
     '<h3 class="ab-h">The doors</h3><div class="adv-grid ab-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
       if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</button>';
-      const fut=t&&n>t,past=calLive(c)?n<t:true;
+      const fut=calAhead(c)||(t&&n>t),past=calLive(c)?n<t:!calAhead(c);
       return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
     // The box in more depth, in a tab strip as the app's: its tastes on the flavour wheel, where its coffees came from,
     // and how each door rated, door by door.

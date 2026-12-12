@@ -461,7 +461,7 @@ function brewerOptions(list){const types=[...new Set(list.map(k=>BREWERS[k].type
 const SUBM={panama:{},costarica:{sweet:0.2,acid:-0.2,clarity:-0.1},colombia:{body:0.3,clarity:-0.1,sweet:0.1},ethiopia:{body:-0.2,acid:0.2},other:{clarity:-0.2,body:0.1}};
 function vById(id){return VBY[String(id).split(':')[0]]}
 function vParams(id){const [b,s]=String(id).split(':');const v=VBY[b];const m=Object.assign({},FAM[v.fam].d,v.m||{});if(s&&SUBM[s])for(const k in SUBM[s])m[k]=(m[k]||0)+SUBM[s][k];return m}
-function vName(id){const [b,s]=String(id).split(':');const v=VBY[b];if(s&&v.subs){const x=v.subs.find(q=>q.k===s);if(x)return x.name}return v.name}
+function vName(id){const [b,s]=String(id).split(':');const v=VBY[b];if(s&&v.subs){const x=v.subs.find(q=>q.k===s);if(x&&x.k!=='other')return x.name}return v.name}
 // The lists show each variety once, by its short name (no brackets), A to Z within its family. Where a variety tastes
 // different by region (Geisha), the Region field picks that profile; see effVariety.
 const shortName=n=>String(n).replace(/\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
@@ -1276,8 +1276,8 @@ function render(){schedulePreCard();
     else if(cOk)PLAN={title:'Reach the sweet spot',opts:[cOpt()]};
     else if(diff){PLAN={title:'Get closer to the sweet spot',opts:[gOpt(t,ta)]};tips.push('This coffee may suit '+(r.D<0?'a hotter, longer':'a cooler, shorter')+' recipe better.')}
     else tips.push('The '+esc(G.name)+' is at the '+(r.D>0?'coarse':'fine')+' end of its range here'+(ta!==S.temp?', so move the water to <b>'+ta+'°C</b> instead.':'. Try another grinder or brewer.'))}
-  if(r.clarity<4&&r.body>6.5&&B.ratio.ref>10)tips.push('Body is crowding out detail. The ZP6 Special, V60 or Chemex will separate the flavours more.');
-  if(r.body<3.5&&r.D>-0.45&&B.ratio.ref>10)tips.push('Balanced but light. The K-Ultra, an immersion brewer or a tighter ratio will add weight.');
+  if(r.clarity<4&&r.body>6.5&&B.ratio.ref>10){const g=[S.grinder!=='zp6'&&'the ZP6 Special',S.brewer!=='v60'&&'a V60',S.brewer!=='chemex'&&'a Chemex'].filter(Boolean);tips.push('Body is crowding out detail. '+(g.length?g.join(g.length>2?', ':' or ').replace(/, ([^,]*)$/,' or $1').replace(/^./,c=>c.toUpperCase())+' will separate the flavours more.':'Grind a touch coarser or loosen the ratio to let the detail through.'))}
+  if(r.body<3.5&&r.D>-0.45&&B.ratio.ref>10)tips.push('Balanced but light. '+(S.grinder!=='kultra'?'The K-Ultra, an immersion brewer or a tighter ratio':'An immersion brewer or a tighter ratio')+' will add weight.');
   if(P.funk>=1.2&&S.temp>92)tips.push(P.name+' coffees get harsh with hot water. Try 88 to 91°C.');
   if(vParams(S.variety).clarity>=0.8&&S.agit==='high')tips.push('Vigorous agitation flattens delicate aromatics. Go gentle.');
   if(S.roast==='dark'&&S.temp>92)tips.push('Dark roasts extract fast. 88 to 90°C keeps bitterness down.');
@@ -2960,10 +2960,10 @@ function initDacts(){const D={log:['Log this brew','log',()=>$('tolog').click()]
 $('tosave').onclick=()=>{const dp=dialPlan();
   if(dp){const off=Math.round(stepsBetween(S.grinder,baseX(S.grinder,S.brewer),S.setting)*10)/10;
     openRecipeEditor({b:S.brewer,base:dp.r.custom?dp.r.base||'':rkey(dp.r),name:mineName(dp.r.name)+(S.goal!=='balance'?' ('+goalLabel(S.goal,S.amt).toLowerCase()+')':''),by:'Adapted from '+(dp.r.by||dp.r.name),dose:S.dose,water:dp.water,temp:S.temp,off,steps:dp.steps.slice(),
-      why:goalLabel(S.goal,S.amt)+' cup for '+PROCESSES[S.process].name.toLowerCase()+' '+vName(S.variety)+', '+S.roast+' roast.',tip:dp.r.tip||''},true);return}
+      why:goalLabel(S.goal,S.amt)+' cup for '+PROCESSES[S.process].name.toLowerCase()+' '+shortName(vName(S.variety))+', '+S.roast+' roast.',tip:dp.r.tip||''},true);return}
   const B=BREWERS[S.brewer],dose=B.ratio.ref<5?18:B.ratio.ref<10?20:15,water=Math.round(dose*S.ratio),bloom=Math.round(dose*2.5);
   const off=Math.round(stepsBetween(S.grinder,baseX(S.grinder,S.brewer),S.setting)*10)/10;
-  openRecipeEditor({b:S.brewer,name:'My '+B.name+' recipe',dose,water,temp:S.temp,off,steps:['0:00 pour '+bloom+'g, bloom.',mmss(S.bloom)+' pour to '+Math.round(water*0.6)+'g.',mmss(Math.max(90,S.bloom+45))+' pour to '+water+'g.',mmss(Math.max(180,S.bloom+135))+' finished.'],why:PROCESSES[S.process].name+' '+vName(S.variety)+', '+S.roast+' roast.'},true)};
+  openRecipeEditor({b:S.brewer,name:'My '+B.name+' recipe',dose,water,temp:S.temp,off,steps:['0:00 pour '+bloom+'g, bloom.',mmss(S.bloom)+' pour to '+Math.round(water*0.6)+'g.',mmss(Math.max(90,S.bloom+45))+' pour to '+water+'g.',mmss(Math.max(180,S.bloom+135))+' finished.'],why:PROCESSES[S.process].name+' '+shortName(vName(S.variety))+', '+S.roast+' roast.'},true)};
 // Share links carry the recipe itself, so anyone can add it with one tap.
 const b64u={enc:o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))))};
 function recipeLink(r){const {id,custom,ts,...rest}=r;return SITE_URL+'#recipe='+b64u.enc(rest)}
@@ -4105,7 +4105,7 @@ function renderTS(sel){
   if(!sel){$('ts-out').innerHTML='';return}
   const t=TS.find(x=>x[0]===sel),g=S.grinder,G=GRINDERS[g],B=BREWERS[S.brewer];const dir=t[2]>0?1:-1;
   const newT=clamp(S.temp-dir*2,B.temp.min,B.temp.max);
-  const extra={muddy:S.grinder==='zp6'?'Or use a paper-filter brewer for more clarity.':'Or move to a clarity grinder like the ZP6 Special, or a paper-filter brewer.',stall:'Also pour more gently and swirl less.',harsh:'Also shorten the bloom and pour more gently.',hollow:'Or tighten the ratio by 1.',dry:'Also reduce agitation.'}[sel]||'';
+  const paper=/dripper|chemex/i.test(B.type+' '+B.name),extra={muddy:paper?(S.grinder==='zp6'?'Also pour more gently and swirl less, so fewer fines reach the paper.':'Or move to a clarity grinder like the ZP6 Special.'):S.grinder==='zp6'?'Or use a paper-filter brewer for more clarity.':'Or move to a clarity grinder like the ZP6 Special, or a paper-filter brewer.',stall:'Also pour more gently and swirl less.',harsh:'Also shorten the bloom and pour more gently.',hollow:'Or tighten the ratio by 1.',dry:'Also reduce agitation.'}[sel]||'';
   // Fixes start from your dial-in, but only if it sits in the brewer's normal window (about 1.5 recipe steps
   // either side of its baseline, e.g. ZP6 4.5 to 6.7 or K-Ultra 6.4 to 9.2 on a V60). Far outside it, reset first.
   const bx=baseX(g,S.brewer),off=bx==null?0:stepsBetween(g,bx,S.setting),at=(x,st)=>roundG(g,shift(g,bx,st*160)),lo=at(0,-1.5),hi=at(0,1.5),home=roundG(g,bx),unit=c=>(G.fmt==='rot'||G.unit==='clicks'?'click':'step')+(c===1?'':'s');
@@ -4113,9 +4113,9 @@ function renderTS(sel){
   let newG,msg;
   if(bx!=null&&Math.abs(off)>2.5){newG=home;
     msg='Your dial-in is set to <b>'+esc(gLabel(g,S.setting))+'</b>, which is much '+(off>0?'finer':'coarser')+' than a '+esc(B.name)+' normally needs. That alone can cause this. Start from <b>'+esc(gLabel(g,home))+'</b>, brew, then taste again.'}
-  else{const want=roundG(g,shift(g,S.setting,dir*Math.abs(t[2])*160*0.6));newG=bx==null?want:dir>0?Math.min(want,Math.max(hi,S.setting)):Math.max(want,Math.min(lo,S.setting));const n=Math.abs(newG-S.setting);
-    msg=n?'Try <b>'+esc(gLabel(g,newG))+'</b> ('+n+' '+unit(n)+' '+(dir>0?'coarser':'finer')+'), or keep the grind and use water at <b>'+newT+'°C</b>.'
-      :'Your grind is already at the '+(dir>0?'coarse':'fine')+' end of the usual range, so change the water to <b>'+newT+'°C</b> instead.'}
+  else{let want=roundG(g,shift(g,S.setting,dir*Math.abs(t[2])*160*0.6));if(want===S.setting&&(bx==null||(dir>0?S.setting<hi:S.setting>lo)))want=roundG(g,S.setting+dir);newG=bx==null?want:dir>0?Math.min(want,Math.max(hi,S.setting)):Math.max(want,Math.min(lo,S.setting));const n=Math.abs(newG-S.setting);
+    msg=n?'Try <b>'+esc(gLabel(g,newG))+'</b> ('+n+' '+unit(n)+' '+(dir>0?'coarser':'finer')+')'+(newT!==S.temp?', or keep the grind and use water at <b>'+newT+'°C</b>.':'.')
+      :'Your grind is already at the '+(dir>0?'coarse':'fine')+' end of the usual range'+(newT!==S.temp?', so change the water to <b>'+newT+'°C</b> instead.':' and the water is at its limit too, so try another recipe or grinder.')}
   $('ts-out').innerHTML='<div class="tip"><b>'+t[3]+'</b><br>'+msg+' '+extra+usual+'</div>'+(newG!==S.setting?'<button class="btn" id="ts-apply">'+(bx!=null&&Math.abs(off)>2.5?'Reset the grind to '+esc(dial(g,newG)):'Use '+esc(dial(g,newG))+' in the dial-in')+'</button>':'');
   if(newG!==S.setting)$('ts-apply').onclick=()=>{S.setting=newG;render();showTab('dial');toast('Grind changed to '+dial(g,newG))};
 }
@@ -4252,11 +4252,11 @@ function renderShare(){const el=$('l-share');if(!el)return;
     '<div class="sh-form" id="sh-form"'+(open?'':' hidden')+'>'+
     (nick?'<div class="sh-me">'+avatarHTML(PROFILE,34)+'<span>Friends will see your brews as <b>'+esc(nick)+'</b></span></div>':'<div class="field"><label for="sh-name">Your name</label><input id="sh-name" maxlength="30" value="'+esc(ME)+'"></div>')+
     '<div class="actions"><button class="btn" id="sh-new">Start a shared log</button></div>'+
-    '<div class="field" style="margin:12px 0 0"><label for="sh-code">Or join with a code</label><div class="joinrow"><input id="sh-code" placeholder="ABCD-2345" maxlength="9" autocapitalize="characters" value="'+esc(JOIN_CODE||'')+'"><button class="btn ghost" id="sh-join">Join</button></div></div></div>';
+    '<div class="field" style="margin:12px 0 0"><label for="sh-code">Or join with a code</label><div class="joinrow"><input id="sh-code" placeholder="ABCD-2345" maxlength="20" autocapitalize="characters" value="'+esc(JOIN_CODE||'')+'"><button class="btn ghost" id="sh-join">Join</button></div></div></div>';
     $('sh-open').onclick=()=>{el.dataset.open=el.dataset.open==='1'?'':'1';renderShare();if(el.dataset.open==='1'){const f=$('sh-name')||$('sh-code');if(f)f.focus({preventScroll:true})}};
     const name=()=>{if(nick)return nick;const n=$('sh-name').value.trim();if(!n){toast('Add your name first, so friends know who logged what');$('sh-name').focus()}return n};
     $('sh-new').onclick=()=>{const n=name();if(n){joinGroup(newCode(),n);toast('Shared log started. Invite your friends.')}};
-    $('sh-join').onclick=()=>{const n=name();if(!n)return;const c=$('sh-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){toast('Codes look like ABCD-2345');return}JOIN_CODE='';joinGroup(c.slice(0,4)+'-'+c.slice(4),n);toast('Joined the shared log')};return}
+    $('sh-join').onclick=()=>{const n=name();if(!n)return;const c=$('sh-code').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==8){toast('Codes look like ABCD-2345');return}if(!/^[A-HJ-NP-Z2-9]{8}$/.test(c)){toast('Codes never use O, 0, I or 1. Check the code and try again.');return}JOIN_CODE='';joinGroup(c.slice(0,4)+'-'+c.slice(4),n);toast('Joined the shared log')};return}
   // The title alone on its line; under it, how the sync is doing and the group's code (both short, never cut); your
   // name is the picture. Then the switch for sharing your shelf, and your friends' shelves.
   el.innerHTML='<div class="sh-row">'+(window.PROFILE_OK&&PROFILE?'<span class="sh-av" title="'+esc(ME||'')+'">'+avatarHTML(PROFILE,40)+'</span>':ic)+'<span class="sh-tx"><b>Shared log</b><small class="sh-st"><span class="sync" id="sync-state"></span><span class="code">'+GROUP.code+'</span></small></span>'+
@@ -5056,7 +5056,7 @@ const okScan=x=>{if(!x||typeof x!=='object'||!x.sc||typeof x.sc!=='object')retur
   // The thumbnail goes into an <img>: only an inline picture is allowed.
   if(typeof x.t!=='string'||!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.t))x.t='';if(x.info&&typeof x.info!=='object')x.info=null;return x};
 let SCANS=load('bb-scans',[]).map(okScan).filter(Boolean),SAMPLE=null,IMGS=null,SFILE=null,SCTL=null;
-function daysSince(d){if(!d)return 14;const t=Date.parse(d);if(isNaN(t))return 14;return clamp(Math.round((Date.now()-t)/864e5),1,90)}
+function daysSince(d){if(!d)return 14;const t=Date.parse(/^\d{4}-\d\d-\d\d$/.test(d)?d+'T12:00':d);if(isNaN(t))return 14;const n=new Date();n.setHours(12,0,0,0);return clamp(Math.round((n-t)/864e5),1,90)}
 function initScan(){
   $('s-origin').innerHTML='<option value="">Not sure</option>'+originOptions();
   $('s-brewer').innerHTML=brewerOptions(PBREWERS);
@@ -5662,7 +5662,7 @@ function roasterRows(extra){const own=new Map();const add=(n,c)=>{n=String(n||''
     return out}}
 // The other varieties a label named, beside the one the scan settled on.
 function scanVars(sc,inf){const k=inf&&Array.isArray(inf.variety_keys)?inf.variety_keys:[],b=String(sc.variety||'').split(':')[0];return k.filter(v=>typeof v==='string'&&VBY[v]&&v!==b).slice(0,3)}
-function scanTitle(sc,inf){const n=sc.name||(inf&&plausibleName(inf.coffee_name)?niceName(inf.coffee_name):'')||(inf&&inf.producer_or_farm)||'';const o=sc.origin?originName(sc.origin):'',v=sc.variety!=='arabica'?vName(sc.variety):'';return n||(o&&v?o+' '+v:o?o+' coffee':v||'A coffee')}
+function scanTitle(sc,inf){const n=sc.name||(inf&&plausibleName(inf.coffee_name)?niceName(inf.coffee_name):'')||(inf&&inf.producer_or_farm)||'';const o=sc.origin?originName(sc.origin):'',v=sc.variety!=='arabica'?shortName(vName(sc.variety)):'';return n||(o&&v?o+' '+v:o?o+' coffee':v||'A coffee')}
 // The roastery gets its own spotlight card, with how many of their coffees you've scanned.
 function renderScanHead(){const h=$('scan-head');if(!h)return;const r=SC.roaster,n=r?SCANS.filter(x=>scRoaster(x).toLowerCase()===r.toLowerCase()).length:0;
   const ti=scanTitle(SC,SC.info);
@@ -5797,7 +5797,7 @@ const CUP_BEAN='<svg viewBox="0 0 20 24" aria-hidden="true"><ellipse cx="10" cy=
 function beanProfileHTML(){const b=beanProfile();
   const beans=(k,n)=>'<span class="cb-row t-'+CUPT[k][0]+'" aria-hidden="true">'+[1,2,3,4,5].map(i=>'<i'+(i<=n?' class="lit"':'')+'>'+CUP_BEAN+'</i>').join('')+'</span>';
   const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>',FL='M12 3c.8 3.6 5.5 5.6 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-3.9 2-6 1.6 1 2.6 2.6 2.6 4.6 1.2-1.8 1.3-5.4.9-9.1z';
-  const tipIc=t=>/roast/i.test(t)?FL:/process|ferment|fruit|natural|washed|honey/i.test(t)?ICO.drop:/heirloom|variet|geisha|delicate|bourbon/i.test(t)?ICO.leaf:/fresh|rest|days|old/i.test(t)?ICO.hourglass:ICO.cup;
+  const tipIc=t=>/roast/i.test(t)?FL:/process|ferment|fruit|natural|washed|honey/i.test(t)?ICO.drop:/heirloom|variet|geisha|delicate|bourbon/i.test(t)?ICO.leaf:/fresh|rest|days|old/i.test(t)?ICO.hourglass:FICO.cup;
   const o=SC.origin&&SC.origin!=='blend'?oInfo(SC.origin):null,P=PROCESSES[SC.process]||{};
   // The headline, then the cup: its shape on a dark card and the five traits as tiles; the notes as colour swatches;
   // where each part comes from as cards; how to brew it as titled cards to swipe.
@@ -5903,10 +5903,10 @@ function recipeDoc(i,p,c){const r=RECIPES[i],B=BREWERS[r.b];const gs=MYG.map(g=>
   return{link:c?planHref(c):recipeHref(i),title:r.name,sub:[r.by||(r.custom?(r.author?'By '+r.author:'Your recipe'):''),B.name].filter(Boolean).join(' | '),blocks,file:'recipe-'+r.name,
     card:()=>recipeCard(i),cardName:'recipe-card',cardTitle:'Recipe card',cardSub:'One image with the numbers, the grind dial, why it works and every pour.',cardTheme:()=>OT.house}}
 function dialDoc(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],dp=dialPlan();
-  const doc={link:brewHref(),title:'My brew: '+vName(S.variety),sub:PROCESSES[S.process].name+' | '+S.roast+' roast | '+B.name,file:'my-brew',blocks:[
-   {h:'Settings',kv:[['Grinder',gLabel(S.grinder,S.setting)+' ('+S.setting+' clicks)'],['Brewer',B.name],['Water',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)],[B.bloom.label,S.bloom+'s'],['Agitation',{low:'Gentle',med:'Normal',high:'Vigorous'}[S.agit]]]},
+  const doc={link:brewHref(),title:'My brew: '+shortName(vName(S.variety)),sub:PROCESSES[S.process].name+' | '+S.roast+' roast | '+B.name,file:'my-brew',blocks:[
+   {h:'Settings',kv:[['Grinder',gLabel(S.grinder,S.setting)],['Brewer',B.name],['Water',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)],[B.bloom.label,S.bloom+'s'],['Agitation',{low:'Gentle',med:'Normal',high:'Vigorous'}[S.agit]]]},
    {h:'Predicted cup',p:vt+'. '+vs},{kv:[['Sweetness',r.sweet.toFixed(1)+' / 10'],['Acidity',r.acid.toFixed(1)+' / 10'],['Body',r.body.toFixed(1)+' / 10'],['Clarity',r.clarity.toFixed(1)+' / 10'],['Bitterness',r.bitter.toFixed(1)+' / 10']]}]};
-  if(dp){doc.title=dp.r.name+': '+vName(S.variety);doc.blocks.unshift({h:'Recipe',kv:[['Recipe',dp.r.name+(dp.r.by?' ('+dp.r.by+')':'')],['Target cup',goalLabel(S.goal,S.amt)],['Dose : water',S.dose+'g : '+dp.water+'g']]});
+  if(dp){doc.title=dp.r.name+': '+shortName(vName(S.variety));doc.blocks.unshift({h:'Recipe',kv:[['Recipe',dp.r.name+(dp.r.by?' ('+dp.r.by+')':'')],['Target cup',goalLabel(S.goal,S.amt)],['Dose : water',S.dose+'g : '+dp.water+'g']]});
     doc.blocks.splice(2,0,{h:'Steps',num:true,list:dp.steps},{h:'What changed and why',list:[...dp.changes,...dp.p.tw,...dp.p.why].map(w=>w.replace(/<[^>]+>/g,''))})}
   // The share sheet offers this brew as a designed card image too.
   doc.card=brewCard;doc.cardName='brew-card';doc.cardTheme=()=>originTheme(S.bean&&S.bean.origin);
@@ -6306,7 +6306,7 @@ function renderWords(){
   const mark=t=>{const h=esc(t);if(!q)return h;const re=new RegExp('('+reEsc(esc(q))+')','ig');return h.replace(re,'<mark class="wq">$1</mark>')};
   $('wcount').textContent=list.length===GLOSSARY.length?GLOSSARY.length+' words':list.length+' of '+GLOSSARY.length+' words';
   // A word of the day in an espresso card at the top (the same word all day), while nothing is searched or filtered.
-  {const W=$('wday');if(W){const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),g=GLOSSARY[(day*37)%GLOSSARY.length],c=GCAT[g[1]];
+  {const W=$('wday');if(W){const g=wordOfDay(),c=GCAT[g[1]];
     W.hidden=!!(q||WC.length);W.style.setProperty('--c',c[1]);
     // A frosted card in the word's group colour: the book on a disc with Word of the day and the group, the word large,
     // its meaning, and the words it links to under a small label.
@@ -6751,7 +6751,8 @@ function xStrips(){}
 try{xStrips()}catch(e){}
 document.addEventListener('click',e=>{const b=e.target.closest('.xtabs [data-xt]');if(!b)return;if(b.getAttribute('aria-pressed')==='true')return;showTab(b.dataset.xt)});
 
-function renderExplore(){const day=Math.floor(Date.now()/864e5),w=GLOSSARY[day%GLOSSARY.length];
+function localDay(t=Date.now()){return Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/864e5)}function wordOfDay(d=localDay()){return GLOSSARY[d%GLOSSARY.length]}
+function renderExplore(){const day=localDay(),w=wordOfDay(day);
   xStrips();if(setHTML($('explore-in'),todayCard(day,w,window.BEANS_OK?cabinetDayHTML():'')+
     HUB.explore.map(([h,ks],g)=>'<h3 class="xrow-h">'+h+'</h3><div class="hubgrid xrow">'+ks.map((k,i)=>hubCard(k,i+g)).join('')+'</div>').join('')))if(window.BEANS_OK)hydrateImgs($('explore-in'))}
 /* ---------- Settings: the app's look, name and your data ---------- */
@@ -6859,7 +6860,7 @@ addEventListener('load',()=>setTimeout(()=>{if(!anyOpen())bakNudge()},9000));
 // A backup's lists and photos, checked: only Brew Bench keys and photos, never the account or sync state.
 function backupParts(j){if(!j||j.app!=='brew-bench'||!j.data||typeof j.data!=='object')return null;
   const ent=Object.entries(j.data).filter(([k,v])=>/^bb-[a-z0-9-]{1,40}$/.test(k)&&typeof v==='string'&&!DATA_SKIP.includes(k));
-  const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>(/^(dy:)?[a-z0-9]{4,24}$/.test(k)||/^logo:[^.$#\[\]\/\u0000-\u001f\u007f]{1,60}$/.test(k))&&typeof v==='string'&&v.startsWith('data:image/')):[];
+  const imgs=j.images&&typeof j.images==='object'?Object.entries(j.images).filter(([k,v])=>(/^(dy:)?[a-z0-9]{4,24}$/.test(k)||/^logo:[^\u0000-\u001f\u007f]{1,60}$/.test(k))&&typeof v==='string'&&v.startsWith('data:image/')):[];
   // (A roastery's logo is kept under its name, "logo:the barn": a restore used to drop those, so restored roasteries had none.)
   return{ent,imgs}}
 // A restore that fails half way puts the old data back. Signed in, the next sync starts afresh, so what is in the
@@ -7192,7 +7193,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#st-updgo')){toast('D
 const FACT_KINDS=['word','variety','origin','process','tech','history','champ'];
 function factFor(day){const k=FACT_KINDS[((day%7)+7)%7],round=Math.floor(day/7),pick=n=>(Math.imul(round+1,2654435761)>>>0)%n;
   const trim=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=n)return t;const c=t.slice(0,n),i=c.lastIndexOf('. ');return i>n*.45?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+'…'};
-  if(k==='word'){const w=GLOSSARY[pick(GLOSSARY.length)];return{k,tag:'Coffee word',title:w[0],text:trim(w[2],230),go:{word:w[0]}}}
+  if(k==='word'){const w=wordOfDay(day);return{k,tag:'Coffee word',title:w[0],text:trim(w[2],230),go:{word:w[0]}}}
   if(k==='variety'){const vs=V.filter(v=>v.story&&v.fam!=='species'),v=vs[pick(vs.length)];return{k,tag:'Variety',title:v.name,text:trim(v.story,230),go:{variety:v.id}}}
   if(k==='origin'){const ks=Object.keys(O).filter(x=>O[x].hist),id=ks[pick(ks.length)],o=O[id];return{k,tag:'Origin',title:o.name,text:trim(o.hist,230),go:{origin:id}}}
   if(k==='process'){const ks=Object.keys(PROCESSES),id=ks[pick(ks.length)],p=PROCESSES[id];return{k,tag:'Process',title:p.name,text:trim(p.char,230),go:{process:id}}}

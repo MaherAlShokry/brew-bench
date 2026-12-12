@@ -33,7 +33,7 @@ public class WordWidget extends AppWidgetProvider {
         try {
             JSONArray list = new JSONArray(BrewWidget.prefs(ctx).getString("words", "[]"));
             // The day number as the app counts it: whole days since 1 January 1970 (UTC).
-            long today = System.currentTimeMillis() / 86400000L;
+            long now = System.currentTimeMillis(), today = (now + java.util.TimeZone.getDefault().getOffset(now)) / 86400000L; // local day, same as the app (#238)
             JSONArray pick = null;
             for (int i = 0; i < list.length(); i++) { JSONArray e = list.optJSONArray(i); if (e != null && e.optLong(0) <= today) pick = e; }
             if (pick == null && list.length() > 0) pick = list.optJSONArray(0);

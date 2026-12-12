@@ -72,7 +72,7 @@ function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:
   let cur=CAL_RE.test(inp.value)?inp.value:'',view=calDate(cur||(max&&today>max?max:today)),mode='days';
   const ok=v=>(!min||v>=min)&&(!max||v<=max);
   const pick=v=>{if(inp.value!==v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}d.close();setTimeout(()=>w.focus({preventScroll:true}),0)};
-  const yest=calIso(new Date(Date.now()-864e5));
+  const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return calIso(d)})();
   const draw=()=>{const y=view.getFullYear(),m=view.getMonth();let body;
     if(mode==='days'){const first=new Date(y,m,1),lead=(first.getDay()-(CAL_SUN?0:1)+7)%7,n=new Date(y,m+1,0).getDate();
       const wd=[...Array(7)].map((_,i)=>new Date(2024,0,(CAL_SUN?7:1)+i).toLocaleDateString(undefined,{weekday:'narrow'}));

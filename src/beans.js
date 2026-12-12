@@ -952,7 +952,7 @@ function widgetBean(){const sh=BEANS.filter(b=>b.shelf);if(!sh.length)return nul
   return sh.map(b=>[b,last(b)]).sort((a,c)=>c[1]-a[1]||(+c[0].ts||0)-(+a[0].ts||0))[0][0]}
 // The roast date the widgets count from: a frozen bag's days in the freezer don't count (its freshness was on hold),
 // so the date moves on by them, and the widget's "Day 12 · At its peak" matches the app's.
-const wRoast=b=>{if(!b.roastDate)return'';const z=b.frz?frozenDays(b):0;return z?new Date(Date.parse(b.roastDate+'T12:00')+z*864e5).toISOString().slice(0,10):b.roastDate};
+const wRoast=b=>{if(!b.roastDate)return'';const z=b.frz?frozenDays(b):0;if(!z)return b.roastDate;const d=new Date(b.roastDate+'T12:00');d.setDate(d.getDate()+z);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const wLeft=b=>{const c=cupsLeft(b);return c==null?'':c?c+(c===1?' cup left':' cups left'):'Bag empty'};
 // The other widgets: Your cabinet (up to four shelf coffees, most recently brewed first), Quick brew (the recipe you've
 // brewed most in the last two months, else the last one opened) and Coffee word of the day (the coming six weeks'
@@ -1048,7 +1048,7 @@ async function widgetMapGrid(){const b=await wmapBase();if(!b)return null;const 
   const regs=Object.keys(REG),ri=b.k.map(k=>Math.max(0,regs.indexOf((ALLO()[k]||{}).reg))),had=b.k.map(k=>!!by[k]);
   let g='';for(const ch of b.g){const i=ch.charCodeAt(0)-48;g+=i<0?ch:String.fromCharCode((had[i]?65:97)+ri[i])}
   return {c:WMAP_C,r:WMAP_R,g}}
-function widgetWords(){const d0=Math.floor(Date.now()/864e5),out=[];for(let d=d0;d<d0+42;d++){const w=GLOSSARY[d%GLOSSARY.length];out.push([d,w[0],w[2],(GCAT[w[1]]||[''])[0]])}return out}
+function widgetWords(){const d0=localDay(),out=[];for(let d=d0;d<d0+42;d++){const w=GLOSSARY[d%GLOSSARY.length];out.push([d,w[0],w[2],(GCAT[w[1]]||[''])[0]])}return out}
 // Drinking now shows the coffee's photo (a small copy, 192 px) or, without one, its origin's flag.
 async function updWidget(){const w=plugin('Widget');if(!w)return;try{
   // In a quiet moment while the app is in use (the first look after an update reads the app's styles); at once on leaving.
@@ -1676,10 +1676,12 @@ function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyB
 // A memory: what you wrote on this day in an earlier year, or else a month ago today.
 function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(it=>it.kind==='entry');
   let l=e.filter(it=>it.e.d.slice(5)===t.slice(5)&&+it.e.d.slice(0,4)<y),k='';
-  if(l.length){const n=y-+l[0].e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
-  else{const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
+  const otd=l.length;
+  if(!otd){
+  const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
     l=e.filter(it=>it.e.d===iso);k='A month ago today'}
   const it=l.find(x=>x.e.t||x.e.ph)||l[0];if(!it)return '';const b=it.bean;
+  if(otd){const n=y-+it.e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
   return '<button type="button" class="otd" data-bean="'+b.id+'">'+(it.e.ph?'<span class="otd-pic tl-pic" data-bimg="'+DPH(it.e.id)+'"></span>':beanPic(b,'xs'))+
     '<span class="otd-tx"><span class="otd-k">'+k+'</span><b>'+esc(beanTitle(b))+' · '+MOMENTS[it.e.k][0]+'</b>'+(it.e.t?'<small>'+esc(it.e.t)+'</small>':'')+'</span></button>'}
 function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
@@ -2733,7 +2735,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     $('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()}}
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else vdBack(()=>calBackTo(b))}else if(b)vdBack(()=>d.close());else d.close()};
-  $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(o=>o.length>1?{origin:'blend',blend:o.map(x=>{const i=OL.indexOf(x),old=RL.find(q=>q.o===x),pc=Math.round(+PL[i]||0);return Object.assign({o:x},old&&old.r?{r:old.r}:{},pc>=1&&pc<=99?{p:pc}:{})})}:{origin:o[0]||''})(pickedOrigins()),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
+  $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(()=>{readOrigins();const used=new Set(),parts=[];OL.forEach((x,i)=>{if(!x)return;const k=RL.findIndex((q,j)=>q.o===x&&!used.has(j));if(k>=0)used.add(k);const r=k>=0&&RL[k].r||'';if(parts.some(q=>q.o===x&&(q.r||'')===r))return;const pc=Math.round(+PL[i]||0);parts.push(Object.assign({o:x},r?{r}:{},pc>=1&&pc<=99?{p:pc}:{}))});return parts.length>1?{origin:'blend',blend:parts}:{origin:parts[0]?parts[0].o:''}})(),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
       roast:B.roast,roastDate:$('be-rdate').value,tried:$('be-tried').value,rating,flavours:TN.val(),notes:$('be-notes').value,img:photoChanged?!!photo:B.img,scan:B.scan||'',ts:b?b.ts:Date.now(),
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
     if(!n.name&&!n.origin&&!photo){toast('Add a name, an origin or a photo first');$('be-name').focus();return}
@@ -2749,7 +2751,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     // Added from an advent calendar's door: back to the calendar.
     if(n.cal&&ADVRET===n.cal.id&&calById(n.cal.id)){ADVRET=null;checkTrophies();renderBeans();if(isNew){openCal(n.cal.id,{back:n.cal.d});toast('Door '+n.cal.d+' added'+note)}else{vdBack(()=>calBackTo(n));toast('Saved'+note)}return}
     // Edited from its page: back to the page, showing the changes.
-    if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
+    if(b){vdBack(()=>d.close());if(beanSync()){retuneIfAuto();paintCup();renderDBean()}checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('pgon'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
   showDlg(d);d.scrollTop=0;requestAnimationFrame(()=>setTimeout(mirror,0))}
 

@@ -46,7 +46,7 @@ const V=[
  story:'A larger-bean local landrace from southern Ethiopia, often grown with Kurume and Dega. Farmers know it as a vigorous tree; roasters increasingly sell it as a single named variety.',
  cup:'Juicy, berry and citrus, rounder than Kurume.',brew:'Mid-coarse, 92 to 94°C.',dir:'coarser',notes:['berry','citrus','juicy'],m:{t:-0.2,acid:0.6,body:-0.1,sweet:0.5,clarity:0.6},grown:['ethiopia']},
 {id:'geisha',name:'Geisha (Gesha)',fam:'landrace',origin:'Gori Gesha forest, SW Ethiopia',year:'Collected 1930s',parents:'Ethiopian landrace selection',
- story:'Seeds were collected in the 1930s near the town of Gesha in southwest Ethiopia and passed through research stations in Tanzania and then CATIE in Costa Rica (accession T2722). It reached Panama in the 1960s for its rust tolerance, where it sat mostly ignored until Hacienda La Esmeralda entered it in the 2004 Best of Panama and changed specialty coffee overnight. It now sets auction records almost every year. "Geisha" and "Gesha" are the same name, spelled differently.',
+ story:'Seeds were collected in the 1930s near the town of Gesha in southwest Ethiopia and passed through research stations in Kenya and Tanzania and then CATIE in Costa Rica (accession T2722). It reached Panama in the 1960s for its rust tolerance, where it sat mostly ignored until Hacienda La Esmeralda entered it in the 2004 Best of Panama and changed specialty coffee overnight. It now sets auction records almost every year. "Geisha" and "Gesha" are the same name, spelled differently.',
  cup:'Jasmine, bergamot, peach, lemongrass, tea-like body, extraordinary aroma.',brew:'Coarser, cooler at 91 to 92°C, gentle pours. Over-extraction buries the aromatics.',dir:'coarser',notes:['jasmine','bergamot','peach','tea-like'],m:{t:-0.4,acid:0.8,body:-0.6,sweet:0.4,clarity:1},
  grown:['panama','costarica','colombia','ethiopia','bolivia','peru','guatemala','malawi','china','tanzania'],
  subs:[
@@ -539,7 +539,7 @@ const TIMELINE=[
  ['1400s','Yemen\u2019s Sufis brew it','The first reliable evidence of coffee as a drink comes from Sufi communities in Yemen, who used it to stay alert through night devotions. The port of Mocha becomes the coffee trade\u2019s hub.'],
  ['1500s','Coffeehouses spread','Coffee reaches Mecca, Cairo and Istanbul. The governor of Mecca bans it in 1511; the ban does not last. Istanbul\u2019s first coffeehouses open in the 1550s and become centres of conversation, chess and music.'],
  ['1616','Plants reach Europe','Dutch trader Pieter van den Broecke carries coffee plants from Mocha to Amsterdam, starting the European effort to grow it rather than buy it.'],
- ['1650s','Europe gets hooked','Coffeehouses open in Oxford and London, nicknamed "penny universities" because a penny bought a coffee and access to the conversation. Venice, Paris and Vienna follow.'],
+ ['1650s','Europe gets hooked','Coffeehouses open in Oxford and London, nicknamed "penny universities" because a penny bought a coffee and access to the conversation. Paris and Vienna follow.'],
  ['c. 1670','Baba Budan\u2019s seven seeds','Tradition says the Sufi saint Baba Budan smuggles seven seeds out of Yemen and plants them in the hills of Chikmagalur, India.'],
  ['1690s','The Dutch plant Java','Coffee is planted on Java around 1699. The Typica line begins its journey around the world.'],
  ['1714','A gift to Louis XIV','Amsterdam gives the French king a coffee tree, kept in the Jardin des Plantes in Paris. Its descendants seed much of the Caribbean and Latin America.'],
