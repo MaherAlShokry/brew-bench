@@ -2252,6 +2252,9 @@ function showTab(id,fromHistory,pure){
           NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
           NAV_RO.observe(el)}
         requestAnimationFrame(()=>{el.style.transformOrigin='50% '+Math.round(innerHeight/2-el.getBoundingClientRect().top)+'px';requestAnimationFrame(()=>el.classList.remove('nav-hold'))})};
+      // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
+      // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
+      if(kind==='left'||kind==='right')return;
       go(sec);
       // The Brew page's hero sits above the page itself: it comes in with it.
       const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)
