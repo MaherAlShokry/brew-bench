@@ -12,7 +12,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  const r=await p.evaluate(()=>({S:S.dose,tile:document.querySelector('#d-recipe .drs b').textContent,sum:$('ds-recipe').textContent}));
  ok('dose is 17.5 g',r.S===17.5,r.S);
  ok('Coffee tile shows the dose you set (17.5 g)',/^17\.5\s*g/.test(r.tile),r.tile);
- await p.locator('#d-recipe .dr-stats').scrollIntoViewIfNeeded();await p.screenshot({path:require('path').join(__dirname,'dosehalf.png')});
+ await p.locator('#d-recipe .dr-stats').scrollIntoViewIfNeeded();await p.screenshot({path:'dosehalf.png'});
  await p.locator('[data-dtimer]').click();await p.waitForTimeout(800);
  const tm=await p.evaluate(()=>document.body.innerText.match(/(\d+(?:\.\d+)?)g\s*Coffee/));
  ok('timer and dial-in agree on the dose',tm&&tm[1]===r.tile.replace(/\s*g$/,''),{timer:tm&&tm[1],tile:r.tile});

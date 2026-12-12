@@ -11,5 +11,5 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  const out=[];for(const g of ['zp6','kultra']){await p.evaluate(g=>{S.grinder=g;S.setting=roundG(g,baseX(g,'v60'));render()},g);await p.locator('[data-ts="muddy"]').click();await p.waitForTimeout(250);
   out.push([g,await p.evaluate(()=>$('ts-out').innerText.replace(/\s+/g,' '))])}
  for(const [g,t] of out)ok('Muddy advice on a V60 + '+g+' does not tell you to switch to a paper-filter brewer',!/paper-filter brewer/.test(t),t);
- await p.locator('#ts-out').scrollIntoViewIfNeeded();await p.screenshot({path:require('path').join(__dirname,'muddypaper.png')});
+ await p.locator('#ts-out').scrollIntoViewIfNeeded();await p.screenshot({path:'muddypaper.png'});
  ok('no page errors',!errs.length,errs);await b.close()})();

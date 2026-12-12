@@ -12,5 +12,5 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
   await p.locator('[data-ts="'+k+'"]').click();await p.waitForTimeout(250);
   const txt=await p.evaluate(()=>$('ts-out').innerText.replace(/\s+/g,' '));
   ok(k+' at '+t+'°C (grind '+(set||56)+'): the water advice is a change, not the temperature you already use',!new RegExp('water (at|to) '+t+'°C').test(txt),txt)}
- await p.locator('#ts-out').scrollIntoViewIfNeeded();await p.screenshot({path:require('path').join(__dirname,'tstemp.png')});
+ await p.locator('#ts-out').scrollIntoViewIfNeeded();await p.screenshot({path:'tstemp.png'});
  ok('no page errors',!errs.length,errs);await b.close()})();

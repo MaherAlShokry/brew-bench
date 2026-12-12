@@ -17,5 +17,5 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  await p.locator('#ab-share').click();await p.waitForTimeout(1200);
  const sh=await p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();return d?d.innerText.replace(/\s+/g,' ').slice(0,120):''});
  ok('the Share sheet names the variety, not "Other origins (Bolivia, Peru, ...)"',sh&&!/Other origins/.test(sh),sh);
- await p.screenshot({path:require('path').join(__dirname,'geishaother.png')});
+ await p.screenshot({path:'geishaother.png'});
  ok('no page errors',!errs.length,errs);await b.close()})();

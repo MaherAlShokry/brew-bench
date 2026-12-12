@@ -12,5 +12,5 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
   const c=await p.evaluate(k=>{const cs=getComputedStyle(document.querySelector('[data-ts="'+k+'"]'));return {fg:cs.color,bg:cs.backgroundColor,pressed:document.querySelector('[data-ts="'+k+'"]').getAttribute('aria-pressed')}},k);
   const a=lum(c.fg),b2=lum(c.bg),ratio=(Math.max(a,b2)+.05)/(Math.min(a,b2)+.05);
   ok('the tapped answer ('+k+') stays readable: text contrast at least 4.5:1 on its chip',c.pressed==='true'&&ratio>=4.5,Object.assign(c,{ratio:+ratio.toFixed(2)}))}
- await p.locator('#ts-chips').scrollIntoViewIfNeeded();await p.screenshot({path:require('path').join(__dirname,'tschip.png')});
+ await p.locator('#ts-chips').scrollIntoViewIfNeeded();await p.screenshot({path:'tschip.png'});
  ok('no page errors',!errs.length,errs);await b.close()})();

@@ -14,5 +14,5 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
  console.log(r.g,'/',r.b);
  const bad=/The ZP6 Special, V60 or Chemex/.test(r.tips)&&r.g==='ZP6 Special'&&/V60/.test(r.b);
  ok('the cup tips do not tell you to switch to the grinder and brewer you are already using',!bad,r.tips.split('\n').filter(l=>/separate the flavours/.test(l)));
- await p.locator('#o-tips .onotes').scrollIntoViewIfNeeded();await p.screenshot({path:require('path').join(__dirname,'cuptip.png')});
+ await p.locator('#o-tips .onotes').scrollIntoViewIfNeeded();await p.screenshot({path:'cuptip.png'});
  ok('no page errors',!errs.length,errs);await b.close()})();
