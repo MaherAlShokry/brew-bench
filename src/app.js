@@ -3910,8 +3910,10 @@ function buildMap(){const svg=$('worldmap');
   if(window.ResizeObserver)new ResizeObserver(mapHit).observe(svg);
   // The finger's own point: the click a tap makes is nudged toward a nearby target by the browser's touch adjustment.
   let down=null;svg.onpointerdown=e=>{down=[e.clientX,e.clientY,e.timeStamp]};
-  svg.onclick=e=>{let t=e.target.closest('[data-k]');if(t&&t.classList.contains('dot')){let d=1e9;const [px,py]=down&&e.timeStamp-down[2]<1500?down:[e.clientX,e.clientY];
-      svg.querySelectorAll('.dot circle.v').forEach(c=>{const r=c.getBoundingClientRect(),x=r.x+r.width/2-px,y=r.y+r.height/2-py,dd=x*x+y*y;if(dd<d){d=dd;t=c.parentNode}})}
+  // Whatever the click landed on, a finger within 12 px of a dot (or on its tap circle) picks the nearest dot.
+  svg.onclick=e=>{let t=e.target.closest('[data-k]');const [px,py]=down&&e.timeStamp-down[2]<1500?down:[e.clientX,e.clientY];let d=1e9,n=null;
+      svg.querySelectorAll('.dot circle.v').forEach(c=>{const r=c.getBoundingClientRect(),x=r.x+r.width/2-px,y=r.y+r.height/2-py,dd=x*x+y*y;if(dd<d){d=dd;n=c.parentNode}});
+      if(n&&(d<=144||t&&t.classList.contains('dot')))t=n;
     if(t)selectOrigin(t.dataset.k,false)};
   svg.onmousemove=e=>{const t=e.target.closest('[data-k]');const n=$('mapname');if(t){n.textContent=(ALLO()[t.dataset.k].flag||'')+' '+ALLO()[t.dataset.k].name;n.classList.add('show')}else n.classList.remove('show')};
   svg.onmouseleave=()=>$('mapname').classList.remove('show');

@@ -17,7 +17,7 @@ s=await S();ok('finished: the play button offers to start again',s.fin&&s.go==='
 await p.click('#tm-go');await p.waitForTimeout(500);s=await S();
 ok('Start again goes back to the steps, running',s.run&&!s.fin&&!/fin/.test(s.card)&&/Step 1/.test(s.step),s);
 await toEnd();ok('finished: the tick reads Log this brew, and the card has no buttons of its own',await p.evaluate(()=>$('tm-skip').getAttribute('aria-label')==='Log this brew'&&!$('tm-next').querySelector('#tm-log,#tm-again,.tm-done')));
-await p.click('#tm-skip');await p.waitForTimeout(600);ok('finished: the tick logs the brew (the timer closes, the log opens)',await p.evaluate(()=>!$('timer').open&&logOn()));
+await p.click('#tm-skip');await p.waitForFunction(()=>!$('timer').open&&logOn(),null,{timeout:3000}).catch(()=>{});ok('finished: the tick logs the brew (the timer closes, the log opens)',await p.evaluate(()=>!$('timer').open&&logOn()));
 await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(500);
 await p.evaluate(()=>openTimer(RECIPES.findIndex(r=>/4:6/.test(r.name))));await p.waitForTimeout(600);
 await toEnd();await p.click('#tm-reset');await p.waitForTimeout(300);s=await S();
