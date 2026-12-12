@@ -1,0 +1,43 @@
+# #224 Whole-app look consistency pass
+
+This audit was done on the working branch at `4a36fca`. It covers every main tab, all six Beans views, all eleven Explore and
+tool pages, and four sheets (recipe, profile, Good to know, Log a brew), in light and dark, all four seasons, and at
+320/360/412 px. An automated check measured these on every visible element: line icons, gradients, font, Title Case, cut-off
+text, squashed photos, and colours that ignore the season. A by-eye review used full-page galleries.
+
+## Fixes, most visible first
+
+| # | What | Where | Fix | Image |
+|---|---|---|---|---|
+| 1 | **Line icons** (stroke, no fill) | Bottom nav (all 5), chevrons on cards (Explore, Seed to cup, Roastery, Top 5, Brew plan), search fields, `+`/`−` buttons, the list icon on Brew, Type on Scan, the globes on Passport | Use the app's own solid set `SXI` (cup, book, bean, compass, sun already exist). Add four solid glyphs to `SXI`: chevron, search, plus and minus (paths are in `mock.js`). Progress rings (Brew knobs, season ring, region rings) are drawings, not icons, so they stay | `224-nav.jpg`, `224-hub.jpg`, `224-rsearch.jpg`, `224-line-icons.jpg` |
+| 2 | **A button that ignores the season** | Gear → each grinder → **Coarser** is hard-coded caramel `rgb(201,130,63)` in every season, while **Finer** follows the season | Give Coarser the same accent token as Finer. They're a pair | `224-gear.jpg` |
+| 3 | **Gradients** | Explore cards: a radial glow behind the grid (`.hubgrid::before`, which is invisible anyway). History family tree: fade edges (`.treewrap::before/::after`). Brew: the "Under / Sweet spot / Over" gauge track (`.gauge`) | Delete the Explore glow. Tree: replace the fades with a solid edge in the card colour; removing them alone leaves names cut hard at the edge. Gauge: a solid track with a solid sweet-spot segment. Patterns that aren't colour gradients (diary ruled lines, passport barcode, passport dot texture) are left as they are | `224-gradients.jpg`, `224-tree.jpg` |
+| 4 | **Second font** | All body text (paragraphs, small print, times, meta lines) uses Inter (`--body`), and only headings use Bricolage. The house rule says Bricolage everywhere | **Owner decides.** (a) Keep Inter for body text and update the rule, or (b) set `--body` to Bricolage, a one-token change. The mock shows (b): a subtle difference, a few lines wrap differently at 320 px, nothing clips | `224-font.jpg`, `224-fontlog.jpg` |
+| 5 | **Card corners** | Card-like boxes use 9 radii: 14, 16, 18, 20, 22, 24, 26, 28, 30 and 32 px | Three tokens: 16 (inner tiles and small cards), 24 (cards), 32 (hero and stage cards). Pills stay at 999 | none (list below) |
+| 6 | **See-through bottom nav** | Headings scroll faintly behind the nav's left end (for example "Where coffee comes from" on Explore) | Make the bar's background opaque, or at least more solid | `224-nav.jpg`, left of each "before" |
+| 7 | **Check by eye: warm cards in cool seasons** | Brew log rows (cream and pink tint), the Passport stamp panel and region tiles stay warm paper colours in winter and spring | Ask the owner: deliberate "paper" look, or should they take the season tint? | `224-gallery-beans-*.jpg` |
+
+### Radius inventory (from the audit)
+- 14 px: Processes tags
+- 16 px: Techniques tiles, Guide tips
+- 18 px: Brew setup pictures
+- 20 px: Log notes, Diary stats, recipe deck, profile numbers
+- 22 px: Brew steps, Scan fields, profile quote
+- 24 px: Wheel info, Guide cards, Brew knobs
+- 26 px: recipe rows, Championships compare, Settings reminders
+- 28 px: Beans hero
+- 30 px: season card, Top 5 stage, recipe sheet
+- 32 px: Scan bento, Settings top
+
+## What passed
+- **Sentence case:** every Title Case hit was a proper name (roasters, countries, people, brewers, "World Barista Championship").
+- **Cut-off text:** none at 320, 360 or 412 px. The app lays out at 391 px and shows it at 92% on purpose (`initial-scale=0.92`).
+- **Buttons and coloured panels follow the season everywhere** except Coarser (#2). Recipe cards keep a colour per recipe, which looks deliberate.
+
+## Not checked
+- The coffee page and Add a coffee sheets: they didn't open in the test browser.
+- Photos: the test data has no bag photos, so squashing and letterboxing weren't tested.
+- Spacing was judged by eye only, not measured.
+- The real phone.
+
+`mock.js` is the prototype used for the "after" images. It was injected in the test browser and is a reference, not drop-in code.
