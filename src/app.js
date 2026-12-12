@@ -442,7 +442,7 @@ const RMOVE={neo:['v60',0.41],swneo:['sw',0.41]};
 function sanRec(r){if(!r||typeof r!=='object'||!BREWERS[r.b])return null;const name=str(r.name,60);if(!name)return null;
   const mv=RMOVE[r.b];if(mv)r=Object.assign({},r,{b:mv[0],off:(+r.off||0)+mv[1]});
   const steps=(Array.isArray(r.steps)?r.steps:[]).map(x=>str(x,160)).filter(Boolean).slice(0,20);
-  return{id:str(r.id,40)||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),custom:true,b:r.b,kind:RKINDS.includes(r.kind)?r.kind:'other',name,by:str(r.by,60),author:str(r.author,30),
+  return{id:str(r.id,40)||('r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),custom:true,b:r.b,kind:RKINDS.includes(r.kind)?r.kind:'other',name,by:str(r.by,60),author:str(r.author,30),authorId:typeof r.authorId==='string'&&/^[\w-]{6,40}$/.test(r.authorId)?r.authorId:'',
     dose:num(r.dose,15,1,200),water:num(r.water,250,5,3000),temp:num(r.temp,93,0,100),off:num(r.off,0,-4,4),why:str(r.why,400),tip:str(r.tip,300),steps:steps.length?steps:['0:00 brew.'],ts:num(r.ts,Date.now()),base:typeof r.base==='string'&&/^r:[\w-]{1,64}$/.test(r.base)?r.base:''}}
 let CREC=load('bb-myrecipes',[]).map(sanRec).filter(Boolean);
 function syncRecipes(){RECIPES.length=BUILTIN_N;CREC.slice().sort((a,b)=>a.ts-b.ts).forEach(r=>RECIPES.push(r))}
@@ -2888,7 +2888,7 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
   const check=()=>{const l=recipeIssues(draft()),c=$('re-check');c.hidden=!l.length;c.innerHTML=l.length?'<b>Worth a look</b><ul>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';return l};
   {let t=0;const soon=()=>{clearTimeout(t);t=setTimeout(check,250)};['re-dose','re-water','re-temp'].forEach(id=>$(id).addEventListener('input',soon));$('re-steps').addEventListener('input',soon);$('re-steps').addEventListener('click',soon);document.querySelectorAll('.re-pm').forEach(x=>x.addEventListener('click',soon));check()}
   $('re-save').onclick=()=>{check();
-    const n=sanRec({base:r.base||'',id:isNew?undefined:r.id,b:bOf(),name:$('re-name').value,by:$('re-by').value,author:isNew?(ME||''):r.author,dose:+$('re-dose').value,water:+$('re-water').value,temp:+$('re-temp').value,off:-(+$('re-off').value),
+    const n=sanRec({base:r.base||'',id:isNew?undefined:r.id,b:bOf(),name:$('re-name').value,by:$('re-by').value,author:isNew?(ME||''):r.author,authorId:isNew?myId():r.authorId,dose:+$('re-dose').value,water:+$('re-water').value,temp:+$('re-temp').value,off:-(+$('re-off').value),
       steps:SE.value(),why:$('re-why').value,tip:$('re-tip').value,ts:isNew?Date.now():r.ts,kind:bOf()==='swi'?'imm':r.kind==='imm'&&bOf()==='sw'?'hybrid':r.kind});
     if(!n){toast('Give the recipe a name');$('re-name').focus();return}saveRecipe(n);$('vd').close();RF=['mine'];if(BUILT.recipes)renderRecipes();showTab('recipes');toast(isNew?'Recipe saved':'Recipe updated')};
   if(!isNew)$('re-del').onclick=()=>{
@@ -4121,7 +4121,17 @@ const DEV_ID=(()=>{let v='';try{v=localStorage.getItem('bb-devid')||''}catch(e){
 const acctUid=()=>{try{return ACCT&&ACCT.uid||''}catch(e){return''}};
 const myId=()=>acctUid()||DEV_ID;
 // Brews from before the id existed fall back to the name.
-const ownLog=l=>!!l&&(l.byId?(l.byId===DEV_ID||l.byId===acctUid()):(!l.by||l.by===ME));
+// Your brews: logged on this phone, under your account, or on another of your phones (its id is learnt from the brews
+// your account holds, which only ever has your own: a brew from phone A must not count as a friend's on phone B, #207).
+const OWNDEV=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('bb-owndev')||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}catch(e){return[]}})());
+// Every name you've used in a shared log: a brew from before the ids, carrying only the name you went by then, stays
+// yours when you join again under another name (#229).
+const OWNNAMES=new Set((()=>{try{const v=JSON.parse(localStorage.getItem('bb-ownnames')||'[]');return Array.isArray(v)?v.filter(x=>typeof x==='string'):[]}catch(e){return[]}})());
+const noteName=n=>{if(n&&!OWNNAMES.has(n)){OWNNAMES.add(n);save('bb-ownnames',[...OWNNAMES].slice(-20))}};noteName(ME);
+const ownId=id=>id===DEV_ID||id===acctUid()||OWNDEV.has(id);
+const ownLog=l=>!!l&&(l.byId?ownId(l.byId):(!l.by||l.by===ME||OWNNAMES.has(l.by)));
+// Your recipes: no author (made before sharing), your id, or (from before the ids) one of your names.
+const ownRec=r=>!!r&&(r.authorId?ownId(r.authorId):(!r.author||r.author===ME||OWNNAMES.has(r.author)));
 // Brews you deleted from the shared log, so one missing from the server isn't sent back up.
 let GDEL=new Set(load('bb-gdel',[]));
 // A brew from the shared log is someone else's data: keep plain values only, cap the text, and drop anything odd.
@@ -4193,9 +4203,13 @@ function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='u
   es.addEventListener('put',e=>onData(e,false));es.addEventListener('patch',e=>onData(e,true));
   es.addEventListener('cancel',()=>{setSync('offline')});es.onerror=()=>setSync(navigator.onLine?'connecting':'offline')}
 function stopStream(){if(STREAM){STREAM.close();STREAM=null}}
-function joinGroup(code,name){ME=name.trim().slice(0,30);try{localStorage.setItem('bb-name',ME)}catch(e){}GROUP={code};save('bb-group',GROUP);try{CAB_REFUSED=localStorage.getItem('bb-cabno')===code}catch(e){}
-  LOG.forEach(l=>{if(ownLog(l)){if(!l.by)l.by=ME;if(!l.byId)l.byId=myId()}queue('put',l.id,l)});CREC.forEach(r=>{if(!r.author)r.author=ME;queue('put',r.id,r,'recipes')});pushCabinet.sig='';pushCabinet();renderLog();startStream()}
-function leaveGroup(){stopStream();CABS={};REM_SIG={log:'',rec:'',cab:''};clearTimeout(REM_T);REM_T=0;REM_SNAP=null;pushCabinet.sig='';GROUP=null;PENDING=[];save('bb-group',null);save('bb-pending',[]);try{localStorage.removeItem('bb-group')}catch(e){}setSync('off');renderLog()}
+function joinGroup(code,name){ME=name.trim().slice(0,30);try{localStorage.setItem('bb-name',ME)}catch(e){}noteName(ME);GROUP={code};save('bb-group',GROUP);try{CAB_REFUSED=localStorage.getItem('bb-cabno')===code}catch(e){}
+  // Only your own brews and recipes go up: ones kept from an earlier shared log are your friends', not this log's (#264).
+  LOG.forEach(l=>{if(!ownLog(l))return;if(!l.by)l.by=ME;if(!l.byId)l.byId=myId();queue('put',l.id,l)});CREC.forEach(r=>{if(!ownRec(r))return;if(!r.author)r.author=ME;if(!r.authorId)r.authorId=myId();queue('put',r.id,r,'recipes')});pushCabinet.sig='';pushCabinet();renderLog();startStream()}
+function leaveGroup(){
+  // Your shelf comes down from the shared log as you leave (left up, friends kept seeing it, #243).
+  if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)try{fetch(dbUrl('/cabinet/'+(slug(ME)||'me')),{method:'DELETE'}).catch(()=>{})}catch(e){}
+  stopStream();CABS={};REM_SIG={log:'',rec:'',cab:''};clearTimeout(REM_T);REM_T=0;REM_SNAP=null;pushCabinet.sig='';GROUP=null;PENDING=[];save('bb-group',null);save('bb-pending',[]);try{localStorage.removeItem('bb-group')}catch(e){}setSync('off');renderLog()}
 addEventListener('online',()=>{if(GROUP){flush();if(!STREAM)startStream()}});addEventListener('offline',()=>{if(GROUP)setSync('offline')});
 function inviteDoc(){const link=SITE_URL+'#join='+GROUP.code;return{link,title:'Join my brew log',sub:'Shared log code '+GROUP.code,file:'brew-log-invite',blocks:[{p:'Tap the link to see and add to our shared coffee log in The Brew Bench:'},{p:link},{p:'Or open the app, go to Log and enter the code '+GROUP.code+'.'}]}}
 function renderShare(){const el=$('l-share');if(!el)return;
@@ -4993,7 +5007,9 @@ $('l-list').onclick=e=>{
     undoToast('Brew deleted',()=>{LOG.splice(Math.min(i,LOG.length),0,l);save('bb-log',LOG);settleIn(renderLog)},()=>queue('del',l.id))};
     if(row&&!RM()&&row.animate)row.animate([{opacity:1},{opacity:0,transform:'scale(.98)'}],{duration:160,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).finished.then(go,go);else go();return}
 };
-$('l-csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['Date','Coffee','Settings','Stars','Predicted','Notes','Flavour notes']].concat(LOG.map(l=>[l.date,l.coffee,l.settings,l.stars,l.pred,l.notes,flText(flOf(l))]));
+// A cell starting with = + - @ (or a tab/return) would run as a formula in Excel or Sheets: it gets a leading ' so it
+// opens as plain text.
+$('l-csv').onclick=()=>{const q=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"'};const rows=[['Date','Coffee','Settings','Stars','Predicted','Notes','Flavour notes']].concat(LOG.map(l=>[l.date,l.coffee,l.settings,l.stars,l.pred,l.notes,flText(flOf(l))]));
   saveFile('brew-log.csv',new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}))};
 
 /* ================= SCAN ================= */
@@ -6791,7 +6807,9 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{th
 function saveUI(){save('bb-ui',UI);applyUI()}
 /* Your data: everything the app saves on this device, in one file you can keep or move to another phone. */
 // Sign-in tokens never go into a backup file.
-const DATA_SKIP=['bb-calreset1','bb-splash-test','bb-reset','bb-pending','bb-account','bb-fbcfg','bb-syncshadow','bb-syncat','bb-syncdb','bb-bio','bb-bio-no','bb-upd','bb-lastbak','bb-bakask','bb-tips','bb-visits','bb-wbean','bb-test-hello','bb-test-seeded'];
+// The shared log you're in and the name you use there belong to this phone, not to a backup: restoring one from another
+// phone must not join its shared log or rename you (#230).
+const DATA_SKIP=['bb-group','bb-name','bb-gdel','bb-cabno','bb-owndev','bb-ownnames','bb-devid','bb-calreset1','bb-splash-test','bb-reset','bb-pending','bb-account','bb-fbcfg','bb-syncshadow','bb-syncat','bb-syncdb','bb-bio','bb-bio-no','bb-upd','bb-lastbak','bb-bakask','bb-tips','bb-visits','bb-wbean','bb-test-hello','bb-test-seeded'];
 function dataKeys(){const k=[];try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.startsWith('bb-')&&!DATA_SKIP.includes(n))k.push(n)}}catch(e){}return k.sort()}
 async function exportData(){const data={};for(const k of dataKeys()){try{data[k]=localStorage.getItem(k)}catch(e){}}
   const d=new Date(),day=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');

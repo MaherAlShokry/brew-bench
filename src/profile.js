@@ -403,7 +403,8 @@ async function idToken(){if(!ACCT)return null;if(ACCT.idToken&&Date.now()<ACCT.e
 async function sendVerify(){const t=await idToken();if(!t)throw new Error('Sign in again first.');await idt('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t})}
 function signOut(){if(NATIVE&&ACCT&&ACCT.provider==='google.com'&&plugin('SocialLogin'))plugin('SocialLogin').logout({provider:'google'}).catch(()=>{});syncForget();ACCT=null;try{localStorage.removeItem('bb-account')}catch(e){}profileChanged()}
 async function deleteAccount(){const t=await idToken();if(!t)throw new Error('Sign in again first.');
-  if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
+  // A sync already under way stops before it writes anything (it would put the data back after the wipe, #208).
+  SYNC_GEN++;if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
 /* ---------- Fingerprint or face sign-in (the Android app) ---------- */
 // Turned on after a sign-in, it keeps the account's sign-in key (never the password) in the phone's keystore, and
 // hands it back only after a fingerprint or face check. Signing out keeps it, so the next sign-in is one touch;
