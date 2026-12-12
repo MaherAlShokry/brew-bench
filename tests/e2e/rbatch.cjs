@@ -27,14 +27,14 @@ const au=await p.evaluate(async()=>{const r={id:'rauthor1',custom:true,author:'A
   saveRecipe(r);const i=RECIPES.findIndex(x=>x.id==='rauthor1');openRecipe(i);await new Promise(r=>setTimeout(r,600));
   const by=document.querySelector('dialog[open] .vd-by'),pill=document.querySelector('dialog[open] .vd-head .pill');
   const o={by:by&&by.textContent,full:by&&by.scrollWidth<=by.clientWidth+1,pill:pill&&pill.textContent};document.querySelectorAll('dialog[open]').forEach(d=>d.close());return o});
-ok('a shared recipe shows its author in full under the title',/^From Alexandria Montgomery-Featherstonehaugh( · |$)/.test(au.by)&&au.full&&au.pill==='Shared recipe',au);
+ok('a shared recipe shows its author in full under the title',/^From Alexandria Montgomery-Featherstonehaugh( · |$)/.test(au.by)&&au.full&&/(^| · )Shared recipe$/.test(au.pill||''),au);
 // 4. Clearer
 const cl=await p.evaluate(()=>{const bn=Object.assign({},BEANS[0],{roast:'medium',process:'washed'}),a=makeRecipe(bn,'v60','clear',3),c=makeRecipe(bn,'v60','balanced',3);
   return{a:[a.off,a.temp,a.water/a.dose],c:[c.off,c.temp,c.water/c.dose]}});
 ok('Clearer: the normal grind, a longer ratio and hotter water',cl.a[0]===cl.c[0]&&cl.a[1]>cl.c[1]&&cl.a[2]>cl.c[2],cl);
 // 5. Palate by group
 const pal=await p.evaluate(()=>{LOG.unshift({id:'pg1',ts:Date.now(),date:'',coffee:'X',settings:'',stars:4,fl:[['fruity.tropical-fruit.mango',3],['fruity.tropical-fruit.passion-fruit',3]]});
-  const P=palate();goTab('log');renderPalate();const el=document.querySelector('#l-palate .pal-g');return{g:P.groups.map(g=>g.n),c:P.groups[0].c,shown:el&&el.textContent,dot:el&&getComputedStyle(el.querySelector('i')).backgroundColor}});
+  const P=palate();goTab('log');logTab('ov');renderPalate();const el=document.querySelector('#l-palate .pal-g');return{g:P.groups.map(g=>g.n),c:P.groups[0].c,shown:el&&el.textContent,dot:el&&getComputedStyle(el.querySelector('i')).backgroundColor}});
 ok('your palate leans by flavour group, in its colour',/tropical/i.test(pal.g[0])&&/tropical/i.test(pal.shown)&&pal.dot&&pal.dot!=='rgba(0, 0, 0, 0)',pal);
 // 6. Share card note colours
 const nc=await p.evaluate(()=>{const n=bcNote('Mango'),g=FW.byId[tnLeaf('Mango').id];return{c:n.c,hue:g.hue,unknown:bcNote('Zzqx').c}});
@@ -46,7 +46,7 @@ const vf=await p.evaluate(async()=>{goTab('variety');await new Promise(r=>setTim
   const okTwo=two.every(id=>{const v=VBY[id];return vCup(v)==='acid'&&v.dir==='finer'});VF=[];renderVarieties();
   $('vlt-f').click();await new Promise(r=>setTimeout(r,500));const hs=[...document.querySelectorAll('#selsheet[open] h4, #selsheet[open] .ss-h, #selsheet[open] h3')].map(h=>h.textContent);
   $('selsheet').close();return{all,ke:ke.length,kenyaOk:ke.every(id=>(VBY[id].grown||[]).includes('kenya')),two:two.length,okTwo,hs}});
-ok('Varieties: grown-in, cup and grind filters narrow the list',vf.all===82&&vf.ke>0&&vf.ke<vf.all&&vf.kenyaOk&&vf.okTwo,vf);
+ok('Varieties: grown-in, cup and grind filters narrow the list',vf.all===85&&vf.ke>0&&vf.ke<vf.all&&vf.kenyaOk&&vf.okTwo,vf);
 ok('the filter sheet offers family, cup, grind and grown in',['Family','Cup','Grind','Grown in'].every(h=>vf.hs.some(x=>x.trim().startsWith(h))),vf.hs);
 // 8. Grind memo
 const gm=await p.evaluate(()=>{const a=settingFor('zp6','v60',0.3),t0=performance.now();for(let i=0;i<20000;i++)settingFor('zp6','v60',0.3);const fast=performance.now()-t0;
@@ -62,7 +62,7 @@ const rs=await p.evaluate(async()=>{document.querySelectorAll('dialog[open]').fo
 ok('Reset grind forgets what a coffee remembered, and later brews count again',rs.had&&!rs.after.mem&&!rs.after.btn&&rs.later===61,rs);
 // 10. Surprise keep coffee
 const sk=await p.evaluate(async()=>{goTab('recipes');await new Promise(r=>setTimeout(r,300));openMakeRecipe(null,true);await new Promise(r=>setTimeout(r,800));
-  const pick=()=>(document.querySelector('dialog[open] [data-mk="bean"][aria-pressed="true"]')||{}).dataset.v;const first=pick();document.querySelector('dialog[open] [data-lock="bean"]').click();
+  const pick=()=>(document.querySelector('dialog[open] .sp-reel[data-k="bean"]')||{dataset:{}}).dataset.v;const first=pick();document.querySelector('dialog[open] [data-lock="bean"]').click();
   const seen=new Set();for(let i=0;i<6;i++){$('mk-again').click();await new Promise(r=>setTimeout(r,250));seen.add(pick())}
   const lk=document.querySelector('dialog[open] [data-lock="bean"]'),pressed=lk&&lk.getAttribute('aria-pressed');document.querySelectorAll('dialog[open]').forEach(d=>d.close());return{first,seen:[...seen],pressed}});
 ok('Surprise me: locking the coffee keeps it through Shuffle',sk.pressed==='true'&&sk.seen.length===1&&sk.seen[0]===sk.first,sk);

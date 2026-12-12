@@ -13,7 +13,7 @@ ok('2 cups → 495 g water',/Water=495g/.test(calc['2']),calc['2']);
 ok('espresso: 18 g at 1:2 → a 36 g shot, no bloom or 4:6',/Shot weight=36g/.test(calc.esp)&&!/Bloom|4:6/.test(calc.esp),calc.esp);
 ok('cold brew: 50 g at 1:8 → 400 g water, steep, no 4:6',/Water=400g/.test(calc.cold)&&/Steep/.test(calc.cold)&&!/4:6/.test(calc.cold),calc.cold);
 // Load a recipe into the dial-in
-const ld=await p.evaluate(()=>{showTab('recipes');const i=RECIPES.findIndex(r=>r.b==='v60'&&BREWERS[r.b].model);openRecipe(i);const btn=document.querySelector('#vd [data-load]');btn.click();return{rec:S.rec,i,brewer:S.brewer,tab:document.querySelector('main section.on').id}});
+const ld=await p.evaluate(()=>{showTab('recipes');const i=RECIPES.findIndex(r=>r.b==='v60'&&BREWERS[r.b].model);openRecipe(i);const btn=document.querySelector('#vd [data-load]');btn.click();return{rec:S.rec,i,brewer:S.brewer,tab:document.querySelector('main section.pgon').id}});
 ok('recipe loads into the dial-in',ld.rec===ld.i&&ld.tab==='dial',JSON.stringify(ld));
 await p.waitForTimeout(500);
 // Grinder swap there and back keeps the setting
@@ -29,9 +29,9 @@ await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.clos
 await p.evaluate(()=>{showTab('log');openLogForm(false)});await p.waitForTimeout(300);const n0=await p.evaluate(()=>LOG.length);
 await p.fill('#l-coffee','Audit Kenya');await p.click('#l-stars [data-s="4"]');await p.fill('#l-notes','Juicy');await p.click('#l-save');await p.waitForTimeout(300);
 ok('log entry saved',await p.evaluate(n=>LOG.length===n+1&&LOG.some(l=>l.coffee==='Audit Kenya'&&l.stars===4),n0));
-const ei=await p.evaluate(()=>LOG.findIndex(l=>l.coffee==='Audit Kenya'));await p.click('[data-edit="'+ei+'"]');await p.waitForTimeout(200);await p.fill('#l-notes','Juicy, edited');await p.click('#l-save');await p.waitForTimeout(300);
+const ei=await p.evaluate(()=>LOG.findIndex(l=>l.coffee==='Audit Kenya'));await p.evaluate(i=>LOG_OPEN(i,true),ei);await p.waitForTimeout(300);await p.click('[data-edit="'+ei+'"]');await p.waitForTimeout(200);await p.fill('#l-notes','Juicy, edited');await p.click('#l-save');await p.waitForTimeout(300);
 ok('log entry edited in place',await p.evaluate(n=>LOG.length===n+1&&LOG.some(l=>l.notes==='Juicy, edited'),n0));
-const di=await p.evaluate(()=>LOG.findIndex(l=>l.coffee==='Audit Kenya'));await p.click('[data-del="'+di+'"]');await p.waitForTimeout(500);
+const di=await p.evaluate(()=>LOG.findIndex(l=>l.coffee==='Audit Kenya'));await p.evaluate(i=>LOG_OPEN(i,true),di);await p.waitForTimeout(300);await p.click('[data-del="'+di+'"]');await p.waitForTimeout(500);
 ok('log entry deleted',await p.evaluate(n=>LOG.length===n&&!LOG.some(l=>l.coffee==='Audit Kenya'),n0));
 // Scan pasted text
 await p.evaluate(()=>showTab('scan'));await p.waitForTimeout(300);await p.evaluate(()=>{document.querySelector('#scan-text').closest('details')&&(document.querySelector('#scan-text').closest('details').open=true)});

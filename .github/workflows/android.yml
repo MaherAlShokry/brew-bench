@@ -26,6 +26,9 @@ jobs:
       VERSION_NAME: 1.0.${{ github.run_number }}
       HAS_KEY: ${{ secrets.BB_KEYSTORE_BASE64 != '' }}
       HAS_FB: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BREW_BENCH != '' }}
+      # Every branch but main builds the test app: "Brew Bench Test", its own app id (so it installs beside the real
+      # one and never over it), demo data on first open, no cloud sync, no update offers. Only main builds the release.
+      TEST_APP: ${{ github.ref != 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -45,10 +48,16 @@ jobs:
       # Shared links point to the website: Firebase Hosting once it is set up, GitHub Pages until then.
       - name: Build the app's web files
         run: |
-          if [ "$HAS_FB" = true ]; then python3 tools/build.py --app --site www
-          else python3 tools/build.py --app --site www --site-url https://maheralshokry.github.io/brew-bench/; fi
+          T=""; [ "$TEST_APP" = true ] && T="--test"
+          if [ "$HAS_FB" = true ]; then python3 tools/build.py --app $T --site www
+          else python3 tools/build.py --app $T --site www --site-url https://maheralshokry.github.io/brew-bench/; fi
       - name: Copy web files into the Android project
         run: npx cap sync android
+      - name: Name the test app and give it its own icon
+        if: env.TEST_APP == 'true'
+        run: |
+          python3 tools/test_icons.py android/app/src/main/res
+          sed -i -E 's#(<string name="(app_name|title_activity_main)">)[^<]*#\1Brew Bench Test#' android/app/src/main/res/values/strings.xml && grep -n 'Brew Bench Test' android/app/src/main/res/values/strings.xml
 
       - name: Load signing key
         if: env.HAS_KEY == 'true'
@@ -83,10 +92,11 @@ jobs:
           chmod +x gradlew
           if [ "$HAS_KEY" = true ]; then TASKS="assembleRelease bundleRelease"; OUT=release/app-release.apk
           else TASKS=assembleDebug; OUT=debug/app-debug.apk; fi
-          ./gradlew $TASKS -PversionCode=${{ github.run_number }} -PversionName="$VERSION_NAME" --no-daemon
-          cp "app/build/outputs/apk/$OUT" "$GITHUB_WORKSPACE/brew-bench.apk"
+          if [ "$TEST_APP" = true ]; then EXTRA="-PtestApp=true"; NAME=brew-bench-test; else EXTRA=""; NAME=brew-bench; fi
+          ./gradlew $TASKS -PversionCode=${{ github.run_number }} -PversionName="$VERSION_NAME" $EXTRA --no-daemon
+          cp "app/build/outputs/apk/$OUT" "$GITHUB_WORKSPACE/$NAME.apk"
           # The app bundle is what Google Play takes; it is only built when the upload key is set.
-          if [ "$HAS_KEY" = true ]; then cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/brew-bench.aab"; fi
+          if [ "$HAS_KEY" = true ] && [ "$TEST_APP" != true ]; then cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/brew-bench.aab"; fi
 
       - uses: actions/upload-artifact@v5
         with:
@@ -94,7 +104,26 @@ jobs:
           path: |
             brew-bench.apk
             brew-bench.aab
+            brew-bench-test.apk
           if-no-files-found: ignore
+
+      # The test app, kept at one address to download on a phone: a pre-release, so the released app (which asks only
+      # for the latest release) never sees it, replaced by each branch build.
+      - name: Publish test build
+        if: env.TEST_APP == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build
+          name: Brew Bench Test (not for release)
+          prerelease: true
+          make_latest: false
+          body: |
+            **Test app only.** Download **brew-bench-test.apk** on your phone and open it to install. It installs beside
+            the real Brew Bench as "Brew Bench Test", with its own storage: it starts with demo coffees and brews, keeps
+            nothing in the cloud and never touches your real app or data.
+
+            Built from `${{ github.ref_name }}` at ${{ github.sha }} (build ${{ env.VERSION_NAME }}).
+          files: brew-bench-test.apk
 
       - name: Publish release
         if: github.ref == 'refs/heads/main'

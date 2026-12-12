@@ -11,7 +11,7 @@ await p.evaluate(()=>{const bs=JSON.parse(localStorage.getItem('bb-beans'));bs.s
 // A third argument sets the text size (s, m, l, xl), as in Settings.
 if(process.argv[4])await p.evaluate(t=>localStorage.setItem('bb-ui',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('bb-ui')||'{}'),{text:t}))),process.argv[4]);
 await p.reload();await p.waitForTimeout(1500);
-const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...document.querySelectorAll('dialog[open]')].pop();const root=dl||document.querySelector('main section.on');if(!root)return out;const W=innerWidth;
+const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...document.querySelectorAll('dialog[open]')].pop();const root=dl||document.querySelector('main section.pgon');if(!root)return out;const W=innerWidth;
   const inScroller=e=>{for(let a=e.parentElement;a&&a!==document.body;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o==='auto'||o==='scroll')return true}return false};
   const nm=e=>(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase());
   for(const e of root.querySelectorAll('*')){if(!e.getClientRects().length)continue;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||+cs.opacity===0)continue;if(cs.contentVisibility==='auto'&&e.getBoundingClientRect().top>innerHeight*3)continue;
@@ -24,8 +24,8 @@ const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...d
   return out});for(const [k,n,t] of r){const key=k+' '+n;if(!found.has(key))found.set(key,{at:lbl+'@'+w+(mode==='dark'?'d':''),t,n:0});found.get(key).n++}};
 const go=async(lbl,js,wait=700)=>{const t0=Date.now();try{await Promise.race([p.evaluate(js),new Promise(r=>setTimeout(r,4000))]);await p.waitForTimeout(wait);await scan(lbl);console.error(lbl,Date.now()-t0)}catch(e){console.log('ERR',lbl,e.message.slice(0,80))}};
 const close="document.querySelectorAll('dialog[open]').forEach(d=>d.close())";
-if(process.argv[4]==='sanity'){await go('sanity',"goTab('dial');document.querySelector('main section.on').insertAdjacentHTML('afterbegin','<div style=\\'width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\\'>long long long long text</div><p style=\\'width:600px\\'>wide text goes off</p>')")}
-else for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear']){await go(t,`goTab('${t}');document.querySelectorAll('main section.on details').forEach(d=>d.open=true)`)}
+if(process.argv[4]==='sanity'){await go('sanity',"goTab('dial');document.querySelector('main section.pgon').insertAdjacentHTML('afterbegin','<div style=\\'width:50px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap\\'>long long long long text</div><p style=\\'width:600px\\'>wide text goes off</p>')")}
+else for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear']){await go(t,`goTab('${t}');document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true)`)}
 for(const v of ['coffees','diary','passport','top3','scans'])await go('beans:'+v,`goTab('beans');BVIEW='${v}';renderBeanViews()`);
 const sheets=[['bean',"openBean(BEANS[0].id)"],['bean-off',"openBean(BEANS.find(b=>!b.shelf).id)"],['editor',"openBeanEditor(BEANS[0])"],['recipe',"openRecipe(3)"],['recipe-champ',"openRecipe(RECIPES.findIndex(r=>r.champ)>=0?RECIPES.findIndex(r=>r.champ):5)"],
   ['variety',"openVariety(V[0].id)"],['origin',"openOrigin(BEANS[0].origin)"],['calendar',"openCal('cutcal')"],['calendar2',"openCal('cutcal2')"],['cal-editor',"openCalEditor(calById('cutcal'))"],['door-editor',"openBeanEditor(null,{roaster:'The Barn',bag:50,shelf:false,cal:{id:'cutcal',d:3}})"],

@@ -510,6 +510,44 @@ const ROASTERS=[
  'Onyx Coffee Lab|onyx coffee','Sey Coffee|sey','Counter Culture Coffee|counter culture','Intelligentsia','Stumptown Coffee Roasters|stumptown','Blue Bottle Coffee|blue bottle','George Howell Coffee|george howell','Heart Coffee Roasters|heart coffee','Coava Coffee|coava','Sightglass Coffee|sightglass','Ritual Coffee Roasters|ritual coffee','Verve Coffee Roasters|verve coffee','Passenger Coffee','Black & White Coffee Roasters|black & white coffee|black and white coffee','Methodical Coffee','Madcap Coffee|madcap','Olympia Coffee','Little Wolf Coffee','Prodigal Coffee','Perc Coffee','Greater Goods Coffee','Equator Coffees','Partners Coffee','Devoción|devocion','Variety Coffee Roasters','Corvus Coffee','Wonderstate Coffee','Brandywine Coffee Roasters|brandywine coffee','Dogwood Coffee','Huckleberry Roasters','Ruby Coffee Roasters|ruby coffee','Tandem Coffee','Proud Mary Coffee|proud mary','Kuma Coffee','Vibrant Coffee','Archetype Coffee','Hydrangea Coffee','Moonwake Coffee','Picky Chemist','Flower Child Coffee','Rose Coffee','Luminous Coffee','Botz Coffee','DAK','Pilot Coffee Roasters|pilot coffee','Phil & Sebastian|phil and sebastian','49th Parallel','Rogue Wave Coffee','Subtext Coffee','De Mello Palheta|de mello','Detour Coffee','September Coffee','Monogram Coffee','Elm Coffee Roasters|elm coffee','Bird Rock Coffee','Klatch Coffee','Temple Coffee','Philz Coffee','Peet\'s Coffee|peets coffee','La Colombe','Joe Coffee','Café Grumpy|cafe grumpy','Parlor Coffee','Gimme! Coffee|gimme coffee','Ceremony Coffee','Vigilante Coffee','Panther Coffee','Messenger Coffee','Sweet Bloom Coffee|sweet bloom','Cat & Cloud|cat and cloud','Mostra Coffee','Dayglow','Apollon\'s Gold|apollons gold','Hatch Coffee','Revolver Coffee','Nemesis Coffee','Pirates of Coffee','Café Imports|cafe imports',
  // Asia and Oceania
  'Glitch Coffee|glitch coffee & roasters','Onibus Coffee','Leaves Coffee','Kurasu','Unlimited Coffee Roasters|unlimited coffee','Light Up Coffee','Maruyama Coffee','Switch Coffee Tokyo','Lilo Coffee Roasters|lilo coffee','Weekenders Coffee','Single O','Fritz Coffee Company|fritz coffee','Coffee Libre','Momos Coffee','Anthracite Coffee','Center Coffee','Namusairo','Seesaw Coffee','Simple Kaffa','% Arabica|arabica kyoto','Common Man Coffee Roasters|common man coffee','Nylon Coffee Roasters|nylon coffee','PPP Coffee','Tiong Hoe','Market Lane Coffee|market lane','Ona Coffee','Seven Seeds','Small Batch Roasting|small batch coffee','Axil Coffee Roasters|axil coffee','Code Black Coffee','Toby\'s Estate|tobys estate','Allpress Espresso|allpress','Coffee Supreme','Flight Coffee','Patricia Coffee Brewers','St Ali|st. ali','Industry Beans','Proud Mary','Rumble Coffee','Sample Coffee','Mecca Coffee','Artificer Coffee','Wide Open Road','Gridlock Coffee','Kokako','Ozone Coffee Roasters NZ','Eight Ounce Coffee','Nomadic Coffee','Blue Tokai','Subko','Third Wave Coffee',
+ // Producers who roast
+ 'Ninety Plus|ninety plus coffee|90+ coffee',
  // Middle East and Africa
  'Spirit Hub|spirithub|spirit hub roastery','Brew92|brew 92','Camel Step','Archers Coffee|archers','Elixir Bunn','Half Million','Barn\'s|barns cafe','Medd Café|medd cafe','Raw Coffee Company|raw coffee','Seven Fortunes Coffee Roasters|seven fortunes','Boon Coffee','Nightjar Coffee','Specialty Batch','Kava Coffee Roasters','Il Caffè di Roma','Coffee Architecture','Cupagahwa','Rumble Coffee Kuwait','Kayan Coffee','Golden Ratio Coffee','Bloom Coffee Roasters','Origin Roasters','Sumo Coffee','Coffee Island','Taf Coffee','Mi Kafe','Truth Coffee','Rosetta Roastery','Origin Coffee Roasting','Deluxe Coffeeworks','Bean There Coffee','Tomoca'
 ];
+// Where each of those roasters is based (its country's flag code), by its first name above. Ones we aren't sure of are
+// left out; you set those on the roastery's page.
+const ROASTER_HOME=(()=>{const m={};`dk:La Cabra,Coffee Collective,Prolog Coffee,April Coffee Roasters,Andersen & Maillard
+no:Tim Wendelboe,Fuglen,Supreme Roastwork,Talor & Jørgen,Solberg & Hansen,Kaffebrenneriet
+se:Drop Coffee,Koppi,Morgon Coffee Roasters,Da Matteo,Johan & Nyström
+fi:Kaffa Roastery,Good Life Coffee,Kalle Freese
+gb:Square Mile Coffee Roasters,Origin Coffee,Workshop Coffee,Caravan Coffee Roasters,Ozone Coffee,Dark Arts Coffee,Climpson & Sons,Union Hand-Roasted,Extract Coffee Roasters,Dark Woods Coffee,Clifton Coffee,Has Bean,Colonna Coffee,Rave Coffee,Assembly Coffee,Round Hill Roastery,Crankhouse Coffee,Girls Who Grind,Dear Green Coffee,Curve Coffee,Plot Roasting,Sweven Coffee,Manumit Coffee,Obadiah Coffee,Steampunk Coffee,Pact Coffee,Grind Coffee
+ie:3FE,Roasted Brown
+de:The Barn,Bonanza Coffee,Five Elephant,JB Kaffee,Father Carpenter,Elbgold,19grams,Machhörndl,Fjord Coffee,Coffee Circle
+nl:Friedhats,White Label Coffee,Man Met Bril,Manhattan Coffee Roasters,DAK Coffee Roasters,DAK,Lot Sixty One,Bocca Coffee
+es:Nomad Coffee,Right Side Coffee,Hola Coffee,Syra Coffee,Puchero Coffee,Satan's Coffee Corner
+it:Gardelli Specialty Coffees,Ditta Artigianale,Orsonero
+fr:Belleville Brûlerie,Café Lomi,Terres de Café,KB Coffee Roasters,Hexagone Café,Kawa Coffee,Tanat Coffee,Coutume Café
+be:Mok Coffee,OR Coffee
+pl:Hayb Coffee,Coffeelab
+cz:Doubleshot
+at:Vienna Coffee Company,Kaffeefabrik,Balthasar Kaffee,Gota Coffee
+us:Onyx Coffee Lab,Sey Coffee,Counter Culture Coffee,Intelligentsia,Stumptown Coffee Roasters,Blue Bottle Coffee,George Howell Coffee,Heart Coffee Roasters,Coava Coffee,Sightglass Coffee,Ritual Coffee Roasters,Verve Coffee Roasters,Passenger Coffee,Black & White Coffee Roasters,Methodical Coffee,Madcap Coffee,Olympia Coffee,Little Wolf Coffee,Prodigal Coffee,Perc Coffee,Greater Goods Coffee,Equator Coffees,Partners Coffee,Devoción,Variety Coffee Roasters,Corvus Coffee,Wonderstate Coffee,Brandywine Coffee Roasters,Dogwood Coffee,Huckleberry Roasters,Ruby Coffee Roasters,Tandem Coffee,Kuma Coffee,Vibrant Coffee,Archetype Coffee,Hydrangea Coffee,Moonwake Coffee,Picky Chemist,Flower Child Coffee,Elm Coffee Roasters,Bird Rock Coffee,Klatch Coffee,Temple Coffee,Philz Coffee,Peet's Coffee,La Colombe,Joe Coffee,Café Grumpy,Parlor Coffee,Gimme! Coffee,Ceremony Coffee,Vigilante Coffee,Panther Coffee,Messenger Coffee,Sweet Bloom Coffee,Cat & Cloud,Mostra Coffee,Dayglow,Café Imports
+ca:Pilot Coffee Roasters,Phil & Sebastian,49th Parallel,Rogue Wave Coffee,Subtext Coffee,De Mello Palheta,Detour Coffee,September Coffee,Monogram Coffee,Hatch Coffee,Revolver Coffee,Nemesis Coffee,Pirates of Coffee
+jp:Glitch Coffee,Onibus Coffee,Leaves Coffee,Kurasu,Unlimited Coffee Roasters,Light Up Coffee,Maruyama Coffee,Switch Coffee Tokyo,Lilo Coffee Roasters,Weekenders Coffee,% Arabica
+kr:Fritz Coffee Company,Coffee Libre,Momos Coffee,Anthracite Coffee,Center Coffee,Namusairo
+cn:Seesaw Coffee
+tw:Simple Kaffa
+sg:Common Man Coffee Roasters,Nylon Coffee Roasters,PPP Coffee,Tiong Hoe
+au:Single O,Market Lane Coffee,Ona Coffee,Seven Seeds,Small Batch Roasting,Axil Coffee Roasters,Code Black Coffee,Toby's Estate,Patricia Coffee Brewers,St Ali,Industry Beans,Proud Mary,Rumble Coffee,Sample Coffee,Mecca Coffee,Artificer Coffee,Wide Open Road
+nz:Allpress Espresso,Coffee Supreme,Flight Coffee,Kokako,Ozone Coffee Roasters NZ
+in:Blue Tokai,Subko,Third Wave Coffee
+om:Spirit Hub
+pa:Ninety Plus
+sa:Brew92,Camel Step,Archers Coffee,Elixir Bunn,Half Million,Barn's,Medd Café
+ae:Raw Coffee Company,Seven Fortunes Coffee Roasters,Boon Coffee,Nightjar Coffee,Specialty Batch
+kw:Rumble Coffee Kuwait
+gr:Coffee Island,Taf Coffee
+za:Truth Coffee,Rosetta Roastery,Origin Coffee Roasting,Deluxe Coffeeworks,Bean There Coffee
+et:Tomoca`.split('\n').forEach(l=>{const [cc,ns]=l.split(/:(.*)/s);ns.split(',').forEach(n=>m[n]=cc)});return m})();
+

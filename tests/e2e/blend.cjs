@@ -12,19 +12,19 @@ const one=await p.evaluate(()=>({n:$('be-origins').querySelectorAll('select').le
 ok('one origin picker to start, and no Blend option to pick',one.n===1&&one.lbl==='Origin'&&!one.blendOpt,one);
 await p.fill('#be-name','House Blend');
 await p.selectOption('#be-origins select[data-oi="0"]','brazil');
-await p.click('#be-addo');await p.waitForTimeout(150);await p.selectOption('#be-origins select[data-oi="1"]','ethiopia');
+await p.click('#be-addo');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="ethiopia"]');await p.waitForTimeout(300);
 const two=await p.evaluate(()=>$('be-olbl').textContent);ok('a second origin says it\u2019s a blend',/blend/i.test(two),two);
-await p.click('#be-addo');await p.waitForTimeout(150);await p.selectOption('#be-origins select[data-oi="2"]','colombia');
+await p.click('#be-addo');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="colombia"]');await p.waitForTimeout(300);
 await p.click('#be-save');await p.waitForTimeout(700);
 const saved=await p.evaluate(()=>{const b=BEANS.find(x=>x.name==='House Blend');return b&&{origin:b.origin,blend:b.blend,id:b.id}});
 ok('saved as a blend of its three origins',saved&&saved.origin==='blend'&&JSON.stringify(saved.blend)===JSON.stringify([{o:'brazil'},{o:'ethiopia'},{o:'colombia'}]),saved);
 // Shown: flags in the list, parts on its page.
-const shown=await p.evaluate(id=>{renderBeans&&renderBeans();const row=document.querySelector('#beans [data-bean="'+id+'"]');openBean(id);const page=$('vd-in').textContent;$('vd').close();return{row:row&&row.textContent,page}},saved.id);
-ok('the list shows its flags and Blend',/🇧🇷🇪🇹🇨🇴/.test(shown.row||'')&&/Blend/.test(shown.row||''),shown.row);
+const shown=await p.evaluate(id=>{renderBeans&&renderBeans();const row=document.querySelector('#beans [data-bean="'+id+'"]');openBean(id);const page=$('vd-in').textContent;$('vd').close();return{row:row&&row.textContent,flags:row?[...row.querySelectorAll('img.flg')].map(i=>i.getAttribute('src').replace(/.*\//,'').replace('.svg','')).join(''):'',page}},saved.id);
+ok('the list shows its flags and Blend',/bretco/.test(shown.flags||'')&&/Blend/.test(shown.row||''),shown);
 ok('its page lists the origins',/Blend of/.test(shown.page)&&/Brazil/.test(shown.page)&&/Ethiopia/.test(shown.page)&&/Colombia/.test(shown.page),shown.page.slice(0,300));
 // Passport: a Blends region and one stamp; the countries in it don't count as origins.
-const pp=await p.evaluate(()=>{const st=cabStats();renderPassport();const el=$('bv-passport');return{o:st.o.size,regs:st.regs.size,blendReg:(el.querySelector('.pp-blend')||{}).textContent,stamp:!!el.querySelector('[data-ppo="blend"]'),more:/more/.test(el.querySelector('.pp-sum h3').textContent),stampURL:stampURL('blend').slice(0,22)}});
-ok('the passport has a Blends region with the count',/Blends\s*1/.test((pp.blendReg||'').replace(/\s+/g,' ')),pp.blendReg);
+const pp=await p.evaluate(()=>{const st=cabStats();renderPassport();const el=$('bv-passport');return{o:st.o.size,regs:st.regs.size,blendReg:(el.querySelector('.pp-blend')||{}).textContent,stamp:!!el.querySelector('[data-ppo="blend"]'),more:/more/.test(el.querySelector('.pp-sum2-tx').textContent),stampURL:stampURL('blend').slice(0,22)}});
+ok('the passport has a Blends region with the count',/(Blends\s*1|1\s*Blends)/.test((pp.blendReg||'').replace(/\s+/g,' ')),pp.blendReg);
 ok('one universal blend stamp, drawn',pp.stamp&&pp.stampURL.startsWith('data:image/png'),pp);
 ok('a blend doesn’t add origins or regions to the count',pp.o===before.o&&pp.regs===before.regs,{before,pp});
 const prof=await p.evaluate(()=>profileStats().find(x=>/origin/i.test(x[1]))[0]);ok('nor to the profile’s origins',prof===before.prof,{before:before.prof,prof});
@@ -55,7 +55,7 @@ const single=await p.evaluate(()=>{applyInfo(parseLabel('KENYA NYERI\nWashed SL2
 // Optional shares: 60/40 is kept and shown; a total that isn't 100 is pointed out; a single origin has no share box.
 const pct=await p.evaluate(async()=>{openBeanEditor(null);const one=!document.querySelector('#be-origins [data-op]');$('be-name').value='Sixty Forty';
   const s0=$('be-origins').querySelector('select');s0.value='brazil';s0.dispatchEvent(new Event('change',{bubbles:true}));$('be-addo').click();await new Promise(r=>setTimeout(r,50));
-  const s1=$('be-origins').querySelectorAll('select')[1];s1.value='ethiopia';s1.dispatchEvent(new Event('change',{bubbles:true}));
+  const s1=$('be-origins').querySelectorAll('select')[1];s1.value='ethiopia';s1.dispatchEvent(new Event('change',{bubbles:true}));$('selsheet').close();await new Promise(r=>setTimeout(r,60));
   const a=$('be-origins').querySelector('[data-op="0"]'),b2=$('be-origins').querySelector('[data-op="1"]');a.value='60';a.dispatchEvent(new Event('input',{bubbles:true}));b2.value='30';b2.dispatchEvent(new Event('input',{bubbles:true}));
   const warn=!$('be-opct').hidden&&/90%/.test($('be-opct').textContent);b2.value='40';b2.dispatchEvent(new Event('input',{bubbles:true}));const fine=$('be-opct').hidden;
   $('be-save').click();await new Promise(r=>setTimeout(r,500));const b=BEANS.find(x=>x.name==='Sixty Forty');openBean(b.id);const page=$('vd-in').textContent;$('vd').close();

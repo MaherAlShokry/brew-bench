@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the site from src/.
 
-Usage: python3 tools/build.py [--artifact | --app] [--site DIR] [--site-url URL]
+Usage: python3 tools/build.py [--artifact | --app [--test]] [--site DIR] [--site-url URL]
        python3 tools/build.py --moved DIR
 
   (no flags)   builds index.html (the website, with manifest and service worker)
@@ -9,6 +9,8 @@ Usage: python3 tools/build.py [--artifact | --app] [--site DIR] [--site-url URL]
                (no manifest or service worker)
   --app        builds for the Android app: no service worker, since the app
                already ships every file inside the APK
+  --test       with --app: the test app. It starts with demo coffees, brews and a profile, keeps nothing in the
+               cloud (no sync, no shared logs) and never offers the released app as an update
   --site DIR   also copies everything the site needs into DIR, ready to deploy
                (used by the website deploy and the Android build)
   --site-url   the address links and share cards point to, instead of the
@@ -23,6 +25,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src = root / 'src'
 args = sys.argv[1:]
 artifact, app = '--artifact' in args, '--app' in args
+test = app and '--test' in args
 site = pathlib.Path(args[args.index('--site') + 1]).resolve() if '--site' in args else None
 # The website's address. Old apps and the Play listing still use the old one, which keeps serving these files.
 NEW_URL, OLD_URL = 'https://brew-bench.web.app/', 'https://maheralshokry.github.io/brew-bench/'
@@ -50,7 +53,7 @@ if '--moved' in args:
 
 # Files served next to index.html. Keep in sync with the SHELL list in sw.js.
 SITE_FILES = ['manifest.webmanifest', 'sw.js', 'icons', 'vendor', 'events.json', 'privacy.html', 'delete-account.html']
-GOOGLE_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">'
+GOOGLE_FONTS = '<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Noto+Color+Emoji&display=swap" rel="stylesheet">'
 JSPDF_CDN = '<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>'
 
 page = (src / 'template.html').read_text(encoding='utf-8')
@@ -61,8 +64,10 @@ data = (src / 'data' / 'origins-varieties-history.js').read_text(encoding='utf-8
 world = (src / 'data' / 'world-map.json').read_text(encoding='utf-8')
 if not artifact and (not (root / 'vendor' / 'world-map.json').exists() or (root / 'vendor' / 'world-map.json').read_text(encoding='utf-8') != world):
     (root / 'vendor' / 'world-map.json').write_text(world, encoding='utf-8')
+# The opening scene plays the logos Settings offers (app.js LOGOS: the bean, drawn in the page, and these three);
+# an older choice falls back to the bean there too.
 out = page.replace('__MAP__', world.replace('</', '<\\/') if artifact else '') \
-          .replace('__SPLASH_LOGOS__', json.dumps({k: v for k, v in json.loads((src / 'data' / 'logos.json').read_text(encoding='utf-8')).items() if k != '_'}, separators=(',', ':'))).replace('__DATA__', data).replace('__APP__', (src / 'wheel.js').read_text(encoding='utf-8') + '\n' + (src / 'steps.js').read_text(encoding='utf-8') + '\n' + (src / 'smart.js').read_text(encoding='utf-8') + '\n' + (src / 'app.js').read_text(encoding='utf-8') + '\n' + (src / 'beans.js').read_text(encoding='utf-8') + '\n' + (src / 'seasons.js').read_text(encoding='utf-8') + '\n' + (src / 'advent.js').read_text(encoding='utf-8') + '\n' + (src / 'brewcard.js').read_text(encoding='utf-8') + '\n' + (src / 'select.js').read_text(encoding='utf-8') + '\n' + (src / 'profile.js').read_text(encoding='utf-8') + '\n' + (src / 'sync.js').read_text(encoding='utf-8'))
+          .replace('__SPLASH_LOGOS__', json.dumps({k: v for k, v in json.loads((src / 'data' / 'logos.json').read_text(encoding='utf-8')).items() if k in ('bench', 'dripper', 'cherry')}, separators=(',', ':'))).replace('__DATA__', data).replace('__APP__', (src / 'wheel.js').read_text(encoding='utf-8') + '\n' + (src / 'steps.js').read_text(encoding='utf-8') + '\n' + (src / 'smart.js').read_text(encoding='utf-8') + '\n' + (src / 'app.js').read_text(encoding='utf-8') + '\n' + (src / 'beans.js').read_text(encoding='utf-8') + '\n' + (src / 'seasons.js').read_text(encoding='utf-8') + '\n' + (src / 'advent.js').read_text(encoding='utf-8') + '\n' + (src / 'brewcard.js').read_text(encoding='utf-8') + '\n' + (src / 'select.js').read_text(encoding='utf-8') + '\n' + (src / 'profile.js').read_text(encoding='utf-8') + '\n' + (src / 'sync.js').read_text(encoding='utf-8'))
 if not artifact:
     # The website and app use the bundled copies in vendor/ so they work offline.
     # Only the flag emoji font still comes from Google (Windows lacks flag emoji).
@@ -76,11 +81,24 @@ if not artifact:
         # The Android app knows its own version, to offer newer ones (see APP UPDATES in app.js).
         import os, re
         v = os.environ.get('VERSION_NAME', '')
-        if re.fullmatch(r'\d+(\.\d+)*', v):
+        if re.fullmatch(r'\d+(\.\d+)*', v) and not test:
             pwa += '<script>const APP_VERSION="' + v + '"</script>\n'
     out = out.replace('</head>', pwa + '</head>', 1)
     out = out.replace('rel="apple-touch-icon" href="data:', 'rel="apple-touch-icon-legacy" href="data:', 1)
     out = out.replace('</head>', '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n</head>', 1)
+
+if test:
+    # The test app: no cloud database (so nothing it holds reaches the real one), and on first open the same demo bench
+    # the tests use (tests/e2e/seed2.cjs), written before the app reads its storage.
+    db = "const FIREBASE_DB_URL='https://brew-bench-default-rtdb.europe-west1.firebasedatabase.app';"
+    assert db in out, 'FIREBASE_DB_URL in app.js changed; update build.py'
+    out = out.replace(db, "const FIREBASE_DB_URL='';", 1)
+    seed = (root / 'tests' / 'e2e' / 'seed2.cjs').read_text(encoding='utf-8')
+    assert 'module.exports=demo;' in seed, 'seed2.cjs changed shape; update build.py'
+    seed = seed.replace('module.exports=demo;', '')
+    pre = ('<script>window.BB_TEST=true;try{if(!localStorage.getItem("bb-test-seeded")){' + seed.replace('</', '<\\/')
+           + ';if(!localStorage.getItem("bb-beans"))demo();localStorage.setItem("bb-test-seeded","1")}}catch(e){}</script>\n')
+    out = out.replace('<head>', '<head>\n' + pre, 1)
 
 if artifact:
     # The PDF engine loads when it's first needed (see loadPDF in app.js).
@@ -95,6 +113,15 @@ out = address(out)
 # The styles' comments are for whoever edits template.html; the app doesn't need them (about 20 KB). Only comments in
 # <style> blocks are taken out, whole, so no rule or string is touched.
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S) + m.group(3), out, flags=re.S)
+# Rules ending in :is(.a,.b) written out as plain selectors the browser can file by class (see tools/cssbucket.py).
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import cssbucket
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssbucket.transform(m.group(2)) + m.group(3), out, flags=re.S)
+# Long runs of :root (each one more step of specificity, so a later override wins) are a fifth of the page's size. The
+# root element always carries class Z, so :root followed by .Z repeated has exactly the same specificity and matches
+# the same element, in under half the characters: less to download and parse at every start.
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'(?::root){2,}', lambda r: ':root' + '.Z' * (len(r.group(0)) // 5 - 1), m.group(2)) + m.group(3), out, flags=re.S)
+assert '<html lang="en" data-tab="dial" class="Z">' in out, 'the root element must carry class Z for the :root runs above'
+
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
     import hashlib

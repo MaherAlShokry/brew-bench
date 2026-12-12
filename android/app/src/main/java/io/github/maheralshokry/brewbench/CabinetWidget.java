@@ -12,8 +12,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * "Your shelf": the bags on your shelf drawn like the shelf share card (ShelfArt.shelf), in its order, at the widget's
- * size: as many rows as its height holds, the rest counted in the heading. Each row opens its coffee; its round log
+ * "Your shelf": every bag on your shelf, drawn like the shelf share card (ShelfArt.shelf), in its order, at the widget's
+ * size: as rows with everything when each gets a row, else as cards (photo and name), else as photos (ShelfArt.plan). Each row opens its coffee; its round log
  * button logs a brew with it. The heading opens your shelf (the top of Beans).
  */
 public class CabinetWidget extends AppWidgetProvider {
@@ -48,14 +48,39 @@ public class CabinetWidget extends AppWidgetProvider {
         } catch (Exception ignored) { }
         if (stats == null) stats = new int[] {n, 0, 0};
         float fw = Math.max(110, w), fh = Math.max(60, h);
-        ShelfArt.Theme t = ShelfArt.Theme.of(p.getString("shelfTheme", ""));
-        try { v.setImageViewBitmap(R.id.c_art, ShelfArt.shelf(ctx, t, bags, stats, fw, fh)); } catch (Exception ignored) { }
+        final int[] fst = stats;
+        ShelfArt.art(ctx, v, R.id.c_art, p.getString("shelfTheme", ""), t -> ShelfArt.shelf(ctx, t, bags, fst, fw, fh));
         v.setContentDescription(R.id.c_art, n == 0 ? "Your shelf: nothing yet" : "Your shelf: " + n + (n == 1 ? " bag" : " bags"));
-        // The tap areas, laid where the picture's rows are: the heading's spacer for this height, then the rows.
-        int tier = ShelfArt.tier(fh);
-        for (int i = 0; i < SPACERS.length; i++) v.setViewVisibility(SPACERS[i], i == tier ? View.VISIBLE : View.GONE);
-        int shown = Math.min(n, ShelfArt.fits(fh - ShelfArt.PAD - ShelfArt.rowsTop(tier)));
+        // The tap areas, laid out from the same plan as the picture: its rows (each opening its coffee, with its round
+        // log button), or a grid of cells, one per bag, each opening its coffee.
+        ShelfArt.Plan pl = ShelfArt.plan(n, fw, fh);
         v.setOnClickPendingIntent(R.id.c_root, BrewWidget.open(ctx, "shelf", 10));
+        boolean grid = n > 0 && pl.mode > 0;
+        v.setViewVisibility(R.id.c_list, grid ? View.GONE : View.VISIBLE);
+        v.setViewVisibility(R.id.c_grid, grid ? View.VISIBLE : View.GONE);
+        if (grid) {
+            v.removeAllViews(R.id.c_grid);
+            float dens = ctx.getResources().getDisplayMetrics().density;
+            v.setViewPadding(R.id.c_grid, Math.round(pl.side * dens), Math.round(pl.top * dens), Math.round(pl.side * dens), Math.round(pl.bottom * dens));
+            int cells = pl.shown + (pl.more > 0 ? 1 : 0);
+            for (int r = 0; r < pl.rows; r++) {
+                RemoteViews row = new RemoteViews(ctx.getPackageName(), R.layout.widget_grow);
+                for (int c = 0; c < pl.cols; c++) {
+                    int i = r * pl.cols + c;
+                    RemoteViews cell = new RemoteViews(ctx.getPackageName(), R.layout.widget_gcell);
+                    if (i < pl.shown) {
+                        cell.setContentDescription(R.id.g_cell, bags[i].title);
+                        cell.setOnClickPendingIntent(R.id.g_cell, BrewWidget.open(ctx, "bean:" + bags[i].id, 11 + Math.min(i, 40)));
+                    } else if (i < cells) cell.setOnClickPendingIntent(R.id.g_cell, BrewWidget.open(ctx, "shelf", 10));
+                    row.addView(R.id.g_row, cell);
+                }
+                v.addView(R.id.c_grid, row);
+            }
+            return v;
+        }
+        int tier = pl.stats ? 1 : 0;
+        for (int i = 0; i < SPACERS.length; i++) v.setViewVisibility(SPACERS[i], i == tier ? View.VISIBLE : View.GONE);
+        int shown = Math.min(n, ROWS.length);
         for (int i = 0; i < ROWS.length; i++) {
             if (i >= shown) { v.setViewVisibility(ROWS[i], View.GONE); continue; }
             String id = bags[i].id;

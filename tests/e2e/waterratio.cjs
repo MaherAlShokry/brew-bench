@@ -5,7 +5,7 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
 const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
-await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>{showTab('dial');loadRecipe(RECIPES.findIndex(r=>r.name==='Rao-style V60'));render()});await p.waitForTimeout(400);
+await p.goto('http://localhost:8099/index.html');await p.waitForTimeout(1500);await p.evaluate(()=>{showTab('dial');loadRecipe(RECIPES.findIndex(r=>r.name==='Rao-style V60'));render();document.querySelector('#dial .dstep[data-step="recipe"]').open=true});await p.waitForTimeout(400);
 const st=()=>p.evaluate(()=>({dose:S.dose,ratio:S.ratio,water:+$('i-water').value,slider:+$('i-ratio').value}));
 const fill=async(id,v)=>{await p.fill('#'+id,String(v));await p.press('#'+id,'Enter');await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(150)};
 {const r=await p.evaluate(()=>{const i=$('i-ratio');return [+i.min,+i.max,+i.step]});ok('ratio moves in tenths over 1:12 to 1:20 (a V60)',r[0]===12&&r[1]===20&&r[2]===0.1,r)}

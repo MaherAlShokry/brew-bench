@@ -1,5 +1,5 @@
-// Pages inside a section move like a stack: opening one, the page you were on eases left beneath it; back, it slides
-// off to the right over the page beneath. The back button shrinks away when there's nowhere to go back to, the back button shrinks away when there's nowhere to go back to, and a process path folds away. Each
+// Pages inside a section move simply: opening one, the page you were on goes at once and the new one fades in rising a
+// little; back, the page you leave goes at once and the one beneath fades in (no two pages moving across the screen). The back button shrinks away when there's nowhere to go back to, the back button shrinks away when there's nowhere to go back to, and a process path folds away. Each
 // leaves nothing behind once done.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
@@ -8,18 +8,23 @@ const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('p
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(2500);
 await p.click('.bottomnav [data-bn="beans"]');await p.waitForTimeout(700);await p.click('.bottomnav [data-bn="explore"]');await p.waitForTimeout(700);
-await p.click('#explore .hubgrid button >> nth=0');await p.waitForTimeout(60);
-const op=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out');return {out:o&&o.id,anim:o&&getComputedStyle(o).animationName}});
-ok('opening a page: the one you were on eases left beneath it',op.out==='explore'&&op.anim==='vt-push-old',op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.on').id);
-await p.click('#ab-back');await p.waitForTimeout(60);
-const mid=await p.evaluate(()=>{const o=document.querySelector('main section.nav-out');return {out:o&&o.id,on:document.querySelector('main section.on').id,anim:o&&getComputedStyle(o).animationName}});
-ok('back from a page inside a section: it slides off over the page beneath',mid.out===sub&&mid.on==='explore'&&mid.anim==='page-out',mid);
+// The page you leave goes at once (nothing of it is kept on screen); the new page slides in from the side it comes
+// from and fades up. Recorded the moment the new page is shown (looking after the tap missed it on a busy machine).
+const watch=()=>p.evaluate(()=>{window.__nav=null;const mo=new MutationObserver(()=>{const on=document.querySelector('main section.pgon');if(on&&on.classList.contains('nav-in')&&!window.__nav){window.__nav={on:on.id,anim:getComputedStyle(on).animationName,kept:!!document.querySelector('main section.nav-out'),others:[...document.querySelectorAll('main section.pgon')].length};mo.disconnect()}});mo.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['class']})});
+await watch();await p.click('#explore .hubgrid button >> nth=0');
+await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
+const op=await p.evaluate(()=>window.__nav||{});
+ok('opening a page: the one you were on goes at once, the new one slides in',op.on&&op.on!=='explore'&&op.anim==='bb-push'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
+await watch();await p.click('#ab-back');await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
+const mid=await p.evaluate(()=>window.__nav||{});
+ok('back from a page inside a section: it goes at once and the page beneath slides back in',mid.on==='explore'&&mid.anim==='bb-pop'&&!mid.kept&&mid.others===1,mid);
 await p.waitForTimeout(500);
 ok('and leaves nothing behind',await p.evaluate(s=>!document.querySelector('.nav-out')&&!$(s).getAttribute('style'),sub));
-// The back button: shown with somewhere to go back to, shrinking away (not vanishing) when there isn't.
+// The back button: shown with somewhere to go back to, and gone at once when there isn't (the greeting takes its place
+// straight away).
 await p.evaluate(()=>{NAVD=1;setBack(true)});ok('back button shows',await p.evaluate(()=>!$('ab-back').hidden));
 await p.evaluate(()=>setBack(false));const bb=await p.evaluate(()=>({out:$('ab-back').classList.contains('out'),hidden:$('ab-back').hidden}));
-ok('back button shrinks away first',bb.out&&!bb.hidden,bb);await p.waitForTimeout(260);
+ok('back button goes at once',!bb.out&&bb.hidden,bb);await p.waitForTimeout(260);
 ok('then hides',await p.evaluate(()=>$('ab-back').hidden&&!$('ab-back').classList.contains('out')));
 // A process path folds away when its button is tapped again.
 await p.evaluate(()=>goTab('flow'));await p.waitForTimeout(700);

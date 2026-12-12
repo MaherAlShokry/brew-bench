@@ -7,14 +7,14 @@ const g0=await p.evaluate(()=>{const b=BEANS[0];b.bag=250;b.left=null;b.ts=Date.
 await p.waitForTimeout(400);
 await p.evaluate(()=>{dialTimer()});await p.waitForTimeout(400);await p.click('#tm-go');await p.waitForTimeout(300);ok('a mis-tap is not counted',await p.evaluate(g0=>{const t0=TM.t0;finishBrew();const r=gramsLeft(BEANS[0])===g0;TM.again();return r},g0));await p.waitForTimeout(300);await p.evaluate(()=>{TM.t0=performance.now()-90000;finishBrew()});await p.waitForTimeout(400);
 const g1=await p.evaluate(()=>gramsLeft(BEANS[0]));ok('finishing the dial-in brew takes 15 g off',g0-g1===15,[g0,g1]);
-ok('finish card says so',await p.evaluate(()=>/15 g off your/.test($('tm-next').textContent)));
+ok('finish card says so',await p.evaluate(()=>/15\sg off your/.test($('tm-card').textContent)));
 await p.screenshot({path:'dialcup.png'});
 await p.click('#tm-bagundo');await p.waitForTimeout(200);ok('undo puts it back',await p.evaluate(g0=>gramsLeft(BEANS[0])===g0,g0));
 // again, then log it: counted once
 await p.click('#tm-go');await p.waitForTimeout(300);await p.evaluate(()=>{TM.t0=performance.now()-90000;finishBrew()});await p.waitForTimeout(300);
 ok('brew again takes another cup',await p.evaluate(g0=>gramsLeft(BEANS[0])===g0-15,g0));
 await p.click('#tm-skip');await p.waitForTimeout(900);
-ok('log opens filled from the dial-in',await p.evaluate(()=>$('log').classList.contains('on')&&LBEAN===BEANS[0].id&&/15g/.test($('l-settings').value)));
+ok('log opens filled from the dial-in',await p.evaluate(()=>logOn()&&LBEAN===BEANS[0].id&&/15g/.test($('l-settings').value)));
 await p.evaluate(()=>{STAR=4});await p.click('#l-save');await p.waitForTimeout(300);
 ok('logging the same cup does not count twice',await p.evaluate(g0=>gramsLeft(BEANS[0])===g0-15&&!!LOG[0].cup,g0),await p.evaluate(()=>[gramsLeft(BEANS[0]),LOG[0].cup]));
 // a recipe timer (not dial-in) takes nothing

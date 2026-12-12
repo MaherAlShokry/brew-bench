@@ -25,7 +25,7 @@ await p.evaluate(()=>{showTab('beans');openCal('cal1')});await p.waitForTimeout(
 const heroRed=()=>p.evaluate(()=>new Promise(ok=>{const i=document.querySelector('#vd-in .bd-hero img');if(!i)return ok(null);const go=()=>{const cv=document.createElement('canvas');cv.width=cv.height=4;const x=cv.getContext('2d');x.drawImage(i,0,0,4,4);const d=x.getImageData(2,2,1,1).data;ok(d[0]>150&&d[2]<100)};i.complete?go():i.onload=go}));
 ok('the door opens its coffee, with its photo',await p.evaluate(()=>!!$('bd-edit')&&!!document.querySelector('#vd-in .bd-hero img')));
 await p.tap('#bd-edit');await p.waitForTimeout(900);
-const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#be-pick')]);
+const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#be-phed').then(()=>p.waitForTimeout(250)).then(()=>p.tap('#be-pick'))]);
 ok('Choose a photo opens the picker',!!fc);
 if(fc){await fc.setFiles('advphoto-red.png');await p.waitForTimeout(1500)}
 ok('the editor stays open with the new photo in it',await p.evaluate(()=>!!$('be-save')&&!!document.querySelector('#be-photo img')));
@@ -49,7 +49,7 @@ await p.tap('#bd-edit');await p.waitForTimeout(800);await p.tap('#be-cancel');aw
 s=[await where(),await back(),await back()];ok('Cancel: the coffee again, then the calendar, then closed',s.join()==='coffee,calendar,closed',s);
 // The calendar's own photo.
 await p.evaluate(()=>openCal('cal1'));await p.waitForTimeout(700);await p.tap('#adv-edit');await p.waitForTimeout(700);
-const [fc3]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#ac-pick')]);if(fc3){await fc3.setFiles('advphoto-red.png');await p.waitForTimeout(1200)}
+await p.tap('#ac-phed');await p.waitForTimeout(200);const [fc3]=await Promise.all([p.waitForEvent('filechooser',{timeout:3000}).catch(()=>null),p.tap('#ac-pick')]);if(fc3){await fc3.setFiles('advphoto-red.png');await p.waitForTimeout(1200)}
 ok('calendar editor: a photo picked, editor still open',!!fc3&&await p.evaluate(()=>!!$('ac-save')&&!!document.querySelector('#ac-photo img')));
 await p.tap('#ac-save');await p.waitForTimeout(1200);
 ok('saved: the calendar with its new photo',await where()==='calendar'&&await p.evaluate(()=>calById('cal1').img&&!!document.querySelector('#vd-in .adv-hero img')));

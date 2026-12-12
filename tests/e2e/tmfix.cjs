@@ -17,15 +17,15 @@ s=await S();ok('finished: the play button offers to start again',s.fin&&s.go==='
 await p.click('#tm-go');await p.waitForTimeout(500);s=await S();
 ok('Start again goes back to the steps, running',s.run&&!s.fin&&!/fin/.test(s.card)&&/Step 1/.test(s.step),s);
 await toEnd();ok('finished: the tick reads Log this brew, and the card has no buttons of its own',await p.evaluate(()=>$('tm-skip').getAttribute('aria-label')==='Log this brew'&&!$('tm-next').querySelector('#tm-log,#tm-again,.tm-done')));
-await p.click('#tm-skip');await p.waitForTimeout(600);ok('finished: the tick logs the brew (the timer closes, the log opens)',await p.evaluate(()=>!$('timer').open&&$('log').classList.contains('on')));
+await p.click('#tm-skip');await p.waitForTimeout(600);ok('finished: the tick logs the brew (the timer closes, the log opens)',await p.evaluate(()=>!$('timer').open&&logOn()));
 await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(500);
 await p.evaluate(()=>openTimer(RECIPES.findIndex(r=>/4:6/.test(r.name))));await p.waitForTimeout(600);
 await toEnd();await p.click('#tm-reset');await p.waitForTimeout(300);s=await S();
 ok('Reset after a finish goes back to the start',!s.run&&!s.fin&&s.el===0&&!/fin/.test(s.card)&&s.go==='Start',s);
 await toEnd();await p.evaluate(()=>{document.documentElement.dataset.nav=''});await p.click('#tm-skip');await p.waitForTimeout(900);
-ok('Log this brew from the timer rises in as a page',await p.evaluate(()=>$('log').classList.contains('on')&&document.documentElement.dataset.nav==='push'&&!$('timer').open));
+ok('Log this brew from the timer rises in as a page',await p.evaluate(()=>logOn()&&document.documentElement.dataset.nav==='push'&&!$('timer').open));
 // The Brew page's card, drawn ahead.
-await p.evaluate(()=>{showTab('dial');render()});await p.waitForTimeout(7000);
+await p.evaluate(()=>{closeLogForm();showTab('dial');render()});await p.waitForTimeout(7000);
 ok('the brew card is drawn ahead in a quiet moment',await p.evaluate(()=>!!(PRE_CARD&&PRE_CARD.cards.size)));
 const t=await p.evaluate(()=>new Promise(res=>{const t0=performance.now();$('dial-share').click();const chk=()=>{if(document.querySelector('#sharesheet .shcard-pv img'))res(performance.now()-t0);else if(performance.now()-t0>5000)res(-1);else requestAnimationFrame(chk)};chk()}));
 ok('Share uses the card drawn ahead and shows it at once',t>=0&&t<900&&await p.evaluate(()=>SHDOC._cards===PRE_CARD.cards),Math.round(t));

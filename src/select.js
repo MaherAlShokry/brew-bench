@@ -16,10 +16,10 @@ function enhanceSelect(s){if(s.dataset.ui||s.multiple||s.size>1||s.closest('#sel
 // A tap shows as pressed first; the sheet opens in the next frame (see fromTap).
 function openSelect(s){if(fromTap(()=>openSelectNow(s)))return;openSelectNow(s)}
 function openSelectNow(s){const d=$('selsheet'),opts=[...s.options],long=opts.length>=SEL_SEARCH_AT,cur=s.value;
-  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'><span>'+esc(o.textContent)+'</span><i aria-hidden="true">'+TI+'</i></button>';
-  let body='';for(const k of s.children){if(k.tagName==='OPTGROUP'){const kids=[...k.children].filter(o=>o.tagName==='OPTION');if(kids.length)body+='<div class="selgrp" role="group" aria-label="'+esc(k.label)+'"><h4><span>'+esc(k.label)+'</span><small>'+kids.length+'</small></h4>'+kids.map(row).join('')+'</div>'}else if(k.tagName==='OPTION')body+=row(k)}
+  const row=o=>'<button type="button" role="option" class="selopt" data-v="'+esc(o.value)+'" data-oi="'+o.index+'" aria-selected="'+(o.index===s.selectedIndex)+'"'+(o.disabled?' disabled':'')+'>'+(()=>{try{if(/origin/i.test(s.id)){const f=oInfo(o.value);return f&&f.flag?'<span class="so-fl" aria-hidden="true">'+f.flag+'</span>':''}if(/process/i.test(s.id)&&PROCESSES[o.value])return '<span class="so-fl so-pa" aria-hidden="true">'+procArt(o.value)+'</span>';if(typeof BREWERS!=='undefined'&&BREWERS[o.value]&&/brew|chg-bs/i.test(s.id))return '<span class="so-fl so-pa so-br" aria-hidden="true">'+brewArt(o.value)+'</span>';{const vv=typeof VBY!=='undefined'&&VBY[String(o.value).split(':')[0]];if(vv&&(/variet/i.test(s.id)||s.matches('[data-vi]')))return '<span class="so-fl so-pa so-vi" style="--fc:'+FAM[vv.fam].color+'" aria-hidden="true">'+SXI.leaf+'</span>'}}catch(e){}return ''})()+'<span>'+esc(o.textContent)+'</span>'+'<i aria-hidden="true">'+TI+'</i></button>';
+  let body='';for(const k of s.children){if(k.tagName==='OPTGROUP'){const kids=[...k.children].filter(o=>o.tagName==='OPTION');if(kids.length)body+='<div class="selgrp" role="group" aria-label="'+esc(k.label)+'" style="--gc:'+(()=>{try{const r=Object.values(REG).find(r=>r.name===k.label||k.label.startsWith(r.name.split(' ')[0]));return r?r.color:'var(--cherry)'}catch(e){return 'var(--cherry)'}})()+'"><h4><span>'+esc(k.label)+'</span></h4>'+kids.map(row).join('')+'</div>'}else if(k.tagName==='OPTION')body+=row(k)}
   $('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(selLabel(s))+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
-    (long?'<input type="search" id="sel-q" placeholder="Search" aria-label="Search the list" autocomplete="off">':'')+'<div class="sellist" role="listbox" aria-labelledby="sel-title">'+body+'</div><p class="hint selnone" hidden>Nothing matches.</p>';
+    (long?'<input type="search" id="sel-q" placeholder="Search" aria-label="Search the list" autocomplete="off">':'')+'<div class="sellist'+(/origin/i.test(s.id)?' sel-flags':'')+'" role="listbox" aria-labelledby="sel-title">'+body+'</div><p class="hint selnone" hidden>Nothing matches.</p>';
   const narrow=matchMedia('(max-width:759px)').matches;d.classList.toggle('pop',!narrow);
   if(!narrow){const r=s.getBoundingClientRect(),W=Math.max(r.width,260),below=innerHeight-r.bottom,up=below<320&&r.top>below;
     Object.assign(d.style,{left:Math.min(Math.max(8,r.left),innerWidth-W-8)+'px',width:W+'px',top:up?'auto':(r.bottom+6)+'px',bottom:up?(innerHeight-r.top+6)+'px':'auto',maxHeight:Math.max(220,(up?r.top:below)-24)+'px'})}
@@ -107,6 +107,43 @@ function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:
 document.querySelectorAll('input[type=date]').forEach(enhanceDate);
 new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=date]'))enhanceDate(n);else n.querySelectorAll&&n.querySelectorAll('input[type=date]').forEach(enhanceDate)}}).observe(document.body,{childList:true,subtree:true});
 
+/* ================= TIMES ================= */
+// A time field (the daily notes) opens the app's own picker, not the phone's clock: the time large, hours and minutes
+// each with − and + (minutes in fives), AM or PM where the phone uses a 12-hour clock, a few common times, and Set.
+const TP12=(()=>{try{return /[ap]\.?m/i.test(new Date(2000,0,1,13).toLocaleTimeString([], {hour:'numeric'}))}catch(e){return false}})();
+const tpWords=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');if(!m)return '';const h=+m[1],mi=m[2];return TP12?((h%12)||12)+':'+mi+' '+(h<12?'AM':'PM'):m[1]+':'+mi};
+const CLOCK_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19z" fill="currentColor" fill-opacity=".22"/><path d="M12 7v5.2l3.4 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function enhanceTime(inp){if(inp.dataset.ui)return;inp.dataset.ui=1;
+  const w=document.createElement('span');w.className='timew '+(inp.className||'');w.tabIndex=0;w.setAttribute('role','button');
+  inp.parentNode.insertBefore(w,inp);w.appendChild(inp);w.insertAdjacentHTML('beforeend','<i class="tw-ic" aria-hidden="true">'+CLOCK_ICO+'</i><span class="tw-t"></span><i class="tw-ch" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></i>');
+  inp.tabIndex=-1;inp.setAttribute('aria-hidden','true');inp.inert=true;
+  const paint=()=>{w.querySelector('.tw-t').textContent=tpWords(inp.value)||'Choose a time';w.setAttribute('aria-label',(inp.getAttribute('aria-label')||'Time')+': '+(tpWords(inp.value)||'not set'));w.classList.toggle('off',inp.disabled)};paint();
+  inp.addEventListener('change',paint);new MutationObserver(paint).observe(inp,{attributes:true,attributeFilter:['disabled','value']});
+  const open=()=>{if(inp.disabled)return;if(fromTap(()=>openTime(inp,paint)))return;openTime(inp,paint)};
+  w.addEventListener('click',e=>{e.preventDefault();open()});w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}
+function openTime(inp,paint){const d=$('selsheet');let [h,m]=(/^\d\d:\d\d$/.test(inp.value)?inp.value:'09:00').split(':').map(Number);m=Math.round(m/5)*5%60;
+  const pad=n=>String(n).padStart(2,'0'),Q=['07:00','08:00','09:00','12:00','15:00','18:00'];
+  const draw=()=>{$('sel-in').innerHTML='<div class="selhead"><div class="grab"></div><h3 id="sel-title">'+esc(inp.getAttribute('aria-label')||'Time')+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close">'+XI+'</button></div>'+
+    '<div class="tp"><div class="tp-face">'+
+      '<div class="tp-col"><button type="button" data-tp="h1" aria-label="Later hour"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b aria-live="polite">'+(TP12?((h%12)||12):pad(h))+'</b><button type="button" data-tp="h-1" aria-label="Earlier hour"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
+      '<span class="tp-sep">:</span>'+
+      '<div class="tp-col"><button type="button" data-tp="m5" aria-label="Five minutes later"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><b aria-live="polite">'+pad(m)+'</b><button type="button" data-tp="m-5" aria-label="Five minutes earlier"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>'+
+      (TP12?'<div class="tp-ap" role="group" aria-label="Morning or afternoon"><button type="button" data-ap="am" aria-pressed="'+(h<12)+'">AM</button><button type="button" data-ap="pm" aria-pressed="'+(h>=12)+'">PM</button></div>':'')+
+    '</div><div class="tp-quick">'+Q.map(q=>'<button type="button" data-tq="'+q+'" aria-pressed="'+(q===pad(h)+':'+pad(m))+'">'+esc(tpWords(q))+'</button>').join('')+'</div>'+
+    '<button type="button" class="tp-set" id="tp-set">'+TI+'<span>Set '+esc(tpWords(pad(h)+':'+pad(m)))+'</span></button></div>';
+    $('sel-x').onclick=()=>d.close()};
+  draw();
+  $('sel-in').onclick=e=>{const b=e.target.closest('[data-tp],[data-ap],[data-tq],#tp-set');if(!b)return;
+    if(b.id==='tp-set'){inp.value=pad(h)+':'+pad(m);inp.dispatchEvent(new Event('change',{bubbles:true}));paint();d.close();return}
+    if(b.dataset.tq){[h,m]=b.dataset.tq.split(':').map(Number)}
+    else if(b.dataset.ap){if(b.dataset.ap==='am'&&h>=12)h-=12;if(b.dataset.ap==='pm'&&h<12)h+=12}
+    else{const k=b.dataset.tp,n=+k.slice(1);if(k[0]==='h')h=(h+n+24)%24;else{m=m+n;if(m>=60){m=0;h=(h+1)%24}if(m<0){m=55;h=(h+23)%24}}}
+    try{webBuzz(4)}catch(_){}draw();const f=$('sel-in').querySelector('.tp-face');if(f)replay(f,'pop')};
+  d.classList.add('pop','times');d.classList.toggle('pop',!matchMedia('(max-width:759px)').matches);Object.assign(d.style,{left:'',width:'',top:'',bottom:'',maxHeight:''});
+  d.addEventListener('close',()=>d.classList.remove('times'),{once:true});showDlg(d)}
+document.querySelectorAll('input[type=time]').forEach(enhanceTime);
+new MutationObserver(ms=>{for(const mm of ms)for(const n of mm.addedNodes)if(n.nodeType===1){if(n.matches&&n.matches('input[type=time]'))enhanceTime(n);else n.querySelectorAll&&n.querySelectorAll('input[type=time]').forEach(enhanceTime)}}).observe(document.body,{childList:true,subtree:true});
+
 /* ================= SLIDERS ================= */
 // Every slider gets a filled track and a bigger thumb, and, where its value is shown in the label, a − and + at the
 // ends of the track for one exact step (hold to keep going). The fill follows the value whether you drag it or the
@@ -146,12 +183,12 @@ function rngEnhance(i){if(i.dataset.rng)return;i.dataset.rng='1';
 // Highlights are placed in batches: every strip is read first, then every highlight is written, so a page with many
 // strips (Settings redraws them all) is laid out about once instead of once per strip.
 // Every one-line strip glides, the Gear tabs included; wrapping filter chips can't, so they get the plain pick instead.
-const SEG_SEL='.seg:not(.filters),.seg.gtabs';
+const SEG_SEL='.seg:not(.filters):not(.ntab),.seg.gtabs:not(.ntab)';
 // Only one-line strips (SEG_SEL) get one: wrapping chip rows keep their own pick, so a highlight never floats loose.
 function segBatch(list,instant){const items=[];
   for(const el of new Set(list)){if(!el||!el.isConnected||!el.matches(SEG_SEL))continue;
     // A strip on a page that isn't shown waits until that page opens: measuring it would lay out the hidden page.
-    if(el.closest('main section:not(.on):not(.warm)')){el._stale=1;continue}const on=el.querySelector(':scope>button[aria-pressed="true"]');items.push({el,on,ind:el.querySelector(':scope>.seg-ind')})}
+    if(el.closest('main section:not(.pgon):not(.warm)')){el._stale=1;continue}const on=el.querySelector(':scope>button[aria-pressed="true"]');items.push({el,on,ind:el.querySelector(':scope>.seg-ind')})}
   if(!items.length)return;
   // Reads, part 1: which strips are shown, and which need a positioned parent for their highlight.
   for(const it of items){it.ok=!!(it.on&&it.on.offsetWidth);if(it.ok&&!it.el.classList.contains('ind-rel'))it.stat=getComputedStyle(it.el).position==='static'}
@@ -188,7 +225,7 @@ function segBatch(list,instant){const items=[];
 // 30 ms and more on a phone with a big gallery, on every tab switch. A strip never placed shows its own pressed look.
 function segShown(sec){const all=[...sec.querySelectorAll(SEG_SEL)];if(!all.length)return;all.forEach(x=>x._stale=0);
   const near=[],far=all.filter(x=>x.classList.contains('has-ind')||x._later||(near.push(x),false));all.forEach(x=>{x._later=false});
-  if(near.length)segBatch(near,true);if(far.length){const go=()=>{if(sec.classList.contains('on'))segBatch(far.filter(x=>x.isConnected),true)};
+  if(near.length)segBatch(near,true);if(far.length){const go=()=>{if(sec.classList.contains('pgon'))segBatch(far.filter(x=>x.isConnected),true)};
     // Strips below the screen are placed after the page has finished sliding in, not during it.
     setTimeout(()=>window.requestIdleCallback?requestIdleCallback(go,{timeout:600}):go(),650)}}
 // One watcher for every control's size (a tab coming into view, the phone turning); controls that have left the page are dropped.
@@ -223,7 +260,7 @@ uiScan(document.body);
 // on the page shown is placed again at its option, so none is left where the old font put it.
 // (Placed in the next frame, never inside the font event: measuring the strips there, while the browser was handing
 // out size changes, made Android 12's WebView report a resize loop.)
-if(document.fonts){const again=()=>requestAnimationFrame(()=>{const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind')&&x.isConnected&&!x.closest('main section:not(.on):not(.warm)'));all.forEach(x=>segQueue(x))});
+if(document.fonts){const again=()=>requestAnimationFrame(()=>{const all=[...document.querySelectorAll(SEG_SEL)].filter(x=>x.classList.contains('has-ind')&&x.isConnected&&!x.closest('main section:not(.pgon):not(.warm)'));all.forEach(x=>segQueue(x))});
   if(document.fonts.ready)document.fonts.ready.then(again,()=>{});if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',again)}
 // A change of look (light/dark, following the phone, a vibe or an accent): every highlight takes its colours again
 // (they're copied from the picked option, so they'd otherwise stay in the old look), and so does the cup-fit badge.

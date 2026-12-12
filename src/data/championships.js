@@ -75,6 +75,7 @@ const CHAMPS=[
  {c:'wbrc',y:2011,city:'Maastricht, Netherlands',who:'Keith O’Sullivan',dev:'Chemex',from:'Ireland',coffee:'Bolivia Finca Bolinda, roasted by Has Bean',note:'A home brewer who beat the professionals, in the first World Brewers Cup.',
   rec:{b:'chemex',grind:{label:'Not published'},gear:['Chemex'],why:'He brewed on a Chemex; the full recipe was not published.',steps:null,start:'Classic Chemex'}},
  // ---------- World AeroPress Championship ----------
+ {c:'wac',y:2026,city:'Mexico City, Mexico',who:'Derlin Roa',dev:'AeroPress',from:'Colombia',coffee:'',note:'The first final held in a coffee-producing country; a coffee grower’s daughter from Huila.'},
  {c:'wac',y:2025,city:'Seoul, South Korea',who:'Némo Pop',dev:'AeroPress',from:'Australia',coffee:'Sidra from Finca La Carolina, Ecuador, roasted by Stereoscope',note:'',
   rec:{b:'aeropress',kind:'aero',dose:18,water:100,temp:84,grind:{label:'Comandante Trailmaster X25 with Tigershark burrs at 31 clicks, fines sifted at 200 microns'},
    gear:['AeroPress upright with the Flow Control cap','Two paper filters','Water at 125 ppm','Bypass water at 50°C'],why:'A sifted, cooler brew pressed straight onto warm bypass water.',

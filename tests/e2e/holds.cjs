@@ -8,15 +8,16 @@ const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+J
 const c=await b.newContext({...devices['Pixel 7']});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(1500);
-// 1. Back from a page inside Settings: the viewport never changes size and the scroll stays put.
-await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(700);await p.evaluate(()=>scrollTo(0,200));await p.waitForTimeout(300);
-await p.evaluate(()=>document.querySelector('#settings [data-go="log"]').click());await p.waitForTimeout(900);
+// 1. Back from a page inside Beans: the viewport never changes size and the scroll stays put.
+await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(700);await p.evaluate(()=>scrollTo(0,200));await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('#bg-views [data-v="log"]').click());await p.waitForTimeout(900);
 const z=await p.evaluate(()=>new Promise(r=>{const h=[],y=[];let t0;const f=()=>{h.push(innerHeight);y.push(Math.round(scrollY));if(performance.now()-t0<900)requestAnimationFrame(f);else r({h:[...new Set(h)],y:[...new Set(y)]})};
   // Sampled from the moment back has happened (before that the log is still showing, at its top).
   addEventListener('popstate',()=>{t0=performance.now();requestAnimationFrame(f)},{once:true});history.back()}));
 ok('going back never zooms the app out',z.h.length===1,z);ok('…and the page stays where you were',z.y.length===1&&Math.abs(z.y[0]-200)<=2,z);
 // 2. Surprise me with the Switch: the real Switch recipes, all of them before any repeats.
 await p.evaluate(()=>{showTab('recipes')});await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#rhome [data-q="surprise"]').click());await p.waitForTimeout(700);
+await p.evaluate(()=>{const o=document.querySelector('#vd-in [data-reel="b"]');if(o)o.click()});await p.waitForTimeout(100);
 await p.evaluate(()=>{const c=document.querySelector('#vd-in [data-mk="b"][data-v="sw"]');if(c)c.click();const l=document.querySelector('#vd-in [data-lock="b"]');if(l)l.click()});await p.waitForTimeout(200);
 const sw=await p.evaluate(async()=>{const n=RECIPES.filter(r=>RFAM(r.b)==='sw'&&!ICED(r)).length,seen=[];for(let i=0;i<n;i++){seen.push($('vd-in').querySelector('.mk-ht b').textContent);$('mk-again').click();await new Promise(r=>setTimeout(r,60))}
   return{n,distinct:new Set(seen).size,lib:seen.every(t=>RECIPES.some(r=>rTitle(r)===t)),btn:$('mk-save').textContent}});

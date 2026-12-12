@@ -21,6 +21,11 @@ import org.json.JSONArray;
 public class WidgetPlugin extends Plugin {
     static final String EXTRA = "bb_widget_open";
     private static String pendingOpen = null;
+    /**
+     * Started from a widget: the phone's own opening screen stays up until the page has moved to what the tap asked
+     * for (shown()), so the app opens straight onto it, with no start page or opening scene first.
+     */
+    static volatile boolean hold = false;
 
     /** Keeps what a widget tap asked to open, from the intent that started or resumed the app. */
     static boolean take(Intent intent) {
@@ -36,7 +41,7 @@ public class WidgetPlugin extends Plugin {
     public void update(PluginCall call) {
         Context ctx = getContext();
         SharedPreferences.Editor e = BrewWidget.prefs(ctx).edit();
-        for (String k : new String[] {"id", "title", "sub", "roastDate", "win", "left", "flag", "rating", "g", "bag", "roaster", "origin"}) {
+        for (String k : new String[] {"id", "title", "sub", "roastDate", "win", "left", "flag", "rating", "g", "bag", "roaster", "origin", "rc"}) {
             String v = call.getString(k, "");
             e.putString(k, v == null ? "" : v.length() > 120 ? v.substring(0, 120) : v);
         }
@@ -135,13 +140,14 @@ public class WidgetPlugin extends Plugin {
     public void daily(PluginCall call) {
         JSONArray list = call.getArray("items", new JSArray());
         DailyNotes.schedule(getContext(), call.getString("kind", "cabinet"), list, call.getString("accent", null));
+        if (call.getData().has("dark")) DailyNotes.accent(getContext(), call.getString("accent", null), call.getBoolean("dark", false));
         call.resolve();
     }
 
     /** The app's look changed: the coming notes take its colour. */
     @PluginMethod
     public void dailyLook(PluginCall call) {
-        DailyNotes.accent(getContext(), call.getString("accent", null));
+        DailyNotes.accent(getContext(), call.getString("accent", null), call.getData().has("dark") ? call.getBoolean("dark", false) : null);
         call.resolve();
     }
 
@@ -159,6 +165,25 @@ public class WidgetPlugin extends Plugin {
             r.put("d", hex(ctx.getColor(android.R.color.system_accent1_200)));
         }
         call.resolve(r);
+    }
+
+    /**
+     * The page's background colour behind the whole window and the WebView: while the keyboard opens or closes the
+     * window shows through for a moment, and it was black.
+     */
+    @PluginMethod
+    public void windowBg(PluginCall call) {
+        String c = call.getString("c", "");
+        try {
+            final int col = android.graphics.Color.parseColor(c);
+            getActivity().runOnUiThread(() -> {
+                try {
+                    getActivity().getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(col));
+                    if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().setBackgroundColor(col);
+                } catch (Exception ignored) { }
+            });
+        } catch (Exception ignored) { }
+        call.resolve();
     }
 
     /** The phone's Android version (API level), so the app shows only the settings this phone can use. */
@@ -179,7 +204,15 @@ public class WidgetPlugin extends Plugin {
     public void pending(PluginCall call) {
         JSObject r = new JSObject();
         r.put("open", pendingOpen == null ? "" : pendingOpen);
+        if (pendingOpen == null) hold = false;
         pendingOpen = null;
         call.resolve(r);
+    }
+
+    /** The page is showing what the widget asked for: the opening screen can go. */
+    @PluginMethod
+    public void shown(PluginCall call) {
+        hold = false;
+        call.resolve();
     }
 }

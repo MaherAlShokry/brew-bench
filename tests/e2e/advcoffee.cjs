@@ -17,14 +17,15 @@ let s=await p.evaluate(()=>{const t=[...document.querySelectorAll('#vd-in .bf')]
   return{main:v&&v.firstChild.textContent,sub:sub&&sub.textContent,broken}});
 ok('Advent tile: "Door 1", the calendar name under it, no word broken',s.main==='Door 1'&&s.sub==='INSPIRATION COFFEE'&&!s.broken,s);
 // The moments: named chips in one sideways row, as the coffee row is: each one scrolls into view whole, its name in full.
+await p.click('#bd-diary');await p.waitForTimeout(300);
 s=await p.evaluate(()=>{const w=$('bd-write'),row=w.querySelector('.dw-moms');return [...row.querySelectorAll('[data-mom]')].map(x=>{x.scrollIntoView({inline:'nearest',block:'nearest'});const r=x.getBoundingClientRect(),q=row.getBoundingClientRect();
   return{k:x.dataset.mom,in:r.left>=q.left-1&&r.right<=q.right+1,cut:x.scrollWidth>x.clientWidth+1,label:x.textContent.trim(),top:Math.round(r.top-q.top)}})});
 ok('all six moments, each named in full, reachable in one sideways row, none cut',s.length===6&&s.every(x=>x.in&&!x.cut&&x.label.length>3)&&new Set(s.map(x=>x.top)).size===1&&s[0].label==='Opened the bag',s);
 await p.fill('#bd-dt','Sweet and clean');await p.tap('#bd-dadd');await p.waitForTimeout(700);
 ok('a note goes into the diary',await p.evaluate(()=>beanById('bean1').diary.length===1&&/Sweet/.test($('bd-tl').textContent)));
-await p.evaluate(()=>{$('vd').scrollTop=0});await p.tap('#bd-ro');await p.waitForTimeout(800);
+await p.tap('#bd-dback');await p.waitForTimeout(600);await p.evaluate(()=>{$('vd').scrollTop=0});await p.tap('#bd-ro');await p.waitForTimeout(800);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
-s=await p.evaluate(()=>({bean:!!$('bd-write'),cal:!!document.querySelector('.adv-door'),advback:!!$('bd-advback')}));ok('back from its roastery: the coffee again (with its ‹ Calendar)',s.bean&&!s.cal&&s.advback,s);
+s=await p.evaluate(()=>({bean:!!$('bd-del'),cal:!!document.querySelector('.adv-door'),advback:!!$('bd-advback')}));ok('back from its roastery: the coffee again (with its ‹ Calendar)',s.bean&&!s.cal&&s.advback,s);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 ok('back again: the calendar',await p.evaluate(()=>!!document.querySelector('.adv-door')&&$('vd').open));
 ok('no errors',!errs.length,errs);await b.close()})();

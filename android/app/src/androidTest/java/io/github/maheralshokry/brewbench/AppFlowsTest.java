@@ -98,7 +98,7 @@ public class AppFlowsTest {
             step("seeded, reloading");
             js("(location.reload(),1)");
             Thread.sleep(1500);
-            waitFor("window.BEANS_OK&&document.querySelector('main section.on')", 60000);
+            waitFor("window.BEANS_OK&&document.querySelector('main section.pgon')", 60000);
             js("(window.__errs=[],addEventListener('error',function(e){__errs.push(String(e.message))}),window.__lf=[],(function(){try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){__lf.push(e.duration)})}).observe({type:'long-animation-frame'})}catch(e){}})(),1)");
             step("reloaded, settling");
             Thread.sleep(4000);
@@ -108,45 +108,86 @@ public class AppFlowsTest {
                 step("tab " + t);
                 js("(__lf=[],document.querySelector('.bottomnav [data-bn=\"" + t + "\"]').click(),1)");
                 Thread.sleep(1200);
-                assertEquals("on " + t, t, js("document.querySelector('main section.on').id"));
+                assertEquals("on " + t, t, js("document.querySelector('main section.pgon').id"));
                 Log.i(TAG, "tab " + t + ": busy " + js("Math.round(__lf.reduce(function(a,x){return a+Math.max(0,x-16)},0))") + " ms");
                 shot("tab-" + t);
             }
+
+            // Cards in sideways strips are drawn by the time they're on screen (#219: on a phone, cards at a strip's edge
+            // came in blank and popped in a few frames later). Every frame for a second after each page opens, and while
+            // the page's first strip is scrolled, any card that is on screen but not drawn yet is counted. A screen
+            // recording of it is kept too (strips-apiNN.mp4), to look at frame by frame.
+            step("strip cards drawn on time");
+            Thread rec = new Thread(() -> {
+                try { InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 14 /sdcard/Download/strips-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
+            });
+            rec.start();
+            Thread.sleep(800);
+            js("(window.__late=[],window.__probe=function(tag,n){var Q='.vcard,.pcard,.rcard,.ocard,.chwin';(function f(){var s=document.querySelector('main section.pgon');if(s)s.querySelectorAll(Q).forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&e.checkVisibility&&!e.checkVisibility({contentVisibilityAuto:true}))__late.push(tag+':'+(e.dataset.v||e.dataset.p||e.dataset.r||e.dataset.o||e.dataset.bean||e.className))});if(--n>0)requestAnimationFrame(f)})()},1)");
+            for (String t : new String[]{"variety", "process", "recipes", "map"}) {
+                js("(scrollTo(0,0),showTab('" + t + "'),__probe('" + t + "',60),1)");
+                Thread.sleep(1500);
+                js("(function(){var st=[].slice.call(document.querySelectorAll('main section.pgon *')).find(function(e){return e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)});if(!st)return 0;var k=0;__probe('" + t + "-scroll',90);(function f(){st.scrollLeft+=24;if(++k<80)requestAnimationFrame(f)})();return 1})()");
+                Thread.sleep(1800);
+                shot("strips-" + t);
+            }
+            rec.join(20000);
+            String late = js("JSON.stringify(__late.slice(0,20))+' ('+__late.length+' frames with a card on screen not drawn yet)'");
+            Log.i(TAG, "strip cards late: " + late);
+            assertEquals("strip cards drawn by the time they're on screen: " + late, "0", js("String(__late.length)"));
 
             // A coffee opened, then closed with Android's back.
             step("open a coffee");
             js("(showTab('beans'),1)");
             Thread.sleep(900);
-            js("(openBean(BEANS[0].id),1)");
+            // A first run on a fresh install opens the tips sheet: close whatever is open first, so the coffee opens on its own
+            // (opened over tips, back rightly returns to the tips).
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            waitFor("!document.querySelector('dialog[open]')", 8000);
+            Thread.sleep(600);
+            js("(window.__pre=JSON.stringify([$('vd').open,VD_KEY,SHEETS_WARM,DSTACK.map(function(d){return d.id})]),openBean(BEANS[0].id),1)");
             Thread.sleep(1200);
             assertEquals("the coffee is open", "true", js("$('vd').open"));
             shot("coffee");
+            // Trace what back does on the device: each call of the page's back and each history step, with the state then.
+            js("(function(){var o=window.bbBack;window.__bbl=['open:'+JSON.stringify(history.state)];window.bbBack=function(){__bbl.push('bb:'+JSON.stringify(history.state));var r=o();__bbl.push('ret:'+r+':'+$('vd').open);return r};addEventListener('popstate',function(){__bbl.push('pop:'+JSON.stringify(history.state)+':'+$('vd').open)},true);return 1})()");
             back();
-            Thread.sleep(1000);
-            assertEquals("back closed it", "false", js("$('vd').open"));
+            // A slow emulator (Android 12 in CI) takes a few seconds to run the close: wait for it rather than a fixed pause.
+            try { waitFor("!$('vd').open", 10000); } catch (AssertionError e) {
+                // What the page knew when back didn't close it, then whether the page's own back closes it.
+                String st = js("JSON.stringify({state:history.state,len:history.length,hash:location.hash,backing:BACKING,fab:!!FAB_OPEN,navd:NAVD,dstack:DSTACK.map(function(d){return d.id}),hedge:HEDGE,hblock:HBLOCK,bb:typeof bbBack,vdh:VD_HIST.length,vdb:!!VD_BACK,vdcur:!!VD_CUR,closing:$('vd').className,errs:window.__errs,fabb:FAB_BACKING,lst:typeof LST_AT!=='undefined'&&LST_AT,trace:window.__bbl,pre:window.__pre})");
+                String direct = js("String(bbBack())");
+                Thread.sleep(3000);
+                throw new AssertionError("back didn't close the coffee; page " + st + "; bbBack() said " + direct + " and then open=" + js("$('vd').open"));
+            }
 
-            // Settings > Brew log > back: the app never zooms out and Settings is where it was.
+            // Beans > Brew log > back: back returns to the coffees, the app never zooms out and Beans is where it was.
             step("brew log and back");
-            js("(showTab('settings'),1)");
+            js("(showTab('beans'),1)");
             Thread.sleep(900);
             js("(scrollTo(0,200),1)");
             Thread.sleep(400);
             String y0 = js("String(Math.round(scrollY))");
-            js("(document.querySelector('#settings [data-go=\"log\"]').click(),1)");
+            js("(document.querySelector('#bg-views [data-v=\"log\"]').click(),1)");
             Thread.sleep(1200);
-            assertEquals("the log is open", "log", js("document.querySelector('main section.on').id"));
+            assertEquals("the log is open", "log", js("BVIEW"));
             shot("log");
             js("(window.__ih=[],(function f(){__ih.push(innerHeight);if(__ih.length<60)requestAnimationFrame(f)})(),1)");
             back();
-            Thread.sleep(1300);
-            assertEquals("back to Settings", "settings", js("document.querySelector('main section.on').id"));
+            waitFor("BVIEW==='coffees'", 10000);
+            Thread.sleep(500);
+            assertEquals("still in Beans", "beans", js("document.querySelector('main section.pgon').id"));
             assertEquals("never zoomed out on the way back", "1", js("String(new Set(__ih).size)"));
-            assertEquals("Settings where you left it", y0, js("String(Math.round(scrollY))"));
+            assertEquals("Beans where you left it", y0, js("String(Math.round(scrollY))"));
 
-            // The predictive back gesture (Android 14 and later report the drag): a page follows the finger, then springs back.
+            // The predictive back gesture (Android 14 and later report the drag): an Explore page follows the finger,
+            // then springs back.
             if (Build.VERSION.SDK_INT >= 34) {
-                js("(document.querySelector('#settings [data-go=\"log\"]').click(),1)");
+                js("(showTab('explore'),1)");
+                Thread.sleep(900);
+                js("(document.querySelector('#explore [data-go=\"variety\"]').click(),1)");
                 Thread.sleep(1200);
+                String pg = "document.querySelector('main section.pgon')";
                 act.runOnUiThread(() -> {
                     act.getOnBackPressedDispatcher().dispatchOnBackStarted(new BackEventCompat(10f, 900f, 0f, BackEventCompat.EDGE_LEFT));
                     act.getOnBackPressedDispatcher().dispatchOnBackProgressed(new BackEventCompat(200f, 900f, 0.6f, BackEventCompat.EDGE_LEFT));
@@ -155,14 +196,14 @@ public class AppFlowsTest {
                 if ("true".equals(js("RM()"))) {
                     // Reduce motion on (the scale didn't take): no preview, the page stays put.
                     Log.i(TAG, "reduce motion is on: checking that the page stays put");
-                    assertEquals("no drag preview with reduce motion", "false", js("$('log').classList.contains('bk-drag')"));
+                    assertEquals("no drag preview with reduce motion", "false", js(pg + ".classList.contains('bk-drag')"));
                 } else {
-                    assertEquals("the page follows the drag", "true", js("$('log').classList.contains('bk-drag')&&parseFloat($('log').style.getPropertyValue('--bk-s'))<1"));
+                    assertEquals("the page follows the drag", "true", js(pg + ".classList.contains('bk-drag')&&parseFloat(" + pg + ".style.getPropertyValue('--bk-s'))<1"));
                     shot("back-drag");
                 }
                 act.runOnUiThread(() -> act.getOnBackPressedDispatcher().dispatchOnBackCancelled());
                 Thread.sleep(700);
-                assertEquals("…and springs back when you let it go", "false", js("$('log').classList.contains('bk-drag')"));
+                assertEquals("…and springs back when you let it go", "false", js(pg + ".classList.contains('bk-drag')"));
                 back();
                 Thread.sleep(1200);
             }

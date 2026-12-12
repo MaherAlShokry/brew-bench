@@ -8,7 +8,7 @@ await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');window.Capa
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 await p.evaluate(()=>document.documentElement.style.setProperty('--cut-top','36px'));
-const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...document.querySelectorAll('dialog[open]')].pop();const root=dl||document.querySelector('main section.on');if(!root)return out;
+const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...document.querySelectorAll('dialog[open]')].pop();const root=dl||document.querySelector('main section.pgon');if(!root)return out;
   const nm=e=>(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase());
   const vis=e=>{if(!e.getClientRects().length)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&+cs.opacity>0};
   for(const e of root.querySelectorAll('path[d="undefined"],path[d=""],path:not([d])'))if(vis(e))out.push(['no-icon',nm(e.closest('button,a,span,div')||e),'']);
@@ -30,7 +30,7 @@ const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...d
   return out});for(const [k,n,t] of r){const key=k+' '+n;if(!found.has(key))found.set(key,{at:lbl+(mode==='dark'?' d':''),t,n:0});found.get(key).n++}};
 const go=async(lbl,js,wait=700)=>{try{await Promise.race([p.evaluate(js),new Promise(r=>setTimeout(r,4000))]);await p.waitForTimeout(wait);await scan(lbl)}catch(e){console.log('ERR',lbl,e.message.slice(0,80))}};
 const close="document.querySelectorAll('dialog[open]').forEach(d=>d.close())";
-for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear'])await go(t,`goTab('${t}');document.querySelectorAll('main section.on details').forEach(d=>d.open=true)`);
+for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear'])await go(t,`goTab('${t}');document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true)`);
 for(const v of ['coffees','diary','passport','top3'])await go('beans:'+v,`goTab('beans');BVIEW='${v}';renderBeanViews()`);
 const ten="RECIPES.findIndex(r=>/10-pour/.test(r.name))";
 const sheets=[['bean',"BEANS[0].shelf=true;openBean(BEANS[0].id)"],['bean-off',"openBean((BEANS.find(b=>!b.shelf)||BEANS[1]).id)"],['editor',"openBeanEditor(BEANS[0])"],['recipe',"openRecipe(3)"],

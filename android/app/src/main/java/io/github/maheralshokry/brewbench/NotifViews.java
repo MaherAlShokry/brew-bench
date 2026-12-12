@@ -13,7 +13,7 @@ import android.graphics.drawable.Drawable;
 import android.util.LruCache;
 
 /**
- * The pictures inside the notifications, drawn in the app's look: an icon tile (a coffee's colour or a fact's topic with
+ * The pictures inside the notifications, drawn in the app's look (its espresso and cream, Bricolage Grotesque): an icon tile (a coffee's colour or a fact's topic with
  * its icon), a tasting note's dot, the brew's step ring ("2/5") and its bar split into the recipe's steps. Each is drawn
  * once and kept, so a brew's notification, redrawn every second, only draws again when something on it changed.
  */
@@ -105,14 +105,14 @@ final class NotifViews {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(sw);
         p.setStrokeCap(Paint.Cap.ROUND);
-        p.setColor(n ? 0xFF3A3B40 : 0xFFEEE8E1);
+        p.setColor(n ? 0xFF3A2F27 : 0xFFEFE4D6);
         RectF o = new RectF(pad, pad, z - pad, z - pad);
         c.drawArc(o, 0, 360, false, p);
-        p.setColor(dim ? (n ? 0xFF8E8A86 : 0xFFA59C93) : accent);
+        p.setColor(dim ? (n ? 0xFF8C7B6E : 0xFFB3A190) : accent);
         if (q > 0) c.drawArc(o, -90, 360f * q / 24f, false, p);
         Paint t = new Paint(Paint.ANTI_ALIAS_FLAG);
-        t.setColor(n ? 0xFFF2EEE9 : 0xFF1B1A19);
-        t.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        t.setColor(n ? 0xFFFFF8EE : 0xFF1C130D);
+        t.setTypeface(face(ctx));
         t.setTextAlign(Paint.Align.CENTER);
         String s = steps > 0 ? step + "/" + steps : "";
         t.setTextSize(z * 0.27f);
@@ -140,7 +140,7 @@ final class NotifViews {
         Bitmap bm = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
         Paint track = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        track.setColor(n ? 0xFF3A3B40 : 0xFFEEE8E1);
+        track.setColor(n ? 0xFF3A2F27 : 0xFFEFE4D6);
         fill.setColor(accent);
         // The segments' edges: the step times after the first, then the end.
         java.util.ArrayList<Long> cuts = new java.util.ArrayList<>();
@@ -164,6 +164,17 @@ final class NotifViews {
         }
         CACHE.put(key, bm);
         return bm;
+    }
+
+    /** The app's typeface, Bricolage Grotesque at its heaviest, for the ring's "2/5" (the system's before Android 8). */
+    private static Typeface FACE;
+
+    static Typeface face(Context ctx) {
+        if (FACE == null) {
+            try { if (android.os.Build.VERSION.SDK_INT >= 26) FACE = ctx.getResources().getFont(R.font.bricolage_heavy); } catch (Exception ignored) { }
+            if (FACE == null) FACE = Typeface.create(Typeface.DEFAULT, Typeface.BOLD);
+        }
+        return FACE;
     }
 
     /** A colour from "#RRGGBB", or the fallback. */

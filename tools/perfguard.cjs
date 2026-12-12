@@ -47,12 +47,15 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   // The log form folds away on newer builds (opened with its button); older ones show it open.
   await p.evaluate(()=>{showTab('log');if(typeof openLogForm==='function')openLogForm(false)});await p.waitForTimeout(900);
   await meas('tap a rating',i=>p.tap('#l-stars [data-s="'+(i%2?4:3)+'"]'));
+  // Newer builds show the log form as a sheet over the page: it is closed before the next page is used.
+  await p.evaluate(()=>{if(typeof openDialogs==='function')openDialogs(1).forEach(d=>d.close())});await p.waitForTimeout(400);
   await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(900);
   await meas('roast choice',i=>p.tap('#dial .seg button:has-text("'+(i%2?'Medium':'Light')+'")'));
   await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(900);
   await meas('light/dark',i=>p.tap('#st-mode button:has-text("'+(i%2?'Light':'Dark')+'")'),4,1500);
   await meas('bottom tabs',i=>p.tap('.bottomnav [data-bn="'+(['recipes','settings'][i%2])+'"]'),6,900);
-  await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(900);
+  // The Brew log is a view inside Beans on newer builds: back to the coffees before tapping one.
+  await p.evaluate(()=>{(typeof bvStep==='function'&&typeof BVIEW!=='undefined'&&BVIEW!=='coffees'?(BVIEW='coffees',renderBeanViews()):0);showTab('beans')});await p.waitForTimeout(900);
   await meas('open a coffee',async i=>{await p.tap('#beans .crow >> nth='+(i%3));await p.waitForTimeout(700);await p.evaluate(()=>$('vd').close())},5,700);
   await meas('passport view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'passport')+'"]')},6,900);
   await meas('diary view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'diary')+'"]')},6,900);
@@ -64,7 +67,9 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   await p.tap('#bg-views [data-v="coffees"]');await p.waitForTimeout(600);
   // Settings, then the Brew log over it and back: the page you reported, with the year of brews in it.
   await p.evaluate(()=>showTab('settings'));await p.waitForTimeout(900);
-  await meas('brew log and back',async i=>{await p.tap('#settings [data-go="log"]');await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);
+  // The log's way in: the Beans button (older builds: Settings).
+  await p.evaluate(()=>showTab(document.querySelector('#bg-views [data-v="log"]')?'beans':'settings'));await p.waitForTimeout(900);
+  await meas('brew log and back',async i=>{await p.tap('#bg-views [data-v="log"], #settings [data-go="log"]');await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);
   // Sorted by coffee: a coffee's stack opened, then back to the stacks.
   await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)});await p.waitForTimeout(900);
   await meas('coffee stack and back',async i=>{await p.tap('#l-list [data-lstack] >> nth='+(i%3));await p.waitForTimeout(800);await p.evaluate(()=>history.back())},4,900);

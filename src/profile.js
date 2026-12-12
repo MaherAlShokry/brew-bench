@@ -22,17 +22,17 @@ const PHOTO_RE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 const svgBg=(w,h,body)=>"url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+body+'</svg>').replace(/'/g,'%27')+"')";
 const BEAN=(x,y,r)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><ellipse rx="7" ry="10"/><path d="M0-9c-3.5 5 3.5 13 0 18"/></g>';
 const BANNERS={
-  crema:{name:'Crema',bg:'radial-gradient(120% 90% at 20% 0%,#E2A867 0%,transparent 55%),linear-gradient(160deg,#B8743E,#5E3219 65%,#2A160C)'},
-  beans:{name:'Beans',bg:svgBg(72,72,'<g fill="none" stroke="#F3E3C8" stroke-opacity=".2" stroke-width="1.8">'+BEAN(18,20,-30)+BEAN(54,54,28)+BEAN(52,14,70)+BEAN(16,58,-80)+'</g>')+' 0 0/72px 72px,linear-gradient(160deg,#4A2E20,#1E120C)'},
-  farm:{name:'Farm',bg:'radial-gradient(90% 70% at 85% 10%,#A9C27A 0%,transparent 60%),linear-gradient(165deg,#5E7F45,#2E4426 60%,#18210F)'},
-  sunrise:{name:'Harvest sun',bg:'radial-gradient(60% 55% at 50% 78%,#FFD58A 0%,transparent 60%),linear-gradient(175deg,#7A3B26,#C2643A 55%,#F0A65A)'},
-  cherry:{name:'Cherries',bg:svgBg(80,80,'<g fill="#E0473B" fill-opacity=".55"><circle cx="20" cy="22" r="7"/><circle cx="31" cy="27" r="6"/><circle cx="60" cy="58" r="7"/><circle cx="50" cy="63" r="6"/></g><g fill="none" stroke="#9FC27A" stroke-opacity=".6" stroke-width="1.6"><path d="M20 15c2-6 8-9 14-8M31 21c1-5 2-9 3-14M60 51c2-6 8-9 14-8M50 57c0-5 2-9 4-14"/></g>')+' 0 0/80px 80px,linear-gradient(160deg,#7A1F1A,#3A0E0C)'},
-  night:{name:'Late night',bg:'radial-gradient(1.2px 1.2px at 12% 22%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 72% 14%,#FFF8EE 98%,transparent),radial-gradient(1.4px 1.4px at 38% 60%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 88% 66%,#FFF8EE 98%,transparent),radial-gradient(1.2px 1.2px at 58% 36%,#FFF8EE 98%,transparent),radial-gradient(60% 50% at 80% 0%,#4F5F8F 0%,transparent 70%),linear-gradient(165deg,#2B3352,#151827 65%,#0E0C14)'},
-  latte:{name:'Latte',bg:'radial-gradient(circle at 102% 50%,rgba(243,227,200,.5) 0 22px,transparent 23px 31px,rgba(243,227,200,.4) 32px 42px,transparent 43px 52px,rgba(243,227,200,.3) 53px 64px,transparent 65px 75px,rgba(243,227,200,.2) 76px 88px,transparent 89px),linear-gradient(160deg,#C8925F,#7A4A2A 70%,#4A2A18)'}};
+  crema:{name:'Crema',bg:'#8A5030'},
+  beans:{name:'Beans',bg:svgBg(72,72,'<g fill="none" stroke="#F3E3C8" stroke-opacity=".2" stroke-width="1.8">'+BEAN(18,20,-30)+BEAN(54,54,28)+BEAN(52,14,70)+BEAN(16,58,-80)+'</g>')+' 0 0/72px 72px,#2E1C14'},
+  farm:{name:'Farm',bg:'#3E5C33'},
+  sunrise:{name:'Harvest sun',bg:'#C2643A'},
+  cherry:{name:'Cherries',bg:svgBg(80,80,'<g fill="#E0473B" fill-opacity=".55"><circle cx="20" cy="22" r="7"/><circle cx="31" cy="27" r="6"/><circle cx="60" cy="58" r="7"/><circle cx="50" cy="63" r="6"/></g><g fill="none" stroke="#9FC27A" stroke-opacity=".6" stroke-width="1.6"><path d="M20 15c2-6 8-9 14-8M31 21c1-5 2-9 3-14M60 51c2-6 8-9 14-8M50 57c0-5 2-9 4-14"/></g>')+' 0 0/80px 80px,#5A1613'},
+  night:{name:'Late night',bg:'radial-gradient(1.2px 1.2px at 12% 22%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 72% 14%,#FFF8EE 98%,transparent),radial-gradient(1.4px 1.4px at 38% 60%,#FFF8EE 98%,transparent),radial-gradient(1px 1px at 88% 66%,#FFF8EE 98%,transparent),radial-gradient(1.2px 1.2px at 58% 36%,#FFF8EE 98%,transparent),#1E2338'},
+  latte:{name:'Latte',bg:'radial-gradient(circle at 102% 50%,rgba(243,227,200,.5) 0 22px,transparent 23px 31px,rgba(243,227,200,.4) 32px 42px,transparent 43px 52px,rgba(243,227,200,.3) 53px 64px,transparent 65px 75px,rgba(243,227,200,.2) 76px 88px,transparent 89px),#7A4A2A'}};
 const okBanner=v=>typeof v==='string'&&(BANNERS.hasOwnProperty(v)||(v.length<300000&&PHOTO_RE.test(v)))?v:'';
 // The banner as a CSS background, darkened at the foot so your name stays readable on any picture. '' is the
 // standard roast, tinted with your colour.
-function bannerBg(p){const b=p&&p.banner;if(!b)return '';const shade='linear-gradient(180deg,rgba(18,10,6,.16),rgba(18,10,6,.62))';
+function bannerBg(p){const b=p&&p.banner;if(!b)return '';const shade='linear-gradient(rgba(18,10,6,.3),rgba(18,10,6,.3))';
   return shade+','+(BANNERS[b]?BANNERS[b].bg:"url('"+b+"') 50% "+(p.bpos??50)+'%/cover no-repeat')}
 // Anything read back (from storage, a backup or the server) is checked field by field.
 function okProfile(p){if(!p||typeof p!=='object')return null;const s=(v,n)=>str(v,n).replace(/[\u0000-\u001f\u007f]/g,'');const nick=s(p.nick,30);if(!nick)return null;const av=p.av&&typeof p.av==='object'?p.av:{};
@@ -44,15 +44,21 @@ let ACCT=load('bb-account',null);if(!(ACCT&&typeof ACCT.uid==='string'&&typeof A
 // The shared log signs your entries with your nickname unless you gave it another name.
 if(PROFILE&&!ME)ME=PROFILE.nick;
 function saveProfile(p){p.updated=Date.now();PROFILE=p;save('bb-profile',p);if(!ME||ME===p.nick)ME=p.nick;pushProfile();profileChanged()}
-function profileChanged(){renderMe();if(typeof renderShare==='function')renderShare();if(typeof renderWelcome==='function')renderWelcome();const d=$('vd');if(d.open&&d.dataset.me&&!d.classList.contains('closing'))openMe(true);if(window.BEANS_OK&&$('bg-hero'))renderBeanHero();if($('settings').classList.contains('on'))renderSettings()}
+function profileChanged(){renderMe();if(typeof renderShare==='function')renderShare();if(typeof renderWelcome==='function')renderWelcome();const d=$('vd');if(d.open&&d.dataset.me&&!d.classList.contains('closing'))openMe(true);if(window.BEANS_OK&&$('bg-hero'))renderBeanHero();if($('settings').classList.contains('pgon'))renderSettings()}
 // The profile stays live: a brew logged or a coffee changed while it is open (here, on the timer over it, or synced
 // from another phone) redraws it in place, once per burst of saves, keeping where you had scrolled to.
 var ME_T=0;function meSoon(){clearTimeout(ME_T);ME_T=setTimeout(()=>{const d=$('vd');if(!d.open||!d.dataset.me||d.classList.contains('closing'))return;const y=d.scrollTop;openMe(true);d.scrollTop=y},120)}
 // Your face in the top bar (phones) and at the end of the tab bar (larger screens). It opens your profile.
-function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?32:30);
+// The top bar's profile pill: your picture, the time of day's greeting and your name (a way to make a profile until
+// there is one). The greeting is kept current as the day goes on (meGreet, from the Brew page's welcome).
+function meGreetText(){const h=new Date().getHours();return h<5?'Late-night brew':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Late-night brew'}
+function meGreet(){const s=document.querySelector('#ab-me .me-tx small');if(s&&s.textContent!==meGreetText())s.textContent=meGreetText()}
+function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx" aria-hidden="true"><small>'+meGreetText()+'</small><b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span>':'');
   b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
 function openMe(again){const d=$('vd');$('vd-in').innerHTML=meHTML();d.dataset.me=1;$('vd-x').onclick=()=>d.close();
-  if(!again){showDlg(d);d.scrollTop=0;d.addEventListener('close',()=>{delete d.dataset.me},{once:true})}}
+  if(!again){showDlg(d);d.scrollTop=0;d.addEventListener('close',()=>{delete d.dataset.me},{once:true})}
+  // Your name on one line: the type steps down until it fits, and wraps only if it still can't at 18 px.
+  const h=d.querySelector('.mx-nc h2');if(h){let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>18){f-=1;h.style.setProperty('font-size',f+'px','important')}if(h.scrollWidth>h.clientWidth)h.style.whiteSpace='normal'}}
 for(const id of ['ab-me','tab-me'])if($(id))$(id).onclick=()=>openMe();
 
 /* ---------- The face ---------- */
@@ -82,7 +88,7 @@ const SYNC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 
 // Your coffee style, as a title under your name.
 const ROLE={bright:'Florals chaser',sweet:'Sweet-cup seeker',choc:'Comfort-cup brewer',wild:'Ferment explorer',espresso:'Espresso devotee',milk:'Milk-drink maker'};
 // All-time counts: every coffee, every cup made (logged brews and unlogged timer cups), origins and trophies.
-function profileStats(){const mine=window.BEANS_OK?myCups().length:LOG.filter(l=>l&&(!l.by||l.by===ME)).length,b=window.BEANS_OK?BEANS:[],o=new Set(b.map(realO).filter(Boolean)).size,t=window.BEANS_OK&&TGOT?Object.keys(TGOT).length:0;
+function profileStats(){const mine=window.BEANS_OK?myCups().length:LOG.filter(l=>l&&ownLog(l)).length,b=window.BEANS_OK?BEANS:[],o=new Set(b.map(realO).filter(Boolean)).size,t=window.BEANS_OK&&TGOT?Object.keys(TGOT).length:0;
   return [[b.length,b.length===1?'Coffee':'Coffees'],[mine,mine===1?'Cup brewed':'Cups brewed'],[o,o===1?'Origin':'Origins'],[t,t===1?'Trophy':'Trophies']]}
 // Your taste, read from your coffees and brews (not typed in): where you buy from, the variety, process and roast you
 // come back to, the flavours you like most and how you brew. It fills in as the gallery and the log grow.
@@ -98,10 +104,24 @@ function tasteHTML(){if(!window.BEANS_OK||BEANS.length<2)return '';const t=taste
     lo&&lo!==o&&[fl(t.likedOrigin.k),'Rated best',lo.name],B&&[tileIc('Brewer'),'Brewer',shortBrewer(B.name)],
     t.roaster&&['🏷','Roastery',t.roaster.k],t.recipe&&['🎯','Recipe',t.recipe.k]].filter(Boolean).slice(0,6);
   if(!rows.length&&!t.families.length)return '';
-  return '<div class="me-taste"><div class="me-th"><b>Your coffee taste</b><small>From all '+BEANS.length+' coffees and '+myCups().length+' cups, all time</small></div>'+
-    (tasteLine(t)?'<p class="me-tl">'+esc(tasteLine(t))+'</p>':'')+
-    (rows.length?factCard(rows.map(([i,k,vv])=>[i,k,esc(vv),TASTE_C[k]]),{cls:'me-tf'}):'')+
-    (t.notes.length?'<div class="me-notes chips">'+t.notes.slice(0,5).map(n=>'<span class="chip"><i class="dot" style="background:'+n.c+'"></i>'+esc(n.n)+'</span>').join('')+'</div>':'')+'</div>'}
+  // A bold panel: what your taste comes to in one sentence, big; then each part of it as its own tile (an icon, what
+  // it is, your answer); then the flavours you come back to.
+  // The statement big and plain; then a bento: your origin's flag filling a wide tile, your variety's plant on its
+  // family's colour, the process on a cream plate, the brewer and the roastery as two small tiles; the flavours you
+  // return to as chips.
+  const mini=(k,lab,val,ic)=>'<div class="tb-t tb-'+k+(k==='r'?' tb-rst':'')+'"><span class="tb-pl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></span><small>'+lab+'</small><b>'+esc(val)+'</b></div>';
+  const tiles=(o?'<div class="tb-t tb-o"><span class="tb-fl">'+(o.flag||'')+'</span><span class="tb-sh"><small>Origin</small><b>'+esc(o.name)+'</b>'+'</span></div>':'')+
+    (v?'<div class="tb-t tb-v" style="--c:'+(FAM[v.fam]?FAM[v.fam].color:'#8A5A3B')+'">'+vPlant(v)+'<span class="tb-sh"><small>Variety</small><b>'+esc(shortName(v.name))+'</b></span></div>':'')+
+    // Process and brewer: their drawing large across the tile, in the process's colour or espresso; the roastery: its
+    // logo (or its mark) large on a cream plate.
+    (pr?'<div class="tb-t tb-art tb-p" style="--ac:'+(typeof PCOL!=='undefined'&&PCOL[pr.cat]||'#4F8A74')+'"><span class="tb-dr">'+(typeof procArt==='function'?procArt(t.process.k):'')+'</span><span class="tb-sh"><small>Process</small><b>'+esc(pr.name.replace(/\s*\(.*\)$/,''))+'</b></span></div>':'')+
+    (B?'<div class="tb-t tb-art tb-b" style="--ac:#7B4F32"><span class="tb-dr">'+(typeof brewArt==='function'?brewArt(t.brewer.k):'')+'</span><span class="tb-sh"><small>Brewer</small><b>'+esc(shortBrewer(B.name))+'</b></span></div>':'')+
+    (t.roaster?'<div class="tb-t tb-r"><span class="tb-logo">'+(typeof roMark==='function'?roMark(t.roaster.k,true):'')+'</span><span class="tb-rt"><small>Roastery</small><b>'+esc(t.roaster.k)+'</b></span></div>':'')+
+    (t.roast&&!t.roaster?mini('r','Roast',t.roast.k.charAt(0).toUpperCase()+t.roast.k.slice(1),FICO.flame):'');
+  return '<section class="me-taste tb" aria-label="Your coffee taste">'+(tasteLine(t)?'<p class="tb-line">'+esc(tasteLine(t))+'</p>':'')+
+(tiles?'<div class="tb-grid">'+tiles+'</div>':'')+
+    // The flavours you return to as the note tiles the variety pages use: the note, its family and the family's scene.
+    (t.notes.length?'<div class="ntrow tb-nrow" tabindex="0" role="list" aria-label="Your flavours">'+t.notes.slice(0,8).map(n=>oiNote(n.n).replace('<span ','<span role="listitem" ')).join('')+'</div>':'')+'</section>'}
 /* Your coffee journey: how your cups taste (a five-point graph of sweetness, acidity, body, clarity and bitterness,
    averaged over your brews), the flavours you noted (the wheel and its families), four highlights and the milestones
    along the way, in the order they happened. */
@@ -137,10 +157,10 @@ function journeyHTML(){const ml=LOG.filter(l=>l&&isMine(l)&&+l.ts>0).sort((a,b)=
     fav&&['🎯','Go-to recipe',esc(fav[0])+sub(nC(fav[1])),'#8B5CF6'],
     best&&['🏆','Best rated',esc(beanTitle(best))+sub([best.rating+' of 5',best.roaster].filter(Boolean).join(' · ')),'#14B8A6']].filter(Boolean).slice(0,4);
   // Milestones, oldest first.
-  const ms=[];if(bs.length)ms.push([Date.parse(beanDay(bs[0])),'First coffee',beanTitle(bs[0]),'🛍','#D2793A']);
+  const ms=[];if(bs.length)ms.push([Date.parse(beanDay(bs[0])+'T12:00'),'First coffee',beanTitle(bs[0]),'🛍','#D2793A']);
   if(ml.length)ms.push([ml[0].ts,'First cup brewed',(ml[0].snap&&ml[0].snap.rec)||ml[0].coffee||'','☕','#B07A56']);
   for(const n of [10,25,50,100,250,500])if(ml.length>=n)ms.push([ml[n-1].ts,n+' cups brewed',(ml[n-1].snap&&ml[n-1].snap.rec)||'','🏁','#8B5CF6']);
-  {const seen=new Set();for(const b of bs){const o=realO(b);if(!o||seen.has(o))continue;seen.add(o);if([5,10,15,20].includes(seen.size))ms.push([Date.parse(beanDay(b)),seen.size+' origins',originName(o),'🌍','#14B8A6'])}}
+  {const seen=new Set();for(const b of bs){const o=realO(b);if(!o||seen.has(o))continue;seen.add(o);if([5,10,15,20].includes(seen.size))ms.push([Date.parse(beanDay(b)+'T12:00'),seen.size+' origins',originName(o),'🌍','#14B8A6'])}}
   const mss=ms.filter(m=>isFinite(m[0])).sort((a,b)=>a[0]-b[0]).slice(-6);
   return '<section class="me-sec me-jr" aria-label="Your coffee journey"><h3 class="me-sh">Your coffee journey</h3>'+
     (graphs?'<div class="jr-gs">'+graphs+'</div>':'')+
@@ -223,6 +243,19 @@ const blankAny=()=>profileStats().some(([n])=>+n>0);
 function blankBody(){if(!blankAny())return ACCT?'<div class="me-body">'+accountHTML()+'</div>':'';
   return '<div class="me-body"><section class="me-sec" aria-label="Your coffee so far"><h3 class="me-sh">Your coffee so far</h3>'+figsHTML('me-stats f2',profileStats().map(([n,l],i)=>[['bag','cup','globe','trophy'][i],n,l]))+'</section>'+tasteHTML()+
     (ACCT?accountHTML():'')+'</div>'}
+// Inside the profile's card: your latest coffees as a row of rounded pictures (a tap opens one), and your most recent
+// tasting note as a quote with the coffee it was about.
+// Each coffee fills its tile: its photo, or else its origin's flag edge to edge; its name on a shade at the foot.
+// Your milestones: the trophies you've earned as seals, newest first, then one card with how many are left. Each one
+// opens your trophies.
+function mxShelf(){if(typeof TROPHIES==='undefined'||typeof trBadge!=='function')return '';const T=(typeof TGOT==='object'&&TGOT)||{},N=TROPHIES.length;
+  const got=TROPHIES.filter(t=>T[t[0]]).sort((a,b)=>String(T[b[0]]).localeCompare(String(T[a[0]]))||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)).slice(0,12);
+  const day=iso=>{const d=new Date(iso+'T12:00');return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
+  return '<h3 class="mx-msh">Milestones</h3><div class="mx-ms" role="list" aria-label="Your milestones">'+got.map(([id,n,desc,ic])=>'<button type="button" role="listitem" class="mx-m" data-mxtro="1" style="--kc:'+trCol(id)+'" aria-label="'+esc(n)+': '+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></button>').join('')+
+    '<button type="button" role="listitem" class="mx-m mx-mall" data-mxtro="1" aria-label="All trophies: '+got.length+' of '+N+' earned"><span class="mx-mn"><b>'+Object.keys(T).filter(k=>TROPHIES.some(t=>t[0]===k)).length+'</b><small>of '+N+'</small></span><b>'+(got.length?'All trophies':'Your first trophy')+'</b><small>'+(got.length?'See what’s next':'Comes with your first coffee')+'</small></button></div>'}
+function mxQuote(){const l=LOG.filter(x=>x&&isMine(x)&&x.notes&&String(x.notes).trim()).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0];if(!l)return '';
+  const when=+l.ts?new Date(+l.ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
+  return '<figure class="mx-q"><span class="mx-qm" aria-hidden="true">“</span><blockquote>'+esc(String(l.notes).trim().slice(0,180))+'</blockquote><figcaption><b>'+esc(l.coffee||'A brew')+'</b>'+(when?'<small>'+when+'</small>':'')+'</figcaption></figure>'}
 function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>';
   if(!p)return '<div class="me-hero blank'+(blankAny()?'':' full')+'">'+x+CUP_SVG+'<span class="me-k">The Brew Bench</span><h2 id="vd-title">Who’s brewing?</h2>'+
       '<p>A nickname, a face and a few words about the cups you love.</p><div class="me-acts"><button type="button" class="btn me-main" id="pf-new">Create your profile</button>'+
@@ -230,22 +263,38 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // What you told us about yourself sits with who you are (under your words), as one line of plain facts. The numbers
   // and "Your coffee taste" below are what your coffees and cups show.
   // Your picks, in short names (one line at any text size) and the same colours as Your coffee taste.
-  const dna=[p.city&&['📍','Based in',p.city,'#0EA5E9'],p.brewer&&[tileIc('Brewer'),'Brewer',shortBrewer(BREWERS[p.brewer].name),TASTE_C.Brewer],
+  const dna=[p.city&&['📍','Based in',/^[^a-z]{4,}$/.test(p.city)?p.city.toLowerCase().replace(/(^|[\s-])\S/g,m=>m.toUpperCase()):p.city,'#0EA5E9'],p.brewer&&[tileIc('Brewer'),'Brewer',shortBrewer(BREWERS[p.brewer].name),TASTE_C.Brewer],
     p.origin&&[flagIc(p.origin),'Origin',originName(p.origin),TASTE_C.Origin]].filter(Boolean);
-  const bg=bannerBg(p),since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const since=new Date(p.since).toLocaleDateString(undefined,{month:'long',year:'numeric'});
   // A cover strip (your banner), your picture overlapping its edge, and who you are on the page under it.
-  return '<div class="me-hero me-cover'+(bg?' banner':'')+'" style="--c:'+p.av.c+(bg?';background:'+bg:'')+'">'+x+'<button type="button" class="me-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'</button></div>'+
-    // Who you are, kept close together: the name, your role and since when, your words, and your picks as pills.
-    '<div class="me-id" style="--c:'+p.av.c+'">'+avatarHTML(p,88)+'<h2 id="vd-title">'+esc(p.nick)+'</h2>'+
-      '<div class="me-tags"><span class="me-role">'+esc(ROLE[p.style]||'Home brewer')+'</span><small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></div>'+
+  // As a coffee's page: your cover full width at the top, the close and edit buttons frosted over it, and who you are
+  // on a frosted card at its foot (your picture, your role as the eyebrow, your name, since when, your picks as tiles).
+  // Who you are, as a magazine cover: your profile photo fills the top (never the banner: that's for elsewhere); a dark
+  // frosted panel rises over its foot with your role, your name in big type, your name and since when, your words,
+  // your numbers in a row and your picks as frosted chips. Edit sits over the cover as a cream pill.
+  // Without a photo, your symbol (or initials) is drawn huge across the whole cover in your colour, running behind the
+  // card so the glass shows it blurred, as a portrait would.
+  const face=p.photo?'':'<span class="mx-art" aria-hidden="true">'+(p.av.e?'<i>'+p.av.e+'</i>':'<b>'+esc(initials(p))+'</b>')+'</span>';
+  // With a photo: a short strip of it, softly blurred, at the top (a small profile photo stretched across the whole page
+  // looked coarse and took the page), and the photo itself sharp in a round frame on the card.
+  return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+'" style="--c:'+p.av.c+'">'+(p.photo?'<span class="mx-ph" aria-hidden="true" style="background-image:url(\''+p.photo+'\')"></span>':'')+x+
+    '<button type="button" class="me-edit mx-edit" id="pf-edit" aria-label="Edit your profile" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
+    '<div class="me-id mx-card" style="--c:'+p.av.c+'">'+(p.photo?'<img class="mx-face" src="'+p.photo+'" alt="" decoding="async">':'')+'<div class="mx-nc"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
+      '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></div>'+
       (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
+      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
-        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+'</div>'+
-    '<div class="me-body" style="--c:'+p.av.c+'">'+
-      // The numbers: four tiles, each in its own colour.
-      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span style="--tc:'+['#D2793A','#8B5CF6','#14B8A6','#F59E0B'][i]+'"><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
-      journeyHTML()+tasteHTML()+trendsHTML()+accountHTML()+'</div>'}
-$('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
+        :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+mxShelf()+mxQuote()+'</div></div>'+
+    '<div class="me-body mx-body" style="--c:'+p.av.c+'">'+
+      mxParts()+accountHTML()+'</div>'}
+// Under the cover, your coffee in three parts behind the app's tab strip (Taste, Journey, Over time): one shows at a
+// time, so the profile stays short. A part with nothing to show yet is left out.
+let MXT='taste';
+function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journey','M5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M19 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M7 17.5h6a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h6',journeyHTML()],['time','Over time',ICO.hourglass,trendsHTML()]].filter(x=>x[3]);
+  if(!P.length)return '';if(!P.some(x=>x[0]===MXT))MXT=P[0][0];
+  return '<div class="seg scrollrow ntab jumpnav mx-tabs" role="group" aria-label="Your coffee">'+P.map(([k,n,ic])=>'<button type="button" data-mxt="'+k+'" aria-pressed="'+(k===MXT)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
+    P.map(([k,,,h])=>'<div class="mx-part" data-mxp="'+k+'"'+(k===MXT?'':' hidden')+'>'+h+'</div>').join('')}
+$('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(mt){MXT=mt.dataset.mxt;const d=$('vd');d.querySelectorAll('[data-mxt]').forEach(b=>{const on=b===mt;b.setAttribute('aria-pressed',on)});d.querySelectorAll('[data-mxp]').forEach(p=>p.hidden=p.dataset.mxp!==MXT);return}if(e.target.closest('[data-mxtro]')&&typeof openTrophies==='function'){delete $('vd').dataset.me;openTrophies();return}const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}
   if(e.target.closest('#pf-verify')){sendVerify().then(()=>toast('We sent a link to '+ACCT.email+'. Open it to confirm your email.'),err=>toast(err.message));return}});
@@ -253,10 +302,30 @@ $('vd').addEventListener('click',e=>{if(e.target.closest('#pf-new,#pf-edit,#pf-e
 /* ---------- Editing the profile ---------- */
 // opts.join {email,pw,known}: a new account, made together with the profile in one go.
 // opts.welcome: a first Google sign-in, with the profile Google's name and photo started.
+// The editor, regrouped: the cover large with your name on it as you type; then glass cards. Your look (photo, then
+// symbol, colour and banner behind a glass switch), about you, and your coffee; a dock with Save.
+function edShape(J){const b=document.querySelector('#vd-in .pform');if(!b)return;const $$=id=>document.getElementById(id),fieldOf=el=>el&&el.closest('.field');
+  $('vd-in').insertAdjacentHTML('afterbegin',glScene(false));$('vd-in').classList.add('ed-on');
+  // The editor's look goes when its form does: left on, every sheet opened after editing your profile (a recipe, a
+  // coffee, the coffee picker) took the editor's cream background, whatever the season.
+  if(!edShape.mo){const vi=$('vd-in');edShape.mo=new MutationObserver(()=>{if(!vi.querySelector('.pform'))vi.classList.remove('ed-on')});edShape.mo.observe(vi,{childList:true})}
+  const cov=$$('pf-cover');cov.insertAdjacentHTML('beforeend','<span class="ed-live"><small>'+(J?'Your new account':'Your profile')+'</small><b id="pf-live"></b></span>');
+  const card=(k,title,els)=>{const c=document.createElement('div');c.className='ed-card ed-'+k;c.innerHTML='<h3>'+title+'</h3>';els.filter(Boolean).forEach(e=>c.appendChild(e));return c};
+  const look=card('look','Your look',[]);const sw=document.createElement('div');sw.className='ed-sw';sw.setAttribute('role','tablist');
+  [['sym','Symbol'],['col','Colour'],['ban','Banner']].forEach(([k,n],i)=>{const x=document.createElement('button');x.type='button';x.dataset.edt=k;x.textContent=n;x.setAttribute('aria-pressed',i===0);sw.appendChild(x)});
+  look.appendChild(sw);const panes={sym:fieldOf($$('pf-emoji')),col:fieldOf($$('pf-cols')),ban:fieldOf($$('pf-banners'))};
+  for(const [k,f] of Object.entries(panes)){if(!f)continue;f.dataset.edp=k;f.hidden=k!=='sym';look.appendChild(f)}
+  sw.onclick=e=>{const t=e.target.closest('[data-edt]');if(!t)return;sw.querySelectorAll('[data-edt]').forEach(x=>x.setAttribute('aria-pressed',x===t));for(const [k,f] of Object.entries(panes))if(f)f.hidden=k!==t.dataset.edt};
+  const nick=$$('pf-nick').closest('.two'),brief=fieldOf($$('pf-brief')),city=fieldOf($$('pf-city')),style=fieldOf($$('pf-style')),fav=$$('pf-brewer').closest('.two');
+  const about=card('about','About you',[nick,brief,city]),coffee=card('coffee','Your coffee',[style,fav]);
+  const photo=b.querySelector('.pf-photo');if(photo)cov.after(photo);
+  const acc=J?card('acct','Your account',[b.querySelector('.au-who'),fieldOf($$('au-pw')),b.querySelector('.au-hint'),$$('au-err')]):null;
+  const anchor=b.querySelector('.actions');[acc,look,about,coffee].filter(Boolean).forEach(c=>anchor.before(c));anchor.classList.add('ed-dock')}
+function edLive(P){const l=document.getElementById('pf-live');if(l)l.textContent=(document.getElementById('pf-nick')||{}).value||'Your name';const v=document.getElementById('vd-in');if(v)v.style.setProperty('--ec',P.av.c)}
 function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew=!PROFILE||!!J||!!opts.welcome,P=Object.assign({nick:'',name:'',brief:'',city:'',style:'',brewer:'',origin:'',av:{e:'',c:AV_COL[0]},photo:'',since:Date.now()},PROFILE||{});delete d.dataset.me;P.av=Object.assign({},P.av);
   const brewerOpts=Object.entries(BREWERS).filter(([k])=>LISTED(k)).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([k,b])=>'<option value="'+k+'">'+esc(b.name)+'</option>').join('');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>'+(J?'Join the bench':'Your profile')+'</span><h2 id="vd-title">'+(J?'Set up your account':opts.welcome?'Welcome! Set up your profile':isNew?'Create your profile':'Edit your profile')+'</h2>'+
-     (J||opts.welcome?'<p class="vd-sub">'+(J?'Choose a password, then make the profile yours. Only a nickname is needed; the rest can wait.':'We started it from your Google account. Change anything you like.')+'</p>':'')+'</div>'+
+     '</div>'+
    '<div class="vd-body beform pform auth">'+(J?'<div class="au-who"><span>'+esc(J.email)+'</span>'+ib('edit','id="au-change"','Change the email','sm')+'</div>'+
      '<div class="field"><label for="au-pw">Password <span class="hint">at least 6 characters</span></label><div class="au-pw"><input id="au-pw" type="password" autocomplete="new-password" maxlength="100"><button type="button" class="linkbtn" id="au-show" aria-pressed="false">Show</button></div></div>'+
      (J.known===null?'<p class="au-hint">Already have an account? <button type="button" class="linkbtn" id="au-again">Try your password again</button></p>':'')+'<p class="au-err" id="au-err" role="alert" hidden></p>':'')+
@@ -278,9 +347,9 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
    '<div class="actions"><button class="btn" id="pf-save">'+(J?'Create my account':opts.welcome?'Done':isNew?'Create my profile':'Save')+'</button><button class="btn ghost" id="pf-cancel">'+(J?'Back':opts.welcome?'Later':'Cancel')+'</button></div>'+
    (J?'<p class="au-fine">We keep only what you save, and you can delete your account at any time. <a href="'+SITE_URL+'privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>':'')+
    (isNew?'':'<button type="button" class="linkbtn danger" id="pf-del">'+(ACCT?'Delete my account and profile':'Delete my profile')+'</button>')+'</div>';
-  $('pf-brewer').value=P.brewer;$('pf-origin').value=P.origin;
-  const face=()=>{$('pf-av').innerHTML=avatarHTML(okProfile(Object.assign({},P,{nick:$('pf-nick').value.trim()||'?'})),96);$('pf-nophoto').hidden=!P.photo;
-    const cv=$('pf-cover'),own=!!P.banner&&!BANNERS[P.banner];cv.style.setProperty('--c',P.av.c);cv.style.background=bannerBg(P);
+  edShape(J);  $('pf-brewer').value=P.brewer;$('pf-origin').value=P.origin;
+  const face=()=>{edLive(P);$('pf-av').innerHTML=avatarHTML(okProfile(Object.assign({},P,{nick:$('pf-nick').value.trim()||'?'})),96);$('pf-nophoto').hidden=!P.photo;
+    const cv=$('pf-cover'),own=!!P.banner&&!BANNERS[P.banner];cv.style.setProperty('--c',P.av.c);{const g=bannerBg(P);if(g)cv.style.setProperty('background',g,'important');else cv.style.removeProperty('background')}
     $('pf-banners').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b==='photo'?own:b.dataset.b===P.banner));
     $('pf-bposrow').hidden=!own;if(own)$('pf-bpos').value=P.bpos;
     $('pf-emoji').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!P.photo&&b.dataset.e===P.av.e));$('pf-cols').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===P.av.c))};
@@ -291,9 +360,9 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
   $('pf-cols').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;P.av.c=b.dataset.c;face()};
   $('pf-banners').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b==='photo'){$('pf-bfile').click();return}P.banner=b.dataset.b;face()};
   $('pf-bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.banner=await widePhoto(await fileURL(f));P.bpos=50;face()}catch(_){toast('That photo couldn’t be read')}};
-  $('pf-bpos').oninput=e=>{P.bpos=+e.target.value;$('pf-cover').style.background=bannerBg(P)};
+  $('pf-bpos').oninput=e=>{P.bpos=+e.target.value;$('pf-cover').style.setProperty('background',bannerBg(P),'important')};
   $('pf-pick').onclick=()=>$('pf-file').click();$('pf-nophoto').onclick=()=>{P.photo='';face()};
-  $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),192);face()}catch(_){toast('That photo couldn’t be read')}};
+  $('pf-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{P.photo=await squarePhoto(await fileURL(f),384);face()}catch(_){toast('That photo couldn’t be read')}};
   const back=()=>openSignIn({M:'pw',email:J.email,known:J.known,pw:$('au-pw').value});
   if(J){$('au-pw').value=J.pw||'';$('au-show').onclick=e=>{const on=$('au-pw').type==='password';$('au-pw').type=on?'text':'password';e.target.textContent=on?'Hide':'Show';e.target.setAttribute('aria-pressed',on)};
     $('au-change').onclick=()=>openSignIn({email:J.email});if($('au-again'))$('au-again').onclick=back}
@@ -334,7 +403,8 @@ async function idToken(){if(!ACCT)return null;if(ACCT.idToken&&Date.now()<ACCT.e
 async function sendVerify(){const t=await idToken();if(!t)throw new Error('Sign in again first.');await idt('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t})}
 function signOut(){if(NATIVE&&ACCT&&ACCT.provider==='google.com'&&plugin('SocialLogin'))plugin('SocialLogin').logout({provider:'google'}).catch(()=>{});syncForget();ACCT=null;try{localStorage.removeItem('bb-account')}catch(e){}profileChanged()}
 async function deleteAccount(){const t=await idToken();if(!t)throw new Error('Sign in again first.');
-  if(SYNC_DB){try{await fetch(profUrl(t),{method:'DELETE'})}catch(e){}await syncWipe(t)}await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
+  // A sync already under way stops before it writes anything (it would put the data back after the wipe, #208).
+  SYNC_GEN++;if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
 /* ---------- Fingerprint or face sign-in (the Android app) ---------- */
 // Turned on after a sign-in, it keeps the account's sign-in key (never the password) in the phone's keystore, and
 // hands it back only after a fingerprint or face check. Signing out keeps it, so the next sign-in is one touch;
@@ -387,9 +457,14 @@ if(ACCT)setTimeout(()=>pullProfile().then(profileChanged),1500);
 // account (password, nickname, name) on the next screen. Firebase may hide whether an email has an account (its
 // email enumeration protection); then the password is tried first and, if nothing matches, the new-account screen
 // follows, where an email that does have an account is caught and sent back to try the password again.
+// The scene behind the glass on sign-in, joining and the editor: soft orbs of honey, terracotta and your colour, and on
+// sign-in a latte seen from above, large, so the frosted cards have something to blur.
+const LI_P=()=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5';
+function glScene(cup){return '<div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i>'+(cup?'<svg class="gl-cup" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#EFE3D0"/><circle cx="100" cy="100" r="84" fill="#F8EFE2"/><circle cx="100" cy="100" r="64" fill="#FFF8EE"/><circle cx="100" cy="100" r="54" fill="#8A5030"/><circle cx="100" cy="100" r="48" fill="#B87A4B"/>'+
+  '<path fill="#F6E6CF" d="M100 140c-2-6-16-14-22-24-8-13 0-28 12-28 5 0 8 3 10 6 2-3 5-6 10-6 12 0 20 15 12 28-6 10-20 18-22 24z"/><path fill="none" stroke="#B87A4B" stroke-width="2" d="M100 136V92M90 104c4 3 16 3 20 0M88 116c5 3 19 3 24 0"/><path d="M162 72c18-6 26 4 24 16s-12 18-26 14" fill="none" stroke="#EFE3D0" stroke-width="10" stroke-linecap="round"/></svg>':'')+'</div>'}
 function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delete d.dataset.me;let M=init.M||'start',email=init.email||'',pw=init.pw||'',known=init.known===undefined?null:init.known,note=init.note||'';
-  const HEAD={start:['Your bench, your account','Sign in or join','One account for your profile, coffees, diary and brews.'],
-    pw:['Welcome back','Enter your password',''],bio:['One touch next time','Sign in with your fingerprint or face?',''],reset:['It happens','Reset your password','We’ll email you a link to choose a new one.']};
+  const HEAD={start:['Your bench, your account','Sign in or join',''],
+    pw:['Welcome back','Enter your password',''],bio:['One touch next time','Sign in with your fingerprint or face?',''],reset:['It happens','Reset your password','']};
   const pwField=(ac,hint)=>'<div class="field"><label for="au-pw">Password'+(hint?' <span class="hint">'+hint+'</span>':'')+'</label><div class="au-pw"><input id="au-pw" type="password" autocomplete="'+ac+'" maxlength="100"><button type="button" class="linkbtn" id="au-show" aria-pressed="false">Show</button></div></div>';
   const who=()=>'<div class="au-who"><span>'+esc(email)+'</span>'+ib('edit','id="au-change"','Change the email','sm')+'</div>';
   const draw=()=>{const h=HEAD[M];let body='';
@@ -399,8 +474,9 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
       (known===null?'<p class="au-hint">New here? Enter the password you’d like and we’ll set up your account next.</p>':'');
     else if(M==='reset')body=who();
     else if(M==='bio')body='<p class="au-hint">Your password stays with you: the phone keeps only a sign-in key, unlocked by your '+bioWord()+'. You can turn it off from your profile.</p><div class="actions"><button type="button" class="btn" id="au-yes">Turn it on</button><button type="button" class="btn ghost" id="au-no">Not now</button></div>';
-    $('vd-in').innerHTML='<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+CUP_SVG+
+    $('vd-in').innerHTML=glScene(true)+'<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+
        '<span class="me-k">'+h[0]+'</span><h2 id="vd-title">'+h[1]+'</h2>'+(h[2]?'<p>'+h[2]+'</p>':'')+'</div>'+
+     (M==='start'?'<div class="au-perks" aria-label="What your account keeps">'+[[LI_P(),'Your profile'],[LI.bag,'Your coffees'],[FICO.cup,'Your brews']].map(([d,n])=>'<span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></i>'+n+'</span>').join('')+'</div>':'')+
      '<div class="vd-body beform auth"><form id="au-form" novalidate>'+body+'<p class="au-err" id="au-err" role="alert"'+(note?'':' hidden')+'>'+esc(note)+'</p>'+
       (M==='bio'?'':'<div class="actions"><button class="btn" id="au-go" type="submit">'+{start:'Continue',pw:'Sign in',reset:'Send the link'}[M]+'</button></div>')+'</form>'+
       (M==='reset'?'<p class="au-switch"><button type="button" class="linkbtn" id="au-back">Back</button></p>':'')+

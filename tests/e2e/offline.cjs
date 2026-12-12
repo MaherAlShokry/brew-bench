@@ -12,7 +12,7 @@ const sw=await p.evaluate(async()=>{if(!navigator.serviceWorker)return'none';con
   await new Promise(r=>setTimeout(r,1500));return r+':'+(await caches.keys()).join(',')});
 ok('the app is saved for offline use after the first visit',/^ready:brew-bench/.test(sw),sw);
 await ctx.setOffline(true);await p.reload();await p.waitForTimeout(2500);
-const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={online:navigator.onLine,booted:typeof goTab==='function'&&!!document.querySelector('main section.on')};
+const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o={online:navigator.onLine,booted:typeof goTab==='function'&&!!document.querySelector('main section.pgon')};
   goTab('map');await w(2000);o.paths=document.querySelectorAll('#map svg path, #map path').length;
   openBean(BEANS[0].id);await w(1200);o.pic=!!document.querySelector('dialog[open] .bd-hero img[src^="data:"]');
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());

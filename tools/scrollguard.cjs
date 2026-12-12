@@ -26,7 +26,7 @@ async function run(port,scheme){const b=await chromium.launch({args:['--force-gp
   for(const t of ['beans','log','dial']){await p.evaluate(t=>showTab(t),t);await p.waitForTimeout(2000)}
   const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});const out={};
   for(const [name,v] of VIEWS){
-    await p.evaluate(v=>{if(v==='stacks'){LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)}else{if(v==='log'){LF.sort='new';saveLF()}showTab(v)}scrollTo(0,0)},v);await p.waitForTimeout(2200);
+    await p.evaluate(v=>{if(v==='stacks'){LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)}else{if(v==='log'){LF.sort='new';saveLF()}if(v==='beans')(typeof bvStep==='function'&&typeof BVIEW!=='undefined'&&BVIEW!=='coffees'?(BVIEW='coffees',renderBeanViews()):0);showTab(v)}scrollTo(0,0)},v);await p.waitForTimeout(2200);
     await b.startTracing(p,{categories:['cc','disabled-by-default-devtools.timeline','gpu','viz','disabled-by-default-cc.debug']});
     await p.evaluate(()=>{window.__f=[];let t=performance.now(),go=true;window.__stop=()=>go=false;const f=n=>{__f.push(n-t);t=n;if(go)requestAnimationFrame(f)};requestAnimationFrame(f)});
     await cdp.send('Input.synthesizeScrollGesture',{x:200,y:650,yDistance:-2600,speed:2200,gestureSourceType:'touch'});

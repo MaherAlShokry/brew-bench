@@ -15,7 +15,7 @@ await p.evaluate(()=>{goTab('beans');openBean(BEANS[0].id)});await p.waitForTime
 ok('cup stepper starts at last dose',await p.evaluate(()=>$('bd-cg').textContent==='18 g'));
 const g0=await p.evaluate(()=>gramsLeft(BEANS[0]));await p.click('#bd-cp');await p.click('#bd-cp');await p.click('#bd-cup');await p.waitForTimeout(300);ok('take off 20 g',await p.evaluate(g0=>g0-gramsLeft(BEANS[0])===20,g0));
 ok('roast date prompt',await p.evaluate(()=>!!$('bd-rd')));
-await p.evaluate(()=>{document.querySelector('.bd-shelf').scrollIntoView({block:'center'})});await p.waitForTimeout(200);await p.screenshot({path:'br-bean.png'});
+await p.evaluate(()=>{document.querySelector('.bd-fresh,.bd-addrd').scrollIntoView({block:'center'})});await p.waitForTimeout(200);await p.screenshot({path:'br-bean.png'});
 await p.evaluate(()=>{const i=$('bd-rd');i.value=new Date(Date.now()-10*864e5).toISOString().slice(0,10);i.dispatchEvent(new Event('change'))});await p.waitForTimeout(400);ok('roast date saved',await p.evaluate(()=>!!BEANS[0].roastDate&&!!document.querySelector('.bd-f')));
 // diary with hand-logged brew no crash
 await p.evaluate(()=>{$('vd')&&$('vd').close&&$('vd').close();BVIEW='diary';renderBeanViews&&renderBeanViews()});await p.waitForTimeout(400);
