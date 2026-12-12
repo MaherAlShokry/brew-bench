@@ -1017,7 +1017,7 @@ function widgetRecipe(){const since=Date.now()-60*864e5,n=new Map();for(const l 
   const r=RECIPES[i],sc=scaled(r),B=BREWERS[r.b];
   // The steps and length too, so the widget's Start can run the brew without opening the app.
   let steps=[],total=0;try{const ev=parseSteps(sc.steps);total=Math.round(clockTotal(sc.steps,ev)*1000);steps=total?tmSteps(ev):[]}catch(e){}
-  return{key:rkey(r),name:r.name,steps,total,brewer:B?B.name:'',dose:gfmt(sc.dose)+' g',water:gfmt(sc.water)+' g',temp:r.temp?r.temp+'°C':'',line:[B&&B.name,gfmt(sc.dose)+' g : '+gfmt(sc.water)+' g',r.temp?r.temp+'°C':''].filter(Boolean).join(' · ')}}
+  return{key:rkey(r),name:r.name,steps,total,brewer:B?B.name:'',dose:doseFmt(sc.dose)+' g',water:gfmt(sc.water)+' g',temp:r.temp?r.temp+'°C':'',line:[B&&B.name,doseFmt(sc.dose)+' g : '+gfmt(sc.water)+' g',r.temp?r.temp+'°C':''].filter(Boolean).join(' · ')}}
 // The passport for its home-screen widget: origins had (on the map) out of all, the share, each region's count and the
 // next origin to try (the passport's own first "still to discover" of the day).
 function widgetPassport(){const by={};for(const b of BEANS)if(b.origin)by[b.origin]=1;const all=Object.keys(ALLO()),got=all.filter(k=>by[k]),n=got.length,total=all.length;
@@ -2834,6 +2834,8 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
 // Brews logged from the timer once kept the coffee only as a link to its bag, so they read "Untitled": give them its name.
 function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&l.by!==ME))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
 window.BEANS_OK=1;nameLogBeans();
+// Joined a shared log before the coffees were ready: the shelf that couldn't be shared then goes up now.
+if(typeof pushCabinet==='function'&&GROUP)try{pushCabinet()}catch(e){}
 // The log may have been drawn before the gallery was read (its photos then fell back to letters): drawn again now.
 if(logOn())renderLogList();else LOGL_STALE=true;renderPatterns();
 if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('pgon'))renderBeans();if($('settings').classList.contains('pgon'))renderSettings();

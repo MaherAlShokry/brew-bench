@@ -884,7 +884,7 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
     npour=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,
     // Each number with where it sits in its usual range (a ring round its mark), as the knobs above show theirs.
     fr=(v,lo,hi)=>clamp((v-lo)/Math.max(1e-9,hi-lo),0,1),
-    st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'),gfmt(S.dose)+' g','Coffee',fr(S.dose,5,45)],
+    st=[[di('M6 9h10v5a5 5 0 0 1-5 5h0a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16'),doseFmt(S.dose)+' g','Coffee',fr(S.dose,5,45)],
       [di('M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z'),dp.water+' g','Water',fr(dp.water,100,750)],
       [di('M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z'),'1:'+rr1(S.ratio),'Ratio',fr(S.ratio,12,20)],
       [di('M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5'),S.temp+'°'+(r.temp2?'→'+r.temp2+'°':''),'Heat',fr(S.temp,85,100)],
@@ -981,7 +981,7 @@ function dialSteps(){const r=dialRec(),sb=S.bean,B=BREWERS[S.brewer],gb=sb&&sb.i
   const cap=x=>x[0].toUpperCase()+x.slice(1);
   const sum={gear:gname(S.grinder)+' · '+B.name,
     coffee:[sb?sb.name:'',cap(S.roast),shortName(PROCESSES[S.process].name),vName(S.variety)!=='Arabica'?shortName(vName(S.variety)):'',S.age+' days'].filter(Boolean).join(' · '),
-    recipe:r?r.name+' · '+(GOALN[S.goal]||'')+' · '+gfmt(S.dose)+'g':'No recipe: brewing freely',
+    recipe:r?r.name+' · '+(GOALN[S.goal]||'')+' · '+doseFmt(S.dose)+'g':'No recipe: brewing freely',
     tune:gLabel(S.grinder,S.setting)+' · '+S.temp+'°C · 1:'+(Math.round(S.ratio*10)/10)};
   for(const k in sum){const el=$('ds-'+k);if(el&&el.textContent!==sum[k])el.textContent=sum[k]}
   // The strip's cards: a picture, what kind of thing it is, and what's set.
@@ -1593,7 +1593,11 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
     $('tm-reset').onclick=()=>{clearInterval(TM.iv);TM.run=false;wake(false);if(TM.fin)tmUnfinish();TM.el=0;TM.hold=null;TM.held=new Set();$('tm-card').classList.remove('hold');TM.lastIdx=-1;TM.lastWarn=-1;setPlay();paint();tmWidget()};
     // Skip jumps to the next step's time (handy when you pour faster than the recipe).
     // Once the brew is finished the tick logs it (and closes the timer).
-    $('tm-skip').onclick=()=>{if(TM.hold!=null){tmGoOn();return}if(TM.fin){if(tmQuickSave())return;if(TM.log)TM.log();else $('timer').close();return}const n=TM.ev.find(e=>e.t>TM.el+0.5);if(!n){if(TM.el>0||TM.run)finishBrew();return}TM.el=n.t;tmPassed();if(TM.run){TM.t0=performance.now()-TM.el*1000;tick()}else paint()};
+    $('tm-skip').onclick=()=>{if(TM.hold!=null){tmGoOn();return}if(TM.fin){if(tmQuickSave())return;if(TM.log)TM.log();else $('timer').close();return}const n=TM.ev.find(e=>e.t>TM.el+0.5);if(!n){if(TM.el>0||TM.run)finishBrew();return}
+      // Next with only the recipe's "finished" mark left means it's done now: the brew ends at your time, not the recipe's
+      // (jumping to the mark recorded every early finish as "On time", #217).
+      if(TM.run&&TM.ev.indexOf(n)===TM.ev.length-1&&n.t>=TM.total-0.5){finishBrew();return}
+      TM.el=n.t;tmPassed();if(TM.run){TM.t0=performance.now()-TM.el*1000;tick()}else paint()};
     // A step in the list jumps the clock to it (running or not), like Next step does for the next one.
     $('tm-list').onclick=e=>{const li=e.target.closest('li[data-i]');if(!li||TM.fin)return;const ev=TM.ev[+li.dataset.i];if(!ev||ev.t<0)return;
       if(TM.hold!=null){TM.hold=null;$('tm-card').classList.remove('hold')}TM.el=ev.t;tmPassed();TM.lastIdx=-1;TM.lastWarn=-1;if(TM.run){TM.t0=performance.now()-TM.el*1000;TM.iv=TM.iv||setInterval(tick,200);tick()}else paint();tmWidget()};paint()}
@@ -1714,19 +1718,24 @@ function quickLogBox(){const box=document.createElement('div');box.className='tm
 function tmQuickSave(){const q=TM.qget&&TM.qget();if(!q||TM.qlog||(!q.st&&!q.fl.length&&!q.more.length))return false;
   const en=quickLog(q.st,q.fl,q.more);if(!en)return false;TM.qlog=en;$('timer').close();
   toastAct('Saved to your brew log','Open',()=>{NAV_FORCE='push';showTab('log');editBrew(en)});return true}
-function quickLog(stars,notes,more){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDial=p&&'bean' in p;if(!r)return null;
-  const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:'',settings:'',stars,pred:'',notes:'',brewer:''};
+// The brew the timer just ran, as a log entry: its settings line, snapshot, coffee and time. The quick rating saves it as
+// it is; "Log this brew" opens the full form with all of it filled in (it used to lose the time, the coffee and the grind).
+function timerEntry(){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDial=p&&'bean' in p;if(!r)return null;
+  const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:'',settings:'',stars:0,pred:'',notes:'',brewer:''};
   if(fromDial){const dp=dialPlan();e.settings=dialLine(dp);e.brewer=S.brewer;e.pred=verdict(compute(S).D)[0];e.snap=brewSnap();if(S.bean){const cb0=S.bean.id&&window.BEANS_OK&&beanById(S.bean.id);e.coffee=cb0?beanTitle(cb0):S.bean.name||''}}
   else{const dz=p?p.r.dose:r.dose,w=p?p.water:r.water,t=p?p.temp:r.temp;e.settings=r.name+', '+dz+'g : '+w+'g'+(t?', '+t+'°C':'');e.brewer=r.b;
     // A recipe brewed from its page keeps what it was brewed with too (the grinder you'd use for it, at its setting), and
     // the coffee picked on the Brew page, so its stack, its best brew and the next suggestion know about it.
     const b=(p&&p.brewer)||r.b,g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g?(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)):null,sa=steepAt(r.steps),ev=parseSteps(r.steps),bi=ev.findIndex(x=>x.t>=0&&stepKind(x.s)==='bloom'),nb=bi>=0?ev.slice(bi+1).find(x=>x.t>ev[bi].t):null;
+    if(g&&v!=null)e.settings+=', '+gLabel(g,v);
     e.snap={b,bl:nb?nb.t-ev[bi].t:0,g:g||'',c:v,t:t||0,ra:dz&&w?+(w/dz).toFixed(1):0,dose:dz,water:w,rec:r.name,rk:rkey(r),st:sa?sa.end-sa.start:0,steps:r.steps.slice(0,14),bean:S.bean?Object.assign({},S.bean):null};
     if(S.bean){const cb0=S.bean.id&&window.BEANS_OK&&beanById(S.bean.id);e.coffee=cb0?beanTitle(cb0):S.bean.name||''}}
   // How long it really took, from Start to the end (waiting steps included).
   if(TM.el>0)e.secs=Math.round(TM.el);
   // How it tasted (Sour, Balanced, Bitter), answered on the finish card, stays with the brew.
   if(TM.tasteRec&&TM.tasteRec.taste)e.taste=TM.tasteRec.taste;
+  return e}
+function quickLog(stars,notes,more){const e=timerEntry();if(!e)return null;e.stars=stars;
   const fl=notes.map(w=>{const n=noteLeaf(w);return n&&[n.id,3]}).filter(Boolean);for(const [id,v] of more||[])if(!fl.some(x=>x[0]===id))fl.push([id,v]);if(fl.length)e.fl=fl;
   const cb=e.snap&&e.snap.bean&&e.snap.bean.id,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}
   if(GROUP){e.by=ME;e.byId=myId()}LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
@@ -1746,7 +1755,7 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
     '<span class="tm-onp'+(onTime?' ok':'')+'" role="note" aria-label="'+esc(when)+'"><span class="tm-onl">'+TMI(onTime?'M5 12.5l4.5 4.5L19 7.5':'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2')+(onTime?'On time':d<0?mmss(-d)+' early':mmss(d)+' over')+'</span><span class="tm-onr">Recipe '+mmss(TM.total)+'</span></span>'+
     (()=>{const p=TM.p,b=(p&&(p.brewer||p.st&&p.st.brewer))||r.b,g=p&&p.grinder||MYG.find(x=>canGrind(x,b)),v=g&&(p&&p.set&&p.set[g]!=null?p.set[g]:settingFor(g,b,r.off||0)),
       dz=p&&p.r?p.r.dose:r.dose,wt=p?p.water:r.water,tp=+(p?p.temp:r.temp)||0;
-      const cells=[dz?['Coffee',gfmt(dz)+' g']:null,wt?['Water',gfmt(wt)+' g']:null,g&&v!=null?['Grind',dial(g,v)]:null,tp?['Heat',tp+'°C']:null].filter(Boolean);
+      const cells=[dz?['Coffee',doseFmt(dz)+' g']:null,wt?['Water',gfmt(wt)+' g']:null,g&&v!=null?['Grind',dial(g,v)]:null,tp?['Heat',tp+'°C']:null].filter(Boolean);
       // Each figure as a machine shows it: the number large with its unit small and raised, the label under it.
       const fig=x=>{const m=/^([\d.,:]+)\s*(.*)$/.exec(String(x));return m?esc(m[1])+(m[2]?'<sup>'+esc(m[2])+'</sup>':''):esc(String(x))};
       return '<span class="tm-nb tm-yb" hidden><span class="tm-nbg">'+cells.map(([l,x])=>'<span class="tm-nbc"><small>'+l+'</small><b>'+fig(x)+'</b></span>').join('')+'</span></span>'})();
@@ -1764,7 +1773,10 @@ function done(){const r=TM.r||RECIPES[TM.idx],d=Math.floor(TM.el)-Math.floor(TM.
   // From the dial-in, the log is filled in from the dial-in itself: the coffee, the full settings and the cup.
   TM.log=()=>{const p=TM.p,B=BREWERS[r.b];LTASTE=TM.tasteRec&&TM.tasteRec.taste||null;$('timer').close();
     // Already kept with the quick rating: the log opens on that entry, to add the rest.
-    if(TM.qlog){const q=TM.qlog;setTimeout(()=>{NAV_FORCE='push';showTab('log');editBrew(q)},250);return}if(p&&'bean' in p){setTimeout(()=>$('tolog').click(),250);return}setTimeout(()=>{NAV_FORCE='push';showTab('log');openLogForm(false);$('l-settings').value=r.name+', '+(p?p.r.dose:r.dose)+'g : '+(p?p.water:r.water)+'g'+((p?p.temp:r.temp)?', '+(p?p.temp:r.temp)+'°C':'');$('l-settings').dataset.brewer=r.b;renderLSet();if(!MQ('(pointer: coarse)'))setTimeout(()=>$('l-coffee').focus({preventScroll:true}),480)},250)};
+    if(TM.qlog){const q=TM.qlog;setTimeout(()=>{NAV_FORCE='push';showTab('log');editBrew(q)},250);return}const te=timerEntry();if(p&&'bean' in p){setTimeout(()=>{$('tolog').click();LSECS=te&&te.secs||0},250);return}
+    setTimeout(()=>{NAV_FORCE='push';showTab('log');openLogForm(false);if(!te)return;$('l-settings').value=te.settings;$('l-settings').dataset.brewer=te.brewer;LSNAP=te.snap||null;LSECS=te.secs||0;
+      LBEAN=te.snap&&te.snap.bean&&te.snap.bean.id&&window.BEANS_OK&&beanById(te.snap.bean.id)?te.snap.bean.id:null;if(!LBEAN&&te.coffee&&!$('l-coffee').value.trim())$('l-coffee').value=te.coffee;
+      renderLSet();renderLBean();if(!LBEAN&&!MQ('(pointer: coarse)'))setTimeout(()=>$('l-coffee').focus({preventScroll:true}),480)},250)};
   TM.again=()=>{TM.el=0;TM.lastIdx=-1;TM.lastWarn=-1;tmUnfinish();paint();$('tm-go').click()};TM.dd=null;TM.tasteDraw=null;drawCheck();tasteCheck();tmOrganize();
   // Finished early by a tap: that tap is when the drawdown ended, so the nearest answer is already picked.
   if(d<=-8){const opt=[-30,-15].reduce((a,b)=>Math.abs(b-d)<Math.abs(a-d)?b:a),bt=document.querySelector('.tm-dseg [data-dd="'+opt+'"]');if(bt)bt.click()}}
@@ -2443,6 +2455,8 @@ document.querySelector('[role=tablist]').onclick=e=>{const t=e.target.closest('.
 // Trimmed to 6 places first: 15 × 15.8333… is 237.4999… in floating point, which would round down to 237 while
 // the recipe page (15 × 190 / 12) says 238.
 const gfmt=v=>(v=+(+v).toFixed(6),v>=10?String(Math.round(v)):String(Math.round(v*10)/10));
+// A dose keeps its tenth (17.5 g, 16.7 g): rounding it to a whole gram showed and saved a different dose (#250, #270).
+const doseFmt=v=>String(Math.round(+v*10)/10);
 // Every weight in a recipe's steps scaled to another dose and water: water amounts by the water change, the coffee
 // dose by the dose change. Step times stay as written, except in a dripper (see scaleTimes below).
 // Amounts in the steps follow your dose and water. A range ("150 to 200g") scales at both ends; an amount of coffee
@@ -2753,7 +2767,7 @@ $('rgrid').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const i=+o.
    that differ marked, a plain summary of what changes from the first to the second, and both recipes' steps. */
 const stepSecs=s=>{const m=String(s).match(/^(\d+):(\d\d)/);return m?+m[1]*60+ +m[2]:null};
 function recipeFacts(r){const st=r.steps||[],ts=st.map(stepSecs).filter(x=>x!=null),g=MYG[0],gv=g?settingFor(g,r.b,r.off):null;
-  return{brewer:(BREWERS[r.b]||{}).name||r.b,dose:r.dose,water:r.water,ratio:r.water/r.dose,temp:r.temp||0,temp2:r.temp2||0,off:r.off||0,grind:g&&gv!=null?dial(g,gv):'',gname:g?gname(g):'',
+  return{brewer:(BREWERS[r.b]||{}).name||r.b,dose:r.dose,water:r.water,ratio:r.water/r.dose,temp:r.temp||0,temp2:r.temp2||0,off:r.off||0,gv:g&&gv!=null?gv:null,grind:g&&gv!=null?dial(g,gv):'',gname:g?gname(g):'',
     pours:st.filter(isPourStep).length,time:ts.length?Math.max(...ts):0,steps:st}}
 const rcTime=s=>s?mmss(s):'–';
 function compareSummary(a,b){const A=recipeFacts(a),B=recipeFacts(b),out=[],n=(v,u)=>Math.round(Math.abs(v)*10)/10+u;
@@ -2761,7 +2775,10 @@ function compareSummary(a,b){const A=recipeFacts(a),B=recipeFacts(b),out=[],n=(v
   if(Math.abs(B.dose-A.dose)>=0.5)out.push(n(B.dose-A.dose,' g')+' '+(B.dose>A.dose?'more':'less')+' coffee');
   if(Math.abs(B.ratio-A.ratio)>=0.3)out.push(B.ratio>A.ratio?'a longer ratio (1:'+B.ratio.toFixed(1)+')':'a tighter ratio (1:'+B.ratio.toFixed(1)+')');
   if(A.temp&&B.temp&&B.temp!==A.temp)out.push(n(B.temp-A.temp,'°C')+' '+(B.temp>A.temp?'hotter':'cooler'));
-  if(Math.abs(B.off-A.off)>=0.2)out.push(B.off>A.off?'a finer grind':'a coarser grind');
+  // Finer or coarser on your grinder's own scale (lower is finer), as the table shows it: each recipe's offset is from its
+  // own brewer's baseline, so on two brewers the offsets alone said the opposite of the table (#215).
+  if(A.gv!=null&&B.gv!=null){if(A.grind!==B.grind)out.push(B.gv<A.gv?'a finer grind':'a coarser grind')}
+  else if(A.brewer===B.brewer&&Math.abs(B.off-A.off)>=0.2)out.push(B.off>A.off?'a finer grind':'a coarser grind');
   if(B.pours!==A.pours&&A.pours&&B.pours)out.push(Math.abs(B.pours-A.pours)+' '+(B.pours>A.pours?'more':'fewer')+' pour'+(Math.abs(B.pours-A.pours)===1?'':'s'));
   if(A.time&&B.time&&Math.abs(B.time-A.time)>=15)out.push('finishes '+rcTime(Math.abs(B.time-A.time))+' '+(B.time>A.time?'later':'sooner'));
   return out}
@@ -2863,7 +2880,7 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
      '<div class="field"><label for="re-b">Brewer</label><select id="re-b">'+brewerOptions(Object.keys(BREWERS).filter(LISTED))+'</select></div>'+
      '<div class="field" id="re-mw" hidden><span class="lab">Method</span><div class="seg" id="re-m" role="group" aria-label="Method"><button type="button" data-m="hy">Hybrid</button><button type="button" data-m="im">Full immersion</button></div></div>')+
    card(2,'Coffee and water','<div class="re-tiles">'+tile('re-dose','Coffee','g',r.dose,0.5)+tile('re-water','Water','g',r.water,10)+tile('re-temp','Water temp','°C',r.temp,1)+'</div><p class="re-ratio" id="re-ratio"></p>')+
-   card(3,'Grind','<div class="field"><label for="re-off" class="sr">Grind</label><input id="re-off" type="range" min="-3" max="3" step="0.1" value="'+(-r.off)+'"><div class="rangeends"><span>Finer</span><span id="re-offl">Brewer baseline</span><span>Coarser</span></div><div class="meta" id="re-gs"></div></div>')+
+   card(3,'Grind','<div class="field"><label for="re-off" class="sr">Grind</label><input id="re-off" type="range" min="-4" max="4" step="0.1" value="'+(-r.off)+'"><div class="rangeends"><span>Finer</span><span id="re-offl">Brewer baseline</span><span>Coarser</span></div><div class="meta" id="re-gs"></div></div>')+
    card(4,'Steps','<div id="re-steps"></div>')+
    card(5,'The story','<div class="field"><label for="re-why">Why it works <span class="hint">optional</span></label><textarea id="re-why" rows="2" placeholder="What this recipe does differently">'+esc(r.why)+'</textarea></div>'+
      '<div class="field"><label for="re-tip">Tip <span class="hint">optional</span></label><input id="re-tip" maxlength="300" value="'+esc(r.tip)+'" placeholder="One thing to try next time"></div>'+
@@ -4074,7 +4091,7 @@ function renderCalc(){
   const cell=(k,v,n)=>{const t=tileKey(k,v);return [tileSV(t),k,esc(v)+'<em class="bf-sub">'+esc(n)+'</em>',t&&t[1]]};
   $('c-out').innerHTML=factCard(CALC.ratio<=4?[cell('Shot weight',w+'g','In the cup, from '+CALC.dose+'g of coffee'),cell('Shot time','25 to 30s','From the moment the pump starts')]
     :[cell('Water',w+'g','About '+w+' ml'),cell('In the cup',Math.round(w-CALC.dose*2)+'g','After the grounds hold some back'),
-     ...(CALC.ratio<10?[cell('Steep','12 to 18 hours','In the fridge, then filter. Dilute to taste')]:[cell('Bloom water',Math.round(CALC.dose*2.5)+'g','About 2.5 times the dose'),cell('4:6 pours',Math.round(w/5)+'g','Five equal pours')])]);
+     ...(CALC.ratio<10?[cell('Steep','12 to 18 hours','In the fridge, then filter. Dilute to taste')]:[cell('Bloom water',Math.round(CALC.dose*2.5)+'g','About 2.5 times the dose'),cell('4:6 pours',(Math.round(w/5*10)/10)+'g','Five equal pours')])]);
   save('bb-calc',CALC);
 }
 $('c-dose').oninput=e=>{CALC.dose=+e.target.value;CALC.pre=null;soon(renderCalc)};
@@ -4295,7 +4312,7 @@ function lsParse(t){t=t||'';const q=parseSettings(t),db=$('l-settings').dataset.
   if(g){o.g=g;const m=new RegExp(lsRe(GRINDERS[g].name)+'\\s*([\\d.]+)').exec(t);if(m)for(let c=0;c<=400;c++)if(dial(g,c)===m[1]){o.c=c;break}}
   o.extra=(q.rest||'').replace(/(^|,)\s*clicks\b/g,'$1').split(',').map(x=>x.trim()).filter(Boolean).join(', ');return o}
 function lsWrite(){const o=LS,B=o.b&&BREWERS[o.b],pr=[];
-  if(o.rec)pr.push(o.rec.name);if(o.dose&&o.water)pr.push(gfmt(o.dose)+'g : '+gfmt(o.water)+'g');if(o.g&&o.c!=null)pr.push(gLabel(o.g,o.c));
+  if(o.rec)pr.push(o.rec.name);if(o.dose&&o.water)pr.push(doseFmt(o.dose)+'g : '+gfmt(o.water)+'g');if(o.g&&o.c!=null)pr.push(gLabel(o.g,o.c));
   if(B&&!(o.rec&&o.rec.name.includes(B.name)))pr.push(B.name);if(o.temp)pr.push(o.temp+'°C');if(o.dose&&o.water)pr.push('1:'+rr1(o.water/o.dose));if(o.extra)pr.push(o.extra);
   const ta=$('l-settings');ta.value=pr.join(', ');if(o.b)ta.dataset.brewer=o.b;else delete ta.dataset.brewer}
 const lsWord=r=>r<14.5?'Strong and rich':r<16.2?'The classic':r<17.6?'Light and clear':'Very light';
@@ -4315,7 +4332,7 @@ function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o
   const phG=o.g||gl[0],PG=G||GRINDERS[phG],phC=phG&&GRINDERS[phG]?settingFor(phG,o.b||(o.rec&&o.rec.b)||'v60',o.rec&&o.rec.off||0):null;
   const ph={dose:lsDefault('dose'),water:o.dose?Math.round(o.dose*16):lsDefault('water'),temp:lsDefault('temp')},rv=ra||ph.water/ph.dose;
   const gu=PG&&PG.unit==='clicks'&&PG.fmt!=='rot'?'clicks':'';
-  const D={dose:{l:'Coffee',v:o.dose,p:ph.dose,u:'g',lo:5,hi:40,f:gfmt},water:{l:'Water',v:o.water,p:ph.water,u:'g',lo:100,hi:600,f:gfmt},temp:{l:'Temp',v:o.temp,p:ph.temp,u:'°C',lo:80,hi:100,f:x=>x},
+  const D={dose:{l:'Coffee',v:o.dose,p:ph.dose,u:'g',lo:5,hi:40,f:doseFmt},water:{l:'Water',v:o.water,p:ph.water,u:'g',lo:100,hi:600,f:gfmt},temp:{l:'Temp',v:o.temp,p:ph.temp,u:'°C',lo:80,hi:100,f:x=>x},
     grind:{l:'Grind',v:G&&o.c!=null?o.c:null,p:phC!=null?Math.round(phC):null,u:gu,lo:PG?PG.min||0:0,hi:PG?PG.max||100:100,f:c=>PG?dial(phG,c):c}};
   if(!D[LDIAL])LDIAL='dose';
   const ring=k=>{const d=D[k],x=d.v!=null?d.v:d.p,fr=x!=null?clamp((x-d.lo)/((d.hi-d.lo)||1),.04,1):0;
@@ -4377,8 +4394,8 @@ function logFormFresh(){renderLBean();renderPred();renderFlForm();renderLTaste()
 function openLogForm(focus){const f=$('l-form'),b=$('l-new'),d=$('lsheet');if(f.hidden)logFormFresh();f.hidden=false;b.setAttribute('aria-expanded','true');
   setTxt($('lsh-title'),LEDIT?'Edit brew':'Log a brew');lfOpenParts();if(d&&(!d.open||d.classList.contains('closing')))showDlg(d);
   requestAnimationFrame(()=>{if(focus){const c=$('l-coffee-f').hidden?null:$('l-coffee');if(c)setTimeout(()=>c.focus({preventScroll:true}),350)}})}
-function closeLogForm(){const f=$('l-form'),b=$('l-new'),d=$('lsheet');if(f.hidden&&!(d&&d.open))return;f.hidden=true;b.setAttribute('aria-expanded','false');if(d&&d.open&&!d.classList.contains('closing'))d.close()}
-$('lsheet').addEventListener('close',()=>{const f=$('l-form');if(!f.hidden){f.hidden=true;$('l-new').setAttribute('aria-expanded','false');if(LEDIT)endEdit()}});
+function closeLogForm(){LSNAP=null;LSECS=0;const f=$('l-form'),b=$('l-new'),d=$('lsheet');if(f.hidden&&!(d&&d.open))return;f.hidden=true;b.setAttribute('aria-expanded','false');if(d&&d.open&&!d.classList.contains('closing'))d.close()}
+$('lsheet').addEventListener('close',()=>{LSNAP=null;LSECS=0;const f=$('l-form');if(!f.hidden){f.hidden=true;$('l-new').setAttribute('aria-expanded','false');if(LEDIT)endEdit()}});
 $('lsh-x').onclick=()=>{if(LEDIT)endEdit();closeLogForm()};
 // The parts that fold: the settings tiles (open when there's nothing to sum up yet), the full notes field, your note.
 function lfOpenParts(){}
@@ -4453,9 +4470,9 @@ const lHue=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;ret
 const lWho=l=>l.by&&l.by!==ME?l.by:'me';
 // What the card shows as pills: from the dial-in's snapshot when there is one, otherwise read back from the settings line.
 function logPills(l){const s=window.CARD_OK?okSnap(l.snap):null,out=[];
-  if(s){if(s.rec){const rr=snapRecipe(s);out.push(['rec',rr?rr.name:s.rec+' (no longer in the app)'])}if(s.b)out.push(['brew',BREWERS[s.b].name]);if(s.dose!=null&&s.water!=null)out.push(['dose',gfmt(s.dose)+' g : '+gfmt(s.water)+' g']);if(s.t!=null)out.push(['temp',s.t+'°C']);if(s.g&&s.c!=null)out.push(['grind',gname(s.g)+' '+dial(s.g,s.c)]);if(s.ra)out.push(['ratio','1:'+rr1(s.ra)]);return{pills:out,rest:''}}
+  if(s){if(s.rec){const rr=snapRecipe(s);out.push(['rec',rr?rr.name:s.rec+' (no longer in the app)'])}if(s.b)out.push(['brew',BREWERS[s.b].name]);if(s.dose!=null&&s.water!=null)out.push(['dose',doseFmt(s.dose)+' g : '+gfmt(s.water)+' g']);if(s.t!=null)out.push(['temp',s.t+'°C']);if(s.g&&s.c!=null)out.push(['grind',gname(s.g)+' '+dial(s.g,s.c)]);if(s.ra)out.push(['ratio','1:'+rr1(s.ra)]);return{pills:out,rest:''}}
   const q=parseSettings(l.settings||''),B=BREWERS[l.brewer]||q.brewer;
-  if(q.rec)out.push(['rec',q.rec.name]);if(B)out.push(['brew',B.name]);if(q.dose&&q.water)out.push(['dose',gfmt(q.dose)+' g : '+gfmt(q.water)+' g']);if(q.temp)out.push(['temp',q.temp+'°C']);if(q.grind)out.push(['grind',q.grind.replace(' · ',' ')]);if(q.ratio)out.push(['ratio','1:'+rr1(q.ratio)]);
+  if(q.rec)out.push(['rec',q.rec.name]);if(B)out.push(['brew',B.name]);if(q.dose&&q.water)out.push(['dose',doseFmt(q.dose)+' g : '+gfmt(q.water)+' g']);if(q.temp)out.push(['temp',q.temp+'°C']);if(q.grind)out.push(['grind',q.grind.replace(' · ',' ')]);if(q.ratio)out.push(['ratio','1:'+rr1(q.ratio)]);
   return{pills:out,rest:out.length?q.rest:(l.settings||'')}}
 // A brew's coffee: the one the dial-in picked, or for a brew logged by hand, the coffee in your gallery with that name.
 // The coffee a brew was made with: by the bag it was linked to, else by its name. The name is matched loosely (case,
@@ -4468,7 +4485,7 @@ function glanceHTML(cells,cls){cells=cells.filter(c=>c&&c[1]!=null&&c[1]!=='');r
 function duoHTML(l,r,ok,cls){return '<span class="duo'+(ok?' ok':'')+(cls?' '+cls:'')+'"><span class="duo-l">'+l+'</span><span class="duo-r">'+r+'</span></span>'}
 // A logged brew's settings as cells: coffee, water, grind and heat.
 function brewGlance(l){const s=l&&l.snap&&typeof smSnap==='function'?smSnap(l):null;if(!s)return'';
-  const c=[s.dose?['Coffee',gfmt(s.dose)+' g']:null,s.water?['Water',gfmt(s.water)+' g']:null,s.g&&s.c!=null&&GRINDERS[s.g]?[gname(s.g),dial(s.g,s.c)]:null,s.t?['Heat',s.t+'°C']:null].filter(Boolean);
+  const c=[s.dose?['Coffee',doseFmt(s.dose)+' g']:null,s.water?['Water',gfmt(s.water)+' g']:null,s.g&&s.c!=null&&GRINDERS[s.g]?[gname(s.g),dial(s.g,s.c)]:null,s.t?['Heat',s.t+'°C']:null].filter(Boolean);
   return c.length>=2?glanceHTML(c):''}
 function logBean(l){if(!window.BEANS_OK)return null;const sb=l.snap&&typeof l.snap==='object'&&l.snap.bean,
     id=(sb&&typeof sb.id==='string'&&sb.id)||(typeof l.beanId==='string'&&l.beanId);if(id){const b=beanById(id);if(b)return b}
@@ -4939,7 +4956,7 @@ function renderPalate(){renderPatterns();const el=$('l-palate'),P=palate();el.hi
     '<div class="pal-b">'+flBar(P.fl)+'<div class="chips" style="margin:0">'+flChips(P.fl.slice(0,6))+'</div></div>';
   $('pal-open').onclick=()=>openProfile('Your palate','From '+P.n+(P.n===1?' brew':' brews'),P.fl)}
 
-const dialLine=dp=>(dp?dp.r.name+(S.goal!=='balance'?' ('+goalLabel(S.goal,S.amt).toLowerCase()+')':'')+', ':'')+gfmt(S.dose)+'g : '+(dp?dp.water:dialWater())+'g, '+gLabel(S.grinder,S.setting)+', '+BREWERS[S.brewer].name+', '+S.temp+'°C, 1:'+rr1(S.ratio)+', '+BREWERS[S.brewer].bloom.label.toLowerCase()+' '+S.bloom+'s';
+const dialLine=dp=>(dp?dp.r.name+(S.goal!=='balance'?' ('+goalLabel(S.goal,S.amt).toLowerCase()+')':'')+', ':'')+doseFmt(S.dose)+'g : '+(dp?dp.water:dialWater())+'g, '+gLabel(S.grinder,S.setting)+', '+BREWERS[S.brewer].name+', '+S.temp+'°C, 1:'+rr1(S.ratio)+', '+(typeof dialSteep==='function'&&dialSteep()?'steep '+mmss(dialSteep()):BREWERS[S.brewer].bloom.label.toLowerCase()+' '+S.bloom+'s');
 $('tolog').onclick=()=>{const r=compute(S),dp=dialPlan();if(LEDIT)endEdit();
   // The settings line: the coffee itself is on the bean card and in the brew's snapshot, so it isn't repeated here.
   $('l-settings').value=dialLine(dp);
@@ -4952,7 +4969,7 @@ $('tolog').onclick=()=>{const r=compute(S),dp=dialPlan();if(LEDIT)endEdit();
   // over the page as it arrives.
   if(!LBEAN&&!MQ('(pointer: coarse)'))setTimeout(()=>$('l-coffee').focus({preventScroll:true}),480)};
 // The brew as it was on the dial-in, kept with the entry so its card can show the dial, the cup and the pours.
-let LSNAP=null,LAST_CUP=null;
+let LSNAP=null,LSECS=0,LAST_CUP=null;
 // The cup a brew being logged already took off the bag, if any (the timer's cup, logged within three hours).
 const lastCupFor=beanId=>LAST_CUP&&LAST_CUP.bean===beanId&&Date.now()-LAST_CUP.ts<3*3600e3?LAST_CUP.id:null;
 $('l-cancel').onclick=()=>endEdit();
@@ -4968,7 +4985,9 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
     if(!u.coffee&&!u.settings&&!u.notes&&!LFL.length){toast('Add a coffee name or some notes first');return}
     LOG[k]=u;save('bb-log',LOG);wRefresh();if(window.BEANS_OK)checkTrophies();queue('put',u.id,u);endEdit();renderLog();toast(GROUP?'Brew updated and shared':'Brew updated');return}
   if(LEDIT)endEdit();
-  const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||''};if(LTN)LTN.val();if(LFL.length)e.fl=LFL.slice();if(LFLX.length)e.flx=LFLX.slice();if(LSNAP)e.snap=LSNAP;LSNAP=null;{const cb=(e.snap&&e.snap.bean&&e.snap.bean.id)||LBEAN,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}}
+  const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||''};if(LTN)LTN.val();if(LFL.length)e.fl=LFL.slice();if(LFLX.length)e.flx=LFLX.slice();if(LSNAP)e.snap=LSNAP;LSNAP=null;if(LSECS)e.secs=LSECS;LSECS=0;
+  // The coffee changed in the form after "Log this brew": the snapshot follows it, so the brew is that coffee's (#278).
+  if(e.snap&&LBEAN&&!(e.snap.bean&&e.snap.bean.id===LBEAN)){e.snap=snapEdited(e.snap,e.settings,LBEAN,e.brewer);if(e.snap.bean&&e.snap.bean.id===LBEAN)e.coffee=e.coffee||e.snap.bean.name||''}{const cb=(e.snap&&e.snap.bean&&e.snap.bean.id)||LBEAN,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}}
   if(LBEAN&&!(e.snap&&e.snap.bean&&e.snap.bean.id===LBEAN))e.beanId=LBEAN;
   if(GROUP){e.by=ME;e.byId=myId()}
   if(!e.coffee&&!e.settings&&!e.notes&&!LFL.length&&!LFLX.length){toast('Add a coffee name or some notes first');return}if(LTASTE)e.taste=LTASTE;LTASTE=null;LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(e.stars);if(window.BEANS_OK){

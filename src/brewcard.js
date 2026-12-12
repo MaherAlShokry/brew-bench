@@ -622,11 +622,13 @@ const bcCoffee=(bean,v,p,ro)=>[...(bean?[['Beans',bean.name]]:[]),['Variety',v?b
 function brewCard(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],dp=dialPlan(),water=dp?dp.water:+gfmt(S.dose*S.ratio);
   return bcBlob({brewer:S.brewer,theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',bean:bcBeanOf(S.bean),by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
     pills:[...(dp?[[goalLabel(S.goal,S.amt)+' cup',1]]:[]),[B.name],...(S.age?[[S.age+' days off roast']]:[])],
-    tiles:[['Coffee',gfmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
-    grind:{g:S.grinder,c:S.setting,line:BREWERS[S.brewer].bloom.label+' '+S.bloom+' s  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}})}
+    tiles:[['Coffee',doseFmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
+    grind:{g:S.grinder,c:S.setting,line:(dialSteep()?'Steep '+mmss(dialSteep()):BREWERS[S.brewer].bloom.label+' '+S.bloom+' s')+'  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}})}
 // What Log this brew keeps, so the log's card can show the dial, the cup and the pours later.
-function brewSnap(){const r=compute(S),dp=dialPlan();
-  return{g:S.grinder,c:S.setting,b:S.brewer,t:S.temp,ra:S.ratio,bl:S.bloom,ag:S.agit,dose:S.dose,water:dp?dp.water:+gfmt(S.dose*S.ratio),v:S.variety,p:S.process,ro:S.roast,
+// A recipe with a steep and no bloom (the dial-in shows Steep, not Bloom) keeps its steep, and no bloom it never had (#269).
+const dialSteep=()=>{const si=$('i-steep'),bi=$('i-bloom');return si&&!si.closest('.field').hidden&&(!bi||bi.closest('.field').hidden)?+si.value||0:0};
+function brewSnap(){const r=compute(S),dp=dialPlan(),stv=dialSteep();
+  return{g:S.grinder,c:S.setting,b:S.brewer,t:S.temp,ra:S.ratio,...(stv?{st:stv}:{bl:S.bloom}),ag:S.agit,dose:S.dose,water:dp?dp.water:+gfmt(S.dose*S.ratio),v:S.variety,p:S.process,ro:S.roast,
     bean:S.bean?Object.assign({},S.bean):null,age:S.age,rec:dp?dp.r.name:'',rk:dp?rkey(dp.r):'',by:dp&&bcBy(dp.r.by)||'',goal:dp?goalLabel(S.goal,S.amt):'',steps:dp?dp.steps.slice(0,14):[],
     r:{D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}}
 // The recipe a logged brew used, as it is now: by its key (your own recipes keep theirs when renamed; renamed
@@ -634,7 +636,7 @@ function brewSnap(){const r=compute(S),dp=dialPlan();
 function snapRecipe(s){if(!s)return null;let i=s.rk?rByKey(s.rk):-1;if(i<0&&s.rec){i=RECIPES.findIndex(r=>r.name===s.rec);if(i<0)i=rByKey('r:'+slug(s.rec))}return i>=0?RECIPES[i]:null}
 // A snapshot can come from another phone in a shared log, so every field is checked before it is drawn.
 function okSnap(s){if(!s||typeof s!=='object')return null;const n=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null,r=s.r||{};
-  const o={g:GRINDERS[s.g]?s.g:null,c:n(s.c,0,400),b:BREWERS[s.b]?s.b:null,t:n(s.t,0,100),ra:n(s.ra,0.5,30),bl:n(s.bl,0,600),ag:AGITW[s.ag]?s.ag:'med',dose:n(s.dose,1,200),water:n(s.water,1,3000),
+  const o={g:GRINDERS[s.g]?s.g:null,c:n(s.c,0,400),b:BREWERS[s.b]?s.b:null,t:n(s.t,0,100),ra:n(s.ra,0.5,30),bl:n(s.bl,0,600),st:n(s.st,0,1800),ag:AGITW[s.ag]?s.ag:'med',dose:n(s.dose,1,200),water:n(s.water,1,3000),
     v:typeof s.v==='string'&&VBY[s.v.split(':')[0]]?s.v:null,p:PROCESSES[s.p]?s.p:null,ro:['light','medium','dark'].includes(s.ro)?s.ro:null,bean:okSBean(s.bean),age:n(s.age,0,400),rec:str(s.rec,80),rk:typeof s.rk==='string'&&/^[cr]:[\w-]{1,64}$/.test(s.rk)?s.rk:'',by:str(s.by,80),goal:str(s.goal,40),
     steps:(Array.isArray(s.steps)?s.steps:[]).filter(t=>typeof t==='string').map(t=>t.slice(0,160)).slice(0,14),
     r:['D','sweet','acid','body','clarity','bitter'].every(k=>typeof r[k]==='number'&&isFinite(r[k]))?{D:clamp(r.D,-5,5),sweet:clamp(r.sweet,0,10),acid:clamp(r.acid,0,10),body:clamp(r.body,0,10),clarity:clamp(r.clarity,0,10),bitter:clamp(r.bitter,0,10)}:null};
@@ -683,8 +685,8 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
     pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(l.by===ME?'me':l.by)]]:[])],
     footer:'Logged with The Brew Bench'};
   if(s&&s.bean)m.bean=bcBeanOf(s.bean);
-  if(s){m.tiles=[['Coffee',s.dose!=null?gfmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
-    if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s  ·  '+AGITW[s.ag]+' pours'};
+  if(s){m.tiles=[['Coffee',s.dose!=null?doseFmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
+    if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(s.st&&!s.bl?'Steep '+mmss(s.st):(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s')+'  ·  '+AGITW[s.ag]+' pours'};
     if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs};
       // "Expected" typed over by hand: the card says what you wrote.
       if(l.pred&&l.pred!==vt)m.cup={r:s.r,vt:l.pred,vs:''}}
@@ -702,7 +704,7 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
     // The recipe's pours, when the brew was made at the recipe's own dose.
     if(q.rec&&Array.isArray(q.rec.steps)&&(!q.dose||q.dose===q.rec.dose))m.steps=q.rec.steps;
     const QB=BREWERS[l.brewer]||q.brewer;if(QB&&!m.pills.some(p=>p[0]===QB.name))m.pills.push([QB.name]);if(q.grind)m.pills.push([q.grind]);
-    if(q.dose||q.water||q.temp)m.tiles=[['Coffee',q.dose?gfmt(q.dose)+' g':'–'],['Water',q.water?gfmt(q.water)+' g':'–'],['Temp',q.temp?q.temp+'°C':'–'],['Ratio',q.ratio?'1:'+rr1(q.ratio):'–']];
+    if(q.dose||q.water||q.temp)m.tiles=[['Coffee',q.dose?doseFmt(q.dose)+' g':'–'],['Water',q.water?gfmt(q.water)+' g':'–'],['Temp',q.temp?q.temp+'°C':'–'],['Ratio',q.ratio?'1:'+rr1(q.ratio):'–']];
     if(l.pred)m.sub='Expected: '+l.pred;
     if(!m.tiles&&l.settings)m.text=[{label:'Settings',body:l.settings}];
     else if(q.rest)m.text=[{label:'Also',body:q.rest}]}
