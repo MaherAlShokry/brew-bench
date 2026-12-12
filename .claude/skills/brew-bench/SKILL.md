@@ -9,6 +9,31 @@ The owner reviews every change on their Android phone from the test APK and from
 three things: the app looks like one designed product, every interaction feels smooth and alive, and nothing they did
 not ask to change gets changed. Work so that each round can be judged from screenshots and the APK alone.
 
+## Team and workflow (read first)
+
+Several Claude sessions work on this app. They can't message each other; GitHub Issues on MaherAlShokry/brew-bench is
+the shared board. Read your issues with `gh api "repos/MaherAlShokry/brew-bench/issues?labels=<role>&state=open"`
+(REST only) and write everything on the issue, never only in your own chat.
+
+Roles (the owner tells each session its role):
+- **dev** (the "Main code" session): the only session that changes app code or pushes to the working branch
+  `claude/fervent-brown-l3j4y9`. Builds, runs the full suite, pushes, confirms the APK, and comments on the issue
+  with what changed, screenshots, the commit and the APK link, then labels it `needs-owner`.
+- **design**: mockups and before/after proposals, checked in light/dark, all four seasons and 320/360/412 px, with a
+  short spec, posted as a comment. No changes to `src/`. When done, relabel `design` → `dev`.
+- **qa**: finds and reproduces bugs. Each bug is its own issue with steps, what was expected, and a failing test in
+  `tests/e2e/` on its own branch made from the working branch (never from `main`). When done, relabel `qa` → `dev`
+  and name the branch in a comment.
+- **needs-owner**: waiting for the owner to decide, approve or check on the phone. Nobody acts on it until the owner
+  replies.
+
+Rules for everyone:
+- Start from `claude/fervent-brown-l3j4y9`, never `main`. Never push to it unless you are dev.
+- One issue per problem or request. Title in plain words ("Timer opens slowly"), body with steps, screenshots or
+  frames, and where it happens.
+- When the owner says "check your issues", read your open issues, work the oldest first, and comment when done.
+- Close an issue only when the owner approves.
+
 ## Release safety (read first)
 
 This work must never reach the main app.
