@@ -63,11 +63,29 @@ In the stepper under the four rings, − is a dark grey circle and + is a light 
 
 See `pp-names-ba.jpg` (320 dark, 412 dark, 360 light).
 
-### 8. Ticket notches don't match what's behind them (not mocked)
-The "Next stop" ticket has a half-circle notch at the top and bottom of its dashed tear line. The top notch sits half on the lighter region-cards panel and half on the page. The bottom one shows the page colour. Either give the ticket its own margin so both notches sit on the same background, or cut the notches with a mask instead of painting circles in a fixed colour. See `pp-ticket-notches.png`.
+### 8. The boarding pass is clipped by the band above (owner's ask)
+**Now:**
+- The region cards sit in a band, `.pp-regs2`, with a square bottom edge (`border-radius: 0`).
+- The boarding pass below has `margin-top: -2px` (line 6123), so it starts 2 px above that edge.
+- The band's flat edge cuts straight across the top of the pass and its rounded corners, so the block above looks chopped off where the two meet.
+
+**Fix:**
+- Line 6123: `#beans .passport .pp-pass{margin-top:12px}`, a real gap instead of −2 px.
+- Add `#beans .passport .pp-regs2{border-radius:0 0 30px 30px}`, so the band closes the passport cover (30 px top corners) with matching bottom corners.
+
+Checked: dark 320/360/412, light 360, winter, spring and autumn. See `pp-pass-ba.jpg`, and the close-up `pp-join-ba.png` (top before, bottom after).
+
+**Do this with it:** the pass's two notches at the dashed tear line are painted circles in a fixed colour (`.pp-pass-r::before/::after`, `background: var(--surface2)`). Once the pass has a gap, the top notch shows as a lighter dot on the page. Cut the notches out instead, so they show whatever is behind:
+```css
+#beans .passport .pp-pass{
+  mask: radial-gradient(circle 9px at calc(100% - 62px) 0,   #0000 97%, #000) top/100% 51% no-repeat,
+        radial-gradient(circle 9px at calc(100% - 62px) 100%, #0000 97%, #000) bottom/100% 51% no-repeat}
+#beans .pp-pass-r::before, #beans .pp-pass-r::after{display:none}
+```
+(62px is the stub column width from `grid-template-columns`.) I tried this cut-out in a mock but didn't screenshot it for review. See `pp-ticket-notches.png` for the notches before.
 
 ### Owner's call
-- The lighter panel behind the region cards ends with a square edge right on top of the ticket. The paper stamps section starts with square top corners right below it. The rest of the page uses rounded cards.
+- The paper stamps section starts with square top corners. The rest of the page uses rounded cards.
 - The bright paper stamps section in dark mode was already raised in #224.
 
 ## Not checked
