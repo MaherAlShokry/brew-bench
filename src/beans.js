@@ -565,7 +565,7 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
   // The year month by month: a bar for each month's cups, the busiest in honey with its count; months still to come
   // this year are outlines.
   const MN=i=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}),mo=D.mo||[],mx=Math.max(0,...mo),bi=mx?mo.indexOf(mx):-1,cm=now?new Date().getMonth():11;
-  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:'+yicSsnOf(bi)[2]+'">'+esc(MN(bi))+'</b></span></div>'+
+  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:color-mix(in srgb,'+yicSsnOf(bi)[2]+' 55%,var(--crm))">'+esc(MN(bi))+'</b></span></div>'+
       '<div class="yc-bars" role="img" aria-label="'+esc(mo.map((n,i)=>MN(i)+' '+n).join(', '))+'">'+mo.map((n,i)=>'<span class="yc-bar'+(i===bi?' top':'')+(i>cm?' fut':'')+(n?'':' z')+'" style="--sc:'+yicSsnOf(i)[2]+'">'+(i===bi?'<i>'+n+'</i>':'')+
         '<b style="height:'+(n?Math.round(6+n/mx*56):4)+'px"></b><em>'+esc(MN(i).charAt(0))+'</em></span>').join('')+'</div>'+
       // Your seasons: the cups in each, your season (the most) in cream.
