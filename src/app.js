@@ -7482,7 +7482,7 @@ function openSpeed(){const d=$('vd');
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
         const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        b.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:260,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})}})},true)}
+        b.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';

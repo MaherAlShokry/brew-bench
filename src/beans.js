@@ -1372,7 +1372,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     // The view slides in a little from the side it comes from. An animation started from script needs no layout first
     // (restarting a CSS animation by class does: the whole page laid out once more in the middle of the switch).
     // (At full strength: dimmed as it came in, the old view vanishing and the new one fading up read as a blink.)
-    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{transform:'translateX('+(BVDIR>0?14:-14)+'px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'})}BVDIR=0;
+    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{opacity:.85,transform:'translateY(12px) scale(.985)',transformOrigin:'50% 0'},{opacity:1,transform:'none',transformOrigin:'50% 0'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}BVDIR=0;
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.
