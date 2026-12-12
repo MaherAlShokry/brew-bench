@@ -19,11 +19,11 @@ for(const [goal,word] of [['sweet','sweeter'],['body','more body']]){
   // A notes-only edit.
   await p.evaluate(()=>{NAV_FORCE='push';showTab('log');editBrew(LOG[0])});await p.waitForTimeout(800);await p.fill('#l-notes','Juicy');await p.click('#l-save');await p.waitForTimeout(700);
   const n=await p.evaluate(()=>LOG[0].settings);ok(word+': a notes-only edit keeps "('+word+')" in the line',n.includes('('+word+')'),n);
-  // Water one step up (10 g) with the form's stepper, then save.
+  // Water one step up (10 g from whatever the target logged: "more body" now logs less water, #301) with the form's stepper, then save.
   await p.evaluate(()=>{NAV_FORCE='push';showTab('log');editBrew(LOG[0])});await p.waitForTimeout(800);
-  await p.locator('#lset [data-dial="water"]').click();await p.waitForTimeout(250);await p.locator('#lset [data-ls="water"][data-d="1"]').click();await p.waitForTimeout(250);
+  await p.locator('#lset [data-dial="water"]').click();const w0=await p.evaluate(()=>LS.water);await p.waitForTimeout(250);await p.locator('#lset [data-ls="water"][data-d="1"]').click();await p.waitForTimeout(250);
   const form=await p.evaluate(()=>$('l-settings').value);await p.click('#l-save');await p.waitForTimeout(700);
   const e=await p.evaluate(()=>({settings:LOG[0].settings,goal:LOG[0].snap&&LOG[0].snap.goal,water:LOG[0].snap&&LOG[0].snap.water}));
-  ok(word+': the water edit was saved (one step up, 310 g)',e.water===310&&/310g/.test(e.settings),e);
+  ok(word+': the water edit was saved (one step up, '+(w0+10)+' g)',e.water===w0+10&&new RegExp(' '+(w0+10)+'g').test(e.settings),e);
   ok(word+': after the water edit the line still says "('+word+')", as the snapshot\'s goal does',e.settings.includes('('+word+')'),{line:e.settings,snapGoal:e.goal,formLine:form})}
 ok('no page errors',!errs.length,errs);await b.close()})();

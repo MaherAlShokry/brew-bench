@@ -622,19 +622,21 @@ const bcCoffee=(bean,v,p,ro)=>[...(bean?[['Beans',bean.name]]:[]),['Variety',v?b
 function brewCard(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],dp=dialPlan(),water=dp?dp.water:+gfmt(S.dose*S.ratio);
   return bcBlob({brewer:S.brewer,theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',bean:bcBeanOf(S.bean),by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
     pills:[...(dp?[[goalLabel(S.goal,S.amt)+' cup',1]]:[]),[B.name],...(S.age?[[S.age+' days off roast']]:[])],
-    tiles:[['Coffee',gfmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
-    grind:{g:S.grinder,c:S.setting,line:BREWERS[S.brewer].bloom.label+' '+S.bloom+' s  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}})}
+    tiles:[['Coffee',doseFmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
+    grind:{g:S.grinder,c:S.setting,line:(dialSteep()?'Steep '+mmss(dialSteep()):BREWERS[S.brewer].bloom.label+' '+S.bloom+' s')+'  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}})}
 // What Log this brew keeps, so the log's card can show the dial, the cup and the pours later.
-function brewSnap(){const r=compute(S),dp=dialPlan();
-  return{g:S.grinder,c:S.setting,b:S.brewer,t:S.temp,ra:S.ratio,bl:S.bloom,ag:S.agit,dose:S.dose,water:dp?dp.water:+gfmt(S.dose*S.ratio),v:S.variety,p:S.process,ro:S.roast,
-    bean:S.bean?Object.assign({},S.bean):null,age:S.age,rec:dp?dp.r.name:'',rk:dp?rkey(dp.r):'',by:dp&&bcBy(dp.r.by)||'',goal:dp?goalLabel(S.goal,S.amt):'',steps:dp?dp.steps.slice(0,14):[],
+// A recipe with a steep and no bloom (the dial-in shows Steep, not Bloom) keeps its steep, and no bloom it never had (#269).
+const dialSteep=()=>{const si=$('i-steep'),bi=$('i-bloom');return si&&!si.closest('.field').hidden&&(!bi||bi.closest('.field').hidden)?+si.value||0:0};
+function brewSnap(){const r=compute(S),dp=dialPlan(),stv=dialSteep();
+  return{g:S.grinder,c:S.setting,b:S.brewer,t:S.temp,ra:S.ratio,...(stv?{st:stv}:{bl:S.bloom}),ag:S.agit,dose:S.dose,water:dp?dp.water:+gfmt(S.dose*S.ratio),v:S.variety,p:S.process,ro:S.roast,
+    bean:S.bean?Object.assign({},S.bean):null,age:S.ageReal>60&&S.age>=60?S.ageReal:S.age,rec:dp?dp.r.name:'',rk:dp?rkey(dp.r):'',by:dp&&bcBy(dp.r.by)||'',goal:dp?goalLabel(S.goal,S.amt):'',steps:dp?dp.steps.slice(0,14):[],
     r:{D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}}
 // The recipe a logged brew used, as it is now: by its key (your own recipes keep theirs when renamed; renamed
 // built-in ones have an alias), else by the name it had then. Null when it's no longer in the app.
 function snapRecipe(s){if(!s)return null;let i=s.rk?rByKey(s.rk):-1;if(i<0&&s.rec){i=RECIPES.findIndex(r=>r.name===s.rec);if(i<0)i=rByKey('r:'+slug(s.rec))}return i>=0?RECIPES[i]:null}
 // A snapshot can come from another phone in a shared log, so every field is checked before it is drawn.
 function okSnap(s){if(!s||typeof s!=='object')return null;const n=(v,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):null,r=s.r||{};
-  const o={g:GRINDERS[s.g]?s.g:null,c:n(s.c,0,400),b:BREWERS[s.b]?s.b:null,t:n(s.t,0,100),ra:n(s.ra,0.5,30),bl:n(s.bl,0,600),ag:AGITW[s.ag]?s.ag:'med',dose:n(s.dose,1,200),water:n(s.water,1,3000),
+  const o={g:GRINDERS[s.g]?s.g:null,c:n(s.c,0,400),b:BREWERS[s.b]?s.b:null,t:n(s.t,0,100),ra:n(s.ra,0.5,30),bl:n(s.bl,0,600),st:n(s.st,0,1800),ag:AGITW[s.ag]?s.ag:'med',dose:n(s.dose,1,200),water:n(s.water,1,3000),
     v:typeof s.v==='string'&&VBY[s.v.split(':')[0]]?s.v:null,p:PROCESSES[s.p]?s.p:null,ro:['light','medium','dark'].includes(s.ro)?s.ro:null,bean:okSBean(s.bean),age:n(s.age,0,400),rec:str(s.rec,80),rk:typeof s.rk==='string'&&/^[cr]:[\w-]{1,64}$/.test(s.rk)?s.rk:'',by:str(s.by,80),goal:str(s.goal,40),
     steps:(Array.isArray(s.steps)?s.steps:[]).filter(t=>typeof t==='string').map(t=>t.slice(0,160)).slice(0,14),
     r:['D','sweet','acid','body','clarity','bitter'].every(k=>typeof r[k]==='number'&&isFinite(r[k]))?{D:clamp(r.D,-5,5),sweet:clamp(r.sweet,0,10),acid:clamp(r.acid,0,10),body:clamp(r.body,0,10),clarity:clamp(r.clarity,0,10),bitter:clamp(r.bitter,0,10)}:null};
@@ -656,7 +658,7 @@ function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s
   const bk=brewer&&BREWERS[brewer]?brewer:q.brewer&&(line||'').includes(q.brewer.name)?Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer):null;
   if(bk&&bk!==s.b){s.b=bk;moved=true}
   // The pours, at the new dose and water.
-  if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}
+  if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind==='46'&&s.dose&&s.water&&typeof steps46==='function'){const gk=Object.keys(GOALN).find(k=>k!=='balance'&&s.goal&&String(s.goal).indexOf(GOALN[k])===0)||'balance';s.steps=steps46(s.dose,s.water,gk).slice(0,14)}else if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}
   if(beanId&&window.BEANS_OK&&!(s.bean&&s.bean.id===beanId)){const b=beanById(beanId);if(b){s.bean={id:b.id,name:beanTitle(b),roaster:b.roaster||'',origin:b.origin||'',scan:''};
     if(b.variety)s.v=b.variety;if(b.process)s.p=b.process;if(b.roast)s.ro=b.roast;moved=true}}
   if(!moved)return s0;
@@ -665,7 +667,7 @@ function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s
     if(r&&isFinite(r.D))s.r={D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}catch(e){}
   return s}
 // Brews edited before their snapshot followed the edit: put right once, on this phone (yours only in a shared log).
-function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&l.by!==ME))continue;
+function snapMend(){let n=0,seen=0;for(let i=0;i<LOG.length;i++){const l=LOG[i];if(!l||!l.edited||!l.snap||l.snapOk||(GROUP&&l.by&&!ownLog(l)))continue;
     const ns=snapEdited(l.snap,l.settings,null,l.brewer);LOG[i]=Object.assign({},l,{snapOk:1},ns!==l.snap?{snap:ns}:{});seen++;if(ns!==l.snap){n++;if(typeof queue==='function'&&GROUP)queue('put',l.id,LOG[i])}}
   // Only checked (nothing to put right): written quietly, so pages that read the log aren't drawn again for nothing.
   if(n)save('bb-log',LOG);else if(seen)try{localStorage.setItem('bb-log',JSON.stringify(LOG))}catch(e){}if(n&&typeof renderLog==='function')try{renderLog()}catch(e){}return n}
@@ -680,11 +682,11 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
   const m={brewer:(s&&s.b)||l.brewer||null,taste:l.taste||null,theme:originTheme(s&&s.bean&&s.bean.origin),kicker:'From my brew log',date:fmtDate(l),title:l.coffee||(s&&s.rec)||'A brew',by:s&&s.rec&&l.coffee?s.rec+(s.by?' · '+bcBy(s.by):''):s&&bcBy(s.by),
     coffee:s&&s.v?bcCoffee(s.bean&&s.bean.name!==l.coffee?s.bean:null,s.v,s.p,s.ro):null,
     rating:stars?{kind:'beans',v:stars,word:STARW[stars]}:null,
-    pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(l.by===ME?'me':l.by)]]:[])],
+    pills:[...(s&&s.goal?[[s.goal+' cup',1]]:[]),...(B?[[B.name]]:[]),...(+l.secs>0&&+l.secs<7200?[['Brewed in '+mmss(+l.secs)]]:[]),...(l.by&&GROUP?[['Brewed by '+(ownLog(l)?'me':l.by)]]:[])],
     footer:'Logged with The Brew Bench'};
   if(s&&s.bean)m.bean=bcBeanOf(s.bean);
-  if(s){m.tiles=[['Coffee',s.dose!=null?gfmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
-    if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s  ·  '+AGITW[s.ag]+' pours'};
+  if(s){m.tiles=[['Coffee',s.dose!=null?doseFmt(s.dose)+' g':'–'],['Water',s.water!=null?gfmt(s.water)+' g':'–'],['Temp',s.t!=null?s.t+'°C':'–'],['Ratio',s.ra!=null?'1:'+rr1(s.ra):'–']];
+    if(s.g&&s.c!=null)m.grind={g:s.g,c:s.c,line:(s.st&&!s.bl?'Steep '+mmss(s.st):(B?B.bloom.label:'Bloom')+' '+(s.bl||0)+' s')+'  ·  '+AGITW[s.ag]+' pours'};
     if(s.r){const [vt,vs]=verdict(s.r.D);m.cup={r:s.r,vt,vs};
       // "Expected" typed over by hand: the card says what you wrote.
       if(l.pred&&l.pred!==vt)m.cup={r:s.r,vt:l.pred,vs:''}}
@@ -702,7 +704,7 @@ function logModel(l){const s=okSnap(l.snap),fl=flOf(l).filter(([id])=>FW.byId[id
     // The recipe's pours, when the brew was made at the recipe's own dose.
     if(q.rec&&Array.isArray(q.rec.steps)&&(!q.dose||q.dose===q.rec.dose))m.steps=q.rec.steps;
     const QB=BREWERS[l.brewer]||q.brewer;if(QB&&!m.pills.some(p=>p[0]===QB.name))m.pills.push([QB.name]);if(q.grind)m.pills.push([q.grind]);
-    if(q.dose||q.water||q.temp)m.tiles=[['Coffee',q.dose?gfmt(q.dose)+' g':'–'],['Water',q.water?gfmt(q.water)+' g':'–'],['Temp',q.temp?q.temp+'°C':'–'],['Ratio',q.ratio?'1:'+rr1(q.ratio):'–']];
+    if(q.dose||q.water||q.temp)m.tiles=[['Coffee',q.dose?doseFmt(q.dose)+' g':'–'],['Water',q.water?gfmt(q.water)+' g':'–'],['Temp',q.temp?q.temp+'°C':'–'],['Ratio',q.ratio?'1:'+rr1(q.ratio):'–']];
     if(l.pred)m.sub='Expected: '+l.pred;
     if(!m.tiles&&l.settings)m.text=[{label:'Settings',body:l.settings}];
     else if(q.rest)m.text=[{label:'Also',body:q.rest}]}
@@ -726,7 +728,7 @@ function parseSettings(t){t=t==null?'':String(t);const sig=RECIPES.length+'|'+(R
   if(!PS_MEMO||sig!==PS_SIG){PS_MEMO=new Map();PS_SIG=sig}let o=PS_MEMO.get(t);if(!o){o=parseSettings0(t);if(PS_MEMO.size>4000)PS_MEMO.clear();PS_MEMO.set(t,o)}return Object.assign({},o)}
 function parseSettings0(t){const o={};let rest=t;const take=re=>{const m=re.exec(rest);if(m)rest=rest.replace(m[0],' ');return m};
   const rec=[...RECIPES].sort((a,b)=>b.name.length-a.name.length).find(r=>r.name&&rest.toLowerCase().includes(r.name.toLowerCase()));
-  if(rec){o.rec=rec;rest=rest.replace(new RegExp(rec.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');take(/\s*\([^)]*\)/)}
+  if(rec){o.rec=rec;rest=rest.replace(new RegExp(rec.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');const gl=take(/\s*\(([^)]*)\)/);if(gl)o.goalLbl=gl[1]}
   let m=take(/(\d+(?:[.,]\d+)?)\s*g\s*[:/]\s*(\d+(?:[.,]\d+)?)\s*g/i);if(m){o.dose=+m[1].replace(',','.');o.water=+m[2].replace(',','.')}
   m=take(/(\d{2,3}(?:[.,]\d)?)\s*°\s*C/i);if(m)o.temp=+m[1].replace(',','.');
   m=take(/\b1\s*:\s*(\d+(?:[.,]\d+)?)/);o.ratio=m?+m[1].replace(',','.'):o.dose&&o.water?o.water/o.dose:null;
@@ -756,7 +758,7 @@ function originCard(k){const o=ALLO()[k];if(!o)return Promise.resolve(null);
     expect:o.vars&&o.vars.length?{label:'Varieties grown here',items:o.vars.slice(0,10).map(v=>({t:VBY[v]?shortName(VBY[v].name):v,c:VBY[v]&&FAM[VBY[v].fam]?FAM[VBY[v].fam].color:BC.HONEY}))}:null,
     quote:o.fact?{label:'Did you know?',text:o.fact}:null,footer:'Shared from The Brew Bench'};
   return bcBlob(m)}
-function logSumCard(){const L=LOG.filter(l=>l&&!(l.by&&l.by!==ME)),rated=L.filter(l=>+l.stars>0),avg=rated.length?rated.reduce((a,l)=>a+ +l.stars,0)/rated.length:0;
+function logSumCard(){const L=LOG.filter(l=>l&&!(l.by&&!ownLog(l))),rated=L.filter(l=>+l.stars>0),avg=rated.length?rated.reduce((a,l)=>a+ +l.stars,0)/rated.length:0;
   const coffees=new Set(L.map(l=>(l.coffee||'').trim().toLowerCase()).filter(Boolean)),P=palate(),nick=window.PROFILE_OK&&PROFILE&&PROFILE.nick;
   const brewers=new Map();L.forEach(l=>{const s=okSnap(l.snap),b=s&&s.b||l.brewer||(parseSettings(l.settings||'').brewer||{}).name;const n=BREWERS[b]?BREWERS[b].name:b;if(n)brewers.set(n,(brewers.get(n)||0)+1)});
   const top=[...brewers].sort((a,b)=>b[1]-a[1])[0],best=[...rated].sort((a,b)=>b.stars-a.stars||(b.ts||0)-(a.ts||0))[0];

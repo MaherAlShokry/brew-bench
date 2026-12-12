@@ -125,7 +125,10 @@ public class DailyNotes extends BroadcastReceiver {
                 try {
                     boolean fact = "fact".equals(kind);
                     long at = hit.optLong("at"), now = System.currentTimeMillis();
-                    while (at <= now) at += 24L * 60 * 60 * 1000;
+                    // whole calendar days, so a clock change keeps the note at the chosen local time (#266)
+                    java.util.Calendar c = java.util.Calendar.getInstance(); c.setTimeInMillis(at);
+                    while (c.getTimeInMillis() <= now) c.add(java.util.Calendar.DAY_OF_YEAR, 1);
+                    at = c.getTimeInMillis();
                     JSONObject next = new JSONObject().put("id", hit.optInt("id")).put("kind", kind).put("at", at).put("filler", true)
                         .put("tag", fact ? "Coffee fact" : "Coffee of the day")
                         .put("title", fact ? "A new coffee fact" : "Today\u2019s coffee is waiting")

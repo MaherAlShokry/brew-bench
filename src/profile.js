@@ -88,7 +88,7 @@ const SYNC_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 
 // Your coffee style, as a title under your name.
 const ROLE={bright:'Florals chaser',sweet:'Sweet-cup seeker',choc:'Comfort-cup brewer',wild:'Ferment explorer',espresso:'Espresso devotee',milk:'Milk-drink maker'};
 // All-time counts: every coffee, every cup made (logged brews and unlogged timer cups), origins and trophies.
-function profileStats(){const mine=window.BEANS_OK?myCups().length:LOG.filter(l=>l&&(!l.by||l.by===ME)).length,b=window.BEANS_OK?BEANS:[],o=new Set(b.map(realO).filter(Boolean)).size,t=window.BEANS_OK&&TGOT?Object.keys(TGOT).length:0;
+function profileStats(){const mine=window.BEANS_OK?myCups().length:LOG.filter(l=>l&&ownLog(l)).length,b=window.BEANS_OK?BEANS:[],o=new Set(b.map(realO).filter(Boolean)).size,t=window.BEANS_OK&&TGOT?Object.keys(TGOT).length:0;
   return [[b.length,b.length===1?'Coffee':'Coffees'],[mine,mine===1?'Cup brewed':'Cups brewed'],[o,o===1?'Origin':'Origins'],[t,t===1?'Trophy':'Trophies']]}
 // Your taste, read from your coffees and brews (not typed in): where you buy from, the variety, process and roast you
 // come back to, the flavours you like most and how you brew. It fills in as the gallery and the log grow.
@@ -403,7 +403,8 @@ async function idToken(){if(!ACCT)return null;if(ACCT.idToken&&Date.now()<ACCT.e
 async function sendVerify(){const t=await idToken();if(!t)throw new Error('Sign in again first.');await idt('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:t})}
 function signOut(){if(NATIVE&&ACCT&&ACCT.provider==='google.com'&&plugin('SocialLogin'))plugin('SocialLogin').logout({provider:'google'}).catch(()=>{});syncForget();ACCT=null;try{localStorage.removeItem('bb-account')}catch(e){}profileChanged()}
 async function deleteAccount(){const t=await idToken();if(!t)throw new Error('Sign in again first.');
-  if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
+  // A sync already under way stops before it writes anything (it would put the data back after the wipe, #208).
+  SYNC_GEN++;if(SYNC_DB)await syncWipe(t);await idt('delete',{idToken:t});if(BIOM&&BIOM.email===ACCT.email)await bioOff();signOut()}
 /* ---------- Fingerprint or face sign-in (the Android app) ---------- */
 // Turned on after a sign-in, it keeps the account's sign-in key (never the password) in the phone's keystore, and
 // hands it back only after a fingerprint or face check. Signing out keeps it, so the next sign-in is one touch;

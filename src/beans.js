@@ -565,7 +565,7 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
   // The year month by month: a bar for each month's cups, the busiest in honey with its count; months still to come
   // this year are outlines.
   const MN=i=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}),mo=D.mo||[],mx=Math.max(0,...mo),bi=mx?mo.indexOf(mx):-1,cm=now?new Date().getMonth():11;
-  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:'+yicSsnOf(bi)[2]+'">'+esc(MN(bi))+'</b></span></div>'+
+  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:color-mix(in srgb,'+yicSsnOf(bi)[2]+' 55%,var(--crm))">'+esc(MN(bi))+'</b></span></div>'+
       '<div class="yc-bars" role="img" aria-label="'+esc(mo.map((n,i)=>MN(i)+' '+n).join(', '))+'">'+mo.map((n,i)=>'<span class="yc-bar'+(i===bi?' top':'')+(i>cm?' fut':'')+(n?'':' z')+'" style="--sc:'+yicSsnOf(i)[2]+'">'+(i===bi?'<i>'+n+'</i>':'')+
         '<b style="height:'+(n?Math.round(6+n/mx*56):4)+'px"></b><em>'+esc(MN(i).charAt(0))+'</em></span>').join('')+'</div>'+
       // Your seasons: the cups in each, your season (the most) in cream.
@@ -952,7 +952,7 @@ function widgetBean(){const sh=BEANS.filter(b=>b.shelf);if(!sh.length)return nul
   return sh.map(b=>[b,last(b)]).sort((a,c)=>c[1]-a[1]||(+c[0].ts||0)-(+a[0].ts||0))[0][0]}
 // The roast date the widgets count from: a frozen bag's days in the freezer don't count (its freshness was on hold),
 // so the date moves on by them, and the widget's "Day 12 · At its peak" matches the app's.
-const wRoast=b=>{if(!b.roastDate)return'';const z=b.frz?frozenDays(b):0;return z?new Date(Date.parse(b.roastDate+'T12:00')+z*864e5).toISOString().slice(0,10):b.roastDate};
+const wRoast=b=>{if(!b.roastDate)return'';const z=b.frz?frozenDays(b):0;if(!z)return b.roastDate;const d=new Date(b.roastDate+'T12:00');d.setDate(d.getDate()+z);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const wLeft=b=>{const c=cupsLeft(b);return c==null?'':c?c+(c===1?' cup left':' cups left'):'Bag empty'};
 // The other widgets: Your cabinet (up to four shelf coffees, most recently brewed first), Quick brew (the recipe you've
 // brewed most in the last two months, else the last one opened) and Coffee word of the day (the coming six weeks'
@@ -1017,7 +1017,7 @@ function widgetRecipe(){const since=Date.now()-60*864e5,n=new Map();for(const l 
   const r=RECIPES[i],sc=scaled(r),B=BREWERS[r.b];
   // The steps and length too, so the widget's Start can run the brew without opening the app.
   let steps=[],total=0;try{const ev=parseSteps(sc.steps);total=Math.round(clockTotal(sc.steps,ev)*1000);steps=total?tmSteps(ev):[]}catch(e){}
-  return{key:rkey(r),name:r.name,steps,total,brewer:B?B.name:'',dose:gfmt(sc.dose)+' g',water:gfmt(sc.water)+' g',temp:r.temp?r.temp+'°C':'',line:[B&&B.name,gfmt(sc.dose)+' g : '+gfmt(sc.water)+' g',r.temp?r.temp+'°C':''].filter(Boolean).join(' · ')}}
+  return{key:rkey(r),name:r.name,steps,total,brewer:B?B.name:'',dose:doseFmt(sc.dose)+' g',water:gfmt(sc.water)+' g',temp:r.temp?r.temp+'°C':'',line:[B&&B.name,doseFmt(sc.dose)+' g : '+gfmt(sc.water)+' g',r.temp?r.temp+'°C':''].filter(Boolean).join(' · ')}}
 // The passport for its home-screen widget: origins had (on the map) out of all, the share, each region's count and the
 // next origin to try (the passport's own first "still to discover" of the day).
 function widgetPassport(){const by={};for(const b of BEANS)if(b.origin)by[b.origin]=1;const all=Object.keys(ALLO()),got=all.filter(k=>by[k]),n=got.length,total=all.length;
@@ -1048,7 +1048,7 @@ async function widgetMapGrid(){const b=await wmapBase();if(!b)return null;const 
   const regs=Object.keys(REG),ri=b.k.map(k=>Math.max(0,regs.indexOf((ALLO()[k]||{}).reg))),had=b.k.map(k=>!!by[k]);
   let g='';for(const ch of b.g){const i=ch.charCodeAt(0)-48;g+=i<0?ch:String.fromCharCode((had[i]?65:97)+ri[i])}
   return {c:WMAP_C,r:WMAP_R,g}}
-function widgetWords(){const d0=Math.floor(Date.now()/864e5),out=[];for(let d=d0;d<d0+42;d++){const w=GLOSSARY[d%GLOSSARY.length];out.push([d,w[0],w[2],(GCAT[w[1]]||[''])[0]])}return out}
+function widgetWords(){const d0=localDay(),out=[];for(let d=d0;d<d0+42;d++){const w=GLOSSARY[d%GLOSSARY.length];out.push([d,w[0],w[2],(GCAT[w[1]]||[''])[0]])}return out}
 // Drinking now shows the coffee's photo (a small copy, 192 px) or, without one, its origin's flag.
 async function updWidget(){const w=plugin('Widget');if(!w)return;try{
   // In a quiet moment while the app is in use (the first look after an update reads the app's styles); at once on leaving.
@@ -1372,7 +1372,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     // The view slides in a little from the side it comes from. An animation started from script needs no layout first
     // (restarting a CSS animation by class does: the whole page laid out once more in the middle of the switch).
     // (At full strength: dimmed as it came in, the old view vanishing and the new one fading up read as a blink.)
-    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{transform:'translateX('+(BVDIR>0?14:-14)+'px)'},{transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'})}BVDIR=0;
+    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{opacity:.85,transform:'translateY(12px) scale(.985)',transformOrigin:'50% 0'},{opacity:1,transform:'none',transformOrigin:'50% 0'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}BVDIR=0;
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.
@@ -1676,10 +1676,12 @@ function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyB
 // A memory: what you wrote on this day in an earlier year, or else a month ago today.
 function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(it=>it.kind==='entry');
   let l=e.filter(it=>it.e.d.slice(5)===t.slice(5)&&+it.e.d.slice(0,4)<y),k='';
-  if(l.length){const n=y-+l[0].e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
-  else{const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
+  const otd=l.length;
+  if(!otd){
+  const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
     l=e.filter(it=>it.e.d===iso);k='A month ago today'}
   const it=l.find(x=>x.e.t||x.e.ph)||l[0];if(!it)return '';const b=it.bean;
+  if(otd){const n=y-+it.e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
   return '<button type="button" class="otd" data-bean="'+b.id+'">'+(it.e.ph?'<span class="otd-pic tl-pic" data-bimg="'+DPH(it.e.id)+'"></span>':beanPic(b,'xs'))+
     '<span class="otd-tx"><span class="otd-k">'+k+'</span><b>'+esc(beanTitle(b))+' · '+MOMENTS[it.e.k][0]+'</b>'+(it.e.t?'<small>'+esc(it.e.t)+'</small>':'')+'</span></button>'}
 function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
@@ -2733,7 +2735,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     $('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()}}
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   $('be-cancel').onclick=()=>{if(ADVRET&&B.cal&&calById(B.cal.id)){const c=ADVRET;ADVRET=null;if(isNew)openCal(c,{back:B.cal.d});else vdBack(()=>calBackTo(b))}else if(b)vdBack(()=>d.close());else d.close()};
-  $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(o=>o.length>1?{origin:'blend',blend:o.map(x=>{const i=OL.indexOf(x),old=RL.find(q=>q.o===x),pc=Math.round(+PL[i]||0);return Object.assign({o:x},old&&old.r?{r:old.r}:{},pc>=1&&pc<=99?{p:pc}:{})})}:{origin:o[0]||''})(pickedOrigins()),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
+  $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(()=>{readOrigins();const used=new Set(),parts=[];OL.forEach((x,i)=>{if(!x)return;const k=RL.findIndex((q,j)=>q.o===x&&!used.has(j));if(k>=0)used.add(k);const r=k>=0&&RL[k].r||'';if(parts.some(q=>q.o===x&&(q.r||'')===r))return;const pc=Math.round(+PL[i]||0);parts.push(Object.assign({o:x},r?{r}:{},pc>=1&&pc<=99?{p:pc}:{}))});return parts.length>1?{origin:'blend',blend:parts}:{origin:parts[0]?parts[0].o:''}})(),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
       roast:B.roast,roastDate:$('be-rdate').value,tried:$('be-tried').value,rating,flavours:TN.val(),notes:$('be-notes').value,img:photoChanged?!!photo:B.img,scan:B.scan||'',ts:b?b.ts:Date.now(),
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
     if(!n.name&&!n.origin&&!photo){toast('Add a name, an origin or a photo first');$('be-name').focus();return}
@@ -2749,7 +2751,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
     // Added from an advent calendar's door: back to the calendar.
     if(n.cal&&ADVRET===n.cal.id&&calById(n.cal.id)){ADVRET=null;checkTrophies();renderBeans();if(isNew){openCal(n.cal.id,{back:n.cal.d});toast('Door '+n.cal.d+' added'+note)}else{vdBack(()=>calBackTo(n));toast('Saved'+note)}return}
     // Edited from its page: back to the page, showing the changes.
-    if(b){vdBack(()=>d.close());checkTrophies();renderBeans();toast('Saved'+note);return}
+    if(b){vdBack(()=>d.close());if(beanSync()){retuneIfAuto();paintCup();renderDBean()}checkTrophies();renderBeans();toast('Saved'+note);return}
     d.close();if(isNew)BVIEW='coffees';if(!$('beans').classList.contains('pgon'))showTab('beans');checkTrophies();renderBeans();toast((isNew?'Added to your gallery':'Saved')+note)};
   showDlg(d);d.scrollTop=0;requestAnimationFrame(()=>setTimeout(mirror,0))}
 
@@ -2757,7 +2759,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
 // for that brew), and the coffee kept with each brew from the dial-in. Yours only, in a shared log.
 // (batch: the coffee's brews already found, [brew, index] pairs; nothing is written or drawn, [changed, shown] returned.)
 function logFollowBean(b,old,batch){if(typeof LOG==='undefined'||!b)return batch?[0,0]:0;const t=beanTitle(b);if(!t)return batch?[0,0]:0;
-  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&typeof ME!=='undefined'&&l.by!==ME),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
+  const mine=l=>!(typeof GROUP!=='undefined'&&GROUP&&l.by&&!ownLog(l)),sbOf=l=>l&&l.snap&&typeof l.snap==='object'&&l.snap.bean;
   const linked=(batch?batch.map(([,i])=>[LOG[i],i]):LOG.map((l,i)=>[l,i])).filter(([l])=>l&&mine(l)&&((sbOf(l)&&sbOf(l).id===b.id)||l.beanId===b.id));
   // The names it went by: the one it just had, and those kept with its brews from the dial-in.
   const was=new Set([old,...linked.map(([l])=>sbOf(l)&&sbOf(l).name)].filter(x=>x&&x!==t));let n=0,shown=0;
@@ -2832,8 +2834,10 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
   draw();showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
 // The app may have opened on the Beans page before this part loaded.
 // Brews logged from the timer once kept the coffee only as a link to its bag, so they read "Untitled": give them its name.
-function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&l.by!==ME))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
+function nameLogBeans(){let n=0;for(const l of LOG){if(l.coffee||(l.by&&!ownLog(l)))continue;const id=(l.snap&&l.snap.bean&&l.snap.bean.id)||l.beanId,b=id&&beanById(id);if(b){l.coffee=beanTitle(b);queue('put',l.id,l);n++}}if(n){save('bb-log',LOG);renderLog()}}
 window.BEANS_OK=1;nameLogBeans();
+// Joined a shared log before the coffees were ready: the shelf that couldn't be shared then goes up now.
+if(typeof pushCabinet==='function'&&GROUP)try{pushCabinet()}catch(e){}
 // The log may have been drawn before the gallery was read (its photos then fell back to letters): drawn again now.
 if(logOn())renderLogList();else LOGL_STALE=true;renderPatterns();
 if(beanSync())retuneIfAuto();paintCup();if(GROUP)soonCabinet();checkTrophies();renderDBean();if($('beans').classList.contains('pgon'))renderBeans();if($('settings').classList.contains('pgon'))renderSettings();
