@@ -12237,6 +12237,13 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-chip b i{font:600 .74rem/1 var(--body);font-style:normal;color:var(--muted)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-chip.no b{font:600 .84rem/1.3 var(--body);color:var(--muted)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .chg-foot{margin:12px 2px 0;font-size:.8rem;line-height:1.5;color:var(--muted)}
+/* Cards in sideways strips, and the second group of cards on the Explore list pages (the first never was skipped; with it, the first screen
+   show), are drawn straight away, on the page on show (pages built ahead out of sight keep skipping them, or building
+   them ahead drew every card and froze the screen). Left for the
+   browser to skip until they came near the screen, a busy phone decided a few frames late, and cards at the screen's
+   edges showed up blank, then popped in (#219). They keep the containment the skipping gave them (same layout, same
+   clipping at their edges), so they look the same; only the skipping is gone. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section.pgon :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard,#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>

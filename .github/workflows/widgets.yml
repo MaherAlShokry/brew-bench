@@ -6,7 +6,8 @@ name: Widget pictures
 # checks the Live Update the Now Bar setting asks for). The pictures are kept as the run's "widget-shots" artifacts, so a change
 # can be looked at without a phone. AppFlowsTest.java runs the everyday flows inside the real app on a year of brews
 # (tabs, a coffee and back, Settings > Brew log and back, the timer's valve hold, the predictive back drag on Android 16),
-# where Android-only problems show, with a picture of each. Runs when the app's code changes, and on request.
+# where Android-only problems show, with a picture of each. It also checks that cards in sideways strips are drawn by
+# the time they're on screen, every frame as pages open and strips scroll, with a screen recording kept (strips-apiNN.mp4). Runs when the app's code changes, and on request.
 on:
   push:
     branches: ['**']
@@ -108,6 +109,7 @@ jobs:
             grep -q '^OK (' instrument.txt
             adb pull /sdcard/Android/data/io.github.maheralshokry.brewbench/files/widget-shots widget-shots || true
             mkdir -p widget-shots
+            adb pull /sdcard/Download/strips-api${{ matrix.api }}.mp4 widget-shots/ || true
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
             adb shell input keyevent KEYCODE_HOME; sleep 2
             adb exec-out screencap -p > widget-shots/timer-statusbar-api${{ matrix.api }}.png

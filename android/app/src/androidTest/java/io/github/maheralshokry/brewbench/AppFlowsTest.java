@@ -113,6 +113,29 @@ public class AppFlowsTest {
                 shot("tab-" + t);
             }
 
+            // Cards in sideways strips are drawn by the time they're on screen (#219: on a phone, cards at a strip's edge
+            // came in blank and popped in a few frames later). Every frame for a second after each page opens, and while
+            // the page's first strip is scrolled, any card that is on screen but not drawn yet is counted. A screen
+            // recording of it is kept too (strips-apiNN.mp4), to look at frame by frame.
+            step("strip cards drawn on time");
+            Thread rec = new Thread(() -> {
+                try { InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 14 /sdcard/Download/strips-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
+            });
+            rec.start();
+            Thread.sleep(800);
+            js("(window.__late=[],window.__probe=function(tag,n){var Q='.vcard,.pcard,.rcard,.ocard,.chwin';(function f(){var s=document.querySelector('main section.pgon');if(s)s.querySelectorAll(Q).forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&e.checkVisibility&&!e.checkVisibility({contentVisibilityAuto:true}))__late.push(tag+':'+(e.dataset.v||e.dataset.p||e.dataset.r||e.dataset.o||e.dataset.bean||e.className))});if(--n>0)requestAnimationFrame(f)})()},1)");
+            for (String t : new String[]{"variety", "process", "recipes", "map"}) {
+                js("(scrollTo(0,0),showTab('" + t + "'),__probe('" + t + "',60),1)");
+                Thread.sleep(1500);
+                js("(function(){var st=[].slice.call(document.querySelectorAll('main section.pgon *')).find(function(e){return e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)});if(!st)return 0;var k=0;__probe('" + t + "-scroll',90);(function f(){st.scrollLeft+=24;if(++k<80)requestAnimationFrame(f)})();return 1})()");
+                Thread.sleep(1800);
+                shot("strips-" + t);
+            }
+            rec.join(20000);
+            String late = js("JSON.stringify(__late.slice(0,20))+' ('+__late.length+' frames with a card on screen not drawn yet)'");
+            Log.i(TAG, "strip cards late: " + late);
+            assertEquals("strip cards drawn by the time they're on screen: " + late, "0", js("String(__late.length)"));
+
             // A coffee opened, then closed with Android's back.
             step("open a coffee");
             js("(showTab('beans'),1)");
