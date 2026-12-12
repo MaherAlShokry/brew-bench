@@ -1,0 +1,9 @@
+/* Mock overrides used for the after images. Not app code: Main code should fix the rules named in SPEC.md instead. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock .pbtn.main{width:auto!important;min-width:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet>.pg-ssn{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .lf-chg{background:color-mix(in srgb,var(--btn-hy) 16%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .lf-chg b{color:var(--btn-hy)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tt .cp-b[aria-pressed="true"]{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pp-st>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;line-height:1.15!important;display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pp-st>b .flg{display:inline-block!important;vertical-align:-1px;margin-right:5px}
