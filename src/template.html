@@ -4405,7 +4405,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .ftile:not(.fage)>label{justify-content:flex-start!important;right:auto!important}
 #dial .ftile>label .v-about{width:20px!important;height:20px!important;margin:0 0 0 2px!important;background:none!important;color:var(--accent-ink)!important;position:relative;z-index:2}
 #dial .ftile>label .v-about svg{width:17px;height:17px}
-#dial.fabbed,#dial{padding-bottom:28px!important}
+#dial.fabbed,#dial.pgon{padding-bottom:28px!important}
 #dial .ftile.freg{background:linear-gradient(to top,var(--rc,var(--accent)) 0 7px,transparent 7px),var(--tile)!important}
 #dial .freg .rg-art{right:0;width:168px;height:96px;-webkit-mask:none;mask:none}
 #dial .freg::after{top:24px;margin-top:0;z-index:2}
@@ -8433,19 +8433,31 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 /* Finished: a pill, the coffee and the recipe, the time against the recipe's; the taste map. */
 #timer .tm-sheet .tm-thank{display:block;text-align:center;font:800 1.4rem/1.15 var(--display)!important;margin-top:8px}
 #timer .tm-sheet .tm-thsub{display:block;text-align:center;font:600 .92rem/1.3 var(--body)!important;color:var(--muted)!important}
-#timer .tm-pad{position:relative;aspect-ratio:1.15;margin:4px 0 10px;border-radius:28px;background:var(--esp);overflow:hidden;touch-action:pan-y;cursor:pointer;user-select:none}
-#timer .tm-pl{position:absolute;font:700 .72rem/1 var(--display);font-style:normal;color:color-mix(in srgb,var(--crm) 62.0%,transparent)}
-#timer .tm-pl.t{top:12px;left:50%;transform:translateX(-50%)}
-#timer .tm-pl.b{bottom:12px;left:50%;transform:translateX(-50%)}
-#timer .tm-pl.l{left:12px;top:50%;transform:translate(-30%,-50%) rotate(-90deg)}
-#timer .tm-pl.r{right:12px;top:50%;transform:translate(30%,-50%) rotate(90deg)}
-#timer .tm-pg{position:absolute;left:16%;right:16%;top:16%;bottom:16%;background:linear-gradient(color-mix(in srgb,var(--crm) 8.0%,transparent),color-mix(in srgb,var(--crm) 8.0%,transparent)) center/1px 100% no-repeat,linear-gradient(color-mix(in srgb,var(--crm) 8.0%,transparent),color-mix(in srgb,var(--crm) 8.0%,transparent)) center/100% 1px no-repeat}
-#timer .tm-pd{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;transform:translate(-50%,-50%);background:var(--crm);box-shadow:0 0 0 6px color-mix(in srgb,var(--crm) 18.0%,transparent),0 8px 18px rgba(0,0,0,.45);transition:left var(--dur-2) var(--ease-out),top var(--dur-2) var(--ease-out),opacity var(--dur-2)}
-#timer .tm-pad:not(.set) .tm-pd{opacity:.45}
-#timer .tm-pad.drag .tm-pd{transition:none}
+#timer .tm-pad,
+#lsheet #l-tt .tm-pad{position:relative;aspect-ratio:1.15;margin:4px 0 10px;border-radius:28px;background:var(--esp);overflow:hidden;touch-action:pan-y;cursor:pointer;user-select:none}
+#timer .tm-pl,
+#lsheet #l-tt .tm-pl{position:absolute;font:700 .72rem/1 var(--display);font-style:normal;color:color-mix(in srgb,var(--crm) 62.0%,transparent)}
+#timer .tm-pl.t,
+#lsheet #l-tt .tm-pl.t{top:12px;left:50%;transform:translateX(-50%)}
+#timer .tm-pl.b,
+#lsheet #l-tt .tm-pl.b{bottom:12px;left:50%;transform:translateX(-50%)}
+#timer .tm-pl.l,
+#lsheet #l-tt .tm-pl.l{left:12px;top:50%;transform:translate(-30%,-50%) rotate(-90deg)}
+#timer .tm-pl.r,
+#lsheet #l-tt .tm-pl.r{right:12px;top:50%;transform:translate(30%,-50%) rotate(90deg)}
+#timer .tm-pg,
+#lsheet #l-tt .tm-pg{position:absolute;left:16%;right:16%;top:16%;bottom:16%;background:linear-gradient(color-mix(in srgb,var(--crm) 8.0%,transparent),color-mix(in srgb,var(--crm) 8.0%,transparent)) center/1px 100% no-repeat,linear-gradient(color-mix(in srgb,var(--crm) 8.0%,transparent),color-mix(in srgb,var(--crm) 8.0%,transparent)) center/100% 1px no-repeat}
+#timer .tm-pd,
+#lsheet #l-tt .tm-pd{position:absolute;left:50%;top:50%;width:36px;height:36px;border-radius:50%;transform:translate(-50%,-50%);background:var(--crm);box-shadow:0 0 0 6px color-mix(in srgb,var(--crm) 18.0%,transparent),0 8px 18px rgba(0,0,0,.45);transition:left var(--dur-2) var(--ease-out),top var(--dur-2) var(--ease-out),opacity var(--dur-2)}
+#timer .tm-pad:not(.set) .tm-pd,
+#lsheet #l-tt .tm-pad:not(.set) .tm-pd{opacity:.45}
+#timer .tm-pad.drag .tm-pd,
+#lsheet #l-tt .tm-pad.drag .tm-pd{transition:none}
 /* The dot is the handle (the rest of the pad lets the page scroll): a finger-sized grip round it. */
-#timer .tm-pd{touch-action:none}#timer .tm-pd::after{content:'';position:absolute;inset:-16px;border-radius:50%}
-#timer .tm-pad~.tm-tseg{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important;border:0!important}
+#timer .tm-pd,
+#lsheet #l-tt .tm-pd{touch-action:none}#timer .tm-pd::after,#lsheet #l-tt .tm-pd::after{content:'';position:absolute;inset:-16px;border-radius:50%}
+#timer .tm-pad~.tm-tseg,
+#lsheet #l-tt .tm-pad~.tm-tseg{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;margin:0!important;padding:0!important;border:0!important}
 /* Finished, neat: no boxes inside the sheet. The figures as a machine's: number large, unit small and raised, label under.
    How it went and Next time as sections under a hairline. */
 #timer .tm-sheet .tm-yb{display:block;margin-top:14px;padding:0!important;background:none!important;box-shadow:none!important}
@@ -8514,7 +8526,8 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 #timer .tm-sheet .tm-cr b{flex:none!important}
 #timer .tm-sheet .tm-cr{flex-wrap:nowrap}
 #timer .tm-sheet .tm-yb{display:none!important}
-#timer .tm-pad{aspect-ratio:1.45}
+#timer .tm-pad,
+#lsheet #l-tt .tm-pad{aspect-ratio:1.45}
 /* Next time, compact: each change a row on a frosted panel (what, large from → to, and which way as a honey pill on the
    right), the reason under it in one quiet line; then the next brew on the dark strip of figures. */
 #timer .tm-sheet .tm-why .tm-nx{display:flex;flex-direction:column;gap:0}
@@ -8530,8 +8543,10 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 #timer .tm-sheet .tm-cr em{grid-area:e;align-self:center;font:800 .74rem/1 var(--display)!important;font-style:normal!important;padding:7px 12px;border-radius:999px;background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
 #timer .tm-sheet .tm-ct{display:block;margin-top:6px;font:600 .8rem/1.35 var(--body)!important;color:var(--muted)!important;text-align:left}
 #timer .tm-sheet .tm-nxw,#timer .tm-sheet .tm-nk{text-align:left!important;margin-left:2px}
-#timer .tm-pad{aspect-ratio:1.7}
-#timer .tm-pd{width:30px;height:30px}
+#timer .tm-pad,
+#lsheet #l-tt .tm-pad{aspect-ratio:1.7}
+#timer .tm-pd,
+#lsheet #l-tt .tm-pd{width:30px;height:30px}
 #timer .tm-sheet .tm-chg{border-radius:18px!important;margin-bottom:8px}
 #timer .tm-sheet .tm-chg+.tm-chg{border-top:0!important}
 #timer .tm-sheet .tm-ct{margin-left:0!important;padding-left:0!important}
@@ -8571,7 +8586,8 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-tickh{fill:var(--tms)!important}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-sheet .tm-why .tm-nx::before{background:radial-gradient(circle,color-mix(in srgb,var(--feat) 55%,transparent),transparent 70%)}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-sheet{background:color-mix(in srgb,var(--feat) 6%,rgba(243,237,228,.95))}
-:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-pad{background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--feat) 45%,var(--esp)),var(--esp) 70%)}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer .tm-pad,
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #lsheet #l-tt .tm-pad{background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--feat) 45%,var(--esp)),var(--esp) 70%)}
 /* Your time against the recipe's, as the machine's dark pill: the verdict in honey (green when on time) with its icon in
    a disc, then the recipe's time quieter after a hairline. */
 #timer .tm-sheet .tm-onp{display:inline-flex;align-items:center;gap:0;padding:4px;border-radius:999px;background:var(--esp);box-shadow:none;font:700 .82rem/1 var(--display);--sc2:#E2B866}
@@ -12836,7 +12852,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
       <section class="lf-tk" id="l-ticket" aria-label="Your cup"><div class="lset" id="lset"></div><p class="lf-chg" id="l-cupchg" hidden></p><textarea id="l-settings" rows="1" hidden></textarea></section>
       <section class="lf-vd lf-rate"><h3 class="lf-sh" id="l-howq">How was it?</h3>
       <div class="l-rate"><div class="lf-hb"><div class="stars" id="l-stars" role="radiogroup" aria-label="Rating"></div></div><p class="lf-rw"><b id="l-starn" aria-hidden="true"></b><span class="l-starword" id="l-starword" aria-live="polite"></span></p></div>
-      <div class="lf-cmp"><p class="lf-sub">How it tasted</p><div class="lf-tt" id="l-tt" role="group" aria-label="How it tasted"></div><p class="lf-tip" id="l-ttip" aria-live="polite" hidden></p></div>
+      <div class="lf-cmp"><p class="lf-sub">How it tasted</p><div class="lf-tp tm-taste" id="l-tt"></div><p class="lf-tip" id="l-ttip" aria-live="polite" hidden></p></div>
       <p class="l-pred" id="l-predshow" hidden></p><input type="hidden" id="l-pred"></section>
       <section class="lf-taste tn" id="l-tastec"><h3 class="lf-sh lf-tsh"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0a9 9 0 1 1 18 0z M12 3v9l7.8 4.5 M12 12l-7.8 4.5"/></svg></i><label for="tn-q">What you tasted</label></h3><p class="lf-tnn" id="l-tnn"></p>
       <div class="l-bag" id="l-bag" hidden></div><div id="l-tn" class="tn-box"></div></section>
@@ -14864,16 +14880,25 @@ dialog#selsheet.bn-sheet{max-width:520px}
 /* Finished: the taste pad sits straight on the sheet (no dark card) and larger: the bean-shaped espresso puck is the
    field, Strong/Weak/Sour/Bitter in ink around it, the dot honey ringed in espresso so it reads on the puck. The note
    pills and More keep their light look on the cream sheet in dark mode too; More is a pill with + on its disc. */
-#timer #tm-in .tm-pad{aspect-ratio:1.18;margin:12px -4px 6px;border-radius:0;background:none;overflow:visible}
+#timer #tm-in .tm-pad,
+#lsheet #l-tt .tm-pad{aspect-ratio:1.18;margin:12px -4px 6px;border-radius:0;background:none;overflow:visible}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer #tm-in .tm-pb{background:color-mix(in srgb,var(--feat) 28%,var(--esp))}
-#timer #tm-in .tm-pg{left:31%;right:31%;top:27%;bottom:27%;background:linear-gradient(color-mix(in srgb,var(--crm) 12.0%,transparent),color-mix(in srgb,var(--crm) 12.0%,transparent)) center/1px 100% no-repeat,linear-gradient(color-mix(in srgb,var(--crm) 12.0%,transparent),color-mix(in srgb,var(--crm) 12.0%,transparent)) center/100% 1px no-repeat}
-#timer #tm-in .tm-pl{font:700 .8rem/1 var(--display);color:color-mix(in srgb,var(--esp) 68.0%,transparent)}
-#timer #tm-in .tm-pl.t{top:0}
-#timer #tm-in .tm-pl.b{bottom:0}
-#timer #tm-in .tm-pl.l{left:2px;transform:translate(-30%,-50%) rotate(-90deg)}
-#timer #tm-in .tm-pl.r{right:2px;transform:translate(30%,-50%) rotate(90deg)}
-#timer #tm-in .tm-pd{width:34px;height:34px;background:var(--btn-hy,#E2B866);box-shadow:0 0 0 4px rgba(226,184,102,.22),0 8px 18px rgba(0,0,0,.45)}
-#timer #tm-in .tm-pad:not(.set) .tm-pd{opacity:.55}
+#timer #tm-in .tm-pg,
+#lsheet #l-tt .tm-pg{left:31%;right:31%;top:27%;bottom:27%;background:linear-gradient(color-mix(in srgb,var(--crm) 12.0%,transparent),color-mix(in srgb,var(--crm) 12.0%,transparent)) center/1px 100% no-repeat,linear-gradient(color-mix(in srgb,var(--crm) 12.0%,transparent),color-mix(in srgb,var(--crm) 12.0%,transparent)) center/100% 1px no-repeat}
+#timer #tm-in .tm-pl,
+#lsheet #l-tt .tm-pl{font:700 .8rem/1 var(--display);color:color-mix(in srgb,var(--esp) 68.0%,transparent)}
+#timer #tm-in .tm-pl.t,
+#lsheet #l-tt .tm-pl.t{top:0}
+#timer #tm-in .tm-pl.b,
+#lsheet #l-tt .tm-pl.b{bottom:0}
+#timer #tm-in .tm-pl.l,
+#lsheet #l-tt .tm-pl.l{left:2px;transform:translate(-30%,-50%) rotate(-90deg)}
+#timer #tm-in .tm-pl.r,
+#lsheet #l-tt .tm-pl.r{right:2px;transform:translate(30%,-50%) rotate(90deg)}
+#timer #tm-in .tm-pd,
+#lsheet #l-tt .tm-pd{width:34px;height:34px;background:var(--btn-hy,#E2B866);box-shadow:0 0 0 4px rgba(226,184,102,.22),0 8px 18px rgba(0,0,0,.45)}
+#timer #tm-in .tm-pad:not(.set) .tm-pd,
+#lsheet #l-tt .tm-pad:not(.set) .tm-pd{opacity:.55}
 #timer .tm-sheet .npill{background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 2px 6px -3px rgba(40,25,15,.2)!important;color:var(--esp)!important}
 #timer .tm-sheet .npill>.np-d{background:color-mix(in srgb,var(--nc) 22%,var(--crm))!important}
 #timer .tm-sheet .npill>.np-d svg{fill:var(--nc)}
@@ -14945,12 +14970,17 @@ dialog#selsheet.bn-sheet{max-width:520px}
 
 /* The taste puck as a bubble (drawn in the timer code): espresso, a soft shadow under it, easing into each new shape
    with a little give; it follows the finger at once while dragging. */
-#timer #tm-in .tm-bub{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 16px 16px rgba(28,19,13,.3))}
-#timer #tm-in .tm-bub path{fill:#1C130D;transition:d .55s var(--spring)}
-#timer #tm-in .tm-pad.drag .tm-bub path{transition:d 90ms linear}
-:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer #tm-in .tm-bub path{fill:color-mix(in srgb,var(--feat) 28%,#1C130D)}
-:root[data-motion="reduced"] #timer #tm-in .tm-bub path{transition:none}
-@media (prefers-reduced-motion:reduce){#timer #tm-in .tm-bub path{transition:none}}
+#timer #tm-in .tm-bub,
+#lsheet #l-tt .tm-bub{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 16px 16px rgba(28,19,13,.3))}
+#timer #tm-in .tm-bub path,
+#lsheet #l-tt .tm-bub path{fill:#1C130D;transition:d .55s var(--spring)}
+#timer #tm-in .tm-pad.drag .tm-bub path,
+#lsheet #l-tt .tm-pad.drag .tm-bub path{transition:d 90ms linear}
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #timer #tm-in .tm-bub path,
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #lsheet #l-tt .tm-bub path{fill:color-mix(in srgb,var(--feat) 28%,#1C130D)}
+:root[data-motion="reduced"] #timer #tm-in .tm-bub path,
+:root[data-motion="reduced"] #lsheet #l-tt .tm-bub path{transition:none}
+@media (prefers-reduced-motion:reduce){#timer #tm-in .tm-bub path,#lsheet #l-tt .tm-bub path{transition:none}}
 
 /* Next time as the answers above it: "Next time" on the left like "How did it go?", the changes as rows on one frosted
    panel (the setting's icon on a honey disc, what and from → to large, which way as a honey pill on the right, the
@@ -17999,9 +18029,11 @@ html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb 
 html[data-theme="dark"]  body:is(#bb-a11y,body) #timer :is(.tm-qadd,.tm-sum-ed){color:#E2B866!important}
 
 /* Dark: the taste pad's bubble as soft glass on the sheet (in the Seasons look it fell back to near-black). */
-@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!important}}
-html[data-theme="dark"] #timer #tm-in .tm-bub path{fill:rgba(255,248,238,.1)!important}
-html:is([data-theme="dark"]) #timer #tm-in .tm-bub{filter:none}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) #timer #tm-in .tm-bub path,html:not([data-theme="light"]) #lsheet #l-tt .tm-bub path{fill:rgba(255,248,238,.1)!important}}
+html[data-theme="dark"] #timer #tm-in .tm-bub path,
+html[data-theme="dark"] #lsheet #l-tt .tm-bub path{fill:rgba(255,248,238,.1)!important}
+html:is([data-theme="dark"]) #timer #tm-in .tm-bub,
+html:is([data-theme="dark"]) #lsheet #l-tt .tm-bub{filter:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #timer #tm-card.fin #tm-valve{display:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph{height:calc(min(56vh,420px) + var(--abh,0px))!important;aspect-ratio:auto!important;min-height:0!important}
 
@@ -18075,7 +18107,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 @keyframes bb-sheet{from{translate:0 100%}to{translate:0 0}}
 @keyframes bb-sheet-out{from{translate:0 0}to{translate:0 100%}}
 @keyframes bb-dim{from{opacity:0}to{opacity:1}}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]{animation:bb-sheet .44s cubic-bezier(.32,.72,0,1) both!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]{animation:bb-sheet .30s cubic-bezier(.32,.72,0,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]::backdrop{animation:bb-dim .3s ease-out both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing{animation:bb-sheet-out .24s cubic-bezier(.4,0,1,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing::backdrop{animation:bb-dim .2s ease-in reverse both!important}
@@ -18097,4 +18129,97 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* Cards in a sideways strip are drawn ahead, not skipped until on screen: the strip cuts off what's past its edge, so a
    skipped card was drawn only once it had slid in, a frame late, and showed empty at the edge first. */
 :root:root:root:root:root:root #map .orow>.chip{content-visibility:visible}
+/* #291-#295 contrast */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .colshelf button small{opacity:1!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #bv-coffees .yc-bar>em{color:color-mix(in srgb,var(--crm) 88%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bp-hon .hon small,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd-in .rps>small{color:color-mix(in srgb,var(--muted) 70%,var(--ink))!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #explore #explore-in>.cday2 .cd-day{background:color-mix(in srgb,var(--fc) 86%,#000)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bd-dock .dk-tx small{color:color-mix(in srgb,currentColor 76%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-more.bm2 .bm-tx>small{color:color-mix(in srgb,var(--esp) 78%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] body:is(#bb-a11y,body) #vd[data-bean] .bd-bagp .bg2-st>span>i svg.sxi{color:var(--accent)!important}
+@media (prefers-color-scheme:dark){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) body:is(#bb-a11y,body) #vd[data-bean] .bd-bagp .bg2-st>span>i svg.sxi{color:var(--accent)!important}}
+/* #303 edit brew + passport, #305 roastery cards, #306 gear panel, #307 result strip (from the design specs) */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-dock .pbtn.main{width:auto!important;min-width:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet>.pg-ssn{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .lf-chg{background:color-mix(in srgb,var(--btn-hy) 16%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .lf-chg b{color:var(--btn-hy)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tt .cp-b[aria-pressed="true"]{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pp-st>b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;text-wrap:balance;line-height:1.15!important;display:block!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .pp-st>b .flg{display:inline-block!important;vertical-align:-1px;margin-right:5px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .passport .pp-pass{margin-top:12px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .passport .pp-regs2{border-radius:0 0 30px 30px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate.lg:has(>img){background:var(--lbg,#fff)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate.lg>img{inset:0!important;margin:auto!important;width:84%!important;height:62%!important;object-fit:contain!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate.lg.lg-fill>img{width:100%!important;height:100%!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .bcc-rate svg .bc,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .rcf2-rt svg .bc{fill:none!important;stroke:#E2B866!important;stroke-width:1.8!important;stroke-linecap:round}
+@media (prefers-reduced-motion:no-preference){
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep{interpolate-size:allow-keywords;overflow:clip;transition:block-size .3s cubic-bezier(.2,.8,.2,1),opacity .22s ease-out,display .3s allow-discrete}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep:not([open]){display:none;block-size:0;opacity:0}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep[open]{block-size:auto;opacity:1}
+@starting-style{:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dsetup .dstep[open]{block-size:0;opacity:0}}
+}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card:active{filter:brightness(.96)}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card[aria-expanded="true"] :is(.ds-pic,.ds-ic){color:color-mix(in srgb,var(--accent) 60%,var(--pop-ink))!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card[aria-expanded="true"] svg .bc{stroke:color-mix(in srgb,var(--pop-ink) 14%,var(--pop))!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card :is(.dsg-t,.ds-pic,.ds-ic,small,b){transition:background-color .2s ease-out,color .2s ease-out,box-shadow .2s ease-out,transform .12s cubic-bezier(.2,0,0,1)!important}
+@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card *{transition:none!important}}
+@media (max-width:759px){
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires{padding:calc(var(--mr-top,64px) + 10px) 14px 28px 20px!important;gap:14px!important;border-radius:0 0 26px 26px!important;box-shadow:0 14px 24px -18px rgba(0,0,0,.55),0 1px 0 color-mix(in srgb,var(--ink) 8%,transparent)!important;transition:transform .26s cubic-bezier(.2,.8,.2,1),opacity .2s ease-out!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires b{font-size:1.02rem!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires span{margin-top:2px;font-variant-numeric:tabular-nums}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .gauge.mini{left:20px!important;right:20px!important;bottom:12px!important;height:4px!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .gauge.mini::before{left:41%!important;width:18%!important;border-radius:999px!important;background:color-mix(in srgb,var(--accent) 55%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .gauge.mini i{width:14px!important;height:14px!important;background:var(--accent)!important;box-shadow:0 0 0 3px var(--paper),0 1px 6px rgba(0,0,0,.35)!important;transition:left .3s cubic-bezier(.2,.8,.2,1)}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .mr-play{width:auto!important;height:40px!important;padding:0 16px 0 13px!important;border-radius:999px!important;display:inline-flex!important;align-items:center;gap:7px;background:var(--accent-ink)!important;color:var(--paper)!important;font:800 .9rem/1 var(--display)}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .mr-play svg{width:14px!important;height:14px!important;margin:0!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .mr-play::after{content:"Start"}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .mr-play[hidden]{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .minires .gauge.mini i{transition:none!important}}
+
+/* #304 Friends brew sheet */
+#log #fr-brew{position:fixed;inset:auto 0 0 0;margin:0 auto;width:100%;max-width:560px;max-height:88vh;border:0;padding:0 0 calc(18px + var(--sa-bottom,0px));border-radius:28px 28px 0 0;background:var(--paper);color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 -12px 32px rgba(0,0,0,.35)}
+#log #fr-brew::backdrop{background:rgba(0,0,0,.45)}
+#log #fr-brew[open]{animation:fr-up .26s cubic-bezier(.2,.8,.2,1) both}
+#log #fr-brew[open]::backdrop{animation:fr-fade .26s ease-out both}
+@keyframes fr-up{from{transform:translateY(40px);opacity:.85}to{transform:none;opacity:1}}
+@keyframes fr-fade{from{opacity:0}}
+#log #fr-brew .fr-grab{display:block;width:40px;height:5px;border-radius:3px;margin:10px auto 2px;background:color-mix(in srgb,var(--ink) 22%,transparent)}
+#log #fr-brew .fr-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:8px 16px 10px;background:var(--paper)}
+#log #fr-brew .fr-head>div{flex:1;min-width:0}
+#log #fr-brew .fr-head h2{margin:0;font:800 1.25rem/1.2 var(--display);letter-spacing:-.01em}
+#log #fr-brew .fr-head small{display:block;font:600 .8rem/1.3 var(--display);color:var(--wc,var(--accent-ink));margin-bottom:2px}
+#log #fr-brew .fr-x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface);color:var(--ink);display:grid;place-items:center}
+#log #fr-brew .fr-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round}
+#log #fr-brew .fr-body{padding:0 12px}
+#log #fr-brew .lgs::before,#log #fr-brew .lg-dot,#log #fr-brew .lg-b::before,#log #fr-brew .lg-t,#log #fr-brew .lg-who{display:none!important}
+#log #fr-brew .lgs .lg-e{padding-left:0!important;margin:0!important}
+#log #fr-brew .lgs .lg-row{pointer-events:none}
+#log #fr-brew .fr-hist{display:block;margin:14px auto 0;padding:10px 16px;border:0;border-radius:999px;background:none;color:var(--accent-ink);font:700 .9rem/1 var(--display)}
+.lgf-b.fr-here{animation:fr-here .9s ease-out 1}
+@keyframes fr-here{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}25%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){#log #fr-brew[open],#log #fr-brew[open]::backdrop,.lgf-b.fr-here{animation:none}}
+/* #304 hidden pages keep their season strip to themselves */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main section:not(.pgon):not(.under)>.pg-ssn{display:none!important}
+/* Log a brew taste pad: words in the sheet's own ink (the timer's sheet keeps espresso ink in both modes) */
+#lsheet #l-tt .tm-pl{color:color-mix(in srgb,currentColor 72%,transparent)!important}
+#lsheet #l-tt{color:var(--ink)}
+
+/* Log a brew: sections sit on the sheet like the timer finish card, no cards (the wheel too), hairlines between */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form :is(.lf-coffee,.lf-vd,.lf-taste,.lf-note,.lf-cmp,.tn-box),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form :is(.lf-coffee,.lf-vd,.lf-taste,.lf-note)::before{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;backdrop-filter:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form :is(.lf-coffee,.lf-vd,.lf-taste,.lf-note){padding:18px 2px!important;margin:0!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form :is(.lf-vd,.lf-taste,.lf-note){border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form .lf-tip{background:none!important;border:0!important;box-shadow:none!important;padding:0 2px!important;color:color-mix(in srgb,currentColor 80%,transparent)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form .lf-tip::before{display:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-tt .tm-pad{background:none!important;box-shadow:none!important}
+/* #308: what you tapped pulses once when back returns you to it */
+.jump-here{animation:jump-here .9s ease-out 1}
+@keyframes jump-here{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}25%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 0%,transparent)}}
+@media (prefers-reduced-motion:reduce){.jump-here{animation:none}}
+/* Warm paper takes the season tint in winter and spring (owner): brew log rows and the passport pages */
+:root:root:root:root:root:root:root:is([data-vibe=winter],[data-vibe=spring]) #log .lgs .lg-b,:root:root:root:root:root:root:root:is([data-vibe=winter],[data-vibe=spring]) #log .lgs :is(.lg-first,.lg-top-b,.open)>.lg-b{background:color-mix(in srgb,var(--accent) 6%,var(--surface))!important}
+:root:root:root:is([data-vibe=winter],[data-vibe=spring]) .passport{--pp-p1:color-mix(in srgb,var(--accent) 10%,var(--crm))!important;--pp-dot:color-mix(in srgb,var(--accent) 22%,transparent)!important}
+:root:root:root:root:root:root:root:is([data-vibe=winter],[data-vibe=spring]) #log .lgs .lg-top-b:not(.open)>.lg-b{background:color-mix(in srgb,var(--accent) 14%,var(--surface))!important}
+:root:root:root:root:root:root:root:is([data-vibe=winter],[data-vibe=spring]) #log .lgs .lg-e.open>.lg-b{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 60%,transparent),0 14px 30px -20px rgba(40,25,15,.45)!important}
 </style>

@@ -629,7 +629,7 @@ function brewCard(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],
 const dialSteep=()=>{const si=$('i-steep'),bi=$('i-bloom');return si&&!si.closest('.field').hidden&&(!bi||bi.closest('.field').hidden)?+si.value||0:0};
 function brewSnap(){const r=compute(S),dp=dialPlan(),stv=dialSteep();
   return{g:S.grinder,c:S.setting,b:S.brewer,t:S.temp,ra:S.ratio,...(stv?{st:stv}:{bl:S.bloom}),ag:S.agit,dose:S.dose,water:dp?dp.water:+gfmt(S.dose*S.ratio),v:S.variety,p:S.process,ro:S.roast,
-    bean:S.bean?Object.assign({},S.bean):null,age:S.age,rec:dp?dp.r.name:'',rk:dp?rkey(dp.r):'',by:dp&&bcBy(dp.r.by)||'',goal:dp?goalLabel(S.goal,S.amt):'',steps:dp?dp.steps.slice(0,14):[],
+    bean:S.bean?Object.assign({},S.bean):null,age:S.ageReal>60&&S.age>=60?S.ageReal:S.age,rec:dp?dp.r.name:'',rk:dp?rkey(dp.r):'',by:dp&&bcBy(dp.r.by)||'',goal:dp?goalLabel(S.goal,S.amt):'',steps:dp?dp.steps.slice(0,14):[],
     r:{D:+r.D.toFixed(3),sweet:+r.sweet.toFixed(2),acid:+r.acid.toFixed(2),body:+r.body.toFixed(2),clarity:+r.clarity.toFixed(2),bitter:+r.bitter.toFixed(2)}}}
 // The recipe a logged brew used, as it is now: by its key (your own recipes keep theirs when renamed; renamed
 // built-in ones have an alias), else by the name it had then. Null when it's no longer in the app.
@@ -658,7 +658,7 @@ function snapEdited(s0,line,beanId,brewer){if(!s0||typeof s0!=='object')return s
   const bk=brewer&&BREWERS[brewer]?brewer:q.brewer&&(line||'').includes(q.brewer.name)?Object.keys(BREWERS).find(k=>BREWERS[k]===q.brewer):null;
   if(bk&&bk!==s.b){s.b=bk;moved=true}
   // The pours, at the new dose and water.
-  if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}
+  if(s.dose!==dd||s.water!==ww){const rr=snapRecipe(s);if(rr&&rr.kind==='46'&&s.dose&&s.water&&typeof steps46==='function'){const gk=Object.keys(GOALN).find(k=>k!=='balance'&&s.goal&&String(s.goal).indexOf(GOALN[k])===0)||'balance';s.steps=steps46(s.dose,s.water,gk).slice(0,14)}else if(rr&&rr.kind!=='46'&&s.dose&&s.water){const sc=scaleSteps(rr,s.dose,s.water);s.steps=(s.bl&&BREWERS[rr.b]&&BREWERS[rr.b].bloom.label==='Bloom'?bloomShift(sc,s.bl).steps:sc).slice(0,14)}}
   if(beanId&&window.BEANS_OK&&!(s.bean&&s.bean.id===beanId)){const b=beanById(beanId);if(b){s.bean={id:b.id,name:beanTitle(b),roaster:b.roaster||'',origin:b.origin||'',scan:''};
     if(b.variety)s.v=b.variety;if(b.process)s.p=b.process;if(b.roast)s.ro=b.roast;moved=true}}
   if(!moved)return s0;
@@ -728,7 +728,7 @@ function parseSettings(t){t=t==null?'':String(t);const sig=RECIPES.length+'|'+(R
   if(!PS_MEMO||sig!==PS_SIG){PS_MEMO=new Map();PS_SIG=sig}let o=PS_MEMO.get(t);if(!o){o=parseSettings0(t);if(PS_MEMO.size>4000)PS_MEMO.clear();PS_MEMO.set(t,o)}return Object.assign({},o)}
 function parseSettings0(t){const o={};let rest=t;const take=re=>{const m=re.exec(rest);if(m)rest=rest.replace(m[0],' ');return m};
   const rec=[...RECIPES].sort((a,b)=>b.name.length-a.name.length).find(r=>r.name&&rest.toLowerCase().includes(r.name.toLowerCase()));
-  if(rec){o.rec=rec;rest=rest.replace(new RegExp(rec.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');take(/\s*\([^)]*\)/)}
+  if(rec){o.rec=rec;rest=rest.replace(new RegExp(rec.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),' ');const gl=take(/\s*\(([^)]*)\)/);if(gl)o.goalLbl=gl[1]}
   let m=take(/(\d+(?:[.,]\d+)?)\s*g\s*[:/]\s*(\d+(?:[.,]\d+)?)\s*g/i);if(m){o.dose=+m[1].replace(',','.');o.water=+m[2].replace(',','.')}
   m=take(/(\d{2,3}(?:[.,]\d)?)\s*°\s*C/i);if(m)o.temp=+m[1].replace(',','.');
   m=take(/\b1\s*:\s*(\d+(?:[.,]\d+)?)/);o.ratio=m?+m[1].replace(',','.'):o.dose&&o.water?o.water/o.dose:null;
