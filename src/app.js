@@ -2252,6 +2252,10 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
     // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
+    // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
+    // or leaving a page restyles a hundred cards instead of every element on it.
+    if(CV_EXPL[id])$(id).querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));
+    if(id==='variety')vHydrate(true);
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
@@ -3848,6 +3852,25 @@ function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;co
 // espresso card), the rest stay quiet rows on the line.
 document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[data-o]'))return;const it=e.target.closest('#timeline>li,#ch-tl .chwin');if(!it)return;
   const box=it.closest('#timeline,#ch-tl');box.querySelectorAll('.cur').forEach(x=>x!==it&&x.classList.remove('cur'));it.classList.add('cur')});
+// A Varieties card's plant and bean go in as pictures, coloured as the stylesheet colours them (light or dark, the
+// family's colour): drawn live, their ~80 parts a card (7,000 in all) were styled and painted on every visit.
+const VPIC=new Map();
+function vDark(){const t=document.documentElement.dataset.theme;return t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches}
+function vPic(svg,kind,c){const d=vDark(),tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
+  const css=kind==='plant'?'.st{fill:none;stroke:'+m(40,d?'#D9C2A5':'#6B4A33')+';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lf{fill:'+(d?'#7FAE78':'#5E8C5B')+'}.lb{'+(d?'':'fill:#76A26F;')+'opacity:.8}.vn{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.9;stroke-linecap:round}.tp{fill:'+tip+'}'
+    :'path,circle{stroke:'+(d?'rgba(255,248,238,.5)':m(45,'#6B4A33'))+';opacity:.55}.bo{fill:'+m(d?18:14,d?'#1E1510':'#FFFDF9')+';stroke-width:1.35;stroke-linejoin:round}.bh{fill:none;stroke-width:.75;stroke-linecap:round}.bc{fill:none;stroke-width:1.3;stroke-linecap:round}.bc2{fill:none;stroke-width:.8;stroke-linecap:round}.bx{fill:none;stroke-width:.6;stroke-linecap:round}.bd{fill:rgba(255,243,227,.78)}';
+  const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));VPIC.set(k,u)}
+  const cls=(svg.match(/^<svg class="([^"]+)"/)||[])[1],st=(svg.match(/^<svg[^>]* style="([^"]*)"/)||[])[1];
+  return '<img class="'+cls+'"'+(st?' style="'+st+'"':'')+' data-vp="'+u+'" alt="" aria-hidden="true" draggable="false">'}
+// A picture from a data: address loads on the spot, each one a small drawing to read: all 170 at once held the phone
+// ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
+let VP_T=0;
+function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
+  const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp')};
+  if(now){const h=innerHeight;for(const i of left){const r=i.closest('.vrow');if(r&&r.getBoundingClientRect().top<h*1.5)put(i)}}
+  if(VP_T)return;// By count: setting one is quick, its drawing is read right after (~2.5 ms each on a slow phone).
+  const step=d=>{VP_T=0;[...g.querySelectorAll('img[data-vp]')].slice(0,6).forEach(put);
+    if(g.querySelector('img[data-vp]'))VP_T=cvIdle(step)};VP_T=cvIdle(step)}
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
@@ -3859,13 +3882,13 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   const card=v=>{const g=(v.grown||[])[0],fl=g&&bbReady(()=>flagOf)?flagOf(g):'',c=FAM[v.fam].color;
     return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
       ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
-      vPlant(v)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
+      vPic(vPlant(v),'plant',c)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
-      (vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+(VBEAN[v.id]?beanArt(v.id,'vc-bean'):'')+'</div>'};
+      (vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+(VBEAN[v.id]?vPic(beanArt(v.id,'vc-bean'),'bean',c):'')+'</div>'};
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
   $('vgrid').innerHTML=(list.length?fams.map(f=>'<div class="vfam" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+list.filter(v=>v.fam===f).map(card).join('')+'</div></div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
-  renderCompare();
+  renderCompare();vHydrate($('variety').classList.contains('pgon'));
 }
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
@@ -7593,29 +7616,7 @@ function openSpeed(){const d=$('vd');
   addEventListener('pointerup',up,{passive:true,capture:true});
   // A scroll, a cancelled touch or a drag lets go without the spring.
   for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}
-// The Varieties page's drawings (a plant and a bean on every card, ~80 parts each, 7,000 in all) are turned into one
-// picture each once drawn: the same look (every part's own colours, lines and shadows copied in), but the page then
-// has two elements a card instead of eighty to restyle on every tap. Done in quiet moments, a few at a time, and
-// redone after a change of theme (the dark theme draws them in its own colours).
-{const PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','filter','display'];
-  const SEL='#vgrid svg.vc-plant,#vgrid svg.vc-bean';let FROZ=new Set(),q=[],busy=0;
-  const freeze=svg=>{if(!svg.isConnected)return;const vb=svg.viewBox&&svg.viewBox.baseVal,r=vb&&vb.width?{width:vb.width,height:vb.height}:svg.getBoundingClientRect();if(!r.width||!r.height){return}
-    const c=svg.cloneNode(true),src=svg.querySelectorAll('*'),dst=c.querySelectorAll('*');
-    for(let i=0;i<src.length;i++){const cs=getComputedStyle(src[i]);let s='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v)s+=p+':'+v+';'}dst[i].setAttribute('style',s);dst[i].removeAttribute('class')}
-    c.removeAttribute('class');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',Math.round(r.width*2));c.setAttribute('height',Math.round(r.height*2));
-    const im=new Image();im.className=svg.getAttribute('class');const st=svg.getAttribute('style');if(st)im.setAttribute('style',st);im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
-    im.src='data:image/svg+xml,'+encodeURIComponent(c.outerHTML);im._svg=svg;
-    im.decode().then(()=>{if(svg.isConnected){svg.replaceWith(im);FROZ.add(im)}}).catch(()=>{})};
-  // Waits while a sheet is open too: a batch landed in the timer's opening frames.
-  // Only while Varieties is on screen: measuring a plant forces a layout, and run out of sight it landed right after a
-  // tab switch (98 ms in the timer's opening). Showing the page scans again (below).
-  const step=d=>{busy=0;const v=$('vgrid');if(!v||!v.closest('main>section.pgon'))return;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){later(800);return}
-    const t0=performance.now();while(q.length&&performance.now()-t0<12){freeze(q.shift())}if(q.length)later(0)};
-  const later=ms=>{if(busy)return;busy=1;setTimeout(()=>window.requestIdleCallback?requestIdleCallback(step,{timeout:2000}):step(),ms)};
-  const scan=()=>{q=[...document.querySelectorAll(SEL)];if(q.length)later(300)};
-  const thaw=()=>{for(const im of FROZ)if(im.isConnected&&im._svg)im.replaceWith(im._svg);FROZ=new Set();scan()};
-  const g=()=>$('vgrid');let mo=null;const watch=()=>{const v=g();if(!v||mo)return;mo=new MutationObserver(()=>{clearTimeout(watch.t);watch.t=setTimeout(scan,400)});mo.observe(v,{childList:true,subtree:true});scan()};
-  setTimeout(function w(){if(g()&&g().firstChild)watch();else setTimeout(w,2000)},3000);
-  {const sec=$('variety');if(sec)new MutationObserver(()=>{if(sec.classList.contains('pgon'))scan()}).observe(sec,{attributes:true,attributeFilter:['class']})}
-  new MutationObserver(thaw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent','data-season']});
-  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thaw)}
+// The Varieties cards' pictures are coloured for the theme: a change of theme draws them again.
+{const redo=()=>{const g=$('vgrid');if(g&&g.firstChild)renderVarieties()};
+  new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}
