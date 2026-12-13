@@ -2383,7 +2383,7 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
   const shut=()=>{cl.call(this,v);if(this.hasAttribute('popover'))try{this.hidePopover()}catch(e){}};
   // A sheet already swiped away (see the sheet gestures) is shut at once, with no second slide.
   if(this._swiped){this._swiped=false;shut();this.style.transform='';this.style.transition='';return}
-  clearTimeout(this._cov);uncover();
+  clearTimeout(this._cov);uncover();if(FULLSHEET(this)&&!openDialogs(1).some(x=>x!==this&&FULLSHEET(x)&&!x.classList.contains('closing')))resumeUnder();
   if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
@@ -2436,7 +2436,14 @@ function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const end=()
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
 // close or you start a back swipe, so it's there as the top one slides away.
 const FULLSHEET=d=>d&&(d.id==='vd'||d.id==='timer');
-function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
+// Under a full sheet the page can't be seen, so its animations (Top 5 crown and sparkles, season particles, the
+// Brew page's steam, the passport's flight lines still drawing in) are paused while it's covered and go on as the sheet starts to close: they otherwise kept
+// the browser restyling and painting every frame behind the sheet.
+let UNDER=[];
+function pauseUnder(){const m=document.querySelector('main');if(!m)return;let l;try{l=m.getAnimations({subtree:true})}catch(e){return}
+  for(const a of l)if(a.playState==='running'&&a.effect){a.pause();UNDER.push(a)}}
+function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon'))a.play()}catch(e){}}
+function coverUnder(d){if(!FULLSHEET(d))return;pauseUnder();clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
 function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
@@ -4376,15 +4383,17 @@ function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o
       '<span class="tk-dv"><b>'+(x!=null?esc(String(d.f(x))):'–')+'</b>'+(d.u&&k!=='grind'?'<small>'+d.u+'</small>':'')+'</span><span class="tk-dl">'+d.l+'</span></button>'};
   const sd=D[LDIAL],sx=sd.v!=null?sd.v:sd.p,lab=sd.l.toLowerCase();
   const sub=LDIAL==='grind'&&(G||gl.length)?'<label class="tk-gsel"><span>'+esc(G?G.name:gname(gl[0]))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-g" aria-label="Grinder">'+gl.map(g=>'<option value="'+g+'"'+(g===o.g?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'</select></label>':'<span class="tk-sl">'+sd.l+'</span>';
+  // At a limit the button that can't move is disabled (the handler clamps to the same limits); empty, both work: the first tap sets the usual value.
+  const lim={dose:[1,100],water:[10,2000],temp:[1,100],grind:[G&&G.min||0,G&&G.max||400]}[LDIAL],dis=x=>sd.v!=null&&x?' disabled':'';
   const chev='<svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
   el.innerHTML='<div class="tk-h"><span class="tk-art" aria-hidden="true">'+brewArt(o.b||'v60')+'</span><div class="tk-pk">'+
       '<label class="tk-b'+(B?'':' none')+'"><b>'+tkNw(B?B.name:'Choose a brewer',chev)+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
       '<label class="tk-r"><span>'+tkNw(o.rec?o.rec.name:'Your own recipe',chev)+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
       '<span class="tk-ra'+(ra?'':' empty')+'" aria-label="Ratio 1 to '+rr1(rv)+', '+lsWord(rv)+'"><b>1:'+rr1(rv)+'</b><small>'+lsWord(rv)+'</small></span></div>'+
     '<div class="tk-ds" role="group" aria-label="Your numbers">'+['dose','water','temp','grind'].map(ring).join('')+'</div>'+
-    '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'">−</button>'+
+    '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'"'+dis(sd.v<=lim[0])+'>−</button>'+
       '<span class="tk-sv"><b class="ls-v">'+(sx!=null?esc(String(sd.f(sx))):'–')+(sd.u?'<small>'+sd.u+'</small>':'')+'</b>'+sub+'</span>'+
-      '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'">+</button></div>'+
+      '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'"'+dis(sd.v>=lim[1])+'>+</button></div>'+
     '<input id="ls-x" class="tk-x" placeholder="Anything else? Two swirls…" value="'+esc(o.extra)+'" aria-label="Other settings">'}
 // What changed since your last brew of this coffee, on the ticket's stub.
 function drawCupLine(){const o=LS,G=o.g&&GRINDERS[o.g],cg=$('l-cupchg');if(!cg)return;

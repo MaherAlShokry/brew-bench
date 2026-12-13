@@ -7406,7 +7406,10 @@ html dialog#lsheet.closing{animation:page-out var(--dur-2) cubic-bezier(.3,0,.8,
 #lsheet #l-form .lf-hb #l-stars>button{width:auto!important;height:50px!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center}
 #lsheet #l-form .lf-hb #l-stars>button svg{width:30px!important;height:30px!important}
 #lsheet #l-form .lf-hb #l-stars>button.lit svg .bo{fill:#6B3E26!important}
-#lsheet #l-form .lf-hb #l-stars>button[aria-checked="true"]{background:color-mix(in srgb,var(--crm) 50.0%,transparent)!important}
+
+#lsheet #l-form .lf-hb #l-stars>button:not(.lit){color:color-mix(in srgb,var(--ink) 22%,transparent)!important}
+#lsheet #l-form .lf-hb #l-stars>button:not(.lit) svg .bo{fill:currentColor!important;stroke:none!important}
+#lsheet #l-form .lf-hb #l-stars>button:not(.lit) svg .bc{fill:none!important;stroke:var(--surface2)!important;stroke-width:1.6}
 #lsheet #l-form .lf-rw{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:12px 0 0;min-height:30px}
 #lsheet #l-form .lf-rw b{font:800 1.7rem/1 var(--display);color:var(--ink)}
 #lsheet #l-form .lf-rw b:empty{display:none}
@@ -11822,14 +11825,15 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 
 
 
-:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z main section.pgon :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard,#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z main section.pgon :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard):nth-child(-n+4),:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z main section.pgon :is(#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
 </style>
 
 <script>const JSPDF_SRC="vendor/jspdf.umd.min.js"</script>
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="eadfa539ce7e"</script>
+<script>const BUILD_ID="71fee40c59c8"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -17350,7 +17354,7 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
   const shut=()=>{cl.call(this,v);if(this.hasAttribute('popover'))try{this.hidePopover()}catch(e){}};
   // A sheet already swiped away (see the sheet gestures) is shut at once, with no second slide.
   if(this._swiped){this._swiped=false;shut();this.style.transform='';this.style.transition='';return}
-  clearTimeout(this._cov);uncover();
+  clearTimeout(this._cov);uncover();if(FULLSHEET(this)&&!openDialogs(1).some(x=>x!==this&&FULLSHEET(x)&&!x.classList.contains('closing')))resumeUnder();
   if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
@@ -17403,7 +17407,14 @@ function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const end=()
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
 // close or you start a back swipe, so it's there as the top one slides away.
 const FULLSHEET=d=>d&&(d.id==='vd'||d.id==='timer');
-function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
+// Under a full sheet the page can't be seen, so its animations (Top 5 crown and sparkles, season particles, the
+// Brew page's steam, the passport's flight lines still drawing in) are paused while it's covered and go on as the sheet starts to close: they otherwise kept
+// the browser restyling and painting every frame behind the sheet.
+let UNDER=[];
+function pauseUnder(){const m=document.querySelector('main');if(!m)return;let l;try{l=m.getAnimations({subtree:true})}catch(e){return}
+  for(const a of l)if(a.playState==='running'&&a.effect){a.pause();UNDER.push(a)}}
+function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon'))a.play()}catch(e){}}
+function coverUnder(d){if(!FULLSHEET(d))return;pauseUnder();clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
 function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
@@ -19343,15 +19354,17 @@ function drawLSet(){const el=$('lset');if(!el)return;const o=LS,B=o.b&&BREWERS[o
       '<span class="tk-dv"><b>'+(x!=null?esc(String(d.f(x))):'–')+'</b>'+(d.u&&k!=='grind'?'<small>'+d.u+'</small>':'')+'</span><span class="tk-dl">'+d.l+'</span></button>'};
   const sd=D[LDIAL],sx=sd.v!=null?sd.v:sd.p,lab=sd.l.toLowerCase();
   const sub=LDIAL==='grind'&&(G||gl.length)?'<label class="tk-gsel"><span>'+esc(G?G.name:gname(gl[0]))+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select id="ls-g" aria-label="Grinder">'+gl.map(g=>'<option value="'+g+'"'+(g===o.g?' selected':'')+'>'+esc(gname(g))+'</option>').join('')+'</select></label>':'<span class="tk-sl">'+sd.l+'</span>';
+  // At a limit the button that can't move is disabled (the handler clamps to the same limits); empty, both work: the first tap sets the usual value.
+  const lim={dose:[1,100],water:[10,2000],temp:[1,100],grind:[G&&G.min||0,G&&G.max||400]}[LDIAL],dis=x=>sd.v!=null&&x?' disabled':'';
   const chev='<svg class="tk-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg>';
   el.innerHTML='<div class="tk-h"><span class="tk-art" aria-hidden="true">'+brewArt(o.b||'v60')+'</span><div class="tk-pk">'+
       '<label class="tk-b'+(B?'':' none')+'"><b>'+tkNw(B?B.name:'Choose a brewer',chev)+'</b>'+'<select id="ls-b" aria-label="Brewer"><option value="">No brewer</option>'+bl.map(k=>'<option value="'+k+'"'+(k===o.b?' selected':'')+'>'+esc(BREWERS[k].name)+'</option>').join('')+'</select></label>'+
       '<label class="tk-r"><span>'+tkNw(o.rec?o.rec.name:'Your own recipe',chev)+'</span>'+'<select id="ls-r" aria-label="Recipe"><option value="">My own recipe</option>'+recs.map(([r,i])=>'<option value="'+i+'"'+(r===o.rec?' selected':'')+'>'+esc(r.name)+'</option>').join('')+'</select></label></div>'+
       '<span class="tk-ra'+(ra?'':' empty')+'" aria-label="Ratio 1 to '+rr1(rv)+', '+lsWord(rv)+'"><b>1:'+rr1(rv)+'</b><small>'+lsWord(rv)+'</small></span></div>'+
     '<div class="tk-ds" role="group" aria-label="Your numbers">'+['dose','water','temp','grind'].map(ring).join('')+'</div>'+
-    '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'">−</button>'+
+    '<div class="tk-st'+(sd.v==null?' empty':'')+'" data-k="'+LDIAL+'"><button type="button" data-ls="'+LDIAL+'" data-d="-1" aria-label="Less '+lab+'"'+dis(sd.v<=lim[0])+'>−</button>'+
       '<span class="tk-sv"><b class="ls-v">'+(sx!=null?esc(String(sd.f(sx))):'–')+(sd.u?'<small>'+sd.u+'</small>':'')+'</b>'+sub+'</span>'+
-      '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'">+</button></div>'+
+      '<button type="button" data-ls="'+LDIAL+'" data-d="1" aria-label="More '+lab+'"'+dis(sd.v>=lim[1])+'>+</button></div>'+
     '<input id="ls-x" class="tk-x" placeholder="Anything else? Two swirls…" value="'+esc(o.extra)+'" aria-label="Other settings">'}
 // What changed since your last brew of this coffee, on the ticket's stub.
 function drawCupLine(){const o=LS,G=o.g&&GRINDERS[o.g],cg=$('l-cupchg');if(!cg)return;
@@ -24417,7 +24430,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
     const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
     for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
-      g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(i*.18).toFixed(2)+'s"/>'}
+      g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(Math.min(i,8)*.18).toFixed(2)+'s"/>'}
     // Pins, paths and the plane keep one size on screen however close the map is framed.
     const z=Math.max(.45,Math.min(1.4,(x1-x0)/560));g=g.replace(/class="pm-fly"/g,'class="pm-fly" stroke-width="'+(2.2*z).toFixed(2)+'" stroke-dasharray="'+(6*z).toFixed(1)+' '+(6*z).toFixed(1)+'"');
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(7*z).toFixed(1)+'" stroke-width="'+(3.5*z).toFixed(1)+'" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
@@ -32216,6 +32229,9 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet .tk-st{grid-template-columns:44px minmax(0,1fr) 44px!important;gap:6px!important;padding:5px!important;background:var(--btn-cap,var(--esp))!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet .tk-st>button{width:44px!important;height:44px!important;background:color-mix(in srgb,var(--crm) 12.0%,transparent)!important;color:var(--crm)!important;font:700 1.3rem/1 var(--display)!important;transition:transform var(--dur-1,.12s) var(--ease-out),background var(--dur-1,.12s)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet .tk-st>button:last-child{background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet .tk-st>button:first-child{background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet .tk-st>button:disabled{opacity:.38;cursor:default}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet .tk-st>.tk-sv{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:var(--crm)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet #l-form .lf-tk .tk-st .tk-sv .ls-v{color:var(--esp)!important;-webkit-text-fill-color:var(--esp)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet #l-form .lf-tk .tk-st.empty .tk-sv .ls-v{color:color-mix(in srgb,var(--esp) 45.0%,transparent)!important;-webkit-text-fill-color:color-mix(in srgb,var(--esp) 45.0%,transparent)}

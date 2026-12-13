@@ -7693,7 +7693,10 @@ html dialog#lsheet.closing{animation:page-out var(--dur-2) cubic-bezier(.3,0,.8,
 #lsheet #l-form .lf-hb #l-stars>button{width:auto!important;height:50px!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center}
 #lsheet #l-form .lf-hb #l-stars>button svg{width:30px!important;height:30px!important}
 #lsheet #l-form .lf-hb #l-stars>button.lit svg .bo{fill:#6B3E26!important}
-#lsheet #l-form .lf-hb #l-stars>button[aria-checked="true"]{background:color-mix(in srgb,var(--crm) 50.0%,transparent)!important}
+/* #303: one fill runs to the chosen bean (no second pill on it); empty beans are solid and faint, crease cut out. */
+#lsheet #l-form .lf-hb #l-stars>button:not(.lit){color:color-mix(in srgb,var(--ink) 22%,transparent)!important}
+#lsheet #l-form .lf-hb #l-stars>button:not(.lit) svg .bo{fill:currentColor!important;stroke:none!important}
+#lsheet #l-form .lf-hb #l-stars>button:not(.lit) svg .bc{fill:none!important;stroke:var(--surface2)!important;stroke-width:1.6}
 #lsheet #l-form .lf-rw{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:12px 0 0;min-height:30px}
 #lsheet #l-form .lf-rw b{font:800 1.7rem/1 var(--display);color:var(--ink)}
 #lsheet #l-form .lf-rw b:empty{display:none}
@@ -12249,7 +12252,9 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
    browser to skip until they came near the screen, a busy phone decided a few frames late, and cards at the screen's
    edges showed up blank, then popped in (#219). They keep the containment the skipping gave them (same layout, same
    clipping at their edges), so they look the same; only the skipping is gone. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section.pgon :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard,#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
+/* Only the first four cards of each strip are kept drawn (#219: cards at the screen's edge popped in late); drawing
+   them all made a page's first visit lay out every card (~1,800 objects on Recipes, against ~150 before). */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section.pgon :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard):nth-child(-n+4),:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section.pgon :is(#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -17049,6 +17054,9 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st{grid-template-columns:44px minmax(0,1fr) 44px!important;gap:6px!important;padding:5px!important;background:var(--btn-cap,var(--esp))!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>button{width:44px!important;height:44px!important;background:color-mix(in srgb,var(--crm) 12.0%,transparent)!important;color:var(--crm)!important;font:700 1.3rem/1 var(--display)!important;transition:transform var(--dur-1,.12s) var(--ease-out),background var(--dur-1,.12s)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>button:last-child{background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
+/* #303: − looks like + (it works too); a button dims only at its limit. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>button:first-child{background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>button:disabled{opacity:.38;cursor:default}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet .tk-st>.tk-sv{align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:var(--crm)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .tk-st .tk-sv .ls-v{color:var(--esp)!important;-webkit-text-fill-color:var(--esp)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #lsheet #l-form .lf-tk .tk-st.empty .tk-sv .ls-v{color:color-mix(in srgb,var(--esp) 45.0%,transparent)!important;-webkit-text-fill-color:color-mix(in srgb,var(--esp) 45.0%,transparent)}
