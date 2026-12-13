@@ -10,14 +10,14 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 await p.click('.bottomnav [data-bn="beans"]');await p.waitForTimeout(700);await p.click('.bottomnav [data-bn="explore"]');await p.waitForTimeout(700);
 // The page you leave goes at once (nothing of it is kept on screen); the new page slides in from the side it comes
 // from and fades up. Recorded the moment the new page is shown (looking after the tap missed it on a busy machine).
-const watch=()=>p.evaluate(()=>{window.__nav=null;const mo=new MutationObserver(()=>{const on=document.querySelector('main section.pgon');if(on&&on.classList.contains('nav-in')&&!window.__nav){window.__nav={on:on.id,anim:getComputedStyle(on).animationName,kept:!!document.querySelector('main section.nav-out'),others:[...document.querySelectorAll('main section.pgon')].length};mo.disconnect()}});mo.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['class']})});
+const watch=()=>p.evaluate(()=>{window.__nav=null;window.__from=document.querySelector('main section.pgon').id;const mo=new MutationObserver(()=>{const on=document.querySelector('main section.pgon');if(on&&on.id!==window.__from&&!window.__nav){window.__nav={on:on.id,anim:getComputedStyle(on).animationName,kept:!!document.querySelector('main section.nav-out'),others:[...document.querySelectorAll('main section.pgon')].length};mo.disconnect()}});mo.observe(document.querySelector('main'),{attributes:true,subtree:true,attributeFilter:['class']})});
 await watch();await p.click('#explore .hubgrid button >> nth=0');
 await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
 const op=await p.evaluate(()=>window.__nav||{});
-ok('opening a page: the one you were on goes at once, the new one slides in',op.on&&op.on!=='explore'&&op.anim==='bb-push'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
+ok('opening a page: the one you were on goes at once, the new one shows at once (no whole-page animation: it popped in on a phone)',op.on&&op.on!=='explore'&&op.anim==='none'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
 await watch();await p.click('#ab-back');await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
 const mid=await p.evaluate(()=>window.__nav||{});
-ok('back from a page inside a section: it goes at once and the page beneath slides back in',mid.on==='explore'&&mid.anim==='bb-pop'&&!mid.kept&&mid.others===1,mid);
+ok('back from a page inside a section: it goes at once and the page beneath shows at once',mid.on==='explore'&&mid.anim==='none'&&!mid.kept&&mid.others===1,mid);
 await p.waitForTimeout(500);
 ok('and leaves nothing behind',await p.evaluate(s=>!document.querySelector('.nav-out')&&!$(s).getAttribute('style'),sub));
 // The back button: shown with somewhere to go back to, and gone at once when there isn't (the greeting takes its place
