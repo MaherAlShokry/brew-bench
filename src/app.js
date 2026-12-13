@@ -2032,10 +2032,19 @@ let EXPLORE_PRE=0;
 // unseen (it keeps no height), and a hidden page keeps that layout, so the first visit costs what a later one does.
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
+const cvIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,120);
+const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
   // The strips' highlights are placed while it's laid out, so showing the page later moves none of them.
+  // Explore pages draw every card (no pop-in while scrolling); warming lays them out a batch at a time, not all in one
+  // long freeze. Until then the rest skip (cheap); a page shown before that draws them all on the spot.
+  // Explore pages draw every card (no pop-in while scrolling); hidden, their cards still skip until warming marks them
+  // drawn a batch at a time (one big layout froze the screen ~0.5 s). A page shown before that draws them all at once.
+  const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
+  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,25);if(!b.length)return;
+    s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
   s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
     // leaves it to the check after the slide instead of measuring it in the tap.
@@ -3908,10 +3917,11 @@ function buildMap(){const svg=$('worldmap');
   let h='<rect x="-500" y="'+MAP.tropics[0]+'" width="2000" height="'+(MAP.tropics[1]-MAP.tropics[0])+'" fill="var(--belt)"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[0]+'" y2="'+MAP.tropics[0]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[1]+'" y2="'+MAP.tropics[1]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
-   '<text x="62" y="'+(MAP.tropics[0]-8)+'" font-size="30" fill="var(--honey)">Tropic of Cancer</text>'+
-   '<text x="62" y="'+(MAP.tropics[1]+30)+'" font-size="30" fill="var(--honey)">Tropic of Capricorn</text>'+
    '<path d="'+MAP.bg+'" fill="var(--land)" stroke="var(--ocean)" stroke-width=".4"/>';
   for(const k in MAP.c){const o=O[k];if(!o)continue;h+='<path class="o" data-k="'+k+'" data-r="'+o.reg+'" d="'+MAP.c[k]+'" fill="'+REG[o.reg].color+'"><title>'+esc(o.name)+'</title></path>'}
+  // Over the land, a size smaller and in from the left edge: under it they were cut by Mexico, Chile and the frame.
+  const tl=(y,t)=>'<text class="trop" x="72" y="'+y+'" font-size="19" fill="var(--honey)" stroke="var(--ocean)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t+'</text>';
+  h+=tl(MAP.tropics[0]-7,'Tropic of Cancer')+tl(MAP.tropics[1]+21,'Tropic of Capricorn');
   const dots=Object.keys(O).map(k=>[k,MAP.cent[k]]).concat([['kona',MAP.pts.kona],['reunion',MAP.pts.reunion]]);
   for(const [k,p] of dots){if(!p)continue;const o=ALLO()[k];const small=!BIG.includes(k);
     h+='<g class="dot" data-k="'+k+'" data-r="'+o.reg+'"><title>'+esc(o.name)+'</title><circle class="h" cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/>'+

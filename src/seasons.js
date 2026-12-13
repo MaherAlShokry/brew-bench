@@ -65,16 +65,15 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 // With Seasons the whole app takes the season, not only the two big cards: each page's top has the season's scene and
 // its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
 // "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
-var SSN_PAGES=['dial','recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
+// No page-top scenes any more, Brew page included: they clashed with titles, maps and strips. Seasons stay on cards only (owner, 13 Dec).
+var SSN_PAGES=[];
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn'+(id==='dial'?' bn-wide':'');band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   // (Found inside their own pages: a selector over the whole app cost a phone about 30 ms on every tab change.)
   if(!only||only==='explore'||only==='settings'){const ex=document.getElementById('explore'),me=document.getElementById('st-me');
     for(const c of [...(ex?ex.getElementsByClassName('today'):[]),me].filter(c=>c&&!c.classList.contains('td2'))){if(c.classList.contains('ssn-card')!==!!k)c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
-  // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
-  if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
-    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}
+}
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.

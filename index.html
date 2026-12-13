@@ -181,6 +181,7 @@ details.cal summary{cursor:pointer;font-weight:600}
 #worldmap .dot{cursor:pointer}
 #worldmap .dot.sel circle.v{stroke:var(--ink);stroke-width:2}
 #worldmap.dim .o:not(.hl){opacity:.28}#worldmap .dot.off{opacity:.18}
+#worldmap .trop{pointer-events:none}
 .mapseason{margin:6px 0 4px;padding:12px;border-radius:var(--r-lg);border:1px solid var(--hair);background:var(--surface);box-shadow:var(--shadow)}
 .ms-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}.ms-head span:last-child{display:grid}.ms-head small{color:var(--muted);font-size:.8rem}.ms-ic{font-size:1.3rem}
 .mapseason .ms-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;box-sizing:border-box}.ms-seg button{white-space:nowrap;justify-content:center;min-width:0}.ms-chips{margin-top:10px}.ms-chips .chip small{margin-left:6px;color:var(--muted);font-size:.75rem}
@@ -11332,7 +11333,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="8358b0122642"</script>
+<script>const BUILD_ID="e08baf13240d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16502,10 +16503,19 @@ let EXPLORE_PRE=0;
 // unseen (it keeps no height), and a hidden page keeps that layout, so the first visit costs what a later one does.
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
+const cvIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,120);
+const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
   // The strips' highlights are placed while it's laid out, so showing the page later moves none of them.
+  // Explore pages draw every card (no pop-in while scrolling); warming lays them out a batch at a time, not all in one
+  // long freeze. Until then the rest skip (cheap); a page shown before that draws them all on the spot.
+  // Explore pages draw every card (no pop-in while scrolling); hidden, their cards still skip until warming marks them
+  // drawn a batch at a time (one big layout froze the screen ~0.5 s). A page shown before that draws them all at once.
+  const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
+  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,25);if(!b.length)return;
+    s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
   s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
     // leaves it to the check after the slide instead of measuring it in the tap.
@@ -18378,10 +18388,11 @@ function buildMap(){const svg=$('worldmap');
   let h='<rect x="-500" y="'+MAP.tropics[0]+'" width="2000" height="'+(MAP.tropics[1]-MAP.tropics[0])+'" fill="var(--belt)"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[0]+'" y2="'+MAP.tropics[0]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[1]+'" y2="'+MAP.tropics[1]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
-   '<text x="62" y="'+(MAP.tropics[0]-8)+'" font-size="30" fill="var(--honey)">Tropic of Cancer</text>'+
-   '<text x="62" y="'+(MAP.tropics[1]+30)+'" font-size="30" fill="var(--honey)">Tropic of Capricorn</text>'+
    '<path d="'+MAP.bg+'" fill="var(--land)" stroke="var(--ocean)" stroke-width=".4"/>';
   for(const k in MAP.c){const o=O[k];if(!o)continue;h+='<path class="o" data-k="'+k+'" data-r="'+o.reg+'" d="'+MAP.c[k]+'" fill="'+REG[o.reg].color+'"><title>'+esc(o.name)+'</title></path>'}
+  // Over the land, a size smaller and in from the left edge: under it they were cut by Mexico, Chile and the frame.
+  const tl=(y,t)=>'<text class="trop" x="72" y="'+y+'" font-size="19" fill="var(--honey)" stroke="var(--ocean)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t+'</text>';
+  h+=tl(MAP.tropics[0]-7,'Tropic of Cancer')+tl(MAP.tropics[1]+21,'Tropic of Capricorn');
   const dots=Object.keys(O).map(k=>[k,MAP.cent[k]]).concat([['kona',MAP.pts.kona],['reunion',MAP.pts.reunion]]);
   for(const [k,p] of dots){if(!p)continue;const o=ALLO()[k];const small=!BIG.includes(k);
     h+='<g class="dot" data-k="'+k+'" data-r="'+o.reg+'"><title>'+esc(o.name)+'</title><circle class="h" cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/>'+
@@ -25001,16 +25012,15 @@ function seasonCards(){try{seasonFX(document.querySelector('#dial .hero')||docum
 // With Seasons the whole app takes the season, not only the two big cards: each page's top has the season's scene and
 // its things drifting behind the title (one band, faded out downwards), and the cards that open a page (Explore's
 // "Today in coffee", the log's figures, your profile in Settings) carry its scene, still. Taken out again without it.
-var SSN_PAGES=['dial','recipes','explore','log','settings','variety','map','gear','history','champs','words','tech','process','guide','flow','wheel'];
+// No page-top scenes any more, Brew page included: they clashed with titles, maps and strips. Seasons stay on cards only (owner, 13 Dec).
+var SSN_PAGES=[];
 function seasonPages(only){const k=ssnKey();
   for(const id of only?SSN_PAGES.filter(x=>x===only):SSN_PAGES){const sec=document.getElementById(id);if(!sec)continue;let band=sec.querySelector(':scope>.pg-ssn');
     sec.classList.toggle('has-ssn',!!k);if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn'+(id==='dial'?' bn-wide':'');band.setAttribute('aria-hidden','true');sec.prepend(band)}seasonFX(band)}
   // (Found inside their own pages: a selector over the whole app cost a phone about 30 ms on every tab change.)
   if(!only||only==='explore'||only==='settings'){const ex=document.getElementById('explore'),me=document.getElementById('st-me');
     for(const c of [...(ex?ex.getElementsByClassName('today'):[]),me].filter(c=>c&&!c.classList.contains('td2'))){if(c.classList.contains('ssn-card')!==!!k)c.classList.toggle('ssn-card',!!k);seasonFX(c,true)}}
-  // The sheets that open over the app (Log a brew, Share, the pickers) carry the same band at their top.
-  if(!only)for(const d of document.querySelectorAll('#lsheet,#sharesheet,#selsheet')){let band=d.querySelector(':scope>.pg-ssn');d.classList.toggle('has-ssn',!!k);
-    if(!k){if(band)band.remove();continue}if(!band){band=document.createElement('div');band.className='pg-ssn';band.setAttribute('aria-hidden','true');d.prepend(band)}seasonFX(band)}}
+}
 // The season on the app's feature cards too (the recipe on the Brew page, your last brew, the featured recipe, the
 // top three, a coffee from your cabinet, the diary, an origin's page…): its scene drawn faintly behind what they say,
 // still. Cards are drawn again as you use the app, so one look a frame after anything changes puts it back.
@@ -25153,9 +25163,9 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     '<div class="vd-body ab">'+
     // The box: a dark card in the season's colour, the box's photo (or its mark) on a tile, what's in it, then its score in
     // a laurel, the doors opened as a ring, and how many origins.
-    '<div class="ab-hero adv-score"><div class="ab-band'+(c.img?' ph':'')+'">'+(c.img?'<span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph">'+advBoxSVG+'</span></span>':'<span class="ab-bic" aria-hidden="true">'+advBoxSVG+'</span>')+
+    '<div class="ab-hero adv-score"><div class="ab-band'+(c.img?' ph':'')+'">'+(c.img?'<span class="bpic hero adv-hero" data-bimg="'+c.id+'"><span class="bph"></span></span>':'<span class="ab-bic" aria-hidden="true">'+advBoxSVG+'</span>')+
         (typeof seasonTag==='function'?'<span class="ab-ssn">'+seasonTag().replace(/ · $/,'')+'</span>':'')+'</div><div class="ab-top">'+
-      '<span class="ab-ht"><b>'+esc([c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</b><small>'+c.n+' doors · '+c.g+' g each</small><span class="adv-sl"><small>'+advSub(c,s,sc,rk,pos)+'</small></span></span></div>'+
+      '<span class="ab-ht"><strong class="ab-nm">'+esc(c.name||c.roaster)+'</strong><b>'+esc([c.name?c.roaster:'',String(c.year)].filter(Boolean).join(' · '))+'</b><small>'+c.n+' doors · '+c.g+' g each</small><span class="adv-sl"><small>'+advSub(c,s,sc,rk,pos)+'</small></span></span></div>'+
       '<div class="ab-stats"><span class="ab-st" role="img" aria-label="Total rating '+(sc.v?sc.v.toFixed(1):'none yet')+'"><span class="ab-v ab-lr">'+(bbReady(()=>LAUREL)?LAUREL:'')+'<b class="adv-big">'+(sc.v?sc.v.toFixed(1):'–')+'</b></span><small>rating</small></span>'+
         '<span class="ab-st" role="img" aria-label="'+s.open+' of '+c.n+' doors opened"><span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(s.open/c.n*100)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+s.open+'</b></span><small>opened</small></span>'+
         '<span class="ab-st"><span class="ab-v ab-fls">'+[...new Set([...s.doors.values()].map(realO).filter(Boolean))].slice(0,3).map(o=>'<i>'+flagOf(o)+'</i>').join('')+'<b class="ab-o">'+s.origins+'</b></span><small>'+(s.origins===1?'origin':'origins')+'</small></span></div></div>'+
@@ -25261,7 +25271,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   if(back){const r=document.querySelector('.adv-door[data-door="'+back+'"]');if(r){r.scrollIntoView({block:'center'});if(!RM())r.classList.add('back')}}
   else d.scrollTop=0;
   // The header takes its scrolled look for where the page now is straight away (no slide-in of the small photo over the doors).
-  if(d._abPast){const h=$('vd-in').querySelector('.ab-head');h.classList.add('no-tr');d._abPast();requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('no-tr')))}}
+  if(d._abPast){const h=$('vd-in').querySelector('.ab-head');{const P=h.parentElement,b=h.nextElementSibling;P.style.setProperty('--abh',h.offsetHeight+'px');const g=b?b.getBoundingClientRect().top-P.getBoundingClientRect().top:0;if(g>0)P.style.setProperty('--abh',(h.offsetHeight+g)+'px')}h.classList.add('no-tr');d._abPast();requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('no-tr')))}}
 
 // Under the total: whose number it is and its place among your calendars.
 let ABTAB='top';
@@ -32215,7 +32225,7 @@ dialog#vd#vd .vd-head.named>.vd-back::before{content:'';width:10px;height:10px;b
 :root.Z.Z.Z #vd .ab-band.ph.fit::after{height:28%}
 :root.Z.Z.Z #vd .ab-head h2 .ab-hpic{display:inline-block;vertical-align:middle;width:0;height:36px;margin:-6px 0 0;border-radius:50%;overflow:hidden;opacity:0;transition:width var(--dur-2) var(--ease-out),margin var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out);box-shadow:0 0 0 2px var(--paper),0 2px 8px rgba(0,0,0,.2)}
 :root.Z.Z.Z #vd .ab-head h2 .ab-hpic img{width:100%;height:100%;object-fit:cover}
-:root.Z.Z.Z #vd .ab-head.ab-past h2 .ab-hpic{width:36px;margin-right:10px;opacity:1}
+:root.Z.Z.Z #vd .ab-head.ab-past h2 .ab-hpic{width:36px;margin-right:10px;opacity:1}:root.Z.Z.Z #vd .ab-head.ab-past h2{font-size:19px!important;line-height:1.2!important;letter-spacing:0!important}:root.Z.Z.Z #vd .ab-head.ab-past h2 .ab-hpic{width:28px;height:28px;margin-right:8px}:root.Z.Z.Z #vd .ab-ht .ab-nm{display:block;font-size:26px;line-height:1.15;font-weight:800;letter-spacing:-.01em;margin:0 0 6px;overflow-wrap:anywhere}
 
 
 :root.Z.Z.Z.Z.Z #vd .ab-tiel{display:grid!important;gap:8px}
@@ -32516,7 +32526,8 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 
 
 
-:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bp-band,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band{height:auto!important;bottom:0!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bp-band,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band{height:auto!important;bottom:80px!important}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .me-hero.mx>.mx-card{margin-top:60px!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bd-cap,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(42vh,360px) - 112px)!important}
 
 
@@ -32723,11 +32734,11 @@ html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-nav=left] body :is(main section,.herowrap).nav-in{--tx:-24px}
 @keyframes bb-sheet{from{translate:0 100%}to{translate:0 0}}
 @keyframes bb-sheet-out{from{translate:0 0}to{translate:0 100%}}
-@keyframes bb-dim{from{opacity:0}to{opacity:1}}
+@keyframes bb-dim{from{opacity:0}to{opacity:1}}@keyframes bb-undim{from{opacity:1}to{opacity:0}}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog:not(.camdlg):not(.dlg-pre)[open]{animation:bb-sheet .30s cubic-bezier(.32,.72,0,1) both!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog:not(.camdlg):not(.dlg-pre)[open]::backdrop{animation:bb-dim .3s ease-out both!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog:not(.camdlg)[open].closing{animation:bb-sheet-out .24s cubic-bezier(.4,0,1,1) both!important}
-:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog:not(.camdlg)[open].closing::backdrop{animation:bb-dim .2s ease-in reverse both!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog:not(.camdlg)[open].closing::backdrop{animation:bb-undim .18s cubic-bezier(.4,0,1,1) both!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
 @media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog[open],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog[open]::backdrop,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:none!important}}
 
@@ -32842,7 +32853,9 @@ html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-hero.full{padding-left:10px!important;padding-right:10px!important;padding-top:44px!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-hero .bp-band:not(.bn-photo){height:178px!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-hero .bp-plate,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-hero .bp-plate .bpic.hero,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-hero .bp-plate .bph{width:140px!important;height:140px!important}
-:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap{margin:84px 10px 16px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap{margin-left:10px!important;margin-right:10px!important;width:auto!important;max-width:none!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #variety :is(.vcard,.vfam,.card,.grid>*),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #process :is(.pcard,.pfam,.card,.grid>*),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #map .ocard,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #map .ofam,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words :is(.wgroup,.wcard,article.card),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #champs :is(.chwin,.timeline>li),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #tech .card,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #history .tl-e,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) :is(#tgrid,#pgrid,#people)>.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#variety:not(.pgon) :is(.vcard,.vfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#process:not(.pgon) :is(.pcard,.pfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#map:not(.pgon) :is(.ocard,.ofam):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words:not(.pgon) :is(.wgroup,.wcard,article.card):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#champs:not(.pgon) :is(.chwin,.timeline>li):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#tech:not(.pgon) :is(.card):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#history:not(.pgon) :is(.tl-e):not(.cvok){content-visibility:auto!important;contain-intrinsic-size:auto 200px!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap .bd-capt>b,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap b:first-child{font-size:1.4rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap :is(.bd-rate,.bd-rt) b{font-size:1.6rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bp-rings b{font-size:1.25rem!important}
