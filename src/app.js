@@ -7595,12 +7595,15 @@ function openSpeed(){const d=$('vd');
     im.src='data:image/svg+xml,'+encodeURIComponent(c.outerHTML);im._svg=svg;
     im.decode().then(()=>{if(svg.isConnected){svg.replaceWith(im);FROZ.add(im)}}).catch(()=>{})};
   // Waits while a sheet is open too: a batch landed in the timer's opening frames.
-  const step=d=>{busy=0;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){later(800);return}
+  // Only while Varieties is on screen: measuring a plant forces a layout, and run out of sight it landed right after a
+  // tab switch (98 ms in the timer's opening). Showing the page scans again (below).
+  const step=d=>{busy=0;const v=$('vgrid');if(!v||!v.closest('main>section.pgon'))return;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){later(800);return}
     const t0=performance.now();while(q.length&&performance.now()-t0<12){freeze(q.shift())}if(q.length)later(0)};
   const later=ms=>{if(busy)return;busy=1;setTimeout(()=>window.requestIdleCallback?requestIdleCallback(step,{timeout:2000}):step(),ms)};
   const scan=()=>{q=[...document.querySelectorAll(SEL)];if(q.length)later(300)};
   const thaw=()=>{for(const im of FROZ)if(im.isConnected&&im._svg)im.replaceWith(im._svg);FROZ=new Set();scan()};
   const g=()=>$('vgrid');let mo=null;const watch=()=>{const v=g();if(!v||mo)return;mo=new MutationObserver(()=>{clearTimeout(watch.t);watch.t=setTimeout(scan,400)});mo.observe(v,{childList:true,subtree:true});scan()};
   setTimeout(function w(){if(g()&&g().firstChild)watch();else setTimeout(w,2000)},3000);
+  {const sec=$('variety');if(sec)new MutationObserver(()=>{if(sec.classList.contains('pgon'))scan()}).observe(sec,{attributes:true,attributeFilter:['class']})}
   new MutationObserver(thaw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent','data-season']});
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thaw)}
