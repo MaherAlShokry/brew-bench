@@ -15,7 +15,7 @@ for(const vibe of ['roastery','pure','black','nordic'])for(const theme of ['ligh
     const rgb=c=>{cx.clearRect(0,0,1,1);cx.fillStyle='#000';cx.fillStyle=c;cx.fillRect(0,0,1,1);const d=cx.getImageData(0,0,1,1).data;return [d[0],d[1],d[2]]};
     const L=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
     const cr=(a,b)=>{const x=L(a),y=L(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-    const out=[],root=[...document.querySelectorAll('dialog[open]')].pop()||document;
+    const out=[],root=[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('main section.pgon')||document;
     // [glyph element, chip element]
     const pairs=[...root.querySelectorAll('.bf-i .di')].map(g=>[g,g.closest('.bf-i'),'color'])
       .concat([...root.querySelectorAll(':is(.specs,.rstats,.stats)>div.tl .st-ic')].map(g=>[g,g,'stroke']))

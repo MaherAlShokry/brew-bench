@@ -7599,7 +7599,7 @@ function openSpeed(){const d=$('vd');
 // redone after a change of theme (the dark theme draws them in its own colours).
 {const PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','filter','display'];
   const SEL='#vgrid svg.vc-plant,#vgrid svg.vc-bean';let FROZ=new Set(),q=[],busy=0;
-  const freeze=svg=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect();if(!r.width||!r.height){return}
+  const freeze=svg=>{if(!svg.isConnected)return;const vb=svg.viewBox&&svg.viewBox.baseVal,r=vb&&vb.width?{width:vb.width,height:vb.height}:svg.getBoundingClientRect();if(!r.width||!r.height){return}
     const c=svg.cloneNode(true),src=svg.querySelectorAll('*'),dst=c.querySelectorAll('*');
     for(let i=0;i<src.length;i++){const cs=getComputedStyle(src[i]);let s='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v)s+=p+':'+v+';'}dst[i].setAttribute('style',s);dst[i].removeAttribute('class')}
     c.removeAttribute('class');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',Math.round(r.width*2));c.setAttribute('height',Math.round(r.height*2));

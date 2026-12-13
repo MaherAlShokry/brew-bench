@@ -85,7 +85,7 @@ nav.tabs .wrap{display:flex;overflow-x:auto;scrollbar-width:none}
 main section{display:block;content-visibility:hidden;height:0;overflow:hidden;padding:0!important}
 main section.pgon{content-visibility:visible;height:auto;overflow:visible;padding:22px 0 64px!important}
 
-main section.under:not(.pgon){content-visibility:visible;clip-path:inset(0 0 100% 0);position:fixed;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
+main section.under:not(.pgon){content-visibility:visible;clip-path:inset(0 0 100% 0);position:absolute;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
 
 main section.warm{content-visibility:visible}
 
@@ -2774,7 +2774,7 @@ dialog.covered{visibility:hidden}
 
 #vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 300px}
 
-html.droid *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.droid *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#beans .t5-stage,#vd .t5-stage,#cd-clock{contain:paint}:is(#bb-a11y,html).droid:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 
 .bottomnav button{transition:transform var(--dur-1) var(--ease-out)}
 html.droid{--nav-bg:color-mix(in srgb,var(--surface) 98%,transparent)}
@@ -5359,7 +5359,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 .dw-moms button[aria-pressed="true"]>span{background:var(--accent);color:var(--esp2)}
 #beans .dw-card{border-radius:20px!important;background:var(--paper)!important;box-shadow:none!important}
 #beans .dw-card textarea{background:none!important}
-.tl-chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);padding-right:12px}
+.tl-chips{flex-wrap:nowrap!important;overflow:hidden;scrollbar-width:none;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);padding-right:12px}
 .tl-chips::-webkit-scrollbar{display:none}
 .tl-ch{flex:none}
 .tl-e .tl-ic.art{background:color-mix(in srgb,var(--accent) 14%,var(--paper))!important}
@@ -11333,7 +11333,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="5ee61e4d14b0"</script>
+<script>const BUILD_ID="02473eb16d2d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -22070,7 +22070,7 @@ function openSpeed(){const d=$('vd');
 // redone after a change of theme (the dark theme draws them in its own colours).
 {const PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','filter','display'];
   const SEL='#vgrid svg.vc-plant,#vgrid svg.vc-bean';let FROZ=new Set(),q=[],busy=0;
-  const freeze=svg=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect();if(!r.width||!r.height){return}
+  const freeze=svg=>{if(!svg.isConnected)return;const vb=svg.viewBox&&svg.viewBox.baseVal,r=vb&&vb.width?{width:vb.width,height:vb.height}:svg.getBoundingClientRect();if(!r.width||!r.height){return}
     const c=svg.cloneNode(true),src=svg.querySelectorAll('*'),dst=c.querySelectorAll('*');
     for(let i=0;i<src.length;i++){const cs=getComputedStyle(src[i]);let s='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v)s+=p+':'+v+';'}dst[i].setAttribute('style',s);dst[i].removeAttribute('class')}
     c.removeAttribute('class');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',Math.round(r.width*2));c.setAttribute('height',Math.round(r.height*2));
@@ -31076,7 +31076,7 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 @media (prefers-color-scheme:dark){:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:not([data-theme="light"]) #bv-coffees .crow.bcl{background:color-mix(in srgb,var(--crm) 5.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 9.0%,transparent)!important}}
 
 
-:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard .p2-tags{display:flex!important;flex-wrap:nowrap!important;flex-direction:row!important;gap:6px!important;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-left:-13px!important;margin-right:-13px!important;padding:2px 13px 4px!important;scroll-padding:0 13px}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard .p2-tags{display:flex!important;flex-wrap:nowrap!important;flex-direction:row!important;gap:6px!important;overflow:hidden;margin-left:-13px!important;margin-right:-13px!important;padding:2px 13px 4px!important;scroll-padding:0 13px}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard .p2-tags::-webkit-scrollbar{display:none}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard .p2-tags>.npill{flex:none!important;width:auto!important;max-width:none!important;margin:0!important;white-space:nowrap}
 
