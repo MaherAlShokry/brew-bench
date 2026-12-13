@@ -10,6 +10,7 @@ await p.evaluate(()=>{NAV_FORCE='push';showTab('log');const n=document.getElemen
 if(!await p.evaluate(()=>document.getElementById('lsheet').open)){await p.evaluate(()=>{const x=[...document.querySelectorAll('button')].find(y=>/log a brew/i.test(y.textContent)&&y.offsetParent);x&&x.click()});await p.waitForTimeout(800)}
 await p.focus('#l-stars [data-s="3"]');await p.keyboard.press('Enter');await p.waitForTimeout(200);await p.focus('#l-stars [data-s="3"]');
 await p.keyboard.press('ArrowRight');await p.waitForTimeout(250);const r=await p.evaluate(()=>STAR);ok('Right arrow moves the rating from 3 to 4',r===4,r);
-await p.click('#l-stars [data-s="4"]');await p.waitForTimeout(200);await p.focus('#l-stars [data-s="4"]');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(250);const l=await p.evaluate(()=>STAR);ok('Left arrow moves the rating from 4 to 3',l===3,l);
+// (Set to 4 directly: tapping the chosen bean again now clears it, #315.)
+await p.evaluate(()=>{STAR=4;renderStars()});await p.waitForTimeout(200);await p.focus('#l-stars [data-s="4"]');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(250);const l=await p.evaluate(()=>STAR);ok('Left arrow moves the rating from 4 to 3',l===3,l);
 const stops=await p.evaluate(()=>[...document.querySelectorAll('#l-stars [data-s]')].filter(x=>x.tabIndex>=0).length);ok('the rating group is one Tab stop',stops===1,stops);
 ok('no page errors',!errs.length,errs);await b.close()})();
