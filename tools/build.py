@@ -115,6 +115,15 @@ out = address(out)
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'/\*.*?\*/', '', m.group(2), flags=re.S) + m.group(3), out, flags=re.S)
 # Rules ending in :is(.a,.b) written out as plain selectors the browser can file by class (see tools/cssbucket.py).
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import cssbucket
+# Declarations a later rule with the same selector always overrides are dropped (see tools/cssdedupe.py). All the
+# <style> blocks are one cascade, so they're handled together and split back afterwards.
+import cssdedupe
+_blocks = re.findall(r'(<style[^>]*>)(.*?)(</style>)', out, flags=re.S)
+_SEP = '\n/*@@BLOCK@@*/\n'
+_done = cssdedupe.transform(_SEP.join(b[1] for b in _blocks)).split(_SEP)
+assert len(_done) == len(_blocks), 'a style block boundary was lost'
+_it = iter(_done)
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + next(_it) + m.group(3), out, flags=re.S)
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssbucket.transform(m.group(2)) + m.group(3), out, flags=re.S)
 # Long runs of :root (each one more step of specificity, so a later override wins) are a fifth of the page's size. The
 # root element always carries class Z, so :root followed by .Z repeated has exactly the same specificity and matches

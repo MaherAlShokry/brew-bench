@@ -14,7 +14,9 @@ ok('the flavours to tap are the coffee\'s own, in the bag\'s order (Peach, jasmi
 await p.click('.tm-qstars [data-qs="4"]');await p.click('.tm-qfl [data-qf]');
 // More: the flavour wheel over the timer, for a note the coffee isn't known for; it comes back as a chip.
 await p.click('#tm-qadd');await p.waitForTimeout(600);const wheel=await p.evaluate(()=>!!document.querySelector('dialog#vd[open] #fl-box'));
-await p.evaluate(()=>{const q=$('fl-q');q.value='bergamot';q.dispatchEvent(new Event('input'));document.querySelector('#fl-res [data-fa]').click();$('fl-done').click()});await p.waitForTimeout(500);
+await p.evaluate(()=>{const q=$('fl-q');q.value='bergamot';q.dispatchEvent(new Event('input'));document.querySelector('#fl-res [data-fa]').click();$('fl-done').click()});
+// Waits for the chip itself (a fixed pause missed it when the machine was busy, #310).
+await p.waitForFunction(()=>[...document.querySelectorAll('.tm-qmore .chip')].some(c=>/bergamot/i.test(c.textContent)),null,{timeout:5000}).catch(()=>{});
 const back=await p.evaluate(()=>({chips:[...document.querySelectorAll('.tm-qmore .chip')].map(c=>c.textContent),timer:$('timer').open}));
 ok('More opens the flavour wheel and brings the note back as a chip',wheel&&back.chips.some(t=>/bergamot/i.test(t))&&back.timer,{wheel,back});
 await p.click('#tm-skip');await p.waitForTimeout(500);

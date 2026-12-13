@@ -43,7 +43,7 @@ function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.ca
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
 // Page turns inside the sheet start from half strength: from nothing, a heavy first frame showed a blank sheet.
-function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.animate([{opacity:.85,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'})}
+function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;onDrawn(v.animate([{opacity:.85,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'}))}
 function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
 function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null}
 

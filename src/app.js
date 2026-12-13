@@ -151,6 +151,9 @@ function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.t
   const ia=Element.prototype.insertAdjacentHTML;Element.prototype.insertAdjacentHTML=function(w,h){return ia.call(this,w,typeof h==='string'?emoIc(h):h)}})();
 // Restart a CSS animation without forcing a layout: if the class is already on, take it off and put it back two
 // frames later (one frame for the browser to see it gone); if it isn't, just add it.
+// Holds an animation on its first frame until the new content has been drawn (two frames on), then plays it in full:
+// started at the tap, a phone spent its first frames drawing and the motion jumped part of the way in (#222).
+function onDrawn(a){if(!a||!a.pause)return a;a.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>{try{a.play()}catch(e){}}));return a}
 function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classList.add(cls);return}el.classList.remove(cls);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(cls)))}
 // Ratings are drawn as coffee beans, filled to the rating (half a bean for a half), here and in the bean gallery.
 const RB_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
@@ -7539,7 +7542,7 @@ function openSpeed(){const d=$('vd');
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
         const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        b.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}})},true)}
+        onDrawn(b.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';
@@ -7576,7 +7579,8 @@ function openSpeed(){const d=$('vd');
     const im=new Image();im.className=svg.getAttribute('class');const st=svg.getAttribute('style');if(st)im.setAttribute('style',st);im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
     im.src='data:image/svg+xml,'+encodeURIComponent(c.outerHTML);im._svg=svg;
     im.decode().then(()=>{if(svg.isConnected){svg.replaceWith(im);FROZ.add(im)}}).catch(()=>{})};
-  const step=d=>{busy=0;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500){later(800);return}
+  // Waits while a sheet is open too: a batch landed in the timer's opening frames.
+  const step=d=>{busy=0;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){later(800);return}
     const t0=performance.now();while(q.length&&performance.now()-t0<12){freeze(q.shift())}if(q.length)later(0)};
   const later=ms=>{if(busy)return;busy=1;setTimeout(()=>window.requestIdleCallback?requestIdleCallback(step,{timeout:2000}):step(),ms)};
   const scan=()=>{q=[...document.querySelectorAll(SEL)];if(q.length)later(300)};

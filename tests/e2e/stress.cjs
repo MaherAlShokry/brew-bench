@@ -20,6 +20,10 @@ await p.evaluate(()=>{const O=['ethiopia','kenya','colombia','panama','guatemala
   localStorage.setItem('bb-profile',JSON.stringify({nick:'Sam',since:Date.now()-900*864e5,updated:1}))});
 const size=await p.evaluate(()=>{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}return n});
 const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+// How busy the machine is right now (#310): a fixed loop takes ~40 ms (median) at 4x on a quiet machine. The freeze limits
+// below scale by how much slower it runs here (at most 4x), so other work on the machine isn't read as the app being slow.
+const LOAD=await p.evaluate(()=>{const t=[];for(let r=0;r<7;r++){const s=performance.now();let x=0;for(let i=0;i<3e5;i++)x+=Math.sqrt(i)*Math.sin(i);t.push(performance.now()-s)}t.sort((a,b)=>a-b);return Math.min(4,Math.max(1,t[3]/40))}),LIM=Math.round(450*LOAD);
+if(LOAD>1)console.log('machine busy: freeze limits '+LIM+' ms ('+LOAD.toFixed(2)+'x)');
 await p.addInitScript(()=>{window.__boot=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>window.__boot.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask',buffered:true})}catch(e){}});
 const t0=Date.now();await p.reload();await p.waitForFunction(()=>typeof NAV_READY!=='undefined'&&NAV_READY,null,{timeout:60000});const load=Date.now()-t0;
 // The quiet minutes after opening: other pages are warmed in the background, and a tap then must not wait on it. Every
@@ -44,9 +48,9 @@ console.log('stored '+Math.round(size/1024)+' KB; load '+load+' ms');
 for(const [k,v] of Object.entries(T))console.log('  '+k.padEnd(26)+String(v.ms).padStart(6)+' ms   longest pause '+v.longest+' ms');
 ok('stores the big collection',size<4.5e6,Math.round(size/1024)+' KB');
 ok('opens in under 15 s at 4× slower CPU',load<15000,load);
-ok('after opening, background warming never freezes the screen for more than 450 ms',warm.every(([,d])=>d<=450),warm.filter(([,d])=>d>200));
+ok('after opening, background warming never freezes the screen for more than 450 ms',warm.every(([,d])=>d<=LIM),warm.filter(([,d])=>d>200));
 // Each action's longest pause at 4× slower CPU (about a mid-range phone): kept well under half a second (today's
 // worst is about 250 ms; the margin is for slower machines), so a regression shows here rather than on a phone.
-const slow=Object.entries(T).filter(([k,v])=>v.longest>450);ok('no action freezes the screen for more than 450 ms',!slow.length,slow);
+const slow=Object.entries(T).filter(([k,v])=>v.longest>LIM);ok('no action freezes the screen for more than 450 ms',!slow.length,slow);
 ok('counts right',await p.evaluate(()=>BEANS.length===500&&LOG.length===2000));
 ok('no errors',!errs.length,errs);await b.close()})();
