@@ -11332,7 +11332,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d2231271b5e4"</script>
+<script>const BUILD_ID="79a2e9413419"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16521,7 +16521,8 @@ function settleSoon(ms){if(SETTLE_T)return;SETTLE_T=setTimeout(()=>{SETTLE_T=0;i
 // A looping one (an empty page's floating picture) is paused while its page is hidden and goes on when it's shown.
 var SETTLE_PAUSED=new Set();
 function settleWake(){for(const a of SETTLE_PAUSED){const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');if(!el||!el.isConnected){SETTLE_PAUSED.delete(a);continue}
-  if(s&&s.classList.contains('pgon')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
+  // Not inside a hidden view (the Top 5 podium's loops stay paused behind Diary or Passport, #317).
+  if(s&&s.classList.contains('pgon')&&!el.closest('[hidden]')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
 function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}const keep=[];let more=false,did=0;
   for(const a of l){if(!a.effect)continue;const el=a.effect.target,s=el&&el.closest&&el.closest('main>section');
     if(!s||s.classList.contains('pgon')||s.classList.contains('nav-out'))continue;
@@ -16919,7 +16920,7 @@ const FULLSHEET=d=>d&&(d.id==='vd'||d.id==='timer');
 let UNDER=[];
 function pauseUnder(){const m=document.querySelector('main');if(!m)return;let l;try{l=m.getAnimations({subtree:true})}catch(e){return}
   for(const a of l)if(a.playState==='running'&&a.effect){a.pause();UNDER.push(a)}}
-function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon'))a.play()}catch(e){}}
+function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon')&&!t.closest('[hidden]'))a.play()}catch(e){}}
 function coverUnder(d){if(!FULLSHEET(d))return;pauseUnder();clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
@@ -23441,6 +23442,9 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     renderBeanViews()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
+  // The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
+  // CSS can't hold them any more, so they're paused and played here (#317). One-off intros are left alone.
+  {const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}else if(BVIEW==='log')mountLog()
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));
@@ -32275,7 +32279,14 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 
 :root.Z.Z.Z.Z.Z.Z #log .lgs .lg-rt{background:var(--btn-hy,#E2B866)}
 :root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tp .lg-rt{background:none;color:var(--btn-hy,#E2B866)}
-:root.Z.Z.Z.Z.Z.Z.Z[data-vibe] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 18%,var(--surface2))!important}
+:root.Z.Z.Z.Z.Z.Z.Z[data-vibe] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 30%,var(--surface2))!important}
+
+:root.Z.Z.Z.Z.Z.Z #beans .pp-rt .pp-rt-n small{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+:root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tdn{background:color-mix(in srgb,var(--accent) 65%,var(--crm))}
+
+:root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tk{color:color-mix(in srgb,var(--crm) 88%,transparent)}
+:root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tp .lg-rt{color:var(--crm)}
+:root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tp .lg-rt svg,:root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tp .lg-rt svg .bo{fill:var(--crm)!important}
 @media (prefers-reduced-motion:reduce){:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i,.t5-pi::after){animation:none!important}:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-spk{display:none}}
 :root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i){animation:none!important}
 
@@ -32492,7 +32503,8 @@ html:is(#bb-a11y,html):root.Z.Z.Z.Z[data-theme=dark][data-vibe] #timer .tm-sheet
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-caprl .bd-ron .bd-rofl{vertical-align:-1px;margin-inline-start:6px}
 
 
-:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bp-band,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band{height:calc(min(42vh,360px) + 64px + var(--cut-top,0px))!important}
+
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bp-band,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band{height:auto!important;bottom:0!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bp-hero.has-ph .bd-cap,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(42vh,360px) - 112px)!important}
 
 

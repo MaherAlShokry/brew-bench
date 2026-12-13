@@ -48,7 +48,7 @@ This work must never reach the main app.
 - Push only to the session's working branch (currently `claude/fervent-brown-l3j4y9`). Never push to `main`.
 - Never merge, close or mark ready the draft PR (maheralshokry/brew-bench#204), and don't open new PRs unless asked.
 - `site.yml` deploys the public site from `main` only, so staying off `main` keeps the live app untouched.
-- `android.yml` builds on every branch and publishes `brew-bench-test.apk` to the `test-build` release. That is the
+- `android.yml` builds on every branch; only dev's working branch publishes `brew-bench-test.apk` to the `test-build` release (other branches' APKs are the `brew-bench-apk` artifact). That is the
   separate "Brew Bench Test" app, which is fine to update. Never create or edit any other release.
 
 ## Design language

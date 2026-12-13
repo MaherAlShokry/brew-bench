@@ -17632,7 +17632,14 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 /* #224: the Brew log's rating pill and the Passport's region tiles take the season's colours (they stayed warm in winter). */
 :root:root:root:root:root:root:root #log .lgs .lg-rt{background:var(--btn-hy,#E2B866)}
 :root:root:root:root:root:root:root :is(#log,#beans) .lgf-tp .lg-rt{background:none;color:var(--btn-hy,#E2B866)}
-:root:root:root:root:root:root:root:root[data-vibe] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 18%,var(--surface2))!important}
+:root:root:root:root:root:root:root:root[data-vibe] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 30%,var(--surface2))!important}
+/* #319: the "/16" beside a region's count is the tile's ink, a little lighter, not --muted (under 4.5:1 on the tinted tile). */
+:root:root:root:root:root:root:root #beans .pp-rt .pp-rt-n small{color:color-mix(in srgb,var(--ink) 80%,transparent)}
+:root:root:root:root:root:root:root :is(#log,#beans) .lgf-tdn{background:color-mix(in srgb,var(--accent) 65%,var(--crm))}
+/* #320: the Advent card's "Best door so far": label, door number and rating solid enough to read; the bean matches its number. */
+:root:root:root:root:root:root:root :is(#log,#beans) .lgf-tk{color:color-mix(in srgb,var(--crm) 88%,transparent)}
+:root:root:root:root:root:root:root :is(#log,#beans) .lgf-tp .lg-rt{color:var(--crm)}
+:root:root:root:root:root:root:root :is(#log,#beans) .lgf-tp .lg-rt svg,:root:root:root:root:root:root:root :is(#log,#beans) .lgf-tp .lg-rt svg .bo{fill:var(--crm)!important}
 @media (prefers-reduced-motion:reduce){:root:root:root:root :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i,.t5-pi::after){animation:none!important}:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk{display:none}}
 :root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i){animation:none!important}
 
@@ -17875,7 +17882,8 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 
 /* Coffee page with a photo: a wider, more cinematic frame. The photo is shorter, so the name strip and everything
    under it sit higher. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bp-band{height:calc(min(42vh,360px) + 64px + var(--cut-top,0px))!important}
+/* #318: the bag photo's banner ends where the title block ends (its own height ran 30 px into the stat cards once the fade was gone). */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bp-band{height:auto!important;bottom:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(42vh,360px) - 112px)!important}
 
 /* Trophy marks in the solid icon set, in colour: each takes its trophy's colour (the kind's on a medal, the card's on a

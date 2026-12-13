@@ -1365,6 +1365,9 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     renderBeanViews()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
+  // The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
+  // CSS can't hold them any more, so they're paused and played here (#317). One-off intros are left alone.
+  {const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}else if(BVIEW==='log')mountLog()
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));

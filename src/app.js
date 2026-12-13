@@ -2051,7 +2051,8 @@ function settleSoon(ms){if(SETTLE_T)return;SETTLE_T=setTimeout(()=>{SETTLE_T=0;i
 // A looping one (an empty page's floating picture) is paused while its page is hidden and goes on when it's shown.
 var SETTLE_PAUSED=new Set();
 function settleWake(){for(const a of SETTLE_PAUSED){const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');if(!el||!el.isConnected){SETTLE_PAUSED.delete(a);continue}
-  if(s&&s.classList.contains('pgon')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
+  // Not inside a hidden view (the Top 5 podium's loops stay paused behind Diary or Passport, #317).
+  if(s&&s.classList.contains('pgon')&&!el.closest('[hidden]')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
 function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}const keep=[];let more=false,did=0;
   for(const a of l){if(!a.effect)continue;const el=a.effect.target,s=el&&el.closest&&el.closest('main>section');
     if(!s||s.classList.contains('pgon')||s.classList.contains('nav-out'))continue;
@@ -2449,7 +2450,7 @@ const FULLSHEET=d=>d&&(d.id==='vd'||d.id==='timer');
 let UNDER=[];
 function pauseUnder(){const m=document.querySelector('main');if(!m)return;let l;try{l=m.getAnimations({subtree:true})}catch(e){return}
   for(const a of l)if(a.playState==='running'&&a.effect){a.pause();UNDER.push(a)}}
-function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon'))a.play()}catch(e){}}
+function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon')&&!t.closest('[hidden]'))a.play()}catch(e){}}
 function coverUnder(d){if(!FULLSHEET(d))return;pauseUnder();clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
