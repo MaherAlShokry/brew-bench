@@ -17624,6 +17624,15 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(4){left:12%;top:40%;width:8px;height:8px;animation-delay:2.6s}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(5){left:46%;top:-2%;width:8px;height:8px;animation-delay:3.1s}
 @keyframes t5tw{0%,100%{opacity:0;scale:.3;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}70%{opacity:0;scale:.5}}
+/* The Top 5 view stays laid out while hidden (for a quick switch back), so its endless podium animations kept running out
+   of sight and every other Beans view paid for them each frame. Paused while hidden. */
+:root:root:root:root:root #bv-top3[hidden] :is(.t5-cr,.t5-beam,.t5-spk i){animation-play-state:paused}
+/* #224 (owner's call): no fade where the coffee page's banner meets the page; the title already sits on its own solid card. */
+:root:root:root:root:root:root #vd[data-bean] :is(.bp-band,.bd-hero.full)::after{background:none!important}
+/* #224: the Brew log's rating pill and the Passport's region tiles take the season's colours (they stayed warm in winter). */
+:root:root:root:root:root:root:root #log .lgs .lg-rt{background:var(--btn-hy,#E2B866)}
+:root:root:root:root:root:root:root :is(#log,#beans) .lgf-tp .lg-rt{background:none;color:var(--btn-hy,#E2B866)}
+:root:root:root:root:root:root:root:root[data-vibe] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 18%,var(--surface2))!important}
 @media (prefers-reduced-motion:reduce){:root:root:root:root :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i,.t5-pi::after){animation:none!important}:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk{display:none}}
 :root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i){animation:none!important}
 

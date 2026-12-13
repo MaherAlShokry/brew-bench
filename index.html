@@ -11332,7 +11332,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e9a4a4ac20e6"</script>
+<script>const BUILD_ID="53bb2630c34e"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -14008,7 +14008,7 @@ function fwFam(){const box=$('fw-cats'),r=FWF&&FW.byId[FWF];box.hidden=!r;if(!r)
 function fwMotion(){if(RM())return;const pet=document.querySelector('#fw-box .tn-pet.on');
   if(pet){const m=/translate\(([-\d.]+) ([-\d.]+)\)/.exec(pet.getAttribute('transform'))||[0,0,0],t='translate('+m[1]+'px,'+m[2]+'px)';pet.style.transformBox='view-box';pet.style.transformOrigin='50% 50%';
     pet.animate([{transform:t+' scale(.92)'},{transform:t+' scale(1.05)',offset:.6},{transform:t+' scale(1)'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}
-  let i=0;for(const id of ['fw-cats','fw-info']){const el=$(id);if(el&&!el.hidden&&el.getClientRects().length)el.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:60*i++,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}}
+  let i=0;for(const id of ['fw-cats','fw-info']){const el=$(id);if(el&&!el.hidden&&el.getClientRects().length)onDrawn(el.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:60*i++,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}}
 function fwGo(id){if(!$('fw-box'))return;requestAnimationFrame(fwMotion);const n=id&&FW.byId[id];
   if(!n||(n.depth===0&&FWF===id)){FWF=null;fwPetals();fwFam();fwInfo(null);return}
   const root=n.path[0];FWF=root.id;if(n.depth>0){const g=n.path[1];FWG=g.leaf?root.id+'~':g.id}fwPetals();fwFam();if(n===root){$('fw-info').hidden=true}else{fwInfo(n);(MQ('(max-width:759px)')?$('fw-info'):$('fw-box')).scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}}
@@ -14621,6 +14621,9 @@ function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.t
   const ia=Element.prototype.insertAdjacentHTML;Element.prototype.insertAdjacentHTML=function(w,h){return ia.call(this,w,typeof h==='string'?emoIc(h):h)}})();
 // Restart a CSS animation without forcing a layout: if the class is already on, take it off and put it back two
 // frames later (one frame for the browser to see it gone); if it isn't, just add it.
+// Holds an animation on its first frame until the new content has been drawn (two frames on), then plays it in full:
+// started at the tap, a phone spent its first frames drawing and the motion jumped part of the way in (#222).
+function onDrawn(a){if(!a||!a.pause)return a;a.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>{try{a.play()}catch(e){}}));return a}
 function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classList.add(cls);return}el.classList.remove(cls);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(cls)))}
 // Ratings are drawn as coffee beans, filled to the rating (half a bean for a half), here and in the bean gallery.
 const RB_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
@@ -22009,7 +22012,7 @@ function openSpeed(){const d=$('vd');
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
         const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        b.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})}})},true)}
+        onDrawn(b.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';
@@ -22046,7 +22049,8 @@ function openSpeed(){const d=$('vd');
     const im=new Image();im.className=svg.getAttribute('class');const st=svg.getAttribute('style');if(st)im.setAttribute('style',st);im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
     im.src='data:image/svg+xml,'+encodeURIComponent(c.outerHTML);im._svg=svg;
     im.decode().then(()=>{if(svg.isConnected){svg.replaceWith(im);FROZ.add(im)}}).catch(()=>{})};
-  const step=d=>{busy=0;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500){later(800);return}
+  // Waits while a sheet is open too: a batch landed in the timer's opening frames.
+  const step=d=>{busy=0;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){later(800);return}
     const t0=performance.now();while(q.length&&performance.now()-t0<12){freeze(q.shift())}if(q.length)later(0)};
   const later=ms=>{if(busy)return;busy=1;setTimeout(()=>window.requestIdleCallback?requestIdleCallback(step,{timeout:2000}):step(),ms)};
   const scan=()=>{q=[...document.querySelectorAll(SEL)];if(q.length)later(300)};
@@ -23430,7 +23434,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
     // The view slides in a little from the side it comes from. An animation started from script needs no layout first
     // (restarting a CSS animation by class does: the whole page laid out once more in the middle of the switch).
     // (At full strength: dimmed as it came in, the old view vanishing and the new one fading up read as a blink.)
-    if(on&&!RM()&&BVDIR&&p.animate)p.animate([{opacity:.85,transform:'translateY(12px) scale(.985)',transformOrigin:'50% 0'},{opacity:1,transform:'none',transformOrigin:'50% 0'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})}BVDIR=0;
+    if(on&&!RM()&&BVDIR&&p.animate)onDrawn(p.animate([{opacity:.85,transform:'translateY(12px) scale(.985)',transformOrigin:'50% 0'},{opacity:1,transform:'none',transformOrigin:'50% 0'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}))}BVDIR=0;
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.
@@ -25083,7 +25087,7 @@ function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.ca
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
 // Page turns inside the sheet start from half strength: from nothing, a heavy first frame showed a blank sheet.
-function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;v.animate([{opacity:.85,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'})}
+function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;onDrawn(v.animate([{opacity:.85,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'}))}
 function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
 function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null}
 
@@ -32250,6 +32254,14 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(4){left:12%;top:40%;width:8px;height:8px;animation-delay:2.6s}
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(5){left:46%;top:-2%;width:8px;height:8px;animation-delay:3.1s}
 @keyframes t5tw{0%,100%{opacity:0;scale:.3;rotate:0deg}45%{opacity:1;scale:1;rotate:45deg}70%{opacity:0;scale:.5}}
+
+:root.Z.Z.Z.Z #bv-top3[hidden] :is(.t5-cr,.t5-beam,.t5-spk i){animation-play-state:paused}
+
+:root.Z.Z.Z.Z.Z #vd[data-bean] :is(.bp-band,.bd-hero.full)::after,:root.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] :is(.bp-band,.bd-hero.full)::after{background:none!important}
+
+:root.Z.Z.Z.Z.Z.Z #log .lgs .lg-rt{background:var(--btn-hy,#E2B866)}
+:root.Z.Z.Z.Z.Z.Z :is(#log,#beans) .lgf-tp .lg-rt{background:none;color:var(--btn-hy,#E2B866)}
+:root.Z.Z.Z.Z.Z.Z.Z[data-vibe] #beans .pp-rt{background:color-mix(in srgb,var(--rc) 18%,var(--surface2))!important}
 @media (prefers-reduced-motion:reduce){:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i,.t5-pi::after){animation:none!important}:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-spk{display:none}}
 :root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i){animation:none!important}
 
