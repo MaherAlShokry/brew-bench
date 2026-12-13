@@ -108,9 +108,10 @@ jobs:
           if-no-files-found: ignore
 
       # The test app, kept at one address to download on a phone: a pre-release, so the released app (which asks only
-      # for the latest release) never sees it, replaced by each branch build.
+      # for the latest release) never sees it. Only dev's working branch replaces it (#322): QA and design branches push
+      # often and may be behind, which put an older app on the owner's phone. Every branch still builds it (the artifact).
       - name: Publish test build
-        if: env.TEST_APP == 'true'
+        if: env.TEST_APP == 'true' && github.ref == 'refs/heads/claude/fervent-brown-l3j4y9'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: test-build
