@@ -17,7 +17,7 @@ for(const w of [320,360,412]){const shot=w===320;
   await p.evaluate(()=>goTab('map'));await p.waitForSelector('#worldmap .dot',{state:'attached'});await p.waitForTimeout(1500);
   for(const z of ['all','africa','americas']){
     if(z!=='all'){await p.evaluate(z=>document.querySelector('#mapzoom [data-z="'+z+'"]').click(),z);await p.waitForTimeout(1200)}
-    await p.evaluate(()=>document.getElementById('worldmap').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
+    await p.evaluate(()=>document.getElementById('worldmap').scrollIntoView({block:'center',behavior:'instant'}));await p.waitForTimeout(400);
     // Every dot on screen: its hit area, and whether another dot's 24 px circle would overlap its own.
     const dots=await p.evaluate(()=>{const svg=document.getElementById('worldmap'),R=svg.getBoundingClientRect();return [...svg.querySelectorAll('.dot')].map(d=>{const h=d.querySelector('circle').getBoundingClientRect(),v=d.querySelector('circle.v').getBoundingClientRect();
       return {k:d.dataset.k,x:h.x+h.width/2,y:h.y+h.height/2,hit:+Math.min(h.width,h.height).toFixed(1),vis:+v.width.toFixed(1)}}).filter(d=>d.x>R.left+4&&d.x<Math.min(R.right,innerWidth)-4&&d.y>R.top+4&&d.y<Math.min(R.bottom,innerHeight)-4)});
@@ -27,7 +27,10 @@ for(const w of [320,360,412]){const shot=w===320;
     ok(name+' every origin dot is a target of at least 24x24 px (or has 24 px to itself)',!crowded.length,{dots:dots.length,under24:small.length,crowdedUnder24:crowded.length,
       hit:[Math.min(...dots.map(d=>d.hit)),Math.max(...dots.map(d=>d.hit))],visible:[Math.min(...dots.map(d=>d.vis)),Math.max(...dots.map(d=>d.vis))]});
     // Tap the middle of each dot as a finger would: the card that opens should be that origin's.
-    const wrong=[];for(const d of dots){await p.evaluate(()=>{SEL=null;document.getElementById('worldmap').scrollIntoView({block:'center'})});await p.waitForTimeout(120);
+    const wrong=[];for(const d of dots){
+      // Picking a dot scrolls the phone down to its card (smooth); wait for that to end before scrolling back and measuring.
+      await p.evaluate(()=>new Promise(r=>{let y=-1,n=0;const f=()=>{n=scrollY===y?n+1:0;y=scrollY;n>=5?r():requestAnimationFrame(f)};f()}));
+      await p.evaluate(()=>{SEL=null;document.getElementById('worldmap').scrollIntoView({block:'center',behavior:'instant'})});await p.waitForTimeout(120);
       const at=await p.evaluate(k=>{const r=document.querySelector('#worldmap .dot[data-k="'+k+'"] circle.v').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}},d.k);
       await p.touchscreen.tap(at.x,at.y);await p.waitForTimeout(250);const got=await p.evaluate(()=>SEL);if(got!==d.k)wrong.push(d.k+'→'+got)}
     ok(name+' tapping the middle of an origin\'s dot opens that origin',!wrong.length,{tapped:dots.length,wrong});

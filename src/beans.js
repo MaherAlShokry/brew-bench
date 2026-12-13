@@ -1871,7 +1871,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
     const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
     for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
-      g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(i*.18).toFixed(2)+'s"/>'}
+      g+='<path class="pm-fly" d="M'+a[0]+' '+a[1]+'Q'+mx.toFixed(1)+' '+my.toFixed(1)+' '+b[0]+' '+b[1]+'" style="animation-delay:'+(Math.min(i,8)*.18).toFixed(2)+'s"/>'}
     // Pins, paths and the plane keep one size on screen however close the map is framed.
     const z=Math.max(.45,Math.min(1.4,(x1-x0)/560));g=g.replace(/class="pm-fly"/g,'class="pm-fly" stroke-width="'+(2.2*z).toFixed(2)+'" stroke-dasharray="'+(6*z).toFixed(1)+' '+(6*z).toFixed(1)+'"');
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(7*z).toFixed(1)+'" stroke-width="'+(3.5*z).toFixed(1)+'" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
