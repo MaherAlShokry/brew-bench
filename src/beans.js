@@ -1359,15 +1359,17 @@ let BV_SILENT=false;
 let BV_CY=0;
 function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
 function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
+// The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
+// CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is on screen: asking
+// for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze longer. One-off intros are left alone.
+function t5Loops(){const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
 function renderBeanViews(){const cy=new Date().getFullYear();
   seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);const K=Object.keys(BVIEWS);BVDIR=K.indexOf(v)>K.indexOf(BVIEW)?1:-1;BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
     renderBeanViews()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
-  // The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
-  // CSS can't hold them any more, so they're paused and played here (#317). One-off intros are left alone.
-  {const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
+  if($('beans')&&$('beans').classList.contains('pgon'))t5Loops();
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}else if(BVIEW==='log')mountLog()
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));
@@ -2269,7 +2271,9 @@ function ogKnow(k,col){const K=k!=='blend'&&typeof ALLO==='function'&&ALLO()[k];
     (vars.length?'<h3 class="ro-h">Varieties grown here</h3><div class="vt2-g">'+(K.vars||[]).map(id=>varTile(id,false)).join('')+'</div>':'')+
     (typeof tipCard==='function'?tipCard(K.fact):'')+
   '</div>'}
-function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const list=BEANS.filter(b=>b.origin===k).sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
+function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
+  // Coming back to it (Back restores where you were scrolled): all of it at once, so the place exists.
+  const OG_ALL=typeof VD_RESTORING!=='undefined'&&VD_RESTORING;BFROM=k;const list=BEANS.filter(b=>b.origin===k).sort((a,c)=>beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
   const bags=list.reduce((a,b)=>a+buys(b),0),first=list.length?list.map(beanFirst).sort()[0]:'',R=REG[o.reg],rated=list.filter(b=>b.rating),avg=rated.length?rated.reduce((a,b)=>a+b.rating,0)/rated.length:0;
     // The origin's page: a band in its region's colour with the flag drawn large, what you've had from there as tiles,
   // then the coffees, and the map.
@@ -2290,11 +2294,16 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;BFROM=k;const lis
         '<h2 id="vd-title" class="ro-name">'+esc(originName(k))+'</h2>'+
         '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:(o.reg&&typeof contIcon==='function'&&contIcon(o.reg))||flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
       (list.length?'<div class="ro-tix og-tix" role="group" aria-label="From '+esc(originName(k))+'">'+tk(list.length,list.length===1?'Coffee':'Coffees')+sep+tk(bags,bags===1?'Bag':'Bags')+sep+tk(first?first.slice(0,4):'–',first?'Since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short'}):'Since')+(avg?sep+tk(half(avg),'Average'):'')+'</div>':'')+
-      (list.length?'<h3 class="ro-h">Your coffees from here</h3>':'')+'<div class="ro-cl2 ro-cg og-list">'+list.map(cf).join('')+'</div>'+ogKnow(k,col)+
+      (list.length?'<h3 class="ro-h">Your coffees from here</h3>':'')+'<div class="ro-cl2 ro-cg og-list">'+(OG_ALL?list:list.slice(0,4)).map(cf).join('')+'</div>'+(OG_ALL?ogKnow(k,col):'<div class="og-more"></div>')+
       (k==='blend'?'':'<div class="bd-dock ro-dock og-dock" style="--rc:'+col+'"><button type="button" class="bd-dk-d" id="og-share" aria-label="Share this origin" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4 M8 8l4-4 4 4 M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true">'+SXI.map+'</i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span>'+(o.reg&&typeof contIcon==='function'&&contIcon(o.reg)?'<span class="dk-art" aria-hidden="true">'+contIcon(o.reg)+'</span>':'')+'</button></div>')+
     '</div>';
   if(typeof fillStamps==='function')fillStamps($('vd-in'));if(typeof seasonDeck==='function')seasonDeck($('vd'));
-  hydrateImgs($('vd-in'));$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
+  hydrateImgs($('vd-in'));
+  // The first four coffees come with the tap; the rest and the origin's facts follow once the sheet has slid in: built in
+  // one go they held up the tap (a phone spent ~150 ms styling the whole page first).
+  {const tok=$('vd-in').firstChild;setTimeout(()=>{const m=$('vd-in').querySelector('.og-more'),L=$('vd-in').querySelector('.og-list');if(!m||!L||$('vd-in').firstChild!==tok)return;
+    if(list.length>4)L.insertAdjacentHTML('beforeend',list.slice(4).map((b,i)=>cf(b,i+4)).join(''));m.outerHTML=ogKnow(k,col);
+    if(typeof fillStamps==='function')fillStamps($('vd-in'));hydrateImgs($('vd-in'))},380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
 // marked found (you tasted it), close (you tasted something next to it on the wheel) or not yet, and what else you
