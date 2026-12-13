@@ -352,10 +352,13 @@ for(const G of Object.values(GRINDERS)){if(G.fmt==='num'){G.sub=G.sub||1;G.first
 let MYG=(()=>{try{const v=JSON.parse(localStorage.getItem('bb-mygrinders'));return Array.isArray(v)?v.filter(g=>typeof g==='string'&&GRINDERS[g]):[]}catch(e){return[]}})();if(!MYG.length)MYG=['zp6','kultra'];MYG=[...new Set(MYG)];
 const gname=g=>GRINDERS[g]?GRINDERS[g].name:g;
 function dial(g,c){const G=GRINDERS[g];c=Math.round(c);
+  // A grinder that never turns a full rotation (ZP6: 20-90) has no rotation digit: its top setting is 9.0, not 1.0.0 (#316).
+  if(G.fmt==='rot'&&G.max<=G.per)return Math.floor(c/10)+'.'+(c%10);
   if(G.fmt==='rot'){const r=Math.floor(c/G.per),rem=c%G.per;return (r>0?r+'.':'')+Math.floor(rem/10)+'.'+(rem%10)}
   if(G.sub>1){const n=Math.floor(c/G.sub)+G.first,r=c%G.sub;return G.sub===10?n+'.'+r:(r?n+'.'+r:String(n))}
   return String(c+G.first)}
 function dialHint(g,c){const G=GRINDERS[g];c=Math.round(c);
+  if(G.fmt==='rot'&&G.max<=G.per)return 'number '+Math.floor(c/10)+', click '+(c%10)+' ('+c+' clicks)';
   if(G.fmt==='rot'){const r=Math.floor(c/G.per),rem=c%G.per;return (r?r+' rotation, ':'')+'number '+Math.floor(rem/10)+', click '+(rem%10)+' ('+c+' clicks)'}
   return G.unit==='clicks'?c+' clicks from fully closed':'setting '+dial(g,c)}
 // Read a typed setting ("5.6", "1.2.4", "24", "4.1") back into steps.
@@ -2384,9 +2387,10 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
 // Sheets slide away before they close (the CSS animates .closing), so nothing vanishes abruptly.
 {const cl=HTMLDialogElement.prototype.close;HTMLDialogElement.prototype.close=function(v){if(!this.open||this.classList.contains('closing'))return;
   const shut=()=>{cl.call(this,v);if(this.hasAttribute('popover'))try{this.hidePopover()}catch(e){}};
+  // The page under it comes back for every way out, a swipe included (#311: a swipe left it paused and the tapped card shrunk).
+  clearTimeout(this._cov);uncover();if(FULLSHEET(this)&&!openDialogs(1).some(x=>x!==this&&FULLSHEET(x)&&!x.classList.contains('closing')))resumeUnder();
   // A sheet already swiped away (see the sheet gestures) is shut at once, with no second slide.
   if(this._swiped){this._swiped=false;shut();this.style.transform='';this.style.transition='';return}
-  clearTimeout(this._cov);uncover();if(FULLSHEET(this)&&!openDialogs(1).some(x=>x!==this&&FULLSHEET(x)&&!x.classList.contains('closing')))resumeUnder();
   if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
     end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
@@ -4162,9 +4166,17 @@ $('ts-chips').onclick=e=>{const b=e.target.closest('[data-ts]');if(!b)return;ren
 
 /* ================= LOG ================= */
 let STAR=0,DL=null;
-function renderStars(){const w=$('l-starword');if(w){w.textContent=STARW[STAR]||'Tap a bean';w.classList.toggle('none',!STAR)}{const n=$('l-starn');if(n)n.textContent=STAR||''}{const hb=$('l-stars').parentNode;if(hb)hb.style.setProperty('--f',String(STAR/5))}$('l-stars').innerHTML=[1,2,3,4,5].map(n=>'<button type="button" class="'+(n<=STAR?'lit':'')+(n<=STAR&&LSPOP?' pop':'')+'" style="--i:'+(n-1)+'" data-s="'+n+'" role="radio" aria-checked="'+(n===STAR)+'" aria-label="'+n+' bean'+(n>1?'s':'')+(STARW[n]?', '+STARW[n]:'')+'">'+RB_SVG+'</button>').join('');LSPOP=false}
+// The beans are built once and then only updated, so a focused bean keeps focus (#313). They're one radio group: one
+// Tab stop (the chosen bean, or the first), Left/Right move the rating (#314). Tapping the chosen bean again clears it (#315).
+function renderStars(){const w=$('l-starword');if(w){w.textContent=STARW[STAR]||'Tap a bean';w.classList.toggle('none',!STAR)}{const n=$('l-starn');if(n)n.textContent=STAR||''}{const hb=$('l-stars').parentNode;if(hb)hb.style.setProperty('--f',String(STAR/5))}
+  const box=$('l-stars');if(box.children.length!==5)box.innerHTML=[1,2,3,4,5].map(n=>'<button type="button" style="--i:'+(n-1)+'" data-s="'+n+'" role="radio" aria-label="'+n+' bean'+(n>1?'s':'')+(STARW[n]?', '+STARW[n]:'')+'">'+RB_SVG+'</button>').join('');
+  const pop=LSPOP&&!RM();if(pop)for(const b of box.children)b.classList.remove('pop');if(pop)void box.offsetWidth;
+  for(const b of box.children){const n=+b.dataset.s;b.classList.toggle('lit',n<=STAR);if(pop&&n<=STAR)b.classList.add('pop');b.setAttribute('aria-checked',String(n===STAR));b.tabIndex=n===(STAR||1)?0:-1}
+  LSPOP=false}
 let LSPOP=false;
-$('l-stars').onclick=e=>{const b=e.target.closest('[data-s]');if(b){STAR=+b.dataset.s;LSPOP=true;renderStars();tapBuzz()}};
+$('l-stars').onclick=e=>{const b=e.target.closest('[data-s]');if(b){const n=+b.dataset.s;STAR=n===STAR?0:n;LSPOP=!!STAR;renderStars();tapBuzz()}};
+$('l-stars').addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!k&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();
+  STAR=e.key==='Home'?1:e.key==='End'?5:Math.max(1,Math.min(5,(STAR||0)+k));renderStars();const f=$('l-stars').children[STAR-1];if(f)f.focus()});
 /* ---------- Shared log (Firebase Realtime Database over REST, no SDK) ---------- */
 // The Realtime Database URL of the Firebase project that holds shared logs (see README).
 // Empty means shared logs are switched off. A 'bb-syncdb' value in localStorage overrides it, for testing.
@@ -4420,7 +4432,9 @@ $('lset').addEventListener('click',e=>{const bt=e.target.closest('[data-ls]');if
   if(k==='grind'){if(!o.g)o.g=MYG[0];const G=GRINDERS[o.g];if(!G)return;if(o.c==null){const sf=settingFor(o.g,o.b||(o.rec&&o.rec.b)||'v60',o.rec&&o.rec.off||0);o.c=sf!=null?Math.round(sf):Math.round(((G.min||0)+(G.max||100))/2)}else o.c=clamp(o.c+d,G.min||0,G.max||400)}
   else if(o[k]==null){o[k]=lsDefault(k);if(k==='dose'&&o.water==null)o.water=lsDefault('water');if(k==='water'&&o.dose==null)o.dose=Math.max(1,Math.round(o.water/16*2)/2)}
   else{const st={dose:.5,water:10,temp:1}[k],lim={dose:[1,100],water:[10,2000],temp:[1,100]}[k];o[k]=clamp(Math.round((o[k]+d*st)/st)*st,lim[0],lim[1])}
-  lsWrite();drawLSet();{const v=$('lset').querySelector('.tk-st .ls-v');if(v&&!RM())v.classList.add('bump')}});
+  const had=document.activeElement===bt;lsWrite();drawLSet();{const v=$('lset').querySelector('.tk-st .ls-v');if(v&&!RM())v.classList.add('bump')}
+  // The steppers are drawn again: the same button gets focus back, so the keyboard keeps its place (#313).
+  if(had){const f=$('lset').querySelector('.tk-st [data-d="'+d+'"]');if(f&&!f.disabled)f.focus({preventScroll:true})}});
 $('lset').addEventListener('change',e=>{const t=e.target,o=LS;
   if(t.id==='ls-b'){o.b=t.value||null;if(o.rec&&o.b&&o.rec.b!==o.b&&(BREWERS[o.rec.b]||{}).of!==o.b)o.rec=null}
   else if(t.id==='ls-r'){const r=t.value===''?null:RECIPES[+t.value];o.rec=r;if(r){o.b=r.b;o.dose=o.dose||r.dose;o.water=o.water||r.water;o.temp=o.temp||r.temp||null}}
