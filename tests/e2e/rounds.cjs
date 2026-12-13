@@ -76,7 +76,7 @@ const hd=await p.evaluate(()=>{const h=document.querySelector('#vd-in>.vd-head')
   const over=ts.some(t=>R(t).left<R(bk).right-1&&R(t).right>R(bk).left+1);return{tool:!!h.querySelector('.vd-tools>.bn-tool'),band:getComputedStyle(document.querySelector('#vd-in .bn-band .bn-btn')).display,over,tops:[...new Set(ts.map(t=>Math.round(R(t).top)))]}});
 ok('Coffee from its roastery: the banner button is in the top row with the others, the back button clear of them',hd.tool&&hd.band==='none'&&!hd.over&&hd.tops.length===1,hd);
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
-await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.evaluate(()=>bbBack());await p.waitForTimeout(800);
+await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(800);await p.evaluate(()=>openRoaster(BEANS[0].roaster));await p.waitForTimeout(700);await p.evaluate(()=>bbBack());await p.waitForFunction(()=>$('vd').open&&$('vd').dataset.bean,null,{timeout:4000}).catch(()=>{});await p.waitForTimeout(300);
 const rb=await p.evaluate(()=>({bean:$('vd').dataset.bean,back:!!document.querySelector('#vd-in>.vd-head>.vd-back')}));
 ok('Coffee, its roastery, then back: the coffee shows no back button to the roastery',rb.bean&&!rb.back,rb);
 await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(400);
