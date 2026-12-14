@@ -1881,7 +1881,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     const z=Math.max(.45,Math.min(1.4,(x1-x0)/560));g=g.replace(/class="pm-fly"/g,'class="pm-fly" stroke-width="'+(2.2*z).toFixed(2)+'" stroke-dasharray="'+(6*z).toFixed(1)+' '+(6*z).toFixed(1)+'"');
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(7*z).toFixed(1)+'" stroke-width="'+(3.5*z).toFixed(1)+'" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
     if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22*z).toFixed(1)+') scale('+z.toFixed(2)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
-    el.innerHTML=g+'</svg>'}).catch(()=>{})}
+    el.innerHTML=g+'</svg>';if(window.PP_FLOWN)el.classList.add('flown');window.PP_FLOWN=1}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
    the same name and roastery. */
