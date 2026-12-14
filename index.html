@@ -11063,7 +11063,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e36a102cf665"</script>
+<script>const BUILD_ID="2bca0ab7de4a"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18082,11 +18082,25 @@ function vPic(svg,kind,c){const d=vDark(),tip=(svg.match(/--tip:([^;"]+)/)||[])[
 // ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
 let VP_T=0;
 function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
-  const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp')};
+  const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
   if(now){const h=innerHeight;for(const i of left){const r=i.closest('.vrow');if(r&&r.getBoundingClientRect().top<h*1.5)put(i)}}
   if(VP_T)return;// By count: setting one is quick, its drawing is read right after (~2.5 ms each on a slow phone).
   const step=d=>{VP_T=0;[...g.querySelectorAll('img[data-vp]')].slice(0,6).forEach(put);
     if(g.querySelector('img[data-vp]'))VP_T=cvIdle(step)};VP_T=cvIdle(step)}
+// Each picture is then swapped for a bitmap drawn once at screen sharpness: as a drawing it was traced again, curve
+// by curve, every time a card scrolled into view (the phone stalled scrolling Varieties).
+const VBMP=new Map(),VBQ=[];let VBT=0;
+function vBmp(i){VBQ.push(i);if(!VBT)VBT=cvIdle(vBmpStep)}
+function vBmpStep(){VBT=0;Promise.all(VBQ.splice(0,4).map(async i=>{const s=i.getAttribute('src');if(!i.isConnected||!s||!/^data:image\/svg|\.svg$/.test(s))return;
+    const cs=getComputedStyle(i),k=Math.max(2,Math.min(3,devicePixelRatio||2)),w=Math.round(parseFloat(cs.width)*k),h=Math.round(parseFloat(cs.height)*k);if(!w||!h)return;
+    let u=VBMP.get(s+w+'x'+h);if(!u){
+      const im=new Image();im.src=s;await im.decode();const cv=document.createElement('canvas');cv.width=w;cv.height=h;const nw=im.naturalWidth||w,nh=im.naturalHeight||h,f=cs.objectFit,z=f==='cover'?Math.max(w/nw,h/nh):f==='contain'?Math.min(w/nw,h/nh):0;
+      if(z)cv.getContext('2d').drawImage(im,(w-nw*z)/2,(h-nh*z)/2,nw*z,nh*z);else cv.getContext('2d').drawImage(im,0,0,w,h);
+      const bl=await new Promise(r=>cv.toBlob(r));if(!bl)return;u=URL.createObjectURL(bl);VBMP.set(s+w+'x'+h,u)}
+    if(i.getAttribute('src')===s)i.src=u})).catch(()=>{}).finally(()=>{if(VBQ.length)VBT=cvIdle(vBmpStep)})}
+// Country flags (drawings too, on most pages) get the same swap as they're put in.
+try{new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches('img.flg'))vBmp(n);else n.querySelectorAll&&n.querySelectorAll('img.flg').forEach(vBmp)}})
+  .observe(document.body,{childList:true,subtree:true});document.querySelectorAll('img.flg').forEach(vBmp)}catch(e){}
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
