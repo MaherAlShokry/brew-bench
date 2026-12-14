@@ -11333,7 +11333,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4c461dd43f52"</script>
+<script>const BUILD_ID="0eda4fefae57"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16503,7 +16503,9 @@ let EXPLORE_PRE=0;
 // unseen (it keeps no height), and a hidden page keeps that layout, so the first visit costs what a later one does.
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
-const cvIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,120);
+// Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
+const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
+  return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
 // length or height as they draw): drawn, every card of every row was painted on each visit (Varieties 35 ms, old app 5).
@@ -16524,7 +16526,7 @@ function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.ha
   // Explore pages draw every card (no pop-in while scrolling); hidden, their cards still skip until warming marks them
   // drawn a batch at a time (one big layout froze the screen ~0.5 s). A page shown before that draws them all at once.
   const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
-  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,25);if(!b.length){cvRows(s);return}
+  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,10);if(!b.length){cvRows(s);return}
     s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
   s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
@@ -16732,6 +16734,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
     // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
     // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
+    USER_AT=performance.now(); // a page change (a tap, back, or a link) holds off background drawing as a tap does
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
