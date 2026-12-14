@@ -2036,8 +2036,9 @@ const cvIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2000})
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
 // length or height as they draw): drawn, every card of every row was painted on each visit (Varieties 35 ms, old app 5).
-// shortcut: sizes are measured once per build of the page; a card never drawn since a rotation keeps its old size until swiped near.
+// A change of width (turning the phone) lets them go: drawn in full again rather than held at the old size.
 const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.spcard';
+{let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size')})},{passive:true})}
 function cvRows(s){const cs=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!cs.length)return;
   // The held size is the content's: padding and borders go on top of it.
   s.classList.add('warm');try{const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect();
