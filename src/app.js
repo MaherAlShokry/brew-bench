@@ -2108,7 +2108,11 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
   // build its page on the tap: a step only waits for a slide to finish and for a moment with no touch (0.8 s).
   // It also waits while a sheet is open: laying out a hidden page then landed in the sheet's opening frames.
   const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
-  const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}if(busy()){setTimeout(()=>idle(next),300);return}
+  const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}
+    // Recipes (the tab most opened first) is built in the first quiet moment even while you're tapping around: left to
+    // wait for a pause, it was built on the tap instead.
+    if(!BUILT.recipes&&!sliding()&&!anyOpen()&&!$('recipes').classList.contains('pgon')){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
+    if(busy()){setTimeout(()=>idle(next),300);return}
     if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
     // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
     if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
@@ -2269,6 +2273,8 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
     if(CV_EXPL[id])$(id).querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));
+    // What a page held unstyled for its first showing is let go in the next quiet moment (one tap styled it all at once).
+    {const h=$(id).querySelector('.cvhold');if(h)requestAnimationFrame(()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>h.classList.remove('cvhold'),{timeout:400}),0))}
     if(id==='variety'){if(typeof VREDO!=='undefined'&&VREDO){VREDO=0;renderVarieties()}vHydrate(true)}
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
@@ -2778,10 +2784,10 @@ function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.b
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.
 const RLZ=new Map();let RLZN=0;
 function lzRows(rows,o){let h='';for(let k=0;k<rows.length;k+=10){const blk=rows.slice(k,k+10);
-  if(RLZN<12){h+=blk.map(([r,i])=>rcard(r,i,o)).join('');RLZN+=blk.length;continue}
+  if(RLZN<4){h+=blk.map(([r,i])=>rcard(r,i,o)).join('');RLZN+=blk.length;continue}
   const id=RLZ.size+1;RLZ.set(id,[blk,o]);h+='<div class="rlz" data-lz="'+id+'" style="height:'+Math.ceil(blk.length/2)*262+'px"></div>'}return '<div class="rcgrid">'+h+'</div>'}
 function lzFill(el){const v=RLZ.get(+el.dataset.lz);if(!v){el.remove();return}RLZ.delete(+el.dataset.lz);if(RLZ_IO)RLZ_IO.unobserve(el);el.insertAdjacentHTML('afterend',v[0].map(([r,i])=>rcard(r,i,v[1])).join(''));el.remove()}
-const RLZ_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)lzFill(e.target)}),{rootMargin:'1600px 0px'}):null;
+const RLZ_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)lzFill(e.target)}),{rootMargin:'900px 0px'}):null;
 let RGRIND='';
 function renderRecipes(){RGRIND=S.grinder;
   RF=RF.filter(k=>k==='mine'?CREC.length:k==='fav'?favCount():k==='champ'||(k.startsWith('b:')&&BREWERS[k.slice(2)])||(k.startsWith('col:')&&COLBY[k.slice(4)])||(k.startsWith('cup:')&&CUPBY[k.slice(4)]));vwSet('rf',RF);
@@ -2803,6 +2809,8 @@ function renderRecipes(){RGRIND=S.grinder;
       html+='<div class="rgrp"><h4><span class="bi lvbi lv-'+lv+'" aria-hidden="true"><i></i></span><span>'+k+'</span></h4>'+lzRows(g,{lv:false,brewer:!rb})+'</div>'}}
   else html='<div class="rgrp">'+lzRows(list,{brewer:!rb})+'</div>';
   $('rgrid').innerHTML=list.length?html:'<p class="hint">No recipes match. Try a shorter search, or pick All.</p>';
+  // Built off screen, the list (below the first screen) is held unstyled until the page has been shown: see cvRelease.
+  if(!$('recipes').classList.contains('pgon'))$('rgrid').classList.add('cvhold');
   if(RLZ.size)$('rgrid').querySelectorAll('.rlz').forEach(el=>RLZ_IO?RLZ_IO.observe(el):lzFill(el));
   if(!$('rhome').firstChild)renderRHome();
 }
@@ -3882,7 +3890,8 @@ function vPic(svg,kind,c){const d=vDark(),tip=(svg.match(/--tip:([^;"]+)/)||[])[
 let VP_T=0;
 function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
   const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
-  if(now){const h=innerHeight;for(const i of left){const r=i.closest('.vrow');if(r&&r.getBoundingClientRect().top<h*1.5)put(i)}}
+  if(now)// The first rows' first cards, picked by place in the list: measuring them laid out the whole page just built, inside the tap.
+    g.querySelectorAll('.vrow').forEach((r,n)=>{if(n<4)[...r.querySelectorAll('img[data-vp]')].slice(0,8).forEach(put)});
   if(VP_T)return;// By count: setting one is quick, its drawing is read right after (~2.5 ms each on a slow phone).
   const step=d=>{VP_T=0;[...g.querySelectorAll('img[data-vp]')].slice(0,6).forEach(put);
     if(g.querySelector('img[data-vp]'))VP_T=cvIdle(step)};VP_T=cvIdle(step)}
@@ -3916,9 +3925,21 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
       (vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+(VBEAN[v.id]?vPic(beanArt(v.id,'vc-bean'),'bean',c):'')+'</div>'};
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
-  $('vgrid').innerHTML=(list.length?fams.map(f=>'<div class="vfam" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+list.filter(v=>v.fam===f).map(card).join('')+'</div></div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
-  renderCompare();vHydrate($('variety').classList.contains('pgon'));
+  // Built off screen (a first visit builds it on the tap), the families below the first two are held unstyled and let go one
+  // per quiet moment: styling all ~2,900 parts at once held a phone ~0.3 s on the first visit.
+  const hold=!$('variety').classList.contains('pgon');
+  // (A held family's cards are written when it's let go, too.)
+  // The first two rows show their first few cards (a row scrolls sideways); the rest of them come with the families.
+  const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[];
+  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold')});else if(hold)tails.push(x=>x.querySelector('.vrow').insertAdjacentHTML('beforeend',row(f,4)));
+    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,4):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
+  VHELD.unshift(...tails);
+  renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
+let VHELD=[];
+function vRelease(){const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
+    const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
+  window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):setTimeout(go,60)}
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
   const vs=CMP.map(id=>VBY[id]);const m=vs.map(v=>vParams(v.id));const sc=x=>clamp((x+2)*2.5,0.3,10);
