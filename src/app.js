@@ -2139,7 +2139,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
       const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
     // Building a page inside a section (Gear, Varieties…) waits for the same 3 s: some take a phone 50-100 ms, which
     // landed on the next tap in Beans or Recipes while you were reading them.
-    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
+    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]();holdQ(id)}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
@@ -2147,9 +2147,12 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
   setTimeout(()=>idle(next),1500)}
 // A long list built off screen keeps its families below the first two unstyled (content-visibility:hidden) until its
 // page has been shown, then lets them go one per quiet moment: styled all at once, a first visit held the tap.
+// Long lists below a page's first screen, held the same way when the page is built off screen.
+const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',words:'#wlist',tech:'#tgrid'};
 function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold')})}
+function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
-function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
+function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
@@ -3235,7 +3238,7 @@ const GEAR_A=[
 let GF=vwGet('gf',[],vwStrs);const TYCOL={};Object.values(BREWERS).forEach(b=>{if(!TYCOL[b.type])TYCOL[b.type]=['#8A5A3B','#6B8E4E','#C9964A','#B5533C','#4F8A74','#6E8FA8','#9A7390','#5B5F66'][Object.keys(TYCOL).length%8]});
 // Gear and dials is split into tabs: Grind settings, Dials, Brewers, Grinders, More gear.
 let GTAB=(()=>{try{return sessionStorage.getItem('bb-gtab')||'set'}catch(e){return 'set'}})();
-function gearTab(t){if(!document.querySelector('[data-gpanel="'+t+'"]'))t='set';GTAB=t;try{sessionStorage.setItem('bb-gtab',t)}catch(e){}
+function gearTab(t){if(t!=='set')gearRest();if(!document.querySelector('[data-gpanel="'+t+'"]'))t='set';GTAB=t;try{sessionStorage.setItem('bb-gtab',t)}catch(e){}
   document.querySelectorAll('#gear-tabs [data-gtab]').forEach(b=>{const on=b.dataset.gtab===t;b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('#gear [data-gpanel]').forEach(p=>{p.hidden=p.dataset.gpanel!==t})}
 // Open Gear and dials on a tab (and optionally scroll to something on it).
@@ -3258,11 +3261,16 @@ function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||
     tile('Kettle','',fig('90–96','°C brew water'))+tile('Scale','',fig('0.1','g, with a timer'))+
     tile('Filters','wide',tag([[brewArt('v60'),'Cone'],[brewArt('kalita'),'Flat'],[brewArt('chemex'),'Chemex']]))+
     tile('Distribution tools','',tag([[GX.tool,'WDT'],[GX.water,'RDT']]))+tile('Freshness','',fig('7–30','days after roast'))+'</div>'}
+// Only the panel on show is drawn with the page; the others follow one per quiet moment (all five on the tap held a
+// phone ~60 ms), and picking another tab first draws whatever is still to come.
+let GEAR_REST=[];
+function gearRest(){while(GEAR_REST.length)try{GEAR_REST.shift()()}catch(e){}}
 function buildGear(){
   gearTab(GTAB);renderGrindSet();
-  renderMyGrinders();renderMyBrewers();renderMatch();renderLibrary();renderCustomForm();
-  renderGearAcc();
-  renderGearBrewers();renderGrindMap();
+  GEAR_REST=[renderMyGrinders,renderMyBrewers,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
+  if(GTAB!=='set'){gearRest();return}
+  const step=()=>{if(!GEAR_REST.length)return;try{GEAR_REST.shift()()}catch(e){}(window.requestIdleCallback||setTimeout)(step,{timeout:500})};
+  (window.requestIdleCallback||setTimeout)(step,{timeout:500});
 }
 // Gear's bold two-tone icons (a soft fill under a strong line, as the brewers' drawings): the grind knob, a dial,
 // a kettle, scales, a filter, water, a needle tool, a bag, a plus and a swap.
@@ -6985,9 +6993,12 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // A change of look (light or dark, a vibe, an accent) restyles the whole visible page once, in the frame of the tap.
 // (A crossfade under a view transition was tried: capturing the old look cost more frames than it hid.)
 function lookSwap(fn){fn()}
-function themeSwap(){const d=document.documentElement;d.classList.add('thx');clearTimeout(themeSwap.t);
-  // (Lifted a moment later, in a quiet moment: lifting it restyles the page again, so it waits until nothing is moving.)
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{themeSwap.t=setTimeout(()=>{const off=()=>{d.classList.remove('thx');if(prebuildTabs.again)prebuildTabs.again(true)};if(window.requestIdleCallback)requestIdleCallback(off,{timeout:900});else off()},420)}))}
+// The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
+// page is styled and any colour transitions that started are finished before the frame is drawn. (A class on <html>
+// holding transitions off restyled the whole page twice: once on, once again when lifted.) Movement still animates.
+function themeSwap(){if(themeSwap.q)return;themeSwap.q=1;queueMicrotask(()=>{themeSwap.q=0;getComputedStyle(document.body).color;
+  try{for(const a of document.getAnimations())if(a instanceof CSSTransition&&!/^(transform|translate|scale)$/.test(a.transitionProperty))a.finish()}catch(e){}
+  clearTimeout(themeSwap.t);themeSwap.t=setTimeout(()=>{if(prebuildTabs.again)prebuildTabs.again(true)},420)})}
 function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('data-accent',UI.accent);{const lv=liveVibe();if(lv==='roastery')d.removeAttribute('data-vibe');else d.setAttribute('data-vibe',lv)}d.setAttribute('data-text',UI.text);// Only reduced motion is marked: the reduced-motion rules apply to every element, and an attribute always present
   // on the page made the browser test each of them against every element on each restyle.
   if(UI.motion==='reduced')d.setAttribute('data-motion','reduced');else d.removeAttribute('data-motion');

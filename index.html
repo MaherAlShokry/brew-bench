@@ -971,6 +971,8 @@ main{overflow-x:clip}
 
 @keyframes sec-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}@keyframes sec-surface{from{transform:scale(1.04)}}
 
+
+main>section.pgon{will-change:opacity}
 @keyframes sec-in-r{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}@keyframes sec-in-l{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:none}}
 
 
@@ -1427,8 +1429,6 @@ dialog#vd{overflow-x:hidden}
 :root{--honey-base:var(--honey)}
 :root[data-theme="light"] :is(#ab-logo,.logopick,#splash,.lg-tile){--honey:color-mix(in srgb,var(--honey-base) 68%,var(--honey-ink,var(--honey-base)))}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]) :is(#ab-logo,.logopick,#splash,.lg-tile){--honey:color-mix(in srgb,var(--honey-base) 68%,var(--honey-ink,var(--honey-base)))}}
-
-html.thx *,html.thx *::before,html.thx *::after{transition-property:transform,translate,scale!important}
 .setrow .ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;flex:none;margin-top:1px}
 
 .setrow .mt{min-height:36px;display:flex;flex-direction:column;justify-content:center}.setrow .ic svg{width:20px;height:20px;fill:none;stroke:#FFFDF9;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -10935,7 +10935,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="31d57d4557b8"</script>
+<script>const BUILD_ID="8e1eba3d7887"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16212,7 +16212,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
       const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
     // Building a page inside a section (Gear, Varieties…) waits for the same 3 s: some take a phone 50-100 ms, which
     // landed on the next tap in Beans or Recipes while you were reading them.
-    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
+    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]();holdQ(id)}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
@@ -16220,9 +16220,12 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
   setTimeout(()=>idle(next),1500)}
 // A long list built off screen keeps its families below the first two unstyled (content-visibility:hidden) until its
 // page has been shown, then lets them go one per quiet moment: styled all at once, a first visit held the tap.
+// Long lists below a page's first screen, held the same way when the page is built off screen.
+const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',words:'#wlist',tech:'#tgrid'};
 function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold')})}
+function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
-function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
+function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
@@ -17308,7 +17311,7 @@ const GEAR_A=[
 let GF=vwGet('gf',[],vwStrs);const TYCOL={};Object.values(BREWERS).forEach(b=>{if(!TYCOL[b.type])TYCOL[b.type]=['#8A5A3B','#6B8E4E','#C9964A','#B5533C','#4F8A74','#6E8FA8','#9A7390','#5B5F66'][Object.keys(TYCOL).length%8]});
 // Gear and dials is split into tabs: Grind settings, Dials, Brewers, Grinders, More gear.
 let GTAB=(()=>{try{return sessionStorage.getItem('bb-gtab')||'set'}catch(e){return 'set'}})();
-function gearTab(t){if(!document.querySelector('[data-gpanel="'+t+'"]'))t='set';GTAB=t;try{sessionStorage.setItem('bb-gtab',t)}catch(e){}
+function gearTab(t){if(t!=='set')gearRest();if(!document.querySelector('[data-gpanel="'+t+'"]'))t='set';GTAB=t;try{sessionStorage.setItem('bb-gtab',t)}catch(e){}
   document.querySelectorAll('#gear-tabs [data-gtab]').forEach(b=>{const on=b.dataset.gtab===t;b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('#gear [data-gpanel]').forEach(p=>{p.hidden=p.dataset.gpanel!==t})}
 // Open Gear and dials on a tab (and optionally scroll to something on it).
@@ -17331,11 +17334,16 @@ function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||
     tile('Kettle','',fig('90–96','°C brew water'))+tile('Scale','',fig('0.1','g, with a timer'))+
     tile('Filters','wide',tag([[brewArt('v60'),'Cone'],[brewArt('kalita'),'Flat'],[brewArt('chemex'),'Chemex']]))+
     tile('Distribution tools','',tag([[GX.tool,'WDT'],[GX.water,'RDT']]))+tile('Freshness','',fig('7–30','days after roast'))+'</div>'}
+// Only the panel on show is drawn with the page; the others follow one per quiet moment (all five on the tap held a
+// phone ~60 ms), and picking another tab first draws whatever is still to come.
+let GEAR_REST=[];
+function gearRest(){while(GEAR_REST.length)try{GEAR_REST.shift()()}catch(e){}}
 function buildGear(){
   gearTab(GTAB);renderGrindSet();
-  renderMyGrinders();renderMyBrewers();renderMatch();renderLibrary();renderCustomForm();
-  renderGearAcc();
-  renderGearBrewers();renderGrindMap();
+  GEAR_REST=[renderMyGrinders,renderMyBrewers,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
+  if(GTAB!=='set'){gearRest();return}
+  const step=()=>{if(!GEAR_REST.length)return;try{GEAR_REST.shift()()}catch(e){}(window.requestIdleCallback||setTimeout)(step,{timeout:500})};
+  (window.requestIdleCallback||setTimeout)(step,{timeout:500});
 }
 // Gear's bold two-tone icons (a soft fill under a strong line, as the brewers' drawings): the grind knob, a dial,
 // a kettle, scales, a filter, water, a needle tool, a bag, a plus and a swap.
@@ -21058,9 +21066,12 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // A change of look (light or dark, a vibe, an accent) restyles the whole visible page once, in the frame of the tap.
 // (A crossfade under a view transition was tried: capturing the old look cost more frames than it hid.)
 function lookSwap(fn){fn()}
-function themeSwap(){const d=document.documentElement;d.classList.add('thx');clearTimeout(themeSwap.t);
-  // (Lifted a moment later, in a quiet moment: lifting it restyles the page again, so it waits until nothing is moving.)
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{themeSwap.t=setTimeout(()=>{const off=()=>{d.classList.remove('thx');if(prebuildTabs.again)prebuildTabs.again(true)};if(window.requestIdleCallback)requestIdleCallback(off,{timeout:900});else off()},420)}))}
+// The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
+// page is styled and any colour transitions that started are finished before the frame is drawn. (A class on <html>
+// holding transitions off restyled the whole page twice: once on, once again when lifted.) Movement still animates.
+function themeSwap(){if(themeSwap.q)return;themeSwap.q=1;queueMicrotask(()=>{themeSwap.q=0;getComputedStyle(document.body).color;
+  try{for(const a of document.getAnimations())if(a instanceof CSSTransition&&!/^(transform|translate|scale)$/.test(a.transitionProperty))a.finish()}catch(e){}
+  clearTimeout(themeSwap.t);themeSwap.t=setTimeout(()=>{if(prebuildTabs.again)prebuildTabs.again(true)},420)})}
 function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('data-accent',UI.accent);{const lv=liveVibe();if(lv==='roastery')d.removeAttribute('data-vibe');else d.setAttribute('data-vibe',lv)}d.setAttribute('data-text',UI.text);// Only reduced motion is marked: the reduced-motion rules apply to every element, and an attribute always present
   // on the page made the browser test each of them against every element on each restyle.
   if(UI.motion==='reduced')d.setAttribute('data-motion','reduced');else d.removeAttribute('data-motion');
@@ -31637,7 +31648,7 @@ html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap{margin:84px 10px 16px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bp-band.bp-band,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band.bp-band{bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important;mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap{background:color-mix(in srgb,var(--esp) 62%,transparent)!important;border:1px solid color-mix(in srgb,var(--crm) 16%,transparent)!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)!important;padding:16px 16px 16px 18px!important;border-radius:24px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:14px!important;align-items:center!important;width:100%!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye{grid-column:1!important;grid-row:1!important;align-self:end!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b{grid-column:1!important;grid-row:2!important;margin:0!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small{grid-column:1!important;grid-row:3!important;margin:6px 0 0!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon{grid-column:2!important;grid-row:1/5!important;align-self:center!important;position:static!important;margin:0!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap{margin-left:10px!important;margin-right:10px!important;width:auto!important;max-width:none!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #variety :is(.vcard,.vfam,.card,.grid>*),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #process :is(.pcard,.pfam,.card,.grid>*),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #map .ocard,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #map .ofam,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words .wgroup:not(zz-q),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words .wcard:not(zz-q),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words article.card,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #champs :is(.chwin,.timeline>li),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #tech .card,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #history .tl-e,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) :is(#tgrid,#pgrid,#people)>.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#variety :is(.vcard,.vfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#process :is(.pcard,.pfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#map .ocard:not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#map .ofam:not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words .wgroup:not(zz-q):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words .wcard:not(zz-q):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words article.card:not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#champs :is(.chwin,.timeline>li):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#tech :is(.card):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#history :is(.tl-e):not(.cvok){content-visibility:auto!important;contain-intrinsic-size:auto 200px!important}
-:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section:is(#variety,#recipes,#process,#map) :is(#vgrid>.vfam.vhold,.cvhold.cvhold.cvhold){content-visibility:hidden!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section:is(#variety,#recipes,#process,#map,#champs,#history,#flow,#words,#tech) :is(#vgrid>.vfam.vhold,.cvhold.cvhold.cvhold.cvhold){content-visibility:hidden!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap .bd-capt>b,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap b:first-child{font-size:1.4rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap :is(.bd-rate,.bd-rt) b{font-size:1.6rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bp-rings b{font-size:1.25rem!important}
