@@ -2034,6 +2034,15 @@ let EXPLORE_PRE=0;
 const WARM=new Set(),WARMED=new Set();
 const cvIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:2000}):setTimeout(f,120);
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
+// Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
+// length or height as they draw): drawn, every card of every row was painted on each visit (Varieties 35 ms, old app 5).
+// shortcut: sizes are measured once per build of the page; a card never drawn since a rotation keeps its old size until swiped near.
+const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.spcard';
+function cvRows(s){const cs=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!cs.length)return;
+  // The held size is the content's: padding and borders go on top of it.
+  s.classList.add('warm');try{const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect();
+      return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')]});
+    cs.forEach((x,i)=>{const [w,h]=sz[i];if(!w||!h)return;x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
@@ -2043,12 +2052,12 @@ function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.ha
   // Explore pages draw every card (no pop-in while scrolling); hidden, their cards still skip until warming marks them
   // drawn a batch at a time (one big layout froze the screen ~0.5 s). A page shown before that draws them all at once.
   const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
-  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,25);if(!b.length)return;
+  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,25);if(!b.length){cvRows(s);return}
     s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
   s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
     // leaves it to the check after the slide instead of measuring it in the tap.
-    g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}}finally{s.classList.remove('warm')}return true}
+    g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}if(!cvq.length)cvRows(s)}finally{s.classList.remove('warm')}return true}
 // An intro animation that finished on a hidden page (the flavour wheel's spin-in, built in the background) kept the
 // browser drawing 60 frames a second with nothing moving, for as long as the page stayed hidden: on a phone, every
 // tap, scroll and slide in the first minute after opening the app competed with it. Animations on hidden pages are
@@ -6246,19 +6255,22 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
     '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small class="cw-m"><span class="cw-cc">'+esc(C.short)+'</span><span class="cw-cn">'+esc(ch.from)+'</span></small></span>'+
     '<i class="cw-x" aria-hidden="true"></i></button>'+
-    // Opened: the brewer and where it was won as two tiles, the coffee as a wide tile under them, the note with a spark, then the recipe.
-    '<div class="cw-b" id="cwb'+i+'"><div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
+    // Opened: filled in on the first tap (built for every winner, the bodies were two thirds of the page): the brewer
+    // and where it was won as two tiles, the coffee as a wide tile under them, the note with a spark, then the recipe.
+    '<div class="cw-b" id="cwb'+i+'"></div></div>'};
+  CW_BODY=i=>{const ch=CHAMPS[i];return '<div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
     // A note about the win as a honey strip: a small star by the label, the fact in bold.
     (ch.note?'<div class="cw-hl cw-hl2"><small><i aria-hidden="true">'+SXI.star+'</i>Worth knowing</small><b>'+esc(ch.note)+'</b></div>':'')+
     // The recipe as the app's dock: an espresso capsule holding a cream pill, the cup on a caramel disc, an arrow disc.
-    (ch.rec?'<div class="cw-dock"><button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it like '+esc(ch.who.split(' ')[0])+'</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button></div>':'')+'</div></div>'};
+    (ch.rec?'<div class="cw-dock"><button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it like '+esc(ch.who.split(' ')[0])+'</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button></div>':'');}
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
     if(!w.length&&!gp.length)return'';
     return '<li><span class="when">'+y+(w.length>1?'<small class="ch-yn">'+w.length+' champions</small>':'')+'</span>'+(w.length?'<div class="chrow chsw'+(w.length<2?' one':'')+'">'+w.map(card).join('')+'</div>':'')+gp.map(g=>'<p class="hint">'+esc(g[2])+'</p>').join('')+'</li>'}).join('');
   $('ch-tl').innerHTML=(html||'')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
   tlReveal($('ch-tl'));
+var CW_BODY=null;
 $('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){openChamp(CHAMPS[+b.dataset.champ]);return}
-  const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
+  const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');const bd=w.querySelector('.cw-b');if(o&&bd&&!bd.firstChild)bd.innerHTML=CW_BODY(+bd.id.slice(3));w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
     $('ch-tl').querySelectorAll('.chwin.cur').forEach(x=>x!==w&&x.classList.remove('cur'));w.classList.toggle('cur',o);
     // In a year's swipe row, bring the card you opened fully into view.
     const r=w.parentElement;if(o&&r.scrollWidth>r.clientWidth)r.scrollTo({left:w.offsetLeft-r.offsetLeft-parseFloat(getComputedStyle(r).paddingLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
@@ -6425,13 +6437,16 @@ function renderWords(){
   // Each group's words as pills in its colour, wrapping across the width; a tapped one opens into a full-width card
   // with its meaning and links.
   $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k).sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'}));if(!g.length)return '';
-    return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
+    return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d])=>
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
-      (l.length?'<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>':'')+'</article>').join('')+'</div></div>'}).join('')
+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
 // One word open at a time, in its place in the alphabet; the tapped card stays where your finger was while the others
 // close around it (the page used to jump as cards above it opened and shut).
-const toggleWord=c=>{const o=!c.classList.contains('open'),y0=c.getBoundingClientRect().top;
+// A word's related links go in when it's first opened (built for all 113, they were a third of the page).
+const wRel=c=>{const g=GBY[c.dataset.w],l=g&&g[3]||[];if(c.querySelector('.w-rel')||!l.length)return;
+  c.insertAdjacentHTML('beforeend','<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>')};
+const toggleWord=c=>{const o=!c.classList.contains('open'),y0=c.getBoundingClientRect().top;if(o)wRel(c);
   if(o)document.querySelectorAll('#wlist .wcard.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}});
   c.classList.toggle('open',o);c.setAttribute('aria-expanded',o);
   const dy=c.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy);
@@ -6443,7 +6458,7 @@ $('wsearch').oninput=e=>{WQ=e.target.value;soon(renderWords)};
 $('wlt-f').onclick=()=>pickOne('Filter coffee words','word',[['all','All words']].concat(Object.entries(GCAT).map(([k,[n]])=>[k,n])),()=>WC,v=>{WC=v},renderWords,()=>GLOSSARY.filter(g=>inSel(WC,g[1])).length);
 // Open the Coffee words section on one word, expanded.
 function openWord(t){const g=GBY[t];if(!g)return;showTab('words');WC=[];WQ='';$('wsearch').value='';renderWords();
-  requestAnimationFrame(()=>{const c=[...document.querySelectorAll('#wlist .wcard')].find(x=>x.dataset.w===t);if(!c)return;c.classList.add('open');c.setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>{const c=[...document.querySelectorAll('#wlist .wcard')].find(x=>x.dataset.w===t);if(!c)return;wRel(c);c.classList.add('open');c.setAttribute('aria-expanded','true');
     flashTo(c)})}
 // Coffee words, From seed to cup and the flavour wheel share as designed cards (and PDFs of them), like the story of
 // coffee: terms in bold over their meaning, the steps on a line of dots, the flavour families with their colours.
