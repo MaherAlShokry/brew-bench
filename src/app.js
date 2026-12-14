@@ -2040,7 +2040,9 @@ const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map
 // A change of width (turning the phone) lets them go: drawn in full again rather than held at the old size.
 const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.spcard';
 {let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size')})},{passive:true})}
-function cvRows(s){const cs=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!cs.length)return;
+function cvRows(s){const all=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!all.length)return;
+  // 24 at a time: Varieties' 170 cards in one go held a tap that landed meanwhile for ~75 ms on a phone.
+  const cs=all.slice(0,24);if(all.length>24)cvIdle(()=>cvRows(s));
   // The held size is the content's: padding and borders go on top of it.
   s.classList.add('warm');try{const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect();
       return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')]});
@@ -2267,7 +2269,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
     if(CV_EXPL[id])$(id).querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));
-    if(id==='variety')vHydrate(true);
+    if(id==='variety'){if(typeof VREDO!=='undefined'&&VREDO){VREDO=0;renderVarieties()}vHydrate(true)}
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
@@ -3866,6 +3868,7 @@ document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[da
   const box=it.closest('#timeline,#ch-tl');box.querySelectorAll('.cur').forEach(x=>x!==it&&x.classList.remove('cur'));it.classList.add('cur')});
 // A Varieties card's plant and bean go in as pictures, coloured as the stylesheet colours them (light or dark, the
 // family's colour): drawn live, their ~80 parts a card (7,000 in all) were styled and painted on every visit.
+var VREDO=0; // Varieties pictures to redraw for a new theme when the page is next shown
 const VPIC=new Map();
 function vDark(){const t=document.documentElement.dataset.theme;return t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches}
 function vPic(svg,kind,c){const d=vDark(),tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
@@ -7635,6 +7638,6 @@ function openSpeed(){const d=$('vd');
   // A scroll, a cancelled touch or a drag lets go without the spring.
   for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}
 // The Varieties cards' pictures are coloured for the theme: a change of theme draws them again.
-{const redo=()=>{const g=$('vgrid');if(g&&g.firstChild)renderVarieties()};
+{const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;if($('variety').classList.contains('pgon'))renderVarieties();else if(!VREDO){VREDO=1;cvIdle(()=>{if(VREDO&&!$('variety').classList.contains('pgon')){VREDO=0;renderVarieties()}})}};
   new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}
