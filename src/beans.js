@@ -379,67 +379,11 @@ function tasteInput(host,init,ctx,opt){let L=tnSplit(init),fam=null,at=-1,opts=[
   // Whatever is still in the box when you save counts too.
   return{val:()=>{const t=q.value.trim();if(t&&!has(t))add(t);return L.join(', ')},suggest:drawSug,toggle:w=>add(w,true),set:ws=>{L=ws.slice();drawSel()}}}
 
-/* ---------- The diary ---------- */
-// A coffee's story: your entries and the brews you logged with it, newest first.
-function beanTimeline(b){const fmt=s=>new Date(s+'T12:00');
-  return [...b.diary.map(e=>({kind:'entry',d:e.d,t:fmt(e.d).getTime(),e})),
-    ...beanBrews(b).map(l=>({kind:'brew',d:'',t:+l.ts||0,l}))].sort((x,y)=>y.t-x.t)}
+/* ---------- Dates ---------- */
 // One date formatter, made once (making one for every date was a good part of opening a coffee with a long diary).
 const DFMT_I=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}),dfmt=t=>{const d=new Date(t);return isNaN(d)?d.toLocaleDateString():DFMT_I.format(d)};
-// The diary as one clean list, a row each: the moment's icon, then the name with the date on the right, and under them
-// the details with the rating (or the delete button) on the right, so every row reads the same way.
 const DFMT_S=new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short'}),dshort=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()===new Date().getFullYear()?DFMT_S.format(d):dfmt(t)};
-function timelineHTML(items,withBean){if(!items.length)return '';
-  return '<ol class="tline">'+items.map(it=>{const b=it.bean,head=withBean&&b?'<button type="button" class="tl-bean" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+'"><span class="tl-pl">'+beanPic(b,'card')+'</span><b>'+esc(beanTitle(b))+'</b>'+(b.origin?'<span class="tl-fl">'+flagOf(b.origin)+'</span>':'')+'</button>':'';
-    const top=(t,d)=>'<div class="tl-row"><b class="tl-t">'+t+'</b><time datetime="'+new Date(d).toISOString().slice(0,10)+'">'+dshort(d)+'</time></div>';
-    if(it.kind==='entry'){const [n,ic]=MOMENTS[it.e.k],x=withBean?'':'<button type="button" class="tl-x" data-deldiary="'+it.e.id+'" aria-label="Delete this entry">'+XI+'</button>';
-      return '<li class="tl-e k-'+it.e.k+'"><span class="tl-ic" aria-hidden="true">'+(MOM_IC[it.e.k]||ic)+'</span><div class="tl-b">'+head+top(n,it.t)+
-      (it.e.t||x?'<div class="tl-row tl-r2">'+(it.e.t?'<p class="tl-note">'+esc(it.e.t)+'</p>':'<span></span>')+x+'</div>':'')+
-      (it.e.ph?'<button type="button" class="tl-ph" data-dyph="'+it.e.id+'" aria-label="Open the photo"><span class="tl-pic" data-bimg="'+DPH(it.e.id)+'"></span></button>':'')+'</div></li>'}
-    const l=it.l,sn=l.snap||{},B=BREWERS[sn.b||l.brewer],st=+l.stars||0,dz=brewDose(l);
-    // A brew: the brewer drawn, then the dose and the recipe as chips, and your rating as the gold pill.
-    return '<li class="tl-e k-brew"><span class="tl-ic'+(B?' art':'')+'" aria-hidden="true">'+(B?brewArt(sn.b||l.brewer):MOM_IC.brew)+'</span><div class="tl-b">'+head+top('Brewed'+(B?' on '+esc(B.name):''),it.t)+
-      '<div class="tl-row tl-r2"><span class="tl-meta tl-chips">'+[dz?gfmt(dz)+' g':'',sn.rec||''].filter(Boolean).map(x=>'<span class="tl-ch">'+esc(x)+'</span>').join('')+'</span>'+
-        (st?'<span class="tl-rt" role="img" aria-label="'+st+' of 5 beans">'+beanSVG+String(st).replace('.5','½')+'</span>':'')+'</div>'+
-      (l.notes?'<p class="tl-note">'+esc(l.notes)+'</p>':'')+'</div></li>'}).join('')+'</ol>'}
-
-// A diary photo is kept with the coffee photos, under its entry's id.
 const DPH=id=>'dy:'+id;
-// A photo full screen; a tap anywhere closes it.
-function openPhoto(key){let d=$('phv');if(!d){d=document.createElement('dialog');d.id='phv';d.className='phv';d.setAttribute('aria-label','Photo');document.body.appendChild(d);d.onclick=()=>d.close()}
-  d.innerHTML='<button type="button" class="phv-x" aria-label="Close">'+XI+'</button>';const c=BIMG.peek(key)||BIMG.peekThumb(key);
-  const add=u=>{d.querySelectorAll('img').forEach(x=>x.remove());const i=new Image();i.alt='';i.src=u;d.appendChild(i)};if(c)add(c);BIMG.get(key).then(u=>{if(u&&u!==c&&d.open)add(u)});d.showModal()}
-document.addEventListener('click',e=>{const x=e.target.closest('[data-dyph]');if(x)openPhoto(DPH(x.dataset.dyph))});
-// The diary's composer, on a coffee's page (bd) and in the Diary view (dy): the moment, a few words, the day and a photo.
-// st keeps what's chosen so far, so a redraw doesn't lose it.
-// Writing in the diary: the coffee (in the Diary view) and the kind of moment, each a row of named chips that scrolls
-// sideways, then one card holding the words, and under them a slim bar: the date, a photo, and Add.
-function dwriteHTML(p,st,top){return '<div class="dwrite" id="'+p+'-write">'+(top?'<p class="dw-lab">Coffee</p>'+top+'<p class="dw-lab">Moment</p>':'')+'<div class="dmoms dw-moms" role="group" aria-label="What kind of moment">'+
-    Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'"><span aria-hidden="true">'+(MOM_IC[k]||ic)+'</span>'+n+'</button>').join('')+'</div>'+
-    '<div class="dw-card"><textarea id="'+p+'-dt" rows="2" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="'+p+'-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div>'+
-    '<div class="dw-bar"><input type="date" id="'+p+'-dd" class="dateinp" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required><input type="file" accept="image/*" id="'+p+'-ph" hidden>'+
-      ib('cam','id="'+p+'-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+pbtn('plus','id="'+p+'-dadd" aria-label="Add to the diary"','Add','main dw-add')+'</div></div></div>'}
-const dwPh=st=>st.ph?'<img src="'+st.ph+'" alt="The photo for this entry"><button type="button" class="dw-phx" aria-label="Remove the photo">'+XI+'</button>':'';
-// bean(): the coffee it's about. done(b): save and redraw.
-function wireDwrite(p,st,bean,done){const w=$(p+'-write');if(!w)return;if(typeof FAB_SHY==='function'){const bar=w.querySelector('.dw-bar');if(bar)FAB_SHY(bar)}
-  const ph=()=>{const v=$(p+'-phv');v.hidden=!st.ph;v.innerHTML=dwPh(st);$(p+'-cam').setAttribute('aria-label',st.ph?'Change the photo':'Add a photo')};
-  // A moment tapped while you're writing doesn't take the focus from the note (the keyboard would drop and come back).
-  w.addEventListener('pointerdown',e=>{if(e.target.closest('[data-mom]')&&document.activeElement===$(p+'-dt'))e.preventDefault()});
-  w.onclick=e=>{const m=e.target.closest('[data-mom]');
-    if(m){st.mom=m.dataset.mom;w.querySelectorAll('[data-mom]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mom===st.mom));$(p+'-dt').placeholder=MOMENTS[st.mom][2];$(p+'-dt').focus();
-      // With the keyboard up the note stays where you can see it (switching the moment moved it under the top bars).
-      requestAnimationFrame(()=>{if(window.kbReveal)kbReveal($(p+'-dt'))});return}
-    if(e.target.closest('.dw-phx')){st.ph=null;ph();return}
-    if(e.target.closest('.dw-cam'))$(p+'-ph').click()};
-  $(p+'-dt').oninput=e=>{st.t=e.target.value};$(p+'-dd').onchange=e=>{st.d=e.target.value};
-  $(p+'-ph').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-    try{st.ph=await shrinkPhoto(await fileURL(f),1400);ph()}catch(_){toast('That photo couldn’t be read')}};
-  $(p+'-dadd').onclick=async()=>{const b=bean();if(!b){toast('Choose the coffee first');return}const t=$(p+'-dt').value.trim();
-    if(!t&&st.mom==='note'&&!st.ph){toast('Write a few words first');$(p+'-dt').focus();return}
-    const en=okEntry({k:st.mom,d:$(p+'-dd').value||todayISO(),t,ph:!!st.ph});let msg='Added to the diary';
-    if(en.ph&&!await BIMG.put(DPH(en.id),st.ph)){delete en.ph;msg='Added, but the photo couldn’t be saved on this device';if(!t&&en.k==='note'){toast('The photo couldn’t be saved on this device');return}}
-    b.diary.unshift(en);b.diary.sort((x,y)=>y.d.localeCompare(x.d));if(en.k==='last')b.shelf=false;if(en.k==='opened'&&!b.shelf)b.shelf=true;
-    Object.assign(st,{mom:'note',ph:null,t:'',d:''});done(b,msg)}}
 const dropDiaryPhotos=l=>l.forEach(e=>{if(e.ph)BIMG.del(DPH(e.id))});
 
 // Your brews: your own, in a shared log too (logged under the name you joined with, or your profile's name).
@@ -786,7 +730,7 @@ const TROPHIES=[
   ['birth','Where it began','A coffee from Ethiopia, the birthplace of Arabica','🐐',s=>[+s.eth,1]],['mocha','The Mocha road','A coffee from the Arabian Peninsula','⛵',s=>[+s.arabia,1]],
   ['pass5','Stamped passport','Coffees from five origins','🛂',s=>[s.o.size,5]],['pass15','Globetrotter','Coffees from fifteen origins','🌍',s=>[s.o.size,15]],['regions','All five regions','A coffee from every coffee region','🧭',s=>[s.regs.size,5]],
   ['procs','Process explorer','Five different processes','🧪',s=>[s.procs.size,5]],['wild','Wild side','An anaerobic, carbonic or co-fermented coffee','🍷',s=>[+s.wild,1]],['geisha','Geisha club','A Geisha in the cabinet','🌸',s=>[+s.geisha,1]],
-  ['roasters','Roastery hopper','Coffees from five roasteries','🔥',s=>[s.roasters.size,5]],['diary','Diarist','Ten diary entries','📖',s=>[s.diary,10]],['done','Clean plate','Finish ten bags','🏁',s=>[s.done,10]],
+  ['roasters','Roastery hopper','Coffees from five roasteries','🔥',s=>[s.roasters.size,5]],['done','Clean plate','Finish ten bags','🏁',s=>[s.done,10]],
   ['perfect','Perfect five','Rate a coffee five beans','✨',s=>[+s.perfect,1]],['crowned','Crowned','A full top 3 for a year','👑',s=>[+s.crowned,1]],
   ['atlas','Atlas','Coffees from twenty-five origins','🗺️',s=>[s.o.size,25]],
   ['blend1','The blender','Add your first blend','🌍',s=>[s.blends,1]],['blendworld','Around the world','A blend of three or more countries','🧳',s=>[+s.blendWide,1]],
@@ -872,14 +816,12 @@ function cabinetDay(when){const day=when||new Date(),iso=day.getFullYear()+'-'+S
   for(const b of shelf){const d=b.roastDate?at(b.roastDate):null,c=cupsLeft(b),fw=freshWin(b).w;
     // Each nudge comes on a few days, not every day: the peak on days 4 and 5, fading once a week, running low every third day.
     if(d!=null&&d>=fw[0]&&d<=fw[0]+1)need.push({b,k:'peak',title:beanTitle(b)+' is at its peak',text:'Day '+d+' off roast: its best weeks start now. Brew it today.'});
-    else if(c!=null&&c<=2&&seed%3===0)need.push({b,k:'low',title:c?'Only '+gramsLeft(b)+' g of '+beanTitle(b)+' left':beanTitle(b)+' is empty',text:c?'Make the last of it count, or note how it ended in its diary.':'Finish the bag in its page to move it into the cabinet.'});
+    else if(c!=null&&c<=2&&seed%3===0)need.push({b,k:'low',title:c?'Only '+gramsLeft(b)+' g of '+beanTitle(b)+' left':beanTitle(b)+' is empty',text:c?'Make the last of it count.':'Finish the bag in its page to move it into the cabinet.'});
     else if(d!=null&&d>fw[2]&&d<=fw[2]+30&&(d-fw[2]-1)%7===0)need.push({b,k:'fade',title:beanTitle(b)+' is fading',text:'Day '+d+' off roast. Brew it soon: a little finer and hotter brings it back.'})}
   if(need.length)return pick(need);
   const md=iso.slice(5),ago=BEANS.filter(b=>b.tried&&b.tried.slice(5)===md&&b.tried<iso);
   if(ago.length){const b=pick(ago),y=+iso.slice(0,4)-+b.tried.slice(0,4);return{b,k:'ago',title:(y===1?'A year':y+' years')+' ago today',text:'You tried '+beanTitle(b)+(b.roaster?' from '+b.roaster:'')+(b.rating?' and gave it '+String(b.rating).replace('.5','½')+' beans.':'.')}}
-  const mem=[];for(const b of BEANS)for(const e of b.diary)if(e.t&&at(e.d)>=14)mem.push({b,e});
   const fav=BEANS.filter(b=>b.rating>=3.5);
-  if(mem.length&&(seed%2||!fav.length)){const {b,e}=pick(mem);return{b,e,k:'mem',title:'From your diary',text:'“'+(e.t.length>140?e.t.slice(0,137).replace(/\s+\S*$/,'')+'…':e.t)+'”  '+beanTitle(b)+', '+dfmt(Date.parse(e.d+'T12:00'))}}
   const b=pick(fav.length?fav:BEANS);return{b,k:'fav',title:beanTitle(b),text:[b.roaster,b.origin?originName(b.origin):'',b.rating?String(b.rating).replace('.5','½')+' beans':''].filter(Boolean).join(' · ')+(b.flavours?'. You tasted '+b.flavours.split(/\s*[,;·]\s*/).slice(0,3).join(', ')+'.':'.')}}
 const DAYK={peak:'At its peak',low:'Running low',fade:'Brew it soon',ago:'On this day',mem:'A memory',fav:'From your cabinet'};
 /* ---------- The daily reminder on the phone ---------- */
@@ -1255,7 +1197,7 @@ addEventListener('resize',setAbBottom);
 // The page: a compact hero with the two ways in, then one of three views (your coffees, the top 3, your scans).
 function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setAbBottom();
   if(!el.firstChild)el.innerHTML='<div id="bg-hero"></div><div class="seg bviews scrollrow ntab" id="bg-views" role="group" aria-label="Show"></div>'+
-    '<div class="bview" role="region" id="bv-coffees" aria-label="Your coffees"></div><div class="bview" role="region" id="bv-log" aria-label="Your brew log" hidden></div><div class="bview" role="region" id="bv-roasteries" aria-label="Your roasteries"></div><div class="bview" role="region" id="bv-diary" aria-label="Your coffee diary"></div><div class="bview" role="region" id="bv-passport" aria-label="Your coffee passport"></div>'+
+    '<div class="bview" role="region" id="bv-coffees" aria-label="Your coffees"></div><div class="bview" role="region" id="bv-log" aria-label="Your brew log" hidden></div><div class="bview" role="region" id="bv-roasteries" aria-label="Your roasteries"></div><div class="bview" role="region" id="bv-passport" aria-label="Your coffee passport"></div>'+
     '<div class="bview" role="region" id="bv-top3" aria-label="Top 3"></div><div class="bview" role="region" id="bv-scans" aria-label="Your scans"></div>';
   // "From your cabinet" lives on Explore only.
   // Only the view on screen is drawn now; the others are drawn when you switch to them.
@@ -1274,10 +1216,10 @@ let BDIRTY=new Set();
 // The Brew log is a view here like the others: its section is moved into the view's slot (its styles and code all
 // key on #log, so it keeps working as it is) and refreshed by its usual show hook each time the view opens.
 function mountLog(){const v=$('bv-log'),s=$('log');if(!v||!s)return;if(s.parentElement!==v)v.appendChild(s);ensureTab('log')}
-const BVIEWS={coffees:()=>renderCoffees(),log:()=>mountLog(),roasteries:()=>renderRoasteriesView(),diary:()=>renderDiaryView(),passport:()=>renderPassport(),top3:()=>renderTop3View(),scans:()=>renderBeanScans()};
+const BVIEWS={coffees:()=>renderCoffees(),log:()=>mountLog(),roasteries:()=>renderRoasteriesView(),passport:()=>renderPassport(),top3:()=>renderTop3View(),scans:()=>renderBeanScans()};
 // The views in the strip, in order. Your scans open from the Scans button on the card at the top instead (the card
 // already starts a scan), in place of the views until you pick one.
-const BVTABS=[['coffees',''+SXI.bag+'<span>Coffees</span>'],['log',''+SXI.brewlog+'<span>Brew log</span>'],['roasteries',''+SXI.store+'<span>Roastery</span>'],['diary',''+SXI.book+'<span>Diary</span>'],['passport',''+SXI.globe+'<span>Passport</span>'],['top3',''+SXI.trophy+'<span>Top 5</span>']];
+const BVTABS=[['coffees',''+SXI.bag+'<span>Coffees</span>'],['log',''+SXI.brewlog+'<span>Brew log</span>'],['roasteries',''+SXI.store+'<span>Roastery</span>'],['passport',''+SXI.globe+'<span>Passport</span>'],['top3',''+SXI.trophy+'<span>Top 5</span>']];
 // Roastery: the roasteries you have coffee from, laid out like Drinking now. A heading with how many coffees, three
 // figures (roasteries, origins, your favourite), then one card with a row per roastery, most coffees first: its logo, name and
 // your average, how many coffees and where from, and its bags in small pictures. A tap opens its page.
@@ -1653,84 +1595,6 @@ function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now
 function renderTop3View(){const p=$('bv-top3'),years=beanYears(),cy=new Date().getFullYear();if(BPOD==null||!(years.includes(BPOD)||BPOD===cy))BPOD=cy;
   p.innerHTML='<div class="t5">'+podiumHTML(BPOD,years)+'</div>';
   hydrateImgs(p);if(typeof seasonDeck==='function')seasonDeck(p)}
-/* ---------- The diary: every coffee's story in one timeline ---------- */
-let DLIM=40,DYF=vwGet('dyf',[],vwStrs),DYB=null,DYI=[];const DYST={mom:'note',ph:null,t:'',d:''};
-const DYFILTERS=[['all','All'],['written','Written'],['photos','Photos'],['brews','Brews'],['best','Best cups'],['dial','Dialled in']];
-// Best cups: the entries you marked so, and the brews you gave five stars.
-const dyKeep=(it,f)=>f==='all'||(f==='brews'?it.kind==='brew':f==='best'?(it.kind==='entry'?it.e.k==='best':+it.l.stars===5):it.kind==='entry'&&(f==='written'?!!it.e.t:f==='photos'?!!it.e.ph:it.e.k===f));
-const dyBeanOrder=()=>[...BEANS].sort((a,c)=>(c.shelf-a.shelf)||beanDay(c).localeCompare(beanDay(a))||c.ts-a.ts);
-// Which coffee you're writing about: the open bags first, the rest a tap away.
-function dyBeansHTML(){const list=dyBeanOrder();if(!beanById(DYB))DYB=list[0].id;const sel=beanById(DYB),o=sel.origin?originName(sel.origin):'';
-  // The coffee you're writing about, on its plate (tap to choose any coffee), and your other open bags beside it to switch.
-  const others=list.filter(b=>b.id!==DYB&&b.shelf).slice(0,3);
-  return '<div class="dyp-cof" id="dy-beans" role="group" aria-label="Which coffee"><button type="button" class="dyp-sel" data-dyb="more" style="--rc:'+regCol(sel.origin)+'" aria-label="Writing about '+esc(beanTitle(sel))+'. Choose another coffee">'+
-      '<span class="dyb-pl">'+beanPic(sel,'card')+'</span><span class="dyp-st"><small>About</small><b>'+esc(beanTitle(sel))+'</b>'+(o?'<em>'+(sel.origin?flagOf(sel.origin):'')+esc(o)+'</em>':'')+'</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></i></button>'+
-    (others.length?'<span class="dyp-alt">'+others.map(b=>'<button type="button" data-dyb="'+b.id+'" style="--rc:'+regCol(b.origin)+'" aria-label="Write about '+esc(beanTitle(b))+'"><span class="dyb-pl">'+beanPic(b,'card')+'</span></button>').join('')+'</span>':'')+'</div>'}
-// The Diary view's page to write on: today's date set large as a diary's heading (tap to change it), the coffee, the
-// moment as marks in circles, ruled lines to write on, and a photo and Add at the foot. No card: it's the page itself.
-function dyPageHTML(st){const d=new Date((st.d||todayISO())+'T12:00');
-  return '<div class="dwrite dypage" id="dy-write">'+
-    '<div class="dyp-head"><label class="dyp-date"><b id="dy-day">'+d.getDate()+'</b><span><em id="dy-wd">'+d.toLocaleDateString(undefined,{weekday:'long'})+'</em><small id="dy-my">'+d.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</small></span>'+
-      '<input type="date" id="dy-dd" class="dyp-din" value="'+(st.d||todayISO())+'" max="'+todayISO()+'" aria-label="Date" required></label></div>'+
-    dyBeansHTML()+
-    '<div class="dmoms dw-moms dyp-moms" role="group" aria-label="What kind of moment">'+Object.entries(MOMENTS).map(([k,[n,ic]])=>'<button type="button" data-mom="'+k+'" aria-pressed="'+(k===st.mom)+'" aria-label="'+esc(n)+'"><span aria-hidden="true">'+(MOM_IC[k]||ic)+'</span><b aria-hidden="true">'+({opened:'Opened',shared:'Shared',last:'Last cup'}[k]||n)+'</b></button>').join('')+'</div>'+
-    '<div class="dyp-lines"><textarea id="dy-dt" rows="6" maxlength="600" aria-label="Diary entry" placeholder="'+esc(MOMENTS[st.mom][2])+'">'+esc(st.t||'')+'</textarea><div class="dw-ph" id="dy-phv"'+(st.ph?'':' hidden')+'>'+dwPh(st)+'</div></div>'+
-    '<div class="dw-bar dyp-bar"><input type="file" accept="image/*" id="dy-ph" hidden>'+ib('cam','id="dy-cam"',st.ph?'Change the photo':'Add a photo','dw-cam')+
-      '<button type="button" class="dyp-add" id="dy-dadd"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i>Add to the diary</button></div></div>'}
-function setDyBean(id){DYB=id;const r=$('dy-beans');if(!r)return;r.outerHTML=dyBeansHTML();hydrateImgs($('dy-write'))}
-// A memory: what you wrote on this day in an earlier year, or else a month ago today.
-function onThisDayHTML(items){const t=todayISO(),y=+t.slice(0,4),e=items.filter(it=>it.kind==='entry');
-  let l=e.filter(it=>it.e.d.slice(5)===t.slice(5)&&+it.e.d.slice(0,4)<y),k='';
-  const otd=l.length;
-  if(!otd){
-  const m=new Date(t+'T12:00'),dd=m.getDate();m.setDate(0);m.setDate(Math.min(dd,m.getDate()));const iso=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')+'-'+String(m.getDate()).padStart(2,'0');
-    l=e.filter(it=>it.e.d===iso);k='A month ago today'}
-  const it=l.find(x=>x.e.t||x.e.ph)||l[0];if(!it)return '';const b=it.bean;
-  if(otd){const n=y-+it.e.d.slice(0,4);k='On this day · '+(n===1?'a year ago':n+' years ago')}
-  return '<button type="button" class="otd" data-bean="'+b.id+'">'+(it.e.ph?'<span class="otd-pic tl-pic" data-bimg="'+DPH(it.e.id)+'"></span>':beanPic(b,'xs'))+
-    '<span class="otd-tx"><span class="otd-k">'+k+'</span><b>'+esc(beanTitle(b))+' · '+MOMENTS[it.e.k][0]+'</b>'+(it.e.t?'<small>'+esc(it.e.t)+'</small>':'')+'</span></button>'}
-function renderDiaryView(){const p=$('bv-diary');if(!p)return;const items=[];
-  for(const b of BEANS)for(const it of beanTimeline(b))items.push(Object.assign(it,{bean:b}));items.sort((x,y)=>y.t-x.t);DYI=items;
-  const n=items.filter(i=>i.kind==='entry').length,fs=DYFILTERS.filter(([f])=>f==='all'||items.some(it=>dyKeep(it,f)));DYF=DYF.filter(f=>fs.some(([x])=>x===f));
-  // Your diary in figures, on a ticket as in the Roastery view: entries, brews and the coffees they're about.
-  const nb=items.length-n,nc=new Set(items.map(i=>i.bean.id)).size,tk=(v,k)=>'<span><b>'+v+'</b><small>'+k+'</small></span>';
-  p.innerHTML=(BEANS.length?'<div class="ro-tix rv-tix dy-tix" role="group" aria-label="Your diary">'+tk(n,n===1?'Entry':'Entries')+'<i aria-hidden="true"></i>'+tk(nb,nb===1?'Brew':'Brews')+'<i aria-hidden="true"></i>'+tk(nc,nc===1?'Coffee':'Coffees')+'</div>'
-      :'')+
-    onThisDayHTML(items)+(BEANS.length?dyPageHTML(DYST):'')+
-    (fs.length>2?ltHTML('dy-lt',{filter:true}):'')+'<div id="dy-list"></div>';
-  dySync();
-  if(BEANS.length)wireDwrite('dy',DYST,()=>beanById(DYB),(b,msg)=>{saveBeans();checkTrophies();renderBeans();toast(msg)});
-  // The lines grow with what you write, so the whole entry stays in view.
-  // (Measured only with the diary showing, or once you start writing: measuring it while the view is built in the
-  // background laid out the whole page, a 100 ms pause on a slower phone.)
-  if(BEANS.length&&$('dy-dt')){const ta=$('dy-dt'),fit=()=>{ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,206)+'px'};ta.addEventListener('input',fit);ta.addEventListener('focus',fit,{once:true});
-    if(ta.value&&BVIEW==='diary'&&$('beans').classList.contains('pgon'))requestAnimationFrame(fit)}
-  if(BEANS.length&&$('dy-dd'))$('dy-dd').addEventListener('change',e=>{const d=new Date((e.target.value||todayISO())+'T12:00');$('dy-day').textContent=d.getDate();$('dy-wd').textContent=d.toLocaleDateString(undefined,{weekday:'long'});$('dy-my').textContent=d.toLocaleDateString(undefined,{month:'long',year:'numeric'})});
-  renderDiaryList();hydrateImgs(p)}
-// The timeline under the filters, by month; the newest 40 first and the rest a tap away, so a long diary opens at once.
-// The diary's filter: the same button and sheet as every list, with what it's showing beside it.
-const dyAny=it=>!DYF.length||DYF.some(f=>dyKeep(it,f));
-const dyName=()=>selName(DYF,f=>(DYFILTERS.find(x=>x[0]===f)||[,f])[1],'Everything');
-function dySync(){const n=DYI.filter(dyAny).length;ltSync('dy-lt',{on:DYF.length>0,filter:dyName(),k:dyName()})}
-function openDiaryFilter(){openChoices({title:'Filter the diary',one:'item',get:()=>DYF,count:()=>DYI.filter(dyAny).length,
-  set:(k,v)=>{DYF=v},render:()=>{DLIM=40;dySync();renderDiaryList()},secs:()=>[{key:'dyf',multi:true,opts:DYFILTERS.filter(([f])=>f==='all'||DYI.some(it=>dyKeep(it,f))).map(([f,n])=>[f,f==='all'?'Everything':n])}]})}
-// The first dozen rows are drawn at once; the rest of the page's 40 follow a frame later, so the view opens at once.
-let DYTOK=0;
-function renderDiaryList(){vwSet('dyf',DYF);const p=$('dy-list');if(!p)return;const items=DYI.filter(dyAny),tok=++DYTOK;
-  const mk=(list,prev)=>{const g=[];for(const it of list){const m=new Date(it.t).toLocaleDateString(undefined,{month:'long',year:'numeric'});if(!g.length||g[g.length-1][0]!==m)g.push([m,[]]);g[g.length-1][1].push(it)}
-    return g.map(([m,l],i)=>'<div class="dy-grp">'+(i||m!==prev?'<h4 class="dy-m">'+esc(m)+'</h4>':'')+timelineHTML(l,true)+'</div>').join('')};
-  const shown=items.slice(0,DLIM),FIRST=DLIM>40?1e9:12,more=items.length>DLIM?'<button type="button" class="btn ghost dy-more" id="dy-more">Show '+Math.min(60,items.length-DLIM)+' more</button>':'';
-  if(!items.length){p.innerHTML=DYI.length?'<p class="hint">Nothing here yet.</p>':'<div class="bg-empty il-on">'+epl(EMPTY_IL.book)+'<b>'+(BEANS.length?'Nothing written yet':'Your coffee diary')+'</b><p>'+(BEANS.length?'Write the first entry above.':'Each bag’s story starts here.')+'</p>'+(BEANS.length?'':pbtn('plus','data-empty="bean"','Add a coffee','main empty-go'))+'</div>';return}
-  const mo=it=>new Date(it.t).toLocaleDateString(undefined,{month:'long',year:'numeric'});
-  p.innerHTML=mk(shown.slice(0,FIRST))+(shown.length>FIRST?'':more);hydrateImgs(p);
-  if(shown.length>FIRST)afterPaint(()=>{if(tok!==DYTOK||!p.isConnected)return;p.insertAdjacentHTML('beforeend',mk(shown.slice(FIRST),mo(shown[FIRST-1]))+more);hydrateImgs(p)})}
-// All your coffees, to choose which one the entry is about (open bags first).
-function openDiaryPick(){const d=$('vd'),list=[...BEANS].sort((a,c)=>(c.shelf-a.shelf)||beanDay(c).localeCompare(beanDay(a)));
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:var(--cherry)"></i>Your diary</span><h2 id="vd-title">Which coffee is this about?</h2></div>'+
-    '<div class="vd-body"><div class="t3list">'+list.map(b=>'<button type="button" class="t3opt" data-dypick="'+b.id+'" style="--m:var(--cherry)">'+beanPic(b,'xs')+'<span class="t3o-tx"><b>'+esc(beanTitle(b))+'</b><small>'+esc([b.shelf?'On the shelf':'',b.roaster].filter(Boolean).join(' · '))+'</small></span></button>').join('')+'</div></div>';
-  hydrateImgs($('vd-in'));$('vd-in').querySelector('.t3list').onclick=e=>{const o=e.target.closest('[data-dypick]');if(o){$('vd').close();setDyBean(o.dataset.dypick)}};
-  showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
-
 /* ---------- The passport: a stamp for every origin you've had ---------- */
 // Stamps are drawn once with the card's stamp, inked in the origin's colours as on a light card, and kept.
 const STAMPS=new Map();
@@ -1758,7 +1622,7 @@ const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
 const TR_KIND={collect:['#C98A3D',['first','ten','fifty','done','again','rebuy','regular','loyal','fresh']],origin:['#4F8A74',['birth','mocha','pass5','pass10','pass15','regions','atlas','two','sl','roast10']],
   ritual:['#6F7FA0',['brew10','brew50','brew100','brew250','streak','streak14','streak30','early','late','weekend','hat','cup5']],gear:['#9A6B3E',['kit','kit5','steeped','pressure','heritage','iced3','recs5','recs15','mine','champ']],
   rare:['#7A5A8E',['yemen3','heir3','rare','species','pink','procs10']],
-  bean:['#8E5A7E',['procs','wild','geisha','decaf']],taste:['#B8603A',['roasters','diary','notes','critic','perfect','crowned']],blend:['#4F7393',['blend1','blendworld','blendcont','blend5']]};
+  bean:['#8E5A7E',['procs','wild','geisha','decaf']],taste:['#B8603A',['roasters','notes','critic','perfect','crowned']],blend:['#4F7393',['blend1','blendworld','blendcont','blend5']]};
 const trCol=id=>{for(const k in TR_KIND)if(TR_KIND[k][1].includes(id))return TR_KIND[k][0];return '#7B4F32'};
 const TR_SEAL='M50.0 2.0 L59.8 7.1 L70.8 6.8 L77.4 15.6 L87.5 20.1 L89.6 30.9 L96.8 39.3 L94.0 50.0 L96.8 60.7 L89.6 69.1 L87.5 79.9 L77.4 84.4 L70.8 93.2 L59.8 92.9 L50.0 98.0 L40.2 92.9 L29.2 93.2 L22.6 84.4 L12.5 79.9 L10.4 69.1 L3.2 60.7 L6.0 50.0 L3.2 39.3 L10.4 30.9 L12.5 20.1 L22.6 15.6 L29.2 6.8 L40.2 7.1z';
 const trBadge=(ic,big)=>'<span class="tr-bdg'+(big?' big':'')+'" aria-hidden="true"><svg class="tr-rib" viewBox="0 0 100 120"><path d="M30 70L18 116l16-9 10 13 8-44z M70 70l12 46-16-9-10 13-8-44z"/></svg><svg class="tr-seal" viewBox="0 0 100 100"><path d="'+TR_SEAL+'"/><circle cx="50" cy="50" r="33"/></svg><i class="tro-ic">'+ic+'</i></span>';
@@ -1902,12 +1766,10 @@ async function addScanToGallery(i){const s=SCANS[i];if(!s)return;const inf=s.inf
   openBeanEditor(null,{name:scanTitle(s.sc,inf),roaster:scRoaster(s)||'',origin:s.sc.origin,blend:s.sc.blend||[],process:s.sc.process,variety:s.sc.variety,vars:scanVars(s.sc,inf),roast:s.sc.roast,roastDate:s.sc.date||'',bag:s.sc.bag||0,
     flavours:inf&&Array.isArray(inf.tasting_notes)?scanNotes(inf.tasting_notes):'',photo,scan:s.id,lowres:!full&&!!s.t})}
 $('beans-in').addEventListener('input',e=>{if(e.target.id!=='bg-q')return;BQ=e.target.value;renderGrid()});
-$('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-lt-f'))openBeanFilter();else if(e.target.closest('#bg-lt-s'))openBeanSort();else if(e.target.closest('#dy-lt-f'))openDiaryFilter()});
+$('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-lt-f'))openBeanFilter();else if(e.target.closest('#bg-lt-s'))openBeanSort();});
 $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openBeanEditor();return}if(e.target.closest('#bg-scan,#bg-scan2')){showTab('scan');newScan();scrollTo(0,0);return} /* the Scan page offers taking or choosing a photo */
   const v=e.target.closest('[data-view]');if(v){bvStep(BVIEW,v.dataset.view);BVIEW=v.dataset.view;if(BVIEW==='scans')BDIRTY.add('scans');renderBeanViews();if(v.classList.contains('tshelf'))$('bg-views').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
   if(e.target.closest('[data-advnew]')){openCalEditor();return}const adv=e.target.closest('[data-adv]');if(adv){openCal(adv.dataset.adv);return}
-  const dyb=e.target.closest('[data-dyb]');if(dyb){if(dyb.dataset.dyb==='more')openDiaryPick();else setDyBean(dyb.dataset.dyb);return}
-  if(e.target.closest('#dy-more')){DLIM+=60;renderDiaryList();return}
   if(e.target.closest('[data-tro]')){openTrophies();return}
   const pr=e.target.closest('[data-ppreg]');if(pr){const g=$('pp-grid');if(!g)return;const cur=g.dataset.f||'',k=pr.dataset.ppreg,f=k&&k!==cur?k:'';g.dataset.f=f;
     let n=0;for(const st of g.children){const on=!f||st.dataset.reg===f;st.hidden=!on;if(on){st.style.setProperty('--d',(n++*30)+'ms');replay(st,'pp-in')}}
@@ -1962,7 +1824,7 @@ function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)
       '<div class="actions ib-row sheet-acts">'+ib('swap','id="bc-swap"','Swap sides')+ib('cmp','id="bc-other"','Compare another coffee')+'</div></div>';
   d.querySelectorAll('[data-bco]').forEach(x=>x.onclick=()=>openBean(x.dataset.bco));
   $('bc-back').onclick=()=>openBean(i);$('bc-swap').onclick=()=>openBeanCmp(j,i);$('bc-other').onclick=()=>openBeanCmpPick(i);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
-// A coffee's page. write: open it at the diary, ready to write.
+// A coffee's page.
 /* A stamp in the passport opens its origin: every coffee you've had from there, newest first. A coffee opened from
    here has a "‹ Yemen" button back to the list, and closing the sheet (or the back button) returns to the passport. */
 let BFROM=null;$('vd').addEventListener('close',()=>{BFROM=null;RFROM=null});
@@ -2329,9 +2191,9 @@ const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180)
   for(let i=0;i<7;i++){const t=122+i*16;leaf(t,48,5.4,2.1);if(i<6)leaf(t+6,132,4.2,1.7)}leaf(230,90,5,2)
   const [x0,y0]=P(108,R),[x1,y1]=P(230,R),side='<path d="M'+f(x0)+' '+f(y0)+'A'+R+' '+R+' 0 0 1 '+f(x1)+' '+f(y1)+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor">'+l+'</g>';
   return '<svg class="hon-lr" viewBox="0 0 80 64" aria-hidden="true"><g>'+side+'</g><g transform="matrix(-1 0 0 1 80 0)">'+side+'</g></svg>'})();
-function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBeanDiary(id,true);return}$('vd').dataset.bean=b.id;
+function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.id;
   // To the top before the page is drawn: scrolling after it forced the whole new page to be laid out at once.
-  if(!write&&$('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
+  if($('vd').scrollTop)$('vd').scrollTop=0;const d=$('vd'),rk=beanRank(b),P=b.process&&PROCESSES[b.process],ls=beanLogStats(b),f=b.shelf&&fresh(b);
   const cal=b.cal&&calById(b.cal.id);
   const fmt=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
   // The coffee's tiles: where it's from, then its process and roast side by side, then the rest.
@@ -2452,8 +2314,8 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
       return '<article class="bmb-c"><i class="bmb-i" aria-hidden="true">'+SXI.bag+'</i><b class="bmb-n">'+esc(o.replace(/\D+$/,''))+'<sup>'+esc(o.replace(/^\d+/,''))+'</sup></b><span class="bmb-l">bag'+(x.g?' · '+x.g+' g':'')+'</span>'+
         '<dl>'+(x.rd?'<div><dt>Roasted</dt><dd>'+esc(fmtD(x.rd))+'</dd></div>':'')+(d!=null?'<div><dt>Lasted</dt><dd>'+d+(d===1?' day':' days')+'</dd></div>':'')+(x.off?'<div><dt>Finished</dt><dd>'+esc(fmtD(x.off))+'</dd></div>':'')+'</dl></article>'}).join('')+'</div></div>':'')+
     '<button type="button" class="bm-del bd-rdel" id="bd-del" aria-label="Remove from the gallery">'+SXI.trash+'<span>Remove this coffee</span></button></div>'+
-    // Pinned to the foot: its diary, how many cups, and Brew it.
-    '<div class="bd-dock"><button type="button" class="bd-dk-d" id="bd-diary" aria-label="Its diary" title="Diary">'+SXI.book+'</button>'+
+    // Pinned to the foot: how many cups, and Brew it.
+    '<div class="bd-dock">'+
       '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span class="dk-tx"><b>Brew it</b><small>'+esc((BREWERS[S.brewer]||{}).name||'Your brewer')+(bestBrewFor(b.id,S.brewer)?' · your best brew':'')+'</small></span><span class="dk-art" aria-hidden="true">'+brewArt(S.brewer)+'</span></button></div></div>';
   // The Origin tile carries its region's scene, as the Brew page's region tile does.
   {const t=[...$('vd-in').querySelectorAll('.bfacts .bf')].find(x=>/^\s*(Origin|Blend of)/.test(x.textContent)&&!x.closest('.bp-rings'));if(t&&b.origin){t.removeAttribute('data-pat');t.classList.add('bf-reg');t.style.setProperty('--rc',regCol(b.origin));t.insertAdjacentHTML('beforeend','<span class="bf-ground" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60V40c70-12 140-6 210-14s130-8 190-2v36z" fill="currentColor" opacity=".35"/><path d="M0 60V50c90-8 190-4 280-10s90-2 120-4v24z" fill="currentColor" opacity=".6"/></svg></span>'+bpScene(b.origin,'bf-scene'))}}
@@ -2492,22 +2354,10 @@ function openBean(id,write){const b=beanById(id);if(!b)return;if(write){openBean
     undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();renderBeans()},
       ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[])})};
   showDlg(d);$('vd-x').onclick=()=>d.close();if($('vd-back'))$('vd-back').onclick=()=>vdBack(()=>openOrigin(from));if($('bd-advback'))$('bd-advback').onclick=()=>vdBack(()=>openCal(cal.id,{back:b.cal.d}));if($('bd-roback'))$('bd-roback').onclick=()=>vdBack(()=>openRoaster(roBack.name,roBack.list));if($('bd-ro'))$('bd-ro').onclick=()=>openRoaster(b.roaster);
-  // How many cups Brew it sets the Brew page up for (its dose times that), and the diary on its own page.
+  // How many cups Brew it sets the Brew page up for (its dose times that).
   // No cup count on the dock: the dial on Brew scales the recipe.
-  $('bd-diary').onclick=()=>openBeanDiary(b.id)}
+}
 
-// A coffee's diary, a page of its own (back goes to the coffee): a moment, a few words and the day, then everything so far.
-function openBeanDiary(id,focus){const b=beanById(id);if(!b)return;const d=$('vd'),st={mom:'note',ph:null};$('vd').dataset.bean=b.id;if(d.scrollTop)d.scrollTop=0;
-  $('vd-in').innerHTML='<div class="vd-head"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bd-dback">‹ '+esc(beanTitle(b))+'</button>'+
-    '<span class="pill"><i style="background:var(--cherry)"></i>Diary</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2></div>'+
-    '<div class="vd-body bd-diaryp"><h3 id="bd-dh" class="vh">Diary</h3>'+dwriteHTML('bd',st)+'<h3 class="bd-sh">This bag so far</h3><div id="bd-tl">'+timelineHTML(beanTimeline(b),false)+'</div></div>';
-  hydrateImgs($('vd-in'));
-  const refresh=msg=>{const d=$('vd'),y=d.scrollTop;saveBeans();checkTrophies();renderBeans();openBeanDiary(b.id);d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y});if(msg)toast(msg)};
-  wireDwrite('bd',st,()=>b,(_,msg)=>refresh(msg));
-  $('bd-tl').onclick=e=>{const x=e.target.closest('[data-deldiary]');if(!x)return;const id=x.dataset.deldiary;const was=b.diary,gone=was.filter(en=>en.id===id);b.diary=was.filter(en=>en.id!==id);refresh();
-    undoToast('Diary entry deleted',()=>{const cur=BEANS.find(x=>x.id===b.id);if(!cur)return;cur.diary=was;saveBeans();checkTrophies();renderBeans();if($('vd').open&&$('bd-tl')&&$('vd').dataset.bean===b.id)openBeanDiary(b.id)},()=>dropDiaryPhotos(gone))};
-  showDlg(d);$('vd-x').onclick=()=>d.close();$('bd-dback').onclick=()=>vdBack(()=>openBean(b.id));
-  if(focus)setTimeout(()=>{const t=$('bd-dt');if(t)t.focus({preventScroll:true})},80)}
 function beanDoc(b){const P=b.process&&PROCESSES[b.process];
   return{title:beanTitle(b),sub:(b.roaster?b.roaster+' | ':'')+'Rated '+(b.rating||'–')+' of 5',file:'coffee-'+beanTitle(b),
     card:()=>beanCardImg(b),cardTheme:()=>originTheme(b.origin),cardName:'coffee-card',cardTitle:'Coffee card',cardSub:'This coffee as one image: the bag, your rating in beans, where it’s from and what you tasted.',

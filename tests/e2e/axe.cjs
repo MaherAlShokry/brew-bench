@@ -25,7 +25,7 @@ for(const mode of MODES){const c=await b.newContext({viewport:{width:390,height:
       return res.violations.map(v=>({id:v.id,t:v.nodes.slice(0,2).map(n=>n.target.join(' ')).join(', ')}))},sel);
     for(const v of r)(found[name]=found[name]||[]).push(v.id+': '+v.t)};
   for(const t of PAGES){await p.evaluate(t=>goTab(t),t);await run('page '+t,'#'+t)}
-  await p.evaluate(()=>goTab('beans'));for(const v of ['diary','passport','top3']){await p.evaluate(v=>document.querySelector('#bg-views [data-v="'+v+'"]').click(),v);await run('beans '+v,'#beans')}
+  await p.evaluate(()=>goTab('beans'));for(const v of ['passport','top3']){await p.evaluate(v=>document.querySelector('#bg-views [data-v="'+v+'"]').click(),v);await run('beans '+v,'#beans')}
   await run('tab bar and header','body > header, nav.tabs');
   for(const [k,f] of Object.entries(SHEETS)){const e=await p.evaluate(f=>{try{(0,eval)(f);return ''}catch(e){return e.message}},f);if(e){(found['sheet '+k]=found['sheet '+k]||[]).push('could not open: '+e);continue}
     await run('sheet '+k,'dialog[open]');await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close()});await p.waitForTimeout(150)}

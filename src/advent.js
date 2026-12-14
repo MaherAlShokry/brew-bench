@@ -166,7 +166,11 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     // As a coffee's page: the photo runs up under a clear header; the bar, the small photo and the name come in once it has scrolled away.
     // Set at once, not a frame later: the band growing after the page had scrolled back to a door shifted it all down.
     head.classList.add('ab-ph');head.parentElement.style.setProperty('--abh',head.offsetHeight+'px');
-    const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight));band.style.aspectRatio=r.toFixed(3);band.classList.add('fit')}};
+    // The photo's shape is kept from the last visit, so the band is its full size from the first frame (it grew once the
+    // photo had loaded, and the page jumped: the flicker opening a calendar and coming back from a door).
+    const fit=()=>{const im=band.querySelector('img');if(im&&im.naturalWidth){const r=Math.max(1,Math.min(2,im.naturalWidth/im.naturalHeight)).toFixed(3);band.style.aspectRatio=r;band.classList.add('fit');
+      if(ADVAR[c.id]!==r){ADVAR[c.id]=r;try{localStorage.setItem('bb-advar',JSON.stringify(ADVAR))}catch(e){}}}};
+    if(ADVAR[c.id]){band.style.aspectRatio=ADVAR[c.id];band.classList.add('fit')}
     band.addEventListener('load',()=>{fit();head.classList.add('no-tr');past();requestAnimationFrame(()=>requestAnimationFrame(()=>head.classList.remove('no-tr')))},true);fit();
     const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const nm=$('vd-in').querySelector('.ab-nm')||band,on=(band.classList.contains('fit')||sc.scrollTop>0)&&nm.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
     sc.addEventListener('scroll',past,{passive:true});d._abPast=past;requestAnimationFrame(past)}else d._abPast=null}
@@ -189,6 +193,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // The header takes its scrolled look for where the page now is straight away (no slide-in of the small photo over the doors).
   if(d._abPast){const h=$('vd-in').querySelector('.ab-head');{const P=h.parentElement,b=h.nextElementSibling;P.style.setProperty('--abh',h.offsetHeight+'px');const g=b?b.getBoundingClientRect().top-P.getBoundingClientRect().top:0;if(g>0)P.style.setProperty('--abh',(h.offsetHeight+g)+'px')}h.classList.add('no-tr');d._abPast();requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('no-tr')))}}
 
+const ADVAR=(()=>{try{return JSON.parse(localStorage.getItem('bb-advar')||'{}')||{}}catch(e){return{}}})();
 // Under the total: whose number it is and its place among your calendars.
 let ABTAB='top';
 function advSub(c,s,sc,rk,pos){return [sc.n?'Average of the '+sc.n+' coffee'+(sc.n===1?'':'s')+' you’ve rated':'Rate the coffees behind the doors to see it',

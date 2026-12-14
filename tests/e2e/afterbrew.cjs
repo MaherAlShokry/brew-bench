@@ -23,8 +23,4 @@ await p.click('.tm-sum');await p.waitForTimeout(300);
 ok('a tap on the line opens the questions again',await p.evaluate(()=>!$('tm-next').classList.contains('tm-folded')&&!!document.querySelector('[data-tt]').offsetParent&&!document.querySelector('.tm-sum')));
 ok('Seasons: a share card’s footer names the season',await p.evaluate(()=>/ · (Winter|Spring|Summer|Autumn) \d{4}$/.test(bcSsn('Brewed with The Brew Bench'))));
 await p.evaluate(()=>$('timer').close());await p.waitForTimeout(400);
-await p.evaluate(()=>{showTab('beans');bvStep(BVIEW,'diary');BVIEW='diary';BDIRTY.add('diary');renderBeanViews()});await p.waitForTimeout(900);
-const at=async y=>{await p.evaluate(y=>{const r=document.querySelector('#dy-write .dw-bar').getBoundingClientRect();scrollBy(0,r.top-y)},y);await p.waitForTimeout(500);
-  return p.evaluate(()=>{const f=document.querySelector('#beans>.fab'),a=$('dy-dadd').getBoundingClientRect(),fr=f.getBoundingClientRect();return{shy:f.classList.contains('shy'),over:+getComputedStyle(f).opacity>.5&&!(fr.bottom<a.top||fr.top>a.bottom||fr.right<a.left||fr.left>a.right)}})};
-const lo=await at(700),hi=await at(300);ok('the + steps aside over the diary’s Add, and comes back when it moves up',lo.shy&&!lo.over&&!hi.shy,{lo,hi});
 ok('no errors',!errs.length,errs);await b.close()})();
