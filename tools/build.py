@@ -130,6 +130,13 @@ out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssbucket.
 # the same element, in under half the characters: less to download and parse at every start.
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + re.sub(r'(?::root){2,}', lambda r: ':root' + '.Z' * (len(r.group(0)) // 5 - 1), m.group(2)) + m.group(3), out, flags=re.S)
 assert '<html lang="en" data-tab="dial" class="Z">' in out, 'the root element must carry class Z for the :root runs above'
+# Rules no screen uses are left out (tools/cssdead.txt, found by tools/cssusage.py): fewer rules for the browser to
+# check every element against on every tap. NOPRUNE=1 builds with all of them (to find the unused ones again).
+import cssprune, os
+_dead_f = root / 'tools' / 'cssdead.txt'
+if _dead_f.exists() and not os.environ.get('NOPRUNE'):
+    _dead = set(l for l in _dead_f.read_text(encoding='utf-8').split('\n') if l)
+    out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssprune.transform(m.group(2), _dead) + m.group(3), out, flags=re.S)
 
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.

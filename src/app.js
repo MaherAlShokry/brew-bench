@@ -1825,7 +1825,6 @@ function memApplyBrewer(id,b){const y=smartStart(id,b)||brewerStart(b);if(!y||!y
   S.grinder=y.g;S.setting=roundG(y.g,y.set);const B=BREWERS[b];if(y.temp&&B){const T=B.temp;S.temp=clamp(y.temp,T.min,T.max)}
   if(y.ra&&y.ra>=8&&y.ra<=20)S.ratio=+(+y.ra).toFixed(1);if(y.st&&y.recipe&&S.rec!=null&&RECIPES[S.rec]&&RECIPES[S.rec].name===y.recipe){S.steep=y.st;S.steepRec=S.rec}
   S.memFrom={id,src:y.src,stars:y.stars||0,at:y.at||0,g:S.grinder,set:S.setting,temp:S.temp,ra:y.ra?S.ratio:0,why:y.why||'',taste:y.taste||'',what:y.what||'',b,coffee:y.coffee||''};return true}
-const grindMem=id=>!!(dialNextFor(id)||lastBrewFor(id));
 // The taste pad (#timer finish card and Log a brew): the Sour/Balanced/Bitter and Weak/Just right/Strong rows in box as one map.
 function tastePad(box){const pad=document.createElement('div');pad.className='tm-pad';pad.setAttribute('aria-hidden','true');
     pad.innerHTML='<svg class="tm-bub" viewBox="0 0 118 100" aria-hidden="true"><path/></svg><i class="tm-pl t">Strong</i><i class="tm-pl b">Weak</i><i class="tm-pl l">Sour</i><i class="tm-pl r">Bitter</i><span class="tm-pg"><span class="tm-pd"></span></span>';
@@ -6663,7 +6662,7 @@ function factCard(items,opt){opt=opt||{};const cols=opt.cols||2;
     // A date ("Dec 17, 2025", "Oct 2026") stays on one line.
     const b='<b'+(FACT_DATE.test(String(v).replace(/<[^>]*>/g,'').trim())?' class="nw"':'')+'>'+v+'</b>';
     const pt=opt.pat?patOf(k,String(v).replace(/<[^>]*>/g,'')):'';
-    return '<'+tag+(at?' type="button" '+at:'')+' class="bf"'+(pt?' data-pat="'+pt+'"':'')+' style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i" aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
+    return '<'+tag+(at?' type="button" '+at:'')+' class="bf"'+(pt?' data-pat="'+pt+'"':'')+' style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i"'+(ic.includes('bf-flag')?' style="background:none!important;box-shadow:none!important"':'')+' aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
       (at&&cols<3?'<svg class="bf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'')+'</'+tag+'>'}).join('')+'</div>'}
 // Counts (coffees, cups, origins…): the same card, the number first.
 function figsHTML(cls,items,label){const n=items.length;return factCard(items.map(([d,nn,l],i)=>[svgI(FIG[d]||ICO[d]||d),l,nn,FIG_C[i%4]]),{num:true,cols:n===3?3:2,cls,label})}
