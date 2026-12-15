@@ -2797,9 +2797,6 @@ button[aria-pressed]:active{transform:scale(.95)}
 .me-hero.full{min-height:100vh;min-height:100dvh;justify-content:center;border-radius:0}
 @media (min-width:760px){.me-hero.full{min-height:min(560px,80vh)}}
 html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-/* The season's drifting things on the page wait while a sheet covers it (unseen behind the sheet, they kept the page
-   under it being drawn again). */
-html.sheeting :is(.sfx,.sfx *){animation-play-state:paused!important}
 /* Diary: the entry icons' rings aren't cropped (content-visibility clips whatever pokes out of a row, so rows keep a
    little room on the left), and the moment chips scroll with an end fade instead of being cut by the card. */
 .tl-e{padding-left:3px}
