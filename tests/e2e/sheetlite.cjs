@@ -9,7 +9,7 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});
 await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(1200);
 const a=await p.evaluate(()=>{const d=$('vd');openBean(BEANS[0].id);const kids=[...d.querySelectorAll('.vd-body>*')];
-  return{lite:d.classList.contains('vd-lite'),first:getComputedStyle(kids[0]).contentVisibility,later:kids.slice(2).every(k=>getComputedStyle(k).contentVisibility==='auto'),n:kids.length}});
+  return{lite:d.classList.contains('vd-lite'),first:getComputedStyle(kids[0]).contentVisibility,later:kids.slice(2).filter(k=>!k.matches('.bd-dock,.ro-h,.og-list')).every(k=>getComputedStyle(k).contentVisibility==='auto'),n:kids.length}});
 ok('a coffee slides in with only its first sections drawn',a.lite&&a.first==='visible'&&a.later&&a.n>3,a);
 await p.waitForTimeout(1000);
 const c=await p.evaluate(()=>{const d=$('vd');const kids=[...d.querySelectorAll('.vd-body>*')];const f=d.querySelector('.bfacts');

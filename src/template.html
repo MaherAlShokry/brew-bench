@@ -2917,7 +2917,9 @@ dialog.covered{visibility:hidden}
 #tm-list li b.tm-you,.steps.tl .t.you{display:inline-flex;align-items:center;justify-content:center}#tm-list li b.tm-you svg,.steps.tl .t.you svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.tm-now.hold~.tm-ctl #tm-skip{animation:none}}
 /* While a page sheet slides in, its sections past the first screen aren't laid out or drawn (vdLite). */
-#vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+3){content-visibility:auto;contain-intrinsic-size:auto 300px}
+/* (Not the dock, nor an origin's heading and first coffees: always on the first screen, they were drawn in one by one as
+   the sheet slid up, each a repaint of the whole page.) */
+#vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+3):not(.bd-dock,.ro-h,.og-list){content-visibility:auto;contain-intrinsic-size:auto 300px}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
    a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. */

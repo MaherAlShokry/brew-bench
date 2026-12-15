@@ -1462,8 +1462,14 @@ function bnBand(c,want){const {m,k}=bnMode(c,want),base=c.base||'bp-band',tag=c.
 function bnCtx(band){const bean=band.dataset.bean?beanById(band.dataset.bean):null;
   return {bean,img:!!(bean&&bean.img),origin:band.dataset.bo||'',base:band.dataset.base,tag:band.tagName.toLowerCase(),id:band.id||''}}
 // The origin's landscape across the whole banner.
+// Drawn as a picture (one image, cached per region and cream colour), not ~30 live shapes: the shapes were styled, laid
+// out and painted on every opening of a coffee or an origin. Same colours as the stylesheet gave them (cream fill,
+// the theme's cream for the strokes).
+const BN_LAND=new Map();
 function bnLand(o){const i=o&&typeof oInfo==='function'?oInfo(o):null,r=i&&RG_WIDE[i.reg]?i.reg:'none';
-  return '<svg class="bn-scene" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+RG_WIDE[r]+'</svg>'}
+  const crm=(getComputedStyle(document.documentElement).getPropertyValue('--crm').trim()||'#FFF8EE'),key=r+crm;
+  let u=BN_LAND.get(key);if(!u){u='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" fill="#FFF8EE" color="'+crm+'">'+RG_WIDE[r]+'</svg>');BN_LAND.set(key,u)}
+  return '<img class="bn-scene" src="'+u+'" alt="" aria-hidden="true" decoding="sync">'}
 // Puts the season's scene in (and its things drifting) once the band is on the page.
 function bnFX(band){if(band&&band.dataset.ssn)seasonFX(band,false,band.dataset.ssn)}
 // A band drawn again if what it should show has changed (the setting, the season, the look, its origin); force: always.
