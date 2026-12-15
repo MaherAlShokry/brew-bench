@@ -2034,7 +2034,7 @@ let EXPLORE_PRE=0;
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
 // Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
-const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
+const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<2000||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
@@ -2107,9 +2107,10 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
   // so building ahead never competes with the page you just opened.
   let beans=false;
   // Every page is built soon after the app opens, even while you're already tapping around, so no first visit has to
-  // build its page on the tap: a step only waits for a slide to finish and for a moment with no touch (0.8 s).
+  // build its page on the tap: a step only waits for a slide to finish and for 2 s with no touch (sooner, it landed on
+  // the next tap of someone still moving around, as the sheet they opened was closing).
   // It also waits while a sheet is open: laying out a hidden page then landed in the sheet's opening frames.
-  const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
+  const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<2000||performance.now()-NAV_AT<2000||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
   const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}
     // Recipes (the tab most opened first) is built in the first quiet moment even while you're tapping around: left to
     // wait for a pause, it was built on the tap instead.
@@ -2122,7 +2123,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
     // Then Explore's most visited pages are built (cheap now: only their first screen is drawn, the rest waits), after a
     // short pause in tapping: left for the 3 s quiet below, a first visit in the first minute always built on the tap.
-    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<1200){setTimeout(()=>idle(next),400);return}
+    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<2000){setTimeout(()=>idle(next),400);return}
       BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), then the pages inside sections as they're built.
@@ -2290,7 +2291,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     if(CV_EXPL[id])$(id).querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));
     // What a page held unstyled for its first showing is let go in the next quiet moment (one tap styled it all at once).
     if($(id).querySelector('.cvhold'))requestAnimationFrame(()=>setTimeout(()=>cvRelease($(id)),0));
-    if(id==='variety'){if(typeof VREDO!=='undefined'&&VREDO){VREDO=0;renderVarieties()}vHydrate(true)}
+    if(id==='variety'){vHydrate(true);if(VHELD.length)vRelease()}
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
@@ -3899,15 +3900,18 @@ document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[da
   const box=it.closest('#timeline,#ch-tl');box.querySelectorAll('.cur').forEach(x=>x!==it&&x.classList.remove('cur'));it.classList.add('cur')});
 // A Varieties card's plant and bean go in as pictures, coloured as the stylesheet colours them (light or dark, the
 // family's colour): drawn live, their ~80 parts a card (7,000 in all) were styled and painted on every visit.
-var VREDO=0; // Varieties pictures to redraw for a new theme when the page is next shown
 const VPIC=new Map();
 function vDark(){const t=document.documentElement.dataset.theme;return t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches}
-function vPic(svg,kind,c){const d=vDark(),tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
+// Both colourings' addresses ride on the picture (data-vl, data-vd), so a change of theme swaps pictures in place instead
+// of building the whole page again (that rebuild, 170 cards, ran in the next quiet moment and landed on later taps).
+function vPic(svg,kind,c){const L=vPicU(svg,kind,c,false),D=vPicU(svg,kind,c,true);
+  const cls=(svg.match(/^<svg class="([^"]+)"/)||[])[1],st=(svg.match(/^<svg[^>]* style="([^"]*)"/)||[])[1];
+  return '<img class="'+cls+'"'+(st?' style="'+st+'"':'')+' data-vp="'+(vDark()?D:L)+'" data-vl="'+L+'" data-vd="'+D+'" alt="" aria-hidden="true" draggable="false">'}
+function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
   const css=kind==='plant'?'.st{fill:none;stroke:'+m(40,d?'#D9C2A5':'#6B4A33')+';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lf{fill:'+(d?'#7FAE78':'#5E8C5B')+'}.lb{'+(d?'':'fill:#76A26F;')+'opacity:.8}.vn{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.9;stroke-linecap:round}.tp{fill:'+tip+'}'
     :'path,circle{stroke:'+(d?'rgba(255,248,238,.5)':m(45,'#6B4A33'))+';opacity:.55}.bo{fill:'+m(d?18:14,d?'#1E1510':'#FFFDF9')+';stroke-width:1.35;stroke-linejoin:round}.bh{fill:none;stroke-width:.75;stroke-linecap:round}.bc{fill:none;stroke-width:1.3;stroke-linecap:round}.bc2{fill:none;stroke-width:.8;stroke-linecap:round}.bx{fill:none;stroke-width:.6;stroke-linecap:round}.bd{fill:rgba(255,243,227,.78)}';
   const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));VPIC.set(k,u)}
-  const cls=(svg.match(/^<svg class="([^"]+)"/)||[])[1],st=(svg.match(/^<svg[^>]* style="([^"]*)"/)||[])[1];
-  return '<img class="'+cls+'"'+(st?' style="'+st+'"':'')+' data-vp="'+u+'" alt="" aria-hidden="true" draggable="false">'}
+  return u}
 // A picture from a data: address loads on the spot, each one a small drawing to read: all 170 at once held the phone
 // ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
 let VP_T=0;
@@ -3961,7 +3965,8 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
 let VHELD=[];
 function vRelease(){const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
-  window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):setTimeout(go,60)}
+  // On the page, at once in idle time (you may scroll to it); off it, only after 2 s without a touch.
+  const on=()=>$('variety').classList.contains('pgon'),sched=()=>(window.requestIdleCallback||setTimeout)(()=>{if(!on()&&(performance.now()-USER_AT<2000||anyOpen())){setTimeout(sched,300);return}go()},{timeout:400});sched()}
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
   const vs=CMP.map(id=>VBY[id]);const m=vs.map(v=>vParams(v.id));const sc=x=>clamp((x+2)*2.5,0.3,10);
@@ -7692,17 +7697,21 @@ function openSpeed(){const d=$('vd');
 {const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
-  // Not on the rating beans (they pop on their own) or on a passport stamp or Top 5 place (its sheet covers it at once):
+  // Not on the rating beans (they pop on their own), nor on a passport stamp, a Top 5 place or a coffee's row (its sheet
+  // covers it at once, and the row stays lit until it's up):
   // the spring there was unseen and repainted the page under the sheet twice more.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
   const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars,[data-ppo],[data-top3]'))return;
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars,[data-ppo],[data-top3],.crow[data-bean]'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});
   // A scroll, a cancelled touch or a drag lets go without the spring.
   for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}
 // The Varieties cards' pictures are coloured for the theme: a change of theme draws them again.
-{const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;if($('variety').classList.contains('pgon'))renderVarieties();else if(!VREDO){VREDO=1;cvIdle(()=>{if(VREDO&&!$('variety').classList.contains('pgon')){VREDO=0;renderVarieties()}})}};
+// Each picture takes the new theme's colouring: at once on the page, otherwise put back in the queue that puts them in
+// a few at a time in quiet moments (no cards rebuilt, so nothing restyled or laid out again).
+{const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;const dk=vDark(),on=$('variety').classList.contains('pgon');
+    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');i.src=u;vBmp(i)}else i.dataset.vp=u});if(!on)vHydrate(false)};
   new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}

@@ -2810,6 +2810,9 @@ button[aria-pressed]:active{transform:scale(.95)}
 .me-hero.full{min-height:100vh;min-height:100dvh;justify-content:center;border-radius:0}
 @media (min-width:760px){.me-hero.full{min-height:min(560px,80vh)}}
 html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* The season's drifting things on the page wait while a sheet covers it (unseen behind the sheet, they kept the page
+   under it being drawn again). */
+html.sheeting :is(.sfx,.sfx *){animation-play-state:paused!important}
 /* Diary: the entry icons' rings aren't cropped (content-visibility clips whatever pokes out of a row, so rows keep a
    little room on the left), and the moment chips scroll with an end fade instead of being cut by the card. */
 .tl-e{padding-left:3px}
@@ -5664,7 +5667,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .rcf2-top .bpic .bfl,#vd .rcf2-top .blatte .lt-sh{display:none}
 #vd .rcf2-top .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
 #vd .rcf2-rt{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .78rem/1 var(--display)}
-#vd .rcf2-rt svg{width:13px;height:13px;fill:currentColor}
+#vd .rcf2-rt :is(svg,.rt-b){width:13px;height:13px;fill:currentColor;flex:none}
 #vd .rcf2-tx{display:flex;flex-direction:column;gap:3px;padding:10px 8px 0;min-width:0}
 #vd .rcf2-tx>b{font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
 #vd .rcf2-o{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font:600 .78rem/1.2 var(--body);color:var(--ink)}
@@ -9308,7 +9311,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #variety .vc-plant .st{fill:none;stroke:#FFF3E3;stroke-width:2.6;stroke-linecap:round}
 #variety .vc-plant .lf{fill:#FFF3E3;opacity:.92}
 #variety .vc-plant .vn{fill:none;stroke:color-mix(in srgb,var(--c) 55%,#2A1A12);stroke-width:1.2;stroke-linecap:round;opacity:.55}
-#variety .vc-badge{position:absolute;left:10px;bottom:10px;z-index:2;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--crm),0 6px 10px -4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:1.1rem;background:var(--crm)}
+#variety .vc-badge{position:absolute;right:10px;bottom:10px;z-index:2;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--crm),0 6px 10px -4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:1.1rem;background:var(--crm)}
 #variety .vc-badge .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 #variety .vc-plant .st,.vx-hero .vc-plant .st{fill:none;stroke:#EADCC6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #variety .vc-plant .lf,.vx-hero .vc-plant .lf{fill:#FFF3E3;opacity:.95}
@@ -18241,4 +18244,8 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 #variety .vcard .addcmp>.cmpi{display:block;width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z' fill-opacity='.5'/%3E%3Cpath d='M12 2v20' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z' fill-opacity='.5'/%3E%3Cpath d='M12 2v20' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 /* Blurs over a plain card or page show nothing (checked pixel by pixel in light and dark) but cost a redraw of what is behind them. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #words .wday,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #words .wgroup,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs .cd.cd3,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs .cdn-r,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #tech .tfam2.lt,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #wheel .fw-info,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #flow .fbr.fbr2{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* The origin and roastery pages' ticket and region pill sit on the plain sheet (a blur there changed nothing you could
+   see, under 3 levels of colour), and the banner button over a drawn banner: each blur was a layer of its own, repainted
+   with the sheet. (Over a photo the button keeps it.) */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd :is(.og-tix,.ro-tix,.ro-home),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bn-band:not(.bn-photo,.bn-mine)>.bn-btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
