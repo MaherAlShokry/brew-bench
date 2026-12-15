@@ -37,7 +37,8 @@ const sheets=[['bean',"BEANS[0].shelf=true;openBean(BEANS[0].id)"],['bean-off',"
   ['compare-pick',`openComparePickNow(${ten})`],['compare',`openCompareNow(${ten},3)`],['roasteries',"openRoastersNow()"],['roastery',`openRoasterNow(BEANS[0].roaster,true)`],['rename-roastery',`openRenameRoastery(BEANS[0].roaster,true)`],
   ['variety',"openVariety(V[0].id)"],['origin',"openOrigin(BEANS[0].origin)"],['share-bean',"openShare(beanDoc(BEANS[0]))"],['profile',"openMe()"],['trophies',"openTrophies()"],
   ['bean-filter',"goTab('beans');openBeanFilter()"],['bean-sort',"openBeanSort()"],['recipe-filter',"goTab('recipes');$('rfiltbtn').click()"],['make-recipe',"openMakeRecipe(BEANS[0].id)"]];
-for(const [n,js] of sheets){await p.evaluate(close);await p.waitForTimeout(300);await go(n,js,900);await p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)d.scrollTop=d.scrollHeight});await p.waitForTimeout(200);await scan(n+'↓')}
+for(const [n,js] of sheets){await p.evaluate(close);await p.waitForTimeout(300);await go(n,js,900);await p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)d.scrollTop=d.scrollHeight});await p.waitForTimeout(700); // the small title slides in after the scroll
+await scan(n+'↓')}
 if(errs.length)console.log('FAIL page errors',mode,errs.slice(0,3));await c.close()}
 const rows=[...found.entries()].sort((a,b)=>a[0].localeCompare(b[0]));console.log(rows.length?rows.map(([k,v])=>'FAIL '+k.padEnd(60)+' '+v.at.padEnd(18)+' x'+v.n+'  "'+v.t+'"').join('\n'):'nothing out of place');
 await b.close()})();

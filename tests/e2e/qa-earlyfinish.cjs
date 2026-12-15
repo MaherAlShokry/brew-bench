@@ -15,7 +15,8 @@ ok('timer open on a recipe ending in a finish step',a.total>60&&/finish/i.test(a
 await p.click('#tm-go');await p.waitForTimeout(300);
 // The brew has run to 30 s before the recipe's end (the clock moved on, as if the minutes had passed).
 await p.evaluate(()=>{TM.t0=performance.now()-(TM.total-30)*1000});await p.waitForTimeout(400);
-await p.click('#tm-skip');await p.waitForTimeout(900);
+// Let the timer tick onto the last step, then reset the clock and press Skip in one step, so a busy machine can't add seconds between them.
+await p.evaluate(()=>{TM.t0=performance.now()-(TM.total-30)*1000;$('tm-skip').click()});await p.waitForTimeout(900);
 const r=await p.evaluate(()=>({fin:TM.fin,el:TM.el,big:$('tm-big').textContent,chip:(document.querySelector('.tm-onl')||{}).textContent||'',
   dd:TM.dd,picked:[...document.querySelectorAll('.tm-dseg [aria-pressed="true"]')].map(x=>x.dataset.dd),why:(document.querySelector('.tm-why')||{}).textContent||'',next:TM.tasteRec&&TM.tasteRec.set}));
 ok('the brew is finished',r.fin,r);

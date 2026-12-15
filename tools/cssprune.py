@@ -24,6 +24,33 @@ def rules(css):
         i = j
     return out
 
+def _split(sel):
+    out, d, cur = [], 0, ''
+    for ch in sel:
+        if ch in '([': d += 1
+        elif ch in ')]': d -= 1
+        if ch == ',' and d == 0: out.append(cur); cur = ''
+        else: cur += ch
+    return out + [cur]
+
+
+def provably_unused(dead, src):
+    """The listed selectors that can't match anything: every selector of the rule names a class or id that the app's
+    code and markup (src, without the styles) never write, whole or as the start of a joined name ('k-'+kind).
+    The list alone isn't enough: it came from the tests, which never reach every state (dark mode, an opened card, a
+    pressed button...), and rules still in use were cut (#325-#328)."""
+    import re
+    def used(tok):
+        if tok in src: return True
+        for i in range(len(tok) - 1, 0, -1):
+            if tok[i] in '-_' and re.search(re.escape(tok[:i + 1]) + r"['\"`]", src): return True
+        return False
+    def gone(one):
+        s = re.sub(r':not\((?:[^()]|\([^()]*\))*\)', '', one)  # what :not() names needn't exist
+        return any(not used(t) for t in re.findall(r'[.#]((?:[\w-]|\\.)+)', s))
+    return {d for d in dead if all(gone(x) for x in _split(d))}
+
+
 def transform(css, dead):
     kept = [p for s, p in rules(css) if s is None or s not in dead]
     return ''.join(kept)
@@ -32,4 +59,5 @@ if __name__ == '__main__':
     css = 'a{color:red}@media (x){a{color:blue}}b,c{x:"}"}d{y:1}'
     assert transform(css, {'a', 'd'}) == '@media (x){a{color:blue}}b,c{x:"}"}', transform(css, {'a', 'd'})
     assert transform(css, set()) == css
+    assert provably_unused({'.a i,.b', '.zz', '.k-x', '.q:not(.nope)'}, "x='a b' y='k-'+z q") == {'.zz'}
     print('ok')

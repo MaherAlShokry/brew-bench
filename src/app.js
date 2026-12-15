@@ -2034,7 +2034,7 @@ let EXPLORE_PRE=0;
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
 // Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
-const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<2000||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
+const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
@@ -2107,10 +2107,10 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
   // so building ahead never competes with the page you just opened.
   let beans=false;
   // Every page is built soon after the app opens, even while you're already tapping around, so no first visit has to
-  // build its page on the tap: a step only waits for a slide to finish and for 2 s with no touch (sooner, it landed on
+  // build its page on the tap: a step only waits for a slide to finish and for 1.2 s with no touch (sooner, it landed on
   // the next tap of someone still moving around, as the sheet they opened was closing).
   // It also waits while a sheet is open: laying out a hidden page then landed in the sheet's opening frames.
-  const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<2000||performance.now()-NAV_AT<2000||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
+  const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
   const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}
     // Recipes (the tab most opened first) is built in the first quiet moment even while you're tapping around: left to
     // wait for a pause, it was built on the tap instead.
@@ -2123,7 +2123,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
     // Then Explore's most visited pages are built (cheap now: only their first screen is drawn, the rest waits), after a
     // short pause in tapping: left for the 3 s quiet below, a first visit in the first minute always built on the tap.
-    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<2000){setTimeout(()=>idle(next),400);return}
+    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<1200){setTimeout(()=>idle(next),400);return}
       BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), then the pages inside sections as they're built.
@@ -3956,17 +3956,17 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   const hold=!$('variety').classList.contains('pgon');
   // (A held family's cards are written when it's let go, too.)
   // The first two rows show their first few cards (a row scrolls sideways); the rest of them come with the families.
-  const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[];
-  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold')});else if(hold)tails.push(x=>{const r=x.querySelector('.vrow'),n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,4));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
-    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,4):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
+  const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[],k=Math.max(4,Math.ceil(innerWidth/150));
+  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold')});else if(hold)tails.push(x=>{const r=x.querySelector('.vrow'),n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,k));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
+    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,k):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   VHELD.unshift(...tails);
   renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
 let VHELD=[];
 function vRelease(){const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
-  // On the page, at once in idle time (you may scroll to it); off it, only after 2 s without a touch.
-  const on=()=>$('variety').classList.contains('pgon'),sched=()=>(window.requestIdleCallback||setTimeout)(()=>{if(!on()&&(performance.now()-USER_AT<2000||anyOpen())){setTimeout(sched,300);return}go()},{timeout:400});sched()}
+  // On the page, at once in idle time (you may scroll to it); off it, once no sheet is open.
+  const on=()=>$('variety').classList.contains('pgon'),sched=()=>(window.requestIdleCallback||setTimeout)(()=>{if(!on()&&anyOpen()){setTimeout(sched,300);return}go()},{timeout:400});sched()}
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
   const vs=CMP.map(id=>VBY[id]);const m=vs.map(v=>vParams(v.id));const sc=x=>clamp((x+2)*2.5,0.3,10);

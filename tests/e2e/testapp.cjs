@@ -27,7 +27,7 @@ ok('first open: the demo bench',await t.evaluate(()=>BEANS.some(b=>b.name==='Guj
 ok('no cloud database',await t.evaluate(()=>SYNC_DB===''));
 const [fc]=await Promise.all([t.waitForEvent('filechooser'),t.click('#ask-ok')]);await fc.setFiles(file);await t.waitForTimeout(800);
 ok('it asks before replacing the demo',/Restore this backup/.test(await t.evaluate(()=>document.querySelector('#sel-title')?.textContent||'')));
-await Promise.all([t.waitForNavigation(),t.click('#ask-ok')]);await t.waitForTimeout(2500);
+await Promise.all([t.waitForNavigation(),t.click('#ask-ok')]);await t.waitForFunction(()=>window.BEANS_OK&&BEANS.some(b=>b.name==='My Real Coffee'),null,{timeout:15000}).catch(()=>{});await t.waitForTimeout(300);
 ok('your coffees are in the test app',await t.evaluate(()=>BEANS.some(b=>b.name==='My Real Coffee')));
 ok('the welcome is not shown again',await t.evaluate(()=>!document.querySelector('#selsheet[open]')));
 ok('nothing sent outside the app',!net.length,[...new Set(net)]);
