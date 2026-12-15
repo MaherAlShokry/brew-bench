@@ -1947,10 +1947,6 @@ button.pm.empty{cursor:pointer}
 .bg-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-bottom:4px}.bg-tools .seg.filters{margin:0}
 .bg-gh{display:flex;align-items:center;gap:8px;margin:18px 2px 10px}.bg-gh b{font-family:var(--display);font-size:1.1rem}
 .bg-gh>span:not(.ro-mark){font-size:.74rem;font-weight:700;color:var(--muted);padding:1px 8px;border-radius:var(--r-pill);background:var(--surface2)}
-  transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2)}
-@keyframes bin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-  background:linear-gradient(135deg,color-mix(in srgb,var(--m) 45%,#fff),var(--m));box-shadow:0 4px 10px rgba(0,0,0,.3)}
-@media (prefers-reduced-motion:reduce){.crow,.pm-sheen,.bpic>img{animation:none}.pm-sheen{display:none}}
 [data-motion="reduced"] .crow,[data-motion="reduced"] .bpic>img{animation:none}
 /* One coffee */
 .bd-hero{position:relative;margin:4px 0 14px}.bpic.hero{aspect-ratio:4/3;border-radius:var(--r-lg);box-shadow:var(--shadow)}
@@ -1985,8 +1981,6 @@ button.pm.empty{cursor:pointer}
 .shelf-empty{margin:0 2px 14px;padding:12px 14px;border-radius:var(--r-md);border:1.5px dashed var(--line);font-size:.86rem;color:var(--muted)}
 /* The trophies along the top of the cabinet */
 .tshelf{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;margin:4px 0 4px;border-radius:var(--r-md);border:0;font:inherit;cursor:pointer;text-align:left;color:var(--ink);background:var(--surface2)}
-  background:linear-gradient(180deg,#5A3A26,#3E2718);box-shadow:inset 0 1px 0 rgba(255,236,200,.18),0 6px 14px -8px rgba(0,0,0,.6)}
-.ts-k{flex:none;font-size:.82rem;letter-spacing:0;text-transform:none;font-weight:800;color:var(--muted)}
 
 .tshelf>b{flex:none;font-family:var(--display);font-size:1rem}.tshelf>b small{opacity:.78;font-size:.8em}
 .cab-h{margin-top:22px}
@@ -1994,7 +1988,6 @@ button.pm.empty{cursor:pointer}
 .clist{display:flex;flex-direction:column;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow),inset 0 0 0 1px var(--hair);overflow:hidden}
 .crow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px 10px 10px;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;transition:background var(--dur-1)}
 .crow+.crow{box-shadow:inset 0 1px 0 var(--hair)}.crow:active{background:var(--surface2)}.tapped{background-color:var(--surface2)}.tapped-b{transform:scale(.94);transition:transform var(--dur-1)}@media (hover:hover){.crow:hover{background:color-mix(in srgb,var(--surface2) 60%,var(--surface))}}
-.crow.enter{animation:bin var(--dur-3) var(--ease-out) both;animation-delay:calc(var(--i,0)*25ms)}
 .crow .bpic .bfl{display:none}
 .crow .bpic{flex:none;width:52px;height:64px;border-radius:12px}.clist.now .crow .bpic{width:60px;height:74px}
 .cr-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -6766,9 +6759,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #log #l-head>b{visibility:hidden}
 #log #l-head>b::after{visibility:hidden}
 
-  background:color-mix(in srgb,var(--surface) 86%,transparent)!important;box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.45)!important}
 /* ===== The month: its cups large, the streak a flame chip, the days as dots. ===== */
-#log .lgc{padding:18px 16px 16px}
 #log .lgc-h{margin-bottom:6px}
 #log .lgc-h>b{font:700 1rem/1.1 var(--display);color:color-mix(in srgb,var(--crm) 80.0%,transparent)}
 #log .lgc-hero{display:flex;align-items:center;gap:12px;margin:2px 2px 16px}
@@ -8740,7 +8731,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
   background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;transform:none}
 #variety .vsq .vc-top{position:relative;display:grid;place-items:center;height:124px;border-radius:20px;overflow:hidden;isolation:isolate;
   background:linear-gradient(150deg,color-mix(in srgb,var(--c) 34%,var(--surface)),color-mix(in srgb,var(--c) 16%,var(--surface)))}
-#variety .vsq .vc-leaf{position:absolute;z-index:-1;right:-18px;bottom:-22px;width:120px;height:120px;display:block;background:var(--c);opacity:.45;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 #variety .vsq .pill.fam{position:absolute;left:8px;bottom:8px;margin:0!important;max-width:calc(100% - 16px);padding:3px 8px 3px 6px!important;border-radius:999px;background:rgba(255,255,255,.72)!important;font:700 .66rem/1.2 var(--display)!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px)}
 #variety .vsq .ib.addcmp{top:8px!important;right:8px!important;width:32px!important;height:32px!important;background:rgba(255,255,255,.75)!important}
 #variety .vsq .ib.addcmp[aria-pressed="true"]{background:var(--esp)!important;color:#E2B866!important}
@@ -8807,7 +8797,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #map .ocard{flex:none;width:152px;box-sizing:border-box;display:flex!important;flex-direction:column;align-items:stretch!important;gap:0;height:auto!important;min-height:0!important;margin:0!important;padding:6px 6px 12px!important;border:0!important;border-radius:24px!important;scroll-snap-align:start;text-align:left;white-space:normal!important;
   background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;color:var(--ink)}
 #map .oc-top{position:relative;display:grid;place-items:center;height:104px;padding-top:14px;box-sizing:border-box;border-radius:18px;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,var(--surface)),color-mix(in srgb,var(--c) 14%,var(--surface)))}
-#map .oc-m{position:absolute;z-index:-1;left:-6px;right:-6px;bottom:-2px;width:calc(100% + 12px);height:56px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.8;stroke-linejoin:round}
 #map .oc-pl{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--surface);font-size:1.9rem;line-height:1;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 10px 18px -10px rgba(0,0,0,.5)}
 #map .oc-pl .flg{width:34px!important;height:25px!important;border-radius:4px}
 #map .ocard>b{margin:10px 6px 2px;font:800 .96rem/1.2 var(--display);overflow-wrap:anywhere}
@@ -8828,7 +8817,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 /* Origins map: the open origin on frosted glass, topped by a band in its region's colour with the flag on a plate. */
 #map #info{border:0!important;border-radius:28px!important;background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 16px 32px -26px rgba(40,20,10,.5)!important}
 #map #info .oi-band{position:relative;display:grid!important;place-items:center;place-content:center;height:132px;margin:-6px -6px 14px;border-radius:22px;overflow:hidden;isolation:isolate;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 36%,var(--surface)),color-mix(in srgb,var(--c) 12%,var(--surface)))}
-#map #info .oi-band .oc-m{position:absolute;z-index:-1;left:0;right:0;bottom:0;width:100%;height:64px;fill:color-mix(in srgb,var(--c) 30%,transparent);stroke:var(--c);stroke-width:.6}
 #map #info .oi-band .oc-pl{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:var(--surface);font-size:2.6rem;line-height:1;box-shadow:0 0 0 5px rgba(255,255,255,.55),0 12px 22px -12px rgba(0,0,0,.5)}
 #map #info .oi-band .oc-pl .flg{width:46px!important;height:34px!important;border-radius:5px}
 #map #info .oi-band .ib{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.7)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
@@ -9330,7 +9318,6 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
    regions, varieties and facts on frosted glass; the fact of the day on a honey strip. */
 :root:root #map #info{background:linear-gradient(170deg,color-mix(in srgb,var(--cherry) 52%,#140C0A),color-mix(in srgb,var(--cherry) 30%,#0C0807))!important;color:var(--crm)!important;box-shadow:0 22px 40px -28px rgba(20,10,5,.8)!important;padding:8px 8px 18px!important}
 :root:root #map #info .oi-band{height:176px!important;margin:0 0 16px!important;border-radius:22px!important;background:#2A1A12!important}
-:root:root #map #info .oi-band .oc-m{display:none!important}
 :root:root #map #info .oi-band .oc-pl{position:absolute!important;inset:0;width:100%!important;height:100%!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:5rem;display:grid;place-items:center}
 :root:root #map #info .oi-band .oc-pl .flg{position:absolute;inset:0;width:100%!important;height:100%!important;border-radius:0!important;object-fit:cover}
 :root:root #map #info .oi-band::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 40%,rgba(0,0,0,0) 60%,rgba(0,0,0,.32));box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);border-radius:inherit}

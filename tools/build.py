@@ -133,6 +133,10 @@ assert '<html lang="en" data-tab="dial" class="Z">' in out, 'the root element mu
 # Rules no screen uses are left out (tools/cssdead.txt, found by tools/cssusage.py): fewer rules for the browser to
 # check every element against on every tap. NOPRUNE=1 builds with all of them (to find the unused ones again).
 import cssprune, os
+# A stray "}" (a declaration left behind when a rule was cut) makes the browser drop the next rule without a word.
+for _css in re.findall(r'<style[^>]*>(.*?)</style>', out, flags=re.S):
+    _bad = [s[:80] for s, _ in cssprune.rules(re.sub(r'/\*.*?\*/', '', _css, flags=re.S)) if s and '}' in s]
+    assert not _bad, 'stray } in the stylesheet before: ' + repr(_bad[:3])
 _dead_f = root / 'tools' / 'cssdead.txt'
 if _dead_f.exists() and not os.environ.get('NOPRUNE'):
     _dead = set(l for l in _dead_f.read_text(encoding='utf-8').split('\n') if l)

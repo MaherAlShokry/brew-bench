@@ -4,7 +4,7 @@
 const dir = process.env.CSSCOV;
 if (dir) {
   const fs = require('fs'), path = require('path'), used = new Set();
-  const save = () => { try { fs.writeFileSync(path.join(dir, process.pid + '.json'), JSON.stringify([...used])) } catch (e) {} };
+  const save = () => { try { fs.writeFileSync(path.join(dir, path.basename(process.argv[1] || 'x', '.cjs') + '-' + process.pid + '.json'), JSON.stringify([...used])) } catch (e) {} };
   process.on('exit', save);
   const watch = async page => {
     try {
