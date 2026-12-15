@@ -141,6 +141,19 @@ _dead_f = root / 'tools' / 'cssdead.txt'
 if _dead_f.exists() and not os.environ.get('NOPRUNE'):
     _dead = set(l for l in _dead_f.read_text(encoding='utf-8').split('\n') if l)
     out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssprune.transform(m.group(2), _dead) + m.group(3), out, flags=re.S)
+# Declarations that never win on any element the tests draw are left out too (tools/cssdecldead.txt, see
+# tools/cssdeclprune.py): the browser applied every one of them, overridden, on every restyle. The list holds only for
+# the exact styles it was made from; after any edit it's ignored until made again. NOPRUNE_DECL=1 builds without it.
+_ddead = root / 'tools' / 'cssdecldead.txt'
+if _ddead.exists() and not os.environ.get('NOPRUNE_DECL') and not os.environ.get('NOPRUNE'):
+    import cssdeclprune
+    _blocks = re.findall(r'(<style[^>]*>)(.*?)(</style>)', out, flags=re.S)
+    _res, _msg = cssdeclprune.transform(_SEP.join(b[1] for b in _blocks), str(_ddead))
+    _done = _res.split(_SEP)
+    assert len(_done) == len(_blocks), 'a style block boundary was lost'
+    _it = iter(_done)
+    out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + next(_it) + m.group(3), out, flags=re.S)
+    print('Unused declarations:', _msg)
 
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
