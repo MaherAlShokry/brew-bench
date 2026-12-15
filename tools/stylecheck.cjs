@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const seed=require('../tests/e2e/seedbig.
 const A=process.env.A||8097,B=process.env.B||8099,LOOKS=(process.argv[2]||'plain,winter').split(',');
 const SCREENS=[['brew',"showTab('dial')"],['recipes',"showTab('recipes')"],['beans',"showTab('beans')"],['explore',"showTab('explore')"],['settings',"showTab('settings')"],['log',"showTab('log')"],
  ...['variety','process','map','words','champs','history','tech','wheel','flow','guide'].map(x=>[x,"showTab('explore');showTab('"+x+"')"]),['gear',"showTab('settings');showTab('gear')"],
- ...['log','roasteries','diary','passport','top3'].map(v=>['beans-'+v,"showTab('beans');document.querySelector('#bg-views button[data-v="+v+"]').click()"]),
+ ...['log','roasteries','passport','top3'].map(v=>['beans-'+v,"showTab('beans');document.querySelector('#bg-views button[data-v="+v+"]').click()"]),
  ['coffee',"openBean(BEANS[0].id)"],['coffee2',"openBean(BEANS[3].id)"],['recipe',"openRecipe(3)"],['timer',"showTab('recipes');openTimer(2)"],['logform',"openLogForm()"],['profile',"openMe()"],['picker',"showTab('dial');openSelect($('i-brewer'))"],
  ['trophies',"typeof openTrophies==='function'&&openTrophies()"],['roastery',"openRoaster(BEANS[0].roaster)"]];
 const dump=()=>{const all=[...document.querySelectorAll('*')].filter(e=>{const s=e.closest('main>section');if(s&&!s.classList.contains('pgon'))return false;const d=e.closest('dialog');if(d&&!d.open)return false;const v=e.closest('.bview');return !(v&&v.hidden)}),out=new Array(all.length);

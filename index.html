@@ -7698,7 +7698,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #variety .vrow>.vsq{flex:none;width:176px;box-sizing:border-box;display:flex!important;flex-direction:column;margin:0!important;padding:6px 6px 14px!important;border:0!important;border-radius:26px!important;scroll-snap-align:start;content-visibility:visible!important;
   background:rgba(255,255,255,.66)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 14px 26px -22px rgba(40,20,10,.55)!important;transform:none}
 #variety .vsq .vc-top{position:relative;display:grid;place-items:center;height:124px;border-radius:20px;overflow:hidden;isolation:isolate}
-#variety .vsq .vc-leaf{position:absolute;z-index:-1;right:-18px;bottom:-22px;width:120px;height:120px;fill:none;stroke:var(--c);stroke-width:1.1;opacity:.45}
+#variety .vsq .vc-leaf{position:absolute;z-index:-1;right:-18px;bottom:-22px;width:120px;height:120px;display:block;background:var(--c);opacity:.45;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 #variety .vsq .pill.fam{position:absolute;left:8px;bottom:8px;margin:0!important;max-width:calc(100% - 16px);padding:3px 8px 3px 6px!important;border-radius:999px;background:rgba(255,255,255,.72)!important;font:700 .66rem/1.2 var(--display)!important;color:var(--ink)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(8px)}
 #variety .vsq .ib.addcmp{top:8px!important;right:8px!important;width:32px!important;height:32px!important;background:rgba(255,255,255,.75)!important}
 #variety .vsq .ib.addcmp[aria-pressed="true"]{background:var(--esp)!important;color:#E2B866!important}
@@ -10935,7 +10935,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="1c68d5a5414f"</script>
+<script>const BUILD_ID="7cd1f8fe7fdb"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16397,7 +16397,8 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
             const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}q.clear()};
           NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
           NAV_RO.observe(el)}
-        requestAnimationFrame(()=>{el.style.transformOrigin='50% '+Math.round(innerHeight/2-el.getBoundingClientRect().top)+'px';requestAnimationFrame(()=>el.classList.remove('nav-hold'))})};
+        // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
+        requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
       // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
@@ -18007,10 +18008,11 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   // Each family a row you swipe, its varieties as square cards (as the Coffees page's): a tile in the family's colour
   // with the coffee's leaf drawn large and faint, the flag of where it's grown on a round plate, the compare toggle; then
   // the name, where from, the cup in a line or two and the grind it wants.
-  const LEAF='<svg class="vc-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>';
+  // (The leaf behind each card is painted by one element, a mask in the CSS, instead of a drawing of two.)
+  const LEAF='<i class="vc-leaf" aria-hidden="true"></i>';
   const card=v=>{const g=(v.grown||[])[0],fl=g&&bbReady(()=>flagOf)?flagOf(g):'',c=FAM[v.fam].color;
     return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
-      ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
+      ((l,on)=>'<button type="button" class="ib sm addcmp" data-cmp="'+v.id+'" aria-pressed="'+on+'" aria-label="'+l+'" title="'+l+'"><i class="cmpi" aria-hidden="true"></i></button>')(CMP.includes(v.id)?'Remove from the comparison':'Compare',CMP.includes(v.id))+
       vPic(vPlant(v),'plant',c)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
@@ -18706,7 +18708,9 @@ LI.banner='M3.5 5.5h17v13h-17z M3.5 15.5l5-4.5 4 3.5 3-2.5 5 4 M15.5 9.2h.01';
 // A taste note as a pill: a petal in its flavour family's colour on a small disc, then the note (capitalised). One
 // look wherever notes are listed (processes, roasteries, the year, the pickers, the wheel's search).
 const NP_PET='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg>';
-const npD=c=>'<i class="np-d" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true">'+NP_PET+'</i>';
+// The drop is painted by the dot itself (a mask, see .np-dd): as a drawing inside it, every pill carried two more
+// parts to style (a long Varieties page has hundreds of pills).
+const npD=c=>'<i class="np-d np-dd" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true"></i>';
 // A note's family colour, or '' for a word that isn't a flavour (clean, juicy…).
 // (Asked inside try: a page drawn as the app starts, before the flavour list's script has run, met it not yet defined,
 // and even typeof throws on a const not yet set up: opening the app on Map or Varieties stopped its start-up.)
@@ -28859,14 +28863,16 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:2px 11px 2px 2px!important;min-height:26px;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 2px 6px -3px rgba(40,25,15,.25)!important;font:700 .74rem/1.15 var(--display)!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;max-width:100%}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill>.np-d{flex:none;display:grid!important;place-items:center;width:22px!important;height:22px!important;margin:0!important;border-radius:50%!important;background:color-mix(in srgb,var(--nc) 22%,var(--crm))!important;box-shadow:none!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill>.np-d svg{width:12px;height:12px;fill:var(--nc);stroke:none}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill>.np-d.np-dd::before{width:12px;height:12px;background:var(--nc)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill>small{font-weight:600;opacity:.65;margin-left:2px}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z button.npill[aria-pressed=true],:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill.on:not(zz-q){background:color-mix(in srgb,var(--nc,var(--fc,var(--accent))) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fc,var(--accent)) 70%,transparent)!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .npill{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)!important;color:var(--crm)!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .npill>.np-d{background:color-mix(in srgb,var(--nc) 30%,color-mix(in srgb,var(--crm) 8.0%,transparent))!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .npill>.np-d.np-dd::before{background:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}
 @media (prefers-color-scheme:dark){:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:not([data-theme="light"]) .npill{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)!important;color:var(--crm)!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:not([data-theme="light"]) .npill>.np-d{background:color-mix(in srgb,var(--nc) 30%,color-mix(in srgb,var(--crm) 8.0%,transparent))!important}
-:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:not([data-theme="light"]) .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}}
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:not([data-theme="light"]) .npill>.np-d svg{fill:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:not([data-theme="light"]) .npill>.np-d.np-dd::before{background:color-mix(in srgb,var(--nc) 75%,#FFF8EE)}}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .npill.tn-x>button{margin-left:2px}
 
 
@@ -28945,6 +28951,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #timer .tm-sheet .npill{background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.92),0 2px 6px -3px rgba(40,25,15,.2)!important;color:var(--esp)!important}
 #timer .tm-sheet .npill>.np-d{background:color-mix(in srgb,var(--nc) 22%,var(--crm))!important}
 #timer .tm-sheet .npill>.np-d svg{fill:var(--nc)}
+#timer .tm-sheet .npill>.np-d.np-dd::before{background:var(--nc)}
 #timer .tm-sheet button.npill[aria-pressed=true],#timer .tm-sheet .npill.on:not(zz-q){background:color-mix(in srgb,var(--nc,var(--accent)) 16%,#FFFFFF)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--nc,var(--accent)) 70%,transparent)!important}
 #timer .tm-sheet .npill.tm-qadd{color:#8A5A1C!important}
 #timer .tm-sheet .npill.tm-qadd>.np-d svg{width:13px;height:13px;fill:none;stroke:var(--nc);stroke-width:2.6;stroke-linecap:round}
@@ -31673,4 +31680,7 @@ html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M9 6l6 6-6 6"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M9 5l7 7-7 7"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M7 10l5 5 5-5"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M15 5l-7 7 7 7"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M12 5v14 M5 12h14"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M12 5v14M5 12h14"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M12 6v12M6 12h12"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M6 12h12"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M5 12h14"]{stroke-width:2.7px!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14z M20 20l-4-4"],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) svg[viewBox="0 0 24 24"] path[d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z M16 16l5 5"]{fill:currentColor!important;fill-opacity:.22!important;stroke-width:2.6px!important;stroke-linecap:round!important}
 
+.np-dd::before{content:"";display:block;width:12px;height:12px;background:var(--nc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+#variety .vcard .addcmp>.cmpi{display:block;width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z' fill-opacity='.5'/%3E%3Cpath d='M12 2v20' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z' fill-opacity='.5'/%3E%3Cpath d='M12 2v20' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 </style>

@@ -2324,7 +2324,8 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
             const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}q.clear()};
           NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
           NAV_RO.observe(el)}
-        requestAnimationFrame(()=>{el.style.transformOrigin='50% '+Math.round(innerHeight/2-el.getBoundingClientRect().top)+'px';requestAnimationFrame(()=>el.classList.remove('nav-hold'))})};
+        // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
+        requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
       // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
@@ -3934,10 +3935,11 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   // Each family a row you swipe, its varieties as square cards (as the Coffees page's): a tile in the family's colour
   // with the coffee's leaf drawn large and faint, the flag of where it's grown on a round plate, the compare toggle; then
   // the name, where from, the cup in a line or two and the grind it wants.
-  const LEAF='<svg class="vc-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>';
+  // (The leaf behind each card is painted by one element, a mask in the CSS, instead of a drawing of two.)
+  const LEAF='<i class="vc-leaf" aria-hidden="true"></i>';
   const card=v=>{const g=(v.grown||[])[0],fl=g&&bbReady(()=>flagOf)?flagOf(g):'',c=FAM[v.fam].color;
     return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
-      ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
+      ((l,on)=>'<button type="button" class="ib sm addcmp" data-cmp="'+v.id+'" aria-pressed="'+on+'" aria-label="'+l+'" title="'+l+'"><i class="cmpi" aria-hidden="true"></i></button>')(CMP.includes(v.id)?'Remove from the comparison':'Compare',CMP.includes(v.id))+
       vPic(vPlant(v),'plant',c)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
@@ -4633,7 +4635,9 @@ LI.banner='M3.5 5.5h17v13h-17z M3.5 15.5l5-4.5 4 3.5 3-2.5 5 4 M15.5 9.2h.01';
 // A taste note as a pill: a petal in its flavour family's colour on a small disc, then the note (capitalised). One
 // look wherever notes are listed (processes, roasteries, the year, the pickers, the wheel's search).
 const NP_PET='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg>';
-const npD=c=>'<i class="np-d" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true">'+NP_PET+'</i>';
+// The drop is painted by the dot itself (a mask, see .np-dd): as a drawing inside it, every pill carried two more
+// parts to style (a long Varieties page has hundreds of pills).
+const npD=c=>'<i class="np-d np-dd" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true"></i>';
 // A note's family colour, or '' for a word that isn't a flavour (clean, juicy…).
 // (Asked inside try: a page drawn as the app starts, before the flavour list's script has run, met it not yet defined,
 // and even typeof throws on a const not yet set up: opening the app on Map or Varieties stopped its start-up.)
