@@ -158,7 +158,9 @@ function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classLi
 // Ratings are drawn as coffee beans, filled to the rating (half a bean for a half), here and in the bean gallery.
 const RB_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
 const RB_SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+RB_G+'</svg>';
-const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+RB_SVG+'<span class="rbf" style="width:'+f+'%">'+RB_SVG+'</span></span>'}return '<span class="brate'+(cls?' '+cls:'')+'" aria-hidden="true">'+h+'</span>'};
+// A bean draws only what shows: the outline when empty, the filled bean when full (it covers the outline exactly), both
+// only for a half (a list of coffees carried ten parts per bean, fifty per rating).
+const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+(f<100?RB_SVG:'')+(f?'<span class="rbf" style="width:'+f+'%">'+RB_SVG+'</span>':'')+'</span>'}return '<span class="brate'+(cls?' '+cls:'')+'" aria-hidden="true">'+h+'</span>'};
 // A note with a button (Undo, Open) isn't covered by a plain one that comes while it's up (a trophy unlocked by the
 // same save took Open away): the plain one waits and shows once the other has gone.
 // A trophy's message leads with a small gold medal, like the ones in the cabinet.
@@ -2154,7 +2156,8 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
 // Long lists below a page's first screen, held the same way when the page is built off screen.
 const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',words:'#wlist',tech:'#tgrid'};
 // The first two families draw their first three cards (what fits across the screen); the rest of their row waits too.
-function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll(':is(.vrow,.orow)>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
+// Process rows only: a held card is hidden from screen readers too, and the map's cards are buttons.
+function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll('.prow>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}

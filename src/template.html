@@ -976,7 +976,7 @@ svg .bo{fill:currentColor}svg .bc{fill:none;stroke:var(--surface);stroke-width:1
 .brate{display:inline-flex;gap:.12em;font-size:15px;vertical-align:-.15em}.brate.sm{font-size:12px;margin-left:6px}
 /* Rating a brew: five beans you tap; the one you pick pops and tips over like a bean landing. */
 .stars button svg{width:1em;height:1em;overflow:visible}
-.stars button svg .bo{fill:color-mix(in srgb,var(--line) 45%,var(--surface2));stroke:color-mix(in srgb,var(--cherry) 55%,var(--line));stroke-width:1.4;transition:fill var(--dur-2)}
+.stars button svg .bo{fill:color-mix(in srgb,var(--line) 45%,var(--surface2));stroke:color-mix(in srgb,var(--cherry) 55%,var(--line));stroke-width:1.4}
 .stars button svg .bc{fill:none;stroke:color-mix(in srgb,var(--cherry) 40%,var(--line));stroke-width:1.5;stroke-linecap:round}
 .stars button.lit svg .bo{fill:var(--cherry);stroke:var(--cherry)}.stars button.lit svg .bc{stroke:color-mix(in srgb,var(--surface) 75%,var(--honey))}
 .stars button.pop svg,.beanrate .beans-r.pop>.rb{animation:bean-pop .45s var(--ease-spring,var(--spring)) both;animation-delay:calc(var(--i,0)*45ms)}@keyframes bean-pop{0%{transform:scale(.6) rotate(-25deg)}60%{transform:scale(1.18) rotate(8deg)}100%{transform:none}}
@@ -1152,10 +1152,10 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
    makes the same move. */
 @media (prefers-reduced-motion:no-preference){
   /* Between bottom-bar sections the page only slides: fading a whole page full of photos made phones redraw all of it each frame. */
-  html[data-nav=right] :is(main section,.herowrap).nav-in{animation:sec-in-r var(--dur-3) cubic-bezier(.2,.9,.3,1) both}
-  html[data-nav=left] :is(main section,.herowrap).nav-in{animation:sec-in-l var(--dur-3) cubic-bezier(.2,.9,.3,1) both}
-  html[data-nav=push] :is(main section,.herowrap).nav-in{animation:sec-rise var(--dur-3) cubic-bezier(.2,.9,.3,1) both,vt-show var(--dur-2) ease-out both}
-  html[data-nav=pop] :is(main section,.herowrap).nav-in{animation:sec-surface .48s var(--spring) both,vt-show var(--dur-2) ease-out both}
+  html[data-nav=right] :is(section,.herowrap).nav-in{animation:sec-in-r var(--dur-3) cubic-bezier(.2,.9,.3,1) both}
+  html[data-nav=left] :is(section,.herowrap).nav-in{animation:sec-in-l var(--dur-3) cubic-bezier(.2,.9,.3,1) both}
+  html[data-nav=push] :is(section,.herowrap).nav-in{animation:sec-rise var(--dur-3) cubic-bezier(.2,.9,.3,1) both,vt-show var(--dur-2) ease-out both}
+  html[data-nav=pop] :is(section,.herowrap).nav-in{animation:sec-surface .48s var(--spring) both,vt-show var(--dur-2) ease-out both}
 }
 /* A page sliding in from the side mustn't make the screen scroll sideways. Always on: a :has() rule here made the
    browser re-check the styles of the whole page every time a page started or ended its entrance. */
@@ -1163,7 +1163,7 @@ main{overflow-x:clip}
 /* A page can be many screens tall: it moves by a fixed distance, and turns and scales about the part on screen. */
 main section.nav-in{transform-origin:50% 40vh}
 /* Held on its first frame until the page has been drawn (see showTab). */
-:is(main section,.herowrap).nav-hold{animation-play-state:paused!important}
+:is(section,.herowrap).nav-hold{animation-play-state:paused!important}
 /* Page changes: the new page fades in over a short shift (a page moving 14% of the screen showed bands not drawn
    yet at its edge on phones, and a scale made it redraw every frame). */
 @keyframes sec-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}@keyframes sec-surface{from{transform:scale(1.04)}}
@@ -3018,8 +3018,8 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
 
 
 
-  html[data-nav=push] :is(main section,.herowrap).nav-in{animation:page-in var(--dur-3) var(--ease-sheet) both}
-  html[data-nav=pop] :is(main section,.herowrap).nav-in{animation:vt-pop-new var(--dur-3) cubic-bezier(.4,0,.6,1) both}
+  html[data-nav=push] :is(section,.herowrap).nav-in{animation:page-in var(--dur-3) var(--ease-sheet) both}
+  html[data-nav=pop] :is(section,.herowrap).nav-in{animation:vt-pop-new var(--dur-3) cubic-bezier(.4,0,.6,1) both}
 }
 @keyframes vt-push-old{from{opacity:1}to{opacity:0}}
 @keyframes vt-pop-new{from{opacity:1}to{opacity:1}}
@@ -3540,7 +3540,8 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
    fading up into its foot. Over it the header is clear and its buttons and pill are frosted glass; the name sits on a
    frosted card. Once the picture has scrolled under it, the header turns solid again (.solid, app.js bdSolid). */
 .vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
-.vd-head.bd-full{transition:background-color var(--dur-2)}
+/* The fade is for scrolling; while the sheet slides in (.vd-lite) the bar takes its look at once (fading it then repainted the bar and the page every frame). */
+#vd:not(.vd-lite) .vd-head.bd-full{transition:background-color var(--dur-2)}
 .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 14.0%,transparent)}
 .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
@@ -13638,6 +13639,8 @@ __APP__
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #mapseason .ms-seg button[aria-pressed="true"] svg{background:var(--accent)!important;color:var(--esp)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #mapseason .ms-seg button:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info:has(>.mi-empty){margin:14px 0 0!important;padding:14px!important;border:0!important;border-radius:24px!important;background:rgba(255,255,255,.62)!important;background-image:none!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28)!important;color:var(--ink)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+/* (Android draws no frosted blur: see html.droid.) */
+:root.droid:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info:has(>.mi-empty){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info>.mi-empty{margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info>.mi-empty .mi-k{display:inline-flex!important;align-items:center!important;gap:6px!important;font:700 .76rem/1.2 var(--display)!important;color:color-mix(in srgb,var(--accent) 65%,var(--ink))!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info>.mi-empty h3{margin:4px 0 12px!important;font:800 1.1rem/1.2 var(--display)!important;color:var(--ink)!important}
@@ -17298,9 +17301,9 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
    quarter of a second. The old 14% over .36s read as sluggish on a phone. */
 @keyframes tab-in-r{from{opacity:.5;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
 @keyframes tab-in-l{from{opacity:.5;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
-html[data-nav=right] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
-html[data-nav=left] :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
-@media (prefers-reduced-motion:reduce){html[data-nav] :is(main section,.herowrap).nav-in.nav-in{animation:none!important}}
+html[data-nav=right] :is(section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
+html[data-nav=left] :is(section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
+@media (prefers-reduced-motion:reduce){html[data-nav] :is(section,.herowrap).nav-in.nav-in{animation:none!important}}
 
 /* Round S: gear picker icons read in dark mode (they were dark brown on dark brown). */
 :root[data-theme="dark"] dialog#vd#vd .gpick>button>:is(.gi,.gp-art),:root[data-theme="dark"] dialog#vd#vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
@@ -17669,11 +17672,11 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 
 
 
-:root html[data-nav=push] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-in .3s cubic-bezier(.2,0,0,1) both!important}
+:root html[data-nav=push] :is(section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(section,.herowrap).nav-in.nav-in{animation:page-in .3s cubic-bezier(.2,0,0,1) both!important}
 @keyframes page-back{from{opacity:.5}to{opacity:1}}
-:root html[data-nav=pop] :is(main section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(main section,.herowrap).nav-in.nav-in{animation:page-back .2s cubic-bezier(.2,0,0,1) both!important}
-html[data-nav=right]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-r .22s cubic-bezier(.2,0,0,1) both!important}
-html[data-nav=left]:root :is(main section,.herowrap).nav-in.nav-in{animation:tab-in-l .22s cubic-bezier(.2,0,0,1) both!important}
+:root html[data-nav=pop] :is(section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(section,.herowrap).nav-in.nav-in{animation:page-back .2s cubic-bezier(.2,0,0,1) both!important}
+html[data-nav=right]:root :is(section,.herowrap).nav-in.nav-in{animation:tab-in-r .22s cubic-bezier(.2,0,0,1) both!important}
+html[data-nav=left]:root :is(section,.herowrap).nav-in.nav-in{animation:tab-in-l .22s cubic-bezier(.2,0,0,1) both!important}
 /* The page you leave isn't kept on screen while the new one comes in (keeping it cost a full restyle and relayout of it:
    half a second for Varieties on a phone). The new page carries the motion: it slides in from the side it comes from and
    fades up, with transform and opacity only, so the phone's compositor runs it. */
@@ -18051,13 +18054,15 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
    flashed in faded); back slides it in from the left. The page stays nearly solid throughout: no see-through flash. */
 @keyframes bb-push{0%{opacity:0;transform:translate3d(0,14px,0)}100%{opacity:1;transform:none}}
 @keyframes bb-pop{0%{opacity:0;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
+/* The slide distance is set on the page itself (left or right): not inherited, so setting it doesn't restyle everything inside the page. */
+@property --tx{syntax:"<length>";inherits:false;initial-value:24px}
 @keyframes bb-tab{0%{opacity:0;transform:translate3d(calc(var(--tx,24px)*.6),0,0)}100%{opacity:1;transform:none}}
 /* Pages settle in from a touch smaller, around the middle of the screen (set on the page as it starts), never sliding sideways: a slide uncovered
    a strip of the page at the screen's edge that a phone hadn't drawn yet, so tiles and text popped in there late. */
-:is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .26s cubic-bezier(.2,.8,.2,1) both!important}
-:is(#bb-a11y,html)[data-nav=pop]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:bb-pop .26s cubic-bezier(.2,.8,.2,1) both!important}
-:is(#bb-a11y,html):is([data-nav=right],[data-nav=left]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:bb-tab .26s cubic-bezier(.2,.8,.2,1) both!important}
-:is(#bb-a11y,html)[data-nav]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in.nav-hold{animation-play-state:paused!important}
+:is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .26s cubic-bezier(.2,.8,.2,1) both!important}
+:is(#bb-a11y,html)[data-nav=pop]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-pop .26s cubic-bezier(.2,.8,.2,1) both!important}
+:is(#bb-a11y,html):is([data-nav=right],[data-nav=left]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-tab .26s cubic-bezier(.2,.8,.2,1) both!important}
+:is(#bb-a11y,html)[data-nav]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in.nav-hold{animation-play-state:paused!important}
 /* Pages open complete: the flavour wheel, the process map and timelines are drawn whole, not built in piece by piece. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.fw-box .fwheel,#pmap .pm-z,#pmap #pm-tip,#pmap .pdg){animation:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(#history #timeline,#champs #ch-tl)>li.tl-pre{opacity:1!important;transform:none!important}
@@ -18080,7 +18085,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
    the side of the tab you tapped; sheets rise from below on a long, soft deceleration and drop away quickly; the page
    behind a sheet dims smoothly; anything you press dips under your finger and springs back (see bbPress in app.js).
    Only position, scale and opacity move: the phone's graphics chip draws them without redrawing the page. */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-nav=left] body :is(main section,.herowrap).nav-in{--tx:-24px}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-nav=left] body :is(section,.herowrap).nav-in{--tx:-24px}
 @keyframes bb-sheet{from{translate:0 100%}to{translate:0 0}}
 @keyframes bb-sheet-out{from{translate:0 0}to{translate:0 100%}}
 @keyframes bb-dim{from{opacity:0}to{opacity:1}}@keyframes bb-undim{from{opacity:1}to{opacity:0}}
@@ -18089,7 +18094,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing{animation:bb-sheet-out .24s cubic-bezier(.4,0,1,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing::backdrop{animation:bb-undim .18s cubic-bezier(.4,0,1,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
-@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open]::backdrop,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(main section,.herowrap).nav-in.nav-in.nav-in{animation:none!important}}
+@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open]::backdrop,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:none!important}}
 /* The rating bar's fill sets its width at once: sliding it re-laid out and repainted the whole log sheet every frame
    (a tap on a rating cost a slower phone about a second); the beans' pop (scale only, drawn by the graphics chip) is the motion. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form .lf-hb::before{transition:none!important}
