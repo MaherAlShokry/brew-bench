@@ -2809,7 +2809,9 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .bpic .bfl{right:10%;top:9%;font-size:1.2em}
 .vd-back{position:absolute;top:12px;right:62px;height:40px;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;border:0;border-radius:999px;padding:8px 14px;font:600 .86rem var(--body);background:var(--surface2);color:var(--ink);cursor:pointer}
 .og-list{margin-top:4px}
-.bpic>img.hi{animation:imgin var(--dur-2) var(--ease-out) both!important}@keyframes imgin{from{opacity:0}}
+/* The full photo stays on its own layer after its fade: merged back into the sheet as the fade ended, the whole sheet was
+   drawn again and a phone showed one frame without its text and photo (the Advent calendar page flickered). */
+.bpic>img.hi{animation:imgin var(--dur-2) var(--ease-out) both!important;will-change:opacity}@keyframes imgin{from{opacity:0}}
 /* Beans opens with what's on screen: the blocks further down (the trophy row, the tools above the list) are laid out
    and drawn only as they come near view. Not the season card and the year in coffee: they sit within the browser's
    look-ahead of the first screen, so skipped while the page was warmed out of sight, they were laid out in the first
@@ -17923,7 +17925,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* Page transitions. A page opens as one smooth slide from the right, held on its first frame until it has been
    drawn (a stronger rule used to restart it at once, so its frames were lost while the phone drew the page and it
    flashed in faded); back slides it in from the left. The page stays nearly solid throughout: no see-through flash. */
-@keyframes bb-push{0%{opacity:0;transform:translate3d(0,14px,0)}100%{opacity:1;transform:none}}
+@keyframes bb-push{0%{opacity:.4;transform:translate3d(0,14px,0)}100%{opacity:1;transform:none}}
 @keyframes bb-pop{0%{opacity:0;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
 /* The slide distance is set on the page itself (left or right): not inherited, so setting it doesn't restyle everything inside the page. */
 @property --tx{syntax:"<length>";inherits:false;initial-value:24px}
