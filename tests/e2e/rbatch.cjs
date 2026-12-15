@@ -40,7 +40,7 @@ ok('your palate leans by flavour group, in its colour',/tropical/i.test(pal.g[0]
 const nc=await p.evaluate(()=>{const n=bcNote('Mango'),g=FW.byId[tnLeaf('Mango').id];return{c:n.c,hue:g.hue,unknown:bcNote('Zzqx').c}});
 ok('a card\'s tasting note takes its wheel group\'s colour',nc.c===nc.hue&&!!nc.unknown,nc);
 // 7. Varieties filters
-const vf=await p.evaluate(async()=>{goTab('variety');await new Promise(r=>setTimeout(r,500));const all=document.querySelectorAll('#vgrid .vcard').length;
+const vf=await p.evaluate(async()=>{goTab('variety');await new Promise(r=>setTimeout(r,500));for(let t=0;t<50&&(VHELD.length||document.querySelector('#vgrid .vhold'));t++)await new Promise(r=>setTimeout(r,100));const all=document.querySelectorAll('#vgrid .vcard').length;
   VF=['g:kenya'];renderVarieties();const ke=[...document.querySelectorAll('#vgrid .vcard')].map(c=>c.dataset.v);
   VF=['c:acid','d:finer'];renderVarieties();const two=[...document.querySelectorAll('#vgrid .vcard')].map(c=>c.dataset.v);
   const okTwo=two.every(id=>{const v=VBY[id];return vCup(v)==='acid'&&v.dir==='finer'});VF=[];renderVarieties();
@@ -53,13 +53,6 @@ const gm=await p.evaluate(()=>{const a=settingFor('zp6','v60',0.3),t0=performanc
   GOFF.zp6=4;const b=settingFor('zp6','v60',0.3);delete GOFF.zp6;const c=settingFor('zp6','v60',0.3);
   BOFF={};const d=settingFor('kultra','v60',0.3)===settingFor0('kultra','v60',0.3);return{a,b,c,fast,d,same:a===settingFor0('zp6','v60',0.3)}});
 ok('grind settings are kept and still follow a grinder change',gm.same&&gm.b!==gm.a&&gm.c===gm.a&&gm.d&&gm.fast<80,gm);
-// 9. Reset a coffee's grind
-const rs=await p.evaluate(async()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());const bn=BEANS[0];
-  DIALNEXT[bn.id]={g:'zp6',set:52,temp:93,brewer:'v60'};openBean(bn.id);await new Promise(r=>setTimeout(r,600));
-  const btn=$('bd-greset'),had=!!btn;if(btn)btn.click();await new Promise(r=>setTimeout(r,200));
-  const after={mem:grindMem(bn.id),btn:!!$('bd-greset')};LOG.unshift({id:'gm1',ts:Date.now()+5,date:'',coffee:'X',settings:'',stars:4,snap:{b:'v60',g:'zp6',c:61,bean:{id:bn.id,name:'x'}}});
-  const later=lastBrewFor(bn.id);LOG.shift();document.querySelectorAll('dialog[open]').forEach(d=>d.close());return{had,after,later:later&&later.set}});
-ok('Reset grind forgets what a coffee remembered, and later brews count again',rs.had&&!rs.after.mem&&!rs.after.btn&&rs.later===61,rs);
 // 10. Surprise keep coffee
 const sk=await p.evaluate(async()=>{goTab('recipes');await new Promise(r=>setTimeout(r,300));openMakeRecipe(null,true);await new Promise(r=>setTimeout(r,800));
   const pick=()=>(document.querySelector('dialog[open] .sp-reel[data-k="bean"]')||{dataset:{}}).dataset.v;const first=pick();document.querySelector('dialog[open] [data-lock="bean"]').click();

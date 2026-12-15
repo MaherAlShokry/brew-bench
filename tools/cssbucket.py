@@ -27,41 +27,90 @@ def _last_compound_start(sel):
         elif d == 0 and ch in ' >+~': last = i + 1
     return last
 
-def _spec(c):
-    # (ids, classes/attrs/pseudo-classes, types) of a simple compound with no :is/:not/:where/:has inside
-    if re.search(r':(is|not|where|has|nth-[\w-]+)\(', c): return None
-    ids = len(re.findall(r'#[\w-]+', c))
-    cls = len(re.findall(r'\.[\w-]+', c)) + len(re.findall(r'\[[^\]]*\]', c)) + len(re.findall(r'(?<!:):(?!:)[\w-]+', c))
-    typ = 1 if re.match(r'^[a-zA-Z][\w-]*', c) else 0
-    typ += len(re.findall(r'::[\w-]+', c))
-    return (ids, cls, typ)
+def _close(s, i):
+    """s[i] == '(': index of its matching ')'."""
+    d = 0
+    for j in range(i, len(s)):
+        if s[j] == '(': d += 1
+        elif s[j] == ')':
+            d -= 1
+            if d == 0: return j
+    return -1
+
+def spec(sel):
+    """Specificity (ids, classes, types) of a selector, as the browser counts it; None if not understood."""
+    best = None
+    for part in _split_top(sel):
+        t, i, s = [0, 0, 0], 0, part.strip()
+        n = len(s)
+        while i < n:
+            ch = s[i]
+            if ch in ' >+~': i += 1; continue
+            if ch == '#':
+                m = re.match(r'#(?:\\.|[\w-])+', s[i:]); t[0] += 1; i += len(m.group(0)); continue
+            if ch == '.':
+                m = re.match(r'\.(?:\\.|[\w-])+', s[i:]); t[1] += 1; i += len(m.group(0)); continue
+            if ch == '[':
+                j = s.find(']', i); t[1] += 1; i = j + 1; continue
+            if s.startswith('::', i):
+                m = re.match(r'::[\w-]+', s[i:]); t[2] += 1; i += len(m.group(0))
+                if i < n and s[i] == '(': i = _close(s, i) + 1
+                continue
+            if ch == ':':
+                m = re.match(r':[\w-]+', s[i:]); name = m.group(0)[1:].lower(); i += len(m.group(0))
+                if name in ('before', 'after', 'first-line', 'first-letter'): t[2] += 1; continue
+                if i < n and s[i] == '(':
+                    j = _close(s, i); inner = s[i + 1:j]; i = j + 1
+                    if name == 'where': continue
+                    if name in ('is', 'not', 'has', 'matches'):
+                        sp = spec(inner)
+                        if sp is None: return None
+                        t = [t[0] + sp[0], t[1] + sp[1], t[2] + sp[2]]; continue
+                    if name.startswith('nth-') and ' of ' in inner:
+                        sp = spec(inner.split(' of ', 1)[1])
+                        if sp is None: return None
+                        t = [t[0] + sp[0], t[1] + 1 + sp[1], t[2] + sp[2]]; continue
+                    t[1] += 1; continue
+                t[1] += 1; continue
+            if ch == '*': i += 1; continue
+            m = re.match(r'[a-zA-Z][\w-]*', s[i:])
+            if not m: return None
+            t[2] += 1; i += len(m.group(0))
+        t = tuple(t)
+        if best is None or t > best: best = t
+    return best
+
+def _pad(have, want):
+    """Never-matching :not()s that lift `have` to `want` without changing what matches."""
+    d = [want[k] - have[k] for k in range(3)]
+    return ':not(#\\#)' * d[0] + ':not(.\\#)' * d[1] + ':not(zz-q)' * d[2]
 
 def _expand(sel):
     s = sel.strip()
     i = _last_compound_start(s)
     pre, last = s[:i], s[i:]
-    m = re.match(r'^:is\((.*)\)((?:[:.\[][^ ]*)?)$', last)
-    if not m: return None
-    inner, suffix = m.group(1), m.group(2)
-    # the :is(...) must close exactly where the group ends
-    d = 0
-    for j, ch in enumerate(last[4:], 4):
-        if ch == '(': d += 1
-        elif ch == ')':
-            if d == 0:
-                if last[:j + 1] != ':is(' + inner + ')': return None
-                break
-            d -= 1
+    if not last.startswith(':is('): return None
+    j = _close(last, 3)
+    if j < 0: return None
+    inner, suffix = last[4:j], last[j + 1:]
+    if suffix and not re.match(r'^(?:[:.\[#])', suffix): return None
     args = [a.strip() for a in _split_top(inner)]
-    if len(args) < 2: return None
-    specs = []
-    for a in args:
-        if not a or re.search(r'[ >+~]', a) or '(' in a: return None
-        sp = _spec(a)
-        if sp is None: return None
-        specs.append(sp)
-    if len(set(specs)) != 1: return None
-    return [pre + a + suffix for a in args]
+    if len(args) < 2 or len(args) > 80 or any(not a for a in args): return None
+    if re.search(r'-moz-|-ms-|:-webkit-(?!scrollbar)', inner): return None
+    # `#vd :is(.a b)` also matches with .a outside #vd; written out it wouldn't. Parts with a combinator are only
+    # written out after the page root (the root and body are every element's ancestors).
+    if any(re.search(r'[ >+~]', re.sub(r'\([^()]*\)', '', a)) for a in args) and \
+            re.sub(r':is\(#bb-a11y,\s*html\)|:is\(#bb-a11y,\s*body\)|:root|\.Z(?![\w-])|html|body|\s', '', pre): return None
+    specs = [spec(a) for a in args]
+    if any(x is None for x in specs): return None
+    top = max(specs)
+    if any(x[k] > top[k] for x in specs for k in range(3)):
+        return None   # mixed weights: written out, a part would change weight (measured: no real gain, not worth it)
+    # A part with a combinator brings its own ancestors: it only stands in where it is the whole :is group's meaning.
+    out = []
+    for a, sp in zip(args, specs):
+        out.append(pre + a + _pad(sp, top) + suffix)
+    return out
 
 def transform(css):
     out, i, n = [], 0, len(css)

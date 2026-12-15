@@ -31,7 +31,7 @@ const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...d
 const go=async(lbl,js,wait=700)=>{try{await Promise.race([p.evaluate(js),new Promise(r=>setTimeout(r,4000))]);await p.waitForTimeout(wait);await scan(lbl)}catch(e){console.log('ERR',lbl,e.message.slice(0,80))}};
 const close="document.querySelectorAll('dialog[open]').forEach(d=>d.close())";
 for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear'])await go(t,`goTab('${t}');document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true)`);
-for(const v of ['coffees','diary','passport','top3'])await go('beans:'+v,`goTab('beans');BVIEW='${v}';renderBeanViews()`);
+for(const v of ['coffees','passport','top3'])await go('beans:'+v,`goTab('beans');BVIEW='${v}';renderBeanViews()`);
 const ten="RECIPES.findIndex(r=>/10-pour/.test(r.name))";
 const sheets=[['bean',"BEANS[0].shelf=true;openBean(BEANS[0].id)"],['bean-off',"openBean((BEANS.find(b=>!b.shelf)||BEANS[1]).id)"],['editor',"openBeanEditor(BEANS[0])"],['recipe',"openRecipe(3)"],
   ['compare-pick',`openComparePickNow(${ten})`],['compare',`openCompareNow(${ten},3)`],['roasteries',"openRoastersNow()"],['roastery',`openRoasterNow(BEANS[0].roaster,true)`],['rename-roastery',`openRenameRoastery(BEANS[0].roaster,true)`],

@@ -18,6 +18,5 @@ await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()));await p.waitForTimeou
 await p.evaluate(()=>openBeanEditor(null));await p.waitForTimeout(800);bad.push(...await scan('coffee editor'));
 await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()));await p.waitForTimeout(300);
 await p.evaluate(()=>{showTab('log');openLogForm(false)});await p.waitForTimeout(600);bad.push(...await scan('log form'));
-await p.evaluate(()=>{showTab('beans');bvStep(BVIEW,'diary');BVIEW='diary';BDIRTY.add('diary');renderBeanViews()});await p.waitForTimeout(700);bad.push(...await scan('diary'));
 ok('every date field is one row: the date level with its calendar icon',!bad.length,bad);
 ok('no errors',!errs.length,errs);await b.close()})();

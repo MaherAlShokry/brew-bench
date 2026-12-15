@@ -2,7 +2,7 @@
 // view is hidden, with CSS only (template.html:17629, `#bv-top3[hidden] ... {animation-play-state:paused}`). That works
 // until a coffee page is opened from the Top 5 and closed (✕ or back): opening it pauses them from script (pauseUnder,
 // app.js:2450) and closing plays them from script (resumeUnder, app.js:2452, a.play()). A CSS animation that script has
-// played no longer follows animation-play-state, so from then on they keep running behind Coffees, Diary, Passport...
+// played no longer follows animation-play-state, so from then on they keep running behind Coffees, Roastery, Passport...
 // for the rest of the visit, which is the cost the change was meant to remove. Going to another tab and back does the
 // same with no sheet at all: the hidden Beans page's loops are paused from script (settleHidden, app.js:2055) and played
 // again on return (settleWake, app.js:2053).
@@ -21,7 +21,7 @@ for(const w of [320,360,412])for(const how of ['✕','back','tab']){
   await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>typeof goTab==='function');await p.waitForTimeout(1200);
   const tag=w+'px, '+(how==='tab'?'after Home and back':'closed by '+how);
   await p.evaluate(()=>goTab('beans'));await view(p,'top3');await p.waitForTimeout(2000);
-  await view(p,'diary');await p.waitForTimeout(800);let s=await loops(p);
+  await view(p,'roasteries');await p.waitForTimeout(800);let s=await loops(p);
   ok(tag+': before any coffee page, hiding Top 5 pauses its loops',s.paused&&!s.running,s);
   await view(p,'top3');await p.waitForTimeout(800);
   if(how==='tab'){await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(4000);await p.evaluate(()=>goTab('beans'));await p.waitForTimeout(1500)}
@@ -29,7 +29,7 @@ for(const w of [320,360,412])for(const how of ['✕','back','tab']){
     if(how==='✕')await p.evaluate(()=>document.getElementById('vd').close());else await p.evaluate(()=>history.back());await p.waitForTimeout(1300);
     ok(tag+': the coffee page closed',!(await p.evaluate(()=>document.getElementById('vd').open)))}
   s=await loops(p);ok(tag+': Top 5 loops play when it is shown again',s.running&&!s.paused,s);
-  await view(p,'diary');await p.waitForTimeout(800);s=await loops(p);
+  await view(p,'roasteries');await p.waitForTimeout(800);s=await loops(p);
   ok(tag+': hiding Top 5 again still pauses its loops',s.paused&&!s.running,s);
   await view(p,'passport');await p.waitForTimeout(800);s=await loops(p);
   ok(tag+': still paused behind Passport',s.paused&&!s.running,s);

@@ -15,7 +15,8 @@ const setup=async(w,dsf)=>{const c=await b.newContext({viewport:{width:w,height:
 const edgeSwipe=async(p,cdp)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:5,y:400}]});
   for(let x=20;x<=260;x+=20){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:402}]});await p.waitForTimeout(16)}
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(1200)};
-const paused=p=>p.evaluate(()=>document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='paused').map(a=>a.animationName||'waapi'));
+// Animations inside a hidden view or page are paused on purpose (they'd tick unseen); only shown ones count.
+const paused=p=>p.evaluate(()=>document.querySelector('main').getAnimations({subtree:true}).filter(a=>a.playState==='paused'&&!(a.effect&&a.effect.target&&a.effect.target.closest('.bview[hidden],main>section:not(.pgon)'))).map(a=>a.animationName||'waapi'));
 for(const w of [320,360,412]){
   // 1. Top 5: its looping animations run again after the coffee page is swiped away.
   {const {c,p,errs,cdp}=await setup(w,1);

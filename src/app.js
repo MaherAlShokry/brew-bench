@@ -158,7 +158,9 @@ function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classLi
 // Ratings are drawn as coffee beans, filled to the rating (half a bean for a half), here and in the bean gallery.
 const RB_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
 const RB_SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+RB_G+'</svg>';
-const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+RB_SVG+'<span class="rbf" style="width:'+f+'%">'+RB_SVG+'</span></span>'}return '<span class="brate'+(cls?' '+cls:'')+'" aria-hidden="true">'+h+'</span>'};
+// A bean draws only what shows: the outline when empty, the filled bean when full (it covers the outline exactly), both
+// only for a half (a list of coffees carried ten parts per bean, fifty per rating).
+const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+(f<100?RB_SVG:'')+(f?'<span class="rbf" style="width:'+f+'%">'+RB_SVG+'</span>':'')+'</span>'}return '<span class="brate'+(cls?' '+cls:'')+'" aria-hidden="true">'+h+'</span>'};
 // A note with a button (Undo, Open) isn't covered by a plain one that comes while it's up (a trophy unlocked by the
 // same save took Open away): the plain one waits and shows once the other has gone.
 // A trophy's message leads with a small gold medal, like the ones in the cabinet.
@@ -1825,7 +1827,6 @@ function memApplyBrewer(id,b){const y=smartStart(id,b)||brewerStart(b);if(!y||!y
   S.grinder=y.g;S.setting=roundG(y.g,y.set);const B=BREWERS[b];if(y.temp&&B){const T=B.temp;S.temp=clamp(y.temp,T.min,T.max)}
   if(y.ra&&y.ra>=8&&y.ra<=20)S.ratio=+(+y.ra).toFixed(1);if(y.st&&y.recipe&&S.rec!=null&&RECIPES[S.rec]&&RECIPES[S.rec].name===y.recipe){S.steep=y.st;S.steepRec=S.rec}
   S.memFrom={id,src:y.src,stars:y.stars||0,at:y.at||0,g:S.grinder,set:S.setting,temp:S.temp,ra:y.ra?S.ratio:0,why:y.why||'',taste:y.taste||'',what:y.what||'',b,coffee:y.coffee||''};return true}
-const grindMem=id=>!!(dialNextFor(id)||lastBrewFor(id));
 // The taste pad (#timer finish card and Log a brew): the Sour/Balanced/Bitter and Weak/Just right/Strong rows in box as one map.
 function tastePad(box){const pad=document.createElement('div');pad.className='tm-pad';pad.setAttribute('aria-hidden','true');
     pad.innerHTML='<svg class="tm-bub" viewBox="0 0 118 100" aria-hidden="true"><path/></svg><i class="tm-pl t">Strong</i><i class="tm-pl b">Weak</i><i class="tm-pl l">Sour</i><i class="tm-pl r">Bitter</i><span class="tm-pg"><span class="tm-pd"></span></span>';
@@ -2032,14 +2033,37 @@ let EXPLORE_PRE=0;
 // unseen (it keeps no height), and a hidden page keeps that layout, so the first visit costs what a later one does.
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
+// Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
+const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
+  return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
+const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
+// Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
+// length or height as they draw): drawn, every card of every row was painted on each visit (Varieties 35 ms, old app 5).
+// A change of width (turning the phone) lets them go: drawn in full again rather than held at the old size.
+const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.spcard,.bshelf>button,.rshelf>*,.clist.bshelf2>*';
+{let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size')})},{passive:true})}
+function cvRows(s){const all=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!all.length)return;
+  // 24 at a time: Varieties' 170 cards in one go held a tap that landed meanwhile for ~75 ms on a phone.
+  const cs=all.slice(0,24);if(all.length>24)cvIdle(()=>cvRows(s));
+  // The held size is the content's: padding and borders go on top of it.
+  s.classList.add('warm');try{const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect();
+      return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')]});
+    cs.forEach((x,i)=>{const [w,h]=sz[i];if(!w||!h)return;x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
   // The strips' highlights are placed while it's laid out, so showing the page later moves none of them.
+  // Explore pages draw every card (no pop-in while scrolling); warming lays them out a batch at a time, not all in one
+  // long freeze. Until then the rest skip (cheap); a page shown before that draws them all on the spot.
+  // Explore pages draw every card (no pop-in while scrolling); hidden, their cards still skip until warming marks them
+  // drawn a batch at a time (one big layout froze the screen ~0.5 s). A page shown before that draws them all at once.
+  const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
+  if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,10);if(!b.length){cvRows(s);return}
+    s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
   s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
     // leaves it to the check after the slide instead of measuring it in the tap.
-    g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}}finally{s.classList.remove('warm')}return true}
+    g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}if(!cvq.length)cvRows(s)}finally{s.classList.remove('warm')}return true}
 // An intro animation that finished on a hidden page (the flavour wheel's spin-in, built in the background) kept the
 // browser drawing 60 frames a second with nothing moving, for as long as the page stayed hidden: on a phone, every
 // tap, scroll and slide in the first minute after opening the app competed with it. Animations on hidden pages are
@@ -2086,12 +2110,20 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
   // build its page on the tap: a step only waits for a slide to finish and for a moment with no touch (0.8 s).
   // It also waits while a sheet is open: laying out a hidden page then landed in the sheet's opening frames.
   const busy=()=>sliding()||anyOpen()||performance.now()-USER_AT<1200||performance.now()-NAV_AT<1200||(navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending());
-  const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}if(busy()){setTimeout(()=>idle(next),300);return}
+  const next=()=>{if(document.hidden){setTimeout(()=>idle(next),2000);return}
+    // Recipes (the tab most opened first) is built in the first quiet moment even while you're tapping around: left to
+    // wait for a pause, it was built on the tap instead.
+    if(!BUILT.recipes&&!sliding()&&!anyOpen()&&!$('recipes').classList.contains('pgon')){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
+    if(busy()){setTimeout(()=>idle(next),300);return}
     if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
     // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
     if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     if(!EXPLORE_PRE&&!$('explore').classList.contains('pgon')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
+    // Then Explore's most visited pages are built (cheap now: only their first screen is drawn, the rest waits), after a
+    // short pause in tapping: left for the 3 s quiet below, a first visit in the first minute always built on the tap.
+    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<1200){setTimeout(()=>idle(next),400);return}
+      BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), then the pages inside sections as they're built.
     const cold=['recipes','beans','explore','settings','dial','log'].find(k=>(BUILT[k]||!LAZY[k])&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
@@ -2113,13 +2145,22 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
       const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
     // Building a page inside a section (Gear, Varieties…) waits for the same 3 s: some take a phone 50-100 ms, which
     // landed on the next tap in Beans or Recipes while you were reading them.
-    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]()}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
+    if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]();holdQ(id)}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
     .observe(document.querySelector('main'),{childList:true,subtree:true})}catch(e){}
   setTimeout(()=>idle(next),1500)}
-function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]()}if(ALWAYS[id])ALWAYS[id]()}
+// A long list built off screen keeps its families below the first two unstyled (content-visibility:hidden) until its
+// page has been shown, then lets them go one per quiet moment: styled all at once, a first visit held the tap.
+// Long lists below a page's first screen, held the same way when the page is built off screen.
+const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',words:'#wlist',tech:'#tgrid'};
+// The first two families draw their first three cards (what fits across the screen); the rest of their row waits too.
+// Process rows only: a held card is hidden from screen readers too, and the map's cards are buttons.
+function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll('.prow>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
+function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
+function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
+function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
@@ -2242,7 +2283,14 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
     // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
     // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
+    USER_AT=performance.now(); // a page change (a tap, back, or a link) holds off background drawing as a tap does
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
+    // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
+    // or leaving a page restyles a hundred cards instead of every element on it.
+    if(CV_EXPL[id])$(id).querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));
+    // What a page held unstyled for its first showing is let go in the next quiet moment (one tap styled it all at once).
+    if($(id).querySelector('.cvhold'))requestAnimationFrame(()=>setTimeout(()=>cvRelease($(id)),0));
+    if(id==='variety'){if(typeof VREDO!=='undefined'&&VREDO){VREDO=0;renderVarieties()}vHydrate(true)}
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
@@ -2273,18 +2321,22 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
         // size changes, made Android 12's WebView skip others and report a resize loop.)
         if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;
             const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}q.clear()};
           NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
           NAV_RO.observe(el)}
-        requestAnimationFrame(()=>{el.style.transformOrigin='50% '+Math.round(innerHeight/2-el.getBoundingClientRect().top)+'px';requestAnimationFrame(()=>el.classList.remove('nav-hold'))})};
+        // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
+        requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
-      if(kind==='left'||kind==='right')return;
-      go(sec);
+      // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
+      // first cards undrawn for a frame on a phone (the pop-in on Explore pages, 13 Dec). Now each page fades in with a
+      // short shift (bb-tab/bb-push/bb-pop): starting from clear, a part not yet drawn in the first frame doesn't show.
+      // (Not on back: the page you return to was already showing under the back gesture's preview.)
+      if(kind==='pop')return;go(sec);
       // The Brew page's hero sits above the page itself: it comes in with it.
       const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)
       // Pages slide in as one piece, the same as every other page (no block-by-block cascade on top).
@@ -2368,8 +2420,8 @@ new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el
   el.animate([{opacity:.5,transform:'translateX('+(dir==='back'?'-':'')+'18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
-{const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openDiaryPick','openTrophies',
-  'openRoastersNow','openRoasterNow','openOrigin','openVariety','openRecipeEditor','openBrewPickNow','openBrewCompare','openBean','openBeanDiary','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
+{const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openTrophies',
+  'openRoastersNow','openRoasterNow','openOrigin','openVariety','openRecipeEditor','openBrewPickNow','openBrewCompare','openBean','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
   for(const n of names){let f;try{f=eval(n)}catch(e){continue}if(typeof f!=='function')continue;
     const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(n==='openCal'?a.slice(0,1):a)}catch(e){return String(Math.random())}})();
       // (A calendar is the same page whichever door it opens back at.)
@@ -2749,10 +2801,10 @@ function rcard(r,i,o={}){const m=rmeta(r),who=champNamed(r)?champTag(r):r.by?r.b
 // rest in blocks of ten as they come within a couple of screens of view, so opening and filtering Recipes stays quick.
 const RLZ=new Map();let RLZN=0;
 function lzRows(rows,o){let h='';for(let k=0;k<rows.length;k+=10){const blk=rows.slice(k,k+10);
-  if(RLZN<12){h+=blk.map(([r,i])=>rcard(r,i,o)).join('');RLZN+=blk.length;continue}
+  if(RLZN<4){h+=blk.map(([r,i])=>rcard(r,i,o)).join('');RLZN+=blk.length;continue}
   const id=RLZ.size+1;RLZ.set(id,[blk,o]);h+='<div class="rlz" data-lz="'+id+'" style="height:'+Math.ceil(blk.length/2)*262+'px"></div>'}return '<div class="rcgrid">'+h+'</div>'}
 function lzFill(el){const v=RLZ.get(+el.dataset.lz);if(!v){el.remove();return}RLZ.delete(+el.dataset.lz);if(RLZ_IO)RLZ_IO.unobserve(el);el.insertAdjacentHTML('afterend',v[0].map(([r,i])=>rcard(r,i,v[1])).join(''));el.remove()}
-const RLZ_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)lzFill(e.target)}),{rootMargin:'1600px 0px'}):null;
+const RLZ_IO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)lzFill(e.target)}),{rootMargin:'900px 0px'}):null;
 let RGRIND='';
 function renderRecipes(){RGRIND=S.grinder;
   RF=RF.filter(k=>k==='mine'?CREC.length:k==='fav'?favCount():k==='champ'||(k.startsWith('b:')&&BREWERS[k.slice(2)])||(k.startsWith('col:')&&COLBY[k.slice(4)])||(k.startsWith('cup:')&&CUPBY[k.slice(4)]));vwSet('rf',RF);
@@ -2774,6 +2826,8 @@ function renderRecipes(){RGRIND=S.grinder;
       html+='<div class="rgrp"><h4><span class="bi lvbi lv-'+lv+'" aria-hidden="true"><i></i></span><span>'+k+'</span></h4>'+lzRows(g,{lv:false,brewer:!rb})+'</div>'}}
   else html='<div class="rgrp">'+lzRows(list,{brewer:!rb})+'</div>';
   $('rgrid').innerHTML=list.length?html:'<p class="hint">No recipes match. Try a shorter search, or pick All.</p>';
+  // Built off screen, the list (below the first screen) is held unstyled until the page has been shown: see cvRelease.
+  if(!$('recipes').classList.contains('pgon'))$('rgrid').classList.add('cvhold');
   if(RLZ.size)$('rgrid').querySelectorAll('.rlz').forEach(el=>RLZ_IO?RLZ_IO.observe(el):lzFill(el));
   if(!$('rhome').firstChild)renderRHome();
 }
@@ -3115,6 +3169,7 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
       pBrewHTML(p)+'</article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" data-f="'+c+'" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow" tabindex="0" aria-label="'+esc(PCAT[c])+'">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
+    cvHoldKids($('pgrid'),'process');
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
   // until none hides another. The picked one wears a ring and the row under the map says what it is, with a way to its card.
   const L=2,T=2,R=358,B=346,mx=(L+R)/2,my=(T+B)/2,rd=9.5,px=f=>L+22+f/1.7*(R-L-50),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*128;
@@ -3192,7 +3247,7 @@ const GEAR_A=[
 let GF=vwGet('gf',[],vwStrs);const TYCOL={};Object.values(BREWERS).forEach(b=>{if(!TYCOL[b.type])TYCOL[b.type]=['#8A5A3B','#6B8E4E','#C9964A','#B5533C','#4F8A74','#6E8FA8','#9A7390','#5B5F66'][Object.keys(TYCOL).length%8]});
 // Gear and dials is split into tabs: Grind settings, Dials, Brewers, Grinders, More gear.
 let GTAB=(()=>{try{return sessionStorage.getItem('bb-gtab')||'set'}catch(e){return 'set'}})();
-function gearTab(t){if(!document.querySelector('[data-gpanel="'+t+'"]'))t='set';GTAB=t;try{sessionStorage.setItem('bb-gtab',t)}catch(e){}
+function gearTab(t){if(t!=='set')gearRest();if(!document.querySelector('[data-gpanel="'+t+'"]'))t='set';GTAB=t;try{sessionStorage.setItem('bb-gtab',t)}catch(e){}
   document.querySelectorAll('#gear-tabs [data-gtab]').forEach(b=>{const on=b.dataset.gtab===t;b.setAttribute('aria-pressed',on)});
   document.querySelectorAll('#gear [data-gpanel]').forEach(p=>{p.hidden=p.dataset.gpanel!==t})}
 // Open Gear and dials on a tab (and optionally scroll to something on it).
@@ -3215,11 +3270,16 @@ function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||
     tile('Kettle','',fig('90–96','°C brew water'))+tile('Scale','',fig('0.1','g, with a timer'))+
     tile('Filters','wide',tag([[brewArt('v60'),'Cone'],[brewArt('kalita'),'Flat'],[brewArt('chemex'),'Chemex']]))+
     tile('Distribution tools','',tag([[GX.tool,'WDT'],[GX.water,'RDT']]))+tile('Freshness','',fig('7–30','days after roast'))+'</div>'}
+// Only the panel on show is drawn with the page; the others follow one per quiet moment (all five on the tap held a
+// phone ~60 ms), and picking another tab first draws whatever is still to come.
+let GEAR_REST=[];
+function gearRest(){while(GEAR_REST.length)try{GEAR_REST.shift()()}catch(e){}}
 function buildGear(){
   gearTab(GTAB);renderGrindSet();
-  renderMyGrinders();renderMyBrewers();renderMatch();renderLibrary();renderCustomForm();
-  renderGearAcc();
-  renderGearBrewers();renderGrindMap();
+  GEAR_REST=[renderMyGrinders,renderMyBrewers,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
+  if(GTAB!=='set'){gearRest();return}
+  const step=()=>{if(!GEAR_REST.length)return;try{GEAR_REST.shift()()}catch(e){}(window.requestIdleCallback||setTimeout)(step,{timeout:500})};
+  (window.requestIdleCallback||setTimeout)(step,{timeout:500});
 }
 // Gear's bold two-tone icons (a soft fill under a strong line, as the brewers' drawings): the grind knob, a dial,
 // a kettle, scales, a filter, water, a needle tool, a bag, a plus and a swap.
@@ -3837,6 +3897,41 @@ function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;co
 // espresso card), the rest stay quiet rows on the line.
 document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[data-o]'))return;const it=e.target.closest('#timeline>li,#ch-tl .chwin');if(!it)return;
   const box=it.closest('#timeline,#ch-tl');box.querySelectorAll('.cur').forEach(x=>x!==it&&x.classList.remove('cur'));it.classList.add('cur')});
+// A Varieties card's plant and bean go in as pictures, coloured as the stylesheet colours them (light or dark, the
+// family's colour): drawn live, their ~80 parts a card (7,000 in all) were styled and painted on every visit.
+var VREDO=0; // Varieties pictures to redraw for a new theme when the page is next shown
+const VPIC=new Map();
+function vDark(){const t=document.documentElement.dataset.theme;return t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches}
+function vPic(svg,kind,c){const d=vDark(),tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
+  const css=kind==='plant'?'.st{fill:none;stroke:'+m(40,d?'#D9C2A5':'#6B4A33')+';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lf{fill:'+(d?'#7FAE78':'#5E8C5B')+'}.lb{'+(d?'':'fill:#76A26F;')+'opacity:.8}.vn{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.9;stroke-linecap:round}.tp{fill:'+tip+'}'
+    :'path,circle{stroke:'+(d?'rgba(255,248,238,.5)':m(45,'#6B4A33'))+';opacity:.55}.bo{fill:'+m(d?18:14,d?'#1E1510':'#FFFDF9')+';stroke-width:1.35;stroke-linejoin:round}.bh{fill:none;stroke-width:.75;stroke-linecap:round}.bc{fill:none;stroke-width:1.3;stroke-linecap:round}.bc2{fill:none;stroke-width:.8;stroke-linecap:round}.bx{fill:none;stroke-width:.6;stroke-linecap:round}.bd{fill:rgba(255,243,227,.78)}';
+  const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));VPIC.set(k,u)}
+  const cls=(svg.match(/^<svg class="([^"]+)"/)||[])[1],st=(svg.match(/^<svg[^>]* style="([^"]*)"/)||[])[1];
+  return '<img class="'+cls+'"'+(st?' style="'+st+'"':'')+' data-vp="'+u+'" alt="" aria-hidden="true" draggable="false">'}
+// A picture from a data: address loads on the spot, each one a small drawing to read: all 170 at once held the phone
+// ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
+let VP_T=0;
+function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
+  const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
+  if(now)// The first rows' first cards, picked by place in the list: measuring them laid out the whole page just built, inside the tap.
+    g.querySelectorAll('.vrow').forEach((r,n)=>{if(n<4)[...r.querySelectorAll('img[data-vp]')].slice(0,8).forEach(put)});
+  if(VP_T)return;// By count: setting one is quick, its drawing is read right after (~2.5 ms each on a slow phone).
+  const step=d=>{VP_T=0;[...g.querySelectorAll('img[data-vp]')].slice(0,6).forEach(put);
+    if(g.querySelector('img[data-vp]'))VP_T=cvIdle(step)};VP_T=cvIdle(step)}
+// Each picture is then swapped for a bitmap drawn once at screen sharpness: as a drawing it was traced again, curve
+// by curve, every time a card scrolled into view (the phone stalled scrolling Varieties).
+const VBMP=new Map(),VBQ=[];let VBT=0;
+function vBmp(i){VBQ.push(i);if(!VBT)VBT=cvIdle(vBmpStep)}
+function vBmpStep(){VBT=0;Promise.all(VBQ.splice(0,4).map(async i=>{const s=i.getAttribute('src');if(!i.isConnected||!s||!/^data:image\/svg|\.svg$/.test(s))return;
+    const cs=getComputedStyle(i),k=Math.max(2,Math.min(3,devicePixelRatio||2)),w=Math.round(parseFloat(cs.width)*k),h=Math.round(parseFloat(cs.height)*k);if(!w||!h)return;
+    let u=VBMP.get(s+w+'x'+h);if(!u){
+      const im=new Image();im.src=s;await im.decode();const cv=document.createElement('canvas');cv.width=w;cv.height=h;const nw=im.naturalWidth||w,nh=im.naturalHeight||h,f=cs.objectFit,z=f==='cover'?Math.max(w/nw,h/nh):f==='contain'?Math.min(w/nw,h/nh):0;
+      if(z)cv.getContext('2d').drawImage(im,(w-nw*z)/2,(h-nh*z)/2,nw*z,nh*z);else cv.getContext('2d').drawImage(im,0,0,w,h);
+      const bl=await new Promise(r=>cv.toBlob(r));if(!bl)return;u=URL.createObjectURL(bl);VBMP.set(s+w+'x'+h,u)}
+    if(i.getAttribute('src')===s)i.src=u})).catch(()=>{}).finally(()=>{if(VBQ.length)VBT=cvIdle(vBmpStep)})}
+// Country flags (drawings too, on most pages) get the same swap as they're put in.
+try{new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches('img.flg'))vBmp(n);else n.querySelectorAll&&n.querySelectorAll('img.flg').forEach(vBmp)}})
+  .observe(document.body,{childList:true,subtree:true});document.querySelectorAll('img.flg').forEach(vBmp)}catch(e){}
 function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   ltSync('vlt',{on:VF.length>0,filter:selName(VF,vfName,'All varieties')});
   const q=VQ.trim().toLowerCase();
@@ -3844,18 +3939,29 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   // Each family a row you swipe, its varieties as square cards (as the Coffees page's): a tile in the family's colour
   // with the coffee's leaf drawn large and faint, the flag of where it's grown on a round plate, the compare toggle; then
   // the name, where from, the cup in a line or two and the grind it wants.
-  const LEAF='<svg class="vc-leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15 M5 19l8-8"/></svg>';
   const card=v=>{const g=(v.grown||[])[0],fl=g&&bbReady(()=>flagOf)?flagOf(g):'',c=FAM[v.fam].color;
-    return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+LEAF+
-      ib('cmp','data-cmp="'+v.id+'" aria-pressed="'+CMP.includes(v.id)+'"',CMP.includes(v.id)?'Remove from the comparison':'Compare','sm addcmp')+
-      vPlant(v)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
+    return '<div class="card vcard vsq" data-v="'+v.id+'" style="--c:'+c+'"><span class="vc-top">'+
+      ((l,on)=>'<button type="button" class="ib sm addcmp" data-cmp="'+v.id+'" aria-pressed="'+on+'" aria-label="'+l+'" title="'+l+'"><i class="cmpi" aria-hidden="true"></i></button>')(CMP.includes(v.id)?'Remove from the comparison':'Compare',CMP.includes(v.id))+
+      vPic(vPlant(v),'plant',c)+(fl?'<span class="vc-badge">'+fl+'</span>':'')+'</span>'+
       '<h3><button type="button" class="vopen">'+esc(v.name)+'</button></h3>'+
       '<div class="meta">'+(v.origin?'<span title="'+esc(v.origin)+'">'+esc(v.origin.match(/^[^,(]*(\([^)]*\))?[^,]*/)[0])+'</span>':'')+(v.year?'<span>'+esc(v.year)+'</span>':'')+'</div>'+
-      (vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+(VBEAN[v.id]?beanArt(v.id,'vc-bean'):'')+'</div>'};
+      (vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+(VBEAN[v.id]?vPic(beanArt(v.id,'vc-bean'),'bean',c):'')+'</div>'};
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
-  $('vgrid').innerHTML=(list.length?fams.map(f=>'<div class="vfam" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+list.filter(v=>v.fam===f).map(card).join('')+'</div></div>').join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
-  renderCompare();
+  // Built off screen (a first visit builds it on the tap), the families below the first two are held unstyled and let go one
+  // per quiet moment: styling all ~2,900 parts at once held a phone ~0.3 s on the first visit.
+  const hold=!$('variety').classList.contains('pgon');
+  // (A held family's cards are written when it's let go, too.)
+  // The first two rows show their first few cards (a row scrolls sideways); the rest of them come with the families.
+  const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[];
+  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold')});else if(hold)tails.push(x=>{const r=x.querySelector('.vrow'),n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,4));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
+    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,4):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
+  VHELD.unshift(...tails);
+  renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
+let VHELD=[];
+function vRelease(){const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
+    const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
+  window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):setTimeout(go,60)}
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
   const vs=CMP.map(id=>VBY[id]);const m=vs.map(v=>vParams(v.id));const sc=x=>clamp((x+2)*2.5,0.3,10);
@@ -3908,10 +4014,11 @@ function buildMap(){const svg=$('worldmap');
   let h='<rect x="-500" y="'+MAP.tropics[0]+'" width="2000" height="'+(MAP.tropics[1]-MAP.tropics[0])+'" fill="var(--belt)"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[0]+'" y2="'+MAP.tropics[0]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[1]+'" y2="'+MAP.tropics[1]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
-   '<text x="62" y="'+(MAP.tropics[0]-8)+'" font-size="30" fill="var(--honey)">Tropic of Cancer</text>'+
-   '<text x="62" y="'+(MAP.tropics[1]+30)+'" font-size="30" fill="var(--honey)">Tropic of Capricorn</text>'+
    '<path d="'+MAP.bg+'" fill="var(--land)" stroke="var(--ocean)" stroke-width=".4"/>';
   for(const k in MAP.c){const o=O[k];if(!o)continue;h+='<path class="o" data-k="'+k+'" data-r="'+o.reg+'" d="'+MAP.c[k]+'" fill="'+REG[o.reg].color+'"><title>'+esc(o.name)+'</title></path>'}
+  // Over the land, a size smaller and in from the left edge: under it they were cut by Mexico, Chile and the frame.
+  const tl=(y,t)=>'<text class="trop" x="72" y="'+y+'" font-size="19" fill="var(--honey)" stroke="var(--ocean)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t+'</text>';
+  h+=tl(MAP.tropics[0]-7,'Tropic of Cancer')+tl(MAP.tropics[1]+21,'Tropic of Capricorn');
   const dots=Object.keys(O).map(k=>[k,MAP.cent[k]]).concat([['kona',MAP.pts.kona],['reunion',MAP.pts.reunion]]);
   for(const [k,p] of dots){if(!p)continue;const o=ALLO()[k];const small=!BIG.includes(k);
     h+='<g class="dot" data-k="'+k+'" data-r="'+o.reg+'"><title>'+esc(o.name)+'</title><circle class="h" cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/>'+
@@ -3952,8 +4059,8 @@ function buildMap(){const svg=$('worldmap');
     // The cup as up to three short notes: what follows a lead-in ("Expect the Arabian profile:"), split at commas and
     // "and", each a word or two, capitalised; comparisons ("much like Yemen") and long phrases left out.
     const ocNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
-    const MTN='<svg class="oc-m" viewBox="0 0 48 24" aria-hidden="true"><path d="M2 22l12-14 7 8 9-12 16 18z"/></svg>';
-    return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top">'+MTN+'<span class="oc-pl">'+(o.flag||'')+'</span>'+'</span><b>'+esc(o.name)+'</b>'+(ocAlt(o.alt)?'<span class="oc-alt2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg>'+ocAlt(o.alt)+'</span>':'')+(ocNotes(o.cup).length?'<span class="np-row" tabindex="0">'+ocNotes(o.cup).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'')+'</button>'}).join('')+'</div></div>'}).join('');
+    return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top"><span class="oc-pl">'+(o.flag||'')+'</span>'+'</span><b>'+esc(o.name)+'</b>'+(ocAlt(o.alt)?'<span class="oc-alt2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg>'+ocAlt(o.alt)+'</span>':'')+(ocNotes(o.cup).length?'<span class="np-row" tabindex="0">'+ocNotes(o.cup).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'')+'</button>'}).join('')+'</div></div>'}).join('');
+  cvHoldKids($('olist'),'map');
   // A country picked from the list or the season card: its card (flag, story, what's in the cup) comes into view, not the
   // map at the top.
   const toInfo=()=>(jumpMark(),requestAnimationFrame)(()=>$('info').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'}));
@@ -4016,7 +4123,7 @@ function selectOrigin(k,zoom){
   // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
   $('info').style.setProperty('--c',r.color);
   $('info').style.setProperty('--c',(REG[o.reg]||{}).color||'var(--accent)');
-  $('info').innerHTML='<div class="info-top oi-band"><svg class="oc-m" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30l18-16 10 8 22-20 18 16 12-8 20 20z"/></svg><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
+  $('info').innerHTML='<div class="info-top oi-band"><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    // Altitude, harvest and processing in the same grid as a variety's Brewing it: an icon on a disc, the label, the value.
    '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+tileSV(t)+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+
@@ -4529,7 +4636,9 @@ LI.banner='M3.5 5.5h17v13h-17z M3.5 15.5l5-4.5 4 3.5 3-2.5 5 4 M15.5 9.2h.01';
 // A taste note as a pill: a petal in its flavour family's colour on a small disc, then the note (capitalised). One
 // look wherever notes are listed (processes, roasteries, the year, the pickers, the wheel's search).
 const NP_PET='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg>';
-const npD=c=>'<i class="np-d" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true">'+NP_PET+'</i>';
+// The drop is painted by the dot itself (a mask, see .np-dd): as a drawing inside it, every pill carried two more
+// parts to style (a long Varieties page has hundreds of pills).
+const npD=c=>'<i class="np-d np-dd" style="--nc:'+(c||'#9AA0A8')+'" aria-hidden="true"></i>';
 // A note's family colour, or '' for a word that isn't a flavour (clean, juicy…).
 // (Asked inside try: a page drawn as the app starts, before the flavour list's script has run, met it not yet defined,
 // and even typeof throws on a const not yet set up: opening the app on Map or Varieties stopped its start-up.)
@@ -6211,19 +6320,22 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   const card=ch=>{const C=COMPS[ch.c],i=CHAMPS.indexOf(ch);return '<div class="chwin cw2" style="--cc:'+C.color+'"><button type="button" class="cw-h" aria-expanded="false" aria-controls="cwb'+i+'">'+
     '<span class="flag" aria-hidden="true">'+(FLAGS[ch.from]||'')+'</span><span class="cw-t"><b>'+esc(ch.who)+'</b><small class="cw-m"><span class="cw-cc">'+esc(C.short)+'</span><span class="cw-cn">'+esc(ch.from)+'</span></small></span>'+
     '<i class="cw-x" aria-hidden="true"></i></button>'+
-    // Opened: the brewer and where it was won as two tiles, the coffee as a wide tile under them, the note with a spark, then the recipe.
-    '<div class="cw-b" id="cwb'+i+'"><div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
+    // Opened: filled in on the first tap (built for every winner, the bodies were two thirds of the page): the brewer
+    // and where it was won as two tiles, the coffee as a wide tile under them, the note with a spark, then the recipe.
+    '<div class="cw-b" id="cwb'+i+'"></div></div>'};
+  CW_BODY=i=>{const ch=CHAMPS[i];return '<div class="cw-facts">'+(chDev(ch)&&ch.c==='wbrc'?cwFact(CW_I.brew,'Brewed on',esc(chDev(ch))):'')+cwFact(CW_I.pin,'Won in',esc(ch.city))+(ch.coffee?cwFact(CW_I.bean,'Coffee',esc(ch.coffee)):'')+'</div>'+
     // A note about the win as a honey strip: a small star by the label, the fact in bold.
     (ch.note?'<div class="cw-hl cw-hl2"><small><i aria-hidden="true">'+SXI.star+'</i>Worth knowing</small><b>'+esc(ch.note)+'</b></div>':'')+
     // The recipe as the app's dock: an espresso capsule holding a cream pill, the cup on a caramel disc, an arrow disc.
-    (ch.rec?'<div class="cw-dock"><button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it like '+esc(ch.who.split(' ')[0])+'</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button></div>':'')+'</div></div>'};
+    (ch.rec?'<div class="cw-dock"><button type="button" class="cw-go" data-champ="'+i+'"><i aria-hidden="true">'+SXI.cup+'</i><span class="cw-gt"><b>Winner’s recipe</b><small>Brew it like '+esc(ch.who.split(' ')[0])+'</small></span><span class="cw-ga" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14 M13 6l6 6-6 6"/></svg></span></button></div>':'');}
   const html=years.map(y=>{const w=CHAMPS.filter(x=>x.y===y&&on(x)),gp=!CHB.length?CH_GAPS.filter(g=>g[0]===y&&inSel(CHF,g[1])):[];
     if(!w.length&&!gp.length)return'';
     return '<li><span class="when">'+y+(w.length>1?'<small class="ch-yn">'+w.length+' champions</small>':'')+'</span>'+(w.length?'<div class="chrow chsw'+(w.length<2?' one':'')+'">'+w.map(card).join('')+'</div>':'')+gp.map(g=>'<p class="hint">'+esc(g[2])+'</p>').join('')+'</li>'}).join('');
   $('ch-tl').innerHTML=(html||'')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
   tlReveal($('ch-tl'));
+var CW_BODY=null;
 $('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){openChamp(CHAMPS[+b.dataset.champ]);return}
-  const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
+  const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');const bd=w.querySelector('.cw-b');if(o&&bd&&!bd.firstChild)bd.innerHTML=CW_BODY(+bd.id.slice(3));w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
     $('ch-tl').querySelectorAll('.chwin.cur').forEach(x=>x!==w&&x.classList.remove('cur'));w.classList.toggle('cur',o);
     // In a year's swipe row, bring the card you opened fully into view.
     const r=w.parentElement;if(o&&r.scrollWidth>r.clientWidth)r.scrollTo({left:w.offsetLeft-r.offsetLeft-parseFloat(getComputedStyle(r).paddingLeft),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}};
@@ -6390,13 +6502,16 @@ function renderWords(){
   // Each group's words as pills in its colour, wrapping across the width; a tapped one opens into a full-width card
   // with its meaning and links.
   $('wlist').innerHTML=list.length?Object.entries(GCAT).map(([k,[n,c]])=>{const g=list.filter(x=>x[1]===k).sort((a,b)=>a[0].localeCompare(b[0],'en',{sensitivity:'base'}));if(!g.length)return '';
-    return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d,l])=>
+    return '<div class="wgroup" style="--c:'+c+'"><h3><i></i>'+esc(n)+'</h3><div class="wgrid">'+g.map(([t,,d])=>
       '<article class="card wcard" style="--c:'+c+'" data-w="'+esc(t)+'" tabindex="0" role="button" aria-expanded="false"><h4><i class="w-l" aria-hidden="true">'+esc(t.charAt(0).toUpperCase())+'</i><span>'+mark(t)+'</span><i class="w-x" aria-hidden="true"></i></h4><p class="wdef">'+mark(d)+'</p>'+
-      (l.length?'<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>':'')+'</article>').join('')+'</div></div>'}).join('')
+'</article>').join('')+'</div></div>'}).join('')
     :'<p class="hint wempty">No words match. Try a shorter search, or pick All.</p>'}
 // One word open at a time, in its place in the alphabet; the tapped card stays where your finger was while the others
 // close around it (the page used to jump as cards above it opened and shut).
-const toggleWord=c=>{const o=!c.classList.contains('open'),y0=c.getBoundingClientRect().top;
+// A word's related links go in when it's first opened (built for all 113, they were a third of the page).
+const wRel=c=>{const g=GBY[c.dataset.w],l=g&&g[3]||[];if(c.querySelector('.w-rel')||!l.length)return;
+  c.insertAdjacentHTML('beforeend','<div class="w-rel"><small>Related</small><div class="wlinks">'+l.map(x=>linkChip(x)).join('')+'</div></div>')};
+const toggleWord=c=>{const o=!c.classList.contains('open'),y0=c.getBoundingClientRect().top;if(o)wRel(c);
   if(o)document.querySelectorAll('#wlist .wcard.open').forEach(x=>{if(x!==c){x.classList.remove('open');x.setAttribute('aria-expanded','false')}});
   c.classList.toggle('open',o);c.setAttribute('aria-expanded',o);
   const dy=c.getBoundingClientRect().top-y0;if(Math.abs(dy)>1)scrollBy(0,dy);
@@ -6408,7 +6523,7 @@ $('wsearch').oninput=e=>{WQ=e.target.value;soon(renderWords)};
 $('wlt-f').onclick=()=>pickOne('Filter coffee words','word',[['all','All words']].concat(Object.entries(GCAT).map(([k,[n]])=>[k,n])),()=>WC,v=>{WC=v},renderWords,()=>GLOSSARY.filter(g=>inSel(WC,g[1])).length);
 // Open the Coffee words section on one word, expanded.
 function openWord(t){const g=GBY[t];if(!g)return;showTab('words');WC=[];WQ='';$('wsearch').value='';renderWords();
-  requestAnimationFrame(()=>{const c=[...document.querySelectorAll('#wlist .wcard')].find(x=>x.dataset.w===t);if(!c)return;c.classList.add('open');c.setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>{const c=[...document.querySelectorAll('#wlist .wcard')].find(x=>x.dataset.w===t);if(!c)return;wRel(c);c.classList.add('open');c.setAttribute('aria-expanded','true');
     flashTo(c)})}
 // Coffee words, From seed to cup and the flavour wheel share as designed cards (and PDFs of them), like the story of
 // coffee: terms in bold over their meaning, the steps on a line of dots, the flavour families with their colours.
@@ -6609,7 +6724,7 @@ function factCard(items,opt){opt=opt||{};const cols=opt.cols||2;
     // A date ("Dec 17, 2025", "Oct 2026") stays on one line.
     const b='<b'+(FACT_DATE.test(String(v).replace(/<[^>]*>/g,'').trim())?' class="nw"':'')+'>'+v+'</b>';
     const pt=opt.pat?patOf(k,String(v).replace(/<[^>]*>/g,'')):'';
-    return '<'+tag+(at?' type="button" '+at:'')+' class="bf"'+(pt?' data-pat="'+pt+'"':'')+' style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i" aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
+    return '<'+tag+(at?' type="button" '+at:'')+' class="bf"'+(pt?' data-pat="'+pt+'"':'')+' style="--tc:'+(c||'#8B8F98')+'"><i class="bf-i"'+(ic.includes('bf-flag')?' style="background:none!important;box-shadow:none!important"':'')+' aria-hidden="true">'+ic+'</i><span>'+(opt.num||opt.top?b+'<small>'+k+'</small>':'<small>'+k+'</small>'+b)+'</span>'+
       (at&&cols<3?'<svg class="bf-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'')+'</'+tag+'>'}).join('')+'</div>'}
 // Counts (coffees, cups, origins…): the same card, the number first.
 function figsHTML(cls,items,label){const n=items.length;return factCard(items.map(([d,nn,l],i)=>[svgI(FIG[d]||ICO[d]||d),l,nn,FIG_C[i%4]]),{num:true,cols:n===3?3:2,cls,label})}
@@ -6887,9 +7002,12 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // A change of look (light or dark, a vibe, an accent) restyles the whole visible page once, in the frame of the tap.
 // (A crossfade under a view transition was tried: capturing the old look cost more frames than it hid.)
 function lookSwap(fn){fn()}
-function themeSwap(){const d=document.documentElement;d.classList.add('thx');clearTimeout(themeSwap.t);
-  // (Lifted a moment later, in a quiet moment: lifting it restyles the page again, so it waits until nothing is moving.)
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{themeSwap.t=setTimeout(()=>{const off=()=>{d.classList.remove('thx');if(prebuildTabs.again)prebuildTabs.again(true)};if(window.requestIdleCallback)requestIdleCallback(off,{timeout:900});else off()},420)}))}
+// The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
+// page is styled and any colour transitions that started are finished before the frame is drawn. (A class on <html>
+// holding transitions off restyled the whole page twice: once on, once again when lifted.) Movement still animates.
+function themeSwap(){if(themeSwap.q)return;themeSwap.q=1;queueMicrotask(()=>{themeSwap.q=0;getComputedStyle(document.body).color;
+  try{for(const a of document.getAnimations())if(a instanceof CSSTransition&&!/^(transform|translate|scale)$/.test(a.transitionProperty))a.finish()}catch(e){}
+  clearTimeout(themeSwap.t);themeSwap.t=setTimeout(()=>{if(prebuildTabs.again)prebuildTabs.again(true)},420)})}
 function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('data-accent',UI.accent);{const lv=liveVibe();if(lv==='roastery')d.removeAttribute('data-vibe');else d.setAttribute('data-vibe',lv)}d.setAttribute('data-text',UI.text);// Only reduced motion is marked: the reduced-motion rules apply to every element, and an attribute always present
   // on the page made the browser test each of them against every element on each restyle.
   if(UI.motion==='reduced')d.setAttribute('data-motion','reduced');else d.removeAttribute('data-motion');
@@ -7057,7 +7175,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
       si.querySelectorAll(q).forEach((e,i)=>{if(xs[i])e.scrollLeft=xs[i]})}}
   seg('st-mode',[['light',SPK(SXI.sun,'Light')],['dark',SPK(SXI.moon,'Dark')],['auto',SPK(SXI.half,'Auto')]],()=>t,v=>lookSwap(()=>setMode(v)));
   const setMode=v=>{themeSwap();if(v==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('bb-theme')}catch(e){}}
-    else{document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}syncThemeBtn();applyUI();renderSettings(1)};
+    else{document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}syncThemeBtn();applyUI();settingsSync()};
   seg('st-text',[['s','<i class="st-aa" style="--z:.85" aria-hidden="true">Aa</i><span>Small</span>'],['m','<i class="st-aa" style="--z:1.1" aria-hidden="true">Aa</i><span>Standard</span>'],['l','<i class="st-aa" style="--z:1.35" aria-hidden="true">Aa</i><span>Large</span>'],['xl','<i class="st-aa" style="--z:1.6" aria-hidden="true">Aa</i><span>Larger</span>']],()=>UI.text,v=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
     // New text size: the strip you tapped stays under your finger, and every highlight (strips and the nav bar) is measured again.
     scrollBy(0,st.getBoundingClientRect().top-y0);PILLPOS.clear();movePill();document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
@@ -7114,7 +7232,8 @@ function movePill(){const nav=document.querySelector('.bottomnav'),pill=nav&&nav
   // A plain glide from the old button to the new one: no stretch, no overshoot.
   if(!from||RM()||(from.x===x1&&from.w===w1)||!pill.animate)return;
   // Same width (the usual case): only the transform moves, which the GPU animates even while a page is being built.
-  pill.animate(from.w===w1?[{transform:'translateX('+from.x+'px)'},{transform:'translateX('+x1+'px)'}]:[{transform:'translateX('+from.x+'px)',width:from.w+'px'},{transform:'translateX('+x1+'px)',width:w1+'px'}],{duration:200,easing:'ease-out'})}
+  // A different width is a scale from the left edge, not a width: a width can't run on the GPU and redrew the bar every frame of the slide.
+  pill.style.transformOrigin='0 50%';pill.animate([{transform:'translateX('+from.x+'px) scaleX('+(from.w/w1)+')'},{transform:'translateX('+x1+'px)'}],{duration:200,easing:'ease-out'})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(movePill);
 addEventListener('resize',()=>soon(movePill));
 // A tap on the bar answers at once: its highlight moves and is drawn, then the page is built straight after (building
@@ -7575,35 +7694,13 @@ function openSpeed(){const d=$('vd');
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
   const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&e.target.closest(SEL);if(!t||t.closest('.bottomnav,input,select,textarea'))return;
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});
   // A scroll, a cancelled touch or a drag lets go without the spring.
   for(const k of ['pointercancel','dragstart','scroll'])addEventListener(k,drop,{passive:true,capture:true})}
-// The Varieties page's drawings (a plant and a bean on every card, ~80 parts each, 7,000 in all) are turned into one
-// picture each once drawn: the same look (every part's own colours, lines and shadows copied in), but the page then
-// has two elements a card instead of eighty to restyle on every tap. Done in quiet moments, a few at a time, and
-// redone after a change of theme (the dark theme draws them in its own colours).
-{const PROPS=['fill','fill-opacity','stroke','stroke-width','stroke-opacity','stroke-linecap','stroke-linejoin','stroke-dasharray','opacity','filter','display'];
-  const SEL='#vgrid svg.vc-plant,#vgrid svg.vc-bean';let FROZ=new Set(),q=[],busy=0;
-  const freeze=svg=>{if(!svg.isConnected)return;const r=svg.getBoundingClientRect();if(!r.width||!r.height){return}
-    const c=svg.cloneNode(true),src=svg.querySelectorAll('*'),dst=c.querySelectorAll('*');
-    for(let i=0;i<src.length;i++){const cs=getComputedStyle(src[i]);let s='';for(const p of PROPS){const v=cs.getPropertyValue(p);if(v)s+=p+':'+v+';'}dst[i].setAttribute('style',s);dst[i].removeAttribute('class')}
-    c.removeAttribute('class');c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',Math.round(r.width*2));c.setAttribute('height',Math.round(r.height*2));
-    const im=new Image();im.className=svg.getAttribute('class');const st=svg.getAttribute('style');if(st)im.setAttribute('style',st);im.alt='';im.setAttribute('aria-hidden','true');im.draggable=false;
-    im.src='data:image/svg+xml,'+encodeURIComponent(c.outerHTML);im._svg=svg;
-    im.decode().then(()=>{if(svg.isConnected){svg.replaceWith(im);FROZ.add(im)}}).catch(()=>{})};
-  // Waits while a sheet is open too: a batch landed in the timer's opening frames.
-  // Only while Varieties is on screen: measuring a plant forces a layout, and run out of sight it landed right after a
-  // tab switch (98 ms in the timer's opening). Showing the page scans again (below).
-  const step=d=>{busy=0;const v=$('vgrid');if(!v||!v.closest('main>section.pgon'))return;if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){later(800);return}
-    const t0=performance.now();while(q.length&&performance.now()-t0<12){freeze(q.shift())}if(q.length)later(0)};
-  const later=ms=>{if(busy)return;busy=1;setTimeout(()=>window.requestIdleCallback?requestIdleCallback(step,{timeout:2000}):step(),ms)};
-  const scan=()=>{q=[...document.querySelectorAll(SEL)];if(q.length)later(300)};
-  const thaw=()=>{for(const im of FROZ)if(im.isConnected&&im._svg)im.replaceWith(im._svg);FROZ=new Set();scan()};
-  const g=()=>$('vgrid');let mo=null;const watch=()=>{const v=g();if(!v||mo)return;mo=new MutationObserver(()=>{clearTimeout(watch.t);watch.t=setTimeout(scan,400)});mo.observe(v,{childList:true,subtree:true});scan()};
-  setTimeout(function w(){if(g()&&g().firstChild)watch();else setTimeout(w,2000)},3000);
-  {const sec=$('variety');if(sec)new MutationObserver(()=>{if(sec.classList.contains('pgon'))scan()}).observe(sec,{attributes:true,attributeFilter:['class']})}
-  new MutationObserver(thaw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent','data-season']});
-  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',thaw)}
+// The Varieties cards' pictures are coloured for the theme: a change of theme draws them again.
+{const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;if($('variety').classList.contains('pgon'))renderVarieties();else if(!VREDO){VREDO=1;cvIdle(()=>{if(VREDO&&!$('variety').classList.contains('pgon')){VREDO=0;renderVarieties()}})}};
+  new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}

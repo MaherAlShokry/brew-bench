@@ -15,7 +15,7 @@ async function shots(b,port,scheme){const c=await b.newContext({viewport:{width:
   const out={};const snap=async k=>{await p.waitForTimeout(350);out[k]=await p.screenshot()};
   for(const t of ['dial','recipes','beans','explore','settings','log','gear','guide','variety','words','champs','history','process','tech','flow','wheel','map']){
     await p.evaluate(t=>{showTab(t);scrollTo(0,0)},t);await p.waitForTimeout(500);await snap(t);await p.evaluate(()=>scrollTo(0,900));await snap(t+' (scrolled)')}
-  for(const v of ['roastery','diary','passport','top3']){await p.evaluate(v=>{showTab('beans');try{bvStep(BVIEW,v);BVIEW=v;BDIRTY.add(v);renderBeanViews()}catch(e){}scrollTo(0,0)},v);await p.waitForTimeout(600);await snap('beans: '+v)}
+  for(const v of ['roastery','passport','top3']){await p.evaluate(v=>{showTab('beans');try{bvStep(BVIEW,v);BVIEW=v;BDIRTY.add(v);renderBeanViews()}catch(e){}scrollTo(0,0)},v);await p.waitForTimeout(600);await snap('beans: '+v)}
   const sheet=async(k,open,close)=>{try{await p.evaluate(open);await snap(k);await p.evaluate(close);await p.waitForTimeout(400)}catch(e){}};
   await sheet('a coffee',()=>{showTab('beans');openBean(BEANS[0].id)},()=>$('vd').close());
   await sheet('a recipe',()=>openRecipe(2),()=>$('vd').close());

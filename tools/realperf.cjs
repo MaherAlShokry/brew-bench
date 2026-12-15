@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const path=require('path'),fs=require('fs
 // A bench lived in for a year (24 extra coffees, 150 brews with flavours and notes): some slowdowns only show with a real log.
 const seed=require(path.join(__dirname,'..','tests','e2e','seedbig.cjs'));
 
-const ACTIONS=['tap a rating','roast choice','light/dark','bottom tabs','open a coffee','passport view','passport country','diary view','top 5 picker','brew log and back','coffee stack and back','open the timer','first tab visits'];
+const ACTIONS=['tap a rating','roast choice','light/dark','bottom tabs','open a coffee','passport view','passport country','top 5 picker','brew log and back','coffee stack and back','open the timer','first tab visits'];
 async function run(port,work){const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   await c.route(/.*/,r=>r.request().url().startsWith('http://localhost')?r.continue():r.abort());const p=await c.newPage();
   await p.addInitScript(s=>{sessionStorage.setItem('bb-splashed','1');if(!localStorage.getItem('bb-seeded')){eval('('+s+')()');localStorage.setItem('bb-seeded','1')}window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},seed.toString());
@@ -41,7 +41,6 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   await p.evaluate(()=>{(typeof bvStep==='function'&&typeof BVIEW!=='undefined'&&BVIEW!=='coffees'?(BVIEW='coffees',renderBeanViews()):0);showTab('beans')});await p.waitForTimeout(900);
   await meas('open a coffee',async i=>{await p.tap('#beans .crow >> nth='+(i%3));await p.waitForTimeout(700);await p.evaluate(()=>$('vd').close())},5,700);
   await meas('passport view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'passport')+'"]')},6,900);
-  await meas('diary view',async i=>{await p.tap('#bg-views [data-v="'+(i%2?'coffees':'diary')+'"]')},6,900);
   // A country in the passport, and the Top 5 picker (a place tapped), each closed after.
   await p.tap('#bg-views [data-v="passport"]');await p.waitForTimeout(900);
   await meas('passport country',async i=>{await p.tap('#bv-passport [data-ppo] >> nth='+(i%3));await p.waitForTimeout(700);await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()))},4,700);

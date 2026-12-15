@@ -10,7 +10,7 @@ const where=()=>p.evaluate(()=>{const s=document.querySelector('main section.pgo
 const tab=async t=>{await p.evaluate(t=>document.querySelector('[role=tablist] .tab[data-t='+t+']').click(),t);await p.waitForTimeout(500)};
 const view=async v=>{await p.evaluate(v=>[...document.querySelectorAll('#bg-views button')].find(x=>x.textContent.trim()===v).click(),v);await p.waitForTimeout(400)};
 const back=async()=>{await p.goBack();await p.waitForTimeout(600);return where()};
-await tab('dial');await tab('beans');await view('Roastery');await view('Diary');
+await tab('dial');await tab('beans');await view('Roastery');
 ok('Beans: back from a view returns to Coffees',await back()==='beans:coffees');
 ok('then out of Beans',await back()==='dial');
 await tab('beans');await view('Passport');await view('Coffees');
