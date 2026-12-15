@@ -2118,6 +2118,10 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     if(!EXPLORE_PRE&&!$('explore').classList.contains('pgon')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
+    // Then Explore's most visited pages are built (cheap now: only their first screen is drawn, the rest waits), after a
+    // short pause in tapping: left for the 3 s quiet below, a first visit in the first minute always built on the tap.
+    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<1200){setTimeout(()=>idle(next),400);return}
+      BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), then the pages inside sections as they're built.
     const cold=['recipes','beans','explore','settings','dial','log'].find(k=>(BUILT[k]||!LAZY[k])&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
@@ -3945,7 +3949,7 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   // (A held family's cards are written when it's let go, too.)
   // The first two rows show their first few cards (a row scrolls sideways); the rest of them come with the families.
   const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[];
-  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold')});else if(hold)tails.push(x=>x.querySelector('.vrow').insertAdjacentHTML('beforeend',row(f,4)));
+  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold')});else if(hold)tails.push(x=>{const r=x.querySelector('.vrow'),n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,4));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
     return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,4):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   VHELD.unshift(...tails);
   renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();

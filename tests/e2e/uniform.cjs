@@ -14,7 +14,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   openVariety('bourbon');await w(500);stripes('variety sheet');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   goTab('variety');await w(400);const c=document.querySelector('#vgrid .vcard');
   // The family is named once, by the row's heading with its dot; each card keeps its round compare button.
-  o.cmp=!!c.querySelector('.ib.addcmp svg')&&!!(c.closest('.vfam')&&c.closest('.vfam').querySelector('.vfam-h i'));
+  o.cmp=!!c.querySelector('.ib.addcmp svg,.ib.addcmp .cmpi')&&!!(c.closest('.vfam')&&c.closest('.vfam').querySelector('.vfam-h i'));
   goTab('process');await w(400);o.proc=!!document.querySelector('#pgrid .pcard :is(.pill,.p2-tags span) i')&&!document.querySelector('#pgrid .pcard [data-usep]');
   goTab('words');await w(400);o.wh=getComputedStyle(document.querySelector('.wgroup>h3')).textTransform;
   const st=document.querySelector('.stepper');if(st){const s=getComputedStyle(st),bt=getComputedStyle(st.querySelector('button'));o.step=s.borderTopLeftRadius+' '+bt.borderTopLeftRadius}
