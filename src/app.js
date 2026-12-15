@@ -2153,7 +2153,8 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
 // page has been shown, then lets them go one per quiet moment: styled all at once, a first visit held the tap.
 // Long lists below a page's first screen, held the same way when the page is built off screen.
 const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',words:'#wlist',tech:'#tgrid'};
-function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold')})}
+// The first two families draw their first three cards (what fits across the screen); the rest of their row waits too.
+function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll(':is(.vrow,.orow)>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
