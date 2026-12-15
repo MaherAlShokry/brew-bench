@@ -11,7 +11,7 @@ const ACTIONS=[
   ['Explore > Words',"showTab('explore');showTab('words')"],['Explore > Champs',"showTab('explore');showTab('champs')"],['Explore > History',"showTab('explore');showTab('history')"],
   ['Explore > Techniques',"showTab('explore');showTab('tech')"],['Explore > Wheel',"showTab('explore');showTab('wheel')"],['Settings > Gear',"showTab('settings');showTab('gear')"],
   ['Beans > Top 5',"showTab('beans');document.querySelector('#bg-views button[data-v=top3]').click()"],['Beans > Passport',"showTab('beans');document.querySelector('#bg-views button[data-v=passport]').click()"],
-  ['Beans > Diary',"showTab('beans');document.querySelector('#bg-views button[data-v=diary]').click()"],['Beans > Roasteries',"showTab('beans');document.querySelector('#bg-views button[data-v=roasteries]').click()"],
+  ['Beans > Roasteries',"showTab('beans');document.querySelector('#bg-views button[data-v=roasteries]').click()"],
   ['Beans > Coffees',"showTab('beans');document.querySelector('#bg-views button[data-v=coffees]').click()"],['Brew log',"showTab('log')"],
   ['open a coffee',"openBean(BEANS[0].id)"],['close the coffee',close],['open a recipe',"openRecipe(3)"],['close the recipe',close],
   ['open the timer',"openTimer&&openTimer()"],['close the timer',close],['Log a brew',"openLogForm()"],['close Log a brew',close],

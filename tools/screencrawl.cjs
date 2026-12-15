@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const PORT=process.env.PORT||8099,OUT=process.argv[2];fs.mkdirSync(OUT,{recursive:true});
 const SCREENS=[['brew',"showTab('dial')"],['recipes',"showTab('recipes')"],['beans',"showTab('beans')"],['explore',"showTab('explore')"],['settings',"showTab('settings')"],['log',"showTab('log')"],
  ...['variety','process','map','words','champs','history','tech','wheel','flow','guide'].map(x=>[x,"showTab('explore');showTab('"+x+"')"]),['gear',"showTab('settings');showTab('gear')"],
- ...['log','roasteries','diary','passport','top3'].map(v=>['beans-'+v,"showTab('beans');document.querySelector('#bg-views button[data-v="+v+"]').click()"]),
+ ...['log','roasteries','passport','top3'].map(v=>['beans-'+v,"showTab('beans');document.querySelector('#bg-views button[data-v="+v+"]').click()"]),
  ['coffee',"openBean(BEANS[0].id)",1],['recipe',"openRecipe(3)",1],['timer',"showTab('recipes');openTimer(2)",1],['logform',"openLogForm()",1],['profile',"openMe()",1],['picker',"showTab('dial');openSelect($('i-brewer'))",1]];
 const LOOKS=(process.env.LOOKS||'plain,winter,spring,summer,autumn,nordic,pure,black').split(',');
 (async()=>{const b=await chromium.launch();let n=0;

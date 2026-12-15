@@ -4,7 +4,7 @@
 // phone's graphics chip adds its own cost on top.
 const {chromium}=require('playwright');const fs=require('fs');const seed=require('../tests/e2e/seedbig.cjs');
 const PORT=process.env.PORT||8099,out=process.argv[2];
-const PAGES=[['dial'],['recipes'],['beans','coffees'],['beans','top3'],['beans','passport'],['beans','diary'],['log'],['explore'],
+const PAGES=[['dial'],['recipes'],['beans','coffees'],['beans','top3'],['beans','passport'],['log'],['explore'],
   ['variety'],['process'],['map'],['words'],['champs'],['history'],['tech'],['settings'],['coffee']];
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36'});
   const p=await c.newPage();await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
