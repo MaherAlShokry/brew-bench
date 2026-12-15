@@ -2315,19 +2315,19 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       // While a page moves in it holds its + button (a moving page carries anything fixed inside it along), which put the
       // button at the foot of the whole page, out of sight, until the slide ended: it came in late. For that time the
       // button is shifted back to its usual place on the screen, so it's there from the slide's first frame. The shift
-      // is worked out when the page has just been laid out (a ResizeObserver: also each time its size changes while it
-      // slides, photos coming in), never by asking for a layout: measuring every frame cost a phone more than the slide.
+      // is worked out once, in the next frame when the page has just been laid out: measuring every frame cost a phone more
+      // than the slide.
       const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
-      const unpin=el=>{const f=fb(el);if(NAV_RO)NAV_RO.unobserve(el);if(f&&f.style.translate)f.style.translate=''};
+      const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
       const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
         if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
-        // (Measured in the next frame, not in the watcher's callback: reading the layout there, as the browser hands out
-        // size changes, made Android 12's WebView skip others and report a resize loop.)
-        if(fb(el)&&window.ResizeObserver){if(!NAV_RO){const q=new Set();let raf=0;const run=()=>{raf=0;for(const s of q){const f=fb(s);if(!f||!s.isConnected||!s.classList.contains('nav-in'))continue;
-            const v=Math.round(document.documentElement.clientWidth-(s.offsetLeft+s.offsetWidth))+'px '+Math.round(innerHeight-(s.offsetTop+s.offsetHeight-scrollY))+'px';if(f.style.translate!==v)f.style.translate=v}q.clear()};
-          NAV_RO=new ResizeObserver(es=>{for(const e of es)q.add(e.target);if(!raf)raf=requestAnimationFrame(run)})}
-          NAV_RO.observe(el)}
+        // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
+        // move it, so it's placed once, in the next frame, with no resize watcher (one on the whole page tripped Android 12's
+        // WebView into a resize loop error as the page grew).
+        if(fb(el))requestAnimationFrame(()=>{const f=fb(el);if(!f||!el.isConnected||!el.classList.contains('nav-in')||f.style.translate)return;
+          const b=parseFloat(getComputedStyle(f).bottom)||0;f.style.top=Math.round(scrollY-el.offsetTop+innerHeight-b)+'px';f.style.bottom='auto';
+          f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
         // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
         requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
@@ -2641,7 +2641,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(
 // The Recipes page's recent row is redrawn after the sheet that was opened (the timer) has slid in and the phone is
 // idle, not in the tap: redrawn there, it restyled some 300 elements of the page under the sheet in the opening frame.
 let RHOME_T=0;
-function noteRecent(r){if(!r)return;const k=rkey(r);RECENT=[k,...RECENT.filter(x=>x!==k)].slice(0,8);save('bb-recent',RECENT);
+function noteRecent(r){if(!r)return;const k=rkey(r);if(RECENT[0]===k)return;RECENT=[k,...RECENT.filter(x=>x!==k)].slice(0,8);save('bb-recent',RECENT);
   if(BUILT.recipes&&!RHOME_T){const later=()=>{RHOME_T=setTimeout(()=>{const go=()=>{RHOME_T=0;
     // Not while the timer is open (it's opened from here): rebuilding Recipes behind it landed on the timer's first frames.
     if($('timer').open){later();return}renderRHome()};window.requestIdleCallback?requestIdleCallback(go,{timeout:1500}):go()},700)};later()}}
@@ -3007,7 +3007,7 @@ function openRecipeEditor(r,fresh){const isNew=!r||fresh;r=Object.assign({b:'v60
 
 // A page's + is a shortcut menu of what you can do or add there. While it's open the page underneath stays put, and
 // back (the gesture or button) only closes it. One menu is open at a time.
-let NAV_RO=null,FAB_OPEN=null,FAB_BACKING=false,FAB_AFTER=null,FAB_SHOW=()=>{};
+let FAB_OPEN=null,FAB_BACKING=false,FAB_AFTER=null,FAB_SHOW=()=>{};
 // The + can sit outside its menu's box (Beans: in the top bar, the menu dropping down under it): then it is #<fabId>-add.
 function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=f.querySelector('.fab-main')||$(fabId+'-add');let scrim=null;
   const lockOn=on=>document.documentElement.classList.toggle('fab-lock',on);
@@ -7692,9 +7692,11 @@ function openSpeed(){const d=$('vd');
 {const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
+  // Not on the rating beans (they pop on their own) or on a passport stamp or Top 5 place (its sheet covers it at once):
+  // the spring there was unseen and repainted the page under the sheet twice more.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
   const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea'))return;
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars,[data-ppo],[data-top3]'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});
