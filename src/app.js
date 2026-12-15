@@ -7232,7 +7232,8 @@ function movePill(){const nav=document.querySelector('.bottomnav'),pill=nav&&nav
   // A plain glide from the old button to the new one: no stretch, no overshoot.
   if(!from||RM()||(from.x===x1&&from.w===w1)||!pill.animate)return;
   // Same width (the usual case): only the transform moves, which the GPU animates even while a page is being built.
-  pill.animate(from.w===w1?[{transform:'translateX('+from.x+'px)'},{transform:'translateX('+x1+'px)'}]:[{transform:'translateX('+from.x+'px)',width:from.w+'px'},{transform:'translateX('+x1+'px)',width:w1+'px'}],{duration:200,easing:'ease-out'})}
+  // A different width is a scale from the left edge, not a width: a width can't run on the GPU and redrew the bar every frame of the slide.
+  pill.style.transformOrigin='0 50%';pill.animate([{transform:'translateX('+from.x+'px) scaleX('+(from.w/w1)+')'},{transform:'translateX('+x1+'px)'}],{duration:200,easing:'ease-out'})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(movePill);
 addEventListener('resize',()=>soon(movePill));
 // A tap on the bar answers at once: its highlight moves and is drawn, then the page is built straight after (building

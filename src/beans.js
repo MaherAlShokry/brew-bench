@@ -1052,7 +1052,8 @@ const RATEW=['Not rated','Not for me','Okay','Good','Great','Outstanding'];
 const rateWord=r=>RATEW[Math.floor(r)]||RATEW[0];
 // An honourable mention's mark: a rosette, drawn like the app's other icons.
 const HM_SVG='<svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.1l2-.3z M9 12.4L7.6 20l4.4-2.4 4.4 2.4-1.4-7.6"/></svg>';
-function beanRow(r,cls){let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+beanSVG+'<span class="rbf" style="width:'+f+'%">'+beanSVG+'</span></span>'}
+// Each bean draws only what shows (see beanRate): the outline when empty, the filled bean when full, both for a half.
+function beanRow(r,cls){let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+(f<100?beanSVG:'')+(f?'<span class="rbf" style="width:'+f+'%">'+beanSVG+'</span>':'')+'</span>'}
   return '<span class="beans-r'+(cls?' '+cls:'')+'" role="img" aria-label="'+(r?r+' out of 5 beans':'Not rated')+'">'+h+'</span>'}
 // The rating input: tap the left half of a bean for a half, the right half for a whole one; arrow keys step by halves.
 function beanRateInput(id,get,set){const el=$(id);
@@ -2163,9 +2164,11 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
   hydrateImgs($('vd-in'));
   // The first four coffees come with the tap; the rest and the origin's facts follow once the sheet has slid in: built in
   // one go they held up the tap (a phone spent ~150 ms styling the whole page first).
-  {const tok=$('vd-in').firstChild;setTimeout(()=>{const m=$('vd-in').querySelector('.og-more'),L=$('vd-in').querySelector('.og-list');if(!m||!L||$('vd-in').firstChild!==tok)return;
+  // (Now only once it's scrolled near: a look at the stamp and back no longer builds what's below the first screen.)
+  {const tok=$('vd-in').firstChild,fill=()=>{const m=$('vd-in').querySelector('.og-more'),L=$('vd-in').querySelector('.og-list');if(!m||!L||$('vd-in').firstChild!==tok)return;
     if(list.length>4)L.insertAdjacentHTML('beforeend',list.slice(4).map((b,i)=>cf(b,i+4)).join(''));m.outerHTML=ogKnow(k,col);
-    if(typeof fillStamps==='function')fillStamps($('vd-in'));hydrateImgs($('vd-in'))},380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
+    if(typeof fillStamps==='function')fillStamps($('vd-in'));hydrateImgs($('vd-in'))},m0=$('vd-in').querySelector('.og-more');
+    if(m0&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fill()}},{root:d,rootMargin:'0px 0px 80px 0px'});io.observe(m0)}else setTimeout(fill,380)}$('vd-in').onclick=e=>{if(!$('vd-in').querySelector('.og-list'))return;const r=e.target.closest('#vd-in [data-bean]');if(r){BFROM=k;openBean(r.dataset.bean);return}if(e.target.closest('#og-share')&&typeof openShare==='function'&&typeof originDoc==='function'){openShare(originDoc(k));return}if(e.target.closest('#og-map')){d.close();goTab('map');setTimeout(()=>{try{selectOrigin(k,true)}catch(x){}},350)}};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // Your cups against the bag: every note you tasted across this coffee's brews as a small wheel, the bag's notes each
 // marked found (you tasted it), close (you tasted something next to it on the wheel) or not yet, and what else you
@@ -2668,8 +2671,11 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
       let at=4;const more=()=>{if(!L.isConnected||L._k!==listKey||at>=opts.length)return;const n=L.children.length;
         L.insertAdjacentHTML('beforeend',opts.slice(at,at+6).map(b=>row(b,1)).join(''));at+=6;
         [...L.children].slice(n).forEach(el=>{const im=el.querySelector('[data-bimg]');if(im){if(BIO)BIO.observe(im);else loadImg(im)}});
-        if(at<opts.length)(window.requestIdleCallback||setTimeout)(more,{timeout:300})};
-      if(opts.length>4)setTimeout(()=>(window.requestIdleCallback||setTimeout)(more,{timeout:400}),380)}
+        if(at<opts.length)watch()};
+      // (Now as the list's end comes near: opening the sheet to change one place no longer builds every coffee of the year.)
+      const watch=()=>{const last=L.lastElementChild;if(!last)return;if(!window.IntersectionObserver){(window.requestIdleCallback||setTimeout)(more,{timeout:300});return}
+        const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();more()}},{root:$('vd'),rootMargin:'0px 0px 400px 0px'});io.observe(last)};
+      if(opts.length>4)watch()}
     else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const b=beanById(el.dataset.t3);if(!b)return;const o=optState(b),on=String(o.on);
       if(el.getAttribute('aria-pressed')!==on){el.setAttribute('aria-pressed',on);el.classList.toggle('lit',o.on)}if(el.style.getPropertyValue('--m')!==o.col)el.style.setProperty('--m',o.col);
       const sm=el.querySelector('.t3o-tx small');if(sm&&sm.innerHTML!==o.sub)sm.innerHTML=o.sub;const e=el.querySelector('.t3o-r');if(e&&e.innerHTML!==o.end)e.innerHTML=o.end});
