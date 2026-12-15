@@ -133,6 +133,13 @@ assert '<html lang="en" data-tab="dial" class="Z">' in out, 'the root element mu
 # Rules no screen uses are left out (tools/cssdead.txt, found by tools/cssusage.py): fewer rules for the browser to
 # check every element against on every tap. NOPRUNE=1 builds with all of them (to find the unused ones again).
 import cssprune, os
+# A "/*" with no "*/" before the next "/*" swallows the rules after it, without a word from the browser (#329).
+for _m in re.finditer(r'<style[^>]*>(.*?)</style>', re.sub(r'<script.*?</script>', '', (root / 'src' / 'template.html').read_text(encoding='utf-8'), flags=re.S), flags=re.S):
+    _c, _i = _m.group(1), 0
+    while (_a := _c.find('/*', _i)) >= 0:
+        _b, _n = _c.find('*/', _a + 2), _c.find('/*', _a + 2)
+        assert _b >= 0 and not (0 <= _n < _b), 'unclosed /* in the styles: ' + repr(_c[_a:_a + 80])
+        _i = _b + 2
 # A stray "}" (a declaration left behind when a rule was cut) makes the browser drop the next rule without a word.
 for _css in re.findall(r'<style[^>]*>(.*?)</style>', out, flags=re.S):
     _bad = [s[:80] for s, _ in cssprune.rules(re.sub(r'/\*.*?\*/', '', _css, flags=re.S)) if s and '}' in s]
@@ -140,6 +147,9 @@ for _css in re.findall(r'<style[^>]*>(.*?)</style>', out, flags=re.S):
 _dead_f = root / 'tools' / 'cssdead.txt'
 if _dead_f.exists() and not os.environ.get('NOPRUNE'):
     _dead = set(l for l in _dead_f.read_text(encoding='utf-8').split('\n') if l)
+    _src = ''.join(f.read_text(encoding='utf-8') for f in sorted((root / 'src').glob('*.js')))
+    _src += re.sub(r'<style[^>]*>.*?</style>', '', (root / 'src' / 'template.html').read_text(encoding='utf-8'), flags=re.S)
+    _dead = cssprune.provably_unused(_dead, _src)
     out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssprune.transform(m.group(2), _dead) + m.group(3), out, flags=re.S)
 
 if not artifact and not app:

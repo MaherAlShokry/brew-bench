@@ -1048,6 +1048,9 @@ function cabinetDayHTML(){const c=cabinetDay();if(!c)return '';
 /* Ratings are drawn as coffee beans: a filled bean, half a bean, or an empty one. */
 const BEAN_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
 const beanSVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+BEAN_G+'</svg>';
+// The rating badge's bean on coffee cards (origin and roastery pages) as one cached picture: same colours in every theme
+// (espresso bean, honey crease), and four parts fewer a card to style and lay out.
+const RT_BEAN='<img class="rt-b" alt="" aria-hidden="true" src="data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+BEAN_G.replace('class="bo"','fill="#2A1A0E"').replace('class="bc"','fill="none" stroke="#E2B866" stroke-width="1.8"')+'</svg>')+'">';
 const RATEW=['Not rated','Not for me','Okay','Good','Great','Outstanding'];
 const rateWord=r=>RATEW[Math.floor(r)]||RATEW[0];
 // An honourable mention's mark: a rosette, drawn like the app's other icons.
@@ -1993,7 +1996,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   // bags bought, and its first two notes.
   const cf=(b,i)=>{const o=b.origin?originName(b.origin):'',P=b.process&&PROCESSES[b.process],fav=!!best&&best.id===b.id;
     return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+regCol(b.origin)+';--i:'+Math.min(i,12)+'">'+
-      '<span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+      '<span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+RT_BEAN+half(b.rating)+'</span>':'')+'</span>'+
       '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
         // Where it's from (flag and country), then how it was made (process · variety) on its own quieter line.
         (()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',pm=[P?P.name.replace(/\s*\(.*\)$/,''):'',v].filter(Boolean).join(' · ');
@@ -2152,7 +2155,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
   // since and average; your coffees from there as cards; and the map in the dock.
   const col=R?R.color:'#4F8A74',half=v=>String(Math.round(v*2)/2).replace('.5','½'),tk=(v,l)=>'<span><b>'+v+'</b><small>'+l+'</small></span>',sep='<i aria-hidden="true"></i>';
   const cf=(b,i)=>{const P=b.process&&PROCESSES[b.process];
-    return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+beanSVG+half(b.rating)+'</span>':'')+'</span>'+
+    return '<div class="ro-cw"><button type="button" class="crow rcf2" data-bean="'+b.id+'" style="--rc:'+col+';--i:'+Math.min(i,12)+'"><span class="rcf2-top'+(b.img?' ph':'')+'" aria-hidden="true">'+beanPic(b,'card')+(b.rating?'<span class="rcf2-rt">'+RT_BEAN+half(b.rating)+'</span>':'')+'</span>'+
       '<span class="rcf2-tx"><b>'+esc(beanTitle(b))+'</b>'+
       // Who roasted it, then how it was made (process · variety), as the roastery's cards show where from and how made.
       (b.roaster?'<span class="rcf2-o"><span>'+esc(b.roaster)+'</span></span>':'')+(()=>{const v=b.variety&&b.variety!=='arabica'&&typeof vName==='function'?vName(b.variety):'',pm=[P?P.name.replace(/\s*\(.*\)$/,''):'',v].filter(Boolean).join(' · ');return pm?'<span class="rcf2-p">'+esc(pm)+'</span>':''})()+'</span></button></div>'};
@@ -2349,7 +2352,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   bnFX($('vd').querySelector('.bp-hero>.bp-band'));
   if($('bd-left'))$('bd-left').onclick=()=>askSheet({title:'What’s left in the bag?',text:'Weigh the bag, or a good guess. Brews from here on come off this.',ok:'Save',input:{value:gramsLeft(b)??'',unit:'g',step:5,min:0,max:5000,label:'Grams left'}}).then(n=>{if(n==null)return;setLeft(b,n);refresh('Updated')});
   if($('bd-frz'))$('bd-frz').onclick=()=>{const f=b.frz=(b.frz||[]).slice(-11);if(isFrozen(b))f[f.length-1]=[f[f.length-1][0],todayISO()];else f.push([todayISO(),'']);refresh(isFrozen(b)?'In the freezer: its freshness is on hold':'Out of the freezer: its freshness counts again')};
-  if($('bd-done'))$('bd-done').onclick=()=>{b.shelf=false;okBuzz();const ol=b.diary.find(e=>e.k==='opened'||e.k==='last');if(!ol||ol.k!=='last')b.diary.unshift(okEntry({k:'last',d:todayISO(),t:''}));refresh('Finished: it’s in the cabinet now. Add how it ended in its diary')};
+  if($('bd-done'))$('bd-done').onclick=()=>{b.shelf=false;okBuzz();const ol=b.diary.find(e=>e.k==='opened'||e.k==='last');if(!ol||ol.k!=='last')b.diary.unshift(okEntry({k:'last',d:todayISO(),t:''}));refresh('Finished: it’s in the cabinet now')};
   if($('bd-shelf'))$('bd-shelf').onclick=()=>{b.shelf=true;refresh('Back on the shelf')};
   if($('bd-rbopen'))$('bd-rbopen').onclick=e=>{const f=$('bd-rbform'),o=f.hidden;f.hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);if(o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})};
   const setPrior=v=>{b.prior=Math.max(0,Math.min(99,v));saveBeans();checkTrophies();renderBeans();const n=buys(b);$('bd-bn').textContent=n;$('bd-bm').disabled=!b.prior;

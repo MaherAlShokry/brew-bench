@@ -23,6 +23,7 @@ const PAGES=[['Recipes',"showTab('recipes')"],['Beans',"showTab('beans')"],['Set
   ['Techniques',"showTab('explore');showTab('tech')"],['Gear',"showTab('settings');showTab('gear')"],['Brew log',"showTab('log')"]];
 const first={},again={};
 for(const [n,js] of PAGES){await p.evaluate("showTab('dial')");await p.waitForTimeout(500);first[n]=await count(js)}
+await p.evaluate("showTab('dial')");await p.waitForTimeout(5000); // let pages held for quiet moments finish building
 for(const [n,js] of PAGES){await p.evaluate("showTab('dial')");await p.waitForTimeout(500);again[n]=await count(js)}
 console.log('elements restyled, first visit / again:');for(const [n] of PAGES)console.log('  '+n.padEnd(12)+String(first[n]).padStart(6)+String(again[n]).padStart(7));
 // Limits sit above today's counts with room for ordinary growth, far below a page-wide restyle (thousands).

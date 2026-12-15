@@ -2674,19 +2674,6 @@ button[aria-pressed]:active{transform:scale(.95)}
 .tro .tro-p{width:72%;margin:6px auto 0}
 
 
-/* Diary writer: a small label over each row; each row is one line that scrolls sideways{margin:2px 2px 6px;font:700 .82rem var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
-
-/* The diary's writing box (dwriteHTML). The moments: named chips in one row that scrolls sideways{min-height:40px;padding:0 14px 0 11px;gap:7px}
-
-/* One card: the words, a photo when there is one, then a slim bar with the date{background:var(--surface);border-radius:var(--r-md);box-shadow:0 0 0 1px var(--line);overflow:hidden;transition:box-shadow var(--dur-2) var(--ease-out)}
-
-
-
-
-
-
-
-
 /* Brew log: a sideways slider, one brew per slide with the next one peeking in. */
 .le-arr{width:38px;height:38px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.le-arr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.le-arr:disabled{opacity:.35;cursor:default}
 
@@ -2810,6 +2797,9 @@ button[aria-pressed]:active{transform:scale(.95)}
 .me-hero.full{min-height:100vh;min-height:100dvh;justify-content:center;border-radius:0}
 @media (min-width:760px){.me-hero.full{min-height:min(560px,80vh)}}
 html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* The season's drifting things on the page wait while a sheet covers it (unseen behind the sheet, they kept the page
+   under it being drawn again). */
+html.sheeting :is(.sfx,.sfx *){animation-play-state:paused!important}
 /* Diary: the entry icons' rings aren't cropped (content-visibility clips whatever pokes out of a row, so rows keep a
    little room on the left), and the moment chips scroll with an end fade instead of being cut by the card. */
 .tl-e{padding-left:3px}
@@ -2842,9 +2832,6 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .le2 .le-pill{justify-content:flex-start;padding:6px 10px 6px 9px;border-radius:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .le2 .le-pill svg+*{overflow:hidden;text-overflow:ellipsis}
 .le2 .fl-entry{align-items:center;gap:14px}.le2 .fl-mini{width:76px;height:76px}
-/* Drawn only once scrolled near: the Diary's month groups and the Brew log's flavour profile, below its first
-   screen. Opening either drew all of it at once (a Diary of 2,700 elements, 4,000 px tall),
-   which stalled the first frame of the switch on a phone. Each keeps its last size{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .lst-list{display:flex;flex-direction:column;gap:18px;padding:4px 0 8px}
 .l-stk.parked{content-visibility:hidden}
 .lst{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}
@@ -3369,25 +3356,6 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
   .vd-head.mini-pill>.pill{animation:bd-pillout linear both;animation-timeline:scroll(nearest);animation-range:150px 230px}
 }
 @keyframes bd-pillout{to{opacity:0;visibility:hidden}}
-/* The diary's entries as one clean list (see timelineHTML): a card of rows split by hairlines, each moment's icon tinted
-   in its colour{list-style:none;padding:0;margin:0;position:relative;background:var(--surface);border-radius:16px;box-shadow:0 0 0 1px var(--line);overflow:hidden}
-
-.tl-e{display:flex;align-items:flex-start;gap:12px;padding:12px 14px!important;--kc:var(--cherry)}
-.tl-e+.tl-e{border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.tl-e.k-best{--kc:#B8862F}.tl-e.k-last{--kc:#8A5A3B}.tl-e.k-opened{--kc:#3F8A6E}.tl-e.k-dial{--kc:#3E6E9A}.tl-e.k-shared{--kc:#B5527A}
-.tl-e .tl-ic{width:34px;height:34px;margin:0;background:color-mix(in srgb,var(--kc) 14%,var(--surface));box-shadow:none!important;color:var(--kc)}
-.tl-e .tl-ic .di{color:var(--kc);width:17px;height:17px}
-.tl-e .tl-b{flex:1;min-width:0;padding:0;border-radius:0;background:none;box-shadow:none}
-.tl-row{display:flex;align-items:baseline;gap:10px}.tl-row>:first-child{flex:1;min-width:0}
-.tl-t{font:650 .92rem/1.3 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tl-row time{flex:none;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.tl-r2{align-items:flex-start;margin-top:3px}
-.tl-meta{font-size:.84rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}
-.tl-rt{flex:none;display:inline-flex;align-items:center;height:1.2rem}.tl-rt .beanrate,.tl-rt span{margin:0}
-.tl-note{margin:4px 0 0;font-size:.88rem;line-height:1.45;white-space:pre-wrap;color:color-mix(in srgb,var(--ink) 86%,var(--muted))}.tl-r2 .tl-note{margin:0}
-.tl-e .tl-x{flex:none;min-width:28px;min-height:28px;margin:-4px -6px 0 0;font-size:.74rem}
-.tl-e .tl-bean{margin:0 0 6px}
-
 /* Empty pages: a small illustration in the theme's colours above the words, then what to do. */
 .bg-empty.il-on{border-style:solid;border-width:1px;background:var(--surface)}
 .bg-empty.il-on>svg.il{width:160px;height:104px;padding:0;margin:0 0 6px;border-radius:0;background:none;animation:bgfloat 5s ease-in-out infinite}
@@ -5664,7 +5632,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .rcf2-top .bpic .bfl,#vd .rcf2-top .blatte .lt-sh{display:none}
 #vd .rcf2-top .blatte{width:100%!important;height:100%!important;top:50%!important;transform:translate(-50%,-50%) rotate(-8deg)!important}
 #vd .rcf2-rt{position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 9px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .78rem/1 var(--display)}
-#vd .rcf2-rt svg{width:13px;height:13px;fill:currentColor}
+#vd .rcf2-rt :is(svg,.rt-b){width:13px;height:13px;fill:currentColor;flex:none}
 #vd .rcf2-tx{display:flex;flex-direction:column;gap:3px;padding:10px 8px 0;min-width:0}
 #vd .rcf2-tx>b{font:800 1rem/1.2 var(--display);overflow-wrap:anywhere}
 #vd .rcf2-o{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font:600 .78rem/1.2 var(--body);color:var(--ink)}
@@ -5782,57 +5750,6 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .rv-fav .rv-nm .bnc-m:not(.rv-home){font-size:.86rem!important}
 #beans .rv-mid{gap:8px!important}
 @media (max-width:350px){#beans .rv-lr{margin-right:18px!important;width:88px!important;height:70px!important}#beans .rv-lr b{font-size:1.5rem!important}}
-/* ---------- The diary, redesigned ----------
-   The timeline: a line down the left with each moment's mark in an accent ring on it, and each moment a flat card
-   beside it: the coffee on its plate (in the Diary view), the moment's name with the date on the right{background:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;display:flex;flex-direction:column;gap:10px;position:relative}
-
-.tl-e{position:relative;display:grid!important;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:10px!important;padding:0!important;border:0!important;background:none!important}
-.tl-e+.tl-e{border-top:0!important}
-.tl-e .tl-ic{position:relative;z-index:1;width:44px!important;height:44px!important;margin-top:8px!important;border-radius:50%;display:grid;place-items:center;background:var(--paper)!important;color:var(--accent-ink,var(--accent))!important;box-shadow:inset 0 0 0 2.5px var(--accent)!important;font-size:0}
-.tl-e .tl-ic .mic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tl-e.k-best .tl-ic{background:#E2B866!important;box-shadow:none!important;color:#2A1A0E!important}
-.tl-e .tl-b{padding:14px 14px 13px!important;border-radius:22px!important;background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
-#vd .tl-e .tl-b,#beans .tl-e .tl-b{box-shadow:none!important;border:1px solid color-mix(in srgb,var(--ink) 7%,transparent)}
-.tl-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.tl-t{font:800 1rem/1.2 var(--display)!important;overflow-wrap:anywhere}
-.tl-row time{flex:none;font:600 .78rem/1 var(--body);color:var(--muted)}
-.tl-r2{margin-top:8px;align-items:flex-end}
-.tl-note{margin:0;font:500 .9rem/1.45 var(--body);color:var(--ink)}
-.tl-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
-.tl-ch{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;background:var(--surface2);font:700 .76rem/1 var(--body);color:var(--ink);white-space:nowrap}
-.tl-ch.art{width:28px;padding:0;justify-content:center;background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
-.tl-ch.art svg{width:22px;height:22px}
-.tl-rt{flex:none;display:inline-flex!important;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:999px;background:#E2B866;color:#2A1A0E;font:800 .8rem/1 var(--display)}
-.tl-rt svg{width:13px;height:13px;fill:currentColor}
-.tl-bean{display:flex!important;align-items:center;gap:10px;width:100%;margin:0 0 10px!important;padding:0 0 10px!important;border:0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 12%,transparent)!important;background:none!important;color:var(--ink);text-align:left;cursor:pointer}
-.tl-pl{position:relative;flex:none;width:40px;height:40px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--rc) 26%,var(--surface))}
-.tl-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:none!important}
-.tl-pl .bpic .bfl,.tl-pl .blatte .lt-sh{display:none}
-.tl-pl .blatte{width:118%!important;height:118%!important;top:50%!important;transform:translate(-50%,-50%)!important}
-.tl-bean b{flex:1;min-width:0;font:800 .92rem/1.2 var(--display)!important;overflow-wrap:anywhere}
-.tl-fl{flex:none;line-height:0}.tl-fl .flg{width:20px!important;height:14px!important;border-radius:3px}
-.tl-e .tl-x{flex:none}
-
-
-/* Writing in the diary: one flat card; the coffee as round plates with their names, the moment as pills (the chosen
-   one the dark pill with its mark in an accent circle), the words, and the date{padding:16px!important;border-radius:26px!important;background:var(--surface)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important;border:0!important}
-
-
-
-
-
-
-
-
-
-
-
-
-.tl-chips{flex-wrap:nowrap!important;overflow:hidden;scrollbar-width:none;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 16px),transparent);padding-right:12px}
-.tl-chips::-webkit-scrollbar{display:none}
-.tl-ch{flex:none}
-.tl-e .tl-ic.art{background:color-mix(in srgb,var(--accent) 14%,var(--paper))!important}
-.tl-e .tl-ic.art svg{width:30px;height:30px}
 /* Names wrap, never cut: the moment's title, and the date in the composer on narrow phones. */
 .tl-t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 @media (max-width:350px){}
@@ -5853,44 +5770,6 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 
 
 
-
-
-
-
-
-/* The moment: a mark in a circle with its name under it{display:flex!important;gap:4px!important;margin:16px -4px 0!important;padding:0 4px!important;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none!important;mask-image:none!important}
-
-
-
-
-
-
-/* Ruled lines to write on{position:relative;margin-top:16px;padding-left:16px;border-left:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
-
-
-
-
-
-
-
-
-
-#beans .dypage+.lt,#beans .dypage~.lt{margin-top:22px}
-
-
-
-
-
-
-
-
-
-/* The moments: one even row{gap:0!important;justify-content:space-between}
-
-
-
-
-/* All six moments on one even grid{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:0!important;overflow:visible!important;margin:18px 0 0!important;padding:0!important}
 
 
 
@@ -9308,7 +9187,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #variety .vc-plant .st{fill:none;stroke:#FFF3E3;stroke-width:2.6;stroke-linecap:round}
 #variety .vc-plant .lf{fill:#FFF3E3;opacity:.92}
 #variety .vc-plant .vn{fill:none;stroke:color-mix(in srgb,var(--c) 55%,#2A1A12);stroke-width:1.2;stroke-linecap:round;opacity:.55}
-#variety .vc-badge{position:absolute;left:10px;bottom:10px;z-index:2;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--crm),0 6px 10px -4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:1.1rem;background:var(--crm)}
+#variety .vc-badge{position:absolute;right:10px;bottom:10px;z-index:2;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--crm),0 6px 10px -4px rgba(0,0,0,.5);display:grid;place-items:center;font-size:1.1rem;background:var(--crm)}
 #variety .vc-badge .flg{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
 #variety .vc-plant .st,.vx-hero .vc-plant .st{fill:none;stroke:#EADCC6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #variety .vc-plant .lf,.vx-hero .vc-plant .lf{fill:#FFF3E3;opacity:.95}
@@ -17472,11 +17351,6 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kadd>b,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kadd>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
 
 
-/* The diary's "About" coffee: its photo stays round (it squashed into an oval beside a long name){flex:none!important;aspect-ratio:1}
-
-
-
-
 /* Coffee page photo, as in the first app: the photo runs right down to the name bar, which sits on its bottom edge (the
    bar had dropped below a long fade, leaving a gap). The fade is only a short strip at the very bottom, and the bar's
    name and roaster read from the left. */
@@ -17656,8 +17530,6 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-pl>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-tx b{animation:spreel .45s cubic-bezier(.16,1,.3,1) both;animation-delay:inherit}
 @keyframes spreel{0%{opacity:0;translate:0 -14px}100%{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-pl>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-tx b,:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:none}}
-
-/* Writing in the diary with the keyboard up: the page is shorter, so the note is too{height:132px!important;min-height:0!important;max-height:132px!important}
 
 /* Motion, simpler and lighter (round X): moving a whole page across the screen, with the page left behind moving too,
    was the heaviest thing the phone drew and read as sluggish. Now only fades and a short shift:
@@ -18212,7 +18084,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero.full{padding-left:10px!important;padding-right:10px!important;padding-top:44px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-band:not(.bn-photo){height:178px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-plate,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-plate .bpic.hero,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-plate .bph{width:140px!important;height:140px!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap{margin:84px 10px 16px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bp-band.bp-band{bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important;mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap{background:color-mix(in srgb,var(--esp) 62%,transparent)!important;border:1px solid color-mix(in srgb,var(--crm) 16%,transparent)!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)!important;padding:16px 16px 16px 18px!important;border-radius:24px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:14px!important;align-items:center!important;width:100%!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye{grid-column:1!important;grid-row:1!important;align-self:end!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b{grid-column:1!important;grid-row:2!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small{grid-column:1!important;grid-row:3!important;margin:6px 0 0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon{grid-column:2!important;grid-row:1/5!important;align-self:center!important;position:static!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap{margin-left:10px!important;margin-right:10px!important;width:auto!important;max-width:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap{margin:84px 10px 16px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bp-band.bp-band{bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important;mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap{background:color-mix(in srgb,var(--esp) 75%,transparent)!important;border:1px solid color-mix(in srgb,var(--crm) 16%,transparent)!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)!important;padding:16px 16px 16px 18px!important;border-radius:24px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:14px!important;align-items:center!important;width:100%!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye{grid-column:1!important;grid-row:1!important;align-self:end!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b{grid-column:1!important;grid-row:2!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small{grid-column:1!important;grid-row:3!important;margin:6px 0 0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon{grid-column:2!important;grid-row:1/5!important;align-self:center!important;position:static!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap{margin-left:10px!important;margin-right:10px!important;width:auto!important;max-width:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #variety :is(.vcard,.vfam,.card,.grid>*),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process :is(.pcard,.pfam,.card,.grid>*),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #map :is(.ocard,.ofam),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #words :is(.wgroup,.wcard,article.card),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs :is(.chwin,.timeline>li),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #tech .card,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #history .tl-e,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#tgrid,#pgrid,#people)>.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#variety :is(.vcard,.vfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#process :is(.pcard,.pfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#map :is(.ocard,.ofam):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#words :is(.wgroup,.wcard,article.card):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#champs :is(.chwin,.timeline>li):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#tech :is(.card):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#history :is(.tl-e):not(.cvok){content-visibility:auto!important;contain-intrinsic-size:auto 200px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section:is(#variety,#recipes,#process,#map,#champs,#history,#flow,#words,#tech) :is(#vgrid>.vfam.vhold,.cvhold.cvhold.cvhold.cvhold){content-visibility:hidden!important}
@@ -18241,4 +18113,11 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 #variety .vcard .addcmp>.cmpi{display:block;width:17px;height:17px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z' fill-opacity='.5'/%3E%3Cpath d='M12 2v20' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1-1h6v16H4a1 1 0 0 1-1-1z'/%3E%3Cpath d='M14 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-6z' fill-opacity='.5'/%3E%3Cpath d='M12 2v20' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 /* Blurs over a plain card or page show nothing (checked pixel by pixel in light and dark) but cost a redraw of what is behind them. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #words .wday,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #words .wgroup,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs .cd.cd3,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs .cdn-r,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #tech .tfam2.lt,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #wheel .fw-info,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #flow .fbr.fbr2{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* The timer's panel, close button and cue switch sit on its own solid background: their blurs changed nothing you could
+   see, but moved with the sheet as it slid in and were drawn again every frame. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #timer :is(.tm-sheet,#tm-x,.tm-cues){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* The origin and roastery pages' ticket and region pill sit on the plain sheet (a blur there changed nothing you could
+   see, under 3 levels of colour), and the banner button over a drawn banner: each blur was a layer of its own, repainted
+   with the sheet. (Over a photo the button keeps it.) */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd :is(.og-tix,.ro-tix,.ro-home),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bn-band:not(.bn-photo,.bn-mine)>.bn-btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
