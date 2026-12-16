@@ -782,11 +782,11 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 :is(.sp-bench,.sp-benchtop) .sp-word b{position:relative;padding-bottom:6px}
 :is(.sp-bench,.sp-benchtop) .sp-word b::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:5px;border-radius:3px;transform:scaleX(0);transform-origin:left;animation:bn-plank .6s 1.15s cubic-bezier(.3,1,.4,1) forwards}
 @keyframes bn-plank{to{transform:scaleX(1)}}
-:is(.k-bench,.k-benchtop) .bn-legs{transform-box:fill-box;transform-origin:50% 100%;animation:bn-legs .45s .1s var(--spring) both}@keyframes bn-legs{from{transform:scaleY(0);opacity:0}}
-:is(.k-bench,.k-benchtop) .bn-top{animation:bn-top .42s .38s var(--spring) both}@keyframes bn-top{from{transform:translateY(-12px);opacity:0}}
+:is(.k-bench,.k-benchtop) .bn-legs{transform-box:fill-box;transform-origin:50% 100%;animation:bn-legs .45s .1s var(--spring) both}@keyframes bn-legs{}
+:is(.k-bench,.k-benchtop) .bn-top{animation:bn-top .42s .38s var(--spring) both}@keyframes bn-top{}
 .k-bench .bn-drip{animation:bn-land .5s .72s var(--spring) both}.k-bench .bn-mug{animation:bn-land .5s .88s var(--spring) both}
-@keyframes bn-roll{from{transform:translateX(5px) rotate(200deg);opacity:0}}
-@keyframes bn-land{from{transform:translateY(-10px);opacity:0}}
+@keyframes bn-roll{}
+@keyframes bn-land{}
 .k-benchtop .bt-bean{transform-box:fill-box;transform-origin:50% 50%;animation:bn-roll .55s var(--d) var(--spring) both}
 
 .k-bench .bn-steam{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-stream .8s 1.25s ease-out forwards}
@@ -794,9 +794,9 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 .k-chemex .cx-fill{transform-box:fill-box;transform-origin:50% 100%;animation:cx-fill 1s .85s ease-out both}@keyframes cx-fill{from{transform:scaleY(0)}}
 .k-chemex .cx-drip{animation-name:cx-drip}@keyframes cx-drip{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(6px)}}
 .k-bag .bg-bag{transform-box:fill-box;transform-origin:50% 100%;animation:bg-drop .5s .05s var(--spring) both,bg-wob .5s .6s ease-in-out}
-@keyframes bg-drop{from{transform:translateY(-14px);opacity:0}}@keyframes bg-wob{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
+@keyframes bg-drop{}@keyframes bg-wob{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
 .k-bag .bg-bean{opacity:0;transform-box:fill-box;transform-origin:center;animation:bg-pop .9s var(--d) cubic-bezier(.2,.7,.4,1) both}
-@keyframes bg-pop{0%{opacity:0;transform:translate(0,4px)}15%{opacity:1}60%{transform:translate(calc(var(--dx)*.7),-6px) rotate(calc(var(--r)*.6))}100%{opacity:0;transform:translate(var(--dx),3px) rotate(var(--r))}}
+@keyframes bg-pop{}
 .sp-word{display:flex;flex-direction:column;align-items:center;margin-top:18px;font-family:var(--display);line-height:1.05;overflow:hidden;padding:2px 8px}
 .sp-word span{font-size:.95rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--cherry-ink);animation:sp-up .6s .55s cubic-bezier(.2,1,.3,1) both}
 .sp-word b{font-size:clamp(2rem,9vw,2.8rem);font-weight:800;letter-spacing:-.02em;animation:sp-up .7s .65s cubic-bezier(.2,1,.3,1) both}
@@ -986,7 +986,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @media (max-width:759px){dialog#selsheet{margin:auto 0 0;width:100%;max-width:100%;max-height:78vh;border-radius:24px 24px 0 0}}
 @media (prefers-reduced-motion:no-preference) and (max-width:759px){dialog#selsheet[open]{animation:sheet-up var(--dur-3) var(--ease-sheet) both}dialog#selsheet.closing{animation:sheet-down var(--dur-2) cubic-bezier(.4,0,1,1) both}}
 @media (prefers-reduced-motion:no-preference){dialog#selsheet.pop[open]{animation:pop-in var(--dur-2) var(--ease-out) both;transform-origin:top center}dialog#selsheet.pop.closing{animation:dlg-out var(--dur-1) ease-in both}}
-@keyframes pop-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pop-in{}
 
 .fw-layout{display:grid;gap:18px;align-items:start}
 @media (min-width:900px){.fw-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.fw-side{position:sticky;top:90px}}
@@ -11023,7 +11023,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="535aac23556c"</script>
+<script>const BUILD_ID="85b8f1b55e0b"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -18085,10 +18085,15 @@ function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',
 // A picture from a data: address loads on the spot, each one a small drawing to read: all 170 at once held the phone
 // ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
 let VP_T=0;
+let VPIO=null;
 function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
   const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
   if(now)// The first rows' first cards, picked by place in the list: measuring them laid out the whole page just built, inside the tap.
     g.querySelectorAll('.vrow').forEach((r,n)=>{if(n<4)[...r.querySelectorAll('img[data-vp]')].slice(0,8).forEach(put)});
+  // Any picture near the screen goes in at once, touching or not: left to the quiet-moment queue below, the cards you
+  // scrolled to showed empty picture slots that filled in later.
+  if(window.IntersectionObserver){if(!VPIO)VPIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){VPIO.unobserve(e.target);if(e.target.dataset.vp)put(e.target)}},{rootMargin:'500px 300px'});
+    left.forEach(i=>{if(!i._vpw){i._vpw=1;VPIO.observe(i)}})}
   if(VP_T)return;// By count: setting one is quick, its drawing is read right after (~2.5 ms each on a slow phone).
   const step=d=>{VP_T=0;[...g.querySelectorAll('img[data-vp]')].slice(0,6).forEach(put);
     if(g.querySelector('img[data-vp]'))VP_T=cvIdle(step)};VP_T=cvIdle(step)}
@@ -18133,7 +18138,14 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
 let VHELD=[];
-function vRelease(){const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
+// A held family is built as soon as it comes near the screen, not only in the next quiet moment: scrolled to first, it
+// showed as an empty row that filled in a moment later.
+let VIO=null;
+function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect();VIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;
+  const fs=[...$('vgrid').children],last=Math.max(...es.filter(e=>e.isIntersecting).map(e=>fs.indexOf(e.target)));
+  while(VHELD.length&&fs.length-VHELD.length<=last){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
+  vHydrate();if(!VHELD.length){VIO.disconnect();VIO=null}},{rootMargin:'600px 0px'});$('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
+function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
   // On the page, at once in idle time (you may scroll to it); off it, once no sheet is open.
   const on=()=>$('variety').classList.contains('pgon'),sched=()=>(window.requestIdleCallback||setTimeout)(()=>{if(!on()&&anyOpen()){setTimeout(sched,300);return}go()},{timeout:400});sched()}
@@ -21886,7 +21898,7 @@ function openSpeed(){const d=$('vd');
 // Each picture takes the new theme's colouring: at once on the page, otherwise put back in the queue that puts them in
 // a few at a time in quiet moments (no cards rebuilt, so nothing restyled or laid out again).
 {const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;const dk=vDark(),on=$('variety').classList.contains('pgon');
-    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');i.src=u;vBmp(i)}else i.dataset.vp=u});if(!on)vHydrate(false)};
+    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');i.src=u;vBmp(i)}else{i.dataset.vp=u;i._vpw=0}});if(!on)vHydrate(false)};
   new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}
 
@@ -28101,8 +28113,8 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in .pdg{transform-box:fill-box;transform-origin:center;animation:pmPop .38s var(--spring) both;animation-delay:calc(var(--i)*7ms)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in .pm-z{animation:pmFade .45s var(--ease-out) both .1s}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in #pm-tip{animation:pmFade var(--dur-3) var(--ease-out) both .45s}
-@keyframes pmPop{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
-@keyframes pmFade{from{opacity:0}}
+@keyframes pmPop{}
+@keyframes pmFade{}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #pmap .pm-qd{fill:var(--accent)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #pmap .pm-qi path{stroke:#1C130D}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #pmap .pm-ax{stroke:rgba(255,248,238,.3)}
@@ -29624,7 +29636,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .bfacts .bf.bf-reg .bf-ground svg{display:block;width:100%;height:100%}
 #vd .bfacts.bd-tiles>.bf.bf-reg .bf-scene{bottom:0!important;height:92%!important;width:auto!important;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%)!important;mask:linear-gradient(to right,transparent 0,#000 50%)!important}
 #vd .bfacts .bf.bf-reg .bf-scene,#vd .bfacts .bf.bf-reg .bf-ground{animation:bf-scene-in .9s var(--ease-out) .12s both}
-@keyframes bf-scene-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes bf-scene-in{}
 :root[data-motion="reduced"] #vd .bfacts .bf.bf-reg .bf-scene,:root[data-motion="reduced"] #vd .bfacts .bf.bf-reg .bf-ground{animation:none}
 @media (prefers-reduced-motion:reduce){#vd .bfacts .bf.bf-reg .bf-scene,#vd .bfacts .bf.bf-reg .bf-ground{animation:none}}
 
@@ -31579,7 +31591,7 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-all{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--btn-cap,var(--esp));color:var(--crm);font:700 .8rem var(--body);cursor:pointer}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-st[hidden]{display:none!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-st.pp-in{animation:ppIn .36s var(--ease-out,ease) var(--d,0ms) both}
-@keyframes ppIn{from{opacity:0;transform:translateY(10px) rotate(var(--r,0deg)) scale(.94)}to{opacity:1}}
+@keyframes ppIn{}
 
 
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #settings-in .st-rem .timew.st-time{display:flex!important;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px 0 6px!important;border:0!important;outline:0;border-radius:999px!important;background:color-mix(in srgb,var(--crm) 18.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 16.0%,transparent)!important;color:#FFF6EA;cursor:pointer;transition:transform var(--dur-1,.12s),background var(--dur-2,.2s)}
@@ -32505,7 +32517,7 @@ html[data-theme="dark"]:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap{margin:84px 10px 16px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bp-band.bp-band,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band.bp-band{bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important;mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap{background:color-mix(in srgb,var(--esp) 75%,transparent)!important;border:1px solid color-mix(in srgb,var(--crm) 16%,transparent)!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)!important;padding:16px 16px 16px 18px!important;border-radius:24px!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:14px!important;align-items:center!important;width:100%!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye{grid-column:1!important;grid-row:1!important;align-self:end!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b{grid-column:1!important;grid-row:2!important;margin:0!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small{grid-column:1!important;grid-row:3!important;margin:6px 0 0!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon{grid-column:2!important;grid-row:1/5!important;align-self:center!important;position:static!important;margin:0!important}:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd>.vd-snap[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap{margin-left:10px!important;margin-right:10px!important;width:auto!important;max-width:none!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #variety :is(.vcard,.vfam,.card,.grid>*),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #process :is(.pcard,.pfam,.card,.grid>*),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #map .ocard,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #map .ofam,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words .wgroup:not(zz-q),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words .wcard:not(zz-q),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #words article.card,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #champs :is(.chwin,.timeline>li),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #tech .card,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #history .tl-e,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) :is(#tgrid,#pgrid,#people)>.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#variety :is(.vcard,.vfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#process :is(.pcard,.pfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#map .ocard:not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#map .ofam:not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words .wgroup:not(zz-q):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words .wcard:not(zz-q):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#words article.card:not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#champs :is(.chwin,.timeline>li):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#tech :is(.card):not(.cvok),:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section#history :is(.tl-e):not(.cvok){content-visibility:auto!important;contain-intrinsic-size:auto 200px!important}
-:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section:is(#variety,#recipes,#process,#map,#champs,#history,#flow,#words,#tech) :is(#vgrid>.vfam.vhold,.cvhold.cvhold.cvhold.cvhold){content-visibility:hidden!important}
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main>section:is(#variety,#recipes,#process,#map,#champs,#history,#flow,#words,#tech) :is(#vgrid>.vfam.vhold,.cvhold.cvhold.cvhold.cvhold){content-visibility:auto!important;contain-intrinsic-size:auto 300px}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap .bd-capt>b,:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap b:first-child{font-size:1.4rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bd-cap :is(.bd-rate,.bd-rt) b{font-size:1.6rem!important}
 :is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) #vd .bp-rings b{font-size:1.25rem!important}

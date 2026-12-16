@@ -3924,10 +3924,15 @@ function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',
 // A picture from a data: address loads on the spot, each one a small drawing to read: all 170 at once held the phone
 // ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
 let VP_T=0;
+let VPIO=null;
 function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
   const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
   if(now)// The first rows' first cards, picked by place in the list: measuring them laid out the whole page just built, inside the tap.
     g.querySelectorAll('.vrow').forEach((r,n)=>{if(n<4)[...r.querySelectorAll('img[data-vp]')].slice(0,8).forEach(put)});
+  // Any picture near the screen goes in at once, touching or not: left to the quiet-moment queue below, the cards you
+  // scrolled to showed empty picture slots that filled in later.
+  if(window.IntersectionObserver){if(!VPIO)VPIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){VPIO.unobserve(e.target);if(e.target.dataset.vp)put(e.target)}},{rootMargin:'500px 300px'});
+    left.forEach(i=>{if(!i._vpw){i._vpw=1;VPIO.observe(i)}})}
   if(VP_T)return;// By count: setting one is quick, its drawing is read right after (~2.5 ms each on a slow phone).
   const step=d=>{VP_T=0;[...g.querySelectorAll('img[data-vp]')].slice(0,6).forEach(put);
     if(g.querySelector('img[data-vp]'))VP_T=cvIdle(step)};VP_T=cvIdle(step)}
@@ -3972,7 +3977,14 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
 let VHELD=[];
-function vRelease(){const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
+// A held family is built as soon as it comes near the screen, not only in the next quiet moment: scrolled to first, it
+// showed as an empty row that filled in a moment later.
+let VIO=null;
+function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect();VIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;
+  const fs=[...$('vgrid').children],last=Math.max(...es.filter(e=>e.isIntersecting).map(e=>fs.indexOf(e.target)));
+  while(VHELD.length&&fs.length-VHELD.length<=last){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
+  vHydrate();if(!VHELD.length){VIO.disconnect();VIO=null}},{rootMargin:'600px 0px'});$('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
+function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
   // On the page, at once in idle time (you may scroll to it); off it, once no sheet is open.
   const on=()=>$('variety').classList.contains('pgon'),sched=()=>(window.requestIdleCallback||setTimeout)(()=>{if(!on()&&anyOpen()){setTimeout(sched,300);return}go()},{timeout:400});sched()}
@@ -7725,6 +7737,6 @@ function openSpeed(){const d=$('vd');
 // Each picture takes the new theme's colouring: at once on the page, otherwise put back in the queue that puts them in
 // a few at a time in quiet moments (no cards rebuilt, so nothing restyled or laid out again).
 {const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;const dk=vDark(),on=$('variety').classList.contains('pgon');
-    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');i.src=u;vBmp(i)}else i.dataset.vp=u});if(!on)vHydrate(false)};
+    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');i.src=u;vBmp(i)}else{i.dataset.vp=u;i._vpw=0}});if(!on)vHydrate(false)};
   new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}
