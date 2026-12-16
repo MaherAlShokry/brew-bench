@@ -2079,7 +2079,8 @@ function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.ha
 // own look is kept as it ended.
 var SETTLE_T=0;
 // One look is pending at a time and asking again doesn't put it off (the background building asks after every step).
-function settleSoon(ms){if(SETTLE_T)return;SETTLE_T=setTimeout(()=>{SETTLE_T=0;if(sliding()||performance.now()-USER_AT<600){settleSoon(400);return}settleHidden()},ms||1500)}
+// (Not while a page or sheet is still coming in: listing every animation then landed inside the slide.)
+function settleSoon(ms){if(SETTLE_T)return;SETTLE_T=setTimeout(()=>{SETTLE_T=0;if(sliding()||performance.now()-USER_AT<600||performance.now()-NAV_AT<700){settleSoon(400);return}settleHidden()},ms||1500)}
 // A looping one (an empty page's floating picture) is paused while its page is hidden and goes on when it's shown.
 var SETTLE_PAUSED=new Set();
 function settleWake(){for(const a of SETTLE_PAUSED){const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');if(!el||!el.isConnected){SETTLE_PAUSED.delete(a);continue}
@@ -3982,10 +3983,20 @@ let VHELD=[];
 // A held family is built as soon as it comes near the screen, not only in the next quiet moment: scrolled to first, it
 // showed as an empty row that filled in a moment later.
 let VIO=null;
-function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect();VIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;
-  const fs=[...$('vgrid').children],last=Math.max(...es.filter(e=>e.isIntersecting).map(e=>fs.indexOf(e.target)));
-  while(VHELD.length&&fs.length-VHELD.length<=last){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
-  vHydrate();if(!VHELD.length){VIO.disconnect();VIO=null}},{rootMargin:'600px 0px'});$('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
+// One family a frame (all of them in one go held the page for ~40 ms on a phone, inside its slide): the ones coming
+// near are 600 px away, a few frames of building ahead of a scroll.
+let VIO_LAST=-1,VIO_RAF=0;
+function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect();VIO_LAST=-1;
+  const step=()=>{VIO_RAF=0;const fs=$('vgrid').children;if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);
+      if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate()}
+    if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST)VIO_RAF=requestAnimationFrame(step);else if(!VHELD.length&&VIO){VIO.disconnect();VIO=null}};
+  VIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;
+    const fs=[...$('vgrid').children],on=es.filter(e=>e.isIntersecting);VIO_LAST=Math.max(VIO_LAST,...on.map(e=>fs.indexOf(e.target)));
+    // Any already on the screen are built now (nothing you can see waits a frame); the rest one a frame.
+    const vis=Math.max(-1,...on.filter(e=>e.boundingClientRect.top<innerHeight).map(e=>fs.indexOf(e.target)));
+    while(VHELD.length&&fs.length-VHELD.length<=vis){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
+    if(vis>=0)vHydrate();if(!VIO_RAF)step()},{rootMargin:'600px 0px'});
+  $('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
 function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
   // On the page, at once in idle time (you may scroll to it); off it, once no sheet is open.
@@ -6778,7 +6789,11 @@ let TITLE_ID='';
 // the page, the screen width, the text size and the back button, so each one is measured once and then reused.
 // The screen width is read once and again only when it changes: reading innerWidth while a page is changing makes the
 // browser lay the whole page out on the spot (it can depend on a scrollbar), which made every tab switch pay for it.
-const TFIT=new Map();let TFIT_W=innerWidth;
+// Kept on the device (a few dozen short entries): a title is measured once ever, not on each page's first visit after every start.
+// (Dropped when the build changes: a new build can change the fonts or the bar.)
+const TFIT_V=()=>(typeof BUILD_ID==='string'?BUILD_ID:'')+'|'+(typeof APP_VERSION==='string'?APP_VERSION:'')+'|'+document.styleSheets.length;
+const TFIT=new Map((()=>{try{const v=JSON.parse(localStorage.getItem('bb-tfit')||'{}');return v&&v.v===TFIT_V()&&Array.isArray(v.e)?v.e.filter(x=>Array.isArray(x)&&x.length===2):[]}catch(e){return[]}})());let TFIT_W=innerWidth;
+const tfitSave=()=>{clearTimeout(tfitSave.t);tfitSave.t=setTimeout(()=>{try{localStorage.setItem('bb-tfit',JSON.stringify({v:TFIT_V(),e:[...TFIT].slice(-80)}))}catch(e){}},2000)};
 function fitTitle(){const el=$('ab-title');if(!el)return;const bk=$('ab-back'),key=TITLE_ID+'|'+TFIT_W+'|'+document.documentElement.dataset.text+'|'+document.documentElement.dataset.vibe+'|'+!!(bk&&!bk.hidden);
   const hit=TFIT.get(key);if(hit){el.textContent=hit[0];el.style.fontSize=hit[1];return}
   // A new fit is measured after the slide (measuring lays out the page that's opening: about 100 ms inside the tap).
@@ -6787,8 +6802,8 @@ function fitTitle(){const el=$('ab-title');if(!el)return;const bk=$('ab-back'),k
   for(let i=0;i<8&&!room()&&f>14;i++){f=Math.max(14,f-1);el.style.fontSize=f+'px'}
   if(!room()&&TABSHORT[TITLE_ID]){el.textContent=TABSHORT[TITLE_ID];el.style.fontSize='';f=parseFloat(getComputedStyle(el).fontSize);for(let i=0;i<8&&!room()&&f>14;i++){f=Math.max(14,f-1);el.style.fontSize=f+'px'}}
   // Only keep a fit made with the real fonts in, and only for a known page title.
-  if(TABNAMES[TITLE_ID]&&el.clientWidth&&(!document.fonts||document.fonts.status==='loaded'))TFIT.set(key,[el.textContent,el.style.fontSize])}
-addEventListener('resize',()=>{TFIT.clear();TFIT_W=innerWidth;requestAnimationFrame(fitTitle)});
+  if(TABNAMES[TITLE_ID]&&el.clientWidth&&(!document.fonts||document.fonts.status==='loaded')){TFIT.set(key,[el.textContent,el.style.fontSize]);tfitSave()}}
+addEventListener('resize',()=>{if(innerWidth===TFIT_W)return;TFIT_W=innerWidth;requestAnimationFrame(fitTitle)});
 // The page's own heading says where you are, so the top bar's title waits until that heading scrolls up under the bar,
 // then takes over (and hands back on the way down). Pages without a heading keep the bar's title.
 let TIO_T=null;const TIO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es)if(e.target===TIO_T)$('appbar').classList.toggle('title-off',e.isIntersecting)},{rootMargin:'-84px 0px 0px 0px'}):null;
