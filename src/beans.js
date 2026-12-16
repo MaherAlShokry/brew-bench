@@ -947,10 +947,12 @@ function wtMode(mode){try{const sig=(document.getElementById('bb-phoneacc')||{})
       const st=d.createElement('style');st.textContent=css;d.head.appendChild(st);WT_FR=f}
     const h=WT_FR.contentDocument.documentElement,src=document.documentElement,want={};
     for(const a of src.attributes)if(a.name==='style'||a.name==='class'||a.name.startsWith('data-'))want[a.name]=a.value;want['data-theme']=mode;
+    // The dark look's rules key on html.zdk too (set in <head> as the look changes): it follows the look asked for here.
+    want['class']=((want['class']||'').replace(/\bzdk\b/g,'').trim()+(mode==='dark'?' zdk':'')).trim();
     for(const a of [...h.attributes])if(!(a.name in want))h.removeAttribute(a.name);for(const k in want)if(h.getAttribute(k)!==want[k])h.setAttribute(k,want[k]);
     return WT_FR.contentWindow.getComputedStyle(h)}catch(e){return null}}
 // (A computed style is live: read each look before asking for the next.)
-function widgetTheme(nowOnly){try{const r=document.documentElement,dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+function widgetTheme(nowOnly){try{if(window.syncDk)syncDk();const r=document.documentElement,dark=r.dataset.theme==='dark'||(r.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
   const now=wtLook(getComputedStyle(r),dark);if(nowOnly||r.hasAttribute('data-theme'))return now;
   let l=wtMode('light');l=l&&wtLook(l,false);let d=wtMode('dark');d=d&&wtLook(d,true);return l&&d?Object.assign(now,{l,d}):now}catch(e){return null}}
 function widgetShelfStats(){const sh=BEANS.filter(b=>b.shelf);return{bags:sh.length,ros:new Set(sh.map(b=>(b.roaster||'').toLowerCase()).filter(Boolean)).size,ors:new Set(sh.map(realO).filter(Boolean)).size}}

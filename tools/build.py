@@ -123,9 +123,15 @@ import cssdedupe
 _src_js = ''.join(p.read_text(encoding='utf-8') for p in (root / 'src').glob('*.js')) + ''.join(re.findall(r'<script[^>]*>(.*?)</script>', (root / 'src' / 'template.html').read_text(encoding='utf-8'), flags=re.S))
 cssdedupe.ROOT_CLASSES = set(re.findall(r"\b(?:document\.documentElement|document\.body|h|html|body|DE|R|de|b)\.classList\.(?:add|toggle|remove|replace)\(\s*['\"]([\w-]+)['\"]", _src_js)) | {'app', 'droid', 'thx', 'Z'}
 assert {'sheeting', 'locked'} <= cssdedupe.ROOT_CLASSES, 'the html/body class scan found too little'
+# The dark look's twin rules (picked in Settings / the phone's dark mode) become one rule on <html>.zdk (tools/cssdark.py;
+# the class is set in <head>), so the browser checks one copy against every element instead of two.
+import cssdark
+assert "h.classList.toggle('zdk'" in (root / 'src' / 'template.html').read_text(encoding='utf-8'), 'the dk class must be set in <head>'
 _blocks = re.findall(r'(<style[^>]*>)(.*?)(</style>)', out, flags=re.S)
 _SEP = '\n/*@@BLOCK@@*/\n'
-_done = cssdedupe.transform(_SEP.join(b[1] for b in _blocks)).split(_SEP)
+_dk = cssdark.transform(_SEP.join(b[1] for b in _blocks))
+print('cssdark: dark twins merged', cssdark.transform.stats[0])
+_done = cssdedupe.transform(_dk).split(_SEP)
 assert len(_done) == len(_blocks), 'a style block boundary was lost'
 print('cssdedupe: dropped rules/selectors/declarations', cssdedupe.transform.stats)
 _it = iter(_done)
