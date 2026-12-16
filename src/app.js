@@ -142,11 +142,13 @@ const FLAG_RE=/([\u{1F1E6}-\u{1F1FF}])([\u{1F1E6}-\u{1F1FF}])/gu,FLAG_TEST=/[\u{
 const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn ni mx jm id tl cn in vn pg th mm ss sa om ph la lk np tw cu do ht pr ve zm zw cm ci sl mg re ao bj cf km cg gq ga gh gn lr mu mz ng st sh za tg ae au bd bt kh fj jp my nc ws sb to vu bz gp mq tt ar gf gy py sr no dk gb ie us pl kr gr ch cl at be sk nl fi ro kw qa bh jo lb eg tr iq il ma tn dz ca de fr it es pt se is ee lv lt cz hu si hr rs ua ru ge am az kz sg hk mo nz lu bg cy mt al mk ba me by md li mc'.split(' '));
 // Each flag is a small SVG document the browser parses and styles the first time it is drawn: 2,500 elements on the
 // first visit to the origins map, 1,100 on Championships. They are read one at a time in quiet moments after start-up.
-{const q=[...FLAG_SET],ric=window.requestIdleCallback||(f=>setTimeout(f,50));
-  const one=c=>{const i=new Image();i.src='vendor/flags/'+c+'.svg';return(i.decode?i.decode():Promise.resolve()).catch(()=>{})};
-  const warm=()=>{if(q.length)ric(()=>Promise.all(q.splice(0,3).map(one)).then(warm),{timeout:4000})};
-  addEventListener('load',()=>setTimeout(warm,1000))}
-const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="async">':a+b};
+// Each one read is kept (a page that shows it later finds it ready and draws it in its first frame, not a moment after);
+// the origins' own flags go first.
+{const q=[...FLAG_SET],ric=window.requestIdleCallback||(f=>setTimeout(f,50)),keep=window.FLAG_KEEP=[];
+  const one=c=>{const i=new Image();i.src='vendor/flags/'+c+'.svg';keep.push(i);return(i.decode?i.decode():Promise.resolve()).catch(()=>{})};
+  const warm=()=>{if(q.length)ric(()=>Promise.all(q.splice(0,8).map(one)).then(warm),{timeout:2000})};
+  addEventListener('load',()=>setTimeout(warm,600))}
+const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="sync">':a+b};
 function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
   return s.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>{if(tag){if(/^<(option|textarea|title)\b/i.test(tag))skip++;else if(/^<\/(option|textarea|title)\b/i.test(tag))skip=Math.max(0,skip-1);return tag}
     if(skip)return txt;if(fl)txt=txt.replace(FLAG_RE,(x,a,b)=>flagImg(a,b));return txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
@@ -2171,6 +2173,16 @@ function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[..
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
 // Off its page, a held part waits while a sheet is open (it landed in the Passport country sheet's frames).
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{if(!s.classList.contains('pgon')&&anyOpen()){setTimeout(()=>cvRelease(s),300);return}const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
+// Coming into a page, its first blocks glide in one after another behind it, a short wave in the way you're going.
+// Only their place moves: they're solid and complete from the first frame, so nothing shows up late. It's the separate
+// translate property (their own transforms and animations carry on), held on its first frame with the page until the
+// page has been drawn. Containers are looked into so a page's cards move, not one big box; found by markup alone, so
+// nothing is measured inside the tap.
+const CZ_WRAP='#beans-in,#explore-in,#settings-in,#rhome,.dgrid,.dmain,.atlas,#ch-next,.fw-layout,.gpanel,.twocol,.bview,.hubgrid,#vgrid,#pgrid,#tgrid,#wlist,#flowchart';
+function pageCascade(sec,kind){if(sec._cz){sec._cz.forEach(a=>a.cancel());sec._cz=null}if(RM()||!sec.animate)return[];const L=[];
+  const walk=(p,d)=>{for(const c of p.children){if(L.length>=5)return;if(c.hidden||c.matches('.fab,script,template,style,.minires'))continue;if(d<3&&c.matches(CZ_WRAP))walk(c,d+1);else L.push(c)}};walk(sec,0);
+  const from=kind==='push'?'0 16px':kind==='left'?'-14px 0':'14px 0';
+  return sec._cz=L.map((c,i)=>{const a=c.animate([{translate:from},{translate:'0 0'}],{duration:400,delay:i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});a.pause();return a})}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -2331,7 +2343,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
       const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
-      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);
+      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);const cz=el.matches('main section')?pageCascade(el,kind):[];
         if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
         // move it, so it's placed once, in the next frame, with no resize watcher (one on the whole page tripped Android 12's
@@ -2340,7 +2352,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
           const b=parseFloat(getComputedStyle(f).bottom)||0;f.style.top=Math.round(scrollY-el.offsetTop+innerHeight-b)+'px';f.style.bottom='auto';
           f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
         // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
-        requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('nav-hold')))};
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('nav-hold');cz.forEach(a=>a.play())}))};
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
       // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
@@ -3647,8 +3659,10 @@ function gmTip(){document.querySelectorAll('#grindmap .gx-gmap').forEach(sv=>{co
   let w=0;try{w=t.getComputedTextLength()}catch(e){}if(!w)w=nm.length*6.4;w+=22;const up=y-40>=2,ty=up?y-40:y+16,tx=Math.max(4+w/2,Math.min(356-w/2,x));
   const r=tip.querySelector('rect');r.setAttribute('x',(tx-w/2).toFixed(1));r.setAttribute('y',ty.toFixed(1));r.setAttribute('width',w.toFixed(1));
   t.setAttribute('x',tx.toFixed(1));t.setAttribute('y',(ty+16).toFixed(1));tip.querySelector('path').setAttribute('d',up?'M'+(x-5)+' '+(ty+23.5)+'l5 5 5-5z':'M'+(x-5)+' '+(ty+.5)+'l5-5 5 5z')})}
-let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('gm-wait');
-  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.remove('gm-wait');s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1100)},{threshold:.2});GMIO.observe(s)}
+// The dots are always drawn; the first time the map comes into view they ripple once, left to right. (They used to wait
+// hidden for that moment, so a map at the top of the page showed empty for a beat, then popped in.)
+let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;
+  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1100)},{threshold:.2});GMIO.observe(s)}
 $('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(m){gmPick(m.dataset.k);return}
   const f=e.target.closest('[data-gmf]');if(f){GMF=GMF===f.dataset.gmf?null:f.dataset.gmf;const el=$('grindmap');el.querySelectorAll('[data-gmf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gmf===GMF));gmDim();if(GMF&&BREWERS[GMK].type!==GMF){const d=el.querySelector('.gm[data-f="'+CSS.escape(GMF)+'"]');if(d)gmPick(d.dataset.k)}return}
   const o=e.target.closest('.gx-gsr');if(o)openGearBrewer(o.dataset.gbr)};
@@ -7049,7 +7063,8 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // for two frames; movement (a toggle's pill sliding) still animates.
 // A change of look (light or dark, a vibe, an accent) restyles the whole visible page once, in the frame of the tap.
 // (A crossfade under a view transition was tried: capturing the old look cost more frames than it hid.)
-function lookSwap(fn){fn()}
+// A change of look (light/dark, season, accent, vibe) cross-fades from the old colours to the new instead of snapping.
+function lookSwap(fn){if(RM()||document.hidden||!document.startViewTransition||anyOpen()){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
 // The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
 // page is styled and any colour transitions that started are finished before the frame is drawn. (A class on <html>
 // holding transitions off restyled the whole page twice: once on, once again when lifted.) Movement still animates.
@@ -7715,22 +7730,25 @@ function openSpeed(){const d=$('vd');
 {let n=0,t0=0;document.querySelector('#settings > h2').addEventListener('click',()=>{const now=Date.now();if(now-t0>3000)n=0;t0=now;if(++n>=5){n=0;openSpeed()}})}
 
 // When a tab or a choice inside a page changes what the page shows (the Brew log's Overview / History / Friends, Gear's
-// tabs, Settings' tabs, a map region, a filter, a segmented choice...), what came in eases in: a short fade and rise, the
-// blocks one after another. One rule for every section rather than each switch on its own, so none is left snapping.
+// tabs, Settings' tabs, a map region, a filter, a segmented choice...), what came in eases in: a short rise, the blocks one
+// after another, solid from the first frame. One rule for every section rather than each switch on its own, so none is left snapping.
 // Sheets, pages and the views that already have their own entrance aren't touched; Reduce motion turns it off.
-{const TAB='[role="group"] button,.seg button,.ntab button,[data-lt],[data-gtab],[data-bv],[role="tab"]';
+{const TAB='[role="group"] button,.seg button,.ntab button,[data-lt],[data-gtab],[data-bv],[role="tab"],[data-z="rand"]';
   const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
-  const blocks=root=>[...root.children].filter(e=>!/^(SCRIPT|TEMPLATE|STYLE)$/.test(e.tagName));
+  // The blocks of a page, looking inside the one that holds the tapped control (the tabs often share a box with what they
+  // switch: taken whole, that box was skipped and the new content snapped in).
+  const blocks=(root,btn)=>{const out=[],bar=btn.closest('.seg,[role="group"],[role="tablist"],.ntab,.lf-top')||btn;
+    const walk=(p,d)=>{for(const e of p.children){if(/^(SCRIPT|TEMPLATE|STYLE)$/.test(e.tagName)||e===bar)continue;if(e.contains(bar)){if(d<4)walk(e,d+1);continue}out.push(e)}};walk(root,0);return out};
   document.addEventListener('click',e=>{if(RM())return;const btn=e.target.closest(TAB);if(!btn||btn.closest('.bottomnav,#bg-views,.vd-head'))return;
     const root=btn.closest('.vd-body')||btn.closest('main section');if(!root||!root.isConnected)return;
-    const before=new Map(blocks(root).map(b=>[b,vis(b)])),changed=new Set();
-    const mo=new MutationObserver(ms=>{for(const m of ms){let n=m.target.nodeType===1?m.target:m.target.parentElement;while(n&&n.parentElement!==root)n=n.parentElement;if(n)changed.add(n)}});
+    const before=new Map(blocks(root,btn).map(b=>[b,vis(b)])),changed=new Set();
+    const mo=new MutationObserver(ms=>{for(const m of ms)for(let n=m.target.nodeType===1?m.target:m.target.parentElement;n&&n!==root;n=n.parentElement)changed.add(n)});
     mo.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','data-lt','data-f','aria-hidden']});
-    requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root),vh=innerHeight;let i=0;
+    requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root,btn),vh=innerHeight;let i=0;
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
         const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        onDrawn(b.animate([{opacity:.85,transform:'translateY(12px) scale(.985)'},{opacity:1,transform:'none'}],{duration:240,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}))}})},true)}
+        onDrawn(b.animate([{translate:'0 14px',scale:'.985'},{translate:'0 0',scale:'1'}],{duration:340,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';

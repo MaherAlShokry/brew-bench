@@ -1883,7 +1883,7 @@ const roKnownHome=name=>{if(typeof ROASTERS==='undefined'||typeof ROASTER_HOME==
 const roHome=name=>{const m=roHomes(),k=roKey(name);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:roKnownHome(name)};
 function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else if(roKnownHome(name))m[roKey(name)]='';else delete m[roKey(name)];save('bb-rohome',m);if(typeof syncSoon==='function')syncSoon()}
 const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
-const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="async">':'';
+const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="sync">':'';
 // Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
 // Where a roastery is based: as Add a roastery, its plate over the season's band, then the countries to search and pick.
 function openRoHome(name,fromList){const d=$('vd'),cur=roHome(name),L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));let q='';

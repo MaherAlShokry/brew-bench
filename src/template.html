@@ -587,8 +587,8 @@ mark.wq{background:color-mix(in srgb,var(--honey) 40%,transparent);color:inherit
 .addcmp[aria-pressed="true"]{background:var(--cherry);color:var(--surface-ink,var(--surface))}
 .vcard{position:relative}
 .timeline li{opacity:1}
-.timeline.js-anim li{opacity:0;transform:translateX(-10px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
-.timeline.js-anim li.in{opacity:1;transform:none}
+.timeline.js-anim li{transform:translateX(-12px);transition:transform .5s var(--ease-out)}
+.timeline.js-anim li.in{transform:none}
 
 dialog#timer{border:0;border-radius:22px;padding:0;max-width:460px;width:calc(100% - 24px);background:var(--surface);color:var(--ink);max-height:92vh;overflow:auto}
 dialog#timer::backdrop{background:rgba(30,20,14,.6)}
@@ -15283,8 +15283,8 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root #gear .gx-gmap .gm.on .gmr,:root:root:root:root:root #gear .gx-gmap .gm:focus-visible .gmr{opacity:1}
 :root:root:root:root:root #gear .gx-gmap .gm-tip rect,:root:root:root:root:root #gear .gx-gmap .gm-tip path{fill:var(--sv,#1C130D)}
 :root:root:root:root:root #gear .gx-gmap .gm-tip text{font:800 11.5px var(--display);fill:#FFF8EE}
-:root:root:root:root:root #gear #grindmap.gm-wait .gm{opacity:0}
-:root:root:root:root:root #gear #grindmap.gm-in .gm .gmd{transform-box:fill-box;transform-origin:center;animation:pmPop .38s var(--spring) both;animation-delay:calc(var(--i)*7ms)}
+:root:root:root:root:root #gear #grindmap.gm-in .gm .gmd{transform-box:fill-box;transform-origin:center;animation:gmRipple .46s var(--ease-out) both;animation-delay:calc(var(--i)*9ms)}
+@keyframes gmRipple{0%,100%{transform:none}40%{transform:scale(1.32)}}
 :root:root:root:root:root #gear .gx-gsel{margin:14px 0 0}
 :root:root:root:root:root #gear .gx-gsr{all:unset;box-sizing:border-box;width:100%;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:24px;background:color-mix(in srgb,var(--c) 11%,rgba(255,255,255,.66));box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28);cursor:pointer}
 :root:root:root:root:root #gear .gx-gsr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
