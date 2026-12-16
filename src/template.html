@@ -17926,10 +17926,10 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
    drawn (a stronger rule used to restart it at once, so its frames were lost while the phone drew the page and it
    flashed in faded); back slides it in from the left. The page stays nearly solid throughout: no see-through flash. */
 @keyframes bb-push{0%{opacity:.4;transform:translate3d(0,14px,0)}100%{opacity:1;transform:none}}
-@keyframes bb-pop{0%{opacity:0;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
+@keyframes bb-pop{0%{opacity:.4;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
 /* The slide distance is set on the page itself (left or right): not inherited, so setting it doesn't restyle everything inside the page. */
 @property --tx{syntax:"<length>";inherits:false;initial-value:24px}
-@keyframes bb-tab{0%{opacity:0;transform:translate3d(calc(var(--tx,24px)*.6),0,0)}100%{opacity:1;transform:none}}
+@keyframes bb-tab{0%{opacity:.4;transform:translate3d(calc(var(--tx,24px)*.6),0,0)}100%{opacity:1;transform:none}}
 /* Pages settle in from a touch smaller, around the middle of the screen (set on the page as it starts), never sliding sideways: a slide uncovered
    a strip of the page at the screen's edge that a phone hadn't drawn yet, so tiles and text popped in there late. */
 :is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .26s cubic-bezier(.2,.8,.2,1) both!important}
