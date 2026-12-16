@@ -344,7 +344,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 #toast .t-medal{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
 #toast .t-medal svg{width:19px;height:19px;fill:none;stroke:#5A3A10;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #toast.tmed.show .t-medal{animation:tmedal .7s var(--spring) both}
-@keyframes tmedal{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tmedal{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#toast.tmed.show .t-medal{animation:none}}
 
 #toast{width:max-content;max-width:min(92vw,440px);line-height:1.4}
@@ -782,11 +782,11 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 :is(.sp-bench,.sp-benchtop) .sp-word b{position:relative;padding-bottom:6px}
 :is(.sp-bench,.sp-benchtop) .sp-word b::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:5px;border-radius:3px;transform:scaleX(0);transform-origin:left;animation:bn-plank .6s 1.15s cubic-bezier(.3,1,.4,1) forwards}
 @keyframes bn-plank{to{transform:scaleX(1)}}
-:is(.k-bench,.k-benchtop) .bn-legs{transform-box:fill-box;transform-origin:50% 100%;animation:bn-legs .45s .1s var(--spring) both}@keyframes bn-legs{}
-:is(.k-bench,.k-benchtop) .bn-top{animation:bn-top .42s .38s var(--spring) both}@keyframes bn-top{}
+:is(.k-bench,.k-benchtop) .bn-legs{transform-box:fill-box;transform-origin:50% 100%;animation:bn-legs .45s .1s var(--spring) both}@keyframes bn-legs{from{transform:scaleY(.55)}}
+:is(.k-bench,.k-benchtop) .bn-top{animation:bn-top .42s .38s var(--spring) both}@keyframes bn-top{from{transform:translateY(-8px)}}
 .k-bench .bn-drip{animation:bn-land .5s .72s var(--spring) both}.k-bench .bn-mug{animation:bn-land .5s .88s var(--spring) both}
-@keyframes bn-roll{}
-@keyframes bn-land{}
+@keyframes bn-roll{from{transform:translateX(5px) rotate(140deg)}}
+@keyframes bn-land{from{transform:translateY(-8px)}}
 .k-benchtop .bt-bean{transform-box:fill-box;transform-origin:50% 50%;animation:bn-roll .55s var(--d) var(--spring) both}
 
 .k-bench .bn-steam{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-stream .8s 1.25s ease-out forwards}
@@ -794,9 +794,9 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 .k-chemex .cx-fill{transform-box:fill-box;transform-origin:50% 100%;animation:cx-fill 1s .85s ease-out both}@keyframes cx-fill{from{transform:scaleY(0)}}
 .k-chemex .cx-drip{animation-name:cx-drip}@keyframes cx-drip{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(6px)}}
 .k-bag .bg-bag{transform-box:fill-box;transform-origin:50% 100%;animation:bg-drop .5s .05s var(--spring) both,bg-wob .5s .6s ease-in-out}
-@keyframes bg-drop{}@keyframes bg-wob{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
+@keyframes bg-drop{from{transform:translateY(-10px)}}@keyframes bg-wob{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
 .k-bag .bg-bean{opacity:0;transform-box:fill-box;transform-origin:center;animation:bg-pop .9s var(--d) cubic-bezier(.2,.7,.4,1) both}
-@keyframes bg-pop{}
+@keyframes bg-pop{0%{opacity:0;transform:translate(0,4px)}15%{opacity:1}60%{transform:translate(calc(var(--dx)*.7),-6px) rotate(calc(var(--r)*.6))}100%{opacity:0;transform:translate(var(--dx),3px) rotate(var(--r))}}
 .sp-word{display:flex;flex-direction:column;align-items:center;margin-top:18px;font-family:var(--display);line-height:1.05;overflow:hidden;padding:2px 8px}
 .sp-word span{font-size:.95rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--cherry-ink);animation:sp-up .6s .55s cubic-bezier(.2,1,.3,1) both}
 .sp-word b{font-size:clamp(2rem,9vw,2.8rem);font-weight:800;letter-spacing:-.02em;animation:sp-up .7s .65s cubic-bezier(.2,1,.3,1) both}
@@ -986,7 +986,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @media (max-width:759px){dialog#selsheet{margin:auto 0 0;width:100%;max-width:100%;max-height:78vh;border-radius:24px 24px 0 0}}
 @media (prefers-reduced-motion:no-preference) and (max-width:759px){dialog#selsheet[open]{animation:sheet-up var(--dur-3) var(--ease-sheet) both}dialog#selsheet.closing{animation:sheet-down var(--dur-2) cubic-bezier(.4,0,1,1) both}}
 @media (prefers-reduced-motion:no-preference){dialog#selsheet.pop[open]{animation:pop-in var(--dur-2) var(--ease-out) both;transform-origin:top center}dialog#selsheet.pop.closing{animation:dlg-out var(--dur-1) ease-in both}}
-@keyframes pop-in{}
+@keyframes pop-in{from{transform:translateY(-5px) scale(.98)}to{transform:none}}
 
 .fw-layout{display:grid;gap:18px;align-items:start}
 @media (min-width:900px){.fw-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.fw-side{position:sticky;top:90px}}
@@ -11023,7 +11023,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="85b8f1b55e0b"</script>
+<script>const BUILD_ID="14bbb7f1a30d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16674,7 +16674,8 @@ let UNDER=[];
 function pauseUnder(){const m=document.querySelector('main');if(!m)return;let l;try{l=m.getAnimations({subtree:true})}catch(e){return}
   for(const a of l)if(a.playState==='running'&&a.effect){a.pause();UNDER.push(a)}}
 function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon')&&!t.closest('[hidden]'))a.play()}catch(e){}}
-function coverUnder(d){if(!FULLSHEET(d))return;pauseUnder();clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
+// (Paused once the sheet is up, not as it opens: listing every animation on the page restyled it in the slide's first frames.)
+function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;pauseUnder();
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
 function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
@@ -17446,8 +17447,9 @@ function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||
 let GEAR_REST=[];
 function gearRest(){while(GEAR_REST.length)try{GEAR_REST.shift()()}catch(e){}}
 function buildGear(){
-  gearTab(GTAB);renderGrindSet();
-  GEAR_REST=[renderMyGrinders,renderMyBrewers,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
+  // Your kit sits at the top of every panel: drawn with the page (left for a quiet moment, it came in late and pushed it down).
+  gearTab(GTAB);renderGrindSet();renderMyBrewers();
+  GEAR_REST=[renderMyGrinders,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
   if(GTAB!=='set'){gearRest();return}
   const step=()=>{if(!GEAR_REST.length)return;try{GEAR_REST.shift()()}catch(e){}(window.requestIdleCallback||setTimeout)(step,{timeout:500})};
   (window.requestIdleCallback||setTimeout)(step,{timeout:500});
@@ -21426,6 +21428,9 @@ function movePill(){const nav=document.querySelector('.bottomnav'),pill=nav&&nav
   // A different width is a scale from the left edge, not a width: a width can't run on the GPU and redrew the bar every frame of the slide.
   pill.style.transformOrigin='0 50%';pill.animate([{transform:'translateX('+from.x+'px) scaleX('+(from.w/w1)+')'},{transform:'translateX('+x1+'px)'}],{duration:200,easing:'ease-out'})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(movePill);
+// Every part of the bundled fonts is read in at start-up (each covers some letters and signs). One read in later, when a
+// sheet first showed a sign from it, made the browser lay out every bit of text in the app again: ~70 ms on a phone.
+try{if(document.fonts)for(const f of document.fonts)if(/Inter|Bricolage/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
 addEventListener('resize',()=>soon(movePill));
 // A tap on the bar answers at once: its highlight moves and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
@@ -21753,7 +21758,7 @@ try{sessionStorage.removeItem('bb-reset')}catch(e){}
 applyUI();
 {let h=location.hash.slice(1);if(h==='more')h='settings';if(!openRoute(h)){if(h&&$(h)&&$(h).tagName==='SECTION')showTab(h,true);else if(!h&&UI.start!=='dial'&&$(UI.start))showTab(UI.start,true);else{document.documentElement.dataset.tab='dial';syncShell('dial')}}}
 // Moves animate only once the app has opened: the first page appears in place.
-requestAnimationFrame(()=>{NAV_READY=true});
+requestAnimationFrame(()=>{NAV_READY=true;window.BB_UP=1});
 // The + on a page slips away while you scroll down through it and comes back as soon as you scroll up, stop near the
 // end of the page, or change page; never while its menu is open. One read of the scroll per frame at most.
 // Only a scroll you make (a finger or the wheel) moves it: the app's own scrolls (back to a page's place) leave it be.
@@ -21925,7 +21930,10 @@ const BIMG=(()=>{let dbp=null;const cache=new Map();
   // The old, smaller list copies (from before they were made sharper) are cleared out once, when the phone is idle.
   try{if(!localStorage.getItem('bb-th2'))(window.requestIdleCallback||(f=>setTimeout(f,4000)))(()=>tx('readwrite',s=>{const r=s.openKeyCursor?s.openKeyCursor():s.openCursor();
     r.onsuccess=()=>{const c=r.result;if(!c)return;if(typeof c.key==='string'&&/#[ts]$/.test(c.key))s.delete(c.key);c.continue()};return r}).then(()=>{try{localStorage.setItem('bb-th2','1')}catch(e){}}).catch(()=>{}),{timeout:8000})}catch(e){}
-  return{peek:id=>cache.get(id),peekThumb:id=>cache.get(T(id)),peekSmall:id=>cache.get(S(id)),get,thumb,small,
+  // Every coffee's list and small copies are read into memory in one go at start-up (not the full photos: megabytes
+  // each). Read one by one as each card was drawn, every photo came in after its page and faded in over a placeholder.
+  const preload=ids=>ids.length?tx('readonly',s=>{for(const id of ids)for(const k of [T(id),S(id)])if(!cache.has(k)){const r=s.get(k);r.onsuccess=()=>{if(typeof r.result==='string')cache.set(k,r.result)}}}).catch(()=>{}):Promise.resolve();
+  return{peek:id=>cache.get(id),peekThumb:id=>cache.get(T(id)),peekSmall:id=>cache.get(S(id)),get,thumb,small,preload,
     put:(id,v)=>{cache.set(id,v);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));OLD(id).forEach(k=>s.delete(k));return s.put(v,id)}).then(()=>true).catch(()=>false)},
     del:id=>{cache.delete(id);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));OLD(id).forEach(k=>s.delete(k));return s.delete(id)}).then(()=>true).catch(()=>false)},
     // Every photo, for the backup file (not the list copies or the passport stamps, which are made again).
@@ -22002,6 +22010,9 @@ function rebuyBean(b,rd,g){const opened=b.diary.find(e=>e.k==='opened'),last=b.d
 const fmtD=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
 const ordinal=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 let BEANS=load('bb-beans',[]);BEANS=Array.isArray(BEANS)?BEANS.map(okBean).filter(Boolean):[];
+// (Their photos' list copies start loading now, so the first page drawn with them has them: see BIMG.preload.)
+// (Never waited on for more than 1.5 s, should the phone's storage not answer.)
+let BIMG_DONE=false;const BIMG_READY=Promise.race([BIMG.preload(BEANS.filter(b=>b.img).map(b=>b.id)),new Promise(r=>setTimeout(r,1500))]).then(()=>{BIMG_DONE=true});
 // Blends are kept twice: in the coffee, and in a list of their own that versions of the app from before blends never
 // read or write. An older version on another device turns a blend into a coffee with no origin (it doesn't know the
 // word), and the sync brings that back here; the list puts the blend back. A coffee given a real origin there stays as it was.
@@ -22998,10 +23009,15 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 // The shelf's big plates (Drinking now) need the sharper copy; every other card and row the small one.
 const SMALLPIC=el=>el.matches('.xs,.av')&&!el.closest('#bp-body')||!!el.closest('.crow:not(.bnc)');
-function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
+function loadImg(el){const id=el.dataset.bimg;if(!id)return;
+  // Before the start-up read of the list copies is in, a photo waits for it (a few tens of ms) instead of being read on
+  // its own and faded in late.
+  if(!BIMG_DONE&&!BIMG.peekThumb(id)&&!BIMG.peekSmall(id)&&!BIMG.peek(id)){if(!el._bw){el._bw=1;BIMG_READY.then(()=>{el._bw=0;if(el.isConnected)loadImg(el)})}return}
+  el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
   // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
   // decodes it while drawing a frame of a scroll.
-  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
+  // One already in memory is drawn with its card's first paint (decoded with it), not a frame or two after.
+  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding=now?'sync':'async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
   // decoding a camera-sized photo doesn't stall the slide.
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
@@ -23109,11 +23125,11 @@ function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setA
     '<div class="bview" role="region" id="bv-top3" aria-label="Top 3"></div><div class="bview" role="region" id="bv-scans" aria-label="Your scans"></div>';
   // "From your cabinet" lives on Explore only.
   // Only the view on screen is drawn now; the others are drawn when you switch to them.
-  // The top shows at once; the long list follows a frame later, so the tab opens without a pause.
+  // The top and the list are drawn together: drawing the list a frame later read as it popping in under the top. (Only
+  // while the app is still starting, under the splash, does the list wait a frame: the code it uses isn't all read yet.)
   renderBeanHero();BDIRTY=new Set(Object.keys(BVIEWS));
-  if(!$('bv-'+BVIEW).firstChild&&!BVPEND){BVPEND=1;seg('bg-views',BVTABS,()=>BVIEW,()=>{});
-    requestAnimationFrame(()=>setTimeout(()=>{BVPEND=0;renderBeanViews()},16))}
-  else if(!BVPEND)renderBeanViews()}
+  if(window.BB_UP){if(!BVPEND)renderBeanViews()}
+  else if(!BVPEND){BVPEND=1;seg('bg-views',BVTABS,()=>BVIEW,()=>{});requestAnimationFrame(()=>setTimeout(()=>{BVPEND=0;renderBeanViews()},16))}}
 let BVPEND=0,BVDIR=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.
@@ -28113,7 +28129,7 @@ $('vd').addEventListener('click',e=>{const b=e.target.closest('#pf-sync');if(!b|
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in .pdg{transform-box:fill-box;transform-origin:center;animation:pmPop .38s var(--spring) both;animation-delay:calc(var(--i)*7ms)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in .pm-z{animation:pmFade .45s var(--ease-out) both .1s}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in #pm-tip{animation:pmFade var(--dur-3) var(--ease-out) both .45s}
-@keyframes pmPop{}
+@keyframes pmPop{from{transform:scale(.6)}to{transform:none}}
 @keyframes pmFade{}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #pmap .pm-qd{fill:var(--accent)}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #pmap .pm-qi path{stroke:#1C130D}
@@ -29636,7 +29652,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .bfacts .bf.bf-reg .bf-ground svg{display:block;width:100%;height:100%}
 #vd .bfacts.bd-tiles>.bf.bf-reg .bf-scene{bottom:0!important;height:92%!important;width:auto!important;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%)!important;mask:linear-gradient(to right,transparent 0,#000 50%)!important}
 #vd .bfacts .bf.bf-reg .bf-scene,#vd .bfacts .bf.bf-reg .bf-ground{animation:bf-scene-in .9s var(--ease-out) .12s both}
-@keyframes bf-scene-in{}
+@keyframes bf-scene-in{from{transform:translateY(6px)}}
 :root[data-motion="reduced"] #vd .bfacts .bf.bf-reg .bf-scene,:root[data-motion="reduced"] #vd .bfacts .bf.bf-reg .bf-ground{animation:none}
 @media (prefers-reduced-motion:reduce){#vd .bfacts .bf.bf-reg .bf-scene,#vd .bfacts .bf.bf-reg .bf-ground{animation:none}}
 
@@ -31591,7 +31607,7 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-all{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--btn-cap,var(--esp));color:var(--crm);font:700 .8rem var(--body);cursor:pointer}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-st[hidden]{display:none!important}
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #beans .pp-st.pp-in{animation:ppIn .36s var(--ease-out,ease) var(--d,0ms) both}
-@keyframes ppIn{}
+@keyframes ppIn{from{transform:translateY(8px) rotate(var(--r,0deg)) scale(.95)}}
 
 
 :root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #settings-in .st-rem .timew.st-time{display:flex!important;align-items:center;gap:10px;width:100%;min-height:48px;padding:0 14px 0 6px!important;border:0!important;outline:0;border-radius:999px!important;background:color-mix(in srgb,var(--crm) 18.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 16.0%,transparent)!important;color:#FFF6EA;cursor:pointer;transition:transform var(--dur-1,.12s),background var(--dur-2,.2s)}
@@ -31929,15 +31945,15 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-pi::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:26%;background:rgba(255,248,230,.42);transform:translateX(-260%) skewX(-18deg);animation:t5sheen 5.5s ease-in-out 1.4s infinite;pointer-events:none;z-index:2}
 @keyframes t5sheen{0%,64%{transform:translateX(-260%) skewX(-18deg)}86%,100%{transform:translateX(480%) skewX(-18deg)}}
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-blk{transform-origin:50% 100%;animation:t5rise .62s cubic-bezier(.22,1,.36,1) both}
-:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-blk{animation-delay:.06s}
-:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-blk{animation-delay:.14s}
-:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-blk{animation-delay:.22s}
-@keyframes t5rise{from{transform:scaleY(.35);opacity:0}to{transform:none;opacity:1}}
+:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-blk{animation-delay:0s}
+:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-blk{animation-delay:.04s}
+:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-blk{animation-delay:.08s}
+@keyframes t5rise{from{transform:scaleY(.72)}to{transform:none;opacity:1}}
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-col>.t5-plt{animation:t5drop .6s cubic-bezier(.16,1,.3,1) both}
-:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c2>.t5-plt{animation-delay:.28s}
-:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c1>.t5-plt{animation-delay:.36s}
-:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c3>.t5-plt{animation-delay:.44s}
-@keyframes t5drop{from{opacity:0;translate:0 -22px;scale:.82}to{opacity:1;translate:0 0;scale:1}}
+:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c2>.t5-plt{animation-delay:.04s}
+:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c1>.t5-plt{animation-delay:.08s}
+:root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-c3>.t5-plt{animation-delay:.12s}
+@keyframes t5drop{from{translate:0 -8px;scale:.95}to{translate:0 0;scale:1}}
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-cr{animation:t5bob 3.2s ease-in-out .9s infinite}
 @keyframes t5bob{50%{translate:0 -4px}}
 :root.Z.Z.Z :is(#bv-top3,#vd .ab-t5) .t5-beam{animation:t5beam 4.5s ease-in-out infinite}

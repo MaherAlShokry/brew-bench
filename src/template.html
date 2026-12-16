@@ -361,7 +361,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 #toast .t-medal{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FBE3A6,#E2B866 45%,#A8752A);box-shadow:inset 0 0 0 2px rgba(255,240,200,.55),0 2px 6px rgba(0,0,0,.25)}
 #toast .t-medal svg{width:19px;height:19px;fill:none;stroke:#5A3A10;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #toast.tmed.show .t-medal{animation:tmedal .7s var(--spring) both}
-@keyframes tmedal{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes tmedal{from{transform:scale(.4) rotate(-25deg);opacity:0}to{transform:none}}
 @media (prefers-reduced-motion:reduce){#toast.tmed.show .t-medal{animation:none}}
 /* A long message wraps as a rounded card under a fixed width, never a circle. */
 #toast{width:max-content;max-width:min(92vw,440px);text-align:center;line-height:1.4}
@@ -828,11 +828,11 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 :is(.sp-bench,.sp-benchtop) .sp-word b{position:relative;padding-bottom:6px}
 :is(.sp-bench,.sp-benchtop) .sp-word b::after{content:"";position:absolute;left:4%;right:4%;bottom:0;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--cherry),var(--honey));transform:scaleX(0);transform-origin:left;animation:bn-plank .6s 1.15s cubic-bezier(.3,1,.4,1) forwards}
 @keyframes bn-plank{to{transform:scaleX(1)}}
-:is(.k-bench,.k-benchtop) .bn-legs{transform-box:fill-box;transform-origin:50% 100%;animation:bn-legs .45s .1s var(--spring) both}@keyframes bn-legs{}
-:is(.k-bench,.k-benchtop) .bn-top{animation:bn-top .42s .38s var(--spring) both}@keyframes bn-top{}
+:is(.k-bench,.k-benchtop) .bn-legs{transform-box:fill-box;transform-origin:50% 100%;animation:bn-legs .45s .1s var(--spring) both}@keyframes bn-legs{from{transform:scaleY(.55)}}
+:is(.k-bench,.k-benchtop) .bn-top{animation:bn-top .42s .38s var(--spring) both}@keyframes bn-top{from{transform:translateY(-8px)}}
 .k-bench .bn-drip{animation:bn-land .5s .72s var(--spring) both}.k-bench .bn-mug{animation:bn-land .5s .88s var(--spring) both}
-@keyframes bn-roll{}
-@keyframes bn-land{}
+@keyframes bn-roll{from{transform:translateX(5px) rotate(140deg)}}
+@keyframes bn-land{from{transform:translateY(-8px)}}
 .k-benchtop .bt-bean{transform-box:fill-box;transform-origin:50% 50%;animation:bn-roll .55s var(--d) var(--spring) both}
 
 .k-bench .bn-steam{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-stream .8s 1.25s ease-out forwards}
@@ -840,9 +840,9 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 .k-chemex .cx-fill{transform-box:fill-box;transform-origin:50% 100%;animation:cx-fill 1s .85s ease-out both}@keyframes cx-fill{from{transform:scaleY(0)}}
 .k-chemex .cx-drip{animation-name:cx-drip}@keyframes cx-drip{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(6px)}}
 .k-bag .bg-bag{transform-box:fill-box;transform-origin:50% 100%;animation:bg-drop .5s .05s var(--spring) both,bg-wob .5s .6s ease-in-out}
-@keyframes bg-drop{}@keyframes bg-wob{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
+@keyframes bg-drop{from{transform:translateY(-10px)}}@keyframes bg-wob{30%{transform:rotate(-4deg)}70%{transform:rotate(3deg)}}
 .k-bag .bg-bean{opacity:0;transform-box:fill-box;transform-origin:center;animation:bg-pop .9s var(--d) cubic-bezier(.2,.7,.4,1) both}
-@keyframes bg-pop{}
+@keyframes bg-pop{0%{opacity:0;transform:translate(0,4px)}15%{opacity:1}60%{transform:translate(calc(var(--dx)*.7),-6px) rotate(calc(var(--r)*.6))}100%{opacity:0;transform:translate(var(--dx),3px) rotate(var(--r))}}
 .sp-word{display:flex;flex-direction:column;align-items:center;margin-top:18px;font-family:var(--display);line-height:1.05;overflow:hidden;padding:2px 8px}
 .sp-word span{font-size:.95rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--cherry-ink);animation:sp-up .6s .55s cubic-bezier(.2,1,.3,1) both}
 .sp-word b{font-size:clamp(2rem,9vw,2.8rem);font-weight:800;letter-spacing:-.02em;animation:sp-up .7s .65s cubic-bezier(.2,1,.3,1) both}
@@ -1037,7 +1037,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @media (max-width:759px){dialog#selsheet{margin:auto 0 0;width:100%;max-width:100%;max-height:78vh;border-radius:24px 24px 0 0}}
 @media (prefers-reduced-motion:no-preference) and (max-width:759px){dialog#selsheet[open]{animation:sheet-up var(--dur-3) var(--ease-sheet) both}dialog#selsheet.closing{animation:sheet-down var(--dur-2) cubic-bezier(.4,0,1,1) both}}
 @media (prefers-reduced-motion:no-preference){dialog#selsheet.pop[open]{animation:pop-in var(--dur-2) var(--ease-out) both;transform-origin:top center}dialog#selsheet.pop.closing{animation:dlg-out var(--dur-1) ease-in both}}
-@keyframes pop-in{}
+@keyframes pop-in{from{transform:translateY(-5px) scale(.98)}to{transform:none}}
 /* Flavour wheel */
 .fw-layout{display:grid;gap:18px;align-items:start}
 @media (min-width:900px){.fw-layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.fw-side{position:sticky;top:90px}}
@@ -13449,7 +13449,7 @@ __APP__
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in .pdg{transform-box:fill-box;transform-origin:center;animation:pmPop .38s var(--spring) both;animation-delay:calc(var(--i)*7ms)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in .pm-z{animation:pmFade .45s var(--ease-out) both .1s}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #pmap.pm-in #pm-tip{animation:pmFade var(--dur-3) var(--ease-out) both .45s}
-@keyframes pmPop{}
+@keyframes pmPop{from{transform:scale(.6)}to{transform:none}}
 @keyframes pmFade{}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #pmap .pm-qd{fill:var(--accent)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #pmap .pm-qi path{stroke:#1C130D}
@@ -15057,7 +15057,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .bfacts .bf.bf-reg .bf-ground svg{display:block;width:100%;height:100%}
 #vd .bfacts.bd-tiles>.bf.bf-reg .bf-scene{bottom:0!important;height:92%!important;width:auto!important;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%)!important;mask:linear-gradient(to right,transparent 0,#000 50%)!important}
 #vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:bf-scene-in .9s var(--ease-out) .12s both}
-@keyframes bf-scene-in{}
+@keyframes bf-scene-in{from{transform:translateY(6px)}}
 :root[data-motion="reduced"] #vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}
 @media (prefers-reduced-motion:reduce){#vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}}
 
@@ -17086,7 +17086,7 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-all{min-height:34px;padding:0 14px;border:0;border-radius:999px;background:var(--btn-cap,var(--esp));color:var(--crm);font:700 .8rem var(--body);cursor:pointer}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-st[hidden]{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .pp-st.pp-in{animation:ppIn .36s var(--ease-out,ease) var(--d,0ms) both}
-@keyframes ppIn{}
+@keyframes ppIn{from{transform:translateY(8px) rotate(var(--r,0deg)) scale(.95)}}
 
 /* Round R: the daily notes' time. A clean pill on the card (clock, the time, a chevron; no second border, no blue
    ring), opening the app's own time picker. */
@@ -17453,15 +17453,15 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;he
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-pi::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:26%;background:rgba(255,248,230,.42);transform:translateX(-260%) skewX(-18deg);animation:t5sheen 5.5s ease-in-out 1.4s infinite;pointer-events:none;z-index:2}
 @keyframes t5sheen{0%,64%{transform:translateX(-260%) skewX(-18deg)}86%,100%{transform:translateX(480%) skewX(-18deg)}}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-blk{transform-origin:50% 100%;animation:t5rise .62s cubic-bezier(.22,1,.36,1) both}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-blk{animation-delay:.06s}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-blk{animation-delay:.14s}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-blk{animation-delay:.22s}
-@keyframes t5rise{from{transform:scaleY(.35);opacity:0}to{transform:none;opacity:1}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-blk{animation-delay:0s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-blk{animation-delay:.04s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-blk{animation-delay:.08s}
+@keyframes t5rise{from{transform:scaleY(.72)}to{transform:none;opacity:1}}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-col>.t5-plt{animation:t5drop .6s cubic-bezier(.16,1,.3,1) both}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2>.t5-plt{animation-delay:.28s}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1>.t5-plt{animation-delay:.36s}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3>.t5-plt{animation-delay:.44s}
-@keyframes t5drop{from{opacity:0;translate:0 -22px;scale:.82}to{opacity:1;translate:0 0;scale:1}}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2>.t5-plt{animation-delay:.04s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1>.t5-plt{animation-delay:.08s}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3>.t5-plt{animation-delay:.12s}
+@keyframes t5drop{from{translate:0 -8px;scale:.95}to{translate:0 0;scale:1}}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-cr{animation:t5bob 3.2s ease-in-out .9s infinite}
 @keyframes t5bob{50%{translate:0 -4px}}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-beam{animation:t5beam 4.5s ease-in-out infinite}

@@ -21,7 +21,10 @@ const BIMG=(()=>{let dbp=null;const cache=new Map();
   // The old, smaller list copies (from before they were made sharper) are cleared out once, when the phone is idle.
   try{if(!localStorage.getItem('bb-th2'))(window.requestIdleCallback||(f=>setTimeout(f,4000)))(()=>tx('readwrite',s=>{const r=s.openKeyCursor?s.openKeyCursor():s.openCursor();
     r.onsuccess=()=>{const c=r.result;if(!c)return;if(typeof c.key==='string'&&/#[ts]$/.test(c.key))s.delete(c.key);c.continue()};return r}).then(()=>{try{localStorage.setItem('bb-th2','1')}catch(e){}}).catch(()=>{}),{timeout:8000})}catch(e){}
-  return{peek:id=>cache.get(id),peekThumb:id=>cache.get(T(id)),peekSmall:id=>cache.get(S(id)),get,thumb,small,
+  // Every coffee's list and small copies are read into memory in one go at start-up (not the full photos: megabytes
+  // each). Read one by one as each card was drawn, every photo came in after its page and faded in over a placeholder.
+  const preload=ids=>ids.length?tx('readonly',s=>{for(const id of ids)for(const k of [T(id),S(id)])if(!cache.has(k)){const r=s.get(k);r.onsuccess=()=>{if(typeof r.result==='string')cache.set(k,r.result)}}}).catch(()=>{}):Promise.resolve();
+  return{peek:id=>cache.get(id),peekThumb:id=>cache.get(T(id)),peekSmall:id=>cache.get(S(id)),get,thumb,small,preload,
     put:(id,v)=>{cache.set(id,v);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));OLD(id).forEach(k=>s.delete(k));return s.put(v,id)}).then(()=>true).catch(()=>false)},
     del:id=>{cache.delete(id);cache.delete(T(id));cache.delete(S(id));return tx('readwrite',s=>{s.delete(T(id));s.delete(S(id));OLD(id).forEach(k=>s.delete(k));return s.delete(id)}).then(()=>true).catch(()=>false)},
     // Every photo, for the backup file (not the list copies or the passport stamps, which are made again).
@@ -98,6 +101,9 @@ function rebuyBean(b,rd,g){const opened=b.diary.find(e=>e.k==='opened'),last=b.d
 const fmtD=s=>s?new Date(s+'T12:00').toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'';
 const ordinal=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th');
 let BEANS=load('bb-beans',[]);BEANS=Array.isArray(BEANS)?BEANS.map(okBean).filter(Boolean):[];
+// (Their photos' list copies start loading now, so the first page drawn with them has them: see BIMG.preload.)
+// (Never waited on for more than 1.5 s, should the phone's storage not answer.)
+let BIMG_DONE=false;const BIMG_READY=Promise.race([BIMG.preload(BEANS.filter(b=>b.img).map(b=>b.id)),new Promise(r=>setTimeout(r,1500))]).then(()=>{BIMG_DONE=true});
 // Blends are kept twice: in the coffee, and in a list of their own that versions of the app from before blends never
 // read or write. An older version on another device turns a blend into a coffee with no origin (it doesn't know the
 // word), and the sync brings that back here; the list puts the blend back. A coffee given a real origin there stays as it was.
@@ -1094,10 +1100,15 @@ const fileURL=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(
 // Pictures drawn no bigger than about 80px (round avatars, list rows) take the small copy.
 // The shelf's big plates (Drinking now) need the sharper copy; every other card and row the small one.
 const SMALLPIC=el=>el.matches('.xs,.av')&&!el.closest('#bp-body')||!!el.closest('.crow:not(.bnc)');
-function loadImg(el){const id=el.dataset.bimg;if(!id)return;el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
+function loadImg(el){const id=el.dataset.bimg;if(!id)return;
+  // Before the start-up read of the list copies is in, a photo waits for it (a few tens of ms) instead of being read on
+  // its own and faded in late.
+  if(!BIMG_DONE&&!BIMG.peekThumb(id)&&!BIMG.peekSmall(id)&&!BIMG.peek(id)){if(!el._bw){el._bw=1;BIMG_READY.then(()=>{el._bw=0;if(el.isConnected)loadImg(el)})}return}
+  el.removeAttribute('data-bimg');el.dataset.bid=id;const big=el.classList.contains('hero');
   // A photo that comes in late (its small copy made or read just now) is decoded before it's put in, so the phone never
   // decodes it while drawing a frame of a scroll.
-  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding='async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
+  // One already in memory is drawn with its card's first paint (decoded with it), not a frame or two after.
+  const put=(u,now)=>{const i=new Image();i.alt='';i.decoding=now?'sync':'async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
   // decoding a camera-sized photo doesn't stall the slide.
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
@@ -1205,11 +1216,11 @@ function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setA
     '<div class="bview" role="region" id="bv-top3" aria-label="Top 3"></div><div class="bview" role="region" id="bv-scans" aria-label="Your scans"></div>';
   // "From your cabinet" lives on Explore only.
   // Only the view on screen is drawn now; the others are drawn when you switch to them.
-  // The top shows at once; the long list follows a frame later, so the tab opens without a pause.
+  // The top and the list are drawn together: drawing the list a frame later read as it popping in under the top. (Only
+  // while the app is still starting, under the splash, does the list wait a frame: the code it uses isn't all read yet.)
   renderBeanHero();BDIRTY=new Set(Object.keys(BVIEWS));
-  if(!$('bv-'+BVIEW).firstChild&&!BVPEND){BVPEND=1;seg('bg-views',BVTABS,()=>BVIEW,()=>{});
-    requestAnimationFrame(()=>setTimeout(()=>{BVPEND=0;renderBeanViews()},16))}
-  else if(!BVPEND)renderBeanViews()}
+  if(window.BB_UP){if(!BVPEND)renderBeanViews()}
+  else if(!BVPEND){BVPEND=1;seg('bg-views',BVTABS,()=>BVIEW,()=>{});requestAnimationFrame(()=>setTimeout(()=>{BVPEND=0;renderBeanViews()},16))}}
 let BVPEND=0,BVDIR=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.

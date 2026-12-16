@@ -2513,7 +2513,8 @@ let UNDER=[];
 function pauseUnder(){const m=document.querySelector('main');if(!m)return;let l;try{l=m.getAnimations({subtree:true})}catch(e){return}
   for(const a of l)if(a.playState==='running'&&a.effect){a.pause();UNDER.push(a)}}
 function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.effect&&a.effect.target;if(a.playState==='paused'&&t&&t.isConnected&&t.closest('main>section.pgon')&&!t.closest('[hidden]'))a.play()}catch(e){}}
-function coverUnder(d){if(!FULLSHEET(d))return;pauseUnder();clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;
+// (Paused once the sheet is up, not as it opens: listing every animation on the page restyled it in the slide's first frames.)
+function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;pauseUnder();
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
 function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
@@ -3285,8 +3286,9 @@ function renderGearAcc(){const T=n=>{const d=(GEAR_A.find(x=>x[0]===n)||[])[1]||
 let GEAR_REST=[];
 function gearRest(){while(GEAR_REST.length)try{GEAR_REST.shift()()}catch(e){}}
 function buildGear(){
-  gearTab(GTAB);renderGrindSet();
-  GEAR_REST=[renderMyGrinders,renderMyBrewers,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
+  // Your kit sits at the top of every panel: drawn with the page (left for a quiet moment, it came in late and pushed it down).
+  gearTab(GTAB);renderGrindSet();renderMyBrewers();
+  GEAR_REST=[renderMyGrinders,renderMatch,renderLibrary,renderCustomForm,renderGearAcc,renderGearBrewers,renderGrindMap];
   if(GTAB!=='set'){gearRest();return}
   const step=()=>{if(!GEAR_REST.length)return;try{GEAR_REST.shift()()}catch(e){}(window.requestIdleCallback||setTimeout)(step,{timeout:500})};
   (window.requestIdleCallback||setTimeout)(step,{timeout:500});
@@ -7265,6 +7267,9 @@ function movePill(){const nav=document.querySelector('.bottomnav'),pill=nav&&nav
   // A different width is a scale from the left edge, not a width: a width can't run on the GPU and redrew the bar every frame of the slide.
   pill.style.transformOrigin='0 50%';pill.animate([{transform:'translateX('+from.x+'px) scaleX('+(from.w/w1)+')'},{transform:'translateX('+x1+'px)'}],{duration:200,easing:'ease-out'})}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(movePill);
+// Every part of the bundled fonts is read in at start-up (each covers some letters and signs). One read in later, when a
+// sheet first showed a sign from it, made the browser lay out every bit of text in the app again: ~70 ms on a phone.
+try{if(document.fonts)for(const f of document.fonts)if(/Inter|Bricolage/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
 addEventListener('resize',()=>soon(movePill));
 // A tap on the bar answers at once: its highlight moves and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
@@ -7592,7 +7597,7 @@ try{sessionStorage.removeItem('bb-reset')}catch(e){}
 applyUI();
 {let h=location.hash.slice(1);if(h==='more')h='settings';if(!openRoute(h)){if(h&&$(h)&&$(h).tagName==='SECTION')showTab(h,true);else if(!h&&UI.start!=='dial'&&$(UI.start))showTab(UI.start,true);else{document.documentElement.dataset.tab='dial';syncShell('dial')}}}
 // Moves animate only once the app has opened: the first page appears in place.
-requestAnimationFrame(()=>{NAV_READY=true});
+requestAnimationFrame(()=>{NAV_READY=true;window.BB_UP=1});
 // The + on a page slips away while you scroll down through it and comes back as soon as you scroll up, stop near the
 // end of the page, or change page; never while its menu is open. One read of the scroll per frame at most.
 // Only a scroll you make (a finger or the wheel) moves it: the app's own scrolls (back to a page's place) leave it be.
