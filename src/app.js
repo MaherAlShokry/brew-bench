@@ -2344,8 +2344,8 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
       // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
-      // first cards undrawn for a frame on a phone (the pop-in on Explore pages, 13 Dec). Now each page fades in with a
-      // short shift (bb-tab/bb-push/bb-pop): starting from clear, a part not yet drawn in the first frame doesn't show.
+      // first cards undrawn for a frame on a phone (the pop-in on Explore pages, 13 Dec). Now each page glides in a short
+      // way, solid from its first frame (bb-tab/bb-push), held until it has been drawn so nothing shows undrawn.
       // (Not on back: the page you return to was already showing under the back gesture's preview.)
       if(kind==='pop')return;go(sec);
       // The Brew page's hero sits above the page itself: it comes in with it.
@@ -7633,7 +7633,10 @@ requestAnimationFrame(()=>{NAV_READY=true;window.BB_UP=1});
     if(y<80||end||acc<-12){set(f,false);setNav(false)}else if(acc>24){set(f,true);setNav(true)}})},{passive:true});
   // (Where the page is isn't read here: reading it in the middle of a tab change laid the new page out on the spot,
   // inside the tap; the next scroll starts counting from wherever that is.)
-  FAB_SHOW=()=>{lastY=null;acc=0;for(const f of [...document.getElementsByClassName('away')])if(f.classList.contains('fab'))f.classList.remove('away');setNav(false)}}
+  // On a page change the bar is simply there with the new page (no transition in that change): sliding up while the
+  // page itself moved in read as a second, late arrival.
+  FAB_SHOW=()=>{lastY=null;acc=0;for(const f of [...document.getElementsByClassName('away')])if(f.classList.contains('fab'))f.classList.remove('away');
+    if(H.classList.contains('nav-away')){H.style.transition='none';setNav(false);requestAnimationFrame(()=>requestAnimationFrame(()=>{H.style.transition=''}))}}}
 // The + steps aside while something you'd tap sits under it: the diary's Add bar near the bottom of the screen, where
 // the + floats (it covered Add). An intersection watch on the bottom band of the screen, so scrolling reads nothing.
 var FAB_SHY=(()=>{if(!window.IntersectionObserver)return()=>{};let io=null,h=0;const hits=new Set();

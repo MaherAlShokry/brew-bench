@@ -1103,7 +1103,7 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 @keyframes dlg-in{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes dlg-out{to{opacity:0;transform:translateY(10px) scale(.97)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
-@keyframes page-in{from{opacity:.4;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+@keyframes page-in{from{transform:translate3d(0,16px,0)}to{transform:none}}
 @keyframes page-out{from{opacity:1;transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}to{opacity:0;transform:translateX(var(--bk-x,0px)) translateY(10px) scale(var(--bk-s,1))}}
 /* Android's back gesture in progress: what back will close follows the finger (see bbBackStart). */
 .bk-drag{transform:translateX(var(--bk-x,0px)) scale(var(--bk-s,1))}dialog.bk-drag{border-radius:22px}
@@ -5938,8 +5938,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .vd-head.bd-full.named .bd-mini{opacity:1!important;transform:none!important;visibility:visible!important}
 #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{opacity:1!important;animation:none!important}
 /* Your journey on the map: gold dashed flight paths drawn in, in the order you collected, a plane at the latest. */
-#beans .pp-map .pm-fly{fill:none;stroke:#E2B866;stroke-linecap:round;opacity:.9;animation:pmfly 1s ease-out both}
-@keyframes pmfly{from{opacity:0}to{opacity:.9}}
+#beans .pp-map .pm-fly{fill:none;stroke:#E2B866;stroke-linecap:round;opacity:.9}
 #beans .pp-map .pm-plane circle{fill:#E2B866}
 #beans .pp-map .pm-plane path{fill:#2A1912}
 @media (prefers-reduced-motion:reduce){#beans .pp-map .pm-fly{animation:none}}
@@ -17834,8 +17833,9 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dstep.bean-lock #g-roast button:not([aria-pressed="true"]){opacity:.45}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial .dstep.bean-lock #v-about{pointer-events:auto}
 
-/* Sheets open quicker and never from nothing (a heavy first frame read as a stall), and close quicker still. */
-@keyframes sheet-in2{from{opacity:.35;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
+/* Sheets open quicker, solid from their first frame (starting see-through showed the page beneath through them, a
+   double image), and close quicker still. */
+@keyframes sheet-in2{from{transform:translate3d(0,16px,0)}to{transform:none}}
 @media (prefers-reduced-motion:no-preference){
   html:root dialog#vd[open],html:root dialog#timer[open],html:root dialog#lsheet[open]{animation:sheet-in2 .28s cubic-bezier(.2,0,0,1) both}
   html:root dialog#vd.closing,html:root dialog#timer.closing,html:root dialog#lsheet.closing{animation-duration:.18s}
@@ -17924,17 +17924,18 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 @media (prefers-color-scheme:light){:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums{background:var(--esp)!important;box-shadow:0 14px 28px -18px color-mix(in srgb,var(--esp) 80%,transparent)!important}:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums>span+span{border-left:1px solid color-mix(in srgb,var(--crm) 14%,transparent)!important}:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums b{color:var(--crm)!important}:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums small{color:color-mix(in srgb,var(--crm) 66%,transparent)!important}}
 /* Page transitions. A page opens as one smooth slide from the right, held on its first frame until it has been
    drawn (a stronger rule used to restart it at once, so its frames were lost while the phone drew the page and it
-   flashed in faded); back slides it in from the left. The page stays nearly solid throughout: no see-through flash. */
-@keyframes bb-push{0%{opacity:.4;transform:translate3d(0,14px,0)}100%{opacity:1;transform:none}}
-@keyframes bb-pop{0%{opacity:.4;transform:translate3d(0,-8px,0)}100%{opacity:1;transform:none}}
+   flashed in faded); back slides it in from the left. The page is solid from its first frame: starting it see-through
+   showed a dim ghost of the page (dark in dark mode) for the frames it was held, then a snap to full brightness. */
+@keyframes bb-push{0%{transform:translate3d(0,12px,0)}100%{transform:none}}
+@keyframes bb-pop{0%{transform:translate3d(0,-8px,0)}100%{transform:none}}
 /* The slide distance is set on the page itself (left or right): not inherited, so setting it doesn't restyle everything inside the page. */
 @property --tx{syntax:"<length>";inherits:false;initial-value:24px}
-@keyframes bb-tab{0%{opacity:.4;transform:translate3d(calc(var(--tx,24px)*.6),0,0)}100%{opacity:1;transform:none}}
+@keyframes bb-tab{0%{transform:translate3d(calc(var(--tx,24px)*.75),0,0)}100%{transform:none}}
 /* Pages settle in from a touch smaller, around the middle of the screen (set on the page as it starts), never sliding sideways: a slide uncovered
    a strip of the page at the screen's edge that a phone hadn't drawn yet, so tiles and text popped in there late. */
-:is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .26s cubic-bezier(.2,.8,.2,1) both!important}
-:is(#bb-a11y,html)[data-nav=pop]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-pop .26s cubic-bezier(.2,.8,.2,1) both!important}
-:is(#bb-a11y,html):is([data-nav=right],[data-nav=left]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-tab .26s cubic-bezier(.2,.8,.2,1) both!important}
+:is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .3s cubic-bezier(.33,1,.68,1) both!important}
+:is(#bb-a11y,html)[data-nav=pop]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-pop .3s cubic-bezier(.33,1,.68,1) both!important}
+:is(#bb-a11y,html):is([data-nav=right],[data-nav=left]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-tab .3s cubic-bezier(.33,1,.68,1) both!important}
 :is(#bb-a11y,html)[data-nav]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in.nav-hold{animation-play-state:paused!important}
 /* Pages open complete: the flavour wheel, the process map and timelines are drawn whole, not built in piece by piece. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.fw-box .fwheel,#pmap .pm-z,#pmap #pm-tip,#pmap .pdg){animation:none!important}
