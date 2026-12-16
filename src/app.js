@@ -4135,7 +4135,8 @@ function zoomTo(z){
 function mapHit(){const svg=$('worldmap'),w=svg&&svg.getBoundingClientRect().width,vb=svg&&svg.viewBox.baseVal;if(!w||!vb||!vb.width)return;const r=Math.max(11,12*vb.width/w);svg.querySelectorAll('.dot circle.h').forEach(c=>c.setAttribute('r',r))}
 function emptyInfo(){
   // Before an origin is picked: where coffee began, as three origins to open (the map itself is the way to pick).
-  $('info').innerHTML='<div class="mi-empty"><span class="mi-k">Start here</span><h3>Where coffee began</h3><div class="chips"><button class="chip" data-o="ethiopia">🇪🇹 Ethiopia</button><button class="chip" data-o="yemen">🇾🇪 Yemen</button><button class="chip" data-o="southsudan">🇸🇸 South Sudan</button></div></div>';
+  // (Marked with a class, not found by :has(): a :has() rule makes every change inside the page re-check it.)
+  $('info').classList.add('mi-e');$('info').innerHTML='<div class="mi-empty"><span class="mi-k">Start here</span><h3>Where coffee began</h3><div class="chips"><button class="chip" data-o="ethiopia">🇪🇹 Ethiopia</button><button class="chip" data-o="yemen">🇾🇪 Yemen</button><button class="chip" data-o="southsudan">🇸🇸 South Sudan</button></div></div>';
 }
 $('info').onclick=e=>{const s=e.target.closest('[data-oshare]');if(s){openShare(originDoc(s.dataset.oshare));return}const b=e.target.closest('[data-o]');if(b){jumpMark(b);selectOrigin(b.dataset.o,true)}};
 // A timeline's moments rise in as you scroll to them, once each (those already on screen show at once). Watched with
@@ -4151,7 +4152,7 @@ function selectOrigin(k,zoom){
   // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
   $('info').style.setProperty('--c',r.color);
   $('info').style.setProperty('--c',(REG[o.reg]||{}).color||'var(--accent)');
-  $('info').innerHTML='<div class="info-top oi-band"><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
+  $('info').classList.remove('mi-e');$('info').innerHTML='<div class="info-top oi-band"><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    // Altitude, harvest and processing in the same grid as a variety's Brewing it: an icon on a disc, the label, the value.
    '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+tileSV(t)+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+

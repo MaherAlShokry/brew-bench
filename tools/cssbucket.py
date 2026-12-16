@@ -89,27 +89,100 @@ def _expand(sel):
     s = sel.strip()
     i = _last_compound_start(s)
     pre, last = s[:i], s[i:]
-    if not last.startswith(':is('): return None
-    j = _close(last, 3)
+    if not (last.startswith(':is(') or last.startswith(':where(')): return None
+    wh = last.startswith(':where(')
+    o = 6 if wh else 3
+    j = _close(last, o)
     if j < 0: return None
-    inner, suffix = last[4:j], last[j + 1:]
+    inner, suffix = last[o + 1:j], last[j + 1:]
     if suffix and not re.match(r'^(?:[:.\[#])', suffix): return None
     args = [a.strip() for a in _split_top(inner)]
     if len(args) < 2 or len(args) > 80 or any(not a for a in args): return None
     if re.search(r'-moz-|-ms-|:-webkit-(?!scrollbar)', inner): return None
-    # `#vd :is(.a b)` also matches with .a outside #vd; written out it wouldn't. Parts with a combinator are only
-    # written out after the page root (the root and body are every element's ancestors).
-    if any(re.search(r'[ >+~]', re.sub(r'\([^()]*\)', '', a)) for a in args) and \
-            re.sub(r':is\(#bb-a11y,\s*html\)|:is\(#bb-a11y,\s*body\)|:root|\.Z(?![\w-])|html|body|\s', '', pre): return None
+    # Written out plainly only where nothing changes: `#vd :is(.a b)` also matches with .a outside #vd, `#vd .a b`
+    # wouldn't (fine after the page root, every element's ancestor), and a part lighter than the group must be lifted.
     specs = [spec(a) for a in args]
     if any(x is None for x in specs): return None
-    top = max(specs)
-    if any(x[k] > top[k] for x in specs for k in range(3)):
-        return None   # mixed weights: written out, a part would change weight (measured: no real gain, not worth it)
-    # A part with a combinator brings its own ancestors: it only stands in where it is the whole :is group's meaning.
+    top = (0, 0, 0) if wh else max(specs)
+    if wh: specs = [(0, 0, 0)] * len(args)
+    plain = not any(re.search(r'[ >+~]', re.sub(r'\([^()]*\)', '', a)) for a in args) or \
+        not re.sub(r':is\(#bb-a11y,\s*html\)|:is\(#bb-a11y,\s*body\)|:root|\.Z(?![\w-])|html|body|\s', '', pre)
+    if wh or not plain or any(x[k] > top[k] for x in specs for k in range(3)):
+        # Each part on its own as :where(part) (which matches exactly what :is(part) matches, ancestors and all, and
+        # weighs nothing) plus never-matching :not()s worth the whole group's weight: same matches, same weight, and a
+        # single-part :where() is filed by its last compound like any plain selector.
+        return [pre + ':where(' + a + ')' + _pad((0, 0, 0), top) + suffix for a in args]
     out = []
     for a, sp in zip(args, specs):
         out.append(pre + a + _pad(sp, top) + suffix)
+    return out
+
+def _compounds(sel):
+    """[(combinator before, compound)] at the top level; the first combinator is ''."""
+    out, d, cur, comb = [], 0, '', ''
+    i, n = 0, len(sel)
+    while i < n:
+        ch = sel[i]
+        if ch in '([': d += 1
+        elif ch in ')]': d -= 1
+        if d == 0 and ch in ' >+~':
+            j = i
+            while j < n and sel[j] in ' >+~': j += 1
+            c = sel[i:j].strip() or ' '
+            if cur: out.append((comb, cur)); cur = ''
+            comb = c; i = j; continue
+        cur += ch; i += 1
+    if cur: out.append((comb, cur))
+    return out
+
+def _join(parts):
+    s = ''
+    for c, x in parts:
+        s += ('' if not s else (' ' if c == ' ' else c)) + x
+    return s
+
+def _pad_last(parts, pad):
+    c, x = parts[-1]
+    m = re.search(r'::[\w-]+(?:\([^()]*\))?$', x)
+    x = x[:m.start()] + pad + x[m.start():] if m else x + pad
+    return parts[:-1] + [(c, x)]
+
+def _expand_anc(sel):
+    """`:is(.a,.b) .c x` written out as `.a .c x, .b .c x`: an :is() list among the ancestors gives the browser no
+    names to rule a selector out by (its quick check of the element's ancestors), so every element with the last part's
+    tag or class went through a full match. Written out, each part names its ancestors. Same matches (an :is() part
+    describes the same element in the same tree), same weight (lighter parts get never-matching :not()s; a part that
+    can't be lifted exactly stays as :where(part) with the group's full weight)."""
+    s = sel.strip()
+    parts = _compounds(s)
+    if len(parts) < 2: return None
+    idx = [k for k, (c, x) in enumerate(parts[:-1]) if x.startswith(':is(') and _close(x, 3) == len(x) - 1 and 'bb-a11y' not in x]
+    if not idx: return None
+    groups = []
+    for k in idx:
+        args = [a.strip() for a in _split_top(parts[k][1][4:-1])]
+        if len(args) < 2 or any(not a or spec(a) is None for a in args): return None
+        groups.append(args)
+    total = 1
+    for g in groups: total *= len(g)
+    if total > 16: return None
+    want = spec(s)
+    if want is None: return None
+    import itertools
+    out = []
+    for combo in itertools.product(*groups):
+        p2 = list(parts)
+        for k, a in zip(idx, combo): p2[k] = (p2[k][0], a)
+        cand = _join(p2); sp = spec(cand)
+        if sp is None: return None
+        if all(sp[q] <= want[q] for q in range(3)):
+            out.append(_join(_pad_last(p2, _pad(sp, want))))
+        else:
+            p3 = list(parts)
+            for k, a in zip(idx, combo): p3[k] = (p3[k][0], ':where(' + a + ')')
+            sp3 = spec(_join(p3))
+            if sp3 is None or any(sp3[q] > want[q] for q in range(3)): return None
+            out.append(_join(_pad_last(p3, _pad(sp3, want))))
     return out
 
 def transform(css):
@@ -142,12 +215,15 @@ def transform(css):
         sels = _split_top(prelude)
         new = []
         changed = False
-        for sel in sels:
-            e = _expand(sel) if ':is(' in sel else None
-            if e:
-                new.extend(e); changed = True; count += 1
-            else:
-                new.append(sel)
+        # (_expand_anc is kept off: writing ancestor lists out added more selectors to each tag's list than the quick
+        # ancestor check saved, measured 255 -> 320 ms of selector work on a full restyle.)
+        for sel0 in sels:
+            for sel in [sel0]:
+                e = _expand(sel) if (':is(' in sel or ':where(' in sel) else None
+                if e:
+                    new.extend(e); changed = True; count += 1
+                else:
+                    new.append(sel)
         # The coffee page's look hangs on the sheet's data-bean. A still copy of the page (.vd-snap, used while the
         # Advent door zooms) carries data-bean itself, so the same rules also reach the copy once the sheet has moved on.
         if '#vd[data-bean]' in prelude:
