@@ -106,7 +106,20 @@ def _spec(sel):
     return (a, b, c)
 
 
-_ROOTRUN = re.compile(r'^(?:(?::root|html|\.Z|:is\(#bb-a11y, ?html\))+\s+)+')
+_ROOTRUN = re.compile(r'^(?:(?::root|html|body|\.Z|:is\(#bb-a11y, ?(?:html|body)\))+\s+)+')
+# Classes the app ever puts on <html> or <body> (build.py fills this from the source). A selector whose first part
+# names some other class, an id, or another element can't match <html> or <body> themselves, so an 'inside the page'
+# prefix in front of it changes nothing about which elements it matches.
+ROOT_CLASSES = set()
+_TAGS_NOT_ROOT = re.compile(r'^(?!html\b|body\b)[a-z][a-z0-9]*')
+
+
+def _not_root(rest):
+    first = re.split(r'\s*[\s>+~]\s*', rest, 1)[0]
+    plain = re.sub(r':(?:not|is|where|has)\((?:[^()]|\([^()]*\))*\)', '', first)
+    if re.search(r'#(?!bb-a11y\b)[\w-]', plain) or _TAGS_NOT_ROOT.match(plain): return True
+    cl = re.findall(r'\.([\w-]+)', plain)
+    return bool(cl) and any(c not in ROOT_CLASSES for c in cl)
 
 
 def _key(sel):
@@ -123,7 +136,7 @@ def _same_elements(ka, kb):
     (ra, pa), (rb, pb) = ka, kb
     if ra != rb: return False
     if pa == pb: return True
-    return ra.startswith('#') and not ra.startswith('#bb-a11y')
+    return _not_root(ra)
 
 
 def _decls(body):

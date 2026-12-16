@@ -549,7 +549,6 @@ mark.wq{background:color-mix(in srgb,var(--honey) 40%,transparent);color:inherit
 .pn-kh{font-size:.82rem;font-weight:700;text-transform:none;letter-spacing:0;color:var(--muted);margin:.9rem 0 0!important}
 .pn-b .ptree.kids .pn-b{padding-left:12px}
 @media (max-width:560px){.fbx{padding:10px 8px}.pn-h{padding:10px;gap:8px}.pn-b{padding:0 10px 10px 10px}.ptree.kids{padding-left:8px}.fbranch{padding-left:22px}.fbranch::after{left:8px}.fbr::before{left:-14px;width:13px}}
-.fside{display:flex;flex-wrap:wrap;gap:6px;margin:-8px 0 0 14px}
 .fside+.fstep::before{content:"";position:absolute;left:50%;top:-19px;height:18px;border-left:2px solid var(--c)}
 .fside+.fstep::after{content:"";position:absolute;left:calc(50% - 5px);top:-8px;border:5px solid transparent;border-top-color:var(--c)}
 .flowd h3{margin:1.1rem 0 .4rem}
@@ -566,7 +565,7 @@ mark.wq{background:color-mix(in srgb,var(--honey) 40%,transparent);color:inherit
 .timeline.js-anim li{opacity:0;transform:translateX(-10px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out)}
 .timeline.js-anim li.in{opacity:1;transform:none}
 
-dialog#timer{padding:0;max-width:460px;width:calc(100% - 24px);color:var(--ink);max-height:92vh;overflow:auto}
+dialog#timer{padding:0;max-width:460px;width:calc(100% - 24px);max-height:92vh;overflow:auto}
 dialog#timer::backdrop{background:rgba(30,20,14,.6)}
 
 
@@ -592,7 +591,7 @@ dialog#navsheet::backdrop,dialog#sharesheet::backdrop{background:rgba(30,20,14,.
 .sheet .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 @media (max-width:759px){
   nav.tabs{display:none}
-  .appbar{display:flex;z-index:20;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}
+  .appbar{display:flex;z-index:20;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
   :root{padding-top:0}
   .ab-back{flex:none;display:grid;place-items:center;width:38px;height:38px;margin:-4px 0 -4px -6px;border:0;border-radius:50%;background:var(--surface2);color:var(--cherry);cursor:pointer;animation:pop-in var(--dur-2) var(--ease-out)}.ab-back[hidden]{display:none}
   .ab-brand{flex:1;min-width:0;display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:1.15rem;color:var(--ink)}
@@ -865,7 +864,7 @@ svg .bo{fill:currentColor}svg .bc{fill:none;stroke:var(--surface);stroke-width:1
 .re-tile label{display:block;font-size:.74rem;font-weight:600;color:var(--muted);margin-bottom:4px}
 .re-num{display:flex;align-items:baseline;justify-content:center;gap:3px;min-height:2rem}
 .re-pms{display:grid;grid-template-columns:1fr 1fr;margin-top:8px;height:34px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
-.recform .re-num input{width:4.2ch;max-width:6ch;min-width:0;border:0;background:none;padding:0;text-align:center;font:700 1.25rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink);-moz-appearance:textfield}
+.recform .re-num input{width:4.2ch;max-width:6ch;min-width:0;border:0;background:none;text-align:center;font:700 1.25rem var(--display);font-variant-numeric:tabular-nums;color:var(--ink);-moz-appearance:textfield}
 .re-num input::-webkit-inner-spin-button,.re-num input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .re-num span{font-size:.8rem;font-weight:600;color:var(--muted)}
 
@@ -1243,7 +1242,7 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 
 
 @media (max-width:759px){
-  .appbar{position:sticky;top:calc(var(--sa-top) + 8px);margin:calc(var(--sa-top) + 8px) 10px 0;padding:8px 8px 8px 14px;border-radius:var(--r-lg);background:var(--glass);border:1px solid var(--hair);box-shadow:var(--e2)}
+  .appbar{position:sticky}
   @supports (backdrop-filter:blur(1px)){}
   .ab-btn{border:0;background:var(--tonal);color:var(--cherry);padding:8px 16px;font-weight:600}
   .herowrap{margin:10px 10px 0;border:1px solid var(--hair);border-radius:var(--r-xl);box-shadow:var(--e1);overflow:hidden}
@@ -1855,14 +1854,9 @@ button.pm.empty{cursor:pointer}
 .fpill.f-fade{background:color-mix(in srgb,#A8432F 16%,var(--surface));color:color-mix(in srgb,#8A3222 80%,var(--ink))}
 :root[data-theme="dark"] .fpill.f-peak{color:#A6DDAB}:root[data-theme="dark"] .fpill.f-good{color:#EBC583}:root[data-theme="dark"] .fpill.f-fade{color:#F5A08B}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .fpill.f-peak{color:#A6DDAB}:root:not([data-theme="light"]) .fpill.f-good{color:#EBC583}:root:not([data-theme="light"]) .fpill.f-fade{color:#F5A08B}}
-
-
-.bg-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin:8px 0 18px;padding:28px 20px 24px;border-radius:var(--r-lg,22px);border:1.5px dashed var(--line);background:color-mix(in srgb,var(--cherry) 4%,var(--surface))}
 .bg-empty>svg{width:72px;height:72px;padding:14px;margin-bottom:6px;border-radius:50%;background:color-mix(in srgb,var(--cherry) 14%,var(--surface));animation:bgfloat 4s ease-in-out infinite}
 .bg-empty .bo{fill:var(--cherry)}.bg-empty .bc{fill:none;stroke:var(--surface);stroke-width:1.6;stroke-linecap:round}
 .bg-empty.ic>svg{fill:none;stroke:var(--cherry);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;padding:18px}
-
-.bg-empty .empty-go{margin-top:12px}
 .pp-none{color:#2A1A10;background:rgba(255,255,255,.5);border-color:rgba(122,74,38,.3)}.pp-none p{color:#5A3E2A}.pp-none>svg{background:rgba(122,74,38,.12);stroke:#7A4A26}
 .bg-empty b{font-family:var(--display);font-size:1.1rem}.bg-empty p{margin:0;max-width:36ch;font-size:.9rem;color:var(--muted)}
 @keyframes bgfloat{50%{transform:translateY(-4px) rotate(-6deg)}}
@@ -2925,10 +2919,6 @@ main section.pgon.fabbed{padding-bottom:160px!important}
 
 .o-k{margin:0 0 10px;font:800 .82rem var(--display);letter-spacing:0;text-transform:none;color:var(--muted)}
 .o-disc{display:flex;gap:8px;align-items:flex-start;margin:16px 0 0;font-size:.76rem;line-height:1.45}.o-disc svg{flex:none;width:15px;height:15px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-
-
-
-.gtabs{background:color-mix(in srgb,var(--ink) 6%,var(--paper))!important;border:0!important;padding:4px!important}
 #bg-views.seg.bviews>button,.gtabs>button{min-height:38px;font-weight:600!important;color:color-mix(in srgb,var(--ink) 78%,var(--paper))!important}
 #bg-views.seg.bviews>button[aria-pressed="true"],.gtabs>button[aria-pressed="true"]{background:var(--surface)!important;color:var(--ink)!important;font-weight:750!important;
   box-shadow:0 1px 2px rgba(40,24,14,.10),0 6px 14px -8px rgba(40,24,14,.40)!important}
@@ -3165,7 +3155,7 @@ button.bf:active,.hubcard:not(zz-q):active,.setlink:not(zz-q):active,.crow:not(z
 @media (prefers-reduced-motion:reduce){.fab,.fab.away,.sheet-acts,.sheet-acts.sa-off,.bottomnav,.bottomnav.nav-away{transition:opacity var(--dur-1)!important}.fab.away,.fab.shy,.sheet-acts.sa-off,.bottomnav.nav-away{transform:none!important}}
 
 
-.appbar,.minires,.bottomnav,.gtabs,.seg.bviews,nav.tabs,nav.tabs .wrap,.themebtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.appbar,.minires,.bottomnav,.seg.bviews,nav.tabs,nav.tabs .wrap,.themebtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 :root,html.app{--glass:color-mix(in srgb,var(--surface) 98%,transparent);--nav-bg:color-mix(in srgb,var(--surface) 98%,transparent)}
 
 
@@ -3660,7 +3650,7 @@ input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(0,0,0,.35)!imp
 .bottomnav button[aria-current="page"],.bottomnav button.on{color:var(--accent-ink)!important}
 .bottomnav button>*{position:relative;z-index:1}
 
-dialog#vd,dialog#timer,dialog#selsheet,dialog#sharesheet{background:var(--paper)!important}
+dialog#vd,dialog#sharesheet{background:var(--paper)!important}
 dialog#vd .vd-head:not(.bd-full),dialog#vd .vd-head.solid{background:var(--paper)!important}
 .vd-head:not(.bd-full) #vd-title{margin-top:26px}
 
@@ -4306,7 +4296,7 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) .vd-close,html.droid dialog#vd
   
   #welcome .wl-hi{display:none}
 
-  .bottomnav{display:flex!important;align-items:center;justify-content:space-between;gap:4px!important;left:12px!important;right:12px!important;bottom:calc(12px + var(--sa-bottom))!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;pointer-events:none}
+  .bottomnav{display:flex!important;align-items:center;justify-content:space-between;bottom:calc(12px + var(--sa-bottom))!important}
   .bottomnav .bn-pill{display:none!important}
   .bottomnav button{pointer-events:auto;flex:none;display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:0!important;width:var(--bn);height:var(--bn);min-height:0!important;padding:0!important;border-radius:999px!important;background:var(--surface)!important;color:var(--ink)!important;transition:background-color var(--dur-2),color var(--dur-2),transform var(--dur-1) var(--ease-out)!important}
   .bottomnav button>svg{width:23px!important;height:23px!important;stroke-width:1.9!important;transform:none!important;flex:none}
@@ -11033,7 +11023,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="d2f56c4e2c56"</script>
+<script>const BUILD_ID="535aac23556c"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -16339,7 +16329,8 @@ const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',word
 // Process rows only: a held card is hidden from screen readers too, and the map's cards are buttons.
 function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll('.prow>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
-function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
+// Off its page, a held part waits while a sheet is open (it landed in the Passport country sheet's frames).
+function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{if(!s.classList.contains('pgon')&&anyOpen()){setTimeout(()=>cvRelease(s),300);return}const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
