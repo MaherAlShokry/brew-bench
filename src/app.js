@@ -2174,15 +2174,26 @@ function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=
 // Off its page, a held part waits while a sheet is open (it landed in the Passport country sheet's frames).
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{if(!s.classList.contains('pgon')&&anyOpen()){setTimeout(()=>cvRelease(s),300);return}const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
 // Coming into a page, its first blocks glide in one after another behind it, a short wave in the way you're going.
-// Only their place moves: they're solid and complete from the first frame, so nothing shows up late. It's the separate
-// translate property (their own transforms and animations carry on), held on its first frame with the page until the
+// Only their place moves: they're solid and complete from the first frame, so nothing shows up late. Held on its first
+// frame with the page until the
 // page has been drawn. Containers are looked into so a page's cards move, not one big box; found by markup alone, so
 // nothing is measured inside the tap.
-const CZ_WRAP='#beans-in,#explore-in,#settings-in,#rhome,.dgrid,.dmain,.atlas,#ch-next,.fw-layout,.gpanel,.twocol,.bview,.hubgrid,#vgrid,#pgrid,#tgrid,#wlist,#flowchart';
-function pageCascade(sec,kind){if(sec._cz){sec._cz.forEach(a=>a.cancel());sec._cz=null}if(RM()||!sec.animate)return[];const L=[];
-  const walk=(p,d)=>{for(const c of p.children){if(L.length>=5)return;if(c.hidden||c.matches('.fab,script,template,style,.minires'))continue;if(d<3&&c.matches(CZ_WRAP))walk(c,d+1);else L.push(c)}};walk(sec,0);
-  const from=kind==='push'?'0 16px':kind==='left'?'-14px 0':'14px 0';
-  return sec._cz=L.map((c,i)=>{const a=c.animate([{translate:from},{translate:'0 0'}],{duration:400,delay:i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});a.pause();return a})}
+// Sheets do the same as they come up (every sheet: a coffee, a recipe, an origin, the timer, Log a brew, pickers...),
+// and so does a page turned inside a sheet. Their top bar, close button and dock stay put with the sheet, as the app
+// bar and tab bar do on a page.
+const CZ_WRAP='#beans-in,#explore-in,#settings-in,#rhome,.dgrid,.dmain,.atlas,#ch-next,.fw-layout,.gpanel,.twocol,.bview,.hubgrid,#vgrid,#pgrid,#tgrid,#wlist,#flowchart,'+
+  '#vd-in,.vd-body,#tm-in,.tm2,.me-hero,.lsh-in,#l-form,.logform,#sh-in,#sel-in';
+const CZ_SKIP='.fab,script,template,style,.minires,.vd-head:not(.rp-head),.lsh-head,.bd-dock,.vd-close,.mx-edit,.me-edit';
+function czWave(root,from,max=5){if(root._cz){root._cz.forEach(a=>a.cancel());root._cz=null}if(RM()||!root.animate)return[];const L=[];
+  // A box holding a single child is looked into too, so any sheet's blocks are found.
+  const walk=(p,d)=>{for(const c of p.children){if(L.length>=max)return;if(c.hidden||c.matches(CZ_SKIP))continue;if(d<4&&(c.matches(CZ_WRAP)||c.childElementCount&&p.childElementCount===1&&d<2))walk(c,d+1);else L.push(c)}};walk(root,0);
+  // They start one after another but all land together: each block that finished on its own was drawn back into its page
+  // or sheet at its own moment, up to five redraws of big areas on a phone; landing together, it's one.
+  // transform, not translate: the phone's graphics chip runs a transform on its own, while a moved translate was redrawn
+  // by the page every frame (measured at twice the work). None of these blocks has a transform of its own to lose.
+  const tf='translate3d('+from.split(' ').join(',')+',0)';
+  return root._cz=L.map((c,i)=>{const a=c.animate([{transform:tf},{transform:'none'}],{duration:400+(max-1-i)*30,delay:i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});a.pause();return a})}
+const pageCascade=(sec,kind)=>czWave(sec,kind==='push'?'0 16px':kind==='left'?'-14px 0':'14px 0');
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -2439,8 +2450,8 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 // spent most of its time there).
 new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
-new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const el=$('vd-in');if(!el.animate)return;
-  el.animate([{opacity:.5,transform:'translateX('+(dir==='back'?'-':'')+'18px)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.32,.72,0,1)'})}).observe($('vd-in'),{childList:true});
+new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const cz=czWave($('vd'),dir==='back'?'0 -12px':'0 16px',3);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>cz.forEach(a=>a.play())))}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openTrophies',
@@ -2537,7 +2548,9 @@ function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(
   // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
   if(!d.open){d.classList.add('dlg-pre');if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
-    {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('dlg-pre')))}}
+    {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}// The wave is set up as the slide starts, once the sheet has been styled and drawn: set up while it was being built,
+    // it made the browser style the whole sheet an extra time before its first frame.
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{czWave(d,'0 16px',3).forEach(a=>a.play());d.classList.remove('dlg-pre')}))}}
 // #308: a tap that carries you far down the same page (a country card, a recipe shelf, a process family...) adds one
 // history entry, so back scrolls you to where you tapped instead of leaving the page. One pending jump per page.
 var JUMP=null,LASTTAP=null;addEventListener('click',e=>{LASTTAP=e.target},true);
@@ -7637,7 +7650,9 @@ requestAnimationFrame(()=>{NAV_READY=true;window.BB_UP=1});
   // The tab bar goes with it on every page (phones): more room to read, back the moment you scroll up.
   // The class goes on the bar itself, not the page: on <html> it made the browser restyle every element of a long list
   // each time the bar came or went while you scrolled.
-  const H=document.querySelector('.bottomnav')||document.documentElement,setNav=away=>{if(H.classList.contains('nav-away')!==away)H.classList.toggle('nav-away',away)};
+  // The strip that fades the page out behind the bar goes with it (left behind, everything rising from the foot of the
+  // screen came up washed out and cleared as it went: it looked like it was popping in).
+  const H=document.querySelector('.bottomnav')||document.documentElement,setNav=away=>{if(H.classList.contains('nav-away')!==away){H.classList.toggle('nav-away',away);document.body.classList.toggle('nbh',away)}};
   addEventListener('scroll',()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;
     // An app scroll (a page opening at its top or its place) reads nothing: reading where the page is would lay the new
     // page out on the spot, in the middle of its transition.
@@ -7748,7 +7763,7 @@ function openSpeed(){const d=$('vd');
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
         const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        onDrawn(b.animate([{translate:'0 14px',scale:'.985'},{translate:'0 0',scale:'1'}],{duration:340,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}})},true)}
+        onDrawn(b.animate([{transform:'translate3d(0,14px,0) scale(.985)'},{transform:'none'}],{duration:340,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';

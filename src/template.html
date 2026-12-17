@@ -2863,7 +2863,7 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .l-sharebtn{position:relative;flex:none;width:52px;height:52px}.l-sharebtn svg{width:22px;height:22px}
 .l-sharebtn .l-live{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 2px var(--paper);display:none}.l-sharebtn.live .l-live{display:block}
 .l-fold{margin:0 0 16px}
-@keyframes l-unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}.l-unfold{animation:l-unfold var(--dur-3) var(--ease,var(--ease-out)) both}
+@keyframes l-unfold{from{transform:translateY(-8px)}to{transform:none}}.l-unfold{animation:l-unfold var(--dur-3) var(--ease,var(--ease-out)) both}
 /* The palate and the brews' slider are on the log's first screen and always drawn: skipped while the page was
    warmed out of sight, their flavour wheels (300 shapes each) were all laid out in the first frame of opening it.
    The slides beside the first, out of sight to the sides, are drawn as you swipe to them (painting all of them in the
@@ -3601,7 +3601,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 .tm-how:has(.tm-sum){position:relative;text-align:left;padding:10px 14px 4px;background:var(--surface);box-shadow:0 0 0 1px var(--line)}
 .tm-how:has(.tm-sum)>.tm-sh{margin:0 0 4px;line-height:28px}
 .tm-sum-ed{position:absolute;top:10px;right:12px;height:28px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font:700 .76rem var(--display);color:var(--cherry);background:color-mix(in srgb,var(--cherry) 10%,var(--surface))}
-@keyframes tm-sum-in{from{opacity:0;transform:translateY(-4px)}}
+@keyframes tm-sum-in{from{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.tm-sum{animation:none}}:root[data-motion="reduced"] .tm-sum{animation:none}
 .tm-bseg{margin-top:8px}.tm-why{margin:10px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}.tm-why:empty{display:none}.tm-why b{display:block;margin-bottom:2px;font-weight:700}
 .le-chg{margin:8px 0 0;font-size:var(--fs-xs);line-height:1.45;color:var(--muted)}.le-chg b{display:block;font-weight:700}.le-chg.up b{color:var(--leaf-ink)}.le-chg.down b{color:var(--honey-ink)}
@@ -18120,4 +18120,17 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
    see, under 3 levels of colour), and the banner button over a drawn banner: each blur was a layer of its own, repainted
    with the sheet. (Over a photo the button keeps it.) */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd :is(.og-tix,.ro-tix,.ro-home),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bn-band:not(.bn-photo,.bn-mine)>.bn-btn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* Floating bars come and go by sliding, solid, all the way off the screen: fading as they slid, the page showed through
+   them for a moment, two layers at once (the tab bar, the + and the Brew page's result band). With reduced motion they
+   still simply fade. The strip that fades the page out behind the tab bar goes when the bar goes. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=reduced]) .bottomnav.nav-away{opacity:1!important;transform:translateY(calc(100% + 40px + var(--sa-bottom)))!important}
+  html:not([data-motion=reduced]) :is(.fab.away,.fab.shy){opacity:1!important}
+  @media (max-width:759px){html:not([data-motion=reduced]) body #dial .minires:not(.mr-show){opacity:1!important;transform:translateY(calc(-100% - 32px))!important}}
+}
+@media (max-width:759px){body.nbh::after{opacity:0;transition:opacity .2s ease-out}}
+/* A coffee's tiles under its origin pair up two to a row: with the origin across the top, a last tile in an odd place
+   has a partner (process beside variety), so it doesn't stretch across on its own. */
+:is(#bb-a11y,html) body #vd .bfacts.bd-tiles:has(>.bf-reg)>.bf:last-child:nth-child(odd):not(.bf-reg){grid-column:auto!important}
 </style>
