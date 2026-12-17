@@ -1,0 +1,4 @@
+/* Minimum text size 0.7rem (11.2px) for readable labels */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(.cd-pl .cd-day,.mx-mn small,.yc-s small,.fc-o small,.pp-pass-k em,.tk-dv small,.cd-gn em,.cdclock small,.cd-tx small.cd-k,.xc-foot .xc-tag,.p2-bt small,.tk-ra small){font-size:.7rem!important}
+/* chart month initials: 0.66rem is the floor for axis letters */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .yc-bar em{font-size:.66rem!important}
