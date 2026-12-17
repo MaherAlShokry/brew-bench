@@ -2196,7 +2196,10 @@ function czWave(root,from,max=5){if(root._cz){root._cz.forEach(a=>a.cancel());ro
   // transform, not translate: the phone's graphics chip runs a transform on its own, while a moved translate was redrawn
   // by the page every frame (measured at twice the work). None of these blocks has a transform of its own to lose.
   const tf='translate3d('+from.split(' ').join(',')+',0)';
-  return root._cz=L.map((c,i)=>{const a=c.animate([{transform:tf},{transform:'none'}],{duration:400+(max-1-i)*30,delay:i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});a.pause();return a})}
+  const A=root._cz=L.map((c,i)=>{const a=c.animate([{transform:tf},{transform:'none'}],{duration:400+(max-1-i)*30,delay:i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});a.pause();return a});
+  // A sheet's content box keeps its sliding blocks out of its scroll area until they land (#223, see .cz-on in the CSS).
+  if(A.length&&root.tagName==='DIALOG'){const t=root._czt=(root._czt||0)+1;root.classList.add('cz-on');Promise.allSettled(A.map(a=>a.finished)).then(()=>{if(root._czt===t)root.classList.remove('cz-on')})}
+  return A}
 const pageCascade=(sec,kind)=>czWave(sec,kind==='push'?'0 16px':kind==='left'?'-14px 0':'14px 0');
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.

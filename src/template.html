@@ -18253,4 +18253,10 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .setlink.danger .mt b{color:var(--danger-ink,#A8432F)!important}
 /* Recipes shelf: the title button reaches the 24px tap minimum without moving the layout. */
 #recipes .rsh-open{padding:4px 0;margin-bottom:-4px;margin-top:6px}
+/* #223: a sheet's blocks slide up from 16px below as it opens. Where the last block sat at the very bottom of the sheet
+   (the timer, profile, pickers, sort and filter sheets) every frame of the slide made the sheet's scroll area taller,
+   and the phone redrew and re-layered the sheet and the page under it each frame. While they slide (czWave sets
+   .cz-on), layout containment keeps them out of the scroll area without clipping or moving anything. Only then: kept
+   on, it made the accessibility check misread the colours behind the sheets' text. */
+.cz-on>#vd-in,.cz-on>#tm-in,.cz-on>#sel-in,.cz-on>#sh-in,.cz-on>.lsh-in{contain:layout}
 </style>
