@@ -85,13 +85,24 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Page entrances settle in from slightly smaller around the middle of the screen; never slide a page sideways. A side
-  slide uncovers a strip at the screen edge that a phone hasn't drawn yet, so tiles pop in there late.
-- Never start an entrance from opacity 0 or a faded first frame. Start sheets and pages solid, or at least 0.85.
+- Pages and sheets come in solid from their first frame. A page glides a short way (a tab 18 px sideways, a page
+  inside a section 12 px up), held on its first frame until it's drawn, and its first five blocks settle in behind
+  it in a wave; every sheet slides up and its blocks settle the same way (`czWave` in `src/app.js`). Never a wide
+  sideways slide: it uncovers a strip at the screen edge that a phone hasn't drawn yet, so tiles pop in there late.
+- Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
+  it moves: for those frames the content behind shows through (a ghost or a double image). Floating bars (tab bar,
+  +, result band) come and go by sliding solid, all the way off the screen. Reduced motion may fade instead.
+- Nothing is hidden until it scrolls into view (no reveal-on-scroll from transparent), and no fade strip stays on
+  screen after the bar it sits behind has gone: both make content look like it pops in.
 - Press feedback (the dip on tap) must wait about 90 ms for a resting finger and let go silently on a swipe or scroll.
   Starting it at once made every swipe of a sideways strip dip and spring back a card (the "pop" the owner saw).
 - Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
   cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
+- A sideways strip that snaps and has side padding needs the same `scroll-padding-inline`, or its first card snaps to
+  the screen edge instead of lining up with the page title (the "pushed to the left" Drinking now strip).
+- A header that changes height when a scroll-linked class goes on (a smaller title once the name scrolls under it)
+  needs a margin before the class comes off again; without it the class flips every frame at one scroll spot (the
+  advent calendar flicker). Check with a 1 px scroll sweep that compares consecutive frames.
 - Background jobs (warming pages, rebuilding lists) wait until the user has stopped touching the screen (`USER_AT`),
   and never run a whole-document `querySelectorAll` with an `:is()` subject on a timer.
 
@@ -99,6 +110,18 @@ cut and never janky.
 
 Back on a main tab goes to the top of the page, then stays there. The owner wants it this way; don't change it.
 Inside pages and sheets, back retraces one step at a time and returns to where you were.
+
+## Cover it everywhere (the owner's rule)
+
+Don't leave things behind. When you change how one thing looks, moves or behaves, make the same change everywhere of
+the same kind in the same round, and check each of them before reporting:
+
+- a page entrance → every page and every sheet (coffee, recipe, origin, variety, roastery, profile, Advent calendar,
+  timer, Log a brew, pickers, share) and a page turned inside a sheet;
+- a floating bar's motion → the tab bar, the + button, the Brew page's result band, sheet docks;
+- a fix to one tile, card or row layout → every screen that uses the same component.
+
+Before saying something is done, list the places it applies to and say that each was checked.
 
 ## Don't touch what's done
 

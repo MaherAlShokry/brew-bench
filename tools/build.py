@@ -118,10 +118,22 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import cssbuck
 # Declarations a later rule with the same selector always overrides are dropped (see tools/cssdedupe.py). All the
 # <style> blocks are one cascade, so they're handled together and split back afterwards.
 import cssdedupe
+# What the app ever puts on <html> or <body> (a superset: any receiver named like them counts), plus the classes set
+# in <head> (app, droid, thx) and Z: selectors starting with any other class can't match those two elements.
+_src_js = ''.join(p.read_text(encoding='utf-8') for p in (root / 'src').glob('*.js')) + ''.join(re.findall(r'<script[^>]*>(.*?)</script>', (root / 'src' / 'template.html').read_text(encoding='utf-8'), flags=re.S))
+cssdedupe.ROOT_CLASSES = set(re.findall(r"\b(?:document\.documentElement|document\.body|h|html|body|DE|R|de|b)\.classList\.(?:add|toggle|remove|replace)\(\s*['\"]([\w-]+)['\"]", _src_js)) | {'app', 'droid', 'thx', 'Z'}
+assert {'sheeting', 'locked'} <= cssdedupe.ROOT_CLASSES, 'the html/body class scan found too little'
+# The dark look's twin rules (picked in Settings / the phone's dark mode) become one rule on <html>.zdk (tools/cssdark.py;
+# the class is set in <head>), so the browser checks one copy against every element instead of two.
+import cssdark
+assert "h.classList.toggle('zdk'" in (root / 'src' / 'template.html').read_text(encoding='utf-8'), 'the dk class must be set in <head>'
 _blocks = re.findall(r'(<style[^>]*>)(.*?)(</style>)', out, flags=re.S)
 _SEP = '\n/*@@BLOCK@@*/\n'
-_done = cssdedupe.transform(_SEP.join(b[1] for b in _blocks)).split(_SEP)
+_dk = cssdark.transform(_SEP.join(b[1] for b in _blocks))
+print('cssdark: dark twins merged', cssdark.transform.stats[0])
+_done = cssdedupe.transform(_dk).split(_SEP)
 assert len(_done) == len(_blocks), 'a style block boundary was lost'
+print('cssdedupe: dropped rules/selectors/declarations', cssdedupe.transform.stats)
 _it = iter(_done)
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + next(_it) + m.group(3), out, flags=re.S)
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssbucket.transform(m.group(2)) + m.group(3), out, flags=re.S)

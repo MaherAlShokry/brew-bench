@@ -1,5 +1,5 @@
 // One design language: no coloured edge stripes on cards anywhere a page shows them; families and types are named by
-// a dot pill; card actions are round icon buttons or icon pills; steppers are pills with round buttons.
+// a dot pill; card actions are round icon buttons or icon pills; steppers use Tune it's rounded buttons (#335).
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
@@ -17,7 +17,8 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   o.cmp=!!c.querySelector('.ib.addcmp svg,.ib.addcmp .cmpi')&&!!(c.closest('.vfam')&&c.closest('.vfam').querySelector('.vfam-h i'));
   goTab('process');await w(400);o.proc=!!document.querySelector('#pgrid .pcard :is(.pill,.p2-tags span) i')&&!document.querySelector('#pgrid .pcard [data-usep]');
   goTab('words');await w(400);o.wh=getComputedStyle(document.querySelector('.wgroup>h3')).textTransform;
-  const st=document.querySelector('.stepper');if(st){const s=getComputedStyle(st),bt=getComputedStyle(st.querySelector('button'));o.step=s.borderTopLeftRadius+' '+bt.borderTopLeftRadius}
+  const st=document.querySelector('#d-recbox .stepper button'),kb=document.querySelector('#dknobs button');openRecipeEditor(null);await w(500);
+  o.step=[kb,st,document.querySelector('dialog[open] .re-pm')].map(e=>e?getComputedStyle(e).borderTopLeftRadius:'none').join(' ');document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   // A country is told by its flag as the tile's icon (not a globe beside a flag in the text), on the coffee page as on
   // the taste cards; Variety, Process and Brewer tiles share one icon each wherever they show.
   openBean(BEANS.find(x=>x.origin&&x.origin!=='blend').id);await w(600);{const t=[...document.querySelectorAll('dialog[open] .bf')].find(e=>e.querySelector('small')?.textContent==='Origin');
@@ -30,7 +31,7 @@ ok('no coloured edge stripes on cards',!r.stripes.length,r.stripes);
 ok('varieties: family dot on the row heading and a round compare button',r.cmp);
 ok('processes: type dot pill, and no brew button (Explore is for knowledge)',r.proc);
 ok('coffee words: group headings match the app’s section labels (sentence case)',r.wh==='none',r.wh);
-ok('steppers are pills with round buttons',!r.step||/^999px 50%$/.test(r.step),r.step);
+ok('steppers use the Tune it buttons (Coffee and water on Brew, Create a recipe)',/^(\d+px) \1 \1$/.test(r.step),r.step);
 ok('origin tiles show the flag as their icon',r.flag);
 ok('variety and process icons match across cards',!r.tasteIc||JSON.stringify(r.coffeeIc)===JSON.stringify(r.tasteIc),{c:r.coffeeIc,t:r.tasteIc});
 ok('no page errors',!errs.length,errs);

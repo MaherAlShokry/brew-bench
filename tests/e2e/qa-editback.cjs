@@ -12,7 +12,7 @@ for(const how of ['bbBack','history']){const p=await open(b);
   await p.locator('.bottomnav [data-bn=recipes]').click();await p.waitForTimeout(1000);
   await p.evaluate(()=>document.querySelector('#recipes .rr-open').click());await p.waitForTimeout(1200);const t0=await title(p);
   await p.evaluate(()=>document.querySelector('#vd [data-rmine]').click());await p.waitForTimeout(1200);
-  ok(how+': the editor opens',await title(p)==='Create a recipe',await title(p));
+  ok(how+': the editor opens',await title(p)==='New recipe',await title(p));
   if(how==='bbBack')await p.evaluate(()=>window.bbBack());else await p.goBack().catch(()=>0);await p.waitForTimeout(1200);
   ok(how+': back returns to the recipe page',await title(p)===t0,{want:t0,got:await title(p)});
   if(how==='bbBack')await p.evaluate(()=>window.bbBack());else await p.goBack().catch(()=>0);await p.waitForTimeout(1200);
