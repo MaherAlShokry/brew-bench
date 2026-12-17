@@ -11,7 +11,7 @@ Now the − and + sit in a white capsule with the number. After: a muted label (
 ## 2. Target cup: icon tiles (owner: "make the pills look better")
 Now: seven large text pills over three rows, with the chosen one a heavy black pill.
 After: a 4-column grid of tiles, 8 px apart, at least 76 px tall, 18 px corners, filled `--surface2`. Each tile has a 34 px icon disc (`--surface`, icon in `--accent-ink`) above its name (700 .78rem). The chosen tile is `var(--pop,var(--esp))` with `--pop-ink` text and an accent disc, matching "Log this brew" and the step discs. While drifting, the cup it's heading towards (`.fit-near` / `.fit-lean`) gets a 2 px ring in `--fitc`. Background and colour change over 200 ms on `cubic-bezier(.2,.8,.2,1)`, with no motion under reduced motion.
-- Icons (24 px viewBox, 2 px stroke): Balanced = scales, Sweeter = heart, Brighter = sun, Clearer = drop, Tea-like = leaf, More body = cup, Stronger = bolt. The paths are in `mock.js`. Add them where `seg('g-goal',…)` builds the buttons (app.js:890), as `<span class="gi" aria-hidden="true"><svg…></span>` before the name.
+- Icons (24 px viewBox, 2 px stroke): Balanced = scales, Sweeter = wrapped sweet, Brighter = sun, Clearer = drop, Tea-like = leaf, More body = stacked layers, Stronger = bolt. The paths are in `mock.js`. Add them where `seg('g-goal',…)` builds the buttons (app.js:890), as `<span class="gi" aria-hidden="true"><svg…></span>` before the name.
 - Drop the "the recipe adapts to it" hint after "Target cup". The description line under the tiles already says what the choice does.
 - At 320 px, "More body" wraps to two lines inside its tile, which is fine.
 
