@@ -37,15 +37,14 @@ function calRanked(){return CALS.map(c=>({c,sc:calScore(c)})).filter(x=>x.sc.v).
 let ADVFROM=null,ADVRET=null;$('vd').addEventListener('close',()=>{ADVFROM=null;ADVRET=null;VD_BACK=null});
 // A door's coffee again (after editing it), with back still leading to its calendar.
 function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.cal.id,b.cal.d)}
-// Into a door and back out, as every other page moves: the door's coffee rises in (a fade from a little below), and on
-// the way back the calendar fades in with the door you came from glowing once. (It used to zoom a copy of the whole
+// Into a door and back out, as every other page in a sheet moves: the shared block wave (vdTurn), solid from the first
+// frame, and on the way back the calendar settles in with the door you came from glowing once. (It used to zoom a copy of the whole
 // calendar out of the door, cut to shape: a clip animation the phone draws on its main thread, so it skipped frames,
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
-// Page turns inside the sheet start from half strength: from nothing, a heavy first frame showed a blank sheet.
-function calIn(){VD_TURN=null;const v=$('vd-in');if(RM()||!v.animate)return;onDrawn(v.animate([{opacity:.85,transform:'translate3d(0,14px,0)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,0,0,1)'}))}
+function calIn(){vdTurn('fwd')}
 function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
-function calBackFX(id,n){openCal(id,{back:n});VD_TURN=null}
+function calBackFX(id,n){openCal(id,{back:n})}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
 // One calendar on the Coffees page: a small dark card with character. The box (its photo, or its mark) on a tile, its
@@ -172,7 +171,9 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       if(ADVAR[c.id]!==r){ADVAR[c.id]=r;try{localStorage.setItem('bb-advar',JSON.stringify(ADVAR))}catch(e){}}}};
     if(ADVAR[c.id]){band.style.aspectRatio=ADVAR[c.id];band.classList.add('fit')}
     band.addEventListener('load',()=>{fit();head.classList.add('no-tr');past();requestAnimationFrame(()=>requestAnimationFrame(()=>head.classList.remove('no-tr')))},true);fit();
-    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const nm=$('vd-in').querySelector('.ab-nm')||band,on=(band.classList.contains('fit')||sc.scrollTop>0)&&nm.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom;if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
+    // Once collapsed it stays so until the name is 16px clear: the smaller title shortens the header by about 9px, and
+    // without that margin the two states took turns every frame (the flicker in the calendar and its doors).
+    const sc=$('vd'),past=()=>{if(!band.isConnected){sc.removeEventListener('scroll',past);return}const nm=$('vd-in').querySelector('.ab-nm')||band,on=(band.classList.contains('fit')||sc.scrollTop>0)&&nm.getBoundingClientRect().bottom<=head.getBoundingClientRect().bottom+(head.classList.contains('ab-past')?16:0);if(head.classList.contains('ab-past')!==on)head.classList.toggle('ab-past',on)};
     sc.addEventListener('scroll',past,{passive:true});d._abPast=past;requestAnimationFrame(past)}else d._abPast=null}
   let nt=0;$('adv-notes').oninput=e=>{clearTimeout(nt);nt=setTimeout(()=>{c.notes=str(e.target.value,600);saveCals()},400)};
   $('adv-notes').onchange=e=>{clearTimeout(nt);c.notes=str(e.target.value,600);saveCals()};

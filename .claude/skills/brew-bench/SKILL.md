@@ -98,6 +98,11 @@ cut and never janky.
   Starting it at once made every swipe of a sideways strip dip and spring back a card (the "pop" the owner saw).
 - Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
   cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
+- A sideways strip that snaps and has side padding needs the same `scroll-padding-inline`, or its first card snaps to
+  the screen edge instead of lining up with the page title (the "pushed to the left" Drinking now strip).
+- A header that changes height when a scroll-linked class goes on (a smaller title once the name scrolls under it)
+  needs a margin before the class comes off again; without it the class flips every frame at one scroll spot (the
+  advent calendar flicker). Check with a 1 px scroll sweep that compares consecutive frames.
 - Background jobs (warming pages, rebuilding lists) wait until the user has stopped touching the screen (`USER_AT`),
   and never run a whole-document `querySelectorAll` with an `:is()` subject on a timer.
 
