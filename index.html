@@ -697,7 +697,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="cdbf8d01abaf"</script>
+<script>const BUILD_ID="2df99cb735da"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -3837,7 +3837,11 @@ function justSaved(id){JUST_SAVED=id;clearTimeout(justSaved.t);justSaved.t=setTi
 const $=id=>document.getElementById(id);
 // The pages, the section tabs and the sheets, kept as lists the browser keeps up to date: searching the whole document
 // for them (20,000 elements with a big gallery and log) cost a phone a few ms each time, several times on every tap.
-const SECS=(document.querySelector('main')||document).getElementsByTagName('section'),TABS=document.getElementsByClassName('tab'),DIALOGS=document.getElementsByTagName('dialog');
+// Plain lists, taken once (#223): live getElementsBy… lists were rebuilt by walking the whole page after any change to
+// it, and anyOpen() and curSec() ask many times a second (every background job checks before it runs). The pages, tabs
+// and sheets are in the page from the start and never rebuilt; the only sheet made later, the friend's brew
+// (friendSheet), adds itself to DIALOGS.
+const SECS=[...(document.querySelector('main')||document).getElementsByTagName('section')],TABS=[...document.getElementsByClassName('tab')],DIALOGS=[...document.getElementsByTagName('dialog')];
 const curSec=()=>{for(const s of SECS)if(s.classList.contains('pgon'))return s;return null};
 const anyOpen=()=>{for(const d of DIALOGS)if(d.open)return true;return false};
 const openDialogs=all=>[...DIALOGS].filter(d=>d.open&&(all||!d.classList.contains('closing')));
@@ -7808,7 +7812,9 @@ function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',
 let VP_T=0;
 let VPIO=null;
 function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
-  const put=i=>{i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
+  // A picture put in stops being watched (#223): those the quiet-moment queue drew were watched for the rest of the visit,
+  // 167 cards checked on every frame of every animation anywhere in the app.
+  const put=i=>{if(VPIO)VPIO.unobserve(i);i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
   if(now)// The first rows' first cards, picked by place in the list: measuring them laid out the whole page just built, inside the tap.
     g.querySelectorAll('.vrow').forEach((r,n)=>{if(n<4)[...r.querySelectorAll('img[data-vp]')].slice(0,8).forEach(put)});
   // Any picture near the screen goes in at once, touching or not: left to the quiet-moment queue below, the cards you
@@ -8818,7 +8824,7 @@ let LOG_OPEN=()=>null,LG_LATE=0,LG_MON=0;
 // #304: a brew from Friends opens in a sheet over the feed, so back (or ×) returns to Friends with its filter and
 // scroll as they were. The sheet shows the History row read-only; "Show in History" goes there for its actions.
 function friendSheet(i,from){const l=LOG[i],li=l&&LOG_OPEN(i,false);if(!li)return false;
-  let d=$('fr-brew');if(!d){d=document.createElement('dialog');d.id='fr-brew';d.setAttribute('aria-labelledby','fr-t');$('log').appendChild(d);
+  let d=$('fr-brew');if(!d){d=document.createElement('dialog');d.id='fr-brew';d.setAttribute('aria-labelledby','fr-t');$('log').appendChild(d);DIALOGS.push(d);
     d.addEventListener('close',()=>{const a=d._from&&d._from.closest('.lgf-b');if(a&&!RM()){a.classList.remove('fr-here');void a.offsetWidth;a.classList.add('fr-here')}});
     d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.fr-x'))history.back();const h=e.target.closest('.fr-hist');if(h){const k=+h.dataset.i;d.close();logTab('hi');LOG_OPEN(k,true)}})}
   d._from=from;const c=li.cloneNode(true);c.querySelectorAll('[style]').forEach(x=>{x.style.height='';x.style.maxHeight='';x.style.overflow=''});c.style.height='';c.querySelectorAll('button,[id]').forEach(x=>x.tagName==='BUTTON'?x.remove():x.removeAttribute('id'));
