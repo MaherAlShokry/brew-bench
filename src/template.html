@@ -2510,12 +2510,18 @@ dialog#selsheet.pop.dates .selhead{display:none}
 /* Every disclosure row in one style: no browser marker, the app's chevron after the words, turning as it opens.
    (The dial-in steps draw their own chevron.) */
 summary{list-style:none}summary::-webkit-details-marker{display:none}summary::marker{content:""}
-details:not(.dstep)>summary{display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}
-details:not(.dstep)>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.6;transform:rotate(45deg) translateY(-2px);transition:transform var(--dur-2)}
-details:not(.dstep)[open]>summary::after{transform:rotate(-135deg) translateY(-1px)}
+details:not(.dstep)>summary,div.dx>summary{display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}
+details:not(.dstep)>summary::after,div.dx>summary::after{content:"";flex:none;width:7px;height:7px;margin:0 4px 0 auto;border-right:2px solid currentColor;border-bottom:2px solid currentColor;opacity:.6;transform:rotate(45deg) translateY(-2px);transition:transform var(--dur-2)}
+details:not(.dstep)[open]>summary::after,div.dx.open>summary::after{transform:rotate(-135deg) translateY(-1px)}
 /* Short link-like rows keep the chevron beside the words rather than at the far edge. */
-:is(details.gspec,details.rsteps,details.tm-all,details.cal)>summary{justify-content:flex-start}
-:is(details.gspec,details.rsteps,details.tm-all,details.cal)>summary::after{margin-left:2px}
+:is(div.gspec,details.rsteps,div.tm-all,details.cal)>summary{justify-content:flex-start}
+:is(div.gspec,details.rsteps,div.tm-all,details.cal)>summary::after{margin-left:2px}
+/* Disclosures built at run time (All steps, the gear lists) are plain boxes built like one (#223, dxOpen in app.js): the
+   content closes the way a closed <details> hides its own, and eases open with it below. */
+div.dx:not(.open)>.dxc{content-visibility:hidden}
+/* What a <details> gives its parts, kept: they size by their content (the browser's own box-sizing inside a disclosure),
+   and the box isolates no text direction. */
+div.dx>summary,div.dx>.dxc{box-sizing:content-box}div.dx,div.dx>.dxc{unicode-bidi:normal}
 details.card>summary,#gcustom>summary{flex-wrap:wrap}details.card>summary .hint{flex-basis:100%;order:2}
 /* Words are never cut short: titles, meta lines, notes and previews wrap instead of ending in "…" or a clamp.
    (Dropdown boxes, segmented tabs and the date field size themselves to fit instead.) */
@@ -8275,7 +8281,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 #timer .tm-sheet .tm-ctl .tm-play::after{content:attr(aria-label)}
 #timer .tm-sheet .tm-ctl .tm-play.on{background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
 #timer .tm-sheet .tm-now.hold~.tm-ctl #tm-skip{background:var(--btn-hy,#E2B866)!important;color:var(--esp)!important}
-#timer .tm-sheet details.tm-all{border-top:1px solid var(--line);padding-top:6px}
+#timer .tm-sheet div.tm-all{border-top:1px solid var(--line);padding-top:6px}
 /* Finished: a pill, the coffee and the recipe, the time against the recipe's; the taste map. */
 #timer .tm-sheet .tm-thank{display:block;text-align:center;font:800 1.4rem/1.15 var(--display)!important;margin-top:8px}
 #timer .tm-sheet .tm-thsub{display:block;text-align:center;font:600 .92rem/1.3 var(--body)!important;color:var(--muted)!important}
@@ -15112,7 +15118,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-tune .gs-each>summary{display:flex;align-items:center;gap:8px;padding:14px 2px 4px;font:700 .9rem/1.2 var(--display);color:var(--ink);cursor:pointer;list-style:none}
 :root:root:root:root #gear .gx-tune .gs-each>summary::-webkit-details-marker{display:none}
 :root:root:root:root #gear .gx-tune .gs-each>summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.5;transition:transform var(--dur-2)}
-:root:root:root:root #gear .gx-tune .gs-each[open]>summary::after{transform:rotate(-135deg)}
+:root:root:root:root #gear .gx-tune .gs-each.open>summary::after{transform:rotate(-135deg)}
 :root:root:root:root #gear .gx-tune .gs-each>summary i{font:600 .72rem/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(226,184,102,.3);color:#8A5A1C}
 :root:root:root:root #gear .gx-bl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 :root:root:root:root #gear .gx-bl .gs-row{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"a n" "s s";align-items:center;gap:8px 10px;margin:0!important;padding:12px!important;border:0!important;border-radius:20px!important;background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
@@ -15444,7 +15450,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #gear #gmatch .gx-more>summary::-webkit-details-marker{display:none}
 :root:root:root:root:root:root #gear #gmatch .gx-more>summary i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--esp);color:#E2B866;font:800 .78rem/1 var(--display);font-style:normal}
 :root:root:root:root:root:root #gear #gmatch .gx-more>summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);opacity:.55;transition:transform var(--dur-2)}
-:root:root:root:root:root:root #gear #gmatch .gx-more[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+:root:root:root:root:root:root #gear #gmatch .gx-more.open>summary::after{transform:translateY(2px) rotate(-135deg)}
 :root:root:root:root:root:root #gear #gmatch .mgroup{display:block!important;margin:14px 0 0!important}
 :root:root:root:root:root:root #gear #gmatch .mgroup h4{margin:0 4px 8px!important;font:800 .82rem/1 var(--display)!important;color:var(--ink)!important}
 :root:root:root:root:root:root #gear .gx-mg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
@@ -17616,9 +17622,9 @@ html[data-nav=left]:root :is(section,.herowrap).nav-in.nav-in{animation:tab-in-l
 /* Open/close sections (All the dials, Brewer and grinder, a recipe's steps...) glide open and shut instead of snapping:
    the content's height eases to its size and fades in. Where the phone can't do this they open as before. */
 @media (prefers-reduced-motion:no-preference){
-:root:not([data-motion="reduced"]) details{interpolate-size:allow-keywords}
-:root:not([data-motion="reduced"]) details::details-content{block-size:0;opacity:0;overflow-y:clip;transition:block-size .32s cubic-bezier(.22,1,.36,1),opacity .22s ease-out,content-visibility .32s allow-discrete}
-:root:not([data-motion="reduced"]) details[open]::details-content{block-size:auto;opacity:1}}
+:root:not([data-motion="reduced"]) :is(details,div.dx){interpolate-size:allow-keywords}
+:root:not([data-motion="reduced"]) details::details-content,:root:not([data-motion="reduced"]) div.dx>.dxc{block-size:0;opacity:0;overflow-y:clip;transition:block-size .32s cubic-bezier(.22,1,.36,1),opacity .22s ease-out,content-visibility .32s allow-discrete}
+:root:not([data-motion="reduced"]) details[open]::details-content,:root:not([data-motion="reduced"]) div.dx.open>.dxc{block-size:auto;opacity:1}}
 
 /* Brew log: search, filter, sort and download on one row (the History line above it is gone). */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log #l-filter:not([hidden]){display:flex!important;align-items:center;gap:8px}

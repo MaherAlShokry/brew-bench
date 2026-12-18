@@ -10,6 +10,13 @@ const SECS=[...(document.querySelector('main')||document).getElementsByTagName('
 const curSec=()=>{for(const s of SECS)if(s.classList.contains('pgon'))return s;return null};
 const anyOpen=()=>{for(const d of DIALOGS)if(d.open)return true;return false};
 const openDialogs=all=>[...DIALOGS].filter(d=>d.open&&(all||!d.classList.contains('closing')));
+// Disclosures built at run time are plain boxes laid out like a <details> (#223, see .dx in the CSS): building or showing a
+// <details> made the browser re-read the whole stylesheet, about 10 ms each time on a slow phone. A tap, Enter or Space
+// on the header opens or closes one, and a toggle event goes out from it as from a <details>.
+const dxOpen=(cls,open,sum,attrs='')=>'<div class="dx '+cls+(open?' open':'')+'"'+attrs+'><summary role="button" tabindex="0" aria-expanded="'+!!open+'">'+sum+'</summary><div class="dxc">',dxEnd='</div></div>';
+{const tg=s=>{const d=s.parentElement,on=d.classList.toggle('open');s.setAttribute('aria-expanded',on);d.dispatchEvent(new Event('toggle'))};
+  document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('.dx>summary');if(s)tg(s)},true);
+  document.addEventListener('keydown',e=>{const s=e.target;if((e.key==='Enter'||e.key===' ')&&s.matches&&s.matches('.dx>summary')){e.preventDefault();tg(s)}},true)}
 // Coalesce redraws from sliders and typing into one per frame, so dragging stays smooth.
 const SOON=new Map();function soon(fn){if(!SOON.has(fn))SOON.set(fn,requestAnimationFrame(()=>{SOON.delete(fn);fn()}))}
 const clamp=(v,a=0,b=10)=>Math.max(a,Math.min(b,v));
@@ -1605,7 +1612,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
     :'</div><div class="tm-sheet"><p class="tm-text" style="text-align:center">This one is by eye rather than the clock.</p><div class="actions" style="justify-content:center"><button type="button" class="btn main" id="tm-blog">Log this brew</button></div>')+
-   '<details class="tm-all"'+(total?'':' open')+'><summary>All steps</summary><ol id="tm-list" class="steps tl">'+ev.map((e,i)=>{const k=stepKind(e.s);return '<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+' data-k="'+SKNAME(k)+'" class="k-'+k+(e.h?' hold':'')+'">'+(e.h?'<b class="t you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b class="t'+(e.e?' est':'')+'"'+(e.e?' title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'<b class="t prep">Prep</b>')+'<i class="tk" title="'+SKNAME(k)+'">'+SKICO(k)+'</i><span class="sx">'+esc(capS(stepTxt(e.s)))+'</span></li>'}).join('')+'</ol></details></div></div>';
+   dxOpen('tm-all',!total,'All steps')+'<ol id="tm-list" class="steps tl">'+ev.map((e,i)=>{const k=stepKind(e.s);return '<li data-i="'+i+'"'+(e.h?' data-h="1"':'')+' data-k="'+SKNAME(k)+'" class="k-'+k+(e.h?' hold':'')+'">'+(e.h?'<b class="t you" title="Waits until you tap Next">'+HOLD_ICO+'</b>':e.t>=0?'<b class="t'+(e.e?' est':'')+'"'+(e.e?' title="Estimated from the recipe\'s pace"':'')+'>'+(e.e?'~':'')+mmss(e.t)+'</b>':'<b class="t prep">Prep</b>')+'<i class="tk" title="'+SKNAME(k)+'">'+SKICO(k)+'</i><span class="sx">'+esc(capS(stepTxt(e.s)))+'</span></li>'}).join('')+'</ol>'+dxEnd+'</div></div>';
   // With Seasons the dark body carries the season: its scene in light lines and its things drifting past the dial.
   try{const st=$('tm-in').querySelector('.tm-stage');if(st&&typeof seasonFX==='function'&&ssnKey())seasonFX(st)}catch(e){}
   const d=$('timer');showDlg(d);d.scrollTop=0;
@@ -2229,6 +2236,7 @@ function stripShow(sec){for(const sc of sec.querySelectorAll(':scope>.xtabs,:sco
 function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
   for(const el of XH)if(!el.isConnected)XH.delete(el);else if(sec.contains(el)){el.scrollLeft=0;XH.delete(el)}
   sec.querySelectorAll('details[open]').forEach(d=>{d.open=false});
+  sec.querySelectorAll('.dx.open').forEach(d=>{d.classList.remove('open');const s=d.querySelector(':scope>summary');if(s)s.setAttribute('aria-expanded','false')});
   sec.querySelectorAll('.open[aria-expanded="true"]').forEach(c=>{c.classList.remove('open');c.setAttribute('aria-expanded','false')});
   sec.querySelectorAll('.jumpnav').forEach(n=>n.querySelectorAll('[data-jump]').forEach((b,i)=>{const v=String(i===0);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v)}));
   sec.querySelectorAll('input[type=search]').forEach(i=>{if(i.value)i.value=''});
@@ -3365,7 +3373,7 @@ const GX=(()=>{
 const gxD=(ic,c)=>'<span class="gx-d"'+(c?' style="--gc:'+c+'"':'')+' aria-hidden="true">'+ic+'</span>';
 const gtype=g=>GRINDERS[g].custom?'Your grinder':GRINDERS[g].type==='electric'?'Electric':'Manual';
 const startFor=g=>base(g,'v60')??Math.round((GRINDERS[g].min+GRINDERS[g].max)/2);
-function specList(g){const G=GRINDERS[g];return '<details class="gspec"><summary>Details</summary><dl class="spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['Cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>'}
+function specList(g){const G=GRINDERS[g];return dxOpen('gspec',0,'Details')+'<dl class="spec">'+[['Burrs',G.burr],['Dial',G.adjust],['Range',G.range],['Cup',G.cup],['Reach for it',G.use]].filter(x=>x[1]).map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'+dxEnd}
 let GDIAL=null;
 function renderMyGrinders(){if(!MYG.includes(GDIAL))GDIAL=MYG[0];
   seg('gear-dialpick',MYG.length>1?MYG.map(g=>[g,esc(gname(g))]):[],()=>GDIAL,v=>{GDIAL=v;renderMyGrinders()});
@@ -3400,7 +3408,7 @@ function renderMatch(){if(!MATCH.g||!GRINDERS[MATCH.g])MATCH={g:MYG[0],v:dial(MY
   $('gm-swap').onclick=()=>{const c=parseDial(MATCH.g,MATCH.v),v=c==null?null:matchVal(MATCH.g,c,MATCH.to);[MATCH.g,MATCH.to]=[MATCH.to,MATCH.g];MATCH.v=dial(MATCH.g,v??startFor(MATCH.g));renderMatch()};
   $('gmatch').onclick=e=>{const st=e.target.closest('[data-gmstep]');if(!st)return;const g=MATCH.g,Gg=GRINDERS[g],c=parseDial(g,MATCH.v);
     MATCH.v=dial(g,clamp((c==null?startFor(g):Math.round(c))+(+st.dataset.gmstep),Gg.min,Gg.max));$('gm-val').value=MATCH.v;matchOut()};
-  $('gm-val').oninput=e=>{MATCH.v=e.target.value;soon(matchOut)};$('gm-out').addEventListener('toggle',e=>{if(e.target.matches('.gx-more'))MATCH.more=e.target.open},true);matchOut()}
+  $('gm-val').oninput=e=>{MATCH.v=e.target.value;soon(matchOut)};$('gm-out').addEventListener('toggle',e=>{if(e.target.matches('.gx-more'))MATCH.more=e.target.classList.contains('open')},true);matchOut()}
 function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g],to=MATCH.to,T=GRINDERS[to];
   const toTile=(fig,hint)=>'<div class="gx-ct to"><div class="gx-cth"><span class="gx-ci" aria-hidden="true">'+GICO[gkind(to)]+'</span><span class="field"><label for="gm-to">To</label>'+grinderSelect('gm-to',to,1)+'</span></div><div class="gx-cr">'+fig+'</div><small class="gx-chn">'+hint+'</small></div>';
   if(c==null||c<G.min-2||c>G.max+2){$('gm-fh').textContent='';$('gm-out').innerHTML=toTile('<b>–</b>','Type a setting the '+esc(G.name)+' can reach ('+esc(dial(g,G.min))+' to '+esc(dial(g,G.max))+')');return}
@@ -3411,8 +3419,8 @@ function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g],to=MATC
   $('gm-out').innerHTML=toTile(tv!=null?'<b>'+lab(to,tv)+'</b>':'<b>–</b>',tv!=null?esc(dialHint(to,tv)):'Out of the '+esc(T.name)+'’s range')+
    (nb?'<span class="gx-nb" style="--c:'+TYCOL[BREWERS[nb].type]+'"><i aria-hidden="true">'+brewArt(nb)+'</i>About a '+esc(BREWERS[nb].name)+' grind</span>':'')+
    (mine.length?'<div class="gx-cs"><small>Your other grinders</small><div>'+mine.map(h=>{const v=matchVal(g,c,h);return '<span><b>'+(v!=null?esc(dial(h,v)):'–')+'</b><small>'+esc(GRINDERS[h].name)+'</small></span>'}).join('')+'</div></div>':'')+
-   '<details class="gx-more"'+(MATCH.more?' open':'')+'><summary><i>'+others.length+'</i>On every other grinder</summary>'+
-   [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4><div class="gx-mg">'+ks.map(tile).join('')+'</div></div>':''}).join('')+'</details>'+
+   dxOpen('gx-more',MATCH.more,'<i>'+others.length+'</i>On every other grinder')+
+   [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4><div class="gx-mg">'+ks.map(tile).join('')+'</div></div>':''}).join('')+dxEnd+
    '<p class="gx-fn">Estimates from typical settings. Burr shape changes the taste, so fine-tune by taste.</p>'}
 
 let GLF=vwGet('glf',[],vwStrs),GCMP=[],GLQ='';
@@ -7565,7 +7573,7 @@ setTimeout(()=>document.documentElement.classList.add('deco-rest'),14000);
 function grindChanged(){BOFF={};save('bb-base3',BASE);save('bb-goff',GOFF);retuneIfAuto();if(BUILT.recipes){renderRecipes();renderRHome()}
   if(typeof renderGrindMap==='function'&&BUILT.process)try{renderGrindMap()}catch(e){}if(BUILT.gear)renderMatch();renderCal();renderGrindSet()}
 let GSPREV={};
-function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.g)),sx=el.scrollLeft;
+function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Set([...el.querySelectorAll('.gs-each.open')].map(d=>d.dataset.g)),sx=el.scrollLeft;
   const nudge=g=>{const n=gOff(g);return n?Math.abs(n)+' click'+(Math.abs(n)===1?'':'s')+' '+(n<0?'finer':'coarser')+' on every recipe':'Every recipe as the app sets it'};
   // Each grinder as a card you swipe to: its drawing and name, then a real knob, knurled, that turns a notch for each
   // click, with finer and coarser either side and the V60 setting it gives under it. Each brewer folds below.
@@ -7583,11 +7591,11 @@ function renderGrindSet(){const el=$('st-grind');if(!el)return;const open=new Se
         '<div class="gx-kw">'+knob(g,n)+'<output class="gx-kv"><b>'+(n>0?'+':'')+n+'</b><small>'+(n?'click'+(Math.abs(n)===1?'':'s'):'as set')+'</small></output></div>'+
         '<button type="button" data-gall="1" aria-label="All recipes one click coarser"><span>+</span><small>Coarser</small></button></div>'+
         (v6!=null?'<span class="gx-v6">'+brewArt('v60')+'V60 now <b>'+esc(dial(g,v6))+'</b></span>':'')+'</div>'+
-        '<details class="gs-each" data-g="'+g+'"'+(open.has(g)?' open':'')+'><summary>Each brewer'+(mine?' <i><b>'+mine+'</b>set by you</i>':'')+'</summary><div class="gs-list gx-bl">'+
+        dxOpen('gs-each',open.has(g),'Each brewer'+(mine?' <i><b>'+mine+'</b>set by you</i>':''),' data-g="'+g+'"')+'<div class="gs-list gx-bl">'+
         [...new Set(bs.map(b=>BREWERS[b].type))].map(t=>'<div class="gx-blk" style="--gc:'+TYCOL[t]+'"><h5><i aria-hidden="true"></i>'+esc(t)+'</h5>'+bs.filter(b=>BREWERS[b].type===t).map(b=>{const v=base(g,b),own=BASE[g]&&BASE[g][b]!=null,pc=((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100).toFixed(1);
           return '<div class="gs-row'+(own?' own':'')+'" data-b="'+b+'"><span class="gx-ba" aria-hidden="true">'+brewArt(b)+'</span><span class="gs-n"><b>'+esc(BREWERS[b].name)+'</b><span class="gx-mb"><span class="gx-mt" aria-hidden="true"><i style="left:'+pc+'%"></i></span>'+(own?'<button type="button" class="gx-yr" data-gbreset aria-label="'+esc(BREWERS[b].name)+': back to the app’s setting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg>Reset</button>':'')+'</span></span>'+
           '<div class="stepper"><button type="button" data-gb="-1" aria-label="'+esc(BREWERS[b].name)+': one click finer">−</button><output title="'+esc(dialHint(g,v))+'">'+esc(dial(g,v))+'</output><button type="button" data-gb="1" aria-label="'+esc(BREWERS[b].name)+': one click coarser">+</button></div></div>'}).join('')+'</div>').join('')+
-        '</div>'+(mine||gOff(g)?'<div class="actions"><button type="button" class="btn ghost" data-greset>Back to the app’s settings for '+esc(G.name)+'</button></div>':'')+'</details></div>'}).join('');
+        '</div>'+(mine||gOff(g)?'<div class="actions"><button type="button" class="btn ghost" data-greset>Back to the app’s settings for '+esc(G.name)+'</button></div>':'')+dxEnd+'</div>'}).join('');
   el.scrollLeft=sx;gs.forEach(g=>{GSPREV[g]=gOff(g)})}
 document.addEventListener('click',e=>{const el=e.target.closest('#st-grind [data-gall],#st-grind [data-gb],#st-grind [data-gbreset],#st-grind [data-greset]');if(!el)return;
   const g=el.closest('[data-g]').dataset.g,G=GRINDERS[g];
