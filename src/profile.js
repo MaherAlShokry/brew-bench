@@ -237,7 +237,7 @@ function accountHTML(){
       (ACCT.provider==='password'&&!ACCT.verified?'<button type="button" class="linkbtn" id="pf-verify">Confirm your email</button>':'')+'</span><button type="button" class="linkbtn" id="pf-out">Sign out</button></div>'+
       (BIOM?'<div class="me-row"><span class="me-ic me-tile" aria-hidden="true">'+FP_SVG+'</span><span class="me-rt"><b>Quick sign-in</b><small>'+(bioWord()==='fingerprint or face'?'Fingerprint or face':bioWord()==='face'?'Face':'Fingerprint')+' · '+(BIOM.saved&&BIOM.email===ACCT.email?'On':'Off')+'</small></span><button type="button" class="linkbtn" id="pf-bio">'+(BIOM.saved&&BIOM.email===ACCT.email?'Turn off':'Turn on')+'</button></div>':'')+syncLine()+'</div>';
   if(!AUTH_ON)return '<p class="me-fine">Saved on this device.</p>';
-  return '<div class="me-cta"><button type="button" class="btn" id="pf-signin">Sign in or create an account</button></div>'}
+  return '<div class="me-cta"><button type="button" class="btn" id="pf-signin"><i class="bbi" aria-hidden="true">'+SXI.person+'</i>Sign in or create an account</button></div>'}
 // No profile yet: under the header, your coffee so far (the numbers and your taste) when there is any. With nothing
 // yet, the header fills the page.
 const blankAny=()=>profileStats().some(([n])=>+n>0);

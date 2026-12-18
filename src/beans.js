@@ -888,8 +888,9 @@ async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
 // From a widget (cut): no fade, and the phone's own opening screen, kept up meanwhile, goes once the place is drawn.
 function liftSplash(cut){const fin=()=>{if(cut){const w=plugin('Widget');if(w&&w.shown)w.shown().catch(()=>{})}};
   if(!document.documentElement.classList.contains('splashing')||!window.bbSplashEnd){if(cut)requestAnimationFrame(()=>requestAnimationFrame(fin));return}let n=0;
-  // Only once the place it went to is showing (a page switch can take a few frames on a slow phone), and drawn.
-  const f=()=>{if(curSec()||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.bbSplashEnd(cut?true:undefined);requestAnimationFrame(fin)}));else requestAnimationFrame(f)};requestAnimationFrame(f)}
+  // Only once the page has been read in full and the place it went to is showing (a page switch can take a few frames
+  // on a slow phone), and drawn.
+  const f=()=>{if((curSec()&&document.readyState!=='loading')||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.bbSplashEnd(cut?true:undefined);requestAnimationFrame(fin)}));else requestAnimationFrame(f)};requestAnimationFrame(f)}
 // The home-screen widget (Android, see BrewWidget.java): the coffee you're drinking, meaning the cabinet coffee you
 // brewed most recently (or added most recently, before any brews), sent when the app starts and each time you leave
 // it. The widget works out the day's freshness itself from the roast date and window. Tapping it opens that coffee;
