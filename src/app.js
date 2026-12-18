@@ -182,8 +182,19 @@ function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.t
 // frames later (one frame for the browser to see it gone); if it isn't, just add it.
 // Holds an animation on its first frame until the new content has been drawn (two frames on), then plays it in full:
 // started at the tap, a phone spent its first frames drawing and the motion jumped part of the way in (#222).
-function onDrawn(a){if(!a||!a.pause)return a;a.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>{try{a.play()}catch(e){}}));return a}
-function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classList.add(cls);return}el.classList.remove(cls);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(cls)))}
+function onDrawn(a){if(!a||!a.pause)return a;a.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>playNow([a])));return a}
+// Motion runs in full from the moment it is first drawn. The browser dates an animation from the start of the frame it
+// begins in, and on a phone that frame has often waited behind a long task (a page or sheet being built): the motion
+// then began ~150 ms in, so a page showed two frames held and jumped the rest of the way, and a sheet popped up nearly
+// all the way (#381). Held motion is let go with playNow (dated from now, drawn at its start until then), a CSS animation
+// set off by a class is dated as it starts (freshAnims: pages, sheets, replay), and one set off from script in the next
+// frame. (A catch-all on every animationstart made the browser work out styles twice in some frames: Top 5, passport.)
+function playNow(L){const t=performance.now();for(const a of L)try{const tm=a.effect.getTiming();if((tm.fill==='none'||tm.fill==='auto')&&!(tm.delay>0))a.effect.updateTiming({fill:'backwards'});
+  if(a.playState==='paused')a.play();a.startTime=t}catch(e){}}
+const freshAnims=(el,re)=>{if(el&&el.getAnimations)playNow(el.getAnimations().filter(a=>a.pending&&a.playState!=='paused'&&(!re||re.test(a.animationName||''))))};
+{const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const a=an.call(this,k,o);
+  requestAnimationFrame(()=>{if(a.pending&&a.playState!=='paused'&&a.timeline===document.timeline)playNow([a])});return a}}
+function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classList.add(cls);requestAnimationFrame(()=>freshAnims(el));return}el.classList.remove(cls);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add(cls);freshAnims(el)}))}
 // Ratings are drawn as coffee beans, filled to the rating (half a bean for a half), here and in the bean gallery.
 const RB_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
 const RB_SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+RB_G+'</svg>';
@@ -2286,7 +2297,7 @@ let NAV_FORCE='';
 function navOut(L,kind,y){const el=L.el;if(el._out)clearTimeout(el._out);el.style.top=(L.top+y)+'px';el.style.left=L.left+'px';el.style.width=L.w+'px';
   el.style.setProperty('padding-top',L.pt,'important');el.dataset.out=kind;el.classList.add('nav-out');
   const end=el._end=()=>{clearTimeout(el._out);el._out=0;el._end=0;el.removeEventListener('animationend',onEnd);el.classList.remove('nav-out');delete el.dataset.out;for(const k of ['top','left','width','padding-top'])el.style.removeProperty(k)},
-    onEnd=e=>{if(e.target===el)end()};el.addEventListener('animationend',onEnd);el._out=setTimeout(end,400)}
+    onEnd=e=>{if(e.target===el&&e.elapsedTime>0)end()};el.addEventListener('animationend',onEnd);el._out=setTimeout(end,400)}
 // A page sliding out lets taps through to the page coming in. Not with pointer-events:none: it is inherited, so setting
 // it restyled every element of the page (1,600 for a full Brew log, most of going back's cost on a phone). A tap that
 // lands on it instead ends its slide and goes to what is under it.
@@ -2403,8 +2414,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
       const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
-      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),640);const cz=el.matches('main section')?pageCascade(el,kind):[];
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);const cz=el.matches('main section')?pageCascade(el,kind):[];
+        // (An end at 0 s isn't one: a slide dated from now can read as not started yet for a frame, which reports an end.)
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&e.elapsedTime>0&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
         // move it, so it's placed once, in the next frame, with no resize watcher (one on the whole page tripped Android 12's
         // WebView into a resize loop error as the page grew).
@@ -2412,7 +2424,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
           const b=parseFloat(getComputedStyle(f).bottom)||0;f.style.top=Math.round(scrollY-el.offsetTop+innerHeight-b)+'px';f.style.bottom='auto';
           f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
         // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('nav-hold');cz.forEach(a=>a.play())}))};
+        // Let go from this moment (see playNow), with its fallback end counted from here: counted from the tap (640 ms), a
+        // slow first draw of a page used it up and the page snapped into place while still held.
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('nav-hold');freshAnims(el,/^bb-/);playNow(cz);clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),800)}))};
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
       // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
@@ -2500,7 +2514,7 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const cz=czWave($('vd'),dir==='back'?'0 -12px':'0 16px',3);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>cz.forEach(a=>a.play())))}).observe($('vd-in'),{childList:true});
+  requestAnimationFrame(()=>requestAnimationFrame(()=>playNow(cz)))}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openTrophies',
@@ -2528,9 +2542,14 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
   clearTimeout(this._cov);uncover();if(FULLSHEET(this)&&!openDialogs(1).some(x=>x!==this&&FULLSHEET(x)&&!x.classList.contains('closing')))resumeUnder();
   // A sheet already swiped away (see the sheet gestures) is shut at once, with no second slide.
   if(this._swiped){this._swiped=false;shut();this.style.transform='';this.style.transition='';return}
+  // Shut when the sheet's own slide ends: the dimming behind it (::backdrop, shorter) reports its end on the sheet too, and
+  // shut the sheet two-thirds of the way down.
+  // It ends with its slide's end; the fallback (only if that never comes) counts from the slide's first frame with room to
+  // spare: counted from the tap, a slow frame in between cut the slide short.
   if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
-    end=e=>{if(e.target===this)done()},t=setTimeout(done,380);this.addEventListener('animationend',end)}}
+    end=e=>{if(e.target===this&&!e.pseudoElement&&e.elapsedTime>0)done()};let t=setTimeout(done,1500);this.addEventListener('animationend',end);
+  requestAnimationFrame(()=>{sheetNow(this,/^bb-(sheet-out|undim)$/);clearTimeout(t);t=setTimeout(done,700)})}}
 document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true);
 // Sheet gestures on phones, where a sheet fills the screen: from the left edge, swipe right to go back (to the sheet
 // before, or closed when there's none), the sheet following your finger. (Pulling a sheet down to close it is gone: it
@@ -2584,7 +2603,7 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu'])addEventListener(t,stop,{capture:true,passive:false})}
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const top=DSTACK.filter(d=>d.open&&d.hasAttribute('popover')&&!d.classList.contains('closing')).pop();if(top){e.preventDefault();top.close()}});
 function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
-  on=e=>{if(e.target===d)end()};d.addEventListener('animationend',on);d.addEventListener('close',end);d._lite=setTimeout(end,700)}
+  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('animationend',on);d.addEventListener('close',end);d._lite=setTimeout(end,700)}
 // A full-page sheet (a coffee or recipe page, the timer) opened over another covers it entirely; once it has slid in,
 // the sheet beneath is hidden (.covered). On a phone the one beneath's header, drawn on its own layer, could show
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
@@ -2610,7 +2629,9 @@ function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}// The wave is set up as the slide starts, once the sheet has been styled and drawn: set up while it was being built,
     // it made the browser style the whole sheet an extra time before its first frame.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{czWave(d,'0 16px',3).forEach(a=>a.play());d.classList.remove('dlg-pre')}))}}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{const cz=czWave(d,'0 16px',3);d.classList.remove('dlg-pre');sheetNow(d,/^bb-(sheet|dim)$/);playNow(cz)}))}}
+// A sheet's slide and the dimming behind it (on its ::backdrop) are dated from now (see playNow).
+function sheetNow(d,re){try{playNow(document.getAnimations().filter(a=>a.pending&&a.playState!=='paused'&&a.effect&&a.effect.target===d&&re.test(a.animationName||'')))}catch(e){}}
 // #308: a tap that carries you far down the same page (a country card, a recipe shelf, a process family...) adds one
 // history entry, so back scrolls you to where you tapped instead of leaving the page. One pending jump per page.
 var JUMP=null,LASTTAP=null;addEventListener('click',e=>{LASTTAP=e.target},true);

@@ -89,6 +89,14 @@ cut and never janky.
   inside a section 12 px up), held on its first frame until it's drawn, and its first five blocks settle in behind
   it in a wave; every sheet slides up and its blocks settle the same way (`czWave` in `src/app.js`). Never a wide
   sideways slide: it uncovers a strip at the screen edge that a phone hasn't drawn yet, so tiles pop in there late.
+- Let held motion go with `playNow()` (dated from that moment), never a bare `.play()` or only removing the hold class.
+  On a phone the frame that starts an animation has often waited behind a long task, and the browser dates the motion
+  from that frame's start: it began ~150 ms in, so a page held two frames then jumped to its end and sheets popped up
+  (#381). A CSS animation set off by a class gets `freshAnims()` as it starts (pages, sheets and `replay()` do);
+  `animate()` calls are dated in the next frame automatically. (Not a catch-all on `animationstart`: it made the
+  browser work out styles twice in a frame.) To see a phone's
+  timing in Chromium, launch with `--disable-threaded-animation` and run a busy task right after the first frame
+  (`tests/e2e/navclock.cjs`); headless Chromium otherwise hides it.
 - Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
   it moves: for those frames the content behind shows through (a ghost or a double image). Floating bars (tab bar,
   +, result band) come and go by sliding solid, all the way off the screen. Reduced motion may fade instead.
