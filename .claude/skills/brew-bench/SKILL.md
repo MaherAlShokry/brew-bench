@@ -85,11 +85,12 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Pages and sheets come in solid from their first frame. Every page (a bottom-bar tab or a page inside a section)
-  rises 12 px into place, held on its first frame until it's drawn, and its first five blocks rise in behind it in a
-  wave; every sheet slides up and its blocks settle the same way (`czWave` in `src/app.js`). Nothing moves sideways as
-  a page comes in, not even a little: an 18 px tab slide showed an empty strip down one edge of the screen and the
-  page cut off at the other for the whole slide (the owner's "visual bug on the side of the screen").
+- A page (a bottom-bar tab, or a page opened inside a section) appears complete and in place in its first frame, with
+  no entrance motion at all: no slide, no rise, no block wave. On the owner's phone a newly shown page reaches the screen
+  ~100 ms after the code sees it drawn, so every entrance tried (18 px sideways, 12 px rising, held until drawn,
+  re-dated with `playNow`) had run most of its course by then: two frames held, then a jump the rest of the way, which
+  the owner sees as a pop. A sideways one also left an empty strip at one edge and the page cut off at the other.
+  Sheets still slide up (`czWave` settles their blocks); watch the owner's recordings for the same jump on sheets.
 - Let held motion go with `playNow()` (dated from that moment), never a bare `.play()` or only removing the hold class.
   On a phone the frame that starts an animation has often waited behind a long task, and the browser dates the motion
   from that frame's start: it began ~150 ms in, so a page held two frames then jumped to its end and sheets popped up

@@ -700,7 +700,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="56a4cc9f3b4b"</script>
+<script>const BUILD_ID="1e1866d97669"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6093,8 +6093,6 @@ function czWave(root,from,max=5){if(root._cz){root._cz.forEach(a=>a.cancel());ro
   // A sheet's content box keeps its sliding blocks out of its scroll area until they land (#223, see .cz-on in the CSS).
   if(A.length&&root.tagName==='DIALOG'){const t=root._czt=(root._czt||0)+1;root.classList.add('cz-on');Promise.allSettled(A.map(a=>a.finished)).then(()=>{if(root._czt===t)root.classList.remove('cz-on')})}
   return A}
-// A page's first blocks rise into place behind it, the same on every page change (sideways, they were cut off at the screen's edge).
-const pageCascade=sec=>czWave(sec,'0 16px');
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -6239,47 +6237,17 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // Placed now as well: when the switch itself runs inside a frame (a page transition), the next frame is one later,
     // and the page was drawn once with its highlights where they were last (off by up to the page's padding).
     try{segShown($(id))}catch(e){}if(SETTLE_PAUSED.size)settleWake();
+    // Held blocks on or near the first screen are let go before the page's first frame: one that skipped drawing while the
+    // page was hidden was drawn blank for a frame when the page came back (Techniques' third family at the screen's foot).
+    {const s=$(id);if(s.querySelector('.cvhold')){const lim=innerHeight*1.5;for(const h of s.querySelectorAll('.cvhold'))if(h.getBoundingClientRect().top<lim)h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
     if(kind&&NAV_READY)spSlide(id);
-    // Opening a page inside a section slides it over the one you were on, which eases a little to the left; back is the
-    // reverse (the page slides off to the right over the one beneath). Not on a bottom-bar tab switch: drawing the page
-    // being left there tripled the dropped frames of the slide on a phone, so tabs keep their one-way slide.
-    if(kind&&NAV_READY){const sec=$(id);if(!vt){
-      // The slide waits, held on its first frame, until the page has been drawn once. Drawing a page (above all the
-      // first time it's shown) can take a phone longer than a frame; started at once, the slide's first frames were
-      // lost to it and the page jumped part of the way in: the stutter on a section's first visit.
-      // While a page moves in it holds its + button (a moving page carries anything fixed inside it along), which put the
-      // button at the foot of the whole page, out of sight, until the slide ended: it came in late. For that time the
-      // button is shifted back to its usual place on the screen, so it's there from the slide's first frame. The shift
-      // is worked out once, in the next frame when the page has just been laid out: measuring every frame cost a phone more
-      // than the slide.
-      const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
-      const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
-      const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
-      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);const cz=el.matches('main section')?pageCascade(el):[];
-        // (An end at 0 s isn't one: a slide dated from now can read as not started yet for a frame, which reports an end.)
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&e.elapsedTime>0&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
-        // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
-        // move it, so it's placed once, in the next frame, with no resize watcher (one on the whole page tripped Android 12's
-        // WebView into a resize loop error as the page grew).
-        if(fb(el))requestAnimationFrame(()=>{const f=fb(el);if(!f||!el.isConnected||!el.classList.contains('nav-in')||f.style.translate)return;
-          const b=parseFloat(getComputedStyle(f).bottom)||0;f.style.top=Math.round(scrollY-el.offsetTop+innerHeight-b)+'px';f.style.bottom='auto';
-          f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
-        // (No scale in the fade-in any more, so no origin to measure: measuring it laid the page out inside the frame.)
-        // Let go from this moment (see playNow), with its fallback end counted from here: counted from the tap (640 ms), a
-        // slow first draw of a page used it up and the page snapped into place while still held.
-        requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('nav-hold');freshAnims(el,/^bb-/);playNow(cz);clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),800)}))};
-      // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
-      // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
-      // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
-      // first cards undrawn for a frame on a phone (the pop-in on Explore pages, 13 Dec). Now each page rises in a short
-      // way, solid from its first frame (bb-push, never sideways), held until it has been drawn so nothing shows undrawn.
-      // (Not on back: the page you return to was already showing under the back gesture's preview.)
-      if(kind==='pop')return;go(sec);
-      // The Brew page's hero sits above the page itself: it comes in with it.
-      const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)
-      // Pages slide in as one piece, the same as every other page (no block-by-block cascade on top).
-      }}};
+    // A page appears complete and in place in its first frame, with no entrance motion. A phone puts a newly shown page
+    // on screen ~100 ms after the code sees it drawn (it finishes drawing the page later), so any entrance timed from here
+    // had already run most of its course: the page held two frames, then jumped the rest of the way (#381). Every form
+    // of it did the same on the phone (sideways, rising, held until drawn, re-dated), and a sideways one also showed an
+    // empty strip at one edge of the screen and the page cut off at the other.
+    };
   // Set only when it changes: a new value on <html> makes the browser re-check styles across the whole app.
   {const nv=NAV_READY?kind:'';if(document.documentElement.dataset.nav!==nv)document.documentElement.dataset.nav=nv}
   // The bottom-bar highlight answers the tap at once, before the page itself changes.
