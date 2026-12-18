@@ -28,6 +28,5 @@ for(const [n,f] of flows){await p.evaluate(()=>window.__w.length=0);
   const W=await p.evaluate(()=>window.__w.filter(w=>w.n));waves+=W.length;const grew=W.filter(w=>w.h1!==w.h0);
   ok(n+': the scroll area keeps its size while the blocks slide in',!grew.length,grew);
   await p.evaluate(()=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}});await p.waitForTimeout(350)}
-// (Pages appear in place with no wave since #381; every sheet still has one.)
-ok('the slide-ins ran (at least one per sheet)',waves>=flows.filter(f=>!/ page$/.test(f[0])).length-2,waves);
+ok('the slide-ins ran (at least one per page and sheet)',waves>=flows.length-2,waves);
 ok('no errors',!errs.length,errs);await b.close()})();

@@ -85,20 +85,26 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- A page (a bottom-bar tab, or a page opened inside a section) appears complete and in place in its first frame, with
-  no entrance motion at all: no slide, no rise, no block wave. On the owner's phone a newly shown page reaches the screen
-  ~100 ms after the code sees it drawn, so every entrance tried (18 px sideways, 12 px rising, held until drawn,
-  re-dated with `playNow`) had run most of its course by then: two frames held, then a jump the rest of the way, which
-  the owner sees as a pop. A sideways one also left an empty strip at one edge and the page cut off at the other.
-  Sheets still slide up (`czWave` settles their blocks); watch the owner's recordings for the same jump on sheets.
-- Let held motion go with `playNow()` (dated from that moment), never a bare `.play()` or only removing the hold class.
-  On a phone the frame that starts an animation has often waited behind a long task, and the browser dates the motion
-  from that frame's start: it began ~150 ms in, so a page held two frames then jumped to its end and sheets popped up
-  (#381). A CSS animation set off by a class gets `freshAnims()` as it starts (pages, sheets and `replay()` do);
-  `animate()` calls are dated in the next frame automatically. (Not a catch-all on `animationstart`: it made the
-  browser work out styles twice in a frame.) To see a phone's
-  timing in Chromium, launch with `--disable-threaded-animation` and run a busy task right after the first frame
-  (`tests/e2e/navclock.cjs`); headless Chromium otherwise hides it.
+- Pages rise in (bb-push, 12 px, with their first blocks in a short wave), sheets slide up from the foot of the
+  screen, and a page turn inside a sheet settles its blocks in. Never sideways: that left an empty strip at one edge
+  and cut the page off at the other.
+- What moves must be on screen, drawn, before its motion starts. On the owner's phone new content reaches the screen
+  ~100 ms after the code sees it laid out, because the phone draws it first. A motion started sooner ran on unseen:
+  two frames held, then a jump (#381). So:
+  - Show new content solid, in view and at its starting pose, held (`nav-hold`, `dlg-pre`, a paused `czWave`), and let
+    it go three frames later with `afterShown()`, so the phone draws it in place.
+  - Let held motion go with a bare `.play()` or by removing the hold class. Never set `startTime` yourself (the old
+    `playNow`): the phone starts a motion on the first frame it really draws, and a start time from the code's clock
+    began it while the phone was still drawing.
+  - A sheet waits in place at 1% opacity (`dlg-pre`). Hidden outright or off the screen, it isn't drawn until it moves.
+    An open sheet keeps `will-change: translate, opacity` (with `transform` for `#vd`) from its first frame to its
+    close. Without it the phone drew the sheet once faint and again solid, or again as a moving layer, as it set off.
+    A rule that sets `will-change` on a sheet must keep all three.
+  - Check with `tests/e2e/slowdraw.cjs`. It adds a layer that is slow to draw, records the real screen frames, and
+    tracks a marker on what moves. Desktop Chromium draws too fast to show this otherwise. `navclock.cjs` covers
+    main-thread timing.
+- Never read layout inside a loop that also changes classes (measure all, then change all): each change made the next
+  read lay the page out again (Varieties' first open went from 65 to 269 ms that way).
 - Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
   it moves: for those frames the content behind shows through (a ghost or a double image). Floating bars (tab bar,
   +, result band) come and go by sliding solid, all the way off the screen. Reduced motion may fade instead.

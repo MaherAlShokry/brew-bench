@@ -178,23 +178,19 @@ function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.t
   Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,enumerable:d.enumerable,get(){return d.get.call(this)},
     set(v){d.set.call(this,typeof v==='string'&&this.namespaceURI==='http://www.w3.org/1999/xhtml'&&this.localName!=='textarea'&&this.localName!=='option'&&this.localName!=='select'?emoIc(v):v)}})
   const ia=Element.prototype.insertAdjacentHTML;Element.prototype.insertAdjacentHTML=function(w,h){return ia.call(this,w,typeof h==='string'?emoIc(h):h)}})();
+// Motion starts only once what moves has really reached the screen (#381). A phone puts newly shown content on screen
+// well after the code sees it laid out (~100 ms on the owner's phone: it draws it first). A motion timed from the code
+// had run most of its course by then: a page held for two frames and then jumped, a sheet popped up nearly all the way.
+// So new content is first shown solid and in view at its starting pose and held there for three frames (afterShown),
+// which has the phone draw it in place, and its motion is then let go with no start time of our own: the phone starts
+// it on the first frame it actually puts on screen. (Dated from the code's clock, as before, it started while the
+// phone was still drawing.)
+const afterShown=fn=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(fn)));
+// Holds a script animation on its first frame until the new content is on screen, then plays it in full (#222).
+function onDrawn(a){if(!a||!a.pause)return a;a.pause();afterShown(()=>a.play());return a}
 // Restart a CSS animation without forcing a layout: if the class is already on, take it off and put it back two
 // frames later (one frame for the browser to see it gone); if it isn't, just add it.
-// Holds an animation on its first frame until the new content has been drawn (two frames on), then plays it in full:
-// started at the tap, a phone spent its first frames drawing and the motion jumped part of the way in (#222).
-function onDrawn(a){if(!a||!a.pause)return a;a.pause();requestAnimationFrame(()=>requestAnimationFrame(()=>playNow([a])));return a}
-// Motion runs in full from the moment it is first drawn. The browser dates an animation from the start of the frame it
-// begins in, and on a phone that frame has often waited behind a long task (a page or sheet being built): the motion
-// then began ~150 ms in, so a page showed two frames held and jumped the rest of the way, and a sheet popped up nearly
-// all the way (#381). Held motion is let go with playNow (dated from now, drawn at its start until then), a CSS animation
-// set off by a class is dated as it starts (freshAnims: pages, sheets, replay), and one set off from script in the next
-// frame. (A catch-all on every animationstart made the browser work out styles twice in some frames: Top 5, passport.)
-function playNow(L){const t=performance.now();for(const a of L)try{const tm=a.effect.getTiming();if((tm.fill==='none'||tm.fill==='auto')&&!(tm.delay>0))a.effect.updateTiming({fill:'backwards'});
-  if(a.playState==='paused')a.play();a.startTime=t}catch(e){}}
-const freshAnims=(el,re)=>{if(el&&el.getAnimations)playNow(el.getAnimations().filter(a=>a.pending&&a.playState!=='paused'&&(!re||re.test(a.animationName||''))))};
-{const an=Element.prototype.animate;Element.prototype.animate=function(k,o){const a=an.call(this,k,o);
-  requestAnimationFrame(()=>{if(a.pending&&a.playState!=='paused'&&a.timeline===document.timeline)playNow([a])});return a}}
-function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classList.add(cls);requestAnimationFrame(()=>freshAnims(el));return}el.classList.remove(cls);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.add(cls);freshAnims(el)}))}
+function replay(el,cls){if(!el)return;if(!el.classList.contains(cls)){el.classList.add(cls);return}el.classList.remove(cls);requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add(cls)))}
 // Ratings are drawn as coffee beans, filled to the rating (half a bean for a half), here and in the bean gallery.
 const RB_G='<g transform="rotate(30 12 12)"><path class="bo" d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z"/><path class="bc" d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8"/></g>';
 const RB_SVG='<svg viewBox="0 0 24 24" aria-hidden="true">'+RB_G+'</svg>';
@@ -2255,6 +2251,8 @@ function czWave(root,from,max=5){if(root._cz){root._cz.forEach(a=>a.cancel());ro
   // A sheet's content box keeps its sliding blocks out of its scroll area until they land (#223, see .cz-on in the CSS).
   if(A.length&&root.tagName==='DIALOG'){const t=root._czt=(root._czt||0)+1;root.classList.add('cz-on');Promise.allSettled(A.map(a=>a.finished)).then(()=>{if(root._czt===t)root.classList.remove('cz-on')})}
   return A}
+// A page's first blocks rise into place behind it, the same on every page change (sideways, they were cut off at the screen's edge).
+const pageCascade=sec=>czWave(sec,'0 16px');
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -2401,15 +2399,37 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     try{segShown($(id))}catch(e){}if(SETTLE_PAUSED.size)settleWake();
     // Held blocks on or near the first screen are let go before the page's first frame: one that skipped drawing while the
     // page was hidden was drawn blank for a frame when the page came back (Techniques' third family at the screen's foot).
-    {const s=$(id);if(s.querySelector('.cvhold')){const lim=innerHeight*1.5;for(const h of s.querySelectorAll('.cvhold'))if(h.getBoundingClientRect().top<lim)h.classList.remove('cvhold')}}
+    {const hs=[...$(id).querySelectorAll('.cvhold')];if(hs.length){const lim=innerHeight*1.5;for(const h of hs.filter(h=>h.getBoundingClientRect().top<lim))h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
     if(kind&&NAV_READY)spSlide(id);
-    // A page appears complete and in place in its first frame, with no entrance motion. A phone puts a newly shown page
-    // on screen ~100 ms after the code sees it drawn (it finishes drawing the page later), so any entrance timed from here
-    // had already run most of its course: the page held two frames, then jumped the rest of the way (#381). Every form
-    // of it did the same on the phone (sideways, rising, held until drawn, re-dated), and a sideways one also showed an
-    // empty strip at one edge of the screen and the page cut off at the other.
-    };
+    // A page rises a short way into place (bb-push), solid from its first frame, with its first blocks in a short wave
+    // behind it: the same on a bottom-bar tab and a page opened inside a section (never sideways: that cut the page off
+    // at one edge of the screen). It's shown at its starting pose and held there (nav-hold) until the phone has drawn
+    // it (see afterShown). Not on back: the page you return to was already showing under the back gesture's preview.
+    if(kind&&NAV_READY){const sec=$(id);if(!vt){
+      // While a page moves in it holds its + button (a moving page carries anything fixed inside it along), which put the
+      // button at the foot of the whole page, out of sight, until the slide ended: it came in late. For that time the
+      // button is shifted back to its usual place on the screen, so it's there from the slide's first frame. The shift
+      // is worked out once, in the next frame when the page has just been laid out: measuring every frame cost a phone more
+      // than the slide.
+      const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
+      const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
+      const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
+      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);const cz=el.matches('main section')?pageCascade(el):[];
+        // (An end at 0 s isn't one: a held slide can report one before it has run.)
+        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&e.elapsedTime>0&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
+        // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
+        // move it, so it's placed once, in the next frame, with no resize watcher (one on the whole page tripped Android 12's
+        // WebView into a resize loop error as the page grew).
+        if(fb(el))requestAnimationFrame(()=>{const f=fb(el);if(!f||!el.isConnected||!el.classList.contains('nav-in')||f.style.translate)return;
+          const b=parseFloat(getComputedStyle(f).bottom)||0;f.style.top=Math.round(scrollY-el.offsetTop+innerHeight-b)+'px';f.style.bottom='auto';
+          f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
+        // Let go once the page is on screen (see afterShown), with its fallback end counted from here and room to spare
+        // for a slow first draw: counted from the tap (640 ms), one used it up and the page snapped into place while held.
+        afterShown(()=>{el.classList.remove('nav-hold');cz.forEach(a=>a.play());clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),1500)})};
+      if(kind==='pop')return;go(sec);
+      // The Brew page's hero sits above the page itself: it comes in with it.
+      const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)}}};
   // Set only when it changes: a new value on <html> makes the browser re-check styles across the whole app.
   {const nv=NAV_READY?kind:'';if(document.documentElement.dataset.nav!==nv)document.documentElement.dataset.nav=nv}
   // The bottom-bar highlight answers the tap at once, before the page itself changes.
@@ -2486,7 +2506,7 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const cz=czWave($('vd'),dir==='back'?'0 -12px':'0 16px',3);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>playNow(cz)))}).observe($('vd-in'),{childList:true});
+  afterShown(()=>cz.forEach(a=>a.play()))}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openTrophies',
@@ -2521,7 +2541,7 @@ function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({
   if(RM()||document.hidden)return shut();this._closeAt=performance.now();this.classList.add('closing');
   const done=()=>{clearTimeout(t);this.removeEventListener('animationend',end);if(!this.classList.contains('closing'))return;this.classList.remove('closing');shut()},
     end=e=>{if(e.target===this&&!e.pseudoElement&&e.elapsedTime>0)done()};let t=setTimeout(done,1500);this.addEventListener('animationend',end);
-  requestAnimationFrame(()=>{sheetNow(this,/^bb-(sheet-out|undim)$/);clearTimeout(t);t=setTimeout(done,700)})}}
+  requestAnimationFrame(()=>{clearTimeout(t);t=setTimeout(done,700)})}}
 document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.preventDefault();e.target.close()}},true);
 // Sheet gestures on phones, where a sheet fills the screen: from the left edge, swipe right to go back (to the sheet
 // before, or closed when there's none), the sheet following your finger. (Pulling a sheet down to close it is gone: it
@@ -2599,11 +2619,11 @@ function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(
   // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
   if(!d.open){d.classList.add('dlg-pre');if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
-    {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}// The wave is set up as the slide starts, once the sheet has been styled and drawn: set up while it was being built,
-    // it made the browser style the whole sheet an extra time before its first frame.
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{const cz=czWave(d,'0 16px',3);d.classList.remove('dlg-pre');sheetNow(d,/^bb-(sheet|dim)$/);playNow(cz)}))}}
-// A sheet's slide and the dimming behind it (on its ::backdrop) are dated from now (see playNow).
-function sheetNow(d,re){try{playNow(document.getAnimations().filter(a=>a.pending&&a.playState!=='paused'&&a.effect&&a.effect.target===d&&re.test(a.animationName||'')))}catch(e){}}
+    {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
+    // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the
+    // foot of the screen (see afterShown). Its first blocks are set back for their wave in the first frame, so they're
+    // drawn in place with it (set up while it was being built, the wave made the browser style the whole sheet twice).
+    {let cz=[];requestAnimationFrame(()=>{if(d.classList.contains('dlg-pre'))cz=czWave(d,'0 16px',3)});afterShown(()=>{d.classList.remove('dlg-pre');cz.forEach(a=>a.play())})}}}
 // #308: a tap that carries you far down the same page (a country card, a recipe shelf, a process family...) adds one
 // history entry, so back scrolls you to where you tapped instead of leaving the page. One pending jump per page.
 var JUMP=null,LASTTAP=null;addEventListener('click',e=>{LASTTAP=e.target},true);
