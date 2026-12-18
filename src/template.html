@@ -2,6 +2,9 @@
 <html lang="en" data-tab="dial" class="Z">
 <head>
 <meta charset="utf-8">
+<!-- Nothing may run from an inline handler (onclick="…", onerror="…"): the app has none, so if a name or note ever
+     reached the page unescaped it still couldn't run script (#378). The app's own scripts are unaffected. -->
+<meta http-equiv="Content-Security-Policy" content="script-src-attr 'none'; object-src 'none'; base-uri 'self'">
 <script>try{var pc=localStorage.getItem("bb-phoneacc-css");if(pc&&/^[^<]*$/.test(pc)){var ps=document.createElement("style");ps.id="bb-phoneacc";ps.textContent=pc;document.head.appendChild(ps)}}catch(e){}try{var t=localStorage.getItem("bb-theme"),d=document.documentElement;if(window.Capacitor)d.classList.add("app");if(/Android/i.test(navigator.userAgent))d.classList.add("droid");if(t)d.setAttribute("data-theme",t);var u=JSON.parse(localStorage.getItem("bb-ui")||"{}");if(u&&typeof u==="object"){if(u.accent)d.setAttribute("data-accent",u.accent);if(u.vibe&&/^(pure|black|nordic)$/.test(u.vibe))d.setAttribute("data-vibe",u.vibe);if(u.vibe==="seasons")d.setAttribute("data-vibe",/^(winter|spring|summer|autumn)$/.test(u.season)?u.season:["winter","winter","spring","spring","spring","summer","summer","summer","autumn","autumn","autumn","winter"][new Date().getMonth()]);if(u.text)d.setAttribute("data-text",u.text);if(u.motion==="reduced")d.setAttribute("data-motion","reduced")}}catch(e){}try{(function(){var h=document.documentElement,m=matchMedia("(prefers-color-scheme: dark)"),s=function(){var t=h.getAttribute("data-theme");h.classList.toggle('zdk',t==="dark"||t!=="light"&&m.matches)};s();window.syncDk=s;new MutationObserver(s).observe(h,{attributes:true,attributeFilter:["data-theme"]});if(m.addEventListener)m.addEventListener("change",s)})()}catch(e){}</script>
 <script>/* Test aid, off unless the bb-rodebug flag is set (the Android app-flows test sets it): says which watched element a resize loop came from. */try{if(localStorage.getItem("bb-rodebug")&&window.ResizeObserver){var RO0=ResizeObserver,ROA=new Map(),RN=0;window.__rodbg=[];var nm=function(t){return (t.id?"#"+t.id:"")+"."+String(t.className&&t.className.baseVal!=null?t.className.baseVal:t.className).split(" ").slice(0,2).join(".")+" in "+((t.closest&&t.closest("section,dialog"))||{}).id};
 window.ResizeObserver=function(cb){var me=++RN,st=((new Error).stack||"").split("\n").slice(2,3).join("").trim().slice(0,90);var o=new RO0(function(es,ob){es.forEach(function(e){var z=e.borderBoxSize&&e.borderBoxSize[0];ROA.set(e.target,[me+" ("+st+")",z?z.inlineSize:e.contentRect.width,z?z.blockSize:e.contentRect.height])});cb(es,ob)});var ob=o.observe.bind(o);o.observe=function(t,p){if(!ROA.has(t))ROA.set(t,[me,-1,-1]);return ob(t,p)};return o};
@@ -12427,7 +12430,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
       </div>
       <div class="actions two-up" id="scan-again" hidden><button class="btn ghost" id="scan-go" disabled>Read again</button><button class="btn ghost" id="scan-stop" hidden>Stop</button></div>
       <p class="hint" id="scan-status"></p><div id="scan-codes" class="scan-codes" hidden></div>
-      <details class="cal" id="scan-textbox"><summary>Type the label</summary>
+      <details class="cal" id="scan-textbox"><summary tabindex="-1" aria-hidden="true">Type the label</summary>
         <textarea id="scan-text" rows="4" aria-label="Label text" placeholder="Paste or type what the bag says"></textarea>
         <div class="actions"><button class="btn ghost" id="scan-text-go">Read this text</button></div>
       </details>
@@ -17710,7 +17713,7 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-cov{min-height:0!important;padding:0!important;border-radius:30px!important;background:color-mix(in srgb,var(--rc) 22%,var(--esp))!important;box-shadow:0 18px 36px -20px rgba(0,0,0,.6),inset 0 0 0 1px color-mix(in srgb,var(--crm) 13%,transparent)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-cov .sx-flag{display:none!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-art{color:color-mix(in srgb,var(--crm) 7%,transparent)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc{padding:20px 18px 18px!important;border-radius:30px!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--crm)!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-top{display:flex;align-items:center;gap:10px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc>.sx-top{display:flex;align-items:center;gap:10px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-fl{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px color-mix(in srgb,var(--crm) 13%,transparent);font-size:1.6rem;line-height:1}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-fl :is(img,svg){width:100%;height:100%;object-fit:cover}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-eb{font:700 .86rem/1.25 var(--display)!important;color:color-mix(in srgb,var(--crm) 68%,transparent)!important;margin:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc h2{margin:12px 0 0!important;font-size:clamp(1.7rem,8vw,2.1rem)!important;color:var(--crm)!important}
@@ -18265,4 +18268,30 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
    .cz-on), layout containment keeps them out of the scroll area without clipping or moving anything. Only then: kept
    on, it made the accessibility check misread the colours behind the sheets' text. */
 .cz-on>#vd-in,.cz-on>#tm-in,.cz-on>#sel-in,.cz-on>#sh-in,.cz-on>.lsh-in{contain:layout}
+/* Add a coffee: the Bag size field is a 24 px target at least, the number still beside its unit; the extra height
+   takes no room (#365). */
+#vd .bf3 .bf5-bag .bf4-unit input{min-width:24px;min-height:24px!important;margin-block:-1.5px!important;text-align:right}
+/* A two-digit roastery rank ("17th") fits between the laurel branches, as "5th" does (#371). */
+#vd .bp-hon .hon-rk b.hon-2{font-size:1.3rem;letter-spacing:-.03em}
+/* A sheet's header tools stay on screen on a very narrow layout (200% text): they wrap onto a second row, right
+   aligned, instead of running off the left edge (#373). At phone widths there is room and nothing moves. */
+:root:root #vd .vd-head>.vd-tools{max-width:calc(100% - 70px);flex-wrap:wrap;justify-content:flex-end}
+/* Wider text spacing (a reading setting) never cuts a label: "Log this brew" and "Save as recipe" wrap onto a second
+   line, and a recipe's credit line wraps rather than running off the screen. Where they fit, nothing changes (#366). */
+:root:root #dial .dacts button>span{white-space:normal;overflow:visible;text-overflow:clip}
+:root:root #vd .vd-by .vd-by-p{white-space:normal;text-wrap:balance}
+/* Reduced motion (the phone's setting or the app's own) stops pages sliding in and sheets sliding up: the reduce rules
+   above were outranked by the motion layer's later ones (#359). Two ids here beat any rule with one. */
+:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body :is(section,.herowrap).nav-in,:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):is(#bb-a11y,html) body :is(section,.herowrap).nav-in,:is(#bb-a11y,html):is(#bb-a11y,html) body dialog[open],:is(#bb-a11y,html):is(#bb-a11y,html) body dialog[open]::backdrop{animation:none!important}}
+/* Keyboard focus shows on every control (#358). Where the control itself can't show a ring (an invisible select or date
+   field laid over a chip, a 1 px "Open" button, a ring cut off by its tile), the ring goes on what you see, or inside it. */
+:root:root #dial .ftile select:focus-visible{outline:2px solid var(--cherry);outline-offset:-4px;border-radius:inherit}
+:root:root #beans .bnc:has(>.vh:focus-visible){outline:3px solid var(--cherry);outline-offset:-3px}
+:root:root #log .lg-row:focus-visible{outline:3px solid var(--cherry);outline-offset:-3px}
+:root:root #wheel .tn-pet:focus-visible{outline:none}:root:root #wheel .tn-pet:focus-visible>path{stroke:var(--ink);stroke-width:2.5px}
+:root:root #vd .bf3 :is(.bf5-chip,.rps):has(>select:focus-visible,>.selw>select:focus-visible,>.datew:focus-visible){outline:2px solid var(--cherry);outline-offset:2px}
+:is(#bb-a11y,html):is(#bb-a11y,html) .pform :is(input,select,textarea):focus-visible{outline:2px solid var(--cherry)!important;outline-offset:2px!important}
+/* On a photo, a dark band or a season colour the ring is framed in cream, so it shows on any background. */
+:root:root :is(#vd .vd-tool,#vd .vd-close,#timer button,.rsh-open,.swatch):focus-visible{outline:2px solid var(--cherry)!important;outline-offset:2px!important;box-shadow:0 0 0 6px #FFF8EE!important}
 </style>
