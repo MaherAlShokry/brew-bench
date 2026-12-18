@@ -700,7 +700,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="03da1711073d"</script>
+<script>const BUILD_ID="dab160659efe"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -5926,14 +5926,22 @@ const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map
 const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.spcard,.bshelf>button';
 // (Not the Recipes shelf or Beans' drinking-now cards: their badge and photo stand out above the card, and held this way a
 // card crops whatever reaches outside it, so the brewer badge and the round photo lost their tops.)
-{let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size')})},{passive:true})}
+{let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size');x.style.removeProperty('contain')})},{passive:true})}
 function cvRows(s){const all=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!all.length)return;
   // 24 at a time: Varieties' 170 cards in one go held a tap that landed meanwhile for ~75 ms on a phone.
   const cs=all.slice(0,24);if(all.length>24)cvIdle(()=>cvRows(s));
   // The held size is the content's: padding and borders go on top of it.
-  s.classList.add('warm');try{const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect();
-      return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth')]});
-    cs.forEach((x,i)=>{const [w,h]=sz[i];if(!w||!h)return;x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
+  // The cards a row shows before it's swiped (its first screenful) are always drawn: one that skipped drawing kept that
+  // "off screen" answer while its page was hidden, and coming back to the page drew it blank for a frame or more before
+  // the browser looked again (the pop-in on Origins, Varieties, Processes and Techniques). Only cards past the screen's
+  // edge skip, and those are drawn as a swipe brings them near.
+  // (Rows further down are drawn as a scroll brings them near, in time; only the page's first screen needs this.)
+  s.classList.add('warm');try{const top=s.getBoundingClientRect().top;const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect(),row=x.parentElement;
+      return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth'),r.left+(row?row.scrollLeft:0)<innerWidth&&r.top-top<innerHeight]});
+    cs.forEach((x,i)=>{const [w,h,first]=sz[i];if(!w||!h)return;if(first){x.style.setProperty('content-visibility','visible','important');
+        // The same containment a drawn "auto" card has, so it lines up exactly as before (without it a chip sat 1 px lower).
+        x.style.setProperty('contain','layout style paint','important');return}
+      x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
@@ -7888,6 +7896,9 @@ function vBmpStep(){VBT=0;Promise.all(VBQ.splice(0,4).map(async i=>{const s=i.ge
       if(z)cv.getContext('2d').drawImage(im,(w-nw*z)/2,(h-nh*z)/2,nw*z,nh*z);else cv.getContext('2d').drawImage(im,0,0,w,h);
       const bl=await new Promise(r=>cv.toBlob(r));return bl&&URL.createObjectURL(bl)})().catch(()=>null);VBMP.set(key,job)}
     const u=await job;if(!u){if(VBMP.get(key)===job)VBMP.delete(key);return}
+    // The bitmap is loaded and decoded before it goes in, so the swap is instant: put in straight away, the picture let go
+    // of its drawing first and showed nothing until the bitmap had loaded (a flag blinking out mid-swipe on a phone).
+    const pre=new Image();pre.src=u;await pre.decode().catch(()=>{});
     if(i.getAttribute('src')===s)i.src=u})).catch(()=>{}).finally(()=>{if(VBQ.length)VBT=cvIdle(vBmpStep)})}
 // Country flags (drawings too, on most pages) get the same swap as they're put in.
 try{new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches('img.flg'))vBmp(n);else n.querySelectorAll&&n.querySelectorAll('img.flg').forEach(vBmp)}})
