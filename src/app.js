@@ -2093,26 +2093,29 @@ const WARM=new Set(),WARMED=new Set();
 const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
-// Cards in a side-swipe row skip drawing while off to the side (each held at its laid-out size, so a row never changes
-// length or height as they draw): drawn, every card of every row was painted on each visit (Varieties 35 ms, old app 5).
-// A change of width (turning the phone) lets them go: drawn in full again rather than held at the old size.
+// Side-swipe rows skip drawing while off screen, each row as a whole (held at its laid-out size, so it never changes height
+// as it draws): drawn, every row of a page was painted on each visit (Varieties 35 ms, old app 5). A row near the screen
+// draws all its cards, so a swipe never brings in a card that hasn't been drawn: cards that skipped one by one popped in
+// late at the screen's edge as a swipe brought them in. A change of width (turning the phone) lets them go.
 const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.spcard,.bshelf>button';
 // (Not the Recipes shelf or Beans' drinking-now cards: their badge and photo stand out above the card, and held this way a
-// card crops whatever reaches outside it, so the brewer badge and the round photo lost their tops.)
+// row crops whatever reaches outside it, so the brewer badge and the round photo lost their tops.)
 {let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size');x.style.removeProperty('contain')})},{passive:true})}
-function cvRows(s){const all=[...s.querySelectorAll(CV_ROW)].filter(x=>!x.style.contentVisibility);if(!all.length)return;
-  // 24 at a time: Varieties' 170 cards in one go held a tap that landed meanwhile for ~75 ms on a phone.
+function cvRows(s){const all=[...new Set([...s.querySelectorAll(CV_ROW)].map(x=>x.parentElement))].filter(x=>x&&!x.style.contentVisibility);if(!all.length)return;
+  // 24 at a time: Varieties in one go held a tap that landed meanwhile for ~75 ms on a phone.
   const cs=all.slice(0,24);if(all.length>24)cvIdle(()=>cvRows(s));
   // The held size is the content's: padding and borders go on top of it.
-  // The cards a row shows before it's swiped (its first screenful) are always drawn: one that skipped drawing kept that
-  // "off screen" answer while its page was hidden, and coming back to the page drew it blank for a frame or more before
-  // the browser looked again (the pop-in on Origins, Varieties, Processes and Techniques). Only cards past the screen's
-  // edge skip, and those are drawn as a swipe brings them near.
-  // (Rows further down are drawn as a scroll brings them near, in time; only the page's first screen needs this.)
-  s.classList.add('warm');try{const top=s.getBoundingClientRect().top;const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect(),row=x.parentElement;
-      return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth'),r.left+(row?row.scrollLeft:0)<innerWidth&&r.top-top<innerHeight]});
-    cs.forEach((x,i)=>{const [w,h,first]=sz[i];if(!w||!h)return;if(first){x.style.setProperty('content-visibility','visible','important');
-        // The same containment a drawn "auto" card has, so it lines up exactly as before (without it a chip sat 1 px lower).
+  // The rows on the page's first screen are always drawn: one that skipped drawing kept that "off screen" answer while its
+  // page was hidden, and coming back to the page drew it blank for a frame or more before the browser looked again (the
+  // pop-in on Origins, Varieties, Processes and Techniques). Rows further down are drawn as a scroll brings them near.
+  s.classList.add('warm');try{const top=s.getBoundingClientRect().top;const sz=cs.map(x=>{const c=getComputedStyle(x),n=k=>parseFloat(c[k])||0,r=x.getBoundingClientRect();
+      return [r.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),r.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth'),r.top-top<innerHeight]});
+    cs.forEach((x,i)=>{const [w,h,first]=sz[i];if(!w||!h)return;
+      // Its cards keep the containment they had when each skipped on its own, so they line up exactly as before (without
+      // it a brewer chip sat 1 px lower).
+      for(const k of x.children)if(k.matches(CV_ROW))k.style.setProperty('contain','layout style paint','important');
+      if(first){x.style.setProperty('content-visibility','visible','important');
+        // The same containment a drawn "auto" row has, so it lines up exactly as the others do.
         x.style.setProperty('contain','layout style paint','important');return}
       x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
@@ -2252,7 +2255,8 @@ function czWave(root,from,max=5){if(root._cz){root._cz.forEach(a=>a.cancel());ro
   // A sheet's content box keeps its sliding blocks out of its scroll area until they land (#223, see .cz-on in the CSS).
   if(A.length&&root.tagName==='DIALOG'){const t=root._czt=(root._czt||0)+1;root.classList.add('cz-on');Promise.allSettled(A.map(a=>a.finished)).then(()=>{if(root._czt===t)root.classList.remove('cz-on')})}
   return A}
-const pageCascade=(sec,kind)=>czWave(sec,kind==='push'?'0 16px':kind==='left'?'-14px 0':'14px 0');
+// A page's first blocks rise into place behind it, the same on every page change (sideways, they were cut off at the screen's edge).
+const pageCascade=sec=>czWave(sec,'0 16px');
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -2414,7 +2418,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
       const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
-      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);const cz=el.matches('main section')?pageCascade(el,kind):[];
+      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);const cz=el.matches('main section')?pageCascade(el):[];
         // (An end at 0 s isn't one: a slide dated from now can read as not started yet for a frame, which reports an end.)
         if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&e.elapsedTime>0&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
@@ -2430,8 +2434,8 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       // A bottom-bar tab switch shows the new page at once, without moving it in: animating the whole page made a phone
       // redraw the full screen every frame, and parts it hadn't drawn yet showed as blank bands near the edges (#219).
       // Pages opened inside a section, and back, are shown at once too: their grow/shrink-in left the title, buttons and
-      // first cards undrawn for a frame on a phone (the pop-in on Explore pages, 13 Dec). Now each page glides in a short
-      // way, solid from its first frame (bb-tab/bb-push), held until it has been drawn so nothing shows undrawn.
+      // first cards undrawn for a frame on a phone (the pop-in on Explore pages, 13 Dec). Now each page rises in a short
+      // way, solid from its first frame (bb-push, never sideways), held until it has been drawn so nothing shows undrawn.
       // (Not on back: the page you return to was already showing under the back gesture's preview.)
       if(kind==='pop')return;go(sec);
       // The Brew page's hero sits above the page itself: it comes in with it.

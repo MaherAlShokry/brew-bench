@@ -20,12 +20,21 @@ const track=(act,meas,busy=150,late=0)=>p.evaluate(([act,meas,busy,late])=>new P
 const glide=(L,from)=>{const v=L.filter(x=>typeof x==='number');const s=v.findIndex(x=>Math.abs(x)>=Math.abs(from)*.85);const run=s<0?[]:v.slice(s);
   const h=run.findIndex(x=>Math.abs(x)<Math.abs(from)*.85);return {after:h<0?null:Math.round(Math.abs(run[h])/Math.abs(from)*100),mid:run.filter(x=>Math.abs(x)>from*.1&&Math.abs(x)<from*.9).length,run:run.slice(0,10).map(x=>Math.round(x*10)/10)}};
 const fine=g=>g.after!=null&&g.after>=40&&g.mid>=3;
-const tx=(sel,i)=>`(()=>{const m=getComputedStyle(document.querySelector('${sel}')).transform;return m==='none'?0:+m.match(/-?[\\d.]+/g)[${i}]})()`;
-// A bottom-bar tab: the page glides in from the side.
+const tx=(sel,i)=>`(()=>{const m=getComputedStyle(document.querySelector('${sel}')).transform;return m==='none'?0:new DOMMatrix(m)[${i}===4?'m41':'m42']})()`;
+// A bottom-bar tab: the page rises into place, like any page.
 await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(1200);
 // (A tab's page is built a frame after the tap, so the busy task comes a frame later: after the page's first frame.)
-let g=glide(await track("document.querySelector('.bottomnav [data-bn=recipes]').click()",tx('#recipes',4),150,1),18);
-ok('a bottom-bar tab glides in frame by frame on a busy phone (no jump to the end)',fine(g),g);
+let g=glide(await track("document.querySelector('.bottomnav [data-bn=recipes]').click()",tx('#recipes',5),150,1),12);
+ok('a bottom-bar tab rises in frame by frame on a busy phone (no jump to the end)',fine(g),g);
+// Nothing moves sideways as a page comes in, the page or its blocks: a sideways slide left an empty strip down one edge of
+// the screen and cut the page off at the other.
+for(const [from,to] of [['dial','recipes'],['recipes','dial'],['dial','explore'],['explore','beans']]){
+  await p.evaluate(f=>showTab(f),from);await p.waitForTimeout(900);
+  const side=await track("document.querySelector('.bottomnav [data-bn="+to+"]').click()",`(()=>{const s=document.getElementById('${to==='explore'?'explore':to}');let m=0;
+    for(const el of [s,...s.children]){const t=getComputedStyle(el).transform;if(t&&t!=='none')m+=Math.abs(new DOMMatrix(t).m41)}return Math.round(m*10)/10})()`,0);
+    // (How far they move: a block that always sits offset sideways in its layout isn't motion.)
+  const v=side.filter(x=>typeof x==='number');
+  ok(from+' to '+to+': the page and its blocks never move sideways as it comes in',v.length>5&&Math.max(...v)-Math.min(...v)<0.5,side.slice(0,12))}
 // A page opened inside a section (Explore, then the Origins map) rises in.
 await p.evaluate(()=>showTab('explore'));await p.waitForTimeout(1200);
 g=glide(await track("showTab('map')",tx('#map',5)),12);
@@ -38,5 +47,6 @@ ok('a sheet slides up frame by frame on a busy phone (no pop)',fine(g),g);
 await p.waitForTimeout(800);
 // (No busy task here: with the motion drawn by the page itself, a pause of any kind holds it still for that long.)
 const down=(await track("document.getElementById('vd').close()",ty,0)).filter(x=>typeof x==='number');
-ok('a closing sheet slides all the way down before it goes (the dimming ending first no longer cuts it short)',Math.max(...down)>=90,down.map(Math.round).slice(0,14));
+// (Its last frames are quick: an ease-in slide is past 75% with a frame or two to go. Cut short, it went at 56%.)
+ok('a closing sheet slides all the way down before it goes (the dimming ending first no longer cuts it short)',Math.max(...down)>=70,down.map(Math.round).slice(0,14));
 ok('no page errors',!errs.length,errs);await b.close()})();
