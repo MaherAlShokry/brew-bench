@@ -4040,11 +4040,16 @@ const VBMP=new Map(),VBQ=[];let VBT=0;
 // Pictures taken off the page meanwhile leave the queue, or it kept each closed sheet's whole page alive (#377).
 function vBmp(i){for(let k=VBQ.length;k--;)if(!VBQ[k].isConnected)VBQ.splice(k,1);VBQ.push(i);if(!VBT)VBT=cvIdle(vBmpStep)}
 function vBmpStep(){VBT=0;Promise.all(VBQ.splice(0,4).map(async i=>{const s=i.getAttribute('src');if(!i.isConnected||!s||!/^data:image\/svg|\.svg$/.test(s))return;
-    const cs=getComputedStyle(i),k=Math.max(2,Math.min(3,devicePixelRatio||2)),w=Math.round(parseFloat(cs.width)*k),h=Math.round(parseFloat(cs.height)*k);if(!w||!h)return;
-    let u=VBMP.get(s+w+'x'+h);if(!u){
-      const im=new Image();im.src=s;await im.decode();const cv=document.createElement('canvas');cv.width=w;cv.height=h;const nw=im.naturalWidth||w,nh=im.naturalHeight||h,f=cs.objectFit,z=f==='cover'?Math.max(w/nw,h/nh):f==='contain'?Math.min(w/nw,h/nh):0;
+    // Everything it needs from the look is read now, together: the style read after the wait below came once the pictures
+    // before it had been swapped, and so worked the page's style out again for each picture drawn.
+    const cs=getComputedStyle(i),k=Math.max(2,Math.min(3,devicePixelRatio||2)),w=Math.round(parseFloat(cs.width)*k),h=Math.round(parseFloat(cs.height)*k),f=cs.objectFit;if(!w||!h)return;
+    // The map holds the drawing while it's under way: the same picture queued twice (a flag on several pages) is drawn
+    // once, not once per copy (a quarter of the drawing at start-up was repeats).
+    const key=s+w+'x'+h;let job=VBMP.get(key);if(!job){job=(async()=>{
+      const im=new Image();im.src=s;await im.decode();const cv=document.createElement('canvas');cv.width=w;cv.height=h;const nw=im.naturalWidth||w,nh=im.naturalHeight||h,z=f==='cover'?Math.max(w/nw,h/nh):f==='contain'?Math.min(w/nw,h/nh):0;
       if(z)cv.getContext('2d').drawImage(im,(w-nw*z)/2,(h-nh*z)/2,nw*z,nh*z);else cv.getContext('2d').drawImage(im,0,0,w,h);
-      const bl=await new Promise(r=>cv.toBlob(r));if(!bl)return;u=URL.createObjectURL(bl);VBMP.set(s+w+'x'+h,u)}
+      const bl=await new Promise(r=>cv.toBlob(r));return bl&&URL.createObjectURL(bl)})().catch(()=>null);VBMP.set(key,job)}
+    const u=await job;if(!u){if(VBMP.get(key)===job)VBMP.delete(key);return}
     if(i.getAttribute('src')===s)i.src=u})).catch(()=>{}).finally(()=>{if(VBQ.length)VBT=cvIdle(vBmpStep)})}
 // Country flags (drawings too, on most pages) get the same swap as they're put in.
 try{new MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.matches('img.flg'))vBmp(n);else n.querySelectorAll&&n.querySelectorAll('img.flg').forEach(vBmp)}})
