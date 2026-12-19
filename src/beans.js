@@ -1642,6 +1642,11 @@ function fillStamps(root){const left=[...root.querySelectorAll('img[data-stamp]'
     BIMG.get(stampKey(k)).then(saved=>{if(saved){STAMPS.set(k,saved);show(k,saved)}else{const u=stampURL(k);show(k,u);if(u)BIMG.put(stampKey(k),u)}if(left.length)idle(next)})};
   root.querySelectorAll('img[data-stamp]').forEach(i=>{if(STAMPS.has(i.dataset.stamp))i.src=STAMPS.get(i.dataset.stamp)});if(left.length)idle(next)}
 const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
+// The stamp on an origin's own page is drawn with the tap if it isn't yet (#381): left to the idle drawing, an origin
+// opened from the map that isn't in your cabinet (never drawn ahead), or any origin soon after the app opened, showed
+// the faint waiting ring and then popped in its stamp a second later. One stamp is ~15 ms on a slow phone. Kept, as
+// the idle drawing keeps them.
+function ogStamp(k){if(STAMPS.has(k))return STAMPS.get(k);const u=stampURL(k);if(!u)return STAMP_WAIT;BIMG.put(stampKey(k),u);return u}
 /* Trophies have their own page (a sheet), opened from the trophy row and "All trophies": the season, seasonal
    trophies and the medal grid. The passport keeps to stamps and origins. */
 // A trophy's badge: a scalloped seal in cream with ribbon tails in its kind's colour, the trophy's mark inside.
@@ -2179,7 +2184,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero og-hero" style="--rc:'+col+'">'+bnBand({origin:k,base:'ro-band og-band',tag:'div'})+''+
-        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+(STAMPS.get(k)||STAMP_WAIT)+'">'+(k!=='blend'?'<span class="og-flag" aria-hidden="true">'+flagOf(k)+'</span>':'')+'</span>'+
+        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+ogStamp(k)+'">'+(k!=='blend'?'<span class="og-flag" aria-hidden="true">'+flagOf(k)+'</span>':'')+'</span>'+
         '<h2 id="vd-title" class="ro-name">'+esc(originName(k))+'</h2>'+
         '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:(o.reg&&typeof contIcon==='function'&&contIcon(o.reg))||flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
       (list.length?'<div class="ro-tix og-tix" role="group" aria-label="From '+esc(originName(k))+'">'+tk(list.length,list.length===1?'Coffee':'Coffees')+sep+tk(bags,bags===1?'Bag':'Bags')+sep+tk(first?first.slice(0,4):'–',first?'Since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short'}):'Since')+(avg?sep+tk(half(avg),'Average'):'')+'</div>':'')+

@@ -121,6 +121,14 @@ cut and never janky.
   - Check with `tests/e2e/slowdraw.cjs`. It adds a layer that is slow to draw, records the real screen frames, and
     tracks a marker on what moves. Desktop Chromium draws too fast to show this otherwise. `navclock.cjs` covers
     main-thread timing.
+- Never clip a page or sheet to its own box while it moves (a `clip-path` or `overflow` that comes off when the motion
+  ends), and never give it a cover-up shadow. Whatever the clip cuts (the next card peeking in from a sideways strip,
+  card shadows at the screen's edges) comes in at once as the motion ends: a pop at the sides on every page change
+  (#381; the old `nav-in` clip and screen-tall shadow). The last frame of every motion must look like the page at rest:
+  `tests/e2e/navendpop.cjs` freezes each entrance a moment before its end and compares it with the page at rest.
+- Anything a page or sheet shows on its first screen is drawn with the tap, not left to idle drawing behind a placeholder
+  (the origin page's stamp showed its waiting ring and popped in a second later: `ogStamp`, `tests/e2e/ogstamp.cjs`).
+  Idle drawing is for what's off screen or further down.
 - Never read layout inside a loop that also changes classes (measure all, then change all): each change made the next
   read lay the page out again (Varieties' first open went from 65 to 269 ms that way).
 - Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
@@ -204,8 +212,17 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   - `node tools/brk.cjs 8099 "<setup js>" "<action js>"`: where one tap's time goes (style, layout, script functions).
   - `node tools/cast.cjs 8099 TAG "<setup js>" "<selector or js:code>"`: every frame of a transition at 4× CPU, on one
     contact sheet in `tools-out/cast/`. Use it for any "pops", "flickers" or "comes in late" report.
-- The emulator draws far faster than a phone, so late-drawn tiles and swipe pops may not show in it. Reason about what a
-  phone must draw, and ask the owner to check on the phone.
+- Measure as the APK runs: an Android user agent (the app adds `html.droid`, which turns all blur off) and the
+  `app` class on `<html>` (the grain overlays drop their blend mode). Desktop Chromium otherwise draws blur and blends
+  the phone app never draws, and its numbers mislead (Explore looked 4× main's drawing cost; as the app, it's even).
+  Drawing cost per tap (raster, compositing draw) shows best with `--disable-gpu`, the way a slow phone GPU feels it.
+- The CI emulator job (`widgets.yml`, AppFlowsTest "moves recorded") records every tab, page and sheet on a bench with
+  coffee photos, and prints the changed frames into the job log. Read them with `tools/ciframes.sh JOB_ID DIR` and look
+  at them like an owner's recording; zoom in before calling anything a pop (a row half under the tab bar while a page
+  is still rising isn't one). Use the Android 16 job: Android 12's WebView (Chrome 91) draws some colours faintly and
+  isn't what the owner runs. The emulator draws only a few frames a second, so it shows late content, not smoothness.
+- Desktop and the emulator both draw faster or differently from a phone, so late-drawn tiles and swipe pops may still
+  not show. Reason about what a phone must draw, and ask the owner to check on the phone.
 - A speed change that should look the same is proven pixel-identical (light and dark, a few scroll spots) before it
   ships. A speed change that alters the look is shown to the owner as before/after screenshots and waits for a yes.
 - What the branch costs, as of Dec 10: each visible element takes about twice main's styling time, from layered

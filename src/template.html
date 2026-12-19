@@ -17276,9 +17276,11 @@ dialog#vd#vd .rp-head>.vd-close,dialog#vd#vd .rp-head>.vd-tools>*{width:40px!imp
 /* The page you leave stays visible while it eases out, even when it is also kept underneath the new one (the "kept
    underneath" style clips it to nothing, which left a blank screen until the new page slid in). */
 :root:root main section.nav-out.under{clip-path:none!important;z-index:1!important;height:auto!important;overflow:visible!important}
-/* A page sliding in over another is solid (the page's own colour, carried on to the foot of the screen by a shadow,
-   which doesn't change the page's height), so the page it covers never shows through its gaps. */
-:root:root main section.nav-in{background-color:var(--paper);box-shadow:0 0 0 100vh var(--paper);clip-path:inset(-100vh 0 -100vh 0)}
+/* A page rising in is solid (the page's own colour). No page is kept on screen under it any more, so it needs no
+   screen-tall shadow to cover one, and it isn't clipped to its own width: clipped, the next card peeking in from a
+   sideways strip and the shadows of cards at the edges were cut while it rose and came in at once as it ended, a pop at
+   the sides of the screen on every page change (#381, tests/e2e/navendpop.cjs). */
+:root:root main section.nav-in{background-color:var(--paper)}
 /* Tab strips (Beans views, Explore parts, Gear tabs, ...): the picked tab turns dark at once and the last one light at
    once, no fade through greys; only its name eases in, quickly. */
 :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button>svg{transition:transform .16s var(--ease-out)!important}
