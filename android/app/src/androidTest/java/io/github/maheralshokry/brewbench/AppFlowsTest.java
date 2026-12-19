@@ -72,7 +72,7 @@ public class AppFlowsTest {
         + "localStorage.setItem('bb-beans',JSON.stringify(B));var L=[],now=Date.now();"
         + "for(var i=0;i<150;i++){var b=B[i%12],ts=now-(i+1)*2*864e5;L.push({id:'af'+i+'log',ts:ts,date:new Date(ts).toISOString(),coffee:b.name,settings:'Tetsu Kasuya 4:6, 15g : 250g, 93\\u00b0C',stars:2+i%4,brewer:'v60',taste:['sour','good','bitter'][i%3],"
         + "notes:i%4?'':'Sweet and clean.',fl:[['fruity.stone-fruit.peach',3],['floral.floral.jasmine',2]],snap:{b:'v60',dose:15,water:250,rec:'Tetsu Kasuya 4:6',g:'zp6',c:44,t:93,bean:{id:b.id}}})}"
-        + "localStorage.setItem('bb-log',JSON.stringify(L));sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-rodebug','1');return 'ok'})()";
+        + "localStorage.setItem('bb-log',JSON.stringify(L));sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-rodebug','1');localStorage.setItem('bb-tips','99');localStorage.setItem('bb-visits','5');return 'ok'})()";
 
     /** CI's emulator runs with system animations off, which the WebView reports as "reduce motion", and then the app
      *  rightly shows no drag preview. Animations go back on for this test (before the app starts, so the page sees it)
@@ -253,7 +253,9 @@ public class AppFlowsTest {
                     shot("back-drag");
                 }
                 act.runOnUiThread(() -> act.getOnBackPressedDispatcher().dispatchOnBackCancelled());
-                Thread.sleep(700);
+                // The spring back is a 0.2 s ease and its clean-up a timer: on a busy emulator (the bench now has photos) that
+                // timer can run late, so it's waited for rather than read at a fixed moment.
+                try { waitFor("!" + pg + ".classList.contains('bk-drag')", 3000); } catch (AssertionError e) { /* reported below */ }
                 assertEquals("…and springs back when you let it go", "false", js(pg + ".classList.contains('bk-drag')"));
                 back();
                 Thread.sleep(1200);

@@ -106,11 +106,12 @@ jobs:
             # A crash says why here (the app, or the page's renderer), before the check below ends the script.
             adb logcat -d -b crash | tail -n 80 || true
             adb logcat -d | grep -E 'chromium|cr_|AndroidRuntime|DEBUG|libc|WebView|lowmemorykiller|Console' | tail -n 120 || true
-            grep -q '^OK (' instrument.txt
             adb pull /sdcard/Android/data/io.github.maheralshokry.brewbench/files/widget-shots widget-shots || true
             mkdir -p widget-shots
             adb pull /sdcard/Download/strips-api${{ matrix.api }}.mp4 widget-shots/ || true
             adb pull /sdcard/Download/moves-api${{ matrix.api }}.mp4 widget-shots/ || true
+            # (The recordings are pulled first, so a failed check still leaves them to look at.)
+            grep -q '^OK (' instrument.txt
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
             adb shell input keyevent KEYCODE_HOME; sleep 2
             adb exec-out screencap -p > widget-shots/timer-statusbar-api${{ matrix.api }}.png
