@@ -129,6 +129,11 @@ cut and never janky.
 - Anything a page or sheet shows on its first screen is drawn with the tap, not left to idle drawing behind a placeholder
   (the origin page's stamp showed its waiting ring and popped in a second later: `ogStamp`, `tests/e2e/ogstamp.cjs`).
   Idle drawing is for what's off screen or further down.
+- Timings: a page rises in 0.22 s (`bb-push`), a sheet slides up in 0.30 s (`bb-sheet`). Don't shorten the sheet: at
+  0.26 s a busy phone showed its first frame already part-way up (the sheet pop), which `tests/e2e/navclock.cjs` catches.
+- Never run a frame loop (`requestAnimationFrame` calling itself) while something moves, not even to measure it. Each
+  loop frame makes the phone work through a full main-thread frame, so the motion stutters: the speed log's slide
+  meter did that on every page change. Read slow frames from a `long-animation-frame` PerformanceObserver instead.
 - Never read layout inside a loop that also changes classes (measure all, then change all): each change made the next
   read lay the page out again (Varieties' first open went from 65 to 269 ms that way).
 - Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
@@ -216,6 +221,12 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   `app` class on `<html>` (the grain overlays drop their blend mode). Desktop Chromium otherwise draws blur and blends
   the phone app never draws, and its numbers mislead (Explore looked 4× main's drawing cost; as the app, it's even).
   Drawing cost per tap (raster, compositing draw) shows best with `--disable-gpu`, the way a slow phone GPU feels it.
+- How a tap feels, against main: `node tools/tapfeel.cjs 8098 8099` (first on screen, settled, stutter per tap, as the
+  app on Android at 4× CPU). What runs in each slow task after a tap: `node tools/tasks.cjs PORT "<setup>" "<tap>"`
+  (env `INJ` js, `CSS` to try a change first).
+- Open: Varieties' first visit draws for ~350 ms at 4× CPU, from the plant pictures' CSS `drop-shadow` (85 of them).
+  Drawing the shadow into the bitmap would fix it, but the bitmaps are made while the page is hidden, at the wrong
+  height (320×64…320×222 for a 160×120 box), so that must be fixed first (`vBmpStep` reads `cs.height` too early).
 - The CI emulator job (`widgets.yml`, AppFlowsTest "moves recorded") records every tab, page and sheet on a bench with
   coffee photos, and prints the changed frames into the job log. Read them with `tools/ciframes.sh JOB_ID DIR` and look
   at them like an owner's recording; zoom in before calling anything a pop (a row half under the tab bar while a page

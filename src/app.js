@@ -7838,14 +7838,17 @@ async function sendReport(){const t=reportText();try{if(navigator.share){await n
   try{await navigator.clipboard.writeText(t);toast('Copied the report')}catch(e){saveFile('brew-bench-report.txt',new Blob([t],{type:'text/plain'}))}}
 function speedText(){return 'Brew Bench speed log ('+verTag()+', '+navigator.userAgent.replace(/^.*?\(([^)]*)\).*$/,'$1').slice(0,60)+')\n'+
   (SPEED.length?SPEED.map((x,i)=>(i+1)+'. '+x.d+' ms  '+x.k+'  '+x.el+'  on '+x.pg+'  (wait '+x.w+', run '+x.p+', '+new Date(x.at).toLocaleString()+')').join('\n'):'No slow taps yet.')}
-// How smoothly a page slid in: the frames in the half second after a tab change. A frame over 50 ms is a visible stutter;
-// those go in the speed log with the slowest frame and how many were dropped, so a phone's own numbers can be shared.
-function spSlide(id){if(!window.requestAnimationFrame||document.hidden)return;let last=performance.now();const t0=last,fr=[],gen=SP_GEN;
-  const f=n=>{fr.push(n-last);last=n;if(n-t0<480)requestAnimationFrame(f);else{const worst=Math.round(Math.max(0,...fr)),drop=fr.reduce((a,x)=>a+Math.max(0,Math.round(x/16.7)-1),0);
+// How smoothly a page slid in: the slow frames in the half second after a tab change, from the browser's own record of
+// them (long animation frames, over 50 ms: a visible stutter). They go in the speed log with the slowest frame and how
+// many were dropped, so a phone's own numbers can be shared. (It used to ask for every frame itself, a frame loop that
+// made the phone work through each frame of every page change: the stutter it was there to measure, #381.)
+function spSlide(id){if(document.hidden||!window.PerformanceObserver)return;const t0=performance.now(),fr=[],gen=SP_GEN;let o;
+  try{o=new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.startTime>=t0-5)fr.push(e.duration)});o.observe({type:'long-animation-frame'})}catch(e){return}
+  setTimeout(()=>{try{o.takeRecords().forEach(e=>{if(e.startTime>=t0-5)fr.push(e.duration)});o.disconnect()}catch(e){}
+    const worst=Math.round(Math.max(0,...fr)),drop=fr.reduce((a,x)=>a+Math.max(0,Math.round(x/16.7)-1),0);
     // (A slide measured before the log was cleared isn't added to the cleared log.)
     if(worst<50||document.hidden||gen!==SP_GEN)return;SPEED.push({d:worst,w:drop,p:Math.round(fr.reduce((a,x)=>a+x,0)),k:'slide',el:'Opening '+(($('ab-title')||{}).textContent||id),pg:id,at:Date.now(),v:appVersion()||'web'});
-    SPEED.sort((a,b)=>b.d-a.d);SPEED=SPEED.slice(0,40);clearTimeout(SPEED_T);SPEED_T=setTimeout(()=>{try{localStorage.setItem(SPEED_K,JSON.stringify(SPEED))}catch(e){}},2000)}};
-  requestAnimationFrame(f)}
+    SPEED.sort((a,b)=>b.d-a.d);SPEED=SPEED.slice(0,40);clearTimeout(SPEED_T);SPEED_T=setTimeout(()=>{try{localStorage.setItem(SPEED_K,JSON.stringify(SPEED))}catch(e){}},2000)},520)}
 function openSpeed(){const d=$('vd');
   const row=x=>'<li class="sp-row"><b class="sp-ms'+(x.d>=200?' bad':x.d>=120?' meh':'')+'">'+x.d+'<small>ms</small></b><span><b>'+esc(x.el||x.k)+'</b><small>'+esc((x.k==='slide'?'Slowest frame of the slide on '+(x.pg||'?')+' · '+x.w+' frame'+(x.w===1?'':'s')+' dropped':x.k+' on '+(x.pg||'?')+' · waited '+x.w+' ms, ran '+x.p+' ms')+' · '+fmtAgo(x.at))+'</small></span></li>';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:#4F8A74"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#4F8A74"></i>Speed log</span><h2 id="vd-title">The slowest taps</h2>'+
