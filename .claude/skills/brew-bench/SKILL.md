@@ -66,6 +66,12 @@ of these rules:
 - No subtitles on buttons or tabs unless they carry real information.
 - Photos fill their card or slot: no squashing, no letterboxing, no blur.
 - Cards, pills and chips reuse the shared components already in the app; don't invent one-off styles.
+- **Three heading tiers, all weight 800:** section 1.3rem, group 1.1rem, card title 1rem (tokens `--h-sec`, `--h-grp`,
+  `--h-card` in `src/template.html`). A new heading joins a tier's selector list; it never gets a size of its own.
+- **One tappable chip, one static tag:** a chip you can tap is at least 40px tall, `.82rem/700`, pill corners
+  (`--chip-h`); a label that isn't a button is 24px, `.75rem/800` (`--tag-h`). Each keeps its own colours and icon.
+  If a stronger rule sets its own size, point that rule at the token instead of adding an override.
+  `tests/e2e/consist3.cjs` measures every listed heading, chip and tag.
 
 Every change must look right in:
 
@@ -85,21 +91,27 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Pages rise in (bb-push, 12 px, with their first blocks in a short wave), sheets slide up from the foot of the
-  screen, and a page turn inside a sheet settles its blocks in. Never sideways: that left an empty strip at one edge
-  and cut the page off at the other.
+- Pages rise in (bb-push, 12 px), sheets slide up from the foot of the screen, and a page turned inside a sheet settles
+  down from just above, each as one piece. Never sideways: that left an empty strip at one edge and cut the page off at
+  the other.
+- Never move a page's or sheet's blocks one by one on the way in (the old block wave, `czWave`). Each moving block makes
+  the phone split everything painted after it into extra layers, often as tall as the page: three times the area to
+  draw. The phone then runs out of room for tiles ("tile memory limits exceeded" in the Android 12 emulator log), and
+  content it hasn't drawn shows blank and pops in. Check the emulator job's log for that warning after motion changes.
+- A sheet is its own layer (`dlg-mv`, will-change) only while it moves. Kept that way while open, every open sheet was
+  an extra full-screen layer.
 - What moves must be on screen, drawn, before its motion starts. On the owner's phone new content reaches the screen
   ~100 ms after the code sees it laid out, because the phone draws it first. A motion started sooner ran on unseen:
   two frames held, then a jump (#381). So:
-  - Show new content solid, in view and at its starting pose, held (`nav-hold`, `dlg-pre`, a paused `czWave`), and let
-    it go three frames later with `afterShown()`, so the phone draws it in place.
+  - Show new content solid, in view and at its starting pose, held (`nav-hold`, `dlg-pre`, a paused animation via
+    `onDrawn()`), and let it go three frames later with `afterShown()`, so the phone draws it in place.
   - Let held motion go with a bare `.play()` or by removing the hold class. Never set `startTime` yourself (the old
     `playNow`): the phone starts a motion on the first frame it really draws, and a start time from the code's clock
     began it while the phone was still drawing.
   - A sheet waits in place at 1% opacity (`dlg-pre`). Hidden outright or off the screen, it isn't drawn until it moves.
-    An open sheet keeps `will-change: translate, opacity` (with `transform` for `#vd`) from its first frame to its
-    close. Without it the phone drew the sheet once faint and again solid, or again as a moving layer, as it set off.
-    A rule that sets `will-change` on a sheet must keep all three.
+    From its first frame until it lands the sheet keeps `will-change: translate, opacity` (`.dlg-mv`; with `transform`
+    for `#vd`). Without it the phone drew the sheet once faint and again solid, or again as a moving layer, as it set
+    off. A rule that sets `will-change` on a moving sheet must keep all three.
   - Check with `tests/e2e/slowdraw.cjs`. It adds a layer that is slow to draw, records the real screen frames, and
     tracks a marker on what moves. Desktop Chromium draws too fast to show this otherwise. `navclock.cjs` covers
     main-thread timing.
@@ -161,7 +173,9 @@ the screenshot after them against the screenshot before.
     `setsid nohup python3 -m http.server 8099 &`.
   - Output arrives at the end. Passing tests are listed in `tests/e2e/out/timings.txt`.
 - Run the tests related to what you changed, plus `keyframes`, before every commit.
-  - If a test fails only under parallel load, rerun it alone before calling it flaky.
+  - A test that fails runs once more on its own automatically; the run fails only if it fails again, and a pass on
+    the second try is printed as "Flaky". Treat every flaky test as a bug in the test or the app: make it wait for
+    what it checks instead of a fixed pause.
   - Never skip or weaken a test to get green.
 - For a new behaviour, add or extend a test in `tests/e2e/`. Copy the `ok(name, cond, extra)` style that prints `ok`
   or `FAIL`.

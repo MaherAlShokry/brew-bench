@@ -2125,7 +2125,7 @@ function openAddRoasteryNow(){const d=$('vd');let logo='',cc='',q='';const L=[..
    '<section class="raf-cc" id="ra-cc" hidden aria-label="Where they’re based"><input type="search" class="rh-q" id="ra-q" placeholder="Search countries" aria-label="Search countries" autocomplete="off"><div class="rh-list raf-list" id="ra-list"></div></section>'+
    (()=>{const all=roasteries().map(r=>r.name).concat(roAdded()).filter((x,i,a)=>a.findIndex(y=>roKey(y)===roKey(x))===i).sort((a,b)=>a.localeCompare(b));
      return all.length?'<section class="raf-have" aria-label="Your roasteries"><h3 class="rnm-h">Your roasteries</h3><div class="raf-strip" id="ra-have">'+all.map(n=>'<button type="button" class="raf-chip" data-ro-open="'+esc(n)+'" data-rk="'+esc(roKey(n))+'"><span class="rnm-pl">'+roPlate(n)+'</span><b>'+esc(n)+'</b></button>').join('')+'</div></section>':''})()+
-   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ra-save">'+RO_I('M12 5v14 M5 12h14')+'<span>Add the roastery</span></button></div></div>';
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ra-save"><i class="bbi" aria-hidden="true">'+RO_I('M12 5v14 M5 12h14')+'</i><span>Add the roastery</span></button></div></div>';
   const mark=()=>{const n=$('ra-name').value.trim(),k=roKey(n);for(const ch of $('vd-in').querySelectorAll('[data-rk]'))ch.classList.toggle('on',!!k&&ch.dataset.rk===k);$('ra-pick').classList.toggle('has',!!(n||logo));$('ra-rm').hidden=!logo;
     $('ra-mark').innerHTML=logo?'<span class="ro-plate"><img alt="" src="'+logo+'"></span>':n?roPlate(n):''};
   const home=()=>{$('ra-home').innerHTML=cc?ccFlag(cc)+'<span>'+esc(ccName(cc))+'</span>':'<span class="raf-pin">'+RO_I(RO_PIN)+'</span><span>Where they’re based</span>';$('ra-home').classList.toggle('set',!!cc)};
@@ -2712,7 +2712,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
     hydrateImgs($('t3-slots'))};
   $('vd-in').innerHTML='<div class="vd-head" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2>'+
     '<div class="seg scrollrow ntab" id="t3-mode" role="group" aria-label="Places or honourable mentions"></div><div class="t3slots five" id="t3-slots"></div><p class="vd-sub" id="t3-msg"></p></div>'+
-    '<div class="vd-body"><div class="t3list" id="t3-list"></div><div class="actions"><button class="btn" id="t3-save">Save my favourites</button>'+ib('reset','id="t3-clear"','Clear all')+'</div></div>';
+    '<div class="vd-body"><div class="t3list" id="t3-list"></div><div class="actions"><button class="btn" id="t3-save"><i class="bbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>Save my favourites</span></button>'+ib('reset','id="t3-clear"','Clear all')+'</div></div>';
   $('t3-slots').onclick=e=>{const x=e.target.closest('[data-unset]');if(x){slots[+x.dataset.unset]='';act=+x.dataset.unset;draw();return}const s=e.target.closest('[data-sl]');if(s){act=+s.dataset.sl;draw()}};
   $('t3-list').onclick=e=>{const o=e.target.closest('[data-t3]');if(!o)return;const id=o.dataset.t3;
     if(mode==='hm'){const k=hm.indexOf(id);if(k>=0)hm.splice(k,1);else if(slots.includes(id)){toast('It already has a place in your top 5');return}else if(hm.length>=HM_MAX){toast('Up to three honourable mentions: remove one to add another');return}else hm.push(id);draw();return}

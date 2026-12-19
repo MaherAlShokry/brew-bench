@@ -19,7 +19,8 @@ ok('both kinds go to the app\'s own notifications, not the plugin',cab&&fact&&!d
 const items=[...(cab?cab.items:[]),...(fact?fact.items:[])],emoji=/[\u{1F300}-\u{1FAFF}☀-➿]/u;
 ok('two weeks of each',cab&&cab.items.length>=13&&fact&&fact.items.length>=13,[cab&&cab.items.length,fact&&fact.items.length]);
 ok('every note has a header, a title with no emoji, text and a time',items.every(x=>x.tag&&x.title&&!emoji.test(x.title)&&!emoji.test(x.tag)&&x.body&&x.at>Date.now()),items.find(x=>!(x.tag&&x.title&&!emoji.test(x.title)&&x.body)));
-ok('coffee notes open their coffee, fact notes their fact',cab.items.every(x=>/^(bean:|beans$)/.test(x.open))&&fact.items.every(x=>/^fact:/.test(x.open)),[cab.items[0].open,fact.items[0].open]);
+// (From mid-December a coffee note can also be "Your year in coffee is ready", which opens that year: year:2026, #395.)
+ok('coffee notes open their coffee (or the year in coffee), fact notes their fact',cab.items.every(x=>/^(bean:|beans$|year:\d{4}$)/.test(x.open))&&fact.items.every(x=>/^fact:/.test(x.open)),cab.items.map(x=>x.open).filter(o=>!/^(bean:|beans$|year:\d{4}$)/.test(o)).concat(fact.items.map(x=>x.open).filter(o=>!/^fact:/.test(o))));
 // Laid out for the phone's own design: a coffee carries its line (never the coffee's name again), facts, tasting notes
 // and Brew it / Open; a fact its topic icon, a short line, the full text and its label.
 const cb=cab.items.filter(x=>/^bean:/.test(x.open));

@@ -250,10 +250,12 @@ function blankBody(){if(!blankAny())return ACCT?'<div class="me-body">'+accountH
 // Your milestones: the trophies you've earned as seals, newest first, then one card with how many are left. Each one
 // opens your trophies.
 function mxShelf(){if(typeof TROPHIES==='undefined'||typeof trBadge!=='function')return '';const T=(typeof TGOT==='object'&&TGOT)||{},N=TROPHIES.length;
+  // How many are earned, all of them (the shelf shows the 12 newest): what the tile shows and a screen reader hears.
+  const nGot=Object.keys(T).filter(k=>TROPHIES.some(t=>t[0]===k)).length;
   const got=TROPHIES.filter(t=>T[t[0]]).sort((a,b)=>String(T[b[0]]).localeCompare(String(T[a[0]]))||TROPHIES.indexOf(b)-TROPHIES.indexOf(a)).slice(0,12);
   const day=iso=>{const d=new Date(iso+'T12:00');return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
   return '<h3 class="mx-msh">Milestones</h3><div class="mx-ms" role="list" aria-label="Your milestones">'+got.map(([id,n,desc,ic])=>'<button type="button" role="listitem" class="mx-m" data-mxtro="1" style="--kc:'+trCol(id)+'" aria-label="'+esc(n)+': '+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></button>').join('')+
-    '<button type="button" role="listitem" class="mx-m mx-mall" data-mxtro="1" aria-label="All trophies: '+got.length+' of '+N+' earned"><span class="mx-mn"><b>'+Object.keys(T).filter(k=>TROPHIES.some(t=>t[0]===k)).length+'</b><small>of '+N+'</small></span><b>'+(got.length?'All trophies':'Your first trophy')+'</b><small>'+(got.length?'See what’s next':'Comes with your first coffee')+'</small></button></div>'}
+    '<button type="button" role="listitem" class="mx-m mx-mall" data-mxtro="1" aria-label="All trophies: '+nGot+' of '+N+' earned"><span class="mx-mn"><b>'+nGot+'</b><small>of '+N+'</small></span><b>'+(got.length?'All trophies':'Your first trophy')+'</b><small>'+(got.length?'See what’s next':'Comes with your first coffee')+'</small></button></div>'}
 function mxQuote(){const l=LOG.filter(x=>x&&isMine(x)&&x.notes&&String(x.notes).trim()).sort((a,b)=>(+b.ts||0)-(+a.ts||0))[0];if(!l)return '';
   const when=+l.ts?new Date(+l.ts).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'';
   return '<figure class="mx-q"><span class="mx-qm" aria-hidden="true">“</span><blockquote>'+esc(String(l.notes).trim().slice(0,180))+'</blockquote><figcaption><b>'+esc(l.coffee||'A brew')+'</b>'+(when?'<small>'+when+'</small>':'')+'</figcaption></figure>'}
@@ -345,7 +347,7 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
    '<div class="two stackm"><div class="field"><label for="pf-brewer">Favourite brewer</label><select id="pf-brewer"><option value="">None yet</option>'+brewerOpts+'</select></div>'+
    '<div class="field"><label for="pf-origin">Favourite origin</label><select id="pf-origin"><option value="">None yet</option>'+originOptions()+'</select></div></div>'+
    '<div class="field"><label for="pf-city">Where you brew <span class="hint">optional</span></label><input id="pf-city" maxlength="40" autocomplete="address-level2" value="'+esc(P.city)+'"></div>'+
-   '<div class="actions"><button class="btn" id="pf-save">'+(J?'Create my account':opts.welcome?'Done':isNew?'Create my profile':'Save')+'</button><button class="btn ghost" id="pf-cancel">'+(J?'Back':opts.welcome?'Later':'Cancel')+'</button></div>'+
+   '<div class="actions"><button class="btn" id="pf-save"><i class="bbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>'+(J?'Create my account':opts.welcome?'Done':isNew?'Create my profile':'Save')+'</span></button><button class="btn ghost" id="pf-cancel">'+(J?'Back':opts.welcome?'Later':'Cancel')+'</button></div>'+
    (J?'<p class="au-fine">We keep only what you save, and you can delete your account at any time. <a href="'+SITE_URL+'privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>':'')+
    (isNew?'':'<button type="button" class="linkbtn danger" id="pf-del">'+(ACCT?'Delete my account and profile':'Delete my profile')+'</button>')+'</div>';
   edShape(J);  $('pf-brewer').value=P.brewer;$('pf-origin').value=P.origin;
@@ -374,9 +376,9 @@ function openProfileEditor(opts){opts=opts||{};const J=opts.join,d=$('vd'),isNew
     const p=okProfile(Object.assign({},P,{nick,name:$('pf-name').value,brief:$('pf-brief').value,city:$('pf-city').value,brewer:$('pf-brewer').value,origin:$('pf-origin').value}));
     if(!J){saveProfile(p);d.close();toast(opts.welcome?'Welcome to the bench, '+p.nick:isNew?'Welcome, '+p.nick+'!':'Profile saved');return}
     // The account first, then the profile goes up with it. An email that already has an account goes back to its password.
-    const b=$('pf-save');b.disabled=true;b.textContent='Creating…';let j;
+    const b=$('pf-save'),bt=b.querySelector('span')||b;b.disabled=true;bt.textContent='Creating…';let j;
     try{j=await idt('signUp',{email:J.email,password:pw,returnSecureToken:true})}
-    catch(x){b.disabled=false;b.textContent='Create my account';
+    catch(x){b.disabled=false;bt.textContent='Create my account';
       if(/already an account/i.test(x.message)){openSignIn({M:'pw',email:J.email,known:true,note:'That password doesn’t match the account for this email. Try again, or reset it.'});return}err(x.message);return}
     setAcct(j,'password');sendVerify().catch(()=>{});PROFILE=p;save('bb-profile',p);await afterSignIn();if(PROFILE)saveProfile(PROFILE);d.close();
     toast('Welcome to the bench, '+nick+'. We sent a link to '+J.email+' to confirm it.')};
