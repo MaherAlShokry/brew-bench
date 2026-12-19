@@ -1,0 +1,2134 @@
+.lede
+.actions.two-up+.actions.two-up
+.verdict
+.verdict h2
+.verdict p
+.bar
+.bar .t
+.bar .t b
+.bar.bitter .t b
+.ms-chips .chip small
+.stats
+.stats div
+.stats b
+.fact
+.vcard p
+.sub
+.sub summary
+.vx-card .chips
+.vx-bar
+.vx-bar small
+.vx-pips
+.vx-pips i
+.vx-pips i.on
+.vx-note b
+.vx-brew .gl
+.vx-brew>.pbtn
+.sub p
+#tree .band
+#tree .band.alt
+.treenotes li.flash
+#tree.focus path.e
+#tree.focus path.e.on
+#tree.focus .n,#tree.focus .tmark
+#tree.focus .n.on
+.tleg.dna
+.chwin.next
+.chwin.next b
+.chwin .pill
+.chwin p
+.chwin p:last-of-type
+.cdlive
+.cdlive i
+.cdclock.tick .cdlive i
+.chstart
+.logform .full
+.logentry .x
+.tcard
+.tcard .more
+.tcard[aria-expanded="true"] .more
+.tcard .cat
+.roastery .ri svg
+.tm-arc
+.tm-now.warn
+.tm-now.fin:has(>.sfx)
+.tm-now.fin:has(>.sfx)>:not(.sfx)
+.tm-now.fin>.sfx .sfx-scene
+.tm-now.fin>.sfx
+#tm-list li b.est
+.rhead .btn
+.rsteps
+.rsteps summary
+.rsteps[open] summary
+.again
+.again button
+.again b
+.again small
+.cupcard[aria-pressed="true"]
+.cupcard small
+.cupcard .cc
+.favbtn[aria-pressed="true"]
+.favbtn[aria-pressed="true"] svg
+#rgrid>.card
+#rgrid>.card>h3,#rgrid>.card>h3+.hint
+dialog#vd.camdlg
+dialog#vd.camdlg #vd-in
+.cam
+.cam-view
+.cam-view video
+.cam-frame
+.cam-frame i
+.cam-frame i:nth-child(1)
+.cam-frame i:nth-child(2)
+.cam-frame i:nth-child(3)
+.cam-frame i:nth-child(4)
+.cam-tip
+.cam-msg
+.cam-bar
+.cam-shutter
+.cam-side
+.wempty
+mark.wq
+.fstep .fn
+.fbx-h .hint
+.ptree
+.ptree.kids
+.pnode
+.pnode.open
+.pn-h
+.pn-h>i
+.pn-t
+.pn-t b
+.pn-t small
+.pn-t em
+.pn-x
+.pn-b
+.pnode.open>.pn-h small.dup
+.pn-b>p
+.pnode.open>.pn-b
+.pn-b .chips
+.pn-go
+.pn-kh
+.pn-b .ptree.kids .pn-b
+.addcmp[aria-pressed="true"]
+.ghead
+.gpick-btn.mswapbtn
+.mrow.mine
+.gi.custom
+.scroll-x
+.gtable
+.gtable th,.gtable td
+.gtable thead th
+.gtable tbody th
+.recform .three
+.recform .three input
+.herowrap.nav-in .hero-art .stream,.herowrap.nav-in .hero-art .steam
+.sp-art
+.sp-shadow
+.sp-cup
+.sp-v60
+.sp-fill
+.sp-drops circle
+.sp-drops circle:nth-child(1)
+.sp-drops circle:nth-child(2)
+.sp-drops circle:nth-child(3)
+.sp-drops
+.sp-steam path
+.sp-steam path:nth-child(1)
+.sp-steam path:nth-child(2)
+.sp-steam path:nth-child(3)
+.sp-logo .drop-in
+.sp-logo .grounds
+.sp-logo .tilt
+.sp-logo .svfill
+.sp-logo .vdrip
+.sp-logo .pour
+.sp-logo .flame
+.sp-logo .bloom
+.sp-logo .stream
+.k-benchtop .bt-bean
+.k-aeropress .ap-plunge
+.k-chemex .cx-fill
+.k-chemex .cx-drip
+.k-bag .bg-bag
+.k-bag .bg-bean
+#splash.sp-season .sp-beans
+#splash.sp-fall .spb
+#splash.sp-twinkle .spb
+#splash .sp-plate .sp-art
+.ls-x
+.l-beancard .btn
+.l-bag .tn-cs
+.l-bag .tn-c
+.l-bag .tn-c.off
+.re-h small
+.pg-goal
+.pill.ours
+.sharepanel h3
+.sh-st .sync:empty
+.brate.sm
+.selgrp h4 small
+dialog#selsheet.pop .selgrp h4
+dialog#selsheet.pop .sellist
+dialog#selsheet.pop .selopt
+.chip i.dot,.fw-crumb i
+.fw-how li
+.fw-cats .chip small
+.fl-entry
+.fl-mini .fwheel path
+.fl-entry .chips
+dialog.bk-drag
+.le-top .bpic
+:root[data-theme="dark"] .le-init
+.le-tt
+.le-tt b
+.le-meta
+.le-who
+.le-sub
+.le-stars
+.le-stars .brate
+.le-stars b
+.le-stars.none
+.le-rest
+.le2 .fl-entry
+.le2 .fl-entry .linkbtn
+.le-act .ib.sm svg
+.bshelf small
+.bshelf button[aria-pressed="true"],.colshelf button[aria-pressed="true"]
+.colshelf .cn
+.rs-sec h4 small
+.rgrp h4 .lvbi
+.rgrp h4 .lvbi i
+.rgrp h4 small
+.rr-tag
+.rr-tag.neo
+.rr-tag.champ
+.rr-tag.ours
+.rr-by
+.rr-by .lv
+.rr-by .lv i
+.rr-bw
+.rr-ln
+.rr-it
+.rr-ln .rr-tag
+.rr-m
+.rr-m>span
+.rr-m em
+.rr-m .rr-dose i
+.rr-m svg
+.rr-side
+.rr-side .favbtn
+.rr-side .favbtn svg
+.rr-side .favbtn[aria-pressed="true"]
+#rhome .cuptile
+#rhome .cuptile svg
+#rhome .cupcard small
+#rhome .cupcard .cc
+.mk-lock
+.mk-lock svg
+.mk-lock[aria-pressed="true"]
+.mk-wait
+.mk-wait p
+.mk-sk
+.mk-sk.s
+.mk-sk.t
+.mk .lbl .hint
+.mk-card .le-pill
+.mk-card .le-pills
+.kit
+.scan-why
+.qtool
+.qtool .ic
+.qtool .ic svg
+.qtool b
+.qtool small
+.hubcard .ic
+.hubcard .ic svg
+.hubcard small
+.mapbar.seg.filters
+.mapbar.seg.filters button
+:root[data-motion="reduced"] .sfx>b
+.fc-h
+.fc-ic
+.fc-tx
+.fc-tx b
+.fc-tx small
+.fc-row
+.fc-fl
+.fc-c
+.sfx-cel
+main>section.has-ssn
+.pg-ssn
+.pg-ssn>.sfx
+.pg-ssn>.sfx .sfx-scene
+.sfx-cfall
+.sfx-cfall.far
+.sfx-ccard
+.sfx-cic
+.sfx-ccard small
+.sfx-ccard b
+:root[data-accent="espresso"]
+:root[data-accent="espresso"][data-theme="dark"]
+:root[data-accent="cascara"][data-theme="dark"]
+:root[data-accent="coldbrew"]
+:root[data-accent="coldbrew"][data-theme="dark"]
+:root[data-accent="honey"]
+:root[data-accent="honey"][data-theme="dark"]
+:root[data-accent="kenya"]
+:root[data-accent="kenya"][data-theme="dark"]
+:root[data-accent="geisha"]
+:root[data-accent="geisha"][data-theme="dark"]
+:root[data-text="s"]
+.me-hero.banner
+.me-hero.banner .me-k
+.me-hero.banner h2,.me-hero.banner .me-name
+.me-hero .pav
+[data-motion="reduced"] .me-steam .ms
+.me-acct
+.me-row
+.me-row+.me-row
+.me-rt
+.me-rt b
+.me-rt small
+.me-ic
+.me-syncrow.off .me-ic
+.me-row .linkbtn
+.me-tile
+.me-tile svg
+.me-tile.g
+.me-tile.g svg
+.me-tile.g svg[viewBox="0 0 48 48"]
+.me-rt .me-mail
+.me-on
+.me-cta b
+.me-cta ul
+.me-fine,.au-fine
+.au-fine a,.setnote a
+.au-hero
+.au-hero .me-cup
+.au-forgot
+.au-who
+.au-who span
+.au-who .linkbtn
+.au-bio
+.au-bio svg
+.au-bio span
+.au-bio small
+.au-gbtn
+.au-gbtn svg
+.updcard.out
+.au-hint
+.au-hero .pav
+.au-switch
+.pf-banners
+.pf-banners button
+.pf-banners i
+.pf-banners button[aria-pressed="true"]
+.pf-banners button[aria-pressed="true"] i
+.pf-banners .pf-bphoto
+.pf-bphoto svg
+.pf-bpos
+.pf-bpos label
+.pf-bpos input
+.pf-cols
+.pf-cols button
+.pf-cols button[aria-pressed="true"]
+.au-google
+.au-or
+.au-pw
+.au-pw input
+.au-pw .linkbtn
+.au-err
+:root[data-theme="dark"] .au-err
+.ic.t-c
+.ic.t-h
+.ic.t-l
+.ic.t-cl
+.ic.t-ch
+.ic.qi
+.ic.qi svg
+.setrow .mt small
+.setrow .seg
+.setrow .seg button
+.vibe small
+.setbtns.rem
+.setbtns.rem .seg
+.setbtns.rem .dateinp
+.bpic.bagged .bph>svg.bbag
+.bpic.hero.bagged .bph>svg.bbag
+button.pm.empty
+.bgh-stats b svg
+.bgh-stats .bo
+.bgh-stats .bc
+.crown
+.crown h3
+.podium
+.pm
+.pm b
+.pm small
+.pm.empty
+.pm.empty b
+.podium.none
+.t3tile
+.t3tile small
+.t3tile small svg
+.bg-tools .seg.filters
+.bg-gh>span:not(.ro-mark)
+[data-motion="reduced"] .crow,[data-motion="reduced"] .bpic>img
+.fpill
+.fpill.f-peak
+.fpill.f-good
+.fpill.f-fade
+:root[data-theme="dark"] .fpill.f-peak
+:root[data-theme="dark"] .fpill.f-good
+:root[data-theme="dark"] .fpill.f-fade
+.bg-empty>svg
+.bg-empty.ic>svg
+.pp-none>svg
+.shelf-empty
+.tshelf
+.tshelf>b
+.tshelf>b small
+.diary-h
+.diary-h h3
+.diary-h h3 em
+.diary-h p
+.tl-e
+.tl-ic
+.tl-e.k-best .tl-ic
+.tl-e.k-last .tl-ic
+.tl-e.k-opened .tl-ic
+.tl-b
+.tl-x
+.tl-b p
+.tl-b .tl-meta
+.tl-bean
+.tl-bean .bpic
+.tl-bean b
+.bd-shelf
+.bd-f p
+.bd-cupr .btn
+.bd-done
+.vd-head.hd-below .vd-back+.pill
+.adv-big small
+.adv-sl b
+.vd-snap
+.vd-snap.under
+#vd.snap-iso
+.adv-door.opening
+#vd-in.adv-fwd
+#vd-in.adv-bwd
+.tl-ph
+.tl-pic
+.tl-pic>img
+.tl-pic>img.now
+.phv
+.phv:not([open])
+.phv.closing
+.phv::backdrop
+.phv img
+.phv-x
+.yic-notes .chips
+.yic-notes .chip,.me-notes .chip
+.cr-fl
+.pp-ph b
+#variety .grid>.card,#process .grid>.card
+#settings .setgroup:nth-of-type(n+3)
+.sh-cab+.sh-cab
+.bc-card .le-init
+.bc-card .le-stars
+.bc-card .le-stars .brate,.bc-card .le-stars .rb
+.bc-val.none
+.bc-side
+.bc-side .bc-none
+.bc-side:has(.bc-chips)
+.bc-side p
+.bc-chips
+.bc-chips span
+.ro-h .hint
+.ro-rate.none
+.rov-row>.ro-mark
+:root[data-theme="dark"] .sp-ms.meh
+.trophies
+.tro-p
+.tro-p i
+[data-theme="dark"] .linkbtn.danger
+.be-photo .bph>svg .bo
+.be-photo .bph>svg .bc
+.be-photo .bph small
+.pk-meta .fpill
+.pk-left
+.t3list>.t3opt.cv
+.cardview
+.shmode
+.shmode button
+.shmode button[aria-pressed="true"]
+.shcard-pv.busy
+.rr-by .rr-tag
+.getapp a.btn
+.gs-n small
+.dn
+.dstep[open] .dn
+.ssn-tx
+.ssn-tx b
+.ssn-tx small
+.ssn-n
+.ssn-n small
+.ssn-next
+.cr-top
+.cr-top b
+.bv-head
+.bv-head .lbl
+.beform>.actions.two-up
+.tn-o i.dot
+.two>.field>.acw
+.two>.field>.acw>.acl
+.td-row .ic
+.td-row .ic svg
+.scan-wait .hint
+.wl-qf
+.wl-qf>svg
+.wl-k
+.wl-q
+.wl-by
+.cb-row
+.cb-row i
+.cb-row svg
+.cb-row ellipse
+.cb-row path
+.cb-row i.lit ellipse
+.cb-row i.lit path
+.bp-from dt
+.bp-from dd
+.bd-bt small
+.bd-rbform input
+.bd-rbform .btn
+.cupcard .cc,.colshelf .cn,#rhome .cc,#rhome .cn
+.tro .tro-p
+.le-arr
+.le-arr svg
+.me-id .pav
+.me-id .me-k
+.me-body .me-brief
+.me-pills.wrap
+.mt-key
+.mt-key span
+.mt-key i
+.mt-key b
+.mt-key em
+.mt-key em.up
+.mt-key em.dn
+.mt-svg
+.mt-svg .mt-gl
+.mt-stk
+.mt-sb
+.mt-sb i
+.mt-sb i.none
+.jr-gs
+.jr-g
+.jr-g figcaption
+.jr-g figcaption small
+.jr-row
+.jr-radar
+.jr-radar .jr-grid
+.jr-radar .jr-shape
+.jr-radar text
+.jr-g .jr-wheel
+.jr-bars
+.jr-bars li
+.jr-bars span
+.jr-bars em
+.jr-bars i
+.jr-bars i b
+#vd .tl-e
+.le2 .le-pill svg+*
+.le2 .fl-mini
+.rr-by .rr-who
+.le2 .le-pill.wide
+.tm-meta span svg
+.tm-vchip[hidden]
+html.droid .cupcard .cc,html.droid .colshelf .cn
+html.droid .me-x
+.yic-h span
+.actions>.sh-mini.ic,.lb-act>.sh-mini.ic
+.hubcard .ic.qi
+.hubcard .ic.qi svg
+:root :is(#bg-views.seg.bviews.has-ind,.gtabs.has-ind)>button[aria-pressed="true"]:not([data-peek])
+.ro-cw>.crow .cr-top
+.sc-new.ib
+#l-stats>div:last-child:nth-child(odd)
+.rs-v small
+#bg-views .seg-ind,.gtabs .seg-ind
+.fab.fab-in .ib+.ib
+.fab-dial.open .fab-main svg
+.pbtn.danger
+.setgroup>.setlink+.setrow,.setgroup>.setrow+.setlink
+.st-me
+.st-me .pav
+.st-me .mt
+.st-me .mt b
+.st-me .mt small
+.setrow.inl .mt small
+.setrow .st-time
+.setrow .setbtns.rem
+.setrow>:not(.sl)+:not(.sl)
+main section.nav-out
+main section.nav-out[data-out=pop]
+.ab-back.out
+.bf-i .bpic
+.bfacts.photo .bf
+.bfacts.photo .bf-i
+.bfacts.top.c3 .bf b
+.vd-body>h3:not([class]):first-child
+.bg-empty.il-on>svg.il
+.vcard .pill.fam,.pcard>.pill,.tcard .cat
+.vcard .ib.addcmp[aria-pressed="true"]
+.pbtn.on
+.pcard>.pbtn,.sub>.pbtn
+.rr-ln .rr-it,.rr-ln .rr-who
+.rr-ln .lv
+.lst-card .le-init
+.lbc-tx span
+.lpat h3
+.lpat>.hint
+.lpat ul
+.lpat li
+.lpat li i
+.lpat li i svg
+.lpat li small
+.l-head .lh-acts .sh-mini[aria-pressed="true"]
+.le-bestb
+.le-bestb svg
+.bd-hero.full .bpic.hero.bagged .bph>svg.bbag
+.le-pred:has(.duo)
+.bd-fh .duo
+.bd-fh .duo .duo-l
+.bd-fh .duo .duo-r
+#tm-next>.tm-bag
+.tm-yb .tm-nbg
+.tm-yb .tm-nbc
+.tm-yb .tm-nbc b
+.tm-sr.ok
+.tm-scb
+.tm-scb i
+.tm-scl
+:root[data-theme="dark"] .tm-sr.ok
+:root[data-motion="reduced"] .tm-sum
+.pop .ib,.pop .bd-step button
+.pop .ib.main
+.bd-bagt>span b span
+.bd-bagp .bd-cupr
+.bd-bagp .bd-done
+.vd-body>.bd-sh:first-child
+.bd-best p
+.bd-best p:empty
+.bd-notes
+#timer .tm-arc
+.bd-more .bd-done
+.le-top b,.le-top .le-tt
+.le2 .le-acts .ib:not(.main)
+.le2 .le-acts .ib:not(.main) svg
+.le2 .le-acts .ib.main
+#vd[data-me] .me-taste .chip
+#beans .clist.now>.crow .cr-tx
+#beans .clist.now>.crow .cr-top b
+#beans .clist.now>.crow:first-child .cr-tx
+#beans .clist.now>.crow:first-child .cr-tx *
+#beans .clist.now>.crow:first-child .cr-top b
+html.droid #beans .clist.now>.crow:first-child .cr-tx
+:root :is(#bg-views,.gtabs) .seg-ind
+[data-pat="topo"]
+[data-pat="belt"]
+[data-pat="drop"]
+.pop .bfacts>.bf
+h3.rh small,h3.rh span
+.card .pill>i,.pill.fam>i,.pill.cat>i
+.hubgrid .hc-ic,.setgroup .ic,.st-ic,.hc-ic
+.hubgrid .hc-ic svg,.setgroup .ic svg,.st-ic svg,.hc-ic svg
+.bottomnav button[aria-current="page"],.bottomnav button.on
+.gl-c.on
+.gl-c.on small
+#recipes .rpills .qi
+#recipes .rpills .qi svg
+#recipes .rfeat
+#recipes .again>button
+#recipes .rr-ic
+#recipes .rr-ic svg
+#recipes .rr-ic b
+#recipes .rr-tx
+#recipes .rr-by
+#recipes .rr-it
+#recipes .rr-m
+#recipes .rr-m>span
+#recipes .rr-m svg
+#recipes .rr-side
+#recipes .rr-side .favbtn
+#explore .today .td-row .ic
+#explore .today .td-row .ic svg
+.card.xcard
+.card.xcard>.pill:first-of-type,.card.xcard>.pill.fam,.card.xcard>.pill.cat
+.card.xcard>.pill i
+.card.xcard h3
+.card.xcard h3 .vopen
+.card.xcard .meta span
+.card.xcard>p
+.card.vcard>p
+.card.xcard .addcmp
+#l-form .re-h i
+#vd .vd-head.og-head
+#vd .og-head #vd-title
+#vd .og-head>.pill
+#vd .og-list~.actions .btn
+#settings .st-me
+#settings .st-me .mt b
+#settings .st-me .mt small
+#settings .st-me .setchev
+#settings .st-me .setchev svg
+#settings .setgroup
+#vd .beform .be-photo .bph small
+#vd .beform>.actions.two-up
+#vd .beform>.actions.two-up .btn
+#vd .beform>.actions:last-child #be-save
+#vd .beform>.actions:last-child #be-cancel
+#dial .dsec span
+#dial .dstep .dn
+#dial .knob.flash
+#dial .bars .bar
+#dial .bars .bar .t
+#dial .bars .bar .t b
+#dial .drecipe>.pill
+#dial .drecipe>h2
+#dial .ftile.fage .rng
+#dial .drecipe .tip
+#dial .freg .ft-val img.flg
+#dial .ccol>i
+#dial #o-chips .chip
+#dial .drs.wide
+#dial .drs>i
+#dial .drs>i svg
+#dial .drd-go>i
+#dial .drd-go>i svg
+#dial #o-chips .chip .dot
+#dial .drd-go>span
+#dial .drd-go>i,#dial .drd-h,#dial .drd-n
+#dial .dr-tags span.ch
+#dial .dr-band.ssn-deck .dr-art
+#dial .dr-band.ssn-deck .dr-art svg
+#dial .dr-band.ssn-deck>.sfx .sfx-scene
+#dial .dr-band.ssn-deck>.dr-art
+#recipes .bshelf .bs-tx small,#recipes .bshelf .bs-top>:not(.bi)
+#recipes .bshelf button[aria-pressed="true"]
+#recipes .bshelf button[aria-pressed="true"] .bi
+#recipes .cupcard .cupart .cuptile
+#recipes .cupcard small
+#recipes .cupcard[aria-pressed="true"]
+#recipes .cupcard[aria-pressed="true"] .cupart
+.rp-head>.pill i
+.rp-body .rscale .rs-v small
+.rp-body .rfacts
+.rp-body .rfacts>.bf
+.rp-body .rp-h small
+#vd .rp-body .rscale .rs-v small
+#beans .bcc-open
+#beans .bcc-o
+#beans .bcc-fl
+#vd[data-bean] .vd-body:has(.bp-rings) .bd-fresh .bd-fring,#vd>.vd-snap[data-bean] .vd-body:has(.bp-rings) .bd-fresh .bd-fring
+#vd .fr2-now span
+#vd .bp-rings .rps[class*=" f-"] .rps-sub
+#vd .bp-rings .rps-sub:empty
+#beans .rv-fav .bnc-chip i
+#beans .rv-card .bcc-open
+#beans .rv-card .rvc-fl small
+#beans .rv-card .rvc-f+small
+#vd .vd-head.ro-full>.pill
+#vd .rh-clear
+#vd .rh-none
+#vd .ro-dc small
+#beans .bg-hero .bgh-stats b svg
+.tl-t
+#beans .dypage
+#beans .pp-rt-fl i
+#beans .pp-facts b.t .flg
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .og-band
+#vd .og-band.ssn-deck>.sfx .sfx-scene
+#vd[data-bean] .bp-hero.has-ph .bp-band>.sfx,#vd>.vd-snap[data-bean] .bp-hero.has-ph .bp-band>.sfx
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bf3 .bf3-band
+#vd .bf3 .be-photo .be-rm svg
+#vd .bf3 .bf3-row
+#vd .bf3 .bf3-l
+#vd .bf3 .bf3-l label
+#vd .bf3 .bf3-mk
+#vd .bf3 .bf3-mk svg
+#vd .bf3 .bf4-h label
+#vd .bf3 .bf4-h .bf3-mk
+#vd .bf3 .bf4-h .bf3-mk svg
+#vd .bf3 .bf4-t .bf3-add[hidden]
+#vd .bf3 .t-orig .bf3-mk
+#vd .bf3 .seg.bf4-roast>button[aria-pressed="true"]
+#vd .bf3 .t-cal .datew
+#vd .bf3 .bf4-fl:empty
+#vd .bf3 .bf4-h small label
+#vd .bf3 .bf4-t .bf4-vrow .bf3-add
+#vd .bf3 .bf5-dv
+#vd .bf3 .bf5-orig .bf5-chips
+#log .lgtl .tl-e
+#log .lgtl .tl-e .tl-ic
+#log .lgtl .tl-b
+#log .lgtl .tl-t
+#log .lgtl .tl-row
+#log .lgtl .tl-rt.none
+#log .lgtl .tl-e.open .tl-b
+#log .lgtl .tl-e.k-best .tl-ic.art
+#log .lgtl .just-saved .tl-b
+#log .lgtl .lg-det .le-pills .k-rec,#log .lgtl .lg-det .le-pills .k-brew
+#log .lgtl .lg-det .le-acts .ib
+#log .lgtl .lg-det .le-act>.le-again
+#log .lgtl .lg-row .tl-row:first-child
+#log .lgtl .lg-row .tl-row:first-child>.tl-t
+#log .lgtl .lg-friend .tl-ic
+#log .lgc-d.on.l3
+#log .lgc.ssn-deck>.sfx
+#log .lgc.ssn-deck>.sfx .sfx-scene
+#log .lgs .lg-r1 time
+#log .lgs .lg-first .lg-r1 time
+#log .lgs .lg-e.open .lg-r1 time,#log .lgs .lg-e.open .lg-d
+#log .lgs .lg-det .le-pills .k-rec,#log .lgs .lg-det .le-pills .k-brew
+#log .lgs .lg-det .le-acts .ib
+#log .lgs .lg-det .le-top .le-tt
+#log .lgs .lg-det .le-top .bpic
+#log .lgs .lg-det .le-top>*:not(.bpic):not(.le-tt)
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgc-d.on.l2
+:root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #log .lgc-d.on.l3
+:root:not(.droid) :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab
+:root[data-theme="dark"] :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab
+:is(#log,#beans) .lgf-tp .lg-rt.none
+#log .lg-rt.none svg
+#log .lg-rby .lgf-av+.lgf-av
+#log .lg-rby .lgf-av svg
+:is(#log,#beans) .lgf-bw b
+:is(#log,#beans) .lgf-bw small
+:is(#log,#beans) .lgf-b .lg-chs
+:is(#log,#beans) .lgf-b .lg-ch
+:is(#log,#beans) .lgf-b .lg-chb
+:is(#log,#beans) .lgf-b .lg-chb svg
+:is(#log,#beans) .lgf-more
+#beans .adv-card .lgf-ah
+#beans .adv-card .lgf-ai.bpic
+#beans .adv-card .lgf-g
+#beans .adv-card .lgf-d
+#bv-coffees .cdeck.one>.cd-c
+#bv-coffees .cdeck>.adv-card.cd-c
+#bv-coffees .yfp .bf-sub
+:is(#bv-coffees,#vd) .bcl-ch.on.f-fading,:is(#bv-coffees,#vd) .bcl-ch.on.f-stale
+:is(#bv-coffees,#vd) .bcl-ch.on.f-fading i,:is(#bv-coffees,#vd) .bcl-ch.on.f-stale i
+#bv-coffees .yic3 .yfp .bf-sub
+#bv-coffees .yic3 .yic-notes .chips
+#bv-coffees .yic3 .yic-notes .chip
+#bv-coffees .yic3 .yic-notes .chip .dot
+#vd .ab-grid .adv-dr.none
+:root[data-theme="dark"] #vd .ab-grid .adv-door
+:root[data-theme="dark"] #vd .ab-grid .adv-door.now
+#vd .ab-best1
+#vd .ab-wheel
+#vd .ab-wheel svg
+#vd .ab-wheel .tn-po
+#vd .ab-wheel .tn-pet.has .tn-po
+#vd .ab-wheel .tn-pi
+#vd .ab-wheel .tn-pn
+#vd .ab-wheel .tn-pl
+#vd .ab-wheel .tn-hub
+#vd .ab-wheel .tn-hn
+#vd .ab-wheel .tn-hl
+#vd .ab-chips
+#vd .ab-chips .tn-x
+#vd .ab-chips .tn-x i
+#vd .ab-ps
+#vd .ab-ps .bcl-ch b
+#vd .ab-pd
+#vd .ab-ppl
+#vd .ab-ppl>.bpic
+#vd .ab-ppl>.bpic .bfl
+#vd .ab-pn
+#vd .ab-pdo
+#vd .ab-pdo img.flg
+#vd .ab-pd .bcl-rt
+#vd .ab-step
+#vd .ab-pd.p1 .ab-step
+#vd .ab-pd.p2 .ab-step
+#vd .ab-pd.p1 .ab-ppl
+#vd .ab-rt b,#vd .ab-pn
+#vd .ab-t5 .ab-hml .t3hm-i small
+#vd .ab-band.ssn-deck>.sfx .sfx-scene
+#vd .ab-vs2
+#vd .ab-vsh
+#vd .ab-vsr
+#vd .ab-vc
+#vd .ab-vc small
+#vd .ab-vd
+#vd .ab-vd.win
+#vd .ab-vd>.bpic
+#vd .ab-vd>.bpic .bfl
+#vd .ab-vd .bpic.bagged .bph>svg.blatte
+#vd .ab-vbx
+#vd .ab-vbx svg
+#vd .ab-vt
+#vd .ab-vd .adv-dr
+:root:not(.droid) #vd .ab-vd .adv-dr
+#vd .ab-vd .adv-dr svg
+#vd .ab-vd .adv-dr svg .bo
+#vd .ab-vd .adv-dr svg .bc
+#vd .ab-vm
+#vd .ab-vm i
+#vd .ab-vm b
+#vd .ab-vm b.up
+#vd .ab-vm b.dn
+#lsheet #l-form .re-h>i
+#lsheet #lset .ls-x
+#lsheet #l-form .field>label[for="l-notes"]
+#lsheet #l-form .re-card.lf-brew,#lsheet #l-form .re-card:has(#l-flchips),#lsheet #l-form .re-card.lf-notes
+#lsheet #l-form .re-card:has(.l-rate)
+#lsheet #l-form .re-card.lf-taste
+#lsheet .lf-chg i
+#lsheet .lf-chg i svg
+#lsheet .lf-rate .re-h
+#lsheet #l-form .lf-tnn.has
+#lsheet p.tk-ra
+#lsheet p.tk-ra span
+#lsheet p.tk-ra b
+#lsheet p.tk-ra em
+#lsheet p.tk-ra.empty b
+#lsheet.has-ssn,#sharesheet.has-ssn,#selsheet.has-ssn
+:is(#lsheet,#sharesheet,#selsheet)>.pg-ssn
+:is(#lsheet,#sharesheet,#selsheet).has-ssn>:not(.pg-ssn)
+#vd .acf-sv b small
+#vd .raf .raf-ph small
+#vd .raf .raf-home.set
+#vd .raf .raf-home .flg
+#vd .raf .raf-list
+#vd .raf .raf-clr
+#vd .raf .raf-chip.on
+#sel-in .cs2 .rs-chip[aria-checked="true"] .cs-n
+#sel-in .cs2 .rs-chip .cs-oi .lgf-av
+#sel-in .cs2 .selopt .cs-oi
+#sel-in .cs2 .selopt .cs-oi svg
+#sel-in .cs2 .selopt[aria-checked="true"] .cs-oi
+#vd .bcx .bf3-lab
+#vd .bcx .bcx-rp .le-init
+#vd .bcx .bc-val.none
+#l-list .le2 .fl-entry
+#l-list .le2 .le-acts .ib
+:root[data-theme="dark"] #l-list .le2 .le-go
+#vd .bch .bch-in .le-init
+#vd .bch .bc-val.none
+:root[data-theme="dark"] #vd .bch
+:root[data-theme="dark"] #vd .bch .bch-glass
+:root[data-theme="dark"] #vd .bch .bch-pl
+:root[data-theme="dark"] #vd .bch .bch-pl .bc-mark
+:root[data-theme="dark"] #vd .bch :is(.bch-vs,.bch-c .lg-rt)
+:root[data-theme="dark"] #vd .bch .bch-lines .bc-mark.a
+:root[data-theme="dark"] #vd .bch .bch-blob
+#vd .bch .bc-side
+#vd .bch .bc-side+.bc-side
+#vd .bch .bc-side .bc-mark
+#vd .bch .bc-side .bc-mark.b
+#vd .bch .bc-side p
+#vd .bch .bc-side .bc-none
+#vd .bch .bc-chips
+#vd .bc-side+.bc-side .bc-chips
+#vd .bch .bc-chips span
+:root[data-theme="dark"] #vd .bch .bc-side .bc-mark.a
+:root[data-theme="dark"] #vd .bch .bch-pl.q
+#vd .bch .bch-qn .bc-mark.b
+:root[data-theme="dark"] #vd .bch :is(.bch-flc.a,.bch-q.a,.bch-qn) .bc-mark.a
+:root[data-theme="dark"] #l-friends .lgf-glass
+:root[data-theme="dark"] #l-friends .lgf-ring em
+html.droid #l-friends .lgf-glass
+:root[data-theme="dark"] #l-friends .lgf-seg
+:root[data-theme="dark"] #l-friends .lgf-seg button[aria-selected="true"]
+html.droid #l-friends .lgf-seg
+#l-friends .lgf-none
+:root[data-theme="dark"] #l-friends .lgf-whos button[aria-pressed="true"]
+:root[data-theme="dark"] #l-friends .lgf-whos button[aria-pressed="true"] em
+#l-friends .lgf-rp2.none
+:root[data-theme="dark"] #l-friends .lgf-grp,:root[data-theme="dark"] #l-friends .lgf-cg
+:root[data-theme="dark"] #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg)
+html.droid #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg)
+#l-friends .lgf-sqt .lgf-fs
+#l-friends .lgf-sqt .lgf-fs .lgf-av
+#l-friends .lgf-sqt .lgf-fs .lgf-av:first-child
+:root[data-theme="dark"] #l-friends .lgf-sq
+:root[data-theme="dark"] #l-friends .lgf-stk:not(.open)>.lgf-sq:not(:first-child)
+:root[data-theme="dark"] #l-friends .lgf-stn,:root[data-theme="dark"] #l-friends .lgf-stc
+#l-friends .lgf-sumgo
+#l-friends .lgf-sumgo>i
+#l-friends .lgf-sumgo>i svg
+#l-friends .lgf-sq.best .lgf-sqt .lgf-fs
+:root[data-theme="dark"] #l-friends .lgf-sum
+:root[data-theme="dark"] #l-friends :is(.lgf-sumf,.lgf-sumr>span)
+:root[data-theme="dark"] #l-friends .lgf-sumk
+:root[data-theme="dark"] #l-friends .lgf-sumgo
+:root[data-theme="dark"] #l-friends .lgf-sumf
+:root[data-theme="dark"] #l-friends .lgf-stk:not(.open)>.lgf-sq:first-child
+#timer .tm-stage .tm-meta svg
+#timer .tm-sheet .tm-yb .tm-nbg
+#timer .tm-sheet .tm-yb .tm-nbc
+#timer .tm-sheet .tm-yb .tm-nbc b
+#timer .tm-sheet .tm-yb .tm-nbc sup
+#timer .tm-sheet .tm-yb .tm-nbc small
+#timer .tm-sheet .steps.tl>li.cur>.t.you
+#explore .hubgrid>.hubcard[data-tone="d"]
+#explore .hubgrid>.hubcard[data-tone="g"]
+#explore .hubgrid>.hubcard[data-tone="h"]
+:root[data-theme="dark"] #explore .hubgrid>.hubcard[data-tone="d"]
+:root[data-theme="dark"] #explore .hubgrid>.hubcard[data-tone="g"]
+html.droid #explore .hubgrid>.hubcard[data-tone="g"]
+#explore .hubgrid>.hubcard:is([data-tone="g"],[data-tone="h"])
+#variety .vsq .pill.fam
+#variety .vsq .ib.addcmp[aria-pressed="true"]
+#variety .vsq p
+#variety .vsq .dir
+#variety .vsq .dir.coarse
+:root[data-theme="dark"] #variety .vsq .dir
+#process .psq .pc-top
+#process .psq .pc-drop
+#process .psq .pill
+#process .psq .dir
+#process .psq .dir.coarse
+#process .psq .pc-c
+#process .psq .pc-b
+#process .psq .pc-b b
+#process .psq.open .pc-c
+#process .psq.open .pc-b
+#process .psq .chips
+#process .psq .chip
+#process .psq .pbtn
+:root[data-theme="dark"] #process .psq .pill
+:root[data-theme="dark"] #process .psq .dir,:root[data-theme="dark"] #process .psq .pbtn
+:root[data-theme="dark"] #process .psq .chip
+#map .ocard>small
+#map .ocard>small::first-letter
+:root[data-theme="dark"] #map #info .oi-band .ib
+#flow .sc-body .fn
+:is(#flow,.flowd) .fbr>b
+#tech .vfam-h i
+#tech .vrow
+#wheel .tn-pet.on .tn-pl
+#wheel #fw-cats .chips
+#wheel #fw-cats .chip,#wheel .fw-info .chip
+#wheel .fw-info[hidden]
+#wheel .fw-how li
+#wheel .fw-how li b
+#wheel .fw-side .actions
+:root[data-theme="dark"] #wheel .tn-pet.on .tn-po
+#wheel .fwf-hero
+#wheel .fwf-hero>b
+#wheel .fwf-hero>p
+#wheel .fwf-pet
+#wheel .fwf-row
+#wheel .fwf-t
+#wheel .fwf-t b
+#wheel .fwf-tp
+#wheel .fwf-tp svg
+#wheel .fwf-t.on
+#wheel .fwf-t.on b
+#wheel .fwf-t.on .fwf-tp
+#wheel .fwf-t.on .fwf-tp svg
+#wheel .fwf-nh
+#wheel .fwf-nh b
+#wheel .fwf-ab
+#wheel .fwf-grid
+#wheel .fwf-n
+#wheel .fwf-n i
+#wheel .fwf-n span
+:root[data-theme="dark"] #wheel .fwf-ns:not(.\#),:root[data-theme="dark"] #wheel .fwf-t:not(.on)
+:root[data-theme="dark"] #wheel .fwf-n
+#explore #explore-in .td2
+#explore #explore-in .td2 .td-head
+#explore #explore-in .td2 .td-head h2
+#explore #explore-in .td2 .td-head span
+#explore #explore-in .td2 .td-row
+#explore #explore-in .td2 .td-t
+#explore #explore-in .td2 .td-t b
+#explore #explore-in .td2 .td-t>span
+#explore #explore-in .td2 .cday
+#explore #explore-in .td2 .cday>:first-child
+#explore #explore-in .td2 .cday>.bpic
+#explore #explore-in .td2 .cday .bph
+#explore #explore-in .td2 .cday .bph>svg:not(.\#),#explore #explore-in .td2 .cday .bph>img:not(.flg)
+#explore #explore-in .td2 .cday .bfl
+#explore #explore-in .td2 .cday .bfl .flg
+#explore #explore-in .td2 .cd-tx
+#explore #explore-in .td2 .cd-tx small
+#explore #explore-in .td2 .cd-tx b
+#explore #explore-in .td2 .cd-tx span
+:root[data-theme="dark"] #explore #explore-in :is(.td2 .td-row,.td2 .cday,.hub2)
+:root[data-theme="dark"] #explore #explore-in .td2 .td-head span
+:root[data-theme="dark"] #explore #explore-in .hc-pl,:root[data-theme="dark"] #explore #explore-in .td-pl
+:root[data-theme="dark"] #explore #explore-in .hc-tile,:root[data-theme="dark"] #explore #explore-in .td-tile
+#explore #explore-in .bento
+:root[data-theme="dark"] #explore #explore-in .bento
+#explore #explore-in .xh-stack svg
+#explore #explore-in .xhero .td-row .ic
+#explore #explore-in .xtabs
+#explore #explore-in .xcard2>.xc-tag
+#explore #explore-in .xc-foot>b
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .vc-leaf,:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pc-drop,:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .oc-m
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg
+#process .psq .pc-pl
+#process .psq .pc-pl svg
+#process .psq .pc-top>.pill
+#process .psq .pc-top>.dir
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pill,:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .oc-alt
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .dir
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .dir.coarse
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .chip
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp svg
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .addcmp[aria-pressed="true"]
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pbtn
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pbtn svg
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .more,:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) .pc-b
+:root.Z :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.more,.pc-b) b
+:root.Z[data-theme="dark"] :is(#variety .vsq,#process .psq,#tech .tsq,#map .ocard,#flow .fbr,.flowd .fbr) :is(.vc-pl,.pc-pl,.tc-pl,.oc-pl,.fbr-pl) svg
+:root.Z #process .psq .pbtn
+:root.Z #process .psq .pbtn svg
+:root.Z #map #info .bfacts
+:root.Z #map #info .bfacts .bf
+:root.Z #map #info .bfacts .bf small
+:root.Z #map #info .bfacts .bf b
+:root.Z #map #info .bfacts .bf .bf-i
+:root.Z #map #info .bfacts .bf .bf-i svg
+:root.Z #map #info .fact
+:root.Z #map #info .fact b
+:root.Z #vd .vx .vx-pips i
+:root.Z #vd .vx .vx-pips i.on
+:root.Z #vd .vx .gl
+:root.Z #vd .vx .gl-c
+:root.Z #vd .vx .gl-c.on
+:root.Z #vd .vx .gl-c.on small
+:root.Z #vd .vx .pbtn.main
+:root.Z #vd .vx .pbtn.main svg
+:root.Z[data-theme="dark"] #vd .vx .pbtn.main
+:root.Z #vd .vx .gl-c.on b
+:root.Z #history .spcard p
+:root.Z #history #quiz
+:root.Z #history #quiz h3,:root.Z #history #quiz b
+:root.Z #history #quiz .hint
+:root.Z #champs #ch-next .cd .hint
+:root.Z #champs #ch-next .cd .pill,:root.Z #champs .chcomp .pill
+:root.Z #champs #ch-next .cdlive i
+:root.Z #champs .cdnext .pill
+:root.Z #champs .chwin .pill
+:root.Z #champs #ch-next #cd-clock .cdlive
+:root.Z.Z #champs #ch-tl .chwin .pill
+:root.Z.Z #champs #ch-tl .chwin .hint
+:root.Z.Z #champs #ch-tl .chwin:is(.cur) .hint,:root.Z.Z #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .hint
+:root.Z.Z #champs #ch-tl .chwin:is(.cur) .pill,:root.Z.Z #champs #ch-tl:not(:has(.chwin.cur))>li:first-child .chwin:first-child .pill
+:root.Z.Z #map .ms-chips .chip
+:root.Z.Z #map .ms-chips .chip small
+:root.Z.Z #map #legend button[aria-pressed="true"]
+:root.Z.Z #vd .fx-hero
+:root.Z.Z #vd .fx-pl
+:root.Z.Z #vd .fx-pl svg
+:root.Z.Z #vd .fx-t
+:root.Z.Z #vd .fx-t b
+:root.Z.Z #vd .fx-bar i.dn
+:root.Z.Z #vd .flowd>p
+:root.Z.Z #vd .flowd .chips .chip
+:root.Z.Z #vd .flowd .actions
+:root.Z.Z #vd .flowd .actions .btn
+:root.Z.Z #vd .flowd .actions .btn.ghost
+:root.Z.Z #vd .flowd .actions .btn:not(.ghost)
+:root.Z.Z[data-theme="dark"] #vd .flowd .actions .btn:not(.ghost)
+:root.Z.Z #vd .chsheet .mrow.mine
+:root.Z.Z #vd .chsheet .mrow.mine b
+:root.Z.Z #vd .chsheet .mrow.mine b small
+:root.Z.Z #vd .chsheet .linkbtn
+:root.Z.Z #vd .chsheet .gpick-btn
+:root.Z.Z #vd .chsheet .chstart
+:root.Z.Z[data-theme="dark"] #vd .chsheet .linkbtn
+:root.Z.Z #vd .chsheet .ghead
+:root.Z.Z #vd .chsheet .ghead h3
+:root.Z.Z #champs #ch-next .cd-nx
+:root.Z.Z #champs #ch-next .cd-nxk
+:root.Z.Z #champs #ch-next .cdc2
+:root.Z.Z #settings #st-me
+:root.Z.Z #settings #st-me .pav
+:root.Z.Z #settings #st-me b
+:root.Z.Z #settings #st-me small
+:root.Z.Z #settings #st-me .setchev
+:root.Z.Z #settings .qtools>.bf:nth-child(3)
+:root.Z.Z #settings .setgroup
+:root.Z.Z #settings .setgroup .setrow+.setrow
+:root.Z.Z #settings .setgroup .ic.tk-i,:root.Z.Z #settings .setgroup .sl>.ic
+:root.Z.Z #settings .setgroup .ic.tk-i svg,:root.Z.Z #settings .setgroup .sl>.ic svg
+:root.Z.Z #settings .setgroup .seg:not(.ms-seg)
+:root.Z.Z #settings .setgroup .vibe,:root.Z.Z #settings .setgroup .logopick
+:root.Z.Z #settings .setgroup .vibe[aria-pressed="true"]
+:root.Z.Z[data-theme="dark"] #settings .setgroup .ic.tk-i,:root.Z.Z[data-theme="dark"] #settings .setgroup .sl>.ic
+:root.Z.Z[data-theme="dark"] #settings .setgroup .ic.tk-i svg,:root.Z.Z[data-theme="dark"] #settings .setgroup .sl>.ic svg
+:root.Z.Z #vd .mx .mx-face .pav
+:root.Z.Z #vd .mx .mx-face .pav svg
+:root.Z.Z #vd.au-pg
+:root.Z.Z #vd.au-pg #vd-in
+:root.Z.Z #vd.au-pg .au-hero
+:root.Z.Z #vd.au-pg .au-hero svg:not(.me-x svg)
+:root.Z.Z #vd.au-pg .au-hero .me-k
+:root.Z.Z #vd.au-pg .au-hero h2
+:root.Z.Z #vd.au-pg .au-hero p
+:root.Z.Z #vd.au-pg .au-hero .me-x
+:root.Z.Z #vd.au-pg .au-hero .me-x svg
+:root.Z.Z #vd.au-pg .vd-body.auth
+:root.Z.Z #vd.au-pg .auth label
+:root.Z.Z #vd.au-pg .auth label .hint
+:root.Z.Z #vd.au-pg .auth input
+:root.Z.Z #vd.au-pg .auth .actions .btn:not(.ghost),:root.Z.Z #vd.au-pg .auth #au-go
+:root.Z.Z #vd.au-pg .auth .btn.ghost
+:root.Z.Z #vd.au-pg .auth .au-or
+:root.Z.Z #vd.au-pg .auth .au-or span
+:root.Z.Z #vd.au-pg .auth :is(.au-fine,.au-hint,.au-err,p)
+:root.Z.Z #vd.au-pg .auth .au-err
+:root.Z.Z #vd.au-pg .auth a
+:root.Z.Z #vd.au-pg .auth .au-who
+:root.Z.Z #vd.au-pg .auth .au-bio
+:root.Z.Z #vd.au-pg .auth .au-pw .linkbtn
+:root.Z.Z #vd .pform .pf-cols
+:root.Z.Z #vd .pform .pf-banners
+:root.Z.Z #vd .pform .pf-banners button i
+:root.Z.Z[data-theme="dark"] #vd .pform .actions .btn:not(.ghost):not(.danger)
+:root.Z.Z.Z #settings .st-top #st-me
+:root.Z.Z.Z #settings .st-top #st-me .pav
+:root.Z.Z.Z #settings .st-top #st-me .mt
+:root.Z.Z.Z #settings .st-top #st-me small
+:root.Z.Z.Z #settings .st-top #st-me b
+:root.Z.Z.Z #settings .st-top #st-me .setchev
+:root.Z.Z.Z #settings .st-top #st-me .setchev svg
+:root.Z.Z.Z #settings .st-top #st-me .pav svg,:root.Z.Z.Z #settings .st-top #st-me .pav i,:root.Z.Z.Z #settings .st-top #st-me .pav b
+:root.Z.Z.Z #vd .tb-sh em
+:root.Z.Z.Z #vd .tb-pl
+:root.Z.Z.Z #vd .tb-pl svg
+:root.Z.Z.Z #vd .tb-grid>.tb-t:last-child:nth-child(even):not(.tb-v)
+:root.Z.Z.Z[data-theme="dark"] #vd .tb-pl
+:root.Z.Z.Z[data-theme="dark"] #vd .tb-pl svg
+:root.Z.Z.Z #vd .tb-r .tb-pl
+:root.Z.Z.Z #vd.au-pg #vd-in
+:root.Z.Z.Z #vd.au-pg #vd-in .gl-cup
+:root.Z.Z.Z #vd.au-pg #vd-in>.gl-scene i
+:root.Z.Z.Z #vd .au-hero
+:root.Z.Z.Z #vd .au-hero>svg
+:root.Z.Z.Z #vd .au-perks
+:root.Z.Z.Z #vd .au-perks span
+:root.Z.Z.Z #vd .au-perks i
+:root.Z.Z.Z #vd .au-perks svg
+:root.Z.Z.Z #vd.au-pg .vd-body.auth
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on>.gl-scene i
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on .ed-card
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on :is(.ed-sw,#pf-style button,input:not([type=range]):not([type=file]),textarea,select)
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on .ed-sw button[aria-pressed="true"]
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on #pf-style button[aria-pressed="true"]
+:root.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on .vd-head .pill
+:root.Z.Z.Z.Z #vd.au-pg #vd-in .gl-cup
+:root.Z.Z.Z.Z #vd.au-pg .auth .linkbtn
+:root.Z.Z.Z.Z #vd.au-pg .auth .au-forgot
+:root.Z.Z.Z.Z #vd #vd-in.ed-on .au-who
+:root.Z.Z.Z.Z #vd #vd-in.ed-on .ed-card .linkbtn
+:root.Z.Z.Z.Z[data-theme="dark"] #vd #vd-in.ed-on :is(.au-who,.ed-card .linkbtn)
+:root.Z.Z.Z.Z #vd .au-hero
+:root.Z.Z.Z.Z #vd .me-jr .jr-hl span>small:last-child,:root.Z.Z.Z.Z #vd .me-jr .jr-hl .bf span small+b+small
+:root.Z.Z.Z.Z.Z #vd .me-jr .jr-hl b small,:root.Z.Z.Z.Z.Z #vd .me-jr .jr-hl span>small:not(:first-child)
+:root.Z.Z.Z.Z #vd .tb-logo .ro-mark img
+:root.Z.Z.Z.Z.Z #vd .tro-page .tr-w small
+:root.Z.Z.Z.Z.Z.Z #vd .tro-page .tr-tt em
+:root.Z.Z.Z.Z.Z.Z.Z.Z #vd .tro-page .tr-w small
+:root[data-motion="reduced"] #scan .sx-line
+:root.Z.Z.Z.Z.Z #scan .sx-gc .roastery .ri .ro-mark img
+:root.Z.Z.Z.Z.Z.Z #scan .bprof .bp-from dt
+:root.Z.Z.Z.Z.Z.Z #scan .bprof .bp-from dt:first-child
+:root.Z.Z.Z.Z.Z.Z #scan .bprof .bp-from dd
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .bprof .cuptraits .cb-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .bprof .cuptraits .cb-row i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .bpf>.bpf-fl,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #scan .bpf>.bpf-ic
+:root.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #scan .bpf>.bpf-fl,:root.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #scan .bpf>.bpf-ic
+:root.Z.Z[data-theme="dark"] #c-pre.seg>button[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt>.bpic img:not(.flg)
+:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt .pk-left
+:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt>.t3n:not(zz-q),:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt>.t3o-n:not(zz-q),:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt>.t3-rank:not(zz-q),:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt>em:not(.\#),:root.Z.Z.Z.Z.Z.Z.Z #vd .t3opt>i.t3pl
+:root.Z.Z.Z.Z.Z.Z.Z #vd .gpick>.hint
+:root.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"] :is(b)
+:root.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"] .tick
+:root.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button .tick svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"] b
+:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"] small
+:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"]>.gi,:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"]>.gp-art
+:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slot.act
+:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slot.act .t3s-tx b,:root.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slot.act .t3s-tx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bp-card>.bpic img:not(.flg)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .t3slots.five>.t3slot:nth-child(n+4).act
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .t3slots.five>.t3slot:nth-child(n+4).act .t3s-tx b,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .t3slots.five>.t3slot:nth-child(n+4).act .t3s-tx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp>h4
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt[aria-selected="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot:nth-child(n+4).act
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot:nth-child(n+4).act .t3s-tx b,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot:nth-child(n+4).act .t3s-tx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #selsheet .sellist.sel-flags .selopt[aria-selected="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .t3slots.five>.t3slot .t3s-pic img:not(.flg)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd #t3-list .t3o-r svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gp-kr>button:nth-child(4n+4)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"] b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"] small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"]>.gi,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"]>.gp-art
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"] .tick
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt .so-fl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt>span:not(.so-fl):not(.so-facts)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-tx
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-tx b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-tx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .t3slots.five>.t3slot .t3s-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gp-kr>button>span:not(.gi):not(.gp-art)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gp-kr>button b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gp-kr>button small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"] .tick
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"]>.gi,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gpick>button[aria-pressed="true"]>.gp-art
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt:has(.so-facts)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt .so-fl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt>span:not(.so-fl):not(.so-facts)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .gpick>button[aria-pressed="true"] .tick
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt>span:not(.so-fl)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selopt .so-fl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gp-kr>button
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gp-kr>button b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .gp-kr>button small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #selsheet .sellist.sel-flags .selgrp .selopt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #sel-in:has(.ask2)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #sel-in .ask2-b #ask-ok
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #sel-in .ask2-b #ask-ok.danger
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #sel-in .ask2 .ask-ic svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #sel-in .ask2.dz .ask-ic svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #toast .tact
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #o-chips .chip.cnote.lead
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #o-chips .chip.cnote .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #o-chips .chip.cnote.lead .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #o-chips .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #o-chips .chip.cnote small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"]):not([data-theme="dark"]) #vd .tro-page .tr-hero
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"]):not([data-theme="dark"]) #vd .tro-page .tr-sc:not(.tr-next):not(.lit)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"]):not([data-theme="dark"]) #vd .tro-page .tr-sc:not(.tr-next):not(.lit):nth-child(3n+2)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"]):not([data-theme="dark"]) #vd .tro-page .tr-sc:not(.tr-next):not(.lit):nth-child(3n)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"]):not([data-theme="dark"]) #vd .tro-page .tr-sc:not(.tr-next):not(.lit) .tr-sci
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"])[data-theme="dark"] #vd .tro-page .tr-hero
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"])[data-theme="dark"] #vd .tro-page .tr-sc:not(.tr-next):not(.lit)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"])[data-theme="dark"] #vd .tro-page .tr-sc:not(.tr-next):not(.lit):nth-child(3n+2)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"])[data-theme="dark"] #vd .tro-page .tr-sc:not(.tr-next):not(.lit):nth-child(3n)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"],[data-vibe="winter"])[data-theme="dark"] #vd .tro-page .tr-sc:not(.tr-next):not(.lit) .tr-sci
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote:not(.lead):last-child:nth-child(even)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot.cn-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote .dot.cn-scene svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote:not(.lead):last-child:nth-child(even)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead>span,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote:not(.lead):last-child:nth-child(even)>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote.lead .dot.cn-scene,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote:not(.lead):last-child:nth-child(even) .dot.cn-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial #o-chips .chip.cnote:not(.lead):not(:last-child:nth-child(even)) .dot.cn-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree .band
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus path.e,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus path.e.far
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus path.e.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .tj
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.on rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.on text
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur .disc
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur .bean
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur .crease
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur text
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.cur.lt text
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.big.cur rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.big.cur .disc
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.big.cur .bean
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.big.cur text
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.on rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.cur rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.big.cur rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.big.cur .disc
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.big.cur .bean
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.big.cur text
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .n.big.on rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #tree.focus .n.big.on rect
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #tree.focus .tring
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg i ellipse
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg.lt[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg[aria-pressed="true"] i
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg[aria-pressed="true"] i ellipse
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg[aria-pressed="true"] i path
+:root.Z.Z.Z.Z.Z #history #treelegend>.tleg.dna
+:root.Z.Z.Z.Z.Z[data-theme="dark"] #history #treelegend>.tleg[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z[data-theme="dark"] #history #treelegend>.tleg.dna
+:root.Z.Z.Z.Z.Z.Z #history #treelegend>.tleg.dna
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #words .wday[hidden]
+:root.Z.Z.Z.Z.Z #champs #ch-tl .cw-t small i
+:root.Z.Z.Z.Z.Z #champs #ch-tl .chwin.open .cw-x
+:root.Z.Z.Z.Z.Z #champs #ch-tl .chwin.open .cw-b
+:root.Z.Z.Z.Z.Z #champs #ch-tl .cw-b>p
+:root.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-t small i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .vfam-h>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli[aria-expanded="true"] .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tl-tx
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli h3
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli .tc-w
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli .more
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli[aria-expanded="true"] .more
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli .more b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tl-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tcard.tli[aria-expanded="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tcard.tli .more b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli[aria-expanded="true"]+.tcard.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli .tl-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli[aria-expanded="true"] .tl-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tcard.tli[aria-expanded="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli .tl-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.on .tn-po
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.lt .tn-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-t b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2.lt .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli+.tcard.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli[aria-expanded="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tcard.tli .more
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tcard.tli+.tcard.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tcard.tli[aria-expanded="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-grid
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n i ellipse
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n i path
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n.lt i ellipse
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n.lt.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n.on i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n.on i ellipse
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n.on i path
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fw-info:has(.fwi)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-top
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi.lt .fwi-top
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-path
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-cr
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-top h3
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-top p
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-kids,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-links
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-k
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-k i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fwf-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fwf-n.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fw-info:has(.fwi)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-n span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-body
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-h
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-rows
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row+.fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi.lt .fwi-row i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-row em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fwi-rows
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fwi-row+.fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-rows .fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fwi-rows .fwi-row+.fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-rows .fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-rows .fwi-row+.fwi-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-body:empty
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-rows
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-ns
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-nh
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwf-grid
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fw-info:has(.fwi)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fwi-rows
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .fw-info:has(.fwi)
+#vd .vx-nc .chip.cnote
+#vd .vx-nc .chip.cnote .dot
+#vd .vx-nc .chip.cnote>span
+#vd .vx-nc .chip.cnote:not(.lead):nth-child(even):last-child
+#vd .vx-nc .chip.cnote small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:not(.lead):last-child:nth-child(even)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead .dot
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead .dot svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot.cn-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote .dot.cn-scene svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:not(.lead):last-child:nth-child(even)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead>span,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:not(.lead):last-child:nth-child(even)>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote.lead .dot.cn-scene,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:not(.lead):last-child:nth-child(even) .dot.cn-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:not(.lead):not(:last-child:nth-child(even)) .dot.cn-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:first-child:nth-last-child(odd)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc .chip.cnote:last-child:nth-child(odd)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc>.chip.cnote:nth-child(n)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc>.chip.cnote:last-child:nth-child(odd)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .vx-nc>.chip.cnote:last-child:nth-child(even)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .mrow
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .hint+.mrow,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet p+.mrow
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .mrow>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-tx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-tx em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-i .chg-tx em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-i .chg-tx em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-blk.me .chg-tx em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-blk.me .chg-tag.ok
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-tag svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .chsheet .chg-blk:not(.me) .chg-tag
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-tip:not(:has(b,.chg-fn))
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .chg-tip b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .chsheet .ch-nt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#flow,.flowd) .fbr.fbr2>b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .fside .chip.sc-m
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .fside .chip.sc-m i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .fside .chip.sc-m svg
+:root.Z[data-theme="light"] #l-friends .lgf-sum
+:root.Z.Z[data-theme="dark"] #l-friends .lgf-sum
+:root.Z[data-theme="light"] #explore .hubgrid>.hubcard[data-tone="g"]
+:root.Z.Z[data-theme="dark"] #explore .hubgrid>.hubcard[data-tone="g"]
+:root.Z #wheel .fwf-hero
+:root.Z #wheel .fwf-t.on
+:root.Z[data-theme="light"] #explore #explore-in .bento
+:root.Z #explore #explore-in .bento
+:root.Z.Z.Z.Z #vd.au-pg .vd-body.auth
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.on .tn-po
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.on .tn-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .tn-pet.on .tn-po
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .tn-pet.on .tn-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.on .tn-po
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.lt .tn-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .tn-pet.on .tn-po
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #wheel .tn-pet.lt .tn-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .tn-pet.lt .tn-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-blk.me
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-blk.me .chg-d
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-blk:not(.me) .chg-i .chg-d
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-down
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-tag.ok,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-ti
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-blk.me .chg-rng b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-blk.me .chg-rng i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-blk:not(.me) .chg-rng b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .chg-lic,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z:is([data-vibe="winter"],[data-vibe="spring"],[data-vibe="summer"],[data-vibe="autumn"]) #vd .chsheet .ch-ni
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .fx-hero
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .chips .chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .flowd .fx-ki,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .flowd .fx-n.prev .fx-na
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .fx-know p
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .fx-n.prev:only-child
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .fx-n.prev
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .psq.psq2 .p2-h b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap .pdg.on .pm-ring
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap .pdg.on .pd
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process .pm-leg button[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#process .pm-d,#process .pm-go)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process .pm-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-wait :is(.pdg,.pm-z,#pm-tip)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in .pdg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in .pm-z
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #pmap.pm-in #pm-tip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map .legend button[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map .legend button[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-seg button[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-seg button[aria-pressed="true"] svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #mapseason .ms-chips .chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #mapseason .ms-chips .chip small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #mapseason .ms-chips .chip .flg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-chips .chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-chips .chip small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-o
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-t b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-t small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #mapseason .ms-fl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-plant .st
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-plant .lf
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-plant .lb
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-plant .vn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq p,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .chip:not(.\#),:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .pill:not(.fam)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .ib.addcmp svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .ib.addcmp[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .ib.addcmp[aria-pressed="true"] svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq[aria-expanded="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .tli+.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .tli :is(h3)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .tli :is(.tc-w,p)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .vc-plant .lf
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .vc-plant .st
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq p,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .chip:not(.\#),:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .pill:not(.fam)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .ib.addcmp svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .ib.addcmp[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .ib.addcmp[aria-pressed="true"] svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tfam2 .tli+.tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tfam2 .tl-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tfam2 .tli h3
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #tech .tfam2 .tli :is(.tc-w,p)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-bean path,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-bean circle
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .vc-bean .bo
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .vc-bean path,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .vc-bean circle
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #variety .vsq .vc-bean .bo
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #info:not(:has(>.mi-empty))>.pill i,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #info:not(:has(>.mi-empty)) .chips .vbtn i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #info:not(:has(>.mi-empty)) .chips .vbtn svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-band
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-band .ib
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-band .ib svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) h2,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) h3
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) p
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty))>.pill,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-notes i,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .chips .chip,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .chips .vbtn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-gl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-gt+.oi-gt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-gt>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-gt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .oi-gt b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #tech .tfam2 .tli
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty))>.pill.oi-reg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .chips span.chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .chips:has(>span.chip)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info:not(:has(>.mi-empty)) .chips span.chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #map #info .vt2-g .vt2.vbtn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd2 .cdlive
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd2 #cd-clock .cdlive
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-h b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-h small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-h .cw-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-h b,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-h .cw-x,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-r
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-h small,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-note
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-facts
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f+.cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-go>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-go>i svg,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-ga svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-gt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-gt b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-gt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-ga
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-ga svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-facts
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-f+.cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-f>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-f small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-f b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-ga
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b *
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b .cw-f b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b .cw-f small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b .cw-gt b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b .cw-gt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-b .cw-f b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-b .cw-f small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-t .cw-m>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-hl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-hl>span:last-child
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-hl small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-hl b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .cw-hl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .cw-hl small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .cw-hl b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-facts
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f+.cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-facts
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-f+.cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #quiz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #quiz *
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #quiz h3
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #history #quiz .hint
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #history #quiz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fw-how li
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #wheel .fw-how li:last-child
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-h
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-h>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-h>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode .pn-t
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode .pn-t b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode .pn-t small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-h .pn-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-h .pn-x svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode.open>.pn-h .pn-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode.open>.pn-h .pn-x svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode>.pn-h>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode>.pn-h>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode .pn-t b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode .pn-t small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode>.pn-h .pn-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode.open>.pn-h .pn-x
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b>p
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b .chips
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b .chips .chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b .chips .chip::first-letter
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b .pbtn.pn-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode>.pn-b .pbtn.pn-go>svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode>.pn-b .chips .chip
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode>.pn-b .pbtn.pn-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .fx-lead .fx-bar i.dn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .fx-lead .fx-ld b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mx b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mn i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-ga
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd,#flow) .pnode .pn-t em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mn>i,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode .pn-t em
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mn>i>span,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd,#flow) .pnode .pn-t em>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mn>i>span
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-mt .fx-mn>i>span svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#vd .flowd,#flow .fbx) .fx-mt.grp
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vars>small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vr
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vi svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vx b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vx small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] :is(#vd .flowd,#flow .fbx) .fx-vr .fx-ga
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd[data-bean] .bd-bagp .bg2-set .bg2-sx small,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd>.vd-snap[data-bean] .bd-bagp .bg2-set .bg2-sx small
+.bn-pv .bp-ph,.bn-pv .bp-ph *
+[data-theme=dark] .bn-rm
+:root.Z.Z.Z.Z.Z #vd .raf .raf-ph small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .mk-acts.sheet-acts
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .mk-acts .pbtn.mk-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .mk-acts .pbtn.mk-go .mk-gt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .mk-acts .ib
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .np-d:not(.npill>.np-d) svg
+#timer .tm-sheet .tm-dleg span
+#timer .tm-sheet .tm-sr.ok
+#timer .tm-sheet .tm-scb
+#timer .tm-sheet .tm-scb i
+#timer .tm-sheet .tm-scl
+:root[data-motion="reduced"] #timer #tm-in .tm-bub path,
+:root[data-motion="reduced"] #lsheet #l-tt .tm-bub path
+#timer #tm-next>.tm-bag
+#timer #tm-next>.tm-bag .tm-bgi
+#timer #tm-next>.tm-bag .tm-bgi svg
+#timer #tm-next>.tm-bag .tm-bgt
+#timer #tm-next>.tm-bag .tm-bgt b
+#timer #tm-next>.tm-bag .tm-bgt small
+#timer #tm-next>.tm-bag #tm-bagundo
+:root #timer .tm-sheet .tm-why .tm-nb .tm-nbg:has(>:nth-child(4))
+:root #timer .tm-sheet .tm-scb
+:root #timer .tm-sheet .tm-scb i
+:root #timer .tm-sheet .tm-scl
+:root.Z #timer .tm-sheet .tm-sum:has(>.tm-sr:nth-of-type(2):last-of-type)
+:root.Z #timer .tm-sheet .tm-sr.ok .tm-si
+:root[data-motion="reduced"] #vd .bfacts .bf.bf-reg .bf-scene,:root[data-motion="reduced"] #vd .bfacts .bf.bf-reg .bf-ground
+:root.Z.Z.Z #gear .gx-knob .tr
+:root.Z.Z.Z #gear .gx-knob .tk line
+:root.Z.Z.Z #gear .gx-knob .nd
+:root.Z.Z.Z #gear .gx-knob .hub
+:root.Z.Z.Z #gear .gx-bl .gs-n small
+:root.Z.Z.Z #gear .gx-ch small
+:root.Z.Z.Z #gear .gx-cmp
+#vd .gx-sh
+#vd .gx-sa
+#vd .gx-sa svg
+#vd .gx-sh .pill
+#vd .gx-lede
+#vd .gx-figs
+#vd .gx-figs.sm
+#vd .gx-fig
+#vd .gx-fig small
+#vd .gx-fig b
+#vd .gx-fig sup
+#vd .gx-meth
+#vd .gx-meth>small
+:root.Z.Z.Z.Z #gear .gx-dot .gx-mine
+:root.Z.Z.Z.Z #gear #st-grind.gx-one>.gx-tune
+:root.Z.Z.Z.Z #gear .gx-tune.gx-electric
+:root.Z.Z.Z.Z #gear .gx-knob .sc line
+:root.Z.Z.Z.Z #gear .gx-knob .sc .z
+:root.Z.Z.Z.Z #gear .gx-gmap .gzk.dim
+:root.Z.Z.Z.Z #gear .gx-gmap .gm.dim
+:root.Z.Z.Z.Z #gear #grindmap.gm-in .gm .gmd
+[data-theme="dark"] :is(#process .pm-leg,#gear .gx-leg) button[aria-pressed="true"]
+:root.Z.Z.Z.Z #gear .gx-tune .gx-bl .gs-n small
+:root.Z.Z.Z.Z #gear .gx-tune .gx-bl .gs-n .linkbtn
+:root.Z.Z.Z.Z.Z #gear #gmatch .gx-ch small
+:root.Z.Z.Z.Z.Z #gear .gx-cs
+:root.Z.Z.Z.Z.Z #gear .gx-cs>small
+:root.Z.Z.Z.Z.Z #gear .gx-cs>div
+:root.Z.Z.Z.Z.Z #gear .gx-cs>div>span
+:root.Z.Z.Z.Z.Z #gear .gx-cs>div>span+span
+:root.Z.Z.Z.Z.Z #gear .gx-cs b
+:root.Z.Z.Z.Z.Z #gear .gx-cs>div small
+:root.Z.Z.Z.Z.Z #gear .gx-mg .mrow i
+:root[data-theme="dark"]:root.Z.Z.Z.Z #gear .gx-cs
+:root[data-theme="dark"]:root.Z.Z.Z.Z #gear .gx-tune .gx-bl .gs-row.own
+:root.Z.Z.Z.Z.Z #log .l-top .l-new small
+:root[data-theme="dark"]:root.Z.Z.Z.Z.Z #log .lgs .lg-e.open>.lg-b
+:root[data-theme="dark"]:root.Z.Z.Z.Z.Z #log .le-chip i
+:root.Z.Z.Z.Z.Z.Z #log .lgc-d.on.l3
+#vd .gx-sh2
+#vd .gx-stage
+#vd .gx-stage .gx-sa
+#vd .gx-stage .gx-sa svg
+#vd .gx-kp
+#vd .gx-kp i
+#vd .gx-sh2 h2
+#vd .gx-sh2 .vd-close
+#vd .gx-sh2 .gx-lede
+#vd .gx-sb .gx-h
+#vd .gx-sb .gx-figs
+#vd .gx-sb .gx-fig
+#vd .gx-sb .gx-fig i
+#vd .gx-sb .gx-fig i svg
+#vd .gx-sb .gx-fig small
+#vd .gx-sb .gx-fig b
+#vd .gx-sb .gx-meth
+#vd .gx-card
+#vd .gx-card>i
+#vd .gx-card>i svg
+#vd .gx-card h4
+#vd .gx-card p
+#vd .gx-dock
+#vd .gx-dm
+#vd .gx-dm>i
+#vd .gx-dm>i svg
+#vd .gx-dm>span
+#vd .gx-dm b
+#vd .gx-dm small
+#vd .gx-dr
+#vd .gx-dr.on
+#vd .gx-dr.danger
+#vd .gx-dr svg
+:root[data-theme="dark"] #vd .gx-stage
+:root[data-theme="dark"] #vd .gx-sb .gx-fig,:root[data-theme="dark"] #vd .gx-spec
+:root[data-theme="dark"] #vd .gx-sb .gx-fig i
+:root[data-theme="dark"] #vd .gx-card
+:root[data-theme="dark"] #vd .gx-dock
+:root[data-theme="dark"] #vd .gx-kp
+#vd .gx-sh2 .gx-stage
+#vd .gx-sh2 .gx-stage .gx-sa
+#vd .gx-kp i svg
+#vd .gx-dm>i svg,#vd .gx-dr svg,#vd .gx-card>i svg
+:root[data-theme="dark"] #vd .gx-dr
+#vd .vd-head.gx-sh2
+#vd .gx-xw
+#vd .gx-xw .vd-close
+#vd .gx-facts
+#vd .gx-fact
+#vd .gx-fact i
+#vd .gx-fact i svg
+#vd .gx-fact b
+#vd .gx-fact b small
+#vd .gx-fact>small
+#vd .gx-ruler
+#vd .gx-rt
+#vd .gx-rtrack
+#vd .gx-rm
+#vd .gx-rm i
+#vd .gx-rm i svg
+#vd .gx-rm b
+#vd .gx-rm small
+#vd .gx-rm.up
+#vd .gx-rm.up i
+#vd .gx-rends
+#vd .gx-rends span
+#vd .gx-rends span:last-child
+#vd .gx-rends b
+#vd .gx-ruler>p
+:root[data-theme="dark"] #vd .gx-fact,:root[data-theme="dark"] #vd .gx-ruler
+:root[data-theme="dark"] #vd .gx-rm i
+#vd .gx-rtrack i
+#vd .gx-rtrack i.M
+#vd .gx-rzone
+#vd .gx-rnote
+#vd .gx-rnote i
+#vd .gx-rnote i svg
+#vd .gx-ruler .gx-rends
+:root[data-theme="dark"] #vd .gx-rzone
+#vd .gx-ruler .gx-rnote
+#vd .gx-rnote>i
+#vd .gx-rnote>i svg
+#vd .gx-rnote>span
+#vd .gx-rnote b
+#vd .gx-rnote em
+:root[data-theme="dark"] #vd .gx-ruler .gx-rnote
+:root[data-theme="dark"] #vd .gx-rnote b
+#vd .gx-swipe
+#vd .gx-sc
+#vd .gx-sc>i
+#vd .gx-sc>i svg
+#vd .gx-sc h4
+#vd .gx-sc p
+#vd .gx-scn
+:root[data-theme="dark"] #vd .gx-sc
+:root[data-theme="dark"] #vd .gx-scn
+#vd .gx-prof
+#vd .gx-mtr
+#vd .gx-mh b
+#vd .gx-mb2
+#vd .gx-mb2 i
+#vd .gx-me
+#vd .gx-me small
+#vd .gx-br
+#vd .gx-brh
+#vd .gx-brh i
+#vd .gx-brh i svg
+#vd .gx-brh b
+#vd .gx-brh span
+#vd .gx-rt.gx-rt2
+#vd .gx-rt2 .gx-rtrack
+#vd .gx-od
+#vd .gx-rt2 .gx-rm
+#vd .gx-rt2 .gx-rm b
+#vd .gx-rt2 .gx-rm b small
+:root[data-theme="dark"] #vd .gx-brh i
+:root[data-theme="dark"] #vd .gx-mb2
+#vd .gx-brh span em
+#vd .gx-br+.gx-br
+#vd .gx-bsw
+#vd .gx-brc
+#vd .gx-bsw.one .gx-brc
+#vd .gx-brc .gx-brh
+#vd .gx-brc .gx-brh span
+#vd .gx-brc .gx-rt2
+#vd .gx-brc .gx-scn
+#vd .gx-brc .gx-rt2 .gx-rtrack
+:root[data-theme="dark"] #vd .gx-brc
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3:has(>.sfx) .cd-wm
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3>.sfx
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3>.sfx
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3>.sfx .sfx-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3>.sfx
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3>.sfx .sfx-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-f>i svg,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-hi svg,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-go>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-f>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .cw-go>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl :is(.cw-f>i,.cw-hi) svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-facts
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f+.cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f.cw-fw
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-f b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-h .cw-cc
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-hl.cw-hl2
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-hl2 small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-hl2 small i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-hl2 small i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-hl2 b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-h .cw-cc
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-hl.cw-hl2
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-hl2 small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-hl2 small i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-hl2 small i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock .cw-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock .cw-go>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock .cw-go>i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock .cw-ga
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock .cw-gt b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-tl .chwin.cw2.open .cw-dock .cw-gt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #champs #ch-tl .chwin.cw2.open .cw-dock
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #recipes .rcard .favbtn[aria-pressed="true"] svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .favbtn[aria-pressed="true"] svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ib.addcmp svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard .p2-f
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard:not(.open) .p2-b.p2-bw
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard:not(.open) .p2-h h3
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process .pcard:not(.open) .p2-c
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-dir,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .pm-fl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) :is(.p2-dir,.pm-fl)>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) :is(.p2-dir,.pm-fl)>i svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-dt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-dt b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-dt small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-go,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) .pm-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #process :is(.pcard .p2-f,.pm-row .pm-f) :is(.p2-go,.pm-go) svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process :is(.pcard .p2-f,.pm-row .pm-f)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-dir,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process :is(.pcard .p2-f,.pm-row .pm-f) .pm-fl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process :is(.pcard .p2-f,.pm-row .pm-f) .p2-go,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #process :is(.pcard .p2-f,.pm-row .pm-f) .pm-go
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .vd-tools .favbtn[aria-pressed="true"] svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .rp-body .rscale.rs2 .rs-v small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .rp-body .rscale.rs2 .rs-ice[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .rp-body .rscale.rs2 .rs-ice[aria-pressed="true"]>svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-more.bm2 .bm-a[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd .bd-more.bm2 .bm-a[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .bnc-chip.f-frz>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .bcl-ch.f-frz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .bcl-ch.f-frz>i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .bcl-ch.f-frz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .fr2.frz .fr2-st
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd[data-bean] #vd-in .fr2.frz .fr2-st,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd>.vd-snap[data-bean] #vd-in .fr2.frz .fr2-st
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd[data-bean] #vd-in .fr2.frz .fr2-st b,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd>.vd-snap[data-bean] #vd-in .fr2.frz .fr2-st b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd[data-bean] #vd-in .fr2 .bd-frz[aria-pressed="true"] svg.sxi,:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #vd>.vd-snap[data-bean] #vd-in .fr2 .bd-frz[aria-pressed="true"] svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #bv-coffees .crow.bcl.frz .bcl-pl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #bv-coffees .crow.bcl.frz .bcl-pl .bpic
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #bv-coffees .crow.bcl .bcl-frz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #bv-coffees .crow.bcl .bcl-frz svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #bv-coffees .crow.bcl.frz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #bv-coffees .crow.bcl .bcl-frz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] .bnc-chip.f-frz
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .bnc .bnc-pl>.bnc-frost
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .bnc .bnc-pl>.bnc-frost svg.sxi
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bd-more.bm2 .bm-acts>.bm-a[aria-pressed="true"]
+:root[data-theme="dark"] #vd[data-bean] #vd-in .bd-dk-d svg.sxi,:root[data-theme="dark"] #vd>.vd-snap[data-bean] #vd-in .bd-dk-d svg.sxi
+.yic-mom.out
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #champs #ch-next .cd3 .cd-r svg.sxi path[style^="stroke"]
+:root.Z.Z.Z.Z #settings #st-me .mt b
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-lv
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-lv i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-lv i.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-wheel
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-wheel svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-edit
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-edit i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .ntrow .nt-edit svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z .le2 .fl-entry.fl-tiles
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bm-bags2
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-h
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-h small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="light"] #vd .bmb-c
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-row
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-c
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-row>.bmb-c:only-child
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-i
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-i svg
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-n
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-n sup
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-l
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-c dl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-row>.bmb-c:only-child dl
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-c dl>div
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-c dt
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .bmb-c dd
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet #l-form .tn-fam:not([hidden])
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet #l-form .tn-fam.again
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet #l-form .tn-pet.on
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #recipes .rpills:not(:has(>button[aria-pressed="true"]))>button
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#history #timeline,#champs #ch-tl)>li.tl-pre
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z :is(#history #timeline,#champs #ch-tl)>li.tl-pre.tl-in
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #vd .flowd .fx-bar i.dn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #settings-in .st-rem .timew.st-time.off
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z section>.pg-ssn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z section>.pg-ssn>.sfx .sfx-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial>.pg-ssn>.sfx .sfx-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .ib.addcmp[aria-pressed="true"]
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vsq .ib.addcmp[aria-pressed="true"] svg
+:root.Z main section.nav-out.under
+:root.Z.Z.Z.Z.Z.Z[data-motion="reduced"] #scan .sx-cam.scanning .sx-line
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial>.pg-ssn
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #dial>.pg-ssn>.sfx .sfx-scene
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-theme="dark"] #dial>.pg-ssn>.sfx .sfx-scene
+:root.Z main section.nav-out[data-out=pop]:not(.under)
+:root.Z.Z.Z.Z.Z.Z.Z #vd .tb-grid>.tb-rst
+:root.Z.Z.Z.Z.Z.Z.Z #vd .tb-grid>.tb-rst b
+dialog#vd#vd .vd-head.named>.vd-back>*
+:root[data-motion="reduced"] :is(#bv-top3,#vd .ab-t5) :is(.t5-blk,.t5-plt,.t5-cr,.t5-beam,.t5-spk i)
+:root.Z.Z.Z.Z.Z.Z.Z #vd .sp2 .sp-pl .bpic img
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #log .l-top .l-new small
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-vibe] #vd .bd-cap:not(.bp-hero:not(.has-ph) *)
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #variety .vc-plant .cy
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc.on
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc b
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc :is(small,b sup)
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc .tm-nbw
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc>i
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em
+html[data-theme="dark"]  body:is(#bb-a11y,body) #timer .tm-sheet .tm-why .tm-nb .tm-nbc em.same
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body :is(#history #timeline,#champs #ch-tl)>li.tl-pre
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z[data-motion=reduced] body dialog[open]::backdrop
+:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #lsheet>.pg-ssn
+#log #fr-brew
+#log #fr-brew::backdrop
+#log #fr-brew[open]
+#log #fr-brew[open]::backdrop
+#log #fr-brew .fr-grab
+#log #fr-brew .fr-head
+#log #fr-brew .fr-head>div
+#log #fr-brew .fr-head h2
+#log #fr-brew .fr-head small
+#log #fr-brew .fr-x
+#log #fr-brew .fr-x svg
+#log #fr-brew .fr-body
+#log #fr-brew .lgs .lg-e
+#log #fr-brew .lgs .lg-row
+#log #fr-brew .fr-hist
+.lgf-b.fr-here
+:is(#bb-a11y,html):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body:is(#bb-a11y,body) main section:not(.pgon):not(.under)>.pg-ssn
+:root.Z.Z.Z.Z.Z.Z:is([data-vibe=winter],[data-vibe=spring]) #log .lgs .lg-e.open>.lg-b

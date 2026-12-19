@@ -4,7 +4,8 @@ android {
     namespace = "io.github.maheralshokry.brewbench"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "io.github.maheralshokry.brewbench"
+        // The test app (-PtestApp) installs beside the released one, with its own storage.
+        applicationId project.findProperty('testApp') ? "io.github.maheralshokry.brewbench.test" : "io.github.maheralshokry.brewbench"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes -PversionCode / -PversionName so each build installs over the last.

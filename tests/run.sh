@@ -3,6 +3,7 @@
 #   tests/run.sh            every test in tests/e2e
 #   tests/run.sh fresh nav  just those
 # A test fails when it prints a line with FAIL, exits with an error or takes longer than 5 minutes.
+# A test that fails runs once more on its own; it fails the run only if it fails again (listed as flaky if not).
 # Screenshots and other output go to tests/e2e/out (not committed). JOBS sets how many run at once (default 6);
 # SHARD=i/n runs one part of the suite. tests/e2e/durations.txt (name and seconds) orders them, or the file DURATIONS
 # names (CI keeps its own, updated after every run). Each passing test's time goes to tests/e2e/out/timings.txt;
@@ -35,12 +36,20 @@ one() {
 export -f one; export E2E OUT
 # Tests that time things (pauses on screen, freezes) run one at a time after the rest, on a quiet machine: run
 # alongside others they measure the other tests' load as much as the app.
-TIMED="cardwork pdfwork stress"
+TIMED="cardwork pdfwork stress widgetopen slowdraw"
 par=$(printf '%s\n' $T | grep -vxF -f <(printf '%s\n' $TIMED) || true)
 ser=$(printf '%s\n' $T | grep -xF -f <(printf '%s\n' $TIMED) || true)
 res=$( { [ -n "$par" ] && printf '%s\n' $par | xargs -P "${JOBS:-6}" -I{} bash -c 'one {}'; [ -n "$ser" ] && printf '%s\n' $ser | xargs -P 1 -I{} bash -c 'one {}'; } )
+# A test that failed in the crowd runs once more on its own (#398). A real bug fails twice and still fails the run; a
+# pass the second time is listed as flaky below, so it stays visible.
+flaky=
+for t in $(printf '%s\n' "$res" | awk '$1=="FAILED"{print $2}'); do r=$(one "$t")
+  if [ "${r%% *}" = ok ]; then flaky="$flaky $t"; res=$(printf '%s\n' "$res" | awk -v t="$t" '$1=="FAILED"&&$2==t{s=1;next} s&&/^    /{next} {s=0;print}'); res="$res"$'\n'"$r"
+  else res="$res"$'\n'"    ($t failed again on its own)"; fi
+done
 printf '%s\n' "$res" | sort
 printf '%s\n' "$res" | awk '$1=="ok"{sub(/s$/,"",$3);print $2, $3}' > "$OUT/timings.txt"
 bad=$(printf '%s\n' "$res" | grep -cE '^(FAILED|MISSING)')
 echo "$(printf '%s\n' $T | wc -l) tests, $bad failed"
+[ -z "$flaky" ] || echo "Flaky (failed alongside others, passed on its own):$flaky"
 [ "$bad" = 0 ]

@@ -1,4 +1,5 @@
 axe 120
+axedark 120
 shareaudit 120
 splashaudit 76
 pillclip 74
@@ -120,3 +121,10 @@ consistency 60
 roview 12
 keyframes 1
 dialplan 4
+topbar 20
+tastepad 25
+roundr 15
+rounds 12
+ocrread 4
+roundw 14
+roundx 14

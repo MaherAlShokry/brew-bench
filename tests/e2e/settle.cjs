@@ -8,9 +8,10 @@ const c=await b.newContext({...devices['Pixel 7']});const p=await c.newPage();p.
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});
 // Build the wheel and the variety tree out of sight, as the app does in the background, and let their intros finish.
-await p.evaluate(()=>{for(const k of ['wheel','history','variety'])if(LAZY[k]&&!BUILT[k]){BUILT[k]=1;LAZY[k]()}});await p.waitForFunction(()=>{const l=document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('on')&&a.effect.getComputedTiming().iterations!==Infinity});
+// Hold the app's own timed clean-up while setting up (it could let the intros go before they're looked at); released below.
+await p.evaluate(()=>{clearTimeout(SETTLE_T);SETTLE_T=1;for(const k of ['wheel','history','variety'])if(LAZY[k]&&!BUILT[k]){BUILT[k]=1;LAZY[k]()}});await p.waitForFunction(()=>{const l=document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('pgon')&&a.effect.getComputedTiming().iterations!==Infinity});
   return l.length&&l.every(a=>a.playState==='finished')},null,{timeout:20000,polling:250});
-const hiddenDone=()=>p.evaluate(()=>document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('on')&&a.playState==='finished'}).length);
+const hiddenDone=()=>p.evaluate(()=>document.getAnimations().filter(a=>{const el=a.effect&&a.effect.target,s=el&&el.closest&&el.closest('main>section');return s&&!s.classList.contains('pgon')&&a.playState==='finished'}).length);
 const before=await hiddenDone();
 await p.evaluate(()=>settleHidden());const after=await hiddenDone();
 ok('finished animations on hidden pages are let go',before>0&&after===0,{before,after});
@@ -27,6 +28,6 @@ const loop=await p.evaluate(async()=>{const s=$('explore');const i=document.crea
   showTab('explore');await new Promise(r=>setTimeout(r,60));const shown=a.playState;a.cancel();i.remove();return{hid,shown}});
 ok('a loop on a hidden page pauses and goes on when the page is shown',loop.hid==='paused'&&loop.shown==='running',loop);
 // After a switch, once the slide is done and the background work has had its moment, nothing hidden is left over.
-await p.evaluate(()=>showTab('dial'));await p.waitForTimeout(400);await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(3500);
+await p.evaluate(()=>{SETTLE_T=0;showTab('dial')});await p.waitForTimeout(400);await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(3500);
 ok('the switch to a page leaves nothing on the hidden pages still asking to be drawn',await hiddenDone()===0,await hiddenDone());
 ok('no page errors',!errs.length,errs);await b.close()})();

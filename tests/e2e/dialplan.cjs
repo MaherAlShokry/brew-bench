@@ -19,7 +19,7 @@ if(two){const k0=await p.evaluate(()=>PLAN.opts.map(o=>o.k));
   const pk=await p.evaluate(()=>JSON.parse(localStorage.getItem('bb-planpend')||'{}').k);ok('applying one remembers it until the brew is rated',pk==='water'||pk==='grind',pk);
   await p.evaluate(()=>{planRated(5)});ok('the rating counts for it',await p.evaluate(k=>JSON.parse(localStorage.getItem('bb-planlearn'))[k][1]===5&&!localStorage.getItem('bb-planpend'),pk))}
 else ok('found a spot with two options',false);
-ok('one + floats, its menu has log, save, a new recipe and scan',await p.evaluate(()=>{const f=$('d-fab');if(!f||getComputedStyle(f).position!=='fixed'||document.querySelectorAll('#dial .fab .ib').length!==1)return false;$('d-fab-add').click();return [...document.querySelectorAll('#d-fab .fab-mi')].map(x=>x.dataset.fab).join()==='log,save,recipe,scan'}));
-await p.evaluate(()=>document.querySelector('#d-fab [data-fab=log]').click());await p.waitForTimeout(700);
-ok('Log this brew from the menu goes to the log form',await p.evaluate(()=>document.querySelector('main section.on').id==='log'&&$('d-fab-menu')===null||document.querySelector('main section.on').id==='log'));
+ok('the shortcuts sit in a row under the verdict (log, save), nothing floats over the page',await p.evaluate(()=>getComputedStyle($('d-fab')).display==='none'&&[...document.querySelectorAll('#dacts [data-dact]')].map(x=>x.dataset.dact).join()==='log,save'));
+await p.evaluate(()=>document.querySelector('#dacts [data-dact=log]').click());await p.waitForTimeout(700);
+ok('Log this brew from the row goes to the log form',await p.evaluate(()=>logOn()&&$('d-fab-menu')===null||logOn()));
 ok('no errors',!errs.length,errs);await b.close()})();

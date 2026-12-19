@@ -6,5 +6,5 @@ const r=await p.evaluate(()=>{const b=BEANS[0];b.bags=[{id:uid(),rd:'',g:250,on:
  goTab('beans');return {k,want}});await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelector('#bg-views [data-v="passport"]').click());await p.waitForTimeout(800);
 const t=await p.evaluate(k=>{const s=[...document.querySelectorAll('.pp-st[data-ppo="'+k+'"] small')];return s.length?s.map(x=>x.textContent).join(' · '):null},r.k);
 ok('passport counts every bag, rebuys and earlier bags included',t&&t.startsWith(r.want+' bag')&&/2024/.test(t),[t,r.want]);
-await p.evaluate(k=>openOrigin(k),r.k);await p.waitForTimeout(600);const h=await p.evaluate(()=>document.querySelector('#vd .hint').textContent);ok('origin page agrees',h.includes(r.want+' bags')&&/2024/.test(h),h);
+await p.evaluate(k=>openOrigin(k),r.k);await p.waitForTimeout(600);const h=await p.evaluate(()=>[...document.querySelectorAll('#vd .og-tix>span')].map(x=>x.textContent).join(' | '));ok('origin page agrees',h.includes(r.want+'Bags')&&/2024/.test(h),h);
 const tr=await p.evaluate(()=>{const s=cabStats();return [s.bags,BEANS.length]});ok('trophy counts bags',tr[0]>tr[1],tr);ok('no errors',!errs.length,errs);await b.close()})()

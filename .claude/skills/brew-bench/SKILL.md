@@ -1,0 +1,257 @@
+---
+name: brew-bench
+description: House rules, design language and workflow for the Brew Bench coffee app (PWA + Capacitor Android test APK). Use this skill for any change in this repo — UI, styles, animation, content, performance, tests, commits, pushes, APK builds — and whenever the user reports a visual bug, asks for a redesign, a new section, an audit ("check everything"), or asks for the APK, even if they don't say "design" or "rules".
+---
+
+# Brew Bench
+
+The owner reviews every change on their Android phone from the test APK and from screenshots. They care most about
+three things: the app looks like one designed product, every interaction feels smooth and alive, and nothing they did
+not ask to change gets changed. Work so that each round can be judged from screenshots and the APK alone.
+
+## Team and workflow (read first)
+
+Several Claude sessions work on this app. They can't message each other; GitHub Issues on MaherAlShokry/brew-bench is
+the shared board. Read your issues with `gh api "repos/MaherAlShokry/brew-bench/issues?labels=<role>&state=open"`
+(REST only) and write everything on the issue, never only in your own chat.
+
+Roles (the owner tells each session its role):
+- **dev** (the "Main code" session): the only session that changes app code or pushes to the working branch
+  `claude/fervent-brown-l3j4y9`. Builds, runs the full suite, pushes, confirms the APK, and comments on the issue
+  with what changed, screenshots, the commit and the APK link, then labels it `needs-owner`.
+- **design**: mockups and before/after proposals, checked in light/dark, all four seasons and 320/360/412 px, with a
+  short spec, posted as a comment. No changes to `src/`. When done, relabel `design` → `dev`.
+- **qa**: finds and reproduces bugs. Each bug is its own issue with steps, what was expected, and a failing test in
+  `tests/e2e/` on its own branch made from the working branch (never from `main`). When done, relabel `qa` → `dev`
+  and name the branch in a comment.
+- **needs-owner**: waiting for the owner to decide, approve or check on the phone. Nobody acts on it until the owner
+  replies.
+
+Triage (dev is the team lead): when the owner raises a problem, dev decides first where it starts.
+- It needs a look, layout or motion decision → open a `design` issue and tell the owner it's waiting on design.
+- It needs reproducing, or it's unclear when it happens → open a `qa` issue and tell the owner it's waiting on QA.
+- It's clear and needs neither → dev does it straight away.
+Dev never does design or QA work itself. A `design`/`qa` issue is implemented only after that session has finished
+and relabelled it `dev`, and the build follows the mockup or test as handed over.
+
+Rules for everyone:
+- Start from `claude/fervent-brown-l3j4y9`, never `main`. Never push to it unless you are dev.
+- One issue per problem or request. Title in plain words ("Timer opens slowly"), body with steps, screenshots or
+  frames, and where it happens.
+- When the owner says "check your issues", read your open issues, work the oldest first, and comment when done.
+- Close an issue only when the owner approves.
+
+## Release safety (read first)
+
+This work must never reach the main app.
+
+- Push only to the session's working branch (currently `claude/fervent-brown-l3j4y9`). Never push to `main`.
+- Never merge, close or mark ready the draft PR (maheralshokry/brew-bench#204), and don't open new PRs unless asked.
+- `site.yml` deploys the public site from `main` only, so staying off `main` keeps the live app untouched.
+- `android.yml` builds on every branch; only dev's working branch publishes `brew-bench-test.apk` to the `test-build` release (other branches' APKs are the `brew-bench-apk` artifact). That is the
+  separate "Brew Bench Test" app, which is fine to update. Never create or edit any other release.
+
+## Design language
+
+Keep every screen in one visual system. When something "doesn't look like the design language", it usually broke one
+of these rules:
+
+- **Font:** Bricolage Grotesque everywhere.
+- **Palette:** espresso, cream and honey. Use the CSS tokens in `src/template.html` (`--honey`, `--honey-ink`,
+  `--line`, …); don't hard-code colours.
+- **Buttons follow the season colours.** Use the accent tokens; never hard-coded caramel or honey on a button.
+- **Icons:** solid (filled), never line icons.
+- **No gradients**, anywhere.
+- **Sentence case** for every label, title and button.
+- No subtitles on buttons or tabs unless they carry real information.
+- Photos fill their card or slot: no squashing, no letterboxing, no blur.
+- Cards, pills and chips reuse the shared components already in the app; don't invent one-off styles.
+- **Three heading tiers, all weight 800:** section 1.3rem, group 1.1rem, card title 1rem (tokens `--h-sec`, `--h-grp`,
+  `--h-card` in `src/template.html`). A new heading joins a tier's selector list; it never gets a size of its own.
+- **One tappable chip, one static tag:** a chip you can tap is at least 40px tall, `.82rem/700`, pill corners
+  (`--chip-h`); a label that isn't a button is 24px, `.75rem/800` (`--tag-h`). Each keeps its own colours and icon.
+  If a stronger rule sets its own size, point that rule at the token instead of adding an override.
+  `tests/e2e/consist3.cjs` measures every listed heading, chip and tag.
+- **One keyboard focus ring:** a dark ring around a cream halo (light), cream around espresso (dark), from one late rule.
+  Don't give a control its own ring colour. A control that fills a clipping card or sits in a sideways strip joins the
+  inset-ring list instead of losing its ring.
+- **Field hints** come from one rule (the field's text colour at 70%); don't set a faint placeholder of your own.
+- **Every screen still works at the phone's largest display size** (about 195 px wide) and at 200% text: rows wrap
+  or stack instead of pushing buttons off screen (`qa-zoom200-reach`, `qa-text200`).
+
+Every change must look right in:
+
+- light and dark,
+- all four seasons (spring, summer, autumn, winter),
+- widths 320, 360 and 412 px, with no clipped text, no cut-off names, and no overlaps.
+
+## Motion
+
+Every action and every section animates: taps, tab switches, opening and closing sheets, expanding rows, values
+changing, items arriving. Motion should be quick, calm and consistent (roughly 200–300 ms, ease-out), never a hard
+cut and never janky.
+
+- Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
+- `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for
+  `[aria-expanded]` and `.cw-h` clicks. Build on them rather than adding per-element hacks.
+- Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
+  Toggle a class instead.
+- Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
+- Pages rise in (bb-push, 12 px), sheets slide up from the foot of the screen, and a page turned inside a sheet settles
+  down from just above, each as one piece. Never sideways: that left an empty strip at one edge and cut the page off at
+  the other.
+- Never move a page's or sheet's blocks one by one on the way in (the old block wave, `czWave`). Each moving block makes
+  the phone split everything painted after it into extra layers, often as tall as the page: three times the area to
+  draw. The phone then runs out of room for tiles ("tile memory limits exceeded" in the Android 12 emulator log), and
+  content it hasn't drawn shows blank and pops in. Check the emulator job's log for that warning after motion changes.
+- A sheet is its own layer (`dlg-mv`, will-change) only while it moves. Kept that way while open, every open sheet was
+  an extra full-screen layer.
+- What moves must be on screen, drawn, before its motion starts. On the owner's phone new content reaches the screen
+  ~100 ms after the code sees it laid out, because the phone draws it first. A motion started sooner ran on unseen:
+  two frames held, then a jump (#381). So:
+  - Show new content solid, in view and at its starting pose, held (`nav-hold`, `dlg-pre`, a paused animation via
+    `onDrawn()`), and let it go three frames later with `afterShown()`, so the phone draws it in place.
+  - Let held motion go with a bare `.play()` or by removing the hold class. Never set `startTime` yourself (the old
+    `playNow`): the phone starts a motion on the first frame it really draws, and a start time from the code's clock
+    began it while the phone was still drawing.
+  - A sheet waits in place at 1% opacity (`dlg-pre`). Hidden outright or off the screen, it isn't drawn until it moves.
+    From its first frame until it lands the sheet keeps `will-change: translate, opacity` (`.dlg-mv`; with `transform`
+    for `#vd`). Without it the phone drew the sheet once faint and again solid, or again as a moving layer, as it set
+    off. A rule that sets `will-change` on a moving sheet must keep all three.
+  - Check with `tests/e2e/slowdraw.cjs`. It adds a layer that is slow to draw, records the real screen frames, and
+    tracks a marker on what moves. Desktop Chromium draws too fast to show this otherwise. `navclock.cjs` covers
+    main-thread timing.
+- Never clip a page or sheet to its own box while it moves (a `clip-path` or `overflow` that comes off when the motion
+  ends), and never give it a cover-up shadow. Whatever the clip cuts (the next card peeking in from a sideways strip,
+  card shadows at the screen's edges) comes in at once as the motion ends: a pop at the sides on every page change
+  (#381; the old `nav-in` clip and screen-tall shadow). The last frame of every motion must look like the page at rest:
+  `tests/e2e/navendpop.cjs` freezes each entrance a moment before its end and compares it with the page at rest.
+- Anything a page or sheet shows on its first screen is drawn with the tap, not left to idle drawing behind a placeholder
+  (the origin page's stamp showed its waiting ring and popped in a second later: `ogStamp`, `tests/e2e/ogstamp.cjs`).
+  Idle drawing is for what's off screen or further down.
+- Never read layout inside a loop that also changes classes (measure all, then change all): each change made the next
+  read lay the page out again (Varieties' first open went from 65 to 269 ms that way).
+- Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
+  it moves: for those frames the content behind shows through (a ghost or a double image). Floating bars (tab bar,
+  +, result band) come and go by sliding solid, all the way off the screen. Reduced motion may fade instead.
+- Nothing is hidden until it scrolls into view (no reveal-on-scroll from transparent), and no fade strip stays on
+  screen after the bar it sits behind has gone: both make content look like it pops in.
+- Press feedback (the dip on tap) must wait about 90 ms for a resting finger and let go silently on a swipe or scroll.
+  Starting it at once made every swipe of a sideways strip dip and spring back a card (the "pop" the owner saw).
+- Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
+  cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
+  To save drawing, a whole strip may skip while it's off screen vertically (`cvRows` does this per row), never the
+  cards inside it one by one.
+- A sideways strip that snaps and has side padding needs the same `scroll-padding-inline`, or its first card snaps to
+  the screen edge instead of lining up with the page title (the "pushed to the left" Drinking now strip).
+- A header that changes height when a scroll-linked class goes on (a smaller title once the name scrolls under it)
+  needs a margin before the class comes off again; without it the class flips every frame at one scroll spot (the
+  advent calendar flicker). Check with a 1 px scroll sweep that compares consecutive frames.
+- Background jobs (warming pages, rebuilding lists) wait until the user has stopped touching the screen (`USER_AT`),
+  and never run a whole-document `querySelectorAll` with an `:is()` subject on a timer.
+
+## Back button
+
+Back on a main tab goes to the top of the page, then stays there. The owner wants it this way; don't change it.
+Inside pages and sheets, back retraces one step at a time and returns to where you were.
+
+## Cover it everywhere (the owner's rule)
+
+Don't leave things behind. When you change how one thing looks, moves or behaves, make the same change everywhere of
+the same kind in the same round, and check each of them before reporting:
+
+- a page entrance → every page and every sheet (coffee, recipe, origin, variety, roastery, profile, Advent calendar,
+  timer, Log a brew, pickers, share) and a page turned inside a sheet;
+- a floating bar's motion → the tab bar, the + button, the Brew page's result band, sheet docks;
+- a fix to one tile, card or row layout → every screen that uses the same component.
+
+Before saying something is done, list the places it applies to and say that each was checked.
+
+## Don't touch what's done
+
+If the owner said something is perfect, or didn't ask about it, leave it alone. Make changes narrowly and check
+the screenshot after them against the screenshot before.
+
+## Build
+
+- Edit sources in `src/` (`template.html`, `app.js`, `beans.js`, `advent.js`, `wheel.js`, `data/…`).
+- Never hand-edit `index.html`. Rebuild with `python3 tools/build.py`, which also runs `tools/cssbucket.py`.
+- Late CSS overrides go just before the **last** `</style>` in `src/template.html`. They gain specificity through
+  `:root` chains, matching the existing overrides.
+- Never define a `@keyframes` name twice; `tests/e2e/keyframes.cjs` fails on duplicates. Check with `grep` first.
+
+## Tests
+
+- `tests/run.sh name1 name2` runs the Playwright tests in `tests/e2e/*.cjs` against `http://localhost:8099`.
+  - It starts the server if needed. If the server died, restart it with
+    `setsid nohup python3 -m http.server 8099 &`.
+  - Output arrives at the end. Passing tests are listed in `tests/e2e/out/timings.txt`.
+- Run the tests related to what you changed, plus `keyframes`, before every commit.
+  - A test that fails runs once more on its own automatically; the run fails only if it fails again, and a pass on
+    the second try is printed as "Flaky". Treat every flaky test as a bug in the test or the app: make it wait for
+    what it checks instead of a fixed pause.
+  - Never skip or weaken a test to get green.
+- For a new behaviour, add or extend a test in `tests/e2e/`. Copy the `ok(name, cond, extra)` style that prints `ok`
+  or `FAIL`.
+
+## Screenshots: always show them
+
+After any visual change, take screenshots and send them to the owner:
+
+- before and after;
+- the affected screen in light and dark, plus any season that matters;
+- at 320 px whenever text could clip.
+
+Use Playwright with `deviceScaleFactor: 2` and tile several shots into one contact sheet. For motion, record the
+sequence frame by frame (or as a short video) and check it yourself before sending.
+
+## Speed work: measure, prove, then ship
+
+- Measure against main, not against an older copy of the branch. Serve main's build on its own port and compare:
+  - `node tools/realperf.cjs MAINPORT 8099`: work and longest task per common tap.
+  - `node tools/brk.cjs 8099 "<setup js>" "<action js>"`: where one tap's time goes (style, layout, script functions).
+  - `node tools/cast.cjs 8099 TAG "<setup js>" "<selector or js:code>"`: every frame of a transition at 4× CPU, on one
+    contact sheet in `tools-out/cast/`. Use it for any "pops", "flickers" or "comes in late" report.
+- Measure as the APK runs: an Android user agent (the app adds `html.droid`, which turns all blur off) and the
+  `app` class on `<html>` (the grain overlays drop their blend mode). Desktop Chromium otherwise draws blur and blends
+  the phone app never draws, and its numbers mislead (Explore looked 4× main's drawing cost; as the app, it's even).
+  Drawing cost per tap (raster, compositing draw) shows best with `--disable-gpu`, the way a slow phone GPU feels it.
+- The CI emulator job (`widgets.yml`, AppFlowsTest "moves recorded") records every tab, page and sheet on a bench with
+  coffee photos, and prints the changed frames into the job log. Read them with `tools/ciframes.sh JOB_ID DIR` and look
+  at them like an owner's recording; zoom in before calling anything a pop (a row half under the tab bar while a page
+  is still rising isn't one). Use the Android 16 job: Android 12's WebView (Chrome 91) draws some colours faintly and
+  isn't what the owner runs. The emulator draws only a few frames a second, so it shows late content, not smoothness.
+- Desktop and the emulator both draw faster or differently from a phone, so late-drawn tiles and swipe pops may still
+  not show. Reason about what a phone must draw, and ask the owner to check on the phone.
+- A speed change that should look the same is proven pixel-identical (light and dark, a few scroll spots) before it
+  ships. A speed change that alters the look is shown to the owner as before/after screenshots and waits for a yes.
+- What the branch costs, as of Dec 10: each visible element takes about twice main's styling time, from layered
+  overrides in the stylesheet. Heavy drawings are turned into one picture once drawn (Varieties plants and beans) with
+  the same look. The planned fix for the rest is a stylesheet rebuild, area by area, each proven pixel-identical.
+
+## Commit, push, APK
+
+0. The owner's rule: commit and push only after the related tests and the full suite pass, even if a hook asks sooner.
+
+1. Build, run the related tests, and look at the screenshots.
+2. Commit with a plain-English message describing what the owner will notice.
+3. Push to the working branch.
+4. The `apk` check in `android.yml` builds the test APK. Watch it with
+   `gh api repos/MaherAlShokry/brew-bench/commits/<sha>/check-runs` (REST only; GraphQL is blocked).
+5. When it's green, give the owner the link:
+   https://github.com/MaherAlShokry/brew-bench/releases/download/test-build/brew-bench-test.apk
+
+## Talking to the owner
+
+- Write short, plain-English replies.
+- Name each screen by what the owner sees (for example "Log a brew sheet"), not by class names.
+- List what changed, show the screenshots, and say plainly what you didn't do or what still fails.
+- When they send a numbered list of asks, answer item by item using the same numbers.
+- When they send a recording, extract its frames (`ffmpeg -i rec.mp4 -vf fps=10,scale=270:-1 f%03d.jpg`) and study
+  the edges and the first frames after each tap before guessing a cause. Say what you saw, frame by frame.
+- Don't claim something is fixed until you've seen it fixed in frames or measurements. Say what only the phone can show.
+
+## Security
+
+For anything touching auth, sync, sharing links, uploads or user input that gets rendered, also follow the
+`vibesec` skill in `.claude/skills/vibesec`.

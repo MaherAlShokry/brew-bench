@@ -17,13 +17,30 @@ public class MainActivity extends BridgeActivity {
     // scene: it used to go as soon as the window drew, leaving a blank moment before the scene popped in.
     private volatile boolean webReady = false;
 
+    // The phone's fastest refresh at the same resolution (120 Hz where the screen has it), so scrolling and sheets move
+    // at that rate: by default a WebView app can be held at 60 Hz. Android still lowers it when the screen is still.
+    private void preferHighRefresh() {
+        try {
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode cur = d.getMode(), best = cur;
+            for (android.view.Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(lp);
+        } catch (Exception ignored) { }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         androidx.core.splashscreen.SplashScreen sp = null;
         try { sp = androidx.core.splashscreen.SplashScreen.installSplashScreen(this); } catch (Exception ignored) { }
         if (sp != null) {
             final long t0 = android.os.SystemClock.uptimeMillis();
-            sp.setKeepOnScreenCondition(() -> !webReady && android.os.SystemClock.uptimeMillis() - t0 < 2000);
+            sp.setKeepOnScreenCondition(() -> {
+                long t = android.os.SystemClock.uptimeMillis() - t0;
+                return (!webReady && t < 2000) || (WidgetPlugin.hold && t < 3500);
+            });
             sp.setOnExitAnimationListener(v -> {
                 try { v.getView().animate().alpha(0f).setDuration(220).withEndAction(v::remove).start(); } catch (Exception e) { v.remove(); }
             });
@@ -32,8 +49,13 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WidgetPlugin.class);
         registerPlugin(CuesPlugin.class);
         super.onCreate(savedInstanceState);
+        preferHighRefresh();
+        // The page's viewport tag sets the app's scale (zoomed out a little, so a phone shows more of each screen, as in
+        // Chrome); the WebView reads that tag only with a wide viewport.
+        if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().getSettings().setUseWideViewPort(true); getBridge().getWebView().setOverScrollMode(android.view.View.OVER_SCROLL_NEVER); } // no stretch at the page's ends (it read as the page swelling)
         // Opened from the home-screen widget: the app asks what to open once it has started (WidgetPlugin.pending).
-        WidgetPlugin.take(getIntent());
+        // The phone's opening screen then stays until the page is there (WidgetPlugin.hold).
+        if (WidgetPlugin.take(getIntent()) && savedInstanceState == null) WidgetPlugin.hold = true;
         addShortcuts();
         // A brew started or left running while the app was closed: its notification and clock carry on.
         BrewTimer.sync(this, false);

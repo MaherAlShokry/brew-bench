@@ -10,11 +10,11 @@ await p.evaluate(()=>{goTab('beans');openBeanEditor(null,{})});await p.waitForTi
 ok(await p.locator('#be-vars select').count()===1,'one picker to start');
 ok(await p.locator('.bvar-x').count()===0,'no remove button with a single variety');
 await p.selectOption('#be-vars select','bourbon');
-await p.click('#be-addv');await p.locator('#be-vars select').nth(1).selectOption('typica');
-await p.click('#be-addv');await p.locator('#be-vars select').nth(2).selectOption('caturra');
+await p.click('#be-addv');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="typica"]');await p.waitForTimeout(300);
+await p.click('#be-addv');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="caturra"]');await p.waitForTimeout(300);
 ok(await p.locator('#be-vars select').nth(0).inputValue()==='bourbon','first pick kept after adding');
 ok((await p.textContent('#be-vlbl'))==='Varieties','label becomes plural');
-await p.click('#be-addv');ok(await p.isHidden('#be-addv'),'add hides at four');
+await p.click('#be-addv');await p.waitForTimeout(400);await p.click('#selsheet .selopt[data-v="geisha"]');await p.waitForTimeout(300);ok(await p.isHidden('#be-addv'),'add hides at four');
 await p.locator('.bvar-x').nth(3).click();ok(await p.locator('#be-vars select').count()===3,'remove works');
 await (await p.$('.beform')).screenshot({path:`shots/mv-ed-${w}.png`});
 const bx=await p.evaluate(()=>{const f=document.getElementById('be-vars').getBoundingClientRect(),r=[...document.querySelectorAll('.bvar')].map(x=>[x.getBoundingClientRect().right,x.scrollWidth>x.clientWidth+1]);return {fr:f.right,r}});

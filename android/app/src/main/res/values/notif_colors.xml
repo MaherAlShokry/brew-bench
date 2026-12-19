@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The notifications' own colours, light and dark (the shade follows the phone). -->
+<!-- The notifications' own colours, light and dark (the shade follows the phone): the app's espresso and cream. -->
 <resources>
-    <color name="nf_ink">#1B1A19</color>
-    <color name="nf_muted">#6B6763</color>
-    <color name="nf_panel">#F5F0EA</color>
-    <color name="nf_chip">#F3EFEA</color>
-    <color name="nf_label">#8A6A52</color>
-    <color name="nf_on">#FFF8F0</color>
+    <color name="nf_ink">#1C130D</color>
+    <color name="nf_muted">#6E5C4F</color>
+    <color name="nf_panel">#F4ECE1</color>
+    <color name="nf_chip">#F1E7DA</color>
+    <color name="nf_label">#9A5F2A</color>
+    <color name="nf_on">#FFF8EE</color>
 </resources>

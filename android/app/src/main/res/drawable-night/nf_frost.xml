@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The frosted panel on the dark shade: cream glass with a faint edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#14FFF8EE"/>
+    <stroke android:width="1dp" android:color="#1AFFF8EE"/>
+    <corners android:radius="18dp"/>
+</shape>

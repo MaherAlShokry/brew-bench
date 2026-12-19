@@ -94,6 +94,13 @@ public class DailyNotesTest {
             String.valueOf(c.getNotification().extras.getCharSequence(Notification.EXTRA_TEXT)));
         assertEquals("Coffee fact", String.valueOf(f.getNotification().extras.getCharSequence(Notification.EXTRA_SUB_TEXT)));
         assertTrue("its views draw on this phone", draws(ctx, c.getNotification()) && draws(ctx, f.getNotification()) && draws(ctx, old.getNotification()));
+        // Pictures of each (posted again first, so it's on top of the shade, opened), kept by CI.
+        DailyNotes.post(ctx, fact(7201, soon));
+        Thread.sleep(800);
+        TimerTest.shade(ctx, "fact");
+        DailyNotes.post(ctx, coffee(7101, soon));
+        Thread.sleep(800);
+        TimerTest.shade(ctx, "coffee");
     }
 
     /** The closed and opened views inflate here, on the main thread, as the shade will inflate them. */
