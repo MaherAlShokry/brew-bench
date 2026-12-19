@@ -68,7 +68,7 @@ public class AppFlowsTest {
 
     // The bench: a few coffees and 150 brews with ratings, flavours, notes and dial-in snapshots, put in before a reload.
     static final String SEED = "(function(){var O=['ethiopia','kenya','colombia','panama','rwanda','yemen'],P=['washed','natural','honey'],B=[];"
-        + "for(var i=0;i<12;i++)B.push({id:'af'+i+'x1234',name:'Lot '+(i+1),roaster:'Spirit Hub',origin:O[i%6],process:P[i%3],rating:4,shelf:i<3,flavours:'peach, jasmine, honey',bag:250});"
+        + "for(var i=0;i<12;i++)B.push({id:'af'+i+'x1234',name:'Lot '+(i+1),roaster:'Spirit Hub',origin:O[i%6],process:P[i%3],rating:4,shelf:i<3,img:true,flavours:'peach, jasmine, honey',bag:250});"
         + "localStorage.setItem('bb-beans',JSON.stringify(B));var L=[],now=Date.now();"
         + "for(var i=0;i<150;i++){var b=B[i%12],ts=now-(i+1)*2*864e5;L.push({id:'af'+i+'log',ts:ts,date:new Date(ts).toISOString(),coffee:b.name,settings:'Tetsu Kasuya 4:6, 15g : 250g, 93\\u00b0C',stars:2+i%4,brewer:'v60',taste:['sour','good','bitter'][i%3],"
         + "notes:i%4?'':'Sweet and clean.',fl:[['fruity.stone-fruit.peach',3],['floral.floral.jasmine',2]],snap:{b:'v60',dose:15,water:250,rec:'Tetsu Kasuya 4:6',g:'zp6',c:44,t:93,bean:{id:b.id}}})}"
@@ -95,6 +95,13 @@ public class AppFlowsTest {
             step("launched");
             waitFor("window.BEANS_OK", 60000);
             assertEquals("ok", js(SEED));
+            // Coffee photos as a phone keeps them (#381): a full-size photo per coffee, made on a canvas, with the list and
+            // small copies the app makes once. Pop-ins on a phone are mostly pictures, so the bench needs real ones.
+            step("photos");
+            js("(window.__phd=0,Promise.all(JSON.parse(localStorage.getItem('bb-beans')).map(function(b,i){var c=document.createElement('canvas');c.width=1600;c.height=1200;var x=c.getContext('2d');"
+                + "x.fillStyle='hsl('+(i*30)+',45%,45%)';x.fillRect(0,0,1600,1200);for(var k=0;k<900;k++){x.fillStyle='hsla('+((i*30+k*7)%360)+',50%,'+(30+k%40)+'%,.6)';x.fillRect(Math.random()*1600,Math.random()*1200,20+Math.random()*120,20+Math.random()*120)}"
+                + "return BIMG.put(b.id,c.toDataURL('image/jpeg',.85)).then(function(){return BIMG.thumb(b.id)}).then(function(){return BIMG.small(b.id)})})).then(function(){__phd=1},function(e){__phd='ERR '+e}),1)");
+            waitFor("window.__phd===1", 120000);
             step("seeded, reloading");
             js("(location.reload(),1)");
             Thread.sleep(1500);
@@ -102,6 +109,50 @@ public class AppFlowsTest {
             js("(window.__errs=[],addEventListener('error',function(e){__errs.push(String(e.message))}),window.__lf=[],(function(){try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){__lf.push(e.duration)})}).observe({type:'long-animation-frame'})}catch(e){}})(),1)");
             step("reloaded, settling");
             Thread.sleep(4000);
+
+            // Every move recorded on the screen, to be looked at frame by frame as a phone recording is (#381): the tabs
+            // (first visits), a page inside Explore and back, a coffee, a recipe and Log a brew opened and closed. CI cuts
+            // the recording into frames and prints them in the log; each move's time from the start is logged below.
+            step("moves recorded");
+            // A first run opens the tips sheet: closed first, so the moves start from the Brew page.
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            waitFor("!document.querySelector('dialog[open]')", 8000);
+            Thread.sleep(1200);
+            final long[] rec0 = {System.currentTimeMillis()};
+            Thread mrec = new Thread(() -> {
+                try { rec0[0] = System.currentTimeMillis(); InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 34 /sdcard/Download/moves-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
+            });
+            mrec.start();
+            Thread.sleep(1500);
+            String[][] moves = {
+                {"tab recipes", "document.querySelector('.bottomnav [data-bn=\"recipes\"]').click()"},
+                {"tab beans", "document.querySelector('.bottomnav [data-bn=\"beans\"]').click()"},
+                {"tab explore", "document.querySelector('.bottomnav [data-bn=\"explore\"]').click()"},
+                {"explore varieties", "document.querySelector('#explore [data-go=\"variety\"]').click()"},
+                {"back", null},
+                {"tab settings", "document.querySelector('.bottomnav [data-bn=\"settings\"]').click()"},
+                {"tab brew", "document.querySelector('.bottomnav [data-bn=\"dial\"]').click()"},
+                {"tab beans again", "document.querySelector('.bottomnav [data-bn=\"beans\"]').click()"},
+                {"open a coffee", "openBean(BEANS[0].id)"},
+                {"back", null},
+                {"tab recipes again", "document.querySelector('.bottomnav [data-bn=\"recipes\"]').click()"},
+                {"open a recipe", "openRecipe(0)"},
+                {"back", null},
+                {"log a brew", "openLogForm()"},
+                {"back", null},
+                {"tab explore again", "document.querySelector('.bottomnav [data-bn=\"explore\"]').click()"},
+                {"explore origins map", "document.querySelector('#explore [data-go=\"map\"]').click()"},
+                {"back", null},
+            };
+            for (String[] m : moves) {
+                Log.i(TAG, "move at " + (System.currentTimeMillis() - rec0[0]) + " ms: " + m[0]);
+                if (m[1] == null) back(); else js("(" + m[1] + ",1)");
+                Thread.sleep(1700);
+            }
+            // The recording ends on its own; the strip recording further on can't start while it runs.
+            while (System.currentTimeMillis() - rec0[0] < 36000) Thread.sleep(500);
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            Thread.sleep(800);
 
             // The five tabs.
             for (String t : new String[]{"recipes", "beans", "explore", "settings", "dial"}) {

@@ -110,6 +110,7 @@ jobs:
             adb pull /sdcard/Android/data/io.github.maheralshokry.brewbench/files/widget-shots widget-shots || true
             mkdir -p widget-shots
             adb pull /sdcard/Download/strips-api${{ matrix.api }}.mp4 widget-shots/ || true
+            adb pull /sdcard/Download/moves-api${{ matrix.api }}.mp4 widget-shots/ || true
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
             adb shell input keyevent KEYCODE_HOME; sleep 2
             adb exec-out screencap -p > widget-shots/timer-statusbar-api${{ matrix.api }}.png
@@ -130,6 +131,19 @@ jobs:
             [ -f "$f" ] || continue
             echo "BEGIN-PNG $f"; base64 -w 0 "$f" | fold -w 8000; echo; echo "END-PNG $f"
           done
+      # The recording of every move (AppFlowsTest's "moves recorded"), cut into its changed frames, in the log as text:
+      # the artifact can't be downloaded everywhere, and pop-ins are judged frame by frame (#381).
+      - name: Recorded moves as frames in the log
+        if: always()
+        run: |
+          f=widget-shots/moves-api${{ matrix.api }}.mp4; [ -f "$f" ] || { echo "no recording"; exit 0; }
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; }
+          mkdir -p fr
+          ffmpeg -hide_banner -i "$f" -vf "mpdecimate,scale=216:-2,showinfo" -vsync vfr -q:v 7 fr/%04d.jpg 2> fr/info.txt || true
+          grep -o 'n: *[0-9]* pts: *[0-9]* pts_time:[0-9.]*' fr/info.txt > fr/times.txt || true
+          echo "frames: $(ls fr/*.jpg 2>/dev/null | wc -l)"
+          tar czf frames.tgz fr/*.jpg fr/times.txt
+          echo "BEGIN-TGZ moves-api${{ matrix.api }}"; base64 -w 0 frames.tgz | fold -w 8000; echo; echo "END-TGZ moves-api${{ matrix.api }}"
       - uses: actions/upload-artifact@v5
         if: always()
         with:
