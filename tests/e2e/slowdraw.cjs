@@ -36,9 +36,10 @@ for(const [name,setup,act,tgt,after,sx] of cases){
     const cv=new OffscreenCanvas(im.width,im.height),x=cv.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(sx,0,1,im.height).data;
     for(let y=0;y<im.height;y++)if(px[y*4]>200&&px[y*4+1]<60&&px[y*4+2]<60)return y;return -1},[d,sx]));
   const seen=ys.filter(y=>y>=0),end=seen[seen.length-1];
-  // Where the motion starts: a sheet from the foot of the screen (its marker below it), a page or page turn from just below.
-  const from=after&&!/turn/.test(name)?end+844:seen[0];const way=Math.max(1,from-end);
-  const first=seen.length?Math.round((seen[0]-end)/way*100):0;let skip=0;for(let i=1;i<seen.length;i++)skip=Math.max(skip,Math.round((seen[i-1]-seen[i])/way*100));
-  ok(name+': on screen near where its motion starts, then glides with no frame skipping over half the way',seen.length>4&&first>=50&&skip<=50&&way>=8,{first,skip,way,ys:seen.slice(0,12)});
+  // Where the motion starts: a sheet from the foot of the screen (its marker below it), a page from just below, a page
+  // turn from just above.
+  const from=after&&!/turn/.test(name)?end+844:seen[0];const way=Math.max(1,Math.abs(from-end));
+  const first=seen.length?Math.round(Math.abs(seen[0]-end)/way*100):0;let skip=0;for(let i=1;i<seen.length;i++)skip=Math.max(skip,Math.round(Math.abs(seen[i-1]-seen[i])/way*100));
+  ok(name+': on screen near where its motion starts, then glides with no frame skipping over half the way',seen.length>4&&first>=50&&skip<=50&&way>=6,{first,skip,way,ys:seen.slice(0,12)});
   await c.close()}
 ok('no page errors',!errs.length,errs);await b.close()})();

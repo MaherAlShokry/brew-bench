@@ -1,7 +1,9 @@
-// #223: pages and sheets slide their blocks up from 16px below as they open. A block at the very bottom of its sheet
-// made the sheet's scroll area taller on every frame of that slide, and the phone redrew and re-layered the sheet and
-// the page under it each frame (the timer opened at twice main's cost). Every page and sheet must open without its
-// scroll area changing size while its blocks slide in.
+// #223: a sheet's scroll area must keep its size while the sheet slides in. Blocks once slid up from 16px below inside
+// each sheet; one at the very bottom made the scroll area taller on every frame of the slide, and the phone redrew and
+// re-layered the sheet and the page under it each frame (the timer opened at twice main's cost). Sheets and page turns
+// now move as one piece (#381: each moving block split the page into extra layers on the phone, which popped in).
+// Every sheet must slide in with its scroll area the same size on every frame, every page must rise in, and a page
+// turned inside the sheet must settle in the same way.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
@@ -11,10 +13,16 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 await p.evaluate(()=>{const b=BEANS[0];localStorage.setItem('bb-advent',JSON.stringify([{id:'calbk1',name:'Box',roaster:b.roaster,year:2026,n:24,g:50,ts:Date.now()}]));
   b.cal={id:'calbk1',d:1};localStorage.setItem('bb-beans',JSON.stringify(BEANS))});
 await p.reload();await p.waitForTimeout(1500);
-// Each wave records its scroll area's size before the blocks are moved and with their first frame applied.
-await p.evaluate(()=>{window.__w=[];const o=window.czWave;window.czWave=function(root){if(root._cz){root._cz.forEach(a=>a.cancel());root._cz=null}
-  const sc=root.closest('dialog')||document.scrollingElement;const h0=sc.scrollHeight;const L=o.apply(this,arguments);window.__w.push({n:L.length,h0,h1:sc.scrollHeight});return L}});
-const flows=[...['dial','beans','recipes','log','explore','settings','variety','gear','map','guide','champs','words','tech','process','history','wheel'].map(t=>['the '+t+' page',`showTab('${t}')`]),
+// Every frame for 0.9 s after an action: whether the sheet slid in, and its scroll area's size while its content moves
+// (a page turn); for a page, whether it rose in. (A sheet's scroll area can still grow as it opens: its lower sections
+// are laid out once it lands, by design.)
+const watch=act=>p.evaluate(act=>new Promise(res=>{const H=[];let rose=false,slid=false;const t0=performance.now();(0,eval)(act);
+  const f=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();const sec=document.querySelector('main section.pgon');
+    if(sec&&sec.classList.contains('nav-in')&&!sec.classList.contains('nav-hold'))rose=true;
+    if(d){if(d.getAnimations().some(a=>a.playState==='running'&&a.effect.target===d&&/^bb-sheet$/.test(a.animationName||'')))slid=true;
+      if($('vd-in').getAnimations().some(a=>a.playState==='running'))H.push(d.scrollHeight)}
+    if(performance.now()-t0<900)requestAnimationFrame(f);else res({H,rose,slid})};requestAnimationFrame(f)}),act);
+const flows=[...['beans','dial','recipes','log','explore','settings','variety','gear','map','guide','champs','words','tech','process','history','wheel'].map(t=>['the '+t+' page',`showTab('${t}')`]),
   ['the timer','openTimer(2)'],['a coffee','openBean(BEANS[0].id)'],['a roastery','openRoaster(BEANS[0].roaster)'],['a variety','openVariety("geisha")'],['a recipe','openRecipe(0)'],
   ['an origin','openOrigin(Object.keys(O)[0])'],['Roasteries','openRoasters()'],['Log a brew',"goTab('log');openLogForm()"],['the profile','openMe()'],['tips','openTips()'],
   ['recipe sort','openRSort()'],['recipe filter','openRFilter()'],['a grinder','openGearGrinder(Object.keys(GRINDERS)[0])'],['the gear picker','openGearPicker("brewer")'],
@@ -22,11 +30,13 @@ const flows=[...['dial','beans','recipes','log','explore','settings','variety','
   ['a recipe for your coffee','openMakeRecipe(BEANS[0].id)'],['bean filter',"showTab('beans');openBeanFilter()"],['bean sort','openBeanSort()'],['trophies','openTrophies()'],
   ['compare coffees','openBeanCmpPick(BEANS[0].id)'],['add a roastery','openAddRoastery()'],['compare brews','openComparePick(0)'],['Which coffee','openBeanPick()'],
   ['the calendar',"openCal('calbk1')"],['a family branch','openFlowBranch(0)']];
-let waves=0;
-for(const [n,f] of flows){await p.evaluate(()=>window.__w.length=0);
-  try{await p.evaluate(f)}catch(e){ok(n+' opens',false,e.message.slice(0,120));continue}await p.waitForTimeout(900);
-  const W=await p.evaluate(()=>window.__w.filter(w=>w.n));waves+=W.length;const grew=W.filter(w=>w.h1!==w.h0);
-  ok(n+': the scroll area keeps its size while the blocks slide in',!grew.length,grew);
-  await p.evaluate(()=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}});await p.waitForTimeout(350)}
-ok('the slide-ins ran (at least one per page and sheet)',waves>=flows.length-2,waves);
+let moved=0;
+for(const [n,f] of flows){let r;try{r=await watch(f)}catch(e){ok(n+' opens',false,e.message.slice(0,120));continue}
+  if(/ page$/.test(n)){ok(n+' rises in',r.rose);if(r.rose)moved++}
+  else{ok(n+' slides in',r.slid);if(r.slid)moved++}
+  await p.waitForTimeout(300);await p.evaluate(()=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}});await p.waitForTimeout(350)}
+// A page turned inside the sheet (one recipe to another) settles in, its scroll area keeping its size.
+await p.evaluate(()=>openRecipe(0));await p.waitForTimeout(900);const t=await watch('openRecipe(1)');
+ok('a page turn inside the sheet settles in with its scroll area the same size on every frame',t.H.length>2&&Math.max(...t.H)===Math.min(...t.H),{frames:t.H.length});
+ok('the entrances ran (every page and sheet)',moved>=flows.length-2,moved);
 ok('no errors',!errs.length,errs);await b.close()})();

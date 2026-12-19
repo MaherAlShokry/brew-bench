@@ -383,8 +383,10 @@ const GRINDER_LIB={
 let CUSTOM_G=load('bb-custom-grinders',{});
 for(const [id,g] of Object.entries(CUSTOM_G))if(!g||typeof g.name!=='string'||!Number.isFinite(g.v60)||!Number.isFinite(g.k)||g.k<=0)delete CUSTOM_G[id];
 for(const g of Object.values(CUSTOM_G))delete g.pts;
-// A grinder's own name, typed or from a backup, reaches the page in many places: markup characters never come with it (#380).
-const plainName=v=>String(v??'').replace(/[<>"&`]/g,'').slice(0,80);
+// A grinder's own name, typed or from a backup, reaches the page in many places: no tags can come with it (#380). "&" and
+// quotes stay as typed ("Fellow & Co", 'Comandante "Red Clix"', #393): an & can't make markup, and every place that puts a
+// name inside an attribute escapes it (tests/e2e/qa-grinder-attr.cjs).
+const plainName=v=>String(v??'').replace(/[<>`]/g,'').slice(0,80);
 for(const g of Object.values(CUSTOM_G))for(const k of ['name','full','burr','brand','range','adjust'])if(k in g)g[k]=plainName(g[k]);
 const GRINDERS=Object.assign(Object.create(null),GRINDER_LIB,CUSTOM_G);
 // One recipe "step" is the same change in grind size on every grinder, so offsets carry over exactly.
@@ -736,7 +738,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
       return '<div class="rs-sec">'+(x.h?'<h4>'+(x.ic?'<span class="cs-si">'+CS_I(x.ic)+'</span>':'')+esc(x.h)+'</h4>':'')+(x.chips
         ?(grouped?'<div class="rs-groups" role="'+role+'" aria-label="'+lab+'">'+chipsH+'</div>':'<div class="rs-chips" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(chip).join('')+'</div>')
         :'<div class="sellist" role="'+role+'" aria-label="'+lab+'">'+x.opts.map(([v,n,h])=>{const on=isOn(x,String(v)),ic=x.icon?x.icon(v):'';return '<button type="button" role="'+r+'" class="selopt'+(x.multi?' multi':'')+'" data-ck="'+x.key+'" data-v="'+esc(String(v))+'" aria-checked="'+on+'">'+(ic?'<span class="cs-oi" aria-hidden="true">'+ic+'</span>':'')+'<span>'+esc(n)+(h?'<small>'+esc(h)+'</small>':'')+'</span><i class="cs-rd" aria-hidden="true">'+CS_I(CS_TICK)+'</i></button>'}).join('')+'</div>')+'</div>'}).join('')+
-    '<div class="rs-done">'+(secs.some(x=>x.multi)?ib('reset','id="rs-clear"'+(anyOn()?'':' disabled'),'Clear the choices'):'')+'<button type="button" class="btn cs-go" id="rs-done"><i aria-hidden="true">'+CS_I(CS_TICK)+'</i><span>Show '+nOf(cnt(),o.one,o.many)+'</span></button></div></div>'};
+    '<div class="rs-done">'+(secs.some(x=>x.multi)?ib('reset','id="rs-clear"'+(anyOn()?'':' disabled'),'Clear the choices'):'')+'<button type="button" class="btn cs-go" id="rs-done"><i class="bbi" aria-hidden="true">'+CS_I(CS_TICK)+'</i><span>Show '+nOf(cnt(),o.one,o.many)+'</span></button></div></div>'};
   draw();
   $('sel-in').onclick=e=>{if(e.target.closest('#sel-x')){d.close();return}
     if(e.target.closest('#rs-clear')){for(const x of secs)if(x.multi)dr[x.key]=[];draw();return}
@@ -1694,7 +1696,7 @@ function cueBuzz(p){if(!CUES.buzz)return;const c=plugin('Cues');if(c&&c.vibrate)
 function cueText(s){let t=String(s||'').replace(/^\s*\d+:\d\d\s*/,'').replace(/\((to|until)\s+(\d+)\s?g\)/gi,', $1 $2 grams').replace(/(\d+)\s?g\b/g,'$1 grams').replace(/(\d+)\s?°C/g,'$1 degrees').replace(/\s+/g,' ').replace(/ ,/g,',').trim();
   return t?t.charAt(0).toUpperCase()+t.slice(1).replace(/[.;]?$/,'.'):''}
 function cueStep(e,next){if(!e)return;cueBuzz([120,70,120]);cueSay(cueText(e.s))}
-function beep(soft){if(!TM.ctx)return;try{const o=TM.ctx.createOscillator(),g=TM.ctx.createGain();o.frequency.value=soft?660:880;g.gain.setValueAtTime(.001,TM.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.25,TM.ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,TM.ctx.currentTime+.35);o.connect(g).connect(TM.ctx.destination);o.start();o.stop(TM.ctx.currentTime+.4)}catch(e){}if(navigator.vibrate)navigator.vibrate(120)}
+function beep(soft){if(!TM.ctx)return;try{const o=TM.ctx.createOscillator(),g=TM.ctx.createGain();o.frequency.value=soft?660:880;g.gain.setValueAtTime(.001,TM.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.25,TM.ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,TM.ctx.currentTime+.35);o.connect(g).connect(TM.ctx.destination);o.start();o.stop(TM.ctx.currentTime+.4)}catch(e){}cueBuzz([120])} /* buzzes only with "Vibrate at each step" on (#418) */
 // Holds the clock has moved past (Next, a tap in the list) count as done; one exactly where it stops still holds.
 function tmPassed(){TM.ev.forEach((e,i)=>{if(e.h&&e.t<TM.el-0.01)TM.held.add(i);else if(e.h&&e.t>TM.el)TM.held.delete(i)})}
 function tmHold(i){const e=TM.ev[i];if(valveOf(e.s))okBuzz([70,60,70,60,70]);clearInterval(TM.iv);TM.iv=null;TM.run=false;TM.hold=i;TM.el=e.t;TM.lastIdx=i;$('tm-card').classList.add('hold');setPlay();
@@ -1712,13 +1714,20 @@ const tmSteps=ev=>ev.filter(e=>e.t>=0).map(e=>[Math.round(e.t*1000),capS(stepTxt
 // What the timer was opened with (dose, water, steps, grind), so a brew left running can be reopened the same way.
 function tmPlan(){const p=TM&&TM.p;if(!p)return'';try{return JSON.stringify({r:{dose:p.r&&p.r.dose},water:p.water,steps:p.steps,grinder:p.grinder,set:p.set,temp:p.temp,brewer:p.brewer||p.st&&p.st.brewer,bean:p.bean})}catch(e){return''}}
 // A brew held on a step that waits for you is kept too, with that step, so a reload comes back to it (#346).
-function tmKeep(){try{if(TM&&(TM.run||TM.hold!=null)&&!TM.closed&&!TM.fin)localStorage.setItem('bb-tmrun',JSON.stringify({i:TM.idx,p:TM.p||null,at:Date.now()-(TM.run?(performance.now()-TM.t0)/1000:TM.el)*1000,h:TM.hold}));else localStorage.removeItem('bb-tmrun')}catch(e){}}
+function tmKeep(){try{if(TM&&(TM.run||TM.hold!=null)&&!TM.closed&&!TM.fin)localStorage.setItem('bb-tmrun',JSON.stringify({i:TM.idx,p:TM.p||null,at:Date.now()-(TM.run?(performance.now()-TM.t0)/1000:TM.el)*1000,h:TM.hold,held:[...TM.held]}));
+  // A paused brew keeps its time as it stands, and comes back paused there (#419).
+  else if(TM&&!TM.closed&&!TM.fin&&TM.el>0)localStorage.setItem('bb-tmrun',JSON.stringify({i:TM.idx,p:TM.p||null,at:Date.now(),pz:TM.el,held:[...TM.held]}));else localStorage.removeItem('bb-tmrun')}catch(e){}}
 // Leaving the app (or a reload) keeps the clock as it is right then.
 addEventListener('pagehide',()=>{if(TM&&TM.run)tmKeep()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&TM&&TM.run)tmKeep()});
 function tmRestore(){let k;try{k=JSON.parse(localStorage.getItem('bb-tmrun')||'null')}catch(e){}if(!k||!RECIPES[k.i]||!(Date.now()-k.at<3*36e5)||$('timer').open)return;
-  try{openTimerNow(k.i,k.p||undefined);const h=TM&&k.h!=null&&TM.ev[k.h]&&TM.ev[k.h].h?k.h:null,el=h!=null?TM.ev[h].t:(Date.now()-k.at)/1000;
-    // The steps already got past that wait for you stay passed; a brew held on one comes back held there, quietly.
-    if(TM&&TM.total&&el<TM.total){TM.el=el;tmPassed();if(h!=null){TM.hold=h;TM.lastIdx=h;$('tm-card').classList.add('hold');setPlay();paint();tmWidget()}else $('tm-go').click()}else localStorage.removeItem('bb-tmrun')}catch(e){try{localStorage.removeItem('bb-tmrun')}catch(_){}}}
+  try{openTimerNow(k.i,k.p||undefined);
+    if(k.pz>0){if(TM&&TM.total&&k.pz<TM.total){TM.el=k.pz;if(Array.isArray(k.held))TM.held=new Set(k.held);setPlay();paint();tmWidget()}else localStorage.removeItem('bb-tmrun');return}
+    const h=TM&&k.h!=null&&TM.ev[k.h]&&TM.ev[k.h].h?k.h:null,el=h!=null?TM.ev[h].t:(Date.now()-k.at)/1000;
+    // The steps that wait for you which were done stay done; a brew held on one comes back held there, quietly. One its
+    // clock ran past while the app was away, never done, is where it stops (#391: marked done, it was skipped).
+    if(TM&&TM.total&&el<TM.total){TM.el=el;if(Array.isArray(k.held))TM.held=new Set(k.held);else tmPassed();
+      const w=h!=null?h:TM.ev.findIndex((e,i)=>e.h&&!TM.held.has(i)&&e.t<=el);
+      if(w>=0){TM.el=TM.ev[w].t;TM.hold=w;TM.lastIdx=w;$('tm-card').classList.add('hold');setPlay();paint();tmWidget()}else $('tm-go').click()}else localStorage.removeItem('bb-tmrun')}catch(e){try{localStorage.removeItem('bb-tmrun')}catch(_){}}}
 function tmWidget(){tmKeep();const w=plugin('Widget');if(!w||!w.timer||!TM||TM_QUIET)return;try{
   const r=TM.r||RECIPES[TM.idx]||{},el=TM.run?(performance.now()-TM.t0)/1000:TM.el;let cur=-1;TM.ev.forEach((e,i)=>{if(e.t>=0&&e.t<=el)cur=i});
   const nx=TM.ev.find(e=>e.t>el),txt=e=>capS(stepTxt(e.s));
@@ -2228,31 +2237,6 @@ function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[..
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
 // Off its page, a held part waits while a sheet is open (it landed in the Passport country sheet's frames).
 function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{if(!s.classList.contains('pgon')&&anyOpen()){setTimeout(()=>cvRelease(s),300);return}const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
-// Coming into a page, its first blocks glide in one after another behind it, a short wave in the way you're going.
-// Only their place moves: they're solid and complete from the first frame, so nothing shows up late. Held on its first
-// frame with the page until the
-// page has been drawn. Containers are looked into so a page's cards move, not one big box; found by markup alone, so
-// nothing is measured inside the tap.
-// Sheets do the same as they come up (every sheet: a coffee, a recipe, an origin, the timer, Log a brew, pickers...),
-// and so does a page turned inside a sheet. Their top bar, close button and dock stay put with the sheet, as the app
-// bar and tab bar do on a page.
-const CZ_WRAP='#beans-in,#explore-in,#settings-in,#rhome,.dgrid,.dmain,.atlas,#ch-next,.fw-layout,.gpanel,.twocol,.bview,.hubgrid,#vgrid,#pgrid,#tgrid,#wlist,#flowchart,'+
-  '#vd-in,.vd-body,#tm-in,.tm2,.me-hero,.lsh-in,#l-form,.logform,#sh-in,#sel-in';
-const CZ_SKIP='.fab,script,template,style,.minires,.vd-head:not(.rp-head),.lsh-head,.bd-dock,.vd-close,.mx-edit,.me-edit';
-function czWave(root,from,max=5){if(root._cz){root._cz.forEach(a=>a.cancel());root._cz=null}if(RM()||!root.animate)return[];const L=[];
-  // A box holding a single child is looked into too, so any sheet's blocks are found.
-  const walk=(p,d)=>{for(const c of p.children){if(L.length>=max)return;if(c.hidden||c.matches(CZ_SKIP))continue;if(d<4&&(c.matches(CZ_WRAP)||c.childElementCount&&p.childElementCount===1&&d<2))walk(c,d+1);else L.push(c)}};walk(root,0);
-  // They start one after another but all land together: each block that finished on its own was drawn back into its page
-  // or sheet at its own moment, up to five redraws of big areas on a phone; landing together, it's one.
-  // transform, not translate: the phone's graphics chip runs a transform on its own, while a moved translate was redrawn
-  // by the page every frame (measured at twice the work). None of these blocks has a transform of its own to lose.
-  const tf='translate3d('+from.split(' ').join(',')+',0)';
-  const A=root._cz=L.map((c,i)=>{const a=c.animate([{transform:tf},{transform:'none'}],{duration:400+(max-1-i)*30,delay:i*30,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});a.pause();return a});
-  // A sheet's content box keeps its sliding blocks out of its scroll area until they land (#223, see .cz-on in the CSS).
-  if(A.length&&root.tagName==='DIALOG'){const t=root._czt=(root._czt||0)+1;root.classList.add('cz-on');Promise.allSettled(A.map(a=>a.finished)).then(()=>{if(root._czt===t)root.classList.remove('cz-on')})}
-  return A}
-// A page's first blocks rise into place behind it, the same on every page change (sideways, they were cut off at the screen's edge).
-const pageCascade=sec=>czWave(sec,'0 16px');
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -2402,9 +2386,10 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     {const hs=[...$(id).querySelectorAll('.cvhold')];if(hs.length){const lim=innerHeight*1.5;for(const h of hs.filter(h=>h.getBoundingClientRect().top<lim))h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
     if(kind&&NAV_READY)spSlide(id);
-    // A page rises a short way into place (bb-push), solid from its first frame, with its first blocks in a short wave
-    // behind it: the same on a bottom-bar tab and a page opened inside a section (never sideways: that cut the page off
-    // at one edge of the screen). It's shown at its starting pose and held there (nav-hold) until the phone has drawn
+    // A page rises a short way into place (bb-push), solid from its first frame and as one piece: the same on a
+    // bottom-bar tab and a page opened inside a section (never sideways: that cut the page off at one edge of the screen).
+    // (Its first blocks used to follow in a wave; each moving block made the phone split everything after it into
+    // extra layers, three times the drawing, and content it hadn't drawn yet showed blank and popped in.) It's shown at its starting pose and held there (nav-hold) until the phone has drawn
     // it (see afterShown). Not on back: the page you return to was already showing under the back gesture's preview.
     if(kind&&NAV_READY){const sec=$(id);if(!vt){
       // While a page moves in it holds its + button (a moving page carries anything fixed inside it along), which put the
@@ -2415,7 +2400,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
       const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
       const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
       const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
-      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);const cz=el.matches('main section')?pageCascade(el):[];
+      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);
         // (An end at 0 s isn't one: a held slide can report one before it has run.)
         if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&e.elapsedTime>0&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
         // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
@@ -2426,7 +2411,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
           f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
         // Let go once the page is on screen (see afterShown), with its fallback end counted from here and room to spare
         // for a slow first draw: counted from the tap (640 ms), one used it up and the page snapped into place while held.
-        afterShown(()=>{el.classList.remove('nav-hold');cz.forEach(a=>a.play());clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),1500)})};
+        afterShown(()=>{el.classList.remove('nav-hold');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),1500)})};
       if(kind==='pop')return;go(sec);
       // The Brew page's hero sits above the page itself: it comes in with it.
       const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)}}};
@@ -2505,8 +2490,10 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 // spent most of its time there).
 new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
-new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;const cz=czWave($('vd'),dir==='back'?'0 -12px':'0 16px',3);
-  afterShown(()=>cz.forEach(a=>a.play()))}).observe($('vd-in'),{childList:true});
+// A page turned inside the sheet settles into place as one piece, from just above: from below, it made the sheet's
+// scroll area taller on every frame (#223).
+new MutationObserver(()=>{if(!VD_TURN)return;VD_TURN=null;if(RM())return;
+  onDrawn($('vd-in').animate([{transform:'translate3d(0,-10px,0)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'}))}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openTrophies',
@@ -2521,7 +2508,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
-function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}DSTACK.push(this);document.body.classList.add('dlg-open');
+function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}else this._needStep=1;DSTACK.push(this);document.body.classList.add('dlg-open');
   // (A close event that arrives once the sheet is open again belongs to its last closing: it is let pass, see askSheet.)
   const gone=()=>{if(this.open)return;this.removeEventListener('close',gone);const i=DSTACK.indexOf(this);if(i>=0)DSTACK.splice(i,1);if(!anyOpen())document.body.classList.remove('dlg-open');if(this.dataset.popped){delete this.dataset.popped;return}
     const extra=this.id==='vd'?VD_HIST.length:0;if(this.id==='vd'){VD_HIST.length=0;VD_CUR=null}
@@ -2575,9 +2562,14 @@ let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab')KEYNAV=true},tr
     if(x.type==='radio'&&x.name){const k=x.form+'|'+x.name;if(seen.has(k))return false;const g=d.querySelector('input[type=radio][name="'+CSS.escape(x.name)+'"]:checked');if(g&&g!==x)return false;seen.add(k)}return true})};
   document.addEventListener('keydown',e=>{if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey)return;let d=null;
     for(let i=DSTACK.length-1;i>=0;i--){const x=DSTACK[i];if(x.open&&!x.classList.contains('closing')){d=x;break}}if(!d)return;
-    if(e.target.closest&&e.target.closest('#toast'))return;const f=tabbable(d);e.preventDefault();if(!f.length)return;
+    // Undo in a toast that's up is part of the round, after the sheet's own controls (#394).
+    const tb=document.querySelector('#toast.act.show .tact'),f=tabbable(d).concat(tb?[tb]:[]);e.preventDefault();if(!f.length)return;
     const i=f.indexOf(document.activeElement),n=i<0?(e.shiftKey?f.length-1:0):(i+(e.shiftKey?-1:1)+f.length)%f.length;f[n].focus()},true)}
-function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAttribute('popover','manual');d.setAttribute('aria-modal','true');dlgOpened(d);d.setAttribute('open','');d.showPopover();return}catch(e){d.removeAttribute('popover')}}
+// The toast (Undo, errors, confirmations) sits in the top layer too, put back above each sheet as it opens: as a plain
+// element it drew under every open sheet, never seen (#394).
+function raiseToast(){const t=$('toast');if(!t||!t.showPopover)return;try{if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}}
+raiseToast();
+function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAttribute('popover','manual');d.setAttribute('aria-modal','true');dlgOpened(d);d.setAttribute('open','');d.showPopover();raiseToast();return}catch(e){d.removeAttribute('popover')}}
   try{d.showModal()}catch(e){d.setAttribute('open','')}}
 // A sheet's backdrop as a popover doesn't take taps: they reached the page under it (opening the bean picker behind
 // the Share sheet). So while a sheet is open, every tap outside the top sheet stops here, and a tap outside closes it
@@ -2621,9 +2613,11 @@ function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the
-    // foot of the screen (see afterShown). Its first blocks are set back for their wave in the first frame, so they're
-    // drawn in place with it (set up while it was being built, the wave made the browser style the whole sheet twice).
-    {let cz=[];requestAnimationFrame(()=>{if(d.classList.contains('dlg-pre'))cz=czWave(d,'0 16px',3)});afterShown(()=>{d.classList.remove('dlg-pre');cz.forEach(a=>a.play())})}}}
+    // foot of the screen as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
+    // while open, every open sheet was an extra full-screen layer to draw and the phone ran out of room for its tiles.
+    d.classList.add('dlg-mv');const landed=e=>{if(e&&(e.target!==d||e.pseudoElement||!/^bb-sheet$/.test(e.animationName)))return;clearTimeout(d._mv);d.removeEventListener('animationend',landed);d.classList.remove('dlg-mv')};
+    d.removeEventListener('animationend',d._landed||landed);d._landed=landed;d.addEventListener('animationend',landed);
+    afterShown(()=>{d.classList.remove('dlg-pre');clearTimeout(d._mv);d._mv=setTimeout(landed,1500)})}}
 // #308: a tap that carries you far down the same page (a country card, a recipe shelf, a process family...) adds one
 // history entry, so back scrolls you to where you tapped instead of leaving the page. One pending jump per page.
 var JUMP=null,LASTTAP=null;addEventListener('click',e=>{LASTTAP=e.target},true);
@@ -2634,7 +2628,8 @@ function jumpBack(){const j=JUMP;if(!j)return false;JUMP=null;if(curTab()!==j.ta
   const y=j.el.isConnected?scrollY+j.el.getBoundingClientRect().top-j.top:j.y;scrollTo({top:y,behavior:RM()?'auto':'smooth'});
   if(j.el.isConnected&&!RM())setTimeout(()=>{j.el.classList.remove('jump-here');void j.el.offsetWidth;j.el.classList.add('jump-here')},250);return true}
 addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
-  if(BACKING){BACKING=false;try{if(PEND_TAB&&location.hash!=='#'+PEND_TAB)history.pushState(null,'','#'+PEND_TAB);if(open.length)history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}PEND_TAB=null;return}
+  if(BACKING){BACKING=false;try{if(PEND_TAB&&location.hash!=='#'+PEND_TAB)history.pushState(null,'','#'+PEND_TAB);/* Only a sheet that opened while the last one was closing lacks its own step; one already open under it has one (#416). */
+    if(open.some(d=>d._needStep)){open.forEach(d=>delete d._needStep);history.pushState({dlg:1},'',location.hash||'#dial')}}catch(e){}PEND_TAB=null;return}
   if(open.length){const top=DSTACK.filter(d=>d.open&&!d.classList.contains('closing')).pop();
     if(top&&top.id==='vd'&&VD_HIST.length){const e=VD_HIST.pop();if(VD_BACK){const f=VD_BACK;VD_BACK=null;vdTurn('back');VD_RESTORING=true;try{f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;const d=$('vd');d.scrollTop=e.y;requestAnimationFrame(()=>{d.scrollTop=e.y})}else vdRestore(e);VD_BACK=e.vb||null;return}
     if(top&&top.id==='vd'&&VD_BACK){const f=VD_BACK;VD_BACK=null;try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}VD_RESTORING=true;try{f()}finally{VD_RESTORING=false}return}
@@ -3477,7 +3472,7 @@ function matchOut(){const g=MATCH.g,c=parseDial(g,MATCH.v),G=GRINDERS[g],to=MATC
   $('gm-out').innerHTML=toTile(tv!=null?'<b>'+lab(to,tv)+'</b>':'<b>–</b>',tv!=null?esc(dialHint(to,tv)):'Out of the '+esc(T.name)+'’s range')+
    (nb?'<span class="gx-nb" style="--c:'+TYCOL[BREWERS[nb].type]+'"><i aria-hidden="true">'+brewArt(nb)+'</i>About a '+esc(BREWERS[nb].name)+' grind</span>':'')+
    (mine.length?'<div class="gx-cs"><small>Your other grinders</small><div>'+mine.map(h=>{const v=matchVal(g,c,h);return '<span><b>'+(v!=null?esc(dial(h,v)):'–')+'</b><small>'+esc(GRINDERS[h].name)+'</small></span>'}).join('')+'</div></div>':'')+
-   dxOpen('gx-more',MATCH.more,'<i>'+others.length+'</i>On every other grinder')+
+   dxOpen('gx-more',MATCH.more,'<i>'+others.length+'<span class="sr">, </span></i>On every other grinder')+
    [['manual','Manual'],['electric','Electric'],['custom','Your own']].map(([t,n])=>{const ks=others.filter(h=>t==='custom'?GRINDERS[h].custom:!GRINDERS[h].custom&&GRINDERS[h].type===t);return ks.length?'<div class="mgroup"><h4>'+n+'</h4><div class="gx-mg">'+ks.map(tile).join('')+'</div></div>':''}).join('')+dxEnd+
    '<p class="gx-fn">Estimates from typical settings. Burr shape changes the taste, so fine-tune by taste.</p>'}
 
@@ -5662,7 +5657,10 @@ function findWeight(raw){const t=fold(raw),c=[];let m;const near=at=>/\b(net|wei
 function findDate(raw){const t=fold(raw),now=new Date(),cands=[];
   // A best-before or expiry date is never the roast date.
   const exp=at=>/\b(best\s*before|best\s*by|use\s*by|expir\w*|exp\.?|bb|consumir antes|vence)\W{0,3}$/.test(t.slice(Math.max(0,at-22),at).trim());
-  const add=(y,m,d,at)=>{const yr=!!+y;y=+y;m=+m;d=+d;if(exp(at))return;if(!y)y=now.getFullYear();else if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return;let dt=new Date(y,m-1,d);if(dt.getDate()!==d)return; /* no such day (31.11, 30/02): never rolled into the next month (#352) */if(dt>now&&!yr){dt=new Date(y-1,m-1,d);if(dt.getDate()!==d)return} /* no year printed: assume the most recent one */
+  const add=(y,m,d,at)=>{const yr=!!+y;y=+y;m=+m;d=+d;if(exp(at))return;if(!y)y=now.getFullYear();else if(y<100)y+=2000;if(m<1||m>12||d<1||d>31)return;let dt=new Date(y,m-1,d);
+    /* No year printed: the most recent year that has that day and isn't to come (29 Feb read in January is last leap year's, #392). */
+    if(!yr)for(let k=1;k<5&&(dt.getDate()!==d||dt>now);k++)dt=new Date(y-k,m-1,d);
+    if(dt.getDate()!==d)return; /* no such day (31.11, 30/02): never rolled into the next month (#352) */
     if(dt>now||now-dt>400*864e5)return;cands.push({iso:dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'),at})};
   // The reader often takes a 0 for a 6, 8 or 9 ("2626-99-39" for 2026-09-30): an impossible date is tried with those
   // digits put back to 0, and kept only if that makes a real, recent date.
@@ -5676,8 +5674,9 @@ function findDate(raw){const t=fold(raw),now=new Date(),cands=[];
   // Run together: 20261029 (only right after a roast word, so a batch or lot number isn't taken for a date).
   const r5=/(roast\w*|tostad\w*|torrad\w*|r[oö]st\w*|rd)\W{0,12}(20\d{2})(\d{2})(\d{2})\b/g;while(m=r5.exec(t))add(m[2],m[3],m[4],m.index+m[1].length);
   const mon='(jan|feb|mar|apr|may|jun|jul|aug|sept|sep|oct|nov|dec)[a-z]*\\.?';
-  const r3=new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+'+mon+'(?:,?\\s+(\\d{2,4}))?','g');while(m=r3.exec(t))add(m[3]||0,MONTHS[m[2]],m[1],m.index);
-  const r4=new RegExp(mon+'\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{2,4}))?','g');while(m=r4.exec(t))add(m[3]||0,MONTHS[m[1]],m[2],m.index);
+  // A year after the day is 2 or 4 digits: "29 Feb" over "250 g" on the next line isn't the year 250 (#392).
+  const r3=new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+'+mon+'(?:,?\\s+(\\d{4}|\\d{2})(?!\\d))?','g');while(m=r3.exec(t))add(m[3]||0,MONTHS[m[2]],m[1],m.index);
+  const r4=new RegExp(mon+'\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}|\\d{2})(?!\\d))?','g');while(m=r4.exec(t))add(m[3]||0,MONTHS[m[1]],m[2],m.index);
   if(!cands.length)return null;const k=t.search(/roast|tostad|torrad|tueste/);if(k<0)return cands[0].iso;cands.sort((a,b)=>Math.abs(a.at-k)-Math.abs(b.at-k));return cands[0].iso}
 // Turn label text into the same fields the Claude reader returns.
 // OCR turns specks and logos into fragments like "i 2 ob". A real name has mostly letters and at least one proper word.

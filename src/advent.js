@@ -223,7 +223,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
      '<div class="acf-ds" role="group" aria-label="The box in numbers">'+ring('ac-n','Doors',C.n,1,31,'')+ring('ac-g','Each',C.g,1,500,'g')+ring('ac-year','Year',C.year,2000,2100,'')+'</div>'+
      '<div class="acf-st"><button type="button" data-acs="-1" aria-label="Less">−</button><span class="acf-sv" id="acf-sv"></span><button type="button" data-acs="1" aria-label="More">+</button></div>'+
      '<div class="acf-strip" id="acf-strip" aria-hidden="true"></div><p class="acf-sum" id="acf-sum"></p></section>'+
-   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ac-save">'+I(isNew?'M12 5v14 M5 12h14':'M5 12.5l4.5 4.5L19 7.5')+'<span>'+(isNew?'Add the calendar':'Save changes')+'</span></button></div></div>';
+   '<div class="actions ib-row bf5-acts"><button type="button" class="pbtn main" id="ac-save"><i class="bbi" aria-hidden="true">'+I(isNew?'M12 5v14 M5 12h14':'M5 12.5l4.5 4.5L19 7.5')+'</i><span>'+(isNew?'Add the calendar':'Save changes')+'</span></button></div></div>';
   {const rows=roasterRows();autoList($('ac-roaster'),$('ac-rsug'),q=>rows(q))}
   const romk=()=>{const v=$('ac-roaster').value.trim();$('ac-romk').innerHTML=v&&typeof roPlate==='function'?roPlate(v):'<span class="bf3-shop">'+I('M4 9.5 5.5 4h13L20 9.5 M4 9.5h16 M5 9.5V20h14V9.5 M9.5 20v-5h5v5')+'</span>'};romk();$('ac-roaster').addEventListener('input',romk);$('ac-roaster').addEventListener('change',romk);
   {const ta=$('ac-name'),fit=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'};ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});requestAnimationFrame(fit)}

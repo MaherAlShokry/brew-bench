@@ -11,6 +11,8 @@ const loose=await p.evaluate(()=>{const b=BEANS.find(x=>x.img)||BEANS[0];const l
 ok('a brew finds its coffee by a loosely matching name',loose);
 await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('beans')});await p.waitForTimeout(700);
 await p.tap('#bg-views [data-v="log"]');await p.waitForTimeout(1000);
+// On a busy machine the stacks can take longer than a second to arrive: wait for them (up to 8 s) rather than guess.
+await p.waitForFunction(()=>document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length>3,null,{timeout:8000}).catch(()=>{});
 const st=()=>p.evaluate(()=>({bv:BVIEW,y:Math.round(scrollY),drill:LF.coffee.length,on:curSec().id,stacks:document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length,drl:document.querySelectorAll('#l-list .l-drl').length}));
 const n=(await st()).stacks;ok('sorted by coffee, the log shows stacks',n>3,n);
 await p.evaluate(()=>{const l=[...document.querySelectorAll('#l-list [data-lstack]')];l[Math.min(5,l.length-1)].scrollIntoView({block:'center'})});await p.waitForTimeout(400);
