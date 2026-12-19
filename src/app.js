@@ -2097,12 +2097,13 @@ let EXPLORE_PRE=0;
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
 // Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
-// It also waits for a real pause: a page still moving, a short idle gap between frames (an idle call the timeout forced
-// came in the middle of a page change), or a touch under way. Started 1.5 s after a tap, its steps (30-120 ms each on a
-// phone) kept landing on the next tap of someone moving through the app, and the page they tapped came up late.
-const cvIdle=(f,t0=performance.now())=>{const go=d=>{const wait=typeof USER_AT!=='undefined'&&performance.now()-USER_AT<2500||typeof anyOpen==='function'&&anyOpen()||
-    typeof sliding==='function'&&sliding()||d&&d.timeRemaining()<12&&performance.now()-t0<6000||navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending();
-  if(wait){setTimeout(()=>cvIdle(f,t0),400);return}f()};
+// It also waits while a page is still moving or a touch is under way, and for 2.5 s after the last touch: started 1.5 s
+// after a tap, its steps (30-120 ms each on a phone) kept landing on the next tap of someone moving through the app, and
+// the page they tapped came up late. (Waiting for a long idle gap too stalled it: a slow phone rarely has one, and the
+// Varieties pictures were still drawings 30 s after opening, so the first visit drew them all on the tap.)
+const cvIdle=f=>{const go=()=>{const wait=typeof USER_AT!=='undefined'&&performance.now()-USER_AT<2500||typeof anyOpen==='function'&&anyOpen()||
+    typeof sliding==='function'&&sliding()||navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending();
+  if(wait){setTimeout(()=>cvIdle(f),400);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Side-swipe rows skip drawing while off screen, each row as a whole (held at its laid-out size, so it never changes height

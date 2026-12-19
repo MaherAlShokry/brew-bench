@@ -30,4 +30,10 @@ const {chromium}=require('playwright');const seed=require('./seed2.cjs');(async(
  await dip('#beans .crow[data-bean]','a coffee card');
  await p.evaluate(()=>{const v=document.querySelector('#bg-views [data-v="passport"]');if(v)v.click()});await p.waitForTimeout(1200);
  await dip('#bv-passport [data-ppo]','a passport stamp');
+ // Waiting must not stall it: with nobody touching a slow phone, the Varieties pictures are bitmaps well before anyone
+ // could reach that page (a wait for long idle gaps left them drawings 30 s after opening, and a first visit drew them all).
+ {const p2=await c.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
+  const cdp=await c.newCDPSession(p2);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});await p2.goto('http://localhost:8099/index.html');await p2.waitForTimeout(18000);
+  const v=await p2.evaluate(()=>{const im=[...document.querySelectorAll('#vgrid img')];return {imgs:im.length,bitmaps:im.filter(i=>/^blob:/.test(i.getAttribute('src')||'')).length}});
+  ok('Varieties pictures are bitmaps within 18 s of opening on a slow phone, untouched',v.imgs>100&&v.bitmaps===v.imgs,v);await p2.close()}
  ok('no errors',!errs.length,errs);await b.close()})();
