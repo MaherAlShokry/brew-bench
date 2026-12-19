@@ -18489,6 +18489,8 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* Controls that fill a clipping card (the Brew page tiles, Brew log rows) or sit in a sideways strip (#414: Recipes' brewer shelf,
    Settings' Vibe cards) draw the same ring just inside their edge, so nothing cuts it. */
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) :is(#dial .selw>select,#log .lg-row,#recipes .bshelf>*,#settings-in .vibes>*):focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline-offset:-4.5px!important;box-shadow:inset 0 0 0 2px var(--fhalo)!important}
+/* A form error beside its field (#361): small, in the ink colour meant for text on the cherry accent, one or two lines. */
+.field-err{margin:6px 2px 0;font:600 .8rem/1.3 var(--body);color:var(--cherry-ink,var(--cherry));text-align:start}
 /* Large text (#401): labels that are one line at normal sizes wrap rather than run out of their button or get cut. */
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .og-dock .dk-tx,:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .og-dock .dk-tx>*{white-space:normal!important}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #recipes .rr-play .rc-gt small>span{white-space:normal!important}

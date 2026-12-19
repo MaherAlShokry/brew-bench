@@ -28,7 +28,8 @@ const okImgURL=u=>typeof u==='string'&&/^data:image\/(png|jpeg|webp|gif);base64,
 // A form error: said in a toast, and kept beside its field, marked invalid and tied to it for screen readers, until the
 // field is changed (#361). Focus goes to the field.
 function fieldErr(i,msg){if(!i)return;const id=i.id+'-err';let m=document.getElementById(id);
-  if(!m){m=document.createElement('p');m.id=id;m.className='field-err';i.insertAdjacentElement('afterend',m)}
+  // A number in a tile (Create a recipe's Coffee, Water…): the note goes under the row of tiles, not between the number and its unit.
+  if(!m){m=document.createElement('p');m.id=id;m.className='field-err';const t=i.closest('.re-num')&&i.closest('.re-tile');(t?t.parentElement:i).insertAdjacentElement('afterend',m)}
   m.textContent=msg;i.setAttribute('aria-invalid','true');i.setAttribute('aria-describedby',id);toast(msg);i.focus();
   const off=()=>{i.removeAttribute('aria-invalid');i.removeAttribute('aria-describedby');m.remove();i.removeEventListener('input',off)};i.addEventListener('input',off)}
 // Saved data can be from an older version or damaged, so only accept the shape we expect.
@@ -1811,8 +1812,9 @@ function timerEntry(){const r=TM.r||RECIPES[TM.idx],p=TM.p,fromDial=p&&'bean' in
   return e}
 function quickLog(stars,notes,more){const e=timerEntry();if(!e)return null;e.stars=stars;
   const fl=notes.map(w=>{const n=noteLeaf(w);return n&&[n.id,3]}).filter(Boolean);for(const [id,v] of more||[])if(!fl.some(x=>x[0]===id))fl.push([id,v]);if(fl.length)e.fl=fl;
-  const cb=e.snap&&e.snap.bean&&e.snap.bean.id,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}
-  if(GROUP){e.by=ME;e.byId=myId()}LOG.unshift(e);justSaved(e.id);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
+  const cb=e.snap&&e.snap.bean&&e.snap.bean.id,cid=cb&&lastCupFor(cb);if(cid)e.cup=cid;
+  // Storage full: nothing is claimed; the brew is taken back out and the full-storage note shows (#376).
+  if(GROUP){e.by=ME;e.byId=myId()}LOG.unshift(e);if(!save('bb-log',LOG)){LOG.shift();storeFull();return null}if(cid)LAST_CUP=null;justSaved(e.id);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(stars);
   if(window.BEANS_OK){const gb=cb&&beanById(cb);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);renderLog();return e}
 // Log the brew from the timer: from a finished timed brew, or straight away for a by-eye one (#297).
 function tmLog(){const p=TM.p;LTASTE=TM.tasteRec&&TM.tasteRec.taste||null;$('timer').close();
@@ -5341,19 +5343,21 @@ $('l-save').onclick=()=>{const k=LEDIT?LOG.findIndex(x=>x.id===LEDIT):-1;
       if(u.snap.ra&&u.snap.ra!==o.snap.ra&&parseSettings(u.settings).ratio!==u.snap.ra)u.settings=u.settings.replace(/\b1\s*:\s*\d+(?:[.,]\d+)?/,'1:'+rr1(u.snap.ra));
       // "Expected" left as it was worked out follows the new prediction.
       const os=okSnap(o.snap),ns=okSnap(u.snap);if(os&&ns&&os.r&&ns.r&&u.pred===o.pred&&o.pred===verdict(os.r.D)[0])u.pred=verdict(ns.r.D)[0]}
+    // A coffee retyped by name (not picked) is that coffee's brew now, so its bag is charged, not the old one's (#344).
+    if(!LBEAN&&u.coffee!==o.coffee&&!(u.snap&&u.snap.bean&&u.snap.bean.id)&&window.BEANS_OK){const mb=logBean({coffee:u.coffee});if(mb)u.beanId=mb.id;else delete u.beanId}
     if(!u.coffee&&!u.settings&&!u.notes&&!LFL.length){toast('Add a coffee name or some notes first');return}
     LOG[k]=u;if(!save('bb-log',LOG)){LOG[k]=o;storeFull();return}wRefresh();if(window.BEANS_OK)checkTrophies();queue('put',u.id,u);endEdit();renderLog();toast(GROUP?'Brew updated and shared':'Brew updated');return}
   if(LEDIT)endEdit();
   const e={id:uid(),ts:Date.now(),date:new Date().toLocaleDateString(),coffee:$('l-coffee').value.trim(),settings:$('l-settings').value.trim(),stars:STAR,pred:$('l-pred').value.trim(),notes:$('l-notes').value.trim(),brewer:$('l-settings').dataset.brewer||''};if(LTN)LTN.val();if(LFL.length)e.fl=LFL.slice();if(LFLX.length)e.flx=LFLX.slice();if(LSNAP)e.snap=LSNAP;LSNAP=null;if(LSECS)e.secs=LSECS;LSECS=0;
   // The coffee changed in the form after "Log this brew": the snapshot follows it, so the brew is that coffee's (#278).
-  if(e.snap&&LBEAN&&!(e.snap.bean&&e.snap.bean.id===LBEAN)){e.snap=snapEdited(e.snap,e.settings,LBEAN,e.brewer);if(e.snap.bean&&e.snap.bean.id===LBEAN)e.coffee=e.coffee||e.snap.bean.name||''}{const cb=(e.snap&&e.snap.bean&&e.snap.bean.id)||LBEAN,cid=cb&&lastCupFor(cb);if(cid){e.cup=cid;LAST_CUP=null}}
+  if(e.snap&&LBEAN&&!(e.snap.bean&&e.snap.bean.id===LBEAN)){e.snap=snapEdited(e.snap,e.settings,LBEAN,e.brewer);if(e.snap.bean&&e.snap.bean.id===LBEAN)e.coffee=e.coffee||e.snap.bean.name||''}{const cb=(e.snap&&e.snap.bean&&e.snap.bean.id)||LBEAN,cid=cb&&lastCupFor(cb);if(cid)e.cup=cid}
   if(LBEAN&&!(e.snap&&e.snap.bean&&e.snap.bean.id===LBEAN))e.beanId=LBEAN;
   // A coffee typed rather than picked, matching one in the gallery, is that coffee's brew, so its bag goes down too (#344).
   else if(!LBEAN&&!(e.snap&&e.snap.bean)&&window.BEANS_OK){const mb=logBean(e);if(mb)e.beanId=mb.id}
   if(GROUP){e.by=ME;e.byId=myId()}
   if(!e.coffee&&!e.settings&&!e.notes&&!LFL.length&&!LFLX.length){toast('Add a coffee name or some notes first');return}if(LTASTE)e.taste=LTASTE;LTASTE=null;LOG.unshift(e);
   // Storage full: nothing is claimed, and the form keeps what was typed so it can be saved once there's room.
-  if(!save('bb-log',LOG)){LOG.shift();LSNAP=e.snap||null;LSECS=e.secs||0;LTASTE=e.taste||null;storeFull();return}justSaved(e.id);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(e.stars);if(window.BEANS_OK){
+  if(!save('bb-log',LOG)){LOG.shift();LSNAP=e.snap||null;LSECS=e.secs||0;LTASTE=e.taste||null;storeFull();return}if(e.cup)LAST_CUP=null;justSaved(e.id);wRefresh();if(window.BEANS_OK)try{reschedule()}catch(x){}okBuzz();planRated(e.stars);if(window.BEANS_OK){
     // The first brew with a bag you hadn't tried yet is the day you tried it.
     const gid=(e.snap&&e.snap.bean&&e.snap.bean.id)||e.beanId,gb=gid&&beanById(gid);if(gb&&!gb.tried){gb.tried=todayISO();saveBeans()}checkTrophies()}queue('put',e.id,e);['l-coffee','l-settings','l-pred','l-notes'].forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LFL=[];LFLX=[];LBEAN=null;renderFlForm();renderStars();renderLBean();renderPred();closeLogForm();renderLog();toastAct(GROUP?'Brew saved and shared':'Brew saved','Share it',()=>openShare(logEntryDoc(e)));beans()};
 // A logged brew made again: the timer on the same recipe with the same coffee, dose, water, grind and temperature.
@@ -7638,10 +7642,12 @@ async function setLearn(on){const ln=window.BEANS_OK&&LN();
 setTimeout(()=>{const ln=window.BEANS_OK&&LN();if(!ln)return;if(LEARN.on)scheduleFacts()},3200);
 // The app can stay open in the background for days: coming back to it on a new day schedules both daily notes again,
 // so they follow your cabinet and brews as they are now (opening it fresh does the same, above).
-{let day=new Date().toDateString();document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const d=new Date().toDateString();if(d===day)return;day=d;
+{let day=new Date().toDateString();const newDay=()=>{if(document.visibilityState!=='visible')return;const d=new Date().toDateString();if(d===day)return;day=d;
   try{if(window.BEANS_OK&&LN()){if(REMIND.on)scheduleReminders();if(LEARN.on)scheduleFacts()}}catch(e){}
   // The log's Today and Yesterday move on a day too (#350): drawn now if it's on screen, else next time it shows.
-  try{renderLogList()}catch(e){}})}
+  try{renderLogList()}catch(e){}};
+  // On coming back to the app, and once a minute while it stays on screen over midnight (#350).
+  document.addEventListener('visibilitychange',newDay);setInterval(newDay,6e4)}
 
 // The pour and steam on the hero play once per launch. Coming back to a page would otherwise restart them (a hidden
 // element's animations start over when it shows again), keeping the phone busy for seconds on every visit.

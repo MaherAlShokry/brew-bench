@@ -173,7 +173,9 @@ const placeShort=(rk,y)=>MEDALN[rk]+' in '+y;
 // log about each one in turn, a million checks on a big collection.
 let BB_IDX=null,BB_LOG=null,BB_N=-1,BB_V=-1;
 const beanBrews=b=>{if(!BB_IDX||BB_LOG!==LOG||BB_N!==LOG.length||BB_V!==LOGV){BB_IDX=new Map();BB_LOG=LOG;BB_N=LOG.length;BB_V=LOGV;
-    for(const l of LOG){if(!l||!isMine(l))continue;const sid=l.snap&&l.snap.bean&&l.snap.bean.id,add=id=>{if(!id)return;let a=BB_IDX.get(id);if(!a)BB_IDX.set(id,a=[]);a.push(l)};add(sid);if(l.beanId&&l.beanId!==sid)add(l.beanId)}
+    for(const l of LOG){if(!l||!isMine(l))continue;const sid=l.snap&&l.snap.bean&&l.snap.bean.id,add=id=>{if(!id)return;let a=BB_IDX.get(id);if(!a)BB_IDX.set(id,a=[]);a.push(l)};add(sid);if(l.beanId&&l.beanId!==sid)add(l.beanId);
+      // A brew with no link, typed by name (before #344's fix, or edited by hand): the coffee the log shows it as.
+      if(!sid&&!l.beanId&&l.coffee&&typeof logBean==='function'){const lb=logBean(l);if(lb)add(lb.id)}}
     queueMicrotask(()=>{BB_IDX=null})}
   return (BB_IDX.get(b.id)||[]).slice()};
 // Grams left: what you last said was left (or the full bag), less every brew logged since. null when the bag size isn't known.
