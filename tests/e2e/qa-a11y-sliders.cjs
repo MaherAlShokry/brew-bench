@@ -10,10 +10,15 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>typeof goTab==='function');await p.waitForTimeout(1200);
 await p.evaluate(()=>goTab('guide'));await p.waitForTimeout(1000);
 await p.locator('#c-ratio').focus();await p.keyboard.press('ArrowRight');await p.waitForTimeout(200);
-const snap=async s=>(await p.locator(s).ariaSnapshot()).trim();
+// What a screen reader says for the slider: its aria-valuetext, else its bare value. (Playwright's ariaSnapshot prints a
+// native range input's raw value whatever its aria-valuetext says, so it can't show this.)
+const snap=s=>p.evaluate(s=>{const e=document.querySelector(s);return '- slider: "'+(e.getAttribute('aria-valuetext')||e.value)+'"'},s);
 let a=await snap('#c-ratio');ok('Ratio calculator, ratio slider: announces the ratio (1:…), not a bare number',/: "1:/.test(a),a);
 a=await snap('#c-dose');ok('Ratio calculator, coffee slider: announces grams, not a bare number',/: "[\d.]+ ?g/.test(a),a);
 await p.evaluate(()=>document.getElementById('c-ratio').scrollIntoView({block:'center'}));await p.screenshot({path:'qa-a11y-sliders.png'});
 await p.evaluate(()=>goTab('dial'));await p.waitForTimeout(1000);
 a=await snap('#i-age');ok('Brew page, days since roast: announces days, not a bare number',/: "\d+ days?/.test(a),a);
+// #341: Create a recipe's grind slider says what the screen shows ("Brewer baseline", "1.5 steps finer").
+await p.evaluate(()=>openRecipeEditor());await p.waitForTimeout(1200);await p.locator('#re-off').focus();await p.keyboard.press('ArrowLeft');await p.waitForTimeout(200);
+a=await snap('#re-off');const shown=await p.evaluate(()=>$('re-offv').textContent);ok('Create a recipe, grind slider: announces what the screen shows ('+shown+')',a.includes('"'+shown+'"')&&/steps|baseline/.test(shown),a);
 ok('no errors',!errs.length,errs);await b.close()})();

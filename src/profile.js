@@ -147,11 +147,12 @@ function journeyHTML(){const ml=LOG.filter(l=>l&&isMine(l)&&+l.ts>0).sort((a,b)=
     (fl.length?'<figure class="jr-g"><figcaption>Your flavours<small>Mostly '+fams.slice(0,2).map(([c])=>c.n.toLowerCase()).join(' and ')+'</small></figcaption><div class="jr-row"><button type="button" class="fl-mini jr-wheel" id="jr-wheel" aria-label="Open your flavours">'+fwStatic(fl)+'</button>'+
       bars(fams.map(([c,p])=>[c.n,c.c,p/fams[0][1],Math.round(p*100)+'%']))+'</div></figure>':'');
   // Highlights.
-  const g=ml.reduce((a,l)=>a+(l.snap&&+l.snap.dose||0),0),st=ml.length?brewStreak(ml):0,rated=ml.filter(l=>+l.stars>0),avgR=rated.length?rated.reduce((a,l)=>a+ +l.stars,0)/rated.length:0;
+  // Every cup made, logged or not and with the dose however it was written, as the profile's Cups count has it (#347).
+  const cups=window.BEANS_OK?myCups():ml.map(l=>({g:l.snap&&+l.snap.dose||0})),g=cups.reduce((a,c)=>a+(+c.g||0),0),st=ml.length?brewStreak(ml):0,rated=ml.filter(l=>+l.stars>0),avgR=rated.length?rated.reduce((a,l)=>a+ +l.stars,0)/rated.length:0;
   const rc=new Map();ml.forEach(l=>{const n=l.snap&&l.snap.rec;if(n)rc.set(n,(rc.get(n)||0)+1)});const fav=[...rc].sort((a,b)=>b[1]-a[1])[0];
   const best=bs.filter(b=>b.rating).sort((a,b)=>b.rating-a.rating)[0];
   const sub=t=>'<span class="jr-sub">'+esc(t)+'</span>',nC=n=>n+(n===1?' cup':' cups');
-  const hl=[g>0&&['☕','Coffee brewed',esc(g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':Math.round(g)+' g')+sub('over '+nC(ml.length)),'#D2793A'],
+  const hl=[g>0&&['☕','Coffee brewed',esc(g>=1000?(g/1000).toFixed(g>=10000?0:1)+' kg':Math.round(g)+' g')+sub('over '+nC(cups.length)),'#D2793A'],
     st>1&&['🔥','Longest streak',esc(st+' days')+sub('in a row'),'#F43F5E'],
     avgR>0&&['✨','Average cup',esc(avgR.toFixed(1)+' of 5')+sub('from '+nC(rated.length)+' rated'),'#F59E0B'],
     fav&&['🎯','Go-to recipe',esc(fav[0])+sub(nC(fav[1])),'#8B5CF6'],
@@ -236,7 +237,7 @@ function accountHTML(){
       (ACCT.provider==='password'&&!ACCT.verified?'<button type="button" class="linkbtn" id="pf-verify">Confirm your email</button>':'')+'</span><button type="button" class="linkbtn" id="pf-out">Sign out</button></div>'+
       (BIOM?'<div class="me-row"><span class="me-ic me-tile" aria-hidden="true">'+FP_SVG+'</span><span class="me-rt"><b>Quick sign-in</b><small>'+(bioWord()==='fingerprint or face'?'Fingerprint or face':bioWord()==='face'?'Face':'Fingerprint')+' · '+(BIOM.saved&&BIOM.email===ACCT.email?'On':'Off')+'</small></span><button type="button" class="linkbtn" id="pf-bio">'+(BIOM.saved&&BIOM.email===ACCT.email?'Turn off':'Turn on')+'</button></div>':'')+syncLine()+'</div>';
   if(!AUTH_ON)return '<p class="me-fine">Saved on this device.</p>';
-  return '<div class="me-cta"><button type="button" class="btn" id="pf-signin">Sign in or create an account</button></div>'}
+  return '<div class="me-cta"><button type="button" class="btn" id="pf-signin"><i class="bbi" aria-hidden="true">'+SXI.person+'</i>Sign in or create an account</button></div>'}
 // No profile yet: under the header, your coffee so far (the numbers and your taste) when there is any. With nothing
 // yet, the header fills the page.
 const blankAny=()=>profileStats().some(([n])=>+n>0);

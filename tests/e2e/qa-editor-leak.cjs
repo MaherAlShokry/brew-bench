@@ -14,8 +14,9 @@ const lis=async sel=>{const {result}=await cdp.send('Runtime.evaluate',{expressi
 const count=async()=>({vdin:(await lis('#vd-in')).filter(l=>l.type==='click').length,vd:(await lis('#vd')).filter(l=>l.type==='scroll').length});
 const nodes=async()=>{await cdp.send('HeapProfiler.collectGarbage');await p.waitForTimeout(300);await cdp.send('HeapProfiler.collectGarbage');return (await cdp.send('Performance.getMetrics')).metrics.find(m=>m.name==='Nodes').value};
 await cdp.send('Performance.enable');
+// (The test lets go of each element handle it gets, or the handles themselves would keep every closed editor alive.)
 // The editor once (a coffee's Edit), so whatever it keeps for good is there before counting.
-const edit=async()=>{await p.evaluate(()=>openBeanEdit(BEANS[0]));await p.waitForSelector('#be-cancel',{state:'visible'});await p.waitForTimeout(250);await p.click('#be-cancel');await p.waitForFunction(()=>!document.getElementById('vd').open);await p.waitForTimeout(150)};
+const edit=async()=>{await p.evaluate(()=>openBeanEdit(BEANS[0]));(await p.waitForSelector('#be-cancel',{state:'visible'})).dispose();await p.waitForTimeout(250);await p.click('#be-cancel');await p.waitForFunction(()=>!document.getElementById('vd').open);await p.waitForTimeout(150)};
 await edit();const a=await count(),n0=await nodes();
 for(let i=0;i<30;i++)await edit();
 const z=await count(),n1=await nodes();

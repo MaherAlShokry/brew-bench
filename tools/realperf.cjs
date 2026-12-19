@@ -1,10 +1,13 @@
 // Tap cost table: the same actions as tools/perfguard.cjs on two builds served on two ports (A first, then B), 4x CPU. For each: the main thread's total work after the tap (ms) and its longest single task (ms) —
 // what a phone feels, unlike perfguard's busy-time, which swings with the machine. Read it as a comparison, not a gate.
-// Usage: node tools/realperf.cjs PORT_A PORT_B   (env WAIT=ms settle before measuring; INJ=js run in each page first)
+// Usage: node tools/realperf.cjs PORT_A PORT_B   (env WAIT=ms settle before measuring; INJ=js run in each page first;
+//   QUIET=1 starts each try only once the page's background work has stopped)
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs');
 // A bench lived in for a year (24 extra coffees, 150 brews with flavours and notes): some slowdowns only show with a real log.
 const seed=require(path.join(__dirname,'..','tests','e2e','seedbig.cjs'));
 
+// ONLY=name,name measures just those actions.
+const want=n=>!process.env.ONLY||process.env.ONLY.split(',').includes(n);
 const ACTIONS=['tap a rating','roast choice','light/dark','bottom tabs','open a coffee','passport view','passport country','top 5 picker','brew log and back','coffee stack and back','open the timer','first tab visits'];
 async function run(port,work){const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
   await c.route(/.*/,r=>r.request().url().startsWith('http://localhost')?r.continue():r.abort());const p=await c.newPage();
@@ -20,12 +23,17 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   // First visits of the five bottom-bar pages, soon after opening: dropped-frame time over each slide. A first visit
   // happens once per page load, so one reading swung with whatever else the machine was doing; it's taken three times
   // (the page reloaded in between, each a true first visit) and the middle one kept.
-  if(work){const w=await traced(async()=>{for(const t of ['recipes','beans','explore','settings','dial']){await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000)}});out['first tab visits']=w}
+  if(!want('first tab visits'));else if(work){const w=await traced(async()=>{for(const t of ['recipes','beans','explore','settings','dial']){await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000)}});out['first tab visits']=w}
   else{const tries=[];for(let k=0;k<3;k++){if(k){await p.reload();await p.waitForTimeout(4000)}let jank=0;for(const t of ['recipes','beans','explore','settings','dial']){await p.evaluate(()=>{window.__fr=[];let l=performance.now();const f=x=>{__fr.push(x-l);l=x;if(__fr.length<54)requestAnimationFrame(f)};requestAnimationFrame(f)});
     await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000);jank+=(await p.evaluate(()=>__fr)).reduce((a,x)=>a+Math.max(0,x-16.7),0)}tries.push(Math.round(jank))}out['first tab visits']=med(tries)}
   await p.waitForTimeout(8000);
   await p.evaluate(()=>{window.__lf=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__lf.push(e.duration)}).observe({type:'long-animation-frame'});window.__ev=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.interactionId)__ev.push(e.duration)}).observe({type:'event',durationThreshold:16})});
-  const meas=async(name,fn,n=6,w=700)=>{if(work){const r=[];for(let i=0;i<n;i++)r.push(await traced(async()=>{await fn(i);await p.waitForTimeout(w)}));out[name]=mid(r);return}
+  // QUIET=1: each try starts once the page's own background work (building and warming pages ahead, drawing pictures)
+  // has stopped (3.5 s in which no 100 ms timer runs over 25 ms late: the builder itself waits up to 3 s after a touch;
+  // idle-callback time can't tell, as any running animation keeps it under a frame), so the reading is the
+  // tap's cost alone rather than whatever was running alongside it.
+  const quiet=()=>process.env.QUIET?p.evaluate(()=>new Promise(r=>{const t0=performance.now();let ok=0,last=performance.now();const f=()=>{const now=performance.now(),late=now-last-100;last=now;ok=late<25?ok+1:0;if(ok>=35||now-t0>60000)r();else setTimeout(f,100)};setTimeout(f,100)})):0;
+  const meas=async(name,fn,n=6,w=700)=>{if(!want(name))return;if(work){const r=[];for(let i=0;i<n;i++){await quiet();r.push(await traced(async()=>{await fn(i);await p.waitForTimeout(w)}))}out[name]=mid(r);return}
     const r=[];for(let i=0;i<n;i++){await p.evaluate(()=>{__ev=[];__lf=[]});await fn(i);await p.waitForTimeout(w);r.push(await p.evaluate(()=>Math.round(__lf.reduce((a,x)=>a+Math.max(0,x-16),0)+Math.max(0,...__ev))))}out[name]=med(r)};
   // The log form folds away on newer builds (opened with its button); older ones show it open.
   await p.evaluate(()=>{showTab('log');if(typeof openLogForm==='function')openLogForm(false)});await p.waitForTimeout(900);

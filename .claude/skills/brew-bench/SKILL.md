@@ -85,10 +85,26 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Pages and sheets come in solid from their first frame. A page glides a short way (a tab 18 px sideways, a page
-  inside a section 12 px up), held on its first frame until it's drawn, and its first five blocks settle in behind
-  it in a wave; every sheet slides up and its blocks settle the same way (`czWave` in `src/app.js`). Never a wide
-  sideways slide: it uncovers a strip at the screen edge that a phone hasn't drawn yet, so tiles pop in there late.
+- Pages rise in (bb-push, 12 px, with their first blocks in a short wave), sheets slide up from the foot of the
+  screen, and a page turn inside a sheet settles its blocks in. Never sideways: that left an empty strip at one edge
+  and cut the page off at the other.
+- What moves must be on screen, drawn, before its motion starts. On the owner's phone new content reaches the screen
+  ~100 ms after the code sees it laid out, because the phone draws it first. A motion started sooner ran on unseen:
+  two frames held, then a jump (#381). So:
+  - Show new content solid, in view and at its starting pose, held (`nav-hold`, `dlg-pre`, a paused `czWave`), and let
+    it go three frames later with `afterShown()`, so the phone draws it in place.
+  - Let held motion go with a bare `.play()` or by removing the hold class. Never set `startTime` yourself (the old
+    `playNow`): the phone starts a motion on the first frame it really draws, and a start time from the code's clock
+    began it while the phone was still drawing.
+  - A sheet waits in place at 1% opacity (`dlg-pre`). Hidden outright or off the screen, it isn't drawn until it moves.
+    An open sheet keeps `will-change: translate, opacity` (with `transform` for `#vd`) from its first frame to its
+    close. Without it the phone drew the sheet once faint and again solid, or again as a moving layer, as it set off.
+    A rule that sets `will-change` on a sheet must keep all three.
+  - Check with `tests/e2e/slowdraw.cjs`. It adds a layer that is slow to draw, records the real screen frames, and
+    tracks a marker on what moves. Desktop Chromium draws too fast to show this otherwise. `navclock.cjs` covers
+    main-thread timing.
+- Never read layout inside a loop that also changes classes (measure all, then change all): each change made the next
+  read lay the page out again (Varieties' first open went from 65 to 269 ms that way).
 - Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
   it moves: for those frames the content behind shows through (a ghost or a double image). Floating bars (tab bar,
   +, result band) come and go by sliding solid, all the way off the screen. Reduced motion may fade instead.
@@ -98,6 +114,8 @@ cut and never janky.
   Starting it at once made every swipe of a sideways strip dip and spring back a card (the "pop" the owner saw).
 - Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
   cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
+  To save drawing, a whole strip may skip while it's off screen vertically (`cvRows` does this per row), never the
+  cards inside it one by one.
 - A sideways strip that snaps and has side padding needs the same `scroll-padding-inline`, or its first card snaps to
   the screen edge instead of lining up with the page title (the "pushed to the left" Drinking now strip).
 - A header that changes height when a scroll-linked class goes on (a smaller title once the name scrolls under it)

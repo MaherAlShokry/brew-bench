@@ -680,7 +680,7 @@ function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>
     const l=e.target.closest('[data-lock]');if(l){const k=l.dataset.lock;st.lock[k]=!st.lock[k];paint();tapBuzz();return}
     if(e.target.closest('#mk-again')){if(surprise){st.open=null;st.spin=true;tapBuzz();if(st.lock.bean&&st.lock.b&&st.lock.goal)st.seed=1+Math.floor(Math.random()*999);else roll()}else st.seed++;go();return}
     if(e.target.closest('#mk-save')&&st.rec&&!st.busy&&st.lib>=0){const i=st.lib;d.close();setTimeout(()=>openRecipe(i),250);return}
-    if(e.target.closest('#mk-save')&&st.rec&&!st.busy){const r=Object.assign({},st.rec,{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),author:ME||'',ts:Date.now()});saveRecipe(r);
+    if(e.target.closest('#mk-save')&&st.rec&&!st.busy){const r=Object.assign({},st.rec,{id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),author:ME||'',ts:Date.now()});if(!saveRecipe(r))return;
       const i=RECIPES.findIndex(x=>x.id===r.id);d.close();okBuzz();toast('Saved to your recipes');if(i>=0)setTimeout(()=>openRecipe(i),250)}};
   if(surprise)st.lib=surpLib(st.b,st.goal,-1);
   st.rec=st.lib>=0?RECIPES[st.lib]:SAMPLE?null:makeRecipe(beanById(st.bean),st.b,st.goal,st.seed);draw();showDlg(d);d.scrollTop=0;if(SAMPLE&&st.lib<0)go()}
@@ -888,8 +888,9 @@ async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
 // From a widget (cut): no fade, and the phone's own opening screen, kept up meanwhile, goes once the place is drawn.
 function liftSplash(cut){const fin=()=>{if(cut){const w=plugin('Widget');if(w&&w.shown)w.shown().catch(()=>{})}};
   if(!document.documentElement.classList.contains('splashing')||!window.bbSplashEnd){if(cut)requestAnimationFrame(()=>requestAnimationFrame(fin));return}let n=0;
-  // Only once the place it went to is showing (a page switch can take a few frames on a slow phone), and drawn.
-  const f=()=>{if(curSec()||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.bbSplashEnd(cut?true:undefined);requestAnimationFrame(fin)}));else requestAnimationFrame(f)};requestAnimationFrame(f)}
+  // Only once the page has been read in full and the place it went to is showing (a page switch can take a few frames
+  // on a slow phone), and drawn.
+  const f=()=>{if((curSec()&&document.readyState!=='loading')||++n>45)requestAnimationFrame(()=>requestAnimationFrame(()=>{window.bbSplashEnd(cut?true:undefined);requestAnimationFrame(fin)}));else requestAnimationFrame(f)};requestAnimationFrame(f)}
 // The home-screen widget (Android, see BrewWidget.java): the coffee you're drinking, meaning the cabinet coffee you
 // brewed most recently (or added most recently, before any brews), sent when the app starts and each time you leave
 // it. The widget works out the day's freshness itself from the roast date and window. Tapping it opens that coffee;
@@ -1929,9 +1930,10 @@ function roLogoMeta(k,u){const ck=roLmKey(k,u);if(RO_LM_CACHE[ck]){RO_LMETA.set(
 function roLmStyle(name){const m=RO_LMETA.get(roKey(name));return m?'--lbg:'+m.bg+';--lfit:'+(m.fit*100).toFixed(1)+'%;':''}
 function roLmClass(name){const m=RO_LMETA.get(roKey(name));return m?(m.fill?' lg lg-fill':' lg lg-fit'):' lg'}
 const roLmAll=()=>Promise.all([...RO_LOGOS].map(([k,u])=>roLogoMeta(k,u))).then(()=>{LOGOV++;try{BDIRTY.add('roasteries')}catch(e){}if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged()});
-BIMG.prefix('logo:').then(o=>{for(const [k,v] of Object.entries(o))RO_LOGOS.set(k.slice(5),v);if(RO_LOGOS.size){LOGOV++;for(const [k,u] of RO_LOGOS){const c=RO_LM_CACHE[roLmKey(k,u)];if(c)RO_LMETA.set(k,c)}if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged();roLmAll()}});
+BIMG.prefix('logo:').then(o=>{for(const [k,v] of Object.entries(o))if(okImgURL(v))RO_LOGOS.set(k.slice(5),v);if(RO_LOGOS.size){LOGOV++;for(const [k,u] of RO_LOGOS){const c=RO_LM_CACHE[roLmKey(k,u)];if(c)RO_LMETA.set(k,c)}if($('beans')&&$('beans').classList.contains('pgon'))renderBeansIfChanged();roLmAll()}});
 const roLogo=name=>RO_LOGOS.get(roKey(name))||'';
 function setRoLogo(name,url){const k=roKey(name);if(!k)return Promise.resolve(false);LOGOV++;
+  if(url&&!okImgURL(url))return Promise.resolve(false);
   if(url){RO_LOGOS.set(k,url);RO_LMETA.delete(k);roLogoMeta(k,url).then(()=>{LOGOV++;try{BDIRTY.add('roasteries')}catch(e){}});return BIMG.put('logo:'+k,url)}RO_LOGOS.delete(k);RO_LMETA.delete(k);return BIMG.del('logo:'+k)}
 // A roastery's mark: its logo when you've added one, else its initials on a colour taken from its name, the same every time.
 function roMark(name,big){const lg=roLogo(name);if(lg)return '<span class="ro-mark logo'+roLmClass(name)+(big?' big':'')+'" style="'+roLmStyle(name)+'" aria-hidden="true"><img alt="" src="'+lg+'"></span>';const h=roHue(name),ini=roIni(name);
@@ -1984,7 +1986,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   const home=roHome(r.name),homeO=home&&typeof oInfo==='function'&&oInfo(ccName(home).toLowerCase())?ccName(home).toLowerCase():'';
   const half=v=>String(Math.round(v*2)/2).replace('.5','½'),bn='<span>'+beanSVG.repeat(5)+'</span>';
   const hon=(rank&&ALL.length>1&&r.avg)||r.avg?'<div class="bp-hon'+(rank&&ALL.length>1&&r.avg?' two':'')+'">'+
-      (rank&&ALL.length>1&&r.avg?'<div class="hon hon-rk" style="--m:'+(rank<4?MEDAL[rank]:'var(--accent)')+'" role="img" aria-label="'+ORD(rank)+' of your '+ALL.length+' roasteries"><span class="hon-w">'+LAUREL+'<b>'+ORD(rank)+'</b></span><small>of '+ALL.length+' roasteries</small></div><i class="hon-dv" aria-hidden="true"></i>':'')+
+      (rank&&ALL.length>1&&r.avg?'<div class="hon hon-rk" style="--m:'+(rank<4?MEDAL[rank]:'var(--accent)')+'" role="img" aria-label="'+ORD(rank)+' of your '+ALL.length+' roasteries"><span class="hon-w">'+LAUREL+'<b'+(rank>9?' class="hon-2"':'')+'>'+ORD(rank)+'</b></span><small>of '+ALL.length+' roasteries</small></div><i class="hon-dv" aria-hidden="true"></i>':'')+
       '<div class="hon hon-rt" role="img" aria-label="Average '+r.avg.toFixed(1)+' of 5"><b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b><span class="hon-bn" style="--p:'+(r.avg/5*100)+'%">'+bn+bn+'</span></div></div>':'';
   // Below the honours: the figures on one ticket (coffees · bags bought · origins), your favourite from them in a
   // spotlight card, then what they roast for you: origins as a ranked bar chart, processes as a ring, roast as three beans.
@@ -1998,7 +2000,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   const oBars=ors.length?'<section class="ro-sec"><h3 class="ro-h">Origins</h3><div class="ro-bars">'+ors.map(([o,n])=>'<div class="ro-bar" style="--rc:'+(o==='blend'?'#8A5A3B':regCol(o))+';--w:'+Math.max(8,Math.round(n/mx*100))+'%"><span class="ro-bl">'+(o==='blend'?BLEND_O.flag:flagOf(o))+'<span>'+esc(originName(o))+'</span></span><span class="ro-bt"><i></i></span><b>'+n+'</b></div>').join('')+'</div></section>':'';
   const ptot=prs.reduce((n,x)=>n+x[1],0)||1;let acc=0;
   const pName=k=>{const P=PROCESSES[k];return P?P.name.replace(/\s*\(.*\)$/,''):k},pCol=k=>{const P=PROCESSES[k];return P&&PCOL[P.cat]||'#A59C93'};
-  const pRing=prs.length?'<section class="ro-sec"><h3 class="ro-h">Processes</h3><div class="ro-pr"><span class="ro-donut" role="img" aria-label="'+esc(prs.map(([k,n])=>pName(k)+' '+n).join(', '))+'"><svg viewBox="0 0 42 42">'+
+  const pRing=prs.length?'<section class="ro-sec"><h3 class="ro-h">Processes</h3><div class="ro-pr"><span class="ro-donut" role="img" aria-label="'+esc(prs.map(([k,n])=>pName(k)+' '+n).join(', '))+'"><svg viewBox="0 0 42 42" aria-hidden="true">'+
       prs.map(([k,n],i)=>{const len=n/ptot*100,gap=prs.length>1?1.2:0,seg='<circle cx="21" cy="21" r="15.9" pathLength="100" stroke="'+pCol(k)+'" stroke-dasharray="'+Math.max(.5,len-gap).toFixed(2)+' '+(100-Math.max(.5,len-gap)).toFixed(2)+'" stroke-dashoffset="'+(25-acc).toFixed(2)+'"/>';acc+=len;return seg}).join('')+
       '</svg><span class="ro-dc"><b>'+prs.reduce((n,x)=>n+x[1],0)+'</b></span></span>'+
       '<ul class="ro-pl">'+prs.map(([k,n])=>'<li style="--pc:'+pCol(k)+'"><i aria-hidden="true"></i><span>'+esc(pName(k))+'</span><b>'+n+'</b></li>').join('')+'</ul></div></section>':'';
@@ -2268,7 +2270,8 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
         '<button type="button" class="ib sm bd-frz" id="bd-frz" aria-pressed="'+f.fz+'" aria-label="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'" title="'+(f.fz?'Take it out of the freezer':'Put it in the freezer')+'">'+SXI.flake+'</button></div>'+
         '<div class="fr2-line" role="img" aria-label="Best from day '+w0+' to '+w1+', still lovely to day '+w2+'; today is day '+f.d+'"><span class="fr2-bar">'+
           '<i class="s-rest" style="width:'+pc(w0)+'%"></i><i class="s-peak" style="width:'+(pc(w1)-pc(w0)).toFixed(1)+'%"></i><i class="s-good" style="width:'+(pc(w2)-pc(w1)).toFixed(1)+'%"></i><i class="s-fade"></i></span>'+
-          (()=>{const x=Math.min(97,Math.max(3,+pc(f.d)));return '<b class="fr2-now" style="left:'+x+'%"></b><span class="fr2-today" aria-hidden="true" style="left:'+x+'%;transform:translateX('+(x<14?'-14px':x>86?'calc(-100% + 14px)':'-50%')+')">Today</span>'})()+'<span class="fr2-tk"><em style="left:'+((+pc(w0)+ +pc(w1))/2).toFixed(1)+'%">Peak</em><em style="left:'+((+pc(w1)+ +pc(w2))/2).toFixed(1)+'%">Lovely</em></span></div>'+
+          (()=>{const x=Math.min(97,Math.max(3,+pc(f.d)));return '<b class="fr2-now" style="left:'+x+'%"></b><span class="fr2-today" aria-hidden="true" style="left:'+x+'%;transform:translateX('+(x<14?'-14px':x>86?'calc(-100% + 14px)':'-50%')+')">Today</span>'})()+(()=>{// The two labels keep apart when both windows squeeze to the left end on an older coffee (#370).
+            let a=(+pc(w0)+ +pc(w1))/2,c=(+pc(w1)+ +pc(w2))/2;if(c-a<21)c=a+21;return '<span class="fr2-tk"><em style="left:'+a.toFixed(1)+'%">Peak</em><em style="left:'+c.toFixed(1)+'%">Lovely</em></span>'})()+'</div>'+
         // How long it has been frozen sits with the other facts, as a chip (a row of its own pushed the page down when
         // you froze the bag).
         '<div class="bd-fw fr2-chips">'+(b.frz?(n=>'<span class="fr2-chip fr2-fz"><i aria-hidden="true">'+SXI.flake+'</i>'+(n<1?'Frozen today':'Frozen '+n+' day'+(n===1?'':'s'))+'</span>')(frozenDays(b)):'')+freshChips(f)+'</div></div>'})()
@@ -2526,7 +2529,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   // The roastery's mark beside its name (a shop until one is typed).
   const romk=()=>{const v=$('be-roaster').value.trim();$('bf3-romk').innerHTML=v?roPlate(v):'<span class="bf3-shop">'+I(MK.store)+'</span>'};romk();
   $('be-roaster').addEventListener('input',romk);$('be-roaster').addEventListener('change',romk);
-  {const vd=$('vd'),f=()=>{const x=$('be-cancel');if(!x||!x.closest('.bf3-head')){vd.removeEventListener('scroll',f);return}x.closest('.bf3-head').classList.toggle('solid',vd.scrollTop>150)};vd.addEventListener('scroll',f,{passive:true})}
+  // One listener at a time: each open replaces the last one's, which used to stay on with its whole page (#377).
+  {const vd=$('vd');if(vd._beS)vd.removeEventListener('scroll',vd._beS);const f=vd._beS=()=>{const x=$('be-cancel');if(!x||!x.closest('.bf3-head')){vd.removeEventListener('scroll',f);vd._beS=null;return}x.closest('.bf3-head').classList.toggle('solid',vd.scrollTop>150)};vd.addEventListener('scroll',f,{passive:true})}
   // The name grows onto more lines as you type (never cut); Enter finishes it.
   {const n=$('be-name'),fit=()=>{n.style.height='auto';n.style.height=n.scrollHeight+'px'};n.addEventListener('input',()=>{if(/\n/.test(n.value))n.value=n.value.replace(/\n+/g,' ');fit()});
     n.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('be-roaster').focus()}});requestAnimationFrame(fit)}
@@ -2537,6 +2541,8 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   [['be-rdate','rd'],['be-tried','td']].forEach(([i,k])=>{dtile(i,k);['change','input'].forEach(e=>$(i).addEventListener(e,()=>dtile(i,k)))});
   // The bag's grams sit snug against their g; its ring fills to a kilo.
   const gw=()=>{const x=$('be-bag');x.style.width=(String(x.value||x.placeholder).length+.1)+'ch';ring('bf5-bgg',(+x.value||0)/10)};gw();$('be-bag').addEventListener('input',gw);
+  // A tap anywhere on the Bag tile goes to its field, as on Roasted and Tried beside it (#365).
+  $('be-bag').closest('.bf5-bag').addEventListener('click',e=>{if(e.target.id!=='be-bag')$('be-bag').focus()});
   $('be-process').value=B.process;$('be-process').addEventListener('change',()=>mirror&&mirror());
   {const rows=roasterRows();autoList($('be-roaster'),$('be-rsug'),q=>rows(q))}
   // Origins: one picker to start; adding a second makes the coffee a blend (up to four), each removable.
@@ -2611,7 +2617,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   const take=async f=>{if(!f)return;try{photo=await shrinkPhoto(await fileURL(f),900);photoChanged=true;showPhoto(photo);document.querySelector('.be-low')?.remove()}catch(e){toast('Couldn’t open that photo')}};
   {const m=$('be-phmenu'),ed=$('be-phed'),shut=()=>{m.hidden=true;ed.setAttribute('aria-expanded','false')};
     ed.onclick=e=>{e.stopPropagation();const o=m.hidden;m.hidden=!o;ed.setAttribute('aria-expanded',o);$('bf5-rm').hidden=!$('be-rm')};
-    $('vd-in').addEventListener('click',e=>{if(!m.hidden&&!e.target.closest('#be-phmenu,#be-phed'))shut()});
+    {const vi=$('vd-in');if(vi._beC)vi.removeEventListener('click',vi._beC);vi._beC=e=>{if(!m.hidden&&!e.target.closest('#be-phmenu,#be-phed'))shut()};vi.addEventListener('click',vi._beC)}
     $('be-cam').onclick=()=>{shut();$('be-camf').click()};$('be-pick').onclick=()=>{shut();$('be-file').click()};$('bf5-rm').onclick=()=>{shut();const r=$('be-rm');if(r)r.click()};
     $('be-photo').onclick=e=>{if(e.target.closest('#be-rm'))return;$('be-file').click()}}
   $('be-camf').onchange=$('be-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
@@ -2619,7 +2625,7 @@ function openBeanEditorNow(b,pre){const isNew=!b;const B=Object.assign({name:'',
   $('be-save').onclick=async()=>{const n=okBean({id:b?b.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('be-name').value,roaster:$('be-roaster').value,...(()=>{readOrigins();const used=new Set(),parts=[];OL.forEach((x,i)=>{if(!x)return;const k=RL.findIndex((q,j)=>q.o===x&&!used.has(j));if(k>=0)used.add(k);const r=k>=0&&RL[k].r||'';if(parts.some(q=>q.o===x&&(q.r||'')===r))return;const pc=Math.round(+PL[i]||0);parts.push(Object.assign({o:x},r?{r}:{},pc>=1&&pc<=99?{p:pc}:{}))});return parts.length>1?{origin:'blend',blend:parts}:{origin:parts[0]?parts[0].o:''}})(),process:$('be-process').value,...(readVars(),{variety:VL.filter(Boolean)[0]||'',vars:VL.filter(Boolean).slice(1)}),
       roast:B.roast,roastDate:$('be-rdate').value,tried:$('be-tried').value,rating,flavours:TN.val(),notes:$('be-notes').value,img:photoChanged?!!photo:B.img,scan:B.scan||'',ts:b?b.ts:Date.now(),
       shelf:B.shelf,bag:$('be-bag').value,left:b?b.left:null,leftAt:b?b.leftAt:0,again:b?b.again:'',diary:b?b.diary:[],cups:b?b.cups:[],bags:b?b.bags:[],prior:b?b.prior:0,cal:B.cal});
-    if(!n.name&&!n.origin&&!photo){toast('Add a name, an origin or a photo first');$('be-name').focus();return}
+    if(!n.name&&!n.origin&&!photo){fieldErr($('be-name'),'Add a name, an origin or a photo first');return}
     let note='';if(photoChanged){roForget(n.id);if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;note=', but the photo couldn’t be saved on this device'}}else if(!inAnyTop(n.id))BIMG.del(n.id)}
     if(photoChanged)photoRefresh(n.id);
     // Moved to another year: it leaves the old year's top 3, where it no longer belongs.
