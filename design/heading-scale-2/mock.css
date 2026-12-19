@@ -1,0 +1,10 @@
+/* Tier 1 section headings: 800 everywhere */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #guide .panel>h2{font-weight:800!important}
+/* Tier 2 group headings: 1.1rem / 800 */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(.pmapcard>h3,#history>h3,.vd-body>h3,li.lg-day>h3,.yic-h>h3){font-size:1.1rem!important;font-weight:800!important}
+/* Card titles: 1rem / 800 */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(.p2-h h3,#guide .card>h3,.fw-info .fw-ht,.card.vcard>h3){font-size:1rem!important;font-weight:800!important;line-height:1.2!important}
+/* Coffee sheet: its three section headings are siblings, so one colour */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .vd-body>h3.bd-sh{color:var(--ink)!important}
+/* Text floor (#354): the champions countdown units */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #ch-next .cdclock small{font-size:.7rem!important}
