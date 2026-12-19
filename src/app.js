@@ -4148,7 +4148,8 @@ $('vlt-f').onclick=()=>{const part=t=>VF.filter(k=>vfKind(k)===t),cnt=f=>nOf(V.f
       {h:'Family',key:'f',multi:true,opts:Object.entries(FAM).map(([k,f])=>[k,f.name,cnt(v=>v.fam===k)])},
       {h:'Grown in',key:'g',multi:true,chips:1,opts:grown.map(o=>['g:'+o,originName(o)])}]})};
 $('vgrid').onclick=e=>{const c=e.target.closest('[data-cmp]');if(c){e.stopPropagation();const id=c.dataset.cmp;if(CMP.includes(id))CMP=CMP.filter(x=>x!==id);else{if(CMP.length>=3){toast('Compare up to three at a time');return}CMP.push(id)}renderVarieties();return}
-  const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
+  // A card answers the tap first (its dip is drawn), then its page is built (see tapOpen).
+  const b=e.target.closest('[data-v]');if(b){const id=b.dataset.v;tapOpen(b,()=>openVariety(id))}};
 
 /* ================= MAP ================= */
 // The world view is cropped to where coffee grows (Hawaii to Papua New Guinea, Mexico to Bolivia) so the map reads larger.
@@ -4397,7 +4398,7 @@ function buildTree(){
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();toTrunk();edge()}});io.observe(box)}else requestAnimationFrame(()=>{toTrunk();edge()});
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" aria-label="'+esc(v.name)+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
-  $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
+  $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b){const id=b.dataset.v;tapOpen(b,()=>openVariety(id))}};
   $('timeline').innerHTML=TIMELINE.map(([w,t,d])=>'<li><span class="when">'+esc(w)+'</span><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></li>').join('');tlReveal($('timeline'));
   $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard pcard2"><span class="pp-pl" aria-hidden="true">'+esc(n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).slice(0,2).map(w=>w[0]).join(''))+'</span><h3>'+esc(n)+'</h3><p class="hint pp-r">'+esc(r)+'</p><p class="pp-d">'+esc(d)+'</p></div>').join('');
   // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
@@ -6521,7 +6522,7 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   $('ch-tl').innerHTML=(html||'')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
   tlReveal($('ch-tl'));
 var CW_BODY=null;
-$('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){openChamp(CHAMPS[+b.dataset.champ]);return}
+$('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){const ch=CHAMPS[+b.dataset.champ];tapOpen(b,()=>openChamp(ch));return}
   const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');const bd=w.querySelector('.cw-b');if(o&&bd&&!bd.firstChild)bd.innerHTML=CW_BODY(+bd.id.slice(3));w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
     $('ch-tl').querySelectorAll('.chwin.cur').forEach(x=>x!==w&&x.classList.remove('cur'));w.classList.toggle('cur',o);
     // In a year's swipe row, bring the card you opened fully into view.

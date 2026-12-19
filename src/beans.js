@@ -1808,7 +1808,9 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
     const sh=$('pp-sth');sh.querySelector('span').textContent=f?'Stamps · '+(f==='blend'?'Blends':(REG[f]?REG[f].name.replace(' and Caribbean','').replace(' and Pacific',''):''))+' ('+n+')':'Stamps';sh.querySelector('.pp-all').hidden=!f;
     if(!n&&f){sh.querySelector('span').textContent+=' · none yet'}
     if(pr.classList.contains('pp-rt'))sh.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
-  const po=e.target.closest('[data-ppo]');if(po){openOrigin(po.dataset.ppo);return}
+  // A stamp and a Top 5 place answer the tap first (their dip is drawn), then their page is built, as a coffee's card does:
+  // built inside the tap, the screen showed nothing until the whole page was ready.
+  const po=e.target.closest('[data-ppo]');if(po){const k=po.dataset.ppo;tapOpen(po,()=>openOrigin(k));return}
   const oo=e.target.closest('[data-o]');if(oo){showTab('map');selectOrigin(oo.dataset.o,true);return}
   const py=e.target.closest('[data-py]');if(py){BPOD=+py.dataset.py;renderTop3View();if(py.classList.contains('t3tile'))$('bv-top3').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
   const t5=e.target.closest('[data-t5share]');if(t5){openShare(top5Doc(+t5.dataset.t5share));return}
@@ -1816,7 +1818,7 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   if(e.target.closest('[data-galshare]')){openShare(galleryDoc());return}
   {const ro=e.target.closest('#beans [data-ro]');if(ro){openRoaster(ro.dataset.ro);return}if(e.target.closest('#bg-ros')){openRoasters();return}}
   if(e.target.closest('[data-ppshare]')){openShare(passportDoc());return}
-  const t=e.target.closest('[data-top3]');if(t){openTop3(+t.dataset.top3,t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0));return}
+  const t=e.target.closest('[data-top3]');if(t){const y=+t.dataset.top3,sl=t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0);tapOpen(t,()=>openTop3(y,sl));return}
   const sa=e.target.closest('[data-scanadd]');if(sa){addScanToGallery(+sa.dataset.scanadd);return}
   {const sd=e.target.closest('[data-scandel]');if(sd){const x=SCANS[+sd.dataset.scandel];if(x)dropScans([x],'Scan deleted');return}}
   if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in your gallery');return}

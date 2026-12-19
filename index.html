@@ -700,7 +700,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="20a97b4f20f9"</script>
+<script>const BUILD_ID="1fca96e692e5"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -7986,7 +7986,8 @@ $('vlt-f').onclick=()=>{const part=t=>VF.filter(k=>vfKind(k)===t),cnt=f=>nOf(V.f
       {h:'Family',key:'f',multi:true,opts:Object.entries(FAM).map(([k,f])=>[k,f.name,cnt(v=>v.fam===k)])},
       {h:'Grown in',key:'g',multi:true,chips:1,opts:grown.map(o=>['g:'+o,originName(o)])}]})};
 $('vgrid').onclick=e=>{const c=e.target.closest('[data-cmp]');if(c){e.stopPropagation();const id=c.dataset.cmp;if(CMP.includes(id))CMP=CMP.filter(x=>x!==id);else{if(CMP.length>=3){toast('Compare up to three at a time');return}CMP.push(id)}renderVarieties();return}
-  const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
+  // A card answers the tap first (its dip is drawn), then its page is built (see tapOpen).
+  const b=e.target.closest('[data-v]');if(b){const id=b.dataset.v;tapOpen(b,()=>openVariety(id))}};
 
 /* ================= MAP ================= */
 // The world view is cropped to where coffee grows (Hawaii to Papua New Guinea, Mexico to Bolivia) so the map reads larger.
@@ -8235,7 +8236,7 @@ function buildTree(){
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();toTrunk();edge()}});io.observe(box)}else requestAnimationFrame(()=>{toTrunk();edge()});
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" aria-label="'+esc(v.name)+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
-  $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b)openVariety(b.dataset.v)};
+  $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b){const id=b.dataset.v;tapOpen(b,()=>openVariety(id))}};
   $('timeline').innerHTML=TIMELINE.map(([w,t,d])=>'<li><span class="when">'+esc(w)+'</span><h3>'+esc(t)+'</h3><p>'+esc(d)+'</p></li>').join('');tlReveal($('timeline'));
   $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard pcard2"><span class="pp-pl" aria-hidden="true">'+esc(n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).slice(0,2).map(w=>w[0]).join(''))+'</span><h3>'+esc(n)+'</h3><p class="hint pp-r">'+esc(r)+'</p><p class="pp-d">'+esc(d)+'</p></div>').join('');
   // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
@@ -10359,7 +10360,7 @@ function renderChamps(){fetchEvents();CHF=CHF.filter(k=>COMPS[k]);
   $('ch-tl').innerHTML=(html||'')||'<li><p class="hint">No champion brewed with this yet.'+(CHB.includes('mine')?' Add more brewers to your gear.':'')+'</p></li>'}
   tlReveal($('ch-tl'));
 var CW_BODY=null;
-$('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){openChamp(CHAMPS[+b.dataset.champ]);return}
+$('ch-tl').onclick=e=>{const b=e.target.closest('[data-champ]');if(b){const ch=CHAMPS[+b.dataset.champ];tapOpen(b,()=>openChamp(ch));return}
   const h=e.target.closest('.cw-h');if(h){const w=h.parentElement,o=!w.classList.contains('open');const bd=w.querySelector('.cw-b');if(o&&bd&&!bd.firstChild)bd.innerHTML=CW_BODY(+bd.id.slice(3));w.classList.toggle('open',o);h.setAttribute('aria-expanded',o);
     $('ch-tl').querySelectorAll('.chwin.cur').forEach(x=>x!==w&&x.classList.remove('cur'));w.classList.toggle('cur',o);
     // In a year's swipe row, bring the card you opened fully into view.
@@ -13570,7 +13571,9 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
     const sh=$('pp-sth');sh.querySelector('span').textContent=f?'Stamps · '+(f==='blend'?'Blends':(REG[f]?REG[f].name.replace(' and Caribbean','').replace(' and Pacific',''):''))+' ('+n+')':'Stamps';sh.querySelector('.pp-all').hidden=!f;
     if(!n&&f){sh.querySelector('span').textContent+=' · none yet'}
     if(pr.classList.contains('pp-rt'))sh.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
-  const po=e.target.closest('[data-ppo]');if(po){openOrigin(po.dataset.ppo);return}
+  // A stamp and a Top 5 place answer the tap first (their dip is drawn), then their page is built, as a coffee's card does:
+  // built inside the tap, the screen showed nothing until the whole page was ready.
+  const po=e.target.closest('[data-ppo]');if(po){const k=po.dataset.ppo;tapOpen(po,()=>openOrigin(k));return}
   const oo=e.target.closest('[data-o]');if(oo){showTab('map');selectOrigin(oo.dataset.o,true);return}
   const py=e.target.closest('[data-py]');if(py){BPOD=+py.dataset.py;renderTop3View();if(py.classList.contains('t3tile'))$('bv-top3').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
   const t5=e.target.closest('[data-t5share]');if(t5){openShare(top5Doc(+t5.dataset.t5share));return}
@@ -13578,7 +13581,7 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   if(e.target.closest('[data-galshare]')){openShare(galleryDoc());return}
   {const ro=e.target.closest('#beans [data-ro]');if(ro){openRoaster(ro.dataset.ro);return}if(e.target.closest('#bg-ros')){openRoasters();return}}
   if(e.target.closest('[data-ppshare]')){openShare(passportDoc());return}
-  const t=e.target.closest('[data-top3]');if(t){openTop3(+t.dataset.top3,t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0));return}
+  const t=e.target.closest('[data-top3]');if(t){const y=+t.dataset.top3,sl=t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0);tapOpen(t,()=>openTop3(y,sl));return}
   const sa=e.target.closest('[data-scanadd]');if(sa){addScanToGallery(+sa.dataset.scanadd);return}
   {const sd=e.target.closest('[data-scandel]');if(sd){const x=SCANS[+sd.dataset.scandel];if(x)dropScans([x],'Scan deleted');return}}
   if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in your gallery');return}

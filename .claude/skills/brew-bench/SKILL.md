@@ -257,6 +257,12 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   and sheet close are composited; keep it that way.
 - Press feedback has no exceptions for cards that open a sheet (a coffee card, a passport stamp, a Top 5 place): their
   "lit" colour is hidden under the new cards' own colours, so a quick tap showed nothing at all until the sheet came up.
+- A card that opens a sheet or page answers the tap first and builds after: `tapOpen(el,()=>openX(...))` (or `fromTap`
+  inside the opener). Built inside the click, the screen showed nothing until the whole sheet was ready (passport stamp
+  and Top 5 place: 110-290 ms before any response at 4×, 40-80 ms now). Coffees, recipes, varieties, champions, stamps
+  and Top 5 places do this; do it for any new card.
+- Background jobs must not stall either: `cvIdle` waiting for long idle gaps left the Varieties pictures as drawings
+  30 s after opening on a slow phone (bgquiet checks they're bitmaps within 24 s at 4×).
 
 ## Commit, push, APK
 
