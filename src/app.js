@@ -2097,7 +2097,12 @@ let EXPLORE_PRE=0;
 // A change of look restyles every page, so each is warmed again after one.
 const WARM=new Set(),WARMED=new Set();
 // Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
-const cvIdle=f=>{const go=()=>{if(typeof USER_AT!=='undefined'&&performance.now()-USER_AT<1500||typeof anyOpen==='function'&&anyOpen()){setTimeout(()=>cvIdle(f),800);return}f()};
+// It also waits for a real pause: a page still moving, a short idle gap between frames (an idle call the timeout forced
+// came in the middle of a page change), or a touch under way. Started 1.5 s after a tap, its steps (30-120 ms each on a
+// phone) kept landing on the next tap of someone moving through the app, and the page they tapped came up late.
+const cvIdle=(f,t0=performance.now())=>{const go=d=>{const wait=typeof USER_AT!=='undefined'&&performance.now()-USER_AT<2500||typeof anyOpen==='function'&&anyOpen()||
+    typeof sliding==='function'&&sliding()||d&&d.timeRemaining()<12&&performance.now()-t0<6000||navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending();
+  if(wait){setTimeout(()=>cvIdle(f,t0),400);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Side-swipe rows skip drawing while off screen, each row as a whole (held at its laid-out size, so it never changes height
@@ -7897,12 +7902,12 @@ function openSpeed(){const d=$('vd');
 {const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
-  // Not on the rating beans (they pop on their own), nor on a passport stamp, a Top 5 place or a coffee's row (its sheet
-  // covers it at once, and the row stays lit until it's up):
-  // the spring there was unseen and repainted the page under the sheet twice more.
+  // Not on the rating beans (they pop on their own). A coffee's card, a passport stamp and a Top 5 place dip too: left out
+  // (their sheet was meant to cover them at once, the card "lit" meanwhile), a quick tap on one showed nothing at all for
+  // the moment before its sheet came up, as the new cards' own colours hide the lit row.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
   const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars,[data-ppo],[data-top3],.crow[data-bean]'))return;
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});

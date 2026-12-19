@@ -236,9 +236,27 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   not show. Reason about what a phone must draw, and ask the owner to check on the phone.
 - A speed change that should look the same is proven pixel-identical (light and dark, a few scroll spots) before it
   ships. A speed change that alters the look is shown to the owner as before/after screenshots and waits for a yes.
-- What the branch costs, as of Dec 10: each visible element takes about twice main's styling time, from layered
-  overrides in the stylesheet. Heavy drawings are turned into one picture once drawn (Varieties plants and beans) with
-  the same look. The planned fix for the rest is a stylesheet rebuild, area by area, each proven pixel-identical.
+- What the branch costs, measured Dec 19 (`tools/restyle.cjs`, `tools/selstats.cjs`, `tools/pagecost.cjs`): styling one
+  element costs the same as main (4.7 vs 4.65 µs); selector matching is ~5% of style time. The branch has ~26% more
+  elements (21.5k vs 17k) and bigger pages (Process 2,034 vs 821, Recipes 1,841 vs 1,204). Fewer elements, not a
+  stylesheet rewrite, is what cuts style time now.
+- Time a tap with a finger: measure the target's box first, then `page.touchscreen.tap(x,y)`. `page.tap(selector)` runs
+  Playwright's own selector search on the page's main thread before the tap (~70 ms at 4× on this DOM), which lands in
+  the numbers and delays the tap. `node tools/fingertap.cjs PORT "<setup>" <tab or selector>`: finger tap → the new
+  page's frame, with every task in between (env `WAIT` = ms of reading before the tap, `CSS`/`INJ` to try a change).
+- The CI speed check (`tools/perfguard.cjs`, the "Speed and screenshots" check) is the bar: every action within 30% and
+  30 ms of main. Check one action quickly with `QUICK=1 ONLY='open the timer,top 5 picker' node tools/perfguard.cjs 2`
+  (`UA=droid` measures as the Android app runs). It counts background work that lands after an action too.
+- Background jobs (`cvIdle`: warming pages, picture bitmaps, strip rows) wait for 2.5 s without a touch, a real idle
+  moment (12 ms or more left), no page moving and no input pending. At 1.5 s they kept landing on the next tap of
+  someone moving through the app (2.1 s of blocking in a 30 s session; the page tapped came up 300 ms late). Check a
+  tapping session with `node tools/bgtasks.cjs PORT` (every long task, and the ones that landed in the background).
+- Every animation must run on the compositor, or it needs the main thread on every frame and freezes whenever the app
+  is busy. `node tools/animcheck.cjs PORT` tours the app and lists the ones that don't, and why (animating
+  `border-radius`/`box-shadow`, a property also set `!important`, a target with no layer). Page rise, sheet slide, dim
+  and sheet close are composited; keep it that way.
+- Press feedback has no exceptions for cards that open a sheet (a coffee card, a passport stamp, a Top 5 place): their
+  "lit" colour is hidden under the new cards' own colours, so a quick tap showed nothing at all until the sheet came up.
 
 ## Commit, push, APK
 
