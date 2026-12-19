@@ -15,6 +15,8 @@ const seed=require(path.join(__dirname,'..','tests','e2e','seedbig.cjs'));const 
 const MODE=process.argv[2]||'all',FILTER=process.argv[3]||'';
 
 const MONITOR=()=>{window.__popStart=label=>{const st={label,t0:performance.now(),frames:0,hits:{},added:[],on:true,cv:null};window.__pop=st;
+  // A tap or swipe counts from when it really reaches the page (#421): on a busy machine it can land a few frames late.
+  addEventListener('pointerdown',()=>{if(window.__pop===st&&st.frames<30){st.t0=performance.now();st.frames=0;st.added=[]}},{capture:true,once:true});
   const vis=r=>r.width>1&&r.height>1&&r.bottom>4&&r.top<innerHeight-4&&r.right>4&&r.left<innerWidth-4;
   const root=()=>[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('main section.pgon')||document.body;
   const name=e=>{const s=e.closest('main>section,dialog');return (s?s.id+' ':'')+e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.classList.length?'.'+[...e.classList].slice(0,3).join('.'):'')};
@@ -110,8 +112,9 @@ for(const mode of MODE==='all'?['cold','mid','warm']:[MODE]){
     if(mode==='cold'||mode==='mid'){await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});await p.reload();await p.waitForTimeout(mode==='cold'?2500:8000)}
     try{await p.evaluate(()=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}});await p.waitForTimeout(400);await p.evaluate(setup);await p.waitForTimeout(mode==='warm'?1500:600)}catch(e){all.push([mode,nm,'SETUP FAILED '+e.message.slice(0,80)]);continue}
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});await p.waitForTimeout(200);
-    await p.evaluate(l=>__popStart(l),nm);
-    try{if(typeof act==='string'){if(act.startsWith('js:'))await p.evaluate(act.slice(3));else await p.tap(act)}
+    // A scripted action starts the count in the same task it runs in, so a late start can't count its own work as "after showing" (#421).
+    if(!(typeof act==='string'&&act.startsWith('js:')))await p.evaluate(l=>__popStart(l),nm);
+    try{if(typeof act==='string'){if(act.startsWith('js:'))await p.evaluate(([l,a])=>{__popStart(l);(0,eval)(a)},[nm,act.slice(3)]);else await p.tap(act)}
       else if(act.swipe){const r=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;const q=e.getBoundingClientRect();return {x:q.left+q.width*0.75,y:q.top+Math.min(q.height/2,120)}},act.swipe[0]);
         if(r)await cdp.send('Input.synthesizeScrollGesture',{x:Math.round(r.x),y:Math.round(r.y),xDistance:act.swipe[1],yDistance:act.swipe[2],speed:1600,gestureSourceType:'touch',repeatCount:1})}
       else if(act.scroll){const r=act.in?await p.evaluate(s=>{const e=document.querySelector(s);const q=e&&e.getBoundingClientRect();return q?{x:q.left+q.width/2,y:Math.min(q.bottom-80,innerHeight-120)}:null},act.in):{x:195,y:620};

@@ -1696,7 +1696,7 @@ function cueBuzz(p){if(!CUES.buzz)return;const c=plugin('Cues');if(c&&c.vibrate)
 function cueText(s){let t=String(s||'').replace(/^\s*\d+:\d\d\s*/,'').replace(/\((to|until)\s+(\d+)\s?g\)/gi,', $1 $2 grams').replace(/(\d+)\s?g\b/g,'$1 grams').replace(/(\d+)\s?°C/g,'$1 degrees').replace(/\s+/g,' ').replace(/ ,/g,',').trim();
   return t?t.charAt(0).toUpperCase()+t.slice(1).replace(/[.;]?$/,'.'):''}
 function cueStep(e,next){if(!e)return;cueBuzz([120,70,120]);cueSay(cueText(e.s))}
-function beep(soft){if(!TM.ctx)return;try{const o=TM.ctx.createOscillator(),g=TM.ctx.createGain();o.frequency.value=soft?660:880;g.gain.setValueAtTime(.001,TM.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.25,TM.ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,TM.ctx.currentTime+.35);o.connect(g).connect(TM.ctx.destination);o.start();o.stop(TM.ctx.currentTime+.4)}catch(e){}if(navigator.vibrate)navigator.vibrate(120)}
+function beep(soft){if(!TM.ctx)return;try{const o=TM.ctx.createOscillator(),g=TM.ctx.createGain();o.frequency.value=soft?660:880;g.gain.setValueAtTime(.001,TM.ctx.currentTime);g.gain.exponentialRampToValueAtTime(.25,TM.ctx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,TM.ctx.currentTime+.35);o.connect(g).connect(TM.ctx.destination);o.start();o.stop(TM.ctx.currentTime+.4)}catch(e){}cueBuzz([120])} /* buzzes only with "Vibrate at each step" on (#418) */
 // Holds the clock has moved past (Next, a tap in the list) count as done; one exactly where it stops still holds.
 function tmPassed(){TM.ev.forEach((e,i)=>{if(e.h&&e.t<TM.el-0.01)TM.held.add(i);else if(e.h&&e.t>TM.el)TM.held.delete(i)})}
 function tmHold(i){const e=TM.ev[i];if(valveOf(e.s))okBuzz([70,60,70,60,70]);clearInterval(TM.iv);TM.iv=null;TM.run=false;TM.hold=i;TM.el=e.t;TM.lastIdx=i;$('tm-card').classList.add('hold');setPlay();
@@ -1714,11 +1714,15 @@ const tmSteps=ev=>ev.filter(e=>e.t>=0).map(e=>[Math.round(e.t*1000),capS(stepTxt
 // What the timer was opened with (dose, water, steps, grind), so a brew left running can be reopened the same way.
 function tmPlan(){const p=TM&&TM.p;if(!p)return'';try{return JSON.stringify({r:{dose:p.r&&p.r.dose},water:p.water,steps:p.steps,grinder:p.grinder,set:p.set,temp:p.temp,brewer:p.brewer||p.st&&p.st.brewer,bean:p.bean})}catch(e){return''}}
 // A brew held on a step that waits for you is kept too, with that step, so a reload comes back to it (#346).
-function tmKeep(){try{if(TM&&(TM.run||TM.hold!=null)&&!TM.closed&&!TM.fin)localStorage.setItem('bb-tmrun',JSON.stringify({i:TM.idx,p:TM.p||null,at:Date.now()-(TM.run?(performance.now()-TM.t0)/1000:TM.el)*1000,h:TM.hold,held:[...TM.held]}));else localStorage.removeItem('bb-tmrun')}catch(e){}}
+function tmKeep(){try{if(TM&&(TM.run||TM.hold!=null)&&!TM.closed&&!TM.fin)localStorage.setItem('bb-tmrun',JSON.stringify({i:TM.idx,p:TM.p||null,at:Date.now()-(TM.run?(performance.now()-TM.t0)/1000:TM.el)*1000,h:TM.hold,held:[...TM.held]}));
+  // A paused brew keeps its time as it stands, and comes back paused there (#419).
+  else if(TM&&!TM.closed&&!TM.fin&&TM.el>0)localStorage.setItem('bb-tmrun',JSON.stringify({i:TM.idx,p:TM.p||null,at:Date.now(),pz:TM.el,held:[...TM.held]}));else localStorage.removeItem('bb-tmrun')}catch(e){}}
 // Leaving the app (or a reload) keeps the clock as it is right then.
 addEventListener('pagehide',()=>{if(TM&&TM.run)tmKeep()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&TM&&TM.run)tmKeep()});
 function tmRestore(){let k;try{k=JSON.parse(localStorage.getItem('bb-tmrun')||'null')}catch(e){}if(!k||!RECIPES[k.i]||!(Date.now()-k.at<3*36e5)||$('timer').open)return;
-  try{openTimerNow(k.i,k.p||undefined);const h=TM&&k.h!=null&&TM.ev[k.h]&&TM.ev[k.h].h?k.h:null,el=h!=null?TM.ev[h].t:(Date.now()-k.at)/1000;
+  try{openTimerNow(k.i,k.p||undefined);
+    if(k.pz>0){if(TM&&TM.total&&k.pz<TM.total){TM.el=k.pz;if(Array.isArray(k.held))TM.held=new Set(k.held);setPlay();paint();tmWidget()}else localStorage.removeItem('bb-tmrun');return}
+    const h=TM&&k.h!=null&&TM.ev[k.h]&&TM.ev[k.h].h?k.h:null,el=h!=null?TM.ev[h].t:(Date.now()-k.at)/1000;
     // The steps that wait for you which were done stay done; a brew held on one comes back held there, quietly. One its
     // clock ran past while the app was away, never done, is where it stops (#391: marked done, it was skipped).
     if(TM&&TM.total&&el<TM.total){TM.el=el;if(Array.isArray(k.held))TM.held=new Set(k.held);else tmPassed();
@@ -2504,7 +2508,7 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
-function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}DSTACK.push(this);document.body.classList.add('dlg-open');
+function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}else this._needStep=1;DSTACK.push(this);document.body.classList.add('dlg-open');
   // (A close event that arrives once the sheet is open again belongs to its last closing: it is let pass, see askSheet.)
   const gone=()=>{if(this.open)return;this.removeEventListener('close',gone);const i=DSTACK.indexOf(this);if(i>=0)DSTACK.splice(i,1);if(!anyOpen())document.body.classList.remove('dlg-open');if(this.dataset.popped){delete this.dataset.popped;return}
     const extra=this.id==='vd'?VD_HIST.length:0;if(this.id==='vd'){VD_HIST.length=0;VD_CUR=null}
@@ -2624,7 +2628,8 @@ function jumpBack(){const j=JUMP;if(!j)return false;JUMP=null;if(curTab()!==j.ta
   const y=j.el.isConnected?scrollY+j.el.getBoundingClientRect().top-j.top:j.y;scrollTo({top:y,behavior:RM()?'auto':'smooth'});
   if(j.el.isConnected&&!RM())setTimeout(()=>{j.el.classList.remove('jump-here');void j.el.offsetWidth;j.el.classList.add('jump-here')},250);return true}
 addEventListener('popstate',()=>{if(FAB_POP())return;const open=openDialogs();
-  if(BACKING){BACKING=false;try{if(PEND_TAB&&location.hash!=='#'+PEND_TAB)history.pushState(null,'','#'+PEND_TAB);if(open.length)history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}PEND_TAB=null;return}
+  if(BACKING){BACKING=false;try{if(PEND_TAB&&location.hash!=='#'+PEND_TAB)history.pushState(null,'','#'+PEND_TAB);/* Only a sheet that opened while the last one was closing lacks its own step; one already open under it has one (#416). */
+    if(open.some(d=>d._needStep)){open.forEach(d=>delete d._needStep);history.pushState({dlg:1},'',location.hash||'#dial')}}catch(e){}PEND_TAB=null;return}
   if(open.length){const top=DSTACK.filter(d=>d.open&&!d.classList.contains('closing')).pop();
     if(top&&top.id==='vd'&&VD_HIST.length){const e=VD_HIST.pop();if(VD_BACK){const f=VD_BACK;VD_BACK=null;vdTurn('back');VD_RESTORING=true;try{f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;const d=$('vd');d.scrollTop=e.y;requestAnimationFrame(()=>{d.scrollTop=e.y})}else vdRestore(e);VD_BACK=e.vb||null;return}
     if(top&&top.id==='vd'&&VD_BACK){const f=VD_BACK;VD_BACK=null;try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}VD_RESTORING=true;try{f()}finally{VD_RESTORING=false}return}

@@ -72,6 +72,12 @@ of these rules:
   (`--chip-h`); a label that isn't a button is 24px, `.75rem/800` (`--tag-h`). Each keeps its own colours and icon.
   If a stronger rule sets its own size, point that rule at the token instead of adding an override.
   `tests/e2e/consist3.cjs` measures every listed heading, chip and tag.
+- **One keyboard focus ring:** a dark ring around a cream halo (light), cream around espresso (dark), from one late rule.
+  Don't give a control its own ring colour. A control that fills a clipping card or sits in a sideways strip joins the
+  inset-ring list instead of losing its ring.
+- **Field hints** come from one rule (the field's text colour at 70%); don't set a faint placeholder of your own.
+- **Every screen still works at the phone's largest display size** (about 195 px wide) and at 200% text: rows wrap
+  or stack instead of pushing buttons off screen (`qa-zoom200-reach`, `qa-text200`).
 
 Every change must look right in:
 
