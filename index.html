@@ -702,7 +702,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7e1264088fe4"</script>
+<script>const BUILD_ID="e885b2a0700f"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -5964,7 +5964,11 @@ const CV_ROW='.vrow>.vcard,.prow>.pcard,.orow>.ocard,.chsw>.chwin,.tswipe>.tsc,.
 // (Not the Recipes shelf or Beans' drinking-now cards: their badge and photo stand out above the card, and held this way a
 // row crops whatever reaches outside it, so the brewer badge and the round photo lost their tops.)
 {let W0=innerWidth;addEventListener('resize',()=>{if(innerWidth===W0)return;W0=innerWidth;document.querySelectorAll('main [style*="content-visibility"]').forEach(x=>{x.style.removeProperty('content-visibility');x.style.removeProperty('contain-intrinsic-size');x.style.removeProperty('contain')})},{passive:true})}
-function cvRows(s){const all=[...new Set([...s.querySelectorAll(CV_ROW)].map(x=>x.parentElement))].filter(x=>x&&!x.style.contentVisibility);if(!all.length)return;
+// Rows inside a part that is itself still skipped (a family not warmed yet, see FAMQ; a held block; a Championships year)
+// wait for it: measured now, each made the browser lay out that whole part just to answer (~16-25 ms a row on a phone;
+// one warming step held the app ~0.4 s). They draw together with their part, and a later pass measures them once it is drawn.
+function cvRows(s){const hid=!s.classList.contains('pgon');let all=[...new Set([...s.querySelectorAll(CV_ROW)].map(x=>x.parentElement))].filter(x=>x&&!x.style.contentVisibility&&!(hid&&x.closest(FAMQ)));if(!all.length)return;
+  s.classList.add('warm');try{all=all.filter(x=>!x.checkVisibility||x.checkVisibility({contentVisibilityAuto:true}))}finally{s.classList.remove('warm')}if(!all.length)return;
   // 24 at a time: Varieties in one go held a tap that landed meanwhile for ~75 ms on a phone.
   const cs=all.slice(0,24);if(all.length>24)cvIdle(()=>cvRows(s));
   // The held size is the content's: padding and borders go on top of it.
@@ -6076,7 +6080,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
       // moment and kept drawn: left for the tap, a first Varieties visit restyled ~5000 elements over four frames.
       if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}
       const f=[...document.querySelectorAll(FAMQ)].find(x=>!x.closest('section.pgon'));if(!f)return;
-      const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}idle(next)}
+      const s=f.closest('main>section');s.classList.add('warm');try{f.classList.add('cv-on');f.getBoundingClientRect()}finally{s.classList.remove('warm')}cvRows(s);idle(next)}
     // Building a page inside a section (Gear, History…) waits for 1.5 s without a touch: some take a phone 50-100 ms,
     // which could land on the next tap, but left for 3 s most first visits built on the tap instead (History 0.7 s).
     if(performance.now()-USER_AT<1500){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]();holdQ(id)}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
@@ -6369,9 +6373,11 @@ function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()
       if(!VD_RESTORING){VD_CUR=()=>{$('vd-in').onclick=null;return f.apply(this,a)};VD_KEY=k}return f.apply(this,a)};
     eval(n+'=w')}}
 // Opening any sheet (as a modal or, see openTop, as a popover): a history step, the stack, and on close the way back.
-function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}else this._needStep=1;DSTACK.push(this);document.body.classList.add('dlg-open');
+// Set below, with the taps a sheet stops.
+let touchGuard=()=>{};
+function dlgOpened(d){if(!d.open)(function(){if(!BACKING)try{history.pushState({dlg:1},'',location.hash||'#dial')}catch(e){}else this._needStep=1;DSTACK.push(this);document.body.classList.add('dlg-open');touchGuard(true);
   // (A close event that arrives once the sheet is open again belongs to its last closing: it is let pass, see askSheet.)
-  const gone=()=>{if(this.open)return;this.removeEventListener('close',gone);const i=DSTACK.indexOf(this);if(i>=0)DSTACK.splice(i,1);if(!anyOpen())document.body.classList.remove('dlg-open');if(this.dataset.popped){delete this.dataset.popped;return}
+  const gone=()=>{if(this.open)return;this.removeEventListener('close',gone);const i=DSTACK.indexOf(this);if(i>=0)DSTACK.splice(i,1);if(!anyOpen()){document.body.classList.remove('dlg-open');touchGuard(false)}if(this.dataset.popped){delete this.dataset.popped;return}
     const extra=this.id==='vd'?VD_HIST.length:0;if(this.id==='vd'){VD_HIST.length=0;VD_CUR=null}
     if(!BACKING&&history.state&&history.state.dlg){BACKING=true;history.go(-(1+extra))}};this.addEventListener('close',gone)}).call(d)}
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){dlgOpened(this);return sm.call(this)}}
@@ -6447,7 +6453,12 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
   const stop=e=>{const d=outside(e);if(!d)return;if(e.cancelable&&e.type!=='touchmove')e.preventDefault();e.stopImmediatePropagation();
     if(e.type==='pointerdown')down={d,x:e.clientX,y:e.clientY};
     else if(e.type==='pointerup'){const p=down;down=null;if(p&&p.d===d&&Math.abs(e.clientX-p.x)<12&&Math.abs(e.clientY-p.y)<12&&!d.classList.contains('closing')){const ev=new MouseEvent('click',{bubbles:true,cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open&&!d.classList.contains('closing'))d.close()}}};
-  for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu'])addEventListener(t,stop,{capture:true,passive:false})}
+  for(const t of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','contextmenu'])addEventListener(t,stop,{capture:true,passive:false});
+  // Touches are held only while a sheet is open (so a swipe outside it doesn't move the page under it). Held all the
+  // time, a blocking touch listener on the whole app made every swipe wait for the app's script before the page could
+  // start to move: a busy moment (a page being prepared in the background) stuttered the start of a scroll.
+  touchGuard=on=>{for(const t of ['touchstart','touchend'])(on?addEventListener:removeEventListener)(t,stop,{capture:true,passive:false})};
+  if(anyOpen())touchGuard(true)}
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const top=DSTACK.filter(d=>d.open&&d.hasAttribute('popover')&&!d.classList.contains('closing')).pop();if(top){e.preventDefault();top.close()}});
 // The held sections carry their own class (vdh): letting go of them restyles just them. Held by the sheet's class
 // over a bare :nth-child, letting go restyled every element of the sheet at the end of its slide (~300 for a recipe,

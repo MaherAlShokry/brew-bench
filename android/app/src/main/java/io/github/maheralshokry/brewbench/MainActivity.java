@@ -27,8 +27,16 @@ public class MainActivity extends BridgeActivity {
                 if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
             android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
             lp.preferredDisplayModeId = best.getModeId();
+            lp.preferredRefreshRate = best.getRefreshRate();
             getWindow().setAttributes(lp);
         } catch (Exception ignored) { }
+        // Android 15 and later also let each view vote while it draws, and a full-screen view votes "normal" (60 Hz)
+        // by default: a page or sheet still sliding after the finger lifted dropped to 60. The app's page votes high
+        // while it draws (when nothing moves it doesn't draw, so the phone still lowers the rate at rest).
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 35 && getBridge() != null && getBridge().getWebView() != null)
+                getBridge().getWebView().setRequestedFrameRate(android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
+        } catch (Throwable ignored) { }
     }
 
     @Override

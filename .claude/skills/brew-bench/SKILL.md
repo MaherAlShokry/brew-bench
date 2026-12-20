@@ -357,6 +357,23 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   doesn't stop them (checked with screencast frames). What a phone shows as lag is the work before the first frame and
   any animation `tools/animcheck.cjs` lists as not composited. Throttled (4×) timings swing 2× run to run in this VM;
   compare builds by CPU time at 1× over several tries (median), or by counts (elements styled, frames, layers).
+- Touch listeners on the whole app are passive. A blocking (`passive:false`) `touchstart`/`touchend` on `window` makes
+  every swipe and scroll start wait for the main thread to answer, so a busy moment (warm-up, GC) stalled the start of
+  a scroll. The tap guard behind open sheets adds its blocking listeners only while a sheet is open (`touchGuard`);
+  `sheettap.cjs` checks there are none otherwise. Only the sheet's own back-swipe (`#vd` touchmove) stays blocking.
+- 120 Hz on Android: the window asks for the fastest mode at the current resolution (`preferHighRefresh` sets both
+  `preferredDisplayModeId` and `preferredRefreshRate`), and on Android 15+ the WebView also votes
+  `REQUESTED_FRAME_RATE_CATEGORY_HIGH`: by default a full-screen view votes "normal" (60 Hz), so a page still sliding
+  after the finger lifted dropped to 60. `AppFlowsTest` checks both on the emulator.
+- Never measure (`getComputedStyle`, `getBoundingClientRect`) an element inside a part that is still skipped
+  (`content-visibility:auto` or `hidden` and off screen, a held block, a family not warmed yet): the browser lays out
+  that whole part just to answer, once per element. `cvRows` did it per side-swipe row: ~16-25 ms a row on a phone, one
+  warming step held the app 0.4 s. Filter with `el.checkVisibility({contentVisibilityAuto:true})` first (cheap) and
+  measure later, once the part is drawn; rows left unmeasured just draw with their part (pixel-checked, Explore pages).
+- Background warm-up on a slow phone (4×) runs for ~35 s after opening; what's left in it after this round is steps of
+  100-165 ms (Beans views, warmPage, vBmpStep) and V8/Oilpan garbage collection pauses (250-500 ms, mostly
+  `GC_HEAP_EMBEDDER_TRACING_EPILOGUE`: the size of the DOM). Find the next one with a trace of the first 40 s, every task
+  over 100 ms, grouped by the stack of each forced style recalc (`UpdateLayoutTree` `beginData.stackTrace`).
 
 ## Commit, push, APK
 
