@@ -1,0 +1,4 @@
+new MutationObserver(()=>{
+ const s=document.querySelector('#vd .ab-chart svg');if(s&&!s.dataset.mk){s.dataset.mk=1;const [x,y,W,H]=s.getAttribute('viewBox').split(' ').map(Number);s.setAttribute('viewBox',`0 -14 ${W} ${H+14}`);const n=s.querySelectorAll('.ab-tx').length,fs=Math.min(10,W/n*.56).toFixed(1);s.querySelectorAll('.ab-bv').forEach(t=>t.style.setProperty('font-size',fs+'px','important'))}
+ document.querySelectorAll('#vd .ab-rstats .ab-st:not([data-mk])').forEach(c=>{c.dataset.mk=1;const m=/^(Best|Lowest): door (\d+), ([\d.]+)/.exec(c.getAttribute('aria-label')||'');if(!m)return;c.querySelector('.ab-v').innerHTML=`<span class="mk-rt${m[1]==='Best'?' hi':''}"><b>${m[3].replace('.5','½')}</b><em>Door ${m[2]}</em></span>`});
+}).observe(document.documentElement,{subtree:true,childList:true});

@@ -1,0 +1,38 @@
+/* R0 carry the chart + row fixes */
+:root:root:root:root:root #vd .ab-dr2{grid-template-columns:58px 1fr 4.4em}
+:root:root:root:root:root #vd .ab-dr2>b{text-align:right}
+/* R1 doors still to come: the number is the date, so no "Dec 21" under it; quieter than doors you can fill */
+:root:root:root:root:root #vd .adv-door.fut small{display:none!important}
+:root:root:root:root:root #vd .adv-door.fut .adv-n{opacity:.45}
+/* R2 ties: one grouped card with rows, not three heavy cards */
+:root:root:root:root:root #vd .ab-ties{margin:16px 0 0!important;padding:0!important;border-radius:var(--r-lg);background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important;overflow:hidden;gap:0!important}
+:root:root:root:root:root #vd .ab-ties p{padding:12px 16px 10px!important;font:700 .78rem/1.3 var(--body)!important;color:var(--muted)!important;border-bottom:1px solid var(--line)}
+:root:root:root:root:root #vd .ab-tiel{display:grid!important;gap:0!important}
+:root:root:root:root:root #vd .ab-tie{width:100%;min-height:58px!important;padding:8px 16px 8px 12px!important;gap:12px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+:root:root:root:root:root #vd .ab-tie+.ab-tie{border-top:1px solid var(--line)!important}
+:root:root:root:root:root #vd .ab-tie i{flex:none;display:grid;place-items:center;width:36px!important;height:36px!important;border-radius:50%;background:color-mix(in srgb,var(--accent) 16%,transparent)!important}
+:root:root:root:root:root #vd .ab-tie span{display:flex;flex-direction:column;gap:2px}
+:root:root:root:root:root #vd .ab-tie b{font:800 .95rem/1.2 var(--display)!important}
+:root:root:root:root:root #vd .ab-tie small{font:600 .78rem/1.25 var(--body)!important;color:var(--muted)!important}
+/* R3 honourable mentions: tighter rows, door and rating on one line */
+:root:root:root:root:root #vd .ab-hmt{display:grid!important;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:10px;row-gap:6px!important}
+:root:root:root:root:root #vd .ab-hmt b{grid-column:1/-1}
+/* R4 taste wheel: families with notes in their colour, the rest an outline */
+:root:root:root:root:root #vd .ab-wheel .tn-pet:not(.has) .tn-po{fill:color-mix(in srgb,var(--ink) 4%,transparent)!important;stroke:var(--surface)!important}
+:root:root:root:root:root #vd .ab-wheel .tn-pet:not(.has) .tn-pl{fill:color-mix(in srgb,var(--ink) 45%,transparent)!important;font-weight:600!important}
+:root:root:root:root:root #vd .ab-wheel .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 34%,var(--surface))!important;stroke:var(--surface)!important}
+:root:root:root:root:root #vd .ab-wheel .tn-pet.has .tn-pi{fill:var(--fc)!important;stroke:var(--surface);stroke-width:8;stroke-linejoin:round}
+:root:root:root:root:root #vd .ab-wheel .tn-pet.has .tn-pl{fill:var(--ink)!important}
+/* R5 figures: the same card as the chart, best and lowest as a rating with its door */
+:root:root:root:root:root #vd .ab-rstats{background:var(--surface)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+:root:root:root:root:root #vd .ab-rstats small{color:var(--muted)!important}
+:root:root:root:root:root #vd .ab-rstats .ab-ring b{color:var(--ink)!important}
+:root:root:root:root:root #vd .mk-rt{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:58px;border-radius:18px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+:root:root:root:root:root #vd .mk-rt.hi{background:color-mix(in srgb,#E2B866 26%,transparent);box-shadow:inset 0 0 0 1.5px #E2B866}
+:root:root:root:root:root #vd .mk-rt b{font:800 1.15rem/1 var(--display);color:var(--ink)}
+:root:root:root:root:root #vd .mk-rt em{font:700 .62rem/1 var(--body);font-style:normal;color:var(--muted)}
+/* R6 review: the notebook lines kept, inside a card like the other sections (was: lines running edge to edge on the page) */
+:root:root:root:root:root #vd .adv-rev{padding:8px 16px 10px!important;border-radius:var(--r-lg)!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+:root:root:root:root:root #vd #adv-notes{min-height:128px!important;font:500 .95rem/32px var(--body)!important;color:var(--ink)!important}
+:root:root:root:root:root #vd #adv-notes::placeholder{color:var(--muted)!important;opacity:.8}
+:root:root:root:root:root #vd .ab-hmt .bcl-rt{justify-self:start}
