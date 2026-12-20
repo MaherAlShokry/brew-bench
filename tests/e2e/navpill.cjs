@@ -12,4 +12,9 @@ ok('the open page is the only pill, with its name showing',on.length===1&&on[0].
 ok('the others are round, with no names',off.every(x=>x.w===x.h&&x.lab===0),off);
 ok('every tab the same height',r.every(x=>x.h===r[0].h),r.map(x=>x.h));
 const iw=await p.evaluate(()=>innerWidth);ok('the bar fits the screen',Math.max(...r.map(x=>x.right))<=iw,r.map(x=>x.right));
-ok('icons have no jelly animation',r.every(x=>x.anim==='none'));ok('no errors',!errs.length,errs);await b.close()})()
+ok('icons have no jelly animation',r.every(x=>x.anim==='none'));
+// A tab tap runs no animation on anything that isn't drawn: the old moving highlight was hidden by the design but still
+// measured the bar and animated for 200 ms, waking the app every frame while the new page was being drawn.
+await p.click('[data-bn="recipes"]');await p.waitForTimeout(60);
+const ghost=await p.evaluate(()=>document.getAnimations().filter(a=>{const t=a.effect&&a.effect.target;return t&&t.isConnected&&!t.getClientRects().length&&!t.closest('main>section:not(.pgon)')}).map(a=>(a.animationName||a.transitionProperty||'js')+' on '+a.effect.target.tagName+'.'+a.effect.target.className));
+ok('a tab tap animates nothing that is not drawn',!ghost.length,ghost);ok('no errors',!errs.length,errs);await b.close()})()

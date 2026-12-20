@@ -328,6 +328,17 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - Background work that awaits something (fonts, pictures, a worker) checks for a quiet moment again right before its
   heavy step: the Brew page's share picture started quiet but drew (~60 ms at 4×) on the next tab tap once its pictures
   had loaded (`BC_BG` in `bcBlob`).
+- Something the design hides is deleted, not left running: the bottom bar's moving highlight (`.bn-pill`) was hidden by
+  a later rule but still measured the bar and ran a 200 ms animation on every tab tap, a main-thread frame each tick
+  while the new page was drawing (8 extra frames, ~20% of a tab switch). `navpill.cjs` checks a tab tap animates nothing
+  that isn't drawn; when you hide something with `display:none`, remove the code that drives it too.
+- A held part on the page you're on (`cvRelease`, `vRelease`) is let go with `pageIdle`: after the page has slid in
+  and 300 ms after the last touch. Let go in the first idle moment, the Recipes list (~60 ms at 4×) landed inside the
+  slide. Off the page it still waits for `cvIdle`.
+- Page and sheet entrances run on the GPU (a transform on the page's own layer): a 300 ms main-thread freeze mid-slide
+  doesn't stop them (checked with screencast frames). What a phone shows as lag is the work before the first frame and
+  any animation `tools/animcheck.cjs` lists as not composited. Throttled (4×) timings swing 2× run to run in this VM;
+  compare builds by CPU time at 1× over several tries (median), or by counts (elements styled, frames, layers).
 
 ## Commit, push, APK
 

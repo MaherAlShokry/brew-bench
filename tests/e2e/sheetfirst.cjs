@@ -59,5 +59,10 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
  ok('off its page, a held part waits while you are tapping',held,sid);
  await p.waitForTimeout(4500);const freed=await p.evaluate(()=>{const g=__cvs.querySelector('.zz-held');const r=!!g&&!g.classList.contains('cvhold');if(g)g.remove();return r});
  ok('and is let go once things are quiet',freed);
+ // On its own page a held part waits for the page to finish sliding in (not landed in the slide's frames), then goes.
+ const onp=await p.evaluate(async()=>{const s=document.querySelector('main>section.pgon');const d=document.createElement('div');d.className='cvhold zz-own';s.appendChild(d);
+   NAV_AT=performance.now();cvRelease(s);const at=()=>d.classList.contains('cvhold');await new Promise(r=>setTimeout(r,250));const during=at();
+   await new Promise(r=>setTimeout(r,900));const after=at();d.remove();return {during,after}});
+ ok('on its own page a held part waits for the slide, then is let go',onp.during&&!onp.after,onp);
  ok('no errors',errs.length===0,errs.slice(0,3));
  await b.close()})();

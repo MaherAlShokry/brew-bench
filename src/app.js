@@ -2111,6 +2111,10 @@ const cvIdle=f=>{const go=()=>{const wait=typeof USER_AT!=='undefined'&&performa
     typeof sliding==='function'&&sliding()||navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending();
   if(wait){setTimeout(()=>cvIdle(f),400);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
+// On its own page a held part is let go soon, but not while the page is still sliding in: let go in the first idle
+// moment, a step (60 ms at 4x for the recipe list) landed in the slide's frames and held up the page's own motion.
+const pageIdle=f=>{const go=()=>{if(sliding()||performance.now()-USER_AT<300){setTimeout(()=>pageIdle(f),120);return}f()};
+  return window.requestIdleCallback?requestIdleCallback(go,{timeout:400}):setTimeout(go,120)};
 const CV_EXPL={variety:'.vcard,.vfam,.grid>*',process:'.pcard,.pfam,.grid>*',map:'.ocard,.ofam',words:'.wgroup,.wcard,article.card',champs:'.chwin,.timeline>li',tech:'.card',history:'.tl-e'};
 // Side-swipe rows skip drawing while off screen, each row as a whole (held at its laid-out size, so it never changes height
 // as it draws): drawn, every row of a page was painted on each visit (Varieties 35 ms, old app 5). A row near the screen
@@ -2249,11 +2253,11 @@ const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',word
 // Process rows only: a held card is hidden from screen readers too, and the map's cards are buttons.
 function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll('.prow>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
-// On its page a held part is let go at once, in idle time. Off it, it waits for a quiet moment (cvIdle: no touch or
+// On its page a held part is let go soon (pageIdle: once the page has slid in). Off it, it waits for a quiet moment (cvIdle: no touch or
 // page change for 2.5 s, no sheet open): forced through by its idle timeout, each step (20-40 ms on a phone) landed on
 // the next tab you opened, and first visits soon after opening the app dropped up to a second of frames.
 function cvRelease(s){const go=()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)};
-  if(s.classList.contains('pgon'))(window.requestIdleCallback||setTimeout)(go,{timeout:400});else cvIdle(go)}
+  if(s.classList.contains('pgon'))pageIdle(go);else cvIdle(go)}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -2435,7 +2439,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
   // Set only when it changes: a new value on <html> makes the browser re-check styles across the whole app.
   {const nv=NAV_READY?kind:'';if(document.documentElement.dataset.nav!==nv)document.documentElement.dataset.nav=nv}
   // The bottom-bar highlight answers the tap at once, before the page itself changes.
-  if(kind){document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn));movePill()}
+  if(kind){document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn))}
   // Only the new page moves (a view transition, capturing the old page first, held each tap back on phones).
   swap()}
 try{history.scrollRestoration='manual'}catch(e){}
@@ -4141,7 +4145,7 @@ function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect()
 function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
   // On the page, at once in idle time (you may scroll to it); off it, in a quiet moment (cvIdle), as cvRelease.
-  const on=()=>$('variety').classList.contains('pgon'),sched=()=>on()?(window.requestIdleCallback||setTimeout)(go,{timeout:400}):cvIdle(go);sched()}
+  const on=()=>$('variety').classList.contains('pgon'),sched=()=>on()?pageIdle(go):cvIdle(go);sched()}
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
   const vs=CMP.map(id=>VBY[id]);const m=vs.map(v=>vParams(v.id));const sc=x=>clamp((x+2)*2.5,0.3,10);
@@ -6978,7 +6982,7 @@ function setBack(on){const b=$('ab-back');if(!b)return;clearTimeout(b._t);if(on)
   // Gone at once (it used to fade for 160 ms, and the greeting that takes its place waited for it).
   b.hidden=true;b.classList.remove('out')}
 function syncShell(id,top){TITLE_ID=id;fitTitle._at=performance.now();$('ab-title').textContent=TABNAMES[id]||'Brew Bench';requestAnimationFrame(fitTitle);setBack(NAVD>=1||!!(BNGROUP[id]&&BNGROUP[id]!==id));{const hw=document.querySelector('.herowrap');if(hw&&hw.classList.contains('on')!==(id==='dial'))hw.classList.toggle('on',id==='dial')}
-  document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn));requestAnimationFrame(movePill);
+  document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn));
   if(top===true&&scrollY)window.scrollTo({top:0});watchTitle(id,top==='done');
   updShare(id)}
 // The app bar's Share only shows when the page has something to share: a picked origin on the map, a list of recipes.
@@ -7385,8 +7389,8 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   const setMode=v=>{themeSwap();if(v==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('bb-theme')}catch(e){}}
     else{document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}if(window.syncDk)syncDk();syncThemeBtn();applyUI();settingsSync()};
   seg('st-text',[['s','<i class="st-aa" style="--z:.85" aria-hidden="true">Aa</i><span>Small</span>'],['m','<i class="st-aa" style="--z:1.1" aria-hidden="true">Aa</i><span>Standard</span>'],['l','<i class="st-aa" style="--z:1.35" aria-hidden="true">Aa</i><span>Large</span>'],['xl','<i class="st-aa" style="--z:1.6" aria-hidden="true">Aa</i><span>Larger</span>']],()=>UI.text,v=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
-    // New text size: the strip you tapped stays under your finger, and every highlight (strips and the nav bar) is measured again.
-    scrollBy(0,st.getBoundingClientRect().top-y0);PILLPOS.clear();movePill();document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
+    // New text size: the strip you tapped stays under your finger, and every strip highlight is measured again.
+    scrollBy(0,st.getBoundingClientRect().top-y0);document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
   $('st-rtime')&&($('st-rtime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){REMIND.t=e.target.value;save('bb-remind',REMIND);await scheduleReminders();toast('Your coffee of the day arrives at '+REMIND.t)}});
   $('st-ltime')&&($('st-ltime').onchange=async e=>{if(/^\d\d:\d\d$/.test(e.target.value)){LEARN.t=e.target.value;save('bb-learn',LEARN);await scheduleFacts();toast('Your coffee fact arrives at '+LEARN.t)}});
   if($('st-season'))seg('st-season',[['auto',SPK(SXI.half,'Auto')],...SEASONS.map(k=>[k,SPK({winter:SXI.snow,spring:SXI.flower,summer:SXI.sun,autumn:SXI.leaf}[k]||ICO.leaf,k.replace(/^./,c=>c.toUpperCase()))])],()=>SEASONS.includes(UI.season)?UI.season:'auto',v=>lookSwap(()=>{UI.season=v;saveUI();applyUI();renderSettings(1);if(window.renderBeanHero)try{renderBeanHero()}catch(e){}}));
@@ -7423,35 +7427,14 @@ for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{
   const cb=e.target.closest('.cday[data-bean]');if(cb){openBean(cb.dataset.bean);return}
   const w=e.target.closest('[data-word]');if(w)openWord(w.dataset.word)});
 // The highlight behind the current nav button glides to the next one.
-// The highlight under the current bottom-bar button moves like a drop of liquid: its leading edge reaches the new
-// button first and the rest follows, stretching and settling on the way.
-let PILL=null;
-// The tab buttons only move when the window is resized, so their positions are kept: reading them on every tab change
-// made the browser lay out the whole new page there and then, in the middle of the tap.
-// Where each bottom-bar button sits, measured all at once (one layout) in a quiet moment after the app opens and again
-// after the window changes size: measured on the first tap of each button, it laid the app out inside that tap.
-const PILLPOS=new Map();
-function pillMeasure(){const nav=document.querySelector('.bottomnav');if(!nav||!nav.offsetWidth)return;nav.querySelectorAll('[data-bn]').forEach(b=>{if(b.offsetWidth)PILLPOS.set(b,{x:b.offsetLeft,w:b.offsetWidth})})}
-{const later=()=>window.requestIdleCallback?requestIdleCallback(pillMeasure,{timeout:2000}):setTimeout(pillMeasure,300);addEventListener('load',later);addEventListener('resize',()=>{PILLPOS.clear();later()})}
-function movePill(){const nav=document.querySelector('.bottomnav'),pill=nav&&nav.querySelector('.bn-pill'),b=nav&&nav.querySelector('[aria-current="true"]');if(!pill)return;
-  let pos=b&&PILLPOS.get(b);if(b&&!pos){if(!nav.offsetWidth){pill.style.opacity=0;PILL=null;return}pillMeasure();pos=PILLPOS.get(b)||{x:b.offsetLeft,w:b.offsetWidth}}
-  if(!b||!pos.w){pill.style.opacity=0;PILL=null;return}const x1=pos.x,w1=pos.w,from=PILL;PILL={x:x1,w:w1};
-  pill.style.transition='none';pill.style.opacity=1;pill.style.width=w1+'px';pill.style.transform='translateX('+x1+'px)';
-  // A plain glide from the old button to the new one: no stretch, no overshoot.
-  if(!from||RM()||(from.x===x1&&from.w===w1)||!pill.animate)return;
-  // Same width (the usual case): only the transform moves, which the GPU animates even while a page is being built.
-  // A different width is a scale from the left edge, not a width: a width can't run on the GPU and redrew the bar every frame of the slide.
-  pill.style.transformOrigin='0 50%';pill.animate([{transform:'translateX('+from.x+'px) scaleX('+(from.w/w1)+')'},{transform:'translateX('+x1+'px)'}],{duration:200,easing:'ease-out'})}
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(movePill);
 // Every part of the bundled fonts is read in at start-up (each covers some letters and signs). One read in later, when a
 // sheet first showed a sign from it, made the browser lay out every bit of text in the app again: ~70 ms on a phone.
 try{if(document.fonts)for(const f of document.fonts)if(/Inter|Bricolage/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
-addEventListener('resize',()=>soon(movePill));
-// A tap on the bar answers at once: its highlight moves and is drawn, then the page is built straight after (building
+// A tap on the bar answers at once: its button lights up and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
 let NAV_R=0,NAV_T=0;
 document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;tapBuzz();
-  document.querySelectorAll('.bottomnav [data-bn]').forEach(x=>x.setAttribute('aria-current',x===b));movePill();
+  document.querySelectorAll('.bottomnav [data-bn]').forEach(x=>x.setAttribute('aria-current',x===b));
   cancelAnimationFrame(NAV_R);clearTimeout(NAV_T);NAV_R=requestAnimationFrame(()=>{NAV_T=setTimeout(()=>{NAV_BN=true;showTab(id,false,true)},0)})};
 /* Search everything: one box, from the top bar, across your coffees, the recipes, origins, varieties, processes and
    coffee words. The best matches first (names that start with what you typed), a few of each kind, and a tap opens it. */
