@@ -101,15 +101,20 @@ jobs:
             adb install -r android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             adb shell pm grant io.github.maheralshokry.brewbench android.permission.POST_NOTIFICATIONS || true
             # (The emulator action runs each line in its own shell, so nothing is carried from one line to the next.)
-            adb shell am instrument -w -e class ${{ matrix.tests }} io.github.maheralshokry.brewbench.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
-            adb logcat -d -s TimerTest AppFlowsTest | tee -a instrument.txt || true
+            # The device's log is also kept on the runner as it happens: if the emulator goes away mid-test, its last lines
+            # still say why (the log can't be read from a device that's gone).
+            nohup sh -c 'adb logcat -v time > logcat-live.txt 2>&1' > /dev/null 2>&1 &
+            timeout 1200 adb shell am instrument -w -e class ${{ matrix.tests }} io.github.maheralshokry.brewbench.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
+            # Every step after the test is time-limited: with the emulator gone, adb waited for it until the job was cancelled.
+            timeout 20 adb get-state || { echo "The emulator went away during the test. Its last log lines:"; tail -n 250 logcat-live.txt; }
+            timeout 60 adb logcat -d -s TimerTest AppFlowsTest | tee -a instrument.txt || true
             # A crash says why here (the app, or the page's renderer), before the check below ends the script.
-            adb logcat -d -b crash | tail -n 80 || true
-            adb logcat -d | grep -E 'chromium|cr_|AndroidRuntime|DEBUG|libc|WebView|lowmemorykiller|Console' | tail -n 120 || true
-            adb pull /sdcard/Android/data/io.github.maheralshokry.brewbench/files/widget-shots widget-shots || true
+            timeout 60 adb logcat -d -b crash | tail -n 80 || true
+            timeout 60 adb logcat -d | grep -E 'chromium|cr_|AndroidRuntime|DEBUG|libc|WebView|lowmemorykiller|Console' | tail -n 120 || true
+            timeout 120 adb pull /sdcard/Android/data/io.github.maheralshokry.brewbench/files/widget-shots widget-shots || true
             mkdir -p widget-shots
-            adb pull /sdcard/Download/strips-api${{ matrix.api }}.mp4 widget-shots/ || true
-            adb pull /sdcard/Download/moves-api${{ matrix.api }}.mp4 widget-shots/ || true
+            timeout 60 adb pull /sdcard/Download/strips-api${{ matrix.api }}.mp4 widget-shots/ || true
+            timeout 60 adb pull /sdcard/Download/moves-api${{ matrix.api }}.mp4 widget-shots/ || true
             # (The recordings are pulled first, so a failed check still leaves them to look at.)
             grep -q '^OK (' instrument.txt
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
