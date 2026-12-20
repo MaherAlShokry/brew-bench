@@ -72,6 +72,8 @@ const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 function fromTap(fn){const ev=window.event;if(!ev||ev.type!=='click'||!ev.isTrusted)return false;
   const b=ev.target&&ev.target.closest&&ev.target.closest('button,a,[role=button],.tile,.qtool,.hubtile');if(b){b.classList.add('tapped-b');setTimeout(()=>b.classList.remove('tapped-b'),450)}
   afterPaint(fn);return true}
+// A tap's sheet, answered first: fn after the press is drawn (from a tap), or at once (from code).
+const tapThen=fn=>{if(!fromTap(fn))fn()};
 const pickNow=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===el)))};
 // A tapped row stays lit (a tap ends before its click, so :active is already gone) until its sheet is up.
 // From code (a click() with no person behind it) there's nothing to answer first, so it opens at once.
@@ -1067,7 +1069,7 @@ function initSteps(){const def={gear:false,coffee:!S.bean,recipe:false,tune:true
     // settings (roast, region, days since roast) opened under the strip for when you come back from it.
     {const k=b.dataset.dsopen,half=e.target.closest('.dsg-t');
       if(k==='recipe'){const r=$('i-rec');r.addEventListener('change',()=>{if(r.value&&!d.open)d.open=true},{once:true});openSelect(r);return}
-      if(k==='coffee'&&BEANS.length){if(!d.open){document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});d.open=true}openBeanPick();return}
+      if(k==='coffee'&&BEANS.length){if(!d.open){document.querySelectorAll('#dial .dsetup .dstep[open]').forEach(o=>{if(o!==d)o.open=false});d.open=true}tapThen(()=>openBeanPick());return}
       if(k==='gear'&&half){if(!half.previousElementSibling){openSelect($('i-brewer'));return}
         // Your grinders as a list to pick from, with a way to change which grinders you have at its foot.
         const sel=document.createElement('select');sel.setAttribute('aria-label','Grinder');
@@ -2856,7 +2858,7 @@ $('rhome').onclick=e=>{const q=e.target.closest('[data-q]'),a=e.target.closest('
   // Surprise me draws from recipes for the brewers you have (a family counts: a V60 covers NEO recipes, a Switch its
   // immersion ones), and never repeats the last pick straight away. With no brewers set, it uses every recipe.
   // With coffees in the gallery, Surprise me makes a new recipe for one of them; the maker can still pull a random one from the list.
-  if(k==='surprise'){if(window.BEANS_OK&&BEANS.length)openMakeRecipe(null,true);else surpriseRecipe();return}
+  if(k==='surprise'){if(window.BEANS_OK&&BEANS.length)tapThen(()=>openMakeRecipe(null,true));else surpriseRecipe();return}
   if(k==='mine'){if(!CREC.length){openRecipeEditor(null);return}RF=['mine']}
   if(k==='fav'){if(!favCount()){toast('Tap the bookmark on any recipe to save it here');return}RF=['fav']}
   if(k==='all')RF=[];if(k==='champ')RF=RF.length===1&&RF[0]==='champ'?[]:['champ'];
@@ -2964,7 +2966,7 @@ function openRFilter(){const cnt=n=>nOf(n,'recipe');
       // Brewers by kind (cone drippers, flat bottoms, valves…), each kind under its own small label; Champions is in Show.
       {h:'Brewer',key:'b',multi:true,chips:1,opts:RBREWERS().map(k=>['b:'+k,famName(k),'',BTYPEN((BREWERS[k]||{}).type)])},{h:'Cup type',key:'cup',multi:true,chips:1,opts:CUPS.filter(c=>c[1]!=='Champions').map(c=>['cup:'+c[0],c[1]])},{h:'Collection',key:'col',multi:true,chips:1,opts:COLS.map(c=>['col:'+c[0],c[1]])}]})}
 $('rfiltbtn').onclick=()=>openRFilter();
-function recipeAct(e){const ed=e.target.closest('[data-redit]');if(ed){openRecipeEditor(CREC.find(r=>r.id===ed.dataset.redit));return true}
+function recipeAct(e){const ed=e.target.closest('[data-redit]');if(ed){tapThen(()=>openRecipeEditor(CREC.find(r=>r.id===ed.dataset.redit)));return true}
   const b=e.target.closest('[data-load],[data-plan],[data-timer],[data-rshare]');if(!b)return false;if(b.dataset.rshare){openShare(recipeDoc(+b.dataset.rshare));return true}
   if(b.dataset.timer){openTimer(+b.dataset.timer);return true}
   if(b.dataset.load)loadRecipe(+b.dataset.load);else planRecipe(+b.dataset.plan);return true}
@@ -4640,7 +4642,7 @@ function renderLBean(){{const b0=lBean();if(b0&&!LEDIT&&LPREF!==b0.id&&!$('l-set
     // No bean picked: one tile, shaped like the bean card it turns into, and the name box below as the other way in.
     setHTML(el,n?'<button type="button" class="l-pickbean lf-hero lf-empty" id="l-beanchg"><span class="lf-band"></span><span class="lf-pl lf-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14 M5 12h14"/></svg></span><span class="lb-tx"><b>Pick a coffee</b><small>'+n+' coffee'+(n===1?'':'s')+' in your gallery</small></span></button>':'');
     setTxt($('l-coffee-lab'),n?'Or type its name':'Coffee');$('l-coffee').placeholder=n?'Or type its name':'The coffee’s name';$('l-coffee-f').hidden=false}
-  const ch=$('l-beanchg');if(ch)ch.onclick=()=>openBeanPick(b=>{LBEAN=b.id;renderLBean();renderFlForm()});
+  const ch=$('l-beanchg');if(ch)ch.onclick=()=>tapThen(()=>openBeanPick(b=>{LBEAN=b.id;renderLBean();renderFlForm()}));
   const nm=b?beanTitle(b):$('l-coffee').value.trim();setTxt($('l-howq'),nm?'How was your '+nm+'?':'How was it?')}
 /* ---------- The brew's settings, as controls ----------
    Recipe and brewer as pickers, the numbers as tiles you step up and down, the grind on your grinder's own dial and the
@@ -4768,7 +4770,7 @@ function ltTip(){const t=$('l-ttip');if(t){t.hidden=!LTASTE;setTxt(t,LTASTE?LTIP
 $('l-tt').onclick=e=>{const b=e.target.closest('[data-tt],[data-tb]');if(!b)return;const k=b.dataset.tt?'tt':'tb',v=b.dataset[k],on=b.getAttribute('aria-pressed')==='true';
   b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b&&!on)));
   if(k==='tt')LT_T=on?null:v;else LT_B=on?null:v;LTASTE=ltWord();ltTip()};
-$('l-new').onclick=()=>openLogForm(true);
+$('l-new').onclick=()=>tapThen(()=>openLogForm(true));
 $('l-sharebtn').onclick=()=>{LSH_OPEN=!LSH_OPEN;renderShare();if(LSH_OPEN&&!RM())replay($('l-share'),'l-unfold')};
 function endEdit(){LEDIT=null;LBEAN=null;LFIELDS.forEach(id=>$(id).value='');delete $('l-settings').dataset.brewer;STAR=0;LTASTE=null;LFL=[];LFLX=[];renderStars();renderFlForm();renderLBean();renderPred();
   $('l-editing').hidden=true;$('l-savel').textContent='Save to my log';$('l-cancel').hidden=true;closeLogForm()}
@@ -4900,7 +4902,7 @@ function openBrewPickNow(i){const d=$('vd'),a=LOG[i];if(!a)return;let q='';const
     '<div class="vd-body bf3 bcx bch">'+bchHero(a,null,'Compare with…')+
     '<input type="search" id="bcp-q" class="rh-q rcp-q" placeholder="Search your brews" aria-label="Search your brews" autocomplete="off"><div class="rcp-list bcx-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
-  $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBrewCompare(i,+b.dataset.bcp)};
+  $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)tapThen(()=>openBrewCompare(i,+b.dataset.bcp))};
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 function openBrewCompare(i,j){const d=$('vd'),a=LOG[i],b=LOG[j];if(!a||!b)return;const A=brewFacts(a),B=brewFacts(b),g=v=>v!=null&&v!==''?gfmt(v)+' g':'';
   const ic=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CUP='M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',
@@ -5397,7 +5399,7 @@ $('l-list').onclick=e=>{
   const ls=e.target.closest('[data-lshare]');if(ls){const l=LOG[+ls.dataset.lshare];if(l)openShare(logEntryDoc(l));return}
   const fe=e.target.closest('[data-fledit]'),fv=e.target.closest('[data-flview]'),ed=e.target.closest('[data-edit]');
   if(ed){const l=LOG[+ed.dataset.edit];if(l&&canEdit(l))editBrew(l);return}
-  if(fe){const l=LOG[+fe.dataset.fledit];if(l)openNotesPicker(l);return}
+  if(fe){const l=LOG[+fe.dataset.fledit];if(l)tapThen(()=>openNotesPicker(l));return}
   if(fv){const l=LOG[+fv.dataset.flview];if(l)openProfile(l.coffee||'Untitled',[fmtDate(l),l.stars?l.stars+' of 5 beans':'',l.settings].filter(Boolean).join(' \u00B7 '),flOf(l),l);return}
   const b=e.target.closest('[data-del]');if(!b)return;const l=LOG[+b.dataset.del];if(!l)return;
   const del=()=>{const i=LOG.indexOf(l);if(i<0)return -1;if(LEDIT===l.id)endEdit();LOG.splice(i,1);save('bb-log',LOG);wRefresh();if(window.BEANS_OK)checkTrophies();renderLog();return i};

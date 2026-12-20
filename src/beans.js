@@ -1665,7 +1665,8 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
   const hero='<div class="tr-hero"><div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>'+
     '<div class="tr-big" role="img" aria-label="'+earned+' of '+N+' earned">'+ring(earned/N,42,'tr-ring')+'<span><b>'+earned+'</b><small>of '+N+'</small></span></div>'+
     '<div class="tr-near">'+left.slice(0,3).map(([t,v])=>'<div><i class="tr-ni" aria-hidden="true">'+t[3]+'</i><span><b>'+esc(t[1])+'</b><em><i style="width:'+Math.round(v*100)+'%"></i></em></span></div>').join('')+'</div></div>';
-  // This season: each challenge a tall coloured card, swiped; the next one to come at the end.
+  // This season: each challenge a tall coloured card, swiped; the next one to come at the end. Its block holds the rest
+  // of the page too (the look was made that way) and is closed at the end of the page.
   const now=seasonNow(),nx=seasonNext(),SC=['#B8763E','#4F8A74','#6F7FA0','#9A5B78'];
   const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn" tabindex="0">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'" title="'+esc(t.desc)+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
       '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b>'+(t.done?'<small>Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00')))+'</small>':'')+
@@ -1678,8 +1679,11 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
   const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><small>'+day(T[top[0]])+'</small></span></div>'+
     (gs.length>1?'<div class="tr-bgrid" tabindex="0">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
   const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win" tabindex="0">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b></div>'}).join('')+'</div>':'';
-  return hero+ssn+sEarn+earnH+winH}
-function openTrophies(){const d=$('vd');
+  return hero+ssn+sEarn+earnH+winH+(ssn?'</div>':'')}
+// A tap on Trophies is answered first (the button pressed, drawn), then the page is built: built inside the tap, nothing
+// showed for 100-180 ms at 4x. Opened over another page in the sheet, or from code, it's built at once.
+function openTrophies(){if(!$('vd').open&&fromTap(openTrophiesNow))return;openTrophiesNow()}
+function openTrophiesNow(){const d=$('vd');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">Trophies</h2></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // What the passport shows, for the page and its share card: the origins you've had (first had first), each region's
@@ -2365,7 +2369,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   const refresh=(msg)=>{const d=$('vd'),y=d.scrollTop;saveBeans();checkTrophies();renderBeans();openBean(b.id);d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y});if(msg)toast(msg)};
   if($('bd-rd'))$('bd-rd').onchange=e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>todayISO())return;b.roastDate=v;refresh('Roast date added')};
   $('bd-edit').onclick=()=>{if(calBack)ADVRET=cal.id;openBeanEditor(b)};
-  $('bd-mkrec').onclick=()=>openMakeRecipe(b.id);if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
+  $('bd-mkrec').onclick=()=>tapThen(()=>openMakeRecipe(b.id));if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
   $('bd-share').onclick=()=>openShare(beanDoc(b));
   $('bd-brew').onclick=()=>{useBean(b);d.close();showTab('dial');
     if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}};
@@ -2469,7 +2473,7 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
   hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{if(e.target.closest('[data-bpclear]')){S.bean=null;d.close();render();toast('Brewing without a coffee picked');return}const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
     if(dialRec())tune('Brewing '+beanTitle(b));else{render();toast('Brewing '+beanTitle(b))}};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
-document.addEventListener('click',e=>{if(e.target.closest('#d-bean [data-dbpick]')){openBeanPick();return}if(e.target.closest('#d-bean [data-dbclear]')){S.bean=null;render()}});
+document.addEventListener('click',e=>{if(e.target.closest('#d-bean [data-dbpick]')){tapThen(()=>openBeanPick());return}if(e.target.closest('#d-bean [data-dbclear]')){S.bean=null;render()}});
 
 /* ---------- Adding and editing ---------- */
 // pre: details to start from (a scan); its photo comes as a data URL in pre.photo.

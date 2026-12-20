@@ -6,6 +6,7 @@
 // above each sheet as it opened (restyling it every time) though no toast was up.
 // Also: a country's page (as a passport stamp opens it) is built once in a quiet moment like the coffee and recipe
 // pages, without leaving a way back to it; and background jobs wait after a sheet is opened without a touch too.
+// And Trophies, your profile and Log a brew answer a tap before they build (100-280 ms at 4x without anything shown).
 const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(async()=>{const b=await chromium.launch();const ok=(n,c,x)=>console.log((c?'ok  ':'FAIL')+' '+n+(x!==undefined?'  ('+JSON.stringify(x)+')':''));
  const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,serviceWorkers:'block'});await c.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-tips','99')});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
@@ -42,5 +43,13 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
  ok('a background job waits after a sheet opened without a touch',mid.ran===0,mid);
  await p.waitForTimeout(3500);const fin=await p.evaluate(()=>({ran:Math.round(__ran)}));
  ok('and runs once things have been quiet for 2.5 s',fin.ran>=2400&&fin.ran<5300,fin);
+ // Trophies, your profile and Log a brew answer a tap first: a frame is drawn (the button pressed) before the sheet is built.
+ const answered=async(setup,sel,fn)=>{await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(700);await p.evaluate(s=>(0,eval)(s),setup);await p.waitForTimeout(900);
+   const box=await p.evaluate(s=>{const e=document.querySelector(s);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]},sel);if(!box)return 'no '+sel;await p.waitForTimeout(400);
+   await p.evaluate(fn=>{window.__built=null;let framed=false;addEventListener('click',()=>{framed=false;requestAnimationFrame(()=>{framed=true})},{capture:true,once:true});
+     const o=window[fn];window[fn]=function(){window[fn]=o;window.__built=framed;return o.apply(this,arguments)}},fn);
+   await p.touchscreen.tap(box[0],box[1]);await p.waitForTimeout(900);return p.evaluate(()=>window.__built)};
+ for(const [name,setup,sel,fn] of [['Trophies',"showTab('beans');BVIEW='coffees';renderBeanViews()",'[data-tro]','openTrophiesNow'],['your profile',"showTab('dial')",'#ab-me','openMeNow'],
+   ['Log a brew',"showTab('beans');bvStep(BVIEW,'log');BVIEW='log';renderBeanViews()",'#l-new','openLogForm']]){const r=await answered(setup,sel,fn);ok('a tap on '+name+' is answered (a frame drawn) before its sheet is built',r===true,r)}
  ok('no errors',errs.length===0,errs.slice(0,3));
  await b.close()})();

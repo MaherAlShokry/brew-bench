@@ -279,7 +279,15 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - A card that opens a sheet or page answers the tap first and builds after: `tapOpen(el,()=>openX(...))` (or `fromTap`
   inside the opener). Built inside the click, the screen showed nothing until the whole sheet was ready (passport stamp
   and Top 5 place: 110-290 ms before any response at 4×, 40-80 ms now). Coffees, recipes, varieties, champions, stamps
-  and Top 5 places do this; do it for any new card.
+  and Top 5 places do this; do it for any new card. For a button, wrap its handler in `tapThen(()=>...)` (Log a brew,
+  Surprise me, the coffee picker, flavour notes, the recipe editor, brew compare, the profile editor), or put
+  `if(!$('vd').open&&fromTap(openXNow))return` at the top of the opener (Trophies, your profile: 192-280 ms → 48-64 ms).
+  Only where nothing runs right after the call: an opener followed by code that fills the sheet stays immediate.
+  `tests/e2e/sheetfirst.cjs` checks Trophies, profile and Log a brew. To find openers that build inside the tap,
+  list the functions that call `showDlg` without `fromTap`/`tapOpen` and time a finger tap on each.
+- Don't defer drawing (`content-visibility:auto`) for sections holding sideways strips: the Trophies badges drawn
+  late came out softer (text and card edges rasterised differently, pixel-checked) though nothing moved. The
+  Trophies page keeps its sections inside its This season block on purpose (that's the approved look).
 - Background jobs must not stall either: `cvIdle` waiting for long idle gaps left the Varieties pictures as drawings
   30 s after opening on a slow phone (bgquiet checks they're bitmaps within 24 s at 4×).
 
