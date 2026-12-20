@@ -2249,8 +2249,11 @@ const HOLDQ={champs:'#ch-tl',history:'#species,#timeline',flow:'#flowchart',word
 // Process rows only: a held card is hidden from screen readers too, and the map's cards are buttons.
 function cvHoldKids(el,sec){if(!el||$(sec).classList.contains('pgon'))return;[...el.children].forEach((x,i)=>{if(i>1)x.classList.add('cvhold');else x.querySelectorAll('.prow>:nth-child(n+4)').forEach(c=>c.classList.add('cvhold'))})}
 function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=>cvHoldKids(el,id))}
-// Off its page, a held part waits while a sheet is open (it landed in the Passport country sheet's frames).
-function cvRelease(s){(window.requestIdleCallback||setTimeout)(()=>{if(!s.classList.contains('pgon')&&anyOpen()){setTimeout(()=>cvRelease(s),300);return}const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)},{timeout:400})}
+// On its page a held part is let go at once, in idle time. Off it, it waits for a quiet moment (cvIdle: no touch or
+// page change for 2.5 s, no sheet open): forced through by its idle timeout, each step (20-40 ms on a phone) landed on
+// the next tab you opened, and first visits soon after opening the app dropped up to a second of frames.
+function cvRelease(s){const go=()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)};
+  if(s.classList.contains('pgon'))(window.requestIdleCallback||setTimeout)(go,{timeout:400});else cvIdle(go)}
 function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
@@ -4137,8 +4140,8 @@ function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect()
   $('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
 function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
     const f=fs[fs.length-held.length];held.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate();vRelease()};
-  // On the page, at once in idle time (you may scroll to it); off it, once no sheet is open.
-  const on=()=>$('variety').classList.contains('pgon'),sched=()=>(window.requestIdleCallback||setTimeout)(()=>{if(!on()&&anyOpen()){setTimeout(sched,300);return}go()},{timeout:400});sched()}
+  // On the page, at once in idle time (you may scroll to it); off it, in a quiet moment (cvIdle), as cvRelease.
+  const on=()=>$('variety').classList.contains('pgon'),sched=()=>on()?(window.requestIdleCallback||setTimeout)(go,{timeout:400}):cvIdle(go);sched()}
 function renderCompare(){
   if(!CMP.length){$('vcompare').innerHTML='';return}
   const vs=CMP.map(id=>VBY[id]);const m=vs.map(v=>vParams(v.id));const sc=x=>clamp((x+2)*2.5,0.3,10);
@@ -6368,7 +6371,8 @@ const shIdle=f=>(window.requestIdleCallback?requestIdleCallback(f,{timeout:1500}
 const pdfStyle=()=>({mode:curTheme()==='dark'?'dark':'light',col:'classic',pdf:true});
 // The card painter (a worker with the app's fonts) starts quietly a little after the app opens, so the first share
 // doesn't wait for it.
-addEventListener('load',()=>setTimeout(()=>shIdle(()=>{try{bcWorker()}catch(e){}}),6000));
+// (In a quiet moment, cvIdle: its reply costs a phone ~70 ms, which landed on a tap a few seconds after opening.)
+addEventListener('load',()=>setTimeout(()=>cvIdle(()=>{try{bcWorker()}catch(e){}}),6000));
 async function shPdfThumb(doc){const el=$('sharesheet').querySelector('.sh-pdfpv');if(!el||SHDOC!==doc)return;
   try{const st=pdfStyle();let bl;
     if(doc.pdfCard){if(!doc._pdfBl){const keep=Object.assign({},CARD_STYLE);Object.assign(CARD_STYLE,st);let pr;try{pr=doc.pdfCard()}finally{Object.assign(CARD_STYLE,keep);if(!('pdf' in keep))delete CARD_STYLE.pdf}doc._pdfBl=Promise.resolve(pr)}bl=await doc._pdfBl}

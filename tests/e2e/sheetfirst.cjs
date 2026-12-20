@@ -51,5 +51,13 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
    await p.touchscreen.tap(box[0],box[1]);await p.waitForTimeout(900);return p.evaluate(()=>window.__built)};
  for(const [name,setup,sel,fn] of [['Trophies',"showTab('beans');BVIEW='coffees';renderBeanViews()",'[data-tro]','openTrophiesNow'],['your profile',"showTab('dial')",'#ab-me','openMeNow'],
    ['Log a brew',"showTab('beans');bvStep(BVIEW,'log');BVIEW='log';renderBeanViews()",'#l-new','openLogForm']]){const r=await answered(setup,sel,fn);ok('a tap on '+name+' is answered (a frame drawn) before its sheet is built',r===true,r)}
+ // A held part of a page you're not on (cvRelease) waits while you're tapping, then is let go in a quiet moment: forced
+ // through by its idle timeout, each step landed on the next tab opened soon after starting the app.
+ await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());showTab('dial')});await p.waitForTimeout(800);
+ const sid=await p.evaluate(()=>{const s=document.querySelector('main>section:not(.pgon)');const d=document.createElement('div');d.className='cvhold zz-held';s.appendChild(d);window.__cvs=s;USER_AT=performance.now();cvRelease(s);return s.id});
+ await p.waitForTimeout(1000);const held=await p.evaluate(()=>!!__cvs.querySelector('.zz-held.cvhold'));
+ ok('off its page, a held part waits while you are tapping',held,sid);
+ await p.waitForTimeout(4500);const freed=await p.evaluate(()=>{const g=__cvs.querySelector('.zz-held');const r=!!g&&!g.classList.contains('cvhold');if(g)g.remove();return r});
+ ok('and is let go once things are quiet',freed);
  ok('no errors',errs.length===0,errs.slice(0,3));
  await b.close()})();

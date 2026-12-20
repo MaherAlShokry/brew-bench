@@ -252,6 +252,14 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   no page moving and no input pending. At 1.5 s they kept landing on the next tap of someone moving through the app
   (2.1 s of blocking in a 30 s session; the page tapped came up 300 ms late). Don't also wait for a long idle gap: a
   slow phone rarely has one (see below). Check a tapping session with `node tools/bgtasks.cjs PORT`.
+- Every background builder goes through `cvIdle` when it isn't building the page you're on. A
+  `requestIdleCallback(fn,{timeout})` with a short timeout runs even while you tap: the Varieties families (`vRelease`)
+  and held page parts (`cvRelease`) at 400 ms, and the share-card painter's start-up, landed on the first tab visits
+  after opening the app (up to 3.6 s of dropped frames over five tabs at 4×, about half after the fix). On the page
+  itself, building at once is right (you may scroll to it). Look for `{timeout:` when adding background work.
+- First visits soon after opening (perfguard's "first tab visits") run with a desktop agent, so the frosted-glass blur
+  is on and raster dominates; as the Android app runs (`UA=droid`) the gap to main is much smaller. Judge the phone by
+  the droid numbers, and don't add blur to big or many elements.
 - A sheet's first frame is styled once. Nothing may change inside it after `showDlg` first styles it (the
   `showPopover` in `openTop`), or the browser restyles it again before the first paint:
   - icons are solid when the sheet is styled (`showDlg` runs `sxSwap` on it first; better, emit `SXI` icons);
