@@ -540,10 +540,15 @@ function bcBody(x,c,m,T){const W=BC.W,P=BC.PAD,IW=W-2*P;
 // screen doesn't freeze while a card is made. Pictures and small layers drawn into the card go along as bitmaps.
 // Where that isn't possible (no OffscreenCanvas or no letter spacing in workers) or the worker fails, the card is drawn
 // here as before.
-const bcBlob=m=>{const st=m.style||Object.assign({},CARD_STYLE);return (async()=>{if(document.fonts&&document.fonts.ready)await document.fonts.ready;try{BC.SS=await bcSeason()}catch(e){BC.SS=null}
+// BC_BG marks a card drawn ahead in the background (preDrawDial): it waits for a quiet moment before its drawing.
+let BC_BG=0;
+const bcBlob=m=>{const st=m.style||Object.assign({},CARD_STYLE),bg=BC_BG;return (async()=>{if(document.fonts&&document.fonts.ready)await document.fonts.ready;try{BC.SS=await bcSeason()}catch(e){BC.SS=null}
   BC.BREWIMG=null;if(m.brewer&&typeof brewArt==='function'){try{BC.BREWIMG=await bcLoadPx('data:image/svg+xml,'+encodeURIComponent(brewArt(m.brewer).replace('<svg viewBox="0 0 64 64" aria-hidden="true">','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256" color="#6B3E26">')),256,256)}catch(e){}}
   BC.BEANPIC=BC.BEANFLAG=null;if(m.bean){try{const b=m.bean;[BC.BEANPIC,BC.BEANFLAG]=await Promise.all([b.id?bcLoad(BIMG.peekThumb(b.id)||await BIMG.thumb(b.id)):null,b.origin&&b.origin!=='blend'?bcLoadPx(bcFlagSrc(b.origin),72,54):null])}catch(e){}}
   const w=await bcWorker();
+  // Checked again here, after the fonts and pictures loaded: quiet when it started, the drawing (~60 ms on a slow phone)
+  // still landed on the next tab tap.
+  if(bg)await new Promise(r=>cvIdle(r));
   if(w){try{const r=bcDraw(Object.assign({},m,{style:st,rec:true})),brk=(BC.BRK||[]).map(y=>Math.round(y*BC.S));
       if(r&&r.recOut){r.q=st.pdf?0.9:0.94;const b=await w.paint(r);if(b){b._brk=brk;BC.BGN=(BC.BGN||0)+1;return b}}}catch(e){}}
   const cv=bcDraw(Object.assign({},m,{style:st})),brk=(BC.BRK||[]).map(y=>Math.round(y*BC.S));return new Promise(res=>cv.toBlob(b=>{if(b)b._brk=brk;res(b)},'image/jpeg',st.pdf?0.9:0.94))})()};

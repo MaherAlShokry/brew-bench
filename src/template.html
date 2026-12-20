@@ -60,7 +60,9 @@ addEventListener("error",function(e){if(!/ResizeObserver/.test(e.message))return
   --line:#3A2E27; --cherry:#EBA868; --leaf:#A9CF7E; --honey:#EBA868;
   --cherry-ink:#EBA868; --leaf-ink:#A9CF7E; --honey-ink:#F0B57C;
   --ocean:#1B2420; --land:#3B2F27; --belt:rgba(226,184,102,.08); --shadow:none;}
-*,*::before,*::after{box-sizing:inherit}
+/* Pseudo-elements get box-sizing:inherit in their own rules (tools/csspseudo.py): a *::before rule made every element
+   work out two extra styles on every restyle. */
+*{box-sizing:inherit}
 [hidden]{display:none!important}
 /* The Beans views you've left stay laid out but aren't drawn (like the pages, below), so switching back to one doesn't
    lay a long list out again in the middle of the tap. They keep the hidden attribute, so nothing else changes. */
@@ -2921,7 +2923,7 @@ dialog.covered{visibility:hidden}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
    a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. */
-html.droid *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#beans .t5-stage,#vd .t5-stage,#cd-clock{contain:paint}:is(#bb-a11y,html).droid:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(*,*::before,*::after){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.droid *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#beans .t5-stage,#vd .t5-stage,#cd-clock{contain:paint}:is(#bb-a11y,html).droid:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.droid #scan .sx-eq::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* A tap on the bottom bar: the highlight glides to the new tab and the icon colours change at once. Fading the
    colours repainted the whole bar on every frame of the page sliding in. */
 .bottomnav button{transition:transform var(--dur-1) var(--ease-out)}
@@ -14999,7 +15001,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root[data-motion="reduced"] #timer .tm-sheet .tm-now .tm-text::before{animation:none!important}
 @media (prefers-reduced-motion:reduce){#timer .tm-sheet .tm-now .tm-text::before,#timer .tm-sheet .tm-now:not(.fin) .tm-text::before{animation:none!important}}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next{position:relative;display:block;padding:0 0 0 34px!important;border-radius:0;background:none;box-shadow:none;font:700 .74rem/1.3 var(--display);color:#6B4210}
-:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next::before{content:"";position:absolute;left:7px;top:2px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:2px solid color-mix(in srgb,var(--esp) 30.0%,transparent);background:#F3EDE4}
+:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next::before{content:"";position:absolute;left:7px;top:2px;width:12px;height:12px;box-sizing:border-box!important;border-radius:50%;border:2px solid color-mix(in srgb,var(--esp) 30.0%,transparent);background:#F3EDE4}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next>span:not(.tm-nx){display:block;margin-bottom:3px}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next b{color:#6B4210}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-next .tm-nx{font:600 .98rem/1.35 var(--display);color:color-mix(in srgb,var(--esp) 68.0%,transparent)}
@@ -18516,4 +18518,13 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .bm-acts{grid-template-columns:minmax(0,1fr)!important;flex-direction:column!important}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .og-dock :is(.dk-art,#og-map>i){display:none!important}
 }
+/* Sideways strips draw as one piece (#223). A strip that isn't a stacking context leaves its positioned or contained
+   cards to be drawn after the rest of the page, out of order: the phone then gave each card its own layer and lumped
+   everything after the strip into one more layer as tall as the page (Beans: seven card layers and an 8,300 px one, so
+   the page was drawn about twice). Isolated, each strip and its cards are one layer. Nothing looks different: a strip
+   already clips its cards to its own box. (Its cards needn't look positioned: a positioned ::before on one is enough.)
+   Not a strip that casts its own shadow (the pill rows, the log's tabs, note chips): isolated, it is drawn after the
+   content below it and its shadow lay over the next row (the search field under the log's tabs, pixel-checked).
+   tests/e2e/layersane.cjs checks every other sideways strip on the main screens is one. */
+.tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}
 </style>

@@ -236,10 +236,14 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   not show. Reason about what a phone must draw, and ask the owner to check on the phone.
 - A speed change that should look the same is proven pixel-identical (light and dark, a few scroll spots) before it
   ships. A speed change that alters the look is shown to the owner as before/after screenshots and waits for a yes.
-- What the branch costs, measured Dec 19 (`tools/restyle.cjs`, `tools/selstats.cjs`, `tools/pagecost.cjs`): styling one
-  element costs the same as main (4.7 vs 4.65 µs); selector matching is ~5% of style time. The branch has ~26% more
-  elements (21.5k vs 17k) and bigger pages (Process 2,034 vs 821, Recipes 1,841 vs 1,204). Fewer elements, not a
-  stylesheet rewrite, is what cuts style time now.
+- What the branch costs, measured Dec 19 (`tools/restyle.cjs`, `tools/selstats.cjs`, `tools/pagecost.cjs`): ~26% more
+  elements than main (21.5k vs 17k) and bigger pages (Process 2,034 vs 821, Recipes 1,841 vs 1,204).
+  Measured again Dec 20 with a neutral full restyle (`<main>` hidden and shown again, the cost of first showing a page,
+  traced): 6.0 µs per element against main's 2.6, and 1.8× main's rule checks on the same taps (1.53M vs 0.86M
+  attempts, about the same number of matches). A toggle that changes styles (dark, `droid`) measures what changed, not
+  the stylesheet; use the neutral one. What the extra checks are: a `*::before`/`*::after` rule (~17% of style time,
+  now gone, see below) and ~4,200 selectors ending in a bare tag (`#vd .x svg`, `.card b`, `small`: every icon and bold
+  word is tested against hundreds of them, ~15-20%). `:where(.x)` with one argument is filed under its class by Chrome.
 - Time a tap with a finger: measure the target's box first, then `page.touchscreen.tap(x,y)`. `page.tap(selector)` runs
   Playwright's own selector search on the page's main thread before the tap (~70 ms at 4× on this DOM), which lands in
   the numbers and delays the tap. `node tools/fingertap.cjs PORT "<setup>" <tab or selector>`: finger tap → the new
@@ -298,6 +302,25 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   Trophies page keeps its sections inside its This season block on purpose (that's the approved look).
 - Background jobs must not stall either: `cvIdle` waiting for long idle gaps left the Varieties pictures as drawings
   30 s after opening on a slow phone (bgquiet checks they're bitmaps within 24 s at 4×).
+- Every sideways strip (anything that scrolls sideways) is a stacking context: add it to the `isolation:isolate` list
+  near the end of `src/template.html`. A strip that isn't one leaves its positioned cards (or a card's positioned
+  ::before) to be drawn after the rest of the page; the phone then gives each card a layer and lumps everything after
+  the strip into one more layer as tall as the page (Beans had seven card layers and an 8,300 px lump, Recipes a
+  13,500 px one: the page drawn about twice). Not a strip that casts its own shadow (pill rows, the log's tabs): a
+  stacking context is drawn after the content below it, so its shadow lay over the next row (pixel-checked).
+  `tests/e2e/layersane.cjs` checks every other strip on the main screens and
+  that no screen has a page-tall lump. Count layers with CDP `LayerTree` (drawing layers, sizes, compositing reasons).
+- Never write a `*::before`/`*::after` rule (or `.x ::before`): it makes every element work out two more styles on
+  every restyle. Pseudo-elements get `box-sizing:inherit` in their own rules at build time (`tools/csspseudo.py`); one
+  that sets its own box-sizing must make it `!important` (the build checks both).
+- Keep `main>section.pgon{will-change:opacity}`: without it the end of each tab's fade repaints the page (tab switches
+  measured 225 → 290-365 ms of work at 4×). Isolating the strips, not dropping the page layer, is what removed the lumps.
+- `cssprune.provably_unused` reads a selector as dead when any class or id in it is never written, so
+  `:is(:root,#zz1,#zz2) X` (a specificity padding) counts as dead though `:root` matches. It's only applied to the
+  coverage list (`tools/cssdead.txt`); never widen it to all rules without handling `:is()` alternatives first.
+- Background work that awaits something (fonts, pictures, a worker) checks for a quiet moment again right before its
+  heavy step: the Brew page's share picture started quiet but drew (~60 ms at 4×) on the next tab tap once its pictures
+  had loaded (`BC_BG` in `bcBlob`).
 
 ## Commit, push, APK
 

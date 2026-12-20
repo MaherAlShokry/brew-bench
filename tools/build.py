@@ -164,6 +164,12 @@ if _dead_f.exists() and not os.environ.get('NOPRUNE'):
     _dead = cssprune.provably_unused(_dead, _src)
     out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssprune.transform(m.group(2), _dead) + m.group(3), out, flags=re.S)
 
+# Every ::before/::after rule gets its own box-sizing:inherit, in place of a *::before rule (see tools/csspseudo.py).
+import csspseudo
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + csspseudo.transform(m.group(2)) + m.group(3), out, flags=re.S)
+print('csspseudo: ::before/::after rules given box-sizing', csspseudo.transform.count)
+assert not re.search(r'\*::?(?:before|after)\s*[,{]', re.sub(r'\[data-motion="reduced"\][^{]*\{', '{', out)), 'a *::before/*::after rule is back: it makes every element work out two more styles'
+
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
     import hashlib

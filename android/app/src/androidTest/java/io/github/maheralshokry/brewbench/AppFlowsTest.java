@@ -47,7 +47,11 @@ public class AppFlowsTest {
 
     private void waitFor(String cond, long ms) throws Exception {
         long t0 = System.currentTimeMillis();
-        while (System.currentTimeMillis() - t0 < ms) { if ("true".equals(js("!!(" + cond + ")"))) return; Thread.sleep(300); }
+        while (System.currentTimeMillis() - t0 < ms) {
+            // A just-booted emulator can take over 20 s to load the page at all; keep asking until this wait's own limit.
+            String r; try { r = js("!!(" + cond + ")"); } catch (AssertionError e) { r = null; }
+            if ("true".equals(r)) return; Thread.sleep(300);
+        }
         throw new AssertionError("timed out waiting for " + cond);
     }
 
