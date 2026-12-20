@@ -26,8 +26,9 @@ public class MainActivity extends BridgeActivity {
             for (android.view.Display.Mode m : d.getSupportedModes())
                 if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
             android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            // (The mode only: also asking for the rate by number made the Android 16 emulator die a few seconds after
+            // the app opened, every time, and the mode alone already gives 120 Hz on a phone.)
             lp.preferredDisplayModeId = best.getModeId();
-            lp.preferredRefreshRate = best.getRefreshRate();
             getWindow().setAttributes(lp);
         } catch (Exception ignored) { }
         // Android 15 and later let each view vote while it draws, and a full-screen view with no vote counts as "normal"
