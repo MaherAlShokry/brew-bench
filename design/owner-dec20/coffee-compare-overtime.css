@@ -1,0 +1,13 @@
+/* B1 Earlier bags: the base rule (template.html ~16894) paints every card --crm3 (light) with --esp text; in dark it should be the surface card */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] #vd .bmb-c{background:#FFFDF9}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dt,:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c .bmb-l{color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c .bmb-n,:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dd{color:var(--ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-i{color:var(--ink);opacity:.14}
+/* C1 Compare: room under the last card for the two floating buttons */
+:root:root:root:root:root #vd .vd-body:has(> .bc-pics){padding-bottom:96px!important}
+/* C2 profile tab bar: it fits, so no fade over the selected tab */
+:root:root:root:root:root .seg.scrollrow.ntab{-webkit-mask-image:none!important;mask-image:none!important}
+/* O1 Ratings and cups: the number of cups only, "cups" said once in the panel's line */
+:root:root:root:root:root .mt-n{font-size:0!important}
+:root:root:root:root:root .mt-n b{font-size:.78rem!important}

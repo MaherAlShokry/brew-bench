@@ -1,0 +1,4 @@
+new MutationObserver(()=>{document.querySelectorAll('#vd .vd-body>h3:not([class])').forEach(h=>{if(/cups vs the bag/.test(h.textContent))h.className='bd-sh'});
+ document.querySelectorAll('#vd .cvb-h:not([data-mk])').forEach(e=>{e.dataset.mk=1;const b=e.querySelector('b'),s=e.querySelector('b+span');const m=b&&/^(\d+) of (\d+)/.exec(b.textContent);if(m&&s&&+m[1]>0&&+m[1]<+m[2])s.textContent=(+m[1]/+m[2]>=.5)?'You’re finding most of it.':'You’re finding some of it.'});
+ document.querySelectorAll('.mt-panel:not([data-mk])').forEach(p=>{p.dataset.mk=1;const t=p.querySelector('.mt-ph b');if(t&&t.textContent==='Ratings and cups'){const k=document.createElement('small');k.className='mk-k';k.textContent='Bar: average rating · number: cups';k.style.cssText='display:block;margin-top:4px;font:600 .72rem/1.2 var(--body);color:var(--muted)';t.after(k)}});
+}).observe(document.documentElement,{subtree:true,childList:true});
