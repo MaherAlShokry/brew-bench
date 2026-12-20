@@ -313,6 +313,13 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - Never write a `*::before`/`*::after` rule (or `.x ::before`): it makes every element work out two more styles on
   every restyle. Pseudo-elements get `box-sizing:inherit` in their own rules at build time (`tools/csspseudo.py`); one
   that sets its own box-sizing must make it `!important` (the build checks both).
+- Never write an `html.droid *` rule (or any rule ending in `*` that applies to every element): the Android no-blur
+  rule was the costliest in the stylesheet (10-20% of style time). Each rule that blurs gets an Android twin at build
+  time (`tools/cssdroid.py`); `layersane.cjs` checks nothing is blurred on Android.
+- A page sheet draws its first four sections before it slides (`vd-lite` holds only `:nth-child(n+5)`): held, a
+  coffee's freshness and bag panels were drawn mid-slide as they came into view, with a clip they lost at the end.
+  Releasing the held sections in idle chunks after the slide cost more in total (each chunk a frame of style and layer
+  work) than the one release at the end; it was tried and reverted.
 - Keep `main>section.pgon{will-change:opacity}`: without it the end of each tab's fade repaints the page (tab switches
   measured 225 → 290-365 ms of work at 4×). Isolating the strips, not dropping the page layer, is what removed the lumps.
 - `cssprune.provably_unused` reads a selector as dead when any class or id in it is never written, so

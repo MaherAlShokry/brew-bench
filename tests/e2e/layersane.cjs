@@ -41,6 +41,11 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
      const want=(e.matches('#timeline>li')&&pe==='::before')||e.matches('.tm-next')?'border-box':getComputedStyle(e).boxSizing;if(s.boxSizing!==want)o.push((e.id||e.className||e.tagName)+pe+' '+s.boxSizing)}}return o.length?o.slice(0,5):['n='+n]}))}
  ok('drawn ::before/::after keep the box-sizing they had (inherited from their element)',bs.every(x=>/^n=\d+$/.test(x))&&bs.some(x=>+x.slice(2)>20),bs.slice(0,8));
  ok('no *::before / *::after rule in the stylesheet (outside reduced motion)',await p.evaluate(()=>{let bad=0;const walk=rs=>{for(const r of rs){if(r.cssRules&&!r.selectorText)walk(r.cssRules);if(r.selectorText&&/(^|[\s,>+~])\*?::?(before|after)\b/.test(r.selectorText)&&!/data-motion="?reduced/.test(r.selectorText))bad++}};for(const s of document.styleSheets)try{walk(s.cssRules)}catch(e){}return bad===0}));
+ // 2b. Android draws no frosted blur: each rule that blurs has an Android twin (tools/cssdroid.py), not html.droid *.
+ const blur=[];for(const go of ["showTab('beans')","showTab('dial')","showTab('explore');showTab('map')","openBean(BEANS[0].id)","openTrophies()"]){
+   await p.evaluate(s=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}(0,eval)(s)},go);await p.waitForTimeout(700);
+   blur.push(...await p.evaluate(()=>{const o=[];for(const e of document.querySelectorAll('*'))for(const pe of [null,'::before','::after']){const v=getComputedStyle(e,pe).backdropFilter;if(v&&v!=='none')o.push((e.id||e.className)+(pe||''))}return document.documentElement.classList.contains('droid')?o:['not droid']}))}
+ ok('nothing is blurred on Android',blur.length===0,blur.slice(0,5));
  // 3. A background card drawing started while you're tapping waits for a quiet moment.
  await p.evaluate(()=>{try{openDialogs(1).forEach(d=>d.close())}catch(e){}});await p.waitForTimeout(600);
  const t=await p.evaluate(async()=>{showTab('dial');const calls=[];const od=bcDraw;window.bcDraw=function(m){calls.push(performance.now());return od.apply(this,arguments)};

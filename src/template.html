@@ -2918,12 +2918,15 @@ dialog.covered{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.tm-now.hold~.tm-ctl #tm-skip{animation:none}}
 /* While a page sheet slides in, its sections past the first screen aren't laid out or drawn (vdLite). */
 /* (Not the dock, nor an origin's heading and first coffees: always on the first screen, they were drawn in one by one as
-   the sheet slid up, each a repaint of the whole page.) */
-#vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+3):not(.bd-dock,.ro-h,.og-list){content-visibility:auto;contain-intrinsic-size:auto 300px}
+   the sheet slid up, each a repaint of the whole page.) The first four sections are always drawn: a coffee's freshness
+   and bag panels and a country's coffee list sit on the first screen, and held, each was drawn only as the slide
+   brought it into view (a pop-in on a slow phone), with a clip it lost when the slide ended (#223). */
+#vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list){content-visibility:auto;contain-intrinsic-size:auto 300px}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
-   a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. */
-html.droid *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#beans .t5-stage,#vd .t5-stage,#cd-clock{contain:paint}:is(#bb-a11y,html).droid:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.droid #scan .sx-eq::before{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+   a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. Each rule
+   that blurs gets its Android twin at build time (tools/cssdroid.py), not one html.droid * rule. */
+#beans .t5-stage,#vd .t5-stage,#cd-clock{contain:paint}
 /* A tap on the bottom bar: the highlight glides to the new tab and the icon colours change at once. Fading the
    colours repainted the whole bar on every frame of the page sliding in. */
 .bottomnav button{transition:transform var(--dur-1) var(--ease-out)}

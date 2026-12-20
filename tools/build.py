@@ -164,6 +164,11 @@ if _dead_f.exists() and not os.environ.get('NOPRUNE'):
     _dead = cssprune.provably_unused(_dead, _src)
     out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssprune.transform(m.group(2), _dead) + m.group(3), out, flags=re.S)
 
+# Each rule that blurs gets an Android twin that turns the blur off, in place of html.droid * (see tools/cssdroid.py).
+import cssdroid
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssdroid.transform(m.group(2)) + m.group(3), out, flags=re.S)
+print('cssdroid: blurs given an Android twin', cssdroid.transform.count)
+assert not re.search(r'\.droid(?:\.Z|:root)*\s+\*(?::not\([^)]*\))?\s*[,{]', out), 'an html.droid * rule is back: it is tried on and applied to every element'
 # Every ::before/::after rule gets its own box-sizing:inherit, in place of a *::before rule (see tools/csspseudo.py).
 import csspseudo
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + csspseudo.transform(m.group(2)) + m.group(3), out, flags=re.S)
