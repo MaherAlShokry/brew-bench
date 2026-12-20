@@ -98,9 +98,8 @@ public class AppFlowsTest {
             sc.onActivity(a -> act = a);
             step("launched");
             // The screen runs at its fastest refresh (120 Hz where it has it): the window asks for the fastest mode at the
-            // current resolution, and on Android 15+ the page's view votes high (or for the screen's fastest rate) while it
-            // draws. The WebView casts that vote itself on each frame; a lower one would hold a slide at 60 Hz.
-            final float[] hz = {0, -1, 0};
+            // current resolution.
+            final float[] hz = {0, -1};
             sc.onActivity(a -> {
                 android.view.Display d = a.getWindowManager().getDefaultDisplay();
                 android.view.Display.Mode cur = d.getMode();
@@ -108,13 +107,26 @@ public class AppFlowsTest {
                     if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()) hz[0] = Math.max(hz[0], m.getRefreshRate());
                     if (m.getModeId() == a.getWindow().getAttributes().preferredDisplayModeId) hz[1] = m.getRefreshRate();
                 }
-                if (Build.VERSION.SDK_INT >= 35) hz[2] = a.getBridge().getWebView().getRequestedFrameRate();
             });
-            Log.i(TAG, "refresh: fastest " + hz[0] + " Hz, asked " + hz[1] + " Hz, page's vote " + hz[2]);
+            Log.i(TAG, "refresh: fastest " + hz[0] + " Hz, asked " + hz[1] + " Hz");
             assertEquals("the window asks for the screen's fastest refresh", hz[0], hz[1], 0.01f);
-            assertTrue("on Android 15+ the page votes high or for the screen's fastest refresh (vote " + hz[2] + ")",
-                Build.VERSION.SDK_INT < 35 || hz[2] == android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH || hz[2] >= hz[0] - 0.5f);
             waitFor("window.BEANS_OK", 60000);
+            // Once the page has drawn, on Android 15+ its view votes high (or for the screen's fastest rate) while it draws:
+            // the WebView's own vote is high only when it fills at least half the screen, so it must; a vote it has cast
+            // must not be a low one.
+            if (Build.VERSION.SDK_INT >= 35) {
+                final float[] v = {0, 0};
+                sc.onActivity(a -> {
+                    android.view.View w = a.getBridge().getWebView();
+                    android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+                    v[0] = (float) w.getWidth() * w.getHeight() / ((float) dm.widthPixels * dm.heightPixels);
+                    if (Build.VERSION.SDK_INT >= 35) v[1] = w.getRequestedFrameRate();
+                });
+                Log.i(TAG, "refresh: page covers " + v[0] + " of the screen, its vote " + v[1]);
+                assertTrue("the page fills the screen, so the WebView votes high while it draws", v[0] >= 0.5f);
+                assertTrue("the page's frame-rate vote is not a low one (" + v[1] + ")", Float.isNaN(v[1])
+                    || v[1] == android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH || v[1] >= hz[0] - 0.5f);
+            }
             assertEquals("ok", js(SEED));
             // Coffee photos as a phone keeps them (#381): a full-size photo per coffee, made on a canvas, with the list and
             // small copies the app makes once. Pop-ins on a phone are mostly pictures, so the bench needs real ones.

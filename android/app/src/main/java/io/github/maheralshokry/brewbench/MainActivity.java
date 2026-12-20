@@ -30,8 +30,14 @@ public class MainActivity extends BridgeActivity {
             lp.preferredRefreshRate = best.getRefreshRate();
             getWindow().setAttributes(lp);
         } catch (Exception ignored) { }
-        // (Android 15 and later: the WebView votes on each frame it draws, high for a full-screen page or the rate the page
-        // is animating at, so nothing to set there. A vote set here was overwritten on its first frame.)
+        // Android 15 and later let each view vote while it draws, and a full-screen view with no vote counts as "normal"
+        // (60 Hz): a slide still going after the finger lifted dropped to 60. Recent WebViews vote on every frame they
+        // draw (high when the page fills at least half the screen, or the rate the page animates at), which replaces
+        // this; older ones never vote, and then this one stands.
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 35 && getBridge() != null && getBridge().getWebView() != null)
+                getBridge().getWebView().setRequestedFrameRate(android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
+        } catch (Throwable ignored) { }
     }
 
     @Override
