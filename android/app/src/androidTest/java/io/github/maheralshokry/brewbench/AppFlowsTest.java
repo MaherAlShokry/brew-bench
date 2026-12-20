@@ -98,8 +98,8 @@ public class AppFlowsTest {
             sc.onActivity(a -> act = a);
             step("launched");
             // The screen runs at its fastest refresh (120 Hz where it has it): the window asks for the fastest mode at the
-            // current resolution, and on Android 15+ the page votes high while it draws (by default a full-screen view
-            // votes 60 Hz, so a slide that went on after the finger lifted dropped to 60).
+            // current resolution, and on Android 15+ the page's view votes high (or for the screen's fastest rate) while it
+            // draws. The WebView casts that vote itself on each frame; a lower one would hold a slide at 60 Hz.
             final float[] hz = {0, -1, 0};
             sc.onActivity(a -> {
                 android.view.Display d = a.getWindowManager().getDefaultDisplay();
@@ -108,11 +108,12 @@ public class AppFlowsTest {
                     if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()) hz[0] = Math.max(hz[0], m.getRefreshRate());
                     if (m.getModeId() == a.getWindow().getAttributes().preferredDisplayModeId) hz[1] = m.getRefreshRate();
                 }
-                if (Build.VERSION.SDK_INT >= 35) hz[2] = a.getBridge().getWebView().getRequestedFrameRate() == android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH ? 1 : -1;
+                if (Build.VERSION.SDK_INT >= 35) hz[2] = a.getBridge().getWebView().getRequestedFrameRate();
             });
-            Log.i(TAG, "refresh: fastest " + hz[0] + " Hz, asked " + hz[1] + " Hz, page votes high " + hz[2]);
+            Log.i(TAG, "refresh: fastest " + hz[0] + " Hz, asked " + hz[1] + " Hz, page's vote " + hz[2]);
             assertEquals("the window asks for the screen's fastest refresh", hz[0], hz[1], 0.01f);
-            assertTrue("on Android 15+ the page votes for a high frame rate", hz[2] >= 0);
+            assertTrue("on Android 15+ the page votes high or for the screen's fastest refresh (vote " + hz[2] + ")",
+                Build.VERSION.SDK_INT < 35 || hz[2] == android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH || hz[2] >= hz[0] - 0.5f);
             waitFor("window.BEANS_OK", 60000);
             assertEquals("ok", js(SEED));
             // Coffee photos as a phone keeps them (#381): a full-size photo per coffee, made on a canvas, with the list and

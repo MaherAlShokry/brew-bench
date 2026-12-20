@@ -20,7 +20,7 @@ const watch=act=>p.evaluate(act=>new Promise(res=>{const H=[];let rose=false,sli
   const f=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();const sec=document.querySelector('main section.pgon');
     if(sec&&sec.classList.contains('nav-in')&&!sec.classList.contains('nav-hold'))rose=true;
     if(d){if(d.getAnimations().some(a=>a.playState==='running'&&a.effect.target===d&&/^bb-sheet$/.test(a.animationName||'')))slid=true;
-      if($('vd-in').getAnimations().some(a=>a.playState==='running'))H.push(d.scrollHeight)}
+      if([$('vd-in'),d].some(e=>e.getAnimations().some(a=>a.playState==='running')))H.push(d.scrollHeight)}
     if(performance.now()-t0<900)requestAnimationFrame(f);else res({H,rose,slid})};requestAnimationFrame(f)}),act);
 const flows=[...['beans','dial','recipes','log','explore','settings','variety','gear','map','guide','champs','words','tech','process','history','wheel'].map(t=>['the '+t+' page',`showTab('${t}')`]),
   ['the timer','openTimer(2)'],['a coffee','openBean(BEANS[0].id)'],['a roastery','openRoaster(BEANS[0].roaster)'],['a variety','openVariety("geisha")'],['a recipe','openRecipe(0)'],

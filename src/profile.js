@@ -464,7 +464,6 @@ if(ACCT)setTimeout(()=>pullProfile().then(profileChanged),1500);
 // follows, where an email that does have an account is caught and sent back to try the password again.
 // The scene behind the glass on sign-in, joining and the editor: soft orbs of honey, terracotta and your colour, and on
 // sign-in a latte seen from above, large, so the frosted cards have something to blur.
-const LI_P=()=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5';
 function glScene(cup){return '<div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i>'+(cup?'<svg class="gl-cup" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#EFE3D0"/><circle cx="100" cy="100" r="84" fill="#F8EFE2"/><circle cx="100" cy="100" r="64" fill="#FFF8EE"/><circle cx="100" cy="100" r="54" fill="#8A5030"/><circle cx="100" cy="100" r="48" fill="#B87A4B"/>'+
   '<path fill="#F6E6CF" d="M100 140c-2-6-16-14-22-24-8-13 0-28 12-28 5 0 8 3 10 6 2-3 5-6 10-6 12 0 20 15 12 28-6 10-20 18-22 24z"/><path fill="none" stroke="#B87A4B" stroke-width="2" d="M100 136V92M90 104c4 3 16 3 20 0M88 116c5 3 19 3 24 0"/><path d="M162 72c18-6 26 4 24 16s-12 18-26 14" fill="none" stroke="#EFE3D0" stroke-width="10" stroke-linecap="round"/></svg>':'')+'</div>'}
 function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delete d.dataset.me;let M=init.M||'start',email=init.email||'',pw=init.pw||'',known=init.known===undefined?null:init.known,note=init.note||'';
@@ -481,15 +480,15 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
     else if(M==='bio')body='<p class="au-hint">Your password stays with you: the phone keeps only a sign-in key, unlocked by your '+bioWord()+'. You can turn it off from your profile.</p><div class="actions"><button type="button" class="btn" id="au-yes">Turn it on</button><button type="button" class="btn ghost" id="au-no">Not now</button></div>';
     $('vd-in').innerHTML=glScene(true)+'<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+
        '<span class="me-k">'+h[0]+'</span><h2 id="vd-title">'+h[1]+'</h2>'+(h[2]?'<p>'+h[2]+'</p>':'')+'</div>'+
-     (M==='start'?'<div class="au-perks" aria-label="What your account keeps">'+[[LI_P(),'Your profile'],[LI.bag,'Your coffees'],[FICO.cup,'Your brews']].map(([d,n])=>'<span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></i>'+n+'</span>').join('')+'</div>':'')+
+     (M==='start'?'<div class="au-perks" aria-label="What your account keeps">'+[[SXI.person,'Your profile'],[SXI.bag,'Your coffees'],[SXI.cup,'Your brews']].map(([s,n])=>'<span><i>'+s+'</i>'+n+'</span>').join('')+'</div>':'')+
      '<div class="vd-body beform auth"><form id="au-form" novalidate>'+body+'<p class="au-err" id="au-err" role="alert"'+(note?'':' hidden')+'>'+esc(note)+'</p>'+
       (M==='bio'?'':'<div class="actions"><button class="btn" id="au-go" type="submit">'+{start:'Continue',pw:'Sign in',reset:'Send the link'}[M]+'</button></div>')+'</form>'+
       (M==='reset'?'<p class="au-switch"><button type="button" class="linkbtn" id="au-back">Back</button></p>':'')+
       '<p class="au-fine">We keep only what you save, and you can delete your account at any time. <a href="'+SITE_URL+'privacy.html" target="_blank" rel="noopener">Privacy policy</a></p></div>';
-    note='';
+    note='';vdPg();
     if($('au-google'))googleButton($('au-google'),r=>{if(r.isNewUser)openProfileEditor({welcome:true});else d.close()});
     const err=m=>{const e=$('au-err');e.textContent=m;e.hidden=!m};
-    const go=m=>{if($('au-pw'))pw=$('au-pw').value;if(m==='new'){openProfileEditor({join:{email,pw,known}});return}M=m;draw()};
+    const go=m=>{if($('au-pw'))pw=$('au-pw').value;if(m==='new'){openProfileEditor({join:{email,pw,known}});return}vdTurn(m==='start'||(m==='pw'&&M==='reset')?'back':'fwd');M=m;draw()};
     if($('au-change'))$('au-change').onclick=()=>{pw='';known=null;go('start')};
     if($('au-forgot'))$('au-forgot').onclick=()=>go('reset');
     if($('au-bio'))$('au-bio').onclick=async()=>{err('');try{if(await bioSignIn()){d.close();toast('Signed in'+(PROFILE?' as '+PROFILE.nick:''))}}catch(x){await bioCheck();note=x.message;draw()}};
@@ -509,7 +508,7 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
         if(M==='pw'){if(!pw){err(AUTH_ERR.MISSING_PASSWORD);$('au-pw').focus();return}busy(true,'Signing in…');
           try{const j=await idt('signInWithPassword',{email,password:pw,returnSecureToken:true});setAcct(j,'password');await afterSignIn();
             // In the app, offer one-touch sign-in once (or again when it's kept for another email).
-            if(BIOM&&!(BIOM.saved&&BIOM.email===email)&&!load('bb-bio-no',0)){M='bio';draw();return}
+            if(BIOM&&!(BIOM.saved&&BIOM.email===email)&&!load('bb-bio-no',0)){vdTurn('fwd');M='bio';draw();return}
             d.close();toast('Signed in'+(PROFILE?' as '+PROFILE.nick:''));return}
           catch(x){if(known===null&&/match|no account/i.test(x.message)){if(pw.length>=6){go('new');return}throw new Error('That email and password don’t match. New here? Choose a password of at least 6 characters.')}throw x}}
       }

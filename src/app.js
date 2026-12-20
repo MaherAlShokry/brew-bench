@@ -2482,7 +2482,7 @@ function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_
 // Read just after the page is put in, before it is drawn (the layout is needed for that frame anyway).
 // Every measurement is taken first and every change made after: changing the header between measurements made the
 // browser lay the page out again for each one.
-function fitHead(){const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
+function fitHead(){vdPg();const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
   // A coffee's page: its picture runs up under the header, by the header's height.
   const full=h.classList.contains('bd-full'),hh=full?h.offsetHeight:0;
   const below=[...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1);
@@ -2513,16 +2513,26 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 // Which kind of page the sheet holds, as a class on the sheet: the look of the profile and About pages hung on
 // #vd:has(...), and with that any change inside the sheet restyled all of it, several times a tap (opening an Advent door
 // spent most of its time there).
-new MutationObserver(()=>{const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
-  d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}).observe($('vd-in'),{childList:true});
+// Also set at once when a page is put in and then measured (showDlg, fitHead, the sign-in steps): the watcher runs just
+// after, so a page measured first was styled without its class and then eased into its look (the Sign in page's
+// Continue button flashed honey, then faded to cream).
+function vdPg(){const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
+  d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}
+new MutationObserver(vdPg).observe($('vd-in'),{childList:true});
 // A page turned inside the sheet settles into place as one piece, from just above: from below, it made the sheet's
 // scroll area taller on every frame (#223).
-new MutationObserver(()=>{if(!VD_TURN)return;VD_TURN=null;if(RM())return;
-  onDrawn($('vd-in').animate([{transform:'translate3d(0,-10px,0)'},{transform:'none'}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'}))}).observe($('vd-in'),{childList:true});
+// The page opened settles in from slightly smaller around the middle of the screen, rising into place as pages do between
+// tabs; stepping back, the page before settles down into place. (A 10 px nudge read as no animation at all on a phone.)
+// The sheet itself moves (see the CSS): it is always its own layer, so the turn ends without the phone redrawing the
+// page. Never from larger than full size either: the phone then draws the page bigger for the turn and again at the end.
+new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;if(RM())return;const d=$('vd');
+  d.style.setProperty('--turn-bg',getComputedStyle(d).backgroundColor);d.classList.add('vd-turn');
+  const n=d._turn=(d._turn||0)+1,a=d.animate([{transform:dir==='back'?'translate3d(0,-16px,0) scale(.96)':'translate3d(0,20px,0) scale(.955)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+  a.onfinish=a.oncancel=()=>{if(d._turn===n)d.classList.remove('vd-turn')};onDrawn(a)}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
 {const names=['openTips','openComparePickNow','openCompareNow','openRecipe','flowSheet','openSpeed','openMakeRecipe','openTrophies',
-  'openRoastersNow','openRoasterNow','openOrigin','openVariety','openRecipeEditor','openBrewPickNow','openBrewCompare','openBean','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile'];
+  'openRoastersNow','openRoasterNow','openOrigin','openVariety','openRecipeEditor','openBrewPickNow','openBrewCompare','openBean','openBeanEdit','openBeanPick','openCalEditor','openCal','cardViewer','openMe','openNotesPicker','openProfile','openSignIn','openProfileEditor'];
   for(const n of names){let f;try{f=eval(n)}catch(e){continue}if(typeof f!=='function')continue;
     const w=function(...a){const d=$('vd'),k=n+'|'+(()=>{try{return JSON.stringify(n==='openCal'?a.slice(0,1):a)}catch(e){return String(Math.random())}})();
       // (A calendar is the same page whichever door it opens back at.)
@@ -2643,7 +2653,7 @@ function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.eff
 function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;pauseUnder();
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
-function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
+function showDlg(d){NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
   // A sheet opened afresh starts at its top (a closed sheet kept where it was last scrolled, so a coffee opened after
   // another came up halfway down). Redrawing one already open keeps its place, and back within a sheet restores it.
   // A page sheet opened afresh lays out only what is on screen while it slides in (vd-lite: the sections further down
@@ -5128,7 +5138,7 @@ $('l-filter').addEventListener('input',e=>{if(e.target.id!=='lf-q')return;LF.q=e
 /* ---------- Brew log, Friends: your advent calendar door by door, and the coffees you and your friends both brewed ---------- */
 // Whose brew: yours, or a friend's (by name).
 const fWho=l=>window.BEANS_OK&&isMine(l)?'':String(l.by||'').slice(0,30);
-const fgAv=(n,cls)=>'<i class="lgf-av'+(cls?' '+cls:'')+'" style="--wc:'+(n?whoCol(n):'var(--accent)')+'" aria-hidden="true">'+esc(n?n.trim()[0].toUpperCase():'')+(n?'':'<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6"/></svg>')+'</i>';
+const fgAv=(n,cls)=>'<i class="lgf-av'+(cls?' '+cls:'')+'" style="--wc:'+(n?whoCol(n):'var(--accent)')+'" aria-hidden="true">'+esc(n?n.trim()[0].toUpperCase():'')+(n?'':'<svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="4.3"/><path d="M3.8 21c.5-4.6 3.9-7.6 8.2-7.6s7.7 3 8.2 7.6z"/></svg>')+'</i>';
 const FTASTE_C={sour:'#D9A441',good:'#4E9A6A',bitter:'#8A4B32',weak:'#9AA3A8',strong:'#5A3B2E'};
 const fgTaste=k=>TASTEW[k]?'<span class="lgf-tt" style="--tc:'+FTASTE_C[k]+'">'+TASTEW[k]+'</span>':'';
 const fgRate=s=>s?'<span class="lg-rt">'+beanSVG+s+'</span>':'<span class="lg-rt none">Not rated</span>';
@@ -5146,7 +5156,12 @@ function fAdventHTML(){if(!window.BEANS_OK||!bbReady(()=>CALS)||!CALS.length)ret
   return '<div class="lgf-adv"><div class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+advBoxSVG+'</span><span class="lgf-at"><b>'+esc(calName(c))+'</b><small>'+esc([c.roaster&&c.name?c.roaster:'',String(c.year),s.open+' of '+c.n+' doors open'].filter(Boolean).join(' · '))+'</small></span>'+
       (sc.v?'<span class="lgf-as">'+beanSVG+sc.v.toFixed(1)+'</span>':'')+'</div>'+
     '<div class="lgf-g">'+doors+'</div>'+
-    (top?'<button type="button" class="lgf-top" data-bopen="'+top.b.id+'"><span class="lgf-tk">Best door so far</span><span class="lgf-tn"><b class="lgf-tdn">'+top.d+'</b><b>'+esc(beanTitle(top.b))+'</b></span><span class="lgf-tw">'+top.r.map(x=>'<span class="lgf-tp">'+fgAv(x.n)+fgRate(x.st)+'</span>').join('')+'</span></button>':'')+
+        // One neat row: the door, its coffee and roastery, and the rating (who rated it only when friends did too).
+    (top?(()=>{const av=Math.round(top.a*2)/2,fr=top.r.some(x=>x.n);
+      return '<button type="button" class="lgf-top" data-bopen="'+top.b.id+'" aria-label="Best door so far: door '+top.d+', '+esc(beanTitle(top.b))+', rated '+av+' of 5">'+
+        '<b class="lgf-tdn" aria-hidden="true"><small>Door</small>'+top.d+'</b><span class="lgf-tm" aria-hidden="true"><span class="lgf-tk">Best door so far</span><b class="lgf-tnm">'+esc(beanTitle(top.b))+'</b>'+
+        (top.b.roaster?'<small class="lgf-tr">'+esc(top.b.roaster)+'</small>':'')+(fr?'<span class="lgf-tw">'+top.r.map(x=>fgAv(x.n)).join('')+'</span>':'')+'</span>'+
+        '<span class="lgf-trt" aria-hidden="true">'+beanSVG+String(av).replace('.5','½')+'</span></button>'})():'')+
     '</div>'}
 // A brew from one of your advent calendars: the calendar and its door.
 function lAdv(l){if(!window.BEANS_OK||!bbReady(()=>calById))return null;const b=logBean(l);if(!b||!b.cal)return null;const c=calById(b.cal.id);return c?{c,d:b.cal.d,b}:null}

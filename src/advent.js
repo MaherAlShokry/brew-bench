@@ -43,7 +43,10 @@ function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.ca
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
 function calIn(){vdTurn('fwd')}
-function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
+// The door answers the tap first (it presses in and lights up), then its coffee's page is built and turns in: built inside
+// the tap, nothing on screen moved for ~0.2 s after a door was tapped.
+function calEnter(c,n,go){const run=()=>{go();VD_BACK=()=>calBackFX(c.id,n);calIn()},ev=window.event,r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');
+  if(!ev||!ev.isTrusted||!r){run();return}if(!RM())r.classList.add('opening');afterPaint(run)}
 function calBackFX(id,n){openCal(id,{back:n})}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.

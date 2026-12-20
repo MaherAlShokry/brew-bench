@@ -370,6 +370,29 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   that whole part just to answer, once per element. `cvRows` did it per side-swipe row: ~16-25 ms a row on a phone, one
   warming step held the app 0.4 s. Filter with `el.checkVisibility({contentVisibilityAuto:true})` first (cheap) and
   measure later, once the part is drawn; rows left unmeasured just draw with their part (pixel-checked, Explore pages).
+- No drawing layer may appear or go away while a page sits still. On the phone (Android WebView) a layer that is
+  dropped or rebuilt at rest is redrawn from scratch, and that frame shows parts of the screen blank (the flicker in
+  the owner's 18:39 recording, 0.3-0.6 s after each Advent door → coffee → back). What caused it, and the rule now:
+  - Animate a page turn inside the sheet on the sheet itself (`#vd`, always its own layer on a phone), never on
+    `#vd-in`: a layer made for the turn and dropped as it ended rebuilt the whole sheet. While it turns, the backdrop
+    takes the sheet's colour (`vd-turn`), so the sheet settling from a touch smaller shows no page around it.
+  - Don't give content a permanent layer with `will-change:opacity` instead: it changed pixels (backdrop root,
+    blending; up to 39/255) and broke axe's contrast check. `transform` breaks the recipe page's pinned buttons.
+  - A small highlight on a moving thing (the door you came back to) glows, it doesn't scale: a transform animation lifts
+    everything around it onto layers (overlap) for its length, and they all drop at once as it ends.
+  - Never animate from larger than full size (scale > 1): the phone draws the layer bigger for the animation and again
+    at the end.
+  - Check with `node tools/layerwatch.cjs 8099` (layers added/removed with times); `tests/e2e/sheetturn.cjs` guards it.
+- Every page opened inside the sheet goes through the wrapped openers list in `app.js` (`openSignIn`,
+  `openProfileEditor`, … ): that gives it a back step and the page turn. Opened directly, the Sign in page swapped in
+  with no motion and Back closed everything. Steps inside one page (email → password) call `vdTurn` themselves.
+- A page's look keyed on a class of the sheet (`au-pg`, `me-pg`, `re-pg`, `gl-pg`) is set at once (`vdPg()` in
+  `showDlg`, `fitHead` and the sign-in steps), not only by the watcher: a page measured before the watcher ran was
+  styled without its class and then eased into its look (the Continue button flashed honey, then faded to cream).
+- A sheet opened from a tap answers the tap first. Inside a sheet too: the Advent door presses in, then its coffee is
+  built (`calEnter` with `afterPaint`); built inside the tap, nothing moved for ~0.2 s.
+- Season decks (`.ssn-deck`) crop what pokes out of them; a card whose plate stands above it (Top coffee,
+  favourite roastery) opts out (`overflow:visible`; its scene is cut by its own `.sfx`). Check new decks with Seasons on.
 - Background warm-up on a slow phone (4×) runs for ~35 s after opening; what's left in it after this round is steps of
   100-165 ms (Beans views, warmPage, vBmpStep) and V8/Oilpan garbage collection pauses (250-500 ms, mostly
   `GC_HEAP_EMBEDDER_TRACING_EPILOGUE`: the size of the DOM). Find the next one with a trace of the first 40 s, every task
