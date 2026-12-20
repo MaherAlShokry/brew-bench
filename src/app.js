@@ -2085,11 +2085,11 @@ function warmSheets(){if(SHEETS_WARM>=3)return;const step=SHEETS_WARM++;const d=
   // Warmed like a real open (vdLite): the first screen is laid out, the rest isn't, so this quiet-moment step stays
   // short and a tap that lands during it isn't held up.
   try{showDlg=()=>{};d.classList.add('warm','vd-lite');
-    if(step===0&&window.BEANS_OK&&BEANS.length){openBean(BEANS[0].id);d.offsetHeight}
-    if(step===1&&RECIPES.length){openRecipe(0);d.offsetHeight}
+    if(step===0&&window.BEANS_OK&&BEANS.length){openBean(BEANS[0].id);vdHold(d);d.offsetHeight}
+    if(step===1&&RECIPES.length){openRecipe(0);vdHold(d);d.offsetHeight}
     // Then a country's page, as a passport stamp opens it (its first open built cold, about twice as long). It keeps
     // the country you came from (BFROM) as it was: a coffee opened next mustn't offer a way back to the warmed one.
-    if(step===2&&window.BEANS_OK){const o=BEANS.find(b=>b.origin&&!isBlend(b));if(o){const bf=BFROM;try{openOrigin(o.origin);d.offsetHeight}finally{BFROM=bf}}}}catch(e){}
+    if(step===2&&window.BEANS_OK){const o=BEANS.find(b=>b.origin&&!isBlend(b));if(o){const bf=BFROM;try{openOrigin(o.origin);vdHold(d);d.offsetHeight}finally{BFROM=bf}}}}catch(e){}
   finally{showDlg=keep;
     // The warmed page leaves nothing behind: no page for back to return to, and no sheet left open. (On a slow phone
     // the next coffee you opened counted the hidden page as the one before it, so back showed that instead of closing.)
@@ -2609,7 +2609,12 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
     else if(e.type==='pointerup'){const p=down;down=null;if(p&&p.d===d&&Math.abs(e.clientX-p.x)<12&&Math.abs(e.clientY-p.y)<12&&!d.classList.contains('closing')){const ev=new MouseEvent('click',{bubbles:true,cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open&&!d.classList.contains('closing'))d.close()}}};
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','dblclick','contextmenu'])addEventListener(t,stop,{capture:true,passive:false})}
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const top=DSTACK.filter(d=>d.open&&d.hasAttribute('popover')&&!d.classList.contains('closing')).pop();if(top){e.preventDefault();top.close()}});
-function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
+// The held sections carry their own class (vdh): letting go of them restyles just them. Held by the sheet's class
+// over a bare :nth-child, letting go restyled every element of the sheet at the end of its slide (~300 for a recipe,
+// which holds nothing).
+const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h};
+function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const held=vdHold(d);
+  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');held.forEach(x=>x.classList.remove('vdh'));requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
   on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('animationend',on);d.addEventListener('close',end);d._lite=setTimeout(end,700)}
 // A full-page sheet (a coffee or recipe page, the timer) opened over another covers it entirely; once it has slid in,
 // the sheet beneath is hidden (.covered). On a phone the one beneath's header, drawn on its own layer, could show

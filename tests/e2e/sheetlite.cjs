@@ -16,6 +16,14 @@ const c=await p.evaluate(()=>{const d=$('vd');const kids=[...d.querySelectorAll(
   const fitted=f?(!f.querySelector('b.nw')||f.style.getPropertyValue('--bfs')!==''):true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
 ok('once it is in, every section is drawn and the fact tiles are fitted',!c.lite&&c.all&&c.fitted,c);
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
+// Letting go at the end of the slide restyles only what was held: keyed on the sheet's own class over a bare
+// :nth-child, it restyled every element of the sheet (~300 for a recipe page, which holds nothing).
+await p.evaluate(()=>showTab('recipes'));await p.waitForTimeout(1000);
+const all=await p.evaluate(()=>{openRecipe(0);return $('vd').querySelectorAll('*').length});await p.waitForTimeout(150);
+await b.startTracing(p,{categories:['devtools.timeline']});await p.waitForTimeout(900);const tev=JSON.parse((await b.stopTracing()).toString()).traceEvents;
+const late=Math.max(0,...tev.filter(e=>e.name==='UpdateLayoutTree'&&e.args&&e.args.elementCount).map(e=>e.args.elementCount));
+ok('a recipe page is not restyled whole as it finishes sliding in',late<all/3,{late,all});
+await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 const r=await p.evaluate(()=>{const lines=['Tetsu Kasuya 4:6, 20g : 320g, 92°C','Hoffmann 1 cup (V60), 15 g : 250 g, 1:16.7, 94 °C, Comandante C40 24 clicks','18g/300g Kalita Wave',''];
   const same=lines.every(t=>JSON.stringify(parseSettings(t))===JSON.stringify(parseSettings0(t)));
   const x=parseSettings(lines[0]);x.dose=999;const own=parseSettings(lines[0]).dose!==999;

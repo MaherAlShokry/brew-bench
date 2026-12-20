@@ -335,6 +335,12 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - A held part on the page you're on (`cvRelease`, `vRelease`) is let go with `pageIdle`: after the page has slid in
   and 300 ms after the last touch. Let go in the first idle moment, the Recipes list (~60 ms at 4×) landed inside the
   slide. Off the page it still waits for `cvIdle`.
+- A class the app toggles must never be followed by a rule target with no class, id or tag (`.x :nth-child(n+5)`,
+  `.x *`, `.x>:not(.y)`): Blink can't narrow it, so toggling `.x` restyles everything inside. Keyed on `#vd.vd-lite`,
+  every sheet was restyled whole at the end of its slide (~300 elements for a recipe); the held sections now carry
+  their own class (`vdh`). `sheetlite.cjs` checks a recipe isn't restyled whole as it finishes sliding in. A class
+  shared by many elements counts too: keyed on `#vd.warm`, the rule fired whenever any page got `.warm` while being
+  warmed (Varieties restyled 2,243 elements; `speedgate` caught it). `tools/cssinval.py` fails the build on such rules.
 - Page and sheet entrances run on the GPU (a transform on the page's own layer): a 300 ms main-thread freeze mid-slide
   doesn't stop them (checked with screencast frames). What a phone shows as lag is the work before the first frame and
   any animation `tools/animcheck.cjs` lists as not composited. Throttled (4×) timings swing 2× run to run in this VM;

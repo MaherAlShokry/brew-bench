@@ -173,6 +173,11 @@ assert not re.search(r'\.droid(?:\.Z|:root)*\s+\*(?::not\([^)]*\))?\s*[,{]', out
 import csspseudo
 out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + csspseudo.transform(m.group(2)) + m.group(3), out, flags=re.S)
 print('csspseudo: ::before/::after rules given box-sizing', csspseudo.transform.count)
+# No class the app toggles on a page, a sheet or the document may be followed by a target with no class, id or tag:
+# toggling it would restyle everything inside (see tools/cssinval.py).
+import cssinval
+_bad = cssinval.offenders(''.join(re.findall(r'<style[^>]*>(.*?)</style>', out, re.S)))
+assert not _bad, 'toggling these classes restyles everything inside them: ' + repr(_bad[:5])
 assert not re.search(r'\*::?(?:before|after)\s*[,{]', re.sub(r'\[data-motion="reduced"\][^{]*\{', '{', out)), 'a *::before/*::after rule is back: it makes every element work out two more styles'
 
 if not artifact and not app:

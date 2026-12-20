@@ -2913,12 +2913,14 @@ dialog.covered{visibility:hidden}
 /* …which shows a hand in place of a time: it lasts as long as it takes you. */
 #tm-list li b.tm-you,.steps.tl .t.you{display:inline-flex;align-items:center;justify-content:center}#tm-list li b.tm-you svg,.steps.tl .t.you svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){.tm-now.hold~.tm-ctl #tm-skip{animation:none}}
-/* While a page sheet slides in, its sections past the first screen aren't laid out or drawn (vdLite). */
+/* While a page sheet slides in, its sections past the first screen aren't laid out or drawn (vdLite and the
+   off-screen warm-up mark them .vdh). Never key a bare :nth-child on a class the app toggles (.vd-lite, .warm): taking
+   it off restyles everything inside whatever carries it (the whole sheet; with .warm, whole pages as they're warmed). */
 /* (Not the dock, nor an origin's heading and first coffees: always on the first screen, they were drawn in one by one as
    the sheet slid up, each a repaint of the whole page.) The first four sections are always drawn: a coffee's freshness
    and bag panels and a country's coffee list sit on the first screen, and held, each was drawn only as the slide
    brought it into view (a pop-in on a slow phone), with a clip it lost when the slide ended (#223). */
-#vd.vd-lite :is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list){content-visibility:auto;contain-intrinsic-size:auto 300px}
+#vd .vdh{content-visibility:auto;contain-intrinsic-size:auto 300px}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
    a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. Each rule
