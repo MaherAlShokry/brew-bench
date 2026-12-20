@@ -1,5 +1,5 @@
 // One design language: no coloured edge stripes on cards anywhere a page shows them; families and types are named by
-// a dot pill; card actions are round icon buttons or icon pills; steppers use Tune it's rounded buttons (#335).
+// a dot pill; card actions are round icon buttons or icon pills; steppers are round icon buttons like Tune it (#335, #425).
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
@@ -31,7 +31,7 @@ ok('no coloured edge stripes on cards',!r.stripes.length,r.stripes);
 ok('varieties: family dot on the row heading and a round compare button',r.cmp);
 ok('processes: type dot pill, and no brew button (Explore is for knowledge)',r.proc);
 ok('coffee words: group headings match the app’s section labels (sentence case)',r.wh==='none',r.wh);
-ok('steppers use the Tune it buttons (Coffee and water on Brew, Create a recipe)',/^(\d+px) \1 \1$/.test(r.step),r.step);
+ok('steppers are the round icon buttons, as Tune it (Coffee and water on Brew, Create a recipe)',r.step==='50% 50% 50%',r.step);
 ok('origin tiles show the flag as their icon',r.flag);
 ok('variety and process icons match across cards',!r.tasteIc||JSON.stringify(r.coffeeIc)===JSON.stringify(r.tasteIc),{c:r.coffeeIc,t:r.tasteIc});
 ok('no page errors',!errs.length,errs);

@@ -1282,7 +1282,7 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
       '<span class="bnc-pl" aria-hidden="true">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'</span>'+
       '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
         (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
-      '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
+      '<span class="bnc-f">'+pics(r,top?3:4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>'};
   const star=(n,on)=>'<button type="button" class="rv-star" data-rvfav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Your favourite roastery: '+esc(n)+'. Tap to clear':'Make '+esc(n)+' your favourite roastery')+'">'+RO_STAR+'</button>';
   const card=(r,i)=>'<div class="rv-cw"><button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
@@ -2267,7 +2267,8 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
         const sc=b.rating?String(b.rating).replace('.5','½'):'',lab='Rated '+b.rating+' of 5';
         const rt=!b.rating?'':tag?'<span class="bd-hrt" role="img" aria-label="'+lab+'">'+beanSVG+'<b>'+sc+'</b></span>'
             :'<span class="bd-hrt big" role="img" aria-label="'+lab+'"><b>'+sc+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></span>';
-        return tag||rt?'<span class="bd-hon'+(tag?'':' solo')+'">'+tag+rt+'</span>':''})()+'</span>'+
+        const cap=t=>tag&&rt?'<small class="bd-hl">'+t+'</small>':'';
+        return tag||rt?'<span class="bd-hon'+(tag?'':' solo')+'">'+tag+cap(rk?y+' top 5':'Mention')+rt+cap('Your rating')+'</span>':''})()+'</span>'+
       (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
     // grams left and cups left (their rings how much of the bag is left).
@@ -2307,7 +2308,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
           '<circle class="bg3-v" cx="30" cy="27.5" r="3.6"/><circle class="bg3-vi" cx="30" cy="27.5" r="1.4"/>'+
           '<rect class="bg3-w" x="15" y="'+wy+'" width="30" height="'+wh+'" rx="9"/><g clip-path="url(#bg3w)"><rect class="bg3-f" x="10" y="'+top.toFixed(1)+'" width="40" height="40"/><g class="bg3-bn">'+bx.join('')+'</g></g>'+
           '<path class="bg3-g" d="M9 71.5c7 2.6 35 2.6 42 0"/></svg></span>'+
-          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':'full · not opened yet')+'</span></span>'+
+          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':(b.diary||[]).some(e=>e.k==='opened')||beanBrews(b).length?'full · bag not updated':'full · not opened yet')+'</span></span>'+
           // Under it, the bag's level as a bar, then what's gone into your cups and its size side by side, and the way to set
           // what's left as a full-width pill.
           '<span class="bg2-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+

@@ -95,6 +95,18 @@ of these rules:
 - **Field hints** come from one rule (the field's text colour at 70%); don't set a faint placeholder of your own.
 - **Every screen still works at the phone's largest display size** (about 195 px wide) and at 200% text: rows wrap
   or stack instead of pushing buttons off screen (`qa-zoom200-reach`, `qa-text200`).
+- **Dark theme uses dark cards.** The `.pop` panel is inverted (dark on light, light on dark). A card that sits in a
+  sheet among other cards (the bag card, the Year in coffee tiles) takes the dark card surface in dark theme: set
+  `--pop:var(--surface);--pop-ink:var(--ink)` and a `--line` ring on it rather than restyling each child, and delete
+  the old dark-only rules that inverted its children (they fight the new surface).
+- **Light theme uses light pieces.** A control drawn for dark (the taste pad's blob) gets a light tinted fill, ink
+  crosshair and ink handle by default, and its dark look moves into the dark twins.
+- **Shared components change in their shared rule.** Idle tab circles, the stepper, the rating pill: change the one
+  rule that styles every row of that kind (`:is(#bg-views,…).ntab…>button`), and check each row it reaches.
+- **Two numbers side by side get captions** (place in the year vs your rating); one icon per action (Back up, Restore and
+  Download each their own); an icon-only button whose meaning isn't obvious (Compare) gets a clearer picture.
+- **`--body` and `--display` are the same font** (Bricolage). Swapping one for the other changes nothing; a glyph
+  problem (the "Q" tail) is the font's and goes to the owner/design, not a font-variable swap.
 
 Every change must look right in:
 
@@ -189,6 +201,10 @@ the same kind in the same round, and check each of them before reporting:
 
 Before saying something is done, list the places it applies to and say that each was checked.
 
+When a design audit item would undo something the owner asked for earlier (the icon-only tab rows with a labelled
+active pill; the laurel for a top-five place), don't change it on your own: do the rest of the issue, then say on the
+issue which earlier ask it conflicts with and label it `needs-owner`.
+
 ## Don't touch what's done
 
 If the owner said something is perfect, or didn't ask about it, leave it alone. Make changes narrowly and check
@@ -201,6 +217,19 @@ the screenshot after them against the screenshot before.
 - Late CSS overrides go just before the **last** `</style>` in `src/template.html`. They gain specificity through
   `:root` chains, matching the existing overrides.
 - Never define a `@keyframes` name twice; `tests/e2e/keyframes.cjs` fails on duplicates. Check with `grep` first.
+- Light-theme highlights set in the accessibility layer (`:is(#bb-a11y,html)…:not(.zdk)`) beat the ordinary dark twins;
+  give such a rule its own `.zdk` twin in the same layer, or the dark change never shows.
+- Changing a map or chart `viewBox` changes the size of every label drawn in its units; re-check label size tests
+  (`qa-maptropics` wants 9 px at 320 px) and any test that hard-codes the view (`rounds.cjs`).
+- While the full suite runs on the repo, edit and screenshot in the scratch copy (`$S/dev`, port 8094); never rebuild
+  the repo's `index.html` mid-run. Copy the sources back before committing, and run the tests that cover anything
+  changed after the suite started.
+- The accessibility layer also holds shared shape lists (one long `:is(#bb-a11y,html)…{border-radius:var(--r-sm)!important}`
+  rule names many buttons). Before changing a shape or size, find the rule that actually wins
+  (`$S/rulefind.cjs PORT setup selector prop`) and take the element out of that list instead of adding a stronger
+  override. A screenshot alone can hide it: a 44 px button with a 16 px radius still looks nearly round.
+- Small labels on a tinted cell over a mid-tone season panel lose contrast fast. In dark, tint highlight cells darker
+  (an espresso mix) and keep their small text near full cream; `qa-yearcard` checks every look, not just the default.
 
 ## Tests
 
@@ -213,6 +242,12 @@ the screenshot after them against the screenshot before.
     the second try is printed as "Flaky". Treat every flaky test as a bug in the test or the app: make it wait for
     what it checks instead of a fixed pause.
   - Never skip or weaken a test to get green.
+  - An axe contrast failure whose related node is on the page behind a sheet (`#bg-hero` and so on) means axe has the
+    stacking wrong, not the colours: sheets sit in the browser's top layer, which axe doesn't model. Dialogs carry a
+    `z-index` that changes nothing on screen but lets axe see them on top; keep it. Print `n.any[0].data` and
+    `relatedNodes` before changing a colour.
+  - When a test pins a design value that the owner or design changed (a shape, a size), update the test to the new
+    spec and say so in the commit; never loosen it to accept both.
 - For a new behaviour, add or extend a test in `tests/e2e/`. Copy the `ok(name, cond, extra)` style that prints `ok`
   or `FAIL`.
 

@@ -39,7 +39,7 @@ const v=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),s=
 ok('Explore: back on Varieties, the search is cleared and every variety shows',v.n0<v.n1&&!v.q&&!v.VQ,v);
 const m=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('map');await w(300);selectOrigin('kenya',true);await w(700);
   const picked=SEL;showTab('explore');await w(400);showTab('map');await w(300);return{picked,sel:SEL,view:VIEW.join(),empty:!!document.querySelector('#info .mi-empty')}});
-ok('Explore: back on the map, no origin is picked and the map shows the world',m.picked==='kenya'&&m.sel===null&&m.view==='55,40,900,468'&&m.empty,m);
+ok('Explore: back on the map, no origin is picked and the map shows the world',m.picked==='kenya'&&m.sel===null&&m.view==='0,40,1000,468'&&m.empty,m);
 const st=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));showTab('tech');await w(400);
   const row=[...document.querySelectorAll('#tech *')].find(e=>!e.matches('.xtabs,.jumpnav')&&e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX));if(!row)return{none:true};
   row.scrollLeft=160;await w(150);const a=row.scrollLeft;showTab('recipes');await w(400);showTab('tech');await w(300);return{a,b:row.scrollLeft}});
