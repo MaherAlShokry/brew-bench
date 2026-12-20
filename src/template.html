@@ -120,6 +120,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 /* Long filter rows scroll sideways on one line instead of wrapping into a tall block. */
 .seg.scrollrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-4px;margin-right:-4px;padding:4px 28px 4px 4px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .seg.scrollrow::-webkit-scrollbar{display:none}
+/* The fade at the right edge says "more this way": only while the row overflows and isn't scrolled to its end (a row
+   that fits has no scroll timeline, so it keeps no fade over its last tab). */
+@supports (animation-timeline:scroll()){.seg.scrollrow{-webkit-mask-image:none;mask-image:none;animation:sr-fade linear both;animation-timeline:scroll(self inline)}}
+/* Not motion (the fade only follows where the row is scrolled to), so it stays with reduced motion, which turns every
+   animation off. */
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:reduce){html .seg.scrollrow{animation:sr-fade linear both!important;animation-timeline:scroll(self inline)!important}}
+  :root[data-motion="reduced"] .seg.scrollrow{animation:sr-fade linear both!important;animation-timeline:scroll(self inline)!important}}
+@keyframes sr-fade{0%,98%{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}100%{-webkit-mask-image:none;mask-image:none}}
 .seg button[aria-pressed="true"]{background:var(--cherry);color:var(--surface-ink,var(--surface));border-color:var(--cherry)}
 select,input[type=search],input[type=number],textarea,.logform input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-family:var(--body);font-size:.95rem}
 input[type=range]{width:100%;accent-color:var(--cherry);height:28px}
@@ -1014,6 +1022,7 @@ dialog#selsheet.pop .grab,dialog#selsheet.pop .selhead{display:none}
 .cvb-top{display:flex;align-items:center;gap:14px}.cvb-w{flex:none;width:86px;height:86px;display:block}.cvb-w>*{width:100%;height:100%}
 .cvb-h{display:flex;flex-direction:column;gap:2px;min-width:0}.cvb-h small{color:var(--muted);font-size:.8rem}.cvb-h b{font-family:var(--display);font-size:1.12rem}.cvb-h span{color:var(--muted);font-size:.9rem;line-height:1.35}
 .cvb-l{margin-top:12px}.cvb-l>small{display:block;font-size:.82rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:6px}.cvb-l .chips{margin:0}
+.cvb-key{margin:12px 0 0;font:600 .76rem/1.3 var(--body);color:var(--muted)}
 .cvb .chip em{font-style:normal;margin-left:6px;font-weight:700}.cvb-hit em{color:var(--leaf-ink,var(--leaf))}.cvb-near em{color:var(--honey-ink,var(--honey))}.cvb-miss{opacity:.65}.cvb-miss em{color:var(--muted)}
 /* Best of the box: its place, the coffee, and (rated the same as the one above) an arrow to put it first. */
 /* What scrolls under the sheet's title fades out beneath it (it was cut off in a hard line). */
@@ -2200,7 +2209,9 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 .rc-title span{font-size:.7em;color:var(--muted);font-weight:600}
 .rc-sum{padding:12px 14px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--cherry) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--cherry) 25%,var(--hair))}.rc-sum ul{margin:6px 0 0;padding-left:18px}.rc-sum li{margin:2px 0}
 .bc-pics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 4px}.bc-pic{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;text-align:center}
-.bc-pic>:first-child{width:64px!important;height:64px!important;border-radius:var(--r-sm);overflow:hidden;flex:none}.bc-pic b{font:700 .9rem/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.bc-pic>:first-child{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;flex:none}.bc-pic b{font:700 .9rem/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#vd .bc-body{padding-bottom:96px!important}
+.rc-tab tr.same td{color:var(--ink);font-weight:500}.rc-tab tr.same td small{margin-left:4px;font-size:.78rem;color:var(--muted)}
 .rc-steps .chips{margin-top:6px}
 .scan-codes{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}
 .sc-known{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--leaf,#4F8A74) 10%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--leaf,#4F8A74) 30%,var(--line))}
@@ -2755,6 +2766,7 @@ button[aria-pressed]:active{transform:scale(.95)}
 .mt-key span{display:inline-flex;align-items:center;gap:5px}.mt-key i{width:9px;height:9px;border-radius:50%;background:var(--tc)}
 .mt-key b{color:var(--ink);font-variant-numeric:tabular-nums}.mt-key em{font-style:normal;font-size:.68rem;font-weight:700;background:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;width:auto!important;height:auto!important;display:inline!important}.mt-key em.up{color:#3E9A5B}.mt-key em.dn{color:#C0563F}
 .mt-svg{display:block;width:100%;height:auto;overflow:visible}.mt-svg .mt-gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.mt-svg .mt-yl{font:600 10px var(--body);fill:var(--muted)}.mt-ph .mt-sub{display:block;margin-top:4px;font:600 .72rem/1.2 var(--body);color:var(--muted)}
 .mt-axis{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:6px;text-align:center}
 .mt-axis span{display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:0}
 .mt-axis b{font:600 .7rem var(--body);color:var(--ink)}.mt-axis small{font-size:.62rem;color:var(--muted)}
@@ -2823,7 +2835,9 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 
 /* Flags on bag pictures sit fully inside the picture. */
 .bpic .bfl{right:10%;top:9%;font-size:1.2em}
-.vd-back{position:absolute;top:12px;right:62px;height:40px;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;border:0;border-radius:999px;padding:8px 14px;font:600 .86rem var(--body);background:var(--surface2);color:var(--ink);cursor:pointer}
+.vd-back{position:absolute;top:12px;right:62px;height:40px;max-width:calc(100% - 180px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box;border:0;border-radius:999px;display:flex;align-items:center;gap:3px;padding:8px 14px 8px 9px;font:600 .86rem var(--body);background:var(--surface2);color:var(--ink);cursor:pointer}
+.vd-back .bki{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vd-back>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .og-list{margin-top:4px}
 /* The full photo stays on its own layer after its fade: merged back into the sheet as the fade ended, the whole sheet was
    drawn again and a phone showed one frame without its text and photo (the Advent calendar page flickered). */
@@ -3947,6 +3961,9 @@ input[type=range]{accent-color:var(--accent)}
 .field label,.field .lbl,.lbl{font-family:var(--display);font-weight:700;color:var(--ink)}
 /* Sliders, if drawn by the app: an accent fill, a cream thumb. */
 input[type=range]::-webkit-slider-thumb{box-shadow:0 2px 6px rgba(0,0,0,.35)!important;border:0!important}
+/* In dark theme a dark thumb on a dark track can't be seen: a cream thumb with an accent ring (#423). */
+:root[data-theme="dark"] input[type=range]::-webkit-slider-thumb{background:var(--crm)!important;box-shadow:0 0 0 2px var(--fillc,var(--accent)),0 2px 6px rgba(0,0,0,.35)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input[type=range]::-webkit-slider-thumb{background:var(--crm)!important;box-shadow:0 0 0 2px var(--fillc,var(--accent)),0 2px 6px rgba(0,0,0,.35)!important}}
 /* Steppers: a filled pill. */
 .stepper{background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;border-radius:999px}
 .stepper button{background:var(--surface)!important;border:0!important;box-shadow:none!important}
@@ -7188,7 +7205,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-grid .adv-door:not(.lit) .adv-n{font:800 1.6rem/1 var(--display)!important;color:var(--ink)!important}
 #vd .ab-grid .adv-door:not(.lit) small,#vd .ab-grid .adv-door:not(.lit) .ab-plus{margin:0!important}
 #vd .ab-grid .adv-door.fut{background:color-mix(in srgb,var(--surface) 38%,transparent)!important}
-#vd .ab-grid .adv-door.fut .adv-n{color:color-mix(in srgb,var(--ink) 40%,transparent)!important}
+#vd .ab-grid .adv-door.fut .adv-n{color:color-mix(in srgb,var(--ink) 40%,transparent)!important;opacity:.45}
 #vd .ab-grid .adv-door.now{background:color-mix(in srgb,var(--surface) 88%,transparent)!important;box-shadow:inset 0 0 0 2.5px var(--accent),0 10px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent)!important}
 #vd .ab-grid .adv-door.lit{background:color-mix(in srgb,var(--rc) 30%,var(--surface))!important;justify-content:flex-end!important;padding:0 0 8px!important}
 #vd .ab-grid .adv-door.lit>.bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:0!important;margin:0!important;box-shadow:none!important}
@@ -7228,11 +7245,13 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-pane{padding-top:6px}
 #vd .ab-wheel{width:min(100%,260px);aspect-ratio:1;margin:6px auto 0;padding:10px;box-sizing:border-box;border-radius:50%;background:var(--surface);box-shadow:0 0 0 7px color-mix(in srgb,var(--ink) 5%,transparent),0 14px 30px -18px rgba(0,0,0,.45)}
 #vd .ab-wheel svg{width:100%;height:100%;display:block}
-#vd .ab-wheel .tn-po{fill:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke:color-mix(in srgb,var(--fc) 22%,var(--surface));stroke-width:8;stroke-linejoin:round}
-#vd .ab-wheel .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 36%,var(--surface));stroke:color-mix(in srgb,var(--fc) 36%,var(--surface))}
+#vd .ab-wheel .tn-po{fill:color-mix(in srgb,var(--ink) 4%,transparent);stroke:var(--surface);stroke-width:8;stroke-linejoin:round}
+#vd .ab-wheel .tn-pet.has .tn-po{fill:color-mix(in srgb,var(--fc) 34%,var(--surface));stroke:var(--surface)}
 #vd .ab-wheel .tn-pi{fill:var(--fc);stroke:var(--fc);stroke-width:8;stroke-linejoin:round}
+#vd .ab-wheel .tn-pet.has .tn-pi{stroke:var(--surface)}
 #vd .ab-wheel .tn-pn{font:800 20px var(--display);fill:var(--ink);text-anchor:middle}
-#vd .ab-wheel .tn-pl{font:700 12px var(--body);fill:color-mix(in srgb,var(--ink) 74%,transparent);text-anchor:middle}
+#vd .ab-wheel .tn-pl{font:600 12px var(--body);fill:color-mix(in srgb,var(--ink) 45%,transparent);text-anchor:middle}
+#vd .ab-wheel .tn-pet.has .tn-pl{font-weight:700;fill:var(--ink)}
 #vd .ab-wheel .tn-hub{fill:var(--surface);stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:1.5}
 #vd .ab-wheel .tn-hn{font:800 24px var(--display);fill:var(--ink);text-anchor:middle}
 #vd .ab-wheel .tn-hl{font:700 10px var(--body);fill:var(--muted);text-anchor:middle}
@@ -7297,9 +7316,10 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-t5 .ab-hml{grid-template-columns:1fr!important;gap:12px!important}
 #vd .ab-t5 .ab-hml .t3hm-i{flex-direction:row!important;align-items:center!important;gap:14px!important;text-align:left}
 #vd .ab-t5 .ab-hmp{flex:none;width:58px!important;height:58px!important;margin:0!important}
-#vd .ab-hmt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-#vd .ab-hmt b{font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:break-word}
+#vd .ab-hmt{flex:1;min-width:0;display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:10px;row-gap:6px}
+#vd .ab-hmt b{font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:break-word;grid-column:1/-1}
 #vd .ab-hmt em{font:600 .76rem/1.2 var(--body);font-style:normal;color:var(--muted)}
+#vd .ab-hmt .bcl-rt{justify-self:start}
 
 #vd .ab-t5 .t5-hm .t3hm-l.ab-hml{display:grid!important;grid-template-columns:1fr!important;gap:12px!important;overflow:visible!important;margin:12px 0 0!important;padding:0!important}
 #vd .ab-t5 .t5-hm .ab-hml .t3hm-i{width:auto!important;flex-direction:row!important;align-items:center!important;gap:14px!important;text-align:left!important}
@@ -7352,25 +7372,24 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-legend i{width:22px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 55%,transparent)}
 #vd .ab-sh{margin:18px 0 10px;font:800 1rem/1.2 var(--display);color:var(--ink)}
 #vd .ab-dist{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-md);background:var(--surface)}
-#vd .ab-dr2{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px}
+#vd .ab-dr2{display:grid;grid-template-columns:58px 1fr 4.4em;align-items:center;gap:10px}
 #vd .ab-dr2 .bcl-rt{justify-self:start;padding:4px 9px!important;font-size:.8rem!important}
 #vd .ab-db{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden}
 #vd .ab-db i{display:block;height:100%;border-radius:999px;background:var(--accent)}
-#vd .ab-dr2>b{font:700 .8rem/1 var(--body);color:var(--muted);white-space:nowrap}
+#vd .ab-dr2>b{font:700 .8rem/1 var(--body);color:var(--muted);white-space:nowrap;text-align:right}
 
 /* Ratings in figures: the box card's strip, on the season's dark card. */
-#vd .ab-rstats{grid-template-columns:repeat(4,1fr)!important;margin:0 0 12px!important;padding:16px 2px 14px!important;border-radius:var(--r-lg);background:var(--feat)!important;color:var(--crm)}
+#vd .ab-rstats{grid-template-columns:repeat(4,1fr)!important;margin:0 0 12px!important;padding:16px 2px 14px!important;border-radius:var(--r-lg);background:var(--surface)!important;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 #vd .ab-rstats .ab-st{grid-template-rows:60px auto!important}
 #vd .ab-rstats .ab-v{height:60px}
 #vd .ab-rstats .ab-ring{width:58px!important;height:58px!important}
-#vd .ab-rstats .ab-ring b{font-size:1.1rem!important}
-#vd .ab-rstats small{font-size:.72rem!important;white-space:nowrap}
-#vd .ab-rdoor{position:relative;width:50px;height:58px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--crm) 12.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 18.0%,transparent);display:grid;place-items:end center;padding-bottom:8px;box-sizing:border-box}
-#vd .ab-rdoor::before{content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;border-radius:50%;background:color-mix(in srgb,var(--crm) 45.0%,transparent)}
-#vd .ab-rdoor i{position:absolute;left:50%;top:0;transform:translateX(-50%);min-width:30px;height:24px;padding:0 7px;box-sizing:border-box;border-radius:0 0 11px 11px;display:grid;place-items:center;background:var(--crm);color:var(--esp2);font:800 .95rem/1 var(--display);font-style:normal}
-#vd .ab-rdoor.hi{background:color-mix(in srgb,#E2B866 40%,transparent);box-shadow:inset 0 0 0 1.5px #E2B866}
-#vd .ab-rdoor.hi::before{background:var(--btn-hy,#E2B866)}
-#vd .ab-bv{font-size:10px!important}
+#vd .ab-rstats .ab-ring b{font-size:1.1rem!important;color:var(--ink)}
+#vd .ab-rstats small{font-size:.72rem!important;white-space:nowrap;color:var(--muted)}
+#vd .ab-rdoor{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:58px;border-radius:18px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#vd .ab-rdoor b{font:800 1.15rem/1 var(--display);color:var(--ink)}
+#vd .ab-rdoor em{font:700 .62rem/1 var(--body);font-style:normal;color:var(--muted)}
+#vd .ab-rdoor.hi{background:color-mix(in srgb,#E2B866 26%,transparent);box-shadow:inset 0 0 0 1.5px #E2B866}
+#vd .ab-bv{font-size:var(--bvs,10px)!important}
 
 /* The box against your other coffees: two doors head to head. */
 #vd .ab-vs2{margin-top:12px;padding:16px 14px 14px;border-radius:var(--r-lg);background:var(--feat);color:var(--crm)}
@@ -7565,7 +7584,7 @@ html dialog#lsheet.closing{animation:page-out var(--dur-2) cubic-bezier(.3,0,.8,
 #lsheet .tk-st>button:active{transform:scale(.94)}
 #lsheet .tk-sv{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
 #lsheet .tk-sv .ls-v{font:800 1.6rem/1 var(--display);color:var(--crm);letter-spacing:-.02em}
-#lsheet .tk-sv .ls-v small{margin-left:3px;font:700 .8rem/1 var(--body);color:color-mix(in srgb,var(--crm) 65.0%,transparent)}
+#lsheet .tk-sv .ls-v small{margin-left:3px;font:700 .8rem/1 var(--body);color:color-mix(in srgb,var(--crm) 75%,transparent)}
 #lsheet .tk-st.empty .ls-v{color:color-mix(in srgb,var(--crm) 45.0%,transparent)}
 #lsheet .tk-sl{font:600 .76rem/1.2 var(--body);color:color-mix(in srgb,var(--crm) 65.0%,transparent)}
 #lsheet .tk-gsel{position:relative;display:inline-flex;align-items:center;gap:3px;max-width:100%;font:700 .76rem/1.2 var(--body);color:#E2B866;cursor:pointer}
@@ -7749,8 +7768,9 @@ html dialog#lsheet.closing{animation:page-out var(--dur-2) cubic-bezier(.3,0,.8,
 #vd .bf3 #ac-photo .bph svg{display:block;margin:0}
 @media (max-width:379px){#vd .acf-box{padding:14px 10px}}
 /* The calendar's review: a lined note; removing it, a quiet line under it */
-#vd .adv-rev{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
-#vd #adv-notes{display:block;width:100%;box-sizing:border-box;min-height:104px;margin:0;padding:0 2px!important;border:0!important;border-radius:0!important;resize:none;box-shadow:none!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,color-mix(in srgb,var(--ink) 16%,transparent) 31px,color-mix(in srgb,var(--ink) 16%,transparent) 32px)!important;background-attachment:local!important;color:var(--ink);font:500 1rem/32px var(--body)!important;outline:none}
+#vd .adv-rev{padding:8px 16px 10px!important;border:0!important;border-radius:var(--r-lg)!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+#vd #adv-notes{display:block;width:100%;box-sizing:border-box;min-height:128px;margin:0;padding:0 2px!important;border:0!important;border-radius:0!important;resize:none;box-shadow:none!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,color-mix(in srgb,var(--ink) 16%,transparent) 31px,color-mix(in srgb,var(--ink) 16%,transparent) 32px)!important;background-attachment:local!important;color:var(--ink);font:500 .95rem/32px var(--body)!important;outline:none}
+#vd #adv-notes::placeholder{color:var(--muted);opacity:.8}
 #vd #adv-notes:focus{background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,color-mix(in srgb,var(--accent) 60%,transparent) 31px,color-mix(in srgb,var(--accent) 60%,transparent) 32px)!important;background-attachment:local!important}
 #vd .ab-rm{display:flex;align-items:center;gap:8px;margin:26px auto 8px;padding:10px 16px;border:0;border-radius:999px;background:none;color:var(--adv,#C2413A);font:700 .92rem/1 var(--body);cursor:pointer}
 #vd .ab-rm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -8224,7 +8244,7 @@ html.droid #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg){background:rgba(255,255,255,
    your average for the coffee, and the dark pill to brew it again. The best brew's own card wears a honey ribbon. */
 #l-friends .lgf-sum{flex:none;width:236px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:var(--r-xl);scroll-snap-align:start;
   background:linear-gradient(160deg,color-mix(in srgb,#E2B866 34%,rgba(255,255,255,.7)),rgba(255,255,255,.6));box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 14px 26px -22px rgba(40,20,10,.6)}
-#l-friends .lgf-sumk{display:inline-flex;align-items:center;gap:6px;font:800 .78rem/1 var(--display);color:#8A5A1C}
+#l-friends .lgf-sumk{display:inline-flex;align-items:center;gap:6px;font:800 .78rem/1 var(--display);color:var(--honey-ink)}
 #l-friends .lgf-sumk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
 #l-friends .lgf-sumt{font:800 1.08rem/1.15 var(--display);color:var(--ink);overflow-wrap:anywhere}
 #l-friends .lgf-sumw{display:flex;align-items:center;gap:7px;font:600 .76rem/1.25 var(--body);color:var(--muted)}
@@ -9783,11 +9803,12 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root #vd .tb-t{position:relative;min-height:0;padding:14px;border-radius:var(--r-lg);overflow:hidden;isolation:isolate;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
 :root:root:root:root #vd .tb-t small{display:block;font:700 .74rem/1.2 var(--display);color:var(--muted)}
 :root:root:root:root #vd .tb-t b{display:block;margin-top:3px;font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
-:root:root:root:root #vd .tb-o{grid-column:1/-1;height:150px;padding:0;background:#2A1A12}
+:root:root:root:root #vd .tb-o{grid-column:1/-1;aspect-ratio:3/2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),var(--x-fr-sh);padding:0;background:#2A1A12}
 :root:root:root:root #vd .tb-fl{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font-size:5rem}
 :root:root:root:root #vd .tb-fl .flg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
-:root:root:root:root #vd .tb-o::after,:root:root:root:root #vd .tb-v::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 35%,rgba(12,7,5,.72));border-radius:inherit}
+:root:root:root:root #vd .tb-v::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 35%,rgba(12,7,5,.72));border-radius:inherit}
 :root:root:root:root #vd .tb-sh{position:absolute;left:14px;right:14px;bottom:12px;z-index:1}
+:root:root:root:root #vd .tb-o .tb-sh{left:12px;right:auto;bottom:12px;padding:8px 14px 9px;border-radius:14px;background:rgba(10,7,5,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :root:root:root:root #vd .tb-sh small{color:color-mix(in srgb,var(--crm) 75.0%,transparent)!important}
 :root:root:root:root #vd .tb-sh b{color:var(--crm)!important;font-size:1.25rem!important}
 :root:root:root:root #vd .tb-sh em{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--crm) 18.0%,transparent);backdrop-filter:blur(8px);font:800 .7rem/1.2 var(--display);font-style:normal;color:var(--crm)}
@@ -11057,7 +11078,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #settings-in .st-apk{background:var(--btn-hy,#E2B866)!important;background-image:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-art{background:color-mix(in srgb,var(--ac) 80%,#2A1A12)!important;background-image:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-v{background:color-mix(in srgb,var(--c) 70%,#2A1A12)!important;background-image:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(.tb-o,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-v,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-art)::after{background:linear-gradient(transparent,transparent)!important;background:rgba(12,7,5,.22)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-v,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-art)::after{background:linear-gradient(transparent,transparent)!important;background:rgba(12,7,5,.22)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-art::before{background:color-mix(in srgb,var(--crm) 14.0%,transparent)!important;background-image:none!important}
 
 
@@ -15099,8 +15120,6 @@ dialog#selsheet.bn-sheet{max-width:520px}
   -webkit-mask:linear-gradient(to right,transparent 0,#000 62%);mask:linear-gradient(to right,transparent 0,#000 62%)}
 #vd .bfacts .bf.bf-reg .bf-ground svg{display:block;width:100%;height:100%}
 #vd .bfacts.bd-tiles>.bf.bf-reg .bf-scene{bottom:0!important;height:92%!important;width:auto!important;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%)!important;mask:linear-gradient(to right,transparent 0,#000 50%)!important}
-#vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:bf-scene-in .9s var(--ease-out) .12s both}
-@keyframes bf-scene-in{from{transform:translateY(6px)}}
 :root[data-motion="reduced"] #vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}
 @media (prefers-reduced-motion:reduce){#vd .bfacts .bf.bf-reg :is(.bf-scene,.bf-ground){animation:none}}
 
@@ -15108,7 +15127,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
    One calm page in the app's language: your kit as a shelf on an espresso panel; Grind as a knob per grinder; Dials
    as a dial on a stage and a converter with two big figures; Brewers and Grinders as tiles of their drawings that
    open a sheet; More as a bento of illustrated tiles. Bold two-tone icons throughout, generous space. */
-:root:root:root:root #gear{--gx-pan:#FFFBF4;--gx-hair:rgba(28,19,13,.08)}
+:root:root:root:root #gear{--kc:var(--cherry);--gx-fine:var(--leaf);--esp:color-mix(in srgb,var(--ink) 88%,var(--cherry));--crm:var(--paper);--gx-pan:var(--surface);--gx-hair:rgba(28,19,13,.08)}
 :root:root:root:root #gear .gx-d{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:color-mix(in srgb,var(--gc,#C9823F) 18%,var(--surface,var(--crm)));color:var(--gc,#A8662A)}
 :root:root:root:root #gear .gx-d svg{width:28px;height:28px}
 /* Your kit */
@@ -15141,7 +15160,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-kn{position:relative;display:grid;grid-template-columns:1fr;justify-items:center;margin:8px 0 4px}
 :root:root:root:root #gear .gx-knob{width:min(78%,250px);height:auto;overflow:visible}
 :root:root:root:root #gear .gx-knob .tr{fill:none;stroke:color-mix(in srgb,var(--ink) 10%,transparent);stroke-width:10;stroke-linecap:round}
-:root:root:root:root #gear .gx-knob .on{fill:none;stroke:#C9823F;stroke-width:10;stroke-linecap:round}
+:root:root:root:root #gear .gx-knob .on{fill:none;stroke:var(--kc);stroke-width:10;stroke-linecap:round}
 :root:root:root:root #gear .gx-knob .tk line{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1.6;stroke-linecap:round}
 :root:root:root:root #gear .gx-knob .nd{stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;transition:all var(--dur-2) var(--spring)}
 :root:root:root:root #gear .gx-knob .hub{fill:var(--ink)}
@@ -15150,28 +15169,29 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-kb{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:14px;padding:0!important;background:none!important;box-shadow:none!important}
 :root:root:root:root #gear .gx-kb button{display:flex!important;align-items:center;justify-content:center;gap:10px;width:auto!important;height:52px!important;border:0!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,transparent)!important;color:var(--ink)!important;box-shadow:none!important}
 :root:root:root:root #gear .gx-kb button span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--esp);color:var(--crm);font:800 1.2rem/1 var(--display)}
-:root:root:root:root #gear .gx-kb button:last-child span{background:var(--accent);color:var(--esp2)}
+:root:root:root:root #gear .gx-kb button:last-child span{background:var(--kc);color:var(--surface)}
 :root:root:root:root #gear .gx-kb button small{font:700 .86rem/1 var(--display)}
 :root:root:root:root #gear .gx-tune .gs-each{margin-top:14px;border-top:1px solid var(--gx-hair)}
 :root:root:root:root #gear .gx-tune .gs-each>summary{display:flex;align-items:center;gap:8px;padding:14px 2px 4px;font:700 .9rem/1.2 var(--display);color:var(--ink);cursor:pointer;list-style:none}
 :root:root:root:root #gear .gx-tune .gs-each>summary::-webkit-details-marker{display:none}
 :root:root:root:root #gear .gx-tune .gs-each>summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.5;transition:transform var(--dur-2)}
 :root:root:root:root #gear .gx-tune .gs-each.open>summary::after{transform:rotate(-135deg)}
-:root:root:root:root #gear .gx-tune .gs-each>summary i{font:600 .72rem/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:rgba(226,184,102,.3);color:#8A5A1C}
+:root:root:root:root #gear .gx-tune .gs-each>summary i{font:600 .72rem/1 var(--body);font-style:normal;padding:4px 8px;border-radius:999px;background:color-mix(in srgb,var(--honey,#E2B866) 24%,transparent);color:var(--ink)}
 :root:root:root:root #gear .gx-bl{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
 :root:root:root:root #gear .gx-bl .gs-row{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"a n" "s s";align-items:center;gap:8px 10px;margin:0!important;padding:12px!important;border:0!important;border-radius:var(--r-md)!important;background:color-mix(in srgb,var(--ink) 4%,transparent)!important}
 :root:root:root:root #gear .gx-bl .gs-row.own{background:rgba(226,184,102,.2)!important}
 :root:root:root:root #gear .gx-ba{grid-area:a;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gx-pan);color:#A8662A}
 :root:root:root:root #gear .gx-ba svg{width:24px;height:24px}
 :root:root:root:root #gear .gx-bl .gs-n{grid-area:n;display:flex;flex-direction:column;gap:2px;min-width:0;font:700 .84rem/1.2 var(--display)}
-:root:root:root:root #gear .gx-bl .gs-n small{font:600 .68rem/1.2 var(--body);color:#8A5A1C}
+:root:root:root:root #gear .gx-bl .gs-n small{font:600 .68rem/1.2 var(--body);color:var(--honey-ink)}
 :root:root:root:root #gear .gx-bl .stepper{grid-area:s;justify-self:stretch;display:flex;justify-content:space-between}
 /* Dials: the dial on a stage */
 :root:root:root:root #gear .gdials{display:block!important}
 :root:root:root:root #gear .gx-dial{display:none;padding:18px 16px 16px;border-radius:var(--r-xl);background:var(--gx-pan);box-shadow:inset 0 0 0 1px var(--gx-hair),0 10px 26px -22px rgba(40,20,10,.45);text-align:center}
+:root:root:root:root #gear .gx-dial .gspec summary{color:var(--cherry-ink,var(--cherry))}
 :root:root:root:root #gear .gx-dial.on{display:block}
 :root:root:root:root #gear .gx-dh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
-:root:root:root:root #gear .gx-dh small{font:700 .72rem/1 var(--display);color:#8A5A1C}
+:root:root:root:root #gear .gx-dh small{font:700 .72rem/1 var(--display);color:var(--honey-ink)}
 :root:root:root:root #gear .gx-dh b{font:800 1.1rem/1.2 var(--display)}
 :root:root:root:root #gear .gx-dial .dialbig{width:min(64%,230px);height:auto;margin:4px auto 10px;display:block}
 :root:root:root:root #gear .gx-dhint{margin:8px 0 0;font:600 .82rem/1.4 var(--body);color:var(--muted)}
@@ -15198,7 +15218,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-gt.mine{box-shadow:inset 0 0 0 2px #E2B866,0 10px 22px -22px rgba(40,20,10,.5)}
 :root:root:root:root #gear .gtype{display:flex;align-items:center;gap:12px;margin:22px 2px 10px}
 :root:root:root:root #gear .gtype h4{margin:0;font:800 1.05rem/1.2 var(--display)}
-:root:root:root:root #gear .gbrand{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 .8rem/1 var(--display);color:#8A5A1C}
+:root:root:root:root #gear .gbrand{display:flex;align-items:center;gap:8px;margin:16px 2px 8px;font:700 .8rem/1 var(--display);color:var(--honey-ink)}
 :root:root:root:root #gear .gbrand small{padding:3px 7px;border-radius:999px;background:rgba(226,184,102,.28);font:700 .68rem/1 var(--display)}
 /* More: the bento */
 :root:root:root:root #gear .gx-bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -15212,8 +15232,8 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-wn b{font:800 1.3rem/1 var(--display);color:var(--gc)}
 :root:root:root:root #gear .gx-wn small{font:600 .66rem/1.2 var(--body);color:var(--muted)}
 /* Dark */
-:root[data-theme="dark"] #gear{--gx-pan:rgba(255,248,238,.05);--gx-hair:rgba(255,248,238,.09)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #gear{--gx-pan:rgba(255,248,238,.05);--gx-hair:rgba(255,248,238,.09)}}
+:root:root:root:root[data-theme="dark"] #gear{--gx-pan:color-mix(in srgb,var(--ink) 5%,transparent);--gx-hair:rgba(255,248,238,.09);--esp:color-mix(in srgb,var(--paper) 50%,#000);--crm:var(--ink)}
+@media (prefers-color-scheme:dark){:root:root:root:root:not([data-theme="light"]) #gear{--gx-pan:color-mix(in srgb,var(--ink) 5%,transparent);--gx-hair:rgba(255,248,238,.09);--esp:color-mix(in srgb,var(--paper) 50%,#000);--crm:var(--ink)}}
 /* The brewer and grinder sheets */
 #vd .gx-sh{text-align:center}
 #vd .gx-sa{display:grid;place-items:center;width:110px;height:110px;margin:6px auto 12px;border-radius:50%;background:color-mix(in srgb,var(--gc) 18%,var(--surface));color:color-mix(in srgb,var(--gc) 85%,var(--esp))}
@@ -15227,7 +15247,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-fig b{font:800 1.4rem/1 var(--display)}
 #vd .gx-fig sup{font:600 .6rem/1 var(--body);margin-left:2px;color:var(--muted)}
 #vd .gx-meth{margin:0 0 12px}
-#vd .gx-meth>small{font:700 .76rem/1.3 var(--display);color:#8A5A1C}
+#vd .gx-meth>small{font:700 .76rem/1.3 var(--display);color:var(--honey-ink)}
 
 
 
@@ -15258,14 +15278,14 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root #gear .gx-dot .gx-ta svg{width:54px;height:54px}
 :root:root:root:root:root #gear .gx-dot b{font:700 .82rem/1.2 var(--display);width:100%;overflow-wrap:anywhere}
 :root:root:root:root:root #gear .gx-dot .gx-mine{top:0;right:calc(50% - 46px)}
-:root:root:root:root:root #gear #glib .gx-tile em{font:700 .66rem/1 var(--display);font-style:normal;color:#8A5A1C}
+:root:root:root:root:root #gear #glib .gx-tile em{font:700 .66rem/1 var(--display);font-style:normal;color:var(--honey-ink)}
 /* Grind: each grinder a card to swipe to, with a knurled knob that turns */
 :root:root:root:root:root #gear #st-grind{flex-direction:row!important;gap:12px!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none;align-items:flex-start}
 :root:root:root:root:root #gear #st-grind::-webkit-scrollbar{display:none}
 :root:root:root:root:root #gear #st-grind>.gx-tune{flex:0 0 86%;min-width:0;scroll-snap-align:start}
 :root:root:root:root:root #gear #st-grind.gx-one>.gx-tune{flex:1 1 auto}
-:root:root:root:root:root #gear .gx-tune{--kc:#C9823F;padding:18px 16px 8px!important;border-radius:var(--r-xl)!important;background:color-mix(in srgb,var(--kc) 10%,rgba(255,255,255,.66))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 12px 26px -18px rgba(40,25,15,.35)!important}
-:root:root:root:root:root #gear .gx-tune.gx-electric{--kc:#4F8A9A}
+:root:root:root:root:root #gear .gx-tune{--kc:var(--cherry);padding:18px 16px 8px!important;border-radius:var(--r-xl)!important;background:color-mix(in srgb,var(--kc) 8%,var(--surface))!important;box-shadow:inset 0 0 0 1px var(--line),0 12px 26px -20px color-mix(in srgb,var(--ink) 35%,transparent)!important}
+:root:root:root:root:root #gear .gx-tune.gx-electric{--kc:var(--leaf)}
 :root:root:root:root:root #gear .gx-tune .gx-th .gx-d{background:var(--kc);color:var(--crm)}
 :root:root:root:root:root #gear .gx-tune .gx-th small{color:color-mix(in srgb,var(--kc) 70%,var(--ink))}
 :root:root:root:root:root #gear .gx-tune .gx-kn{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
@@ -15278,19 +15298,19 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root #gear .gx-kw{position:relative;justify-self:center;width:100%;max-width:200px;aspect-ratio:1}
 :root:root:root:root:root #gear .gx-tune .gx-knob{display:block;width:100%!important;height:100%;overflow:visible}
 :root:root:root:root:root #gear .gx-knob .sc line{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:2.4;stroke-linecap:round}
-:root:root:root:root:root #gear .gx-knob .sc .f{stroke:#6E8FA8}:root:root:root:root:root #gear .gx-knob .sc .c{stroke:var(--kc)}:root:root:root:root:root #gear .gx-knob .sc .z{stroke:var(--ink);stroke-width:3}
+:root:root:root:root:root #gear .gx-knob .sc .f{stroke:var(--gx-fine)}:root:root:root:root:root #gear .gx-knob .sc .c{stroke:var(--kc)}:root:root:root:root:root #gear .gx-knob .sc .z{stroke:var(--ink);stroke-width:3}
 :root:root:root:root:root #gear .gx-knob .rim{fill:color-mix(in srgb,var(--ink) 9%,rgba(255,255,255,.6));stroke:rgba(255,255,255,.9);stroke-width:1}
 :root:root:root:root:root #gear .gx-knob .kn line{stroke:color-mix(in srgb,var(--ink) 20%,transparent);stroke-width:2;stroke-linecap:round}
 :root:root:root:root:root #gear .gx-knob .turn{transform-box:view-box;transform-origin:100px 100px;transform:rotate(var(--to));animation:gxTurn .6s var(--spring) both}
-:root:root:root:root:root #gear .gx-knob .face{fill:#1C130D}
-:root:root:root:root:root #gear .gx-knob .dot{fill:#E2B866}
+:root:root:root:root:root #gear .gx-knob .face{fill:var(--esp)}
+:root:root:root:root:root #gear .gx-knob .dot{fill:var(--honey,#E2B866)}
 :root:root:root:root:root #gear .gx-tune.moved .gx-knob .dot{fill:var(--kc)}
 @keyframes gxTurn{from{transform:rotate(var(--from))}to{transform:rotate(var(--to))}}
 :root:root:root:root:root #gear .gx-kw .gx-kv{position:absolute;inset:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0!important;pointer-events:none}
 :root:root:root:root:root #gear .gx-kw .gx-kv b{font:800 2.3rem/1 var(--display);color:var(--crm)}
 :root:root:root:root:root #gear .gx-kw .gx-kv small{font:600 .72rem/1 var(--body);color:color-mix(in srgb,var(--crm) 65.0%,transparent)}
 :root:root:root:root:root #gear .gx-v6{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);font:600 .8rem/1 var(--body);color:var(--muted)}
-:root:root:root:root:root #gear .gx-v6 svg{box-sizing:border-box;width:28px;height:28px;padding:3px;border-radius:50%;background:color-mix(in srgb,var(--kc) 18%,#FFFDF9);color:color-mix(in srgb,var(--kc) 85%,var(--esp))}
+:root:root:root:root:root #gear .gx-v6 svg{box-sizing:border-box;width:28px;height:28px;padding:3px;border-radius:50%;background:color-mix(in srgb,var(--kc) 16%,var(--surface));color:var(--kc)}
 :root:root:root:root:root #gear .gx-v6 b{font:800 .95rem/1 var(--display);color:var(--ink)}
 :root:root:root:root:root #gear .gx-tune .gs-each{margin-top:16px!important;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
 /* Each brewer: a neat list, the drawing on a disc, the name, a small stepper */
@@ -15376,13 +15396,12 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root[data-theme="dark"] #gear{--gxd:1}
 @media (max-width:359px){:root:root:root:root:root #gear .gx-dot .gx-ta{width:72px;height:72px}:root:root:root:root:root #gear .gx-dot .gx-ta svg{width:46px;height:46px}:root:root:root:root:root #gear .gx-dot .gx-mine{right:calc(50% - 40px)}:root:root:root:root:root #gear .gx-tune .gx-kb{grid-template-columns:50px minmax(0,1fr) 50px}:root:root:root:root:root #gear .gx-tune .gx-kb>button{width:50px!important}:root:root:root:root:root #gear .gx-tune .gx-kb>button span{width:46px;height:46px}}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-dot .gx-ta{background:color-mix(in srgb,var(--gc) 22%,color-mix(in srgb,var(--crm) 5.0%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent);color:color-mix(in srgb,var(--gc) 55%,var(--crm))}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 14%,color-mix(in srgb,var(--crm) 5.0%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent),0 12px 26px -18px rgba(0,0,0,.6)!important}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 10%,var(--surface))!important;box-shadow:inset 0 0 0 1px var(--line),0 12px 26px -20px color-mix(in srgb,var(--ink) 35%,transparent)!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-th small{color:color-mix(in srgb,var(--kc) 50%,var(--crm))}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-knob .rim{fill:rgba(255,248,238,.07);stroke:rgba(255,248,238,.1)}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-knob .face{fill:#120C08}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-kb>button span{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-kb>button:first-child span{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-v6,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .stepper{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-v6 svg,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,#1E1510);color:color-mix(in srgb,var(--gc,var(--kc)) 55%,var(--crm))}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-v6 svg,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,var(--surface));color:color-mix(in srgb,var(--gc,var(--kc)) 60%,var(--ink))}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{background:color-mix(in srgb,var(--crm) 10.0%,transparent)!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear #grindmap{background:color-mix(in srgb,var(--crm) 4.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-gmap .gz{fill:rgba(255,248,238,.05);stroke:rgba(255,248,238,.08)}
@@ -15403,13 +15422,12 @@ dialog#selsheet.bn-sheet{max-width:520px}
 [data-theme="dark"] :is(#process .pm-leg,#gear .gx-leg) button[aria-pressed="true"]{background:var(--c)!important;color:var(--crm)!important}
 @media (prefers-color-scheme:dark){
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-dot .gx-ta{background:color-mix(in srgb,var(--gc) 22%,color-mix(in srgb,var(--crm) 5.0%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent);color:color-mix(in srgb,var(--gc) 55%,var(--crm))}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 14%,color-mix(in srgb,var(--crm) 5.0%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent),0 12px 26px -18px rgba(0,0,0,.6)!important}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 10%,var(--surface))!important;box-shadow:inset 0 0 0 1px var(--line),0 12px 26px -20px color-mix(in srgb,var(--ink) 35%,transparent)!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-th small{color:color-mix(in srgb,var(--kc) 50%,var(--crm))}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-knob .rim{fill:rgba(255,248,238,.07);stroke:rgba(255,248,238,.1)}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-knob .face{fill:#120C08}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-kb>button span{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-kb>button:first-child span{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-v6,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .stepper{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-v6 svg,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,#1E1510);color:color-mix(in srgb,var(--gc,var(--kc)) 55%,var(--crm))}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-v6 svg,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,var(--surface));color:color-mix(in srgb,var(--gc,var(--kc)) 60%,var(--ink))}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .stepper button{background:color-mix(in srgb,var(--crm) 10.0%,transparent)!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear #grindmap{background:color-mix(in srgb,var(--crm) 4.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-gmap .gz{fill:rgba(255,248,238,.05);stroke:rgba(255,248,238,.08)}
@@ -15431,14 +15449,14 @@ dialog#selsheet.bn-sheet{max-width:520px}
 }
 
 :root:root:root:root:root #gear .gx-knob .arc{fill:none;stroke-width:5;stroke-linecap:round}
-:root:root:root:root:root #gear .gx-knob .arc.f{stroke:color-mix(in srgb,#6E8FA8 30%,transparent)}
+:root:root:root:root:root #gear .gx-knob .arc.f{stroke:color-mix(in srgb,var(--gx-fine) 30%,transparent)}
 :root:root:root:root:root #gear .gx-knob .arc.c{stroke:color-mix(in srgb,var(--kc) 30%,transparent)}
 :root:root:root:root:root #gear .gx-knob .arc.on{stroke:var(--kc);stroke-width:6}
-:root:root:root:root:root #gear .gx-knob .arc.on.fn{stroke:#6E8FA8}
+:root:root:root:root:root #gear .gx-knob .arc.on.fn{stroke:var(--gx-fine)}
 :root:root:root:root:root #gear .gx-knob .zero{fill:var(--ink)}
 :root:root:root:root:root #gear .gx-tune .gx-bl .stepper output{display:grid!important;place-items:center;height:30px;padding:0!important;line-height:1!important}
-:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n small{display:flex;align-items:center;gap:6px;margin-top:3px;white-space:nowrap;font:600 .7rem/1.2 var(--body);color:#8A5A1C}
-:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n .linkbtn{all:unset;cursor:pointer;padding:3px 8px;border-radius:999px;background:rgba(226,184,102,.3);font:700 .68rem/1 var(--display);color:#8A5A1C}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n small{display:flex;align-items:center;gap:6px;margin-top:3px;white-space:nowrap;font:600 .7rem/1.2 var(--body);color:var(--honey-ink)}
+:root:root:root:root:root #gear .gx-tune .gx-bl .gs-n .linkbtn{all:unset;cursor:pointer;padding:3px 8px;border-radius:999px;background:rgba(226,184,102,.3);font:700 .68rem/1 var(--display);color:var(--honey-ink)}
 
 /* ===== Match a grind size: two stacked tiles with the swap on the seam ===== */
 :root:root:root:root:root:root #gear #gmatch{margin-top:14px!important;padding:16px!important;border:0!important;border-radius:var(--r-xl)!important;background:rgba(255,255,255,.5)!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 10px 24px -18px rgba(40,25,15,.3)!important}
@@ -15450,7 +15468,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #gear .gx-ct{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--r-lg);background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 6px 16px -12px rgba(40,25,15,.3)}
 :root:root:root:root:root:root #gear .gx-ct.to{background:var(--esp);box-shadow:0 14px 28px -18px color-mix(in srgb,var(--esp) 80.0%,transparent);color:var(--crm)}
 :root:root:root:root:root:root #gear .gx-cth{display:flex;align-items:center;gap:10px}
-:root:root:root:root:root:root #gear .gx-ci{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(226,184,102,.3);color:#8A5A1C}
+:root:root:root:root:root:root #gear .gx-ci{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(226,184,102,.3);color:var(--honey-ink)}
 :root:root:root:root:root:root #gear .gx-ct.to .gx-ci{background:var(--btn-hy,#E2B866);color:var(--esp)}
 :root:root:root:root:root:root #gear .gx-ci svg{width:30px;height:30px}
 :root:root:root:root:root:root #gear .gx-cth .field{flex:1;min-width:0;margin:0!important;display:flex;flex-direction:column;gap:2px}
@@ -15514,7 +15532,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #gear .gx-yr svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 :root:root:root:root:root:root #gear .gx-yr:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 :root:root:root:root:root:root #gear .gx-tune .gs-each>summary i{display:inline-flex!important;align-items:center;gap:6px;padding:3px 10px 3px 3px!important;background:rgba(226,184,102,.3)!important}
-:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i{color:#8A5A1C}:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--btn-hy,#E2B866);color:var(--esp);font:800 .66rem/1 var(--display)}
+:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i{color:var(--ink)}:root:root:root:root:root:root #gear .gx-tune .gs-each>summary i b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--btn-hy,#E2B866);color:var(--esp);font:800 .66rem/1 var(--display)}
 /* ===== Tags on the More tiles in the new pill look: a disc with the drawing, then the name ===== */
 :root:root:root:root:root:root #gear .gx-tags{gap:8px!important}
 :root:root:root:root:root:root #gear .gx-tags i{gap:8px!important;padding:4px 14px 4px 4px!important;font:700 .8rem/1 var(--display)!important;background:color-mix(in srgb,var(--gc) 10%,rgba(255,255,255,.75))!important}
@@ -15525,12 +15543,11 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root[data-theme="dark"]:root:root:root:root:root #gear #gmatch{background:color-mix(in srgb,var(--crm) 4.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear #gmatch .gx-ch .gx-d{background:var(--btn-hy,#E2B866);color:var(--esp)}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-ct{background:color-mix(in srgb,var(--crm) 7.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ct.to{background:#120C08;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ci{background:rgba(226,184,102,.2);color:#E2B866}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ct.to{background:var(--esp);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)}
+:root[data-theme="dark"]:root:root:root:root:root #gear .gx-ci{background:rgba(226,184,102,.2);color:var(--honey-ink)}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-cf>button{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}
 :root[data-theme="dark"]:root:root:root:root:root #gear #gmatch .mswapbtn{border-color:#1E1510!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-nb,:root[data-theme="dark"]:root:root:root:root:root #gear #gmatch .gx-more>summary,:root[data-theme="dark"]:root:root:root:root:root #gear .gx-mg .mrow{background:color-mix(in srgb,var(--crm) 7.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important;color:var(--crm)}
-:root[data-theme="dark"]:root:root:root:root:root #gear .gx-cs{background:#120C08}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{background:color-mix(in srgb,var(--crm) 6.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own{background:rgba(226,184,102,.14)!important}
 :root[data-theme="dark"]:root:root:root:root:root #gear .gx-mt{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}:root[data-theme="dark"]:root:root:root:root:root #gear .gx-mt i{box-shadow:0 0 0 2px #1E1510}
@@ -15539,12 +15556,11 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch{background:color-mix(in srgb,var(--crm) 4.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch .gx-ch .gx-d{background:var(--btn-hy,#E2B866);color:var(--esp)}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ct{background:color-mix(in srgb,var(--crm) 7.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ct.to{background:#120C08;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ci{background:rgba(226,184,102,.2);color:#E2B866}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ct.to{background:var(--esp);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)}
+:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-ci{background:rgba(226,184,102,.2);color:var(--honey-ink)}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-cf>button{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}
 :root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch .mswapbtn{border-color:#1E1510!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-nb,:root:not([data-theme="light"]):root:root:root:root:root #gear #gmatch .gx-more>summary,:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-mg .mrow{background:color-mix(in srgb,var(--crm) 7.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important;color:var(--crm)}
-:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-cs{background:#120C08}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gs-row{background:color-mix(in srgb,var(--crm) 6.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-tune .gx-bl .gs-row.own{background:rgba(226,184,102,.14)!important}
 :root:not([data-theme="light"]):root:root:root:root:root #gear .gx-mt{background:color-mix(in srgb,var(--crm) 12.0%,transparent)}:root:not([data-theme="light"]):root:root:root:root:root #gear .gx-mt i{box-shadow:0 0 0 2px #1E1510}
@@ -15596,7 +15612,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #log .le-chip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:36px;padding:3px 13px 3px 3px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(40,25,15,.07);font:700 .78rem/1 var(--display);color:var(--ink);cursor:pointer;transition:transform var(--dur-1) var(--spring)}
 :root:root:root:root:root:root #log .le-chip:active{transform:scale(.95)}
 :root:root:root:root:root:root #log .le-chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-:root:root:root:root:root:root #log .le-chip i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(226,184,102,.3);color:#8A5A1C}
+:root:root:root:root:root:root #log .le-chip i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(226,184,102,.3);color:var(--honey-ink)}
 :root:root:root:root:root:root #log .le-chip.k-del i{background:rgba(181,83,60,.14);color:#A4452F}
 :root:root:root:root:root:root #log .le-chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
@@ -15666,7 +15682,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 /* Last seven days as capsules. */
 :root:root:root:root:root:root:root #log .lgwk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:16px 12px 12px;border-radius:var(--r-xl);background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.95),0 10px 22px -18px rgba(40,25,15,.3)}
 :root:root:root:root:root:root:root #log .lgwk-c{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
-:root:root:root:root:root:root:root #log .lgwk-c>b{height:14px;font:800 .8rem/14px var(--display);color:#8A5A1C}
+:root:root:root:root:root:root:root #log .lgwk-c>b{height:14px;font:800 .8rem/14px var(--display);color:var(--honey-ink)}
 :root:root:root:root:root:root:root #log .lgwk-t{position:relative;display:block;width:100%;max-width:34px;height:96px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
 :root:root:root:root:root:root:root #log .lgwk-t i{position:absolute;left:0;right:0;bottom:0;border-radius:999px;background:var(--btn-hy,#E2B866)}
 :root:root:root:root:root:root:root #log .lgwk-c.now .lgwk-t i{background:var(--esp)}
@@ -15728,7 +15744,6 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root:root #dial .freg .rg-ground svg{display:block;width:100%;height:100%}
 :root:root:root:root:root:root #dial .freg .rg-scene{position:absolute;right:30px;bottom:0;height:92%;aspect-ratio:3/2;-webkit-mask:linear-gradient(to right,transparent 0,#000 50%);mask:linear-gradient(to right,transparent 0,#000 50%)}
 :root:root:root:root:root:root #dial .freg .rg-scene svg{display:block;width:100%;height:100%}
-:root:root:root:root:root:root #dial .freg :is(.rg-ground,.rg-scene){animation:bf-scene-in .9s var(--ease-out) .12s both}
 :root:root:root:root:root:root #dial .freg>label,:root:root:root:root:root:root #dial .freg .ft-val,:root:root:root:root:root:root #dial .freg .rg-flag,:root:root:root:root:root:root #dial .freg::after{z-index:2}
 
 :root:root:root:root:root:root:root #dial .freg .rg-flag{position:absolute!important;left:14px!important;top:50%!important;right:auto!important;margin:0!important;transform:translateY(-50%)!important}
@@ -15894,7 +15909,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-rnote>i{width:36px!important;height:36px!important;background:var(--btn-dk,#C9823F)!important;color:var(--crm)!important;--icx:#C9823F!important}
 #vd .gx-rnote>i svg{width:20px!important;height:20px!important}
 #vd .gx-rnote>span{display:flex;flex-direction:column;gap:6px;min-width:0}
-#vd .gx-rnote b{font:800 .76rem/1.2 var(--display);color:#8A5A1C}
+#vd .gx-rnote b{font:800 .76rem/1.2 var(--display);color:var(--honey-ink)}
 #vd .gx-rnote em{position:relative;padding-left:14px;font:500 .84rem/1.45 var(--body);font-style:normal;color:var(--ink)}
 #vd .gx-rnote em::before{content:"";position:absolute;left:0;top:.58em;width:6px;height:6px;border-radius:50%;background:var(--btn-dk,#C9823F)}
 :root[data-theme="dark"] #vd .gx-ruler .gx-rnote{background:rgba(226,184,102,.12)!important}:root[data-theme="dark"] #vd .gx-rnote b{color:#E2B866}
@@ -16907,18 +16922,18 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-h small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--honey) 30%,transparent);font:800 .72rem/1 var(--display);color:var(--ink)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px;scroll-padding:0 20px}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row::-webkit-scrollbar{display:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c{position:relative;flex:none;width:min(168px,46%);min-height:150px;padding:14px 14px 12px;border-radius:var(--r-lg);background:var(--crm3);color:var(--esp);scroll-snap-align:start;overflow:hidden;box-sizing:border-box}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c{position:relative;flex:none;width:min(168px,46%);min-height:150px;padding:14px 14px 12px;border-radius:var(--r-lg);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);scroll-snap-align:start;overflow:hidden;box-sizing:border-box}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row>.bmb-c:only-child{width:100%;min-height:0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-i{position:absolute;right:-10px;top:-8px;width:72px;height:72px;opacity:.16;pointer-events:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-i{position:absolute;right:-10px;top:-8px;width:72px;height:72px;opacity:.14;color:var(--ink);pointer-events:none}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-i svg{width:100%;height:100%}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-n{display:block;font:800 1.9rem/1 var(--display);letter-spacing:-.02em}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-n{display:block;font:800 1.9rem/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-n sup{font-size:.5em;vertical-align:.9em;margin-left:1px}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-l{display:block;margin-top:2px;font:600 .78rem/1.2 var(--body);color:color-mix(in srgb,var(--esp) 66.0%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-l{display:block;margin-top:2px;font:600 .78rem/1.2 var(--body);color:var(--muted)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dl{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row>.bmb-c:only-child dl{flex-direction:row;flex-wrap:wrap;gap:6px 18px}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dl>div{display:flex;flex-direction:column}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dt{font:600 .68rem/1.2 var(--body);color:color-mix(in srgb,var(--esp) 60.0%,transparent)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dd{margin:0;font:800 .86rem/1.2 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dt{font:600 .68rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dd{margin:0;font:800 .86rem/1.2 var(--display);color:var(--ink)}
 /* Tune it is the one place for the settings: the knobs, then what they don't cover (agitation, and the way to your
    grinder's settings) as one quiet card. The sliders the knobs drive stay for them, out of sight, so nothing is shown
    twice; the "All the dials" fold is gone. */
@@ -17315,7 +17330,7 @@ dialog#vd#vd .bf3-head.solid .vd-tools>.bn-tool svg.sxi{color:var(--ink)!importa
 @media (max-width:374px){#dial#dial .dcal-link .linkbtn{padding-left:6px!important;padding-right:6px!important;gap:5px!important;font-size:.76rem!important;white-space:nowrap}}
 /* Round back button when the label would run under the top icons */
 dialog#vd#vd .vd-head.bk-tight>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center}
-dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px;margin-left:4px;transform:rotate(45deg)}
+dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
 /* Me: milestone badges (earned trophies as seals) in a swipe strip */
 :root:root:root #vd .mx .mx-msh{margin:20px 0 10px;font:800 1rem/1.2 var(--display);color:#FFF6EA}
 :root:root:root #vd .mx .mx-ms{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:2px 18px 4px;scroll-snap-type:x proximity;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -17445,8 +17460,7 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back::before{content:'';width:10px;height:10p
 /* A coffee opened from another page (its roastery, a calendar): once you scroll and its name shows in the top bar, the
    back pill folds to a round arrow, so the name never runs under it. */
 dialog#vd#vd .vd-head.named>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center;gap:0!important}
-dialog#vd#vd .vd-head.named>.vd-back>*{display:none!important}
-dialog#vd#vd .vd-head.named>.vd-back::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px;margin-left:4px;transform:rotate(45deg)}
+dialog#vd#vd .vd-head.named>.vd-back>span{display:none!important}
 
 /* The advent calendar's photo: its band in the photo's own shape (the box shown whole), and a small copy by the name in
    the top bar once the photo has scrolled away. */
@@ -17458,13 +17472,16 @@ dialog#vd#vd .vd-head.named>.vd-back::before{content:'';width:10px;height:10px;b
 
 /* Ties in a calendar's top coffees: a list of rows, each with its arrow in a circle, the coffee to move up, and the one
    it goes above beneath it. */
-:root:root:root:root:root:root #vd .ab-tiel{display:grid!important;gap:8px}
-:root:root:root:root:root:root #vd .ab-tie{display:flex!important;align-items:center;gap:12px!important;width:100%;min-height:60px;padding:10px 14px 10px 10px!important;border-radius:var(--r-md)!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line);text-align:left}
-:root:root:root:root:root:root #vd .ab-tie>i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent-ink,var(--accent))}
+:root:root:root:root:root:root #vd .ab-ties{margin:16px 0 0!important;padding:0;gap:0!important;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+:root:root:root:root:root:root #vd .ab-ties p{padding:12px 16px 10px;border-bottom:1px solid var(--line);font:700 .78rem/1.3 var(--body)!important;color:var(--muted)}
+:root:root:root:root:root:root #vd .ab-tiel{display:grid!important;gap:0!important}
+:root:root:root:root:root:root #vd .ab-tie{display:flex!important;align-items:center;gap:12px!important;width:100%;min-height:58px;padding:8px 16px 8px 12px!important;border:0;border-radius:0!important;background:none!important;box-shadow:none;text-align:left}
+:root:root:root:root:root:root #vd .ab-tie+.ab-tie{border-top:1px solid var(--line)}
+:root:root:root:root:root:root #vd .ab-tie>i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-ink,var(--accent))}
 :root:root:root:root:root:root #vd .ab-tie>i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 :root:root:root:root:root:root #vd .ab-tie>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 :root:root:root:root:root:root #vd .ab-tie b{font:800 .95rem/1.2 var(--display);overflow-wrap:anywhere}
-:root:root:root:root:root:root #vd .ab-tie small{font:600 .8rem/1.25 var(--body);color:var(--muted);overflow-wrap:anywhere}
+:root:root:root:root:root:root #vd .ab-tie small{font:600 .78rem/1.25 var(--body);color:var(--muted);overflow-wrap:anywhere}
 
 /* Your profile with a photo: a short, softly blurred strip of it at the top, the page's espresso below, and the photo
    sharp in a round frame breaking out of the card's top. */
@@ -17493,7 +17510,7 @@ dialog#vd#vd .vd-head.ro-full>.ro-hm .ro-mark{flex:none;width:36px!important;hei
 dialog#vd#vd .vd-head.ro-full>.ro-hm .ro-mark img{width:100%;height:100%;object-fit:cover}
 dialog#vd#vd .vd-head.ro-full>.ro-hm b{min-width:0;font:800 1rem/1.12 var(--display);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center}
-dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back::before{content:'';width:10px;height:10px;border:solid currentColor;border-width:0 0 2.5px 2.5px;border-radius:1px;margin-left:4px;transform:rotate(45deg)}
+dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 
 /* The top five's podium, with some life (as the first app had): the steps rise and the coffees drop onto them as it
    opens, the winner glows in gold with a sheen passing over it and sparkles around, second and third lean in, and the
@@ -18285,7 +18302,8 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* 3 Techniques family count chips: deeper text. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #tech .tf-n{color:color-mix(in srgb,var(--c) 50%,var(--ink))!important}
 /* 4 Gear, Tune it, light: the Coarser + dark on its gold disc (a variable on .gx-tune, so the light/dark switch restyles no bare tag). */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not(.zdk) body:is(#bb-a11y,body) #gear .gx-tune{--gx-plus:var(--esp2,var(--esp))}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not(.zdk) body:is(#bb-a11y,body) #gear .gx-tune{--gx-plus:#fff}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.zdk body:is(#bb-a11y,body) #gear .gx-tune{--gx-plus:var(--paper)}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #gear .gx-tune .gx-kb>button:last-child span{color:var(--gx-plus,var(--crm))!important}
 /* 5 Coffee profile tiles: the small label at full cream. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tb-sh small{color:var(--crm)!important;font-weight:700!important}

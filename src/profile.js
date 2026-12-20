@@ -198,13 +198,13 @@ function trendsHTML(){if(typeof flOf!=='function')return '';const mine=LOG.filte
     const d=new Date(k);return '<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short'})+'</small>'};
   const since=byMonth?new Date(Math.floor(ms[0].k/12),ms[0].k%12,1).toLocaleDateString(undefined,{month:'long'}):'the week of '+new Date(ms[0].k).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   const axis='<div class="mt-axis" style="--n:'+ms.length+'">'+ms.map(m=>'<span>'+lab(m.k)+'</span>').join('')+'</div>';
-  const panel=(t,line,body)=>'<div class="mt-panel"><div class="mt-ph"><b>'+t+'</b></div>'+body+axis+(line?'<p class="mt-line">'+line+'</p>':'')+'</div>';
+  const panel=(t,line,body,sub)=>'<div class="mt-panel"><div class="mt-ph"><b>'+t+'</b>'+(sub?'<small class="mt-sub">'+sub+'</small>':'')+'</div>'+body+axis+(line?'<p class="mt-line">'+line+'</p>':'')+'</div>';
   const n=ms.length,X=i=>((i+.5)/n*300).toFixed(1),out=[];
   // 1. How your cups taste: a line per trait.
   const tm=ms.filter(m=>m.tn);
   if(tm.length>=2){const av=m=>k=>m.tn?m.tr[k]/m.tn:null;let lo=10,hi=0;ms.forEach(m=>{if(m.tn)JR_TR.forEach(([k])=>{const v=av(m)(k);lo=Math.min(lo,v);hi=Math.max(hi,v)})});
     lo=Math.max(0,Math.floor(lo-.5));hi=Math.min(10,Math.ceil(hi+.5));if(hi-lo<2)hi=Math.min(10,lo+2);const H=120,Y=v=>(8+(1-(v-lo)/(hi-lo))*(H-16)).toFixed(1);
-    let g='';for(let j=0;j<=2;j++){const y=(8+j*(H-16)/2).toFixed(1);g+='<line x1="0" x2="300" y1="'+y+'" y2="'+y+'" class="mt-gl"/>'}
+    let g='';for(let j=0;j<=2;j++){const y=(8+j*(H-16)/2).toFixed(1),v=hi-j*(hi-lo)/2;g+='<line x1="0" x2="300" y1="'+y+'" y2="'+y+'" class="mt-gl"/><text x="0" y="'+(y-3).toFixed(1)+'" class="mt-yl">'+(v%1?v.toFixed(1):v)+'</text>'}
     JR_TR.forEach(([k,,c])=>{const pts=ms.map((m,i)=>m.tn?[X(i),Y(av(m)(k))]:null).filter(Boolean);
       g+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+c+'"/>').join('')});
     const f=tm[0],l=tm[tm.length-1],d=JR_TR.map(([k,nm,c])=>[k,nm,c,av(l)(k),av(l)(k)-av(f)(k)]);
@@ -216,11 +216,13 @@ function trendsHTML(){if(typeof flOf!=='function')return '';const mine=LOG.filte
   // 2. Ratings (bars) and how many cups (under each bar).
   if(ms.some(m=>m.rn)){const rated=ms.filter(m=>m.rn),dr=rated.length>1?rated[rated.length-1].r/rated[rated.length-1].rn-rated[0].r/rated[0].rn:0,busiest=ms.slice().sort((a,b)=>b.n-a.n)[0];
     out.push(panel('Ratings and cups',(Math.abs(dr)>=.3?'Your ratings are '+(dr>0?'up':'down')+' '+Math.abs(dr).toFixed(1)+' since '+since+'.':'Your ratings are steady.')+' Busiest: '+busiest.n+' cups.',
-      '<div class="mt-bars" style="--n:'+n+'">'+ms.map(m=>{const a=m.rn?m.r/m.rn:0;return '<div class="mt-col"><span class="mt-v">'+(a?a.toFixed(1):'–')+'</span><span class="mt-bar"><i style="height:'+Math.round(a/5*100)+'%"></i></span><small class="mt-n"><b>'+m.n+'</b>'+(m.n===1?'cup':'cups')+'</small></div>'}).join('')+'</div>'))}
+      '<div class="mt-bars" style="--n:'+n+'">'+ms.map(m=>{const a=m.rn?m.r/m.rn:0;return '<div class="mt-col"><span class="mt-v">'+(a?a.toFixed(1):'–')+'</span><span class="mt-bar"><i style="height:'+Math.round(a/5*100)+'%"></i></span><small class="mt-n"><b>'+m.n+'</b></small></div>'}).join('')+'</div>','Bar: average rating · number: cups'))}
   // 3 and 4. Share charts: a full-height bar per group, split by roast or by flavour family.
   const stack=(parts,lbl)=>'<div class="mt-stk" style="--n:'+n+'">'+ms.map((m,i)=>{const p=parts(m),t=p.reduce((a,x)=>a+x[1],0);return '<span class="mt-sb" aria-label="'+lbl(i)+'">'+(t?p.filter(x=>x[1]).map(([nm,v,c])=>'<i style="flex:'+v+';background:'+c+'" title="'+esc(nm)+' '+Math.round(v/t*100)+'%"></i>').join(''):'<i class="none"></i>')+'</span>'}).join('')+'</div>';
   const keyOfParts=ps=>'<div class="mt-key">'+ps.map(([nm,c])=>'<span style="--tc:'+c+'"><i></i>'+esc(nm)+'</span>').join('')+'</div>';
-  if(ms.filter(m=>Object.keys(m.ro).length).length>=2){const sh=m=>{const t=MT_ROAST.reduce((a,[k])=>a+(m.ro[k]||0),0);return t?(m.ro.light||0)/t:null},f=ms.find(m=>sh(m)!=null),l=[...ms].reverse().find(m=>sh(m)!=null),dl=sh(l)-sh(f);
+  const rlv=MT_ROAST.filter(([k])=>ms.some(m=>m.ro[k]));
+  if(rlv.length===1&&ms.some(m=>Object.keys(m.ro).length))out.push('<div class="mt-panel mt-one"><div class="mt-ph"><b>Roasts you brewed</b></div><p class="mt-line">All '+rlv[0][1].toLowerCase()+' roasts so far.</p></div>');
+  else if(ms.filter(m=>Object.keys(m.ro).length).length>=2){const sh=m=>{const t=MT_ROAST.reduce((a,[k])=>a+(m.ro[k]||0),0);return t?(m.ro.light||0)/t:null},f=ms.find(m=>sh(m)!=null),l=[...ms].reverse().find(m=>sh(m)!=null),dl=sh(l)-sh(f);
     out.push(panel('Roasts you brewed',Math.abs(dl)>=.15?'You brew '+(dl>0?'lighter':'darker')+' roasts than in '+since+'.':'Your roasts are steady.',
       keyOfParts(MT_ROAST.filter(([k])=>ms.some(m=>m.ro[k])).map(([,nm,c])=>[nm,c]))+stack(m=>MT_ROAST.map(([k,nm,c])=>[nm,m.ro[k]||0,c]),i=>'Roasts')))}
   if(ms.filter(m=>m.fam.size).length>=2){const all=new Map();ms.forEach(m=>m.fam.forEach(e=>{const a=all.get(e.n)||{n:e.n,c:e.c,v:0};a.v+=e.v;all.set(e.n,a)}));const fams=[...all.values()].sort((a,b)=>b.v-a.v);

@@ -2177,6 +2177,8 @@ function settleWake(){for(const a of SETTLE_PAUSED){const el=a.effect&&a.effect.
 function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}const keep=[];let more=false,did=0;
   for(const a of l){if(!a.effect)continue;const el=a.effect.target,s=el&&el.closest&&el.closest('main>section');
     if(!s||s.classList.contains('pgon')||s.classList.contains('nav-out'))continue;
+    // One that follows a scroll (a tab row's edge fade) never ends and costs nothing at rest: let go, it was lost for good.
+    if(a.timeline&&a.timeline!==document.timeline)continue;
     // One still playing (an intro on a page built out of sight) is put at its end: it's over before you could open the page.
     if(a.playState==='running'){if(a.effect.getComputedTiming().iterations===Infinity){try{a.pause();SETTLE_PAUSED.add(a);did++}catch(e){}continue}try{a.finish()}catch(e){more=true;continue}}
     if(a.playState!=='finished')continue;const t=a.effect.getComputedTiming().fill;
@@ -2214,21 +2216,26 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     if(!BUILT.recipes&&!sliding()&&!anyOpen()&&!$('recipes').classList.contains('pgon')){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     if(busy()){setTimeout(()=>idle(next),300);return}
     if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
+    // Recipes (the first tab most people open) is laid out next (after the coffees), before the other pages are built: left for its
+    // turn, the first Recipes visit soon after opening laid the whole page out on the tap (1,200 layout objects).
+    if(BUILT.recipes&&!WARMED.has('recipes')&&!$('recipes').classList.contains('pgon')){WARMED.add('recipes');warmPage('recipes');idle(next);return}
     // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
     if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     if(!EXPLORE_PRE&&!$('explore').classList.contains('pgon')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
-    // Then Explore's most visited pages are built (cheap now: only their first screen is drawn, the rest waits), after a
-    // short pause in tapping: left for the 3 s quiet below, a first visit in the first minute always built on the tap.
-    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<1200){setTimeout(()=>idle(next),400);return}
-      BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
-    if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
-    // The bottom-bar pages are warmed first (the ones a first visit lands on), then the pages inside sections as they're built.
+    // The bottom-bar pages are warmed first (the ones a first visit lands on), before Explore's pages are built (built
+    // first, the first Recipes visit soon after opening laid its whole page out on the tap: 1,200 layout objects), then
+    // the pages inside sections as they're built.
     const cold=['recipes','beans','explore','settings','dial','log'].find(k=>(BUILT[k]||!LAZY[k])&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
     // A page's first warming comes soon (you may tap it any moment after the app opens); warming it again (after it
     // changed, or the look did) waits for 3 s without a touch, so it doesn't land just before your next tap.
     if(cold&&WARMED.has(cold)&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}
     if(cold){WARMED.add(cold);warmPage(cold);idle(next);return}
+    if(LOGL_STALE&&BUILT.recipes){try{renderLogList(1)}catch(e){}idle(next);return}
+    // Then Explore's most visited pages are built (cheap now: only their first screen is drawn, the rest waits), after a
+    // short pause in tapping: left for the 3 s quiet below, a first visit in the first minute always built on the tap.
+    {const ex=['map','variety','process'].find(k=>LAZY[k]&&!BUILT[k]);if(ex){if(performance.now()-USER_AT<1200){setTimeout(()=>idle(next),400);return}
+      BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     // Then the sheets are opened once out of sight (so the first real one opens quickly): after the bottom-bar pages,
     // and only after 3 s without a touch, as each costs a phone a few dozen ms.
     if(SHEETS_WARM<3&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets();idle(next);return}
@@ -2485,7 +2492,7 @@ function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_
 function fitHead(){vdPg();const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
   // A coffee's page: its picture runs up under the header, by the header's height.
   const full=h.classList.contains('bd-full'),hh=full?h.offsetHeight:0;
-  const below=[...h.querySelectorAll(':scope>.pill,:scope>.vd-back')].some(e=>e.scrollWidth>e.clientWidth+1);
+  const below=[...h.querySelectorAll(':scope>.pill,:scope>.vd-back,:scope>.vd-back>span')].some(e=>e.scrollWidth>e.clientWidth+1);
   // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
   // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
   // in the header's corner it sat on the close button.
@@ -3032,7 +3039,7 @@ function openComparePickNow(i){const d=$('vd'),r=RECIPES[i];let q='';
   const list=()=>RECIPES.map((x,k)=>[x,k]).filter(([x,k])=>k!==i&&(!q||(x.name+' '+(x.by||'')+' '+((BREWERS[x.b]||{}).name||'')).toLowerCase().includes(q))).sort((a,b)=>(b[0].b===r.b)-(a[0].b===r.b));
   const rows=()=>{const l=list(),same=l.filter(([x])=>x.b===r.b),rest=l.filter(([x])=>x.b!==r.b),row=([x,k])=>'<button type="button" class="rcp-row" data-rcp="'+k+'"><b>'+esc(x.name)+'</b><small>'+esc([(BREWERS[x.b]||{}).name,x.dose+' g : '+x.water+' g',x.temp?x.temp+'°C':''].filter(Boolean).join(' · '))+'</small></button>';
     return(same.length?'<h3 class="rcp-h">Same brewer</h3>'+same.map(row).join(''):'')+(rest.length?'<h3 class="rcp-h">Other brewers</h3>'+rest.map(row).join(''):'')+(!l.length?'<p class="hint">No recipe matches.</p>':'')};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rcp-back">‹ '+esc(r.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rcp-back">'+BKI+'<span>'+esc(r.name)+'</span></button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
     '<input type="search" id="rcp-q" class="rcp-q" placeholder="Search recipes" aria-label="Search recipes" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="rcp-list">'+rows()+'</div></div>';
   $('rcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('rcp-list').innerHTML=rows()};
   $('rcp-list').onclick=e=>{const b=e.target.closest('[data-rcp]');if(b)openCompare(i,+b.dataset.rcp)};
@@ -3043,7 +3050,7 @@ function openCompareNow(i,j){const d=$('vd'),a=RECIPES[i],b=RECIPES[j],A=recipeF
   const rows=[['Brewer',A.brewer,B.brewer],['Coffee',A.dose+' g',B.dose+' g'],['Water',A.water+' g',B.water+' g'],['Ratio','1:'+A.ratio.toFixed(1),'1:'+B.ratio.toFixed(1)],
     ['Water temp',A.temp?A.temp+'°C'+(A.temp2?' → '+A.temp2+'°C':''):'–',B.temp?B.temp+'°C'+(B.temp2?' → '+B.temp2+'°C':''):'–'],
     ...(A.grind||B.grind?[['Grind'+(A.gname?' · '+A.gname:''),A.grind||'–',B.grind||'–']]:[]),['Pours',A.pours?String(A.pours):'–',B.pours?String(B.pours):'–'],['Total time',rcTime(A.time),rcTime(B.time)]];
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rc-back">‹ '+esc(a.name)+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(a.name)+' <span>vs</span> '+esc(b.name)+'</h2></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="rc-back">'+BKI+'<span>'+esc(a.name)+'</span></button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(a.name)+' <span>vs</span> '+esc(b.name)+'</h2></div>'+
     '<div class="vd-body">'+(sum.length?'<div class="rc-sum"><b>'+esc(b.name)+' uses</b><ul>'+sum.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'<div class="rc-sum"><b>The numbers are the same.</b><ul><li>They differ only in how the water goes in: see the steps.</li></ul></div>')+
       '<table class="rc-tab"><thead><tr><th scope="col"><span class="sr">Detail</span></th><th scope="col"><button type="button" class="rc-open" data-rco="'+i+'">'+esc(a.name)+'</button></th><th scope="col"><button type="button" class="rc-open" data-rco="'+j+'">'+esc(b.name)+'</button></th></tr></thead><tbody>'+
       rows.map(([k,x,y])=>'<tr'+(x!==y?' class="diff"':'')+'><th scope="row">'+esc(k)+'</th><td>'+esc(x)+'</td><td>'+esc(y)+'</td></tr>').join('')+'</tbody></table>'+

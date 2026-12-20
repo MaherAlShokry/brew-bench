@@ -49,6 +49,14 @@ Rules for everyone:
   frames, and where it happens.
 - When the owner says "check your issues", read your open issues, work the oldest first, and comment when done.
 - Close an issue only when the owner approves.
+- Design hands over mock CSS/JS as override layers (`:root` ×5-13, `!important`, MutationObservers). Dev folds each
+  rule into the rule that already sets that property (or the late-override group for that part), never pastes the
+  layer: every override layer costs style time on every element it reaches. Then prove the fold matches: load the
+  current build with the design's CSS/JS injected next to the new build, and diff the computed styles of every element
+  in the changed part (background, colour, fill, stroke, shadow, opacity, size) plus screenshots, light and dark, two
+  seasons. A dark-theme rule with fewer `:root`s than its light twin silently loses (#429): check both themes.
+- When a mock has a side effect the issue didn't ask for (an `!important` that also hits a sibling rule, e.g. the
+  "To" icon turning honey on honey), keep the readable version and say so on the issue.
 
 ## Release safety (read first)
 
@@ -403,6 +411,22 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   100-165 ms (Beans views, warmPage, vBmpStep) and V8/Oilpan garbage collection pauses (250-500 ms, mostly
   `GC_HEAP_EMBEDDER_TRACING_EPILOGUE`: the size of the DOM). Find the next one with a trace of the first 40 s, every task
   over 100 ms, grouped by the stack of each forced style recalc (`UpdateLayoutTree` `beginData.stackTrace`).
+
+- Background warm-up order matters more than its size. A first visit is cheap only if its page was warmed before the
+  tap: Recipes is warmed right after the coffees are built, then the other bottom-bar pages, and only then Explore's
+  own pages (built first, the first Recipes visit laid out 1,200 objects on the tap). Check with a first visit 4 s
+  after a reload (perfguard's way): which pages are in `WARM`, and a trace of the visit's tasks.
+- Measure an open with the time from the finger to the sheet open and to its first frame (`touchstart` → `[open]` →
+  two rAFs), not only busy time: one number missed what the other showed.
+- Every animation that runs while a sheet slides in costs a main-thread frame each frame on the branch's big layer tree:
+  keep sheet entrances to the sheet's own slide. A tiny intro inside the sheet (the region scene's 6 px drift, 0.9 s)
+  cost ~250 ms of main thread per open at 4× and two layers created and dropped at rest: removed.
+- Scroll-linked effects (`animation-timeline: scroll()`) never finish: hidden-page clean-up (`settleHidden`) and tests
+  that wait for animations to finish must skip them (`a.timeline!==document.timeline`), or the clean-up cancels them
+  for good. They aren't motion, so they stay on with reduced motion (the `*{animation:none}` rule kills them otherwise).
+- In a test, a colour "as drawn" must composite translucent backgrounds over what's behind (Gear's dark panel is a 5%
+  tint); a canvas fill of the bare value reads as near white. A slider thumb's style can't be read with
+  `getComputedStyle(el,'::-webkit-slider-thumb')`: check its pixels.
 
 ## Commit, push, APK
 

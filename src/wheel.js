@@ -3,7 +3,7 @@
 function bbReady(f){try{return f()!==undefined}catch(e){if(e instanceof ReferenceError)return false;throw e}}
 // The close and tick marks, drawn (the ✕ and ✓ characters came out in the phone's own font, heavier or lighter than
 // the app's icons).
-var XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
+var BKI='<svg class="bki" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
 /* ================= FLAVOUR WHEEL ================= */
 // Every word on the wheel becomes a node with an id ("fruity.berry.blueberry"), a depth, a colour and its share of the
 // circle (each note gets the same slice, so a group is as wide as its notes). One layout function places the slices and
@@ -68,7 +68,7 @@ function fwLayout(view,R,o){const out=[],w=view.a1-view.a0,ang=x=>Math.max(0,Mat
     const base=R*(n.depth===0?.075:n.depth===1?.064:.058)*(1+.35*(view.z||0));
     let lab=o.labels===false?null:fwLabel(n.n,s0,s1,ri,ro,base,o.minFs||0,n.depth===0);
     if(lab&&o.mode==='profile'&&!hot.has(n.id))lab=n.depth<2&&!n.leaf?lab:null;
-    out.push({n,d:fwSector(s0,s1,ri,ro),fill,op,lab,on:sel.has(n.id)})}
+    out.push({n,d:fwSector(s0,s1,ri,ro),fill,op,lab,on:sel.has(n.id),hot:hot.has(n.id)})}
   // One type size per ring: each ring's labels are set at the size most of them fit (the smallest fifth may be smaller
   // still), so a roomy slice doesn't shout next to a narrow one.
   const rings={};for(const it of out)if(it.lab)(rings[it.n.depth]=rings[it.n.depth]||[]).push(it.lab);
@@ -256,7 +256,7 @@ const flText=fl=>fl.map(([id,v])=>FW.byId[id].n+(v!==2?' ('+FL_LV[v].toLowerCase
 // wheel was styled, laid out and painted again with everything around it, the biggest cost of opening the Brew log.
 // The pictures are redrawn in the new colours when the theme or the look changes (fwRecolour).
 const FW_MEMO=new Map(),FW_FL=new Map();let FW_COL='',FW_N=0;
-function fwCols(){if(!FW_COL){const cs=getComputedStyle(document.documentElement);FW_COL=(cs.getPropertyValue('--paper').trim()||'#FBF7F0')+'|'+(cs.getPropertyValue('--surface2').trim()||'#F3EADC')}return FW_COL}
+function fwCols(){if(!FW_COL){const cs=getComputedStyle(document.documentElement);FW_COL=(cs.getPropertyValue('--paper').trim()||'#FBF7F0')+'|'+(cs.getPropertyValue('--surface2').trim()||'#F3EADC')+'|'+(cs.getPropertyValue('--ink').trim()||'#1C130D')}return FW_COL}
 function fwUrl(k){const fl=FW_FL.get(k).fl,ck=k+'|'+fwCols();let u=FW_MEMO.get(ck);
   if(u==null){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fwStatic0(fl,FW_COL.split('|')));if(FW_MEMO.size>300)FW_MEMO.clear();FW_MEMO.set(ck,u)}return u}
 // Then, in a quiet moment, each picture is drawn once more into a bitmap at the screen's sharpness: an SVG picture is
@@ -287,8 +287,8 @@ function fwRecolour(){FW_RC=0;const was=FW_COL;FW_COL='';if(fwCols()===was)retur
 function fwRecolourSoon(){if(FW_FL.size&&!FW_RC)FW_RC=fwIdle(fwRecolour)}
 {const mo=new MutationObserver(fwRecolourSoon);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent']});
   if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?mq.addEventListener('change',fwRecolourSoon):mq.addListener(fwRecolourSoon)}}
-function fwStatic0(fl,col){const [paper,mid]=col||['var(--paper)','var(--surface2)'];const items=fwLayout({a0:0,a1:1,z:0},300,{mode:'profile',sel:flMap(fl),labels:false});
-  return'<svg xmlns="http://www.w3.org/2000/svg" class="fwheel" viewBox="-306 -306 612 612" aria-hidden="true"><g stroke="'+paper+'" stroke-width="2">'+items.map(it=>'<path d="'+it.d+'" fill="'+it.n.c+'" fill-opacity="'+it.op+'"/>'+(it.fill?'<path d="'+it.fill+'" fill="'+it.n.c+'"/>':'')).join('')+'</g><circle r="57" fill="'+mid+'" stroke="'+paper+'" stroke-width="2"/></svg>'}
+function fwStatic0(fl,col){const [paper,mid,ink]=col||['var(--paper)','var(--surface2)','var(--ink)'];const items=fwLayout({a0:0,a1:1,z:0},300,{mode:'profile',sel:flMap(fl),labels:false});
+  return'<svg xmlns="http://www.w3.org/2000/svg" class="fwheel" viewBox="-306 -306 612 612" aria-hidden="true"><g stroke="'+paper+'" stroke-width="2">'+items.map(it=>'<path d="'+it.d+'" fill="'+(it.hot||!ink?it.n.c:ink)+'" fill-opacity="'+(it.hot||!ink?it.op:.04)+'"/>'+(it.fill?'<path d="'+it.fill+'" fill="'+it.n.c+'"/>':'')).join('')+'</g><circle r="57" fill="'+mid+'" stroke="'+paper+'" stroke-width="2"/></svg>'}
 // The notes picker: tap families to open them and notes to add them; set how strong each one was.
 // opts.pre and opts.done: picking for someone else (the timer's quick log), who gets the notes when the sheet closes.
 function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]:entry?flOf(entry):LFL.slice());
