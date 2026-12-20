@@ -201,7 +201,7 @@ const beanRate=(r,cls)=>{let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.
 // A note with a button (Undo, Open) isn't covered by a plain one that comes while it's up (a trophy unlocked by the
 // same save took Open away): the plain one waits and shows once the other has gone.
 // A trophy's message leads with a small gold medal, like the ones in the cabinet.
-let toastT,toastQ=null;function toast(m,kind){const t=$('toast');if(t.classList.contains('act')&&t.classList.contains('show')){toastQ=[m,kind];return}t.classList.remove('act');t.classList.toggle('tmed',kind==='tro');t.innerHTML=(kind==='tro'?'<i class="t-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></i>':'<i class="t-ic" aria-hidden="true">'+lIc('ok')+'</i>')+'<span>'+emoIc(esc(m))+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
+let toastT,toastQ=null;function toast(m,kind){const t=$('toast');if(t.classList.contains('act')&&t.classList.contains('show')){toastQ=[m,kind];return}if(toastLow)raiseToast();t.classList.remove('act');t.classList.toggle('tmed',kind==='tro');t.innerHTML=(kind==='tro'?'<i class="t-medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+ICO.trophy+'"/></svg></i>':'<i class="t-ic" aria-hidden="true">'+lIc('ok')+'</i>')+'<span>'+emoIc(esc(m))+'</span>';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2600)}
 // Good to know: a short sheet on what's easy to miss (Undo, backups, sharing, the widgets, offline use), shown once,
 // a few seconds into a later visit (never on the very first one, and never over an open sheet), and again from
 // Settings. TIPS_V goes up when there's something new to tell.
@@ -238,7 +238,7 @@ try{if(navigator.serviceWorker&&typeof BUILD_ID!=='undefined'){navigator.service
 // Share and Edit are the same round icon button everywhere (with its name for screen readers and on hover).
 function icoBtn(kind,attrs,label){return ib(kind==='edit'?'edit':'share',attrs,label)}
 // A toast with a button, kept up a little longer so there is time to tap it.
-function toastAct(m,label,fn){const t=$('toast');t.textContent='';t.classList.remove('tmed');t.classList.add('act');const sp=document.createElement('span');sp.textContent=m;const ti=document.createElement('i');ti.className='t-ic';ti.setAttribute('aria-hidden','true');ti.innerHTML=lIc(/undo/i.test(label)?'del':'ok');t.append(ti);const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=label;
+function toastAct(m,label,fn){const t=$('toast');if(toastLow)raiseToast();t.textContent='';t.classList.remove('tmed');t.classList.add('act');const sp=document.createElement('span');sp.textContent=m;const ti=document.createElement('i');ti.className='t-ic';ti.setAttribute('aria-hidden','true');ti.innerHTML=lIc(/undo/i.test(label)?'del':'ok');t.append(ti);const b=document.createElement('button');b.type='button';b.className='tact';b.textContent=label;
   const hide=()=>{t.classList.remove('show');if(toastQ){const q=toastQ;toastQ=null;setTimeout(()=>toast(...[].concat(q)),300)}};
   b.onclick=()=>{hide();fn()};t.append(sp,b);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(hide,6000)}
 // Deleting doesn't ask first; it offers Undo instead. What can't be taken back (photos removed from storage, a delete
@@ -2078,13 +2078,16 @@ addEventListener('scroll',()=>{USER_AT=performance.now()},{capture:true,passive:
 // parts out for the first time. Right after the Beans page is built, one of each is drawn off screen in a quiet moment
 // (never shown, nothing saved) and cleared, so the first real one opens like the rest.
 let SHEETS_WARM=0;
-// One sheet per idle moment (a coffee's page, then a recipe's): both at once was one long stretch a tap could land in.
-function warmSheets(){if(SHEETS_WARM>=2)return;const step=SHEETS_WARM++;const d=$('vd');if(!d||d.open)return;const keep=showDlg;
+// One sheet per idle moment (a coffee's page, a recipe's, then a country's): all at once was one long stretch a tap could land in.
+function warmSheets(){if(SHEETS_WARM>=3)return;const step=SHEETS_WARM++;const d=$('vd');if(!d||d.open)return;const keep=showDlg;
   // Warmed like a real open (vdLite): the first screen is laid out, the rest isn't, so this quiet-moment step stays
   // short and a tap that lands during it isn't held up.
   try{showDlg=()=>{};d.classList.add('warm','vd-lite');
     if(step===0&&window.BEANS_OK&&BEANS.length){openBean(BEANS[0].id);d.offsetHeight}
-    if(step===1&&RECIPES.length){openRecipe(0);d.offsetHeight}}catch(e){}
+    if(step===1&&RECIPES.length){openRecipe(0);d.offsetHeight}
+    // Then a country's page, as a passport stamp opens it (its first open built cold, about twice as long). It keeps
+    // the country you came from (BFROM) as it was: a coffee opened next mustn't offer a way back to the warmed one.
+    if(step===2&&window.BEANS_OK){const o=BEANS.find(b=>b.origin&&!isBlend(b));if(o){const bf=BFROM;try{openOrigin(o.origin);d.offsetHeight}finally{BFROM=bf}}}}catch(e){}
   finally{showDlg=keep;
     // The warmed page leaves nothing behind: no page for back to return to, and no sheet left open. (On a slow phone
     // the next coffee you opened counted the hidden page as the one before it, so back showed that instead of closing.)
@@ -2099,9 +2102,10 @@ const WARM=new Set(),WARMED=new Set();
 // Background drawing waits while you're tapping or a sheet is open: a batch landed in the timer's opening frames.
 // It also waits while a page is still moving or a touch is under way, and for 2.5 s after the last touch: started 1.5 s
 // after a tap, its steps (30-120 ms each on a phone) kept landing on the next tap of someone moving through the app, and
-// the page they tapped came up late. (Waiting for a long idle gap too stalled it: a slow phone rarely has one, and the
+// the page they tapped came up late. A page or sheet opened without a touch (back, a notification, a widget) counts
+// the same (NAV_AT). (Waiting for a long idle gap too stalled it: a slow phone rarely has one, and the
 // Varieties pictures were still drawings 30 s after opening, so the first visit drew them all on the tap.)
-const cvIdle=f=>{const go=()=>{const wait=typeof USER_AT!=='undefined'&&performance.now()-USER_AT<2500||typeof anyOpen==='function'&&anyOpen()||
+const cvIdle=f=>{const go=()=>{const wait=typeof USER_AT!=='undefined'&&performance.now()-Math.max(USER_AT,NAV_AT)<2500||typeof anyOpen==='function'&&anyOpen()||
     typeof sliding==='function'&&sliding()||navigator.scheduling&&navigator.scheduling.isInputPending&&navigator.scheduling.isInputPending();
   if(wait){setTimeout(()=>cvIdle(f),400);return}f()};
   return window.requestIdleCallback?requestIdleCallback(go,{timeout:2000}):setTimeout(go,120)};
@@ -2217,8 +2221,8 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     if(cold){WARMED.add(cold);warmPage(cold);idle(next);return}
     // Then the sheets are opened once out of sight (so the first real one opens quickly): after the bottom-bar pages,
     // and only after 3 s without a touch, as each costs a phone a few dozen ms.
-    if(SHEETS_WARM<2&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets();idle(next);return}
-    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<2){warmSheets();idle(next);return}const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
+    if(SHEETS_WARM<3&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets();idle(next);return}
+    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<3){warmSheets();idle(next);return}const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
       // The pages inside sections are warmed only after 3 s without a touch: each costs a phone a few dozen ms, which
       // landed on the next tap while you were using the app (opening a coffee measured slower for it).
       if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next);return}
@@ -2575,9 +2579,11 @@ let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab')KEYNAV=true},tr
     const i=f.indexOf(document.activeElement),n=i<0?(e.shiftKey?f.length-1:0):(i+(e.shiftKey?-1:1)+f.length)%f.length;f[n].focus()},true)}
 // The toast (Undo, errors, confirmations) sits in the top layer too, put back above each sheet as it opens: as a plain
 // element it drew under every open sheet, never seen (#394).
-function raiseToast(){const t=$('toast');if(!t||!t.showPopover)return;try{if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}}
+// A sheet opening only marks it as under: it is put back on top when it shows (or at once if it is up), since moving it
+// on every sheet open restyled it on each one.
+var toastLow=0;function raiseToast(){toastLow=0;const t=$('toast');if(!t||!t.showPopover)return;try{if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}}
 raiseToast();
-function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAttribute('popover','manual');d.setAttribute('aria-modal','true');dlgOpened(d);d.setAttribute('open','');d.showPopover();raiseToast();return}catch(e){d.removeAttribute('popover')}}
+function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAttribute('popover','manual');d.setAttribute('aria-modal','true');dlgOpened(d);d.setAttribute('open','');d.showPopover();if($('toast').classList.contains('show'))raiseToast();else toastLow=1;return}catch(e){d.removeAttribute('popover')}}
   try{d.showModal()}catch(e){d.setAttribute('open','')}}
 // A sheet's backdrop as a popover doesn't take taps: they reached the page under it (opening the bean picker behind
 // the Share sheet). So while a sheet is open, every tap outside the top sheet stops here, and a tap outside closes it
@@ -2617,7 +2623,9 @@ function showDlg(d){NAV_AT=performance.now();setTimeout(()=>coverUnder(d),0);if(
   // another came up halfway down). Redrawing one already open keeps its place, and back within a sheet restores it.
   // A page sheet opened afresh lays out only what is on screen while it slides in (vd-lite: the sections further down
   // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
-  if(!d.open){d.classList.add('dlg-pre');if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
+  // Icons still drawn as lines are swapped for solid ones (sxSwap) before the sheet is first styled: swapped after, from
+  // the page-wide watcher, they restyled the whole sheet again in its first frame.
+  if(!d.open){d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the

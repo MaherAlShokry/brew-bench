@@ -247,10 +247,29 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - The CI speed check (`tools/perfguard.cjs`, the "Speed and screenshots" check) is the bar: every action within 30% and
   30 ms of main. Check one action quickly with `QUICK=1 ONLY='open the timer,top 5 picker' node tools/perfguard.cjs 2`
   (`UA=droid` measures as the Android app runs). It counts background work that lands after an action too.
-- Background jobs (`cvIdle`: warming pages, picture bitmaps, strip rows) wait for 2.5 s without a touch, a real idle
-  moment (12 ms or more left), no page moving and no input pending. At 1.5 s they kept landing on the next tap of
-  someone moving through the app (2.1 s of blocking in a 30 s session; the page tapped came up 300 ms late). Check a
-  tapping session with `node tools/bgtasks.cjs PORT` (every long task, and the ones that landed in the background).
+- Background jobs (`cvIdle`: warming pages, picture bitmaps, strip rows) wait for 2.5 s after the last touch or the
+  last page or sheet change (`NAV_AT`: back, a notification or a widget opens things without a touch), no sheet open,
+  no page moving and no input pending. At 1.5 s they kept landing on the next tap of someone moving through the app
+  (2.1 s of blocking in a 30 s session; the page tapped came up 300 ms late). Don't also wait for a long idle gap: a
+  slow phone rarely has one (see below). Check a tapping session with `node tools/bgtasks.cjs PORT`.
+- A sheet's first frame is styled once. Nothing may change inside it after `showDlg` first styles it (the
+  `showPopover` in `openTop`), or the browser restyles it again before the first paint:
+  - icons are solid when the sheet is styled (`showDlg` runs `sxSwap` on it first; better, emit `SXI` icons);
+  - no `:has()` on a big container whose subject is inside it (`.vd-body:has(.x) .y`): any change anywhere inside
+    then restyles every element of the page. Use a sibling (`.x~.y`) or a class set when the page is drawn;
+  - measurements (`offsetHeight`, `checkVisibility`) are all read first, then all changes made: reading after each
+    change restyled the page once per read;
+  - the toast is put back above the sheets only when it shows (`raiseToast` on every open restyled it each time).
+  `tests/e2e/sheetfirst.cjs` checks these. To see what a frame restyled and why, trace with the
+  `disabled-by-default-devtools.timeline.invalidationTracking` category and read `StyleInvalidator`/`StyleRecalc`.
+- A kind of sheet opened for the first time is built cold (about twice as long). The coffee page, a recipe and a
+  country's page are each built once, out of sight, in a quiet moment (`warmSheets`), leaving nothing behind (no
+  sheet open, no page to go back to, `BFROM` as it was). Add a step there for any new sheet people open often.
+- `content-visibility:auto` sections in a sheet (`vd-lite`) are dropped as the sheet jumps to the screen's foot to
+  slide in and laid out again as they come back; that costs a few ms at the slide's start. Forcing the on-screen ones
+  to stay drawn (a class after the hold) cost more (≈28 ms restyle and relayout in the hold), so it was left.
+- Light/dark and the other look changes crossfade under a view transition on purpose (the owner wants the motion);
+  the extra time against main in the speed check is the snapshot that makes the crossfade.
 - Every animation must run on the compositor, or it needs the main thread on every frame and freezes whenever the app
   is busy. `node tools/animcheck.cjs PORT` tours the app and lists the ones that don't, and why (animating
   `border-radius`/`box-shadow`, a property also set `!important`, a target with no layer). Page rise, sheet slide, dim
