@@ -361,10 +361,16 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   every swipe and scroll start wait for the main thread to answer, so a busy moment (warm-up, GC) stalled the start of
   a scroll. The tap guard behind open sheets adds its blocking listeners only while a sheet is open (`touchGuard`);
   `sheettap.cjs` checks there are none otherwise. Only the sheet's own back-swipe (`#vd` touchmove) stays blocking.
-- 120 Hz on Android: the window asks for the fastest mode at the current resolution (`preferHighRefresh` sets both
-  `preferredDisplayModeId` and `preferredRefreshRate`), and on Android 15+ the WebView also votes
-  `REQUESTED_FRAME_RATE_CATEGORY_HIGH`: by default a full-screen view votes "normal" (60 Hz), so a page still sliding
-  after the finger lifted dropped to 60. `AppFlowsTest` checks both on the emulator.
+- 120 Hz on Android: the window asks for the fastest mode at the current resolution (`preferHighRefresh` sets
+  `preferredDisplayModeId`), and on Android 15+ the page's view votes `REQUESTED_FRAME_RATE_CATEGORY_HIGH`: a
+  full-screen view with no vote counts as "normal" (60 Hz), so a page still sliding after the finger lifted dropped to
+  60. `AppFlowsTest` checks the mode, and that the page fills the screen (what the WebView's own vote depends on).
+  Don't also set `preferredRefreshRate` (the rate by number): with it the Android 16 emulator died a few seconds after
+  the app opened, every run, and the mode alone gives 120 Hz on the phone. Recent WebViews cast their own vote on every
+  frame (high when the page fills half the screen); the app's vote only stands on WebViews that don't vote.
+- When an emulator job hangs or the device "goes away", read the live log the job now keeps on the runner (printed
+  after "The emulator went away"), and re-run the last good commit's job (`gh api -X POST .../actions/jobs/ID/rerun`)
+  to tell an app regression from a bad emulator day before blaming either.
 - Never measure (`getComputedStyle`, `getBoundingClientRect`) an element inside a part that is still skipped
   (`content-visibility:auto` or `hidden` and off screen, a held block, a family not warmed yet): the browser lays out
   that whole part just to answer, once per element. `cvRows` did it per side-swipe row: ~16-25 ms a row on a phone, one
