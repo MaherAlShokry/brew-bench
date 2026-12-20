@@ -1,0 +1,26 @@
+/* G1 Gear takes the season: its own tokens are re-pointed at the season's, so the cards, dial, buttons and displays follow it */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear{--kc:var(--cherry);--gx-fine:var(--leaf);--esp:color-mix(in srgb,var(--ink) 88%,var(--cherry));--crm:var(--paper);--gx-pan:var(--surface)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #gear{--esp:color-mix(in srgb,var(--paper) 50%,#000);--crm:var(--ink);--gx-pan:color-mix(in srgb,var(--ink) 5%,transparent)}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #gear{--esp:color-mix(in srgb,var(--paper) 50%,#000);--crm:var(--ink);--gx-pan:color-mix(in srgb,var(--ink) 5%,transparent)}}
+/* G2 the fixed colours that bypassed the tokens */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-knob .face,:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-ct.to,:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-cs{fill:var(--esp);background:var(--esp)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-knob .on{stroke:var(--kc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-knob .sc .f,:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-knob .arc.on.fn{stroke:var(--gx-fine)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-knob .arc.f{stroke:color-mix(in srgb,var(--gx-fine) 30%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-knob .dot{fill:var(--honey,#E2B866)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-v6 svg{background:color-mix(in srgb,var(--kc) 16%,var(--surface));color:var(--kc)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #gear .gx-v6 svg,:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,var(--surface));color:color-mix(in srgb,var(--gc,var(--kc)) 60%,var(--ink))}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #gear .gx-v6 svg,:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #gear .gx-tune .gx-bl .gx-ba{background:color-mix(in srgb,var(--gc,var(--kc)) 25%,var(--surface));color:color-mix(in srgb,var(--gc,var(--kc)) 60%,var(--ink))}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-tune{box-shadow:inset 0 0 0 1px var(--line),0 12px 26px -20px color-mix(in srgb,var(--ink) 35%,transparent)!important}
+/* G3 the Grind cards set their own colour per grinder kind: manual takes the season's accent, electric its second colour */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-tune{--kc:var(--cherry)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-tune.gx-electric{--kc:var(--leaf)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-tune{background:color-mix(in srgb,var(--kc) 8%,var(--surface))!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #gear .gx-tune{background:color-mix(in srgb,var(--kc) 10%,var(--surface))!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #gear .gx-tune{background:color-mix(in srgb,var(--kc) 10%,var(--surface))!important}}
+/* G4 Coarser in the card's colour (was the app's honey accent) */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kb button:last-child span{background:var(--kc);color:var(--surface)}
+/* G5 the + on Coarser: the a11y layer (template.html ~18269) sets it through --gx-plus; point that at a colour that reads on the season's accent */
+:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-tune{--gx-plus:#fff!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #gear .gx-tune{--gx-plus:var(--paper)!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #gear .gx-tune{--gx-plus:var(--paper)!important}}
