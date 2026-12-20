@@ -9,6 +9,15 @@ The owner reviews every change on their Android phone from the test APK and from
 three things: the app looks like one designed product, every interaction feels smooth and alive, and nothing they did
 not ask to change gets changed. Work so that each round can be judged from screenshots and the APK alone.
 
+## Finish the task (the owner's rule, read first)
+
+When the owner gives a task (for example "make the app as smooth as possible"), keep working until it is done: every
+item measured at or better than the target (for speed: the old app, main). Don't stop at a status report with a list
+of what is "still behind", "still open" or "still slower", and don't ask the owner the same questions again. Push each
+finished, tested batch as you go (with the APK link), then carry straight on to the next gap. Only stop when the goal
+is met, or when something truly needs the owner (a look they must approve, or only their phone can show it), and then
+say exactly what you need.
+
 ## Team and workflow (read first)
 
 Several Claude sessions work on this app. They can't message each other; GitHub Issues on MaherAlShokry/brew-bench is
@@ -370,6 +379,8 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - When they send a recording, extract its frames (`ffmpeg -i rec.mp4 -vf fps=10,scale=270:-1 f%03d.jpg`) and study
   the edges and the first frames after each tap before guessing a cause. Say what you saw, frame by frame.
 - Don't claim something is fixed until you've seen it fixed in frames or measurements. Say what only the phone can show.
+- Don't end a reply with a list of what's still behind or still open while work remains: keep going until it's done
+  (see "Finish the task" above).
 
 ## Security
 
