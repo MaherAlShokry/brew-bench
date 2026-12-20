@@ -341,6 +341,9 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   their own class (`vdh`). `sheetlite.cjs` checks a recipe isn't restyled whole as it finishes sliding in. A class
   shared by many elements counts too: keyed on `#vd.warm`, the rule fired whenever any page got `.warm` while being
   warmed (Varieties restyled 2,243 elements; `speedgate` caught it). `tools/cssinval.py` fails the build on such rules.
+- Holding parts just below a sheet's first screen doesn't help: the browser draws `content-visibility:auto` parts
+  within about half a screen of view anyway, with extra passes (a recipe page held from its details line down went from
+  14 to 19 style passes and more work). Hold only what's well below, as the coffee page's fifth section onwards is.
 - Page and sheet entrances run on the GPU (a transform on the page's own layer): a 300 ms main-thread freeze mid-slide
   doesn't stop them (checked with screencast frames). What a phone shows as lag is the work before the first frame and
   any animation `tools/animcheck.cjs` lists as not composited. Throttled (4×) timings swing 2× run to run in this VM;
