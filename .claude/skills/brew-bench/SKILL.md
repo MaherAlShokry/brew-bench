@@ -107,6 +107,22 @@ of these rules:
   Download each their own); an icon-only button whose meaning isn't obvious (Compare) gets a clearer picture.
 - **`--body` and `--display` are the same font** (Bricolage). Swapping one for the other changes nothing; a glyph
   problem (the "Q" tail) is the font's and goes to the owner/design, not a font-variable swap.
+- **Share cards are one family** (`src/brewcard.js`, Dec 21 round #436–#438). Every card, the flavour wheel and
+  profile images included (`fwCardImg`), is a `bcHeroCard` hero + body + `bcFoot` footer (divider, credit, season).
+  Don't draw a card's own footer or header.
+  - A coffee's card leads with its **bag photo** (`bcThumb(beanId)`; it returns null without a photo, and the card
+    keeps its brewer art). The brewer or flag goes on the photo as a badge (`pic.badge`), never instead of it. Lists of
+    cups show bag plates with a honey rating badge.
+  - A card that loads a photo or flag before drawing goes through `bcLater(load, makeModel)`, not `load.then(bcBlob)`:
+    `bcBlob` reads the drawn-ahead flag `BC_BG` when it starts, and after a wait the caller has already reset it, so
+    the pre-drawn brew card would draw in the middle of your taps (`layersane` catches it).
+  - The season's big moon/sun is taken out of the card's wide scene (`bcSeason` → `SS.disc`) and drawn in the hero's
+    top-right corner, for cards only; the app's own scene keeps it. No per-origin colour wash on tiles.
+  - Text: hero sub-lines break between their `·` parts (`bcWrapSeg`), long stories end at the last whole sentence
+    (`bcSentences`), names may take 2 lines; shrink a label's font before cutting it with "…".
+  - A row never holds one lone tile: when a log has under 3 numbers, the coffee's facts join the row.
+  - Check with `cardlogic` and `cardfit`, plus a before/after contact sheet of every card in winter dark and summer
+    light.
 
 Every change must look right in:
 
