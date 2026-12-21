@@ -18,11 +18,11 @@ for(const [w,theme] of [[360,'light'],[412,'dark']]){
   await p.touchscreen.tap(...xy);await p.waitForTimeout(1500);
   const r=await p.evaluate(()=>{const bar=document.querySelector('#l-list .lst-bar'),sw=document.querySelector('#beans .seg.bviews');if(!bar)return null;const b=bar.getBoundingClientRect(),s=sw.getBoundingClientRect(),h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
     return {bar:[Math.round(b.top),Math.round(b.bottom)],switcher:[Math.round(s.top),Math.round(s.bottom)],hit:h?(h.closest('.lst-bar')?'bar':h.closest('.seg.bviews')?'switcher':h.tagName):'none',
-      rootAbB:getComputedStyle(document.documentElement).getPropertyValue('--ab-b')||'(unset)',appbar:Math.round($('appbar').getBoundingClientRect().bottom)}});
+      rootAbB:getComputedStyle($('beans')).getPropertyValue('--ab-b')||'(unset)',appbar:Math.round($('appbar').getBoundingClientRect().bottom)}});
   const tag=theme+' '+w+'px';
   ok(tag+': (a stack opened: its All coffees bar is there)',!!r,r);
   ok(tag+': the stack\'s "All coffees" bar is not hidden under the view switcher',r&&r.hit==='bar'&&r.bar[0]>=r.switcher[1],r);
-  ok(tag+': the top bar\'s bottom (--ab-b) that lstOpen reads from <html> is set',r&&parseInt(r.rootAbB)===r.appbar,r&&{root:r.rootAbB,appbar:r.appbar});
+  ok(tag+': the top bar\'s bottom (--ab-b) the view switcher sticks under is set on Beans',r&&parseInt(r.rootAbB)===r.appbar,r&&{root:r.rootAbB,appbar:r.appbar});
   if(w===360)await p.screenshot({path:'qa-log-stack-bar.png'});
   ok(tag+': no page errors',!errs.length,errs);await c.close()}
 await b.close()})();

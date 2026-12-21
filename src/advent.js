@@ -108,9 +108,10 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
       // Top coffees as the Top 5 page: the three best on the lit stage's podium (the winner crowned, in the middle), each
       // on its plate with its rating; then two honourable mentions.
       const tv=b=>({b,v:b,name:beanTitle(b),ro:b.roaster||'',o:b.origin||'',fl:realO(b)?flagOf(b.origin):''});
-      const col=i=>{const b=rk[i],r=i+1;if(!b)return '<span class="t5-col t5-c'+r+' empty" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span><span class="t5-blk"><b class="t5-nm">Door to rate</b><em class="t5-no" aria-hidden="true">'+r+'</em></span></span>';
+      // Each place says which it is, read out first (#448): the stage shows 2nd, 1st, 3rd left to right.
+      const col=i=>{const b=rk[i],r=i+1,pl='<span class="vh">'+['','1st','2nd','3rd'][r]+' place, '+MEDALN[r]+'. </span>';if(!b)return '<span class="t5-col t5-c'+r+' empty" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span><span class="t5-blk">'+pl+'<b class="t5-nm">Door to rate</b><em class="t5-no" aria-hidden="true">'+r+'</em></span></span>';
         return '<button type="button" class="t5-col t5-c'+r+'" data-bean="'+b.id+'" style="--m:'+MEDAL[r]+'"><span class="t5-sp" aria-hidden="true"></span>'+(r===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>':'')+t5pl(tv(b))+
-          '<span class="t5-blk"><b class="t5-nm">'+esc(beanTitle(b))+'</b><small>Door '+b.cal.d+'</small><span class="bcl-rt ab-prt">'+beanSVG+String(b.rating).replace('.5','½')+'</span><em class="t5-no" aria-hidden="true">'+r+'</em></span></button>'};
+          '<span class="t5-blk">'+pl+'<b class="t5-nm">'+esc(beanTitle(b))+'</b><small>Door '+b.cal.d+'</small><span class="bcl-rt ab-prt">'+beanSVG+String(b.rating).replace('.5','½')+'</span><em class="t5-no" aria-hidden="true">'+r+'</em></span></button>'};
       const w=rk[0],hm=rk.slice(3,6);
       // Coffees rated the same: the earlier door comes first, and you can put one above the other (kept with the calendar).
       const tp=rk.slice(0,6).map((b,i)=>i&&b.rating===rk[i-1].rating?[rk[i-1],b]:null).filter(Boolean);
@@ -260,7 +261,7 @@ function openCalEditor(c){const d=$('vd'),isNew=!c,C=c||{name:'',roaster:'',year
   $('ac-camf').onchange=$('ac-file').onchange=e=>{const f=e.target.files[0];e.target.value='';take(f)};
   // Saving or cancelling steps back to the calendar (the editor is not left as a step to come back to).
   $('ac-save').onclick=async()=>{const n=okCal({...(c||{}),id:c?c.id:uid().replace(/[^a-z0-9]/g,'').slice(0,20),name:$('ac-name').value,roaster:$('ac-roaster').value,year:$('ac-year').value,n:$('ac-n').value,g:$('ac-g').value,img:changed?!!photo:!!(c&&c.img),ts:c?c.ts:Date.now()});
-    if(!n.name&&!n.roaster){toast('Add a name or the roastery first');$('ac-name').focus();return}
+    if(!n.name&&!n.roaster){toast('Add a name or the roastery first','err');$('ac-name').focus();return}
     if(changed){if(photo){if(!await BIMG.put(n.id,photo)){n.img=false;toast('The photo couldn’t be saved on this device')}}else BIMG.del(n.id)}
     if(changed&&typeof photoRefresh==='function')photoRefresh(n.id);
     const i=CALS.findIndex(x=>x.id===n.id);if(i>=0)CALS[i]=n;else CALS.unshift(n);saveCals();

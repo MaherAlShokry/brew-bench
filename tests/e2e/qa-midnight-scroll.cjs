@@ -26,5 +26,8 @@ for(const [w,theme] of [[360,'light'],[412,'dark']]){
   ok(tag+': after midnight the first heading has moved on from Today',z.first!=='Today',z.first);
   ok(tag+': after midnight the log keeps your place (scroll within 100 px)',Math.abs(z.y-a.y)<100,{before:a.y,after:z.y});
   ok(tag+': after midnight the same brew is still at the top of the screen',z.atTop===a.atTop,{before:a.atTop,after:z.atTop});
+  // The headings moved on in place match the brews under them: one per day group, in order, none repeated or missing.
+  const hd=await p.evaluate(()=>{const got=[],want=[];let prev=null;for(const li of document.querySelectorAll('#l-track>li')){if(li.classList.contains('lg-day'))got.push(li.textContent.trim());else if(li.dataset.i!=null){const g=logGroup(LOG[+li.dataset.i]);if(g!==prev)want.push(g);prev=g}}return{got,want}});
+  ok(tag+': after midnight each day heading matches the brews under it',JSON.stringify(hd.got)===JSON.stringify(hd.want),hd);
   ok(tag+': no page errors',!errs.length,errs);await c.close()}
 await b.close()})();

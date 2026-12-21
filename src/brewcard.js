@@ -15,8 +15,9 @@ const bcI=a=>hexA(BC.INK,a);
 function bcRound(x,X,Y,w,h,r){x.beginPath();x.roundRect(X,Y,w,h,r)}
 // Lines of text that fit a width, at most `max` lines (the last one ends with an ellipsis if cut).
 // A line of parts ("Archers  ·  Natural (dry)  ·  #4 of 2026") breaks between its parts, never inside one; only a part
-// too wide for a line on its own is broken as words.
-function bcWrapSeg(x,t,w,max){const seg=String(t).split(/\s+·\s+/),out=[];let cur='';for(const g of seg){const tr=cur?cur+'  ·  '+g:g;if(x.measureText(tr).width<=w)cur=tr;else{if(cur)out.push(cur);cur=g}}if(cur)out.push(cur);
+// too wide for a line on its own is broken as words. A part with its own dot ("#2 · Silver of 2026") uses no-break
+// spaces around it, so it isn't a break point (#445).
+function bcWrapSeg(x,t,w,max){const seg=String(t).split(/ +· +/),out=[];let cur='';for(const g of seg){const tr=cur?cur+'  ·  '+g:g;if(x.measureText(tr).width<=w)cur=tr;else{if(cur)out.push(cur);cur=g}}if(cur)out.push(cur);
   return out.length>max||out.some(l=>x.measureText(l).width>w)?bcWrap(x,t,w,max):out}
 // Up to max lines of a text that ends at its last whole sentence that fits (cut mid-sentence with "…" only when not
 // even the first sentence fits).
@@ -634,7 +635,7 @@ const bcShort=t=>String(t||'').replace(/\s*\([^)]*\)\s*$/,'');
 const bcCoffee=(bean,v,p,ro)=>[...(bean?[['Beans',bean.name]]:[]),['Variety',v?bcShort(vName(v)):''],['Process',p&&PROCESSES[p]?bcShort(PROCESSES[p].name):''],['Roast',ro?bcCap(ro):'']];
 function brewCard(){const r=compute(S),[vt,vs]=verdict(r.D),B=BREWERS[S.brewer],dp=dialPlan(),water=dp?dp.water:+gfmt(S.dose*S.ratio);
   return bcLater(bcThumb(S.bean&&S.bean.id),photo=>({photo,brewer:S.brewer,theme:originTheme(S.bean&&S.bean.origin),title:dp?dp.r.name:'My '+brewName(B.name)+' brew',bean:bcBeanOf(S.bean),by:dp&&bcBy(dp.r.by),coffee:bcCoffee(S.bean,S.variety,S.process,S.roast),
-    pills:[...(dp?[[goalLabel(S.goal,S.amt)+' cup',1]]:[]),[B.name],...(S.age?[[S.age+' days off roast']]:[])],
+    pills:[...(dp?[[goalLabel(S.goal,S.amt)+' cup',1]]:[]),[B.name],...(S.age?[[realAge()+(realAge()===1?' day':' days')+' off roast']]:[])],
     tiles:[['Coffee',doseFmt(S.dose)+' g'],['Water',gfmt(water)+' g'],['Temp',S.temp+'°C'],['Ratio','1:'+rr1(S.ratio)]],
     grind:{g:S.grinder,c:S.setting,line:(dialSteep()?'Steep '+mmss(dialSteep()):BREWERS[S.brewer].bloom.label+' '+S.bloom+' s')+'  ·  '+AGITW[S.agit]+' pours'},cup:{r,vt,vs},steps:dp?dp.steps:[],expect:{label:'Expect',items:cupNotes(S,r).slice(0,8).map(bcNote)}}))}
 // What Log this brew keeps, so the log's card can show the dial, the cup and the pours later.
@@ -792,7 +793,7 @@ async function beanCardImg(b){const style=Object.assign({},CARD_STYLE),P=b.proce
   return bcBlob({style,theme:originTheme(b.origin),origin:b.origin||'',kicker:'From my bean gallery',date:fmt(beanDay(b)),photo,title:beanTitle(b),by:b.roaster,
     sub:[b.variety?vName(b.variety):'',P?P.name:'',b.roast?bcCap(b.roast)+' roast':''].filter(Boolean).join('  ·  '),
     rating:b.rating?{kind:'beans',v:b.rating,word:rateWord(b.rating)}:null,
-    pills:rk?[[rk<=3?'#'+rk+' · '+MEDALN[rk]+' of '+beanYear(b):'#'+rk+' of '+beanYear(b),1]]:beanMention(b)?[['Honourable mention · '+beanYear(b),1]]:[],
+    pills:rk?[[rk<=3?'#'+rk+'\u00a0·\u00a0'+MEDALN[rk]+' of '+beanYear(b):'#'+rk+' of '+beanYear(b),1]]:beanMention(b)?[['Honourable mention\u00a0·\u00a0'+beanYear(b),1]]:[],
     tilesLabel:'The bag',tiles:[isBlend(b)?['Blend',(p=>p.length&&p.length<=2?p.map(x=>originName(x.o)).join(', '):p.length?p.length+' origins':'Several origins')(blendParts(b))]:['Origin',b.origin?originName(b.origin):'–'],['Roasted',fmt(b.roastDate)],['Tried',b.tried?fmt(b.tried):'Not yet']],
     expect:b.flavours?{label:'Tasting notes',items:b.flavours.split(/\s*[,;·]\s*/).filter(Boolean).map(bcNote)}:null,
     quote:b.notes?{label:'My notes',text:b.notes}:null,footer:'From my bean gallery'})}
