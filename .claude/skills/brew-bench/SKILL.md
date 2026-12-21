@@ -501,6 +501,10 @@ What made opening a coffee slower than main, and the rule each one gave:
   and `vdTrim` first shows every held section that starts on the first screen. Held as `content-visibility:auto`,
   Chrome drew each one within half a screen of the edge a frame later, and each moved the page under it: a repaint of
   the whole sheet, its sticky header and its dock in each of its first frames. `sheetlite` checks both halves.
+- **Android 12's own WebView (CI's API 31 emulator, never updated) is old.** `content-visibility:hidden` on the coffee
+  page warmed off screen at start-up froze the app at launch there (an ANR before the first test step), while API 36
+  and desktop Chrome were fine. The hidden hold applies to a real open only (`#vd.vd-lite:not(.warm)`). When `shots (31)`
+  fails at launch right after a CSS change, suspect the change before the emulator.
 - **Tried and left out:** releasing the held sections one at a time after the sheet lands (each release repainted the
   sheet: paint 162 against 138, over CI's limit; and a section waiting with its 300 px placeholder would jump as you
   scroll to it), and keeping the slide's `will-change` on the open sheet (one repaint less, but the hero mug's edges

@@ -2941,8 +2941,10 @@ dialog.covered{visibility:hidden}
    and bag panels and a country's coffee list sit on the first screen, and held, each was drawn only as the slide
    brought it into view (a pop-in on a slow phone), with a clip it lost when the slide ended (#223). */
 #vd .vdh{content-visibility:auto;contain-intrinsic-size:auto 300px}
-/* While it slides in (.vd-lite) they are hidden outright: only sections below the first screen are still held then (vdTrim). */
-#vd.vd-lite .vdh{content-visibility:hidden}
+/* While it slides in (.vd-lite) they are hidden outright: only sections below the first screen are still held then (vdTrim).
+   Not while a page is warmed off screen at start-up (.warm): there, Android 12's own WebView stopped answering (the app
+   froze at launch in CI), and nothing is on screen to keep still anyway. */
+#vd.vd-lite:not(.warm) .vdh{content-visibility:hidden}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
    a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. Each rule
