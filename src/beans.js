@@ -135,7 +135,7 @@ const saveTop3=()=>{BREV++;save('bb-top3',TOP3)};
 let BREV=0,BSIG='';
 // What the Beans page shows depends on: your coffees, every change to the brew log (not just new brews), scans, the
 // day, trophies and who you are (your brews are the ones under your name).
-const beansSig=()=>[BREV,LOGOV,LOGV,LOG.length,SCANS.length,todayISO(),Object.keys(TGOT||{}).length,typeof ME==='string'?ME:''].join('|');
+const beansSig=()=>[BREV,LOGOV,LOGV,LOG.length,SCANS.length,todayISO(),Object.keys(TGOT||{}).length,typeof ME==='string'?ME:'',window.PROFILE_OK&&PROFILE&&PROFILE.nick||''].join('|');
 // Every cup you made: brews in your log, plus cups finished with the dial-in's timer that weren't logged. `year` keeps
 // it to one year. Each comes with its grams of coffee.
 function myCups(year){const inY=ts=>!year||new Date(ts).getFullYear()===year;const used=new Set(LOG.map(l=>l&&l.cup).filter(Boolean));
@@ -616,7 +616,7 @@ function surpLib(b,goal,not){const all=RECIPES.map((r,i)=>i).filter(i=>RFAM(RECI
   let pool=all.filter(fit);if(pool.length<2)pool=all;const seen=SURP_SEEN[b]||(SURP_SEEN[b]=new Set());
   let fresh=pool.filter(i=>!seen.has(i)&&i!==not);if(!fresh.length)fresh=all.filter(i=>!seen.has(i)&&i!==not);if(!fresh.length){all.forEach(i=>seen.delete(i));fresh=pool.filter(i=>i!==not)}
   const i=fresh[Math.floor(Math.random()*fresh.length)];seen.add(i);return i}
-function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)];if(!beans.length){toast('Add a coffee to your gallery first');return}
+function openMakeRecipe(bid,surprise){const d=$('vd'),beans=[...BEANS.filter(b=>b.shelf),...BEANS.filter(b=>!b.shelf)];if(!beans.length){toast('Add a coffee to your gallery first','err');return}
   const brewers=[...new Set([...MYB,'v60','origami','sw','frenchpress'].map(CANONB))].filter(k=>BREWERS[k]&&MK_TYPES.includes(BREWERS[k].type)&&!BREWERS[k].of).slice(0,8);
   const t=tasteOf(BEANS,LOG.filter(isMine)),lean=FY_LEAN(t),leanGoal=t.families.length?(lean==='bright'?'bright':lean==='round'?'sweet':'balanced'):null;
   const st={bean:bid&&beanById(bid)?bid:beans[0].id,b:MYB.find(k=>brewers.includes(k))||brewers[0],goal:leanGoal||'balanced',seed:1,rec:null,lib:-1,busy:false,lock:{bean:false,b:false,goal:false},job:0,open:null,spin:false};
@@ -868,7 +868,7 @@ let RST=0;function reschedule(){if(!REMIND.on||!LN())return;clearTimeout(RST);RS
 // Turning it on asks Android for permission to notify, the first time.
 async function setReminder(on,t){const ln=LN();if(t)REMIND.t=t;
   if(on&&!REMIND.on){if(!ln){toast('Phone reminders work in the Android app');return false}
-    try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();if(p.display!=='granted'){toast('Allow notifications for Brew Bench in your phone’s settings first');return false}}catch(e){toast('Couldn’t turn on reminders');return false}}
+    try{let p=await ln.checkPermissions();if(p.display!=='granted')p=await ln.requestPermissions();if(p.display!=='granted'){toast('Allow notifications for Brew Bench in your phone’s settings first','err');return false}}catch(e){toast('Couldn’t turn on reminders');return false}}
   REMIND.on=on;save('bb-remind',REMIND);await scheduleReminders();if(on)toast('Your coffee of the day arrives at '+REMIND.t);return true}
 // Tapping a notification takes you to what it's about, whether the app was closed or in the background: the coffee of
 // the day opens that coffee (or the Beans page when the day's note has no coffee), a coffee fact opens what it's about
@@ -1310,7 +1310,7 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
   const h=$('bg-hero');h.className='bg-hero'+(N?'':' empty');
   h.innerHTML='<div class="bgh-tx"><span class="bgh-k"><span class="bgh-ss">'+seasonTag().replace(/ · $/,'')+'</span><span class="bgh-j">'+(window.PROFILE_OK&&PROFILE?esc(PROFILE.nick)+'’s journal':'Your coffee journal')+'</span></span>'+
       (N?'<h3><span class="nw">'+'<i class="rl" data-roll="'+N+'">'+N+'</i>'+' coffee'+(N===1?'':'s')+'</span>'+(origins?' <em>'+'<i class="rl" data-roll="'+origins+'">'+origins+'</i>'+' origin'+(origins===1?'':'s')+'</em>':'')+'</h3>'+
-        '<div class="bgh-stats"><button type="button" class="bgh-ro" id="bg-ros" aria-label="Your roasteries"><b>'+'<i class="rl" data-roll="'+roasters+'">'+roasters+'</i>'+'</b>'+(roasters===1?'roastery':'roasteries')+'</button><span><b>'+(avg?'<i class="rl" data-roll="'+avg.toFixed(1)+'">'+avg.toFixed(1)+'</i>':'–')+'</b>average</span><span><b>'+'<i class="rl" data-roll="'+BEANS.filter(b=>beanYear(b)===cy).length+'">'+BEANS.filter(b=>beanYear(b)===cy).length+'</i>'+'</b>in '+cy+'</span></div>'
+        '<div class="bgh-stats"><button type="button" class="bgh-ro" id="bg-ros"><b>'+'<i class="rl" data-roll="'+roasters+'">'+roasters+'</i>'+'</b>'+(roasters===1?'roastery':'roasteries')+'</button><span><b>'+(avg?'<i class="rl" data-roll="'+avg.toFixed(1)+'">'+avg.toFixed(1)+'</i>':'–')+'</b>average</span><span><b>'+'<i class="rl" data-roll="'+BEANS.filter(b=>beanYear(b)===cy).length+'">'+BEANS.filter(b=>beanYear(b)===cy).length+'</i>'+'</b>in '+cy+'</span></div>'
         :'<h3>Start your <em>coffee journal</em></h3><p>Scan a bag or add one by hand, then rate it in beans.</p>')+
       '</div><div class="bgh-fan" aria-hidden="true">'+(last.length?last.map(b=>beanPic(b)).join(''):'<span class="bpic"><span class="bph">'+beanSVG+'</span></span>')+'</div>'+
     // An empty collection gets scan and add right here; once there are coffees the page's + has them (and your scans).
@@ -1618,7 +1618,7 @@ function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now
     return '<div class="season cd-c cd-tro"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
         (nx?'Next: '+esc(nx.n)+', in '+nx.days+' day'+(nx.days===1?'':'s'):'Seasonal challenges')+'</small></span></span>'+
       (list.length?'<span class="cd-goals">'+list.map(ring).join('')+'</span>':'<p class="cd-done">Every challenge this season is done. Nice work.</p>')+
-      '<button type="button" class="cd-tros" data-tro="1" aria-label="Trophies: '+got.length+' of '+TROPHIES.length+'. Open your trophies"><span class="cd-ti">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
+      '<button type="button" class="cd-tros" data-tro="1"><span class="vh">Trophies: </span><span class="cd-ti" aria-hidden="true">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><span class="vh">. Open your trophies</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
   const row=t=>'<div class="ssn'+(t.done?' lit':'')+'"><span class="ssn-ic" aria-hidden="true">'+t.ic+'</span><span class="ssn-tx"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+dfmt(Date.parse(TGOT[t.key]+'T12:00')):esc(t.desc))+'</small>'+
     (t.done?'':'<span class="tro-p" role="img" aria-label="'+t.h+' of '+t.need+'"><i style="width:'+(t.h/t.need*100).toFixed(0)+'%"></i></span>')+'</span><span class="ssn-n">'+(t.done?'✓':t.h+'/'+t.need)+'<small>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</small></span></div>';
   const list=full?now:now.filter(t=>!t.done).slice(0,2);
@@ -1715,11 +1715,11 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   // ring filling to that share. Blends get a tile of their own, counted in coffees.
   const RGK={africa:'africa',arabia:'arabia',asia:'asia',central:'central',south:'south'};
   // A tap on a region shows only its stamps (tap it again, or Show all, for every stamp).
-  const tile=(name,have,of,col,art,lab,fl,todo,rk)=>'<button type="button" class="pp-rt" data-ppreg="'+(rk||'')+'" aria-pressed="false" style="--rc:'+col+'" aria-label="'+esc(lab)+'. Show its stamps">'+
+  const tile=(name,have,of,col,art,lab,fl,todo,rk)=>'<button type="button" class="pp-rt" data-ppreg="'+(rk||'')+'" aria-pressed="false" style="--rc:'+col+'"><span class="vh">'+esc(lab)+'. Show its stamps</span>'+
       (art&&typeof RG_ART!=='undefined'&&RG_ART[art]?'<svg class="pp-rt-art" viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">'+RG_ART[art]+'</svg>':'')+
-      '<span class="pp-rt-top"><em>'+esc(name)+'</em><span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="gt"/>'+(have?'<circle cx="20" cy="20" r="15" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span></span>'+
-      '<b class="pp-rt-n">'+have+(of?'<small>/'+of+'</small>':'')+'</b>'+
-      (fl&&fl.length?'<span class="pp-rt-fl">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</button>';
+      '<span class="pp-rt-top" aria-hidden="true"><em>'+esc(name)+'</em><span class="pp-rt-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" class="gt"/>'+(have?'<circle cx="20" cy="20" r="15" class="ga" pathLength="100" stroke-dasharray="'+(of?Math.max(4,Math.round(Math.min(1,have/of)*100)):100)+' 100" transform="rotate(-90 20 20)"/>':'')+'</svg></span></span>'+
+      '<b class="pp-rt-n" aria-hidden="true">'+have+(of?'<small>/'+of+'</small>':'')+'</b>'+
+      (fl&&fl.length?'<span class="pp-rt-fl" aria-hidden="true">'+fl.slice(0,4).map(k=>flagOf(k)).join('')+(fl.length>4?'<i>+'+(fl.length-4)+'</i>':'')+'</span>':todo&&todo.length?'<span class="pp-rt-fl todo" title="To discover" aria-hidden="true">'+todo.slice(0,4).map(k=>flagOf(k)).join('')+'</span>':'')+'</button>';
   const regs=Object.entries(REG).map(([rk,r])=>{const all=Object.keys(ALLO()).filter(k=>ALLO()[k].reg===rk),have=got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk).length,nm=r.name.replace(' and Caribbean','').replace(' and Pacific','');
     return tile(nm,have,all.length,r.color,RGK[rk]||'',nm+': '+have+' of '+all.length,got.filter(k=>ALLO()[k]&&ALLO()[k].reg===rk),all.filter(k=>!got.includes(k)),rk)}).join('');
   const nbl=(by.blend||[]).length;
@@ -1751,8 +1751,8 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Your next stop as a boarding pass: from your latest origin to one you haven't had, one whose new crop is arriving now if any.
     (()=>{const mo=new Date().getMonth(),ins=typeof seasonList==='function'?seasonList('arriving',mo).filter(k=>!by[k]):[],pool=ins.length?ins:todo;if(!pool.length||!got.length)return '';
       const to=pool[seed%pool.length],fr=got[got.length-1],O=ALLO()[to]||{},R=REG[O.reg]||{},code=k=>(originName(k).replace(/[^A-Za-z]/g,'').slice(0,3)||'COF').toUpperCase();
-      return '<button type="button" class="pp-pass" data-o="'+to+'" style="--rc:'+(R.color||'#4F8A74')+'" aria-label="Next stop: '+esc(originName(to))+'. See it on the map">'+
-        '<span class="pp-pass-l"><span class="pp-pass-k">Next stop'+(ins.length?'<em>New crop arriving</em>':'')+'</span>'+
+      return '<button type="button" class="pp-pass" data-o="'+to+'" style="--rc:'+(R.color||'#4F8A74')+'" ><span class="vh">Next stop: '+esc(originName(to))+'. See it on the map</span>'+
+        '<span class="pp-pass-l" aria-hidden="true"><span class="pp-pass-k">Next stop'+(ins.length?'<em>New crop arriving</em>':'')+'</span>'+
           '<span class="pp-route"><span><b>'+code(fr)+'</b><small>'+(fr==='blend'?BLEND_O.flag:flagOf(fr))+esc(originName(fr))+'</small></span>'+
           '<i aria-hidden="true"><svg viewBox="0 0 60 12"><path d="M2 6h48" stroke-dasharray="3 4"/><path d="M48 2l8 4-8 4z" class="f"/></svg></i>'+
           '<span class="to"><b>'+code(to)+'</b><small>'+flagOf(to)+esc(originName(to))+'</small></span></span>'+
@@ -1763,7 +1763,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
       :'<div class="bg-empty il-on pp-none">'+epl(EMPTY_IL.pass)+'<b>No stamps yet</b><p>One for every origin you try.</p>'+pbtn('plus','data-empty="bean"','Add a coffee','main empty-go')+'</div>')+
     // Origins still to collect: empty stamp spaces with the country's flag, each opening it on the map.
     (next.length?'<div class="pp-next"><div class="pp-ph"><span>Still to discover</span></div><div class="pp-slots">'+[...new Set(next)].map(k=>{const o=ALLO()[k],r=REG[o.reg];
-      return '<button type="button" class="pp-slot" data-o="'+k+'" aria-label="'+esc(originName(k))+': see it on the map"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small></button>'}).join('')+'</div></div>':'')+'</div></div>';
+      return '<button type="button" class="pp-slot" data-o="'+k+'"><span class="pp-sc" aria-hidden="true">'+(o.flag||'')+'</span><b>'+esc(originName(k))+'</b><small>'+esc(r?r.name.replace(' and Caribbean','').replace(' and Pacific',''):'')+'</small><span class="vh">: see it on the map</span></button>'}).join('')+'</div></div>':'')+'</div></div>';
   // Drawn again only when what it shows changed (with the look it's drawn in): a brew logged or deleted redrew the
   // whole passport and its world map behind the scenes, a 250 ms pause on a slower phone.
   const ppKey=ppHTML+'|'+(document.documentElement.getAttribute('data-theme')||'')+'|'+(document.documentElement.getAttribute('data-vibe')||'')+'|'+(document.documentElement.getAttribute('data-accent')||'');
@@ -2365,7 +2365,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
     (b.bags&&b.bags.length?'<div class="bm-bags2"><h3 class="bd-sh bmb-h">Earlier bags <small>'+b.bags.length+'</small></h3><div class="bmb-row" tabindex="0" aria-label="Earlier bags">'+b.bags.slice().reverse().map((x,i)=>{const n=b.bags.length-i,o=ordinal(n),d=x.on&&x.off?Math.max(0,Math.round((Date.parse(x.off)-Date.parse(x.on))/864e5)):null;
       return '<article class="bmb-c"><i class="bmb-i" aria-hidden="true">'+SXI.bag+'</i><b class="bmb-n">'+esc(o.replace(/\D+$/,''))+'<sup>'+esc(o.replace(/^\d+/,''))+'</sup></b><span class="bmb-l">bag'+(x.g?' · '+x.g+' g':'')+'</span>'+
         '<dl>'+(x.rd?'<div><dt>Roasted</dt><dd>'+esc(fmtD(x.rd))+'</dd></div>':'')+(d!=null?'<div><dt>Lasted</dt><dd>'+d+(d===1?' day':' days')+'</dd></div>':'')+(x.off?'<div><dt>Finished</dt><dd>'+esc(fmtD(x.off))+'</dd></div>':'')+'</dl></article>'}).join('')+'</div></div>':'')+
-    '<button type="button" class="bm-del bd-rdel" id="bd-del" aria-label="Remove from the gallery">'+SXI.trash+'<span>Remove this coffee</span></button></div>'+
+    '<button type="button" class="bm-del bd-rdel" id="bd-del" aria-label="Remove this coffee from the gallery">'+SXI.trash+'<span>Remove this coffee</span></button></div>'+
     // Pinned to the foot: how many cups, and Brew it.
     '<div class="bd-dock">'+
       '<button type="button" class="bd-dk-b" id="bd-brew"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></i><span class="dk-tx"><b>Brew it</b><small>'+esc((BREWERS[S.brewer]||{}).name||'Your brewer')+(bestBrewFor(b.id,S.brewer)?' · your best brew':'')+'</small></span><span class="dk-art" aria-hidden="true">'+brewArt(S.brewer)+'</span></button></div></div>';

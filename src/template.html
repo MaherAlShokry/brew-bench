@@ -7393,7 +7393,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-rstats .ab-v{height:60px}
 #vd .ab-rstats .ab-ring{width:58px!important;height:58px!important}
 #vd .ab-rstats .ab-ring b{font-size:1.1rem!important;color:var(--ink)}
-#vd .ab-rstats small{font-size:.72rem!important;white-space:nowrap;color:var(--muted)}
+#vd .ab-rstats small,#vd .ab-rstats .ab-st small{font-size:.72rem!important;white-space:nowrap;color:var(--muted)!important}
 #vd .ab-rdoor{display:grid;place-items:center;align-content:center;gap:3px;width:58px;height:58px;border-radius:18px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #vd .ab-rdoor b{font:800 1.15rem/1 var(--display);color:var(--ink)}
 #vd .ab-rdoor em{font:700 .62rem/1 var(--body);font-style:normal;color:var(--muted)}
@@ -7780,7 +7780,9 @@ html dialog#lsheet.closing{animation:page-out var(--dur-2) cubic-bezier(.3,0,.8,
 #vd #adv-notes{display:block;width:100%;box-sizing:border-box;min-height:128px;margin:0;padding:0 2px!important;border:0!important;border-radius:0!important;resize:none;box-shadow:none!important;background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,color-mix(in srgb,var(--ink) 16%,transparent) 31px,color-mix(in srgb,var(--ink) 16%,transparent) 32px)!important;background-attachment:local!important;color:var(--ink);font:500 .95rem/32px var(--body)!important;outline:none}
 #vd #adv-notes::placeholder{color:var(--muted);opacity:.8}
 #vd #adv-notes:focus{background:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,color-mix(in srgb,var(--accent) 60%,transparent) 31px,color-mix(in srgb,var(--accent) 60%,transparent) 32px)!important;background-attachment:local!important}
-#vd .ab-rm{display:flex;align-items:center;gap:8px;margin:26px auto 8px;padding:10px 16px;border:0;border-radius:999px;background:none;color:var(--adv,#C2413A);font:700 .92rem/1 var(--body);cursor:pointer}
+#vd .ab-rm{display:flex;align-items:center;gap:8px;margin:26px auto 8px;padding:10px 16px;border:0;border-radius:999px;background:none;color:#A8432F;font:700 .92rem/1 var(--body);cursor:pointer}
+/* Remove this calendar: the app's danger ink, readable on every look (#446), as Settings' Delete your account. */
+html.zdk #vd .ab-rm{color:#E58A73}
 #vd .ab-rm svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 #vd .ab-rm:hover{background:color-mix(in srgb,var(--adv,#C2413A) 10%,transparent)}
 /* The calendar editor's box: a ticket on the season's card, as Log a brew's cup */
@@ -12486,7 +12488,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
         <div id="scan-empty"><svg class="sx-bag" viewBox="0 0 120 150" aria-hidden="true"><path class="b1" d="M22 34h76l6 100a10 10 0 0 1-10 11H26a10 10 0 0 1-10-11z"/><path class="b2" d="M26 8h68l4 26H22z"/><path class="b3" d="M34 62h52a8 8 0 0 1 8 8v34a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8V70a8 8 0 0 1 8-8z"/><path class="b4" d="M60 70c10 0 15 7 13 15-2 9-10 14-17 13s-11-8-9-16c2-7 7-12 13-12z M64 72c-6 5-1 11-8 24"/></svg><b>Scan a bag</b></div>
       </div>
       <div class="sx-dock">
-        <button type="button" class="sx-r" id="scan-choose" aria-label="Choose a photo"><i class="sx-ri" data-sxi="image" aria-hidden="true"></i><span>Photos</span></button>
+        <button type="button" class="sx-r" id="scan-choose" aria-label="Photos: choose a photo"><i class="sx-ri" data-sxi="image" aria-hidden="true"></i><span>Photos</span></button>
         <button type="button" class="sx-shut" id="scan-pick" aria-label="Take a photo"><i data-sxi="camera"></i></button>
         <button type="button" class="sx-r" id="sx-type" aria-label="Type the label" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14 M5 10.5h14 M5 15h9 M5 19.5h6"/></svg><span>Type</span></button>
       </div>

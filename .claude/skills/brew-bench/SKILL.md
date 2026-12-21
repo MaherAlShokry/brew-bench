@@ -93,6 +93,15 @@ of these rules:
   Don't give a control its own ring colour. A control that fills a clipping card or sits in a sideways strip joins the
   inset-ring list instead of losing its ring.
 - **Field hints** come from one rule (the field's text colour at 70%); don't set a faint placeholder of your own.
+- **An error never shows the done tick.** `toast(m,'err')` gives it the info mark; failures worded the house way
+  ("Couldn’t…", "…looks broken", "too big", "full") get it on their own (`TOAST_ERR`). A new error that says
+  "…first" or similar passes `'err'` (#440).
+- **A button's spoken name starts with the words it shows** (WCAG 2.5.3, voice control, `qa-labelname`). Don't put an
+  `aria-label` on a button with visible text unless the label begins with those words. To add a hint ("Show its
+  stamps") or a clearer reading ("3 of 16" for "3/16"), put it in `<span class="vh">` inside the button and hide the
+  visual piece with `aria-hidden` (#449). Check the hidden span leaves the look pixel-identical.
+- **Text colours on a card that sits on a different surface** (the Advent Ratings card on `--surface`) are set on the
+  card's own selector with enough weight to beat the hero rules it also matches (#439, #444).
 - **Every screen still works at the phone's largest display size** (about 195 px wide) and at 200% text: rows wrap
   or stack instead of pushing buttons off screen (`qa-zoom200-reach`, `qa-text200`).
 - **Dark theme uses dark cards.** The `.pop` panel is inverted (dark on light, light on dark). A card that sits in a
@@ -121,6 +130,8 @@ of these rules:
   - Text: hero sub-lines break between their `·` parts (`bcWrapSeg`), long stories end at the last whole sentence
     (`bcSentences`), names may take 2 lines; shrink a label's font before cutting it with "…".
   - A row never holds one lone tile: when a log has under 3 numbers, the coffee's facts join the row.
+  - A part of a sub-line with its own dot ("#2 · Silver of 2026") uses no-break spaces around that dot, so the line
+    never breaks inside it (#445). Numbers the dial clamps (roast age 3–60) are shown as they really are (`realAge()`, #447).
   - Check with `cardlogic` and `cardfit`, plus a before/after contact sheet of every card in winter dark and summer
     light.
 
@@ -199,6 +210,16 @@ cut and never janky.
   advent calendar flicker). Check with a 1 px scroll sweep that compares consecutive frames.
 - Background jobs (warming pages, rebuilding lists) wait until the user has stopped touching the screen (`USER_AT`),
   and never run a whole-document `querySelectorAll` with an `:is()` subject on a timer.
+
+## Lists that stay open
+
+- A list the user is reading is never rebuilt under them by a timer. At midnight the Brew log moves on in place
+  (`LOG_DAYS`: headings relabelled, merged or added, times updated); rebuilding it dropped the drawn rows and their
+  remembered sizes, so the page jumped by thousands of pixels (#441).
+- Anything cached by a signature (`beansSig`) must include every value it shows: the passport showed an old nickname
+  because the profile name wasn't in it (#443).
+- Something placed under the sticky bars measures what is actually stuck there (the bar's sticky `top` + its height),
+  not a variable read from `<html>`: `--ab-b` lives on `#beans` since setting it on the root restyled every page (#442).
 
 ## Back button
 
