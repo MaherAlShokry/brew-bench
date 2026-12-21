@@ -2941,6 +2941,8 @@ dialog.covered{visibility:hidden}
    and bag panels and a country's coffee list sit on the first screen, and held, each was drawn only as the slide
    brought it into view (a pop-in on a slow phone), with a clip it lost when the slide ended (#223). */
 #vd .vdh{content-visibility:auto;contain-intrinsic-size:auto 300px}
+/* While it slides in (.vd-lite) they are hidden outright: only sections below the first screen are still held then (vdTrim). */
+#vd.vd-lite .vdh{content-visibility:hidden}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
    a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. Each rule
@@ -3367,13 +3369,12 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 /* ===== One motion system: the same three speeds and curves for every press, bar, chip and sheet move. Fast for a
    press, medium for a bar or chip, slow for a sheet or page. */
 :root{--dur-1:.14s;--dur-2:.24s;--dur-3:.36s}
-/* Every tappable card and row presses in a touch and lifts back, like the pills do. */
+/* Cards and rows dip under the finger through the shared press feedback in app.js (the scale property). No :active
+   transform here as well: the two together ran on the main thread, repainting the page each frame and holding back the
+   sheet the tap opens; and :active shrank a card the moment a finger landed, even on a swipe. */
 :is(button.bf,.hubcard,.setlink,.crow,.cday,.otd,.t45c,.pm,.rov-hero,.ro-best,.hc-mini,.tl-bean){transition:transform var(--dur-1) var(--ease-out),background-color var(--dur-1) var(--ease-out)}
-:is(button.bf,.hubcard,.setlink,.crow,.cday,.otd,.t45c,.pm,.rov-hero,.ro-best,.tl-bean):active{transform:scale(.982)}
 .sheet-acts{transition:transform var(--dur-3) var(--ease-sheet),opacity var(--dur-2) var(--ease-out)}
 @media (max-width:759px){.bottomnav{transition:transform var(--dur-3) var(--ease-sheet),opacity var(--dur-2) var(--ease-out)}}
-@media (prefers-reduced-motion:reduce){:is(button.bf,.hubcard,.setlink,.crow,.cday,.otd,.t45c,.pm,.rov-hero,.ro-best,.tl-bean):active{transform:none}}
-:root[data-motion="reduced"] :is(button.bf,.hubcard,.setlink,.crow,.cday,.otd,.t45c,.pm,.rov-hero,.ro-best,.tl-bean):active{transform:none}
 
 /* ===== Section headers, one style everywhere: small spaced capitals in grey with the same room above and below, in
    pages and in sheets ("Tasting notes", "Diary", "In the cup", "Regions", "Same brewer", "Your coffee so far"…). */

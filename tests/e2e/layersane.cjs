@@ -6,6 +6,10 @@
 //    as tall as the page (Beans: seven card layers and an 8,300 px one).
 // 2. No *::before/*::after rule (each made every element work out two extra styles on every restyle): every drawn
 //    pseudo-element still gets the box-sizing it inherited from its element.
+// 4. A coffee card (and the other cards and rows of the old press rule) dips once, by the shared press feedback (the scale
+//    property, on the graphics chip): no :active transform as well. With both, Chrome moved a card in the Beans shelf on
+//    the main thread and repainted the page every frame of the tap, which held back the coffee page (two to four times
+//    slower than on main).
 // 3. The Brew page's share picture, drawn ahead in the background, waits for a quiet moment before its drawing (~60 ms on
 //    a slow phone), not just before it starts: it used to land on the next tab tap after its pictures had loaded.
 const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(async()=>{const b=await chromium.launch();const ok=(n,c,x)=>console.log((c?'ok  ':'FAIL')+' '+n+(x!==undefined?'  ('+JSON.stringify(x)+')':''));
@@ -54,5 +58,9 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
    const during=calls.length,stop=performance.now();const bl=await Promise.race([pr,new Promise(r=>setTimeout(()=>r('timeout'),12000))]);window.bcDraw=od;
    return {during,after:calls.length,waited:calls.length?Math.round(calls[0]-stop):null,blob:bl&&bl!=='timeout'&&bl.size>1000}});
  ok('a card drawn ahead waits while you tap, then draws in the next quiet moment',t.during===0&&t.after>=1&&t.blob,t);
+ {await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(800);const {root}=await cdp.send('DOM.getDocument');await cdp.send('CSS.enable');
+  const tf=[];for(const sel of ['#beans .crow','#settings .setlink']){const {nodeId}=await cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:sel});if(!nodeId){tf.push(sel+' missing');continue}
+   await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:['active']});tf.push(sel+' '+await p.evaluate(s=>getComputedStyle(document.querySelector(s)).transform,sel));await cdp.send('CSS.forcePseudoState',{nodeId,forcedPseudoClasses:[]})}
+  ok('a pressed coffee card or settings row gets no :active transform on top of the shared dip',tf.every(x=>/ none$/.test(x)),tf)}
  ok('no errors',errs.length===0,errs.slice(0,3));
  await b.close()})();

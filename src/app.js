@@ -2665,9 +2665,14 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;co
 // over a bare :nth-child, letting go restyled every element of the sheet at the end of its slide (~300 for a recipe,
 // which holds nothing).
 const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h};
-function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const held=vdHold(d);
+function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
   const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');held.forEach(x=>x.classList.remove('vdh'));requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
   on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('animationend',on);d.addEventListener('close',end);d._lite=setTimeout(end,700)}
+// Once the sheet is open (so laid out), any held section that sits on its first screen is drawn at once, in order, until
+// one starts below the screen; the rest stay fully hidden until it lands (see the CSS). Held as content-visibility:auto,
+// each one within half a screen of the edge was drawn a frame later instead, and each moved what was under it: a
+// repaint of the whole sheet, its header and its dock in each of its first frames, the slide's start among them.
+function vdTrim(d){for(const x of d._held||[]){if(!x.isConnected||!x.classList.contains('vdh'))continue;if(x.getBoundingClientRect().top>=innerHeight)break;x.classList.remove('vdh')}}
 // A full-page sheet (a coffee or recipe page, the timer) opened over another covers it entirely; once it has slid in,
 // the sheet beneath is hidden (.covered). On a phone the one beneath's header, drawn on its own layer, could show
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
@@ -2691,7 +2696,7 @@ function showDlg(d){NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()
   // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
   // Icons still drawn as lines are swapped for solid ones (sxSwap) before the sheet is first styled: swapped after, from
   // the page-wide watcher, they restyled the whole sheet again in its first frame.
-  if(!d.open){d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
+  if(!d.open){d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the

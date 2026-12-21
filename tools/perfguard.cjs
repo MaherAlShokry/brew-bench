@@ -101,7 +101,7 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   const wrows=ACTIONS.filter(a=>W.base[0][a]&&W.pr[0][a]).map(a=>({action:a,...Object.fromEntries(KEYS.map(([m])=>[m,[least('base',a,m),least('pr',a,m)]])),more:wb.includes(a)}));
   for(const a of wb)if(!bad.includes(a))bad.push(a+' (work)');
   fs.writeFileSync('perfguard.json',JSON.stringify({rows,wrows,bad},null,1));
-  const md='### Speed check\nBusy time after each action (ms, median of '+S.base[ACTIONS[0]].length+' interleaved runs, 4x CPU). Lower is better; only a slowdown of 30% and 30 ms (first tab visits: 40% and 60 ms) that holds when measured again fails.\n\n| Action | Base | This PR | |\n|---|---:|---:|---|\n'+
+  const md='### Speed check\nBusy time after each action (ms, median of '+(S.base[(rows[0]||{}).action]||[]).length+' interleaved runs, 4x CPU). Lower is better; only a slowdown of 30% and 30 ms (first tab visits: 40% and 60 ms) that holds when measured again fails.\n\n| Action | Base | This PR | |\n|---|---:|---:|---|\n'+
     rows.map(r=>'| '+r.action+' | '+r.base+' | '+r.pr+' | '+(r.slower?'**slower**':r.pr<r.base*0.8&&r.base-r.pr>20?'faster':'')+' |').join('\n')+'\n';
   const f=([x,y])=>x===y?String(y):x+' → '+y;
   const md2='\n**Work done after each action** (counted from a browser trace, so it doesn\'t swing with the machine): elements restyled, layout objects recalculated, screens painted. Growth of 25% and 300 elements or objects (or 1 screen) that holds when counted again fails.\n\n| Action | Restyled | Layout | Painted | |\n|---|---:|---:|---:|---|\n'+

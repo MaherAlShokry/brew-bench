@@ -488,6 +488,33 @@ What made the first tab visits slower than main, and the rule each one gave:
   `tabprof.cjs` (CPU profile with stacks), `showframe.cjs` (each task's steps), `forcedstack.cjs` (who forced a style or
   layout) and `unlock.cjs` (how many elements showing a page restyles). Single runs swing a lot; compare 4 tries each.
 
+### Opening a coffee (Dec 21 round)
+
+What made opening a coffee slower than main, and the rule each one gave:
+
+- **One press effect per element.** The shared dip (`scale`, Web Animations, in `app.js`) is the press feedback. Don't
+  add an `:active{transform:…}` to an element it already dips: with both, Chrome ran them on the main thread and
+  repainted the page and the Beans shelf on every frame of the tap, which also held back the coffee page's build (it
+  waits for a frame). `layersane` checks the coffee card and settings row. On the Explore tiles the pair measured fine,
+  so the other `:active` rules stay until a tap is measured slow.
+- **Sections held back while a page sheet slides in are hidden outright** (`#vd.vd-lite .vdh{content-visibility:hidden}`),
+  and `vdTrim` first shows every held section that starts on the first screen. Held as `content-visibility:auto`,
+  Chrome drew each one within half a screen of the edge a frame later, and each moved the page under it: a repaint of
+  the whole sheet, its sticky header and its dock in each of its first frames. `sheetlite` checks both halves.
+- **Tried and left out:** releasing the held sections one at a time after the sheet lands (each release repainted the
+  sheet: paint 162 against 138, over CI's limit; and a section waiting with its 300 px placeholder would jump as you
+  scroll to it), and keeping the slide's `will-change` on the open sheet (one repaint less, but the hero mug's edges
+  came out 22 px different: not pixel-identical).
+- **Count repaints of sticky layers.** The coffee page's header and dock each report a paint area many screens tall,
+  which the speed check counts as 6 screens per repaint. One extra repaint of the sheet costs about 16 screens.
+- **The 92% zoom is the owner's choice** (viewport `initial-scale=0.92`): the page lays out 423 px wide in a 390 px
+  window, so every full-page paint is ~18% bigger than main's. It isn't an overflow; leave it.
+- **CI measures with a desktop browser name**, so `html.droid` is off there and frosted blur is on; the phone has no
+  blur. Measure both: plain, as CI does, and `UA=droid` (perfguard) for what the phone does.
+- Tools: `node tools/coffeegap.cjs PORT` (tap → the coffee page's first script, and the full-page paints before it;
+  `NODIP=1` or extra CSS to try a variant) and `node tools/paintwho.cjs PORT` (that tap's paints by layer and element,
+  with times) found all three. Run each on main's port too; single taps swing, so read all five.
+
 ## Commit, push, APK
 
 0. The owner's rule: commit and push only after the related tests and the full suite pass, even if a hook asks sooner.
