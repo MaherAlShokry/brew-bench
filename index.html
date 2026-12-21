@@ -714,7 +714,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="e9510c2d664a"</script>
+<script>const BUILD_ID="8bf28a18e4dc"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -4022,7 +4022,9 @@ const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn
 // the origins' own flags go first.
 {const q=[...FLAG_SET],ric=window.requestIdleCallback||(f=>setTimeout(f,50)),keep=window.FLAG_KEEP=[];
   const one=c=>{const i=new Image();i.src='vendor/flags/'+c+'.svg';keep.push(i);return(i.decode?i.decode():Promise.resolve()).catch(()=>{})};
-  const warm=()=>{if(q.length)ric(()=>Promise.all(q.splice(0,8).map(one)).then(warm),{timeout:2000})};
+  // Only in quiet moments: each flag is parsed on the main thread as it arrives (~4 ms on a phone), and eight at a time
+  // forced through while you were tapping landed in the first visits to the tabs (Recipes, Beans) as dropped frames.
+  const warm=()=>{if(q.length)ric(()=>{if(performance.now()-USER_AT<1500){setTimeout(warm,500);return}Promise.all(q.splice(0,3).map(one)).then(warm)})};
   addEventListener('load',()=>setTimeout(warm,600))}
 const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="sync">':a+b};
 function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
@@ -5929,7 +5931,8 @@ let USER_AT=0;for(const ev of ['pointerdown','click','keydown','wheel','touchmov
 // Nothing is read here: reading scrollY in a scroll event laid the whole app out whenever the page had just changed
 // (going back restores the page's scroll, and its scroll event landed mid-swap: about 80 ms on a phone with a big
 // gallery). What needs the scroll reads it when it needs it.
-addEventListener('scroll',()=>{USER_AT=performance.now()},{capture:true,passive:true});
+// (A strip inside a hidden page scrolled by code, while warming it, isn't you: it held start-up's building for 1.2 s.)
+addEventListener('scroll',e=>{const t=e.target;if(t&&t.closest&&t.closest('main>section:not(.pgon)'))return;USER_AT=performance.now()},{capture:true,passive:true});
 // The first coffee or recipe sheet of a visit took about twice as long to open as later ones: the browser laying its
 // parts out for the first time. Right after the Beans page is built, one of each is drawn off screen in a quiet moment
 // (never shown, nothing saved) and cleared, so the first real one opens like the rest.
@@ -5999,6 +6002,15 @@ function cvRows(s){const hid=!s.classList.contains('pgon');let all=[...new Set([
         // The same containment a drawn "auto" row has, so it lines up exactly as the others do.
         x.style.setProperty('contain','layout style paint','important');return}
       x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
+// Blocks that draw only near the screen (content-visibility:auto) and will be on a page's first screen are drawn while
+// warming, in the same containment they had: warmed at no height, every one of them is off screen, so showing the page
+// styled and laid them out on the tap (a first Recipes visit: ~380 elements styled and ~420 laid out in one frame).
+// Level by level, so nothing inside a block that's still skipped is measured (that would lay the whole block out).
+const CV_FIRST='.rgrp,.rrow,.rcard,.gcard,.cvhold';
+function cvFirst(s){const top=s.getBoundingClientRect().top,lim=innerHeight*1.5;
+  for(let d=0;d<4;d++){const got=[...s.querySelectorAll(CV_FIRST)].filter(x=>{if(x.style.contentVisibility)return false;const a=x.parentElement.closest(CV_FIRST);
+      return (!a||!s.contains(a)||a.style.contentVisibility==='visible')&&x.getBoundingClientRect().top-top<lim&&getComputedStyle(x).contentVisibility==='auto'});
+    if(!got.length)return;got.forEach(x=>{x.style.setProperty('content-visibility','visible','important');x.style.setProperty('contain','layout style paint','important')});s.getBoundingClientRect()}}
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
@@ -6010,7 +6022,7 @@ function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.ha
   const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
   if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,10);if(!b.length){cvRows(s);return}
     s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
-  s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
+  s.classList.add('warm');try{s.getBoundingClientRect();cvFirst(s);const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
     // leaves it to the check after the slide instead of measuring it in the tap.
     g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}if(!cvq.length)cvRows(s)}finally{s.classList.remove('warm')}return true}
@@ -6055,7 +6067,13 @@ const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q
 function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
-  const idle=window.requestIdleCallback?(f,t0=performance.now())=>requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<12&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),120);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
+  // The bottom-bar pages are made ready back to back after opening (a few hundred ms in all on a phone), still only when
+  // you're not touching the screen (busy, below): waiting for an idle gap before each step, a slow phone with the Brew page's
+  // scene moving rarely had one, and they were still being built ~5 s after opening, during the first taps around the tabs.
+  // It ends for good once they're ready (a page you're already on counts as ready) or 8 s after opening, whichever is first.
+  let early1=1;const on=id=>$(id).classList.contains('pgon');
+  const early=()=>early1&&(early1=+(performance.now()<8000&&!((BUILT.recipes||on('recipes'))&&(WARMED.has('recipes')||on('recipes'))&&(beans||!window.BEANS_OK)&&(EXPLORE_PRE||on('explore'))&&($('st-mode')||on('settings')))));
+  const idle=window.requestIdleCallback?(f,t0=performance.now())=>early()?setTimeout(()=>{f();settleSoon()},30):requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<12&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),120);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
   // Beans comes first (it's opened most and has the most to draw). Each step waits while you're moving between tabs,
   // so building ahead never competes with the page you just opened.
   let beans=false;
@@ -6069,14 +6087,16 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     // wait for a pause, it was built on the tap instead.
     if(!BUILT.recipes&&!sliding()&&!anyOpen()&&!$('recipes').classList.contains('pgon')){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     if(busy()){setTimeout(()=>idle(next),300);return}
-    if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
-    // Recipes (the first tab most people open) is laid out next (after the coffees), before the other pages are built: left for its
-    // turn, the first Recipes visit soon after opening laid the whole page out on the tap (1,200 layout objects).
+    // Recipes (the first tab most people open) is laid out next, before the other pages are built: left for its turn, the
+    // first Recipes visit soon after opening laid the whole page out on the tap (1,200 layout objects).
     if(BUILT.recipes&&!WARMED.has('recipes')&&!$('recipes').classList.contains('pgon')){WARMED.add('recipes');warmPage('recipes');idle(next);return}
-    // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
-    if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
+    if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
+    // Explore and Settings are built next (a few ms each): left until after the Recipes layout below, they were still unbuilt
+    // ~5 s after opening on a slow phone, and were built during the first taps around the tabs.
     if(!EXPLORE_PRE&&!$('explore').classList.contains('pgon')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
+    // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
+    if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), before Explore's pages are built (built
     // first, the first Recipes visit soon after opening laid its whole page out on the tap: 1,200 layout objects), then
     // the pages inside sections as they're built.
@@ -6247,7 +6267,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
     // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
     // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
-    USER_AT=performance.now(); // a page change (a tap, back, or a link) holds off background drawing as a tap does
+    // A page change (a tap, back, or a link) holds off background drawing as a tap does; the first page shown at start-up
+    // isn't one (it held the start-up building of the other tabs for 1.2 s with nobody touching).
+    if(NAV_READY)USER_AT=performance.now();
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
@@ -13027,7 +13049,9 @@ function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).
 const SCAN_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M12 8.5c2 0 3.5 1.6 3.5 3.5S14 15.5 12 15.5 8.5 14 8.5 12 10 8.5 12 8.5z"/></svg>',
   PLUS_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 // The view switch sticks just under the app bar, whose height follows the text size.
-function setAbBottom(){const a=$('appbar');if(!a)return;const top=parseFloat(getComputedStyle(a).top)||0;document.documentElement.style.setProperty('--ab-b',Math.round(top+a.offsetHeight)+'px')}
+// Set on Beans (its view switcher is the only user), and only when it changes: set on the page root, it marked every
+// element of every hidden page for restyling, so the first visit to Recipes after Beans was built restyled ~1,000 elements on the tap.
+let AB_B='';function setAbBottom(){const a=$('appbar'),b=$('beans');if(!a||!b)return;const top=parseFloat(getComputedStyle(a).top)||0,v=Math.round(top+a.offsetHeight)+'px';if(v===AB_B)return;AB_B=v;b.style.setProperty('--ab-b',v)}
 addEventListener('resize',setAbBottom);
 // The page: a compact hero with the two ways in, then one of three views (your coffees, the top 3, your scans).
 function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setAbBottom();
@@ -13045,7 +13069,9 @@ let BVPEND=0,BVDIR=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.
 let BVPRE=0;function prebuildBViews(){if(BVPRE)return;BVPRE=1;const next=()=>{BVPRE=0;const v=[...BDIRTY].find(k=>k!==BVIEW);if(!v||!$('bv-'+v))return;
-    if(performance.now()-NAV_AT<800||document.hidden){BVPRE=1;setTimeout(()=>whenIdle(next),600);return}
+    // Not within 1.2 s of a touch or a page change, like the other background work: started 0.8 s after a tab was opened,
+    // a view built (Brew log ~100 ms on a phone) landed in that tab's first frames or on the next tap.
+    if(performance.now()-Math.max(NAV_AT,USER_AT)<1200||document.hidden){BVPRE=1;setTimeout(()=>whenIdle(next),600);return}
     BDIRTY.delete(v);try{BVIEWS[v]()}catch(e){}BVPRE=1;whenIdle(next)};whenIdle(next)}
 let BDIRTY=new Set();
 // The Brew log is a view here like the others: its section is moved into the view's slot (its styles and code all
@@ -13162,7 +13188,8 @@ function renderBeanViews(){const cy=new Date().getFullYear();
   // At the larger text sizes the six views can be wider than the strip: the picked one is scrolled fully into view.
   // Measured just after the switch is drawn, when the layout is already done and reading it costs nothing (reading it
   // here would lay the whole page out early, in the middle of the switch).
-  requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
+  // Not while Beans is hidden (built ahead at start-up): there the read laid the whole hidden page out (~100 ms on a phone).
+  requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||!st.closest('section.pgon')||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
     if(b){const l=b.offsetLeft-8,r=b.offsetLeft+b.offsetWidth+8;if(l<st.scrollLeft||r>st.scrollLeft+st.clientWidth)st.scrollTo({left:l<st.scrollLeft?l:r-st.clientWidth,behavior:RM()?'auto':'smooth'})}},0));
   {const st=$('bg-views'),p=$('bv-'+BVIEW);if(st&&p){if(scrollY>0){const sb=st.getBoundingClientRect().bottom,pt=p.getBoundingClientRect().top;if(pt<sb)scrollBy(0,pt-sb-8)}}}}
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
@@ -13228,7 +13255,10 @@ function openBeanFilter(){const years=beanYears(),fs=BFILTERS.filter(([f])=>f===
 function openBeanSort(){openChoices({title:'Sort coffees',one:'coffee',get:()=>BSORT,set:(k,v)=>{BSORT=v},render:renderBeanSort,count:()=>beanList().length,secs:()=>[{key:'sort',opts:BSORTS}]})}
 // Idle time after the page has opened (the tab swing takes about a third of a second), or soon anyway.
 // Later parts of a list: drawn in idle time, never in the middle of a page sliding in.
-const whenIdle=fn=>{const go=()=>afterSlide(fn);window.requestIdleCallback?requestIdleCallback(go,{timeout:450}):setTimeout(go,180)};
+// While Beans is hidden (built ahead, or you're on another tab) it also waits for 1.2 s without a touch or a page change: a
+// gallery part drawn right after another tab slid in (~100 ms on a phone) dropped that tab's first frames.
+const whenIdle=fn=>{const go=()=>{const b=$('beans'),w=b&&!b.classList.contains('pgon')?1200-(performance.now()-Math.max(NAV_AT,USER_AT)):0;if(w>0){setTimeout(()=>whenIdle(fn),w+30);return}afterSlide(fn)};
+  window.requestIdleCallback?requestIdleCallback(go,{timeout:450}):setTimeout(go,180)};
 // The first rows are drawn at once; the rest of a long gallery follows when the phone is idle.
 let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
@@ -13583,7 +13613,8 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     const pad=70;x0-=pad;x1+=pad;y0-=pad*.8;y1+=pad*.8;
     {const mw=300,cx=(x0+x1)/2;if(x1-x0<mw){x0=cx-mw/2;x1=cx+mw/2}}
     // Match the card's shape, then keep within the world.
-    {const ar=(el.clientWidth||320)/(el.clientHeight||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
+    // Inside the hidden Beans page its own size would lay the whole page out (start-up): the map spans the page, and is 150 high.
+    {const sh=el.closest('section.pgon,section.warm'),ar=((sh?el:$('beans')).clientWidth||320)/((sh?el.clientHeight:150)||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
     {const w=x1-x0,h=y1-y0;if(w>1000){x0=0;x1=1000}else{if(x0<0){x1-=x0;x0=0}if(x1>1000){x0-=x1-1000;x1=1000}}if(h<=520){if(y0<0){y1-=y0;y0=0}if(y1>520){y0-=y1-520;y1=520}}}
     let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land"/>';
     for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}

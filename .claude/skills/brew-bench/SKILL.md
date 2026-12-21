@@ -463,6 +463,31 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   tint); a canvas fill of the bare value reads as near white. A slider thumb's style can't be read with
   `getComputedStyle(el,'::-webkit-slider-thumb')`: check its pixels.
 
+### First visits and background work (Dec 20 round)
+
+What made the first tab visits slower than main, and the rule each one gave:
+
+- **Never set a CSS variable on the page root after start-up.** Variables inherit, so `documentElement.style.setProperty`
+  marks every element of every hidden page for restyling; the next first visit restyled ~1,000 elements on the tap.
+  Set it on the part that uses it, and only when the value changes (`setAbBottom` sets `--ab-b` on `#beans`).
+- **Warming lays a hidden page out at no height**, so every block that draws only near the screen
+  (`content-visibility:auto`: `.rgrp`, `.rrow`, `.rcard`…) stays undrawn and is drawn on the tap. `cvFirst` draws the
+  blocks of a page's first screen during warming, in the same containment. A new auto block goes in `CV_FIRST`.
+- **Don't read sizes inside a hidden page** (`clientWidth`, `scrollWidth`, `getBoundingClientRect`): it lays the whole
+  hidden page out. Use a size that's already known (the page's width) or wait until it's shown.
+- **Every background job waits for 1.2 s without a touch or a page change** (`USER_AT`, `NAV_AT`): the start-up
+  pre-build, `cvIdle`, Beans' `whenIdle` while Beans is hidden, the Beans views, the flag images. "After the slide"
+  alone isn't enough: the job then lands in the visit's last frames or on the next tap.
+- **Start-up builds the four bottom-bar pages back to back** (the `early()` path), then goes back to idle time. It ends
+  for good once they're ready, a shown page counts as ready, and it stops after 8 s.
+- **Only a person counts as "touching"**: the first page shown at start-up (before `NAV_READY`) and code scrolling a
+  strip inside a hidden page don't set `USER_AT`. Each held every background job for 1.2 s with nobody there.
+  `vbmponce` catches a start-up that stalls (it waits for the picture queue to stay empty for 2 s).
+- Measure first visits the way CI does (reload, 4 s at 4x CPU, tap the five tabs a second apart) with
+  `node tools/tabjank.cjs PORT 4` against main, and find causes with `tabloaf.cjs` (long frames and the scripts in them),
+  `tabprof.cjs` (CPU profile with stacks), `showframe.cjs` (each task's steps), `forcedstack.cjs` (who forced a style or
+  layout) and `unlock.cjs` (how many elements showing a page restyles). Single runs swing a lot; compare 4 tries each.
+
 ## Commit, push, APK
 
 0. The owner's rule: commit and push only after the related tests and the full suite pass, even if a hook asks sooner.

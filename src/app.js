@@ -170,7 +170,9 @@ const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn
 // the origins' own flags go first.
 {const q=[...FLAG_SET],ric=window.requestIdleCallback||(f=>setTimeout(f,50)),keep=window.FLAG_KEEP=[];
   const one=c=>{const i=new Image();i.src='vendor/flags/'+c+'.svg';keep.push(i);return(i.decode?i.decode():Promise.resolve()).catch(()=>{})};
-  const warm=()=>{if(q.length)ric(()=>Promise.all(q.splice(0,8).map(one)).then(warm),{timeout:2000})};
+  // Only in quiet moments: each flag is parsed on the main thread as it arrives (~4 ms on a phone), and eight at a time
+  // forced through while you were tapping landed in the first visits to the tabs (Recipes, Beans) as dropped frames.
+  const warm=()=>{if(q.length)ric(()=>{if(performance.now()-USER_AT<1500){setTimeout(warm,500);return}Promise.all(q.splice(0,3).map(one)).then(warm)})};
   addEventListener('load',()=>setTimeout(warm,600))}
 const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="sync">':a+b};
 function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
@@ -2077,7 +2079,8 @@ let USER_AT=0;for(const ev of ['pointerdown','click','keydown','wheel','touchmov
 // Nothing is read here: reading scrollY in a scroll event laid the whole app out whenever the page had just changed
 // (going back restores the page's scroll, and its scroll event landed mid-swap: about 80 ms on a phone with a big
 // gallery). What needs the scroll reads it when it needs it.
-addEventListener('scroll',()=>{USER_AT=performance.now()},{capture:true,passive:true});
+// (A strip inside a hidden page scrolled by code, while warming it, isn't you: it held start-up's building for 1.2 s.)
+addEventListener('scroll',e=>{const t=e.target;if(t&&t.closest&&t.closest('main>section:not(.pgon)'))return;USER_AT=performance.now()},{capture:true,passive:true});
 // The first coffee or recipe sheet of a visit took about twice as long to open as later ones: the browser laying its
 // parts out for the first time. Right after the Beans page is built, one of each is drawn off screen in a quiet moment
 // (never shown, nothing saved) and cleared, so the first real one opens like the rest.
@@ -2147,6 +2150,15 @@ function cvRows(s){const hid=!s.classList.contains('pgon');let all=[...new Set([
         // The same containment a drawn "auto" row has, so it lines up exactly as the others do.
         x.style.setProperty('contain','layout style paint','important');return}
       x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
+// Blocks that draw only near the screen (content-visibility:auto) and will be on a page's first screen are drawn while
+// warming, in the same containment they had: warmed at no height, every one of them is off screen, so showing the page
+// styled and laid them out on the tap (a first Recipes visit: ~380 elements styled and ~420 laid out in one frame).
+// Level by level, so nothing inside a block that's still skipped is measured (that would lay the whole block out).
+const CV_FIRST='.rgrp,.rrow,.rcard,.gcard,.cvhold';
+function cvFirst(s){const top=s.getBoundingClientRect().top,lim=innerHeight*1.5;
+  for(let d=0;d<4;d++){const got=[...s.querySelectorAll(CV_FIRST)].filter(x=>{if(x.style.contentVisibility)return false;const a=x.parentElement.closest(CV_FIRST);
+      return (!a||!s.contains(a)||a.style.contentVisibility==='visible')&&x.getBoundingClientRect().top-top<lim&&getComputedStyle(x).contentVisibility==='auto'});
+    if(!got.length)return;got.forEach(x=>{x.style.setProperty('content-visibility','visible','important');x.style.setProperty('contain','layout style paint','important')});s.getBoundingClientRect()}}
 function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.has(id))return false;WARM.add(id);
   // The first photos go in now too (from their small copies already read): put in as the page appeared, they laid it out a second time.
   if(typeof loadImg==='function'&&window.BIMG)[...s.querySelectorAll('[data-bimg]')].slice(0,10).forEach(el=>{if((SMALLPIC(el)?BIMG.peekSmall:BIMG.peekThumb)(el.dataset.bimg)&&!el.closest('dialog'))loadImg(el)});
@@ -2158,7 +2170,7 @@ function warmPage(id){const s=$(id);if(!s||s.classList.contains('pgon')||WARM.ha
   const cvq=CV_EXPL[id]?[...s.querySelectorAll(CV_EXPL[id])].filter(x=>!x.classList.contains('cvok')):[];
   if(cvq.length){const step=()=>{if(s.classList.contains('pgon')){cvq.forEach(x=>x.classList.add('cvok'));return}const b=cvq.splice(0,10);if(!b.length){cvRows(s);return}
     s.classList.add('warm');try{b.forEach(x=>x.classList.add('cvok'));b[b.length-1].getBoundingClientRect()}finally{s.classList.remove('warm')}cvIdle(step)};cvIdle(step)}
-  s.classList.add('warm');try{s.getBoundingClientRect();const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
+  s.classList.add('warm');try{s.getBoundingClientRect();cvFirst(s);const l=s.lastElementChild;if(l)l.getBoundingClientRect();if(typeof segBatch==='function'){const g=[...s.querySelectorAll(SEG_SEL)];if(g.length){segBatch(g,true);
     // A strip it couldn't place is in a part drawn only when scrolled near (below the first screen): the first visit
     // leaves it to the check after the slide instead of measuring it in the tap.
     g.forEach(x=>{x._later=!x.classList.contains('has-ind')})}}if(!cvq.length)cvRows(s)}finally{s.classList.remove('warm')}return true}
@@ -2203,7 +2215,13 @@ const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q
 function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
-  const idle=window.requestIdleCallback?(f,t0=performance.now())=>requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<12&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),120);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
+  // The bottom-bar pages are made ready back to back after opening (a few hundred ms in all on a phone), still only when
+  // you're not touching the screen (busy, below): waiting for an idle gap before each step, a slow phone with the Brew page's
+  // scene moving rarely had one, and they were still being built ~5 s after opening, during the first taps around the tabs.
+  // It ends for good once they're ready (a page you're already on counts as ready) or 8 s after opening, whichever is first.
+  let early1=1;const on=id=>$(id).classList.contains('pgon');
+  const early=()=>early1&&(early1=+(performance.now()<8000&&!((BUILT.recipes||on('recipes'))&&(WARMED.has('recipes')||on('recipes'))&&(beans||!window.BEANS_OK)&&(EXPLORE_PRE||on('explore'))&&($('st-mode')||on('settings')))));
+  const idle=window.requestIdleCallback?(f,t0=performance.now())=>early()?setTimeout(()=>{f();settleSoon()},30):requestIdleCallback(d=>{if(!d.didTimeout&&d.timeRemaining()<12&&performance.now()-t0<6000)setTimeout(()=>idle(f,t0),120);else{f();settleSoon()}},{timeout:6000}):f=>setTimeout(f,200);
   // Beans comes first (it's opened most and has the most to draw). Each step waits while you're moving between tabs,
   // so building ahead never competes with the page you just opened.
   let beans=false;
@@ -2217,14 +2235,16 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     // wait for a pause, it was built on the tap instead.
     if(!BUILT.recipes&&!sliding()&&!anyOpen()&&!$('recipes').classList.contains('pgon')){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     if(busy()){setTimeout(()=>idle(next),300);return}
-    if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
-    // Recipes (the first tab most people open) is laid out next (after the coffees), before the other pages are built: left for its
-    // turn, the first Recipes visit soon after opening laid the whole page out on the tap (1,200 layout objects).
+    // Recipes (the first tab most people open) is laid out next, before the other pages are built: left for its turn, the
+    // first Recipes visit soon after opening laid the whole page out on the tap (1,200 layout objects).
     if(BUILT.recipes&&!WARMED.has('recipes')&&!$('recipes').classList.contains('pgon')){WARMED.add('recipes');warmPage('recipes');idle(next);return}
-    // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
-    if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
+    if(!beans&&window.BEANS_OK){beans=true;try{renderBeansIfChanged();warmBeanPhotos();roLearnGallery()}catch(e){}idle(next);return}
+    // Explore and Settings are built next (a few ms each): left until after the Recipes layout below, they were still unbuilt
+    // ~5 s after opening on a slow phone, and were built during the first taps around the tabs.
     if(!EXPLORE_PRE&&!$('explore').classList.contains('pgon')){EXPLORE_PRE=1;try{renderExplore()}catch(e){}idle(next);return}
     if(!$('st-mode')&&!$('settings').classList.contains('pgon')){try{renderSettings()}catch(e){}idle(next);return}
+    // Then the other bottom-bar sections, then the sheets, then the pages inside sections.
+    if(!BUILT.recipes){BUILT.recipes=1;try{renderRecipes()}catch(e){BUILT.recipes=0}idle(next);return}
     // The bottom-bar pages are warmed first (the ones a first visit lands on), before Explore's pages are built (built
     // first, the first Recipes visit soon after opening laid its whole page out on the tap: 1,200 layout objects), then
     // the pages inside sections as they're built.
@@ -2395,7 +2415,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
     // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
     // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
-    USER_AT=performance.now(); // a page change (a tap, back, or a link) holds off background drawing as a tap does
+    // A page change (a tap, back, or a link) holds off background drawing as a tap does; the first page shown at start-up
+    // isn't one (it held the start-up building of the other tabs for 1.2 s with nobody touching).
+    if(NAV_READY)USER_AT=performance.now();
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.

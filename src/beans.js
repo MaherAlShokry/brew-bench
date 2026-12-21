@@ -1212,7 +1212,9 @@ function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).
 const SCAN_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M12 8.5c2 0 3.5 1.6 3.5 3.5S14 15.5 12 15.5 8.5 14 8.5 12 10 8.5 12 8.5z"/></svg>',
   PLUS_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 // The view switch sticks just under the app bar, whose height follows the text size.
-function setAbBottom(){const a=$('appbar');if(!a)return;const top=parseFloat(getComputedStyle(a).top)||0;document.documentElement.style.setProperty('--ab-b',Math.round(top+a.offsetHeight)+'px')}
+// Set on Beans (its view switcher is the only user), and only when it changes: set on the page root, it marked every
+// element of every hidden page for restyling, so the first visit to Recipes after Beans was built restyled ~1,000 elements on the tap.
+let AB_B='';function setAbBottom(){const a=$('appbar'),b=$('beans');if(!a||!b)return;const top=parseFloat(getComputedStyle(a).top)||0,v=Math.round(top+a.offsetHeight)+'px';if(v===AB_B)return;AB_B=v;b.style.setProperty('--ab-b',v)}
 addEventListener('resize',setAbBottom);
 // The page: a compact hero with the two ways in, then one of three views (your coffees, the top 3, your scans).
 function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setAbBottom();
@@ -1230,7 +1232,9 @@ let BVPEND=0,BVDIR=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.
 let BVPRE=0;function prebuildBViews(){if(BVPRE)return;BVPRE=1;const next=()=>{BVPRE=0;const v=[...BDIRTY].find(k=>k!==BVIEW);if(!v||!$('bv-'+v))return;
-    if(performance.now()-NAV_AT<800||document.hidden){BVPRE=1;setTimeout(()=>whenIdle(next),600);return}
+    // Not within 1.2 s of a touch or a page change, like the other background work: started 0.8 s after a tab was opened,
+    // a view built (Brew log ~100 ms on a phone) landed in that tab's first frames or on the next tap.
+    if(performance.now()-Math.max(NAV_AT,USER_AT)<1200||document.hidden){BVPRE=1;setTimeout(()=>whenIdle(next),600);return}
     BDIRTY.delete(v);try{BVIEWS[v]()}catch(e){}BVPRE=1;whenIdle(next)};whenIdle(next)}
 let BDIRTY=new Set();
 // The Brew log is a view here like the others: its section is moved into the view's slot (its styles and code all
@@ -1347,7 +1351,8 @@ function renderBeanViews(){const cy=new Date().getFullYear();
   // At the larger text sizes the six views can be wider than the strip: the picked one is scrolled fully into view.
   // Measured just after the switch is drawn, when the layout is already done and reading it costs nothing (reading it
   // here would lay the whole page out early, in the middle of the switch).
-  requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
+  // Not while Beans is hidden (built ahead at start-up): there the read laid the whole hidden page out (~100 ms on a phone).
+  requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||!st.closest('section.pgon')||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
     if(b){const l=b.offsetLeft-8,r=b.offsetLeft+b.offsetWidth+8;if(l<st.scrollLeft||r>st.scrollLeft+st.clientWidth)st.scrollTo({left:l<st.scrollLeft?l:r-st.clientWidth,behavior:RM()?'auto':'smooth'})}},0));
   {const st=$('bg-views'),p=$('bv-'+BVIEW);if(st&&p){if(scrollY>0){const sb=st.getBoundingClientRect().bottom,pt=p.getBoundingClientRect().top;if(pt<sb)scrollBy(0,pt-sb-8)}}}}
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
@@ -1413,7 +1418,10 @@ function openBeanFilter(){const years=beanYears(),fs=BFILTERS.filter(([f])=>f===
 function openBeanSort(){openChoices({title:'Sort coffees',one:'coffee',get:()=>BSORT,set:(k,v)=>{BSORT=v},render:renderBeanSort,count:()=>beanList().length,secs:()=>[{key:'sort',opts:BSORTS}]})}
 // Idle time after the page has opened (the tab swing takes about a third of a second), or soon anyway.
 // Later parts of a list: drawn in idle time, never in the middle of a page sliding in.
-const whenIdle=fn=>{const go=()=>afterSlide(fn);window.requestIdleCallback?requestIdleCallback(go,{timeout:450}):setTimeout(go,180)};
+// While Beans is hidden (built ahead, or you're on another tab) it also waits for 1.2 s without a touch or a page change: a
+// gallery part drawn right after another tab slid in (~100 ms on a phone) dropped that tab's first frames.
+const whenIdle=fn=>{const go=()=>{const b=$('beans'),w=b&&!b.classList.contains('pgon')?1200-(performance.now()-Math.max(NAV_AT,USER_AT)):0;if(w>0){setTimeout(()=>whenIdle(fn),w+30);return}afterSlide(fn)};
+  window.requestIdleCallback?requestIdleCallback(go,{timeout:450}):setTimeout(go,180)};
 // The first rows are drawn at once; the rest of a long gallery follows when the phone is idle.
 let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
@@ -1768,7 +1776,8 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     const pad=70;x0-=pad;x1+=pad;y0-=pad*.8;y1+=pad*.8;
     {const mw=300,cx=(x0+x1)/2;if(x1-x0<mw){x0=cx-mw/2;x1=cx+mw/2}}
     // Match the card's shape, then keep within the world.
-    {const ar=(el.clientWidth||320)/(el.clientHeight||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
+    // Inside the hidden Beans page its own size would lay the whole page out (start-up): the map spans the page, and is 150 high.
+    {const sh=el.closest('section.pgon,section.warm'),ar=((sh?el:$('beans')).clientWidth||320)/((sh?el.clientHeight:150)||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
     {const w=x1-x0,h=y1-y0;if(w>1000){x0=0;x1=1000}else{if(x0<0){x1-=x0;x0=0}if(x1>1000){x0-=x1-1000;x1=1000}}if(h<=520){if(y0<0){y1-=y0;y0=0}if(y1>520){y0-=y1-520;y1=520}}}
     let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land"/>';
     for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
