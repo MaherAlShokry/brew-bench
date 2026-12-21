@@ -39,3 +39,4 @@
 2026-12-21T03:17:59Z design: share-card polish round (C1-C8, S1-S7) mocked on 055c922, images in design/owner-dec21
 2026-12-21T11:35:55Z design: verified e3abe30 (#427-#438 pass, 24-cell matrix + share cards in 5 season/theme sets); new: Advent rating-stat labels invisible in light
 2026-12-21T19:04:14Z design: verified 48e1d7e (#439) and #422-#426 on full-app capture; new: steps chart end tick
+2026-12-21 #424 closed per owner (item 1 declined); #336 and #450 not built yet, working branch still at 48e1d7e
