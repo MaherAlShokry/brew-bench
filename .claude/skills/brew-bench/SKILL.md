@@ -100,8 +100,12 @@ of these rules:
   `aria-label` on a button with visible text unless the label begins with those words. To add a hint ("Show its
   stamps") or a clearer reading ("3 of 16" for "3/16"), put it in `<span class="vh">` inside the button and hide the
   visual piece with `aria-hidden` (#449). Check the hidden span leaves the look pixel-identical.
+  Newer checkers (axe 4.14, `qa-labelname-more`) match whole words in order: no extra word between the visible ones
+  ("5th place: crown a coffee" fails for "5th Crown a coffee") and no other form of a word ("Spices" for "Spice").
 - **Text colours on a card that sits on a different surface** (the Advent Ratings card on `--surface`) are set on the
   card's own selector with enough weight to beat the hero rules it also matches (#439, #444).
+- **A chart that stands for the steps uses the steps' own glyphs:** the pour chart ends in the Finish flag (the goal),
+  not a done tick (#450, `stepflag`).
 - **Every screen still works at the phone's largest display size** (about 195 px wide) and at 200% text: rows wrap
   or stack instead of pushing buttons off screen (`qa-zoom200-reach`, `qa-text200`).
 - **Dark theme uses dark cards.** The `.pop` panel is inverted (dark on light, light on dark). A card that sits in a
@@ -216,6 +220,8 @@ cut and never janky.
 - A list the user is reading is never rebuilt under them by a timer. At midnight the Brew log moves on in place
   (`LOG_DAYS`: headings relabelled, merged or added, times updated); rebuilding it dropped the drawn rows and their
   remembered sizes, so the page jumped by thousands of pixels (#441).
+- Removing something lets go of it everywhere that holds it once the removal is final (after Undo): the Brew page's
+  coffee (`S.bean`) kept a removed coffee and the next logged brew was saved under it (#451).
 - Anything cached by a signature (`beansSig`) must include every value it shows: the passport showed an old nickname
   because the profile name wasn't in it (#443).
 - Something placed under the sticky bars measures what is actually stuck there (the bar's sticky `top` + its height),

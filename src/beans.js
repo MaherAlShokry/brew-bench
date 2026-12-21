@@ -1182,7 +1182,7 @@ const t5pl=(x,cls)=>'<span class="t5-plt'+(cls?' '+cls:'')+'" style="--rc:'+regC
 const T5_PLUS='<span class="t5-plt t5-open" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>';
 function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).length,cy=new Date().getFullYear(),has=t3has(t),ORDS=['','1st','2nd','3rd','4th','5th'];
   const at=i=>{const id=t&&t.ids[i];return id?t5v(t,id):null};
-  const open=(i,lab)=>(n?' data-top3="'+y+'" data-slot="'+i+'" aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': crown a coffee of '+y+'"':' disabled aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': open"');
+  const open=(i,lab)=>(n?' data-top3="'+y+'" data-slot="'+i+'" aria-label="'+MEDALN[i+1]+': crown a coffee of '+y+'"':' disabled aria-label="'+MEDALN[i+1]+': open"');
   const go=(x,i)=>x.b?' data-bean="'+x.b.id+'"':' data-top3="'+y+'" data-slot="'+i+'"';
   const col=i=>{const x=at(i),rk=i+1,cr=rk===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>'+(x?'<span class="t5-spk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''):'';
     return '<button type="button" class="t5-col t5-c'+rk+(x?'':' empty')+'" style="--m:'+MEDAL[rk]+'"'+(x?go(x,i):open(i))+'><span class="t5-sp" aria-hidden="true"></span>'+cr+
@@ -2404,7 +2404,9 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   $('bd-del').onclick=()=>{const inTop=inAnyTop(b.id);
     const i=BEANS.findIndex(x=>x.id===b.id);if(i<0)return;BEANS=BEANS.filter(x=>x.id!==b.id);saveBeans();d.close();renderBeans();
     undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();renderBeans()},
-      ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[])})};
+      ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[]);
+      // Once it's gone for good, the Brew page lets go of it too, so the next logged brew isn't saved under it (#451).
+      if(S.bean&&S.bean.id===b.id){S.bean=null;S.memFrom=null;render()}})};
   showDlg(d);$('vd-x').onclick=()=>d.close();if($('vd-back'))$('vd-back').onclick=()=>vdBack(()=>openOrigin(from));if($('bd-advback'))$('bd-advback').onclick=()=>vdBack(()=>openCal(cal.id,{back:b.cal.d}));if($('bd-roback'))$('bd-roback').onclick=()=>vdBack(()=>openRoaster(roBack.name,roBack.list));if($('bd-ro'))$('bd-ro').onclick=()=>openRoaster(b.roaster);
   // How many cups Brew it sets the Brew page up for (its dose times that).
   // No cup count on the dock: the dial on Brew scales the recipe.

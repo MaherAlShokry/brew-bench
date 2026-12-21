@@ -713,7 +713,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="9c952198eb85"</script>
+<script>const BUILD_ID="00e931972b5d"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -3365,7 +3365,7 @@ function fwPetals(intro){const FAMS=FW.roots,N=FAMS.length,C=160,r0=38,r1=124,P=
   $('fw-box').innerHTML='<svg viewBox="-8 -8 336 336" class="tn-wsvg fw-pw" role="group" aria-label="The flavour wheel">'+defs+orb+FAMS.map((r,i)=>{const a0=i*360/N,a1=(i+1)*360/N,am=(a0+a1)/2,on=FWF===r.id,
       [tx,ty]=P(am,r0+(r1-r0)*.66),[ox,oy]=P(am,on?26:14).map(v=>v-C),name=SHORT[r.n]||r.n;
     const lt=(v=>(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255)(parseInt(r.c.slice(1),16))>.62;
-    return '<g class="tn-pet'+(on?' on':'')+(lt?' lt':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+rsec(a0,a1,r0,r1)+'"/><path class="tn-tx" d="'+rsec(a0,a1,r0,r1)+'" fill="url(#tn-hatch)"/>'+
+    return '<g class="tn-pet'+(on?' on':'')+(lt?' lt':'')+'" data-fz="'+r.id+'" role="button" tabindex="0" aria-expanded="'+on+'" aria-label="'+esc(r.n.split('/')[0]===name?r.n:name)+'" style="--fc:'+r.c+'" transform="translate('+f(ox)+' '+f(oy)+')"><path class="tn-po" d="'+rsec(a0,a1,r0,r1)+'"/><path class="tn-tx" d="'+rsec(a0,a1,r0,r1)+'" fill="url(#tn-hatch)"/>'+
       '<text x="'+f(tx)+'" y="'+f(ty+4)+'" class="tn-pl">'+esc(name)+'</text></g>'}).join('')+
     '<g class="fw-hub" data-fz="" role="button" tabindex="0" aria-label="How to taste with the wheel"><circle cx="'+C+'" cy="'+C+'" r="47" class="tn-hr"/><circle cx="'+C+'" cy="'+C+'" r="40" class="tn-hub"/><g class="fw-bean" transform="translate('+C+' '+C+') rotate(-35)"><ellipse rx="17" ry="12.5"/><path d="M-13.5 1.6Q0 -4.4 13.5 1.6"/></g></g></svg>';
   // The first time, the wheel spins in as it opens.
@@ -3595,11 +3595,12 @@ function pourBars(steps,water){const c=pourCurve(steps,water);if(!c)return '';co
     dots+='<circle class="pl-h" cx="'+f(x)+'" cy="'+f(y)+'" r="10"/><circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
     if(x-lastLab>=34){const lx=Math.min(W-R-18,Math.max(L+18,x)),tw=String(q.g).length*6.2+16;lab+='<rect class="pl-gb" x="'+f(lx-tw/2)+'" y="'+f(y-27)+'" width="'+f(tw)+'" height="16" rx="8"/><text class="pl-g" x="'+f(lx)+'" y="'+f(y-15.5)+'">'+q.g+' g</text>';lastLab=x}
     const tx=X(q.t0);if(tx-lastT>=34&&X(c.end)-tx>=40){tim+='<text class="pl-t" x="'+f(Math.max(L+10,tx))+'" y="'+(H-6)+'">'+(n?est:'')+mmss(q.t0)+'</text>';lastT=tx}});
+  // The end is the goal, so it carries the Finish step's flag, as in the steps list below (#450).
   const ex=X(c.end),ey=Y(c.lvl);
   return '<figure class="pgraph pline"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+P.length+(P.length===1?' pour':' pours')+', '+c.lvl+' g by '+mmss(c.end)+'">'+
     '<defs><linearGradient id="'+gid+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-s0"/><stop offset="1" class="pl-s1"/></linearGradient><linearGradient id="'+gid+'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="pl-l0"/><stop offset="1" class="pl-l1"/></linearGradient></defs>'+
     '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'" fill="url(#'+gid+'a)"/><path class="pl-glow" d="'+line+'"/><path class="pl-l" d="'+line+'" stroke="url(#'+gid+'l)"/>'+dots+lab+tim+
-    '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" d="M'+f(ex-4.5)+' '+f(ey+.5)+'l3 3 6-6.5"/>'+
+    '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" style="stroke-width:1.9" d="M'+f(ex-3.1)+' '+f(ey+5)+'V'+f(ey-4.9)+'M'+f(ex-3.1)+' '+f(ey-4.6)+'h6.2l-1.4 2.2L'+f(ex+3.1)+' '+f(ey-.2)+'H'+f(ex-3.1)+'"/>'+
     '<text class="pl-t end" x="'+f(Math.min(ex,W-R))+'" y="'+(H-6)+'">'+est+mmss(c.end)+'</text></svg></figure>'}
 // The curve as a small chart: the water rising pour by pour, a dot for each step coloured by its kind.
 // Each chart's gradient gets its own id: several can be on screen at once (the dial-in and an open recipe).
@@ -13039,7 +13040,7 @@ const t5pl=(x,cls)=>'<span class="t5-plt'+(cls?' '+cls:'')+'" style="--rc:'+regC
 const T5_PLUS='<span class="t5-plt t5-open" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>';
 function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).length,cy=new Date().getFullYear(),has=t3has(t),ORDS=['','1st','2nd','3rd','4th','5th'];
   const at=i=>{const id=t&&t.ids[i];return id?t5v(t,id):null};
-  const open=(i,lab)=>(n?' data-top3="'+y+'" data-slot="'+i+'" aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': crown a coffee of '+y+'"':' disabled aria-label="'+MEDALN[i+1]+(i>2?' place':'')+': open"');
+  const open=(i,lab)=>(n?' data-top3="'+y+'" data-slot="'+i+'" aria-label="'+MEDALN[i+1]+': crown a coffee of '+y+'"':' disabled aria-label="'+MEDALN[i+1]+': open"');
   const go=(x,i)=>x.b?' data-bean="'+x.b.id+'"':' data-top3="'+y+'" data-slot="'+i+'"';
   const col=i=>{const x=at(i),rk=i+1,cr=rk===1?'<span class="t5-cr" aria-hidden="true">'+CROWN+'</span>'+(x?'<span class="t5-spk" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>':''):'';
     return '<button type="button" class="t5-col t5-c'+rk+(x?'':' empty')+'" style="--m:'+MEDAL[rk]+'"'+(x?go(x,i):open(i))+'><span class="t5-sp" aria-hidden="true"></span>'+cr+
@@ -14261,7 +14262,9 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   $('bd-del').onclick=()=>{const inTop=inAnyTop(b.id);
     const i=BEANS.findIndex(x=>x.id===b.id);if(i<0)return;BEANS=BEANS.filter(x=>x.id!==b.id);saveBeans();d.close();renderBeans();
     undoToast('Removed “'+beanTitle(b)+'”',()=>{if(BEANS.some(x=>x.id===b.id))return;BEANS.splice(Math.min(i,BEANS.length),0,b);saveBeans();renderBeans()},
-      ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[])})};
+      ()=>{if(BEANS.some(x=>x.id===b.id))return;if(!inTop)BIMG.del(b.id);dropDiaryPhotos(b.diary||[]);
+      // Once it's gone for good, the Brew page lets go of it too, so the next logged brew isn't saved under it (#451).
+      if(S.bean&&S.bean.id===b.id){S.bean=null;S.memFrom=null;render()}})};
   showDlg(d);$('vd-x').onclick=()=>d.close();if($('vd-back'))$('vd-back').onclick=()=>vdBack(()=>openOrigin(from));if($('bd-advback'))$('bd-advback').onclick=()=>vdBack(()=>openCal(cal.id,{back:b.cal.d}));if($('bd-roback'))$('bd-roback').onclick=()=>vdBack(()=>openRoaster(roBack.name,roBack.list));if($('bd-ro'))$('bd-ro').onclick=()=>openRoaster(b.roaster);
   // How many cups Brew it sets the Brew page up for (its dose times that).
   // No cup count on the dock: the dial on Brew scales the recipe.
@@ -16789,8 +16792,9 @@ var ME_T=0;function meSoon(){clearTimeout(ME_T);ME_T=setTimeout(()=>{const d=$('
 // there is one). The greeting is kept current as the day goes on (meGreet, from the Brew page's welcome).
 function meGreetText(){const h=new Date().getHours();return h<5?'Late-night brew':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Late-night brew'}
 function meGreet(){const s=document.querySelector('#ab-me .me-tx small');if(s&&s.textContent!==meGreetText())s.textContent=meGreetText()}
-function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx" aria-hidden="true"><small>'+meGreetText()+'</small><b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span>':'');
-  b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
+function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx"><small>'+meGreetText()+'</small> <b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span><span class="vh">'+(PROFILE?': your profile':'')+'</span>':'');
+  // The top bar's pill is named by the words on it (greeting and name, #449); the tab bar's is a picture only.
+  if(id==='ab-me')b.removeAttribute('aria-label');else b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
 // Your profile answers the tap first, then builds (as Trophies and the coffee pages do); a redraw is at once.
 function openMe(again){if(!again&&!$('vd').open&&fromTap(()=>openMeNow()))return;openMeNow(again)}
 function openMeNow(again){const d=$('vd');$('vd-in').innerHTML=meHTML();d.dataset.me=1;$('vd-x').onclick=()=>d.close();
