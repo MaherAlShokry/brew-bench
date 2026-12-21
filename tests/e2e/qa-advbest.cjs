@@ -28,10 +28,10 @@ for(const theme of ['light','dark'])for(const look of ['roastery','spring','summ
   const tag=theme+' '+look;
   await p.evaluate(()=>showTab('log'));await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#l-tabs [data-lt=ov]').click());await p.waitForTimeout(1200);
   const r=await p.evaluate(scan);ok(tag+': the Advent card shows "Best door so far"',!!r);
-  if(r){const rt=r.filter(x=>/lg-rt/.test(x.k)),lab=r.filter(x=>!/lg-rt/.test(x.k));
+  if(r){const rt=r.filter(x=>/lg-rt|lgf-trt/.test(x.k)),lab=r.filter(x=>!/lg-rt|lgf-trt/.test(x.k));
     ok(tag+': "Best door so far" ratings are 4.5:1 or better',rt.length&&rt.every(x=>x.cr>=4.5),rt);
     ok(tag+': "Best door so far" label and door number are 4.5:1 or better',lab.every(x=>x.cr>=4.5),lab.filter(x=>x.cr<4.5))}
-  if(look!=='roastery'){const f=await p.evaluate(()=>{const e=document.querySelector('#l-stats .lgf-tp .lg-rt'),bo=e&&e.querySelector('svg .bo');return e&&bo?{num:getComputedStyle(e).color,bean:getComputedStyle(bo).fill}:null});
+  if(look!=='roastery'){const f=await p.evaluate(()=>{const e=document.querySelector('#l-stats .lgf-trt')||document.querySelector('#l-stats .lgf-tp .lg-rt'),bo=e&&e.querySelector('svg .bo');return e&&bo?{num:getComputedStyle(e).color,bean:getComputedStyle(bo).fill}:null});
     ok(tag+': the rating\'s bean is the same colour as its number',f&&f.num===f.bean,f)}
   if(shot){await p.evaluate(()=>document.querySelector('#l-stats .lgf-top').scrollIntoView({block:'center'}));await p.waitForTimeout(400);await p.screenshot({path:'advbest.png',clip:await p.locator('#l-stats .lgf-top').boundingBox()})}
   ok(tag+': no page errors',!errs.length,errs);await c.close()}

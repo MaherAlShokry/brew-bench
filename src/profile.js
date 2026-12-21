@@ -55,7 +55,9 @@ function meGreetText(){const h=new Date().getHours();return h<5?'Late-night brew
 function meGreet(){const s=document.querySelector('#ab-me .me-tx small');if(s&&s.textContent!==meGreetText())s.textContent=meGreetText()}
 function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx" aria-hidden="true"><small>'+meGreetText()+'</small><b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span>':'');
   b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
-function openMe(again){const d=$('vd');$('vd-in').innerHTML=meHTML();d.dataset.me=1;$('vd-x').onclick=()=>d.close();
+// Your profile answers the tap first, then builds (as Trophies and the coffee pages do); a redraw is at once.
+function openMe(again){if(!again&&!$('vd').open&&fromTap(()=>openMeNow()))return;openMeNow(again)}
+function openMeNow(again){const d=$('vd');$('vd-in').innerHTML=meHTML();d.dataset.me=1;$('vd-x').onclick=()=>d.close();
   if(!again){showDlg(d);d.scrollTop=0;d.addEventListener('close',()=>{delete d.dataset.me},{once:true})}
   // Your name on one line: the type steps down until it fits, and wraps only if it still can't at 18 px.
   const h=d.querySelector('.mx-nc h2');if(h){let f=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&f>18){f-=1;h.style.setProperty('font-size',f+'px','important')}if(h.scrollWidth>h.clientWidth)h.style.whiteSpace='normal'}}
@@ -196,13 +198,13 @@ function trendsHTML(){if(typeof flOf!=='function')return '';const mine=LOG.filte
     const d=new Date(k);return '<b>'+d.getDate()+'</b><small>'+d.toLocaleDateString(undefined,{month:'short'})+'</small>'};
   const since=byMonth?new Date(Math.floor(ms[0].k/12),ms[0].k%12,1).toLocaleDateString(undefined,{month:'long'}):'the week of '+new Date(ms[0].k).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   const axis='<div class="mt-axis" style="--n:'+ms.length+'">'+ms.map(m=>'<span>'+lab(m.k)+'</span>').join('')+'</div>';
-  const panel=(t,line,body)=>'<div class="mt-panel"><div class="mt-ph"><b>'+t+'</b></div>'+body+axis+(line?'<p class="mt-line">'+line+'</p>':'')+'</div>';
+  const panel=(t,line,body,sub)=>'<div class="mt-panel"><div class="mt-ph"><b>'+t+'</b>'+(sub?'<small class="mt-sub">'+sub+'</small>':'')+'</div>'+body+axis+(line?'<p class="mt-line">'+line+'</p>':'')+'</div>';
   const n=ms.length,X=i=>((i+.5)/n*300).toFixed(1),out=[];
   // 1. How your cups taste: a line per trait.
   const tm=ms.filter(m=>m.tn);
   if(tm.length>=2){const av=m=>k=>m.tn?m.tr[k]/m.tn:null;let lo=10,hi=0;ms.forEach(m=>{if(m.tn)JR_TR.forEach(([k])=>{const v=av(m)(k);lo=Math.min(lo,v);hi=Math.max(hi,v)})});
     lo=Math.max(0,Math.floor(lo-.5));hi=Math.min(10,Math.ceil(hi+.5));if(hi-lo<2)hi=Math.min(10,lo+2);const H=120,Y=v=>(8+(1-(v-lo)/(hi-lo))*(H-16)).toFixed(1);
-    let g='';for(let j=0;j<=2;j++){const y=(8+j*(H-16)/2).toFixed(1);g+='<line x1="0" x2="300" y1="'+y+'" y2="'+y+'" class="mt-gl"/>'}
+    let g='';for(let j=0;j<=2;j++){const y=(8+j*(H-16)/2).toFixed(1),v=hi-j*(hi-lo)/2;g+='<line x1="0" x2="300" y1="'+y+'" y2="'+y+'" class="mt-gl"/><text x="0" y="'+(y-3).toFixed(1)+'" class="mt-yl">'+(v%1?v.toFixed(1):v)+'</text>'}
     JR_TR.forEach(([k,,c])=>{const pts=ms.map((m,i)=>m.tn?[X(i),Y(av(m)(k))]:null).filter(Boolean);
       g+='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>'+pts.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3" fill="'+c+'"/>').join('')});
     const f=tm[0],l=tm[tm.length-1],d=JR_TR.map(([k,nm,c])=>[k,nm,c,av(l)(k),av(l)(k)-av(f)(k)]);
@@ -214,11 +216,13 @@ function trendsHTML(){if(typeof flOf!=='function')return '';const mine=LOG.filte
   // 2. Ratings (bars) and how many cups (under each bar).
   if(ms.some(m=>m.rn)){const rated=ms.filter(m=>m.rn),dr=rated.length>1?rated[rated.length-1].r/rated[rated.length-1].rn-rated[0].r/rated[0].rn:0,busiest=ms.slice().sort((a,b)=>b.n-a.n)[0];
     out.push(panel('Ratings and cups',(Math.abs(dr)>=.3?'Your ratings are '+(dr>0?'up':'down')+' '+Math.abs(dr).toFixed(1)+' since '+since+'.':'Your ratings are steady.')+' Busiest: '+busiest.n+' cups.',
-      '<div class="mt-bars" style="--n:'+n+'">'+ms.map(m=>{const a=m.rn?m.r/m.rn:0;return '<div class="mt-col"><span class="mt-v">'+(a?a.toFixed(1):'–')+'</span><span class="mt-bar"><i style="height:'+Math.round(a/5*100)+'%"></i></span><small class="mt-n"><b>'+m.n+'</b>'+(m.n===1?'cup':'cups')+'</small></div>'}).join('')+'</div>'))}
+      '<div class="mt-bars" style="--n:'+n+'">'+ms.map(m=>{const a=m.rn?m.r/m.rn:0;return '<div class="mt-col"><span class="mt-v">'+(a?a.toFixed(1):'–')+'</span><span class="mt-bar"><i style="height:'+Math.round(a/5*100)+'%"></i></span><small class="mt-n"><b>'+m.n+'</b></small></div>'}).join('')+'</div>','Bar: average rating · number: cups'))}
   // 3 and 4. Share charts: a full-height bar per group, split by roast or by flavour family.
   const stack=(parts,lbl)=>'<div class="mt-stk" style="--n:'+n+'">'+ms.map((m,i)=>{const p=parts(m),t=p.reduce((a,x)=>a+x[1],0);return '<span class="mt-sb" aria-label="'+lbl(i)+'">'+(t?p.filter(x=>x[1]).map(([nm,v,c])=>'<i style="flex:'+v+';background:'+c+'" title="'+esc(nm)+' '+Math.round(v/t*100)+'%"></i>').join(''):'<i class="none"></i>')+'</span>'}).join('')+'</div>';
   const keyOfParts=ps=>'<div class="mt-key">'+ps.map(([nm,c])=>'<span style="--tc:'+c+'"><i></i>'+esc(nm)+'</span>').join('')+'</div>';
-  if(ms.filter(m=>Object.keys(m.ro).length).length>=2){const sh=m=>{const t=MT_ROAST.reduce((a,[k])=>a+(m.ro[k]||0),0);return t?(m.ro.light||0)/t:null},f=ms.find(m=>sh(m)!=null),l=[...ms].reverse().find(m=>sh(m)!=null),dl=sh(l)-sh(f);
+  const rlv=MT_ROAST.filter(([k])=>ms.some(m=>m.ro[k]));
+  if(rlv.length===1&&ms.some(m=>Object.keys(m.ro).length))out.push('<div class="mt-panel mt-one"><div class="mt-ph"><b>Roasts you brewed</b></div><p class="mt-line">All '+rlv[0][1].toLowerCase()+' roasts so far.</p></div>');
+  else if(ms.filter(m=>Object.keys(m.ro).length).length>=2){const sh=m=>{const t=MT_ROAST.reduce((a,[k])=>a+(m.ro[k]||0),0);return t?(m.ro.light||0)/t:null},f=ms.find(m=>sh(m)!=null),l=[...ms].reverse().find(m=>sh(m)!=null),dl=sh(l)-sh(f);
     out.push(panel('Roasts you brewed',Math.abs(dl)>=.15?'You brew '+(dl>0?'lighter':'darker')+' roasts than in '+since+'.':'Your roasts are steady.',
       keyOfParts(MT_ROAST.filter(([k])=>ms.some(m=>m.ro[k])).map(([,nm,c])=>[nm,c]))+stack(m=>MT_ROAST.map(([k,nm,c])=>[nm,m.ro[k]||0,c]),i=>'Roasts')))}
   if(ms.filter(m=>m.fam.size).length>=2){const all=new Map();ms.forEach(m=>m.fam.forEach(e=>{const a=all.get(e.n)||{n:e.n,c:e.c,v:0};a.v+=e.v;all.set(e.n,a)}));const fams=[...all.values()].sort((a,b)=>b.v-a.v);
@@ -297,7 +301,7 @@ function mxParts(){const P=[['taste','Taste',ICO.wheel,tasteHTML()],['jr','Journ
   if(!P.length)return '';if(!P.some(x=>x[0]===MXT))MXT=P[0][0];
   return '<div class="seg scrollrow ntab jumpnav mx-tabs" role="group" aria-label="Your coffee">'+P.map(([k,n,ic])=>'<button type="button" data-mxt="'+k+'" aria-pressed="'+(k===MXT)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
     P.map(([k,,,h])=>'<div class="mx-part" data-mxp="'+k+'"'+(k===MXT?'':' hidden')+'>'+h+'</div>').join('')}
-$('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(mt){MXT=mt.dataset.mxt;const d=$('vd');d.querySelectorAll('[data-mxt]').forEach(b=>{const on=b===mt;b.setAttribute('aria-pressed',on)});d.querySelectorAll('[data-mxp]').forEach(p=>p.hidden=p.dataset.mxp!==MXT);return}if(e.target.closest('[data-mxtro]')&&typeof openTrophies==='function'){delete $('vd').dataset.me;openTrophies();return}const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){delete $('vd').dataset.me;openProfileEditor();return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
+$('vd').addEventListener('click',e=>{const mt=e.target.closest('[data-mxt]');if(mt){MXT=mt.dataset.mxt;const d=$('vd');d.querySelectorAll('[data-mxt]').forEach(b=>{const on=b===mt;b.setAttribute('aria-pressed',on)});d.querySelectorAll('[data-mxp]').forEach(p=>p.hidden=p.dataset.mxp!==MXT);return}if(e.target.closest('[data-mxtro]')&&typeof openTrophies==='function'){delete $('vd').dataset.me;openTrophies();return}const mb=e.target.closest('[data-mxbean]');if(mb&&typeof openBean==='function'){delete $('vd').dataset.me;openBean(mb.dataset.mxbean);return}if(e.target.closest('#pf-new,#pf-edit,#pf-edit2,#pf-edit3')){tapThen(()=>{delete $('vd').dataset.me;openProfileEditor()});return}if(e.target.closest('#pf-signin')){delete $('vd').dataset.me;openSignIn();return}
   if(e.target.closest('#pf-out')){askConfirm('Your profile stays on this phone.','Sign out',false,'Sign out?').then(y=>{if(y)signOut()});return}
   if(e.target.closest('#pf-bio')){const on=BIOM&&BIOM.saved&&BIOM.email===(ACCT&&ACCT.email),w=bioWord();(on?bioOff():bioOn()).then(()=>toast(on?w[0].toUpperCase()+w.slice(1)+' sign-in is off':'Next time, sign in with your '+bioWord()),err=>{if(err&&err.message&&!/cancel/i.test(err.message))toast(err.message)});return}
   if(e.target.closest('#pf-verify')){sendVerify().then(()=>toast('We sent a link to '+ACCT.email+'. Open it to confirm your email.'),err=>toast(err.message));return}});
@@ -462,7 +466,6 @@ if(ACCT)setTimeout(()=>pullProfile().then(profileChanged),1500);
 // follows, where an email that does have an account is caught and sent back to try the password again.
 // The scene behind the glass on sign-in, joining and the editor: soft orbs of honey, terracotta and your colour, and on
 // sign-in a latte seen from above, large, so the frosted cards have something to blur.
-const LI_P=()=>'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5';
 function glScene(cup){return '<div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i><i class="o4"></i>'+(cup?'<svg class="gl-cup" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#EFE3D0"/><circle cx="100" cy="100" r="84" fill="#F8EFE2"/><circle cx="100" cy="100" r="64" fill="#FFF8EE"/><circle cx="100" cy="100" r="54" fill="#8A5030"/><circle cx="100" cy="100" r="48" fill="#B87A4B"/>'+
   '<path fill="#F6E6CF" d="M100 140c-2-6-16-14-22-24-8-13 0-28 12-28 5 0 8 3 10 6 2-3 5-6 10-6 12 0 20 15 12 28-6 10-20 18-22 24z"/><path fill="none" stroke="#B87A4B" stroke-width="2" d="M100 136V92M90 104c4 3 16 3 20 0M88 116c5 3 19 3 24 0"/><path d="M162 72c18-6 26 4 24 16s-12 18-26 14" fill="none" stroke="#EFE3D0" stroke-width="10" stroke-linecap="round"/></svg>':'')+'</div>'}
 function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delete d.dataset.me;let M=init.M||'start',email=init.email||'',pw=init.pw||'',known=init.known===undefined?null:init.known,note=init.note||'';
@@ -479,15 +482,15 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
     else if(M==='bio')body='<p class="au-hint">Your password stays with you: the phone keeps only a sign-in key, unlocked by your '+bioWord()+'. You can turn it off from your profile.</p><div class="actions"><button type="button" class="btn" id="au-yes">Turn it on</button><button type="button" class="btn ghost" id="au-no">Not now</button></div>';
     $('vd-in').innerHTML=glScene(true)+'<div class="me-hero au-hero"><button class="vd-close me-x" id="vd-x" aria-label="Close">'+XI+'</button>'+
        '<span class="me-k">'+h[0]+'</span><h2 id="vd-title">'+h[1]+'</h2>'+(h[2]?'<p>'+h[2]+'</p>':'')+'</div>'+
-     (M==='start'?'<div class="au-perks" aria-label="What your account keeps">'+[[LI_P(),'Your profile'],[LI.bag,'Your coffees'],[FICO.cup,'Your brews']].map(([d,n])=>'<span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></i>'+n+'</span>').join('')+'</div>':'')+
+     (M==='start'?'<div class="au-perks" aria-label="What your account keeps">'+[[SXI.person,'Your profile'],[SXI.bag,'Your coffees'],[SXI.cup,'Your brews']].map(([s,n])=>'<span><i>'+s+'</i>'+n+'</span>').join('')+'</div>':'')+
      '<div class="vd-body beform auth"><form id="au-form" novalidate>'+body+'<p class="au-err" id="au-err" role="alert"'+(note?'':' hidden')+'>'+esc(note)+'</p>'+
       (M==='bio'?'':'<div class="actions"><button class="btn" id="au-go" type="submit">'+{start:'Continue',pw:'Sign in',reset:'Send the link'}[M]+'</button></div>')+'</form>'+
       (M==='reset'?'<p class="au-switch"><button type="button" class="linkbtn" id="au-back">Back</button></p>':'')+
       '<p class="au-fine">We keep only what you save, and you can delete your account at any time. <a href="'+SITE_URL+'privacy.html" target="_blank" rel="noopener">Privacy policy</a></p></div>';
-    note='';
+    note='';vdPg();
     if($('au-google'))googleButton($('au-google'),r=>{if(r.isNewUser)openProfileEditor({welcome:true});else d.close()});
     const err=m=>{const e=$('au-err');e.textContent=m;e.hidden=!m};
-    const go=m=>{if($('au-pw'))pw=$('au-pw').value;if(m==='new'){openProfileEditor({join:{email,pw,known}});return}M=m;draw()};
+    const go=m=>{if($('au-pw'))pw=$('au-pw').value;if(m==='new'){openProfileEditor({join:{email,pw,known}});return}vdTurn(m==='start'||(m==='pw'&&M==='reset')?'back':'fwd');M=m;draw()};
     if($('au-change'))$('au-change').onclick=()=>{pw='';known=null;go('start')};
     if($('au-forgot'))$('au-forgot').onclick=()=>go('reset');
     if($('au-bio'))$('au-bio').onclick=async()=>{err('');try{if(await bioSignIn()){d.close();toast('Signed in'+(PROFILE?' as '+PROFILE.nick:''))}}catch(x){await bioCheck();note=x.message;draw()}};
@@ -507,7 +510,7 @@ function openSignIn(init){if(!AUTH_ON)return;init=init||{};const d=$('vd');delet
         if(M==='pw'){if(!pw){err(AUTH_ERR.MISSING_PASSWORD);$('au-pw').focus();return}busy(true,'Signing in…');
           try{const j=await idt('signInWithPassword',{email,password:pw,returnSecureToken:true});setAcct(j,'password');await afterSignIn();
             // In the app, offer one-touch sign-in once (or again when it's kept for another email).
-            if(BIOM&&!(BIOM.saved&&BIOM.email===email)&&!load('bb-bio-no',0)){M='bio';draw();return}
+            if(BIOM&&!(BIOM.saved&&BIOM.email===email)&&!load('bb-bio-no',0)){vdTurn('fwd');M='bio';draw();return}
             d.close();toast('Signed in'+(PROFILE?' as '+PROFILE.nick:''));return}
           catch(x){if(known===null&&/match|no account/i.test(x.message)){if(pw.length>=6){go('new');return}throw new Error('That email and password don’t match. New here? Choose a password of at least 6 characters.')}throw x}}
       }

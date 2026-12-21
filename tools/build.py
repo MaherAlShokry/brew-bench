@@ -164,6 +164,22 @@ if _dead_f.exists() and not os.environ.get('NOPRUNE'):
     _dead = cssprune.provably_unused(_dead, _src)
     out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssprune.transform(m.group(2), _dead) + m.group(3), out, flags=re.S)
 
+# Each rule that blurs gets an Android twin that turns the blur off, in place of html.droid * (see tools/cssdroid.py).
+import cssdroid
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + cssdroid.transform(m.group(2)) + m.group(3), out, flags=re.S)
+print('cssdroid: blurs given an Android twin', cssdroid.transform.count)
+assert not re.search(r'\.droid(?:\.Z|:root)*\s+\*(?::not\([^)]*\))?\s*[,{]', out), 'an html.droid * rule is back: it is tried on and applied to every element'
+# Every ::before/::after rule gets its own box-sizing:inherit, in place of a *::before rule (see tools/csspseudo.py).
+import csspseudo
+out = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m.group(1) + csspseudo.transform(m.group(2)) + m.group(3), out, flags=re.S)
+print('csspseudo: ::before/::after rules given box-sizing', csspseudo.transform.count)
+# No class the app toggles on a page, a sheet or the document may be followed by a target with no class, id or tag:
+# toggling it would restyle everything inside (see tools/cssinval.py).
+import cssinval
+_bad = cssinval.offenders(''.join(re.findall(r'<style[^>]*>(.*?)</style>', out, re.S)))
+assert not _bad, 'toggling these classes restyles everything inside them: ' + repr(_bad[:5])
+assert not re.search(r'\*::?(?:before|after)\s*[,{]', re.sub(r'\[data-motion="reduced"\][^{]*\{', '{', out)), 'a *::before/*::after rule is back: it makes every element work out two more styles'
+
 if not artifact and not app:
     # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
     import hashlib

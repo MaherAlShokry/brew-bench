@@ -26,9 +26,19 @@ public class MainActivity extends BridgeActivity {
             for (android.view.Display.Mode m : d.getSupportedModes())
                 if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
             android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            // (The mode only: also asking for the rate by number made the Android 16 emulator die a few seconds after
+            // the app opened, every time, and the mode alone already gives 120 Hz on a phone.)
             lp.preferredDisplayModeId = best.getModeId();
             getWindow().setAttributes(lp);
         } catch (Exception ignored) { }
+        // Android 15 and later let each view vote while it draws, and a full-screen view with no vote counts as "normal"
+        // (60 Hz): a slide still going after the finger lifted dropped to 60. Recent WebViews vote on every frame they
+        // draw (high when the page fills at least half the screen, or the rate the page animates at), which replaces
+        // this; older ones never vote, and then this one stands.
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 35 && getBridge() != null && getBridge().getWebView() != null)
+                getBridge().getWebView().setRequestedFrameRate(android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH);
+        } catch (Throwable ignored) { }
     }
 
     @Override

@@ -43,7 +43,10 @@ function calBackTo(b){ADVFROM=b.cal.id;openBean(b.id);VD_BACK=()=>calBackFX(b.ca
 // and the copy flashed half-styled.) The page waits, unseen, until it has been drawn once, then moves.
 // Back (the gesture or the button) from a door's coffee or its editor returns to the calendar, not out of it.
 function calIn(){vdTurn('fwd')}
-function calEnter(c,n,go){go();VD_BACK=()=>calBackFX(c.id,n);calIn()}
+// The door answers the tap first (it presses in and lights up), then its coffee's page is built and turns in: built inside
+// the tap, nothing on screen moved for ~0.2 s after a door was tapped.
+function calEnter(c,n,go){const run=()=>{go();VD_BACK=()=>calBackFX(c.id,n);calIn()},ev=window.event,r=document.querySelector('#vd-in .adv-door[data-door="'+n+'"]');
+  if(!ev||!ev.isTrusted||!r){run();return}if(!RM())r.classList.add('opening');afterPaint(run)}
 function calBackFX(id,n){openCal(id,{back:n})}
 
 // On the Coffees page: your calendars, each a little box of doors. With none yet, an invitation in the season.
@@ -91,7 +94,7 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
     '<h3 class="ab-h">The doors</h3><div class="adv-grid ab-grid">'+Array.from({length:c.n},(_,i)=>{const n=i+1,b=s.doors.get(n);
       if(b)return '<button type="button" class="adv-door lit" data-door="'+n+'" style="--rc:'+regCol(b.origin)+'" aria-label="Door '+n+': '+esc(beanTitle(b))+(b.rating?', rated '+b.rating+' of 5':'')+'">'+beanPic(b,'adv')+'<span class="adv-n">'+n+'</span>'+(b.rating?'<span class="adv-dr">'+beanSVG+String(b.rating).replace('.5','½')+'</span>':'')+'</button>';
       const fut=calAhead(c)||(t&&n>t),past=calLive(c)?n<t:!calAhead(c);
-      return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'<small>Dec '+n+'</small>':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
+      return '<button type="button" class="adv-door'+(n===t?' now':fut?' fut':' open')+'" data-door="'+n+'" aria-label="Door '+n+(n===t?', today':'')+': add its coffee"><span class="adv-n">'+n+'</span>'+(n===t?'<small>Today</small>':fut?'':'<i class="ab-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12 M6 12h12"/></svg></i>')+'</button>'}).join('')+'</div>'+
     // The box in more depth, in a tab strip as the app's: its tastes on the flavour wheel, where its coffees came from,
     // and how each door rated, door by door.
     (()=>{const bs=[...s.doors.entries()].sort((a,b)=>a[0]-b[0]);if(!bs.length)return '';
@@ -128,13 +131,13 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
         // In figures, as the box's own card: the average and how many are rated as rings, the best and the lowest as their
         // doors (the number on a door tile).
         const ring=(p,v)=>'<span class="ab-ring" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="gt"/><circle cx="20" cy="20" r="16" class="ga" pathLength="100" stroke-dasharray="'+Math.round(p)+' 100" transform="rotate(-90 20 20)"/></svg><b>'+v+'</b></span>';
-        const door=(n,cls)=>'<span class="ab-rdoor'+(cls?' '+cls:'')+'" aria-hidden="true"><i>'+n+'</i></span>';
+        const door=([n,b],cls)=>'<span class="ab-rdoor'+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+fr(b.rating)+'</b><em>Door '+n+'</em></span>';
         const cell=(vis,k,lab)=>'<span class="ab-st" role="img" aria-label="'+lab+'"><span class="ab-v">'+vis+'</span><small>'+k+'</small></span>';
-        const figs='<div class="ab-stats ab-rstats">'+cell(ring(avg/5*100,avg.toFixed(1)),'average','Average '+avg.toFixed(1))+cell(door(hi[0],'hi'),'best','Best: door '+hi[0]+', '+hi[1].rating)+
-          cell(door(lo[0]),'lowest','Lowest: door '+lo[0]+', '+lo[1].rating)+cell(ring(rated.length/s.open*100,rated.length),'rated','Rated '+rated.length+' of '+s.open)+'</div>';
+        const figs='<div class="ab-stats ab-rstats">'+cell(ring(avg/5*100,avg.toFixed(1)),'average','Average '+avg.toFixed(1))+cell(door(hi,'hi'),'best','Best: door '+hi[0]+', '+hi[1].rating)+
+          cell(door(lo),'lowest','Lowest: door '+lo[0]+', '+lo[1].rating)+cell(ring(rated.length/s.open*100,rated.length),'rated','Rated '+rated.length+' of '+s.open)+'</div>';
         // The doors so far (to today, or the last one opened), the average as a dashed line across them.
         const last=Math.max(t||0,...bs.map(([d])=>d)),nn=Math.min(c.n,Math.max(last,6)),W=300,H=120,bw=W/nn,ay=H-avg/5*H;
-        const chart='<div class="ab-chart"><svg viewBox="0 0 '+W+' '+(H+18)+'" role="img" aria-label="Each door’s rating, the box average '+avg.toFixed(1)+'">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
+        const chart='<div class="ab-chart"><svg viewBox="0 -14 '+W+' '+(H+32)+'" style="--bvs:'+Math.min(10,bw*.56).toFixed(1)+'px" role="img" aria-label="Each door’s rating, the box average '+avg.toFixed(1)+'">'+[1,2,3,4,5].map(v=>'<line x1="0" x2="'+W+'" y1="'+(H-v/5*H).toFixed(1)+'" y2="'+(H-v/5*H).toFixed(1)+'" class="ab-gl"/>').join('')+
           Array.from({length:nn},(_,i)=>{const b=s.doors.get(i+1),r=b&&b.rating||0,w=Math.min(bw*.62,26),x=i*bw+(bw-w)/2;
             return (r?'<rect x="'+x.toFixed(1)+'" y="'+(H-r/5*H).toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+(r/5*H).toFixed(1)+'" rx="'+Math.min(w/2,8).toFixed(1)+'" class="ab-bar'+(b===hi[1]?' top':'')+'"/><text x="'+(x+w/2).toFixed(1)+'" y="'+(H-r/5*H-5).toFixed(1)+'" class="ab-bv">'+fr(r)+'</text>':
               '<rect x="'+x.toFixed(1)+'" y="'+(H-6)+'" width="'+w.toFixed(1)+'" height="6" rx="3" class="ab-nr"/>')+'<text x="'+(x+w/2).toFixed(1)+'" y="'+(H+14)+'" class="ab-tx'+(i+1===t?' now':'')+'">'+(i+1)+'</text>'}).join('')+

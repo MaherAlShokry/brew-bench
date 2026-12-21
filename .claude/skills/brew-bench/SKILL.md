@@ -9,6 +9,15 @@ The owner reviews every change on their Android phone from the test APK and from
 three things: the app looks like one designed product, every interaction feels smooth and alive, and nothing they did
 not ask to change gets changed. Work so that each round can be judged from screenshots and the APK alone.
 
+## Finish the task (the owner's rule, read first)
+
+When the owner gives a task (for example "make the app as smooth as possible"), keep working until it is done: every
+item measured at or better than the target (for speed: the old app, main). Don't stop at a status report with a list
+of what is "still behind", "still open" or "still slower", and don't ask the owner the same questions again. Push each
+finished, tested batch as you go (with the APK link), then carry straight on to the next gap. Only stop when the goal
+is met, or when something truly needs the owner (a look they must approve, or only their phone can show it), and then
+say exactly what you need.
+
 ## Team and workflow (read first)
 
 Several Claude sessions work on this app. They can't message each other; GitHub Issues on MaherAlShokry/brew-bench is
@@ -40,6 +49,14 @@ Rules for everyone:
   frames, and where it happens.
 - When the owner says "check your issues", read your open issues, work the oldest first, and comment when done.
 - Close an issue only when the owner approves.
+- Design hands over mock CSS/JS as override layers (`:root` ×5-13, `!important`, MutationObservers). Dev folds each
+  rule into the rule that already sets that property (or the late-override group for that part), never pastes the
+  layer: every override layer costs style time on every element it reaches. Then prove the fold matches: load the
+  current build with the design's CSS/JS injected next to the new build, and diff the computed styles of every element
+  in the changed part (background, colour, fill, stroke, shadow, opacity, size) plus screenshots, light and dark, two
+  seasons. A dark-theme rule with fewer `:root`s than its light twin silently loses (#429): check both themes.
+- When a mock has a side effect the issue didn't ask for (an `!important` that also hits a sibling rule, e.g. the
+  "To" icon turning honey on honey), keep the readable version and say so on the issue.
 
 ## Release safety (read first)
 
@@ -78,6 +95,34 @@ of these rules:
 - **Field hints** come from one rule (the field's text colour at 70%); don't set a faint placeholder of your own.
 - **Every screen still works at the phone's largest display size** (about 195 px wide) and at 200% text: rows wrap
   or stack instead of pushing buttons off screen (`qa-zoom200-reach`, `qa-text200`).
+- **Dark theme uses dark cards.** The `.pop` panel is inverted (dark on light, light on dark). A card that sits in a
+  sheet among other cards (the bag card, the Year in coffee tiles) takes the dark card surface in dark theme: set
+  `--pop:var(--surface);--pop-ink:var(--ink)` and a `--line` ring on it rather than restyling each child, and delete
+  the old dark-only rules that inverted its children (they fight the new surface).
+- **Light theme uses light pieces.** A control drawn for dark (the taste pad's blob) gets a light tinted fill, ink
+  crosshair and ink handle by default, and its dark look moves into the dark twins.
+- **Shared components change in their shared rule.** Idle tab circles, the stepper, the rating pill: change the one
+  rule that styles every row of that kind (`:is(#bg-views,…).ntab…>button`), and check each row it reaches.
+- **Two numbers side by side get captions** (place in the year vs your rating); one icon per action (Back up, Restore and
+  Download each their own); an icon-only button whose meaning isn't obvious (Compare) gets a clearer picture.
+- **`--body` and `--display` are the same font** (Bricolage). Swapping one for the other changes nothing; a glyph
+  problem (the "Q" tail) is the font's and goes to the owner/design, not a font-variable swap.
+- **Share cards are one family** (`src/brewcard.js`, Dec 21 round #436–#438). Every card, the flavour wheel and
+  profile images included (`fwCardImg`), is a `bcHeroCard` hero + body + `bcFoot` footer (divider, credit, season).
+  Don't draw a card's own footer or header.
+  - A coffee's card leads with its **bag photo** (`bcThumb(beanId)`; it returns null without a photo, and the card
+    keeps its brewer art). The brewer or flag goes on the photo as a badge (`pic.badge`), never instead of it. Lists of
+    cups show bag plates with a honey rating badge.
+  - A card that loads a photo or flag before drawing goes through `bcLater(load, makeModel)`, not `load.then(bcBlob)`:
+    `bcBlob` reads the drawn-ahead flag `BC_BG` when it starts, and after a wait the caller has already reset it, so
+    the pre-drawn brew card would draw in the middle of your taps (`layersane` catches it).
+  - The season's big moon/sun is taken out of the card's wide scene (`bcSeason` → `SS.disc`) and drawn in the hero's
+    top-right corner, for cards only; the app's own scene keeps it. No per-origin colour wash on tiles.
+  - Text: hero sub-lines break between their `·` parts (`bcWrapSeg`), long stories end at the last whole sentence
+    (`bcSentences`), names may take 2 lines; shrink a label's font before cutting it with "…".
+  - A row never holds one lone tile: when a log has under 3 numbers, the coffee's facts join the row.
+  - Check with `cardlogic` and `cardfit`, plus a before/after contact sheet of every card in winter dark and summer
+    light.
 
 Every change must look right in:
 
@@ -121,6 +166,19 @@ cut and never janky.
   - Check with `tests/e2e/slowdraw.cjs`. It adds a layer that is slow to draw, records the real screen frames, and
     tracks a marker on what moves. Desktop Chromium draws too fast to show this otherwise. `navclock.cjs` covers
     main-thread timing.
+- Never clip a page or sheet to its own box while it moves (a `clip-path` or `overflow` that comes off when the motion
+  ends), and never give it a cover-up shadow. Whatever the clip cuts (the next card peeking in from a sideways strip,
+  card shadows at the screen's edges) comes in at once as the motion ends: a pop at the sides on every page change
+  (#381; the old `nav-in` clip and screen-tall shadow). The last frame of every motion must look like the page at rest:
+  `tests/e2e/navendpop.cjs` freezes each entrance a moment before its end and compares it with the page at rest.
+- Anything a page or sheet shows on its first screen is drawn with the tap, not left to idle drawing behind a placeholder
+  (the origin page's stamp showed its waiting ring and popped in a second later: `ogStamp`, `tests/e2e/ogstamp.cjs`).
+  Idle drawing is for what's off screen or further down.
+- Timings: a page rises in 0.22 s (`bb-push`), a sheet slides up in 0.30 s (`bb-sheet`). Don't shorten the sheet: at
+  0.26 s a busy phone showed its first frame already part-way up (the sheet pop), which `tests/e2e/navclock.cjs` catches.
+- Never run a frame loop (`requestAnimationFrame` calling itself) while something moves, not even to measure it. Each
+  loop frame makes the phone work through a full main-thread frame, so the motion stutters: the speed log's slide
+  meter did that on every page change. Read slow frames from a `long-animation-frame` PerformanceObserver instead.
 - Never read layout inside a loop that also changes classes (measure all, then change all): each change made the next
   read lay the page out again (Varieties' first open went from 65 to 269 ms that way).
 - Never start an entrance from opacity 0 or a faded first frame, and never fade a page, a sheet or a floating bar while
@@ -159,6 +217,10 @@ the same kind in the same round, and check each of them before reporting:
 
 Before saying something is done, list the places it applies to and say that each was checked.
 
+When a design audit item would undo something the owner asked for earlier (the icon-only tab rows with a labelled
+active pill; the laurel for a top-five place), don't change it on your own: do the rest of the issue, then say on the
+issue which earlier ask it conflicts with and label it `needs-owner`.
+
 ## Don't touch what's done
 
 If the owner said something is perfect, or didn't ask about it, leave it alone. Make changes narrowly and check
@@ -171,6 +233,19 @@ the screenshot after them against the screenshot before.
 - Late CSS overrides go just before the **last** `</style>` in `src/template.html`. They gain specificity through
   `:root` chains, matching the existing overrides.
 - Never define a `@keyframes` name twice; `tests/e2e/keyframes.cjs` fails on duplicates. Check with `grep` first.
+- Light-theme highlights set in the accessibility layer (`:is(#bb-a11y,html)…:not(.zdk)`) beat the ordinary dark twins;
+  give such a rule its own `.zdk` twin in the same layer, or the dark change never shows.
+- Changing a map or chart `viewBox` changes the size of every label drawn in its units; re-check label size tests
+  (`qa-maptropics` wants 9 px at 320 px) and any test that hard-codes the view (`rounds.cjs`).
+- While the full suite runs on the repo, edit and screenshot in the scratch copy (`$S/dev`, port 8094); never rebuild
+  the repo's `index.html` mid-run. Copy the sources back before committing, and run the tests that cover anything
+  changed after the suite started.
+- The accessibility layer also holds shared shape lists (one long `:is(#bb-a11y,html)…{border-radius:var(--r-sm)!important}`
+  rule names many buttons). Before changing a shape or size, find the rule that actually wins
+  (`$S/rulefind.cjs PORT setup selector prop`) and take the element out of that list instead of adding a stronger
+  override. A screenshot alone can hide it: a 44 px button with a 16 px radius still looks nearly round.
+- Small labels on a tinted cell over a mid-tone season panel lose contrast fast. In dark, tint highlight cells darker
+  (an espresso mix) and keep their small text near full cream; `qa-yearcard` checks every look, not just the default.
 
 ## Tests
 
@@ -183,6 +258,12 @@ the screenshot after them against the screenshot before.
     the second try is printed as "Flaky". Treat every flaky test as a bug in the test or the app: make it wait for
     what it checks instead of a fixed pause.
   - Never skip or weaken a test to get green.
+  - An axe contrast failure whose related node is on the page behind a sheet (`#bg-hero` and so on) means axe has the
+    stacking wrong, not the colours: sheets sit in the browser's top layer, which axe doesn't model. Dialogs carry a
+    `z-index` that changes nothing on screen but lets axe see them on top; keep it. Print `n.any[0].data` and
+    `relatedNodes` before changing a colour.
+  - When a test pins a design value that the owner or design changed (a shape, a size), update the test to the new
+    spec and say so in the commit; never loosen it to accept both.
 - For a new behaviour, add or extend a test in `tests/e2e/`. Copy the `ok(name, cond, extra)` style that prints `ok`
   or `FAIL`.
 
@@ -204,13 +285,255 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   - `node tools/brk.cjs 8099 "<setup js>" "<action js>"`: where one tap's time goes (style, layout, script functions).
   - `node tools/cast.cjs 8099 TAG "<setup js>" "<selector or js:code>"`: every frame of a transition at 4× CPU, on one
     contact sheet in `tools-out/cast/`. Use it for any "pops", "flickers" or "comes in late" report.
-- The emulator draws far faster than a phone, so late-drawn tiles and swipe pops may not show in it. Reason about what a
-  phone must draw, and ask the owner to check on the phone.
+- Measure as the APK runs: an Android user agent (the app adds `html.droid`, which turns all blur off) and the
+  `app` class on `<html>` (the grain overlays drop their blend mode). Desktop Chromium otherwise draws blur and blends
+  the phone app never draws, and its numbers mislead (Explore looked 4× main's drawing cost; as the app, it's even).
+  Drawing cost per tap (raster, compositing draw) shows best with `--disable-gpu`, the way a slow phone GPU feels it.
+- How a tap feels, against main: `node tools/tapfeel.cjs 8098 8099` (first on screen, settled, stutter per tap, as the
+  app on Android at 4× CPU). What runs in each slow task after a tap: `node tools/tasks.cjs PORT "<setup>" "<tap>"`
+  (env `INJ` js, `CSS` to try a change first).
+- Open: Varieties' first visit draws for ~350 ms at 4× CPU, from the plant pictures' CSS `drop-shadow` (85 of them).
+  Drawing the shadow into the bitmap would fix it, but the bitmaps are made while the page is hidden, at the wrong
+  height (320×64…320×222 for a 160×120 box), so that must be fixed first (`vBmpStep` reads `cs.height` too early).
+- The CI emulator job (`widgets.yml`, AppFlowsTest "moves recorded") records every tab, page and sheet on a bench with
+  coffee photos, and prints the changed frames into the job log. Read them with `tools/ciframes.sh JOB_ID DIR` and look
+  at them like an owner's recording; zoom in before calling anything a pop (a row half under the tab bar while a page
+  is still rising isn't one). Use the Android 16 job: Android 12's WebView (Chrome 91) draws some colours faintly and
+  isn't what the owner runs. The emulator draws only a few frames a second, so it shows late content, not smoothness.
+- Desktop and the emulator both draw faster or differently from a phone, so late-drawn tiles and swipe pops may still
+  not show. Reason about what a phone must draw, and ask the owner to check on the phone.
 - A speed change that should look the same is proven pixel-identical (light and dark, a few scroll spots) before it
   ships. A speed change that alters the look is shown to the owner as before/after screenshots and waits for a yes.
-- What the branch costs, as of Dec 10: each visible element takes about twice main's styling time, from layered
-  overrides in the stylesheet. Heavy drawings are turned into one picture once drawn (Varieties plants and beans) with
-  the same look. The planned fix for the rest is a stylesheet rebuild, area by area, each proven pixel-identical.
+- What the branch costs, measured Dec 19 (`tools/restyle.cjs`, `tools/selstats.cjs`, `tools/pagecost.cjs`): ~26% more
+  elements than main (21.5k vs 17k) and bigger pages (Process 2,034 vs 821, Recipes 1,841 vs 1,204).
+  Measured again Dec 20 with a neutral full restyle (`<main>` hidden and shown again, the cost of first showing a page,
+  traced): 6.0 µs per element against main's 2.6, and 1.8× main's rule checks on the same taps (1.53M vs 0.86M
+  attempts, about the same number of matches). A toggle that changes styles (dark, `droid`) measures what changed, not
+  the stylesheet; use the neutral one. What the extra checks are: a `*::before`/`*::after` rule (~17% of style time,
+  now gone, see below) and ~4,200 selectors ending in a bare tag (`#vd .x svg`, `.card b`, `small`: every icon and bold
+  word is tested against hundreds of them, ~15-20%). `:where(.x)` with one argument is filed under its class by Chrome.
+- Time a tap with a finger: measure the target's box first, then `page.touchscreen.tap(x,y)`. `page.tap(selector)` runs
+  Playwright's own selector search on the page's main thread before the tap (~70 ms at 4× on this DOM), which lands in
+  the numbers and delays the tap. `node tools/fingertap.cjs PORT "<setup>" <tab or selector>`: finger tap → the new
+  page's frame, with every task in between (env `WAIT` = ms of reading before the tap, `CSS`/`INJ` to try a change).
+- The CI speed check (`tools/perfguard.cjs`, the "Speed and screenshots" check) is the bar: every action within 30% and
+  30 ms of main. Check one action quickly with `QUICK=1 ONLY='open the timer,top 5 picker' node tools/perfguard.cjs 2`
+  (`UA=droid` measures as the Android app runs). It counts background work that lands after an action too.
+- Background jobs (`cvIdle`: warming pages, picture bitmaps, strip rows) wait for 2.5 s after the last touch or the
+  last page or sheet change (`NAV_AT`: back, a notification or a widget opens things without a touch), no sheet open,
+  no page moving and no input pending. At 1.5 s they kept landing on the next tap of someone moving through the app
+  (2.1 s of blocking in a 30 s session; the page tapped came up 300 ms late). Don't also wait for a long idle gap: a
+  slow phone rarely has one (see below). Check a tapping session with `node tools/bgtasks.cjs PORT`.
+- Every background builder goes through `cvIdle` when it isn't building the page you're on. A
+  `requestIdleCallback(fn,{timeout})` with a short timeout runs even while you tap: the Varieties families (`vRelease`)
+  and held page parts (`cvRelease`) at 400 ms, and the share-card painter's start-up, landed on the first tab visits
+  after opening the app (up to 3.6 s of dropped frames over five tabs at 4×, about half after the fix). On the page
+  itself, building at once is right (you may scroll to it). Look for `{timeout:` when adding background work.
+- First visits soon after opening (perfguard's "first tab visits") run with a desktop agent, so the frosted-glass blur
+  is on and raster dominates; as the Android app runs (`UA=droid`) the gap to main is much smaller. Judge the phone by
+  the droid numbers, and don't add blur to big or many elements.
+- A sheet's first frame is styled once. Nothing may change inside it after `showDlg` first styles it (the
+  `showPopover` in `openTop`), or the browser restyles it again before the first paint:
+  - icons are solid when the sheet is styled (`showDlg` runs `sxSwap` on it first; better, emit `SXI` icons);
+  - no `:has()` on a big container whose subject is inside it (`.vd-body:has(.x) .y`): any change anywhere inside
+    then restyles every element of the page. Use a sibling (`.x~.y`) or a class set when the page is drawn;
+  - measurements (`offsetHeight`, `checkVisibility`) are all read first, then all changes made: reading after each
+    change restyled the page once per read;
+  - the toast is put back above the sheets only when it shows (`raiseToast` on every open restyled it each time).
+  `tests/e2e/sheetfirst.cjs` checks these. To see what a frame restyled and why, trace with the
+  `disabled-by-default-devtools.timeline.invalidationTracking` category and read `StyleInvalidator`/`StyleRecalc`.
+- A kind of sheet opened for the first time is built cold (about twice as long). The coffee page, a recipe and a
+  country's page are each built once, out of sight, in a quiet moment (`warmSheets`), leaving nothing behind (no
+  sheet open, no page to go back to, `BFROM` as it was). Add a step there for any new sheet people open often.
+- `content-visibility:auto` sections in a sheet (`vd-lite`) are dropped as the sheet jumps to the screen's foot to
+  slide in and laid out again as they come back; that costs a few ms at the slide's start. Forcing the on-screen ones
+  to stay drawn (a class after the hold) cost more (≈28 ms restyle and relayout in the hold), so it was left.
+- Light/dark and the other look changes crossfade under a view transition on purpose (the owner wants the motion);
+  the extra time against main in the speed check is the snapshot that makes the crossfade.
+- Every animation must run on the compositor, or it needs the main thread on every frame and freezes whenever the app
+  is busy. `node tools/animcheck.cjs PORT` tours the app and lists the ones that don't, and why (animating
+  `border-radius`/`box-shadow`, a property also set `!important`, a target with no layer). Page rise, sheet slide, dim
+  and sheet close are composited; keep it that way.
+- Press feedback has no exceptions for cards that open a sheet (a coffee card, a passport stamp, a Top 5 place): their
+  "lit" colour is hidden under the new cards' own colours, so a quick tap showed nothing at all until the sheet came up.
+- A card that opens a sheet or page answers the tap first and builds after: `tapOpen(el,()=>openX(...))` (or `fromTap`
+  inside the opener). Built inside the click, the screen showed nothing until the whole sheet was ready (passport stamp
+  and Top 5 place: 110-290 ms before any response at 4×, 40-80 ms now). Coffees, recipes, varieties, champions, stamps
+  and Top 5 places do this; do it for any new card. For a button, wrap its handler in `tapThen(()=>...)` (Log a brew,
+  Surprise me, the coffee picker, flavour notes, the recipe editor, brew compare, the profile editor), or put
+  `if(!$('vd').open&&fromTap(openXNow))return` at the top of the opener (Trophies, your profile: 192-280 ms → 48-64 ms).
+  Only where nothing runs right after the call: an opener followed by code that fills the sheet stays immediate.
+  `tests/e2e/sheetfirst.cjs` checks Trophies, profile and Log a brew. To find openers that build inside the tap,
+  list the functions that call `showDlg` without `fromTap`/`tapOpen` and time a finger tap on each.
+- Don't defer drawing (`content-visibility:auto`) for sections holding sideways strips: the Trophies badges drawn
+  late came out softer (text and card edges rasterised differently, pixel-checked) though nothing moved. The
+  Trophies page keeps its sections inside its This season block on purpose (that's the approved look).
+- Background jobs must not stall either: `cvIdle` waiting for long idle gaps left the Varieties pictures as drawings
+  30 s after opening on a slow phone (bgquiet checks they're bitmaps within 24 s at 4×).
+- Every sideways strip (anything that scrolls sideways) is a stacking context: add it to the `isolation:isolate` list
+  near the end of `src/template.html`. A strip that isn't one leaves its positioned cards (or a card's positioned
+  ::before) to be drawn after the rest of the page; the phone then gives each card a layer and lumps everything after
+  the strip into one more layer as tall as the page (Beans had seven card layers and an 8,300 px lump, Recipes a
+  13,500 px one: the page drawn about twice). Not a strip that casts its own shadow (pill rows, the log's tabs): a
+  stacking context is drawn after the content below it, so its shadow lay over the next row (pixel-checked).
+  `tests/e2e/layersane.cjs` checks every other strip on the main screens and
+  that no screen has a page-tall lump. Count layers with CDP `LayerTree` (drawing layers, sizes, compositing reasons).
+- Never write a `*::before`/`*::after` rule (or `.x ::before`): it makes every element work out two more styles on
+  every restyle. Pseudo-elements get `box-sizing:inherit` in their own rules at build time (`tools/csspseudo.py`); one
+  that sets its own box-sizing must make it `!important` (the build checks both).
+- Never write an `html.droid *` rule (or any rule ending in `*` that applies to every element): the Android no-blur
+  rule was the costliest in the stylesheet (10-20% of style time). Each rule that blurs gets an Android twin at build
+  time (`tools/cssdroid.py`); `layersane.cjs` checks nothing is blurred on Android.
+- A page sheet draws its first four sections before it slides (`vd-lite` holds only `:nth-child(n+5)`): held, a
+  coffee's freshness and bag panels were drawn mid-slide as they came into view, with a clip they lost at the end.
+  Releasing the held sections in idle chunks after the slide cost more in total (each chunk a frame of style and layer
+  work) than the one release at the end; it was tried and reverted.
+- Keep `main>section.pgon{will-change:opacity}`: without it the end of each tab's fade repaints the page (tab switches
+  measured 225 → 290-365 ms of work at 4×). Isolating the strips, not dropping the page layer, is what removed the lumps.
+- `cssprune.provably_unused` reads a selector as dead when any class or id in it is never written, so
+  `:is(:root,#zz1,#zz2) X` (a specificity padding) counts as dead though `:root` matches. It's only applied to the
+  coverage list (`tools/cssdead.txt`); never widen it to all rules without handling `:is()` alternatives first.
+- Background work that awaits something (fonts, pictures, a worker) checks for a quiet moment again right before its
+  heavy step: the Brew page's share picture started quiet but drew (~60 ms at 4×) on the next tab tap once its pictures
+  had loaded (`BC_BG` in `bcBlob`).
+- Something the design hides is deleted, not left running: the bottom bar's moving highlight (`.bn-pill`) was hidden by
+  a later rule but still measured the bar and ran a 200 ms animation on every tab tap, a main-thread frame each tick
+  while the new page was drawing (8 extra frames, ~20% of a tab switch). `navpill.cjs` checks a tab tap animates nothing
+  that isn't drawn; when you hide something with `display:none`, remove the code that drives it too.
+- A held part on the page you're on (`cvRelease`, `vRelease`) is let go with `pageIdle`: after the page has slid in
+  and 300 ms after the last touch. Let go in the first idle moment, the Recipes list (~60 ms at 4×) landed inside the
+  slide. Off the page it still waits for `cvIdle`.
+- A class the app toggles must never be followed by a rule target with no class, id or tag (`.x :nth-child(n+5)`,
+  `.x *`, `.x>:not(.y)`): Blink can't narrow it, so toggling `.x` restyles everything inside. Keyed on `#vd.vd-lite`,
+  every sheet was restyled whole at the end of its slide (~300 elements for a recipe); the held sections now carry
+  their own class (`vdh`). `sheetlite.cjs` checks a recipe isn't restyled whole as it finishes sliding in. A class
+  shared by many elements counts too: keyed on `#vd.warm`, the rule fired whenever any page got `.warm` while being
+  warmed (Varieties restyled 2,243 elements; `speedgate` caught it). `tools/cssinval.py` fails the build on such rules.
+- Holding parts just below a sheet's first screen doesn't help: the browser draws `content-visibility:auto` parts
+  within about half a screen of view anyway, with extra passes (a recipe page held from its details line down went from
+  14 to 19 style passes and more work). Hold only what's well below, as the coffee page's fifth section onwards is.
+- Page and sheet entrances run on the GPU (a transform on the page's own layer): a 300 ms main-thread freeze mid-slide
+  doesn't stop them (checked with screencast frames). What a phone shows as lag is the work before the first frame and
+  any animation `tools/animcheck.cjs` lists as not composited. Throttled (4×) timings swing 2× run to run in this VM;
+  compare builds by CPU time at 1× over several tries (median), or by counts (elements styled, frames, layers).
+- Touch listeners on the whole app are passive. A blocking (`passive:false`) `touchstart`/`touchend` on `window` makes
+  every swipe and scroll start wait for the main thread to answer, so a busy moment (warm-up, GC) stalled the start of
+  a scroll. The tap guard behind open sheets adds its blocking listeners only while a sheet is open (`touchGuard`);
+  `sheettap.cjs` checks there are none otherwise. Only the sheet's own back-swipe (`#vd` touchmove) stays blocking.
+- 120 Hz on Android: the window asks for the fastest mode at the current resolution (`preferHighRefresh` sets
+  `preferredDisplayModeId`), and on Android 15+ the page's view votes `REQUESTED_FRAME_RATE_CATEGORY_HIGH`: a
+  full-screen view with no vote counts as "normal" (60 Hz), so a page still sliding after the finger lifted dropped to
+  60. `AppFlowsTest` checks the mode, and that the page fills the screen (what the WebView's own vote depends on).
+  Don't also set `preferredRefreshRate` (the rate by number): with it the Android 16 emulator died a few seconds after
+  the app opened, every run, and the mode alone gives 120 Hz on the phone. Recent WebViews cast their own vote on every
+  frame (high when the page fills half the screen); the app's vote only stands on WebViews that don't vote.
+- When an emulator job hangs or the device "goes away", read the live log the job now keeps on the runner (printed
+  after "The emulator went away"), and re-run the last good commit's job (`gh api -X POST .../actions/jobs/ID/rerun`)
+  to tell an app regression from a bad emulator day before blaming either.
+- Never measure (`getComputedStyle`, `getBoundingClientRect`) an element inside a part that is still skipped
+  (`content-visibility:auto` or `hidden` and off screen, a held block, a family not warmed yet): the browser lays out
+  that whole part just to answer, once per element. `cvRows` did it per side-swipe row: ~16-25 ms a row on a phone, one
+  warming step held the app 0.4 s. Filter with `el.checkVisibility({contentVisibilityAuto:true})` first (cheap) and
+  measure later, once the part is drawn; rows left unmeasured just draw with their part (pixel-checked, Explore pages).
+- No drawing layer may appear or go away while a page sits still. On the phone (Android WebView) a layer that is
+  dropped or rebuilt at rest is redrawn from scratch, and that frame shows parts of the screen blank (the flicker in
+  the owner's 18:39 recording, 0.3-0.6 s after each Advent door → coffee → back). What caused it, and the rule now:
+  - Animate a page turn inside the sheet on the sheet itself (`#vd`, always its own layer on a phone), never on
+    `#vd-in`: a layer made for the turn and dropped as it ended rebuilt the whole sheet. While it turns, the backdrop
+    takes the sheet's colour (`vd-turn`), so the sheet settling from a touch smaller shows no page around it.
+  - Don't give content a permanent layer with `will-change:opacity` instead: it changed pixels (backdrop root,
+    blending; up to 39/255) and broke axe's contrast check. `transform` breaks the recipe page's pinned buttons.
+  - A small highlight on a moving thing (the door you came back to) glows, it doesn't scale: a transform animation lifts
+    everything around it onto layers (overlap) for its length, and they all drop at once as it ends.
+  - Never animate from larger than full size (scale > 1): the phone draws the layer bigger for the animation and again
+    at the end.
+  - Check with `node tools/layerwatch.cjs 8099` (layers added/removed with times); `tests/e2e/sheetturn.cjs` guards it.
+- Every page opened inside the sheet goes through the wrapped openers list in `app.js` (`openSignIn`,
+  `openProfileEditor`, … ): that gives it a back step and the page turn. Opened directly, the Sign in page swapped in
+  with no motion and Back closed everything. Steps inside one page (email → password) call `vdTurn` themselves.
+- A page's look keyed on a class of the sheet (`au-pg`, `me-pg`, `re-pg`, `gl-pg`) is set at once (`vdPg()` in
+  `showDlg`, `fitHead` and the sign-in steps), not only by the watcher: a page measured before the watcher ran was
+  styled without its class and then eased into its look (the Continue button flashed honey, then faded to cream).
+- A sheet opened from a tap answers the tap first. Inside a sheet too: the Advent door presses in, then its coffee is
+  built (`calEnter` with `afterPaint`); built inside the tap, nothing moved for ~0.2 s.
+- Season decks (`.ssn-deck`) crop what pokes out of them; a card whose plate stands above it (Top coffee,
+  favourite roastery) opts out (`overflow:visible`; its scene is cut by its own `.sfx`). Check new decks with Seasons on.
+- Background warm-up on a slow phone (4×) runs for ~35 s after opening; what's left in it after this round is steps of
+  100-165 ms (Beans views, warmPage, vBmpStep) and V8/Oilpan garbage collection pauses (250-500 ms, mostly
+  `GC_HEAP_EMBEDDER_TRACING_EPILOGUE`: the size of the DOM). Find the next one with a trace of the first 40 s, every task
+  over 100 ms, grouped by the stack of each forced style recalc (`UpdateLayoutTree` `beginData.stackTrace`).
+
+- Background warm-up order matters more than its size. A first visit is cheap only if its page was warmed before the
+  tap: Recipes is warmed right after the coffees are built, then the other bottom-bar pages, and only then Explore's
+  own pages (built first, the first Recipes visit laid out 1,200 objects on the tap). Check with a first visit 4 s
+  after a reload (perfguard's way): which pages are in `WARM`, and a trace of the visit's tasks.
+- Measure an open with the time from the finger to the sheet open and to its first frame (`touchstart` → `[open]` →
+  two rAFs), not only busy time: one number missed what the other showed.
+- Every animation that runs while a sheet slides in costs a main-thread frame each frame on the branch's big layer tree:
+  keep sheet entrances to the sheet's own slide. A tiny intro inside the sheet (the region scene's 6 px drift, 0.9 s)
+  cost ~250 ms of main thread per open at 4× and two layers created and dropped at rest: removed.
+- Scroll-linked effects (`animation-timeline: scroll()`) never finish: hidden-page clean-up (`settleHidden`) and tests
+  that wait for animations to finish must skip them (`a.timeline!==document.timeline`), or the clean-up cancels them
+  for good. They aren't motion, so they stay on with reduced motion (the `*{animation:none}` rule kills them otherwise).
+- In a test, a colour "as drawn" must composite translucent backgrounds over what's behind (Gear's dark panel is a 5%
+  tint); a canvas fill of the bare value reads as near white. A slider thumb's style can't be read with
+  `getComputedStyle(el,'::-webkit-slider-thumb')`: check its pixels.
+
+### First visits and background work (Dec 20 round)
+
+What made the first tab visits slower than main, and the rule each one gave:
+
+- **Never set a CSS variable on the page root after start-up.** Variables inherit, so `documentElement.style.setProperty`
+  marks every element of every hidden page for restyling; the next first visit restyled ~1,000 elements on the tap.
+  Set it on the part that uses it, and only when the value changes (`setAbBottom` sets `--ab-b` on `#beans`).
+- **Warming lays a hidden page out at no height**, so every block that draws only near the screen
+  (`content-visibility:auto`: `.rgrp`, `.rrow`, `.rcard`…) stays undrawn and is drawn on the tap. `cvFirst` draws the
+  blocks of a page's first screen during warming, in the same containment. A new auto block goes in `CV_FIRST`.
+- **Don't read sizes inside a hidden page** (`clientWidth`, `scrollWidth`, `getBoundingClientRect`): it lays the whole
+  hidden page out. Use a size that's already known (the page's width) or wait until it's shown.
+- **Every background job waits for 1.2 s without a touch or a page change** (`USER_AT`, `NAV_AT`): the start-up
+  pre-build, `cvIdle`, Beans' `whenIdle` while Beans is hidden, the Beans views, the flag images. "After the slide"
+  alone isn't enough: the job then lands in the visit's last frames or on the next tap.
+- **Start-up builds the four bottom-bar pages back to back** (the `early()` path), then goes back to idle time. It ends
+  for good once they're ready, a shown page counts as ready, and it stops after 8 s.
+- **Only a person counts as "touching"**: the first page shown at start-up (before `NAV_READY`) and code scrolling a
+  strip inside a hidden page don't set `USER_AT`. Each held every background job for 1.2 s with nobody there.
+  `vbmponce` catches a start-up that stalls (it waits for the picture queue to stay empty for 2 s).
+- Measure first visits the way CI does (reload, 4 s at 4x CPU, tap the five tabs a second apart) with
+  `node tools/tabjank.cjs PORT 4` against main, and find causes with `tabloaf.cjs` (long frames and the scripts in them),
+  `tabprof.cjs` (CPU profile with stacks), `showframe.cjs` (each task's steps), `forcedstack.cjs` (who forced a style or
+  layout) and `unlock.cjs` (how many elements showing a page restyles). Single runs swing a lot; compare 4 tries each.
+
+### Opening a coffee (Dec 21 round)
+
+What made opening a coffee slower than main, and the rule each one gave:
+
+- **One press effect per element.** The shared dip (`scale`, Web Animations, in `app.js`) is the press feedback. Don't
+  add an `:active{transform:…}` to an element it already dips: with both, Chrome ran them on the main thread and
+  repainted the page and the Beans shelf on every frame of the tap, which also held back the coffee page's build (it
+  waits for a frame). `layersane` checks the coffee card and settings row. On the Explore tiles the pair measured fine,
+  so the other `:active` rules stay until a tap is measured slow.
+- **Sections held back while a page sheet slides in are hidden outright** (`#vd.vd-lite .vdh{content-visibility:hidden}`),
+  and `vdTrim` first shows every held section that starts on the first screen. Held as `content-visibility:auto`,
+  Chrome drew each one within half a screen of the edge a frame later, and each moved the page under it: a repaint of
+  the whole sheet, its sticky header and its dock in each of its first frames. `sheetlite` checks both halves.
+- **Android 12's own WebView (CI's API 31 emulator, never updated) is old.** `content-visibility:hidden` on the coffee
+  page warmed off screen at start-up froze the app at launch there (an ANR before the first test step), while API 36
+  and desktop Chrome were fine. The hidden hold applies to a real open only (`#vd.vd-lite:not(.warm)`). When `shots (31)`
+  fails at launch right after a CSS change, suspect the change before the emulator.
+- **Tried and left out:** releasing the held sections one at a time after the sheet lands (each release repainted the
+  sheet: paint 162 against 138, over CI's limit; and a section waiting with its 300 px placeholder would jump as you
+  scroll to it), and keeping the slide's `will-change` on the open sheet (one repaint less, but the hero mug's edges
+  came out 22 px different: not pixel-identical).
+- **Count repaints of sticky layers.** The coffee page's header and dock each report a paint area many screens tall,
+  which the speed check counts as 6 screens per repaint. One extra repaint of the sheet costs about 16 screens.
+- **The 92% zoom is the owner's choice** (viewport `initial-scale=0.92`): the page lays out 423 px wide in a 390 px
+  window, so every full-page paint is ~18% bigger than main's. It isn't an overflow; leave it.
+- **CI measures with a desktop browser name**, so `html.droid` is off there and frosted blur is on; the phone has no
+  blur. Measure both: plain, as CI does, and `UA=droid` (perfguard) for what the phone does.
+- Tools: `node tools/coffeegap.cjs PORT` (tap → the coffee page's first script, and the full-page paints before it;
+  `NODIP=1` or extra CSS to try a variant) and `node tools/paintwho.cjs PORT` (that tap's paints by layer and element,
+  with times) found all three. Run each on main's port too; single taps swing, so read all five.
 
 ## Commit, push, APK
 
@@ -233,6 +556,8 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - When they send a recording, extract its frames (`ffmpeg -i rec.mp4 -vf fps=10,scale=270:-1 f%03d.jpg`) and study
   the edges and the first frames after each tap before guessing a cause. Say what you saw, frame by frame.
 - Don't claim something is fixed until you've seen it fixed in frames or measurements. Say what only the phone can show.
+- Don't end a reply with a list of what's still behind or still open while work remains: keep going until it's done
+  (see "Finish the task" above).
 
 ## Security
 

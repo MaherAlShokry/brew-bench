@@ -3,7 +3,7 @@
 function bbReady(f){try{return f()!==undefined}catch(e){if(e instanceof ReferenceError)return false;throw e}}
 // The close and tick marks, drawn (the ✕ and ✓ characters came out in the phone's own font, heavier or lighter than
 // the app's icons).
-var XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
+var BKI='<svg class="bki" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',XI='<svg class="xi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',TI='<svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>';
 /* ================= FLAVOUR WHEEL ================= */
 // Every word on the wheel becomes a node with an id ("fruity.berry.blueberry"), a depth, a colour and its share of the
 // circle (each note gets the same slice, so a group is as wide as its notes). One layout function places the slices and
@@ -68,7 +68,7 @@ function fwLayout(view,R,o){const out=[],w=view.a1-view.a0,ang=x=>Math.max(0,Mat
     const base=R*(n.depth===0?.075:n.depth===1?.064:.058)*(1+.35*(view.z||0));
     let lab=o.labels===false?null:fwLabel(n.n,s0,s1,ri,ro,base,o.minFs||0,n.depth===0);
     if(lab&&o.mode==='profile'&&!hot.has(n.id))lab=n.depth<2&&!n.leaf?lab:null;
-    out.push({n,d:fwSector(s0,s1,ri,ro),fill,op,lab,on:sel.has(n.id)})}
+    out.push({n,d:fwSector(s0,s1,ri,ro),fill,op,lab,on:sel.has(n.id),hot:hot.has(n.id)})}
   // One type size per ring: each ring's labels are set at the size most of them fit (the smallest fifth may be smaller
   // still), so a roomy slice doesn't shout next to a narrow one.
   const rings={};for(const it of out)if(it.lab)(rings[it.n.depth]=rings[it.n.depth]||[]).push(it.lab);
@@ -119,10 +119,10 @@ function makeWheel(box,o){const R=300,NS='http://www.w3.org/2000/svg',api={view:
 function fwCanvas(o){const W=1600,H=2600,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const font=getComputedStyle(document.body).fontFamily,PAPER='#F7F1E6',INK='#2A1D14',MUTED='#7A6656',CHERRY='#8A5A3B';
   x.fillStyle=PAPER;x.fillRect(0,0,W,H);
-  // Header
-  x.fillStyle=CHERRY;x.font='600 30px '+font;x.textBaseline='alphabetic';x.fillText('THE BREW BENCH',96,118);
-  x.fillStyle=INK;x.font='800 76px '+font;x.fillText(o.title,96,200);
-  if(o.sub){x.fillStyle=MUTED;x.font='400 34px '+font;x.fillText(o.sub,96,252)}
+  // Header (not on a bare wheel: the share card around it has its own, see fwCardImg)
+  if(!o.bare){x.fillStyle=CHERRY;x.font='600 30px '+font;x.textBaseline='alphabetic';x.fillText('THE BREW BENCH',96,118);
+    x.fillStyle=INK;x.font='800 76px '+font;x.fillText(o.title,96,200);
+    if(o.sub){x.fillStyle=MUTED;x.font='400 34px '+font;x.fillText(o.sub,96,252)}}
   // Wheel
   const R=640,cx=W/2,cy=300+R+10;x.save();x.translate(cx,cy);
   const items=fwLayout({a0:0,a1:1,z:0},R,{mode:o.mode||'explore',sel:o.sel,minFs:13});
@@ -142,6 +142,8 @@ function fwCanvas(o){const W=1600,H=2600,c=document.createElement('canvas');c.wi
       x.fillStyle=INK;x.fillText(label,px+50,y+1);px+=w+14}y+=70;
     const f=flFamilies(o.notes);let bx=96;const bw=W-192;f.forEach(([c,p])=>{x.fillStyle=c.c;x.fillRect(bx,y,bw*p,22);bx+=bw*p});y+=56;x.font='500 26px '+font;let kx=96;
     f.slice(0,5).forEach(([c,p])=>{const t=c.n+' '+Math.round(p*100)+'%';x.fillStyle=c.c;x.beginPath();x.arc(kx+9,y,9,0,TAU);x.fill();x.fillStyle=MUTED;x.fillText(t,kx+26,y+1);kx+=x.measureText(t).width+60});y+=20}
+  // A bare wheel: just the wheel and its notes, trimmed.
+  if(o.bare){const t=300,out=document.createElement('canvas');out.width=W;out.height=Math.min(H,y+30)-t;out.getContext('2d').drawImage(c,0,-t);return new Promise(res=>out.toBlob(res,'image/png'))}
   // Footer, then trim the page to what was drawn.
   const end=y+80;x.fillStyle=MUTED;x.font='400 24px '+font;x.textAlign='center';
   x.fillText(FW_CREDIT,W/2,end);
@@ -149,10 +151,12 @@ function fwCanvas(o){const W=1600,H=2600,c=document.createElement('canvas');c.wi
   const out=document.createElement('canvas');out.width=W;out.height=end+96;out.getContext('2d').drawImage(c,0,0);
   return new Promise(res=>out.toBlob(res,'image/png'))}
 // Share the image where the phone can (WhatsApp, Photos and so on), otherwise download it.
-async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await document.fonts.ready;const blob=await fwCanvas(o);if(!blob){toast('Could not make the image');return}
-  const f=new File([blob],file+'.png',{type:'image/png'});
+async function fwExport(o,file){if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  // As a share card of the family (fwCardImg); the plain sheet only if the card can't be made.
+  let blob=null;try{if(typeof fwCardImg==='function')blob=await fwCardImg(o)}catch(e){}if(!blob)blob=await fwCanvas(o);if(!blob){toast('Could not make the image');return}
+  const ext=blob.type==='image/jpeg'?'.jpg':'.png',f=new File([blob],file+ext,{type:blob.type||'image/png'});
   if(!NATIVE&&navigator.canShare&&matchMedia('(pointer:coarse)').matches){try{if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:o.title});return}}catch(e){if(e&&e.name==='AbortError')return}}
-  saveFile(file+'.png',blob)}
+  saveFile(file+ext,blob)}
 
 /* The Flavour wheel page in Explore. */
 function fwInfo(n){const el=$('fw-info');el.hidden=false;if(!n){el.innerHTML='<h3 class="fw-ht"><i class="fw-hti" aria-hidden="true">'+SXI.wheel+'</i>How to taste with the wheel</h3><div class="fw-how fw-sw" tabindex="0">'+[['target','Start in the middle','Is it fruity, sweet, nutty, roasted? Pick the broad family first.'],['outward','Work outwards','Tap the colour to open it, then look for the closer match: berry, then blueberry.'],['check','Trust your first word','If you can’t name it exactly, the group is a good answer.']].map(([ic,t,d],i)=>'<div class="fw-st"><span class="fw-sn">'+(i+1)+' / 3</span><i aria-hidden="true">'+SXI[ic]+'</i><b>'+t+'</b><p>'+d+'</p></div>').join('')+'</div>';return}
@@ -237,8 +241,8 @@ function renderWheelTab(){
   $('wheel').addEventListener('click',e=>{if(goLink(e))return;const a=e.target.closest('[data-fadd]');
     if(a){const id=a.dataset.fadd;if(!LFL.some(([x])=>x===id)){LFL.push([id,2]);renderFlForm()}a.textContent='\u2713 In your next brew';a.classList.add('on');toast(FW.byId[id].n+' added to your next brew');return}
     const z=e.target.closest('[data-fz]');if(z)fwGo(z.dataset.fz)});
-  $('fw-dl').onclick=()=>fwExport({title:'Coffee flavour wheel',sub:FW.leaves.length+' tasting notes in '+FW.roots.length+' families, from the middle out'},'brew-bench-flavour-wheel');
-  $('fw-log').onclick=()=>{openLogForm(false);openNotesPicker()}}
+  $('fw-dl').onclick=()=>fwExport({title:'Flavour wheel',sub:FW.leaves.length+' tasting notes in '+FW.roots.length+' families'},'brew-bench-flavour-wheel');
+  $('fw-log').onclick=()=>tapThen(()=>{openLogForm(false);openNotesPicker()})}
 function wheelDoc(){return withCard({link:SITE_URL+'#wheel',title:'Coffee flavour wheel',sub:FW.leaves.length+' tasting notes',file:'flavour-wheel',cardTitle:'Flavour wheel card',cardSub:'Every flavour family and its notes, in one image.',
   blocks:FW.roots.map(c=>({h:c.n,p:c.d,defs:c.kids.map(k=>[k.n,k.kids.map(x=>x.n).join(', '),k.c||c.c]),list:c.kids.map(k=>k.n+(k.kids.length?': '+k.kids.map(x=>x.n).join(', '):''))})).concat([{p:FW_CREDIT}])})}
 
@@ -256,7 +260,7 @@ const flText=fl=>fl.map(([id,v])=>FW.byId[id].n+(v!==2?' ('+FL_LV[v].toLowerCase
 // wheel was styled, laid out and painted again with everything around it, the biggest cost of opening the Brew log.
 // The pictures are redrawn in the new colours when the theme or the look changes (fwRecolour).
 const FW_MEMO=new Map(),FW_FL=new Map();let FW_COL='',FW_N=0;
-function fwCols(){if(!FW_COL){const cs=getComputedStyle(document.documentElement);FW_COL=(cs.getPropertyValue('--paper').trim()||'#FBF7F0')+'|'+(cs.getPropertyValue('--surface2').trim()||'#F3EADC')}return FW_COL}
+function fwCols(){if(!FW_COL){const cs=getComputedStyle(document.documentElement);FW_COL=(cs.getPropertyValue('--paper').trim()||'#FBF7F0')+'|'+(cs.getPropertyValue('--surface2').trim()||'#F3EADC')+'|'+(cs.getPropertyValue('--ink').trim()||'#1C130D')}return FW_COL}
 function fwUrl(k){const fl=FW_FL.get(k).fl,ck=k+'|'+fwCols();let u=FW_MEMO.get(ck);
   if(u==null){u='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(fwStatic0(fl,FW_COL.split('|')));if(FW_MEMO.size>300)FW_MEMO.clear();FW_MEMO.set(ck,u)}return u}
 // Then, in a quiet moment, each picture is drawn once more into a bitmap at the screen's sharpness: an SVG picture is
@@ -287,8 +291,8 @@ function fwRecolour(){FW_RC=0;const was=FW_COL;FW_COL='';if(fwCols()===was)retur
 function fwRecolourSoon(){if(FW_FL.size&&!FW_RC)FW_RC=fwIdle(fwRecolour)}
 {const mo=new MutationObserver(fwRecolourSoon);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent']});
   if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');mq.addEventListener?mq.addEventListener('change',fwRecolourSoon):mq.addListener(fwRecolourSoon)}}
-function fwStatic0(fl,col){const [paper,mid]=col||['var(--paper)','var(--surface2)'];const items=fwLayout({a0:0,a1:1,z:0},300,{mode:'profile',sel:flMap(fl),labels:false});
-  return'<svg xmlns="http://www.w3.org/2000/svg" class="fwheel" viewBox="-306 -306 612 612" aria-hidden="true"><g stroke="'+paper+'" stroke-width="2">'+items.map(it=>'<path d="'+it.d+'" fill="'+it.n.c+'" fill-opacity="'+it.op+'"/>'+(it.fill?'<path d="'+it.fill+'" fill="'+it.n.c+'"/>':'')).join('')+'</g><circle r="57" fill="'+mid+'" stroke="'+paper+'" stroke-width="2"/></svg>'}
+function fwStatic0(fl,col){const [paper,mid,ink]=col||['var(--paper)','var(--surface2)','var(--ink)'];const items=fwLayout({a0:0,a1:1,z:0},300,{mode:'profile',sel:flMap(fl),labels:false});
+  return'<svg xmlns="http://www.w3.org/2000/svg" class="fwheel" viewBox="-306 -306 612 612" aria-hidden="true"><g stroke="'+paper+'" stroke-width="2">'+items.map(it=>'<path d="'+it.d+'" fill="'+(it.hot||!ink?it.n.c:ink)+'" fill-opacity="'+(it.hot||!ink?it.op:.04)+'"/>'+(it.fill?'<path d="'+it.fill+'" fill="'+it.n.c+'"/>':'')).join('')+'</g><circle r="57" fill="'+mid+'" stroke="'+paper+'" stroke-width="2"/></svg>'}
 // The notes picker: tap families to open them and notes to add them; set how strong each one was.
 // opts.pre and opts.done: picking for someone else (the timer's quick log), who gets the notes when the sheet closes.
 function openNotesPicker(entry,opts){const d=$('vd'),sel=flMap(opts?opts.pre||[]:entry?flOf(entry):LFL.slice());

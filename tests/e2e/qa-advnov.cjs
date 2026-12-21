@@ -15,6 +15,7 @@ const s=await p.evaluate(()=>{const d=[...document.querySelectorAll('#vd-in .adv
   past:d.filter(x=>x.classList.contains('open')).length,d5:(d[4]||{}).textContent}});
 ok('24 doors on the calendar page',s.n===24,s);
 ok('in November no door is shown as a past door',s.past===0,s);
-ok('every door is still to come, with its day',s.fut===24&&s.d5==='5Dec 5',s);
+// The number is the day, so a door still to come shows it alone (#431: the date under it said it twice).
+ok('every door is still to come, numbered by its day',s.fut===24&&s.d5==='5',s);
 ok('no page errors',!errs.length,errs);
 await b.close();process.exit(fails?1:0)})();

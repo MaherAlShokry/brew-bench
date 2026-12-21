@@ -173,7 +173,9 @@ const placeShort=(rk,y)=>MEDALN[rk]+' in '+y;
 // log about each one in turn, a million checks on a big collection.
 let BB_IDX=null,BB_LOG=null,BB_N=-1,BB_V=-1;
 const beanBrews=b=>{if(!BB_IDX||BB_LOG!==LOG||BB_N!==LOG.length||BB_V!==LOGV){BB_IDX=new Map();BB_LOG=LOG;BB_N=LOG.length;BB_V=LOGV;
-    for(const l of LOG){if(!l||!isMine(l))continue;const sid=l.snap&&l.snap.bean&&l.snap.bean.id,add=id=>{if(!id)return;let a=BB_IDX.get(id);if(!a)BB_IDX.set(id,a=[]);a.push(l)};add(sid);if(l.beanId&&l.beanId!==sid)add(l.beanId)}
+    for(const l of LOG){if(!l||!isMine(l))continue;const sid=l.snap&&l.snap.bean&&l.snap.bean.id,add=id=>{if(!id)return;let a=BB_IDX.get(id);if(!a)BB_IDX.set(id,a=[]);a.push(l)};add(sid);if(l.beanId&&l.beanId!==sid)add(l.beanId);
+      // A brew with no link, typed by name (before #344's fix, or edited by hand): the coffee the log shows it as.
+      if(!sid&&!l.beanId&&l.coffee&&typeof logBean==='function'){const lb=logBean(l);if(lb)add(lb.id)}}
     queueMicrotask(()=>{BB_IDX=null})}
   return (BB_IDX.get(b.id)||[]).slice()};
 // Grams left: what you last said was left (or the full bag), less every brew logged since. null when the bag size isn't known.
@@ -1210,7 +1212,9 @@ function podiumHTML(y,years){const t=TOP3[y],n=BEANS.filter(b=>beanYear(b)===y).
 const SCAN_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1-2 2h-2 M8 20H6a2 2 0 0 1-2-2v-2 M12 8.5c2 0 3.5 1.6 3.5 3.5S14 15.5 12 15.5 8.5 14 8.5 12 10 8.5 12 8.5z"/></svg>',
   PLUS_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 // The view switch sticks just under the app bar, whose height follows the text size.
-function setAbBottom(){const a=$('appbar');if(!a)return;const top=parseFloat(getComputedStyle(a).top)||0;document.documentElement.style.setProperty('--ab-b',Math.round(top+a.offsetHeight)+'px')}
+// Set on Beans (its view switcher is the only user), and only when it changes: set on the page root, it marked every
+// element of every hidden page for restyling, so the first visit to Recipes after Beans was built restyled ~1,000 elements on the tap.
+let AB_B='';function setAbBottom(){const a=$('appbar'),b=$('beans');if(!a||!b)return;const top=parseFloat(getComputedStyle(a).top)||0,v=Math.round(top+a.offsetHeight)+'px';if(v===AB_B)return;AB_B=v;b.style.setProperty('--ab-b',v)}
 addEventListener('resize',setAbBottom);
 // The page: a compact hero with the two ways in, then one of three views (your coffees, the top 3, your scans).
 function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setAbBottom();
@@ -1228,7 +1232,9 @@ let BVPEND=0,BVDIR=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.
 let BVPRE=0;function prebuildBViews(){if(BVPRE)return;BVPRE=1;const next=()=>{BVPRE=0;const v=[...BDIRTY].find(k=>k!==BVIEW);if(!v||!$('bv-'+v))return;
-    if(performance.now()-NAV_AT<800||document.hidden){BVPRE=1;setTimeout(()=>whenIdle(next),600);return}
+    // Not within 1.2 s of a touch or a page change, like the other background work: started 0.8 s after a tab was opened,
+    // a view built (Brew log ~100 ms on a phone) landed in that tab's first frames or on the next tap.
+    if(performance.now()-Math.max(NAV_AT,USER_AT)<1200||document.hidden){BVPRE=1;setTimeout(()=>whenIdle(next),600);return}
     BDIRTY.delete(v);try{BVIEWS[v]()}catch(e){}BVPRE=1;whenIdle(next)};whenIdle(next)}
 let BDIRTY=new Set();
 // The Brew log is a view here like the others: its section is moved into the view's slot (its styles and code all
@@ -1280,7 +1286,7 @@ function renderRoasteriesView(){const p=$('bv-roasteries');if(!p)return;const al
       '<span class="bnc-pl" aria-hidden="true">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'</span>'+
       '<span class="rv-mid"><span class="rv-nm"><b class="bnc-n">'+esc(r.name)+'</b>'+(h?'<small class="bnc-m rv-home"><span class="rvc-fl">'+flags(r,1)+'</span></small>':'')+'<small class="bnc-m">'+cnt2(r)+'</small></span>'+
         (r.avg?'<span class="rv-lr" role="img" aria-label="Average '+r.avg.toFixed(1)+'">'+LAUREL+'<b>'+r.avg.toFixed(1).replace(/\.0$/,'')+'</b></span>':'')+'</span>'+
-      '<span class="bnc-f">'+pics(r,4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
+      '<span class="bnc-f">'+pics(r,top?3:4)+(top?'<span class="rv-best"><small>Their best</small><b>'+esc(beanTitle(top))+'</b></span>':'')+
       '<span class="bnc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></button>'};
   const star=(n,on)=>'<button type="button" class="rv-star" data-rvfav="'+esc(n)+'" aria-pressed="'+on+'" aria-label="'+(on?'Your favourite roastery: '+esc(n)+'. Tap to clear':'Make '+esc(n)+' your favourite roastery')+'">'+RO_STAR+'</button>';
   const card=(r,i)=>'<div class="rv-cw"><button type="button" class="crow bcc rv-card" data-ro="'+esc(r.name)+'" style="--i:'+Math.min(i,12)+';--rc:'+roCol(r.name)+'">'+
@@ -1345,7 +1351,8 @@ function renderBeanViews(){const cy=new Date().getFullYear();
   // At the larger text sizes the six views can be wider than the strip: the picked one is scrolled fully into view.
   // Measured just after the switch is drawn, when the layout is already done and reading it costs nothing (reading it
   // here would lay the whole page out early, in the middle of the switch).
-  requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
+  // Not while Beans is hidden (built ahead at start-up): there the read laid the whole hidden page out (~100 ms on a phone).
+  requestAnimationFrame(()=>setTimeout(()=>{const st=$('bg-views');if(!st||!st.closest('section.pgon')||st.scrollWidth<=st.clientWidth+1)return;const b=st.querySelector(':scope>button[aria-pressed="true"]');
     if(b){const l=b.offsetLeft-8,r=b.offsetLeft+b.offsetWidth+8;if(l<st.scrollLeft||r>st.scrollLeft+st.clientWidth)st.scrollTo({left:l<st.scrollLeft?l:r-st.clientWidth,behavior:RM()?'auto':'smooth'})}},0));
   {const st=$('bg-views'),p=$('bv-'+BVIEW);if(st&&p){if(scrollY>0){const sb=st.getBoundingClientRect().bottom,pt=p.getBoundingClientRect().top;if(pt<sb)scrollBy(0,pt-sb-8)}}}}
 function renderCoffees(){const p=$('bv-coffees'),years=beanYears();BYEAR=BYEAR.filter(y=>years.includes(+y));
@@ -1411,7 +1418,10 @@ function openBeanFilter(){const years=beanYears(),fs=BFILTERS.filter(([f])=>f===
 function openBeanSort(){openChoices({title:'Sort coffees',one:'coffee',get:()=>BSORT,set:(k,v)=>{BSORT=v},render:renderBeanSort,count:()=>beanList().length,secs:()=>[{key:'sort',opts:BSORTS}]})}
 // Idle time after the page has opened (the tab swing takes about a third of a second), or soon anyway.
 // Later parts of a list: drawn in idle time, never in the middle of a page sliding in.
-const whenIdle=fn=>{const go=()=>afterSlide(fn);window.requestIdleCallback?requestIdleCallback(go,{timeout:450}):setTimeout(go,180)};
+// While Beans is hidden (built ahead, or you're on another tab) it also waits for 1.2 s without a touch or a page change: a
+// gallery part drawn right after another tab slid in (~100 ms on a phone) dropped that tab's first frames.
+const whenIdle=fn=>{const go=()=>{const b=$('beans'),w=b&&!b.classList.contains('pgon')?1200-(performance.now()-Math.max(NAV_AT,USER_AT)):0;if(w>0){setTimeout(()=>whenIdle(fn),w+30);return}afterSlide(fn)};
+  window.requestIdleCallback?requestIdleCallback(go,{timeout:450}):setTimeout(go,180)};
 // The first rows are drawn at once; the rest of a long gallery follows when the phone is idle.
 let GRID_GEN=0;
 function renderGrid(){const g=$('bg-grid');if(!g)return;const list=beanList(),gen=++GRID_GEN;let n=0;const FIRST=8;
@@ -1511,7 +1521,7 @@ function bnTool(){const band=document.querySelector('#vd-in .bn-band'),h=documen
   tools.insertAdjacentHTML('afterbegin','<button type="button" class="vd-tool bn-tool" aria-label="Change the banner" title="Banner">'+SXI.image+'</button>');requestAnimationFrame(()=>bkFit(h))}
 // A back button whose label would run under the top icons becomes a round back button (its label stays for screen readers).
 function bkFit(h){const bk=h&&h.querySelector(':scope>.vd-back'),f=h&&h.querySelector('.vd-tools>.vd-tool');if(!bk||!f||h.classList.contains('bk-tight'))return;
-  if(bk.getBoundingClientRect().right>f.getBoundingClientRect().left-6){bk.setAttribute('aria-label',bk.textContent.replace(/^\W+/,'Back to '));h.classList.add('bk-tight')}}
+  if(bk.getBoundingClientRect().right>f.getBoundingClientRect().left-6){bk.setAttribute('aria-label','Back to '+bk.textContent.trim());h.classList.add('bk-tight')}}
 document.addEventListener('click',e=>{if(!e.target.closest('#vd .bn-tool'))return;e.preventDefault();e.stopPropagation();const b=document.querySelector('#vd-in .bn-band');if(b)bnSheet(b)},true);
 function bnRefresh(){document.querySelectorAll('#vd .bn-band').forEach(b=>bnRedraw(b));bnHead();bnTool()}
 function bnSet(m){UI.banner=m;save('bb-ui',UI);bnRefresh()}
@@ -1640,6 +1650,11 @@ function fillStamps(root){const left=[...root.querySelectorAll('img[data-stamp]'
     BIMG.get(stampKey(k)).then(saved=>{if(saved){STAMPS.set(k,saved);show(k,saved)}else{const u=stampURL(k);show(k,u);if(u)BIMG.put(stampKey(k),u)}if(left.length)idle(next)})};
   root.querySelectorAll('img[data-stamp]').forEach(i=>{if(STAMPS.has(i.dataset.stamp))i.src=STAMPS.get(i.dataset.stamp)});if(left.length)idle(next)}
 const stampKey=k=>'stamp:'+k+':'+(typeof BUILD_ID==='string'?BUILD_ID:'')
+// The stamp on an origin's own page is drawn with the tap if it isn't yet (#381): left to the idle drawing, an origin
+// opened from the map that isn't in your cabinet (never drawn ahead), or any origin soon after the app opened, showed
+// the faint waiting ring and then popped in its stamp a second later. One stamp is ~15 ms on a slow phone. Kept, as
+// the idle drawing keeps them.
+function ogStamp(k){if(STAMPS.has(k))return STAMPS.get(k);const u=stampURL(k);if(!u)return STAMP_WAIT;BIMG.put(stampKey(k),u);return u}
 /* Trophies have their own page (a sheet), opened from the trophy row and "All trophies": the season, seasonal
    trophies and the medal grid. The passport keeps to stamps and origins. */
 // A trophy's badge: a scalloped seal in cream with ribbon tails in its kind's colour, the trophy's mark inside.
@@ -1658,7 +1673,8 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
   const hero='<div class="tr-hero"><div class="gl-scene" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>'+
     '<div class="tr-big" role="img" aria-label="'+earned+' of '+N+' earned">'+ring(earned/N,42,'tr-ring')+'<span><b>'+earned+'</b><small>of '+N+'</small></span></div>'+
     '<div class="tr-near">'+left.slice(0,3).map(([t,v])=>'<div><i class="tr-ni" aria-hidden="true">'+t[3]+'</i><span><b>'+esc(t[1])+'</b><em><i style="width:'+Math.round(v*100)+'%"></i></em></span></div>').join('')+'</div></div>';
-  // This season: each challenge a tall coloured card, swiped; the next one to come at the end.
+  // This season: each challenge a tall coloured card, swiped; the next one to come at the end. Its block holds the rest
+  // of the page too (the look was made that way) and is closed at the end of the page.
   const now=seasonNow(),nx=seasonNext(),SC=['#B8763E','#4F8A74','#6F7FA0','#9A5B78'];
   const ssn=(now.length||nx)?'<div class="season tr-sw"><h3 class="rh">This season</h3><div class="tr-ssn" tabindex="0">'+now.map((t,i)=>'<div class="tr-sc'+(t.done?' lit':'')+'" style="--sc:'+SC[i%SC.length]+'" title="'+esc(t.desc)+'"><span class="tr-sci" aria-hidden="true">'+t.ic+'</span>'+
       '<b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b>'+(t.done?'<small>Earned '+esc(dfmt(Date.parse(T[t.key]+'T12:00')))+'</small>':'')+
@@ -1671,8 +1687,11 @@ function trophiesHTML(){const st=cabStats(),T=TGOT||{},N=TROPHIES.length,got=TRO
   const earnH=got.length?'<h3 class="rh">Earned</h3><div class="tro lit tr-top" style="--kc:'+trCol(top[0])+'">'+trBadge(top[3],1)+'<span class="tr-tt"><small>Latest</small><b>'+esc(top[1])+'</b><small>'+day(T[top[0]])+'</small></span></div>'+
     (gs.length>1?'<div class="tr-bgrid" tabindex="0">'+gs.slice(1).map(([id,n,desc,ic])=>'<div class="tro lit tr-bc" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'">'+trBadge(ic)+'<b>'+esc(n)+'</b><small>'+day(T[id])+'</small></div>').join('')+'</div>':''):'';
   const winH=left.length?'<h3 class="rh">Trophies to win</h3><div class="tr-win" tabindex="0">'+left.map(([[id,n,desc,ic,f],v])=>{const [h,need]=f(st);return '<div class="tro tr-w" style="--kc:'+trCol(id)+'" title="'+esc(desc)+'"><i class="tr-wm" aria-hidden="true">'+ic+'</i><span class="tr-wi" role="img" aria-label="'+Math.min(h,need)+' of '+need+'">'+ring(v,45,'tr-wr')+'<svg class="tr-ws" viewBox="0 0 100 100" aria-hidden="true"><path d="'+TR_SEAL+'"/></svg><i class="tro-ic" aria-hidden="true">'+ic+'</i></span><span class="tr-wn">'+Math.min(h,need)+'<i>/'+need+'</i></span><b>'+esc(n)+'</b></div>'}).join('')+'</div>':'';
-  return hero+ssn+sEarn+earnH+winH}
-function openTrophies(){const d=$('vd');
+  return hero+ssn+sEarn+earnH+winH+(ssn?'</div>':'')}
+// A tap on Trophies is answered first (the button pressed, drawn), then the page is built: built inside the tap, nothing
+// showed for 100-180 ms at 4x. Opened over another page in the sheet, or from code, it's built at once.
+function openTrophies(){if(!$('vd').open&&fromTap(openTrophiesNow))return;openTrophiesNow()}
+function openTrophiesNow(){const d=$('vd');
   $('vd-in').innerHTML='<div class="vd-head" style="--c:#C9964A"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:#C9964A"></i>Your trophies</span><h2 id="vd-title">Trophies</h2></div><div class="vd-body tro-page">'+trophiesHTML()+'</div>';
   $('vd-x').onclick=()=>d.close();showDlg(d);d.scrollTop=0}
 // What the passport shows, for the page and its share card: the origins you've had (first had first), each region's
@@ -1757,7 +1776,8 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     const pad=70;x0-=pad;x1+=pad;y0-=pad*.8;y1+=pad*.8;
     {const mw=300,cx=(x0+x1)/2;if(x1-x0<mw){x0=cx-mw/2;x1=cx+mw/2}}
     // Match the card's shape, then keep within the world.
-    {const ar=(el.clientWidth||320)/(el.clientHeight||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
+    // Inside the hidden Beans page its own size would lay the whole page out (start-up): the map spans the page, and is 150 high.
+    {const sh=el.closest('section.pgon,section.warm'),ar=((sh?el:$('beans')).clientWidth||320)/((sh?el.clientHeight:150)||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
     {const w=x1-x0,h=y1-y0;if(w>1000){x0=0;x1=1000}else{if(x0<0){x1-=x0;x0=0}if(x1>1000){x0-=x1-1000;x1=1000}}if(h<=520){if(y0<0){y1-=y0;y0=0}if(y1>520){y0-=y1-520;y1=520}}}
     let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land"/>';
     for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
@@ -1801,7 +1821,9 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
     const sh=$('pp-sth');sh.querySelector('span').textContent=f?'Stamps · '+(f==='blend'?'Blends':(REG[f]?REG[f].name.replace(' and Caribbean','').replace(' and Pacific',''):''))+' ('+n+')':'Stamps';sh.querySelector('.pp-all').hidden=!f;
     if(!n&&f){sh.querySelector('span').textContent+=' · none yet'}
     if(pr.classList.contains('pp-rt'))sh.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
-  const po=e.target.closest('[data-ppo]');if(po){openOrigin(po.dataset.ppo);return}
+  // A stamp and a Top 5 place answer the tap first (their dip is drawn), then their page is built, as a coffee's card does:
+  // built inside the tap, the screen showed nothing until the whole page was ready.
+  const po=e.target.closest('[data-ppo]');if(po){const k=po.dataset.ppo;tapOpen(po,()=>openOrigin(k));return}
   const oo=e.target.closest('[data-o]');if(oo){showTab('map');selectOrigin(oo.dataset.o,true);return}
   const py=e.target.closest('[data-py]');if(py){BPOD=+py.dataset.py;renderTop3View();if(py.classList.contains('t3tile'))$('bv-top3').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'});return}
   const t5=e.target.closest('[data-t5share]');if(t5){openShare(top5Doc(+t5.dataset.t5share));return}
@@ -1809,7 +1831,7 @@ $('beans-in').addEventListener('click',e=>{if(e.target.closest('#bg-add')){openB
   if(e.target.closest('[data-galshare]')){openShare(galleryDoc());return}
   {const ro=e.target.closest('#beans [data-ro]');if(ro){openRoaster(ro.dataset.ro);return}if(e.target.closest('#bg-ros')){openRoasters();return}}
   if(e.target.closest('[data-ppshare]')){openShare(passportDoc());return}
-  const t=e.target.closest('[data-top3]');if(t){openTop3(+t.dataset.top3,t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0));return}
+  const t=e.target.closest('[data-top3]');if(t){const y=+t.dataset.top3,sl=t.dataset.slot==='hm'?'hm':+(t.dataset.slot||0);tapOpen(t,()=>openTop3(y,sl));return}
   const sa=e.target.closest('[data-scanadd]');if(sa){addScanToGallery(+sa.dataset.scanadd);return}
   {const sd=e.target.closest('[data-scandel]');if(sd){const x=SCANS[+sd.dataset.scandel];if(x)dropScans([x],'Scan deleted');return}}
   if(e.target.closest('#sc-tidy')){const l=SCANS.filter(s=>scanBean(s));if(l.length)dropScans(l,l.length+' scan'+(l.length===1?'':'s')+' cleared: '+(l.length===1?'it’s':'they’re')+' in your gallery');return}
@@ -1833,21 +1855,21 @@ function beanCmpFacts(b){const P=b.process&&PROCESSES[b.process],l=beanBrews(b),
 function openBeanCmpPick(id){const d=$('vd'),a=beanById(id);if(!a)return;let q='';
   const rows=()=>{const l=BEANS.filter(x=>x.id!==id&&(!q||(beanTitle(x)+' '+(x.roaster||'')+' '+originName(x.origin||'')).toLowerCase().includes(q)));
     return l.length?l.map(x=>'<button type="button" class="rcp-row" data-bcp="'+x.id+'"><b>'+esc(beanTitle(x))+'</b><small>'+esc([x.roaster,x.origin&&originName(x.origin),x.process&&PROCESSES[x.process]&&PROCESSES[x.process].name.replace(/\s*\(.*\)$/,'')].filter(Boolean).join(' · '))+'</small></button>').join(''):'<p class="hint">No coffee matches.</p>'};
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bcp-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bcp-back">'+BKI+'<span>'+esc(beanTitle(a))+'</span></button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title">Compare with…</h2>'+
     '<input type="search" id="bcp-q" class="rcp-q" placeholder="Search your coffees" aria-label="Search your coffees" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBeanCmp(id,b.dataset.bcp)};
   $('bcp-back').onclick=()=>openBean(id);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)return;const A=beanCmpFacts(a),B=beanCmpFacts(b);
   const notes=x=>x.flavours&&bbReady(()=>tnSplit)?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip npill">'+npD(tnColor(f))+esc(npCap(f))+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
-  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">‹ '+esc(beanTitle(a))+'</button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
-    '<div class="vd-body"><div class="bc-pics"><button type="button" class="bc-pic" data-bco="'+a.id+'">'+beanPic(a)+'<b>'+esc(beanTitle(a))+'</b></button><button type="button" class="bc-pic" data-bco="'+b.id+'">'+beanPic(b)+'<b>'+esc(beanTitle(b))+'</b></button></div>'+
+  $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">'+BKI+'<span>'+esc(beanTitle(a))+'</span></button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
+    '<div class="vd-body bc-body"><div class="bc-pics"><button type="button" class="bc-pic" data-bco="'+a.id+'">'+beanPic(a,'card')+'<b>'+esc(beanTitle(a))+'</b></button><button type="button" class="bc-pic" data-bco="'+b.id+'">'+beanPic(b,'card')+'<b>'+esc(beanTitle(b))+'</b></button></div>'+
       '<table class="rc-tab bc-tab"><thead class="sr"><tr><th scope="col">Detail</th><th scope="col">'+esc(beanTitle(a))+'</th><th scope="col">'+esc(beanTitle(b))+'</th></tr></thead><tbody>'+
-      Object.keys(A).filter(k=>A[k]!=='–'||B[k]!=='–').map(k=>'<tr'+(A[k]!==B[k]?' class="diff"':'')+'><th scope="row">'+esc(k)+'</th><td>'+esc(A[k])+'</td><td>'+esc(B[k])+'</td></tr>').join('')+'</tbody></table>'+
+      Object.keys(A).filter(k=>A[k]!=='–'||B[k]!=='–').map(k=>'<tr'+(A[k]!==B[k]?' class="diff"><th scope="row">'+esc(k)+'</th><td>'+esc(A[k])+'</td><td>'+esc(B[k])+'</td>':' class="same"><th scope="row">'+esc(k)+'</th><td colspan="2">'+esc(A[k])+' <small>both</small></td>')+'</tr>').join('')+'</tbody></table>'+
       '<h3 class="rcp-h">Tasting notes</h3><div class="rc-steps"><div><b>'+esc(beanTitle(a))+'</b>'+notes(a)+'</div><div><b>'+esc(beanTitle(b))+'</b>'+notes(b)+'</div></div>'+
       '<div class="actions ib-row sheet-acts">'+ib('swap','id="bc-swap"','Swap sides')+ib('cmp','id="bc-other"','Compare another coffee')+'</div></div>';
   d.querySelectorAll('[data-bco]').forEach(x=>x.onclick=()=>openBean(x.dataset.bco));
-  $('bc-back').onclick=()=>openBean(i);$('bc-swap').onclick=()=>openBeanCmp(j,i);$('bc-other').onclick=()=>openBeanCmpPick(i);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
+  hydrateImgs($('vd-in'));$('bc-back').onclick=()=>openBean(i);$('bc-swap').onclick=()=>openBeanCmp(j,i);$('bc-other').onclick=()=>openBeanCmpPick(i);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 // A coffee's page.
 /* A stamp in the passport opens its origin: every coffee you've had from there, newest first. A coffee opened from
    here has a "‹ Yemen" button back to the list, and closing the sheet (or the back button) returns to the passport. */
@@ -2021,7 +2043,7 @@ function openRoasterNow(name,fromList){const d=$('vd'),r=roFind(name);if(!r){ope
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full" style="--rc:'+roCol(r.name)+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="ro-hm" aria-hidden="true">'+roMark(r.name)+'<b>'+esc(r.name)+'</b></span>'+
       '<span class="vd-tools"><button type="button" class="vd-tool" id="ro-ren" aria-label="Rename or merge '+esc(r.name)+'" title="Rename or merge">'+SXI.pencil+'</button>'+
         (r.list.length?'<button type="button" class="vd-tool" id="ro-share" aria-label="Share this roastery" title="Share">'+SXI.share+'</button>'
-          :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+SXI.trash+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">‹ Roasteries</button>':'')+'</div>'+
+          :r.added?'<button type="button" class="vd-tool" id="ro-drop" aria-label="Remove '+esc(r.name)+'" title="Remove">'+SXI.trash+'</button>':'')+'</span>'+(fromList?'<button type="button" class="vd-back" id="ro-back">'+BKI+'<span>Roasteries</span></button>':'')+'</div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero" style="--rc:'+roCol(r.name)+'">'+bnBand({origin:homeO,base:'ro-band',tag:'div'})+''+
         '<button type="button" class="ro-logo-btn ro-pbtn" id="ro-logo" aria-label="'+(roLogo(r.name)?'Change':'Add')+' the logo of '+esc(r.name)+'" title="'+(roLogo(r.name)?'Change the logo':'Add a logo')+'">'+(!roLogo(r.name)&&roPhotoBean(r.name)?'<span class="ro-plate ro-ph" aria-hidden="true">'+beanPic(roPhotoBean(r.name),'card')+'</span>':roPlate(r.name))+'<span class="ro-logo-ed" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+(roLogo(r.name)?'M4 20h4L19 9l-4-4L4 16z':'M12 5v14M5 12h14')+'"/></svg></span></button><input type="file" id="ro-logo-f" accept="image/*" hidden>'+
@@ -2177,7 +2199,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
   $('vd-in').innerHTML='<div class="vd-head bd-full ro-full og2-head" style="--rc:'+col+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div>'+
     '<div class="vd-body">'+
       '<div class="ro-hero og-hero" style="--rc:'+col+'">'+bnBand({origin:k,base:'ro-band og-band',tag:'div'})+''+
-        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+(STAMPS.get(k)||STAMP_WAIT)+'">'+(k!=='blend'?'<span class="og-flag" aria-hidden="true">'+flagOf(k)+'</span>':'')+'</span>'+
+        '<span class="ro-pbtn og-plate"><img alt="" data-stamp="'+k+'" src="'+ogStamp(k)+'">'+(k!=='blend'?'<span class="og-flag" aria-hidden="true">'+flagOf(k)+'</span>':'')+'</span>'+
         '<h2 id="vd-title" class="ro-name">'+esc(originName(k))+'</h2>'+
         '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:(o.reg&&typeof contIcon==='function'&&contIcon(o.reg))||flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
       (list.length?'<div class="ro-tix og-tix" role="group" aria-label="From '+esc(originName(k))+'">'+tk(list.length,list.length===1?'Coffee':'Coffees')+sep+tk(bags,bags===1?'Bag':'Bags')+sep+tk(first?first.slice(0,4):'–',first?'Since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short'}):'Since')+(avg?sep+tk(half(avg),'Average'):'')+'</div>':'')+
@@ -2206,10 +2228,11 @@ function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typ
   const bIds=new Set(bl.filter(x=>x.L).map(x=>x.L.id)),bG=new Set(bl.filter(x=>x.L&&FW.byId[x.L.id]).map(x=>grp(x.L.id)));
   const extra=fl.filter(([id])=>!bIds.has(id)&&!bG.has(grp(id))).slice(0,4),hits=bl.filter(x=>x.st!=='miss').length;
   const mark={hit:['✓','Found'],near:['≈','Close'],miss:['○','Not yet']};
-  return '<h3>Your cups vs the bag</h3><div class="cvb"><div class="cvb-top"><span class="cvb-w">'+fwStatic(fl)+'</span><span class="cvb-h"><small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small>'+
-      (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits?'You’re finding most of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
+  return '<h3 class="bd-sh">Your cups vs the bag</h3><div class="cvb"><div class="cvb-top"><span class="cvb-w">'+fwStatic(fl)+'</span><span class="cvb-h"><small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small>'+
+      (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits*2>=bag.length?'You’re finding most of it.':hits?'You’re finding some of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+'</span></div>'+
     (bag.length?'<div class="cvb-l"><small>On the bag</small><div class="chips">'+bl.map(x=>'<span class="chip npill cvb-'+x.st+'" title="'+mark[x.st][1]+'">'+npD(tnColor(x.w))+esc(npCap(x.w))+'<em aria-label="'+mark[x.st][1]+'">'+mark[x.st][0]+'</em></span>').join('')+'</div></div>':'')+
-    (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+extra.map(([id,v])=>{const n=FW.byId[id];return '<span class="chip npill cvb-hit cvb-x" title="'+FL_LV[v]+'">'+npD(n.c)+esc(npCap(n.n))+'<em aria-label="'+FL_LV[v]+'">'+'●'.repeat(v)+'○'.repeat(3-v)+'</em></span>'}).join('')+'</div></div>':'')+'</div>'}
+    (extra.length?'<div class="cvb-l"><small>Also in your cup</small><div class="chips">'+extra.map(([id,v])=>{const n=FW.byId[id];return '<span class="chip npill cvb-hit cvb-x" title="'+FL_LV[v]+'">'+npD(n.c)+esc(npCap(n.n))+'<em aria-label="'+FL_LV[v]+'">'+'●'.repeat(v)+'○'.repeat(3-v)+'</em></span>'}).join('')+'</div></div>':'')+
+    (bag.length||extra.length?'<p class="cvb-key">'+[bag.length&&'✓ found · ≈ close · ○ not yet',extra.length&&'●●● how strong'].filter(Boolean).join(' · ')+'</p>':'')+'</div>'}
 // The coffee's honours under its name, in one card: its place in the year's top five inside a laurel in the medal's
 // colour, and its rating over a row of five beans with how many brews it comes from.
 const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180),cy+r*Math.sin(t*Math.PI/180)],f=n=>n.toFixed(1);let l='';
@@ -2235,7 +2258,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   // Two of its facts as icon tiles on the photo's card, as on a café's menu board: how it was processed and its variety.
   const capTiles=[['Process',P?shortName(P.name.replace(/\s*\(.*\)$/,'')):''],['Variety',b.variety?(b.vars?varsName(b):VBY&&VBY[b.variety]?shortName(VBY[b.variety].name):''):'']].filter(x=>x[1]).map(([k,v])=>{const m=tileKey(k,v);
     return '<span class="bd-ct"><i aria-hidden="true">'+tileSV(m)+'</i><small>'+esc(v.length>11?v.slice(0,10)+'…':v)+'</small></span>'}).join('');
-  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--rc:'+regCol(b.origin)+';--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">‹ Calendar</button>':from?'<button type="button" class="vd-back" id="vd-back">‹ '+esc(originName(from))+'</button>':roBack?'<button type="button" class="vd-back" id="bd-roback">‹ '+esc(roBack.name)+'</button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+SXI.pencil+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+bIc('cmp').replace('<svg ','<svg class="sxi" ')+'</button>':'')+(plugin('Widget')&&b.shelf?'<button type="button" class="vd-tool bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" aria-label="'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'" title="Keep this coffee on the Drinking now widget">'+SXI.phone+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
+  $('vd-in').innerHTML='<div class="vd-head has-photo bd-full" style="--rc:'+regCol(b.origin)+';--c:'+(rk?MEDAL[rk]:'var(--cherry)')+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button>'+(calBack?'<button type="button" class="vd-back adv-back" id="bd-advback">'+BKI+'<span>Calendar</span></button>':from?'<button type="button" class="vd-back" id="vd-back">'+BKI+'<span>'+esc(originName(from))+'</span></button>':roBack?'<button type="button" class="vd-back" id="bd-roback">'+BKI+'<span>'+esc(roBack.name)+'</span></button>':'')+'<span class="vd-tools"><button type="button" class="vd-tool" id="bd-share" aria-label="Share this coffee" title="Share">'+SXI.share+'</button><button type="button" class="vd-tool" id="bd-edit" aria-label="Edit this coffee" title="Edit">'+SXI.pencil+'</button>'+(BEANS.length>1?'<button type="button" class="vd-tool" id="bd-cmp" aria-label="Compare with another coffee" title="Compare">'+bIc('cmp').replace('<svg ','<svg class="sxi" ')+'</button>':'')+(plugin('Widget')&&b.shelf?'<button type="button" class="vd-tool bd-wpin" id="bd-wpin" aria-pressed="'+(wPinned()===b.id)+'" aria-label="'+(wPinned()===b.id?'Unpin from widget':'Pin to widget')+'" title="Keep this coffee on the Drinking now widget">'+SXI.phone+'</button>':'')+'</span><span class="pill"><i style="background:'+(rk?MEDAL[rk]:'var(--cherry)')+'"></i>'+status+'</span><h2 id="vd-title">'+esc(beanTitle(b))+'</h2>'+
     // Once the big photo has scrolled away, a small one shows in the pinned header (driven by the scroll itself).
     '<span class="bd-mini" aria-hidden="true">'+beanPic(b,'card')+'</span><b class="bd-mtitle" aria-hidden="true">'+esc(beanTitle(b))+'</b></div>'+
     // The photo, full width, with a frosted card at its foot: what it is, who roasted it, how you rate it, and two of
@@ -2253,7 +2276,8 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
         const sc=b.rating?String(b.rating).replace('.5','½'):'',lab='Rated '+b.rating+' of 5';
         const rt=!b.rating?'':tag?'<span class="bd-hrt" role="img" aria-label="'+lab+'">'+beanSVG+'<b>'+sc+'</b></span>'
             :'<span class="bd-hrt big" role="img" aria-label="'+lab+'"><b>'+sc+'</b><span class="hon-bn" style="--p:'+(b.rating/5*100)+'%">'+bn+bn+'</span></span>';
-        return tag||rt?'<span class="bd-hon'+(tag?'':' solo')+'">'+tag+rt+'</span>':''})()+'</span>'+
+        const cap=t=>tag&&rt?'<small class="bd-hl">'+t+'</small>':'';
+        return tag||rt?'<span class="bd-hon'+(tag?'':' solo')+'">'+tag+cap(rk?y+' top 5':'Mention')+rt+cap('Your rating')+'</span>':''})()+'</span>'+
       (capTiles?'<span class="bd-cts">'+capTiles+'</span>':'')+'</div></div>'+
     // The bag in three ring tiles, as on the Brew and recipe pages: days off roast (its ring how far through its window),
     // grams left and cups left (their rings how much of the bag is left).
@@ -2293,7 +2317,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
           '<circle class="bg3-v" cx="30" cy="27.5" r="3.6"/><circle class="bg3-vi" cx="30" cy="27.5" r="1.4"/>'+
           '<rect class="bg3-w" x="15" y="'+wy+'" width="30" height="'+wh+'" rx="9"/><g clip-path="url(#bg3w)"><rect class="bg3-f" x="10" y="'+top.toFixed(1)+'" width="40" height="40"/><g class="bg3-bn">'+bx.join('')+'</g></g>'+
           '<path class="bg3-g" d="M9 71.5c7 2.6 35 2.6 42 0"/></svg></span>'+
-          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':'full · not opened yet')+'</span></span>'+
+          '<span class="bg2-tx"><small>The bag</small><b>'+pct+'<em>%</em></b><span class="bg2-of">'+(used?'left of '+b.bag+' g':(b.diary||[]).some(e=>e.k==='opened')||beanBrews(b).length?'full · bag not updated':'full · not opened yet')+'</span></span>'+
           // Under it, the bag's level as a bar, then what's gone into your cups and its size side by side, and the way to set
           // what's left as a full-width pill.
           '<span class="bg2-bar" aria-hidden="true"><i style="width:'+pct+'%"></i></span>'+
@@ -2356,7 +2380,7 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
   const refresh=(msg)=>{const d=$('vd'),y=d.scrollTop;saveBeans();checkTrophies();renderBeans();openBean(b.id);d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y});if(msg)toast(msg)};
   if($('bd-rd'))$('bd-rd').onchange=e=>{const v=e.target.value;if(!/^\d{4}-\d\d-\d\d$/.test(v)||v>todayISO())return;b.roastDate=v;refresh('Roast date added')};
   $('bd-edit').onclick=()=>{if(calBack)ADVRET=cal.id;openBeanEditor(b)};
-  $('bd-mkrec').onclick=()=>openMakeRecipe(b.id);if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
+  $('bd-mkrec').onclick=()=>tapThen(()=>openMakeRecipe(b.id));if($('bd-cmp'))$('bd-cmp').onclick=()=>openBeanCmpPick(b.id);
   $('bd-share').onclick=()=>openShare(beanDoc(b));
   $('bd-brew').onclick=()=>{useBean(b);d.close();showTab('dial');
     if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}};
@@ -2460,7 +2484,7 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
   hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{if(e.target.closest('[data-bpclear]')){S.bean=null;d.close();render();toast('Brewing without a coffee picked');return}const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
     if(dialRec())tune('Brewing '+beanTitle(b));else{render();toast('Brewing '+beanTitle(b))}};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}
-document.addEventListener('click',e=>{if(e.target.closest('#d-bean [data-dbpick]')){openBeanPick();return}if(e.target.closest('#d-bean [data-dbclear]')){S.bean=null;render()}});
+document.addEventListener('click',e=>{if(e.target.closest('#d-bean [data-dbpick]')){tapThen(()=>openBeanPick());return}if(e.target.closest('#d-bean [data-dbclear]')){S.bean=null;render()}});
 
 /* ---------- Adding and editing ---------- */
 // pre: details to start from (a scan); its photo comes as a data URL in pre.photo.

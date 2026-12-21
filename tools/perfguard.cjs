@@ -15,6 +15,8 @@ const {chromium}=require('playwright');const path=require('path'),fs=require('fs
 // A bench lived in for a year (24 extra coffees, 150 brews with flavours and notes): some slowdowns only show with a real log.
 const seed=require(path.join(__dirname,'..','tests','e2e','seedbig.cjs'));
 const BASE=+(process.env.BASE||8098),PR=+(process.env.PR||8099),ROUNDS=+(process.argv[2]||3);
+// ONLY=name,name times just those actions (to check a fix quickly); UA=droid measures as the Android app runs (blur off).
+const ONLY=process.env.ONLY?process.env.ONLY.split(','):null,want=a=>!ONLY||ONLY.includes(a);
 const ACTIONS=['tap a rating','roast choice','light/dark','bottom tabs','open a coffee','passport view','passport country','top 5 picker','brew log and back','coffee stack and back','open the timer','first tab visits'];
 // The work in one browser trace of the page's own frame: elements restyled, layout objects recalculated, and the area
 // painted in screens (each paint counted up to 6 screens: a scrolling layer reports its whole length).
@@ -23,7 +25,7 @@ function workOf(buf,frame){const ev=JSON.parse(buf.toString()).traceEvents,F=Str
     if(e.name==='UpdateLayoutTree')st+=a.elementCount||0;else if(e.name==='Layout'&&a.beginData)lo+=a.beginData.dirtyObjects||0;
     else if(e.name==='Paint'&&a.data&&a.data.clip){const c=a.data.clip,w=Math.abs(c[2]-c[0]),h=Math.abs(c[5]-c[1]);pa+=Math.min(w*h,6*V)/V}}
   return {style:st,layout:lo,paint:Math.round(pa*10)/10}}
-async function run(port,work){const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'});
+async function run(port,work){const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',...(process.env.UA==='droid'?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}:{})});
   await c.route(/.*/,r=>r.request().url().startsWith('http://localhost')?r.continue():r.abort());const p=await c.newPage();
   await p.addInitScript(s=>{sessionStorage.setItem('bb-splashed','1');if(!localStorage.getItem('bb-seeded')){eval('('+s+')()');localStorage.setItem('bb-seeded','1')}window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},seed.toString());
   await p.goto('http://localhost:'+port+'/index.html');await p.waitForTimeout(2500);await p.reload();
@@ -37,12 +39,12 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   // First visits of the five bottom-bar pages, soon after opening: dropped-frame time over each slide. A first visit
   // happens once per page load, so one reading swung with whatever else the machine was doing; it's taken three times
   // (the page reloaded in between, each a true first visit) and the middle one kept.
-  if(work){const w=await traced(async()=>{for(const t of ['recipes','beans','explore','settings','dial']){await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000)}});out['first tab visits']=w}
+  if(!want('first tab visits'));else if(work){const w=await traced(async()=>{for(const t of ['recipes','beans','explore','settings','dial']){await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000)}});out['first tab visits']=w}
   else{const tries=[];for(let k=0;k<3;k++){if(k){await p.reload();await p.waitForTimeout(4000)}let jank=0;for(const t of ['recipes','beans','explore','settings','dial']){await p.evaluate(()=>{window.__fr=[];let l=performance.now();const f=x=>{__fr.push(x-l);l=x;if(__fr.length<54)requestAnimationFrame(f)};requestAnimationFrame(f)});
     await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000);jank+=(await p.evaluate(()=>__fr)).reduce((a,x)=>a+Math.max(0,x-16.7),0)}tries.push(Math.round(jank))}out['first tab visits']=med(tries)}
   await p.waitForTimeout(8000);
   await p.evaluate(()=>{window.__lf=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__lf.push(e.duration)}).observe({type:'long-animation-frame'});window.__ev=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.interactionId)__ev.push(e.duration)}).observe({type:'event',durationThreshold:16})});
-  const meas=async(name,fn,n=6,w=700)=>{if(work){const r=[];for(let i=0;i<n;i++)r.push(await traced(async()=>{await fn(i);await p.waitForTimeout(w)}));out[name]=mid(r);return}
+  const meas=async(name,fn,n=6,w=700)=>{if(!want(name))return;if(work){const r=[];for(let i=0;i<n;i++)r.push(await traced(async()=>{await fn(i);await p.waitForTimeout(w)}));out[name]=mid(r);return}
     const r=[];for(let i=0;i<n;i++){await p.evaluate(()=>{__ev=[];__lf=[]});await fn(i);await p.waitForTimeout(w);r.push(await p.evaluate(()=>Math.round(__lf.reduce((a,x)=>a+Math.max(0,x-16),0)+Math.max(0,...__ev))))}out[name]=med(r)};
   // The log form folds away on newer builds (opened with its button); older ones show it open.
   await p.evaluate(()=>{showTab('log');if(typeof openLogForm==='function')openLogForm(false)});await p.waitForTimeout(900);
@@ -83,6 +85,8 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   const LIM={'first tab visits':[1.4,60]},slower=a=>{const b=med(S.base[a]),q=med(S.pr[a]),[r,ms]=LIM[a]||[1.3,30];return q>b*r&&q-b>ms};
   let bad=ACTIONS.filter(a=>S.base[a]&&slower(a));
   // A slowdown is only believed if it holds when measured again.
+  // QUICK=1: one pass, no recheck and no work count (a quick look while fixing).
+  if(process.env.QUICK){for(const a of ACTIONS.filter(a=>S.base[a]))console.log(a.padEnd(24),String(med(S.base[a])).padStart(5),String(med(S.pr[a])).padStart(5),'  ',S.base[a].join('/'),'|',S.pr[a].join('/'));return}
   if(bad.length){for(let r=0;r<ROUNDS;r++){add('base',await run(BASE));add('pr',await run(PR))}bad=bad.filter(slower)}
   const rows=ACTIONS.filter(a=>S.base[a]).map(a=>({action:a,base:med(S.base[a]),pr:med(S.pr[a]),slower:bad.includes(a)}));
   // The work pass: each build counted once, in turn; an action whose work grew is counted again on both, and only
@@ -97,7 +101,7 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   const wrows=ACTIONS.filter(a=>W.base[0][a]&&W.pr[0][a]).map(a=>({action:a,...Object.fromEntries(KEYS.map(([m])=>[m,[least('base',a,m),least('pr',a,m)]])),more:wb.includes(a)}));
   for(const a of wb)if(!bad.includes(a))bad.push(a+' (work)');
   fs.writeFileSync('perfguard.json',JSON.stringify({rows,wrows,bad},null,1));
-  const md='### Speed check\nBusy time after each action (ms, median of '+S.base[ACTIONS[0]].length+' interleaved runs, 4x CPU). Lower is better; only a slowdown of 30% and 30 ms (first tab visits: 40% and 60 ms) that holds when measured again fails.\n\n| Action | Base | This PR | |\n|---|---:|---:|---|\n'+
+  const md='### Speed check\nBusy time after each action (ms, median of '+(S.base[(rows[0]||{}).action]||[]).length+' interleaved runs, 4x CPU). Lower is better; only a slowdown of 30% and 30 ms (first tab visits: 40% and 60 ms) that holds when measured again fails.\n\n| Action | Base | This PR | |\n|---|---:|---:|---|\n'+
     rows.map(r=>'| '+r.action+' | '+r.base+' | '+r.pr+' | '+(r.slower?'**slower**':r.pr<r.base*0.8&&r.base-r.pr>20?'faster':'')+' |').join('\n')+'\n';
   const f=([x,y])=>x===y?String(y):x+' → '+y;
   const md2='\n**Work done after each action** (counted from a browser trace, so it doesn\'t swing with the machine): elements restyled, layout objects recalculated, screens painted. Growth of 25% and 300 elements or objects (or 1 screen) that holds when counted again fails.\n\n| Action | Restyled | Layout | Painted | |\n|---|---:|---:|---:|---|\n'+

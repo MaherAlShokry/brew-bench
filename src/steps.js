@@ -13,7 +13,7 @@ const SK=[
   ['kettle',/\b(?:cool|lower|reduce|drop|heat|raise|bring)\s+the\s+(?:kettle|water)\b|^water at \d/i,'Kettle','M10 14.5V5a2 2 0 1 1 4 0v9.5a4 4 0 1 1-4 0z M12 11v5.5'],
   ['ice',/\bice\b/i,'Ice','M4.5 8 12 4l7.5 4v8L12 20l-7.5-4z M4.5 8 12 12l7.5-4 M12 12v8'],
   ['prep',/\brinse|\bpreheat|\bwell in|\bgrind\b|\bweigh|\bheat\b/i,'Prep','M4.5 11h10v5.5a3.5 3.5 0 0 1-3.5 3.5h-3a3.5 3.5 0 0 1-3.5-3.5z M14.5 12.5h1.5a2.2 2.2 0 0 1 0 4.4h-1.5 M8 8c0-1.2 1-1.6 1-3 M11.5 8c0-1.2 1-1.6 1-3'],
-  ['end',/\bfinish|\bdrawdown|\bdrain|\bremove the (?:heat|dripper|brewer|filter|cone|funnel|bag|basket|chamber)|\bserve\b|\bdone\b(?! by)|\bdecant|\bpour (?:it )?into/i,'Finish','M5 12.5l4.2 4.2L19 7']];
+  ['end',/\bfinish|\bdrawdown|\bdrain|\bremove the (?:heat|dripper|brewer|filter|cone|funnel|bag|basket|chamber)|\bserve\b|\bdone\b(?! by)|\bdecant|\bpour (?:it )?into/i,'Finish','M7 20.5V4.5 M7 5h10l-2.3 3.6L17 12.2H7']];
 // End wins over pour ("pour into cups"), bloom over pour ("pour 50g, bloom"). Draining mid-brew isn't the finish:
 // opening a valve or setting a Clever on the cup is a valve step ("open the valve and let it drain"), a pour that
 // drains as it goes ("pour 100g and let it drain freely") is a pour, and a leading "valve open:" only says how it starts.
@@ -142,8 +142,8 @@ function stepEditor(el,steps,o){o=Object.assign({water:250,dose:15},o);let rows=
   el.querySelector('.se-add').onclick=e=>{const b=e.target.closest('[data-add]');if(!b)return;const k=b.dataset.add,ts=rows.map(r=>secs(r.t)).filter(x=>x!=null),last=ts.length?Math.max(...ts):null;
     const c=pourCurve(val(),o.water),lvl=c?c.lvl:0,gap={bloom:0,pour:last===0?40:30,swirl:10,stir:5,steep:30,valve:30,press:30,end:45}[k];
     const t=last==null?0:last+gap,left=Math.max(0,o.water-lvl),valves=rows.filter(r=>/\bclose\b/i.test(r.x)).length-rows.filter(r=>/\bopen\b/i.test(r.x)).length;
-    const x={bloom:'pour '+Math.round(o.dose*2.5)+'g, bloom.',pour:left?'pour to '+(left>o.water*0.45?Math.round((lvl+left/2)/5)*5:o.water)+'g.':'pour slowly.',swirl:'swirl gently.',stir:'stir gently.',steep:'let it steep.',
-      valve:valves>0?'open the valve.':'close the valve.',press:'press slowly.',end:'finished.'}[k];
+    const x={bloom:'Pour '+Math.round(o.dose*2.5)+'g, bloom.',pour:left?'Pour to '+(left>o.water*0.45?Math.round((lvl+left/2)/5)*5:o.water)+'g.':'Pour slowly.',swirl:'Swirl gently.',stir:'Stir gently.',steep:'Let it steep.',
+      valve:valves>0?'Open the valve.':'Close the valve.',press:'Press slowly.',end:'Finished.'}[k];
     rows.push({t:k==='bloom'&&last==null?'0:00':mmss(t),x});draw(rows.length-1)};
   draw();
   return{value:val,set(n){Object.assign(o,n);sum()}}}
