@@ -53,8 +53,9 @@ var ME_T=0;function meSoon(){clearTimeout(ME_T);ME_T=setTimeout(()=>{const d=$('
 // there is one). The greeting is kept current as the day goes on (meGreet, from the Brew page's welcome).
 function meGreetText(){const h=new Date().getHours();return h<5?'Late-night brew':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Late-night brew'}
 function meGreet(){const s=document.querySelector('#ab-me .me-tx small');if(s&&s.textContent!==meGreetText())s.textContent=meGreetText()}
-function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx" aria-hidden="true"><small>'+meGreetText()+'</small><b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span>':'');
-  b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
+function renderMe(){for(const id of ['ab-me','tab-me']){const b=$(id);if(!b)continue;b.innerHTML=avatarHTML(PROFILE,id==='ab-me'?42:30)+(id==='ab-me'?'<span class="me-tx"><small>'+meGreetText()+'</small> <b>'+(PROFILE?esc(PROFILE.nick):'Make your profile')+'</b></span><span class="vh">'+(PROFILE?': your profile':'')+'</span>':'');
+  // The top bar's pill is named by the words on it (greeting and name, #449); the tab bar's is a picture only.
+  if(id==='ab-me')b.removeAttribute('aria-label');else b.setAttribute('aria-label',PROFILE?'Your profile: '+PROFILE.nick:'Create your profile')}}
 // Your profile answers the tap first, then builds (as Trophies and the coffee pages do); a redraw is at once.
 function openMe(again){if(!again&&!$('vd').open&&fromTap(()=>openMeNow()))return;openMeNow(again)}
 function openMeNow(again){const d=$('vd');$('vd-in').innerHTML=meHTML();d.dataset.me=1;$('vd-x').onclick=()=>d.close();

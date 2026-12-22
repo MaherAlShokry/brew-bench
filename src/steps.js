@@ -88,11 +88,12 @@ function pourBars(steps,water){const c=pourCurve(steps,water);if(!c)return '';co
     dots+='<circle class="pl-h" cx="'+f(x)+'" cy="'+f(y)+'" r="10"/><circle class="pl-d'+(n===0&&P.length>1?' first':'')+'" cx="'+f(x)+'" cy="'+f(y)+'" r="5"/>';
     if(x-lastLab>=34){const lx=Math.min(W-R-18,Math.max(L+18,x)),tw=String(q.g).length*6.2+16;lab+='<rect class="pl-gb" x="'+f(lx-tw/2)+'" y="'+f(y-27)+'" width="'+f(tw)+'" height="16" rx="8"/><text class="pl-g" x="'+f(lx)+'" y="'+f(y-15.5)+'">'+q.g+' g</text>';lastLab=x}
     const tx=X(q.t0);if(tx-lastT>=34&&X(c.end)-tx>=40){tim+='<text class="pl-t" x="'+f(Math.max(L+10,tx))+'" y="'+(H-6)+'">'+(n?est:'')+mmss(q.t0)+'</text>';lastT=tx}});
+  // The end is the goal, so it carries the Finish step's flag, as in the steps list below (#450).
   const ex=X(c.end),ey=Y(c.lvl);
   return '<figure class="pgraph pline"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+P.length+(P.length===1?' pour':' pours')+', '+c.lvl+' g by '+mmss(c.end)+'">'+
     '<defs><linearGradient id="'+gid+'a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="pl-s0"/><stop offset="1" class="pl-s1"/></linearGradient><linearGradient id="'+gid+'l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="pl-l0"/><stop offset="1" class="pl-l1"/></linearGradient></defs>'+
     '<line class="pl-base" x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'"/>'+gd+'<path class="pl-a" d="'+area+'" fill="url(#'+gid+'a)"/><path class="pl-glow" d="'+line+'"/><path class="pl-l" d="'+line+'" stroke="url(#'+gid+'l)"/>'+dots+lab+tim+
-    '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" d="M'+f(ex-4.5)+' '+f(ey+.5)+'l3 3 6-6.5"/>'+
+    '<circle class="pl-end" cx="'+f(ex)+'" cy="'+f(ey)+'" r="11"/><path class="pl-ck" style="stroke-width:1.9" d="M'+f(ex-3.1)+' '+f(ey+5)+'V'+f(ey-4.9)+'M'+f(ex-3.1)+' '+f(ey-4.6)+'h6.2l-1.4 2.2L'+f(ex+3.1)+' '+f(ey-.2)+'H'+f(ex-3.1)+'"/>'+
     '<text class="pl-t end" x="'+f(Math.min(ex,W-R))+'" y="'+(H-6)+'">'+est+mmss(c.end)+'</text></svg></figure>'}
 // The curve as a small chart: the water rising pour by pour, a dot for each step coloured by its kind.
 // Each chart's gradient gets its own id: several can be on screen at once (the dial-in and an open recipe).

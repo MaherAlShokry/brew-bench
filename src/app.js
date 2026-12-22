@@ -7729,7 +7729,10 @@ setTimeout(()=>{const ln=window.BEANS_OK&&LN();if(!ln)return;if(LEARN.on)schedul
   try{if(window.BEANS_OK&&LN()){if(REMIND.on)scheduleReminders();if(LEARN.on)scheduleFacts()}}catch(e){}
   // The log's Today and Yesterday move on a day too (#350): drawn now if it's on screen, else next time it shows.
   // On screen it moves on in place, so you stay where you were reading (#441); otherwise it's redrawn when it shows.
-  try{if(!(logOn()&&LOG_DAYS()))renderLogList()}catch(e){}};
+  // A heading merged or added above the screen moves the rows by its height, and the page doesn't make up for it
+  // (the rows past the 6th are drawn lazily), so the brew at the top is put back where it was.
+  try{const on=logOn(),tl=on&&$('l-track'),a=tl&&[...tl.querySelectorAll('.lg-e')].find(e=>e.getBoundingClientRect().bottom>0),y=a&&a.getBoundingClientRect().top;
+    if(!(on&&LOG_DAYS()))renderLogList();else if(a){const d=a.getBoundingClientRect().top-y;if(d)scrollBy(0,d)}}catch(e){}};
   // On coming back to the app, and once a minute while it stays on screen over midnight (#350).
   document.addEventListener('visibilitychange',newDay);setInterval(newDay,6e4)}
 
