@@ -1910,7 +1910,7 @@ const roKnownHome=name=>{if(typeof ROASTERS==='undefined'||typeof ROASTER_HOME==
 const roHome=name=>{const m=roHomes(),k=roKey(name);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:roKnownHome(name)};
 function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else if(roKnownHome(name))m[roKey(name)]='';else delete m[roKey(name)];save('bb-rohome',m);if(typeof syncSoon==='function')syncSoon()}
 const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
-const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="sync">':'';
+const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.webp" alt="" aria-hidden="true" decoding="sync">':'';
 // Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
 // Where a roastery is based: as Add a roastery, its plate over the season's band, then the countries to search and pick.
 function openRoHome(name,fromList){const d=$('vd'),cur=roHome(name),L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));let q='';
@@ -2487,6 +2487,10 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
     // The coffee you're brewing can be taken out here too (the dial-in no longer repeats it with a clear button).
     (!pick&&S.bean?'<button type="button" class="bp-clear" data-bpclear>'+XI+'<span>Remove '+esc(S.bean.name||'this coffee')+'</span></button>':'')+
     grp('Drinking now',now,1)+grp('Your other coffees',rest)+'</div>';
+  // The tiles past the first four rows (below any phone's first screen) are held like the sheet's lower sections (vdh):
+  // not drawn while the sheet slides in, then each as it comes near. Drawn all at once, a big bench's 1,250 parts were
+  // styled before the sheet could move (about 0.15 s at 4x).
+  $('bp-body').querySelectorAll('.t3list:not(.bp-deck)>.t3opt:nth-child(n+13)').forEach(x=>x.classList.add('vdh'));
   hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{if(e.target.closest('[data-bpclear]')){S.bean=null;d.close();render();toast('Brewing without a coffee picked');return}const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
     if(dialRec())tune('Brewing '+beanTitle(b));else{render();toast('Brewing '+beanTitle(b))}};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}

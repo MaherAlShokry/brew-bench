@@ -46,9 +46,9 @@ ok('the stars and added roasteries go to the account',await p.evaluate(()=>['bb-
 {await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));const n=await p.evaluate(()=>roasteries()[0].name);
   await p.evaluate(n=>openRoasterNow(n),n);await p.waitForTimeout(500);await p.evaluate(()=>$('ro-home').click());await p.waitForTimeout(400);
   await p.fill('#rh-q','oma');await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-cc="om"]').click());await p.waitForTimeout(600);
-  ok('a roastery can be set to where it is based',await p.evaluate(n=>roHome(n)==='om'&&/Oman/.test($('ro-home').textContent)&&!!$('ro-home').querySelector('img.flg[src*="om.svg"]'),n));
+  ok('a roastery can be set to where it is based',await p.evaluate(n=>roHome(n)==='om'&&/Oman/.test($('ro-home').textContent)&&!!$('ro-home').querySelector('img.flg[src*="flags/om."]'),n));
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.evaluate(()=>{BDIRTY.add('roasteries');renderRoasteriesView()});await p.waitForTimeout(300);
-  ok('and its flag shows in the view',await p.evaluate(n=>!!document.querySelector('#bv-roasteries [data-ro="'+n+'"] img.flg[src*="om.svg"]'),n));}
+  ok('and its flag shows in the view',await p.evaluate(n=>!!document.querySelector('#bv-roasteries [data-ro="'+n+'"] img.flg[src*="flags/om."]'),n));}
 // A roastery's logo shows (it once came out 0×0 inside its padded square): in the view, its hero and on its page.
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 await p.evaluate(async()=>{for(const r of roasteries()){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#c33';g.fillRect(0,0,64,64);await setRoLogo(r.name,c.toDataURL('image/png'))}renderRoasteriesView()});await p.waitForTimeout(400);

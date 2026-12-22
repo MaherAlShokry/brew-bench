@@ -166,17 +166,20 @@ const EMO_TEST=new RegExp(EMO_RE.source,'u');
 // a flag emoji becomes its flat flag (flag-icons, MIT, bundled in vendor/flags for the coffee origins).
 const FLAG_RE=/([\u{1F1E6}-\u{1F1FF}])([\u{1F1E6}-\u{1F1FF}])/gu,FLAG_TEST=/[\u{1F1E6}-\u{1F1FF}]{2}/u;
 const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn ni mx jm id tl cn in vn pg th mm ss sa om ph la lk np tw cu do ht pr ve zm zw cm ci sl mg re ao bj cf km cg gq ga gh gn lr mu mz ng st sh za tg ae au bd bt kh fj jp my nc ws sb to vu bz gp mq tt ar gf gy py sr no dk gb ie us pl kr gr ch cl at be sk nl fi ro kw qa bh jo lb eg tr iq il ma tn dz ca de fr it es pt se is ee lv lt cz hu si hr rs ua ru ge am az kz sg hk mo nz lu bg cy mt al mk ba me by md li mc'.split(' '));
-// Each flag is a small SVG document the browser parses and styles the first time it is drawn: 2,500 elements on the
-// first visit to the origins map, 1,100 on Championships. They are read one at a time in quiet moments after start-up.
+// Each flag is a ready-drawn picture (tools/flags.cjs). Drawn from its SVG, each was a small document the browser parsed
+// and styled on the main thread the first time it showed: 2,500 elements on a first Origins visit, 1,100 on
+// Championships, so a first visit stuttered. They are still decoded ahead, one at a time, in quiet moments after start-up.
 // Each one read is kept (a page that shows it later finds it ready and draws it in its first frame, not a moment after);
 // the origins' own flags go first.
 {const q=[...FLAG_SET],ric=window.requestIdleCallback||(f=>setTimeout(f,50)),keep=window.FLAG_KEEP=[];
-  const one=c=>{const i=new Image();i.src='vendor/flags/'+c+'.svg';keep.push(i);return(i.decode?i.decode():Promise.resolve()).catch(()=>{})};
+  const one=c=>{const i=new Image();i.src='vendor/flags/'+c+'.webp';keep.push(i);return(i.decode?i.decode():Promise.resolve()).catch(()=>{})};
   // Only in quiet moments: each flag is parsed on the main thread as it arrives (~4 ms on a phone), and eight at a time
   // forced through while you were tapping landed in the first visits to the tabs (Recipes, Beans) as dropped frames.
   const warm=()=>{if(q.length)ric(()=>{if(performance.now()-USER_AT<1500){setTimeout(warm,500);return}Promise.all(q.splice(0,3).map(one)).then(warm)})};
   addEventListener('load',()=>setTimeout(warm,600))}
-const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.svg" alt="" aria-hidden="true" decoding="sync">':a+b};
+const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.webp" alt="" aria-hidden="true" decoding="sync">':a+b};
+// A flag shown large (the Origins cards, a country's own panel) takes the bigger picture.
+const bigFlag=f=>emoIc(f||'').replace('.webp"','@l.webp"');
 function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
   return s.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>{if(tag){if(/^<(option|textarea|title)\b/i.test(tag))skip++;else if(/^<\/(option|textarea|title)\b/i.test(tag))skip=Math.max(0,skip-1);return tag}
     if(skip)return txt;if(fl)txt=txt.replace(FLAG_RE,(x,a,b)=>flagImg(a,b));return txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
@@ -2156,6 +2159,22 @@ function cvRows(s){const hid=!s.classList.contains('pgon');let all=[...new Set([
         // The same containment a drawn "auto" row has, so it lines up exactly as the others do.
         x.style.setProperty('contain','layout style paint','important');return}
       x.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important');x.style.setProperty('content-visibility','auto','important')})}finally{s.classList.remove('warm')}}
+// A page shown before warming reached it: every card is marked to draw, but each side-swipe row below the first screen
+// skips as a whole until a scroll brings it near, as on a warmed page (cvRows). Marked alone, every card of the page was
+// laid out and painted in the tap: up to ~0.6 s of dropped frames at 4x CPU on a first visit to Origins, Varieties,
+// Processes or Championships. Rows near the screen draw at once, and a row comes in whole, so no card pops in late.
+function cvShow(s,id){const rows=[...new Set([...s.querySelectorAll(CV_ROW)].map(x=>x.parentElement))].filter(r=>r&&!r.style.contentVisibility);
+  for(const r of rows){r.style.setProperty('content-visibility','auto','important');r.style.setProperty('contain-intrinsic-size','auto 320px','important');
+    // Its cards keep the containment a warmed row gives them, so they line up exactly as there.
+    for(const k of r.children)if(k.matches(CV_ROW))k.style.setProperty('contain','layout style paint','important')}
+  s.querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));if(!rows.length)return;
+  // Read with the rows skipped, so only the page's frame is laid out to answer.
+  // (A row inside a part still held has no box yet, so it reads as nowhere: it waits with the others.)
+  const near=[],far=[];for(const r of rows){const b=r.getBoundingClientRect();(b.height&&b.top<innerHeight?near:far).push(r)}
+  for(const r of near){r.style.setProperty('content-visibility','visible','important');r.style.setProperty('contain','layout style paint','important');r.style.removeProperty('contain-intrinsic-size')}
+  // The rows further down hold the size of one drawn here (rows on a page are alike), so the page's length is right.
+  const m=near[0];if(m&&far.length){const c=getComputedStyle(m),n=k=>parseFloat(c[k])||0,b=m.getBoundingClientRect(),w=b.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),h=b.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth');
+    if(w>0&&h>0)for(const r of far)r.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important')}}
 // Blocks that draw only near the screen (content-visibility:auto) and will be on a page's first screen are drawn while
 // warming, in the same containment they had: warmed at no height, every one of them is off screen, so showing the page
 // styled and laid them out on the tap (a first Recipes visit: ~380 elements styled and ~420 laid out in one frame).
@@ -2427,7 +2446,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
-    if(CV_EXPL[id])$(id).querySelectorAll(CV_EXPL[id]).forEach(x=>x.classList.add('cvok'));
+    if(CV_EXPL[id])cvShow($(id),id);
     // What a page held unstyled for its first showing is let go in the next quiet moment (one tap styled it all at once).
     if($(id).querySelector('.cvhold'))requestAnimationFrame(()=>setTimeout(()=>cvRelease($(id)),0));
     if(id==='variety'){vHydrate(true);if(VHELD.length)vRelease()}
@@ -2520,8 +2539,7 @@ function vdTurn(dir){if(RM())return;VD_TURN=dir;clearTimeout(VD_TURN_T);VD_TURN_
 // Every measurement is taken first and every change made after: changing the header between measurements made the
 // browser lay the page out again for each one.
 function fitHead(){vdPg();const h=document.querySelector('#vd-in .vd-head');if(!h||!h.querySelector('.vd-tools'))return;h.classList.remove('hd-below','mini-pill');
-  // A coffee's page: its picture runs up under the header, by the header's height.
-  const full=h.classList.contains('bd-full'),hh=full?h.offsetHeight:0;
+  const full=h.classList.contains('bd-full');
   const below=[...h.querySelectorAll(':scope>.pill,:scope>.vd-back,:scope>.vd-back>span')].some(e=>e.scrollWidth>e.clientWidth+1);
   // A coffee with a photo pins a small copy of it in the header once the big one has scrolled away. Its title is in the
   // photo, so the header is one row; the small photo then takes the status pill's place (the pill fades as it comes):
@@ -2531,8 +2549,10 @@ function fitHead(){vdPg();const h=document.querySelector('#vd-in .vd-head');if(!
     const bk=h.querySelector(':scope>.vd-back'),bkR=bk&&bk.offsetWidth&&Math.abs((bk.offsetTop+bk.offsetHeight/2)-(pl.offsetTop+pl.offsetHeight/2))<44?bk.offsetLeft+bk.offsetWidth+8:0;
     // Clear of a back button on the same row (‹ Calendar).
     mini=[Math.max(pl.offsetLeft,bkR)+'px',Math.round(pl.offsetTop+pl.offsetHeight/2-22)+'px']}
-  if(full)$('vd-in').style.setProperty('--hd-h',hh+'px');if(below)h.classList.add('hd-below');
-  if(mini){h.style.setProperty('--mini-l',mini[0]);h.style.setProperty('--mini-t',mini[1]);h.classList.add('mini-pill')}
+  // The small photo's place goes on the small photo itself: set on the header (or, as before, the header's height on the
+  // whole page), an inherited value restyled every element under it, the whole coffee page a second time as it opened.
+  if(below)h.classList.add('hd-below');
+  if(mini){m.style.setProperty('--mini-l',mini[0]);m.style.setProperty('--mini-t',mini[1]);h.classList.add('mini-pill')}
   if(full)bdSolid()}
 new MutationObserver(()=>requestAnimationFrame(fitHead)).observe($('vd-in'),{childList:true});
 // Over a coffee's picture the header is clear, its buttons frosted; it turns solid once the picture has scrolled
@@ -4194,16 +4214,34 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
   // Built off screen (a first visit builds it on the tap), the families below the first two are held unstyled and let go one
   // per quiet moment: styling all ~2,900 parts at once held a phone ~0.3 s on the first visit.
-  const hold=!$('variety').classList.contains('pgon');
+  const hold=!$('variety').classList.contains('pgon'),onTap=hold&&sliding();
   // (A held family's cards are written when it's let go, too.)
   // The first two rows show their first few cards (a row scrolls sideways); the rest of them come with the families.
+  // Built on the tap that opens the page (onTap), those two rows on the first screen get all their cards at once: a row
+  // grows to its tallest card, and one finished after the slide moved everything under it by a pixel as the page settled.
   const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[],k=Math.max(4,Math.ceil(innerWidth/150));
-  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold')});else if(hold)tails.push(x=>{const r=x.querySelector('.vrow'),n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,k));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
-    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,k):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
+  // A family let go shows the cards its row shows before it's swiped, and the rest of its row follows five cards a frame:
+  // a whole family at once (up to 19 cards, ~380 parts) held a phone 30-40 ms, a frame or two dropped each time one
+  // was let go as you scrolled down a first visit. (A row is complete a few frames later, before it could be swiped.)
+  // A family on the screen (or built out of sight, which draws nothing) gets its whole row at once: a row grows to its
+  // tallest card, and one finished a frame later moved everything under it by a pixel as the page settled.
+  VFILL=[];const fill=(r,f,a,tail)=>{VFILL.push([r,f,a,tail,row]);if(!VFILL_RAF)VFILL_RAF=requestAnimationFrame(vPump)};
+  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;const whole=(x,now)=>now||!$('variety').classList.contains('pgon')||x.getBoundingClientRect().top<innerHeight;
+    if(h)VHELD.push((x,now)=>{now=whole(x,now);const r=x.querySelector('.vrow');r.innerHTML=row(f,0,now?1e9:k);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold');if(!now)fill(r,f,k)});
+    else if(hold&&!onTap)tails.push((x,now)=>{const r=x.querySelector('.vrow');if(!whole(x,now)){fill(r,f,k,1);return}const n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,k));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
+    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold&&!onTap?row(f,0,k):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   VHELD.unshift(...tails);
   renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
 let VHELD=[];
+// The cards still to come, five a frame from one queue (several families let go together each adding theirs every frame
+// made a 0.28 s frame at 4x). A row is finished before the next one starts. (Off the page, a held family's cards wait
+// with it, as one; the first two families' (tail) are each held until shown.)
+let VFILL=[],VFILL_RAF=0;
+function vPump(){VFILL_RAF=0;const j=VFILL.shift();if(!j)return;const [r,f,a,tail,row]=j,html=r.isConnected&&row(f,a,a+5);
+  if(html){const on=$('variety').classList.contains('pgon'),n=r.children.length;r.insertAdjacentHTML('beforeend',html);
+    if(on||tail)for(const c of [...r.children].slice(n))c.classList.add(on?'cvok':'cvhold');if(on)vHydrate();VFILL.unshift([r,f,a+5,tail,row])}
+  if(VFILL.length)VFILL_RAF=requestAnimationFrame(vPump)}
 // A held family is built as soon as it comes near the screen, not only in the next quiet moment: scrolled to first, it
 // showed as an empty row that filled in a moment later.
 let VIO=null;
@@ -4211,14 +4249,16 @@ let VIO=null;
 // near are 600 px away, a few frames of building ahead of a scroll.
 let VIO_LAST=-1,VIO_RAF=0;
 function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect();VIO_LAST=-1;
-  const step=()=>{VIO_RAF=0;const fs=$('vgrid').children;if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);
+  // The families coming near (not yet on the screen) wait for the page to finish sliding in: built one a frame from the
+  // first frame, each (30-40 ms on a phone) landed in the slide and it stuttered on a first visit.
+  const step=()=>{VIO_RAF=0;if(sliding()){VIO_RAF=setTimeout(()=>requestAnimationFrame(step),Math.max(16,SLIDE_MS-(performance.now()-NAV_AT)));return}const fs=$('vgrid').children;if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);
       if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate()}
     if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST)VIO_RAF=requestAnimationFrame(step);else if(!VHELD.length&&VIO){VIO.disconnect();VIO=null}};
   VIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;
     const fs=[...$('vgrid').children],on=es.filter(e=>e.isIntersecting);VIO_LAST=Math.max(VIO_LAST,...on.map(e=>fs.indexOf(e.target)));
     // Any already on the screen are built now (nothing you can see waits a frame); the rest one a frame.
     const vis=Math.max(-1,...on.filter(e=>e.boundingClientRect.top<innerHeight).map(e=>fs.indexOf(e.target)));
-    while(VHELD.length&&fs.length-VHELD.length<=vis){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
+    while(VHELD.length&&fs.length-VHELD.length<=vis){const f=fs[fs.length-VHELD.length];VHELD.shift()(f,1);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
     if(vis>=0)vHydrate();if(!VIO_RAF)step()},{rootMargin:'600px 0px'});
   $('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
 function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
@@ -4324,7 +4364,7 @@ function buildMap(){const svg=$('worldmap');
     // The cup as up to three short notes: what follows a lead-in ("Expect the Arabian profile:"), split at commas and
     // "and", each a word or two, capitalised; comparisons ("much like Yemen") and long phrases left out.
     const ocNotes=c=>String(c||'').replace(/^[^:]{0,40}:\s*/,'').split(/[.;]/)[0].split(/,\s*|\s+and\s+/).map(x=>x.trim()).filter(x=>x&&x.split(' ').length<=2&&!/^(much|like|very|with|often|more|less|the)\b/i.test(x)).slice(0,3).map(x=>x[0].toUpperCase()+x.slice(1));
-    return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top"><span class="oc-pl">'+(o.flag||'')+'</span>'+'</span><b>'+esc(o.name)+'</b>'+(ocAlt(o.alt)?'<span class="oc-alt2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg>'+ocAlt(o.alt)+'</span>':'')+(ocNotes(o.cup).length?'<span class="np-row" tabindex="0">'+ocNotes(o.cup).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'')+'</button>'}).join('')+'</div></div>'}).join('');
+    return'<div class="ofam" style="--c:'+r.color+'"><h3><i style="background:'+r.color+'"></i>'+r.name+'</h3><div class="orow">'+ks.map(k=>{const o=ALLO()[k];return '<button type="button" class="chip ocard" data-o="'+k+'"><span class="oc-top"><span class="oc-pl">'+bigFlag(o.flag)+'</span>'+'</span><b>'+esc(o.name)+'</b>'+(ocAlt(o.alt)?'<span class="oc-alt2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19l6-9 4 5 3-4 5 8z"/></svg>'+ocAlt(o.alt)+'</span>':'')+(ocNotes(o.cup).length?'<span class="np-row" tabindex="0">'+ocNotes(o.cup).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'')+'</button>'}).join('')+'</div></div>'}).join('');
   cvHoldKids($('olist'),'map');
   // A country picked from the list or the season card: its card (flag, story, what's in the cup) comes into view, not the
   // map at the top.
@@ -4389,7 +4429,7 @@ function selectOrigin(k,zoom){
   // The top is a band in the region's colour with mountains drawn across it and the flag on a round plate, like the cards below.
   $('info').style.setProperty('--c',r.color);
   $('info').style.setProperty('--c',(REG[o.reg]||{}).color||'var(--accent)');
-  $('info').classList.remove('mi-e');$('info').innerHTML='<div class="info-top oi-band"><div class="flag oc-pl" aria-hidden="true">'+o.flag+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
+  $('info').classList.remove('mi-e');$('info').innerHTML='<div class="info-top oi-band"><div class="flag oc-pl" aria-hidden="true">'+bigFlag(o.flag)+'</div>'+icoBtn('share','data-oshare="'+k+'"','Share this origin')+'</div><h2>'+esc(o.name)+'</h2><span class="pill oi-reg">'+(contIcon(o.reg)||'<i style="background:'+r.color+'"></i>')+r.name+'</span>'+(vNotes(o.cup).length?'<div class="vx-nc oi-nc">'+vNotes(o.cup).map(oiNote).join('')+'</div>':'')+
    '<h3>Regions</h3><div class="chips">'+o.subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join('')+'</div>'+
    // Altitude, harvest and processing in the same grid as a variety's Brewing it: an icon on a disc, the label, the value.
    '<div class="oi-gl">'+[['Altitude',o.alt],['Harvest',o.harvest],['Processing',o.process]].map(([k,v])=>{const t=tileKey(k);return '<div class="oi-gt"><i aria-hidden="true">'+tileSV(t)+'</i><span><small>'+k+'</small><b>'+esc(v)+'</b></span></div>'}).join('')+'</div>'+

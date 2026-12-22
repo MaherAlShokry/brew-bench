@@ -40,7 +40,7 @@ ok('your palate leans by flavour group, in its colour',/tropical/i.test(pal.g[0]
 const nc=await p.evaluate(()=>{const n=bcNote('Mango'),g=FW.byId[tnLeaf('Mango').id];return{c:n.c,hue:g.hue,unknown:bcNote('Zzqx').c}});
 ok('a card\'s tasting note takes its wheel group\'s colour',nc.c===nc.hue&&!!nc.unknown,nc);
 // 7. Varieties filters
-const vf=await p.evaluate(async()=>{goTab('variety');await new Promise(r=>setTimeout(r,500));for(let t=0;t<50&&(VHELD.length||document.querySelector('#vgrid .vhold'));t++)await new Promise(r=>setTimeout(r,100));const all=document.querySelectorAll('#vgrid .vcard').length;
+const vf=await p.evaluate(async()=>{goTab('variety');await new Promise(r=>setTimeout(r,500));for(let t=0;t<50&&(VHELD.length||VFILL.length||document.querySelector('#vgrid .vhold'));t++)await new Promise(r=>setTimeout(r,100));const all=document.querySelectorAll('#vgrid .vcard').length;
   VF=['g:kenya'];renderVarieties();const ke=[...document.querySelectorAll('#vgrid .vcard')].map(c=>c.dataset.v);
   VF=['c:acid','d:finer'];renderVarieties();const two=[...document.querySelectorAll('#vgrid .vcard')].map(c=>c.dataset.v);
   const okTwo=two.every(id=>{const v=VBY[id];return vCup(v)==='acid'&&v.dir==='finer'});VF=[];renderVarieties();

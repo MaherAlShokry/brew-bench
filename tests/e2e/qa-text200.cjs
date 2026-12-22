@@ -23,7 +23,10 @@ r=await p.evaluate(()=>{const e=document.querySelector('#beans .pp-share2').getB
 ok('200% text, passport: the share button is on screen',r[0]>=0&&r[1]<=r[2],r);await p.screenshot({path:'qa-t200-passport.png'});
 // 3. Process cards: tags stay inside their card
 await p.evaluate(()=>goTab('process'));await p.waitForTimeout(1200);
-r=await p.evaluate(()=>[...document.querySelectorAll('#process .pcard')].filter(c=>c.checkVisibility()).flatMap(c=>{const k=c.getBoundingClientRect();return [...c.querySelectorAll('.p2-tags .npill')].filter(t=>{const q=t.getBoundingClientRect();return q.right>k.right+1||q.left<k.left-1||q.bottom>k.bottom+1}).map(t=>c.id+': '+t.textContent.trim())}));
+// (Each row is brought on screen first, as you would scroll to it: a row off screen skips drawing at a stand-in height, so
+// what's inside it isn't laid out the way it shows.)
+r=await p.evaluate(async()=>{const out=[];for(const row of document.querySelectorAll('#process .prow')){row.scrollIntoView({block:'center'});await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  for(const c of row.querySelectorAll('.pcard')){if(!c.checkVisibility())continue;const k=c.getBoundingClientRect();for(const t of c.querySelectorAll('.p2-tags .npill')){const q=t.getBoundingClientRect();if(q.right>k.right+1||q.left<k.left-1||q.bottom>k.bottom+1)out.push(c.id+': '+t.textContent.trim())}}}return out});
 ok('200% text, Processes: every card\'s taste tags stay inside the card',!r.length,r.slice(0,8));await centre('#pc-nitro');await p.screenshot({path:'qa-t200-process.png'});
 // 4. Coffee page freshness chips
 await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForFunction(()=>document.querySelector('#vd .fr2-chips'));await p.waitForTimeout(1200);await centre('#vd .fr2-chips');

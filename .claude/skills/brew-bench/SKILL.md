@@ -630,6 +630,41 @@ What made opening a coffee slower than main, and the rule each one gave:
 - Explore at 320px: check every two-up chip row for wrapped labels (In season's "Harvest now" broke onto two lines).
   Shrink the label with the screen below the width where it wraps. Leave wider screens untouched (`mapchips.cjs`).
 
+### First-time clicks (Dec 22, third round)
+
+- Measure a first click on a freshly started app at 4× CPU, a few seconds after start, before warming has reached the
+  page. Use 3–5 runs and take the median: one run swings ±100 ms because background work lands at different moments.
+  Never run two measurements at once (they share the CPU), and don't wait on a process with `ps | grep name` from a
+  command whose own text contains that name: it waits forever.
+- Find why the browser restyles with a trace that records invalidations
+  (`disabled-by-default-devtools.timeline.invalidationTracking`). It names the JS line behind each big restyle.
+- An inherited value set from script restyles every element under where it's set. Custom properties (`--x`) count as
+  inherited. Set it on the one element that reads it.
+  - The coffee page set `--hd-h` on `#vd-in` and restyled all ~300 elements a second time as it opened.
+  - That rule was overridden by a `!important` margin anyway.
+  - Opening a coffee went from 500 to 217 ms of lost frames at 4× (main 184).
+- Country flags are ready-drawn WebP pictures (`tools/flags.cjs`; `@l` for the large Origins ones). As SVGs each was a
+  small document the browser parsed and styled on the main thread the first time it showed: 2,500 elements on a first
+  Origins visit. Share cards still draw from the SVGs (canvas). After adding or changing a flag SVG, run
+  `node tools/flags.cjs`, and keep `sw.js` FLAGS listing all three files.
+- A long list in a sheet holds what's below the first screen: the coffee picker marks tiles past row four `vdh` (not
+  drawn while the sheet slides in, then each as it comes near). 1,250 → 717 elements styled on the tap.
+- A first page visit skips its off-screen strips as whole rows (`cvShow`, measured size), never single cards in a strip.
+- Varieties builds a family's first screen of cards at once and the rest of its row five cards a frame from one queue
+  (`vPump`). Every family adding its own cards each frame made a 0.28 s frame; one queue keeps each frame small.
+  Longest task on a first visit: 359 → 120 ms at 4×.
+  - Only rows off the screen are built in steps. A row grows to its tallest card, so a row on the screen finished a frame
+    late moved everything under it by a pixel as the page settled (`navendpop` caught it). Rows on the screen are built
+    whole: on the opening tap (`onTap`) for the first two, and in one step for any other.
+  - Work moved off the slide has to land somewhere. When it lands right as the motion ends, check the page's last frame
+    against the page at rest (`navendpop`), not only the frame times.
+  - Tests that wait for Varieties to finish must wait for `VFILL` too (`rbatch`).
+- What did not help, so don't redo it: holding a strip's later cards with `display:none` and showing five a frame after
+  the slide (Processes, 5-run A/B: 317 vs 300 ms, no gain). The big cost there is a whole family's row drawn by
+  `content-visibility:auto` as it comes near.
+- Unbucketed rules aren't the cost: Blink files `:where(.x)` under its class (600 such rules cost nothing in a
+  1,200-element bench). Only a rightmost `:is(a,b)` with several parts is checked against every element.
+
 ## Commit, push, APK
 
 0. The owner's rule: commit and push only after the related tests and the full suite pass, even if a hook asks sooner.

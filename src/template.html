@@ -3553,7 +3553,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:var(--crm);pointer-events:none}
 /* With the photo, the name and roastery are on it, not again above it (the title stays for screen readers). */
 .vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* A coffee's page opens on its picture: full width, running up under the header (its height, --hd-h), the page
+/* A coffee's page opens on its picture: full width, running up under the header, the page
    fading up into its foot. Over it the header is clear and its buttons and pill are frosted glass; the name sits on a
    frosted card. Once the picture has scrolled under it, the header turns solid again (.solid, app.js bdSolid). */
 .vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
@@ -3562,7 +3562,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 14.0%,transparent)}
 .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
-.bd-hero.full{margin:calc(-1 * var(--hd-h,76px)) -20px 18px;position:relative}
+.bd-hero.full{margin:-76px -20px 18px;position:relative}
 .bd-hero.full .bpic.hero{aspect-ratio:auto;height:min(52vh,440px);border-radius:0;box-shadow:none}
 .bd-hero.full::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 55%,var(--surface))}
 .bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:var(--r-lg);background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)}
@@ -18584,6 +18584,8 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
 /* Origins map, In season: on a 320px phone "Harvest now" broke onto two lines. Below 353px the label shrinks with the
    screen so it stays on one line; from 353px up nothing changes. */
 @media (max-width:352px){:root:root:root:root:root:root:root:root:root:root:root:root #map #mapseason .ms-seg button>span{font-size:3.9vw!important;white-space:nowrap!important}}
+/* The coffee picker's held tiles (beans.js openBeanPick) keep a tile's height while waiting, not a section's. */
+:root:root:root #vd #bp-body .t3opt.vdh{contain-intrinsic-size:auto 100px auto 206px}
 /* A form error beside its field (#361): small, in the ink colour meant for text on the cherry accent, one or two lines. */
 .field-err{margin:6px 2px 0;font:600 .8rem/1.3 var(--body);color:var(--cherry-ink,var(--cherry));text-align:start}
 /* Large text (#401): labels that are one line at normal sizes wrap rather than run out of their button or get cut. */
