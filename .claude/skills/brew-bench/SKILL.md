@@ -605,6 +605,31 @@ What made opening a coffee slower than main, and the rule each one gave:
 - A blink that only the phone shows (figures blanking for 2 frames at a tap, a photo block drawn shifted) and that the
   frame recorder here can't reproduce goes to a `qa` issue with the owner's frames, not a guessed fix.
 
+### Flicker, dropped taps and photos arriving late (Dec 22, second round)
+
+- Ask which moment flickers before you chase one. A recording can show three transitions: open, door tap, back. The
+  owner meant opening the Advent page, not the door tap that was analysed first. Measure every transition in the
+  recording frame by frame, and ask "which moment?" when the words don't say.
+- Never swap a photo after a page has opened. The Advent box photo showed its list copy, then ~0.6 s later the full
+  copy faded in over it on its own layer. On a phone that redrew the top of the page every time it opened.
+  - The fix: show the best copy already in memory with the page's first frame, and read that photo in at start-up.
+  - The swap appears in `loadImg` (`now hi`) and in frame diffs ~0.6–1.1 s after a sheet lands.
+  - Any "upgrade the picture later" path needs a reason the first copy can't do.
+- A photo that comes in late fades in over its placeholder. Hiding the placeholder at once (`.has>.bph{display:none}`)
+  gave a blank tile for the length of the fade. It now goes after the fade (`transition: display … allow-discrete`).
+- A tap on the bottom bar while the page is still gliding from a scroll only stops the glide. Android sends the touch
+  but no click, so the tab "didn't take".
+  - The tap-recovery block in `app.js` now stands in a click for the bar, because the bar never scrolls.
+  - Never do this for page content: there a tap that stops a glide must not open anything.
+  - `tests/e2e/navfling.cjs` replays a press and lift with no click.
+- A tap that lands while background work is running waits for it, and the owner reads that wait as "didn't register".
+  - Measure how long the main thread stays busy after start-up (long tasks per 2.5 s, with no touches) against main.
+  - Keep each background step short: two Varieties pictures per idle step, not four.
+  - Dec 22: busy time after 3 s was 2.0 s, 3× main's. Two pictures per step brought it to 1.3 s, and the busy window
+    now ends at ~12 s instead of ~17 s.
+- Explore at 320px: check every two-up chip row for wrapped labels (In season's "Harvest now" broke onto two lines).
+  Shrink the label with the screen below the width where it wraps. Leave wider screens untouched (`mapchips.cjs`).
+
 ## Commit, push, APK
 
 0. The owner's rule: commit and push only after the related tests and the full suite pass, even if a hook asks sooner.

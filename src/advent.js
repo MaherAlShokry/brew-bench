@@ -198,6 +198,9 @@ function openCal(id,o){const c=calById(id);if(!c)return;ADVFROM=id;VD_BACK=null;
   // The header takes its scrolled look for where the page now is straight away (no slide-in of the small photo over the doors).
   if(d._abPast){const h=$('vd-in').querySelector('.ab-head');{const P=h.parentElement,b=h.nextElementSibling;P.style.setProperty('--abh',h.offsetHeight+'px');const g=b?b.getBoundingClientRect().top-P.getBoundingClientRect().top:0;if(g>0)P.style.setProperty('--abh',(h.offsetHeight+g)+'px')}h.classList.add('no-tr');d._abPast();requestAnimationFrame(()=>requestAnimationFrame(()=>h.classList.remove('no-tr')))}}
 
+// Each box's photo is read into memory while the app is idle, so its page opens with the photo already in place and
+// nothing is swapped in after (see loadImg).
+(window.requestIdleCallback||(f=>setTimeout(f,3000)))(()=>CALS.forEach(c=>{if(c.img)BIMG.get(c.id)}),{timeout:6000});
 const ADVAR=(()=>{try{return JSON.parse(localStorage.getItem('bb-advar')||'{}')||{}}catch(e){return{}}})();
 // Under the total: whose number it is and its place among your calendars.
 let ABTAB='top';

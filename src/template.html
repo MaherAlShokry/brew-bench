@@ -1842,7 +1842,10 @@ h3.sec{font-size:1.3rem;font-weight:800;letter-spacing:-.01em;line-height:1.2;ma
   background:radial-gradient(120% 90% at 20% 10%,color-mix(in srgb,var(--rc) 55%,#fff3) 0%,transparent 60%),linear-gradient(155deg,color-mix(in srgb,var(--rc) 85%,#3a2416),color-mix(in srgb,var(--rc) 45%,#1a0f09))}
 .bpic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;animation:bfade var(--dur-3) var(--ease-out)}.bpic>img.now{animation:none}
 @keyframes bfade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-.bph{position:absolute;inset:0;display:grid;place-items:center}.has>.bph{display:none}
+.bph{position:absolute;inset:0;display:grid;place-items:center}.has>.bph{display:none;transition:display 0s var(--dur-3) allow-discrete}
+/* The placeholder stays under a photo that arrives late until the photo has faded in: hidden at once, the tile went
+   blank and then the photo faded in (Advent doors flickered as the page opened). A photo there from the first frame
+   gets its class with the page, so nothing transitions and the placeholder is never drawn. */
 .bph>svg{width:48%;height:48%;transform:rotate(-8deg)}.bph>svg .bo{fill:rgba(255,248,236,.22)}.bph>svg .bc{fill:none;stroke:rgba(255,248,236,.55);stroke-width:1.3}
 .bfl{position:absolute;right:9%;top:7%;font-size:1.35em;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 /* No photo: a drawn bag on a soft backdrop in the region's colour, lit from the top left, standing on a faint shadow. */
@@ -18578,6 +18581,9 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
 :root:root #beans .rv-cw>.rv-star{background:var(--btn-hy,#E2B866);color:#2A1A0E}
 :root:root #beans .rv-cw>.rv-star svg{width:16px;height:16px;stroke-width:2.3}
 :root:root #beans .rv-cw>.rv-star[aria-pressed="true"]{background:var(--accent);color:var(--esp2)}
+/* Origins map, In season: on a 320px phone "Harvest now" broke onto two lines. Below 353px the label shrinks with the
+   screen so it stays on one line; from 353px up nothing changes. */
+@media (max-width:352px){:root:root:root:root:root:root:root:root:root:root:root:root #map #mapseason .ms-seg button>span{font-size:3.9vw!important;white-space:nowrap!important}}
 /* A form error beside its field (#361): small, in the ink colour meant for text on the cherry accent, one or two lines. */
 .field-err{margin:6px 2px 0;font:600 .8rem/1.3 var(--body);color:var(--cherry-ink,var(--cherry));text-align:start}
 /* Large text (#401): labels that are one line at normal sizes wrap rather than run out of their button or get cut. */

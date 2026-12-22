@@ -1116,6 +1116,10 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;
   const put=(u,now)=>{const i=new Image();i.alt='';i.decoding=now?'sync':'async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
   // decoding a camera-sized photo doesn't stall the slide.
+  // An Advent box's photo is never swapped once its page is open: it is stored at 900px, so the list copy is nearly as
+  // sharp, and fading the full one in as a new layer over the photo redrew the whole top of the page on a phone (the
+  // flicker opening a calendar). The full one is read in at start-up (advent.js), so it's usually what's shown.
+  if(big&&el.classList.contains('adv-hero')){const f=BIMG.peek(id)||BIMG.peekThumb(id);if(f){put(f,true);return}BIMG.get(id).then(u=>{if(u&&el.isConnected)put(u,false)});return}
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
     setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='async';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now hi';const old=el.querySelector(':scope>img');if(old)old.after(i);else el.prepend(i);el.classList.add('has');if(old)setTimeout(()=>old.remove(),300)}).catch(()=>{})}),620);return}
   // A tiny picture takes the small copy.

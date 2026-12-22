@@ -66,7 +66,9 @@ const afterPaint=fn=>requestAnimationFrame(()=>setTimeout(fn,0));
 {let P=null,clicked=0;
   addEventListener('pointerdown',e=>{if(!e.isPrimary||e.button)return;P={t:e.target,x:e.clientX,y:e.clientY,at:performance.now()}},{capture:true,passive:true});
   addEventListener('click',()=>{clicked=performance.now()},{capture:true,passive:true});
-  addEventListener('pointerup',e=>{const p=P;P=null;if(!p||!e.isPrimary||p.t.isConnected||performance.now()-p.at>700)return;
+  // The tab bar too: a tap on it while the page is still gliding from a scroll is spent stopping the glide, and the phone
+  // sends no click (Beans or Explore "didn't take" and needed a second tap). The bar doesn't scroll, so a tap there is a tab.
+  addEventListener('pointerup',e=>{const p=P;P=null;if(!p||!e.isPrimary||p.t.isConnected&&!(p.t.closest&&p.t.closest('.bottomnav'))||performance.now()-p.at>700)return;
     if(Math.abs(e.clientX-p.x)>10||Math.abs(e.clientY-p.y)>10)return;const at=performance.now();
     setTimeout(()=>{if(clicked>=at)return;const u=document.elementFromPoint(e.clientX,e.clientY);const b=u&&u.closest&&u.closest('button,a,[role=button],summary,label,[data-bean],[data-ro],[tabindex]');if(b&&!b.disabled)b.click()},40)},{capture:true,passive:true})}
 function fromTap(fn){const ev=window.event;if(!ev||ev.type!=='click'||!ev.isTrusted)return false;
@@ -4156,7 +4158,8 @@ function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelecto
 const VBMP=new Map(),VBQ=[];let VBT=0;
 // Pictures taken off the page meanwhile leave the queue, or it kept each closed sheet's whole page alive (#377).
 function vBmp(i){for(let k=VBQ.length;k--;)if(!VBQ[k].isConnected)VBQ.splice(k,1);VBQ.push(i);if(!VBT)VBT=cvIdle(vBmpStep)}
-function vBmpStep(){VBT=0;Promise.all(VBQ.splice(0,4).map(async i=>{const s=i.getAttribute('src');if(!i.isConnected||!s||!/^data:image\/svg|\.svg$/.test(s))return;
+// Two pictures a step (four made each step ~60 ms on a slow phone, long enough to hold up a tap that landed in it).
+function vBmpStep(){VBT=0;Promise.all(VBQ.splice(0,2).map(async i=>{const s=i.getAttribute('src');if(!i.isConnected||!s||!/^data:image\/svg|\.svg$/.test(s))return;
     // Everything it needs from the look is read now, together: the style read after the wait below came once the pictures
     // before it had been swapped, and so worked the page's style out again for each picture drawn.
     const cs=getComputedStyle(i),k=Math.max(2,Math.min(3,devicePixelRatio||2)),w=Math.round(parseFloat(cs.width)*k),h=Math.round(parseFloat(cs.height)*k),f=cs.objectFit;if(!w||!h)return;
