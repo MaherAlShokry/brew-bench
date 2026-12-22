@@ -286,11 +286,11 @@ function meHTML(){const p=PROFILE,x='<button class="vd-close me-x" id="vd-x" ari
   // With a photo: a short strip of it, softly blurred, at the top (a small profile photo stretched across the whole page
   // looked coarse and took the page), and the photo itself sharp in a round frame on the card.
   return '<div class="me-hero me-cover mx'+(p.photo?' photo':'')+'" style="--c:'+p.av.c+'">'+(p.photo?'<span class="mx-ph" aria-hidden="true" style="background-image:url(\''+p.photo+'\')"></span>':'')+x+
-    '<button type="button" class="me-edit mx-edit" id="pf-edit" title="Edit your profile">'+PEN_SVG+'<span>Edit profile</span></button>'+face+
+    '<button type="button" class="me-edit mx-edit" id="pf-edit" title="Edit your profile">'+SXI.pencil+'<span class="vh">Edit profile</span></button>'+face+
     '<div class="me-id mx-card" style="--c:'+p.av.c+'">'+(p.photo?'<img class="mx-face" src="'+p.photo+'" alt="" decoding="async">':'')+'<div class="mx-nc"><em class="me-eye">'+esc(ROLE[p.style]||'Home brewer')+'</em><h2 id="vd-title">'+esc(p.nick)+'</h2>'+
       '<small class="me-name">'+(p.name?esc(p.name)+' · ':'')+'Since '+since+'</small></div>'+
       (p.brief?'<p class="me-brief">'+esc(p.brief)+'</p>':'<button type="button" class="me-add" id="pf-edit2">Add a few words about how you take your coffee</button>')+
-      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+svgI([LI.bag,LI.cup,ICO.globe,ICO.trophy][i])+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
+      '<div class="me-nums" role="group" aria-label="Your numbers">'+profileStats().map(([n,l],i)=>'<span><i aria-hidden="true">'+[SXI.bag,SXI.cup,SXI.globe,SXI.trophy][i]+'</i><b>'+n+'</b><small>'+esc(l.replace(' brewed',''))+'</small></span>').join('')+'</div>'+
       (dna.length?'<ul class="me-pills" aria-label="About you">'+dna.map(([i,k,v,c])=>'<li style="--tc:'+c+'"><i aria-hidden="true">'+emoIc(i)+'</i><span class="vh">'+k+': </span><span class="mp-v">'+esc(v)+'</span></li>').join('')+'</ul>'
         :'<button type="button" class="me-add" id="pf-edit3">Add where you brew, your brewer and your favourite origin</button>')+mxShelf()+mxQuote()+'</div></div>'+
     '<div class="me-body mx-body" style="--c:'+p.av.c+'">'+

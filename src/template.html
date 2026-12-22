@@ -9813,12 +9813,13 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root #vd .tb-t{position:relative;min-height:0;padding:14px;border-radius:var(--r-lg);overflow:hidden;isolation:isolate;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
 :root:root:root:root #vd .tb-t small{display:block;font:700 .74rem/1.2 var(--display);color:var(--muted)}
 :root:root:root:root #vd .tb-t b{display:block;margin-top:3px;font:800 1rem/1.2 var(--display);color:var(--ink);overflow-wrap:anywhere}
-:root:root:root:root #vd .tb-o{grid-column:1/-1;aspect-ratio:3/2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),var(--x-fr-sh);padding:0;background:#2A1A12}
+/* The origin as it was before Dec 20 (owner, Dec 22: the 3:2 flag with a glass label looked worse and too big): a 150px
+   tile, the flag filling it under a soft shade, the name on it. */
+:root:root:root:root #vd .tb-o{grid-column:1/-1;height:150px;padding:0;background:#2A1A12}
 :root:root:root:root #vd .tb-fl{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;font-size:5rem}
 :root:root:root:root #vd .tb-fl .flg{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important}
-:root:root:root:root #vd .tb-v::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 35%,rgba(12,7,5,.72));border-radius:inherit}
+:root:root:root:root #vd .tb-o::after,:root:root:root:root #vd .tb-v::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.2),transparent 35%,rgba(12,7,5,.72));border-radius:inherit}
 :root:root:root:root #vd .tb-sh{position:absolute;left:14px;right:14px;bottom:12px;z-index:1}
-:root:root:root:root #vd .tb-o .tb-sh{left:12px;right:auto;bottom:12px;padding:8px 14px 9px;border-radius:14px;background:rgba(10,7,5,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 :root:root:root:root #vd .tb-sh small{color:color-mix(in srgb,var(--crm) 75.0%,transparent)!important}
 :root:root:root:root #vd .tb-sh b{color:var(--crm)!important;font-size:1.25rem!important}
 :root:root:root:root #vd .tb-sh em{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--crm) 18.0%,transparent);backdrop-filter:blur(8px);font:800 .7rem/1.2 var(--display);font-style:normal;color:var(--crm)}
@@ -11089,7 +11090,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #settings-in .st-apk{background:var(--btn-hy,#E2B866)!important;background-image:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-art{background:color-mix(in srgb,var(--ac) 80%,#2A1A12)!important;background-image:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-v{background:color-mix(in srgb,var(--c) 70%,#2A1A12)!important;background-image:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-v,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-art)::after{background:linear-gradient(transparent,transparent)!important;background:rgba(12,7,5,.22)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-o,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-v,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .tb-art)::after{background:linear-gradient(transparent,transparent)!important;background:rgba(12,7,5,.22)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .tb-art::before{background:color-mix(in srgb,var(--crm) 14.0%,transparent)!important;background-image:none!important}
 
 
@@ -12754,7 +12755,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 
 <nav class="bottomnav" aria-label="Main"><button type="button" data-bn="dial"><svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h12v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6z" fill="currentColor"/><path d="M4 9h6v11a6 6 0 0 1-6-6z" style="fill:var(--icl,#fff)" fill-opacity="0.2"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 3.5v2.5 M11.5 3.5v2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Brew</span></button><button type="button" data-bn="recipes"><svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2.5 2.5 0 0 1 2.5-2.5H19v15H6.5A2.5 2.5 0 0 0 4 20z" fill="currentColor"/><path d="M4 20a2.5 2.5 0 0 1 2.5-2.5H19v4H6.5A2.5 2.5 0 0 1 4 20z" fill="currentColor" fill-opacity="0.55"/><path d="M4 5a2.5 2.5 0 0 1 2.5-2.5H8v15H6.5A2.5 2.5 0 0 0 4 20z" style="fill:var(--icl,#fff)" fill-opacity="0.2"/><path d="M10.5 7h5 M10.5 10h3.5" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/></svg><span>Recipes</span></button><button type="button" data-bn="beans"><svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(30 12 12)"><path d="M12 2.6c4.1 0 6.6 4.3 6.6 9.4s-2.5 9.4-6.6 9.4-6.6-4.3-6.6-9.4 2.5-9.4 6.6-9.4z" fill="currentColor"/><path d="M12 2.6c-4.1 0-6.6 4.3-6.6 9.4s2.5 9.4 6.6 9.4z" style="fill:var(--icl,#fff)" fill-opacity="0.18"/><path d="M12.7 3.2c-2.4 2.6-.4 5.6-1.3 8.8s1.3 5.9-.6 8.8" fill="none" style="stroke:var(--icx,#FFF8EE)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/></g></svg><span>Beans</span></button><button type="button" data-bn="explore"><svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 1 0 .01 0z" fill="currentColor"/><path d="M12 2.5a9.5 9.5 0 0 0 0 19z" style="fill:var(--icl,#fff)" fill-opacity="0.16"/><path d="M16.2 7.8l-2.8 5.6-5.6 2.8 2.8-5.6z" style="fill:var(--icx,#FFF8EE)" fill-opacity="0.95"/><path d="M12 10.8a1.2 1.2 0 1 0 .01 0z" fill="currentColor"/></svg><span>Explore</span></button><button type="button" data-bn="settings"><svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 2.4 3-.7.6 3 2.7 1.5-1.3 2.8 1.3 2.8-2.7 1.5-.6 3-3-.7L12 21.5l-1.9-2.4-3 .7-.6-3-2.7-1.5L5.1 12 3.8 9.2l2.7-1.5.6-3 3 .7z" fill="currentColor"/><path d="M12 2.5l1.9 2.4 3-.7.6 3 2.7 1.5-1.3 2.8L12 12z" style="fill:var(--icl,#fff)" fill-opacity="0.2"/><path d="M12 8.6a3.4 3.4 0 1 0 .01 0z" style="fill:var(--icx,#FFF8EE)" fill-opacity="0.9"/></svg><span>Settings</span></button></nav>
 <dialog id="sharesheet" aria-labelledby="sh-title"><div id="sh-in"></div></dialog>
-<dialog id="lsheet" aria-labelledby="lsh-title"><div class="lsh-in"><div class="lsh-head"><h2 id="lsh-title">Log a brew</h2><button type="button" class="vd-close" id="lsh-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<dialog id="lsheet" aria-labelledby="lsh-title"><div class="lsh-in"><div class="lsh-head"><h2 id="lsh-title">Log a brew</h2><button type="button" class="vd-close lsh-share" id="lsh-share" aria-label="Share this brew" title="Share this brew" hidden></button><button type="button" class="vd-close" id="lsh-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="panel l-fold" id="l-form" hidden>
     <p class="hint l-editing" id="l-editing" hidden></p>
     <div class="logform re2">
@@ -16963,6 +16964,12 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]{padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit>button{min-width:0;flex:1 1 0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{margin:0!important}
+/* A steeping recipe's Steep row takes a full row under Agitation, so Grinder scales and Grind settings stay side by side
+   under it (it took the left half and pushed Grinder scales beside it). Its -/+ are the knob tiles' -/+: 44px discs in
+   the tile colour with ink marks (they were small tinted discs with faint marks). */
+:root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep){grid-column:1/-1;order:0;margin:0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .rng-b{width:44px;height:44px;background:var(--tile);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .rng-b svg{width:15px;height:15px;stroke-width:2.6}
 /* Likely in the cup: the note tiles in one swiped row (no big cards). */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips{display:block!important;grid-template-columns:none!important;margin:0 -16px!important;padding:0!important;gap:0!important;background:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips>.ntrow{padding:2px 16px 4px;scroll-padding:0 16px;margin:0}
@@ -17722,7 +17729,8 @@ html[data-nav=left]:root :is(section,.herowrap).nav-in.nav-in{animation:tab-in-l
 
 /* In a season: the round buttons over a coffee's photo, the scanner's camera panel and its text field take the season's
    colours too. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #vd :is(.vd-tool,.vd-close){background:color-mix(in srgb,var(--esp) 62%,transparent)!important}
+/* Their icon is cream on that dark disc in every sheet (Advent, tasting notes, trophies, search kept a dark icon on it). */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #vd :is(.vd-tool,.vd-close){background:color-mix(in srgb,var(--esp) 62%,transparent)!important;color:var(--crm)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #scan-drop.sx-cam{background:var(--esp)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] .field.sx-f{background:color-mix(in srgb,var(--crm) 55%,transparent)!important}
 
@@ -17972,7 +17980,7 @@ html:is([data-theme="dark"]) #lsheet #l-tt .tm-bub{filter:none}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph{height:calc(min(56vh,420px) + var(--abh,0px))!important;aspect-ratio:auto!important;min-height:0!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph::after{height:62%!important;background:linear-gradient(transparent,color-mix(in srgb,var(--feat) 80%,transparent) 55%,var(--feat) 80%)!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-band.ph+.ab-top{position:relative;z-index:2;margin-top:-210px!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-ssn{top:12px!important;left:24px!important;height:40px!important;padding:0 16px!important;gap:7px!important;font-size:.84rem!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ab-hero.adv-score .ab-ssn{top:calc(12px + var(--cut-top,0px))!important;left:24px!important;height:40px!important;padding:0 16px!important;gap:7px!important;font-size:.84rem!important}
 :is(main>section:not(.pgon),.bview[hidden]) :is(.sfx-far,.sfx-near){animation-play-state:paused!important}
 #beans .pp-map.flown .pm-fly{animation:none!important}
 
@@ -18548,6 +18556,28 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* Controls that fill a clipping card (the Brew page tiles, Brew log rows) or sit in a sideways strip (#414: Recipes' brewer shelf,
    Settings' Vibe cards) draw the same ring just inside their edge, so nothing cuts it. */
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) :is(#dial .selw>select,#log .lg-row,#recipes .bshelf>*,#settings-in .vibes>*):focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline-offset:-4.5px!important;box-shadow:inset 0 0 0 2px var(--fhalo)!important}
+/* Focus rings only while a keyboard drives (html.kbd, set by Tab, cleared by a tap). A picker sheet closing hands focus back
+   to the row a finger tapped, and the browser drew the keyboard ring there (the dark band on Brew's Recipe row). Text fields
+   keep their ring: it shows where typing goes. (Set on <html> itself, so the switch names no element type: rootsel.) A ring inside a Brew page tile follows the tile's rounded corners. */
+:root{--fring-on:#1C130D;--fhalo-on:#FFF8EE}html.zdk{--fring-on:#FFF8EE;--fhalo-on:#1C130D}
+html:not(.kbd){--fring:transparent;--fhalo:transparent}
+:is(input:not([type=range],[type=checkbox],[type=radio]),textarea,[contenteditable]){--fring:var(--fring-on);--fhalo:var(--fhalo-on)}
+#dial .ftile>.selw,:root:root #dial .ftile>.selw>select{border-radius:inherit!important}
+/* Edit brew: Share this brew beside the close button (a brew saved from the timer opens here, and had no way to share). */
+#lsheet .lsh-head .lsh-share{margin-left:auto}#lsheet .lsh-head .lsh-share+.vd-close{margin-left:-2px}
+#lsheet .lsh-head .lsh-share svg{fill:currentColor;stroke:none}
+/* Your profile: Edit is a round pencil beside the close button, the same disc (it was a cream "Edit profile" pill on the
+   left); the figures' icons are the solid set (Cups and Origins were still line icons beside a solid bag and trophy). */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mx .mx-edit{left:auto!important;right:62px!important;width:40px!important;padding:0!important;gap:0!important;justify-content:center;border-radius:50%!important;background:rgba(20,14,10,.35)!important;color:var(--crm)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 25%,transparent)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #vd .mx .mx-edit{background:color-mix(in srgb,var(--esp) 62%,transparent)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mx .mx-edit svg.sxi{width:18px!important;height:18px!important;stroke:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .mx .me-nums i svg.sxi{stroke:none!important}
+/* A roastery card's favourite star (owner, Dec 22: "what is this"): the same disc as the rating pill in the other top
+   corner (the season's button colour, a dark mark, a bolder star); it was a faint grey star on a white disc that vanished on
+   white logos. Starred, the disc is the accent and the star filled. */
+:root:root #beans .rv-cw>.rv-star{background:var(--btn-hy,#E2B866);color:#2A1A0E}
+:root:root #beans .rv-cw>.rv-star svg{width:16px;height:16px;stroke-width:2.3}
+:root:root #beans .rv-cw>.rv-star[aria-pressed="true"]{background:var(--accent);color:var(--esp2)}
 /* A form error beside its field (#361): small, in the ink colour meant for text on the cherry accent, one or two lines. */
 .field-err{margin:6px 2px 0;font:600 .8rem/1.3 var(--body);color:var(--cherry-ink,var(--cherry));text-align:start}
 /* Large text (#401): labels that are one line at normal sizes wrap rather than run out of their button or get cut. */

@@ -1859,7 +1859,7 @@ function openBeanCmpPick(id){const d=$('vd'),a=beanById(id);if(!a)return;let q='
     '<input type="search" id="bcp-q" class="rcp-q" placeholder="Search your coffees" aria-label="Search your coffees" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBeanCmp(id,b.dataset.bcp)};
-  $('bcp-back').onclick=()=>openBean(id);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
+  $('bcp-back').onclick=()=>vdBack(()=>openBean(id));$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)return;const A=beanCmpFacts(a),B=beanCmpFacts(b);
   const notes=x=>x.flavours&&bbReady(()=>tnSplit)?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip npill">'+npD(tnColor(f))+esc(npCap(f))+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">'+BKI+'<span>'+esc(beanTitle(a))+'</span></button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+

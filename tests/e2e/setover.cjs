@@ -15,7 +15,7 @@ const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=
   const dots=[...document.querySelectorAll('#settings-in .swatch')].map(s=>s.getBoundingClientRect().top);o.oneRow=dots.length>1&&dots.every(t=>Math.abs(t-dots[0])<2);
   o.under=[...document.querySelectorAll('#settings-in a')].filter(a=>getComputedStyle(a).textDecorationLine!=='none').map(a=>a.textContent);
   o.foot=($('settings-in').querySelector('.st-foot')||{}).textContent;
-  me.click();await w(700);const d=document.querySelector('dialog[open]');o.prof={open:!!d&&!!d.dataset.me,edit:(()=>{const e=$('pf-edit').getBoundingClientRect();return e.width>e.height&&/Edit profile/.test($('pf-edit').textContent)})(),
+  me.click();await w(700);const d=document.querySelector('dialog[open]');o.prof={open:!!d&&!!d.dataset.me,edit:(()=>{const e=$('pf-edit').getBoundingClientRect(),x=document.querySelector('#vd .me-x').getBoundingClientRect();return Math.round(e.width)===Math.round(e.height)&&Math.abs(e.top-x.top)<1&&e.right<=x.left&&$('pf-edit').textContent.trim()==='Edit profile'})(),
     nums:document.querySelectorAll('.me-nums>span').length,numsTop:[...document.querySelectorAll('.me-nums>span')].map(s=>Math.round(s.getBoundingClientRect().top))};
   d&&d.close();return o});
 ok('Your profile is a tap away in the top bar, not repeated in Settings',r.me.first&&r.me.name,r.me);
@@ -23,5 +23,5 @@ ok('on/off choices are switches at the end of their line',['st-resume','st-views
 ok('a switch flips at once and back',r.flip.before==='false'&&r.flip.after==='true'&&r.flip.motion==='reduced'&&r.flip.back==='full',r.flip);
 ok('the accent is one row of colour dots',r.oneRow);
 ok('no underlined links; the build at the foot',!r.under.length&&/The Brew Bench/.test(r.foot||''),r);
-ok('profile: Edit profile pill, four numbers in one strip',r.prof.open&&r.prof.edit&&r.prof.nums===4&&new Set(r.prof.numsTop).size===1,r.prof);
+ok('profile: Edit profile a round pencil beside close (owner, Dec 22), four numbers in one strip',r.prof.open&&r.prof.edit&&r.prof.nums===4&&new Set(r.prof.numsTop).size===1,r.prof);
 ok('no page errors',!errs.length,errs);await b.close()})();

@@ -145,6 +145,27 @@ Every change must look right in:
 - all four seasons (spring, summer, autumn, winter),
 - widths 320, 360 and 412 px, with no clipped text, no cut-off names, and no overlaps.
 
+Things learned on Dec 22:
+- Focus rings show only while a keyboard drives (`html.kbd`, set by Tab and cleared by a tap; it mirrors `KEYNAV`).
+  A picker sheet closing hands focus back to the row a finger tapped and the browser drew the keyboard ring there (the
+  dark band on Brew's Recipe row). Text fields keep their ring. Test a finger pick, then Tab (`touchring`).
+- A sheet's round top buttons in a season are a dark glass disc with a cream icon everywhere: the shared rule sets both
+  the disc and the icon. A rule that sets only a background leaves some pages with a dark icon on a dark disc. Scan every
+  sheet's buttons for contrast (icon vs disc ≥ 4.5) in light, dark and two seasons (`headbtns`).
+- Seasons rules are written `:root[data-vibe] …` with no space (the attribute is on `<html>`); with a space the rule never
+  matches.
+- Anything at the top of a sheet sits below the phone's status bar like the header buttons:
+  `top:calc(12px + var(--cut-top,0px))`. Check with `--cut-top:32px` set on `<html>`; the browser has no status bar, so
+  a pill placed at a plain `top:12px` looks aligned here and sits 32px above the buttons on the phone.
+- A card laid out as a two-column grid: a row that only some recipes have (Steep) takes a full row
+  (`grid-column:1/-1`), so the pairs around it stay pairs. Its −/+ reuse the knob tiles' −/+.
+- Small favourite/toggle buttons on photo or logo tiles reuse the pill in the other corner (its disc and mark); a faint
+  grey mark on a white disc disappears on white logos.
+- When the owner says a design round made something worse, restore the earlier look from git (`git show <commit> --
+  src/template.html`) rather than designing a third version.
+- A brew can land in Edit brew straight after logging (the timer's tick → Open): Share is in its header too.
+
+
 ## Motion
 
 Every action and every section animates: taps, tab switches, opening and closing sheets, expanding rows, values
@@ -234,6 +255,17 @@ cut and never janky.
 
 Back on a main tab goes to the top of the page, then stays there. The owner wants it this way; don't change it.
 Inside pages and sheets, back retraces one step at a time and returns to where you were.
+
+One back is always one step (Dec 22 recordings):
+- Every page drawn into the page sheet (`#vd`) needs its own back step. They come from the opener list in `app.js`
+  (`const names=['openTips',…]`): a new page opener goes on that list, or back from it shuts the whole sheet (a coffee's
+  Compare with… dropped you on Beans). Add the outer opener only (`openX`, not `openXNow`): an opener that calls another
+  listed one would count two steps. An in-page back chip uses `vdBack(()=>openX(…))`, not `openX` (a forward step).
+- A tap outside a sheet runs the sheet's own backdrop handler and the app's outside-tap closer together, so a back can
+  arrive after the sheet has started closing. That back is the closing sheet's step (the popstate guard for
+  `openDialogs(true)` with `.closing`), never the page's: it dropped you from Brew log to Coffees.
+- Test with a real tap outside (`page.touchscreen.tap` on the dimmed area), the app's back (`bbBack()`) and
+  `history.back()`; `tests/e2e/backstep2.cjs` does all three.
 
 ## Cover it everywhere (the owner's rule)
 
@@ -564,6 +596,14 @@ What made opening a coffee slower than main, and the rule each one gave:
 - Tools: `node tools/coffeegap.cjs PORT` (tap → the coffee page's first script, and the full-page paints before it;
   `NODIP=1` or extra CSS to try a variant) and `node tools/paintwho.cjs PORT` (that tap's paints by layer and element,
   with times) found all three. Run each on main's port too; single taps swing, so read all five.
+
+### Layer changes need pixel proof too (Dec 22)
+
+- Giving elements their own layer (`will-change`, `translateZ`) changes how a phone draws them, and even headless
+  Chromium draws them a little differently: the Advent doors with `will-change:transform` differed in 200k+ pixel values.
+  Measure with and without on the same build (noise first: two identical runs must give 0) before calling it "same look".
+- A blink that only the phone shows (figures blanking for 2 frames at a tap, a photo block drawn shifted) and that the
+  frame recorder here can't reproduce goes to a `qa` issue with the owner's frames, not a guessed fix.
 
 ## Commit, push, APK
 
