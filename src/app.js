@@ -2312,17 +2312,20 @@ async function inkPage(k){const [id,v]=inkParts(k),deep=k.endsWith('+'),s=$(id),
     const h=[s,el].filter(x=>!x.matches('.pgon,.bview:not([hidden])'));h.forEach(x=>x.style.setProperty('content-visibility','visible','important'));el.getBoundingClientRect();h.forEach(x=>x.style.removeProperty('content-visibility'))}}
 function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classList.remove('ink');s.inert=false;s.style.removeProperty('left');s.style.removeProperty('width')}
 const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
-// What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 4 s, or at a tap).
+// What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 8 s, or at a tap).
 // Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
 window.bbHold=async()=>{if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
-  let was='';try{was=localStorage.getItem('bb-ink')}catch(e){}const all=was!==INK_V,t0=performance.now(),l=all?inkList():INK_TABS;let dry=0;
+  let was='';try{was=localStorage.getItem('bb-ink')}catch(e){}const all=was!==INK_V,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
   // (Noted at once: the long hold comes once a version, whatever happens to it.)
   if(all)try{localStorage.setItem('bb-ink',INK_V)}catch(e){}
-  const go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(all?3600:700);
+  // The bottom-bar pages come first, and on a slow start get up to 8 s: with 4 s for everything, Varieties was built first and
+  // nothing at all was drawn. The rest has what's left of 4 s.
+  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?700:tabs()?3600:7600);
   if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
-  while(go()){const k=inkNext(l);if(k){dry=0;await inkPage(k);continue}
-    if(all){const b=INK_PAGES.find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
-    if(l.every(x=>INKED.has(x))||++dry>12)break;await new Promise(r=>setTimeout(r,40))}
+  while(go()){const k=inkNext(l);if(k){await inkPage(k);seen=performance.now();continue}
+    if(all&&tabs()){const b=INK_PAGES.find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
+    // (Nothing more to get ready, or one that never will be: it doesn't wait for that.)
+    if(l.every(x=>INKED.has(x))||performance.now()-seen>(tabs()?500:2500))break;await new Promise(r=>setTimeout(r,40))}
   if(all)while(go()&&SHEETS_WARM<SHEETS_N&&window.BEANS_OK)await warmSheets()};
 function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes

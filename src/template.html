@@ -12199,8 +12199,8 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
     try{s.getAnimations({subtree:true}).forEach(function(a){var e=a.effect&&a.effect.getComputedTiming();if(!e||a.effect.target===s)return;a.playbackRate=R;
       if(isFinite(e.endTime)&&a.animationName!=="sp-fallin")t=Math.max(t,e.endTime)})}catch(e){}
     // The last frame is held while the app draws its pages underneath (bbHold in app.js), so the first tap on each finds it ready:
-    // a moment, or up to 4 s the first time a new version opens. A tap still skips it.
-    setTimeout(function(){var h=window.bbHold;if(!h){end();return}s.classList.add("sp-hold");setTimeout(end,4000);h().then(end,end)},t?Math.min(3200,t/R+250):3200)},
+    // a moment, or the first time a new version opens up to 4 s (8 on a slow start). A tap still skips it.
+    setTimeout(function(){var h=window.bbHold;if(!h){end();return}s.classList.add("sp-hold");setTimeout(end,8000);h().then(end,end)},t?Math.min(3200,t/R+250):3200)},
     ready=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,60)})})};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();setTimeout(go,1200);
   try{(function(){

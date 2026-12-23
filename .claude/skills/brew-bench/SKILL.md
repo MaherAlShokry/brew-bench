@@ -415,7 +415,8 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   updated, so every new APK the owner tries starts from the worst state. Pages, Beans views and sheets are therefore
   drawn once out of sight (`inkPage`, `warmSheets`) behind the opening scene and in quiet moments. A new page or a new sheet
   goes in `INK_PAGES` / `warmSheets`; an entrance that plays on sight uses `inSight` so it isn't used up unseen
-  (`inkahead.cjs`). Reuse the shadow sizes, radii and blurs the app has: each new one is another program.
+  (`inkahead.cjs`). The bottom-bar pages always go first: on a slow start the time ran out on Varieties and nothing was drawn.
+  Reuse the shadow sizes, radii and blurs the app has: each new one is another program.
 - **Measure first visits in a new browser** (`FIRST=1 GPU=1 … slowphone.cjs`). Reloading the page keeps the programs, and hid
   every first-visit freeze for weeks. In the Android lab the build that runs first pays for the one after it.
 - **An old web view (Android 12's own is 91) draws every canvas on the graphics chip.** `OLDVIEW` keeps those off background drawing.

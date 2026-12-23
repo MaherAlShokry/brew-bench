@@ -1,15 +1,18 @@
 // Pages are drawn once, out of sight, before you open them (inkPage): behind the opening scene and in quiet moments. A phone's
 // graphics chip builds its drawing programs the first time each thing is drawn, which froze every first visit. This checks it
 // happens for every page, can't be seen or touched, and leaves nothing behind.
-const {chromium}=require('playwright'),sharp=require('sharp');let fails=0;const ok=(n,c,x)=>{console.log((c?'ok  ':'FAIL')+' '+n+(c?'':' '+JSON.stringify(x)));if(!c)fails++};
+const {chromium}=require('playwright'),sharp=require('sharp'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');let fails=0;const ok=(n,c,x)=>{console.log((c?'ok  ':'FAIL')+' '+n+(c?'':' '+JSON.stringify(x)));if(!c)fails++};
 const URL_='http://localhost:'+(process.env.PORT||8099)+'/index.html',vp={viewport:{width:412,height:870},isMobile:true,hasTouch:true,serviceWorkers:'block'};
 (async()=>{const b=await chromium.launch(),errs=[];const seed=require('./seedbig.cjs');
 const app=async(c,fn)=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));if(fn)await p.addInitScript(fn);return p};
+// The Android app's build carries a stamp of its own: without one, every update looked like the version already prepared for.
+{const root=path.join(__dirname,'..','..');execFileSync('python3',['tools/build.py','--app'],{cwd:root});const m=/const BUILD_ID="(\w{12})"/.exec(fs.readFileSync(path.join(root,'dist/app/index.html'),'utf8'));ok('the Android app knows its own version',!!m)}
 // 1. The opening scene, as in the Android app.
 const scene=()=>{window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}};window.__t={};
-  new MutationObserver(()=>{const s=document.getElementById('splash'),t=performance.now();if(s&&s.classList.contains('sp-hold')&&!__t.hold)__t.hold=t;if(__t.hold&&!__t.out&&(!s||s.classList.contains('out'))){__t.out=t;__t.inked=INKED.size}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})};
-{const c=await b.newContext(vp),p=await app(c,scene);const open=async()=>{await p.goto(URL_);await p.waitForFunction(()=>window.__t&&__t.out,null,{timeout:30000});return p.evaluate(()=>({took:Math.round(__t.out-__t.hold),inked:__t.inked,of:inkList().length,seen:localStorage.getItem('bb-ink')}))};
-  const a=await open();ok('the first time a version opens, the scene holds while the pages are drawn, for 4 s at most',a.inked>=4&&a.took<4600,a);
+  new MutationObserver(()=>{const s=document.getElementById('splash'),t=performance.now();if(s&&s.classList.contains('sp-hold')&&!__t.hold)__t.hold=t;if(__t.hold&&!__t.out&&(!s||s.classList.contains('out'))){__t.out=t;__t.inked=INKED.size;__t.order=[...INKED]}}).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['class']})};
+{const c=await b.newContext(vp),p=await app(c,scene);const open=async()=>{await p.goto(URL_);await p.waitForFunction(()=>window.__t&&__t.out,null,{timeout:30000});return p.evaluate(()=>({took:Math.round(__t.out-__t.hold),inked:__t.inked,order:__t.order.slice(0,4).sort().join(' '),of:inkList().length,seen:localStorage.getItem('bb-ink')}))};
+  const a=await open();ok('the first time a version opens, the scene holds while the pages are drawn, for 8 s at most',a.inked>=4&&a.took<8700,a);
+  ok('the bottom-bar pages are drawn before anything else',a.order==='beans explore recipes settings',a.order);
   // (Whatever it didn't reach is finished in quiet moments.)
   await p.waitForFunction(()=>INKED.size>=inkList().length&&SHEETS_WARM>=SHEETS_N&&localStorage.getItem('bb-ink'),null,{timeout:60000}).catch(()=>{});
   const l=await p.evaluate(()=>({left:inkList().filter(k=>!INKED.has(k)),sheets:SHEETS_WARM,v:localStorage.getItem('bb-ink')}));ok('every page, view and sheet gets drawn',!l.left.length&&l.sheets===5&&!!l.v,l);

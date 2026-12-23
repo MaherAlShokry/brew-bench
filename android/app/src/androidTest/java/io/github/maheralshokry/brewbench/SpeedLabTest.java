@@ -160,10 +160,16 @@ public class SpeedLabTest {
         scale("1");
         try (ActivityScenario<MainActivity> sc = ActivityScenario.launch(MainActivity.class)) {
             sc.onActivity(a -> act = a);
+            // The first opening of a new version, as it happens: the scene, and how much was drawn behind it (bbHold).
+            String was = "";
+            for (long t0 = System.currentTimeMillis(), end = t0 + 60000; System.currentTimeMillis() < end; Thread.sleep(80)) {
+                String now = js("(function(){try{var s=document.getElementById('splash'),h=document.documentElement;return [s?s.className:'gone',h.classList.contains('splashing'),matchMedia('(prefers-reduced-motion: reduce)').matches,typeof INKED==='undefined'?-1:INKED.size,typeof SHEETS_WARM==='undefined'?-1:SHEETS_WARM].join(' | ')}catch(e){return ''}})()");
+                if (now == null || now.equals(was) || now.isEmpty()) continue;
+                was = now;
+                Log.i(TAG, "FIRST OPENING " + (System.currentTimeMillis() - t0) + " ms (page " + js("Math.round(performance.now())") + "): " + now);
+                if (now.startsWith("gone") && now.contains("| false |") && !now.endsWith("| -1 | -1")) break;
+            }
             waitFor("window.BEANS_OK", 90000);
-            // The first opening of a new version: how long until the scene lifted, and how much was drawn behind it (bbHold).
-            waitFor("!document.documentElement.classList.contains('splashing')", 60000);
-            Log.i(TAG, "FIRST OPENING: " + js("JSON.stringify({ms:Math.round(performance.now()),drawn:INKED.size,of:inkList().length,sheets:SHEETS_WARM})"));
             assertEquals("ok", js(AppFlowsTest.SEED));
             String[][] parts = {{"now", ""}, {"no drawing ahead", "'idle'"}, {"no shadows or blurs", "'flat'"}, {"other pages off", "'none'"}};
             Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();
