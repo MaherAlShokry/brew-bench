@@ -102,11 +102,14 @@ main section.pgon{content-visibility:visible;height:auto;overflow:visible;paddin
 main section.under:not(.pgon){content-visibility:visible;clip-path:inset(0 0 100% 0);position:absolute;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
 /* Warming a hidden page (see warmPage): laid out once while still hidden, at no height. */
 main section.warm{content-visibility:visible}
-/* Drawn ahead (inkPage in app.js): on the whole screen for a few frames, over everything (a page underneath isn't drawn at
-   all), at a strength no screen can show; inert, so never touched. In a page's own place and width, or the visit would lay it all out again. */
-main section.ink:not(.pgon),.bview.bview.ink,dialog.ink:not([open]){content-visibility:visible!important;display:block!important;visibility:visible!important;position:fixed!important;top:0!important;right:auto!important;bottom:auto!important;left:0;width:100vw;height:100vh!important;max-height:none!important;overflow:hidden!important;opacity:.0019!important;z-index:10000!important;transform:none!important;animation:none!important}
+/* Drawn ahead (inkPage in app.js): one pixel of the page looks in at the screen's foot, at a strength no screen can show, and the
+   browser draws the rest of it in the background, a tile at a time, as it does with what's below a scroll. (Over the whole screen it
+   had to be untouchable, which restyled all of it; under your page it made the chip draw your page again too.) Behind the opening
+   scene it fills the screen (a layer of its own, or the bottom bar was drawn again along with it): quicker, and nothing to be in the way of. In a page's own width, or the visit would lay it out again. */
+.splashing :is(main section.ink.ink.ink,dialog.ink.ink.ink){bottom:auto!important;top:0!important}
+main section.ink:not(.pgon),.bview.bview.ink,dialog.ink:not([open]){content-visibility:visible!important;display:block!important;visibility:visible!important;position:fixed!important;top:auto!important;right:auto!important;bottom:calc(1px - 100vh)!important;left:0;width:100vw;height:100vh!important;max-height:none!important;overflow:hidden!important;opacity:.0019!important;will-change:opacity!important;z-index:10000!important;transform:none!important;animation:none!important}
 main section.ink:not(.pgon){padding:22px 0 64px!important}
-main section.ink .bview.bview.ink{opacity:1!important;background:var(--paper)}
+main section.ink .bview.bview.ink{opacity:1!important;background:var(--paper);position:absolute!important;top:0!important;bottom:auto!important}
 /* Beans' other views (Roastery, Diary, Passport…) are warmed with it: skipped, the first switch to each styled and
    laid it all out on the tap. */
 main section.warm .bview[hidden]{content-visibility:visible!important}

@@ -33,6 +33,9 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Removing shadows, masks and blurs from cards | Measured on Android's web view and with a drawn-by-chip browser: hardly any difference. |
 | Thinning the map's outlines | Still froze 0.6 s. A picture of the map doesn't. |
 | Holding a strip's later cards with `display:none` | 317 vs 300 ms: nothing gained. |
+| Light/dark: recolouring only the screen in the tap's frame and the rest of the page after it | Setting blocks aside and bringing them back cost more than it saved (110 → 260 ms of styling). |
+| Drawing a page ahead over the whole screen, marked `inert` | Marking it restyled every part of it twice, as the next tap came. |
+| Drawing it ahead under your page (`z-index:-1`) | The chip then draws your page again too. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 
 ## Looks the owner had removed

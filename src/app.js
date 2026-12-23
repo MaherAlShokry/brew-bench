@@ -2123,7 +2123,7 @@ async function warmSheets(){if(SHEETS_WARM>=SHEETS_N)return;const step=SHEETS_WA
     VD_CUR=null;VD_KEY=null;VD_HIST.length=0;VD_BACK=null;if(d.open&&!DSTACK.includes(d))try{d.close()}catch(e){}
     d.classList.remove('warm');delete d.dataset.bean}}
   // Drawn once out of sight (see inkPage), then emptied, unless a real one has been put in its place meanwhile.
-  const kid=box.firstChild;if(!OLDVIEW&&!d.open&&kid){d.inert=true;d.classList.add('ink');await inkWait(4);d.classList.remove('ink');d.inert=false}
+  const kid=box.firstChild;if(!OLDVIEW&&!d.open&&kid){d.classList.add('ink');await inkWait(document.documentElement.classList.contains('splashing')?4:45);d.classList.remove('ink')}
   if(!d.open&&box.firstChild===kid){d.classList.remove('vd-lite');box.innerHTML=''}}
 let EXPLORE_PRE=0;
 // A page built while hidden was never styled or laid out (a hidden page skips both), so the first visit did all of it
@@ -2304,17 +2304,23 @@ const inkReady=k=>{const [id,v]=inkParts(k),s=$(id);if(!s)return false;if(v)retu
 const inkNext=l=>OLDVIEW?undefined:l.find(k=>!INKED.has(k)&&inkReady(k));
 async function inkPage(k){const [id,v]=inkParts(k),deep=k.endsWith('+'),s=$(id),el=v?$('bv-'+v):s,t0=performance.now();INKED.add(k);
   if(v?v===BVIEW:s.classList.contains('pgon'))return;const off=!s.classList.contains('pgon'),at=curSec().getBoundingClientRect();
-  for(const x of [off&&s,v&&el])if(x){x.style.setProperty('left',at.left+'px','important');x.style.setProperty('width',at.width+'px','important');x.inert=true;x.classList.add('ink')}
-  try{if(!deep)await inkWait(3);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(3)}}
-  finally{inkOff(s);if(v)inkOff(el);
-    // Taking it off the screen marks every part of it for restyling (inert passes down to them), which a hidden page keeps until
-    // it's opened: 1,577 parts on the first Recipes tap. Done here instead, in the same quiet moment.
-    const h=[s,el].filter(x=>!x.matches('.pgon,.bview:not([hidden])'));h.forEach(x=>x.style.setProperty('content-visibility','visible','important'));el.getBoundingClientRect();h.forEach(x=>x.style.removeProperty('content-visibility'))}}
-function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classList.remove('ink');s.inert=false;s.style.removeProperty('left');s.style.removeProperty('width')}
+  for(const x of [off&&s,v&&el])if(x){x.style.setProperty('left',at.left+'px','important');x.style.setProperty('width',at.width+'px','important');x.classList.add('ink')}
+  // (Behind the scene it's on the whole screen and drawn at once; otherwise it's drawn in the background, which takes longer.)
+  const n=document.documentElement.classList.contains('splashing')?3:45;
+  try{if(!deep)await inkWait(n);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(n)}}
+  finally{inkOff(s);if(v)inkOff(el)}}
+function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classList.remove('ink');s.style.removeProperty('left');s.style.removeProperty('width')}
+// It's never in the way of a touch but behind the opening scene, where one skips the scene. (Marked inert instead, every part of
+// the page was restyled on the way in and again on the way out: 24-83 ms on a slow phone, just as you tapped the next thing.)
+for(const n of ['pointerdown','click'])addEventListener(n,e=>{const k=e.target.closest&&e.target.closest('.ink:not(.pgon):not([open])');if(!k)return;e.stopImmediatePropagation();e.preventDefault();
+  if(n==='pointerdown'&&window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd()},{capture:true});
 const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
 // What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 8 s, or at a tap).
 // Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
-window.bbHold=async()=>{if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
+// Its end counts as a touch: the first tap comes just as it lifts, and the rest of the getting ready (a sheet, the pages inside
+// Explore) started in that very moment.
+window.bbHold=()=>inkHold().finally(()=>{USER_AT=performance.now()});
+async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
   let was='';try{was=localStorage.getItem('bb-ink')}catch(e){}const all=was!==INK_V,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
   // (Noted at once: the long hold comes once a version, whatever happens to it.)
   if(all)try{localStorage.setItem('bb-ink',INK_V)}catch(e){}
@@ -2322,11 +2328,14 @@ window.bbHold=async()=>{if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&
   // nothing at all was drawn. The rest has what's left of 4 s.
   const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?700:tabs()?3600:7600);
   if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
-  while(go()){const k=inkNext(l);if(k){await inkPage(k);seen=performance.now();continue}
+  while(go()){const k=inkNext(l);if(k){const t=performance.now();await inkPage(k);seen=performance.now();
+      // A phone that takes this long over one page isn't made to do them all here: the scene lifts, and the rest are drawn in the
+      // background later. (On an emulator that draws in software one page held the app up for many seconds.)
+      if(seen-t>1200)return;continue}
     if(all&&tabs()){const b=INK_PAGES.find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
     // (Nothing more to get ready, or one that never will be: it doesn't wait for that.)
     if(l.every(x=>INKED.has(x))||performance.now()-seen>(tabs()?500:2500))break;await new Promise(r=>setTimeout(r,40))}
-  if(all)while(go()&&SHEETS_WARM<SHEETS_N&&window.BEANS_OK)await warmSheets()};
+  if(all)while(go()&&SHEETS_WARM<SHEETS_N&&window.BEANS_OK)await warmSheets()}
 function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
@@ -2377,7 +2386,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     // and only after 3 s without a touch, as each costs a phone a few dozen ms.
     if(ink(INK_TABS))return;
     if(SHEETS_WARM<3&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets().then(()=>idle(next));return}
-    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<SHEETS_N&&window.BEANS_OK){warmSheets().then(()=>idle(next));return}if(ink(inkList()))return;const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
+    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<SHEETS_N&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets().then(()=>idle(next));return}if(ink(inkList()))return;const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
       // The pages inside sections are warmed only after 3 s without a touch: each costs a phone a few dozen ms, which
       // landed on the next tap while you were using the app (opening a coffee measured slower for it).
       if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next);return}
@@ -2390,7 +2399,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     // which could land on the next tap, but left for 3 s most first visits built on the tap instead (History 0.7 s).
     if(performance.now()-USER_AT<1500){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]();holdQ(id)}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
   // One page drawn ahead (inkPage): the bottom-bar pages as soon as they're ready, the rest once every page is built.
-  const ink=l=>{const k=inkNext(l);if(!k)return false;if(performance.now()-USER_AT<1500||document.documentElement.classList.contains('splashing'))setTimeout(()=>idle(next),400);else inkPage(k).then(()=>idle(next));return true};
+  const ink=l=>{const k=inkNext(l);if(!k)return false;if(performance.now()-USER_AT<3000||document.documentElement.classList.contains('splashing'))setTimeout(()=>idle(next),400);else inkPage(k).then(()=>idle(next));return true};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
@@ -7419,8 +7428,7 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // from the old look's colours for a moment (buttons and pills flashed blank or in the old colours), so they're held off
 // for two frames; movement (a toggle's pill sliding) still animates.
 // A change of look (light or dark, a vibe, an accent) restyles the whole visible page once, in the frame of the tap.
-// (A crossfade under a view transition was tried: capturing the old look cost more frames than it hid.)
-// A change of look (light/dark, season, accent, vibe) cross-fades from the old colours to the new instead of snapping.
+// A change of look (light/dark, season, accent, vibe) cross-fades from the old colours to the new instead of snapping (the owner wants it).
 function lookSwap(fn){if(RM()||document.hidden||!document.startViewTransition||anyOpen()){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
 // The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
 // page is styled and any colour transitions that started are finished before the frame is drawn. (A class on <html>
@@ -7435,7 +7443,7 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
   // In the Android app the home-screen icon follows the look: the logo in the vibe's colours, light or dark as the
   // app is now. The app swaps it when you next leave it.
   setAppIcon();
-  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
+  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});if(!NATIVE)(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
 // The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
 function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('pgon'))renderSettings(1);try{renderBeanHero()}catch(e){}}}

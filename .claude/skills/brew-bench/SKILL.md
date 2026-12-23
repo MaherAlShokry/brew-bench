@@ -417,6 +417,10 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   goes in `INK_PAGES` / `warmSheets`; an entrance that plays on sight uses `inSight` so it isn't used up unseen
   (`inkahead.cjs`). The bottom-bar pages always go first: on a slow start the time ran out on Varieties and nothing was drawn.
   Reuse the shadow sizes, radii and blurs the app has: each new one is another program.
+- **Background work lands on the next tap.** People tap again 1-3 s after the last touch, and 0.5 s after the opening scene lifts: just
+  when "a quiet moment" begins. Hidden pages are drawn with one pixel showing at the screen's foot (no restyle, drawn in the
+  background a tile at a time) after 3 s without a touch, and the scene's end counts as a touch. Judge speed as a person walks through the
+  app from a real opening, one build at a time, four rounds: three builds at once on one machine gave the opposite answer.
 - **Measure first visits in a new browser** (`FIRST=1 GPU=1 … slowphone.cjs`). Reloading the page keeps the programs, and hid
   every first-visit freeze for weeks. In the Android lab the build that runs first pays for the one after it.
 - **An old web view (Android 12's own is 91) draws every canvas on the graphics chip.** `OLDVIEW` keeps those off background drawing.
