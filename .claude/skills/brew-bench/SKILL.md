@@ -373,12 +373,22 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   (`CPU 4×`, tasks, style time) can say "faster than main" while the phone stutters; it did for a week.
   - `node tools/slowphone.cjs PORT` holds the whole browser, drawing included, to a share of one processor and times the
     frames that reach the screen. Run main's build beside it (`GROUP=b`). About a minute.
-  - `SpeedLabTest` on the Android 16 emulator (the `-lab` job of "Widget pictures") does the same in Android's own web
+  - `GPU=1 … xvfb-run -a node tools/slowphone.cjs PORT` draws through a graphics chip, as Android does. **Ordinary headless
+    Chromium draws in software and hides this whole kind of cost**: the Origins map froze for 2 s on every visit, Varieties
+    for 1 s on its first and the timer for 0.35, and every other tool here called them fast. Run it over all lines after
+    any change to drawings, and compare with main.
+  - `SpeedLabTest` on the Android 15 emulator (the `-lab` job of "Widget pictures") does the same in Android's own web
     view, with one part of the app switched off at a time and main in the same run. Read its `SpeedLab` lines in the job
     log: "lost" is frame time lost per tap. It fails if this build loses more than main.
 - **When a round of speed work changes nothing the owner can feel, stop and switch parts off one at a time** where they
   really use the app, before writing any more fixes. And look at when it started: the emulator's own log lines, build by
   build, named the commit (page transitions) in ten minutes.
+- **Drawings are the graphics chip's worst case.** It traces every curve of every shape again on each visit and each frame
+  of a zoom. So: big or many drawings ship as pictures (flags, `vendor/var` plants and beans: `node tools/varpics.cjs`
+  after adding a variety), or are drawn once in the background into one (`landPic`: both maps). Thinning the outlines
+  isn't enough (a fifth of the points still froze for 0.6 s). The live shapes can stay, unseen, for taps and colours.
+- **Nothing loops for ever on an open screen.** A 12 px breathing dot had the phone drawing the whole screen for as long as
+  the timer was open. Give a decoration 2 to 5 rounds, then rest.
 - **Measure with photos.** The test bench has none; the owner's coffees all do. `lab.photos()` in
   `android/app/src/androidTest/assets/speedlab.js` gives every coffee one.
 - Measure against main, not against an older copy of the branch. Serve main's build on its own port and compare:
@@ -393,9 +403,6 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 - How a tap feels, against main: `node tools/tapfeel.cjs 8098 8099` (first on screen, settled, stutter per tap, as the
   app on Android at 4× CPU). What runs in each slow task after a tap: `node tools/tasks.cjs PORT "<setup>" "<tap>"`
   (env `INJ` js, `CSS` to try a change first).
-- Open: Varieties' first visit draws for ~350 ms at 4× CPU, from the plant pictures' CSS `drop-shadow` (85 of them).
-  Drawing the shadow into the bitmap would fix it, but the bitmaps are made while the page is hidden, at the wrong
-  height (320×64…320×222 for a 160×120 box), so that must be fixed first (`vBmpStep` reads `cs.height` too early).
 - The CI emulator job (`widgets.yml`, AppFlowsTest "moves recorded") records every tab, page and sheet on a bench with
   coffee photos, and prints the changed frames into the job log. Read them with `tools/ciframes.sh JOB_ID DIR` and look
   at them like an owner's recording; zoom in before calling anything a pop (a row half under the tab bar while a page

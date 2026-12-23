@@ -203,6 +203,9 @@ details.cal summary{cursor:pointer;font-weight:600}
 .spec dt{font-family:var(--display);font-weight:600;color:var(--muted)}
 .spec dd{margin:0}
 #worldmap{display:block;width:100%;height:auto;touch-action:manipulation}
+/* A map shown as a picture (landPic): its shapes aren't drawn, but still take taps. With a mouse, the one under it lightens. */
+.landpic .land{visibility:hidden;pointer-events:all;transition:none!important}
+@media (hover:hover){.landpic .o.land:hover{visibility:visible;fill:var(--paper);stroke:none!important;opacity:.22!important}}
 #worldmap .o{cursor:pointer;stroke:var(--paper);stroke-width:.6;transition:opacity var(--dur-2)}
 #worldmap .o:hover{opacity:.78}
 #worldmap .o.sel{stroke:var(--ink);stroke-width:1.6}
@@ -334,11 +337,12 @@ svg.ti{stroke-width:2.6}
 .cdclock b{display:block;font-family:var(--display);font-size:1.9rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--c)}
 .cdclock small{color:var(--muted);font-size:.82rem;text-transform:none;letter-spacing:0}
 /* Only while the page is open: a pulse left running on a hidden page cost a style pass every frame everywhere. */
-.cdclock.tick>div:last-child b{animation:cdpulse 1s ease-in-out infinite}
+/* (A few beats, then it rests: an endless one keeps the phone drawing the whole screen for as long as it's open.) */
+.cdclock.tick>div:last-child b{animation:cdpulse 1s ease-in-out 5}
 @keyframes cdpulse{0%{transform:scale(1)}15%{transform:scale(1.08)}30%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.cdclock>div:last-child b{animation:none}}
 .cdlive{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-weight:800;font-size:1.2rem;padding:10px;color:var(--c)}
-.cdlive i{width:12px;height:12px;border-radius:50%;background:#d9443a;}.cdclock.tick .cdlive i{animation:cdpulse 1.2s infinite}
+.cdlive i{width:12px;height:12px;border-radius:50%;background:#d9443a;}.cdclock.tick .cdlive i{animation:cdpulse 1.2s 5}
 .cdnext{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));margin-top:10px}.cdnext>div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md,16px);padding:10px 12px}
 .cdnext b{display:block;margin-top:6px;font-family:var(--display)}.cdnext small{color:var(--muted)}
 .chstart{border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:.4rem 0}
@@ -14982,7 +14986,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #timer .tm-sheet .tm-gauge::after{content:"";position:absolute;left:min(var(--b),calc(100% - 2px));top:-5px;width:4px;height:24px;margin-left:-2px;border-radius:2px;background:var(--esp);box-shadow:0 0 0 2px #F3EDE4;transition:left var(--dur-3) var(--ease-out)}
 #timer .tm-sheet .tm-gl{display:flex;justify-content:space-between;margin-top:7px;font:600 .7rem/1 var(--body);color:color-mix(in srgb,var(--esp) 68.0%,transparent)}
 :root:root #timer .tm-sheet .tm-now:not(.fin) .tm-text{position:relative;padding-left:34px}
-#timer .tm-sheet .tm-now:not(.fin) .tm-text::before{content:"";position:absolute;left:7px;top:.4em;width:12px;height:12px;border-radius:50%;background:#C98A3E;box-shadow:0 0 0 4px rgba(201,138,62,.22);animation:tm-breathe 2.4s var(--ease-out) infinite}
+#timer .tm-sheet .tm-now:not(.fin) .tm-text::before{content:"";position:absolute;left:7px;top:.4em;width:12px;height:12px;border-radius:50%;background:#C98A3E;box-shadow:0 0 0 4px rgba(201,138,62,.22);animation:tm-breathe 2.4s var(--ease-out) 3}
 #timer .tm-sheet .tm-now:not(.fin) .tm-text::after{content:"";position:absolute;left:12px;top:calc(.4em + 20px);bottom:-14px;border-left:2px dotted color-mix(in srgb,var(--esp) 25.0%,transparent)}
 #timer .tm-sheet .tm-now:not(.fin) .tm-text:has(+.tm-next:empty)::after,#timer .tm-sheet .tm-now:not(.fin):has(.tm-next:empty) .tm-text::after{display:none}
 @keyframes tm-breathe{50%{transform:scale(1.22)}}
@@ -17463,7 +17467,7 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-plt{box-shadow:0 0 0 5px var(--m),0 0 38px 4px color-mix(in srgb,var(--m) 55%,transparent),0 16px 26px -12px rgba(0,0,0,.6)!important}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-plt{rotate:-5deg}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3 .t5-plt{rotate:5deg}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-pi::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:26%;background:rgba(255,248,230,.42);transform:translateX(-260%) skewX(-18deg);animation:t5sheen 5.5s ease-in-out 1.4s infinite;pointer-events:none;z-index:2}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1 .t5-pi::after{content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:26%;background:rgba(255,248,230,.42);transform:translateX(-260%) skewX(-18deg);animation:t5sheen 5.5s ease-in-out 1.4s 2;pointer-events:none;z-index:2}
 @keyframes t5sheen{0%,64%{transform:translateX(-260%) skewX(-18deg)}86%,100%{transform:translateX(480%) skewX(-18deg)}}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-blk{transform-origin:50% 100%;animation:t5rise .62s cubic-bezier(.22,1,.36,1) both}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c2 .t5-blk{animation-delay:0s}
@@ -17475,13 +17479,13 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1>.t5-plt{animation-delay:.08s}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c3>.t5-plt{animation-delay:.12s}
 @keyframes t5drop{from{translate:0 -8px;scale:.95}to{translate:0 0;scale:1}}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-cr{animation:t5bob 3.2s ease-in-out .9s infinite}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-cr{animation:t5bob 3.2s ease-in-out .9s 2}
 @keyframes t5bob{50%{translate:0 -4px}}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-beam{animation:t5beam 4.5s ease-in-out infinite}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-beam{animation:t5beam 4.5s ease-in-out 2}
 @keyframes t5beam{50%{opacity:.55}}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-c1{position:relative}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk{position:absolute;inset:0;pointer-events:none;z-index:3}
-:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i{position:absolute;width:12px;height:12px;background:#FFE7A8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:t5tw 2.6s ease-in-out infinite}
+:root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i{position:absolute;width:12px;height:12px;background:#FFE7A8;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);opacity:0;animation:t5tw 2.6s ease-in-out 3}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(1){left:6%;top:14%;animation-delay:.9s}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(2){right:4%;top:6%;width:9px;height:9px;animation-delay:1.5s}
 :root:root:root:root :is(#bv-top3,#vd .ab-t5) .t5-spk i:nth-child(3){right:10%;top:34%;width:14px;height:14px;animation-delay:2.1s}

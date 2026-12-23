@@ -166,21 +166,23 @@ public class SpeedLabTest {
             Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();
             boolean main = false;
             try (InputStream in = act.getAssets().open("public/main/index.html")) { main = true; } catch (Exception e) { Log.i(TAG, "no main build to compare with"); }
-            String[][] first = {{"now", ""}, {"no shadows or blurs", "'flat'"}, {"no masks", "'mask'"}, {"no pictures", "'img'"}, {"no drawings", "'svg'"}, {"plain font", "'text'"}};
-            Map<String, Sum> M = new LinkedHashMap<>(), V = new LinkedHashMap<>();
-            for (String[] v : first) {
+            for (int part = 0; part < 2; part++) {
                 open(F, "now", "https://localhost/index.html");
-                run(M, v[0], v[1], "pages", "'map'"); run(M, v[0] + ", again", v[1], "pages", "'map'"); run(V, v[0], v[1], "pages", "'variety'"); run(V, v[0] + ", again", v[1], "pages", "'variety'");
+                for (String[] v : parts) { run(T, v[0], v[1], "tabs", 0); run(C, v[0], v[1], "coffee", part * 2); }
+                run(P, "now", "", "pages", "''"); run(T, "now", "", "tabs", 0); run(C, "now", "", "coffee", part * 2 + 1);
+                if (main) {
+                    open(F, "MAIN", "https://localhost/main/index.html");
+                    for (int i = 0; i < 2; i++) { run(T, "MAIN", "", "tabs", 0); run(C, "MAIN", "", "coffee", part * 2 + i); }
+                    run(P, "MAIN", "", "pages", "''");
+                }
             }
-            for (Map.Entry<String, Sum> e : M.entrySet()) Log.i(TAG, "MAP " + e.getKey() + ": " + e.getValue().line());
-            for (Map.Entry<String, Sum> e : V.entrySet()) Log.i(TAG, "VARIETIES " + e.getKey() + ": " + e.getValue().line());
             Log.i(TAG, "Android " + Build.VERSION.SDK_INT + ", " + WebView.getCurrentWebViewPackage().versionName + ". Per action: frame time lost / longest gap / new screen up (ms)");
             for (Map.Entry<String, Sum> e : F.entrySet()) Log.i(TAG, "FIRST VISITS " + e.getKey() + ": " + e.getValue().line());
             for (Map.Entry<String, Sum> e : T.entrySet()) Log.i(TAG, "TABS " + e.getKey() + ": " + e.getValue().line());
             for (Map.Entry<String, Sum> e : P.entrySet()) Log.i(TAG, "EXPLORE PAGES " + e.getKey() + ": " + e.getValue().line());
             for (Map.Entry<String, Sum> e : C.entrySet()) Log.i(TAG, "COFFEE " + e.getKey() + ": " + e.getValue().line());
             // The guard: tabs, first visits, Explore's pages and coffees lose no more frame time here than main's do.
-            if (main && T.containsKey("MAIN")) for (Map<String, Sum> m : java.util.Arrays.asList(F, T, P, C)) assertTrue("no slower than main (see the SpeedLab lines in the log): " + m.get("now").line(), m.get("now").lost() <= m.get("MAIN").lost() * 1.15 + 20);
+            if (main) for (Map<String, Sum> m : java.util.Arrays.asList(F, T, P, C)) assertTrue("no slower than main (see the SpeedLab lines in the log): " + m.get("now").line(), m.get("now").lost() <= m.get("MAIN").lost() * 1.15 + 20);
         } finally { scale("0"); }
     }
 }

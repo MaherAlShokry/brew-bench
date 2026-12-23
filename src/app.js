@@ -2077,7 +2077,7 @@ function paintValve(el){const b=$('tm-valve');if(!b)return;let i=-1;TM.ev.forEac
 // Heavy tabs are built the first time they are opened, which keeps startup quick.
 const LAZY={champs:renderChamps,words:renderWords,wheel:renderWheelTab,flow:renderFlow,gear:buildGear,recipes:renderRecipes,tech:renderTech,process:renderProcesses,variety:renderVarieties,map:buildMap,history:()=>{buildTree()}},BUILT={};
 // Explore and More re-render each visit: the word of the day, your counts and the theme can change.
-const ALWAYS={history:()=>requestAnimationFrame(()=>{const t=$('tree');if(t&&t._trunk&&$('history').classList.contains('pgon'))t._trunk()}),explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()=>{if(window.BEANS_OK){renderBeansIfChanged();requestAnimationFrame(()=>setTimeout(()=>loadNear($('beans')),30))}},
+const ALWAYS={map:()=>mapPic(),history:()=>requestAnimationFrame(()=>{const t=$('tree');if(t&&t._trunk&&$('history').classList.contains('pgon'))t._trunk()}),explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()=>{if(window.BEANS_OK){renderBeansIfChanged();requestAnimationFrame(()=>setTimeout(()=>loadNear($('beans')),30))}},
   // The Beans row on the dial-in follows the gallery: a coffee added, renamed or removed shows on the next visit.
   dial:()=>{if(window.BEANS_OK){if(beanSync())retuneIfAuto();renderDBean()}renderLastBrew()},
   // The log's coffee card and the bag's notes follow the gallery too.
@@ -4156,7 +4156,12 @@ document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[da
   const box=it.closest('#timeline,#ch-tl');box.querySelectorAll('.cur').forEach(x=>x!==it&&x.classList.remove('cur'));it.classList.add('cur')});
 // A Varieties card's plant and bean go in as pictures, coloured as the stylesheet colours them (light or dark, the
 // family's colour): drawn live, their ~80 parts a card (7,000 in all) were styled and painted on every visit.
-const VPIC=new Map();
+// Each is a ready-made picture (vendor/var, made by tools/varpics.cjs), named after the drawing it was made from: as a
+// drawing, the first visit had the phone's graphics chip trace all of them at once (a second with nothing moving on
+// Android's drawing). One without its picture yet (a new variety, a colour changed) shows the drawing itself (vPut).
+const VPIC=new Map(),VSVG=new Map();
+const vPicName=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+function vPut(i,u){i.onerror=()=>{i.onerror=null;const s=VSVG.get(u);if(s&&i.getAttribute('src')===u){i.src=s;vBmp(i)}};i.src=u}
 function vDark(){const t=document.documentElement.dataset.theme;return t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches}
 // Both colourings' addresses ride on the picture (data-vl, data-vd), so a change of theme swaps pictures in place instead
 // of building the whole page again (that rebuild, 170 cards, ran in the next quiet moment and landed on later taps).
@@ -4166,16 +4171,15 @@ function vPic(svg,kind,c){const L=vPicU(svg,kind,c,false),D=vPicU(svg,kind,c,tru
 function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
   const css=kind==='plant'?'.st{fill:none;stroke:'+m(40,d?'#D9C2A5':'#6B4A33')+';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lf{fill:'+(d?'#7FAE78':'#5E8C5B')+'}.lb{'+(d?'':'fill:#76A26F;')+'opacity:.8}.vn{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.9;stroke-linecap:round}.tp{fill:'+tip+'}'
     :'path,circle{stroke:'+(d?'rgba(255,248,238,.5)':m(45,'#6B4A33'))+';opacity:.55}.bo{fill:'+m(d?18:14,d?'#1E1510':'#FFFDF9')+';stroke-width:1.35;stroke-linejoin:round}.bh{fill:none;stroke-width:.75;stroke-linecap:round}.bc{fill:none;stroke-width:1.3;stroke-linecap:round}.bc2{fill:none;stroke-width:.8;stroke-linecap:round}.bx{fill:none;stroke-width:.6;stroke-linecap:round}.bd{fill:rgba(255,243,227,.78)}';
-  const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));VPIC.set(k,u)}
+  const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));const f='vendor/var/'+vPicName(u)+'.webp';VSVG.set(f,u);VPIC.set(k,u=f)}
   return u}
-// A picture from a data: address loads on the spot, each one a small drawing to read: all 170 at once held the phone
-// ~0.5 s. They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
+// They're put in a few at a time in quiet moments; a visit puts in the first screen's at once.
 let VP_T=0;
 let VPIO=null;
 function vHydrate(now){const g=$('vgrid');if(!g)return;const left=g.querySelectorAll('img[data-vp]');if(!left.length)return;
   // A picture put in stops being watched (#223): those the quiet-moment queue drew were watched for the rest of the visit,
   // 167 cards checked on every frame of every animation anywhere in the app.
-  const put=i=>{if(VPIO)VPIO.unobserve(i);i.src=i.dataset.vp;i.removeAttribute('data-vp');vBmp(i)};
+  const put=i=>{if(VPIO)VPIO.unobserve(i);vPut(i,i.dataset.vp);i.removeAttribute('data-vp')};
   if(now)// The first rows' first cards, picked by place in the list: measuring them laid out the whole page just built, inside the tap.
     g.querySelectorAll('.vrow').forEach((r,n)=>{if(n<4)[...r.querySelectorAll('img[data-vp]')].slice(0,8).forEach(put)});
   // Any picture near the screen goes in at once, touching or not: left to the quiet-moment queue below, the cards you
@@ -4304,14 +4308,39 @@ const noteShy=w=>String(w).split(' ').map(x=>{const m=x.length>8&&x.match(NOTE_S
 const oiNote=c=>{let fm='';try{const n=tnLeaf(c),f=n&&(FW.byId[n.id]||n);fm=f&&f.cat?f.cat.n:''}catch(e){}const k=(fm.split('/')[0]||'').toLowerCase();
   return '<span class="vx-nt'+(String(c).split(' ').some(x=>x.length>11)?' lw':'')+'" style="--nc:'+(bbReady(()=>tnColor)?tnColor(c)||'#A0785A':'#A0785A')+'"><i class="vx-ns" aria-hidden="true"><svg viewBox="0 0 120 80" preserveAspectRatio="xMaxYMax meet">'+cupScene(k,c)+'</svg></i><b>'+esc(noteShy(c.charAt(0).toUpperCase()+c.slice(1)))+'</b>'+(fm&&fm.split('/')[0].toLowerCase()!==String(c).toLowerCase()?'<small>'+esc(fm.split('/')[0])+'</small>':'')+'</span>'};let SEL=null,VIEW=WORLD.slice(),HL=null;
 const BIG=['brazil','china','india','indonesia','drc','mexico','peru','colombia','ethiopia','bolivia','tanzania','kenya','vietnam','myanmar','thailand','png','yemen','uganda','malawi','venezuela','zambia','zimbabwe','cameroon','ivorycoast','madagascar','southsudan','saudi','philippines','laos','nepal','cuba'];
+// A map's outlines (31,000 points) are drawn once, in the background, into a picture shown in their place: a phone's graphics
+// chip traced every one of them again on each visit to Origins and each frame of a zoom (1.7 s a visit on Android's web
+// view, 3 frames in a zoom). The shapes stay in the page, unseen (.land in the CSS), for taps and for their colours, so the
+// picture is drawn again when a colour, a highlight or the picked country changes. Without background drawing (an old
+// browser) the shapes themselves show, as before.
+const landDraw=(()=>{let w=null,n=0;const wait=new Map();
+  const code='onmessage=async e=>{const {id,w,h,box,shapes}=e.data;try{const mk=()=>{const c=new OffscreenCanvas(w,h),x=c.getContext("2d",{willReadFrequently:true});x.setTransform(w/box[2],0,0,h/box[3],-box[0]*w/box[2],-box[1]*h/box[3]);x.miterLimit=4;return [c,x]},[c,x]=mk(),faint={};'+
+    'const put=(x,[d,f,s,l])=>{const p=new Path2D(d);if(f!=="none"){x.fillStyle=f;x.fill(p)}if(s!=="none"&&l>0){x.strokeStyle=s;x.lineWidth=l;x.stroke(p)}};'+
+    // Faded shapes are drawn together at full strength, then laid down once at their strength (a fill and its edge faded one by one would show through each other).
+    'const lay=()=>{for(const a in faint){x.save();x.resetTransform();x.globalAlpha=+a;x.drawImage(faint[a][0],0,0);x.restore();delete faint[a]}};'+
+    'for(const q of shapes){const a=q[4];if(a<1){if(!faint[a])faint[a]=mk();put(faint[a][1],q)}}lay();for(const q of shapes)if(q[4]>=1)put(x,q);postMessage({id,blob:await c.convertToBlob()})}catch(r){postMessage({id,err:String(r)})}}';
+  return job=>new Promise((ok,no)=>{if(!window.OffscreenCanvas||!window.Worker){no();return}
+    if(!w){w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));w.onmessage=e=>{const f=wait.get(e.data.id);wait.delete(e.data.id);if(f)e.data.blob?f[0](e.data.blob):f[1](e.data.err)};w.onerror=e=>{for(const f of wait.values())f[1](e);wait.clear()}}
+    wait.set(++n,[ok,no]);w.postMessage(Object.assign(job,{id:n}))})})();
+// box: the part of the map to draw, in its own units; px: how wide, in screen pixels.
+async function landPic(svg,box,px){const L=[...svg.querySelectorAll('.land')];if(!L.length)return;const shapes=L.map(p=>{const c=getComputedStyle(p);return [p.getAttribute('d'),c.fill,c.stroke,parseFloat(c.strokeWidth)||0,+c.opacity]});
+  const w=Math.round(Math.min(2600,px)),key=JSON.stringify([w,box,shapes.map(x=>x.slice(1))]);if(svg._land===key)return;svg._land=key;svg.classList.add('landpic');
+  try{const url=URL.createObjectURL(await landDraw({w,h:Math.round(w*box[3]/box[2]),box,shapes}));if(svg._land!==key||!svg.isConnected){URL.revokeObjectURL(url);return}
+    const pre=new Image();pre.src=url;await pre.decode();if(svg._land!==key){URL.revokeObjectURL(url);return}
+    const im=document.createElementNS('http://www.w3.org/2000/svg','image'),old=[...svg.querySelectorAll('.land-im')];for(const [k,v] of [['class','land-im'],['x',box[0]],['y',box[1]],['width',box[2]],['height',box[3]],['preserveAspectRatio','none'],['decoding','sync'],['href',url]])im.setAttribute(k,v);
+    // The last picture goes once the new one is up, so the map is never blank in between.
+    im.addEventListener('load',()=>requestAnimationFrame(()=>{old.forEach(o=>{URL.revokeObjectURL(o.getAttribute('href'));o.remove()})}),{once:true});L[0].before(im)}
+  catch(e){if(svg._land===key){svg._land='';svg.classList.remove('landpic')}}}
+// The Origins map: all of it, at twice the size it shows (sharp when zoomed to a region too).
+const mapPic=()=>landPic($('worldmap'),[0,0,1000,520],2*Math.min(innerWidth,1100)*(devicePixelRatio||1)*(window.visualViewport?visualViewport.scale:1));
 function buildMap(){const svg=$('worldmap');
   // The map's shapes (about 360 KB) arrive on first use, not with the page; the bar, legend and list don't wait for them.
   const draw=()=>{
   let h='<rect x="-500" y="'+MAP.tropics[0]+'" width="2000" height="'+(MAP.tropics[1]-MAP.tropics[0])+'" fill="var(--belt)"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[0]+'" y2="'+MAP.tropics[0]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
    '<line x1="-500" x2="1500" y1="'+MAP.tropics[1]+'" y2="'+MAP.tropics[1]+'" stroke="var(--honey)" stroke-dasharray="4 5" stroke-width=".8" opacity=".6"/>'+
-   '<path d="'+MAP.bg+'" fill="var(--land)" stroke="var(--ocean)" stroke-width=".4"/>';
-  for(const k in MAP.c){const o=O[k];if(!o)continue;h+='<path class="o" data-k="'+k+'" data-r="'+o.reg+'" d="'+MAP.c[k]+'" fill="'+REG[o.reg].color+'"><title>'+esc(o.name)+'</title></path>'}
+   '<path class="land" d="'+MAP.bg+'" fill="var(--land)" stroke="var(--ocean)" stroke-width=".4"/>';
+  for(const k in MAP.c){const o=O[k];if(!o)continue;h+='<path class="o land" data-k="'+k+'" data-r="'+o.reg+'" d="'+MAP.c[k]+'" fill="'+REG[o.reg].color+'"><title>'+esc(o.name)+'</title></path>'}
   // In open ocean, clear of the land: Cancer over the Atlantic between Florida and Africa, Capricorn in the South Pacific.
   const tl=(x,y,t)=>'<text class="trop" x="'+x+'" y="'+y+'" font-size="25" fill="var(--honey)" stroke="var(--ocean)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t.split('|').map((l,k)=>'<tspan x="'+x+'"'+(k?' dy="1.1em"':'')+'>'+l+'</tspan>').join('')+'</text>';
   // At 25 units a label stays 9 px tall on a 320 px phone; Cancer takes two lines to fit the Atlantic.
@@ -4322,7 +4351,11 @@ function buildMap(){const svg=$('worldmap');
       '<circle class="v" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(small||PTS[k]?4:2.6)+'" fill="'+(PTS[k]||small?REG[o.reg].color:'var(--paper)')+'" stroke="var(--paper)" stroke-width="1.2"/></g>'}
   svg.innerHTML=h;mapHit();
   svg.querySelectorAll('.o').forEach(p=>p.classList.toggle('hl',!!HL&&p.dataset.r===HL));
-  if(SEL)svg.querySelectorAll('.o,.dot').forEach(p=>p.classList.toggle('sel',p.dataset.k===SEL));if(SEASON)renderSeason()};
+  if(SEL)svg.querySelectorAll('.o,.dot').forEach(p=>p.classList.toggle('sel',p.dataset.k===SEL));if(SEASON)renderSeason();
+  // Drawn again when what it shows changes: a highlight, the picked country, the theme or the season (only while it's the
+  // page on show; otherwise as it's next opened).
+  mapPic();let t=0;const mo=new MutationObserver(()=>{if(!t&&$('map').classList.contains('pgon'))t=requestAnimationFrame(()=>{t=0;mapPic()})});
+  mo.observe(svg,{subtree:true,attributes:true,attributeFilter:['class']});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-vibe','data-accent','style']})};
   if(MAP)draw();else loadMap().then(draw,()=>{svg.innerHTML='<text x="500" y="260" text-anchor="middle" font-size="16" fill="var(--muted)">The map needs a connection the first time.</text>'});
   // #294: a dot's tap circle is at least 24 CSS px across however small the map is drawn, and a tap on overlapping
   // circles goes to the nearest dot, not the one drawn last.
@@ -8044,6 +8077,6 @@ function openSpeed(){const d=$('vd');
 // Each picture takes the new theme's colouring: at once on the page, otherwise put back in the queue that puts them in
 // a few at a time in quiet moments (no cards rebuilt, so nothing restyled or laid out again).
 {const redo=()=>{const g=$('vgrid');if(!g||!g.firstChild)return;const dk=vDark(),on=$('variety').classList.contains('pgon');
-    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');i.src=u;vBmp(i)}else{i.dataset.vp=u;i._vpw=0}});if(!on)vHydrate(false)};
+    g.querySelectorAll('img[data-vl]').forEach(i=>{const u=dk?i.dataset.vd:i.dataset.vl;if(on){i.removeAttribute('data-vp');vPut(i,u)}else{i.dataset.vp=u;i._vpw=0}});if(!on)vHydrate(false)};
   new MutationObserver(redo).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redo)}

@@ -1330,10 +1330,11 @@ let BV_SILENT=false;
 let BV_CY=0;
 function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
 function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
-// The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
-// CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is on screen: asking
-// for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze longer. One-off intros are left alone.
-function t5Loops(){const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
+// The podium's sparkles, beams and bobbing crown move only while Top 5 shows. Once script has paused or played them (a
+// sheet, a tab trip), CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is
+// on screen: asking for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze
+// longer. (One that has finished is left at rest: playing it would start it over.)
+function t5Loops(){const t=$('bv-top3'),on=BVIEW==='top3';if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(/^t5(bob|beam|tw|sheen)$/.test(a.animationName)&&a.playState===(on?'paused':'running'))on?a.play():a.pause()}catch(e){}}
 function renderBeanViews(){const cy=new Date().getFullYear();
   seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
@@ -1780,8 +1781,8 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Inside the hidden Beans page its own size would lay the whole page out (start-up): the map spans the page, and is 150 high.
     {const sh=el.closest('section.pgon,section.warm'),ar=((sh?el:$('beans')).clientWidth||320)/((sh?el.clientHeight:150)||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
     {const w=x1-x0,h=y1-y0;if(w>1000){x0=0;x1=1000}else{if(x0<0){x1-=x0;x0=0}if(x1>1000){x0-=x1-1000;x1=1000}}if(h<=520){if(y0<0){y1-=y0;y0=0}if(y1>520){y0-=y1-520;y1=520}}}
-    let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land"/>';
-    for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
+    let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land land"/>';
+    for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o land'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
     // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
     const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
     for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
@@ -1790,7 +1791,10 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     const z=Math.max(.45,Math.min(1.4,(x1-x0)/560));g=g.replace(/class="pm-fly"/g,'class="pm-fly" stroke-width="'+(2.2*z).toFixed(2)+'" stroke-dasharray="'+(6*z).toFixed(1)+' '+(6*z).toFixed(1)+'"');
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(7*z).toFixed(1)+'" stroke-width="'+(3.5*z).toFixed(1)+'" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
     if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22*z).toFixed(1)+') scale('+z.toFixed(2)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
-    el.innerHTML=g+'</svg>';if(window.PP_FLOWN)el.classList.add('flown');window.PP_FLOWN=1}).catch(()=>{})}
+    el.innerHTML=g+'</svg>';
+    // (With room around it: the card's shape can show a little more than the frame.)
+    {const mx=(x1-x0)*.15,my=(y1-y0)*.15,bx=Math.max(0,x0-mx),by=Math.max(0,y0-my),box=[bx,by,Math.min(1000,x1+mx)-bx,Math.min(520,y1+my)-by];landPic(el.firstChild,box,box[2]/(x1-x0)*Math.min(innerWidth,1100)*(devicePixelRatio||1)*(window.visualViewport?visualViewport.scale:1))}
+    if(window.PP_FLOWN)el.classList.add('flown');window.PP_FLOWN=1}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
    the same name and roastery. */
