@@ -39,10 +39,11 @@ jobs:
           - api: 36
             tests: io.github.maheralshokry.brewbench.TimerTest,io.github.maheralshokry.brewbench.DailyNotesTest,io.github.maheralshokry.brewbench.AppFlowsTest
           # How smooth it is in Android's own WebView, with main's build in the same run (SpeedLabTest.java).
-          - api: 36
+          # On Android 15: the Android 16 image goes away mid-run too often under this much drawing.
+          - api: 35
             lab: -lab
             tests: io.github.maheralshokry.brewbench.SpeedLabTest
-    continue-on-error: ${{ matrix.api == 36 }}
+    continue-on-error: ${{ matrix.api >= 35 }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
