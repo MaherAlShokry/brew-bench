@@ -11,12 +11,21 @@
     idle:v=>v?off('cvDrawIdle',function(){}):on('cvDrawIdle'),
     // Shadows, blurs, filters.
     flat:v=>S('flat',v?R+'*,'+R+'*::before,'+R+'*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important}':''),
+    // Icons drawn through a mask; pictures; drawings; words.
+    mask:v=>S('mask',v?R+'*,'+R+'*::before,'+R+'*::after{-webkit-mask:none!important;mask:none!important}':''),
+    img:v=>S('img',v?R+'main img{display:none!important}':''),
+    svg:v=>S('svg',v?R+'main svg{display:none!important}':''),
+    text:v=>S('text',v?R+'main *{font-family:sans-serif!important}':''),
     // Pages you're not on: hidden the ordinary way, and kept ready.
     none:v=>S('none',v?R+'main>section:not(.pgon){display:none!important}':'')
   };
   const set=l=>{for(const k in P)P[k](l.includes(k))};
   const sleep=ms=>new Promise(r=>setTimeout(r,ms)),page=()=>{const s=document.querySelector('main section.pgon')||[...document.querySelectorAll('main section')].find(x=>x.id&&!x.hidden&&x.offsetHeight>0);return s?s.id:''};
   // One action: how much frame time was lost, the longest gap between frames, and when the new screen was up.
+  // What the slowest frames were busy with, for the log: the app's code, styles and layout, or (a frame far longer than both)
+  // the drawing it waited for.
+  const why=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())why.push(e)}).observe({type:'long-animation-frame'})}catch(e){}
+  window.labWhy=()=>why.splice(0).sort((a,b)=>b.duration-a.duration).slice(0,6).map(e=>Math.round(e.duration)+' ms: code '+Math.round(e.scripts.reduce((n,x)=>n+x.duration,0))+' (its own layout '+Math.round(e.scripts.reduce((n,x)=>n+x.forcedStyleAndLayoutDuration,0))+'), before drawing '+Math.round((e.renderStart||e.startTime)-e.startTime)+', styles and layout and paint '+Math.round(e.styleAndLayoutStart?e.startTime+e.duration-e.styleAndLayoutStart:0)+(e.scripts[0]?' '+[...e.scripts].sort((a,b)=>b.duration-a.duration)[0].invoker:'')).join(' ; ');
   const act=(go,there,ms)=>new Promise(done=>{let last=performance.now(),t0=last,lost=0,worst=0,up=0,n=0;const f=()=>{const t=performance.now(),g=t-last;last=t;n++;lost+=Math.max(0,g-17);worst=Math.max(worst,g);if(!up&&there())up=t-t0;if(t-t0<ms)requestAnimationFrame(f);else done([Math.round(lost),Math.round(worst),Math.round(up),n])};requestAnimationFrame(f);go()});
   const TABS=['recipes','beans','explore','settings','dial'];
   // Thirty coffees with a photo each, 900x1200 like a phone's (shapes plus grain, so it packs like a photo): photos are
@@ -33,7 +42,7 @@
     coffee:async i=>{if(page()!=='beans'){document.querySelector('.bottomnav [data-bn="beans"]').click();await sleep(1200)}
       const up=()=>!!document.querySelector('dialog[open]'),r=await act(()=>openBean(BEANS[i%BEANS.length].id),up,1000),c=await act(()=>history.back(),()=>!up(),700);await sleep(300);
       const rec=await act(()=>openRecipe(i),up,1000);document.querySelectorAll('dialog[open]').forEach(d=>d.close());await sleep(500);return {coffee:r,close:c,recipe:rec}},
-    pages:async()=>{const o={};for(const t of ['variety','process','map','champs']){document.querySelector('.bottomnav [data-bn="explore"]').click();await sleep(1000);o[t]=await act(()=>document.querySelector('#explore [data-go="'+t+'"]').click(),()=>page()===t,900);await sleep(250)}return o},
+    pages:async only=>{const o={};for(const t of only?[only]:['variety','process','map','champs']){document.querySelector('.bottomnav [data-bn="explore"]').click();await sleep(1000);o[t]=await act(()=>document.querySelector('#explore [data-go="'+t+'"]').click(),()=>page()===t,900);await sleep(250)}return o},
     ready:async()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());for(const t of TABS){document.querySelector('.bottomnav [data-bn="'+t+'"]').click();await sleep(1500)}return 1}};
   // Runs something and leaves its answer where the test can read it.
   window.labRun=(k,a)=>{window.__labr=null;lab[k](a).then(r=>window.__labr=JSON.stringify(r),e=>window.__labr='ERR '+e);return 1};
