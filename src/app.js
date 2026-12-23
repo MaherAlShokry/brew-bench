@@ -2181,13 +2181,37 @@ function cvShow(s,id){const rows=[...new Set([...s.querySelectorAll(CV_ROW)].map
     if(w>0&&h>0)for(const r of far)r.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important')}
   }
 // What a page leaves to be drawn as you scroll to it (content-visibility:auto blocks off the screen: Explore's rows, the
-// recipe cards, ...) is drawn in quiet moments once the page has slid in, top down, a block a step, while it's shown, in
+// recipe cards, ...) is drawn in quiet moments once the page has slid in, top down, while it's shown, in
 // the containment it draws with (so it looks the same). Left to the scroll, each block (a Processes row is ~1,000 parts,
 // Recipes' cards ~800 in all) landed in the first scroll on a phone. (Held parts, .cvhold, are let go by cvRelease.)
-function cvDrawIdle(s){if(!s.checkVisibility)return;let q=null;const go=()=>{if(!s.classList.contains('pgon'))return;
-    if(!q)q=[...s.querySelectorAll('*')].filter(e=>e.firstElementChild&&getComputedStyle(e).contentVisibility==='auto'&&!e.closest('.cvhold,[hidden]')&&!e.firstElementChild.checkVisibility({contentVisibilityAuto:true}));
-    const e=q.shift();if(!e)return;if(e.isConnected){const c=getComputedStyle(e).contain,k=/strict|content/.test(c)?[c]:[...new Set([...(c==='none'?[]:c.split(/\s+/)),'layout','style','paint'])];
-      e.style.setProperty('contain',k.join(' '),'important');e.style.setProperty('content-visibility','visible','important')}if(q.length)pageIdle(go)};
+// The blocks are found from the stylesheet's own content-visibility:auto rules (read once) and the ones set inline
+// (cvShow's rows, warmed rows), each checked when its turn comes (top down, so a block inside another is reached once that one is
+// drawn). Reading the style of every element of the page instead worked out the style inside each skipped block (a
+// "Rendering was performed in a subtree hidden by content-visibility" warning each) and held a phone ~60 ms every time
+// a page was shown.
+// The rules are read ~1,500 at a time, one batch per quiet moment (all at once was ~100 ms at 4x); null until done.
+let CV_SEL=null,CV_H=null;
+function cvSel(){if(CV_SEL!=null)return CV_SEL;
+  const H=CV_H||(CV_H={out:new Set(['[style*="content-visibility: auto"]']),f:document.createDocumentFragment(),st:[...document.styleSheets].map(sh=>{try{return [sh.cssRules,0]}catch(e){return null}}).filter(Boolean)});
+  for(let n=0;H.st.length&&n<1500;){const top=H.st[H.st.length-1],rs=top[0];if(top[1]>=rs.length){H.st.pop();continue}const r=rs[top[1]++];n++;
+    if(r.style&&r.style.contentVisibility==='auto'&&r.selectorText)for(const x of r.selectorText.split(/,(?![^(]*\))/))try{H.f.querySelector(x);H.out.add(x.trim())}catch(e){}
+    if(r.cssRules&&r.cssRules.length)H.st.push([r.cssRules,0])}
+  if(!H.st.length){CV_SEL=[...H.out].join(',');CV_H=null}return CV_SEL}
+// Read in the quiet moments after start-up, so it's ready by the first page you open.
+if(document.documentElement.checkVisibility)pageIdle(function cvRead(){if(cvSel()==null)pageIdle(cvRead)});
+function cvDrawIdle(s){if(!s.checkVisibility)return;let q=null,again=30;const go=()=>{if(!s.classList.contains('pgon'))return;
+    if(!q){const sel=cvSel();if(sel==null){pageIdle(go);return}q=[...s.querySelectorAll(sel)]}
+    // (A block already drawn, on the screen, is left as it is: a step spent on each held up the ones still skipped.)
+    // Each quiet moment draws blocks for ~8 ms, each worked out there and then (one block a moment left most of a page
+    // undrawn when a scroll came soon after opening it).
+    let e,did=0;const t0=performance.now();
+    do{while((e=q.shift())&&!(e.isConnected&&e.firstElementChild&&!e.firstElementChild.checkVisibility({contentVisibilityAuto:true})&&e.style.getPropertyValue('content-visibility')!=='visible'&&!e.closest('.cvhold,[hidden]')&&getComputedStyle(e).contentVisibility==='auto'));
+      if(!e)break;did++;const c=getComputedStyle(e).contain,k=/strict|content/.test(c)?[c]:[...new Set([...(c==='none'?[]:c.split(/\s+/)),'layout','style','paint'])];
+      e.style.setProperty('contain',k.join(' '),'important');e.style.setProperty('content-visibility','visible','important');e.offsetHeight}while(performance.now()-t0<8);
+    if(q.length)pageIdle(go);
+    // Blocks let go later (Varieties' held families, one per quiet moment) become skippable after the first pass: look
+    // again while any are still held, or after a pass that drew something.
+    else if((did||s.querySelector('.vhold,.cvhold'))&&again-->0){q=null;pageIdle(go)}};
   pageIdle(go)}
 // Blocks that draw only near the screen (content-visibility:auto) and will be on a page's first screen are drawn while
 // warming, in the same containment they had: warmed at no height, every one of them is off screen, so showing the page

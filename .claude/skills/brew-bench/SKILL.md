@@ -307,6 +307,8 @@ the screenshot after them against the screenshot before.
 - Late CSS overrides go just before the **last** `</style>` in `src/template.html`. They gain specificity through
   `:root` chains, matching the existing overrides.
 - Never define a `@keyframes` name twice; `tests/e2e/keyframes.cjs` fails on duplicates. Check with `grep` first.
+- Screen-reader text (`.vh`) inside a sideways strip needs the strip (or its button) to be `position:relative`. Without
+  it the strip can't cut the text off, and it widens the whole page (Processes at 320 px slid sideways by 22 px).
 - Before adding a top-level function, `let` or class name, grep it in `src/`. A second `function navBack` silently replaced
   the Back button's own (Back threw "Maximum call stack size exceeded"); `navOut` and the class `nav-out` were taken
   too. A `let` that `swap` reads is declared before start-up first shows a page (`NAV_WAIT` sits with `NAV_AT`).
@@ -670,13 +672,19 @@ What made opening a coffee slower than main, and the rule each one gave:
   - Dec 22: Varieties' family building moved past the slide. Scrolling right after opening it went from 51 to 167 ms of
     dropped frames at 4×, and the owner reported performance "way bad". It's back to building during the slide.
   - First Explore visits skip off-screen rows (`cvShow`). After any page slides in, `cvDrawIdle` (in `swap`) draws
-    every block that page still skips (`content-visibility:auto`: Explore rows, Recipes groups, Beans cards) one per
-    quiet moment (`pageIdle`), with the same containment so nothing moves. Left to draw as you scrolled to it, a whole
-    Processes row (~1,000 parts) landed in the scroll. Scroll right after opening, at 4×: Beans 118 → 1 ms, Varieties
-    68 → 1. Recipes is unchanged (~150): the scroll starts before a quiet moment comes.
+    every block that page still skips (`content-visibility:auto`: Explore rows, Recipes groups, Beans cards) in quiet
+    moments (`pageIdle`), ~8 ms of blocks at a time, with the same containment so nothing moves. Left to draw as you
+    scrolled to it, a whole Processes row (~1,000 parts) landed in the scroll. `tests/e2e/idledraw.cjs` guards it.
+  - It finds the blocks from the stylesheet's own rules (`cvSel`, read in batches after start-up), never by reading the
+    style of every element: `getComputedStyle` inside a skipped block forces that block's style (Chrome warns "Rendering
+    was performed in a subtree hidden by content-visibility"). Doing that on each page show cost 364 ms on Beans at 4×.
+  - One block a moment is too slow (a scroll comes ~0.7 s after opening), and so is spending a moment on a block that's
+    already drawn. Families let go later become skippable after the first pass, so it looks again while any are held.
   - Lost frames in the 1.2 s after a tap (`firstclick`) overstate a slide's stutter: they count main-thread frames
     that a phone's compositor hides. Always measure scrolling straight after a first visit too
     (`node tools/firstscroll.cjs PORT`: page opened, then scrolled 2 screens a second for 3 s), on both builds.
+  - The cloud machine can change speed mid-session (Dec 23: the same build went from 1 to 500 ms). Only compare builds
+    run alternately in the same few minutes (serve the older one from a worktree), never against earlier numbers.
   - A row grows to its tallest card. A row on the screen finished a frame late moved everything under it by a pixel as
     the page settled (`navendpop` caught it). Check the last frame of the motion against the page at rest.
 - What did not help, so don't redo it: holding a strip's later cards with `display:none` and showing five a frame after
