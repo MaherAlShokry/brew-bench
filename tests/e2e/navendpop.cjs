@@ -2,7 +2,7 @@
 // anything the motion's clean-up adds or uncovers appears all at once, a pop at its end. It did at the sides of the
 // screen on every page change: while a page rose in it was clipped to its own width (with a screen-tall shadow to cover
 // what was under it), so the next card peeking in from a sideways strip and the shadows of cards at the edges were cut,
-// and came in at once when the rise ended. For each tab, a page inside a section and a sheet, the entrance is frozen a
+// and came in at once when the rise ended. For each sheet that rises, the entrance is frozen a
 // moment before its end and compared with the page at rest once its motion is over.
 // Output (screenshots) goes to tests/e2e/out, wherever this is run from.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
@@ -24,12 +24,8 @@ const diff=async(a,b2)=>{const [x,y]=await Promise.all([a,b2].map(i=>sharp(i).re
   for(let i=0;i<x.data.length;i+=x.info.channels)if(Math.max(Math.abs(x.data[i]-y.data[i]),Math.abs(x.data[i+1]-y.data[i+1]),Math.abs(x.data[i+2]-y.data[i+2]))>31)n++;return n};
 // [name, set up (js), the move (js), what moves (selector), how it's done (js returning true once it's over)]
 const CASES=[
-  ...['recipes','beans','explore','settings','dial'].map(t=>['tab '+t,"showTab('"+(t==='dial'?'recipes':'dial')+"')","document.querySelector('.bottomnav [data-bn=\""+t+"\"]').click()",'main section.nav-in,.herowrap.nav-in',"!document.querySelector('main section.nav-in')"]),
-  ...['variety','process','map'].map(t=>['Explore '+t,"showTab('explore')","document.querySelector('#explore [data-go=\""+t+"\"]').click()",'main section.nav-in',"!document.querySelector('main section.nav-in')"]),
-  ['coffee sheet',"showTab('beans')","openBean(BEANS[0].id)",'#vd',"!$('vd').classList.contains('dlg-pre')&&!$('vd').getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getComputedTiming().iterations!==Infinity)"],
-  ['recipe sheet',"showTab('recipes')","openRecipe(0)",'#vd',"!$('vd').classList.contains('dlg-pre')&&!$('vd').getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getComputedTiming().iterations!==Infinity)"],
-  ['Log a brew sheet',"showTab('beans')","openLogForm()",'#lsheet',"!$('lsheet').classList.contains('dlg-pre')&&!$('lsheet').getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getComputedTiming().iterations!==Infinity)"],
-  ['timer',"showTab('recipes')","openTimerNow(0)",'#timer',"!$('timer').classList.contains('dlg-pre')&&!$('timer').getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getComputedTiming().iterations!==Infinity)"],
+  // (Pages, and sheets that fill the screen, are there at once, with no motion to end: pagesnow.cjs.)
+  ...[['recipe sort','recipes','openRSort()'],['recipe filter','recipes','openRFilter()'],['bean sort','beans','openBeanSort()'],['log filter','log','openLogFilter()']].map(([n,t,js])=>[n+' sheet',"showTab('"+t+"')",js,'dialog[open]',"(d=>d&&!d.classList.contains('dlg-pre')&&!d.getAnimations({subtree:true}).some(a=>a.playState==='running'&&a.effect.getComputedTiming().iterations!==Infinity))(document.querySelector('dialog[open]'))"]),
 ];
 for(const [nm,setup,move,sel,done] of CASES){
   await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());scrollTo(0,0)});await p.waitForTimeout(500);
@@ -38,7 +34,7 @@ for(const [nm,setup,move,sel,done] of CASES){
   // Once it's let go (held until drawn), freeze what moves a moment before its end.
   const froze=await p.evaluate(sel=>new Promise(res=>{let n=0;const f=()=>{const els=[...document.querySelectorAll(sel)];
       const as=els.flatMap(e=>e.getAnimations()).filter(a=>a.effect&&a.effect.getComputedTiming().iterations!==Infinity);
-      const held=els.some(e=>e.classList.contains('nav-hold')||e.classList.contains('dlg-pre'));
+      const held=els.some(e=>e.classList.contains('dlg-pre'));
       if(as.length&&!held){for(const a of as){const t=a.effect.getComputedTiming();a.pause();a.currentTime=Math.max(0,t.endTime-0.05)}res(as.length)}
       else if(++n<120)requestAnimationFrame(f);else res(0)};f()}),sel);
   await p.waitForTimeout(120);const A=await p.screenshot();

@@ -14,7 +14,7 @@ const watch=()=>p.evaluate(()=>{window.__nav=null;window.__from=document.querySe
 await watch();await p.click('#explore .hubgrid button >> nth=0');
 await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
 const op=await p.evaluate(()=>window.__nav||{});
-ok('opening a page: the one you were on goes at once, the new one fades in (no scale or wide slide: it popped in on a phone)',op.on&&op.on!=='explore'&&['none','page-in','sec-rise','bb-push'].includes(op.anim)&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
+ok('opening a page: the one you were on goes at once, the new one is simply there',op.on&&op.on!=='explore'&&op.anim==='none'&&!op.kept&&op.others===1,op);await p.waitForTimeout(840);const sub=await p.evaluate(()=>document.querySelector('main section.pgon').id);
 await watch();await p.click('#ab-back');await p.waitForFunction(()=>!!window.__nav,null,{timeout:3000}).catch(()=>{});
 const mid=await p.evaluate(()=>window.__nav||{});
 ok('back from a page inside a section: it goes at once and the page beneath shows at once',mid.on==='explore'&&mid.anim==='none'&&!mid.kept&&mid.others===1,mid);

@@ -168,9 +168,17 @@ Things learned on Dec 22:
 
 ## Motion
 
-Every action and every section animates: taps, tab switches, opening and closing sheets, expanding rows, values
-changing, items arriving. Motion should be quick, calm and consistent (roughly 200–300 ms, ease-out), never a hard
-cut and never janky.
+Every action answers with motion: taps, the bottom bar's highlight, small sheets, expanding rows, values changing, items
+arriving. Motion should be quick, calm and consistent (roughly 200–300 ms, ease-out) and never janky.
+
+**Only small things move (Dec 23).** Nothing that covers more than about half the screen moves, fades or dims: not a tab's
+page, not a page inside Explore, not a sheet that fills the phone's screen (a coffee, a recipe, the timer, Log a brew), not
+a whole Beans view. They're simply there in the next frame. The owner called the same tabs sluggish round after round while
+the work on the app's own code got faster every time; the whole-page rise, the 1% hold before it, the dimming added to
+"mask" it and the page kept as one giant layer were the cost. On Android's own web view a tab lost 599 ms of frames with
+them and 87 without (main: 668). In code: `PAGESHEET(d)`/`.dlg-now` for full-screen sheets, `SMALLMOVE`/`onScreen()` for
+blocks inside a page. `tests/e2e/pagesnow.cjs` guards it. Still moving, on purpose: a full page sliding away as it closes,
+a page turned inside a sheet (a calendar's door to its coffee, which the owner called okay), smaller sheets.
 
 - Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
 - `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for
@@ -178,9 +186,13 @@ cut and never janky.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Pages rise in (bb-push, 12 px), sheets slide up from the foot of the screen, and a page turned inside a sheet settles
-  down from just above, each as one piece. Never sideways: that left an empty strip at one edge and cut the page off at
-  the other.
+- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet settles down from just above,
+  each as one piece. Never sideways: that left an empty strip at one edge and cut the page off at the other.
+- After something has opened, leave it alone. A coffee page ran a 1.1 s zoom on its photo, faded the full photo in at
+  0.6 s, laid out its lower sections in the middle of the slide and dropped the old photo at 0.9 s; each redrew the page,
+  so it took a second to settle (now 0.4). Swap a picture in place, already decoded, with no fade; draw what's below the
+  screen one section at a time in idle moments. List what runs with `document.getAnimations()` on every frame plus a
+  MutationObserver for 1.5 s after the tap.
 - Never move a page's or sheet's blocks one by one on the way in (the old block wave, `czWave`). Each moving block makes
   the phone split everything painted after it into extra layers, often as tall as the page: three times the area to
   draw. The phone then runs out of room for tiles ("tile memory limits exceeded" in the Android 12 emulator log), and
@@ -190,7 +202,7 @@ cut and never janky.
 - What moves must be on screen, drawn, before its motion starts. On the owner's phone new content reaches the screen
   ~100 ms after the code sees it laid out, because the phone draws it first. A motion started sooner ran on unseen:
   two frames held, then a jump (#381). So:
-  - Show new content solid, in view and at its starting pose, held (`nav-hold`, `dlg-pre`, a paused animation via
+  - Show new content solid, in view and at its starting pose, held (`dlg-pre`, a paused animation via
     `onDrawn()`), and let it go three frames later with `afterShown()`, so the phone draws it in place.
   - Let held motion go with a bare `.play()` or by removing the hold class. Never set `startTime` yourself (the old
     `playNow`): the phone starts a motion on the first frame it really draws, and a start time from the code's clock
@@ -210,7 +222,7 @@ cut and never janky.
 - Anything a page or sheet shows on its first screen is drawn with the tap, not left to idle drawing behind a placeholder
   (the origin page's stamp showed its waiting ring and popped in a second later: `ogStamp`, `tests/e2e/ogstamp.cjs`).
   Idle drawing is for what's off screen or further down.
-- Timings: a page rises in 0.22 s (`bb-push`), a sheet slides up in 0.30 s (`bb-sheet`). Don't shorten the sheet: at
+- Timings: a sheet slides up in 0.30 s (`bb-sheet`). Don't shorten the sheet: at
   0.26 s a busy phone showed its first frame already part-way up (the sheet pop), which `tests/e2e/navclock.cjs` catches.
 - Never run a frame loop (`requestAnimationFrame` calling itself) while something moves, not even to measure it. Each
   loop frame makes the phone work through a full main-thread frame, so the motion stutters: the speed log's slide
@@ -227,15 +239,13 @@ cut and never janky.
 - Mask what can't be made faster yet (Dec 23, owner: "mask the stuttering with an animation or a transition"). A tap
   starts motion the graphics chip runs by itself (opacity, transform or `scale`; a `composite:'add'` transform got 0
   frames) before the app starts building, so the screen keeps moving while it builds:
-  - Bottom-bar tabs and Explore tiles: the page you leave eases back (`navWait`, class `nav-wait`: opacity to .45 from
-    30 ms, ease-out) and is let go in `swap` as the new page shows. A page ready in a frame or two never shows it. It's a
-    still page dimming toward the paper, not a fade while moving.
-  - Cards opened with `tapOpen` stay pressed (`scale` .97) while their page or sheet builds, then let go.
+  - Never by dimming or moving the page itself: that cost more than what it hid (see the top of this section).
+  - Cards opened with `tapOpen` stay pressed (`scale` .97) while their page or sheet builds, then let go (at once, unseen,
+    behind a full page: no frames drawn for it).
   - A sheet's dim background starts while the sheet waits to be drawn (`dlg-pre`), with the same `bb-dim` animation, so
     it carries on when the sheet moves.
   - Prove it with `node tools/maskproof.cjs PORT "<setup js>" "<selector>"`: a frame shown while BUSY means the motion
-    kept going. Varieties' first visit: the hub dims frame by frame through the ~170 ms build. `tests/e2e/navwait.cjs`
-    guards the timing (on before the new page, off in the same step, nothing left faded).
+    kept going.
 - Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
   cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
   To save drawing, a whole strip may skip while it's off screen vertically (`cvRows` does this per row), never the
@@ -359,6 +369,18 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
 
 ## Speed work: measure, prove, then ship
 
+- **First, two measures that see what the owner feels (Dec 23).** Everything below that slows only the app's code
+  (`CPU 4×`, tasks, style time) can say "faster than main" while the phone stutters; it did for a week.
+  - `node tools/slowphone.cjs PORT` holds the whole browser, drawing included, to a share of one processor and times the
+    frames that reach the screen. Run main's build beside it (`GROUP=b`). About a minute.
+  - `SpeedLabTest` on the Android 16 emulator (the `-lab` job of "Widget pictures") does the same in Android's own web
+    view, with one part of the app switched off at a time and main in the same run. Read its `SpeedLab` lines in the job
+    log: "lost" is frame time lost per tap. It fails if this build loses more than main.
+- **When a round of speed work changes nothing the owner can feel, stop and switch parts off one at a time** where they
+  really use the app, before writing any more fixes. And look at when it started: the emulator's own log lines, build by
+  build, named the commit (page transitions) in ten minutes.
+- **Measure with photos.** The test bench has none; the owner's coffees all do. `lab.photos()` in
+  `android/app/src/androidTest/assets/speedlab.js` gives every coffee one.
 - Measure against main, not against an older copy of the branch. Serve main's build on its own port and compare:
   - `node tools/realperf.cjs MAINPORT 8099`: work and longest task per common tap.
   - `node tools/brk.cjs 8099 "<setup js>" "<action js>"`: where one tap's time goes (style, layout, script functions).

@@ -1115,13 +1115,14 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;
   // One already in memory is drawn with its card's first paint (decoded with it), not a frame or two after.
   const put=(u,now)=>{const i=new Image();i.alt='';i.decoding=now?'sync':'async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
-  // decoding a camera-sized photo doesn't stall the slide.
+  // decoding a camera-sized photo doesn't stall the slide. Swapped in place, already decoded: fading it in over the old
+  // one redrew the top of the page for a quarter of a second, long after the tap.
   // An Advent box's photo is never swapped once its page is open: it is stored at 900px, so the list copy is nearly as
   // sharp, and fading the full one in as a new layer over the photo redrew the whole top of the page on a phone (the
   // flicker opening a calendar). The full one is read in at start-up (advent.js), so it's usually what's shown.
   if(big&&el.classList.contains('adv-hero')){const f=BIMG.peek(id)||BIMG.peekThumb(id);if(f){put(f,true);return}BIMG.get(id).then(u=>{if(u&&el.isConnected)put(u,false)});return}
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
-    setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='async';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now hi';const old=el.querySelector(':scope>img');if(old)old.after(i);else el.prepend(i);el.classList.add('has');if(old)setTimeout(()=>old.remove(),300)}).catch(()=>{})}),620);return}
+    setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='sync';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now';const old=el.querySelector(':scope>img');if(old)old.replaceWith(i);else el.prepend(i);el.classList.add('has')}).catch(()=>{})}),620);return}
   // A tiny picture takes the small copy.
   if(SMALLPIC(el)){const s=BIMG.peekSmall(id);if(s){put(s,true);return}BIMG.small(id).then(u=>{if(u)put(u,false)});return}
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
@@ -1232,7 +1233,7 @@ function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setA
   renderBeanHero();BDIRTY=new Set(Object.keys(BVIEWS));
   if(window.BB_UP){if(!BVPEND)renderBeanViews()}
   else if(!BVPEND){BVPEND=1;seg('bg-views',BVTABS,()=>BVIEW,()=>{});requestAnimationFrame(()=>setTimeout(()=>{BVPEND=0;renderBeanViews()},16))}}
-let BVPEND=0,BVDIR=0;
+let BVPEND=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.
 let BVPRE=0;function prebuildBViews(){if(BVPRE)return;BVPRE=1;const next=()=>{BVPRE=0;const v=[...BDIRTY].find(k=>k!==BVIEW);if(!v||!$('bv-'+v))return;
@@ -1328,13 +1329,13 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
 let BV_SILENT=false;
 let BV_CY=0;
 function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
-function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
+function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
 // The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
 // CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is on screen: asking
 // for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze longer. One-off intros are left alone.
 function t5Loops(){const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
 function renderBeanViews(){const cy=new Date().getFullYear();
-  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);const K=Object.keys(BVIEWS);BVDIR=K.indexOf(v)>K.indexOf(BVIEW)?1:-1;BVIEW=v;
+  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
     renderBeanViews()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
@@ -1343,11 +1344,7 @@ function renderBeanViews(){const cy=new Date().getFullYear();
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}else if(BVIEW==='log')mountLog()
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));
-  for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on;
-    // The view slides in a little from the side it comes from. An animation started from script needs no layout first
-    // (restarting a CSS animation by class does: the whole page laid out once more in the middle of the switch).
-    // (At full strength: dimmed as it came in, the old view vanishing and the new one fading up read as a blink.)
-    if(on&&!RM()&&BVDIR&&p.animate)onDrawn(p.animate([{transform:'translateY(12px) scale(.985)',transformOrigin:'50% 0'},{transform:'none',transformOrigin:'50% 0'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}))}BVDIR=0;
+  for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on} // (There at once, as a tab's page is: see showTab.)
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.

@@ -4,7 +4,7 @@
 // sheet popped up nearly all the way. Here the page or sheet carries a layer that is slow to draw (soft glows), at a
 // phone's pixel density and 4x CPU, and the real screen frames are recorded (screencast). A red marker on what moves is
 // found in each frame: its first frame on screen must be near where the motion starts, and no frame may skip more than
-// half of the way.
+// half of the way. Pages and sheets that fill the screen don't move: they must be in place in their first frame.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');const seed=require('./seedbig.cjs');
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
@@ -14,6 +14,7 @@ const cases=[
   ['a page opened inside a section (Explore to Varieties)',"showTab('explore')","showTab('variety')",'#variety',0,19],
   ['the recipe sheet',"showTab('recipes')","openRecipe(0)",'#vd-in',1,10],
   ['the Log a brew sheet',"showTab('log')","openLogForm()",'#lsheet .lsh-in',1,10],
+  ['the recipe sort sheet',"showTab('recipes')","openRSort()",'#sel-in',1,10],
   ['a page turn inside the sheet (one recipe to another)',"showTab('recipes');setTimeout(()=>openRecipe(0),50)","openRecipe(1)",'#vd-in',1,10]];
 (async()=>{const b=await chromium.launch();const errs=[];const dec=await b.newPage();
 for(const [name,setup,act,tgt,after,sx] of cases){
@@ -36,6 +37,8 @@ for(const [name,setup,act,tgt,after,sx] of cases){
     const cv=new OffscreenCanvas(im.width,im.height),x=cv.getContext('2d');x.drawImage(im,0,0);const px=x.getImageData(sx,0,1,im.height).data;
     for(let y=0;y<im.height;y++)if(px[y*4]>200&&px[y*4+1]<60&&px[y*4+2]<60)return y;return -1},[d,sx]));
   const seen=ys.filter(y=>y>=0),end=seen[seen.length-1];
+  // A page, or a sheet that fills the screen, is there at once: in its final place in the first frame that shows it.
+  if(!/sort|turn/.test(name)){ok(name+': in place from its first frame on screen',seen.length>0&&seen.every(y=>Math.abs(y-end)<=1),{ys:seen.slice(0,12)});await c.close();continue}
   // Where the motion starts: a sheet from the foot of the screen (its marker below it), a page from just below, a page
   // turn from just above.
   const from=after&&!/turn/.test(name)?end+844:seen[0];const way=Math.max(1,Math.abs(from-end));

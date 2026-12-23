@@ -779,7 +779,7 @@ html.app .appbar,html.app .bottomnav,html.app .minires,html.app nav.tabs,html.ap
 html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html.app .gtabs{background:color-mix(in srgb,var(--surface2) 97%,var(--paper))!important}html.app #toast{background:color-mix(in srgb,var(--ink) 96%,transparent)}html.app .bg-hero::after,html.app .me-hero::after,html.app .pp-st img{mix-blend-mode:normal}
 /* The kettle's pour and the steam on the Dial-in drawing, and the steam over the profile, play a few times and rest,
    rather than redrawing for as long as they're on screen. */
-/* Decorations play a few times, then rest (website and app): an endless loop keeps the screen repainting. */.hero-art .stream{animation-iteration-count:2}.herowrap.nav-in .hero-art :is(.stream,.steam){animation-play-state:paused}.hero-art .steam{animation-iteration-count:1}.me-steam .ms{animation-iteration-count:2}.deco-rest .hero-art .stream,.deco-rest .hero-art .steam,.deco-rest .me-steam .ms{animation:none}html.app .bg-hero::after,html.app .me-hero::after{opacity:.06}
+/* Decorations play a few times, then rest (website and app): an endless loop keeps the screen repainting. */.hero-art .stream{animation-iteration-count:2}.hero-art .steam{animation-iteration-count:1}.me-steam .ms{animation-iteration-count:2}.deco-rest .hero-art .stream,.deco-rest .hero-art .steam,.deco-rest .me-steam .ms{animation:none}html.app .bg-hero::after,html.app .me-hero::after{opacity:.06}
 /* ================= OPENING SCENE ================= */
 #splash{display:none}
 .splashing #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:var(--paper);color:var(--ink);touch-action:none}
@@ -1153,42 +1153,11 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 
 
 
-/* A page coming in starts part-visible: the old one is already gone, so starting from nothing flashed an empty screen. */
-@keyframes vt-fade{to{opacity:0}}@keyframes vt-show{from{opacity:.45}}
-@keyframes vt-out-l{to{transform:translateX(-30%) scale(.94) rotate(-1.5deg);opacity:0}}
-@keyframes vt-out-r{to{transform:translateX(30%) scale(.94) rotate(1.5deg);opacity:0}}
-@keyframes vt-in-r{from{transform:translateX(62%) scale(.92) rotate(3deg)}}
-@keyframes vt-in-l{from{transform:translateX(-62%) scale(.92) rotate(-3deg)}}
-@keyframes vt-sink{to{transform:scale(.9);opacity:0}}
-@keyframes vt-rise{from{transform:translateY(16%) scale(.86);border-radius:36px}}
-@keyframes vt-drop{to{transform:translateY(22%) scale(.86);opacity:0;border-radius:36px}}
-@keyframes vt-surface{from{transform:scale(1.08)}}
-@keyframes vt-t-out-l{to{transform:translateX(-24px);opacity:0}}@keyframes vt-t-out-r{to{transform:translateX(24px);opacity:0}}
-@keyframes vt-t-in-r{from{transform:translateX(34px)}}@keyframes vt-t-in-l{from{transform:translateX(-34px)}}
-/* Where both pages can't move together (an action that jumps to a page, or older browsers) the new page alone
-   makes the same move. */
-@media (prefers-reduced-motion:no-preference){
-  /* Between bottom-bar sections the page only slides: fading a whole page full of photos made phones redraw all of it each frame. */
-  html[data-nav=right] :is(section,.herowrap).nav-in{animation:sec-in-r var(--dur-3) cubic-bezier(.2,.9,.3,1) both}
-  html[data-nav=left] :is(section,.herowrap).nav-in{animation:sec-in-l var(--dur-3) cubic-bezier(.2,.9,.3,1) both}
-  html[data-nav=push] :is(section,.herowrap).nav-in{animation:sec-rise var(--dur-3) cubic-bezier(.2,.9,.3,1) both,vt-show var(--dur-2) ease-out both}
-  html[data-nav=pop] :is(section,.herowrap).nav-in{animation:sec-surface .48s var(--spring) both,vt-show var(--dur-2) ease-out both}
-}
-/* A page sliding in from the side mustn't make the screen scroll sideways. Always on: a :has() rule here made the
-   browser re-check the styles of the whole page every time a page started or ended its entrance. */
+/* Nothing on a page makes the screen scroll sideways. */
 main{overflow-x:clip}
-/* A page can be many screens tall: it moves by a fixed distance, and turns and scales about the part on screen. */
-main section.nav-in{transform-origin:50% 40vh}
-/* Held on its first frame until the page has been drawn (see showTab). */
-:is(section,.herowrap).nav-hold{animation-play-state:paused!important}
-/* Page changes: the new page fades in over a short shift (a page moving 14% of the screen showed bands not drawn
-   yet at its edge on phones, and a scale made it redraw every frame). */
-@keyframes sec-rise{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}@keyframes sec-surface{from{transform:scale(1.04)}}
-/* A short slide without a turn: turning a page that is many screens tall is costly to draw on phones. */
-/* The page on show keeps its own layer: the fade-in makes it one, and dropping it as the fade ended repainted the
-   whole page a second time. */
-main>section.pgon{will-change:opacity}
-@keyframes sec-in-r{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}@keyframes sec-in-l{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:none}}
+/* A page change shows the new page at once: no movement, fade or layer of its own (see showTab). It stays one stacking
+   group, so its pinned strips and buttons keep their order against the bars. */
+main>section.pgon{isolation:isolate}
 
 
 @media (max-width:759px){
@@ -2843,9 +2812,6 @@ html.sheeting :is(.seg.bviews,.gtabs,.appbar,.minires,.bottomnav){-webkit-backdr
 .vd-back .bki{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .vd-back>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .og-list{margin-top:4px}
-/* The full photo stays on its own layer after its fade: merged back into the sheet as the fade ended, the whole sheet was
-   drawn again and a phone showed one frame without its text and photo (the Advent calendar page flickered). */
-.bpic>img.hi{animation:imgin var(--dur-2) var(--ease-out) both!important;will-change:opacity}@keyframes imgin{from{opacity:0}}
 /* Beans opens with what's on screen: the blocks further down (the trophy row, the tools above the list) are laid out
    and drawn only as they come near view. Not the season card and the year in coffee: they sit within the browser's
    look-ahead of the first screen, so skipped while the page was warmed out of sight, they were laid out in the first
@@ -3047,20 +3013,6 @@ html{-webkit-tap-highlight-color:transparent}.seg button:focus:not(:focus-visibl
 .vd-close:focus:not(:focus-visible),.favbtn:focus:not(:focus-visible){outline:none;box-shadow:none}
 @media (max-width:759px){html dialog#vd:not(.camdlg) .vd-head .vd-close,html dialog#vd:not(.camdlg) .vd-head .favbtn,html dialog#vd:not(.camdlg) .vd-head .vd-back{top:calc(12px + var(--cut-top,0px))}}
 .vd-head .pill+h2{margin-top:10px}
-/* Every page moves the same way: a page you open (a coffee, a recipe, the timer, or a page inside Explore such as the
-   map) slides in from the right over the one you were on, which eases a little to the left; going back is the reverse.
-   No zoom or bounce, so even a heavy page like the map moves as one flat layer. */
-@media (prefers-reduced-motion:no-preference){
-
-
-
-
-  html[data-nav=push] :is(section,.herowrap).nav-in{animation:page-in var(--dur-3) var(--ease-sheet) both}
-  html[data-nav=pop] :is(section,.herowrap).nav-in{animation:vt-pop-new var(--dur-3) cubic-bezier(.4,0,.6,1) both}
-}
-@keyframes vt-push-old{from{opacity:1}to{opacity:0}}
-@keyframes vt-pop-new{from{opacity:1}to{opacity:1}}
-
 /* Explore, Settings' tools and By brewer: one grouped-list design. A section's pages are rows in one card, each with its
    icon in a solid square of its colour, its name and what's inside, and an arrow; brewers are pills in a row. */
 .hubgrid{grid-template-columns:1fr;gap:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow)}
@@ -3287,18 +3239,10 @@ a.setrow.setlink{text-decoration:none;color:inherit}
 
 
 
-/* Pages inside a section move like a stack (see navOut): opening one, it slides in from the right over the page you
-   were on, which eases a little to the left underneath; going back, it slides off to the right over the page beneath,
-   which eases back in. The page on top has the page's own background, so the one beneath never shows through it.
-   (The page moving out is never the browser's scroll anchor: when it went, the page beneath jumped from where you were.) */
 html{overflow-x:clip}
-main section.nav-out{overflow-anchor:none;content-visibility:visible!important;position:absolute!important;z-index:1;height:auto!important;overflow:visible!important;margin:0!important;padding-bottom:0!important;padding-left:0!important;padding-right:0!important;background:var(--paper);animation:vt-push-old var(--dur-3) var(--ease-sheet) both}
-main section.nav-out[data-out=pop]{z-index:4;animation:page-out var(--dur-3) cubic-bezier(.4,0,.6,1) both}
-html[data-nav=push] main section.nav-in{position:relative;z-index:3;background:var(--paper)}
 .ab-back.out{animation:pop-out var(--dur-1) cubic-bezier(.4,0,1,1) both}
 .fbx.out{animation:pop-out var(--dur-2) cubic-bezier(.4,0,1,1) both}
 @keyframes pop-out{to{opacity:0;transform:translateY(-6px) scale(.96)}}
-@media (prefers-reduced-motion:reduce){main section.nav-out{display:none}}
 
 /* ===== The tab bar moves with your scroll, like the + and a sheet's action bar (phones). Transform and opacity only. */
 @media (max-width:759px){
@@ -3568,8 +3512,6 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:var(--r-lg);background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)}
 .bd-hero.full .bd-cap{display:flex;align-items:center;gap:12px;pointer-events:auto}.bd-capt{flex:1;min-width:0}
 .bd-hero.full .bpic.hero.bagged .bph>svg.bbag{height:52%;bottom:30%}
-.bd-hero.full .bpic.hero>img{animation:bdzoom 1.1s cubic-bezier(.2,.7,.2,1) both}
-@keyframes bdzoom{from{transform:scale(1.08)}to{transform:none}}
 /* Android draws no blur (see html.droid): the glass is a denser tint there so the name still reads on any photo. */
 html.droid .bd-hero.full .bd-cap{background:rgba(32,21,14,.8)}
 html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.droid .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.62)}
@@ -5973,7 +5915,6 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
    the name on a dark glass card over its foot. */
 #vd[data-bean] .bp-hero.has-ph .bp-band{height:calc(min(52vh,440px) + 64px + var(--cut-top,0px))!important;border-radius:0!important;box-shadow:none!important;background:var(--paper)!important}
 #vd[data-bean] .bp-hero.has-ph .bp-band::after{height:42%!important;bottom:-1px!important;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--paper) 55%,transparent) 55%,var(--paper))!important}
-#vd[data-bean] .bp-hero.has-ph .bp-ph img{animation:bdzoom 1.1s cubic-bezier(.2,.7,.2,1) both}
 #vd[data-bean] .bp-hero.has-ph .bd-cap{margin:calc(min(52vh,440px) - 96px) 0 0!important;padding:14px 18px!important;border-radius:var(--r-lg);background:rgba(36,24,17,.82);color:var(--crm);text-align:left!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.55)}
 #vd[data-bean] .bp-hero.has-ph .bd-cap .bd-capt{align-items:flex-start!important;text-align:left!important}
 #vd[data-bean] .bp-hero.has-ph .bd-cap b{color:var(--crm)!important;text-align:left!important}
@@ -17259,13 +17200,6 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt{align-items:center;min-height:56px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #process .pcard .p2-bw .p2-bt b{overflow-wrap:normal;word-break:normal;line-height:1.2}
 
-/* Round S: tab switches are quicker and softer: a short slide (6%) with a fade, on an ease-out that lands gently, in a
-   quarter of a second. The old 14% over .36s read as sluggish on a phone. */
-@keyframes tab-in-r{from{opacity:.5;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
-@keyframes tab-in-l{from{opacity:.5;transform:translate3d(0,6px,0)}to{opacity:1;transform:none}}
-html[data-nav=right] :is(section,.herowrap).nav-in.nav-in{animation:tab-in-r .26s cubic-bezier(.22,1,.36,1) both!important}
-html[data-nav=left] :is(section,.herowrap).nav-in.nav-in{animation:tab-in-l .26s cubic-bezier(.22,1,.36,1) both!important}
-@media (prefers-reduced-motion:reduce){html[data-nav] :is(section,.herowrap).nav-in.nav-in{animation:none!important}}
 
 /* Round S: gear picker icons read in dark mode (they were dark brown on dark brown). */
 :root[data-theme="dark"] dialog#vd#vd .gpick>button>:is(.gi,.gp-art),:root[data-theme="dark"] dialog#vd#vd .gpick>button[aria-pressed="true"]>:is(.gi,.gp-art){background:rgba(226,184,102,.14)!important;color:#E2B866!important}
@@ -17328,14 +17262,6 @@ dialog#vd#vd .rp-head>.vd-close,dialog#vd#vd .rp-head>.vd-tools>*{width:40px!imp
    through muddy greys for a third of a second); only the label eases in. */
 :root:root:root:root:root:root:root:root:root:root .bottomnav button,:root:root:root:root:root:root:root:root:root:root .bottomnav button>svg{transition:transform .16s var(--ease-out)!important}
 :root:root:root:root:root:root:root:root:root:root .bottomnav button>span{transition:opacity .12s ease-out!important}
-/* The page you leave stays visible while it eases out, even when it is also kept underneath the new one (the "kept
-   underneath" style clips it to nothing, which left a blank screen until the new page slid in). */
-:root:root main section.nav-out.under{clip-path:none!important;z-index:1!important;height:auto!important;overflow:visible!important}
-/* A page rising in is solid (the page's own colour). No page is kept on screen under it any more, so it needs no
-   screen-tall shadow to cover one, and it isn't clipped to its own width: clipped, the next card peeking in from a
-   sideways strip and the shadows of cards at the edges were cut while it rose and came in at once as it ended, a pop at
-   the sides of the screen on every page change (#381, tests/e2e/navendpop.cjs). */
-:root:root main section.nav-in{background-color:var(--paper)}
 /* Tab strips (Beans views, Explore parts, Gear tabs, ...): the picked tab turns dark at once and the last one light at
    once, no fade through greys; only its name eases in, quickly. */
 :root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button,:root :is(#bg-views,#gear-tabs,#l-tabs,#ms-seg,#ab-tabs,.xtabs,.jumpnav,#gp-tab,#t3-mode,.sh-mode,.rpills,#bg-qf).ntab.ntab.ntab.ntab.ntab.ntab.ntab>button>svg{transition:transform .16s var(--ease-out)!important}
@@ -17429,10 +17355,6 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
 /* With the back arrow showing (a page inside a section), your pill is just your picture: no name cut short */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me .me-tx{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #appbar:has(>#ab-back:not([hidden])) #ab-me{padding-right:var(--me-pad,4px)!important;gap:0!important}
-
-/* Going back, the page sliding off keeps a solid band of its own colour above it, so the page coming back (scrolled
-   down) doesn't show through between the top bar and the page's title. */
-:root:root main section.nav-out[data-out=pop]:not(.under){box-shadow:0 -100vh 0 0 var(--paper)}
 
 /* Names and short lines that were cut with an ellipsis at narrow widths wrap instead. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .yc-hc>b{-webkit-line-clamp:3!important;line-clamp:3;overflow-wrap:anywhere}
@@ -17621,29 +17543,6 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 @keyframes spreel{0%{opacity:0;translate:0 -14px}100%{opacity:1;translate:0 0}}
 @media (prefers-reduced-motion:reduce){:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-pl>*,:root:root:root:root:root:root:root:root #vd .sp2 .sp-reel.spin .sp-tx b,:root:root:root:root:root:root:root:root #vd .sp2 .sp-roll:active i{animation:none}}
 
-/* Motion, simpler and lighter (round X): moving a whole page across the screen, with the page left behind moving too,
-   was the heaviest thing the phone drew and read as sluggish. Now only fades and a short shift:
-   - a page or full sheet opening fades in rising a little;
-   - going back or closing, the page fades out where it is (where your finger left it, after a back swipe) and the one
-     beneath is simply there;
-   - bottom-bar tabs fade through (fade in with an 8px rise, no sideways slide: a side shift read as the page
-     changing width), the Material pattern for bottom-bar destinations.
-   The keyframes themselves (page-in, page-out, vt-push-old, vt-pop-new, tab-in-r/l) are changed where they are first
-   defined, so every place that uses them follows; these rules set the timings. */
-
-
-
-
-
-
-:root html[data-nav=push] :is(section,.herowrap).nav-in.nav-in,html[data-nav=push]:root :is(section,.herowrap).nav-in.nav-in{animation:page-in .3s cubic-bezier(.2,0,0,1) both!important}
-@keyframes page-back{from{opacity:.5}to{opacity:1}}
-:root html[data-nav=pop] :is(section,.herowrap).nav-in.nav-in,html[data-nav=pop]:root :is(section,.herowrap).nav-in.nav-in{animation:page-back .2s cubic-bezier(.2,0,0,1) both!important}
-html[data-nav=right]:root :is(section,.herowrap).nav-in.nav-in{animation:tab-in-r .22s cubic-bezier(.2,0,0,1) both!important}
-html[data-nav=left]:root :is(section,.herowrap).nav-in.nav-in{animation:tab-in-l .22s cubic-bezier(.2,0,0,1) both!important}
-/* The page you leave isn't kept on screen while the new one comes in (keeping it cost a full restyle and relayout of it:
-   half a second for Varieties on a phone). The new page carries the motion: it slides in from the side it comes from and
-   fades up, with transform and opacity only, so the phone's compositor runs it. */
 :root:root dialog:is(#vd,#timer,#lsheet)[open]{animation-duration:.23s!important;animation-timing-function:cubic-bezier(.22,1,.36,1)!important}
 :root:root html dialog:is(#vd,#timer,#lsheet).closing,html:root dialog:is(#vd,#timer,#lsheet).closing{animation-duration:.17s!important}
 
@@ -18021,15 +17920,6 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html)[data-theme="light"]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums b{color:var(--crm)!important}
 :is(#bb-a11y,html)[data-theme="light"]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums small{color:color-mix(in srgb,var(--crm) 66%,transparent)!important}
 @media (prefers-color-scheme:light){:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums{background:var(--esp)!important;box-shadow:0 14px 28px -18px color-mix(in srgb,var(--esp) 80%,transparent)!important}:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums>span+span{border-left:1px solid color-mix(in srgb,var(--crm) 14%,transparent)!important}:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums b{color:var(--crm)!important}:is(#bb-a11y,html):not([data-theme="dark"]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-hero.mx.mx .mx-card.mx-card .me-nums.me-nums small{color:color-mix(in srgb,var(--crm) 66%,transparent)!important}}
-/* Page transitions. Every page (a bottom-bar tab, a page opened inside a section) rises a short way into place, held
-   on its first frame until it has been drawn, solid from its first frame. Never sideways: a tab that slid 18 px in from
-   the side showed an empty strip down one edge of the screen and its cards cut off at the other for the whole slide. */
-@keyframes bb-push{0%{transform:translate3d(0,12px,0)}100%{transform:none}}
-@keyframes bb-pop{0%{transform:translate3d(0,-8px,0)}100%{transform:none}}
-:is(#bb-a11y,html)[data-nav=push]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .22s cubic-bezier(.33,1,.68,1) both!important}
-:is(#bb-a11y,html)[data-nav=pop]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-pop .22s cubic-bezier(.33,1,.68,1) both!important}
-:is(#bb-a11y,html):is([data-nav=right],[data-nav=left]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:bb-push .22s cubic-bezier(.33,1,.68,1) both!important}
-:is(#bb-a11y,html)[data-nav]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in.nav-hold{animation-play-state:paused!important}
 /* Pages open complete: the flavour wheel, the process map and timelines are drawn whole, not built in piece by piece. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(.fw-box .fwheel,#pmap .pm-z,#pmap #pm-tip,#pmap .pdg){animation:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(#history #timeline,#champs #ch-tl)>li.tl-pre{opacity:1!important;transform:none!important}
@@ -18057,10 +17947,12 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 @keyframes bb-dim{from{opacity:0}to{opacity:1}}@keyframes bb-undim{from{opacity:1}to{opacity:0}}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]{animation:bb-sheet .30s cubic-bezier(.32,.72,0,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]::backdrop{animation:bb-dim .3s ease-out both!important}
+/* A sheet that fills the phone's screen opens as a page does: there at once (PAGESHEET in app.js). It still slides away. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg)[open]:not(.closing),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg)[open]:not(.closing)::backdrop{animation:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing{animation:bb-sheet-out .24s cubic-bezier(.4,0,1,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing::backdrop{animation:bb-undim .18s cubic-bezier(.4,0,1,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
-@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open]::backdrop,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body :is(section,.herowrap).nav-in.nav-in.nav-in{animation:none!important}}
+@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open]::backdrop{animation:none!important}}
 /* The rating bar's fill sets its width at once: sliding it re-laid out and repainted the whole log sheet every frame
    (a tap on a rating cost a slower phone about a second); the beans' pop (scale only, drawn by the graphics chip) is the motion. */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet #l-form .lf-hb::before{transition:none!important}
@@ -18361,8 +18253,8 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :root:root #vd .vd-by .vd-by-p{white-space:normal;text-wrap:balance}
 /* Reduced motion (the phone's setting or the app's own) stops pages sliding in and sheets sliding up: the reduce rules
    above were outranked by the motion layer's later ones (#359). Two ids here beat any rule with one. */
-:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body :is(section,.herowrap).nav-in,:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
-@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):is(#bb-a11y,html) body :is(section,.herowrap).nav-in,:is(#bb-a11y,html):is(#bb-a11y,html) body dialog[open],:is(#bb-a11y,html):is(#bb-a11y,html) body dialog[open]::backdrop{animation:none!important}}
+:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):is(#bb-a11y,html)[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):is(#bb-a11y,html) body dialog[open],:is(#bb-a11y,html):is(#bb-a11y,html) body dialog[open]::backdrop{animation:none!important}}
 /* Keyboard focus shows on every control (#358). Where the control itself can't show a ring (an invisible select or date
    field laid over a chip, a 1 px "Open" button, a ring cut off by its tile), the ring goes on what you see, or inside it. */
 :root:root #dial .ftile select:focus-visible{outline:2px solid var(--cherry);outline-offset:-4px;border-radius:inherit}
@@ -18620,9 +18512,6 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
    content below it and its shadow lay over the next row (the search field under the log's tabs, pixel-checked).
    tests/e2e/layersane.cjs checks every other sideways strip on the main screens is one. */
 .tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}
-/* The page you leave eases back while the next one is built (navWait): opacity only, so the phone's graphics chip runs
-   it even while the app is busy building. It starts after 30 ms, so a page that's ready in a frame or two never shows it. */
-:root:root main section.nav-wait,:root:root .herowrap.nav-wait{opacity:.45;transition:opacity .26s cubic-bezier(0,0,.58,1) 30ms}
 /* While a sheet waits to be drawn (dlg-pre) the page behind already starts to dim: a flat colour the phone draws at once,
    so the tap is answered while the sheet is built and drawn. Same animation as once it moves (bb-dim), so it carries on. */
 @media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim .3s ease-out both!important}}

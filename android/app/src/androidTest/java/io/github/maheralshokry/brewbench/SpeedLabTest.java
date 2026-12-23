@@ -26,9 +26,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 /**
- * How smooth the app is where it's really used, in Android's own WebView: tabs switched and a coffee opened over and over
- * (assets/speedlab.js), with one part of the app switched off at a time, and main's build (www/main, put there by CI) in
- * the same run as the reference. Desktop Chrome barely notices work that Android's WebView drops frames on, so speed is
+ * How smooth the app is where it's really used, in Android's own WebView, on a bench full of photos: tabs, Explore's pages,
+ * a coffee and a recipe, over and over (assets/speedlab.js), with one part of the app switched off at a time, and main's
+ * build (www/main, put there by CI) in the same run: this build may not lose more frames than it. Desktop Chrome barely notices work that Android's WebView drops frames on, so speed is
  * judged here. Two measures: the page's own frames, and Android's (gfxinfo), which also sees the drawing. Results are in
  * the log ("SpeedLab"). The emulator draws in software: compare lines with each other, not with a phone.
  */
@@ -97,11 +97,14 @@ public class SpeedLabTest {
 
         int pct(double p) { int all = 0, c = 0; for (int n : frames.values()) all += n; for (Map.Entry<Integer, Integer> e : frames.entrySet()) { c += e.getValue(); if (c >= all * p) return e.getKey(); } return 0; }
 
+        /** Frame time lost per action, on average. */
+        long lost() { long l = 0, n = 0; for (long[] v : page.values()) { l += v[0]; n += v[3]; } return n == 0 ? 0 : l / n; }
+
         String line() {
-            StringBuilder s = new StringBuilder(); long lost = 0, n = 0;
-            for (Map.Entry<String, long[]> e : page.entrySet()) { long[] v = e.getValue(); lost += v[0]; n += v[3]; s.append(' ').append(e.getKey()).append(' ').append(v[0] / v[3]).append('/').append(v[1] / v[3]).append('/').append(v[2] / v[3]); }
+            StringBuilder s = new StringBuilder();
+            for (Map.Entry<String, long[]> e : page.entrySet()) { long[] v = e.getValue(); s.append(' ').append(e.getKey()).append(' ').append(v[0] / v[3]).append('/').append(v[1] / v[3]).append('/').append(v[2] / v[3]); }
             int all = 0, late = 0; for (Map.Entry<Integer, Integer> e : frames.entrySet()) { all += e.getValue(); if (e.getKey() > 32) late += e.getValue(); }
-            return "lost " + (n == 0 ? 0 : lost / n) + " ms an action |" + s + " | android frames " + all + ", over 32 ms " + (all == 0 ? 0 : late * 100 / all) + "%, half under " + pct(.5) + ", 90% under " + pct(.9) + ", 99% under " + pct(.99);
+            return "lost " + lost() + " ms an action |" + s + " | android frames " + all + ", over 32 ms " + (all == 0 ? 0 : late * 100 / all) + "%, half under " + pct(.5) + ", 90% under " + pct(.9) + ", 99% under " + pct(.99);
         }
     }
 
@@ -121,13 +124,24 @@ public class SpeedLabTest {
         Sum one = new Sum(); one.add(r, gfx); Log.i(TAG, "run | " + what + " | " + name + " | " + one.line());
     }
 
-    private void open(Map<String, Sum> first, String name, String url) throws Exception {
+    private void load(String url) throws Exception {
         js("(location.href='" + url + "',1)");
         Thread.sleep(2500);
         waitFor("window.BEANS_OK&&document.querySelector('.bottomnav [data-bn]')", 90000);
+        js("((0,eval)(" + JSONObject.quote(asset()) + "),1)");
+    }
+
+    private void open(Map<String, Sum> first, String name, String url) throws Exception {
+        load(url);
+        // Once per build, the photos and this build's list copies of them; then a fresh start, as on a phone.
+        if (!first.containsKey(name)) {
+            js("labRun('photos')");
+            waitFor("window.__labr", 240000);
+            Log.i(TAG, name + ": coffees with photos " + js("window.__labr"));
+            load(url);
+        }
         Thread.sleep(4000);
         js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
-        js("(" + "(0,eval)(" + JSONObject.quote(asset()) + "),1)");
         js("(document.querySelector('.bottomnav [data-bn=\"dial\"]').click(),1)");
         Thread.sleep(1500);
         run(first, name, "", "tabs", 0);
@@ -147,25 +161,27 @@ public class SpeedLabTest {
             sc.onActivity(a -> act = a);
             waitFor("window.BEANS_OK", 90000);
             assertEquals("ok", js(AppFlowsTest.SEED));
-            String[][] tabs = {{"now", ""}, {"no page movement", "'move'"}, {"page not a layer", "'layer'"}, {"no dimming", "'dim'"}, {"no movement, layer or dimming", "'move','layer','dim'"},
-                {"no drawing ahead", "'idle'"}, {"no shadows or blurs", "'flat'"}, {"other pages off", "'none'"}, {"all off", "'move','layer','dim','idle','flat'"}};
-            String[][] sheet = {{"now", ""}, {"no slide", "'slide'"}, {"sheet not a layer", "'sheetlayer'"}, {"no dimmed background", "'scrim'"}, {"no shadows or blurs", "'flat'"}, {"all off", "'slide','sheetlayer','scrim','flat'"}};
-            Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), C = new LinkedHashMap<>();
+            String[][] parts = {{"now", ""}, {"no drawing ahead", "'idle'"}, {"no shadows or blurs", "'flat'"}, {"other pages off", "'none'"}};
+            Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();
             boolean main = false;
             try (InputStream in = act.getAssets().open("public/main/index.html")) { main = true; } catch (Exception e) { Log.i(TAG, "no main build to compare with"); }
             for (int part = 0; part < 2; part++) {
                 open(F, "now", "https://localhost/index.html");
-                for (int i = 0; i < 2; i++) for (String[] v : tabs) run(T, v[0], v[1], "tabs", 0);
-                for (int i = 0; i < 3; i++) for (String[] v : sheet) run(C, v[0], v[1], "coffee", part * 3 + i);
+                for (String[] v : parts) { run(T, v[0], v[1], "tabs", 0); run(C, v[0], v[1], "coffee", part * 2); }
+                run(P, "now", "", "pages", 0); run(T, "now", "", "tabs", 0); run(C, "now", "", "coffee", part * 2 + 1);
                 if (main) {
                     open(F, "MAIN", "https://localhost/main/index.html");
-                    for (int i = 0; i < 2; i++) { run(T, "MAIN", "", "tabs", 0); run(C, "MAIN", "", "coffee", i); run(C, "MAIN", "", "coffee", i + 2); }
+                    for (int i = 0; i < 2; i++) { run(T, "MAIN", "", "tabs", 0); run(C, "MAIN", "", "coffee", part * 2 + i); }
+                    run(P, "MAIN", "", "pages", 0);
                 }
             }
             Log.i(TAG, "Android " + Build.VERSION.SDK_INT + ", " + WebView.getCurrentWebViewPackage().versionName + ". Per action: frame time lost / longest gap / new screen up (ms)");
             for (Map.Entry<String, Sum> e : F.entrySet()) Log.i(TAG, "FIRST VISITS " + e.getKey() + ": " + e.getValue().line());
             for (Map.Entry<String, Sum> e : T.entrySet()) Log.i(TAG, "TABS " + e.getKey() + ": " + e.getValue().line());
+            for (Map.Entry<String, Sum> e : P.entrySet()) Log.i(TAG, "EXPLORE PAGES " + e.getKey() + ": " + e.getValue().line());
             for (Map.Entry<String, Sum> e : C.entrySet()) Log.i(TAG, "COFFEE " + e.getKey() + ": " + e.getValue().line());
+            // The guard: tabs, first visits, Explore's pages and coffees lose no more frame time here than main's do.
+            if (main) for (Map<String, Sum> m : java.util.Arrays.asList(F, T, P, C)) assertTrue("no slower than main (see the SpeedLab lines in the log): " + m.get("now").line(), m.get("now").lost() <= m.get("MAIN").lost() * 1.15 + 20);
         } finally { scale("0"); }
     }
 }

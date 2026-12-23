@@ -83,15 +83,20 @@ const pickNow=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.setAttribut
 // moving while the app is busy building (a coffee page, a recipe), so the tap never looks stuck.
 const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');
   const a=!RM()&&el.animate?el.animate([{scale:1},{scale:.97}],{duration:220,easing:'ease-out',fill:'forwards'}):null;
-  afterPaint(()=>{try{fn()}finally{setTimeout(()=>{el.classList.remove('tapped');if(a){a.reverse();a.onfinish=()=>a.cancel()}},350)}})};
+  afterPaint(()=>{try{fn()}finally{setTimeout(()=>{el.classList.remove('tapped');if(!a)return;
+    // (Nobody sees it let go behind a full page or on a page you've left: it just ends, with no frames drawn for it.)
+    if(document.querySelector('dialog.dlg-now[open]')||!el.closest('main section.pgon,dialog[open]'))a.cancel();else{a.reverse();a.onfinish=()=>a.cancel()}},350)}})};
 const MQ=q=>!!(window.matchMedia&&window.matchMedia(q).matches);const RM=()=>MQ('(prefers-reduced-motion: reduce)')||document.documentElement.getAttribute('data-motion')==='reduced';
 // A redraw that settles in: what it replaced (the outermost parts it rewrote, outside the sheets) fades up and drops a
 // few pixels into place, so a list that changes in place (a filter, a sort, a brew deleted or brought back) is seen to
 // change rather than jump. Only a small move, solid (a fade read as a flicker): the compositor draws it; none with reduced motion.
+// How much of the screen these cover, 0 to 1. Only small things move (SMALLMOVE): moving half a screen or more of cards and
+// photos has Android's web view draw all of it again as layers of its own, and it stutters (SpeedLabTest).
+const SMALLMOVE=.5,onScreen=els=>{let h=0;for(const e of els){const r=e.getBoundingClientRect();h+=Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))*Math.min(1,r.width/innerWidth)}return h/innerHeight};
 function settleIn(fn){if(RM()||!Element.prototype.animate)return fn();const mo=new MutationObserver(()=>{});mo.observe(document.body,{childList:true,subtree:true});let r;
   try{r=fn()}finally{const ts=new Set();for(const m of mo.takeRecords()){const t=m.target;if(t.nodeType===1&&t.isConnected&&!t.closest('dialog:not(#vd),#toast,nav'))ts.add(t)}mo.disconnect();
     const outer=[];for(const t of ts){let p=t.parentElement,inner=false;while(p){if(ts.has(p)){inner=true;break}p=p.parentElement}if(!inner)outer.push(t)}
-    for(const t of outer.slice(0,4))t.animate([{transform:'translateY(5px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})}
+    const mv=outer.slice(0,4);if(onScreen(mv)<=SMALLMOVE)for(const t of mv)t.animate([{transform:'translateY(5px)'},{transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'})}
   return r}
 /* Drawn icons in place of emoji: one line style (24-grid, round strokes in the text colour) across stats, trophies,
    seasons, moments and greetings. emoIc() swaps every known emoji in a bit of HTML for its icon; anything unknown
@@ -1003,7 +1008,7 @@ function rollNow(el){const v=el.dataset.roll,to=parseFloat(v),dp=(v.split('.')[1
   // A page still sliding in waits for the slide to finish: each step of the count lays the numbers out again, which
   // in every frame of the slide made it stutter on a phone.
   // A page sliding in shows its numbers as they are: counted up after the slide, it slid in showing zeros.
-  const sec=el.closest('main section');if(sec&&(sec.classList.contains('nav-in')||performance.now()-NAV_AT<700)){el.textContent=v;return}
+  const sec=el.closest('main section');if(sec&&performance.now()-NAV_AT<700){el.textContent=v;return}
   const box=el.closest('.pp-cover,.bg-hero');if(box)replay(box,'filling');const t0=performance.now(),D=Math.min(900,420+to*40);
   el.textContent=(0).toFixed(dp);const f=n=>{const k=Math.max(0,Math.min(1,(n-t0)/D)),e=1-Math.pow(1-k,3);el.textContent=(to*e).toFixed(dp);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 // Pages open complete: numbers show their value at once rather than counting up from zero as you look.
@@ -2253,7 +2258,7 @@ function settleWake(){for(const a of SETTLE_PAUSED){const el=a.effect&&a.effect.
   if(s&&s.classList.contains('pgon')&&!el.closest('[hidden]')){SETTLE_PAUSED.delete(a);try{a.play()}catch(e){}}}}
 function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}const keep=[];let more=false,did=0;
   for(const a of l){if(!a.effect)continue;const el=a.effect.target,s=el&&el.closest&&el.closest('main>section');
-    if(!s||s.classList.contains('pgon')||s.classList.contains('nav-out'))continue;
+    if(!s||s.classList.contains('pgon'))continue;
     // One that follows a scroll (a tab row's edge fade) never ends and costs nothing at rest: let go, it was lost for good.
     if(a.timeline&&a.timeline!==document.timeline)continue;
     // One still playing (an intro on a page built out of sight) is put at its end: it's over before you could open the page.
@@ -2365,7 +2370,7 @@ const BNORD=['dial','recipes','beans','explore','settings'];
 // view transition; any other move (an action that then scrolls to a card, say) switches at once, so code that
 // runs right after showTab finds the new page in place, and only the new page animates in.
 let NAV_READY=false;
-let NAV_AT=-1e9,NAV_WAIT=[];
+let NAV_AT=-1e9;
 const PAGE_Y={};
 // Explore's pages (not the Explore page itself, which keeps where you were) start fresh each time you come back to one: at the top, strips swiped back to their start, cards
 // closed, searches, filters and picks cleared. (The first visit is fresh anyway.) Strips are noted as they're swiped,
@@ -2392,19 +2397,6 @@ function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
       if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));mapHit();$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
   try{if(R[id])R[id]()}catch(e){}}
 let NAV_FORCE='';
-// The page being left: drawn where it was, at its full height (cut to a screen's height inside a box that clips it,
-// the page beneath jumped from where you were to its top as the slide ended). Opening a page, it eases left under the new one;
-// going back, it slides off to the right over the page beneath.
-function navOut(L,kind,y){const el=L.el;if(el._out)clearTimeout(el._out);el.style.top=(L.top+y)+'px';el.style.left=L.left+'px';el.style.width=L.w+'px';
-  el.style.setProperty('padding-top',L.pt,'important');el.dataset.out=kind;el.classList.add('nav-out');
-  const end=el._end=()=>{clearTimeout(el._out);el._out=0;el._end=0;el.removeEventListener('animationend',onEnd);el.classList.remove('nav-out');delete el.dataset.out;for(const k of ['top','left','width','padding-top'])el.style.removeProperty(k)},
-    onEnd=e=>{if(e.target===el&&e.elapsedTime>0)end()};el.addEventListener('animationend',onEnd);el._out=setTimeout(end,400)}
-// A page sliding out lets taps through to the page coming in. Not with pointer-events:none: it is inherited, so setting
-// it restyled every element of the page (1,600 for a full Brew log, most of going back's cost on a phone). A tap that
-// lands on it instead ends its slide and goes to what is under it.
-addEventListener('click',e=>{const t=e.target,out=t&&t.closest&&t.closest('main section.nav-out');if(!out)return;
-  e.preventDefault();e.stopImmediatePropagation();const x=e.clientX,y=e.clientY;if(out._end)out._end();
-  const u=document.elementFromPoint(x,y);if(u&&!u.closest('main section.nav-out'))u.click()},true);
 // A pinned strip (Beans views, Explore sections, Gear tabs) sits on a solid band of the page's colour reaching up
 // behind the top bar, so nothing scrolls into view above it or shows through it. The band is the strip's own
 // shadow, clipped to the strip's height and what's above it, and only while it is pinned.
@@ -2446,7 +2438,7 @@ let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
 const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
   // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
-  if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log';BVDIR=1}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
+  if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log'}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
   // (The page you leave isn't measured or kept on screen: the new page carries the transition.)
   {const lv=curSec();if(lv&&lv.id!==id&&lv.classList.contains('bk-drag'))lv.classList.remove('bk-drag')}
   // Each page keeps where you were in it: going back returns to that spot, not the top (a new visit starts at the top).
@@ -2476,12 +2468,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
   const swap=vt=>{
     // A page inside a section (the map, the log…) lights up that section's tab.
     for(const x of TABS){const v=String(x.dataset.t===(BNGROUP[id]||id));if(x.getAttribute('aria-selected')!==v)x.setAttribute('aria-selected',v)}
-    // The page you leave starts sliding out before it stops being the page shown, so it is never hidden in between.
-    // (The page being left is no longer kept on screen to slide out: see the stylesheet's note on page transitions.)
     // A page change (a tap, back, or a link) holds off background drawing as a tap does; the first page shown at start-up
     // isn't one (it held the start-up building of the other tabs for 1.2 s with nobody touching).
     if(NAV_READY)USER_AT=performance.now();
-    if(NAV_WAIT.length)navLetGo();
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
@@ -2506,40 +2495,15 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     {const hs=[...$(id).querySelectorAll('.cvhold')];if(hs.length){const lim=innerHeight*1.5;for(const h of hs.filter(h=>h.getBoundingClientRect().top<lim))h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
     if(kind&&NAV_READY)spSlide(id);
-    // A page rises a short way into place (bb-push), solid from its first frame and as one piece: the same on a
-    // bottom-bar tab and a page opened inside a section (never sideways: that cut the page off at one edge of the screen).
-    // (Its first blocks used to follow in a wave; each moving block made the phone split everything after it into
-    // extra layers, three times the drawing, and content it hadn't drawn yet showed blank and popped in.) It's shown at its starting pose and held there (nav-hold) until the phone has drawn
-    // it (see afterShown). Not on back: the page you return to was already showing under the back gesture's preview.
-    if(kind&&NAV_READY){const sec=$(id);if(!vt){
-      // While a page moves in it holds its + button (a moving page carries anything fixed inside it along), which put the
-      // button at the foot of the whole page, out of sight, until the slide ended: it came in late. For that time the
-      // button is shifted back to its usual place on the screen, so it's there from the slide's first frame. The shift
-      // is worked out once, in the next frame when the page has just been laid out: measuring every frame cost a phone more
-      // than the slide.
-      const fb=el=>el.matches('main section')&&el.querySelector(':scope>.fab');
-      const unpin=el=>{const f=fb(el);if(f&&f.style.translate){f.style.translate='';f.style.top='';f.style.bottom=''}};
-      const end=el=>{clearTimeout(el._nav);el.classList.remove('nav-in','nav-hold');el.style.transformOrigin='';unpin(el)};
-      const go=el=>{el.classList.add('nav-hold');unpin(el);replay(el,'nav-in');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),3000);
-        // (An end at 0 s isn't one: a held slide can report one before it has run.)
-        if(!el._navEnd){el._navEnd=e=>{if(e.target===el&&e.elapsedTime>0&&/^sec-|^tab-in|^page-in|^page-back|^vt-pop|^bb-/.test(e.animationName))end(el)};el.addEventListener('animationend',el._navEnd)}
-        // Pinned from the page's top, not its foot: the page growing while it slides in (cards drawing in, photos) doesn't
-        // move it, so it's placed once, in the next frame, with no resize watcher (one on the whole page tripped Android 12's
-        // WebView into a resize loop error as the page grew).
-        if(fb(el))requestAnimationFrame(()=>{const f=fb(el);if(!f||!el.isConnected||!el.classList.contains('nav-in')||f.style.translate)return;
-          const b=parseFloat(getComputedStyle(f).bottom)||0;f.style.top=Math.round(scrollY-el.offsetTop+innerHeight-b)+'px';f.style.bottom='auto';
-          f.style.translate=Math.round(document.documentElement.clientWidth-(el.offsetLeft+el.offsetWidth))+'px -100%'})
-        // Let go once the page is on screen (see afterShown), with its fallback end counted from here and room to spare
-        // for a slow first draw: counted from the tap (640 ms), one used it up and the page snapped into place while held.
-        afterShown(()=>{el.classList.remove('nav-hold');clearTimeout(el._nav);el._nav=setTimeout(()=>end(el),1500)})};
-      if(kind==='pop')return;go(sec);
-      // The Brew page's hero sits above the page itself: it comes in with it.
-      const hw=id==='dial'&&document.querySelector('.herowrap');if(hw)go(hw)}}};
+    // The new page is simply there, whole, in the next frame: nothing moves or fades it in. A page is many screens of cards
+    // and photos, and moving, fading or dimming all of it cost Android's web view more than building it did: on the emulator
+    // a tab change lost 599 ms of frames with the old rise and dimming and 87 ms without (SpeedLabTest). The motion of a
+    // tab change is the bottom bar's: its highlight glides to the new tab.
+    };
   // Set only when it changes: a new value on <html> makes the browser re-check styles across the whole app.
   {const nv=NAV_READY?kind:'';if(document.documentElement.dataset.nav!==nv)document.documentElement.dataset.nav=nv}
   // The bottom-bar highlight answers the tap at once, before the page itself changes.
   if(kind){document.querySelectorAll('.bottomnav [data-bn]').forEach(b=>b.setAttribute('aria-current',BNGROUP[id]===b.dataset.bn))}
-  // Only the new page moves (a view transition, capturing the old page first, held each tap back on phones).
   swap()}
 try{history.scrollRestoration='manual'}catch(e){}
 // Lock the page behind any open dialog or sheet so it can't scroll underneath.
@@ -2734,9 +2698,14 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;co
 // over a bare :nth-child, letting go restyled every element of the sheet at the end of its slide (~300 for a recipe,
 // which holds nothing).
 const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h};
-function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
-  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');held.forEach(x=>x.classList.remove('vdh'));requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
-  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('animationend',on);d.addEventListener('close',end);d._lite=setTimeout(end,700)}
+function vdLite(d,now){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
+  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.removeEventListener('scroll',end);d.classList.remove('vd-lite');held.forEach(x=>x.classList.remove('vdh'));requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
+  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('close',end);
+  if(!now){d.addEventListener('animationend',on);d._lite=setTimeout(end,700);return}
+  // A page that opens in place (PAGESHEET) has its lower sections laid out one at a time in the quiet moments after it's on
+  // screen, or all at once if you scroll first: all together, they redrew the whole page a third of a second after the tap.
+  const q=[...held],ric=window.requestIdleCallback||(f=>setTimeout(f,30)),step=()=>{if(!d.classList.contains('vd-lite'))return;let x;do x=q.shift();while(x&&!x.classList.contains('vdh'));if(!x)return end();x.classList.remove('vdh');ric(step,{timeout:200})};
+  d.addEventListener('scroll',end,{passive:true});afterShown(()=>ric(step,{timeout:200}))}
 // Once the sheet is open (so laid out), any held section that sits on its first screen is drawn at once, in order, until
 // one starts below the screen; the rest stay fully hidden until it lands (see the CSS). Held as content-visibility:auto,
 // each one within half a screen of the edge was drawn a frame later instead, and each moved what was under it: a
@@ -2747,6 +2716,9 @@ function vdTrim(d){for(const x of d._held||[]){if(!x.isConnected||!x.classList.c
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
 // close or you start a back swipe, so it's there as the top one slides away.
 const FULLSHEET=d=>d&&(d.id==='vd'||d.id==='timer');
+// On a phone these fill the whole screen: they're pages, and open as pages do, at once. Sliding a full screen up over a
+// dimming page cost Android's web view as many lost frames as building it (SpeedLabTest). Smaller sheets still rise.
+const PAGESHEET=d=>(FULLSHEET(d)||d.id==='lsheet')&&MQ('(max-width:759px)');
 // Under a full sheet the page can't be seen, so its animations (Top 5 crown and sparkles, season particles, the
 // Brew page's steam, the passport's flight lines still drawing in) are paused while it's covered and go on as the sheet starts to close: they otherwise kept
 // the browser restyling and painting every frame behind the sheet.
@@ -2765,9 +2737,10 @@ function showDlg(d){NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()
   // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
   // Icons still drawn as lines are swapped for solid ones (sxSwap) before the sheet is first styled: swapped after, from
   // the page-wide watcher, they restyled the whole sheet again in its first frame.
-  if(!d.open){d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
+  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);if(!page)d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&(page||!RM()))vdLite(d,page);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
+    if(page)return;
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the
     // foot of the screen as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
     // while open, every open sheet was an extra full-screen layer to draw and the phone ran out of room for its tiles.
@@ -7573,7 +7546,7 @@ $('settings-in').addEventListener('click',e=>{if(e.target.closest('#st-tips')){o
   if(e.target.closest('#st-repsend')){sendReport();return}
   if(e.target.closest('#st-export')){exportData();return}if(e.target.closest('#st-import')){$('st-file').click();return}});
 $('settings-in').addEventListener('change',e=>{if(e.target.id==='st-file'){importData(e.target.files[0]);e.target.value=''}});
-for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const t=g.dataset.go;navWait(t);tapOpen(g,()=>showTab(t,false,true));return}
+for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const t=g.dataset.go;tapOpen(g,()=>showTab(t,false,true));return}
   const cb=e.target.closest('.cday[data-bean]');if(cb){openBean(cb.dataset.bean);return}
   const w=e.target.closest('[data-word]');if(w)openWord(w.dataset.word)});
 // The highlight behind the current nav button glides to the next one.
@@ -7582,14 +7555,8 @@ for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{
 try{if(document.fonts)for(const f of document.fonts)if(/Inter|Bricolage/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
 // A tap on the bar answers at once: its button lights up and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
-// The page you leave eases back at once (navWait), on the phone's graphics chip, while the next page is built: a first
-// visit builds it after the tap, up to half a second on a phone with nothing on the screen moving. It starts after 30 ms, so
-// a page that's ready in a frame or two never shows it, and is let go the moment the new page is shown (swap).
-function navWait(id){const c=curSec();if(!c||c.id===id||RM())return;for(const l of [c,c.id==='dial'&&document.querySelector('.herowrap')])if(l&&!NAV_WAIT.includes(l)){l.classList.add('nav-wait');NAV_WAIT.push(l)}
-  clearTimeout(navWait._t);navWait._t=setTimeout(navLetGo,2500)}
-function navLetGo(){for(const l of NAV_WAIT)l.classList.remove('nav-wait');NAV_WAIT=[]}
 let NAV_R=0,NAV_T=0;
-document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;tapBuzz();navWait(id);
+document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;tapBuzz();
   document.querySelectorAll('.bottomnav [data-bn]').forEach(x=>x.setAttribute('aria-current',x===b));
   cancelAnimationFrame(NAV_R);clearTimeout(NAV_T);NAV_R=requestAnimationFrame(()=>{NAV_T=setTimeout(()=>{NAV_BN=true;showTab(id,false,true)},0)})};
 /* Search everything: one box, from the top bar, across your coffees, the recipes, origins, varieties, processes and
@@ -8027,8 +7994,8 @@ function openSpeed(){const d=$('vd');
 {let n=0,t0=0;document.querySelector('#settings > h2').addEventListener('click',()=>{const now=Date.now();if(now-t0>3000)n=0;t0=now;if(++n>=5){n=0;openSpeed()}})}
 
 // When a tab or a choice inside a page changes what the page shows (the Brew log's Overview / History / Friends, Gear's
-// tabs, Settings' tabs, a map region, a filter, a segmented choice...), what came in eases in: a short rise, the blocks one
-// after another, solid from the first frame. One rule for every section rather than each switch on its own, so none is left snapping.
+// tabs, Settings' tabs, a map region, a filter, a segmented choice...), what came in eases in where it's a small part of the
+// screen: a short rise, the blocks one after another, solid from the first frame. A whole section is simply there (SMALLMOVE). One rule for every section rather than each switch on its own, so none is left snapping.
 // Sheets, pages and the views that already have their own entrance aren't touched; Reduce motion turns it off.
 {const TAB='[role="group"] button,.seg button,.ntab button,[data-lt],[data-gtab],[data-bv],[role="tab"],[data-z="rand"]';
   const vis=e=>e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
@@ -8041,11 +8008,12 @@ function openSpeed(){const d=$('vd');
     const before=new Map(blocks(root,btn).map(b=>[b,vis(b)])),changed=new Set();
     const mo=new MutationObserver(ms=>{for(const m of ms)for(let n=m.target.nodeType===1?m.target:m.target.parentElement;n&&n!==root;n=n.parentElement)changed.add(n)});
     mo.observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','data-lt','data-f','aria-hidden']});
-    requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root,btn),vh=innerHeight;let i=0;
+    requestAnimationFrame(()=>{mo.disconnect();const now=blocks(root,btn),vh=innerHeight,mv=[];
       for(const b of now){if(b.contains(btn)||!vis(b))continue;const was=before.get(b),newly=was===false||was===undefined,mut=changed.has(b)&&!b.contains(btn);
         if(!newly&&!mut)continue;const ps=getComputedStyle(b).position;if(ps==='sticky'||ps==='fixed')continue;
         const r=b.getBoundingClientRect();if(r.bottom<0||r.top>vh||r.height<8)continue;if(b.getAnimations().some(a=>a.playState==='running'&&!(window.CSSTransition&&a instanceof CSSTransition)))continue;
-        onDrawn(b.animate([{transform:'translate3d(0,14px,0) scale(.985)'},{transform:'none'}],{duration:340,delay:Math.min(i++,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))}})},true)}
+        mv.push(b)}
+      if(onScreen(mv)<=SMALLMOVE)mv.forEach((b,i)=>onDrawn(b.animate([{transform:'translate3d(0,14px,0) scale(.985)'},{transform:'none'}],{duration:340,delay:Math.min(i,5)*35,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'})))})},true)}
 // A card that opens or closes in place (a process, a coffee word, a brew in the log...) grows or shrinks to its new
 // size instead of jumping: its old size is noted at the tap and it eases to the new one.
 {const NOT='dialog>*,.bottomnav *,[role="group"] *,.seg *,summary,select,input,[data-dsopen]';
