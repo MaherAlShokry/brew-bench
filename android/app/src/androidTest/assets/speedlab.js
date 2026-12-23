@@ -26,7 +26,9 @@
   // the drawing it waited for.
   const why=[];try{new PerformanceObserver(l=>{for(const e of l.getEntries())why.push(e)}).observe({type:'long-animation-frame'})}catch(e){}
   window.labWhy=()=>why.splice(0).sort((a,b)=>b.duration-a.duration).slice(0,6).map(e=>Math.round(e.duration)+' ms: code '+Math.round(e.scripts.reduce((n,x)=>n+x.duration,0))+' (its own layout '+Math.round(e.scripts.reduce((n,x)=>n+x.forcedStyleAndLayoutDuration,0))+'), before drawing '+Math.round((e.renderStart||e.startTime)-e.startTime)+', styles and layout and paint '+Math.round(e.styleAndLayoutStart?e.startTime+e.duration-e.styleAndLayoutStart:0)+(e.scripts[0]?' '+[...e.scripts].sort((a,b)=>b.duration-a.duration)[0].invoker:'')).join(' ; ');
-  const act=(go,there,ms)=>new Promise(done=>{let last=performance.now(),t0=last,lost=0,worst=0,up=0,n=0;const f=()=>{const t=performance.now(),g=t-last;last=t;n++;lost+=Math.max(0,g-17);worst=Math.max(worst,g);if(!up&&there())up=t-t0;if(t-t0<ms)requestAnimationFrame(f);else done([Math.round(lost),Math.round(worst),Math.round(up),n])};requestAnimationFrame(f);go()});
+  const act=(go,there,ms)=>new Promise(done=>{let last=performance.now(),t0=last,lost=0,worst=0,up=0,n=0;const f=()=>{const t=performance.now(),g=t-last;last=t;n++;lost+=Math.max(0,g-17);worst=Math.max(worst,g);if(!up&&there())up=t-t0;if(t-t0<ms)requestAnimationFrame(f);else done([Math.round(lost),Math.round(worst),Math.round(up),n])};requestAnimationFrame(f);
+    // (As a finger would: the app holds its background work after a touch.)
+    try{USER_AT=performance.now()}catch(e){}go()});
   const TABS=['recipes','beans','explore','settings','dial'];
   // Thirty coffees with a photo each, 900x1200 like a phone's (shapes plus grain, so it packs like a photo): photos are
   // most of what a lived-in app draws. Kept the way the app keeps them; each build makes its own list copies.

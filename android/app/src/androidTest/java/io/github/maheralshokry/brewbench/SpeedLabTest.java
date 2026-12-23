@@ -161,6 +161,9 @@ public class SpeedLabTest {
         try (ActivityScenario<MainActivity> sc = ActivityScenario.launch(MainActivity.class)) {
             sc.onActivity(a -> act = a);
             waitFor("window.BEANS_OK", 90000);
+            // The first opening of a new version: how long until the scene lifted, and how much was drawn behind it (bbHold).
+            waitFor("!document.documentElement.classList.contains('splashing')", 60000);
+            Log.i(TAG, "FIRST OPENING: " + js("JSON.stringify({ms:Math.round(performance.now()),drawn:INKED.size,of:inkList().length,sheets:SHEETS_WARM})"));
             assertEquals("ok", js(AppFlowsTest.SEED));
             String[][] parts = {{"now", ""}, {"no drawing ahead", "'idle'"}, {"no shadows or blurs", "'flat'"}, {"other pages off", "'none'"}};
             Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();

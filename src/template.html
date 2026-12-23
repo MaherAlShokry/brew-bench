@@ -102,6 +102,11 @@ main section.pgon{content-visibility:visible;height:auto;overflow:visible;paddin
 main section.under:not(.pgon){content-visibility:visible;clip-path:inset(0 0 100% 0);position:absolute;top:0;left:0;right:0;height:100vh;overflow:hidden;padding:22px 0 64px!important;z-index:-1}
 /* Warming a hidden page (see warmPage): laid out once while still hidden, at no height. */
 main section.warm{content-visibility:visible}
+/* Drawn ahead (inkPage in app.js): on the whole screen for a few frames, over everything (a page underneath isn't drawn at
+   all), at a strength no screen can show; inert, so never touched. In a page's own place and width, or the visit would lay it all out again. */
+main section.ink:not(.pgon),.bview.bview.ink,dialog.ink:not([open]){content-visibility:visible!important;display:block!important;visibility:visible!important;position:fixed!important;top:0!important;right:auto!important;bottom:auto!important;left:0;width:100vw;height:100vh!important;max-height:none!important;overflow:hidden!important;opacity:.0019!important;z-index:10000!important;transform:none!important;animation:none!important}
+main section.ink:not(.pgon){padding:22px 0 64px!important}
+main section.ink .bview.bview.ink{opacity:1!important;background:var(--paper)}
 /* Beans' other views (Roastery, Diary, Passport…) are warmed with it: skipped, the first switch to each styled and
    laid it all out on the tap. */
 main section.warm .bview[hidden]{content-visibility:visible!important}
@@ -788,7 +793,7 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 #splash{display:none}
 .splashing #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:var(--paper);color:var(--ink);touch-action:none}
 .splashing body{overflow:hidden}
-.splashing #splash{animation:sp-bail .42s 5s ease-in forwards}@keyframes sp-bail{to{opacity:0;visibility:hidden}}
+.splashing #splash:not(.sp-hold){animation:sp-bail .42s 5s ease-in forwards}@keyframes sp-bail{to{opacity:0;visibility:hidden}}
 /* The scene waits, held on its first frame, until the app has started underneath (sp-go): started at once it played
    while the page was being built and stuttered. It leaves with a soft fade while the scene lifts a little, rather than
    rushing towards you. */
@@ -2917,7 +2922,7 @@ dialog.covered{visibility:hidden}
 /* While it slides in (.vd-lite) they are hidden outright: only sections below the first screen are still held then (vdTrim).
    Not while a page is warmed off screen at start-up (.warm): there, Android 12's own WebView stopped answering (the app
    froze at launch in CI), and nothing is on screen to keep still anyway. */
-#vd.vd-lite:not(.warm) .vdh{content-visibility:hidden}
+#vd.vd-lite:not(.warm):not(.ink) .vdh{content-visibility:hidden}
 /* Android (the app and Chrome): no frosted blur. Every blurred bar or badge re-blurs what is behind it on every frame
    of a scroll or a slide, which Android phones' GPUs do slowly (the rating pills on photos alone are one per coffee in
    a list). The bars were already 90-97% opaque, so they are made just a little more so and look the same. Each rule
@@ -12193,7 +12198,9 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
     // (Not counting its own fail-safe exit, nor the season's flakes drifting in behind, which may still be settling.)
     try{s.getAnimations({subtree:true}).forEach(function(a){var e=a.effect&&a.effect.getComputedTiming();if(!e||a.effect.target===s)return;a.playbackRate=R;
       if(isFinite(e.endTime)&&a.animationName!=="sp-fallin")t=Math.max(t,e.endTime)})}catch(e){}
-    setTimeout(end,t?Math.min(3200,t/R+250):3200)},
+    // The last frame is held while the app draws its pages underneath (bbHold in app.js), so the first tap on each finds it ready:
+    // a moment, or up to 4 s the first time a new version opens. A tap still skips it.
+    setTimeout(function(){var h=window.bbHold;if(!h){end();return}s.classList.add("sp-hold");setTimeout(end,4000);h().then(end,end)},t?Math.min(3200,t/R+250):3200)},
     ready=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,60)})})};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();setTimeout(go,1200);
   try{(function(){

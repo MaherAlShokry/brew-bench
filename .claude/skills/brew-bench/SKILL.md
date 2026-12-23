@@ -18,6 +18,27 @@ finished, tested batch as you go (with the APK link), then carry straight on to 
 is met, or when something truly needs the owner (a look they must approve, or only their phone can show it), and then
 say exactly what you need.
 
+## Don't repeat what didn't work (the owner's rule, read first)
+
+The owner, Dec 23: "Do not repeat the same process if it doesn't fix anything, and do not repeat the same concepts if it doesn't
+lead anywhere. Always look for new ways to improve. Implement this not only in performance, in every section in the app, even
+the animations. When I tell you to add a new animation, you bring back the same old animation that we removed. Don't do that."
+
+This holds for everything: speed, bugs, layout, looks, animations, wording.
+
+1. **Before starting, read [tried.md](tried.md)**: what was tried and led nowhere, and what the owner had removed. If your idea
+   is there, it isn't new, even under another name.
+2. **A complaint that comes back means the idea was wrong, not that it needs more of the same.** Don't tune it. Drop it and look for a
+   different cause, somewhere you haven't looked yet. Say in one line how the new idea differs from the last one.
+3. **If your numbers say it's fixed and the owner says it isn't, the measurement is wrong.** Find one that shows what they see
+   before changing any more code. (A week of speed work went into code the tools could see; the freeze was in drawing, which
+   they couldn't.)
+4. **A new animation, look or layout is a new idea.** Not a removed one, nor the same movement with another name, distance or
+   length. Compare it with the ones already there, frame by frame, before showing it.
+5. **Write down what didn't work** in tried.md in the same commit, so the next session doesn't try it again.
+
+This is about ideas that failed. What works and is approved stays as it is (see "Don't touch what's done").
+
 ## Team and workflow (read first)
 
 Several Claude sessions work on this app. They can't message each other; GitHub Issues on MaherAlShokry/brew-bench is
@@ -182,7 +203,9 @@ a page turned inside a sheet (a calendar's door to its coffee, which the owner c
 
 - Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
 - `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for
-  `[aria-expanded]` and `.cw-h` clicks. Build on them rather than adding per-element hacks.
+  `[aria-expanded]` and `.cw-h` clicks. They answer ordinary taps, so everyday rows and tabs behave alike. They are not the
+  answer when the owner asks for a **new** animation: that needs an idea the app doesn't have yet (see tried.md;
+  `oldmotion.cjs` fails on a removed animation or one of the same five movements under a new name).
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
@@ -387,6 +410,16 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   of a zoom. So: big or many drawings ship as pictures (flags, `vendor/var` plants and beans: `node tools/varpics.cjs`
   after adding a variety), or are drawn once in the background into one (`landPic`: both maps). Thinning the outlines
   isn't enough (a fifth of the points still froze for 0.6 s). The live shapes can stay, unseen, for taps and colours.
+- **The first time anything is drawn costs far more than the second.** The graphics chip builds a small program for each
+  combination of shape, clip, picture and shadow size (~110 over this app, ~55 on main), and Android forgets them all when the app is
+  updated, so every new APK the owner tries starts from the worst state. Pages, Beans views and sheets are therefore
+  drawn once out of sight (`inkPage`, `warmSheets`) behind the opening scene and in quiet moments. A new page or a new sheet
+  goes in `INK_PAGES` / `warmSheets`; an entrance that plays on sight uses `inSight` so it isn't used up unseen
+  (`inkahead.cjs`). Reuse the shadow sizes, radii and blurs the app has: each new one is another program.
+- **Measure first visits in a new browser** (`FIRST=1 GPU=1 … slowphone.cjs`). Reloading the page keeps the programs, and hid
+  every first-visit freeze for weeks. In the Android lab the build that runs first pays for the one after it.
+- **An old web view (Android 12's own is 91) draws every canvas on the graphics chip.** `OLDVIEW` keeps those off background drawing.
+  A canvas read back (`toDataURL`, `toBlob`) asks for `willReadFrequently`, or the page waits for the chip.
 - **Nothing loops for ever on an open screen.** A 12 px breathing dot had the phone drawing the whole screen for as long as
   the timer was open. Give a decoration 2 to 5 rounds, then rest.
 - **Measure with photos.** The test bench has none; the owner's coffees all do. `lab.photos()` in

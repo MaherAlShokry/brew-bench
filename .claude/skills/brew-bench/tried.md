@@ -1,0 +1,43 @@
+# Already tried: don't do these again
+
+Read this before starting on a complaint, a new animation or a redesign. If your idea is here, it's not a new idea, even under
+another name. Add a line whenever something didn't work, or the owner had it removed: what it was, and why it went.
+
+## Animations taken out
+
+36 were removed between Nov 14 and Dec 23. They were five ideas with 36 names, which is why each "new" one looked like the last:
+
+| Idea | Names it went by |
+|---|---|
+| Fade in or out | zoom-fade, pmfly, imgin, page-back, vt-show, vt-fade, vt-push-old, vt-pop-new |
+| Rise a little | bdpane, bin, sec-rise, tab-in-l, tab-in-r, bf-scene-in, bb-push |
+| Slide sideways | bvin, bb-tab, adv-fwd, adv-bwd, sec-in-l/r, vt-in-l/r, vt-out-l/r, vt-t-in-l/r, vt-t-out-l/r |
+| Zoom a little | bdzoom, sec-surface, vt-surface, vt-sink, vt-rise, vt-drop |
+| Drop from above | bb-pop |
+
+Also gone: the block wave (`czWave`, a page's blocks moving in one by one), the page dimmed while the next one got ready
+(`navWait`), the whole page rising after a hold at 1%.
+
+101 of the 158 animations in the app on Dec 23 are still one of those five. They stay (small things, already approved), but a
+request for a **new** animation is never answered with a sixth-name version of them. `tests/e2e/oldmotion.cjs` checks what
+an animation does and fails on it. Start from what the thing is: coffee pours, fills, drips, blooms, steams and settles; a stamp
+is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a book turns.
+
+## Speed work that led nowhere
+
+| Tried | Why it didn't help |
+|---|---|
+| Making the app's own code faster, round after round (Dec 10-23) | The time was in drawing, not in code. The owner felt no change. |
+| Hiding the wait: a dimmed page, a fade, a hold before moving | Each made the wait longer (599 ms lost a tab change with them, 87 without). |
+| Shorter or gentler page animations | A whole page moving is the cost, not its length. |
+| Removing shadows, masks and blurs from cards | Measured on Android's web view and with a drawn-by-chip browser: hardly any difference. |
+| Thinning the map's outlines | Still froze 0.6 s. A picture of the map doesn't. |
+| Holding a strip's later cards with `display:none` | 317 vs 300 ms: nothing gained. |
+| Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
+
+## Looks the owner had removed
+
+Gradients anywhere. The circle behind country flags. The strip of sections on Explore's pages and Championships. Subtitles on
+buttons and tabs. Season drawings outside cards and the Brew page. Neon tiles. Line icons. Android's own clock for the reminder
+time. Coffee cards on the profile (milestone badges instead). Reset grind and Pin to widget at the foot of a coffee. The map
+opening from a coffee's photo.

@@ -1003,7 +1003,9 @@ function beanSync(){const b=S.bean,gb=b&&b.id&&window.BEANS_OK&&beanById(b.id);i
 /* Numbers that count up (a passport's origins, the Beans page's totals), once each per visit of the app: the first
    time one comes into view it climbs from zero to its value (and its bars and ring fill), later it simply shows. */
 const ROLLED=new Set();
-const ROLL_IO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;ROLL_IO.unobserve(e.target);rollNow(e.target)}),{threshold:.5}):null;
+// On the screen for you to see, not just being drawn ahead (inkPage): entrances wait for the visit.
+const inSight=e=>e.isIntersecting&&!e.target.closest('.ink');
+const ROLL_IO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!inSight(e))return;ROLL_IO.unobserve(e.target);rollNow(e.target)}),{threshold:.5}):null;
 function rollNow(el){const v=el.dataset.roll,to=parseFloat(v),dp=(v.split('.')[1]||'').length;if(!(to>0)){el.textContent=v;return}
   // A page still sliding in waits for the slide to finish: each step of the count lays the numbers out again, which
   // in every frame of the slide made it stutter on a phone.
@@ -2104,20 +2106,25 @@ addEventListener('scroll',e=>{const t=e.target;if(t&&t.closest&&t.closest('main>
 // (never shown, nothing saved) and cleared, so the first real one opens like the rest.
 let SHEETS_WARM=0;
 // One sheet per idle moment (a coffee's page, a recipe's, then a country's): all at once was one long stretch a tap could land in.
-function warmSheets(){if(SHEETS_WARM>=3)return;const step=SHEETS_WARM++;const d=$('vd');if(!d||d.open)return;const keep=showDlg;
+const SHEETS_N=5;
+async function warmSheets(){if(SHEETS_WARM>=SHEETS_N)return;const step=SHEETS_WARM++,d=$(step===4?'timer':'vd'),box=$(step===4?'tm-in':'vd-in');if(!d||d.open||step===4&&TM)return;const keep=showDlg,rec=noteRecent;
   // Warmed like a real open (vdLite): the first screen is laid out, the rest isn't, so this quiet-moment step stays
   // short and a tap that lands during it isn't held up.
-  try{showDlg=()=>{};d.classList.add('warm','vd-lite');
+  try{showDlg=()=>{};if(step===4){noteRecent=()=>{};if(RECIPES.length)openTimerNow(0)}else d.classList.add('warm','vd-lite');
     if(step===0&&window.BEANS_OK&&BEANS.length){openBean(BEANS[0].id);vdHold(d);d.offsetHeight}
     if(step===1&&RECIPES.length){openRecipe(0);vdHold(d);d.offsetHeight}
     // Then a country's page, as a passport stamp opens it (its first open built cold, about twice as long). It keeps
     // the country you came from (BFROM) as it was: a coffee opened next mustn't offer a way back to the warmed one.
-    if(step===2&&window.BEANS_OK){const o=BEANS.find(b=>b.origin&&!isBlend(b));if(o){const bf=BFROM;try{openOrigin(o.origin);vdHold(d);d.offsetHeight}finally{BFROM=bf}}}}catch(e){}
-  finally{showDlg=keep;
+    if(step===2&&window.BEANS_OK){const o=BEANS.find(b=>b.origin&&!isBlend(b));if(o){const bf=BFROM;try{openOrigin(o.origin);vdHold(d);d.offsetHeight}finally{BFROM=bf}}}
+    if(step===3){openVariety(V[0].id);vdHold(d);d.offsetHeight}}catch(e){}
+  finally{showDlg=keep;noteRecent=rec;if(step===4)TM=null;else{
     // The warmed page leaves nothing behind: no page for back to return to, and no sheet left open. (On a slow phone
     // the next coffee you opened counted the hidden page as the one before it, so back showed that instead of closing.)
     VD_CUR=null;VD_KEY=null;VD_HIST.length=0;VD_BACK=null;if(d.open&&!DSTACK.includes(d))try{d.close()}catch(e){}
-    d.classList.remove('warm');if(!d.open)d.classList.remove('vd-lite');if(!d.open){$('vd-in').innerHTML='';delete d.dataset.bean}}}
+    d.classList.remove('warm');delete d.dataset.bean}}
+  // Drawn once out of sight (see inkPage), then emptied, unless a real one has been put in its place meanwhile.
+  const kid=box.firstChild;if(!OLDVIEW&&!d.open&&kid){d.inert=true;d.classList.add('ink');await inkWait(4);d.classList.remove('ink');d.inert=false}
+  if(!d.open&&box.firstChild===kid){d.classList.remove('vd-lite');box.innerHTML=''}}
 let EXPLORE_PRE=0;
 // A page built while hidden was never styled or laid out (a hidden page skips both), so the first visit did all of it
 // on the tap: the stall on a section's first visit. Warming lays a hidden page out once in a quiet moment, still
@@ -2280,6 +2287,43 @@ function settleHidden(){let l;try{l=document.getAnimations()}catch(e){return}con
   if(more||did)settleSoon(2500)}
 // Written out per list (not one :is()): an :is() subject is tested against every element in the app, ~50 ms a phone.
 const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q=>q+':nth-child(n+2):not(.cv-on)').join();
+// Drawn once before you get there. A phone's graphics chip builds a small program for each kind of thing the app draws (a
+// rounded photo, a shadow of one size, a masked icon) the first time it's drawn, some 100 of them over the app, and Android
+// forgets them all when the app is updated: the first visit to every page froze while its own were built (Origins 3 s and
+// Varieties 2 s on Android's web view, a third of that the second time). So each page, once built, is put on the screen for a
+// few frames at a strength no screen can show (.ink in the styles), where the chip has to draw it but you don't see it.
+// Behind the opening scene for the bottom-bar pages (all of it, the first time a new version opens: bbHold), and in quiet moments for the rest.
+const INK_TABS=['recipes','beans','explore','settings'],INK_PAGES=['variety','map','process','champs','history','flow','wheel','words','tech','gear'],INKED=new Set();
+const inkWait=n=>new Promise(r=>{const f=()=>n-->0?requestAnimationFrame(f):r();f()});
+// Every first screen before anything further down (a + on the name: the next two screens of it).
+const inkList=()=>{const a=[...INK_TABS,...Object.keys(BVIEWS).map(v=>'beans:'+v),...INK_PAGES];return [...a,...a.map(k=>k+'+')]};
+// Built, and not the page or view you're on (that's drawn already). The map waits for its picture.
+const inkParts=k=>k.replace('+','').split(':');
+const inkReady=k=>{const [id,v]=inkParts(k),s=$(id);if(!s)return false;if(v)return !!$('bv-'+v)&&!BDIRTY.has(v);
+  return id==='beans'?!!$('bg-views'):id==='explore'?!!EXPLORE_PRE:id==='settings'?!!$('st-mode'):!!BUILT[id]&&(id!=='map'||!!s.querySelector('.land-im'))};
+const inkNext=l=>OLDVIEW?undefined:l.find(k=>!INKED.has(k)&&inkReady(k));
+async function inkPage(k){const [id,v]=inkParts(k),deep=k.endsWith('+'),s=$(id),el=v?$('bv-'+v):s,t0=performance.now();INKED.add(k);
+  if(v?v===BVIEW:s.classList.contains('pgon'))return;const off=!s.classList.contains('pgon'),at=curSec().getBoundingClientRect();
+  for(const x of [off&&s,v&&el])if(x){x.style.setProperty('left',at.left+'px','important');x.style.setProperty('width',at.width+'px','important');x.inert=true;x.classList.add('ink')}
+  try{if(!deep)await inkWait(3);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(3)}}
+  finally{inkOff(s);if(v)inkOff(el);
+    // Taking it off the screen marks every part of it for restyling (inert passes down to them), which a hidden page keeps until
+    // it's opened: 1,577 parts on the first Recipes tap. Done here instead, in the same quiet moment.
+    const h=[s,el].filter(x=>!x.matches('.pgon,.bview:not([hidden])'));h.forEach(x=>x.style.setProperty('content-visibility','visible','important'));el.getBoundingClientRect();h.forEach(x=>x.style.removeProperty('content-visibility'))}}
+function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classList.remove('ink');s.inert=false;s.style.removeProperty('left');s.style.removeProperty('width')}
+const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
+// What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 4 s, or at a tap).
+// Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
+window.bbHold=async()=>{if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
+  let was='';try{was=localStorage.getItem('bb-ink')}catch(e){}const all=was!==INK_V,t0=performance.now(),l=all?inkList():INK_TABS;let dry=0;
+  // (Noted at once: the long hold comes once a version, whatever happens to it.)
+  if(all)try{localStorage.setItem('bb-ink',INK_V)}catch(e){}
+  const go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(all?3600:700);
+  if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
+  while(go()){const k=inkNext(l);if(k){dry=0;await inkPage(k);continue}
+    if(all){const b=INK_PAGES.find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
+    if(l.every(x=>INKED.has(x))||++dry>12)break;await new Promise(r=>setTimeout(r,40))}
+  if(all)while(go()&&SHEETS_WARM<SHEETS_N&&window.BEANS_OK)await warmSheets()};
 function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
@@ -2328,8 +2372,9 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
       BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     // Then the sheets are opened once out of sight (so the first real one opens quickly): after the bottom-bar pages,
     // and only after 3 s without a touch, as each costs a phone a few dozen ms.
-    if(SHEETS_WARM<3&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets();idle(next);return}
-    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<3){warmSheets();idle(next);return}const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
+    if(ink(INK_TABS))return;
+    if(SHEETS_WARM<3&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets().then(()=>idle(next));return}
+    const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<SHEETS_N&&window.BEANS_OK){warmSheets().then(()=>idle(next));return}if(ink(inkList()))return;const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
       // The pages inside sections are warmed only after 3 s without a touch: each costs a phone a few dozen ms, which
       // landed on the next tap while you were using the app (opening a coffee measured slower for it).
       if(w&&performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}if(w){warmPage(w);idle(next);return}
@@ -2341,6 +2386,8 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
     // Building a page inside a section (Gear, History…) waits for 1.5 s without a touch: some take a phone 50-100 ms,
     // which could land on the next tap, but left for 3 s most first visits built on the tap instead (History 0.7 s).
     if(performance.now()-USER_AT<1500){setTimeout(()=>idle(next),600);return}BUILT[id]=1;try{LAZY[id]();holdQ(id)}catch(e){BUILT[id]=0}if(id==='map'&&BUILT.map)warmPage('map');idle(next)};
+  // One page drawn ahead (inkPage): the bottom-bar pages as soon as they're ready, the rest once every page is built.
+  const ink=l=>{const k=inkNext(l);if(!k)return false;if(performance.now()-USER_AT<1500||document.documentElement.classList.contains('splashing'))setTimeout(()=>idle(next),400);else inkPage(k).then(()=>idle(next));return true};
   let againT=0;prebuildTabs.again=all=>{if(all)WARM.clear();clearTimeout(againT);againT=setTimeout(()=>idle(next),1500)};
   // A hidden page drawn again (a saved brew updates the log, a new coffee the gallery) is cold again: warm it later.
   try{new MutationObserver(l=>{let any=false;for(const m of l){const s=m.target.closest&&m.target.closest('main>section');if(s&&!s.classList.contains('pgon')&&WARM.delete(s.id))any=true}if(any)prebuildTabs.again()})
@@ -2359,7 +2406,7 @@ function holdQ(id){if(HOLDQ[id])document.querySelectorAll(HOLDQ[id]).forEach(el=
 // the next tab you opened, and first visits soon after opening the app dropped up to a second of frames.
 function cvRelease(s){const go=()=>{const h=s.querySelector('.cvhold');if(!h)return;h.classList.remove('cvhold');cvRelease(s)};
   if(s.classList.contains('pgon'))pageIdle(go);else cvIdle(go)}
-function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]()}
+function ensureTab(id){[...document.getElementsByClassName('bean-fx')].forEach(b=>b.remove());if(LAZY[id]&&!BUILT[id]){BUILT[id]=1;LAZY[id]();holdQ(id)}if(ALWAYS[id])ALWAYS[id]();inkOff($(id))}
 // NAVD counts tab changes you can step back through, so the app bar can offer a back button.
 let LOG_VIA=false,BACKING=false,PEND_TAB=null,NAVD=0,NAV_BN=false;
 // Screens slide in the way you are going: deeper or to a tab on the right from the right, back or left from the left.
@@ -2730,7 +2777,7 @@ function resumeUnder(){const l=UNDER;UNDER=[];for(const a of l)try{const t=a.eff
 function coverUnder(d){if(!FULLSHEET(d))return;clearTimeout(d._cov);d._cov=setTimeout(()=>{if(!d.open||d.classList.contains('closing'))return;pauseUnder();
   for(const x of openDialogs(1))if(x!==d&&FULLSHEET(x)&&DSTACK.indexOf(x)<DSTACK.indexOf(d))x.classList.add('covered')},450)}
 function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.classList.remove('covered'))}
-function showDlg(d){NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
+function showDlg(d){inkOff(d);NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
   // A sheet opened afresh starts at its top (a closed sheet kept where it was last scrolled, so a coffee opened after
   // another came up halfway down). Redrawing one already open keeps its place, and back within a sheet restores it.
   // A page sheet opened afresh lays out only what is on screen while it slides in (vd-lite: the sections further down
@@ -3475,8 +3522,8 @@ function pmTip(){const tip=$('pm-tip');if(!tip)return;const d=document.querySele
 // the observer left the map empty for half a second on a phone.
 let PMIO=null;function pmBloom(){return;const s=$('pmap');if(PMIO||RM()||!('IntersectionObserver' in window))return;s.classList.add('pm-wait');let on=false;
   const go=()=>{if(on)return;on=true;PMIO.disconnect();s.classList.remove('pm-wait');s.classList.add('pm-in');pmTip();setTimeout(()=>s.classList.remove('pm-in'),1100)};
-  PMIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))go()},{threshold:.3});PMIO.observe(s);
-  requestAnimationFrame(()=>{if(on||!s.isConnected)return;const r=s.getBoundingClientRect();if(r.height&&r.top<innerHeight-r.height*.3&&r.bottom>r.height*.3)go()})}
+  PMIO=new IntersectionObserver(es=>{if(es.some(inSight))go()},{threshold:.3});PMIO.observe(s);
+  requestAnimationFrame(()=>{if(on||!s.isConnected||s.closest('.ink'))return;const r=s.getBoundingClientRect();if(r.height&&r.top<innerHeight-r.height*.3&&r.bottom>r.height*.3)go()})}
 $('psearch').oninput=()=>soon(renderProcesses);
 // A tap on the map away from the dots clears the pick and its shade.
 $('pmap').onclick=e=>{const g=e.target.closest('.pdg');if(g)pmPick(g.dataset.k);else{pmFilter(null);pmPick(null)}};
@@ -3892,7 +3939,7 @@ function gmTip(){document.querySelectorAll('#grindmap .gx-gmap').forEach(sv=>{co
 // The dots are always drawn; the first time the map comes into view they ripple once, left to right. (They used to wait
 // hidden for that moment, so a map at the top of the page showed empty for a beat, then popped in.)
 let GMIO=null;function gmBloom(){const s=$('grindmap');if(GMIO||RM()||!('IntersectionObserver' in window))return;
-  GMIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GMIO.disconnect();s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1100)},{threshold:.2});GMIO.observe(s)}
+  GMIO=new IntersectionObserver(es=>{if(!es.some(inSight))return;GMIO.disconnect();s.classList.add('gm-in');setTimeout(()=>s.classList.remove('gm-in'),1100)},{threshold:.2});GMIO.observe(s)}
 $('grindmap').onclick=e=>{const m=e.target.closest('.gm');if(m){gmPick(m.dataset.k);return}
   const f=e.target.closest('[data-gmf]');if(f){GMF=GMF===f.dataset.gmf?null:f.dataset.gmf;const el=$('grindmap');el.querySelectorAll('[data-gmf]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gmf===GMF));gmDim();if(GMF&&BREWERS[GMK].type!==GMF){const d=el.querySelector('.gm[data-f="'+CSS.escape(GMF)+'"]');if(d)gmPick(d.dataset.k)}return}
   const o=e.target.closest('.gx-gsr');if(o)openGearBrewer(o.dataset.gbr)};
@@ -4313,13 +4360,16 @@ const BIG=['brazil','china','india','indonesia','drc','mexico','peru','colombia'
 // view, 3 frames in a zoom). The shapes stay in the page, unseen (.land in the CSS), for taps and for their colours, so the
 // picture is drawn again when a colour, a highlight or the picked country changes. Without background drawing (an old
 // browser) the shapes themselves show, as before.
+// An old web view (Android 12's own is 91) draws every canvas on the graphics chip, a background one too: 31,000 points there held
+// the whole app up for over 5 s at launch. Those keep the drawn map, and aren't drawn ahead either (inkNext).
+const OLDVIEW=+(/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent)||[])[1]<110;
 const landDraw=(()=>{let w=null,n=0;const wait=new Map();
   const code='onmessage=async e=>{const {id,w,h,box,shapes}=e.data;try{const mk=()=>{const c=new OffscreenCanvas(w,h),x=c.getContext("2d",{willReadFrequently:true});x.setTransform(w/box[2],0,0,h/box[3],-box[0]*w/box[2],-box[1]*h/box[3]);x.miterLimit=4;return [c,x]},[c,x]=mk(),faint={};'+
     'const put=(x,[d,f,s,l])=>{const p=new Path2D(d);if(f!=="none"){x.fillStyle=f;x.fill(p)}if(s!=="none"&&l>0){x.strokeStyle=s;x.lineWidth=l;x.stroke(p)}};'+
     // Faded shapes are drawn together at full strength, then laid down once at their strength (a fill and its edge faded one by one would show through each other).
     'const lay=()=>{for(const a in faint){x.save();x.resetTransform();x.globalAlpha=+a;x.drawImage(faint[a][0],0,0);x.restore();delete faint[a]}};'+
     'for(const q of shapes){const a=q[4];if(a<1){if(!faint[a])faint[a]=mk();put(faint[a][1],q)}}lay();for(const q of shapes)if(q[4]>=1)put(x,q);postMessage({id,blob:await c.convertToBlob()})}catch(r){postMessage({id,err:String(r)})}}';
-  return job=>new Promise((ok,no)=>{if(!window.OffscreenCanvas||!window.Worker){no();return}
+  return job=>new Promise((ok,no)=>{if(OLDVIEW||!window.OffscreenCanvas||!window.Worker){no();return}
     if(!w){w=new Worker(URL.createObjectURL(new Blob([code],{type:'text/javascript'})));w.onmessage=e=>{const f=wait.get(e.data.id);wait.delete(e.data.id);if(f)e.data.blob?f[0](e.data.blob):f[1](e.data.err)};w.onerror=e=>{for(const f of wait.values())f[1](e);wait.clear()}}
     wait.set(++n,[ok,no]);w.postMessage(Object.assign(job,{id:n}))})})();
 // box: the part of the map to draw, in its own units; px: how wide, in screen pixels.
@@ -4563,7 +4613,7 @@ function buildTree(){
   $('people').innerHTML=PEOPLE.map(([n,r,d])=>'<div class="card hovercard pcard2"><span class="pp-pl" aria-hidden="true">'+esc(n.split(/\s+/).filter(w=>/^[A-ZÀ-Ý]/.test(w)).slice(0,2).map(w=>w[0]).join(''))+'</span><h3>'+esc(n)+'</h3><p class="hint pp-r">'+esc(r)+'</p><p class="pp-d">'+esc(d)+'</p></div>').join('');
   // The entrance animation is switched on the timeline itself, not on <html>: a class on <html> made the browser
   // restyle every list item in the app the moment this page was built.
-  if('IntersectionObserver' in window&&!RM()){$('timeline').classList.add('js-anim');const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$('timeline').querySelectorAll('li').forEach(li=>io.observe(li))}
+  if('IntersectionObserver' in window&&!RM()){$('timeline').classList.add('js-anim');const io=new IntersectionObserver(es=>es.forEach(en=>{if(inSight(en)){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.15});$('timeline').querySelectorAll('li').forEach(li=>io.observe(li))}
 }
 
 /* ================= GUIDE ================= */
