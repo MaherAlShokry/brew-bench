@@ -713,7 +713,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="4cd0ac9f34df"</script>
+<script>const BUILD_ID="02504a0743d6"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -3935,7 +3935,11 @@ const tapThen=fn=>{if(!fromTap(fn))fn()};
 const pickNow=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===el)))};
 // A tapped row stays lit (a tap ends before its click, so :active is already gone) until its sheet is up.
 // From code (a click() with no person behind it) there's nothing to answer first, so it opens at once.
-const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');afterPaint(()=>{try{fn()}finally{setTimeout(()=>el.classList.remove('tapped'),350)}})};
+// The card you tapped stays pressed in while what it opens is built, then lets go: run by the graphics chip, it keeps
+// moving while the app is busy building (a coffee page, a recipe), so the tap never looks stuck.
+const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');
+  const a=!RM()&&el.animate?el.animate([{scale:1},{scale:.97}],{duration:220,easing:'ease-out',fill:'forwards'}):null;
+  afterPaint(()=>{try{fn()}finally{setTimeout(()=>{el.classList.remove('tapped');if(a){a.reverse();a.onfinish=()=>a.cancel()}},350)}})};
 const MQ=q=>!!(window.matchMedia&&window.matchMedia(q).matches);const RM=()=>MQ('(prefers-reduced-motion: reduce)')||document.documentElement.getAttribute('data-motion')==='reduced';
 // A redraw that settles in: what it replaced (the outermost parts it rewrote, outside the sheets) fades up and drops a
 // few pixels into place, so a list that changes in place (a filter, a sort, a brew deleted or brought back) is seen to
@@ -6030,7 +6034,17 @@ function cvShow(s,id){const rows=[...new Set([...s.querySelectorAll(CV_ROW)].map
   for(const r of near){r.style.setProperty('content-visibility','visible','important');r.style.setProperty('contain','layout style paint','important');r.style.removeProperty('contain-intrinsic-size')}
   // The rows further down hold the size of one drawn here (rows on a page are alike), so the page's length is right.
   const m=near[0];if(m&&far.length){const c=getComputedStyle(m),n=k=>parseFloat(c[k])||0,b=m.getBoundingClientRect(),w=b.width-n('paddingLeft')-n('paddingRight')-n('borderLeftWidth')-n('borderRightWidth'),h=b.height-n('paddingTop')-n('paddingBottom')-n('borderTopWidth')-n('borderBottomWidth');
-    if(w>0&&h>0)for(const r of far)r.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important')}}
+    if(w>0&&h>0)for(const r of far)r.style.setProperty('contain-intrinsic-size','auto '+w+'px auto '+h+'px','important')}
+  }
+// What a page leaves to be drawn as you scroll to it (content-visibility:auto blocks off the screen: Explore's rows, the
+// recipe cards, ...) is drawn in quiet moments once the page has slid in, top down, a block a step, while it's shown, in
+// the containment it draws with (so it looks the same). Left to the scroll, each block (a Processes row is ~1,000 parts,
+// Recipes' cards ~800 in all) landed in the first scroll on a phone. (Held parts, .cvhold, are let go by cvRelease.)
+function cvDrawIdle(s){if(!s.checkVisibility)return;let q=null;const go=()=>{if(!s.classList.contains('pgon'))return;
+    if(!q)q=[...s.querySelectorAll('*')].filter(e=>e.firstElementChild&&getComputedStyle(e).contentVisibility==='auto'&&!e.closest('.cvhold,[hidden]')&&!e.firstElementChild.checkVisibility({contentVisibilityAuto:true}));
+    const e=q.shift();if(!e)return;if(e.isConnected){const c=getComputedStyle(e).contain,k=/strict|content/.test(c)?[c]:[...new Set([...(c==='none'?[]:c.split(/\s+/)),'layout','style','paint'])];
+      e.style.setProperty('contain',k.join(' '),'important');e.style.setProperty('content-visibility','visible','important')}if(q.length)pageIdle(go)};
+  pageIdle(go)}
 // Blocks that draw only near the screen (content-visibility:auto) and will be on a page's first screen are drawn while
 // warming, in the same containment they had: warmed at no height, every one of them is off screen, so showing the page
 // styled and laid them out on the tap (a first Recipes visit: ~380 elements styled and ~420 laid out in one frame).
@@ -6183,7 +6197,7 @@ const BNORD=['dial','recipes','beans','explore','settings'];
 // view transition; any other move (an action that then scrolls to a card, say) switches at once, so code that
 // runs right after showTab finds the new page in place, and only the new page animates in.
 let NAV_READY=false;
-let NAV_AT=-1e9;
+let NAV_AT=-1e9,NAV_WAIT=[];
 const PAGE_Y={};
 // Explore's pages (not the Explore page itself, which keeps where you were) start fresh each time you come back to one: at the top, strips swiped back to their start, cards
 // closed, searches, filters and picks cleared. (The first visit is fresh anyway.) Strips are noted as they're swiped,
@@ -6299,10 +6313,11 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // A page change (a tap, back, or a link) holds off background drawing as a tap does; the first page shown at start-up
     // isn't one (it held the start-up building of the other tabs for 1.2 s with nobody touching).
     if(NAV_READY)USER_AT=performance.now();
+    if(NAV_WAIT.length)navLetGo();
     for(const s of SECS)if(s.classList.contains('pgon')!==(s.id===id))s.classList.toggle('pgon',s.id===id);
     // Its cards draw in full now (hidden, the ones warming hasn't reached yet skip): keyed on the cards, not the page, so showing
     // or leaving a page restyles a hundred cards instead of every element on it.
-    if(CV_EXPL[id])cvShow($(id),id);
+    if(CV_EXPL[id])cvShow($(id),id);cvDrawIdle($(id));
     // What a page held unstyled for its first showing is let go in the next quiet moment (one tap styled it all at once).
     if($(id).querySelector('.cvhold'))requestAnimationFrame(()=>setTimeout(()=>cvRelease($(id)),0));
     if(id==='variety'){vHydrate(true);if(VHELD.length)vRelease()}
@@ -8070,34 +8085,16 @@ function renderVarieties(){VF=VF.filter(vfOk);vwSet('vf',VF);
   const fams=Object.keys(FAM).filter(f=>list.some(v=>v.fam===f));
   // Built off screen (a first visit builds it on the tap), the families below the first two are held unstyled and let go one
   // per quiet moment: styling all ~2,900 parts at once held a phone ~0.3 s on the first visit.
-  const hold=!$('variety').classList.contains('pgon'),onTap=hold&&sliding();
+  const hold=!$('variety').classList.contains('pgon');
   // (A held family's cards are written when it's let go, too.)
   // The first two rows show their first few cards (a row scrolls sideways); the rest of them come with the families.
-  // Built on the tap that opens the page (onTap), those two rows on the first screen get all their cards at once: a row
-  // grows to its tallest card, and one finished after the slide moved everything under it by a pixel as the page settled.
   const row=(f,a,b)=>list.filter(v=>v.fam===f).slice(a,b).map(card).join('');VHELD=[];const tails=[],k=Math.max(4,Math.ceil(innerWidth/150));
-  // A family let go shows the cards its row shows before it's swiped, and the rest of its row follows five cards a frame:
-  // a whole family at once (up to 19 cards, ~380 parts) held a phone 30-40 ms, a frame or two dropped each time one
-  // was let go as you scrolled down a first visit. (A row is complete a few frames later, before it could be swiped.)
-  // A family on the screen (or built out of sight, which draws nothing) gets its whole row at once: a row grows to its
-  // tallest card, and one finished a frame later moved everything under it by a pixel as the page settled.
-  VFILL=[];const fill=(r,f,a,tail)=>{VFILL.push([r,f,a,tail,row]);if(!VFILL_RAF)VFILL_RAF=requestAnimationFrame(vPump)};
-  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;const whole=(x,now)=>now||!$('variety').classList.contains('pgon')||x.getBoundingClientRect().top<innerHeight;
-    if(h)VHELD.push((x,now)=>{now=whole(x,now);const r=x.querySelector('.vrow');r.innerHTML=row(f,0,now?1e9:k);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold');if(!now)fill(r,f,k)});
-    else if(hold&&!onTap)tails.push((x,now)=>{const r=x.querySelector('.vrow');if(!whole(x,now)){fill(r,f,k,1);return}const n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,k));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
-    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold&&!onTap?row(f,0,k):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
+  $('vgrid').innerHTML=(list.length?fams.map((f,n)=>{const h=hold&&n>1;if(h)VHELD.push(x=>{x.querySelector('.vrow').innerHTML=row(f);x.classList.remove('vhold');if(!$('variety').classList.contains('pgon'))x.classList.add('cvhold')});else if(hold)tails.push(x=>{const r=x.querySelector('.vrow'),n=r.children.length;r.insertAdjacentHTML('beforeend',row(f,k));if(!$('variety').classList.contains('pgon'))[...r.children].slice(n).forEach(c=>c.classList.add('cvhold'))});
+    return '<div class="vfam'+(h?' vhold':'')+'" style="--c:'+FAM[f].color+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(FAM[f].name)+'</h3><div class="vrow">'+(h?'':hold?row(f,0,k):row(f))+'</div></div>'}).join(''):'<p class="hint">No varieties match. Try a country, a family or a flavour.</p>');
   VHELD.unshift(...tails);
   renderCompare();vHydrate($('variety').classList.contains('pgon'));if(hold)vRelease();
 }
 let VHELD=[];
-// The cards still to come, five a frame from one queue (several families let go together each adding theirs every frame
-// made a 0.28 s frame at 4x). A row is finished before the next one starts. (Off the page, a held family's cards wait
-// with it, as one; the first two families' (tail) are each held until shown.)
-let VFILL=[],VFILL_RAF=0;
-function vPump(){VFILL_RAF=0;const j=VFILL.shift();if(!j)return;const [r,f,a,tail,row]=j,html=r.isConnected&&row(f,a,a+5);
-  if(html){const on=$('variety').classList.contains('pgon'),n=r.children.length;r.insertAdjacentHTML('beforeend',html);
-    if(on||tail)for(const c of [...r.children].slice(n))c.classList.add(on?'cvok':'cvhold');if(on)vHydrate();VFILL.unshift([r,f,a+5,tail,row])}
-  if(VFILL.length)VFILL_RAF=requestAnimationFrame(vPump)}
 // A held family is built as soon as it comes near the screen, not only in the next quiet moment: scrolled to first, it
 // showed as an empty row that filled in a moment later.
 let VIO=null;
@@ -8105,16 +8102,14 @@ let VIO=null;
 // near are 600 px away, a few frames of building ahead of a scroll.
 let VIO_LAST=-1,VIO_RAF=0;
 function vWatch(){if(!window.IntersectionObserver)return;if(VIO)VIO.disconnect();VIO_LAST=-1;
-  // The families coming near (not yet on the screen) wait for the page to finish sliding in: built one a frame from the
-  // first frame, each (30-40 ms on a phone) landed in the slide and it stuttered on a first visit.
-  const step=()=>{VIO_RAF=0;if(sliding()){VIO_RAF=setTimeout(()=>requestAnimationFrame(step),Math.max(16,SLIDE_MS-(performance.now()-NAV_AT)));return}const fs=$('vgrid').children;if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);
+  const step=()=>{VIO_RAF=0;const fs=$('vgrid').children;if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);
       if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'));vHydrate()}
     if(VHELD.length&&fs.length-VHELD.length<=VIO_LAST)VIO_RAF=requestAnimationFrame(step);else if(!VHELD.length&&VIO){VIO.disconnect();VIO=null}};
   VIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;
     const fs=[...$('vgrid').children],on=es.filter(e=>e.isIntersecting);VIO_LAST=Math.max(VIO_LAST,...on.map(e=>fs.indexOf(e.target)));
     // Any already on the screen are built now (nothing you can see waits a frame); the rest one a frame.
     const vis=Math.max(-1,...on.filter(e=>e.boundingClientRect.top<innerHeight).map(e=>fs.indexOf(e.target)));
-    while(VHELD.length&&fs.length-VHELD.length<=vis){const f=fs[fs.length-VHELD.length];VHELD.shift()(f,1);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
+    while(VHELD.length&&fs.length-VHELD.length<=vis){const f=fs[fs.length-VHELD.length];VHELD.shift()(f);if($('variety').classList.contains('pgon'))f.querySelectorAll('.vcard').forEach(x=>x.classList.add('cvok'))}
     if(vis>=0)vHydrate();if(!VIO_RAF)step()},{rootMargin:'600px 0px'});
   $('vgrid').querySelectorAll('.vfam.vhold').forEach(f=>VIO.observe(f))}
 function vRelease(){vWatch();const held=VHELD,go=()=>{if(held!==VHELD||!held.length)return;const fs=$('vgrid').children; // one task a family, in order
@@ -11410,7 +11405,7 @@ $('settings-in').addEventListener('click',e=>{if(e.target.closest('#st-tips')){o
   if(e.target.closest('#st-repsend')){sendReport();return}
   if(e.target.closest('#st-export')){exportData();return}if(e.target.closest('#st-import')){$('st-file').click();return}});
 $('settings-in').addEventListener('change',e=>{if(e.target.id==='st-file'){importData(e.target.files[0]);e.target.value=''}});
-for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const t=g.dataset.go;tapOpen(g,()=>showTab(t,false,true));return}
+for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){const t=g.dataset.go;navWait(t);tapOpen(g,()=>showTab(t,false,true));return}
   const cb=e.target.closest('.cday[data-bean]');if(cb){openBean(cb.dataset.bean);return}
   const w=e.target.closest('[data-word]');if(w)openWord(w.dataset.word)});
 // The highlight behind the current nav button glides to the next one.
@@ -11419,8 +11414,14 @@ for(const id of ['explore-in','settings-in'])$(id).addEventListener('click',e=>{
 try{if(document.fonts)for(const f of document.fonts)if(/Inter|Bricolage/.test(f.family)&&f.status==='unloaded')f.load().catch(()=>{})}catch(e){}
 // A tap on the bar answers at once: its button lights up and is drawn, then the page is built straight after (building
 // it inside the tap held the highlight back until the whole page was ready). The last tap wins.
+// The page you leave eases back at once (navWait), on the phone's graphics chip, while the next page is built: a first
+// visit builds it after the tap, up to half a second on a phone with nothing on the screen moving. It starts after 30 ms, so
+// a page that's ready in a frame or two never shows it, and is let go the moment the new page is shown (swap).
+function navWait(id){const c=curSec();if(!c||c.id===id||RM())return;for(const l of [c,c.id==='dial'&&document.querySelector('.herowrap')])if(l&&!NAV_WAIT.includes(l)){l.classList.add('nav-wait');NAV_WAIT.push(l)}
+  clearTimeout(navWait._t);navWait._t=setTimeout(navLetGo,2500)}
+function navLetGo(){for(const l of NAV_WAIT)l.classList.remove('nav-wait');NAV_WAIT=[]}
 let NAV_R=0,NAV_T=0;
-document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;tapBuzz();
+document.querySelector('.bottomnav').onclick=e=>{const b=e.target.closest('[data-bn]');if(!b)return;const id=b.dataset.bn;tapBuzz();navWait(id);
   document.querySelectorAll('.bottomnav [data-bn]').forEach(x=>x.setAttribute('aria-current',x===b));
   cancelAnimationFrame(NAV_R);clearTimeout(NAV_T);NAV_R=requestAnimationFrame(()=>{NAV_T=setTimeout(()=>{NAV_BN=true;showTab(id,false,true)},0)})};
 /* Search everything: one box, from the top bar, across your coffees, the recipes, origins, varieties, processes and
@@ -18138,5 +18139,7 @@ html.zdk:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.
 
 @media (max-width:352px){:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z #map #mapseason .ms-seg button>span{font-size:3.9vw!important;white-space:nowrap!important}}:root.Z.Z #vd #bp-body .t3opt.vdh{contain-intrinsic-size:auto 100px auto 206px}.field-err{margin:6px 2px 0;font:600 .8rem/1.3 var(--body);color:var(--cherry-ink,var(--cherry));text-align:start}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock .dk-tx,:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock .dk-tx>*{white-space:normal!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #recipes .rr-play .rc-gt small>span{white-space:normal!important}
 
-@media (max-width:299px){:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav{padding:4px!important;gap:2px!important;left:6px!important;right:6px!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button{--bn:min(40px,calc((100vw - 34px) / 5))!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button[aria-current="true"]{width:var(--bn)!important;padding:0!important;gap:0!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button[aria-current="true"]>span{max-width:0!important;opacity:0!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #sel-in .cs2 .rs-done{flex-wrap:wrap!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #sel-in .cs2 .rs-done #rs-done{flex:1 1 100%!important;order:-1}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #settings-in .st-bak .st-acts{grid-template-columns:minmax(0,1fr)!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .ro-row{flex-wrap:wrap!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .ro-row .ro-tx{flex:1 1 calc(100% - 56px)!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock .bm-p{flex:1 1 100%!important;order:-1}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock .bm-tx>b{white-space:normal!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-acts{grid-template-columns:minmax(0,1fr)!important;flex-direction:column!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock :where(.dk-art):not(#\#):not(zz-q),:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock :where(#og-map>i):not(#\#):not(zz-q){display:none!important}}.tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}
+@media (max-width:299px){:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav{padding:4px!important;gap:2px!important;left:6px!important;right:6px!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button{--bn:min(40px,calc((100vw - 34px) / 5))!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button[aria-current="true"]{width:var(--bn)!important;padding:0!important;gap:0!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button[aria-current="true"]>span{max-width:0!important;opacity:0!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #sel-in .cs2 .rs-done{flex-wrap:wrap!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #sel-in .cs2 .rs-done #rs-done{flex:1 1 100%!important;order:-1}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #settings-in .st-bak .st-acts{grid-template-columns:minmax(0,1fr)!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .ro-row{flex-wrap:wrap!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .ro-row .ro-tx{flex:1 1 calc(100% - 56px)!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock .bm-p{flex:1 1 100%!important;order:-1}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock .bm-tx>b{white-space:normal!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-acts{grid-template-columns:minmax(0,1fr)!important;flex-direction:column!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock :where(.dk-art):not(#\#):not(zz-q),:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock :where(#og-map>i):not(#\#):not(zz-q){display:none!important}}.tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}:root.Z main section.nav-wait,:root.Z .herowrap.nav-wait{opacity:.45;transition:opacity .26s cubic-bezier(0,0,.58,1) 30ms}
+
+@media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim .3s ease-out both!important}}
 </style>

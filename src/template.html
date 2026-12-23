@@ -18619,4 +18619,10 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
    content below it and its shadow lay over the next row (the search field under the log's tabs, pixel-checked).
    tests/e2e/layersane.cjs checks every other sideways strip on the main screens is one. */
 .tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}
+/* The page you leave eases back while the next one is built (navWait): opacity only, so the phone's graphics chip runs
+   it even while the app is busy building. It starts after 30 ms, so a page that's ready in a frame or two never shows it. */
+:root:root main section.nav-wait,:root:root .herowrap.nav-wait{opacity:.45;transition:opacity .26s cubic-bezier(0,0,.58,1) 30ms}
+/* While a sheet waits to be drawn (dlg-pre) the page behind already starts to dim: a flat colour the phone draws at once,
+   so the tap is answered while the sheet is built and drawn. Same animation as once it moves (bb-dim), so it carries on. */
+@media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim .3s ease-out both!important}}
 </style>

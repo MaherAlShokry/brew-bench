@@ -224,6 +224,18 @@ cut and never janky.
   screen after the bar it sits behind has gone: both make content look like it pops in.
 - Press feedback (the dip on tap) must wait about 90 ms for a resting finger and let go silently on a swipe or scroll.
   Starting it at once made every swipe of a sideways strip dip and spring back a card (the "pop" the owner saw).
+- Mask what can't be made faster yet (Dec 23, owner: "mask the stuttering with an animation or a transition"). A tap
+  starts motion the graphics chip runs by itself (opacity, transform or `scale`; a `composite:'add'` transform got 0
+  frames) before the app starts building, so the screen keeps moving while it builds:
+  - Bottom-bar tabs and Explore tiles: the page you leave eases back (`navWait`, class `nav-wait`: opacity to .45 from
+    30 ms, ease-out) and is let go in `swap` as the new page shows. A page ready in a frame or two never shows it. It's a
+    still page dimming toward the paper, not a fade while moving.
+  - Cards opened with `tapOpen` stay pressed (`scale` .97) while their page or sheet builds, then let go.
+  - A sheet's dim background starts while the sheet waits to be drawn (`dlg-pre`), with the same `bb-dim` animation, so
+    it carries on when the sheet moves.
+  - Prove it with `node tools/maskproof.cjs PORT "<setup js>" "<selector>"`: a frame shown while BUSY means the motion
+    kept going. Varieties' first visit: the hub dims frame by frame through the ~170 ms build. `tests/e2e/navwait.cjs`
+    guards the timing (on before the new page, off in the same step, nothing left faded).
 - Inside sideways strips, don't use `content-visibility:auto` and don't lazy-load each photo on its own: the strip
   cuts off what's past its edge, so each card or photo appears late as it slides in. Load a strip's photos together.
   To save drawing, a whole strip may skip while it's off screen vertically (`cvRows` does this per row), never the
@@ -295,6 +307,9 @@ the screenshot after them against the screenshot before.
 - Late CSS overrides go just before the **last** `</style>` in `src/template.html`. They gain specificity through
   `:root` chains, matching the existing overrides.
 - Never define a `@keyframes` name twice; `tests/e2e/keyframes.cjs` fails on duplicates. Check with `grep` first.
+- Before adding a top-level function, `let` or class name, grep it in `src/`. A second `function navBack` silently replaced
+  the Back button's own (Back threw "Maximum call stack size exceeded"); `navOut` and the class `nav-out` were taken
+  too. A `let` that `swap` reads is declared before start-up first shows a page (`NAV_WAIT` sits with `NAV_AT`).
 - Light-theme highlights set in the accessibility layer (`:is(#bb-a11y,html)…:not(.zdk)`) beat the ordinary dark twins;
   give such a rule its own `.zdk` twin in the same layer, or the dark change never shows.
 - Changing a map or chart `viewBox` changes the size of every label drawn in its units; re-check label size tests
@@ -650,15 +665,20 @@ What made opening a coffee slower than main, and the rule each one gave:
 - A long list in a sheet holds what's below the first screen: the coffee picker marks tiles past row four `vdh` (not
   drawn while the sheet slides in, then each as it comes near). 1,250 → 717 elements styled on the tap.
 - A first page visit skips its off-screen strips as whole rows (`cvShow`, measured size), never single cards in a strip.
-- Varieties builds a family's first screen of cards at once and the rest of its row five cards a frame from one queue
-  (`vPump`). Every family adding its own cards each frame made a 0.28 s frame; one queue keeps each frame small.
-  Longest task on a first visit: 359 → 120 ms at 4×.
-  - Only rows off the screen are built in steps. A row grows to its tallest card, so a row on the screen finished a frame
-    late moved everything under it by a pixel as the page settled (`navendpop` caught it). Rows on the screen are built
-    whole: on the opening tap (`onTap`) for the first two, and in one step for any other.
-  - Work moved off the slide has to land somewhere. When it lands right as the motion ends, check the page's last frame
-    against the page at rest (`navendpop`), not only the frame times.
-  - Tests that wait for Varieties to finish must wait for `VFILL` too (`rbatch`).
+- Don't move work out of a page's slide into the moments after it. On a phone the slide runs on the graphics chip,
+  so main-thread work during it barely shows. Work after it lands on the first scroll, which the owner reads as "way bad".
+  - Dec 22: Varieties' family building moved past the slide. Scrolling right after opening it went from 51 to 167 ms of
+    dropped frames at 4×, and the owner reported performance "way bad". It's back to building during the slide.
+  - First Explore visits skip off-screen rows (`cvShow`). After any page slides in, `cvDrawIdle` (in `swap`) draws
+    every block that page still skips (`content-visibility:auto`: Explore rows, Recipes groups, Beans cards) one per
+    quiet moment (`pageIdle`), with the same containment so nothing moves. Left to draw as you scrolled to it, a whole
+    Processes row (~1,000 parts) landed in the scroll. Scroll right after opening, at 4×: Beans 118 → 1 ms, Varieties
+    68 → 1. Recipes is unchanged (~150): the scroll starts before a quiet moment comes.
+  - Lost frames in the 1.2 s after a tap (`firstclick`) overstate a slide's stutter: they count main-thread frames
+    that a phone's compositor hides. Always measure scrolling straight after a first visit too
+    (`node tools/firstscroll.cjs PORT`: page opened, then scrolled 2 screens a second for 3 s), on both builds.
+  - A row grows to its tallest card. A row on the screen finished a frame late moved everything under it by a pixel as
+    the page settled (`navendpop` caught it). Check the last frame of the motion against the page at rest.
 - What did not help, so don't redo it: holding a strip's later cards with `display:none` and showing five a frame after
   the slide (Processes, 5-run A/B: 317 vs 300 ms, no gain). The big cost there is a whole family's row drawn by
   `content-visibility:auto` as it comes near.
