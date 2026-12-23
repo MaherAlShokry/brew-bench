@@ -117,6 +117,8 @@ public class SpeedLabTest {
         Sum s = res.get(name);
         if (s == null) res.put(name, s = new Sum());
         s.add(r, gfx);
+        // Each run as it happens too: the emulator can go away mid-test, and the log so far is kept.
+        Sum one = new Sum(); one.add(r, gfx); Log.i(TAG, "run | " + what + " | " + name + " | " + one.line());
     }
 
     private void open(Map<String, Sum> first, String name, String url) throws Exception {
@@ -152,13 +154,13 @@ public class SpeedLabTest {
             boolean main = false;
             try (InputStream in = act.getAssets().open("public/main/index.html")) { main = true; } catch (Exception e) { Log.i(TAG, "no main build to compare with"); }
             for (int part = 0; part < 2; part++) {
+                open(F, "now", "https://localhost/index.html");
+                for (int i = 0; i < 2; i++) for (String[] v : tabs) run(T, v[0], v[1], "tabs", 0);
+                for (int i = 0; i < 3; i++) for (String[] v : sheet) run(C, v[0], v[1], "coffee", part * 3 + i);
                 if (main) {
                     open(F, "MAIN", "https://localhost/main/index.html");
                     for (int i = 0; i < 2; i++) { run(T, "MAIN", "", "tabs", 0); run(C, "MAIN", "", "coffee", i); run(C, "MAIN", "", "coffee", i + 2); }
                 }
-                open(F, "now", "https://localhost/index.html");
-                for (int i = 0; i < 2; i++) for (String[] v : tabs) run(T, v[0], v[1], "tabs", 0);
-                for (int i = 0; i < 3; i++) for (String[] v : sheet) run(C, v[0], v[1], "coffee", part * 3 + i);
             }
             Log.i(TAG, "Android " + Build.VERSION.SDK_INT + ", " + WebView.getCurrentWebViewPackage().versionName + ". Per action: frame time lost / longest gap / new screen up (ms)");
             for (Map.Entry<String, Sum> e : F.entrySet()) Log.i(TAG, "FIRST VISITS " + e.getKey() + ": " + e.getValue().line());

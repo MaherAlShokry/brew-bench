@@ -116,7 +116,7 @@ jobs:
             nohup sh -c 'adb logcat -v time > logcat-live.txt 2>&1' > /dev/null 2>&1 &
             timeout 1200 adb shell am instrument -w -e class ${{ matrix.tests }} io.github.maheralshokry.brewbench.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
             # Every step after the test is time-limited: with the emulator gone, adb waited for it until the job was cancelled.
-            timeout 20 adb get-state || { echo "The emulator went away during the test. Its last log lines:"; tail -n 250 logcat-live.txt; }
+            timeout 20 adb get-state || { echo "The emulator went away during the test. Its last log lines:"; tail -n 250 logcat-live.txt; grep 'SpeedLab' logcat-live.txt; }
             timeout 60 adb logcat -d -s TimerTest AppFlowsTest SpeedLab | tee -a instrument.txt || true
             # A crash says why here (the app, or the page's renderer), before the check below ends the script.
             timeout 60 adb logcat -d -b crash | tail -n 80 || true
