@@ -27,7 +27,7 @@ concurrency:
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -95,8 +95,10 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Draw the widgets on an emulator
+        id: emu
         uses: reactivecircus/android-emulator-runner@v2
-        with:
+        continue-on-error: ${{ !!matrix.lab }}
+        with: &emulator
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
@@ -117,7 +119,7 @@ jobs:
             nohup sh -c 'adb logcat -v time > logcat-live.txt 2>&1' > /dev/null 2>&1 &
             timeout 1200 adb shell am instrument -w -e class ${{ matrix.tests }} io.github.maheralshokry.brewbench.test/androidx.test.runner.AndroidJUnitRunner | tee instrument.txt
             # Every step after the test is time-limited: with the emulator gone, adb waited for it until the job was cancelled.
-            timeout 20 adb get-state || { echo "The emulator went away during the test. Its last log lines:"; tail -n 250 logcat-live.txt; grep 'SpeedLab' logcat-live.txt; }
+            timeout 20 adb get-state || { touch emulator-gone; echo "The emulator went away during the test. Its last log lines:"; tail -n 250 logcat-live.txt; grep 'SpeedLab' logcat-live.txt; }
             timeout 60 adb logcat -d -s TimerTest AppFlowsTest SpeedLab | tee -a instrument.txt || true
             # A crash says why here (the app, or the page's renderer), before the check below ends the script.
             timeout 60 adb logcat -d -b crash | tail -n 80 || true
@@ -139,6 +141,15 @@ jobs:
             adb shell cmd uimode night no || true
             adb shell cmd statusbar collapse || true
             ls widget-shots | wc -l
+      # The speed lab's emulator goes away about every other time, on any build: once more on a new one. A lab that ran to its
+      # end and failed isn't tried again.
+      - name: The speed lab failed
+        if: steps.emu.outcome == 'failure' && matrix.lab && hashFiles('emulator-gone') == ''
+        run: exit 1
+      - name: The speed lab again, its emulator went away
+        if: steps.emu.outcome == 'failure' && matrix.lab && hashFiles('emulator-gone') != ''
+        uses: reactivecircus/android-emulator-runner@v2
+        with: *emulator
       # The notification pictures in the log too, as text: they can be read with the run's logs wherever the artifact
       # itself can't be downloaded.
       - name: Notification pictures in the log

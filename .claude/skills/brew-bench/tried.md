@@ -36,6 +36,8 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Light/dark: recolouring only the screen in the tap's frame and the rest of the page after it | Setting blocks aside and bringing them back cost more than it saved (110 → 260 ms of styling). |
 | Drawing a page ahead over the whole screen, marked `inert` | Marking it restyled every part of it twice, as the next tap came. |
 | Drawing it ahead under your page (`z-index:-1`) | The chip then draws your page again too. |
+| Getting the hidden sheets ready on every opening | The first one opens 15-35 ms sooner at 4x, but each took 130-240 ms at once, often right under a tap. |
+| Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 
 ## Looks the owner had removed

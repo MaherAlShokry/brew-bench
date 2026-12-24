@@ -27,9 +27,12 @@ function workOf(buf,frame){const ev=JSON.parse(buf.toString()).traceEvents,F=Str
   return {style:st,layout:lo,paint:Math.round(pa*10)/10}}
 async function run(port,work){const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',...(process.env.UA==='droid'?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}:{})});
   await c.route(/.*/,r=>r.request().url().startsWith('http://localhost')?r.continue():r.abort());const p=await c.newPage();
-  await p.addInitScript(s=>{sessionStorage.setItem('bb-splashed','1');if(!localStorage.getItem('bb-seeded')){eval('('+s+')()');localStorage.setItem('bb-seeded','1')}window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},seed.toString());
-  await p.goto('http://localhost:'+port+'/index.html');await p.waitForTimeout(2500);await p.reload();
-  const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});await p.waitForTimeout(4000);
+  await p.addInitScript(s=>{if(!localStorage.getItem('bb-seeded')){eval('('+s+')()');localStorage.setItem('bb-seeded','1')}window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},seed.toString());
+  // Opened as a person does, scene and all, on both builds: once as a new version, then again. (Skipping the scene, the app got
+  // its pages ready in the middle of the taps measured here instead of behind it.) First taps come a second after it lifts.
+  const gone=async()=>{await p.waitForFunction(()=>window.BEANS_OK&&!document.documentElement.classList.contains('splashing'),null,{timeout:60000});await p.waitForTimeout(1000)};
+  await p.goto('http://localhost:'+port+'/index.html');await gone();await p.reload();
+  const cdp=await c.newCDPSession(p);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});await gone();
   const out={};const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
   const frame=work?(await cdp.send('Page.getFrameTree')).frameTree.frame.id:null;
   const CAT=['devtools.timeline','disabled-by-default-devtools.timeline'];
@@ -40,7 +43,7 @@ async function run(port,work){const b=await chromium.launch();const c=await b.ne
   // happens once per page load, so one reading swung with whatever else the machine was doing; it's taken three times
   // (the page reloaded in between, each a true first visit) and the middle one kept.
   if(!want('first tab visits'));else if(work){const w=await traced(async()=>{for(const t of ['recipes','beans','explore','settings','dial']){await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000)}});out['first tab visits']=w}
-  else{const tries=[];for(let k=0;k<3;k++){if(k){await p.reload();await p.waitForTimeout(4000)}let jank=0;for(const t of ['recipes','beans','explore','settings','dial']){await p.evaluate(()=>{window.__fr=[];let l=performance.now();const f=x=>{__fr.push(x-l);l=x;if(__fr.length<54)requestAnimationFrame(f)};requestAnimationFrame(f)});
+  else{const tries=[];for(let k=0;k<3;k++){if(k){await p.reload();await gone()}let jank=0;for(const t of ['recipes','beans','explore','settings','dial']){await p.evaluate(()=>{window.__fr=[];let l=performance.now();const f=x=>{__fr.push(x-l);l=x;if(__fr.length<54)requestAnimationFrame(f)};requestAnimationFrame(f)});
     await p.tap('.bottomnav [data-bn="'+t+'"]');await p.waitForTimeout(1000);jank+=(await p.evaluate(()=>__fr)).reduce((a,x)=>a+Math.max(0,x-16.7),0)}tries.push(Math.round(jank))}out['first tab visits']=med(tries)}
   await p.waitForTimeout(8000);
   await p.evaluate(()=>{window.__lf=[];new PerformanceObserver(l=>{for(const e of l.getEntries())__lf.push(e.duration)}).observe({type:'long-animation-frame'});window.__ev=[];new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.interactionId)__ev.push(e.duration)}).observe({type:'event',durationThreshold:16})});

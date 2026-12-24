@@ -4,7 +4,8 @@
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
-const page=async(theme,w=360,ui)=>{const c=await b.newContext({viewport:{width:w,height:800},isMobile:true,serviceWorkers:'block',reducedMotion:'reduce'});const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+// (Always the same day: what Explore's card shows and which Advent doors are left change with the date.)
+const page=async(theme,w=360,ui)=>{const c=await b.newContext({viewport:{width:w,height:800},isMobile:true,serviceWorkers:'block',reducedMotion:'reduce'});await c.clock.setFixedTime(new Date('2026-12-22T10:00'));const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.addInitScript(a=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-theme',a[0]);if(a[1])localStorage.setItem('bb-ui',JSON.stringify(a[1]))},[theme,ui]);
   await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK);await p.waitForTimeout(1000);return [p,c]};
 const go=async(p,js)=>{await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(200);await p.evaluate(js);await p.waitForTimeout(1300)};

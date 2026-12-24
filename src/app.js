@@ -2203,7 +2203,8 @@ function cvShow(s,id){const rows=[...new Set([...s.querySelectorAll(CV_ROW)].map
 // a page was shown.
 // The rules are read ~1,500 at a time, one batch per quiet moment (all at once was ~100 ms at 4x); null until done.
 let CV_SEL=null,CV_H=null;
-function cvSel(){if(CV_SEL!=null)return CV_SEL;
+// (Not while the page is still loading: the last styles come after this code, and a slow phone read 30 of the 107 rules, for good.)
+function cvSel(){if(CV_SEL!=null)return CV_SEL;if(document.readyState==='loading')return null;
   const H=CV_H||(CV_H={out:new Set(['[style*="content-visibility: auto"]']),f:document.createDocumentFragment(),st:[...document.styleSheets].map(sh=>{try{return [sh.cssRules,0]}catch(e){return null}}).filter(Boolean)});
   for(let n=0;H.st.length&&n<1500;){const top=H.st[H.st.length-1],rs=top[0];if(top[1]>=rs.length){H.st.pop();continue}const r=rs[top[1]++];n++;
     if(r.style&&r.style.contentVisibility==='auto'&&r.selectorText)for(const x of r.selectorText.split(/,(?![^(]*\))/))try{H.f.querySelector(x);H.out.add(x.trim())}catch(e){}
@@ -2294,9 +2295,16 @@ const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q
 // few frames at a strength no screen can show (.ink in the styles), where the chip has to draw it but you don't see it.
 // Behind the opening scene for the bottom-bar pages (all of it, the first time a new version opens: bbHold), and in quiet moments for the rest.
 const INK_TABS=['recipes','beans','explore','settings'],INK_PAGES=['variety','map','process','champs','history','flow','wheel','words','tech','gear'],INKED=new Set();
+const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
+// The first opening of a version (or no way to tell).
+const INK_NEW=(()=>{try{return localStorage.getItem('bb-ink')!==INK_V}catch(e){return true}})();
+// Later openings: a phone keeps part of its programs, but Android's web view saves none itself. These few use most of what the taps
+// need between them (counted program by program: 784 left for the taps with nothing drawn, 478 after the four tabs, 201 with
+// these, 121 with all 45), so the rest isn't drawn again every time, half a minute of background work.
+const INK_FEW=['beans:passport+','map','variety+','explore+','recipes+'];
 const inkWait=n=>new Promise(r=>{const f=()=>n-->0?requestAnimationFrame(f):r();f()});
 // Every first screen before anything further down (a + on the name: the next two screens of it).
-const inkList=()=>{const a=[...INK_TABS,...Object.keys(BVIEWS).map(v=>'beans:'+v),...INK_PAGES];return [...a,...a.map(k=>k+'+')]};
+const inkList=(all=INK_NEW)=>{if(!all)return [...INK_TABS,...INK_FEW];const a=[...INK_TABS,...Object.keys(BVIEWS).map(v=>'beans:'+v),...INK_PAGES];return [...a,...a.map(k=>k+'+')]};
 // Built, and not the page or view you're on (that's drawn already). The map waits for its picture.
 const inkParts=k=>k.replace('+','').split(':');
 const inkReady=k=>{const [id,v]=inkParts(k),s=$(id);if(!s)return false;if(v)return !!$('bv-'+v)&&!BDIRTY.has(v);
@@ -2314,29 +2322,35 @@ function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classL
 // the page was restyled on the way in and again on the way out: 24-83 ms on a slow phone, just as you tapped the next thing.)
 for(const n of ['pointerdown','click'])addEventListener(n,e=>{const k=e.target.closest&&e.target.closest('.ink:not(.pgon):not([open])');if(!k)return;e.stopImmediatePropagation();e.preventDefault();
   if(n==='pointerdown'&&window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd()},{capture:true});
-const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
 // What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 8 s, or at a tap).
 // Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
 // Its end counts as a touch: the first tap comes just as it lifts, and the rest of the getting ready (a sheet, the pages inside
 // Explore) started in that very moment.
 window.bbHold=()=>inkHold().finally(()=>{USER_AT=performance.now()});
 async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
-  let was='';try{was=localStorage.getItem('bb-ink')}catch(e){}const all=was!==INK_V,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
+  const all=INK_NEW,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
   // (Noted at once: the long hold comes once a version, whatever happens to it.)
   if(all)try{localStorage.setItem('bb-ink',INK_V)}catch(e){}
   // The bottom-bar pages come first, and on a slow start get up to 8 s: with 4 s for everything, Varieties was built first and
   // nothing at all was drawn. The rest has what's left of 4 s.
   const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?700:tabs()?3600:7600);
   if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
-  while(go()){const k=inkNext(l);if(k){const t=performance.now();await inkPage(k);seen=performance.now();
+  // The sheets (a coffee, a recipe, the timer) come right after the Beans views: last in line, a slow phone had none of them ready
+  // but the lower half of pages people rarely open.
+  while(go()){const k=inkNext(l),sheet=all&&tabs()&&SHEETS_WARM<SHEETS_N&&window.BEANS_OK&&!/^beans:\w+$/.test(k);
+    if(sheet||k){const t=performance.now();await(sheet?warmSheets():inkPage(k));seen=performance.now();
       // A phone that takes this long over one page isn't made to do them all here: the scene lifts, and the rest are drawn in the
       // background later. (On an emulator that draws in software one page held the app up for many seconds.)
       if(seen-t>1200)return;continue}
-    if(all&&tabs()){const b=INK_PAGES.find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
+    // (On later openings only Explore's three most visited: built once you were in, they came 1.2 s after your first tap, on the second.)
+    if(tabs()){const b=(all?INK_PAGES:INK_PAGES.slice(0,3)).find(x=>LAZY[x]&&!BUILT[x]);if(b){BUILT[b]=1;try{LAZY[b]();holdQ(b)}catch(e){BUILT[b]=0}continue}}
     // (Nothing more to get ready, or one that never will be: it doesn't wait for that.)
-    if(l.every(x=>INKED.has(x))||performance.now()-seen>(tabs()?500:2500))break;await new Promise(r=>setTimeout(r,40))}
-  if(all)while(go()&&SHEETS_WARM<SHEETS_N&&window.BEANS_OK)await warmSheets()}
-function prebuildTabs(){const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
+    if(l.every(x=>INKED.has(x))||performance.now()-seen>(tabs()?500:2500))break;await new Promise(r=>setTimeout(r,40))}}
+function prebuildTabs(){
+  // Sheets are only got ready on the first opening of a version. Later it saves the first one 15-35 ms at most (INK_FEW covers their
+  // programs), and each took 130-240 ms in one go, right as you tapped the next thing.
+  if(OLDVIEW||!INK_NEW)SHEETS_WARM=SHEETS_N;
+  const ids=['recipes','map','gear','variety','process','words','history','flow','wheel','champs','tech'].filter(k=>LAZY[k]);
   // A step only starts in a real idle moment (not one the timeout forced). (The wait has an end: after 6 s a step goes
   // ahead in whatever idle time there is, or the rest would never be built.)
   // The bottom-bar pages are made ready back to back after opening (a few hundred ms in all on a phone), still only when
@@ -2384,7 +2398,7 @@ function prebuildTabs(){const ids=['recipes','map','gear','variety','process','w
       BUILT[ex]=1;try{LAZY[ex]();holdQ(ex)}catch(e){BUILT[ex]=0}idle(next);return}}
     // Then the sheets are opened once out of sight (so the first real one opens quickly): after the bottom-bar pages,
     // and only after 3 s without a touch, as each costs a phone a few dozen ms.
-    if(ink(INK_TABS))return;
+    if(ink(INK_NEW?INK_TABS:inkList()))return;
     if(SHEETS_WARM<3&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets().then(()=>idle(next));return}
     const id=ids.find(k=>!BUILT[k]);if(!id){if(SHEETS_WARM<SHEETS_N&&window.BEANS_OK){if(performance.now()-USER_AT<3000){setTimeout(()=>idle(next),600);return}warmSheets().then(()=>idle(next));return}if(ink(inkList()))return;const w=[...ids,'guide','scan'].find(k=>BUILT[k]&&!WARM.has(k)&&$(k)&&!$(k).classList.contains('pgon'));
       // The pages inside sections are warmed only after 3 s without a touch: each costs a phone a few dozen ms, which

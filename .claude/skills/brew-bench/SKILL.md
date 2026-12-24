@@ -415,12 +415,17 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   updated, so every new APK the owner tries starts from the worst state. Pages, Beans views and sheets are therefore
   drawn once out of sight (`inkPage`, `warmSheets`) behind the opening scene and in quiet moments. A new page or a new sheet
   goes in `INK_PAGES` / `warmSheets`; an entrance that plays on sight uses `inSight` so it isn't used up unseen
-  (`inkahead.cjs`). The bottom-bar pages always go first: on a slow start the time ran out on Varieties and nothing was drawn.
+  (`inkahead.cjs`). The bottom-bar pages always go first, then the sheets: on a slow start the time ran out on Varieties and nothing was drawn.
+  All of that is for a version's first opening. Later ones draw `INK_FEW`, five screens that between them use most programs the taps
+  need (Android's web view saves none itself, `GetGrShaderCache()` returns null). When the look changes a lot, count again which few those are.
   Reuse the shadow sizes, radii and blurs the app has: each new one is another program.
 - **Background work lands on the next tap.** People tap again 1-3 s after the last touch, and 0.5 s after the opening scene lifts: just
   when "a quiet moment" begins. Hidden pages are drawn with one pixel showing at the screen's foot (no restyle, drawn in the
   background a tile at a time) after 3 s without a touch, and the scene's end counts as a touch. Judge speed as a person walks through the
   app from a real opening, one build at a time, four rounds: three builds at once on one machine gave the opposite answer.
+- **The last styles come after the app's code.** Anything that reads the stylesheet, or measures, waits for `document.readyState` to leave
+  `loading`: a slow phone had read 30 of 107 rules and kept that for good, and only a busy computer showed it. So a test that fails
+  only under load is run six at once on this build and the last one before it's called flaky.
 - **Measure first visits in a new browser** (`FIRST=1 GPU=1 … slowphone.cjs`). Reloading the page keeps the programs, and hid
   every first-visit freeze for weeks. In the Android lab the build that runs first pays for the one after it.
 - **An old web view (Android 12's own is 91) draws every canvas on the graphics chip.** `OLDVIEW` keeps those off background drawing.
@@ -489,7 +494,7 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   `tests/e2e/sheetfirst.cjs` checks these. To see what a frame restyled and why, trace with the
   `disabled-by-default-devtools.timeline.invalidationTracking` category and read `StyleInvalidator`/`StyleRecalc`.
 - A kind of sheet opened for the first time is built cold (about twice as long). The coffee page, a recipe and a
-  country's page are each built once, out of sight, in a quiet moment (`warmSheets`), leaving nothing behind (no
+  country's page are each built once, out of sight, on a version's first opening (`warmSheets`), leaving nothing behind (no
   sheet open, no page to go back to, `BFROM` as it was). Add a step there for any new sheet people open often.
 - `content-visibility:auto` sections in a sheet (`vd-lite`) are dropped as the sheet jumps to the screen's foot to
   slide in and laid out again as they come back; that costs a few ms at the slide's start. Forcing the on-screen ones

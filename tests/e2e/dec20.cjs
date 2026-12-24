@@ -5,7 +5,8 @@
 const {chromium}=require('playwright');const seed=require('./seedbig.cjs');
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
 (async()=>{const b=await chromium.launch();const errs=[];
-const page=async(scheme,season,extra)=>{const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,colorScheme:scheme,reducedMotion:'reduce',serviceWorkers:'block'});const p=await c.newPage();
+// (Always the same day: what Explore's card shows and which Advent doors are left change with the date.)
+const page=async(scheme,season,extra)=>{const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,colorScheme:scheme,reducedMotion:'reduce',serviceWorkers:'block'});await c.clock.setFixedTime(new Date('2026-12-22T10:00'));const p=await c.newPage();
   p.on('pageerror',e=>errs.push(e.message));await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
   await p.addInitScript(([s,season,extra])=>{sessionStorage.setItem('bb-splashed','1');if(!localStorage.getItem('bb-seeded')){eval('('+s+')()');localStorage.setItem('bb-seeded','1');
     if(season)localStorage.setItem('bb-ui',JSON.stringify({vibe:'seasons',season}));if(extra)eval('('+extra+')()')}},[seed.toString(),season||'',extra?extra.toString():'']);
