@@ -47,7 +47,11 @@ public class AppFlowsTest {
 
     private void waitFor(String cond, long ms) throws Exception {
         long t0 = System.currentTimeMillis();
-        while (System.currentTimeMillis() - t0 < ms) { if ("true".equals(js("!!(" + cond + ")"))) return; Thread.sleep(300); }
+        while (System.currentTimeMillis() - t0 < ms) {
+            // A just-booted emulator can take over 20 s to load the page at all; keep asking until this wait's own limit.
+            String r; try { r = js("!!(" + cond + ")"); } catch (AssertionError e) { r = null; }
+            if ("true".equals(r)) return; Thread.sleep(300);
+        }
         throw new AssertionError("timed out waiting for " + cond);
     }
 
@@ -68,11 +72,11 @@ public class AppFlowsTest {
 
     // The bench: a few coffees and 150 brews with ratings, flavours, notes and dial-in snapshots, put in before a reload.
     static final String SEED = "(function(){var O=['ethiopia','kenya','colombia','panama','rwanda','yemen'],P=['washed','natural','honey'],B=[];"
-        + "for(var i=0;i<12;i++)B.push({id:'af'+i+'x1234',name:'Lot '+(i+1),roaster:'Spirit Hub',origin:O[i%6],process:P[i%3],rating:4,shelf:i<3,flavours:'peach, jasmine, honey',bag:250});"
+        + "for(var i=0;i<12;i++)B.push({id:'af'+i+'x1234',name:'Lot '+(i+1),roaster:'Spirit Hub',origin:O[i%6],process:P[i%3],rating:4,shelf:i<3,img:true,flavours:'peach, jasmine, honey',bag:250});"
         + "localStorage.setItem('bb-beans',JSON.stringify(B));var L=[],now=Date.now();"
         + "for(var i=0;i<150;i++){var b=B[i%12],ts=now-(i+1)*2*864e5;L.push({id:'af'+i+'log',ts:ts,date:new Date(ts).toISOString(),coffee:b.name,settings:'Tetsu Kasuya 4:6, 15g : 250g, 93\\u00b0C',stars:2+i%4,brewer:'v60',taste:['sour','good','bitter'][i%3],"
         + "notes:i%4?'':'Sweet and clean.',fl:[['fruity.stone-fruit.peach',3],['floral.floral.jasmine',2]],snap:{b:'v60',dose:15,water:250,rec:'Tetsu Kasuya 4:6',g:'zp6',c:44,t:93,bean:{id:b.id}}})}"
-        + "localStorage.setItem('bb-log',JSON.stringify(L));sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-rodebug','1');return 'ok'})()";
+        + "localStorage.setItem('bb-log',JSON.stringify(L));sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-rodebug','1');localStorage.setItem('bb-tips','99');localStorage.setItem('bb-visits','5');return 'ok'})()";
 
     /** CI's emulator runs with system animations off, which the WebView reports as "reduce motion", and then the app
      *  rightly shows no drag preview. Animations go back on for this test (before the app starts, so the page sees it)
@@ -93,60 +97,181 @@ public class AppFlowsTest {
         try (ActivityScenario<MainActivity> sc = ActivityScenario.launch(MainActivity.class)) {
             sc.onActivity(a -> act = a);
             step("launched");
+            // The screen runs at its fastest refresh (120 Hz where it has it): the window asks for the fastest mode at the
+            // current resolution.
+            final float[] hz = {0, -1};
+            sc.onActivity(a -> {
+                android.view.Display d = a.getWindowManager().getDefaultDisplay();
+                android.view.Display.Mode cur = d.getMode();
+                for (android.view.Display.Mode m : d.getSupportedModes()) {
+                    if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()) hz[0] = Math.max(hz[0], m.getRefreshRate());
+                    if (m.getModeId() == a.getWindow().getAttributes().preferredDisplayModeId) hz[1] = m.getRefreshRate();
+                }
+            });
+            Log.i(TAG, "refresh: fastest " + hz[0] + " Hz, asked " + hz[1] + " Hz");
+            assertEquals("the window asks for the screen's fastest refresh", hz[0], hz[1], 0.01f);
             waitFor("window.BEANS_OK", 60000);
+            // Once the page has drawn, on Android 15+ its view votes high (or for the screen's fastest rate) while it draws:
+            // the WebView's own vote is high only when it fills at least half the screen, so it must; a vote it has cast
+            // must not be a low one.
+            if (Build.VERSION.SDK_INT >= 35) {
+                final float[] v = {0, 0};
+                sc.onActivity(a -> {
+                    android.view.View w = a.getBridge().getWebView();
+                    android.util.DisplayMetrics dm = a.getResources().getDisplayMetrics();
+                    v[0] = (float) w.getWidth() * w.getHeight() / ((float) dm.widthPixels * dm.heightPixels);
+                    if (Build.VERSION.SDK_INT >= 35) v[1] = w.getRequestedFrameRate();
+                });
+                Log.i(TAG, "refresh: page covers " + v[0] + " of the screen, its vote " + v[1]);
+                assertTrue("the page fills the screen, so the WebView votes high while it draws", v[0] >= 0.5f);
+                assertTrue("the page's frame-rate vote is not a low one (" + v[1] + ")", Float.isNaN(v[1])
+                    || v[1] == android.view.View.REQUESTED_FRAME_RATE_CATEGORY_HIGH || v[1] >= hz[0] - 0.5f);
+            }
             assertEquals("ok", js(SEED));
+            // Coffee photos as a phone keeps them (#381): a full-size photo per coffee, made on a canvas, with the list and
+            // small copies the app makes once. Pop-ins on a phone are mostly pictures, so the bench needs real ones.
+            step("photos");
+            js("(window.__phd=0,Promise.all(JSON.parse(localStorage.getItem('bb-beans')).map(function(b,i){var c=document.createElement('canvas');c.width=1600;c.height=1200;var x=c.getContext('2d');"
+                + "x.fillStyle='hsl('+(i*30)+',45%,45%)';x.fillRect(0,0,1600,1200);for(var k=0;k<900;k++){x.fillStyle='hsla('+((i*30+k*7)%360)+',50%,'+(30+k%40)+'%,.6)';x.fillRect(Math.random()*1600,Math.random()*1200,20+Math.random()*120,20+Math.random()*120)}"
+                + "return BIMG.put(b.id,c.toDataURL('image/jpeg',.85)).then(function(){return BIMG.thumb(b.id)}).then(function(){return BIMG.small(b.id)})})).then(function(){__phd=1},function(e){__phd='ERR '+e}),1)");
+            waitFor("window.__phd===1", 120000);
             step("seeded, reloading");
             js("(location.reload(),1)");
             Thread.sleep(1500);
-            waitFor("window.BEANS_OK&&document.querySelector('main section.on')", 60000);
+            waitFor("window.BEANS_OK&&document.querySelector('main section.pgon')", 60000);
             js("(window.__errs=[],addEventListener('error',function(e){__errs.push(String(e.message))}),window.__lf=[],(function(){try{new PerformanceObserver(function(l){l.getEntries().forEach(function(e){__lf.push(e.duration)})}).observe({type:'long-animation-frame'})}catch(e){}})(),1)");
             step("reloaded, settling");
             Thread.sleep(4000);
+
+            // Every move recorded on the screen, to be looked at frame by frame as a phone recording is (#381): the tabs
+            // (first visits), a page inside Explore and back, a coffee, a recipe and Log a brew opened and closed. CI cuts
+            // the recording into frames and prints them in the log; each move's time from the start is logged below.
+            step("moves recorded");
+            // A first run opens the tips sheet: closed first, so the moves start from the Brew page.
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            waitFor("!document.querySelector('dialog[open]')", 8000);
+            Thread.sleep(1200);
+            final long[] rec0 = {System.currentTimeMillis()};
+            Thread mrec = new Thread(() -> {
+                try { rec0[0] = System.currentTimeMillis(); InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 34 /sdcard/Download/moves-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
+            });
+            mrec.start();
+            Thread.sleep(1500);
+            String[][] moves = {
+                {"tab recipes", "document.querySelector('.bottomnav [data-bn=\"recipes\"]').click()"},
+                {"tab beans", "document.querySelector('.bottomnav [data-bn=\"beans\"]').click()"},
+                {"tab explore", "document.querySelector('.bottomnav [data-bn=\"explore\"]').click()"},
+                {"explore varieties", "document.querySelector('#explore [data-go=\"variety\"]').click()"},
+                {"back", null},
+                {"tab settings", "document.querySelector('.bottomnav [data-bn=\"settings\"]').click()"},
+                {"tab brew", "document.querySelector('.bottomnav [data-bn=\"dial\"]').click()"},
+                {"tab beans again", "document.querySelector('.bottomnav [data-bn=\"beans\"]').click()"},
+                {"open a coffee", "openBean(BEANS[0].id)"},
+                {"back", null},
+                {"tab recipes again", "document.querySelector('.bottomnav [data-bn=\"recipes\"]').click()"},
+                {"open a recipe", "openRecipe(0)"},
+                {"back", null},
+                {"log a brew", "openLogForm()"},
+                {"back", null},
+                {"tab explore again", "document.querySelector('.bottomnav [data-bn=\"explore\"]').click()"},
+                {"explore origins map", "document.querySelector('#explore [data-go=\"map\"]').click()"},
+                {"back", null},
+            };
+            for (String[] m : moves) {
+                Log.i(TAG, "move at " + (System.currentTimeMillis() - rec0[0]) + " ms: " + m[0]);
+                if (m[1] == null) back(); else js("(" + m[1] + ",1)");
+                Thread.sleep(1700);
+            }
+            // The recording ends on its own; the strip recording further on can't start while it runs.
+            while (System.currentTimeMillis() - rec0[0] < 36000) Thread.sleep(500);
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            Thread.sleep(800);
 
             // The five tabs.
             for (String t : new String[]{"recipes", "beans", "explore", "settings", "dial"}) {
                 step("tab " + t);
                 js("(__lf=[],document.querySelector('.bottomnav [data-bn=\"" + t + "\"]').click(),1)");
                 Thread.sleep(1200);
-                assertEquals("on " + t, t, js("document.querySelector('main section.on').id"));
+                assertEquals("on " + t, t, js("document.querySelector('main section.pgon').id"));
                 Log.i(TAG, "tab " + t + ": busy " + js("Math.round(__lf.reduce(function(a,x){return a+Math.max(0,x-16)},0))") + " ms");
                 shot("tab-" + t);
             }
+
+            // Cards in sideways strips are drawn by the time they're on screen (#219: on a phone, cards at a strip's edge
+            // came in blank and popped in a few frames later). Every frame for a second after each page opens, and while
+            // the page's first strip is scrolled, any card that is on screen but not drawn yet is counted. A screen
+            // recording of it is kept too (strips-apiNN.mp4), to look at frame by frame.
+            step("strip cards drawn on time");
+            Thread rec = new Thread(() -> {
+                try { InstrumentationRegistry.getInstrumentation().getUiAutomation().executeShellCommand("screenrecord --time-limit 14 /sdcard/Download/strips-api" + Build.VERSION.SDK_INT + ".mp4").close(); } catch (Exception e) { Log.w(TAG, "no recording: " + e); }
+            });
+            rec.start();
+            Thread.sleep(800);
+            js("(window.__late=[],window.__probe=function(tag,n){var Q='.vcard,.pcard,.rcard,.ocard,.chwin';(function f(){var s=document.querySelector('main section.pgon');if(s)s.querySelectorAll(Q).forEach(function(e){var r=e.getBoundingClientRect();if(r.width&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight&&e.checkVisibility&&!e.checkVisibility({contentVisibilityAuto:true}))__late.push(tag+':'+(e.dataset.v||e.dataset.p||e.dataset.r||e.dataset.o||e.dataset.bean||e.className))});if(--n>0)requestAnimationFrame(f)})()},1)");
+            for (String t : new String[]{"variety", "process", "recipes", "map"}) {
+                js("(scrollTo(0,0),showTab('" + t + "'),__probe('" + t + "',60),1)");
+                Thread.sleep(1500);
+                js("(function(){var st=[].slice.call(document.querySelectorAll('main section.pgon *')).find(function(e){return e.scrollWidth>e.clientWidth+40&&/auto|scroll/.test(getComputedStyle(e).overflowX)});if(!st)return 0;var k=0;__probe('" + t + "-scroll',90);(function f(){st.scrollLeft+=24;if(++k<80)requestAnimationFrame(f)})();return 1})()");
+                Thread.sleep(1800);
+                shot("strips-" + t);
+            }
+            rec.join(20000);
+            String late = js("JSON.stringify(__late.slice(0,20))+' ('+__late.length+' frames with a card on screen not drawn yet)'");
+            Log.i(TAG, "strip cards late: " + late);
+            assertEquals("strip cards drawn by the time they're on screen: " + late, "0", js("String(__late.length)"));
 
             // A coffee opened, then closed with Android's back.
             step("open a coffee");
             js("(showTab('beans'),1)");
             Thread.sleep(900);
-            js("(openBean(BEANS[0].id),1)");
+            // A first run on a fresh install opens the tips sheet: close whatever is open first, so the coffee opens on its own
+            // (opened over tips, back rightly returns to the tips).
+            js("(document.querySelectorAll('dialog[open]').forEach(function(d){d.close()}),1)");
+            waitFor("!document.querySelector('dialog[open]')", 8000);
+            Thread.sleep(600);
+            js("(window.__pre=JSON.stringify([$('vd').open,VD_KEY,SHEETS_WARM,DSTACK.map(function(d){return d.id})]),openBean(BEANS[0].id),1)");
             Thread.sleep(1200);
             assertEquals("the coffee is open", "true", js("$('vd').open"));
             shot("coffee");
+            // Trace what back does on the device: each call of the page's back and each history step, with the state then.
+            js("(function(){var o=window.bbBack;window.__bbl=['open:'+JSON.stringify(history.state)];window.bbBack=function(){__bbl.push('bb:'+JSON.stringify(history.state));var r=o();__bbl.push('ret:'+r+':'+$('vd').open);return r};addEventListener('popstate',function(){__bbl.push('pop:'+JSON.stringify(history.state)+':'+$('vd').open)},true);return 1})()");
             back();
-            Thread.sleep(1000);
-            assertEquals("back closed it", "false", js("$('vd').open"));
+            // A slow emulator (Android 12 in CI) takes a few seconds to run the close: wait for it rather than a fixed pause.
+            try { waitFor("!$('vd').open", 10000); } catch (AssertionError e) {
+                // What the page knew when back didn't close it, then whether the page's own back closes it.
+                String st = js("JSON.stringify({state:history.state,len:history.length,hash:location.hash,backing:BACKING,fab:!!FAB_OPEN,navd:NAVD,dstack:DSTACK.map(function(d){return d.id}),hedge:HEDGE,hblock:HBLOCK,bb:typeof bbBack,vdh:VD_HIST.length,vdb:!!VD_BACK,vdcur:!!VD_CUR,closing:$('vd').className,errs:window.__errs,fabb:FAB_BACKING,lst:typeof LST_AT!=='undefined'&&LST_AT,trace:window.__bbl,pre:window.__pre})");
+                String direct = js("String(bbBack())");
+                Thread.sleep(3000);
+                throw new AssertionError("back didn't close the coffee; page " + st + "; bbBack() said " + direct + " and then open=" + js("$('vd').open"));
+            }
 
-            // Settings > Brew log > back: the app never zooms out and Settings is where it was.
+            // Beans > Brew log > back: back returns to the coffees, the app never zooms out and Beans is where it was.
             step("brew log and back");
-            js("(showTab('settings'),1)");
+            js("(showTab('beans'),1)");
             Thread.sleep(900);
             js("(scrollTo(0,200),1)");
             Thread.sleep(400);
             String y0 = js("String(Math.round(scrollY))");
-            js("(document.querySelector('#settings [data-go=\"log\"]').click(),1)");
+            js("(document.querySelector('#bg-views [data-v=\"log\"]').click(),1)");
             Thread.sleep(1200);
-            assertEquals("the log is open", "log", js("document.querySelector('main section.on').id"));
+            assertEquals("the log is open", "log", js("BVIEW"));
             shot("log");
             js("(window.__ih=[],(function f(){__ih.push(innerHeight);if(__ih.length<60)requestAnimationFrame(f)})(),1)");
             back();
-            Thread.sleep(1300);
-            assertEquals("back to Settings", "settings", js("document.querySelector('main section.on').id"));
+            waitFor("BVIEW==='coffees'", 10000);
+            Thread.sleep(500);
+            assertEquals("still in Beans", "beans", js("document.querySelector('main section.pgon').id"));
             assertEquals("never zoomed out on the way back", "1", js("String(new Set(__ih).size)"));
-            assertEquals("Settings where you left it", y0, js("String(Math.round(scrollY))"));
+            assertEquals("Beans where you left it", y0, js("String(Math.round(scrollY))"));
 
-            // The predictive back gesture (Android 14 and later report the drag): a page follows the finger, then springs back.
+            // The predictive back gesture (Android 14 and later report the drag): an Explore page follows the finger,
+            // then springs back.
             if (Build.VERSION.SDK_INT >= 34) {
-                js("(document.querySelector('#settings [data-go=\"log\"]').click(),1)");
+                js("(showTab('explore'),1)");
+                Thread.sleep(900);
+                js("(document.querySelector('#explore [data-go=\"variety\"]').click(),1)");
                 Thread.sleep(1200);
+                String pg = "document.querySelector('main section.pgon')";
                 act.runOnUiThread(() -> {
                     act.getOnBackPressedDispatcher().dispatchOnBackStarted(new BackEventCompat(10f, 900f, 0f, BackEventCompat.EDGE_LEFT));
                     act.getOnBackPressedDispatcher().dispatchOnBackProgressed(new BackEventCompat(200f, 900f, 0.6f, BackEventCompat.EDGE_LEFT));
@@ -155,14 +280,16 @@ public class AppFlowsTest {
                 if ("true".equals(js("RM()"))) {
                     // Reduce motion on (the scale didn't take): no preview, the page stays put.
                     Log.i(TAG, "reduce motion is on: checking that the page stays put");
-                    assertEquals("no drag preview with reduce motion", "false", js("$('log').classList.contains('bk-drag')"));
+                    assertEquals("no drag preview with reduce motion", "false", js(pg + ".classList.contains('bk-drag')"));
                 } else {
-                    assertEquals("the page follows the drag", "true", js("$('log').classList.contains('bk-drag')&&parseFloat($('log').style.getPropertyValue('--bk-s'))<1"));
+                    assertEquals("the page follows the drag", "true", js(pg + ".classList.contains('bk-drag')&&parseFloat(" + pg + ".style.getPropertyValue('--bk-s'))<1"));
                     shot("back-drag");
                 }
                 act.runOnUiThread(() -> act.getOnBackPressedDispatcher().dispatchOnBackCancelled());
-                Thread.sleep(700);
-                assertEquals("…and springs back when you let it go", "false", js("$('log').classList.contains('bk-drag')"));
+                // The spring back is a 0.2 s ease and its clean-up a timer: on a busy emulator (the bench now has photos) that
+                // timer can run late, so it's waited for rather than read at a fixed moment.
+                try { waitFor("!" + pg + ".classList.contains('bk-drag')", 3000); } catch (AssertionError e) { /* reported below */ }
+                assertEquals("…and springs back when you let it go", "false", js(pg + ".classList.contains('bk-drag')"));
                 back();
                 Thread.sleep(1200);
             }

@@ -13,7 +13,7 @@ const {chromium}=require('playwright');const S='ed/';
  if(mode==='light'){
   ok('starts with 4 steps',(await p.locator('.se-row').count())===4);
   await p.click('[data-add="swirl"]');ok('swirl added',(await p.locator('.se-row').count())===5,await p.locator('.se-row').last().locator('.se-x').inputValue());
-  await p.click('[data-del="4"]');
+  await p.evaluate(()=>LOG_OPEN(4,true));await p.waitForTimeout(300);await p.click('[data-del="4"]');
   // edit a time: "75" -> 1:15
   const t=p.locator('.se-row').nth(2).locator('.se-t');await t.fill('75');await p.locator('#re-name').click();ok('75 reads as 1:15',(await t.inputValue())==='1:15',await t.inputValue());
   await t.fill('3:30');await p.locator('#re-name').click();ok('out-of-order time flagged',await p.locator('.se-row').nth(3).locator('.se-t').evaluate(e=>e.classList.contains('bad')));await t.fill('1:30');await p.locator('#re-name').click();

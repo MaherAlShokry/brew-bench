@@ -13,14 +13,14 @@ let [c,p]=await open(6,null);
 await p.evaluate(()=>{showTab('settings')});await p.waitForTimeout(600);
 await p.evaluate(()=>document.querySelector('#settings .vibe[data-vibe="seasons"]').click());await p.waitForTimeout(900);
 let s=await p.evaluate(()=>({vibe:document.documentElement.dataset.vibe,ui:UI.vibe,seg:!!$('st-season'),paper:getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()}));
-ok('Seasons in July: the summer palette, and the season choice shows',s.vibe==='summer'&&s.ui==='seasons'&&s.seg&&s.paper.toUpperCase()==='#FBF8EF',s);
+ok('Seasons in July: the summer palette, and the season choice shows',s.vibe==='summer'&&s.ui==='seasons'&&s.seg&&s.paper.toUpperCase()==='#FFF6E6',s);
 await p.evaluate(()=>[...$('st-season').querySelectorAll('button')].find(x=>x.dataset.v==='winter').click());await p.waitForTimeout(700);
 s=await p.evaluate(()=>{showTab('beans');return {vibe:document.documentElement.dataset.vibe,tag:($('bg-hero').querySelector('.bgh-k')||{}).textContent||''}});
 ok('picking Winter: the winter palette, and the Beans header says Winter',s.vibe==='winter'&&/Winter/.test(s.tag),s);
 // The season's touches: its scene in the Beans header and the Brew page, its word under the greeting, its collection
 // leading the Recipes shelf; reduce motion stops the drifting.
 await p.waitForTimeout(600);
-s=await p.evaluate(()=>{showTab('dial');return {bean:!!document.querySelector('#bg-hero>.sfx.sfx-winter'),brew:!!document.querySelector('header.hero>.sfx.sfx-winter'),tip:(document.querySelector('.wl-ssn')||{}).textContent||'',col:COLS[0][1]}});
+s=await p.evaluate(()=>{showTab('dial');return {bean:!!document.querySelector('#bg-hero>.sfx.sfx-winter'),brew:!!document.querySelector('#dial .hero>.sfx.sfx-winter'),tip:(document.querySelector('.wl-ssn')||{}).textContent||'',col:COLS[0][1]}});
 ok('winter scene on both cards, its word on the Brew page, Winter warmers first in Collections',s.bean&&s.brew&&/^Winter/.test(s.tip)&&!/coarser|finer|hotter|cooler|degree/.test(s.tip)&&/Winter warmers/.test(s.col),s);
 s=await p.evaluate(()=>{document.documentElement.setAttribute('data-motion','reduced');const b=document.querySelector('.sfx>b');const r=getComputedStyle(b).animationName;document.documentElement.removeAttribute('data-motion');return r});
 ok('reduce motion: nothing drifts',s==='none',s);

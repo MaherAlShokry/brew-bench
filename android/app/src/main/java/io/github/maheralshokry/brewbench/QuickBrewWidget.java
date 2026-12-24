@@ -50,7 +50,15 @@ public class QuickBrewWidget extends AppWidgetProvider {
             q.step = s.step;
             q.next = done ? "" : s.next;
             q.hasNext = s.t.length > 0;
+            q.steps = s.t.length;
+            { long sec = el / 1000; q.time = (sec / 60) + ":" + String.format(java.util.Locale.ROOT, "%02d", sec % 60); }
+            q.stepAt = Math.max(1, Math.min(s.t.length, s.cur(el) + 1));
             q.frac = s.total > 0 ? Math.min(1f, el / (float) s.total) : 0;
+            // The coffee it's brewing with, for the finished brew's picture.
+            try {
+                JSONObject bean = new JSONObject(BrewWidget.prefs(ctx).getString("brew", "{}")).optJSONObject("bean");
+                if (bean != null) { q.beanTitle = bean.optString("title", ""); q.beanPhoto = bean.optString("ph", ""); }
+            } catch (Exception ignored) { }
         } else {
             JSONObject o;
             try { o = new JSONObject(BrewWidget.prefs(ctx).getString("brew", "{}")); } catch (Exception e) { o = new JSONObject(); }
@@ -70,22 +78,25 @@ public class QuickBrewWidget extends AppWidgetProvider {
                 startHere = steps != null && steps.length() > 0 && o.optLong("total", 0L) > 0;
             }
         }
-        ShelfArt.Theme t = ShelfArt.Theme.of(BrewWidget.prefs(ctx).getString("theme", ""));
         WidgetArt.Places at = new WidgetArt.Places();
         float fw = Math.max(110, w), fh = Math.max(48, h);
-        try { v.setImageViewBitmap(R.id.q_art, WidgetArt.quick(ctx, t, q, fw, fh, at)); } catch (Exception ignored) { }
+        String tj = BrewWidget.prefs(ctx).getString("theme", "");
+        ShelfArt.Theme t = ShelfArt.art(ctx, v, R.id.q_art, tj, th -> WidgetArt.quick(ctx, th, q, fw, fh, at));
         v.setContentDescription(R.id.q_art, q.brewing ? q.label + ": " + q.name + ". " + q.step : "Quick brew: " + q.name);
         // The clock, where the picture left room for it.
         v.setViewVisibility(R.id.q_chrono, at.clock ? View.VISIBLE : View.GONE);
         if (at.clock) {
             v.setViewPadding(R.id.q_clkbox, BrewWidget.dp(ctx, Math.round(at.clockLeft)), BrewWidget.dp(ctx, Math.round(at.clockTop)), 0, 0);
             v.setTextViewTextSize(R.id.q_chrono, TypedValue.COMPLEX_UNIT_DIP, at.clockSize);
-            v.setTextColor(R.id.q_chrono, t.ink);
+            // The clock's colour follows the phone's mode with the picture (Android 12 and later).
+            if (t.dual && android.os.Build.VERSION.SDK_INT >= 31) v.setColorInt(R.id.q_chrono, "setTextColor", ShelfArt.Theme.of(tj, false).ink, ShelfArt.Theme.of(tj, true).ink);
+            else v.setTextColor(R.id.q_chrono, t.ink);
             v.setChronometer(R.id.q_chrono, SystemClock.elapsedRealtime() - el, null, q.run);
         }
         // The tap areas on the drawn buttons.
         v.setViewVisibility(R.id.q_ctl, at.twoButtons ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.q_go, at.button ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.q_dock, at.button ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.q_rec, at.side ? View.VISIBLE : View.GONE);
         if (q.brewing) {
             v.setOnClickPendingIntent(R.id.q_root, BrewWidget.open(ctx, "resume", 22));
             v.setOnClickPendingIntent(R.id.q_pp, BrewTimer.action(ctx, BrewTimer.TOGGLE, 50));
@@ -99,6 +110,7 @@ public class QuickBrewWidget extends AppWidgetProvider {
             // Starts the brew from here: the clock, the notification and the buttons run without opening the app (which
             // opens on the timer instead if it hasn't sent this recipe's steps yet).
             v.setOnClickPendingIntent(R.id.q_go, startHere ? BrewTimer.action(ctx, BrewTimer.START, 21) : BrewWidget.open(ctx, "timer:" + key, 21));
+            v.setOnClickPendingIntent(R.id.q_rec, BrewWidget.open(ctx, "recipe:" + key, 24));
         }
         return v;
     }

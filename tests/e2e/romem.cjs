@@ -36,7 +36,7 @@ await p.evaluate(async()=>{goTab('beans');const c=document.createElement('canvas
 const lg=await p.evaluate(()=>({mark:/ro-mark logo/.test(roMark('Kuf Roastery')),plain:/ro-mark logo/.test(roMark('Julith Coffee'))}));
 ok('a roastery with a logo shows it, one without keeps its initials',lg.mark&&!lg.plain,lg);
 await p.evaluate(()=>openRoasterNow('Kuf Roastery'));await p.waitForTimeout(500);
-const rp=await p.evaluate(()=>({btn:!!$('ro-logo'),img:!!document.querySelector('.ro-title .ro-mark.logo img'),rm:!!$('ro-logo-rm')}));
+const rp=await p.evaluate(()=>({btn:!!$('ro-logo'),img:!!document.querySelector('.ro-pbtn .ro-plate img'),rm:!!$('ro-logo-rm')}));
 ok('its page shows the logo, to change or remove',rp.btn&&rp.img&&rp.rm,rp);
 ok('Remove sits in the pen\u2019s menu, not on the page',await p.evaluate(()=>$('ro-logo-menu').hidden&&!!$('ro-logo-menu').contains($('ro-logo-rm'))));await p.evaluate(()=>$('ro-logo').click());await p.waitForTimeout(150);ok('the pen opens it',await p.evaluate(()=>!$('ro-logo-menu').hidden));await p.evaluate(()=>$('ro-logo-rm').click());await p.waitForTimeout(500);ok('removing it brings back the initials',await p.evaluate(()=>!/ro-mark logo/.test(roMark('Kuf Roastery'))&&!document.querySelector('.ro-title .ro-mark.logo')));
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(400);
@@ -45,7 +45,7 @@ await p.evaluate(()=>openBeanEditor(null));await p.waitForTimeout(700);
 await p.click('#be-roaster');await p.type('#be-roaster','ku');await p.waitForTimeout(300);
 const dd=await p.evaluate(()=>[...document.querySelectorAll('#be-rsug .aco')].map(o=>o.querySelector('b').textContent+'|'+o.querySelector('small').textContent));
 ok('typing shows your roastery first, with how many coffees',dd[0]==='Kuf Roastery|2 coffees',dd);
-const wide=await p.evaluate(()=>{const l=$('be-rsug').getBoundingClientRect(),r=$('be-roaster').closest('.two').getBoundingClientRect();return Math.abs(l.width-r.width)<2});
+const wide=await p.evaluate(()=>{const l=$('be-rsug').getBoundingClientRect(),r=$('be-roaster').closest('.two,.bf3-ro').getBoundingClientRect();return Math.abs(l.width-r.width)<2});
 ok('the list is as wide as the row',wide);
 await p.tap('#be-rsug [data-i="0"]');await p.waitForTimeout(200);ok('tapping one fills it in',await p.evaluate(()=>$('be-roaster').value==='Kuf Roastery'));
 await p.fill('#be-roaster','');await p.type('#be-roaster','spec');await p.waitForTimeout(300);

@@ -1,5 +1,5 @@
 // Origins map: "In season" lists the origins being harvested this month and those whose new crop is arriving, from
-// each origin's harvest months; the map highlights them, and a region in the legend replaces the season.
+// each origin's harvest months; the map highlights them, and tapping the chosen one again clears it.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const ok=(n,v,x)=>console.log((v?'ok  ':'FAIL')+' '+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
@@ -15,5 +15,5 @@ const on=await p.evaluate(()=>{const mo=new Date().getMonth(),want=seasonList('n
   return{same:JSON.stringify(want)===JSON.stringify(chips),dim:$('worldmap').classList.contains('dim'),hlOk:hl.every(k=>want.includes(k)),n:chips.length}});
 ok('Harvest now lists this month’s origins and highlights them on the map',on.same&&on.dim&&on.hlOk&&on.n>0,on);
 await p.click('.ms-chips [data-o]');await p.waitForTimeout(400);ok('a listed origin opens on the map',await p.evaluate(()=>!!SEL));
-await p.click('#legend [data-hl]');await p.waitForTimeout(300);ok('picking a region replaces the season',await p.evaluate(()=>SEASON===null&&!document.querySelector('.ms-chips')));
+await p.click('[data-ss="now"]');await p.waitForTimeout(300);ok('tapping Harvest now again clears the season',await p.evaluate(()=>SEASON===null&&!document.querySelector('.ms-chips')));
 ok('no errors',!errs.length,errs);await b.close()})();

@@ -16,9 +16,9 @@ const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const vis=e=>e
   return out});r.forEach(x=>{if(!found.has(x))found.set(x,lbl+'/'+th)})};
 const tabs=await p.evaluate(()=>[...document.querySelectorAll('main section')].map(s=>s.id).filter(Boolean));
 for(const t of tabs){try{await p.evaluate(t=>goTab(t),t)}catch(e){continue}await p.waitForTimeout(600);
- await p.evaluate(()=>document.querySelectorAll('main section.on details').forEach(d=>d.open=true));await p.waitForTimeout(200);
- if(t==='gear')for(const g of ['set','dials','brew','lib','acc']){await p.evaluate(g=>{gearTab(g);document.querySelectorAll('main section.on details').forEach(d=>d.open=true)},g);await p.waitForTimeout(300);await scan('gear:'+g)}
- else if(t==='beans')for(const v of [1,2,3,4,5]){await p.evaluate(v=>{document.querySelector('#bg-views button:nth-child('+v+')').click();document.querySelectorAll('main section.on details').forEach(d=>d.open=true)},v);await p.waitForTimeout(400);await scan('beans:'+v)}
+ await p.evaluate(()=>document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true));await p.waitForTimeout(200);
+ if(t==='gear')for(const g of ['set','dials','brew','lib','acc']){await p.evaluate(g=>{gearTab(g);document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true)},g);await p.waitForTimeout(300);await scan('gear:'+g)}
+ else if(t==='beans')for(const v of [1,2,3,4,5]){await p.evaluate(v=>{document.querySelector('#bg-views button:nth-child('+v+')').click();document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true)},v);await p.waitForTimeout(400);await scan('beans:'+v)}
  else await scan(t)}
 // dialogs
 for(const [n,f] of [['bean',()=>openBean(BEANS[0].id)],['editor',()=>openBeanEditor()],['recipe',()=>openRecipe(0)],['variety',()=>openVariety('geisha')],['word',()=>openWord(GLOSSARY[0][0])]]){try{await p.evaluate(f);await p.waitForTimeout(500);await p.evaluate(()=>document.querySelectorAll('dialog[open] details').forEach(d=>d.open=true));await scan('dlg:'+n);await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(300)}catch(e){console.log('skip',n,e.message.slice(0,60))}}

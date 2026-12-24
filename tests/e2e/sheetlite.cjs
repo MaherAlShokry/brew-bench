@@ -9,12 +9,29 @@ await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await p.ad
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});
 await p.evaluate(()=>showTab('beans'));await p.waitForTimeout(1200);
 const a=await p.evaluate(()=>{const d=$('vd');openBean(BEANS[0].id);const kids=[...d.querySelectorAll('.vd-body>*')];
-  return{lite:d.classList.contains('vd-lite'),first:getComputedStyle(kids[0]).contentVisibility,later:kids.slice(2).every(k=>getComputedStyle(k).contentVisibility==='auto'),n:kids.length}});
-ok('a coffee slides in with only its first sections drawn',a.lite&&a.first==='visible'&&a.later&&a.n>3,a);
+  // Past the first four, a section is drawn at once if it starts on the first screen, and otherwise waits hidden
+  // (content-visibility:auto drew each near one a frame later, moving the page under it: a repaint of the whole sheet).
+  const cv=k=>getComputedStyle(k).contentVisibility,on=k=>k.getBoundingClientRect().top<innerHeight,rest=kids.slice(4).filter(k=>!k.matches('.bd-dock,.ro-h,.og-list'));
+  return{lite:d.classList.contains('vd-lite'),first:cv(kids[0]),fourth:cv(kids[3]),later:rest.filter(k=>!on(k)).every(k=>cv(k)==='hidden'),heldOnScreen:rest.filter(k=>on(k)&&cv(k)!=='visible').length,n:kids.length}});
+ok('a coffee slides in with only its first screen drawn: what starts below it waits, hidden, and nothing on it is held',a.lite&&a.first==='visible'&&a.fourth==='visible'&&a.later&&!a.heldOnScreen&&a.n>5,a);
+// A page whose first sections are short has a fifth that starts on the first screen: it is drawn at once, the far ones wait.
+const s5=await p.evaluate(()=>{const d=$('vd'),k=[...d.querySelectorAll('.vd-body>*')].filter(x=>!x.matches('.bd-dock'));k.slice(0,4).forEach(x=>{x.style.height='60px';x.style.overflow='hidden'});
+  k.slice(4).forEach(x=>x.classList.add('vdh'));d._held=k.slice(4);vdTrim(d);const r={fifthTop:Math.round(k[4].getBoundingClientRect().top),fifth:k[4].classList.contains('vdh'),last:k[k.length-1].classList.contains('vdh')};
+  k.forEach(x=>{x.style.height='';x.style.overflow='';x.classList.remove('vdh')});return r});
+ok('a section that starts on the first screen is drawn at once; one far below still waits',s5.fifthTop<844&&!s5.fifth&&s5.last,s5);
+await p.waitForTimeout(1000);
 await p.waitForTimeout(1000);
 const c=await p.evaluate(()=>{const d=$('vd');const kids=[...d.querySelectorAll('.vd-body>*')];const f=d.querySelector('.bfacts');
-  const fitted=f?f.style.getPropertyValue('--bfs')!=='':true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
+  const fitted=f?(!f.querySelector('b.nw')||f.style.getPropertyValue('--bfs')!==''):true;return{lite:d.classList.contains('vd-lite'),all:kids.every(k=>getComputedStyle(k).contentVisibility==='visible'),fitted}});
 ok('once it is in, every section is drawn and the fact tiles are fitted',!c.lite&&c.all&&c.fitted,c);
+await p.evaluate(()=>history.back());await p.waitForTimeout(800);
+// Letting go at the end of the slide restyles only what was held: keyed on the sheet's own class over a bare
+// :nth-child, it restyled every element of the sheet (~300 for a recipe page, which holds nothing).
+await p.evaluate(()=>showTab('recipes'));await p.waitForTimeout(1000);
+const all=await p.evaluate(()=>{openRecipe(0);return $('vd').querySelectorAll('*').length});await p.waitForTimeout(150);
+await b.startTracing(p,{categories:['devtools.timeline']});await p.waitForTimeout(900);const tev=JSON.parse((await b.stopTracing()).toString()).traceEvents;
+const late=Math.max(0,...tev.filter(e=>e.name==='UpdateLayoutTree'&&e.args&&e.args.elementCount).map(e=>e.args.elementCount));
+ok('a recipe page is not restyled whole as it finishes sliding in',late<all/3,{late,all});
 await p.evaluate(()=>history.back());await p.waitForTimeout(800);
 const r=await p.evaluate(()=>{const lines=['Tetsu Kasuya 4:6, 20g : 320g, 92°C','Hoffmann 1 cup (V60), 15 g : 250 g, 1:16.7, 94 °C, Comandante C40 24 clicks','18g/300g Kalita Wave',''];
   const same=lines.every(t=>JSON.stringify(parseSettings(t))===JSON.stringify(parseSettings0(t)));

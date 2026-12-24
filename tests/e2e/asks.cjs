@@ -10,9 +10,9 @@ await p.click('#bd-left');await p.waitForTimeout(500);await p.click('#ask-no');a
 await p.evaluate(()=>$('vd').close());await p.waitForTimeout(500);
 // delete a brew: it goes at once with Undo; Undo brings it back in place, and without Undo it stays gone
 await p.evaluate(()=>goTab('log'));await p.waitForTimeout(600);const n0=await p.evaluate(()=>LOG.length),id0=await p.evaluate(()=>LOG[0].id);
-await p.evaluate(()=>document.querySelector('#l-list [data-del]').click());await p.waitForTimeout(500);await p.screenshot({path:'ask-del.png'});
+await p.evaluate(()=>{LOG_OPEN(+document.querySelector('#l-track .lg-e').dataset.i);document.querySelector('#l-list [data-del]').click()});await p.waitForTimeout(500);await p.screenshot({path:'ask-del.png'});
 ok('delete removes it at once',await p.evaluate(n=>LOG.length===n-1,n0));
 ok('offers undo',await p.evaluate(()=>/Undo/.test($('toast').textContent)&&$('toast').classList.contains('show')));
 await p.evaluate(()=>document.querySelector('#toast .tact').click());await p.waitForTimeout(400);ok('undo brings it back in place',await p.evaluate(([n,id])=>LOG.length===n&&LOG[0].id===id,[n0,id0]));
-await p.evaluate(()=>document.querySelector('#l-list [data-del]').click());await p.waitForTimeout(7200);ok('stays deleted after undo time',await p.evaluate(n=>LOG.length===n-1&&JSON.parse(localStorage.getItem('bb-log')).length===n-1,n0));
+await p.evaluate(()=>{LOG_OPEN(+document.querySelector('#l-track .lg-e').dataset.i);document.querySelector('#l-list [data-del]').click()});await p.waitForTimeout(7200);ok('stays deleted after undo time',await p.evaluate(n=>LOG.length===n-1&&JSON.parse(localStorage.getItem('bb-log')).length===n-1,n0));
 ok('no native boxes, no errors',!errs.length,errs);await b.close()})()

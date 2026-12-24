@@ -36,7 +36,7 @@ const tq=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='The U
   return{justSaved:JUST_SAVED===e.id,why,coffee:e.coffee,snap:e.snap&&{b:e.snap.b,g:e.snap.g,c:e.snap.c,rec:e.snap.rec,bean:e.snap.bean&&e.snap.bean.id},secs:e.secs,taste:e.taste,dn:DIALNEXT.sma1234x&&DIALNEXT.sma1234x.ch}});
 // (Stopped a minute in, the drawdown counts as early, and that sets the grind: the surest grind signal.)
 // (Sour too: with the grind set by the drawdown, the taste moves the water's heat: one row each, the reasons under them.)
-ok('the taste card says what to change next time and why',/^Next timeGrind.+ → .+finer.+Heat.+ → .+°Chotter.+Your next brewGrind.+Heat.+°CRatio1:.+Why: Drawdown 30 s early · Sour: too little extractedSaved for .+: the Brew page starts here next time$/.test(tq.why),tq.why);
+ok('the taste card says what to change next time and why',/^Next timeGrind.+ → .+finer.+Heat.+ → .+°Chotter.+Your next brew.+Grind.+°CHeat.+1:.+Ratio.*Why: Drawdown 30 s early · Sour: too little extractedSaved for .+: the Brew page starts here next time$/.test(tq.why),tq.why);
 ok('a brew just saved is marked to settle into place in the log',tq.justSaved,tq);
 ok('a recipe brew is logged with its brewer, grind, recipe, coffee and how long it took',tq.snap&&tq.snap.b==='v60'&&tq.snap.g==='zp6'&&tq.snap.c!=null&&tq.snap.rec==='The Ultimate V60'&&tq.snap.bean==='sma1234x'&&tq.coffee==='Gesha Village'&&tq.secs>=60,tq);
 ok('…with how it tasted, and the suggestion kept for the coffee',tq.taste==='sour'&&tq.dn==='grind',tq);
@@ -44,8 +44,8 @@ ok('…with how it tasted, and the suggestion kept for the coffee',tq.taste==='s
 await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('log');renderLogList(1)});await p.waitForTimeout(900);
 const sk=await p.evaluate(async()=>{const s=document.querySelector('#l-list [data-lstack]');const trend=!!s.querySelector('.lst-trend path'),line=!!s.querySelector('.lst-best');lstOpen(s.dataset.lstack);await new Promise(r=>setTimeout(r,500));
   const c=document.querySelector('#l-list .lst-bestc');const dh=document.querySelector('#l-list .dhist');const out={trend,line,card:c&&c.textContent,dh:dh&&{k:dh.querySelector('.dh-k').textContent,paths:dh.querySelectorAll('path').length}};c.click();await new Promise(r=>setTimeout(r,800));
-  out.badge=[...document.querySelectorAll('#l-list .le-slide')].filter(x=>x.querySelector('.le-bestb')).map(x=>+x.dataset.k);out.k=+c.dataset.lbest;
-  const tr=$('l-track');out.at=Math.round(tr.scrollLeft/(tr.firstElementChild.offsetWidth+12));history.back();await new Promise(r=>setTimeout(r,500));return out});
+  out.badge=[...document.querySelectorAll('#l-list .lg-e')].filter(x=>x.querySelector('.lg-chbest')).map(x=>+x.dataset.k);out.k=+c.dataset.lbest;
+  {const li=document.querySelector('#l-list .lg-e[data-k="'+out.k+'"]');out.at=li&&!li.querySelector('.lg-det').hidden?out.k:-1}history.back();await new Promise(r=>setTimeout(r,500));return out});
 ok('a stack shows a rating trend, no settings line',sk.trend&&!sk.line,sk);
 ok('an opened stack starts with your best brew and its settings',/^Your best brew · .*Grind5\.0Heat92°CRatio1:16\.7/.test(sk.card||''),sk.card);
 ok('…with how its brews went: rating, grind and temperature',sk.dh&&sk.dh.paths===3&&/Rating/.test(sk.dh.k)&&/Grind 5\.0–5\.8/.test(sk.dh.k)&&/92–\d\d°C/.test(sk.dh.k),sk.dh);
@@ -66,7 +66,7 @@ const sk2=await p.evaluate(()=>{const s=skillStats(MYLOG());return{s,t:['climb',
 ok('skill trophies count from your brews',sk2.s.climb>=1&&sk2.s.fixed>=1&&sk2.s.cup5&&sk2.t.every(Boolean),sk2);
 // 8. A recipe's timer, with the coffee picked: it offers your best for it, and one tap brews with it.
 const ub=await p.evaluate(async()=>{const i=RECIPES.findIndex(r=>r.name==='The Ultimate V60');openTimerNow(i);await new Promise(r=>setTimeout(r,300));const b=$('tm-usebest');const t=b&&b.textContent;
-  if(b)b.click();await new Promise(r=>setTimeout(r,300));const o={t,set:TM.p&&TM.p.set&&TM.p.set.zp6,temp:TM.p&&TM.p.temp,meta:document.querySelector('.tm-meta').textContent,gone:!$('tm-usebest')};$('timer').close();return o});
+  if(b)b.click();await new Promise(r=>setTimeout(r,300));const o={t,set:TM.p&&TM.p.set&&TM.p.set.zp6,temp:TM.p&&TM.p.temp,meta:document.querySelector('.tm-meta').getAttribute('aria-label'),gone:!$('tm-usebest')};$('timer').close();return o});
 ok('a recipe\'s timer offers your best for the coffee you picked',/Your best for Gesha Village/.test(ub.t||'')&&/5\.0/.test(ub.t),ub);
 ok('…and one tap brews with it',ub.set===50&&ub.temp===92&&/5\.0/.test(ub.meta)&&ub.gone,ub);
 // 8b. A brew shared from the log carries a link that loads it on another phone, one tap from its timer.
@@ -80,6 +80,6 @@ await p.evaluate(()=>{const now=Date.now(),B=JSON.parse(localStorage.getItem('bb
   const L=[];for(let i=0;i<8;i++){const v=i%2===0;L.push({id:'pp'+i,ts:now-(i+10)*864e5,coffee:i<4?'Washed One':'Washed Two',stars:v?5:3,snap:{b:v?'v60':'sw',g:'zp6',c:50,t:v?92:95,dose:15,water:250,rec:v?'Tetsu Kasuya 4:6':'Standard hybrid',bean:{id:i<4?'pata1234':'patb1234'}}})}
   localStorage.setItem('bb-log',JSON.stringify(L))});
 await p.reload();await p.waitForFunction(()=>window.BEANS_OK,null,{timeout:20000});await p.waitForTimeout(600);
-const pat=await p.evaluate(()=>{showTab('log');const el=$('l-patterns');return{hidden:el.hidden,items:[...el.querySelectorAll('.bf')].map(x=>x.textContent)}});
+const pat=await p.evaluate(()=>{showTab('log');logTab('ov');const el=$('l-patterns');return{hidden:el.hidden,items:[...el.querySelectorAll('.bf')].map(x=>x.textContent)}});
 ok('the Brew log says what works for you across coffees',!pat.hidden&&pat.items.some(x=>/^Washed coffees: best brewerHario V60\+2\.0★ over the Hario Switch \(5\.0★ vs 3\.0★\)$/.test(x))&&pat.items.some(x=>/^Washed coffees: best water91–93°C\+2\.0★ over 94°C or hotter/.test(x))&&pat.items.some(x=>/^Your best recipeTetsu Kasuya 4:6\+1\.0★ over your average/.test(x)),pat);
 ok('no page errors',!errs.length,errs);await b.close()})();

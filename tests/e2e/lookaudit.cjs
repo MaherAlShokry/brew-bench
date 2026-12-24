@@ -8,7 +8,7 @@ await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');window.Capa
 await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
 await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1500);
 await p.evaluate(()=>document.documentElement.style.setProperty('--cut-top','36px'));
-const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...document.querySelectorAll('dialog[open]')].pop();const root=dl||document.querySelector('main section.on');if(!root)return out;
+const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...document.querySelectorAll('dialog[open]')].pop();const root=dl||document.querySelector('main section.pgon');if(!root)return out;
   const nm=e=>(e.id?'#'+e.id:'')+(e.className&&typeof e.className==='string'?'.'+e.className.trim().split(/\s+/).slice(0,2).join('.'):e.tagName.toLowerCase());
   const vis=e=>{if(!e.getClientRects().length)return false;const cs=getComputedStyle(e);return cs.visibility!=='hidden'&&+cs.opacity>0};
   for(const e of root.querySelectorAll('path[d="undefined"],path[d=""],path:not([d])'))if(vis(e))out.push(['no-icon',nm(e.closest('button,a,span,div')||e),'']);
@@ -30,14 +30,15 @@ const scan=async lbl=>{const r=await p.evaluate(()=>{const out=[];const dl=[...d
   return out});for(const [k,n,t] of r){const key=k+' '+n;if(!found.has(key))found.set(key,{at:lbl+(mode==='dark'?' d':''),t,n:0});found.get(key).n++}};
 const go=async(lbl,js,wait=700)=>{try{await Promise.race([p.evaluate(js),new Promise(r=>setTimeout(r,4000))]);await p.waitForTimeout(wait);await scan(lbl)}catch(e){console.log('ERR',lbl,e.message.slice(0,80))}};
 const close="document.querySelectorAll('dialog[open]').forEach(d=>d.close())";
-for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear'])await go(t,`goTab('${t}');document.querySelectorAll('main section.on details').forEach(d=>d.open=true)`);
-for(const v of ['coffees','diary','passport','top3'])await go('beans:'+v,`goTab('beans');BVIEW='${v}';renderBeanViews()`);
+for(const t of ['dial','recipes','log','explore','map','settings','scan','history','variety','process','tech','champs','words','flow','wheel','gear'])await go(t,`goTab('${t}');document.querySelectorAll('main section.pgon details').forEach(d=>d.open=true)`);
+for(const v of ['coffees','passport','top3'])await go('beans:'+v,`goTab('beans');BVIEW='${v}';renderBeanViews()`);
 const ten="RECIPES.findIndex(r=>/10-pour/.test(r.name))";
 const sheets=[['bean',"BEANS[0].shelf=true;openBean(BEANS[0].id)"],['bean-off',"openBean((BEANS.find(b=>!b.shelf)||BEANS[1]).id)"],['editor',"openBeanEditor(BEANS[0])"],['recipe',"openRecipe(3)"],
   ['compare-pick',`openComparePickNow(${ten})`],['compare',`openCompareNow(${ten},3)`],['roasteries',"openRoastersNow()"],['roastery',`openRoasterNow(BEANS[0].roaster,true)`],['rename-roastery',`openRenameRoastery(BEANS[0].roaster,true)`],
   ['variety',"openVariety(V[0].id)"],['origin',"openOrigin(BEANS[0].origin)"],['share-bean',"openShare(beanDoc(BEANS[0]))"],['profile',"openMe()"],['trophies',"openTrophies()"],
   ['bean-filter',"goTab('beans');openBeanFilter()"],['bean-sort',"openBeanSort()"],['recipe-filter',"goTab('recipes');$('rfiltbtn').click()"],['make-recipe',"openMakeRecipe(BEANS[0].id)"]];
-for(const [n,js] of sheets){await p.evaluate(close);await p.waitForTimeout(300);await go(n,js,900);await p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)d.scrollTop=d.scrollHeight});await p.waitForTimeout(200);await scan(n+'↓')}
+for(const [n,js] of sheets){await p.evaluate(close);await p.waitForTimeout(300);await go(n,js,900);await p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)d.scrollTop=d.scrollHeight});await p.waitForTimeout(700); // the small title slides in after the scroll
+await scan(n+'↓')}
 if(errs.length)console.log('FAIL page errors',mode,errs.slice(0,3));await c.close()}
 const rows=[...found.entries()].sort((a,b)=>a[0].localeCompare(b[0]));console.log(rows.length?rows.map(([k,v])=>'FAIL '+k.padEnd(60)+' '+v.at.padEnd(18)+' x'+v.n+'  "'+v.t+'"').join('\n'):'nothing out of place');
 await b.close()})();

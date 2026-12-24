@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bricolage Grotesque, the app's typeface, at the three weights the widgets and notifications use. -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android">
+    <font android:fontStyle="normal" android:fontWeight="500" android:font="@font/bricolage_medium" />
+    <font android:fontStyle="normal" android:fontWeight="700" android:font="@font/bricolage_bold" />
+    <font android:fontStyle="normal" android:fontWeight="800" android:font="@font/bricolage_heavy" />
+</font-family>

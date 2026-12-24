@@ -2,7 +2,7 @@
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');
 const TABS=['dial','beans','settings','gear','recipes'];
-const grab=()=>{const out={};document.querySelectorAll('main section.on *, .appbar *, .bottomnav, .bottomnav *').forEach(e=>{if(!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return;const s=getComputedStyle(e);
+const grab=()=>{const out={};document.querySelectorAll('main section.pgon *, .appbar *, .bottomnav, .bottomnav *').forEach(e=>{if(!e.getClientRects().length)return;const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return;const s=getComputedStyle(e);
   const key=(e.id?'#'+e.id:'')+e.tagName+'.'+[...e.classList].join('.')+'@'+Math.round(r.left)+','+Math.round(r.top+scrollY);out[key]=[s.backgroundColor,s.color,s.borderTopColor].join('|')});return out};
 (async()=>{const b=await chromium.launch();
  const mk=async(cs)=>{const c=await b.newContext({viewport:{width:392,height:800},isMobile:true,hasTouch:true,colorScheme:cs});const p=await c.newPage();await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.removeItem('bb-theme')});

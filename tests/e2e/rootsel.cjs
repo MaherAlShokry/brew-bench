@@ -34,6 +34,9 @@ const subject=s=>{let depth=0,last=0;for(let i=0;i<s.length;i++){const ch=s[i];i
 const plain=c=>c.replace(/:(not|has)\([^)]*\)/g,'');
 const tok=new RegExp('(\\.('+[...cls].map(c=>c.replace(/[-]/g,'\\-')).join('|')+')(?![\\w-]))|(\\[('+[...attrs].join('|')+')\\b)');
 const bad=[];for(const s of sels){const [anc,subj]=subject(s);if(!anc.trim()||!tok.test(anc))continue;
+  // Inside :is()/:where() every argument must name a class or id too: html.x :is(.a,.a *) restyles every element.
+  const isArgs=[...plain(subj).matchAll(/:(?:is|where)\(([^()]*)\)/g)].flatMap(m=>m[1].split(','));
+  if(!/[.#]/.test(plain(subj).replace(/:(?:is|where)\([^()]*\)/g,''))&&isArgs.some(a=>!/[.#]/.test(subject(a.trim())[1]))){if(!ALLOW[s])bad.push(s);continue}
   if(/[.#]/.test(plain(subj))||/^(html|body)$/.test(plain(subj).replace(/:[\w-]+(\([^)]*\))?/g,'').trim()))continue;if(ALLOW[s])continue;bad.push(s)}
 ok('no rule restyles every element of a type when a page-wide switch changes',!bad.length,bad.slice(0,20));
 ok('checked a real stylesheet',sels.length>2000,sels.length);

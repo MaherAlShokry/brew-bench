@@ -23,10 +23,11 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Drinking now and Your shelf, drawn as the app's share cards are: the card's own colours (the style chosen for share
- * cards, in the coffee's origin colours), the bean mark and a small capitals heading over a fading rule, "Drinking now"
- * in large type with "now" in the accent, counts as pills, and a panel with a row per bag (its photo, name, roastery
- * and origin, a freshness tag with its coloured dot, your rating in beans, and a ring for what's left in the bag).
+ * Drinking now and Your shelf, drawn in the app's own look: its colours as it looks now (light or dark, the house or the
+ * season's, flat, no glow), Bricolage Grotesque, a heading with the bean on a disc and its name in sentence case,
+ * "Drinking now" in large type with "now" in the accent, counts as frosted pills, and a frosted panel with a row per bag
+ * (its photo, name, roastery and origin, a freshness tag with its coloured dot, your rating in beans, and a ring for
+ * what's left in the bag).
  *
  * Each picture is drawn at the widget's own size, in dp, with the same measures as the tap areas laid over it in
  * widget_bean.xml and widget_cabinet.xml (heading heights, the row band, the round buttons), so a tap lands on the row
@@ -45,33 +46,92 @@ final class ShelfArt {
 
     /** The card's colours. */
     static final class Theme {
-        int bg0 = 0xFF2E1C12, bg1 = 0xFF1E130C, bg2 = 0xFF120B07, glow = 0xFFC9964A, acc = 0xFFE2B866, ink = 0xFFFFF8EE;
+        int bg0 = 0xFF211A16, bg1 = 0xFF211A16, bg2 = 0xFF211A16, glow = 0xFFEBA868, acc = 0xFFEBA868, ink = 0xFFFFF8EE, sv = 0xFF1C130D;
+        /** The app's dock colours (--pop, --pop-ink): deep with cream on a light look, cream with deep on a dark one. */
+        int pop = 0xFFF1E7DA, popInk = 0xFF16110E;
+        /** The season when the look is Seasons ("winter"…, else empty) and its colour. */
+        String ssn = "";
+        int band = 0;
         boolean light = false;
+        /** Sent as a light and a dark look (the app follows the phone): drawn for both, the phone shows the one it's in. */
+        boolean dual = false;
 
-        int muted() { return a(ink, light ? .78f : .8f); }
-        int pane() { return light ? a(0xFFFFFFFF, .8f) : a(bg1, .9f); }
-        int chip() { return light ? a(0xFFFFFFFF, .86f) : a(bg0, .86f); }
+        int muted() { return a(ink, light ? .66f : .64f); }
+        /** Frosted panels and pills on the card, as in the app: white glass on the light card, cream glass on the dark. */
+        int pane() { return light ? a(0xFFFFFFFF, .72f) : a(ink, .06f); }
+        int chip() { return light ? a(0xFFFFFFFF, .86f) : a(ink, .09f); }
+        int edge() { return light ? a(0xFFFFFFFF, .9f) : a(ink, .1f); }
+        /** The dock's bar (always the deep one) and its button (always the light one), as the app's. */
+        int deep() { return light ? pop : popInk; }
+        int cream() { return light ? popInk : pop; }
+        /** An icon on a disc: the deep colour with the accent icon (light), the accent with a deep icon (dark). */
+        int discBg() { return light ? pop : acc; }
+        int discInk() { return light ? acc : popInk; }
+        /** The main button: espresso with cream text (light), cream with espresso text (dark), its icon on an accent disc. */
+        int btn() { return pop; }
+        int btnInk() { return popInk; }
 
-        static Theme of(String json) {
+        static Theme of(String json) { return of(json, false); }
+
+        /** The look for the phone's light (night false) or dark mode: one of the pair when both were sent. */
+        static Theme of(String json, boolean night) {
             Theme t = new Theme();
             try {
                 JSONObject o = new JSONObject(json == null || json.isEmpty() ? "{}" : json);
+                JSONObject pair = o.optJSONObject(night ? "d" : "l");
+                if (pair != null && o.has("l") && o.has("d")) { o = pair; t.dual = true; }
                 JSONArray bg = o.optJSONArray("bg");
                 if (bg != null && bg.length() >= 3) { t.bg0 = col(bg.optString(0), t.bg0); t.bg1 = col(bg.optString(1), t.bg1); t.bg2 = col(bg.optString(2), t.bg2); }
                 t.glow = col(o.optString("glow"), t.glow);
                 t.acc = col(o.optString("acc"), t.acc);
                 t.ink = col(o.optString("ink"), t.ink);
                 t.light = o.optBoolean("light", false);
+                t.sv = col(o.optString("sv"), t.sv);
+                t.pop = col(o.optString("pop"), t.light ? t.sv : 0xFFF1E7DA);
+                t.popInk = col(o.optString("popInk"), t.light ? 0xFFF5EDE2 : 0xFF16110E);
+                t.ssn = o.optString("ssn", "");
+                t.band = col(o.optString("band"), 0);
             } catch (Exception ignored) { }
             return t;
         }
+    }
+
+    /** What a widget draws with a look (its whole picture). */
+    interface Draw { Bitmap draw(Theme t); }
+
+    /**
+     * A widget's picture in the look the app sent: when it sent a light and a dark one (the app follows the phone), on
+     * Android 12 and later both, and the phone shows the one for its mode, switching by itself; else the one for now.
+     * Returns the look drawn for now (for the colours of anything else in the widget).
+     */
+    static Theme art(Context ctx, android.widget.RemoteViews v, int id, String json, Draw d) {
+        boolean night = NotifViews.night(ctx);
+        Theme now = Theme.of(json, night);
+        try {
+            if (now.dual && Build.VERSION.SDK_INT >= 31) {
+                Theme day = night ? Theme.of(json, false) : now, dark = night ? now : Theme.of(json, true);
+                v.setIcon(id, "setImageIcon", android.graphics.drawable.Icon.createWithBitmap(d.draw(day)), android.graphics.drawable.Icon.createWithBitmap(d.draw(dark)));
+            } else v.setImageViewBitmap(id, d.draw(now));
+        } catch (Exception ignored) { }
+        return now;
     }
 
     static int col(String hex, int fallback) { return NotifViews.color(hex, fallback); }
 
     static int a(int c, float alpha) { return (Math.round(Color.alpha(c) * alpha) << 24) | (c & 0xFFFFFF); }
 
+    /** The app's typeface, Bricolage Grotesque, at three weights (from res/font); the system's before Android 8. */
+    private static android.content.res.Resources RES;
+    private static final Typeface[] FACES = new Typeface[3];
+
     static Typeface face(int weight) {
+        int k = weight >= 800 ? 2 : weight >= 600 ? 1 : 0;
+        if (RES != null && Build.VERSION.SDK_INT >= 26) {
+            try {
+                if (FACES[k] == null) FACES[k] = RES.getFont(k == 2 ? R.font.bricolage_heavy : k == 1 ? R.font.bricolage_bold : R.font.bricolage_medium);
+                return FACES[k];
+            } catch (Exception ignored) { }
+        }
         if (Build.VERSION.SDK_INT >= 28) return Typeface.create(Typeface.DEFAULT, weight, false);
         return Typeface.create("sans-serif", weight >= 600 ? Typeface.BOLD : Typeface.NORMAL);
     }
@@ -80,7 +140,7 @@ final class ShelfArt {
     static final class Bag {
         String id = "", title = "", sub = "", roastDate = "", win = "", photo = "";
         float rating = 0;
-        int g = -1, bag = 0;
+        int g = -1, bag = 0, rc = 0xFF8A5A3B;
 
         static Bag of(JSONObject o) {
             Bag b = new Bag();
@@ -93,6 +153,7 @@ final class ShelfArt {
             b.rating = (float) o.optDouble("rating", 0);
             b.g = o.optInt("g", -1);
             b.bag = o.optInt("bag", 0);
+            b.rc = col(o.optString("rc", ""), 0xFF8A5A3B);
             return b;
         }
     }
@@ -106,19 +167,16 @@ final class ShelfArt {
     // ---------- The pieces, in dp (the canvas is scaled) ----------
 
     static void background(Canvas c, Theme t, float w, float h) {
+        // One flat colour, the app's page (light) or card (dark), with a fine edge: no gradient, no glow.
         RectF r = new RectF(0, 0, w, h);
-        float rad = 22;
+        float rad = 24;
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        p.setShader(new LinearGradient(0, 0, w * .35f, h, new int[] {t.bg0, t.bg1, t.bg2}, new float[] {0, .55f, 1}, Shader.TileMode.CLAMP));
+        p.setColor(t.bg1);
         c.drawRoundRect(r, rad, rad, p);
-        // The glow of the origin's colour from the top corner, as on the cards.
-        Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
-        g.setShader(new RadialGradient(w * .92f, -h * .05f, Math.max(w, h) * .85f, new int[] {a(t.glow, t.light ? .2f : .32f), a(t.glow, 0)}, null, Shader.TileMode.CLAMP));
-        c.drawRoundRect(r, rad, rad, g);
         Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
         e.setStyle(Paint.Style.STROKE);
         e.setStrokeWidth(1);
-        e.setColor(a(t.ink, t.light ? .08f : .1f));
+        e.setColor(t.light ? a(t.ink, .06f) : a(t.ink, .08f));
         c.drawRoundRect(new RectF(.5f, .5f, w - .5f, h - .5f), rad, rad, e);
     }
 
@@ -142,26 +200,96 @@ final class ShelfArt {
         c.restore();
     }
 
-    /** The heading: the bean mark, the label in small capitals, something on the right, and a rule fading out under it. */
+    /** The heading, as the app's section titles: the bean on a disc, the name in sentence case, something on the right. */
     static void head(Canvas c, Theme t, float w, String label, String right) {
-        bean(c, PAD + 6, PAD + 6, 13, t.acc, t.bg0);
-        Paint p = text(t.acc, 10.5f, 800);
-        p.setLetterSpacing(.14f);
-        String lab = label.toUpperCase(Locale.ROOT);
-        c.drawText(lab, PAD + 18, PAD + 10, p);
+        float cy = PAD + 8, r0 = 12;
+        Paint d = new Paint(Paint.ANTI_ALIAS_FLAG);
+        boolean ssn = !t.ssn.isEmpty() && t.band != 0;
+        d.setColor(ssn ? t.band : t.discBg());
+        c.drawCircle(PAD + r0, cy, r0, d);
+        // In the Seasons look, the season's own mark on its colour (as the app's season banner); else the bean.
+        if (ssn) seasonMark(c, t.ssn, PAD + r0, cy, r0, 0xFFFFFFFF);
+        else bean(c, PAD + r0, cy, 12, t.discInk(), t.discBg());
+        Paint p = text(t.ink, 14, 800);
+        Paint.FontMetrics fm = p.getFontMetrics();
+        float tx = PAD + 2 * r0 + 9, by = cy - (fm.ascent + fm.descent) / 2;
+        String lab = fit(p, label, w - PAD - tx);
+        c.drawText(lab, tx, by, p);
         if (right != null && !right.isEmpty()) {
-            Paint r = text(t.muted(), 11, 500);
+            Paint r = text(t.muted(), 12, 600);
             r.setTextAlign(Paint.Align.RIGHT);
             // What's on the right gives way to the label: cut to the room left beside it.
-            float room = w - PAD - (PAD + 18 + p.measureText(lab) + 12);
-            if (room > 24) c.drawText(fit(r, right, room), w - PAD, PAD + 10, r);
+            float room = w - PAD - (tx + p.measureText(lab) + 12);
+            if (room > 24) c.drawText(fit(r, right, room), w - PAD, by, r);
         }
-        rule(c, t, PAD, PAD + 19, w - PAD);
+    }
+
+    /** A season's mark in a disc of radius r: a snowflake, a sprout, the sun or a falling leaf. */
+    static void seasonMark(Canvas c, String ssn, float cx, float cy, float r, int ink) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(ink);
+        p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
+        p.setStrokeWidth(Math.max(1.4f, r * .13f));
+        p.setStyle(Paint.Style.STROKE);
+        float s = r * .58f;
+        switch (ssn) {
+            case "winter":
+                for (int i = 0; i < 3; i++) {
+                    c.save();
+                    c.rotate(i * 60, cx, cy);
+                    c.drawLine(cx, cy - s, cx, cy + s, p);
+                    for (int e = -1; e <= 1; e += 2) {
+                        float ey = cy + e * s * .62f;
+                        c.drawLine(cx, ey, cx - s * .26f, ey - e * s * .26f, p);
+                        c.drawLine(cx, ey, cx + s * .26f, ey - e * s * .26f, p);
+                    }
+                    c.restore();
+                }
+                break;
+            case "spring": {
+                c.drawLine(cx, cy + s, cx, cy - s * .1f, p);
+                p.setStyle(Paint.Style.FILL);
+                for (int e = -1; e <= 1; e += 2) {
+                    c.save();
+                    c.rotate(e * 42, cx, cy - s * .1f);
+                    c.drawOval(new RectF(cx - s * .26f, cy - s * .1f - s * .82f, cx + s * .26f, cy - s * .1f), p);
+                    c.restore();
+                }
+                break;
+            }
+            case "summer": {
+                p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx, cy, s * .42f, p);
+                p.setStyle(Paint.Style.STROKE);
+                for (int i = 0; i < 8; i++) {
+                    double an = Math.PI / 4 * i;
+                    float cs = (float) Math.cos(an), sn = (float) Math.sin(an);
+                    c.drawLine(cx + cs * s * .68f, cy + sn * s * .68f, cx + cs * s * .98f, cy + sn * s * .98f, p);
+                }
+                break;
+            }
+            default: {
+                c.save();
+                c.rotate(-38, cx, cy);
+                Path l = new Path();
+                l.moveTo(cx, cy - s);
+                l.quadTo(cx + s * .78f, cy - s * .1f, cx, cy + s * .78f);
+                l.quadTo(cx - s * .78f, cy - s * .1f, cx, cy - s);
+                l.close();
+                p.setStyle(Paint.Style.FILL);
+                c.drawPath(l, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(Math.max(1.2f, r * .1f));
+                c.drawLine(cx, cy + s * .7f, cx, cy + s * 1.02f, p);
+                c.restore();
+            }
+        }
     }
 
     static void rule(Canvas c, Theme t, float x0, float y, float x1) {
         Paint l = new Paint(Paint.ANTI_ALIAS_FLAG);
-        l.setShader(new LinearGradient(x0, 0, x1, 0, a(t.acc, .55f), a(t.acc, 0), Shader.TileMode.CLAMP));
+        l.setColor(a(t.ink, .08f));
         c.drawRect(x0, y, x1, y + 1, l);
     }
 
@@ -180,6 +308,31 @@ final class ShelfArt {
         String x = s;
         while (x.length() > 1 && p.measureText(x + "…") > w) x = x.substring(0, x.length() - 1);
         return x.trim() + "…";
+    }
+
+    /**
+     * The whole of a name in the room given: from the largest size down, the first that fits it in full on up to the
+     * lines the height allows (never cut while a smaller size, no smaller than `min`, would show it all). Returns the
+     * lines; the paint is left at the size chosen.
+     */
+    static String[] whole(Paint p, String s, float w, float maxH, float max, float min, int maxLines) {
+        String[] best = null;
+        for (float z = max; z >= min - .01f; z -= 1) {
+            p.setTextSize(z);
+            Paint.FontMetrics fm = p.getFontMetrics();
+            int lines = Math.max(1, Math.min(maxLines, (int) (maxH / (fm.descent - fm.ascent))));
+            String[] ls = wrap(p, s, w, lines);
+            best = ls;
+            if (!ls[ls.length - 1].endsWith("…")) return ls;
+        }
+        return best;
+    }
+
+    /** Roastery and origin, whole: both when they fit, the roastery alone when not, nothing rather than a cut line. */
+    static String meta(Paint p, String sub, float w) {
+        if (sub == null || sub.isEmpty() || p.measureText(sub) <= w) return sub == null ? "" : sub;
+        String first = sub.split(" · ")[0];
+        return p.measureText(first) <= w ? first : "";
     }
 
     /** Up to `max` lines that fit the width (the last cut with "…"). */
@@ -204,13 +357,10 @@ final class ShelfArt {
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(t.pane());
         c.drawRoundRect(r, rad, rad, p);
-        Paint g = new Paint(Paint.ANTI_ALIAS_FLAG);
-        g.setShader(new LinearGradient(0, r.top, 0, r.bottom, a(t.ink, .085f), a(t.ink, .035f), Shader.TileMode.CLAMP));
-        c.drawRoundRect(r, rad, rad, g);
         Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
         e.setStyle(Paint.Style.STROKE);
-        e.setStrokeWidth(.8f);
-        e.setColor(a(t.ink, .13f));
+        e.setStrokeWidth(1);
+        e.setColor(t.edge());
         c.drawRoundRect(r, rad, rad, e);
     }
 
@@ -219,8 +369,9 @@ final class ShelfArt {
         float h = 24, px = x;
         int n = 0;
         for (String[] it : list) {
-            Paint v = text(t.acc, 12.5f, 800), l = text(t.ink, 11.5f, 500);
-            float vw = v.measureText(it[0]), lw = l.measureText(it[1]), w = vw + lw + 24;
+            // A frosted pill: the figure on a small disc in the deep colour, the word beside it.
+            Paint v = text(t.discInk(), 11.5f, 800), l = text(t.ink, 12, 700);
+            float dz = h - 6, vw = Math.max(dz, v.measureText(it[0]) + 10), lw = l.measureText(it[1]), w = 3 + vw + 6 + lw + 10;
             if (px + w > maxX) break;
             RectF r = new RectF(px, y, px + w, y + h);
             Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -228,11 +379,16 @@ final class ShelfArt {
             c.drawRoundRect(r, h / 2, h / 2, f);
             Paint s = new Paint(Paint.ANTI_ALIAS_FLAG);
             s.setStyle(Paint.Style.STROKE);
-            s.setStrokeWidth(.8f);
-            s.setColor(a(t.acc, .38f));
+            s.setStrokeWidth(1);
+            s.setColor(t.edge());
             c.drawRoundRect(r, h / 2, h / 2, s);
-            c.drawText(it[0], px + 10, y + 16.5f, v);
-            c.drawText(it[1], px + 10 + vw + 4, y + 16.5f, l);
+            Paint dsc = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dsc.setColor(t.discBg());
+            c.drawRoundRect(new RectF(px + 3, y + 3, px + 3 + vw, y + h - 3), dz / 2, dz / 2, dsc);
+            Paint.FontMetrics fv = v.getFontMetrics(), fl = l.getFontMetrics();
+            v.setTextAlign(Paint.Align.CENTER);
+            c.drawText(it[0], px + 3 + vw / 2, y + h / 2 - (fv.ascent + fv.descent) / 2, v);
+            c.drawText(it[1], px + 3 + vw + 6, y + h / 2 - (fl.ascent + fl.descent) / 2, l);
             px += w + 6;
             n++;
         }
@@ -240,6 +396,43 @@ final class ShelfArt {
     }
 
     /** A coffee's picture: its photo cropped square, or a tile in the card's colours with the bean mark. */
+    /**
+     * A coffee without a photo, as the app draws it: a latte from above on its saucer (cream rings, the cup's rim and the
+     * crema tinted with the coffee's region colour, a heart in the foam), centred at (cx, cy) with radius r.
+     */
+    static void latte(Canvas c, float cx, float cy, float r, int rc) {
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        float k = r / 47f;
+        p.setColor(0xFFF3ECE2); c.drawCircle(cx, cy, 47 * k, p);
+        p.setColor(0xFFE6DCCE); c.drawCircle(cx, cy, 39 * k, p);
+        p.setColor(0xFFFBF7F1); c.drawCircle(cx, cy, 33 * k, p);
+        p.setColor(blend(rc, 0xFF4A2A16, .65f)); c.drawCircle(cx, cy, 27.5f * k, p);
+        p.setColor(blend(rc, 0xFFB5773F, .8f)); c.drawCircle(cx, cy, 24.5f * k, p);
+        p.setColor(0xFFF6E9D6);
+        android.graphics.Path h = new android.graphics.Path();
+        float x = cx - 50 * k, y = cy - 50 * k;
+        h.moveTo(x + 50 * k, y + 66 * k);
+        h.cubicTo(x + 41 * k, y + 60 * k, x + 35 * k, y + 54.5f * k, x + 35 * k, y + 47.8f * k);
+        h.cubicTo(x + 35 * k, y + 43.2f * k, x + 38.5f * k, y + 39.8f * k, x + 42.6f * k, y + 39.8f * k);
+        h.cubicTo(x + 45.8f * k, y + 39.8f * k, x + 48.2f * k, y + 41.7f * k, x + 50 * k, y + 44.4f * k);
+        h.cubicTo(x + 51.8f * k, y + 41.7f * k, x + 54.2f * k, y + 39.8f * k, x + 57.4f * k, y + 39.8f * k);
+        h.cubicTo(x + 61.5f * k, y + 39.8f * k, x + 65 * k, y + 43.2f * k, x + 65 * k, y + 47.8f * k);
+        h.cubicTo(x + 65 * k, y + 54.5f * k, x + 59 * k, y + 60 * k, x + 50 * k, y + 66 * k);
+        h.close();
+        c.drawPath(h, p);
+    }
+
+    /** The freshness as a dot with a light ring, for a photo's corner. */
+    static void freshDot(Canvas c, Theme t, Bag b, float cx, float cy, float r) {
+        int[] f = fresh(b);
+        if (f[0] < 0) return;
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setColor(t.light ? 0xFFFFFFFF : t.bg1);
+        c.drawCircle(cx, cy, r + Math.max(1.5f, r * .3f), p);
+        p.setColor(FRESH[f[0]]);
+        c.drawCircle(cx, cy, r, p);
+    }
+
     static void pic(Canvas c, Context ctx, Theme t, Bag b, float x, float y, float s, float scale) {
         RectF r = new RectF(x, y, x + s, y + s);
         float rad = s * .22f;
@@ -257,15 +450,14 @@ final class ShelfArt {
             c.drawRoundRect(r, rad, rad, p);
         } else {
             Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            int top = t.light ? blend(t.bg0, t.glow, .25f) : blend(t.glow, t.bg0, .55f), bot = t.light ? blend(t.bg2, t.glow, .12f) : t.bg1;
-            p.setShader(new LinearGradient(x, y, x + s, y + s, top, bot, Shader.TileMode.CLAMP));
+            p.setColor(t.light ? blend(0xFFFFFFFF, b.rc, .14f) : blend(0xFF2A211B, b.rc, .3f));
             c.drawRoundRect(r, rad, rad, p);
-            bean(c, x + s / 2, y + s / 2, s * .42f, t.light ? 0x29402414 : 0x38FFF8EE, t.light ? 0x59FFFFFF : 0x2E000000);
+            latte(c, x + s / 2, y + s / 2, s * .42f, b.rc);
         }
         Paint e = new Paint(Paint.ANTI_ALIAS_FLAG);
         e.setStyle(Paint.Style.STROKE);
-        e.setStrokeWidth(.8f);
-        e.setColor(a(t.ink, .14f));
+        e.setStrokeWidth(1);
+        e.setColor(t.edge());
         c.drawRoundRect(r, rad, rad, e);
     }
 
@@ -301,13 +493,8 @@ final class ShelfArt {
         s = fit(tx, s, w - h * 1.35f);
         RectF r = new RectF(x, y, x + w, y + h);
         Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
-        bg.setColor(a(fc, .16f));
+        bg.setColor(t.light ? blend(0xFFFFFFFF, fc, .2f) : a(fc, .2f));
         c.drawRoundRect(r, h / 2, h / 2, bg);
-        Paint st = new Paint(Paint.ANTI_ALIAS_FLAG);
-        st.setStyle(Paint.Style.STROKE);
-        st.setStrokeWidth(.8f);
-        st.setColor(a(fc, .55f));
-        c.drawRoundRect(r, h / 2, h / 2, st);
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         dot.setColor(fc);
         c.drawCircle(x + dotX, y + h / 2, h * .16f, dot);
@@ -321,11 +508,11 @@ final class ShelfArt {
         for (int i = 1; i <= 5; i++) {
             float cx = x + (i - 1) * s * 1.18f + s / 2;
             float f = v >= i ? 1 : v >= i - .5f ? .5f : 0;
-            bean(c, cx, cy, s, a(t.ink, .18f), 0);
+            bean(c, cx, cy, s, a(t.ink, .16f), 0);
             if (f > 0) {
                 c.save();
                 if (f < 1) c.clipRect(cx - s, cy - s, cx, cy + s);
-                bean(c, cx, cy, s, t.acc, t.light ? 0x55FFFFFF : a(t.bg0, .7f));
+                bean(c, cx, cy, s, t.acc, a(t.bg1, .6f));
                 c.restore();
             }
         }
@@ -339,7 +526,7 @@ final class ShelfArt {
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         p.setStrokeWidth(Math.max(3, r * .17f));
-        p.setColor(a(t.ink, .12f));
+        p.setColor(a(t.ink, t.light ? .1f : .12f));
         RectF o = new RectF(cx - r, cy - r, cx + r, cy + r);
         c.drawArc(o, 0, 360, false, p);
         if (pc > 0) { p.setColor(t.acc); c.drawArc(o, -90, 360 * pc, false, p); }
@@ -353,17 +540,12 @@ final class ShelfArt {
     /** The round log button: a cup with a plus, on the card's chip colour. */
     static void logButton(Context ctx, Canvas c, Theme t, float cx, float cy, float r) {
         Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
-        f.setColor(t.chip());
+        f.setColor(t.discBg());
         c.drawCircle(cx, cy, r, f);
-        Paint s = new Paint(Paint.ANTI_ALIAS_FLAG);
-        s.setStyle(Paint.Style.STROKE);
-        s.setStrokeWidth(.8f);
-        s.setColor(a(t.acc, .38f));
-        c.drawCircle(cx, cy, r, s);
         Drawable d = ctx.getDrawable(R.drawable.wic_log);
         if (d != null) {
             d = d.mutate();
-            d.setColorFilter(new PorterDuffColorFilter(t.acc, PorterDuff.Mode.SRC_IN));
+            d.setColorFilter(new PorterDuffColorFilter(t.discInk(), PorterDuff.Mode.SRC_IN));
             int z = Math.round(r * 1.1f);
             d.setBounds(Math.round(cx - z / 2f), Math.round(cy - z / 2f), Math.round(cx + z / 2f), Math.round(cy + z / 2f));
             d.draw(c);
@@ -373,6 +555,7 @@ final class ShelfArt {
     static String today() { return new SimpleDateFormat("d MMM", Locale.getDefault()).format(new Date()); }
 
     static Bitmap canvas(Context ctx, float w, float h, Canvas[] out) {
+        if (RES == null) RES = ctx.getResources();
         float k = scale(ctx, w, h);
         Bitmap bm = Bitmap.createBitmap(Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
@@ -382,140 +565,425 @@ final class ShelfArt {
     }
 
     /** The colour for text on a button in the accent: the card's deep tone on a light accent, white on a deep one. */
-    static int onAcc(Theme t) { return t.light ? 0xFFFFFFFF : t.bg0; }
+    static int onAcc(Theme t) { return t.light ? t.pop : t.popInk; }
+
+    // ---------- The app's newer pieces ----------
+
+    /** A coffee's photo in a round disc with a thick frosted ring, as at the top of a coffee's page. */
+    static void disc(Canvas c, Context ctx, Theme t, Bag b, float cx, float cy, float r) {
+        Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+        ring.setColor(t.light ? 0xFFFFFFFF : a(t.ink, .1f));
+        c.drawCircle(cx, cy, r, ring);
+        float ir = r - Math.max(4, r * .1f);
+        Bitmap src = decode(b == null ? "" : b.photo);
+        if (src != null) {
+            int m = Math.min(src.getWidth(), src.getHeight());
+            Bitmap sq = Bitmap.createBitmap(src, (src.getWidth() - m) / 2, (src.getHeight() - m) / 2, m, m);
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+            BitmapShader sh = new BitmapShader(sq, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            android.graphics.Matrix mx = new android.graphics.Matrix();
+            mx.setScale(2 * ir / m, 2 * ir / m);
+            mx.postTranslate(cx - ir, cy - ir);
+            sh.setLocalMatrix(mx);
+            p.setShader(sh);
+            c.drawCircle(cx, cy, ir, p);
+        } else {
+            if (b == null) {
+                Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                p.setColor(t.discBg());
+                c.drawCircle(cx, cy, ir, p);
+                bean(c, cx, cy, ir * .8f, t.discInk(), t.discBg());
+            } else latte(c, cx, cy, ir, b.rc);
+        }
+    }
+
+    /** The freshness as the app's dark pill: its coloured dot and "Peak · day 16". Returns its width. */
+    static float freshPill(Canvas c, Theme t, Bag b, float x, float y, float h, float maxW) {
+        int[] f = fresh(b);
+        String s = f[0] < 0 ? "No roast date" : BrewWidget.STAGES[f[0]] + " · day " + f[1];
+        int fc = FRESH[Math.max(0, f[0])];
+        Paint tx = text(t.btnInk(), h * .5f, 800);
+        // Too long for the room: the stage's short word, then that word alone, before cutting anything.
+        if (f[0] >= 0 && tx.measureText(s) + h * 1.3f > maxW) s = SHORT[f[0]] + " · day " + f[1];
+        if (f[0] >= 0 && tx.measureText(s) + h * 1.3f > maxW) s = SHORT[f[0]];
+        float w = Math.min(maxW, (float) Math.ceil(tx.measureText(s) + h * 1.3f + 1));
+        s = fit(tx, s, w - h * 1.3f + .5f);
+        Paint bg = new Paint(Paint.ANTI_ALIAS_FLAG);
+        bg.setColor(t.btn());
+        c.drawRoundRect(new RectF(x, y, x + w, y + h), h / 2, h / 2, bg);
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(f[0] < 0 ? a(t.btnInk(), .45f) : fc);
+        c.drawCircle(x + h * .5f, y + h / 2, h * .17f, dot);
+        Paint.FontMetrics fm = tx.getFontMetrics();
+        c.drawText(s, x + h * .85f, y + h / 2 - (fm.ascent + fm.descent) / 2, tx);
+        return w;
+    }
+
+    /** The freshness as a quiet line: its coloured dot, then "At its peak · day 16" (shorter if needed). Returns its width. */
+    static float freshLine(Canvas c, Theme t, Bag b, float x, float cy, float size, float maxW, String after) {
+        int[] f = fresh(b);
+        Paint tx = text(t.muted(), size, 600);
+        String s = f[0] < 0 ? "No roast date" : BrewWidget.STAGES[f[0]] + " · day " + f[1];
+        if (f[0] >= 0 && tx.measureText(s) + size > maxW) s = SHORT[f[0]] + " · day " + f[1];
+        if (f[0] >= 0 && tx.measureText(s) + size > maxW) s = SHORT[f[0]];
+        if (after != null && !after.isEmpty() && tx.measureText(s + " · " + after) + size <= maxW) s = s + " · " + after;
+        Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setColor(f[0] < 0 ? a(t.ink, .3f) : FRESH[f[0]]);
+        float r = size * .3f;
+        c.drawCircle(x + r, cy, r, dot);
+        Paint.FontMetrics fm = tx.getFontMetrics();
+        String fs = fit(tx, s, maxW - 2 * r - 6);
+        c.drawText(fs, x + 2 * r + 6, cy - (fm.ascent + fm.descent) / 2, tx);
+        return 2 * r + 6 + tx.measureText(fs);
+    }
+
+    /** A frosted tile (the app's glass card): a soft fill and a fine light edge. */
+    static void tile(Canvas c, Theme t, RectF r, float rad) { pane(c, t, r, rad); }
+
+    /** A cup with a plus, the log icon, on a disc. */
+    static void logDisc(Context ctx, Canvas c, Theme t, float cx, float cy, float r, int fill, int ink) {
+        Paint f = new Paint(Paint.ANTI_ALIAS_FLAG);
+        f.setColor(fill);
+        c.drawCircle(cx, cy, r, f);
+        Drawable d = ctx.getDrawable(R.drawable.wic_log);
+        if (d != null) {
+            d = d.mutate();
+            d.setColorFilter(new PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN));
+            int z = Math.round(r * 1.1f);
+            d.setBounds(Math.round(cx - z / 2f), Math.round(cy - z / 2f), Math.round(cx + z / 2f), Math.round(cy + z / 2f));
+            d.draw(c);
+        }
+    }
 
     // ---------- Drinking now ----------
 
+    /** The dock along the foot of Drinking now (dp): its height and the room left over it. */
+    static final float DOCK = 48;
+
+    /** Whether Drinking now has its dock (and the round log button otherwise): the dock from 150dp tall. */
+    static boolean docked(float h) { return h >= 150; }
+
     /**
-     * One coffee. Under 100dp tall: its picture, name and freshness tag. Taller: the heading ("Drinking now", the round
-     * log button on its right), then the picture, the name, roastery and origin, the freshness tag and your rating, and
-     * the ring for what's left on the right when there's room.
+     * One coffee, as its page opens: its photo in a ringed disc, the freshness as a dark pill, the name large, roastery
+     * and origin, your rating; along the foot (150dp and taller) a dock as on the coffee's page: "Log a brew" on a cream
+     * button with its icon on an accent disc, and what's left in the bag as a small ring. Shorter, a round log button at
+     * the top right; under 100dp, just the disc, the name and the freshness.
      */
     static Bitmap drinking(Context ctx, Theme t, Bag b, float w, float h) {
         Canvas[] cc = new Canvas[1];
         Bitmap bm = canvas(ctx, w, h, cc);
         Canvas c = cc[0];
         background(c, t, w, h);
-        boolean compact = h < 100;
-        float top = compact ? 12 : HEAD, bottom = h - (compact ? 12 : PAD), left = compact ? 12 : PAD;
-        if (!compact) {
-            head(c, t, w, "Drinking now", null);
-            logButton(ctx, c, t, w - PAD - 15, PAD + 8, 15);
-        }
+        boolean compact = h < 100, dock = docked(h) && b != null;
+        float pad = compact ? 12 : PAD, top = pad, bottom = h - pad - (dock ? DOCK + 10 : 0);
         if (b == null) {
-            Paint n = text(t.ink, compact ? 15 : 18, 800), m = text(t.muted(), 12.5f, 500);
-            float cy = (top + bottom) / 2;
-            c.drawText(fit(n, "Nothing on your shelf", w - 2 * left), left, cy - (compact ? 0 : 4), n);
-            c.drawText(fit(m, "Add the bag you're drinking", w - 2 * left), left, cy + (compact ? 16 : 16), m);
+            Paint n = text(t.ink, compact ? 15 : 19, 800), m = text(t.muted(), 13, 600);
+            float r = Math.min((h - 2 * pad) / 2, 34), cy = h / 2;
+            disc(c, ctx, t, null, pad + r, cy, r);
+            float tx = pad + 2 * r + 14;
+            c.drawText(fit(n, "Nothing on your shelf", w - tx - pad), tx, cy - 2, n);
+            c.drawText(fit(m, "Add the bag you're drinking", w - tx - pad), tx, cy + 17, m);
             return bm;
         }
-        float bodyH = bottom - top, s = Math.min(bodyH, Math.min(Math.max(48, w * .28f), 116));
-        pic(c, ctx, t, b, left, top + (bodyH - s) / 2, s, 1);
-        boolean ringOn = !compact && b.g >= 0 && b.bag > 0 && w >= 300;
-        float ringR = Math.min(bodyH / 2 - 2, Math.min(34, w * .1f)), cxR = w - PAD - ringR;
-        float tx = left + s + 14, tw = (ringOn ? cxR - ringR - 12 : w - left) - tx;
-        Paint name = text(t.ink, compact ? 15 : h >= 170 ? 21 : 18, 800), meta = text(t.muted(), compact ? 11.5f : 12.5f, 500);
+        // The smallest (narrow) size: the coffee's photo alone, in its ringed disc, filling the widget.
+        if (w < 170) {
+            float r = Math.min(w, h) / 2 - 8;
+            disc(c, ctx, t, b, w / 2, h / 2, r);
+            return bm;
+        }
+        boolean roundLog = !compact && !dock;
+        float bodyH = bottom - top, r = Math.min(bodyH / 2, Math.min(w * (w < 300 ? .13f : .17f), 58));
+        float cx = pad + r, cy = top + bodyH / 2;
+        disc(c, ctx, t, b, cx, cy, r);
+        // The text takes the width to the edge; only the freshness pill gives way to the round log button beside it.
+        float tx = cx + r + (w < 300 ? 12 : 16), tw = w - pad - tx, pillW = tw - (roundLog ? 40 : 0);
+        if (roundLog) logDisc(ctx, c, t, w - PAD - 15, PAD + 8, 15, t.discBg(), t.discInk());
+        Paint name = text(t.ink, 19, 800), meta = text(t.muted(), compact ? 11.5f : 13, 600);
+        float pillH = compact ? 18 : 24;
+        String sub = compact ? "" : meta(meta, b.sub, tw);
+        boolean metaOn = !compact && !sub.isEmpty();
+        // The whole name, as large as fits: up to three lines, the roastery line giving way first if it needs the room.
+        float room = bodyH - pillH - 8 - (metaOn ? 19 : 0);
+        String[] lines = whole(name, b.title, tw, compact ? (bodyH - pillH - 4) : room, compact ? 15 : h >= 170 ? 21 : 19, compact ? 11.5f : 14, compact ? 2 : 3);
+        if (metaOn && lines[lines.length - 1].endsWith("…")) { metaOn = false; lines = whole(name, b.title, tw, bodyH - pillH - 8, h >= 170 ? 21 : 19, 14, 3); }
         Paint.FontMetrics nf = name.getFontMetrics();
-        float nameLh = (nf.descent - nf.ascent) * 1.02f;
-        String[] lines = wrap(name, b.title, tw, !compact && bodyH >= 100 ? 2 : 1);
-        boolean metaOn = !compact && !b.sub.isEmpty();
-        float tagH = compact ? 20 : 22;
-        boolean rateOn = !compact && b.rating > 0 && bodyH >= 108;
-        float block = lines.length * nameLh + (metaOn ? 18 : 0) + 8 + tagH + (rateOn ? 8 + 13 : 0);
-        float y = top + (bodyH - block) / 2 - nf.ascent;
-        for (String l : lines) { c.drawText(l, tx, y, name); y += nameLh; }
-        y += nf.ascent;
-        if (metaOn) { c.drawText(fit(meta, b.sub, tw), tx, y + 13, meta); y += 18; }
-        y += 8;
-        tag(c, t, b, tx, y, tagH, tw);
-        y += tagH;
-        if (rateOn) rating(c, t, b.rating, tx, y + 8 + 6.5f, 13);
-        if (ringOn) ring(c, t, cxR, top + bodyH / 2, ringR, b.g, b.bag);
+        float nameLh = (nf.descent - nf.ascent) * 1.0f;
+        boolean rateOn = !compact && b.rating > 0 && bodyH - pillH - 8 - lines.length * nameLh - (metaOn ? 19 : 0) >= 20;
+        float block = pillH + 8 + lines.length * nameLh + (metaOn ? 19 : 0) + (rateOn ? 20 : 0);
+        float y = top + Math.max(0, (bodyH - block) / 2);
+        if (compact) {
+            y = top + (bodyH - (lines.length * nameLh + 4 + pillH)) / 2;
+            for (String l : lines) { c.drawText(l, tx, y - nf.ascent, name); y += nameLh; }
+            freshPill(c, t, b, tx, y + 4, pillH, tw);
+            return bm;
+        }
+        freshPill(c, t, b, tx, y, pillH, pillW);
+        y += pillH + 8;
+        for (String l : lines) { c.drawText(l, tx, y - nf.ascent, name); y += nameLh; }
+        if (metaOn) { c.drawText(sub, tx, y + 14, meta); y += 19; }
+        if (rateOn) rating(c, t, b.rating, tx, y + 11, 13);
+        if (dock) {
+            // The dock: a deep pill holding the cream "Log a brew" button and what's left, as the coffee page's Brew it.
+            RectF d = new RectF(PAD, h - PAD - DOCK, w - PAD, h - PAD);
+            Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            dp.setColor(t.deep());
+            c.drawRoundRect(d, DOCK / 2, DOCK / 2, dp);
+            boolean left = b.g >= 0 && b.bag > 0;
+            float gw = left ? 92 : 0;
+            RectF btn = new RectF(d.left + 5, d.top + 5, d.right - 5 - gw, d.bottom - 5);
+            Paint bp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bp.setColor(t.cream());
+            c.drawRoundRect(btn, btn.height() / 2, btn.height() / 2, bp);
+            float dr = btn.height() / 2 - 4;
+            logDisc(ctx, c, t, btn.left + 4 + dr, btn.centerY(), dr, t.acc, t.deep());
+            Paint bt = text(t.deep(), 15, 800);
+            Paint.FontMetrics bf = bt.getFontMetrics();
+            c.drawText(fit(bt, "Log a brew", btn.right - 12 - (btn.left + 2 * dr + 16)), btn.left + 2 * dr + 16, btn.centerY() - (bf.ascent + bf.descent) / 2, bt);
+            if (left) {
+                float rr = 13, rcx = d.right - 5 - gw + 14 + rr, rcy = d.centerY();
+                float pc = Math.max(0, Math.min(1, b.g / (float) b.bag));
+                Paint rp = new Paint(Paint.ANTI_ALIAS_FLAG);
+                rp.setStyle(Paint.Style.STROKE);
+                rp.setStrokeWidth(3.5f);
+                rp.setStrokeCap(Paint.Cap.ROUND);
+                rp.setColor(a(t.cream(), .16f));
+                RectF o = new RectF(rcx - rr, rcy - rr, rcx + rr, rcy + rr);
+                c.drawArc(o, 0, 360, false, rp);
+                rp.setColor(t.acc);
+                if (pc > 0) c.drawArc(o, -90, 360 * pc, false, rp);
+                Paint gv = text(t.cream(), 14, 800), gu = text(a(t.cream(), .62f), 10.5f, 600);
+                float gx = rcx + rr + 8;
+                c.drawText(b.g + " g", gx, rcy - 1, gv);
+                c.drawText("left", gx, rcy + 12, gu);
+            }
+        }
         return bm;
     }
 
     // ---------- Your shelf ----------
 
-    /** The heading tiers by height: 0 just the heading, 1 with the count pills, 2 with "Drinking now" large too. */
-    static int tier(float h) { return h >= 290 ? 2 : h >= 240 ? 1 : 0; }
+    /** The heading tiers by height: 0 just the heading, 1 with the counts as tiles under it. */
+    static int tier(float h) { return h >= 240 ? 1 : 0; }
+
+    /** The band the count tiles take under the heading (dp), as the spacers in widget_cabinet.xml. */
+    static final float STATS = 58;
 
     /** Where the rows start (dp from the top) for a tier: the same as the spacers in widget_cabinet.xml. */
-    static float rowsTop(int tier) { return HEAD + (tier >= 2 ? TITLE : 0) + (tier >= 1 ? PILLS : 0); }
+    static float rowsTop(int tier) { return HEAD + (tier >= 1 ? STATS : 0); }
 
-    /** How many rows a panel this tall holds: at least 44dp each, at most six. */
-    static int fits(float paneH) { return Math.max(1, Math.min(6, (int) (paneH / 44))); }
+    /** How many rows fit: at least 48dp each, at most six. */
+    static int fits(float paneH) { return Math.max(1, Math.min(6, (int) (paneH / 48))); }
 
     /**
-     * Every bag on the shelf, as the shelf card: the heading ("On my shelf", today's date or how many more there are),
-     * then (when tall enough) "Drinking now" large and the counts, then the panel with as many rows as fit, sharing its
-     * height. Each row: the picture, the name, roastery and origin (on taller rows), the freshness tag and your
-     * rating, the ring for what's left (on wider widgets), and the round log button at its end.
+     * How the shelf lays out at a size so that every bag shows: as rows with everything (photo, name, freshness, the log
+     * button) when each gets a row of 48dp; else as cards of the photo over the name; else as the photos alone, as big
+     * as the space allows. Only when even small photos can't all fit does the last tile count the rest. The widget lays
+     * its tap areas from the same plan.
+     */
+    static final class Plan {
+        int mode, cols = 1, rows, shown, more;
+        boolean head, stats;
+        float top, gap, side = PAD, bottom = PAD;
+    }
+
+    static Plan plan(int n, float w, float h) {
+        Plan p = new Plan();
+        p.head = h >= 96 && w >= 180;
+        float pw = w - 2 * PAD;
+        for (int st = 1; st >= 0; st--) {
+            if (st == 1) continue;  // the counts are in the heading; no tiles under it
+            p.stats = st == 1;
+            p.top = p.head ? rowsTop(p.stats ? 1 : 0) : PAD;
+            float ph = h - PAD - p.top;
+            if (p.head && n > 0 && n <= 6 && ph / n >= 44) { p.mode = 0; p.rows = n; p.shown = n; return p; }
+        }
+        p.stats = false;
+        boolean tight = w < 180 || h < 110;
+        p.top = p.head ? HEAD : tight ? 10 : PAD;
+        p.bottom = tight ? 10 : PAD;
+        p.side = tight ? 10 : PAD;
+        pw = w - 2 * p.side;
+        float ph = h - p.bottom - p.top;
+        if (n == 0) { p.mode = 0; return p; }
+        // Cards: the photo over its name, the largest photo that keeps the name.
+        float best = 0;
+        int bc = 0;
+        for (int cols = 1; cols <= n; cols++) {
+            int rows = (n + cols - 1) / cols;
+            float cw = (pw - (cols - 1) * 8f) / cols, ch = (ph - (rows - 1) * 8f) / rows, sz = Math.min(cw - 4, ch - 4 - 32);
+            if (cw >= 76 && sz >= 34 && sz > best) { best = sz; bc = cols; }
+        }
+        if (bc > 0) { p.mode = 1; p.cols = bc; p.rows = (n + bc - 1) / bc; p.gap = 8; p.shown = n; return p; }
+        // A short list in two columns: a small photo, the whole name beside it (a medium widget with many bags).
+        if (p.head && pw >= 200) {
+            int rows = (n + 1) / 2;
+            float rh = (ph - (rows - 1) * 6f) / rows;
+            if (rh >= 30) { p.mode = 3; p.cols = 2; p.rows = rows; p.gap = 6; p.shown = n; return p; }
+        }
+        // Photos alone.
+        best = 0;
+        for (int cols = 1; cols <= n; cols++) {
+            int rows = (n + cols - 1) / cols;
+            float sz = Math.min((pw - (cols - 1) * 6f) / cols, (ph - (rows - 1) * 6f) / rows);
+            if (sz > best) { best = sz; bc = cols; }
+        }
+        p.mode = 2;
+        p.gap = 6;
+        if (best >= 18) { p.cols = bc; p.rows = (n + bc - 1) / bc; p.shown = n; return p; }
+        int cols = Math.max(1, (int) ((pw + 6) / 24)), rows = Math.max(1, (int) ((ph + 6) / 24));
+        p.cols = cols;
+        p.rows = rows;
+        p.shown = Math.max(1, cols * rows - 1);
+        p.more = n - p.shown;
+        return p;
+    }
+
+    /** A cell of the grid modes: its box in dp. */
+    static RectF cell(Plan p, int i, float w, float h) {
+        float pw = w - 2 * p.side, ph = h - p.bottom - p.top;
+        float cw = (pw - (p.cols - 1) * p.gap) / p.cols, ch = (ph - (p.rows - 1) * p.gap) / p.rows;
+        int r = i / p.cols, c = i % p.cols;
+        // The last row, if short, sits centred.
+        int inRow = Math.min(p.cols, (p.shown + (p.more > 0 ? 1 : 0)) - r * p.cols);
+        float x0 = p.side + (pw - (inRow * cw + (inRow - 1) * p.gap)) / 2;
+        float x = (inRow < p.cols && p.mode != 3 ? x0 : p.side) + c * (cw + p.gap), y = p.top + r * (ch + p.gap);
+        return new RectF(x, y, x + cw, y + ch);
+    }
+
+    /** A bag's photo (or its bean on a disc) in a rounded square. */
+    static void square(Canvas c, Context ctx, Theme t, Bag b, RectF r, float rad) { pic(c, ctx, t, b, r.left, r.top, r.width(), 1); }
+
+    /**
+     * Every bag on the shelf, at any size (see plan): the heading ("On my shelf" and today's date) and, tall enough, the
+     * counts as three frosted tiles; then the bags as rows with everything, as cards (the photo, the name under it), or
+     * as the photos alone.
      */
     static Bitmap shelf(Context ctx, Theme t, Bag[] bags, int[] stats, float w, float h) {
         Canvas[] cc = new Canvas[1];
         Bitmap bm = canvas(ctx, w, h, cc);
         Canvas c = cc[0];
         background(c, t, w, h);
-        int tier = tier(h), n = bags.length;
-        float top = rowsTop(tier), paneH = h - PAD - top;
-        int shown = Math.min(n, fits(paneH));
-        head(c, t, w, "On my shelf", n > shown ? "+" + (n - shown) + " more" : today());
-        float y = HEAD;
-        if (tier >= 2) {
-            Paint big = text(t.ink, 27, 800), now = text(t.acc, 27, 800);
-            float bw = big.measureText("Drinking ");
-            c.drawText("Drinking ", PAD - 1, y + 25, big);
-            c.drawText("now", PAD - 1 + bw, y + 25, now);
-            y += TITLE;
+        int n = bags.length;
+        Plan pl = plan(n, w, h);
+        if (pl.head) head(c, t, w, "On my shelf", n > 0 ? n + (n == 1 ? " bag" : " bags") : today());
+        if (pl.stats && stats != null) {
+            String[][] st = {{String.valueOf(stats[0]), stats[0] == 1 ? "bag open" : "bags open"}, {String.valueOf(stats[1]), stats[1] == 1 ? "roastery" : "roasteries"},
+                {String.valueOf(stats[2]), stats[2] == 1 ? "origin" : "origins"}};
+            float gap = 6, sw = (w - 2 * PAD - 2 * gap) / 3, sy = HEAD, sh = STATS - 10;
+            for (int i = 0; i < 3; i++) {
+                RectF r = new RectF(PAD + i * (sw + gap), sy, PAD + i * (sw + gap) + sw, sy + sh);
+                tile(c, t, r, 16);
+                Paint v = text(t.ink, 18, 800), l = text(t.muted(), 11, 600);
+                v.setTextAlign(Paint.Align.CENTER);
+                l.setTextAlign(Paint.Align.CENTER);
+                c.drawText(st[i][0], r.centerX(), r.top + 22, v);
+                c.drawText(fit(l, st[i][1], sw - 8), r.centerX(), r.top + 37, l);
+            }
         }
-        if (tier >= 1 && stats != null) {
-            pills(c, t, PAD, y + 2, w - PAD, new String[][] {
-                {String.valueOf(stats[0]), stats[0] == 1 ? "bag open" : "bags open"},
-                {String.valueOf(stats[1]), stats[1] == 1 ? "roastery" : "roasteries"},
-                {String.valueOf(stats[2]), stats[2] == 1 ? "origin" : "origins"}});
-        }
-        RectF pr = new RectF(PAD, top, w - PAD, h - PAD);
-        pane(c, t, pr, 16);
+        float top = pl.top, paneH = h - PAD - top;
         if (n == 0) {
-            Paint a1 = text(t.ink, 15, 800), a2 = text(t.muted(), 12, 500);
+            RectF pr = new RectF(PAD, top, w - PAD, h - PAD);
+            tile(c, t, pr, 20);
+            Paint a1 = text(t.ink, 15, 800), a2 = text(t.muted(), 12, 600);
             a1.setTextAlign(Paint.Align.CENTER);
             a2.setTextAlign(Paint.Align.CENTER);
-            c.drawText("Nothing on your shelf yet", w / 2, pr.centerY() - 2, a1);
-            c.drawText("Tap to add the bag you're drinking", w / 2, pr.centerY() + 16, a2);
+            c.drawText(fit(a1, "Nothing on your shelf yet", w - 2 * PAD - 12), w / 2, pr.centerY() - 2, a1);
+            c.drawText(fit(a2, "Tap to add the bag you're drinking", w - 2 * PAD - 12), w / 2, pr.centerY() + 16, a2);
             return bm;
         }
+        if (pl.mode == 1) {
+            for (int i = 0; i < n; i++) {
+                RectF r = cell(pl, i, w, h);
+                Paint name = text(t.ink, 12.5f, 800);
+                name.setTextAlign(Paint.Align.CENTER);
+                float sz = Math.min(r.width() - 4, r.height() - 4 - 32);
+                // The whole name: one line if it fits, else two, smaller first (never cut short).
+                String[] nl = whole(name, bags[i].title, r.width() - 4, r.height() - 4 - sz - 6, 13, 9.5f, 2);
+                Paint.FontMetrics nf = name.getFontMetrics();
+                float lh = nf.descent - nf.ascent, block = sz + 6 + nl.length * lh, y = r.centerY() - block / 2;
+                square(c, ctx, t, bags[i], new RectF(r.centerX() - sz / 2, y, r.centerX() + sz / 2, y + sz), Math.min(14, sz * .24f));
+                freshDot(c, t, bags[i], r.centerX() + sz / 2 - sz * .1f, y + sz * .1f, Math.max(3.5f, Math.min(6, sz * .09f)));
+                y += sz + 6;
+                for (String l : nl) { c.drawText(l, r.centerX(), y - nf.ascent, name); y += lh; }
+            }
+            return bm;
+        }
+        if (pl.mode == 3) {
+            for (int i = 0; i < n; i++) {
+                RectF r = cell(pl, i, w, h);
+                float s = Math.min(r.height(), 40), px = r.left + (i % 2 == 1 ? 4 : 0);
+                pic(c, ctx, t, bags[i], px, r.centerY() - s / 2, s, 1);
+                freshDot(c, t, bags[i], px + s - s * .08f, r.centerY() - s / 2 + s * .08f, Math.max(3.5f, Math.min(5, s * .11f)));
+                float tx = px + s + 8, tw = r.right - tx - 2;
+                Paint name = text(t.ink, 12.5f, 800);
+                String[] nl = whole(name, bags[i].title, tw, r.height(), 12.5f, 9.5f, 2);
+                Paint.FontMetrics nf = name.getFontMetrics();
+                float lh = nf.descent - nf.ascent, ty = r.centerY() - nl.length * lh / 2;
+                for (String l : nl) { c.drawText(l, tx, ty - nf.ascent, name); ty += lh; }
+            }
+            return bm;
+        }
+        if (pl.mode == 2) {
+            for (int i = 0; i < pl.shown; i++) {
+                RectF r = cell(pl, i, w, h);
+                float sz = Math.min(r.width(), r.height());
+                RectF q = new RectF(r.centerX() - sz / 2, r.centerY() - sz / 2, r.centerX() + sz / 2, r.centerY() + sz / 2);
+                square(c, ctx, t, bags[i], q, Math.min(14, sz * .24f));
+                freshDot(c, t, bags[i], q.right - sz * .12f, q.top + sz * .12f, Math.max(3, Math.min(5.5f, sz * .09f)));
+                // Big enough: the name along the photo's foot, on a dark band.
+                if (sz >= 48) {
+                    Paint nm = text(0xFFFFF8EE, Math.min(11, sz * .18f), 800);
+                    nm.setTextAlign(Paint.Align.CENTER);
+                    String[] nl = whole(nm, bags[i].title, sz - 6, sz * .5f, Math.min(11, sz * .19f), 8, 2);
+                    // Only a whole name: one that would be cut is left to the photo (its tap opens the coffee).
+                    if (nl.length == 0 || nl[nl.length - 1].endsWith("…")) continue;
+                    Paint.FontMetrics nf = nm.getFontMetrics();
+                    float lh = nf.descent - nf.ascent, bh = nl.length * lh + 6;
+                    c.save();
+                    android.graphics.Path clip = new android.graphics.Path();
+                    clip.addRoundRect(q, Math.min(14, sz * .24f), Math.min(14, sz * .24f), android.graphics.Path.Direction.CW);
+                    c.clipPath(clip);
+                    Paint band = new Paint(Paint.ANTI_ALIAS_FLAG);
+                    band.setColor(0xB31C130D);
+                    c.drawRect(q.left, q.bottom - bh, q.right, q.bottom, band);
+                    c.restore();
+                    float ty = q.bottom - bh + 3;
+                    for (String l : nl) { c.drawText(l, q.centerX(), ty - nf.ascent, nm); ty += lh; }
+                }
+            }
+            if (pl.more > 0) {
+                RectF r = cell(pl, pl.shown, w, h);
+                float sz = Math.min(r.width(), r.height());
+                RectF q = new RectF(r.centerX() - sz / 2, r.centerY() - sz / 2, r.centerX() + sz / 2, r.centerY() + sz / 2);
+                tile(c, t, q, Math.min(14, sz * .24f));
+                Paint m = text(t.ink, Math.min(13, sz * .36f), 800);
+                m.setTextAlign(Paint.Align.CENTER);
+                c.drawText("+" + pl.more, q.centerX(), q.centerY() - (m.getFontMetrics().ascent + m.getFontMetrics().descent) / 2, m);
+            }
+            return bm;
+        }
+        int shown = n;
+        // Rows: a plain list in the card, hairlines between (no tile inside the tile): the photo, the name, the freshness
+        // as a quiet line with the roastery, and a small log button at the end.
         float rowH = paneH / shown;
-        boolean ringOn = w >= 300 && rowH >= 46;
         for (int i = 0; i < shown; i++) {
             Bag b = bags[i];
             float ry = top + i * rowH, cy = ry + rowH / 2;
-            if (i > 0) {
-                Paint sep = new Paint();
-                sep.setColor(a(t.ink, .09f));
-                c.drawRect(PAD + 12, ry, w - PAD - 12, ry + .8f, sep);
-            }
-            float s = Math.min(rowH - 14, 64), px = PAD + 8;
+            if (i > 0) rule(c, t, PAD + 2, ry, w - PAD - 2);
+            float s = Math.min(rowH - 10, 52), px = PAD + 2;
             pic(c, ctx, t, b, px, cy - s / 2, s, 1);
-            float logX = w - PAD - LOG_IN;
-            logButton(ctx, c, t, logX, cy, LOG_R);
-            float ringR = Math.min(rowH / 2 - 7, 19), rcx = logX - LOG_R - 10 - ringR;
-            boolean thisRing = ringOn && b.g >= 0 && b.bag > 0;
-            if (thisRing) ring(c, t, rcx, cy, ringR, b.g, b.bag);
-            float tx = px + s + 12, tw = (thisRing ? rcx - ringR - 10 : logX - LOG_R - 10) - tx;
-            boolean big = rowH >= 64, metaOn = rowH >= 60 && !b.sub.isEmpty();
-            Paint name = text(t.ink, big ? 15 : 14, 800), meta = text(t.muted(), 11.5f, 500);
-            float tagH = big ? 20 : 18;
+            float lr = Math.min(15, rowH / 2 - 6), logX = w - PAD - lr - 2;
+            logDisc(ctx, c, t, logX, cy, lr, a(t.acc, t.light ? .18f : .26f), t.light ? blend(t.acc, t.ink, .4f) : blend(t.acc, t.ink, .2f));
+            float tx = px + s + 12, tw = logX - lr - 10 - tx;
+            Paint name = text(t.ink, 15, 800);
+            String[] nl = whole(name, b.title, tw, rowH - 8 - 18, rowH >= 70 ? 16 : 15, 11, 2);
             Paint.FontMetrics nf = name.getFontMetrics();
-            float nh = nf.descent - nf.ascent, block = nh + (metaOn ? 16 : 0) + 5 + tagH;
-            float ty = cy - block / 2;
-            c.drawText(fit(name, b.title, tw), tx, ty - nf.ascent, name);
-            ty += nh;
-            if (metaOn) { c.drawText(fit(meta, b.sub, tw), tx, ty + 12, meta); ty += 16; }
-            ty += 5;
-            float tgw = tag(c, t, b, tx, ty, tagH, tw);
-            float rs = big ? 11 : 10;
-            if (b.rating > 0 && tgw + 8 + 5 * rs * 1.18f <= tw) rating(c, t, b.rating, tx + tgw + 8, ty + tagH / 2, rs);
+            float nh = nf.descent - nf.ascent, block = nl.length * nh + 4 + 16, ty = cy - block / 2;
+            for (String l : nl) { c.drawText(l, tx, ty - nf.ascent, name); ty += nh; }
+            String ro = b.sub.contains(" · ") ? b.sub.substring(0, b.sub.indexOf(" · ")) : b.sub;
+            freshLine(c, t, b, tx, ty + 4 + 8, 12, tw, ro);
         }
         return bm;
     }
+
 }

@@ -1,0 +1,62 @@
+# Already tried: don't do these again
+
+Read this before starting on a complaint, a new animation or a redesign. If your idea is here, it's not a new idea, even under
+another name. Add a line whenever something didn't work, or the owner had it removed: what it was, and why it went.
+
+## Animations taken out
+
+36 were removed between Nov 14 and Dec 23. They were five ideas with 36 names, which is why each "new" one looked like the last:
+
+| Idea | Names it went by |
+|---|---|
+| Fade in or out | zoom-fade, pmfly, imgin, page-back, vt-show, vt-fade, vt-push-old, vt-pop-new |
+| Rise a little | bdpane, bin, sec-rise, tab-in-l, tab-in-r, bf-scene-in, bb-push |
+| Slide sideways | bvin, bb-tab, adv-fwd, adv-bwd, sec-in-l/r, vt-in-l/r, vt-out-l/r, vt-t-in-l/r, vt-t-out-l/r |
+| Zoom a little | bdzoom, sec-surface, vt-surface, vt-sink, vt-rise, vt-drop |
+| Drop from above | bb-pop |
+
+**Shaking things as a page opens** (Dec 24, out the same day). A dripper tipped, bags fanned, a branch swayed, a sign or medal swung,
+a dial, plate or coin turned: `g-tip`, `g-fan`, `g-sway`, `g-swing`, `g-turn`, `g-roll`, `g-stir`, `g-page`. The owner: "Remove the shaking
+animation, I did not like it. I wanted a better transition animation and not the shaking of elemnts". When they ask for animation between
+pages they mean the change of page itself, never something on the page that moves by itself. The bottom bar's icons (the "jelly") were
+the same mistake.
+
+Also gone: the block wave (`czWave`, a page's blocks moving in one by one), the page dimmed while the next one got ready
+(`navWait`), the whole page rising after a hold at 1%.
+
+101 of the 158 animations in the app on Dec 23 are still one of those five. They stay (small things, already approved), but a
+request for a **new** animation is never answered with a sixth-name version of them. `tests/e2e/oldmotion.cjs` checks what
+an animation does and fails on it. Start from what the thing is: coffee pours, fills, drips, blooms, steams and settles; a stamp
+is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a book turns.
+
+## Speed work that led nowhere
+
+| Tried | Why it didn't help |
+|---|---|
+| Making the app's own code faster, round after round (Dec 10-23) | The time was in drawing, not in code. The owner felt no change. |
+| Hiding the wait: a dimmed page, a fade, a hold before moving | Each made the wait longer (599 ms lost a tab change with them, 87 without). |
+| Shorter or gentler page animations | A whole page moving is the cost, not its length. |
+| Removing shadows, masks and blurs from cards | Measured on Android's web view and with a drawn-by-chip browser: hardly any difference. |
+| Thinning the map's outlines | Still froze 0.6 s. A picture of the map doesn't. |
+| Holding a strip's later cards with `display:none` | 317 vs 300 ms: nothing gained. |
+| Light/dark: recolouring only the screen in the tap's frame and the rest of the page after it | Setting blocks aside and bringing them back cost more than it saved (110 → 260 ms of styling). Tried again without the containment toll: no gain either (204/182 → 215/205). |
+| Drawing a page ahead over the whole screen, marked `inert` | Marking it restyled every part of it twice, as the next tap came. |
+| Drawing it ahead under your page (`z-index:-1`) | The chip then draws your page again too. |
+| Drawing a page ahead with one pixel of it showing | Fewer programs left to build, so it looked as good; but the chip never put the page together, and the map froze 1 s again (0.35 s drawn whole). Count time, not programs. |
+| Getting the hidden sheets ready on every opening | The first one opens 15-35 ms sooner at 4x, but each took 130-240 ms at once, often right under a tap. |
+| Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
+| Keeping the map's drawing alive, unseen, while you're on Explore | Slower to open (316 → 700-780 ms): the chip has both pages to put together. |
+| Starting a page's small move three frames after the page, so the tap's own frame stays free | More frozen time here (1,878 → 2,393 ms over 15 taps), and no better on Android (tabs: 441 ms lost, 381 with the page's first frame). |
+| A page transition with the new page's own colour covering the rest (the pour, first version) | Cheap, but the screen is blank for 80 ms: a flash on a cream page. The page you leave has to stay on show. |
+| The page you leave kept on show with a style rule for its blocks (`.going>*`) | The rule restyled all 1,000-2,800 elements in it, twice a tap: 2-3 times the work of a tab. Move the blocks you can see from code instead (95-215 elements). An inherited property on it (`pointer-events`, a custom property) does the same. |
+| The browser's own page transitions (`startViewTransition`) for tabs | The change happens a frame or two later, and too much of the app expects a page to be there as soon as it's asked for. |
+| Moving one drawing a page, not two to five | The same on Android (tabs: 367 against 381 ms): the cost is the frames, not what's in them. |
+| A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
+| Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
+
+## Looks the owner had removed
+
+Gradients anywhere. The circle behind country flags. The strip of sections on Explore's pages and Championships. Subtitles on
+buttons and tabs. Season drawings outside cards and the Brew page. Neon tiles. Line icons. Android's own clock for the reminder
+time. Coffee cards on the profile (milestone badges instead). Reset grind and Pin to widget at the foot of a coffee. The map
+opening from a coffee's photo.

@@ -6,7 +6,7 @@ const {chromium}=require('playwright');const demo=require('./seed2.cjs');(async(
   await p.goto('http://localhost:8099/index.html');await p.evaluate(demo);await p.reload();await p.waitForTimeout(800);
   const tabs=await p.evaluate(()=>[...document.querySelectorAll('main section[id]')].map(s=>s.id));
   for(const t of tabs){await p.evaluate(t=>{showTab(t);if(t==='gear')gearTab('set')},t);await p.waitForTimeout(250);
-   const r=await p.evaluate(()=>{const out=[];const sec=document.querySelector('main section.on');if(!sec)return out;
+   const r=await p.evaluate(()=>{const out=[];const sec=document.querySelector('main section.pgon');if(!sec)return out;
     for(const el of sec.querySelectorAll('button,span,b,h3,h4,small,label,p,div,strong,em,i,a')){if(!el.checkVisibility())continue;const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>2);if(!own)continue;
      const s=getComputedStyle(el);if(el.scrollWidth>el.clientWidth+2&&(s.overflow==='hidden'||s.overflowX==='hidden')&&s.textOverflow!=='ellipsis'&&!el.closest('.scrollrow,[style*="overflow-x"],.chips,.cgrid'))out.push('cut: '+el.tagName.toLowerCase()+'.'+String(el.className).split(' ')[0]+' "'+el.textContent.trim().slice(0,24)+'"');}
     // text sitting over a picture beside it
