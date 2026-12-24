@@ -204,6 +204,9 @@ with its crema, 0.34 s; back runs it up. Tabs, pages inside a section, Beans' vi
   calls `const go=pour(what you leave, back, where the view starts)` before the change and `go()` after it.
 - What it adds to the page you leave must be set on that one element, never passed down to what's inside: count with `speedgate.cjs`.
 - Only the pages' own drawings stay still. Nothing on a page moves by itself as it opens (see tried.md).
+- What it costs (Android speed lab, no graphics chip, so every frame of any movement counts as lost): a tab 420 ms with it, 82 without,
+  538 in main; the longest gap 265, 75 and 265. About the small moves it replaced (381/186), which the owner's phone drew at a steady
+  8.3 ms a frame. The first frame is the dear one: both pages are drawn in it. Nothing else may land in that frame or during the front.
 - Still as they were: a full sheet slides away as it closes, a page turned inside a sheet, smaller sheets.
 
 **The opening plays until the app is ready (Dec 24).** The scene used to end after 1.3 s and stand still for up to 8 s while pages were drawn
@@ -290,6 +293,10 @@ work can't stop. `tests/e2e/splashplay.cjs` watches the real screen.
   advent calendar flicker). Check with a 1 px scroll sweep that compares consecutive frames.
 - Background jobs (warming pages, rebuilding lists) wait until the user has stopped touching the screen (`USER_AT`),
   and never run a whole-document `querySelectorAll` with an `:is()` subject on a timer.
+
+- What a visit starts drawing in quiet moments it finishes after you leave (`cvDrawIdle`, Dec 24). Dropped when the page was left, the
+  rest was all worked out in the second frame of the next visit: Processes 682 elements on coming back, now 259; Varieties 504, now 264;
+  the Origins map 523, now 189. `idledraw.cjs`, `speedgate.cjs`.
 
 ## Lists that stay open
 

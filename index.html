@@ -675,7 +675,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="0c6b51b93d31"</script>
+<script>const BUILD_ID="a6ed64c22e92"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6041,8 +6041,12 @@ function cvSel(){if(CV_SEL!=null)return CV_SEL;if(document.readyState==='loading
   if(!H.st.length){CV_SEL=[...H.out].join(',');CV_H=null}return CV_SEL}
 // Read in the quiet moments after start-up, so it's ready by the first page you open.
 if(document.documentElement.checkVisibility)pageIdle(function cvRead(){if(cvSel()==null)pageIdle(cvRead)});
-function cvDrawIdle(s){if(!s.checkVisibility)return;let q=null,again=30;const go=()=>{if(!s.classList.contains('pgon'))return;
-    if(!q){const sel=cvSel();if(sel==null){pageIdle(go);return}q=[...s.querySelectorAll(sel)]}
+// Left before it's done, the page is finished off it, slower (cvIdle: nobody touching for 2.5 s), laid out unseen for each step as warmPage
+// does: dropped instead, all that was left (~500 elements of Processes) was worked out in the second frame of your next visit.
+// (One job a page; shown again while it runs, or drawn anew, it looks once more before it ends.)
+const CV_BUSY=new Map();
+function cvDrawIdle(s){if(!s.checkVisibility)return;if(CV_BUSY.has(s)){CV_BUSY.get(s).more=1;return}const job={more:0};CV_BUSY.set(s,job);let q=null,again=30;const next=()=>(s.classList.contains('pgon')?pageIdle:cvIdle)(go),go=()=>{const off=!s.classList.contains('pgon');if(off)s.classList.add('warm');try{step()}catch(e){CV_BUSY.delete(s);throw e}finally{if(off)s.classList.remove('warm')}},step=()=>{
+    if(!q){const sel=cvSel();if(sel==null){next();return}q=[...s.querySelectorAll(sel)]}
     // (A block already drawn, on the screen, is left as it is: a step spent on each held up the ones still skipped.)
     // Each quiet moment draws blocks for ~8 ms, each worked out there and then (one block a moment left most of a page
     // undrawn when a scroll came soon after opening it).
@@ -6050,11 +6054,13 @@ function cvDrawIdle(s){if(!s.checkVisibility)return;let q=null,again=30;const go
     do{while((e=q.shift())&&!(e.isConnected&&e.firstElementChild&&!e.firstElementChild.checkVisibility({contentVisibilityAuto:true})&&e.style.getPropertyValue('content-visibility')!=='visible'&&!e.closest('.cvhold,[hidden]')&&getComputedStyle(e).contentVisibility==='auto'));
       if(!e)break;did++;const c=getComputedStyle(e).contain,k=/strict|content/.test(c)?[c]:[...new Set([...(c==='none'?[]:c.split(/\s+/)),'layout','style','paint'])];
       e.style.setProperty('contain',k.join(' '),'important');e.style.setProperty('content-visibility','visible','important');e.offsetHeight}while(performance.now()-t0<8);
-    if(q.length)pageIdle(go);
+    if(q.length)next();
     // Blocks let go later (Varieties' held families, one per quiet moment) become skippable after the first pass: look
     // again while any are still held, or after a pass that drew something.
-    else if((did||s.querySelector('.vhold,.cvhold'))&&again-->0){q=null;pageIdle(go)}};
-  pageIdle(go)}
+    // (Off the page it lets go what's held itself, one part a moment: a page drawn anew while hidden has nobody else to.)
+    else if(!s.classList.contains('pgon')&&s.querySelector('.cvhold')){s.querySelector('.cvhold').classList.remove('cvhold');q=null;next()}
+    else if((job.more||did||s.querySelector('.vhold,.cvhold'))&&again-->0){job.more=0;q=null;next()}else CV_BUSY.delete(s)};
+  next()}
 // Blocks that draw only near the screen (content-visibility:auto) and will be on a page's first screen are drawn while
 // warming, in the same containment they had: warmed at no height, every one of them is off screen, so showing the page
 // styled and laid them out on the tap (a first Recipes visit: ~380 elements styled and ~420 laid out in one frame).
@@ -6364,8 +6370,8 @@ function pour(el,back,top=0){POUR_END();if(POUR_Q||!el||RM()||document.hidden||o
   const r=el.getBoundingClientRect(),kids=[...el.children].filter(k=>{const q=k.getBoundingClientRect();return q.height&&q.bottom>top&&q.top<innerHeight&&getComputedStyle(k).visibility!=='hidden'});
   // (Its first block holds it down to where it was, not padding: a strip pinned inside keeps its distance from the padding, and moved 2px.)
   const first=[...el.children].find(k=>k.offsetHeight&&!/^(absolute|fixed)$/.test(getComputedStyle(k).position)),y=first?first.getBoundingClientRect().top-top:0;
-  const run=()=>{if(openDialogs(true).length)return;const D=innerHeight-top,st=el.style;st.setProperty('padding','0 '+r.left+'px','important');st.top=top+'px';if(at)st.bottom=innerHeight/2-(innerHeight/2+30)/at.s+'px';if(first)first.style.setProperty('margin-top',Math.max(y,0)+'px','important');el.classList.add('going');el.scrollTop=Math.max(-y,0);
-    pourRun(document.body,el,kids,back?0:-30,back?-D-60:D+30,top,back,at,()=>{el.classList.remove('going');st.removeProperty('padding');st.removeProperty('top');st.removeProperty('bottom');if(first)first.style.removeProperty('margin-top')})};
+  const run=()=>{if(openDialogs(true).length)return;const D=innerHeight-top,st=el.style;st.setProperty('padding','0 '+r.left+'px','important');st.top=top+'px';if(at)st.bottom=innerHeight/2-(innerHeight/2+30)/at.s+'px';if(first)first.style.setProperty('margin-top',Math.max(y,0)+'px','important');el.classList.add('going');if(y<0)el.scrollTop=-y;
+    pourRun(document.body,el,kids,back?0:-30,back?-D-60:D+30,top,back,at,()=>{if(y<0)el.scrollTop=0;el.classList.remove('going');st.removeProperty('padding');st.removeProperty('top');st.removeProperty('bottom');if(first)first.style.removeProperty('margin-top')})};
   return()=>pourSoon(run)}
 // A sheet that fills the screen runs down over what you were looking at.
 function pourIn(d){const b=d.firstElementChild;POUR_Q=null;POUR_END();if(RM()||document.hidden||!b)return;pourSoon(()=>{if(!d.open||d.classList.contains('closing'))return;// (Its own colour, the timer's by season, goes to the box; without one the page beneath shows until it's covered.)
