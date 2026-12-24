@@ -171,14 +171,16 @@ public class SpeedLabTest {
             }
             waitFor("window.BEANS_OK", 90000);
             assertEquals("ok", js(AppFlowsTest.SEED));
-            String[][] parts = {{"now", ""}, {"no moves", "'still'"}, {"no drawing ahead", "'idle'"}};
+            String[][] parts = {{"now", ""}, {"no moves", "'still'"}, {"moves once it's up", "'late'"}, {"one drawing moves", "'solo'"}};
             Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();
             boolean main = false;
             try (InputStream in = act.getAssets().open("public/main/index.html")) { main = true; } catch (Exception e) { Log.i(TAG, "no main build to compare with"); }
             for (int part = 0; part < 2; part++) {
                 open(F, "now", "https://localhost/index.html");
                 for (String[] v : parts) { run(T, v[0], v[1], "tabs", 0); run(C, v[0], v[1], "coffee", part * 2); }
-                run(P, "now", "", "pages", "''"); run(P, "no moves", "'still'", "pages", "''"); run(T, "now", "", "tabs", 0); run(T, "no moves", "'still'", "tabs", 0); run(C, "now", "", "coffee", part * 2 + 1);
+                // (Explore's pages in one order, then the other: the first round opens them cold.)
+                for (int i = 0; i < parts.length; i++) { String[] v = parts[part == 0 ? i : parts.length - 1 - i]; run(P, v[0], v[1], "pages", "''"); }
+                run(T, "now", "", "tabs", 0); run(C, "now", "", "coffee", part * 2 + 1);
                 if (main) {
                     open(F, "MAIN", "https://localhost/main/index.html");
                     for (int i = 0; i < 2; i++) { run(T, "MAIN", "", "tabs", 0); run(C, "MAIN", "", "coffee", part * 2 + i); }
