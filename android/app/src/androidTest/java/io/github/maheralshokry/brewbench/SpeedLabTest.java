@@ -149,6 +149,9 @@ public class SpeedLabTest {
         js("labRun('ready')");
         waitFor("window.__labr", 60000);
         Thread.sleep(6000);
+        // Explore's pages and a coffee opened cold count as first visits: left to the first variant timed, they made it look
+        // twice as slow as the others.
+        run(first, name, "", "pages", "''"); run(first, name, "", "coffee", 0);
     }
 
     private static void scale(String v) throws Exception {
@@ -171,14 +174,14 @@ public class SpeedLabTest {
             }
             waitFor("window.BEANS_OK", 90000);
             assertEquals("ok", js(AppFlowsTest.SEED));
-            String[][] parts = {{"now", ""}, {"no moves", "'still'"}, {"moves once it's up", "'late'"}, {"one drawing moves", "'solo'"}};
+            String[][] parts = {{"now", ""}, {"no moves", "'still'"}, {"no drawing ahead", "'idle'"}};
             Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();
             boolean main = false;
             try (InputStream in = act.getAssets().open("public/main/index.html")) { main = true; } catch (Exception e) { Log.i(TAG, "no main build to compare with"); }
             for (int part = 0; part < 2; part++) {
                 open(F, "now", "https://localhost/index.html");
                 for (String[] v : parts) { run(T, v[0], v[1], "tabs", 0); run(C, v[0], v[1], "coffee", part * 2); }
-                // (Explore's pages in one order, then the other: the first round opens them cold.)
+                // (In one order, then the other.)
                 for (int i = 0; i < parts.length; i++) { String[] v = parts[part == 0 ? i : parts.length - 1 - i]; run(P, v[0], v[1], "pages", "''"); }
                 run(T, "now", "", "tabs", 0); run(C, "now", "", "coffee", part * 2 + 1);
                 if (main) {

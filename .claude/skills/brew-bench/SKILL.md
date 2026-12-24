@@ -208,6 +208,7 @@ once, in about 0.3 s: the dripper tips, bags fan out, a branch sways, a sign or
 medal swings, a dial turns. The table is `GEST` in `src/app.js`, the moves are `g-*` at the end of `src/template.html`.
 - **A new page or sheet gets a line in `GEST`.** `tests/e2e/pagemoves.cjs` lists every page and fails on one where nothing in
   view moves. Not on back: the page returns as you left it. The bottom bar's icons stay still (the owner didn't want them wobbling).
+- About 0.3 s, unmarked in the frame it ends (`animationend`), as every frame drawn costs something.
 - One lead motion a page, at most two cards of a strip. Eight small icons at once cost as much as they show. Pick something
   with little inside it: turning the process map's group of 54 dots restyled all 54 and put Processes over `speedgate`'s limit.
 - On a drawing (`svg`) animate `transform`, never `rotate`: the chip refuses `rotate` on one, and the app redraws it every
@@ -417,6 +418,15 @@ Use Playwright with `deviceScaleFactor: 2` and tile several shots into one conta
 sequence frame by frame (or as a short video) and check it yourself before sending.
 
 ## Speed work: measure, prove, then ship
+
+- **A number from this computer says nothing about a phone.** "About 2 ms a tap, you won't notice" (Dec 24) was told to the owner
+  before the lab had run; there a tab tap went from 87 to 381 ms lost. Give no speed claim before the lab's numbers are in.
+- **Read the lab for what it is.** Its emulator has no graphics chip: every frame it draws takes 85-115 ms, whatever is in it, so any
+  movement counts as lost time for as long as it lasts (tabs: 2 frames a tap without moves, 7 with). It judges freezes and
+  builds against each other, not whether a small movement is smooth. For that, read the owner's own recordings: `ffprobe
+  -show_entries frame=pts_time` gives each frame's time. On Dec 24 a whole page slid away at a steady 8.3 ms a frame (120 a second).
+- **Compare variants warm and in both orders.** The first one timed opens everything cold. And a flag from CI's `compare` is checked by
+  counting work in a trace (it doesn't swing), not by timing here (the same build gave 55-283 ms for one tap).
 
 - **First, two measures that see what the owner feels (Dec 23).** Everything below that slows only the app's code
   (`CPU 4×`, tasks, style time) can say "faster than main" while the phone stutters; it did for a week.

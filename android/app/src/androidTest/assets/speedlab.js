@@ -10,10 +10,7 @@
     // The page's drawing ahead in quiet moments.
     idle:v=>v?off('cvDrawIdle',function(){}):on('cvDrawIdle'),
     // The small move a page's drawing makes as it opens.
-    // Off; started once the page is on screen; one drawing only.
-    still:v=>v?off('gest',function(){}):0,
-    late:v=>v?off('gest',function(r,k){afterShown(()=>keep.gest(r,k))}):0,
-    solo:v=>v?off('gest',function(r,k){keep.gest(r,k);queueMicrotask(()=>[...r.querySelectorAll('[data-g]')].slice(1).forEach(e=>{if(isNaN(e.dataset.g))delete e.dataset.g}))}):0,
+    still:v=>v?off('gest',function(){}):on('gest'),
     // Shadows, blurs, filters.
     flat:v=>S('flat',v?R+'*,'+R+'*::before,'+R+'*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important}':''),
     // Icons drawn through a mask; pictures; drawings; words.
@@ -24,7 +21,7 @@
     // Pages you're not on: hidden the ordinary way, and kept ready.
     none:v=>S('none',v?R+'main>section:not(.pgon){display:none!important}':'')
   };
-  const set=l=>{on('gest');for(const k in P)P[k](l.includes(k))};
+  const set=l=>{for(const k in P)P[k](l.includes(k))};
   const sleep=ms=>new Promise(r=>setTimeout(r,ms)),page=()=>{const s=document.querySelector('main section.pgon')||[...document.querySelectorAll('main section')].find(x=>x.id&&!x.hidden&&x.offsetHeight>0);return s?s.id:''};
   // One action: how much frame time was lost, the longest gap between frames, and when the new screen was up.
   // What the slowest frames were busy with, for the log: the app's code, styles and layout, or (a frame far longer than both)
