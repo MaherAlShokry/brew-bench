@@ -673,7 +673,7 @@ html dialog#timer{background:#15100C!important;color:var(--crm);--tmg:var(--acce
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="c8ea38a669d1"</script>
+<script>const BUILD_ID="3582d9e286ae"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -6336,7 +6336,7 @@ let NAV_FORCE='';
 let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
 const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
 // What moves when a page opens. The page itself is simply there (see swap, below); then a small drawing at its top does what
-// the real thing does, once, in under half a second: the dripper tips, the branch sways, the sign swings, the dial turns, the
+// the real thing does, once, in about a third of a second: the dripper tips, the branch sways, the sign swings, the dial turns, the
 // bags fan out. By page (or the sheet's id): the move, and what makes it. Only small drawings, so the phone draws little anew.
 // Only what's on the first screen: two cards of a strip, not the ones waiting past its edge.
 const GEST={dial:{stir:'.dc-lit'},
@@ -6350,9 +6350,12 @@ const GEST={dial:{stir:'.dc-lit'},
   info:{page:'.oi-band .flg'},timer:{turn:'.tm-ring'},lsheet:{roll:'.lf-plus>svg',tip:'.tk-art>svg'},
   vd:{turn:'.bp-plate>.bpic,.rps-g>svg,.tr-ring,.og-plate>img,.ch-fl>.flg',tip:'.rp-plate>svg',swing:'.ro-pbtn>.ro-plate,.tr-bdg,.bd-tag.hm>svg',sway:'.vx-hero>svg'}};
 // Started with the page's own first frame: a few frames later, the phone set the drawings up a second time (a quarter more frozen time).
-function gest(root,key){const g=GEST[key];if(!g||RM())return;const on=[];
-  for(const k in g)for(const e of [...root.querySelectorAll(g[k])].slice(0,8)){e.dataset.g=k;on.push(e)}
-  if(on.length)setTimeout(()=>on.forEach(e=>delete e.dataset.g),700)}
+// (Marked once the tap's own code has run, still ahead of that frame, and only if the page is still the one on show: a jump that passes through
+// Explore to one of its pages doesn't set Explore's drawings going too.)
+function gest(root,key){const g=GEST[key];if(!g||RM())return;queueMicrotask(()=>{if(root.matches('main>section:not(.pgon)'))return;
+  for(const k in g)for(const e of [...root.querySelectorAll(g[k])].slice(0,8))e.dataset.g=k})}
+// Unmarked in the very frame the move ends (a timer drew the page once more, later, for nothing).
+for(const n of ['animationend','animationcancel'])addEventListener(n,e=>{if(e.animationName.startsWith('g-'))delete e.target.dataset.g});
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
   // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
   if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log'}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
@@ -18231,13 +18234,13 @@ html.zdk:root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.
 
 @media (max-width:299px){:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav{padding:4px!important;gap:2px!important;left:6px!important;right:6px!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button{--bn:min(40px,calc((100vw - 34px) / 5))!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button[aria-current="true"]{width:var(--bn)!important;padding:0!important;gap:0!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) .bottomnav button[aria-current="true"]>span{max-width:0!important;opacity:0!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #sel-in .cs2 .rs-done{flex-wrap:wrap!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #sel-in .cs2 .rs-done #rs-done{flex:1 1 100%!important;order:-1}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #settings-in .st-bak .st-acts{grid-template-columns:minmax(0,1fr)!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .ro-row{flex-wrap:wrap!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .ro-row .ro-tx{flex:1 1 calc(100% - 56px)!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock .bm-p{flex:1 1 100%!important;order:-1}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-dock .bm-tx>b{white-space:normal!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .bm-acts{grid-template-columns:minmax(0,1fr)!important;flex-direction:column!important}:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock :where(.dk-art):not(#\#):not(zz-q),:is(#bb-a11y,html):is(#bb-a11y,html):root.Z.Z body:is(#bb-a11y,body) #vd .og-dock :where(#og-map>i):not(#\#):not(zz-q){display:none!important}}.tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}
 
-@media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim .3s ease-out both!important}}.flg-w{position:absolute;inset:0;border:0 solid transparent;border-image:none 0 3 fill/0 calc(50% - 100px)/0 stretch}#vd .tb-o .tb-sh small,#vd .tb-o .tb-sh b{text-shadow:0 0 1px rgba(22,12,6,.95),0 0 3px rgba(22,12,6,.85),0 1px 8px rgba(22,12,6,.7)!important}.rsh-art,.xc-pl,.tf-ic,.cd-ic,.tleg>i,.fico,.wd-ic,#l-new{contain:paint}.bgh-fan,.xh-stack,.pp-ring2{contain:paint;overflow-clip-margin:28px}[data-g=turn]{animation:g-turn .42s cubic-bezier(.4,0,.4,1)}[data-g=roll]{animation:g-roll .5s cubic-bezier(.4,.1,.3,1)}[data-g=stir]{animation:g-stir .62s cubic-bezier(.3,.2,.2,1);transform-origin:195px 160px}[data-g=tip]{animation:g-tip .4s cubic-bezier(.4,0,.4,1);transform-origin:50% 80%}[data-g=sway]{animation:g-sway .46s cubic-bezier(.4,0,.4,1)}[data-g=swing]{animation:g-swing .46s cubic-bezier(.4,0,.4,1);transform-origin:50% -20%}[data-g=fan]{animation:g-fan .44s cubic-bezier(.4,0,.4,1)}[data-g=page]{animation:g-page .42s cubic-bezier(.4,0,.4,1);transform-origin:0 50%}
+@media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z.Z body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim .3s ease-out both!important}}.flg-w{position:absolute;inset:0;border:0 solid transparent;border-image:none 0 3 fill/0 calc(50% - 100px)/0 stretch}#vd .tb-o .tb-sh small,#vd .tb-o .tb-sh b{text-shadow:0 0 1px rgba(22,12,6,.95),0 0 3px rgba(22,12,6,.85),0 1px 8px rgba(22,12,6,.7)!important}.rsh-art,.xc-pl,.tf-ic,.cd-ic,.tleg>i,.fico,.wd-ic,#l-new{contain:paint}.bgh-fan,.xh-stack,.pp-ring2{contain:paint;overflow-clip-margin:28px}[data-g=turn]{animation:g-turn .3s cubic-bezier(.4,0,.4,1)}[data-g=roll]{animation:g-roll .32s cubic-bezier(.4,.1,.3,1)}[data-g=stir]{animation:g-stir .4s cubic-bezier(.3,.2,.2,1);transform-origin:195px 160px}[data-g=tip]{animation:g-tip .3s cubic-bezier(.4,0,.4,1);transform-origin:50% 80%}[data-g=sway]{animation:g-sway .32s cubic-bezier(.4,0,.4,1)}[data-g=swing]{animation:g-swing .32s cubic-bezier(.4,0,.4,1);transform-origin:50% -20%}[data-g=fan]{animation:g-fan .3s cubic-bezier(.4,0,.4,1)}[data-g=page]{animation:g-page .3s cubic-bezier(.4,0,.4,1);transform-origin:0 50%}
 @keyframes g-turn{0%{transform:rotate(0deg)}38%{transform:rotate(-22deg)}78%{transform:rotate(2.5deg)}100%{transform:rotate(0deg)}}
 @keyframes g-roll{0%{transform:rotate(0deg)}82%{transform:rotate(366deg)}100%{transform:rotate(360deg)}}
 @keyframes g-stir{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 @keyframes g-tip{0%{transform:rotate(0deg)}38%{transform:rotate(-15deg)}76%{transform:rotate(3deg)}100%{transform:rotate(0deg)}}
-@keyframes g-sway{0%{transform:rotate(0deg) var(--gt,scale(1))}30%{transform:rotate(-5deg) var(--gt,scale(1))}64%{transform:rotate(3deg) var(--gt,scale(1))}100%{transform:rotate(0deg) var(--gt,scale(1))}}
-@keyframes g-swing{0%{transform:rotate(0deg)}28%{transform:rotate(9deg)}62%{transform:rotate(-5deg)}100%{transform:rotate(0deg)}}
+@keyframes g-sway{0%{transform:rotate(0deg) var(--gt,scale(1))}45%{transform:rotate(-5deg) var(--gt,scale(1))}100%{transform:rotate(0deg) var(--gt,scale(1))}}
+@keyframes g-swing{0%{transform:rotate(0deg)}38%{transform:rotate(9deg)}76%{transform:rotate(-2.5deg)}100%{transform:rotate(0deg)}}
 @keyframes g-fan{0%{rotate:0deg}42%{rotate:var(--g0,0deg)}80%{rotate:var(--g1,0deg)}100%{rotate:0deg}}
 @keyframes g-page{0%{transform:perspective(600px) rotateY(0deg)}42%{transform:perspective(600px) rotateY(var(--gp,34deg))}100%{transform:perspective(600px) rotateY(0deg)}}.bgh-fan>.bpic:nth-child(1){--g0:-13deg;--g1:1.5deg}.bgh-fan>.bpic:nth-child(3){--g0:13deg;--g1:-1.5deg}.xh-stack>i:nth-child(1){--g0:20deg;--g1:-2deg}.xh-stack>i:nth-child(2){--g0:11deg;--g1:-1deg}
 </style>

@@ -2518,7 +2518,7 @@ let NAV_FORCE='';
 let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
 const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
 // What moves when a page opens. The page itself is simply there (see swap, below); then a small drawing at its top does what
-// the real thing does, once, in under half a second: the dripper tips, the branch sways, the sign swings, the dial turns, the
+// the real thing does, once, in about a third of a second: the dripper tips, the branch sways, the sign swings, the dial turns, the
 // bags fan out. By page (or the sheet's id): the move, and what makes it. Only small drawings, so the phone draws little anew.
 // Only what's on the first screen: two cards of a strip, not the ones waiting past its edge.
 const GEST={dial:{stir:'.dc-lit'},
@@ -2532,9 +2532,12 @@ const GEST={dial:{stir:'.dc-lit'},
   info:{page:'.oi-band .flg'},timer:{turn:'.tm-ring'},lsheet:{roll:'.lf-plus>svg',tip:'.tk-art>svg'},
   vd:{turn:'.bp-plate>.bpic,.rps-g>svg,.tr-ring,.og-plate>img,.ch-fl>.flg',tip:'.rp-plate>svg',swing:'.ro-pbtn>.ro-plate,.tr-bdg,.bd-tag.hm>svg',sway:'.vx-hero>svg'}};
 // Started with the page's own first frame: a few frames later, the phone set the drawings up a second time (a quarter more frozen time).
-function gest(root,key){const g=GEST[key];if(!g||RM())return;const on=[];
-  for(const k in g)for(const e of [...root.querySelectorAll(g[k])].slice(0,8)){e.dataset.g=k;on.push(e)}
-  if(on.length)setTimeout(()=>on.forEach(e=>delete e.dataset.g),700)}
+// (Marked once the tap's own code has run, still ahead of that frame, and only if the page is still the one on show: a jump that passes through
+// Explore to one of its pages doesn't set Explore's drawings going too.)
+function gest(root,key){const g=GEST[key];if(!g||RM())return;queueMicrotask(()=>{if(root.matches('main>section:not(.pgon)'))return;
+  for(const k in g)for(const e of [...root.querySelectorAll(g[k])].slice(0,8))e.dataset.g=k})}
+// Unmarked in the very frame the move ends (a timer drew the page once more, later, for nothing).
+for(const n of ['animationend','animationcancel'])addEventListener(n,e=>{if(e.animationName.startsWith('g-'))delete e.target.dataset.g});
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
   // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
   if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log'}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();

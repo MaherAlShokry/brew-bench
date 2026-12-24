@@ -9,6 +9,8 @@
   const P={
     // The page's drawing ahead in quiet moments.
     idle:v=>v?off('cvDrawIdle',function(){}):on('cvDrawIdle'),
+    // The small move a page's drawing makes as it opens.
+    still:v=>v?off('gest',function(){}):on('gest'),
     // Shadows, blurs, filters.
     flat:v=>S('flat',v?R+'*,'+R+'*::before,'+R+'*::after{box-shadow:none!important;text-shadow:none!important;filter:none!important;backdrop-filter:none!important}':''),
     // Icons drawn through a mask; pictures; drawings; words.

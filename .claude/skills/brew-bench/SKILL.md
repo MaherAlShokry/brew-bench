@@ -204,7 +204,7 @@ a page turned inside a sheet (a calendar's door to its coffee, which the owner c
 **Every page still answers with a move (Dec 24).** The owner: "Performance is way better but now the animations are gone in some
 sections. I need simple animations to be included." Taking the whole-page moves out had left tabs, Beans views, Explore's
 pages and full-screen sheets with nothing moving at all. Now one small drawing at the top of each does what the real thing does,
-once, for under half a second (up to 0.6 s for the stirred coffee): the dripper tips, bags fan out, a branch sways, a sign or
+once, in about 0.3 s: the dripper tips, bags fan out, a branch sways, a sign or
 medal swings, a dial turns. The table is `GEST` in `src/app.js`, the moves are `g-*` at the end of `src/template.html`.
 - **A new page or sheet gets a line in `GEST`.** `tests/e2e/pagemoves.cjs` lists every page and fails on one where nothing in
   view moves. Not on back: the page returns as you left it. The bottom bar's icons stay still (the owner didn't want them wobbling).
