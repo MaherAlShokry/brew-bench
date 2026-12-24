@@ -189,6 +189,11 @@ const FLAG_SET=new Set('et ye ke rw bi tz ug cd mw co br pe bo ec pa cr gt sv hn
 const flagImg=(a,b)=>{const c=String.fromCharCode(a.codePointAt(0)-0x1F1E6+97,b.codePointAt(0)-0x1F1E6+97);return FLAG_SET.has(c)?'<img class="flg" src="vendor/flags/'+c+'.webp" alt="" aria-hidden="true" decoding="sync">':a+b};
 // A flag shown large (the Origins cards, a country's own panel) takes the bigger picture.
 const bigFlag=f=>emoIc(f||'').replace('.webp"','@l.webp"');
+// A flag in a tile much wider than a flag: whole, at its own shape in the middle, its stripes carried on to both edges (.flg-w).
+// Cropped to fill, only its middle half showed (Colombia lost its red, Costa Rica its blue). The few whose stripes run upright
+// or corner to corner show every colour cropped, and carried on they'd bend, so those still fill the tile.
+const FLAG_FILL=/flags\/(bi|tz|cd|jm|pg|pe|gt|mx|cm|ci|fr|re|np|tl)@/;
+const wideFlag=f=>{const h=bigFlag(f),u=/src="([^"]+)"/.exec(h);return !u||FLAG_FILL.test(h)?h:'<i class="flg-w" style="border-image-source:url('+u[1]+')"></i>'};
 function emoIc(s){s=String(s??'');const fl=FLAG_TEST.test(s);if(!fl&&!EMO_TEST.test(s))return s;let skip=0;
   return s.replace(/(<[^>]*>)|([^<]+)/g,(m,tag,txt)=>{if(tag){if(/^<(option|textarea|title)\b/i.test(tag))skip++;else if(/^<\/(option|textarea|title)\b/i.test(tag))skip=Math.max(0,skip-1);return tag}
     if(skip)return txt;if(fl)txt=txt.replace(FLAG_RE,(x,a,b)=>flagImg(a,b));return txt.replace(EMO_RE,(x,ch)=>emoSVG(ch))})}
@@ -2512,6 +2517,24 @@ let NAV_FORCE='';
 // Beans' current view; empty before beans.js has run (a start straight on #log), when the Brew log waits in LOG_WANT.
 let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
 const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
+// What moves when a page opens. The page itself is simply there (see swap, below); then a small drawing at its top does what
+// the real thing does, once, in under half a second: the dripper tips, the branch sways, the sign swings, the dial turns, the
+// bags fan out. By page (or the sheet's id): the move, and what makes it. Only small drawings, so the phone draws little anew.
+// Only what's on the first screen: two cards of a strip, not the ones waiting past its edge.
+const GEST={dial:{stir:'.dc-lit'},
+  recipes:{tip:'.rsh:nth-child(-n+2) .rsh-art>svg'},
+  beans:{fan:'.bgh-fan>.bpic'},'beans:coffees':{turn:'.crow.now:nth-child(-n+2) .bnc-pl>.bpic'},'beans:log':{roll:'#l-new svg'},'beans:roasteries':{swing:'.ro-plate'},
+  'beans:passport':{turn:'.pp-ring2>svg'},'beans:top3':{turn:'.t5-pi>.bpic'},
+  explore:{fan:'.xh-stack>i',roll:'[data-go=map] .xc-pl>svg',sway:'[data-go=variety] .xc-pl>svg'},
+  settings:{roll:'.qtools>.bf:first-child .bf-i>svg,.st-pi>svg'},gear:{turn:'.gx-knob',tip:'.gx-ka>svg'},
+  map:{turn:'.chips>.chip>.flg'},variety:{sway:'.vfam:nth-child(-n+2) .vcard:nth-child(-n+2) .vc-plant'},process:{roll:'#pm-leg>:nth-child(-n+4)>i'},history:{roll:'.tleg svg'},flow:{sway:'.fico>svg'},
+  wheel:{turn:'#fw-box>svg'},champs:{swing:'.cd-ic>svg'},tech:{tip:'.tf-ic>svg'},words:{page:'.wd-ic>svg'},
+  info:{page:'.oi-band .flg'},timer:{turn:'.tm-ring'},lsheet:{roll:'.lf-plus>svg',tip:'.tk-art>svg'},
+  vd:{turn:'.bp-plate>.bpic,.rps-g>svg,.tr-ring,.og-plate>img,.ch-fl>.flg',tip:'.rp-plate>svg',swing:'.ro-pbtn>.ro-plate,.tr-bdg,.bd-tag.hm>svg',sway:'.vx-hero>svg'}};
+// Started with the page's own first frame: a few frames later, the phone set the drawings up a second time (a quarter more frozen time).
+function gest(root,key){const g=GEST[key];if(!g||RM())return;const on=[];
+  for(const k in g)for(const e of [...root.querySelectorAll(g[k])].slice(0,8)){e.dataset.g=k;on.push(e)}
+  if(on.length)setTimeout(()=>on.forEach(e=>delete e.dataset.g),700)}
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
   // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
   if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log'}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
@@ -2570,7 +2593,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // page was hidden was drawn blank for a frame when the page came back (Techniques' third family at the screen's foot).
     {const hs=[...$(id).querySelectorAll('.cvhold')];if(hs.length){const lim=innerHeight*1.5;for(const h of hs.filter(h=>h.getBoundingClientRect().top<lim))h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
-    if(kind&&NAV_READY)spSlide(id);
+    if(kind&&NAV_READY)spSlide(id);if(kind&&NAV_READY&&!fromHistory){gest($(id),id);if(id==='beans')gest($(id),'beans:'+bvNow())}
     // The new page is simply there, whole, in the next frame: nothing moves or fades it in. A page is many screens of cards
     // and photos, and moving, fading or dimming all of it cost Android's web view more than building it did: on the emulator
     // a tab change lost 599 ms of frames with the old rise and dimming and 87 ms without (SpeedLabTest). The motion of a
@@ -2816,7 +2839,7 @@ function showDlg(d){inkOff(d);NAV_AT=performance.now();if(d.id==='vd')vdPg();set
   if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);if(!page)d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&(page||!RM()))vdLite(d,page);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
-    if(page)return;
+    if(page){gest(d,d.id);return}
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the
     // foot of the screen as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
     // while open, every open sheet was an extra full-screen layer to draw and the phone ran out of room for its tiles.
@@ -3018,9 +3041,9 @@ function renderRHome(){const QI=(c,p)=>'<span class="qi ic t-'+({'#2F80ED':'h','
   const mineC=mineB.filter(i=>RECIPES[i].champ),shelf=[...new Set([...again,fi,...mineC,...RECIPES.map((r,i)=>i).filter(i=>RECIPES[i].champ)])].filter(i=>i>=0&&RECIPES[i]).slice(0,6);
   const SHC=['#5A3A26','#3D5747','#33506A','#6A3B35','#4D4566','#5E5330'];
   const shCard=(i,n)=>{const r=RECIPES[i],m=rmeta(r),ag=again.includes(i),who=champNamed(r)?champTag(r):r.by?r.by.split(/,\s*/)[0]:famName(r.b);
-    return '<article class="rsh" style="--t:'+SHC[n%SHC.length]+'"><span class="rsh-art" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
+    return '<article class="rsh" data-rfopen="'+i+'" style="--t:'+SHC[n%SHC.length]+'"><span class="rsh-art" aria-hidden="true">'+brewArt(CANONB(r.b))+'</span>'+
       '<span class="rsh-chip'+(r.champ&&!ag?' ch':'')+'">'+(ag?'Brew again':r.champ?ICO_TROPHY()+'Champion':esc(m.level))+'</span>'+
-      '<button type="button" class="rsh-open" data-rfopen="'+i+'"><b>'+esc(rTitle(r))+'</b>'+(who&&!rTitle(r).toLowerCase().includes(String(who).toLowerCase())?'<small>'+esc(who)+'</small>':'')+'</button>'+
+      '<button type="button" class="rsh-open"><b>'+esc(rTitle(r))+'</b>'+(who&&!rTitle(r).toLowerCase().includes(String(who).toLowerCase())?'<small>'+esc(who)+'</small>':'')+'</button>'+
       '<div class="rsh-f"><span>'+[r.dose+' g',r.water+' g',m.time!=null?mmss(m.time):''].filter(Boolean).join(' · ')+'</span>'+
       '<button type="button" class="rsh-play" data-ftimer="'+i+'" aria-label="Start the timer for '+esc(r.name)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg></button></div></article>'};
   // What to show, in the app's round-icon tab strip: all, champions, yours, saved, and a surprise pick.
@@ -3043,7 +3066,7 @@ function markRHome(){const h=$('rhome');if(!h.firstChild){renderRHome();return}
   h.querySelectorAll('[data-rb],[data-col],[data-cup]').forEach(b=>{const k=b.dataset.rb?'b:'+b.dataset.rb:b.dataset.col?'col:'+b.dataset.col:'cup:'+b.dataset.cup;const on=String(RF.includes(k));if(b.getAttribute('aria-pressed')!==on)b.setAttribute('aria-pressed',on)})}
 function showRecipeList(){jumpMark();renderRecipes();markRHome();requestAnimationFrame(()=>$('rall').scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'}))}
 $('rhome').onclick=e=>{const q=e.target.closest('[data-q]'),a=e.target.closest('[data-again]'),c=e.target.closest('[data-cup]'),bb=e.target.closest('[data-rb]'),co=e.target.closest('[data-col]');
-  if(a){openRecipe(+a.dataset.again);return}{const fo=e.target.closest('[data-rfopen]');if(fo){openRecipe(+fo.dataset.rfopen);return}}{const ft=e.target.closest('[data-ftimer]');if(ft){openTimer(+ft.dataset.ftimer);return}}
+  if(a){openRecipe(+a.dataset.again);return}{const ft=e.target.closest('[data-ftimer]');if(ft){openTimer(+ft.dataset.ftimer);return}}{const fo=e.target.closest('[data-rfopen]');if(fo){openRecipe(+fo.dataset.rfopen);return}}
   const pick=k=>{RF=RF.length===1&&RF[0]===k?[]:[k];RQ='';$('rsearch').value='';showRecipeList()};
   if(c){pick('cup:'+c.dataset.cup);return}if(bb){pick('b:'+bb.dataset.rb);return}if(co){pick('col:'+co.dataset.col);return}
   if(!q)return;const k=q.dataset.q;
@@ -4225,7 +4248,7 @@ function vPlant(v){let h=0;for(const ch of v.id)h=(h*31+ch.charCodeAt(0))>>>0;co
       ch+='<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(r)+'" fill="'+col+'" class="cy"/>'+(T.striped&&j%2?'<path d="M'+f(cx-r*.15)+' '+f(cy-r*.92)+'q'+f(r*.55)+' '+f(r*.92)+' 0 '+f(r*1.84)+'" stroke="'+T.cc[1]+'" stroke-width="'+f(r*.38)+'" fill="none"/>':'')+
         '<circle cx="'+f(cx-r*.3)+'" cy="'+f(cy-r*.34)+'" r="'+f(r*.3)+'" fill="#fff" opacity=".45"/>'}}
   const [tx,ty]=P(1),ta=ang(1);lv+=leaf(tx,ty,ta-30,L0*.45,W0*.45,'tp')+leaf(tx,ty,ta+30,L0*.45,W0*.45,'tp');
-  return '<svg class="vc-plant" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" style="--tip:'+T.tip+(h&1?';transform:scaleX(-1)':'')+'"><path class="st" d="'+stem+'"/>'+lv+ch+'</svg>'}
+  return '<svg class="vc-plant" viewBox="0 0 '+W+' '+H+'" aria-hidden="true" style="--tip:'+T.tip+(h&1?';--gt:scaleX(-1);transform:var(--gt)':'')+'"><path class="st" d="'+stem+'"/>'+lv+ch+'</svg>'}
 // The History and Championships timelines read like a recipe's steps: tap one and it becomes the lit step (the
 // espresso card), the rest stay quiet rows on the line.
 document.addEventListener('click',e=>{if(e.target.closest('button,a,[data-v],[data-o]'))return;const it=e.target.closest('#timeline>li,#ch-tl .chwin');if(!it)return;
@@ -4540,7 +4563,7 @@ function selectOrigin(k,zoom){
    '<h3>In the cup</h3><p class="oi-cup">'+esc(o.cup)+'</p><h3>Story</h3><p>'+esc(o.hist)+'</p>'+
    '<h3>Varieties grown here</h3><div class="vt2-g">'+o.vars.map(id=>varTile(id,true)).join('')+'</div>'+
    tipCard(o.fact);
-  const info=$('info');replay(info,'flash');
+  const info=$('info');replay(info,'flash');setTimeout(()=>gest(info,'info'),250);
   if(MQ('(max-width:959px)')&&!zoom)info.scrollIntoView({behavior:RM()?'auto':'smooth',block:'nearest'});
 }
 
@@ -8149,12 +8172,13 @@ function openSpeed(){const d=$('vd');
 {const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
+  // A card that opens as a whole dips as a whole, wherever on it you press (.rsh, .cd-tro).
   // Not on the rating beans (they pop on their own). A coffee's card, a passport stamp and a Top 5 place dip too: left out
   // (their sheet was meant to cover them at once, the card "lit" meanwhile), a quick tap on one showed nothing at all for
   // the moment before its sheet came up, as the new cards' own colours hide the lit row.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
   const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const t=e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const c=e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});

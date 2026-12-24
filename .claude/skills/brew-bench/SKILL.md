@@ -201,6 +201,21 @@ them and 87 without (main: 668). In code: `PAGESHEET(d)`/`.dlg-now` for full-scr
 blocks inside a page. `tests/e2e/pagesnow.cjs` guards it. Still moving, on purpose: a full page sliding away as it closes,
 a page turned inside a sheet (a calendar's door to its coffee, which the owner called okay), smaller sheets.
 
+**Every page still answers with a move (Dec 24).** The owner: "Performance is way better but now the animations are gone in some
+sections. I need simple animations to be included." Taking the whole-page moves out had left tabs, Beans views, Explore's
+pages and full-screen sheets with nothing moving at all. Now one small drawing at the top of each does what the real thing does,
+once, for under half a second (up to 0.6 s for the stirred coffee): the dripper tips, bags fan out, a branch sways, a sign or
+medal swings, a dial turns. The table is `GEST` in `src/app.js`, the moves are `g-*` at the end of `src/template.html`.
+- **A new page or sheet gets a line in `GEST`.** `tests/e2e/pagemoves.cjs` lists every page and fails on one where nothing in
+  view moves. Not on back: the page returns as you left it. The bottom bar's icons stay still (the owner didn't want them wobbling).
+- One lead motion a page, at most two cards of a strip. Eight small icons at once cost as much as they show. Pick something
+  with little inside it: turning the process map's group of 54 dots restyled all 54 and put Processes over `speedgate`'s limit.
+- On a drawing (`svg`) animate `transform`, never `rotate`: the chip refuses `rotate` on one, and the app redraws it every
+  frame (paint 60 → 200 ms a tap). `tools/animcheck.cjs` says `SVGIndependentTransform`.
+- Give what moves a frame with `contain:paint` (and `overflow-clip-margin` where a shadow or a corner sticks out). Without one
+  the browser lifts everything painted after it onto another layer: twice 9,500px on Championships. Count layers while it moves
+  (CDP `LayerTree`), not only time: a computer doesn't show this cost. Then compare the page at rest, pixel by pixel.
+
 - Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
 - `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for
   `[aria-expanded]` and `.cw-h` clicks. They answer ordinary taps, so everyday rows and tabs behave alike. They are not the
@@ -295,6 +310,17 @@ a page turned inside a sheet (a calendar's door to its coffee, which the owner c
   because the profile name wasn't in it (#443).
 - Something placed under the sticky bars measures what is actually stuck there (the bar's sticky `top` + its height),
   not a variable read from `<html>`: `--ab-b` lives on `#beans` since setting it on the root restyled every page (#442).
+
+## Cards
+
+A card that stands for one thing opens it from anywhere on it: the picture, the tag, the empty colour, the numbers. Put the
+handler's attribute on the card, keep the button inside for the keyboard and screen readers, and make the whole card dip (`.rsh`
+and `.cd-tro` in the press code). On the Recipes shelf only the title's words worked, 82% of the card did nothing, and to the owner
+it was "not registered" (Dec 24). A drawing that hangs over the card's edge counts too: no `pointer-events:none` on it.
+`tests/e2e/cardtap.cjs` taps seven spots for real.
+
+A flag in a tile much wider than a flag goes through `wideFlag()`: the whole flag at its own shape, its stripes carried on to both
+edges. Cropped to fill, Colombia lost its red. `tests/e2e/wideflag.cjs` counts the colours of every origin's flag.
 
 ## Back button
 

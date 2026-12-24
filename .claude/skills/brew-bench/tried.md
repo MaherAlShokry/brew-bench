@@ -40,6 +40,7 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Getting the hidden sheets ready on every opening | The first one opens 15-35 ms sooner at 4x, but each took 130-240 ms at once, often right under a tap. |
 | Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
 | Keeping the map's drawing alive, unseen, while you're on Explore | Slower to open (316 → 700-780 ms): the chip has both pages to put together. |
+| Starting a page's small move three frames after the page, so the tap's own frame stays free | The phone sets the drawings up a second time: a quarter more frozen time than starting with the page's first frame (1,878 → 2,393 ms over 15 taps; level when started together). |
 | A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 

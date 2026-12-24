@@ -1338,7 +1338,7 @@ function t5Loops(){const t=$('bv-top3'),on=BVIEW==='top3';if(t&&t.getAnimations)
 function renderBeanViews(){const cy=new Date().getFullYear();
   seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
-    renderBeanViews()});
+    renderBeanViews();gest($('beans'),'beans:'+v)});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
   if($('beans')&&$('beans').classList.contains('pgon'))t5Loops();
@@ -1617,10 +1617,10 @@ function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now
     // Each challenge as a ring that fills toward its goal, its mark inside; how far and how long left beside it.
     const ring=t=>{const pc=Math.max(0,Math.min(100,Math.round(t.h/t.need*100)));return '<div class="ssn cd-g"><span class="cd-rg" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 20 20)"/></svg><i class="ssn-ic">'+t.ic+'</i></span>'+
       '<span class="cd-gt"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+esc(t.desc)+'</small></span><span class="cd-gn"><b>'+t.h+'<small>/'+t.need+'</small></b><em>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</em></span></div>'};
-    return '<div class="season cd-c cd-tro"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
+    return '<div class="season cd-c cd-tro" data-tro="1"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
         (nx?'Next: '+esc(nx.n)+', in '+nx.days+' day'+(nx.days===1?'':'s'):'Seasonal challenges')+'</small></span></span>'+
       (list.length?'<span class="cd-goals">'+list.map(ring).join('')+'</span>':'<p class="cd-done">Every challenge this season is done. Nice work.</p>')+
-      '<button type="button" class="cd-tros" data-tro="1"><span class="vh">Trophies: </span><span class="cd-ti" aria-hidden="true">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><span class="vh">. Open your trophies</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
+      '<button type="button" class="cd-tros"><span class="vh">Trophies: </span><span class="cd-ti" aria-hidden="true">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><span class="vh">. Open your trophies</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
   const row=t=>'<div class="ssn'+(t.done?' lit':'')+'"><span class="ssn-ic" aria-hidden="true">'+t.ic+'</span><span class="ssn-tx"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+dfmt(Date.parse(TGOT[t.key]+'T12:00')):esc(t.desc))+'</small>'+
     (t.done?'':'<span class="tro-p" role="img" aria-label="'+t.h+' of '+t.need+'"><i style="width:'+(t.h/t.need*100).toFixed(0)+'%"></i></span>')+'</span><span class="ssn-n">'+(t.done?'✓':t.h+'/'+t.need)+'<small>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</small></span></div>';
   const list=full?now:now.filter(t=>!t.done).slice(0,2);
