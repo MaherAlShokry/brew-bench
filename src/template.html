@@ -94,6 +94,10 @@ nav.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .tab[aria-selected="true"]{color:var(--cherry);border-bottom-color:var(--cherry);font-weight:600}
 /* Pages you've left stay laid out but aren't drawn (content-visibility keeps their layout), so coming back to one is
    immediate instead of laying it all out again. Only the page on screen takes room. */
+/* Whatever is hidden and shown with content-visibility keeps its style containment both ways. Losing or gaining it (hidden has it, visible
+   doesn't) makes the browser go through every element of the app to count its numbered lists again: 12 ms of a slow phone's time on
+   each tab and each section let in. (contain:style only keeps counters inside, and no list here counts across these.) */
+main section,.bview,.vd-body>*,.me-body>*,.dxc,.l-stk,#settings .setgroup,:is(#vgrid,#olist,#wlist,#pgrid)>*{contain:style}
 main section{display:block;content-visibility:hidden;height:0;overflow:hidden;padding:0!important}
 main section.pgon{content-visibility:visible;height:auto;overflow:visible;padding:22px 0 64px!important}
 /* The page a sub-page opened from: kept styled and laid out underneath (see swap), unseen, untouchable and out of the

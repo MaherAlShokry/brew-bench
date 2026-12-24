@@ -2780,7 +2780,7 @@ function vdLite(d,now){d.classList.add('vd-lite');clearTimeout(d._lite);const he
   if(!now){d.addEventListener('animationend',on);d._lite=setTimeout(end,700);return}
   // A page that opens in place (PAGESHEET) has its lower sections laid out one at a time in the quiet moments after it's on
   // screen, or all at once if you scroll first: all together, they redrew the whole page a third of a second after the tap.
-  const q=[...held],ric=window.requestIdleCallback||(f=>setTimeout(f,30)),step=()=>{if(!d.classList.contains('vd-lite'))return;let x;do x=q.shift();while(x&&!x.classList.contains('vdh'));if(!x)return end();x.classList.remove('vdh');ric(step,{timeout:200})};
+  const q=[...held],ric=window.requestIdleCallback||(f=>setTimeout(f,30)),step=()=>{if(!d.classList.contains('vd-lite'))return;for(let n=3;n--;){let x;do x=q.shift();while(x&&!x.classList.contains('vdh'));if(!x)return end();x.classList.remove('vdh')}ric(step,{timeout:200})};
   d.addEventListener('scroll',end,{passive:true});afterShown(()=>ric(step,{timeout:200}))}
 // Once the sheet is open (so laid out), any held section that sits on its first screen is drawn at once, in order, until
 // one starts below the screen; the rest stay fully hidden until it lands (see the CSS). Held as content-visibility:auto,
@@ -7446,7 +7446,11 @@ function setFavicon(){try{const cs=getComputedStyle($('ab-logo')),col=v=>cs.getP
 // for two frames; movement (a toggle's pill sliding) still animates.
 // A change of look (light or dark, a vibe, an accent) restyles the whole visible page once, in the frame of the tap.
 // A change of look (light/dark, season, accent, vibe) cross-fades from the old colours to the new instead of snapping (the owner wants it).
-function lookSwap(fn){if(RM()||document.hidden||!document.startViewTransition||anyOpen()){fn();return}try{document.startViewTransition(fn)}catch(e){fn()}}
+// Each button on the page would start a colour change of its own (31 of them on Settings), which themeSwap then ends at once: starting and
+// ending them took longer than the fade. For the fade they keep only their movement.
+function lookSwap(fn){const go=()=>{const l=[...curSec().querySelectorAll('button')].filter(b=>!b.style.transitionProperty);l.forEach(b=>{b.style.transitionProperty='transform,translate,scale'});
+    setTimeout(()=>l.forEach(b=>b.style.removeProperty('transition-property')),450);fn()};
+  if(RM()||document.hidden||!document.startViewTransition||anyOpen()){go();return}try{document.startViewTransition(go)}catch(e){go()}}
 // The new look's colours are taken at once: right after the change (in a microtask, once the caller has set it), the
 // page is styled and any colour transitions that started are finished before the frame is drawn. (A class on <html>
 // holding transitions off restyled the whole page twice: once on, once again when lifted.) Movement still animates.
@@ -7460,7 +7464,7 @@ function applyUI(){const d=document.documentElement;themeSwap();d.setAttribute('
   // In the Android app the home-screen icon follows the look: the logo in the vibe's colours, light or dark as the
   // app is now. The app swaps it when you next leave it.
   setAppIcon();
-  const pap=vibeOf()[curTheme()==='dark'?4:3].paper;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')m.content=pap});if(!NATIVE)(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
+  if(d.hasAttribute('data-theme')||UI.vibe!=='roastery')barColour(vibeOf()[curTheme()==='dark'?4:3].paper);if(!NATIVE)(window.requestIdleCallback||(f=>setTimeout(f,300)))(setFavicon);seasonAll()}
 // Light or dark picked in the app: that icon. Auto (follow the phone): the icon that follows the phone by itself.
 // The Seasons look turns over by itself when a new season starts while the app is open (or comes back to it).
 function seasonCheck(){if(UI.vibe!=='seasons'||SEASONS.includes(UI.season))return;const want=liveVibe();if(document.documentElement.dataset.vibe!==want){applyUI();seasonArrive();if($('settings').classList.contains('pgon'))renderSettings(1);try{renderBeanHero()}catch(e){}}}
@@ -7620,8 +7624,6 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
       // A redraw keeps each strip where you'd scrolled it (picking Seasons sent the Vibe strip back to its start).
       si.querySelectorAll(q).forEach((e,i)=>{if(xs[i])e.scrollLeft=xs[i]})}}
   seg('st-mode',[['light',SPK(SXI.sun,'Light')],['dark',SPK(SXI.moon,'Dark')],['auto',SPK(SXI.half,'Auto')]],()=>t,v=>lookSwap(()=>setMode(v)));
-  const setMode=v=>{themeSwap();if(v==='auto'){document.documentElement.removeAttribute('data-theme');try{localStorage.removeItem('bb-theme')}catch(e){}}
-    else{document.documentElement.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}if(window.syncDk)syncDk();syncThemeBtn();applyUI();settingsSync()};
   seg('st-text',[['s','<i class="st-aa" style="--z:.85" aria-hidden="true">Aa</i><span>Small</span>'],['m','<i class="st-aa" style="--z:1.1" aria-hidden="true">Aa</i><span>Standard</span>'],['l','<i class="st-aa" style="--z:1.35" aria-hidden="true">Aa</i><span>Large</span>'],['xl','<i class="st-aa" style="--z:1.6" aria-hidden="true">Aa</i><span>Larger</span>']],()=>UI.text,v=>{const st=$('st-text'),y0=st.getBoundingClientRect().top;UI.text=v;saveUI();renderSettings(1);
     // New text size: the strip you tapped stays under your finger, and every strip highlight is measured again.
     scrollBy(0,st.getBoundingClientRect().top-y0);document.querySelectorAll(SEG_SEL).forEach(x=>segQueue(x))});
@@ -7774,8 +7776,15 @@ $('hist-share').onclick=()=>openShare(historyDoc());
 function curTheme(){return document.documentElement.getAttribute('data-theme')||(MQ('(prefers-color-scheme: dark)')?'dark':'light')}
 function syncThemeBtn(){const t=curTheme();$('themebtn').textContent=t==='dark'?'Light':'Dark';
   // Once a theme is chosen by hand, the browser bar follows it rather than the system setting.
-  if(document.documentElement.hasAttribute('data-theme'))document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=t==='dark'?'#16110E':'#F5EDE2')}
-$('themebtn').onclick=()=>{lookSwap(()=>{themeSwap();const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('bb-theme',n)}catch(e){}if(window.syncDk)syncDk();syncThemeBtn();setAppIcon()})};
+  if(document.documentElement.hasAttribute('data-theme'))barColour(t==='dark'?'#16110E':'#F5EDE2')}
+// The browser bar's colour. Each change makes the browser go through every element of the app for tags like it (4 ms each on a slow phone,
+// four times a light/dark tap), and the Android app has no such bar.
+function barColour(c){if(!NATIVE)document.head.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(m.content!==c)m.content=c})}
+// Light, dark or auto: the colours now, in the fade; what else goes by them (the season's drawings on other pages, the app's icon, the
+// browser bar) once it's over. In the fade it all held up the new look. (Settings' own rows follow by themselves: reTheme.)
+function setMode(v){themeSwap();const d=document.documentElement;if(v==='auto'){d.removeAttribute('data-theme');try{localStorage.removeItem('bb-theme')}catch(e){}}
+  else{d.setAttribute('data-theme',v);try{localStorage.setItem('bb-theme',v)}catch(e){}}if(window.syncDk)syncDk();syncThemeBtn();pageIdle(applyUI)}
+$('themebtn').onclick=()=>lookSwap(()=>setMode(curTheme()==='dark'?'light':'dark'));
 syncThemeBtn();
 
 /* ================= APP UPDATES ================= */

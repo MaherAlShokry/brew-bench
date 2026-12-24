@@ -50,6 +50,6 @@ await p.evaluate(id=>openBean(id),id);await p.waitForTimeout(600);const out=awai
 ok('a coffee still slides away as it closes',out.some(x=>/bb-sheet-out/.test(x)),out);
 // On a wide screen a coffee is a window over the page, not a page: it still rises.
 const w=await b.newPage({viewport:{width:1100,height:800}});await w.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());await w.addInitScript(()=>sessionStorage.setItem('bb-splashed','1'));await w.goto('http://localhost:8099/index.html');await w.evaluate(require('./seed2.cjs'));await w.reload();await w.waitForFunction(()=>window.BEANS_OK);await w.waitForTimeout(1500);
-const wr=await w.evaluate(()=>new Promise(res=>{const L=[];const t0=performance.now();const f=()=>{L.push($('vd').getAnimations().map(a=>a.animationName).filter(Boolean).join());if(performance.now()-t0<600)requestAnimationFrame(f);else res([...new Set(L)])};openBean(BEANS[0].id);requestAnimationFrame(f)}));
+const wr=await w.evaluate(()=>new Promise(res=>{const d=$('vd'),L=[];d.addEventListener('animationstart',e=>{if(e.target===d){L.push(e.animationName);if(e.animationName==='bb-sheet')res(L)}});setTimeout(()=>res(L),6000);openBean(BEANS[0].id)}));
 ok('on a wide screen a coffee still rises',wr.includes('bb-sheet'),wr);
 ok('no errors',!errs.length,errs);await b.close()})();

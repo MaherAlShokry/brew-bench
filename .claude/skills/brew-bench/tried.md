@@ -33,12 +33,14 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Removing shadows, masks and blurs from cards | Measured on Android's web view and with a drawn-by-chip browser: hardly any difference. |
 | Thinning the map's outlines | Still froze 0.6 s. A picture of the map doesn't. |
 | Holding a strip's later cards with `display:none` | 317 vs 300 ms: nothing gained. |
-| Light/dark: recolouring only the screen in the tap's frame and the rest of the page after it | Setting blocks aside and bringing them back cost more than it saved (110 → 260 ms of styling). |
+| Light/dark: recolouring only the screen in the tap's frame and the rest of the page after it | Setting blocks aside and bringing them back cost more than it saved (110 → 260 ms of styling). Tried again without the containment toll: no gain either (204/182 → 215/205). |
 | Drawing a page ahead over the whole screen, marked `inert` | Marking it restyled every part of it twice, as the next tap came. |
 | Drawing it ahead under your page (`z-index:-1`) | The chip then draws your page again too. |
 | Drawing a page ahead with one pixel of it showing | Fewer programs left to build, so it looked as good; but the chip never put the page together, and the map froze 1 s again (0.35 s drawn whole). Count time, not programs. |
 | Getting the hidden sheets ready on every opening | The first one opens 15-35 ms sooner at 4x, but each took 130-240 ms at once, often right under a tap. |
 | Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
+| Keeping the map's drawing alive, unseen, while you're on Explore | Slower to open (316 → 700-780 ms): the chip has both pages to put together. |
+| A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 
 ## Looks the owner had removed

@@ -9,7 +9,7 @@ await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./see
 // A coffee's brews typed a little differently from its name in the gallery, with no link to it: still its photo.
 const loose=await p.evaluate(()=>{const b=BEANS.find(x=>x.img)||BEANS[0];const l={coffee:'  '+beanTitle(b).toUpperCase()+'!  ',ts:Date.now()};return logBean(l)===b});
 ok('a brew finds its coffee by a loosely matching name',loose);
-await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();showTab('beans')});await p.waitForTimeout(700);
+await p.evaluate(()=>{LF.sort='az';LF.coffee=[];saveLF();LOGL_STALE=true;BDIRTY.add('log');showTab('beans')});await p.waitForTimeout(700);
 await p.tap('#bg-views [data-v="log"]');await p.waitForTimeout(1000);
 // On a busy machine the stacks can take longer than a second to arrive: wait for them (up to 8 s) rather than guess.
 await p.waitForFunction(()=>document.querySelectorAll('#l-list .l-stk:not(.parked) [data-lstack]').length>3,null,{timeout:8000}).catch(()=>{});

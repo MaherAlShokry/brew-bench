@@ -427,6 +427,12 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   order). A tap leaves an unseen text cursor where it landed, and the browser looked for a place to show it on every later frame: every
   sheet was 60-90 ms slower from the first coffee on, for weeks. `.click()`, `openBean()` and a fresh page for each measurement all
   hid it (`tapcursor.cjs`). A few actions measured alone said "level with main" when the full round said twice as slow.
+- **Showing a part with `content-visibility` has a toll if its style containment changes with it:** the browser recounts the lists of the
+  whole app (12 ms at 4x, whatever the part). Anything switched that way keeps `contain:style` (the rule by `main section`; add new ones
+  there). It was on every tab tap and 6-8 times on each coffee. `swapcost.cjs` checks it.
+- **Find the most an idea can give before building it.** Switch the suspect off entirely and measure: the light/dark fade looked guilty for weeks
+  and cost nothing; the buttons' own colour changes, started and then cancelled, were the wait. And run old and new in turn, three
+  times: one bad moment of the machine looked like a 40% win.
 - **The last styles come after the app's code.** Anything that reads the stylesheet, or measures, waits for `document.readyState` to leave
   `loading`: a slow phone had read 30 of 107 rules and kept that for good, and only a busy computer showed it. So a test that fails
   only under load is run six at once on this build and the last one before it's called flaky.
