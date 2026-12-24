@@ -2101,6 +2101,10 @@ let USER_AT=0;for(const ev of ['pointerdown','click','keydown','wheel','touchmov
 // gallery). What needs the scroll reads it when it needs it.
 // (A strip inside a hidden page scrolled by code, while warming it, isn't you: it held start-up's building for 1.2 s.)
 addEventListener('scroll',e=>{const t=e.target;if(t&&t.closest&&t.closest('main>section:not(.pgon)'))return;USER_AT=performance.now()},{capture:true,passive:true});
+// A tap leaves an unseen text cursor where it landed. With a sheet over that spot, or its page hidden, the browser looked through
+// the whole app for a place to show it, on every frame: each sheet you tapped open was slower, for as long as the app stayed open
+// (60-90 ms an opening at 4x, 0 without it). Text you've marked, and the cursor in a field, stay.
+addEventListener('click',()=>{const s=getSelection(),a=document.activeElement;if(s.rangeCount&&s.isCollapsed&&!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA)$/.test(a.tagName))))s.removeAllRanges()},{capture:true,passive:true});
 // The first coffee or recipe sheet of a visit took about twice as long to open as later ones: the browser laying its
 // parts out for the first time. Right after the Beans page is built, one of each is drawn off screen in a quiet moment
 // (never shown, nothing saved) and cleared, so the first real one opens like the rest.
@@ -2123,7 +2127,7 @@ async function warmSheets(){if(SHEETS_WARM>=SHEETS_N)return;const step=SHEETS_WA
     VD_CUR=null;VD_KEY=null;VD_HIST.length=0;VD_BACK=null;if(d.open&&!DSTACK.includes(d))try{d.close()}catch(e){}
     d.classList.remove('warm');delete d.dataset.bean}}
   // Drawn once out of sight (see inkPage), then emptied, unless a real one has been put in its place meanwhile.
-  const kid=box.firstChild;if(!OLDVIEW&&!d.open&&kid){d.classList.add('ink');await inkWait(document.documentElement.classList.contains('splashing')?4:45);d.classList.remove('ink')}
+  const kid=box.firstChild;if(!OLDVIEW&&!d.open&&kid){d.classList.add('ink');await inkWait(4);d.classList.remove('ink')}
   if(!d.open&&box.firstChild===kid){d.classList.remove('vd-lite');box.innerHTML=''}}
 let EXPLORE_PRE=0;
 // A page built while hidden was never styled or laid out (a hidden page skips both), so the first visit did all of it
@@ -2313,15 +2317,14 @@ const inkNext=l=>OLDVIEW?undefined:l.find(k=>!INKED.has(k)&&inkReady(k));
 async function inkPage(k){const [id,v]=inkParts(k),deep=k.endsWith('+'),s=$(id),el=v?$('bv-'+v):s,t0=performance.now();INKED.add(k);
   if(v?v===BVIEW:s.classList.contains('pgon'))return;const off=!s.classList.contains('pgon'),at=curSec().getBoundingClientRect();
   for(const x of [off&&s,v&&el])if(x){x.style.setProperty('left',at.left+'px','important');x.style.setProperty('width',at.width+'px','important');x.classList.add('ink')}
-  // (Behind the scene it's on the whole screen and drawn at once; otherwise it's drawn in the background, which takes longer.)
-  const n=document.documentElement.classList.contains('splashing')?3:45;
-  try{if(!deep)await inkWait(n);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(n)}}
+  try{if(!deep)await inkWait(3);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(3)}}
   finally{inkOff(s);if(v)inkOff(el)}}
 function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classList.remove('ink');s.style.removeProperty('left');s.style.removeProperty('width')}
-// It's never in the way of a touch but behind the opening scene, where one skips the scene. (Marked inert instead, every part of
-// the page was restyled on the way in and again on the way out: 24-83 ms on a slow phone, just as you tapped the next thing.)
+// It covers the screen for three frames: a finger that lands in them takes it away at once, and the tap reaches what you see (a tap
+// looks for its button as the finger lifts). Behind the opening scene a touch skips the scene. (Marked inert instead, every part of the
+// page was restyled on the way in and again on the way out: 24-83 ms on a slow phone, just as you tapped the next thing.)
 for(const n of ['pointerdown','click'])addEventListener(n,e=>{const k=e.target.closest&&e.target.closest('.ink:not(.pgon):not([open])');if(!k)return;e.stopImmediatePropagation();e.preventDefault();
-  if(n==='pointerdown'&&window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd()},{capture:true});
+  if(n==='pointerdown'){USER_AT=performance.now();if(window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd();else document.querySelectorAll('.ink').forEach(inkOff)}},{capture:true});
 // What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 8 s, or at a tap).
 // Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
 // Its end counts as a touch: the first tap comes just as it lifts, and the rest of the getting ready (a sheet, the pages inside

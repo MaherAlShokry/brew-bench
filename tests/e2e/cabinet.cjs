@@ -8,8 +8,8 @@ const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('p
 const puts=[];
 await p.route(u=>!u.href.startsWith('http://localhost'),async r=>{const u=r.request().url();if(/sync\.example/.test(u)){if(r.request().method()==='PUT')puts.push({u,body:r.request().postData()});return r.fulfill({status:200,body:'null'})}return r.abort()});
 await p.addInitScript(()=>{sessionStorage.setItem('bb-splashed','1');localStorage.setItem('bb-syncdb','https://sync.example');window.EventSource=class{constructor(){}addEventListener(){}close(){}}});
-await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForTimeout(1800);
-await p.evaluate(()=>{joinGroup('ABCD-2345','Sam')});await p.waitForTimeout(800);
+await p.goto('http://localhost:8099/index.html');await p.evaluate(require('./seed2.cjs'));await p.reload();await p.waitForFunction(()=>window.BEANS_OK);await p.waitForTimeout(1800);
+await p.evaluate(()=>{joinGroup('ABCD-2345','Sam')});for(let i=0;i<100&&!puts.some(x=>/\/cabinet\//.test(x.u));i++)await p.waitForTimeout(150);await p.waitForTimeout(300);
 const mine=puts.filter(x=>/\/cabinet\//.test(x.u)).map(x=>({u:x.u,b:JSON.parse(x.body)}));
 const shelf=await p.evaluate(()=>BEANS.filter(b=>b.shelf).length);
 ok('your shelf is shared, one record under your id (not your name, #282), with only the bag details',mine.length>=1&&/\/groups\/ABCD-2345\/cabinet\/[a-z0-9]{8,}\.json/.test(mine[0].u)&&!/cabinet\/sam\.json/.test(mine[0].u)&&mine[0].u.includes(mine[0].b.byId)&&mine[0].b.by==='Sam'&&mine[0].b.beans.length===Math.min(8,shelf)&&mine[0].b.beans.every(x=>Object.keys(x).sort().join()==='f,n,o,p,r'),mine[0]);

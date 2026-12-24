@@ -58,15 +58,15 @@ ok('each fills the screen and is really drawn',!empty.length,empty);ok('each is 
 const s1=await st();ok('it leaves nothing behind: page, view, history, sheets, timer, recent recipes, scroll',JSON.stringify(s0)===JSON.stringify(s1),[s0,s1]);
 // Entrances wait for you.
 const tl=await p.evaluate(async()=>{INKED.delete('history');INKED.delete('history+');await inkPage('history');await inkPage('history+');return $('timeline').querySelectorAll('li.in').length});ok('a timeline\'s reveal isn\'t used up out of sight',tl===0,tl);
-// Touches: nowhere on the screen, gaps between your page's cards included, would one land on the page being drawn.
-{await p.evaluate(()=>{INKED.delete('recipes');window.__raf=requestAnimationFrame;window.__go=0;window.requestAnimationFrame=f=>__raf(t=>{const w=()=>window.__go?__raf(f):setTimeout(w,15);w()});window.__q=inkPage('recipes')});await p.waitForTimeout(150);
- const g=await p.evaluate(()=>{const l=[];for(let y=70;y<780;y+=6)for(let x=4;x<410;x+=8){const h=document.elementFromPoint(x,y),b=h&&h.closest('.ink')&&h.closest('button,a,[data-r],[role=button]');if(b)l.push([x,y,(b.textContent||'').trim().slice(0,20)])}return l});
- ok('no spot on the screen would press something on the page being drawn',g.length===0,g.slice(0,4));
- const own=await p.evaluate(()=>{const b=document.querySelector('.bottomnav [data-bn="beans"]').getBoundingClientRect(),h=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);return !!(h&&h.closest('.bottomnav'))});ok('your own page\'s buttons are on top meanwhile',own);
- await p.evaluate(()=>{window.__go=1;window.requestAnimationFrame=__raf;return __q})}
-// A Beans view drawn while you're on Beans: unseen and out of reach of your taps.
-const onb=await p.evaluate(async()=>{showTab('beans');await new Promise(r=>setTimeout(r,600));INKED.delete('beans:top3');const q=inkPage('beans:top3');await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const e=$('bv-top3'),h=document.elementFromPoint(200,300),o={ink:e.classList.contains('ink'),op:getComputedStyle(e).opacity,touch:!!(h&&h.closest('#bv-top3'))};await q;o.left=e.classList.contains('ink')||e.inert;showTab('dial');await new Promise(r=>setTimeout(r,400));return o});
-ok('a Beans view drawn ahead while you\'re on Beans can\'t be touched',onb.ink&&onb.op==='0.0019'&&!onb.touch&&!onb.left,onb);
+// A finger that lands while a page is being drawn: it goes at once, and the tap does what your own page says. (Held on its frames, with
+// real touches: on a tab, on a card of the page you're on, and on a Beans view drawn while you're on Beans.)
+const held=async(code,act)=>{await p.evaluate(c=>{window.__raf=window.__raf||requestAnimationFrame;window.__go=0;window.requestAnimationFrame=f=>__raf(t=>{const w=()=>window.__go?__raf(f):setTimeout(w,15);w()});window.__q=(0,eval)(c)},code);await p.waitForTimeout(150);
+  const on=await p.evaluate(()=>{const h=document.elementFromPoint(200,300);return !!(h&&h.closest('.ink'))});const r=await act();await p.evaluate(()=>{window.__go=1;window.requestAnimationFrame=__raf;return __q});await p.waitForTimeout(500);return {on,...r}};
+const mid0=async sel=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]},sel);
+{await p.evaluate(()=>{INKED.delete('recipes');showTab('dial')});await p.waitForTimeout(600);const at=await mid0('.bottomnav [data-bn="beans"]');
+ const t=await held("inkPage('recipes')",async()=>{await p.touchscreen.tap(...at);await p.waitForTimeout(80);return p.evaluate(()=>({gone:!document.querySelector('.ink')}))});t.tab=await p.evaluate(()=>curSec().id);ok('a tap on a tab while a page is being drawn ahead still changes tab',t.on&&t.gone&&t.tab==='beans',t);
+ await p.evaluate(()=>{INKED.delete('beans:top3');scrollTo(0,0)});const c=await mid0('#beans .crow');const v=await held("inkPage('beans:top3')",async()=>{await p.touchscreen.tap(...c);return {}});v.open=await p.evaluate(()=>$('vd').open&&!!$('vd').dataset.bean);v.left=await p.evaluate(()=>document.querySelectorAll('.ink').length);
+ ok('a tap on a coffee while another Beans view is being drawn opens that coffee',v.on&&v.open&&!v.left,v);await p.evaluate(()=>{$('vd').close();showTab('dial')});await p.waitForTimeout(700)}
 // Opened while it's being drawn: there at once, usable.
 const mid=await p.evaluate(async()=>{INKED.delete('recipes');const q=inkPage('recipes');await new Promise(r=>requestAnimationFrame(r));const was=$('recipes').classList.contains('ink');document.querySelector('.bottomnav [data-bn="recipes"]').click();await new Promise(r=>setTimeout(r,60));const s=$('recipes'),o={was,on:s.classList.contains('pgon'),inert:s.inert,ink:s.classList.contains('ink'),op:getComputedStyle(s).opacity,pos:getComputedStyle(s).position};await q;return o});
 ok('a page opened while it\'s being drawn ahead shows and works at once',mid.was&&mid.on&&!mid.inert&&!mid.ink&&mid.op==='1'&&mid.pos!=='fixed',mid);

@@ -420,9 +420,13 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   need (Android's web view saves none itself, `GetGrShaderCache()` returns null). When the look changes a lot, count again which few those are.
   Reuse the shadow sizes, radii and blurs the app has: each new one is another program.
 - **Background work lands on the next tap.** People tap again 1-3 s after the last touch, and 0.5 s after the opening scene lifts: just
-  when "a quiet moment" begins. Hidden pages are drawn with one pixel showing at the screen's foot (no restyle, drawn in the
-  background a tile at a time) after 3 s without a touch, and the scene's end counts as a touch. Judge speed as a person walks through the
+  when "a quiet moment" begins. Hidden pages are drawn after 3 s without a touch, for three frames over the whole screen, and go at once
+  under a finger; the scene's end counts as a touch. Judge speed as a person walks through the
   app from a real opening, one build at a time, four rounds: three builds at once on one machine gave the opposite answer.
+- **Measure with real taps, after the app has been used for a while** (`page.tap`, and the whole of `tools/perfguard.cjs` in its own
+  order). A tap leaves an unseen text cursor where it landed, and the browser looked for a place to show it on every later frame: every
+  sheet was 60-90 ms slower from the first coffee on, for weeks. `.click()`, `openBean()` and a fresh page for each measurement all
+  hid it (`tapcursor.cjs`). A few actions measured alone said "level with main" when the full round said twice as slow.
 - **The last styles come after the app's code.** Anything that reads the stylesheet, or measures, waits for `document.readyState` to leave
   `loading`: a slow phone had read 30 of 107 rules and kept that for good, and only a busy computer showed it. So a test that fails
   only under load is run six at once on this build and the last one before it's called flaky.
