@@ -192,30 +192,24 @@ Things learned on Dec 22:
 Every action answers with motion: taps, the bottom bar's highlight, small sheets, expanding rows, values changing, items
 arriving. Motion should be quick, calm and consistent (roughly 200–300 ms, ease-out) and never janky.
 
-**Only small things move (Dec 23).** Nothing that covers more than about half the screen moves, fades or dims: not a tab's
-page, not a page inside Explore, not a sheet that fills the phone's screen (a coffee, a recipe, the timer, Log a brew), not
-a whole Beans view. They're simply there in the next frame. The owner called the same tabs sluggish round after round while
-the work on the app's own code got faster every time; the whole-page rise, the 1% hold before it, the dimming added to
-"mask" it and the page kept as one giant layer were the cost. On Android's own web view a tab lost 599 ms of frames with
-them and 87 without (main: 668). In code: `PAGESHEET(d)`/`.dlg-now` for full-screen sheets, `SMALLMOVE`/`onScreen()` for
-blocks inside a page. `tests/e2e/pagesnow.cjs` guards it. Still moving, on purpose: a full page sliding away as it closes,
-a page turned inside a sheet (a calendar's door to its coffee, which the owner called okay), smaller sheets.
+**A page pours in (Dec 24).** Every change of page is the same: the new page runs down over the one you leave behind a front of coffee
+with its crema, 0.34 s; back runs it up. Tabs, pages inside a section, Beans' views and every sheet that fills the screen (`pour()`,
+`pourIn()` in `src/app.js`). The owner: "I wanted a better transition animation and not the shaking of elemnts."
+- **Neither page moves, fades or changes size.** The box round one of them travels with the front, and what's in it travels the other way by
+  as much, so it stands still; both on the graphics chip. `tests/e2e/pour.cjs` holds it part way on 34 pages and sheets and compares
+  where everything is, to 1.5px, with before and after. Never slide, fade or dim the page itself: on Android's own web view that lost
+  599 ms of frames a tab change (87 without).
+- Nothing waits for it: the new page is in place in the first frame, as before (`pagesnow.cjs`), and the front starts at once.
+- **A new page or full sheet needs nothing**: a page goes through `showTab`, a sheet through `showDlg`. Something else that swaps a whole view
+  calls `const go=pour(what you leave, back, where the view starts)` before the change and `go()` after it.
+- What it adds to the page you leave must be set on that one element, never passed down to what's inside: count with `speedgate.cjs`.
+- Only the pages' own drawings stay still. Nothing on a page moves by itself as it opens (see tried.md).
+- Still as they were: a full sheet slides away as it closes, a page turned inside a sheet, smaller sheets.
 
-**Every page still answers with a move (Dec 24).** The owner: "Performance is way better but now the animations are gone in some
-sections. I need simple animations to be included." Taking the whole-page moves out had left tabs, Beans views, Explore's
-pages and full-screen sheets with nothing moving at all. Now one small drawing at the top of each does what the real thing does,
-once, in about 0.3 s: the dripper tips, bags fan out, a branch sways, a sign or
-medal swings, a dial turns. The table is `GEST` in `src/app.js`, the moves are `g-*` at the end of `src/template.html`.
-- **A new page or sheet gets a line in `GEST`.** `tests/e2e/pagemoves.cjs` lists every page and fails on one where nothing in
-  view moves. Not on back: the page returns as you left it. The bottom bar's icons stay still (the owner didn't want them wobbling).
-- About 0.3 s, unmarked in the frame it ends (`animationend`), as every frame drawn costs something.
-- One lead motion a page, at most two cards of a strip. Eight small icons at once cost as much as they show. Pick something
-  with little inside it: turning the process map's group of 54 dots restyled all 54 and put Processes over `speedgate`'s limit.
-- On a drawing (`svg`) animate `transform`, never `rotate`: the chip refuses `rotate` on one, and the app redraws it every
-  frame (paint 60 → 200 ms a tap). `tools/animcheck.cjs` says `SVGIndependentTransform`.
-- Give what moves a frame with `contain:paint` (and `overflow-clip-margin` where a shadow or a corner sticks out). Without one
-  the browser lifts everything painted after it onto another layer: twice 9,500px on Championships. Count layers while it moves
-  (CDP `LayerTree`), not only time: a computer doesn't show this cost. Then compare the page at rest, pixel by pixel.
+**The opening plays until the app is ready (Dec 24).** The scene used to end after 1.3 s and stand still for up to 8 s while pages were drawn
+underneath ("the animation stucks. Let it play until the app is ready to be open"). Its ring now goes round and the season goes on
+drifting, on the chip, until then; the ring closes as the app opens. Anything that waits shows something moving that the app's own
+work can't stop. `tests/e2e/splashplay.cjs` watches the real screen.
 
 - Respect reduced motion with `RM()` (OS setting or `data-motion="reduced"`).
 - `src/app.js` already has generic rules: a swap-in animation for tab clicks and a FLIP size animation for

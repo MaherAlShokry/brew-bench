@@ -15,6 +15,12 @@ another name. Add a line whenever something didn't work, or the owner had it rem
 | Zoom a little | bdzoom, sec-surface, vt-surface, vt-sink, vt-rise, vt-drop |
 | Drop from above | bb-pop |
 
+**Shaking things as a page opens** (Dec 24, out the same day). A dripper tipped, bags fanned, a branch swayed, a sign or medal swung,
+a dial, plate or coin turned: `g-tip`, `g-fan`, `g-sway`, `g-swing`, `g-turn`, `g-roll`, `g-stir`, `g-page`. The owner: "Remove the shaking
+animation, I did not like it. I wanted a better transition animation and not the shaking of elemnts". When they ask for animation between
+pages they mean the change of page itself, never something on the page that moves by itself. The bottom bar's icons (the "jelly") were
+the same mistake.
+
 Also gone: the block wave (`czWave`, a page's blocks moving in one by one), the page dimmed while the next one got ready
 (`navWait`), the whole page rising after a hold at 1%.
 
@@ -41,6 +47,9 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
 | Keeping the map's drawing alive, unseen, while you're on Explore | Slower to open (316 → 700-780 ms): the chip has both pages to put together. |
 | Starting a page's small move three frames after the page, so the tap's own frame stays free | More frozen time here (1,878 → 2,393 ms over 15 taps), and no better on Android (tabs: 441 ms lost, 381 with the page's first frame). |
+| A page transition with the new page's own colour covering the rest (the pour, first version) | Cheap, but the screen is blank for 80 ms: a flash on a cream page. The page you leave has to stay on show. |
+| The page you leave kept on show with a style rule for its blocks (`.going>*`) | The rule restyled all 1,000-2,800 elements in it, twice a tap: 2-3 times the work of a tab. Move the blocks you can see from code instead (95-215 elements). An inherited property on it (`pointer-events`, a custom property) does the same. |
+| The browser's own page transitions (`startViewTransition`) for tabs | The change happens a frame or two later, and too much of the app expects a page to be there as soon as it's asked for. |
 | Moving one drawing a page, not two to five | The same on Android (tabs: 367 against 381 ms): the cost is the frames, not what's in them. |
 | A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |

@@ -803,9 +803,9 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
    while the page was being built and stuttered. It leaves with a soft fade while the scene lifts a little, rather than
    rushing towards you. */
 #splash:not(.sp-go) *{animation-play-state:paused!important}
-.splashing #splash.out{animation:sp-out var(--dur-3) cubic-bezier(.4,0,.2,1) both;pointer-events:none}
-#splash.out{animation:sp-out var(--dur-3) cubic-bezier(.4,0,.2,1) both}
-#splash.out .sp-stage{animation:sp-leave var(--dur-3) cubic-bezier(.4,0,.2,1) both}
+.splashing #splash.out{animation:sp-out var(--dur-3) .1s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+#splash.out{animation:sp-out var(--dur-3) .1s cubic-bezier(.4,0,.2,1) both}
+#splash.out .sp-stage{animation:sp-leave var(--dur-3) .1s cubic-bezier(.4,0,.2,1) both}
 @keyframes sp-out{to{opacity:0}}
 @keyframes sp-leave{to{transform:translateY(-16px) scale(.98)}}
 .sp-glow{position:absolute;inset:-20%;background:radial-gradient(42% 32% at 50% 44%,color-mix(in srgb,var(--honey) 30%,transparent),transparent 70%);animation:sp-glow 1.8s ease-out both}
@@ -890,9 +890,15 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 #splash .sp-stage{margin-top:-4vh}
 #splash .sp-plate{position:relative;display:grid;place-items:center;width:min(62vw,236px);aspect-ratio:1;border-radius:50%;background:var(--surface);box-shadow:0 0 0 clamp(34px,10vw,46px) color-mix(in srgb,var(--honey) 20%,var(--paper));animation:sp-plate .55s var(--spring) both}
 @keyframes sp-plate{from{transform:scale(.6);opacity:0}}
-#splash .sp-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);transform:rotate(-90deg);overflow:visible}
+#splash .sp-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);overflow:visible;animation:sp-turn 1.8s linear infinite}
 #splash .sp-ring circle{fill:none;stroke:var(--honey);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sp-ring 1.2s .3s cubic-bezier(.5,0,.3,1) forwards}
-@keyframes sp-ring{to{stroke-dashoffset:0}}
+@keyframes sp-ring{to{stroke-dashoffset:.22}}
+/* The ring goes round, and what drifts behind goes on drifting, for as long as the app is getting ready; it closes as the app opens. (It
+   closed after 1.2 s, and the scene then stood still for up to 8 s: "the animation stucks. Let it play until the app is ready".) Both
+   run on the graphics chip, so they keep going while the app is busy underneath; nothing else in the scene could. */
+@keyframes sp-turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+#splash .sp-beans{animation:sp-drift 40s linear infinite}@keyframes sp-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,440px,0)}}
+#splash.out .sp-ring circle{animation:sp-close .24s ease-out both}@keyframes sp-close{from{stroke-dashoffset:.22}to{stroke-dashoffset:0}}
 #splash .sp-plate .sp-logo{width:64%;height:auto}
 #splash .sp-plate .sp-art{width:72%;height:auto}
 #splash .sp-word{margin-top:clamp(62px,11vh,84px)}
@@ -4363,7 +4369,8 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .ftile:not(.fage)>label{justify-content:flex-start!important;right:auto!important}
 #dial .ftile>label .v-about{width:24px!important;height:24px!important;margin:-2px -2px -2px 0!important;background:none!important;color:var(--accent-ink)!important;position:relative;z-index:2}
 #dial .ftile>label .v-about svg{width:17px;height:17px}
-#dial.fabbed,#dial.pgon{padding-bottom:28px!important}
+/* (The other pages start 28px lower. Hidden, the Brew page used to hold that space, so a page moved up as Brew left the flow under it.) */
+#dial.pgon{padding-bottom:28px!important}main section.pgon:not(#dial){margin-top:28px}
 #dial .ftile.freg{background:linear-gradient(to top,var(--rc,var(--accent)) 0 7px,transparent 7px),var(--tile)!important}
 #dial .freg .rg-art{right:0;width:168px;height:96px;-webkit-mask:none;mask:none}
 #dial .freg::after{top:24px;margin-top:0;z-index:2}
@@ -12137,7 +12144,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
    clipping at their edges), so they look the same; only the skipping is gone. */
 /* Only the first four cards of each strip are kept drawn (#219: cards at the screen's edge popped in late); drawing
    them all made a page's first visit lay out every card (~1,800 objects on Recipes, against ~150 before). */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section.pgon :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard):nth-child(-n+4),:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section.pgon :is(#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:is(.pgon,.going) :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard):nth-child(-n+4),:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:is(.pgon,.going) :is(#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -12190,7 +12197,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 </div>
 <script>(function(){var h=document.documentElement,s=document.getElementById("splash");if(!h.classList.contains("splashing")){s.remove();return}
   // Whatever the scene does, it always leaves: on a timer, on a tap, and (in CSS) after 4 s even if this script fails.
-  var done=false,end=function(q){if(done)return;done=true;if(q===true){s.remove();h.classList.remove("splashing");return}s.classList.add("out");setTimeout(function(){s.remove();h.classList.remove("splashing")},420)};
+  var done=false,end=function(q){if(done)return;done=true;if(q===true){s.remove();h.classList.remove("splashing");return}s.classList.add("out");setTimeout(function(){s.remove();h.classList.remove("splashing")},470)};
   // Opened from a widget or a notification: the app goes to that place underneath, then the scene lifts onto it at once.
   window.bbSplashEnd=end;
   s.addEventListener("pointerdown",function(e){e.preventDefault();end()});
@@ -12203,7 +12210,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
     // (Not counting its own fail-safe exit, nor the season's flakes drifting in behind, which may still be settling.)
     try{s.getAnimations({subtree:true}).forEach(function(a){var e=a.effect&&a.effect.getComputedTiming();if(!e||a.effect.target===s)return;a.playbackRate=R;
       if(isFinite(e.endTime)&&a.animationName!=="sp-fallin")t=Math.max(t,e.endTime)})}catch(e){}
-    // The last frame is held while the app draws its pages underneath (bbHold in app.js), so the first tap on each finds it ready:
+    // The scene goes on (its ring turning, the season drifting) while the app draws its pages underneath (bbHold in app.js), so the first tap on each finds it ready:
     // a moment, or the first time a new version opens up to 4 s (8 on a slow start). A tap still skips it.
     setTimeout(function(){var h=window.bbHold;if(!h){end();return}s.classList.add("sp-hold");setTimeout(end,8000);h().then(end,end)},t?Math.min(3200,t/R+250):3200)},
     ready=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,60)})})};
@@ -18536,28 +18543,11 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
 .flg-w{position:absolute;inset:0;border:0 solid transparent;border-image:none 0 3 fill/0 calc(50% - 100px)/0 stretch}
 /* The name sits on whatever stripe is there, white ones too (Indonesia, Costa Rica): a dark edge round the letters keeps it readable. */
 #vd .tb-o .tb-sh :is(small,b){text-shadow:0 0 1px rgba(22,12,6,.95),0 0 3px rgba(22,12,6,.85),0 1px 8px rgba(22,12,6,.7)!important}
-/* The small moves a page's drawings make as it opens (GEST in app.js): each what the real thing does. They start and end
-   at rest, add to a drawing's own pose (the fanned cards with rotate, a mirrored branch with --gt), and run on the graphics chip: on a drawing (svg) that
-   takes transform, as rotate on one is redrawn by the app on every frame (tools/animcheck.cjs: SVGIndependentTransform). */
-/* Each in a frame of its own. Without one the browser can't tell where a turning drawing ends, and lifted everything painted after it
-   onto another layer, as tall as the page on the longer ones (Championships 9,500px, twice). */
-.rsh-art,.xc-pl,.tf-ic,.cd-ic,.tleg>i,.fico,.wd-ic,#l-new{contain:paint}.bgh-fan,.xh-stack,.pp-ring2{contain:paint;overflow-clip-margin:28px}
-[data-g=turn]{animation:g-turn .3s cubic-bezier(.4,0,.4,1)}
-[data-g=roll]{animation:g-roll .32s cubic-bezier(.4,.1,.3,1)}
-[data-g=stir]{animation:g-stir .4s cubic-bezier(.3,.2,.2,1);transform-origin:195px 160px}
-[data-g=tip]{animation:g-tip .3s cubic-bezier(.4,0,.4,1);transform-origin:50% 80%}
-[data-g=sway]{animation:g-sway .32s cubic-bezier(.4,0,.4,1)}
-[data-g=swing]{animation:g-swing .32s cubic-bezier(.4,0,.4,1);transform-origin:50% -20%}
-[data-g=fan]{animation:g-fan .3s cubic-bezier(.4,0,.4,1)}
-[data-g=page]{animation:g-page .3s cubic-bezier(.4,0,.4,1);transform-origin:0 50%}
-@keyframes g-turn{0%{transform:rotate(0deg)}38%{transform:rotate(-22deg)}78%{transform:rotate(2.5deg)}100%{transform:rotate(0deg)}}
-@keyframes g-roll{0%{transform:rotate(0deg)}82%{transform:rotate(366deg)}100%{transform:rotate(360deg)}}
-@keyframes g-stir{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
-@keyframes g-tip{0%{transform:rotate(0deg)}38%{transform:rotate(-15deg)}76%{transform:rotate(3deg)}100%{transform:rotate(0deg)}}
-@keyframes g-sway{0%{transform:rotate(0deg) var(--gt,scale(1))}45%{transform:rotate(-5deg) var(--gt,scale(1))}100%{transform:rotate(0deg) var(--gt,scale(1))}}
-@keyframes g-swing{0%{transform:rotate(0deg)}38%{transform:rotate(9deg)}76%{transform:rotate(-2.5deg)}100%{transform:rotate(0deg)}}
-@keyframes g-fan{0%{rotate:0deg}42%{rotate:var(--g0,0deg)}80%{rotate:var(--g1,0deg)}100%{rotate:0deg}}
-@keyframes g-page{0%{transform:perspective(600px) rotateY(0deg)}42%{transform:perspective(600px) rotateY(var(--gp,34deg))}100%{transform:perspective(600px) rotateY(0deg)}}
-.bgh-fan>.bpic:nth-child(1){--g0:-13deg;--g1:1.5deg}.bgh-fan>.bpic:nth-child(3){--g0:13deg;--g1:-1.5deg}
-.xh-stack>i:nth-child(1){--g0:20deg;--g1:-2deg}.xh-stack>i:nth-child(2){--g0:11deg;--g1:-1deg}
+/* The pour (pour() in app.js): the page you leave, kept as it was while the next one runs over it; a sheet running in; the front. */
+main section.going.going.going,.bview.going.going.going{content-visibility:visible;display:block!important;position:fixed;inset:0 0 -30px;height:auto;min-height:0;max-width:none;margin:0;overflow:hidden;clip-path:none;z-index:14;background:var(--paper);transform-origin:50% 50vh!important}
+:is(#bb-a11y,dialog).pouring{overflow:hidden}:is(#bb-a11y,dialog).pouring::backdrop{background:none!important;animation:none!important}
+.pouring-in{height:calc(100vh + 30px);overflow:clip}
+.wave{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:strict}
+.wave>i{position:absolute;left:0;top:0;width:200%;height:60px;will-change:transform}.wave svg{display:block;width:100%;height:100%}.wave.back svg{transform:scaleY(-1)}
+.wv-c{fill:var(--honey)}@supports (color:color-mix(in srgb,red,red)){.wv-c{fill:color-mix(in srgb,var(--honey) 42%,var(--pg,var(--paper)))}}.wv-h{fill:none;stroke:var(--honey);stroke-width:5}
 </style>

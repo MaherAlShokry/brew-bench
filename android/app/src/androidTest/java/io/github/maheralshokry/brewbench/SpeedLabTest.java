@@ -174,7 +174,7 @@ public class SpeedLabTest {
             }
             waitFor("window.BEANS_OK", 90000);
             assertEquals("ok", js(AppFlowsTest.SEED));
-            String[][] parts = {{"now", ""}, {"no moves", "'still'"}, {"no drawing ahead", "'idle'"}};
+            String[][] parts = {{"now", ""}, {"no pour", "'still'"}, {"no drawing ahead", "'idle'"}};
             Map<String, Sum> F = new LinkedHashMap<>(), T = new LinkedHashMap<>(), P = new LinkedHashMap<>(), C = new LinkedHashMap<>();
             boolean main = false;
             try (InputStream in = act.getAssets().open("public/main/index.html")) { main = true; } catch (Exception e) { Log.i(TAG, "no main build to compare with"); }

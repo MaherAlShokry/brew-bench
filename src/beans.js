@@ -1329,16 +1329,16 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
 let BV_SILENT=false;
 let BV_CY=0;
 function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
-function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
+function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;const go=pour($('bv-'+BVIEW),true,$('bg-views').getBoundingClientRect().bottom);BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);go();return true}
 // The podium's sparkles, beams and bobbing crown move only while Top 5 shows. Once script has paused or played them (a
 // sheet, a tab trip), CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is
 // on screen: asking for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze
 // longer. (One that has finished is left at rest: playing it would start it over.)
 function t5Loops(){const t=$('bv-top3'),on=BVIEW==='top3';if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(/^t5(bob|beam|tw|sheen)$/.test(a.animationName)&&a.playState===(on?'paused':'running'))on?a.play():a.pause()}catch(e){}}
 function renderBeanViews(){const cy=new Date().getFullYear();
-  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);BVIEW=v;
+  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;const go=pour($('bv-'+BVIEW),false,$('bg-views').getBoundingClientRect().bottom);bvStep(BVIEW,v);BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
-    renderBeanViews();gest($('beans'),'beans:'+v)});
+    renderBeanViews();go()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
   if($('beans')&&$('beans').classList.contains('pgon'))t5Loops();
