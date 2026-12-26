@@ -1,0 +1,35 @@
+/* #455 More section: one quiet list card instead of three espresso docks.
+   !important only because the mock must beat the stacked :root… rules; in the app, change the existing
+   "#vd .bd-more.bm2 .bm-dock / .bm-acts / .bm-a" rules instead of adding new ones. */
+#vd #vd-in .bm-card{display:block!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border-radius:var(--r-lg)!important;padding:0 14px!important;margin:0 0 4px!important}
+/* Each counter or action is a list row: icon disc, words, controls. Hairline between rows. */
+#vd #vd-in .bm-card .bm-dock,#vd #vd-in .bm-card .bm-a{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-height:64px!important;margin:0!important;padding:10px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;text-align:left!important;border-width:0!important}
+#vd #vd-in .bm-card>.bm-dock+.bm-dock,#vd #vd-in .bm-card>.bm-dock+.bm-acts,#vd #vd-in .bm-card .bm-a+.bm-a{border-top:1px solid var(--line)!important}
+#vd #vd-in .bm-card .bm-acts{display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+#vd #vd-in .bm-card .bm-p{order:0!important;flex:1 1 auto!important;min-width:0!important;display:flex!important;align-items:center!important;gap:12px!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+/* Icon: the disc of The coffee tiles above (ink disc + light honey icon; dark: honey disc + navy icon). */
+#vd #vd-in .bm-card :is(.bm-i,.bm-a>i){flex:none!important;width:36px!important;height:36px!important;margin:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:var(--ink)!important;color:color-mix(in srgb,var(--honey) 62%,#fff)!important;box-shadow:none!important}
+:root.zdk #vd #vd-in .bm-card :is(.bm-i,.bm-a>i){background:var(--honey)!important;color:#0E2A55!important}
+#vd #vd-in .bm-card :is(.bm-i,.bm-a>i) svg{width:20px!important;height:20px!important}
+#vd #vd-in .bm-card .bm-tx{min-width:0!important;display:block!important}
+#vd #vd-in .bm-card .bm-tx>b,#vd #vd-in .bm-card .bm-a>span:not(.bm-go){display:block!important;font:800 1rem/1.2 var(--display)!important;color:var(--ink)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#vd #vd-in .bm-card .bm-tx small,#vd #vd-in .bm-card .bm-tx small .bm-x{display:block!important;margin-top:2px!important;font:500 .8rem/1.2 var(--body)!important;color:var(--muted)!important;white-space:nowrap!important}
+#vd #vd-in .bm-card .bm-tx small .bm-x{display:inline!important;margin:0!important}
+#vd #vd-in .bm-card .bm-tx small b{font-weight:800!important;color:var(--ink)!important}
+#vd #vd-in .bm-card .bm-a>span:not(.bm-go){flex:1 1 auto!important;min-width:0!important;margin-left:4px!important}
+/* −/+: one stepper pill on --surface2, 44px tall, two 44px halves split by a --line hairline. */
+#vd #vd-in .bm-card .bm-r{flex:none!important;width:44px!important;height:44px!important;min-width:44px!important;padding:0!important;margin:0!important;display:grid!important;place-items:center!important;background:var(--surface2)!important;color:var(--honey-ink)!important;font:700 1.3rem/1 var(--display)!important;opacity:1!important;box-shadow:none!important;border:0!important}
+#vd #vd-in .bm-card .bm-r:first-child{order:1!important;border-radius:999px 0 0 999px!important}
+#vd #vd-in .bm-card .bm-r.bm-hy{order:2!important;border-radius:0 999px 999px 0!important;margin-left:-8px!important;box-shadow:inset 1px 0 0 var(--line)!important}
+#vd #vd-in .bm-card .bm-r:disabled{color:color-mix(in srgb,var(--muted) 45%,transparent)!important}
+/* The tick: a 44px accent disc on --honey-ink (plain --honey gives white-on-yellow 2.3:1 in summer light). */
+#vd #vd-in .bm-card .bm-ok{order:3!important;flex:none!important;width:44px!important;height:44px!important;min-width:44px!important;margin:0!important;border-radius:50%!important;background:var(--honey-ink)!important;color:var(--surface)!important;box-shadow:none!important}
+#vd #vd-in .bm-card .bm-ok svg{color:var(--surface)!important;fill:currentColor!important}
+#vd #vd-in .bm-card .bm-sr{order:4!important}
+/* Action rows end in the bag card's arrow disc, muted. */
+#vd #vd-in .bm-card .bm-go{flex:none!important;width:28px!important;height:28px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:var(--surface2)!important}
+#vd #vd-in .bm-card .bm-go svg{width:16px!important;height:16px!important;fill:none!important;stroke:var(--muted)!important;stroke-width:2.4!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+/* Remove: stays the quiet red text button under the card, now a full 44px target. */
+#vd #vd-in .bm-del{min-height:44px!important;margin-top:4px!important}
+/* Narrow phones keep the short words ("Brewed", "15 g"), as the dock already did. */
+@media (max-width:319px){#vd #vd-in .bm-card .bm-tx :is(b,small) .bm-x{display:none!important}}
