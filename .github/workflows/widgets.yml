@@ -141,6 +141,8 @@ jobs:
             adb shell cmd uimode night no || true
             adb shell cmd statusbar collapse || true
             ls widget-shots | wc -l
+            # Ten first openings on Android 12, where the app now and then stopped responding as it opened (#476).
+            if [ ${{ matrix.api }} = 31 ]; then timeout 300 sh tools/coldopens.sh || true; fi
       # The speed lab's emulator goes away about every other time, on any build: once more on a new one. A lab that ran to its
       # end and failed isn't tried again.
       - name: The speed lab failed

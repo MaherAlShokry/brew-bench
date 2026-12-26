@@ -1065,7 +1065,8 @@ const RT_BEAN='<img class="rt-b" alt="" aria-hidden="true" src="data:image/svg+x
 const RATEW=['Not rated','Not for me','Okay','Good','Great','Outstanding'];
 const rateWord=r=>RATEW[Math.floor(r)]||RATEW[0];
 // An honourable mention's mark: a rosette, drawn like the app's other icons.
-const HM_SVG='<svg class="hm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 6l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.1l2-.3z M9 12.4L7.6 20l4.4-2.4 4.4 2.4-1.4-7.6"/></svg>';
+const BM_GO='<span class="bm-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>';
+const HM_SVG=SXI.ribbon.replace('class="sxi"','class="sxi hm-ic"');
 // Each bean draws only what shows (see beanRate): the outline when empty, the filled bean when full, both for a half.
 function beanRow(r,cls){let h='';for(let i=1;i<=5;i++){const f=r>=i?100:r>=i-0.5?50:0;h+='<span class="rb">'+(f<100?beanSVG:'')+(f?'<span class="rbf" style="width:'+f+'%">'+beanSVG+'</span>':'')+'</span>'}
   return '<span class="beans-r'+(cls?' '+cls:'')+'" role="img" aria-label="'+(r?r+' out of 5 beans':'Not rated')+'">'+h+'</span>'}
@@ -1634,7 +1635,6 @@ function renderTop3View(){const p=$('bv-top3'),years=beanYears(),cy=new Date().g
 /* ---------- The passport: a stamp for every origin you've had ---------- */
 // Stamps are drawn once with the card's stamp, inked in the origin's colours as on a light card, and kept.
 const STAMPS=new Map();
-const PP_GLOBE='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z"/></svg>';
 function stampURL(k){if(STAMPS.has(k))return STAMPS.get(k);let u='';
   try{const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');BC.F=getComputedStyle(document.body).fontFamily;
     bcStamp(x,120,120,cardStyle(originTheme(k),{mode:'light',col:'origin'}));u=c.toDataURL('image/png')}catch(e){}
@@ -1732,7 +1732,7 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
   const onMap=got.filter(k=>ALLO()[k]).length,T=TGOT||{},earned=TROPHIES.filter(t=>T[t[0]]).length;
   // A leather cover (how far you are, by region) over cream pages holding the stamps.
   const pct=total?Math.round(onMap/total*100):0,off=got.filter(k=>k!=='blend').length-onMap;
-  const ppHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k pp-k2"><span class="pp-em" aria-hidden="true">'+PP_GLOBE+'</span><span class="pp-kt"><b>Coffee passport</b><small>'+esc([window.PROFILE_OK&&PROFILE&&PROFILE.nick?PROFILE.nick:'',got.length?'Since '+first(got[0]).slice(0,4):''].filter(Boolean).join(' · ')||'Your origins')+'</small></span></span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
+  const ppHTML='<div class="passport"><div class="pp-cover"><div class="pp-h"><span class="pp-k pp-k2"><span class="pp-em" aria-hidden="true">'+SXI.globe+'</span><span class="pp-kt"><b>Coffee passport</b><small>'+esc([window.PROFILE_OK&&PROFILE&&PROFILE.nick?PROFILE.nick:'',got.length?'Since '+first(got[0]).slice(0,4):''].filter(Boolean).join(' · ')||'Your origins')+'</small></span></span>'+(got.length?'<button type="button" class="pp-share2" data-ppshare aria-label="Share your passport" title="Share">'+SH_ICO+'</button>':'')+'</div>'+
     // The coffee belt as a map, your origins lit in their regions' colours (drawn once the map's shapes are in).
     '<div class="pp-map" id="pp-map" aria-hidden="true"></div>'+
     // The ring on the left with the share it shows, the count beside it, and your latest stamp.
@@ -1742,9 +1742,9 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Three facts across the cover: regions explored, where most of your stamps are from, and the latest one.
     (()=>{const rk=Object.keys(REG),hit=rk.filter(r=>got.some(k=>ALLO()[k]&&ALLO()[k].reg===r)),cnt=r=>got.filter(k=>ALLO()[k]&&ALLO()[k].reg===r).length,
         top=hit.slice().sort((a,b)=>cnt(b)-cnt(a))[0],k=got[got.length-1],nm=r=>REG[r].name.replace(' and Caribbean','').replace(' and Pacific','');
-      const fi=d=>'<i class="pf-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+d+'"/></svg></i>';
-      return got.length?'<div class="pp-facts"><span>'+fi('M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M3.5 12h17 M12 3.5c2.6 2.7 3.8 5.5 3.8 8.5s-1.2 5.8-3.8 8.5c-2.6-2.7-3.8-5.5-3.8-8.5s1.2-5.8 3.8-8.5z')+'<b>'+hit.length+'<small>/'+rk.length+'</small></b><small>Regions</small></span>'+
-        '<span>'+fi('M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z')+'<b class="t">'+esc(top?nm(top):'–')+'</b><small>Most from</small></span>'+
+      const fi=k=>'<i class="pf-ic" aria-hidden="true">'+SXI[k]+'</i>';
+      return got.length?'<div class="pp-facts"><span>'+fi('globe')+'<b>'+hit.length+'<small>/'+rk.length+'</small></b><small>Regions</small></span>'+
+        '<span>'+fi('pin')+'<b class="t">'+esc(top?nm(top):'–')+'</b><small>Most from</small></span>'+
         '<span><i class="pf-ic fl" aria-hidden="true">'+(k==='blend'?BLEND_O.flag:flagOf(k))+'</i><b class="t">'+esc(originName(k))+'</b><small>Latest</small></span></div>':''})()+
     // The passport's coded line, as printed at the foot of a real one: your name and your origins.
     (()=>{const nm=((window.PROFILE_OK&&PROFILE&&PROFILE.nick)||'Coffee').toUpperCase().replace(/[^A-Z]/g,'').slice(0,12),os=got.filter(k=>k!=='blend').map(k=>originName(k).toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)).join('<');
@@ -2209,7 +2209,7 @@ function openOrigin(k){const d=$('vd'),o=oInfo(k);if(!o)return;
         '<span class="ro-home og-reg">'+(k==='blend'?BLEND_O.flag:(o.reg&&typeof contIcon==='function'&&contIcon(o.reg))||flagOf(k))+'<span>'+(R?esc(R.name):k==='blend'?'Blends':'Origin')+'</span></span></div>'+
       (list.length?'<div class="ro-tix og-tix" role="group" aria-label="From '+esc(originName(k))+'">'+tk(list.length,list.length===1?'Coffee':'Coffees')+sep+tk(bags,bags===1?'Bag':'Bags')+sep+tk(first?first.slice(0,4):'–',first?'Since '+new Date(first+'T12:00').toLocaleDateString(undefined,{month:'short'}):'Since')+(avg?sep+tk(half(avg),'Average'):'')+'</div>':'')+
       (list.length?'<h3 class="ro-h">Your coffees from here</h3>':'')+'<div class="ro-cl2 ro-cg og-list">'+(OG_ALL?list:list.slice(0,4)).map(cf).join('')+'</div>'+(OG_ALL?ogKnow(k,col):'<div class="og-more"></div>')+
-      (k==='blend'?'':'<div class="bd-dock ro-dock og-dock" style="--rc:'+col+'"><button type="button" class="bd-dk-d" id="og-share" aria-label="Share this origin" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4 M8 8l4-4 4 4 M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true">'+SXI.map+'</i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span>'+(o.reg&&typeof contIcon==='function'&&contIcon(o.reg)?'<span class="dk-art" aria-hidden="true">'+contIcon(o.reg)+'</span>':'')+'</button></div>')+
+      (k==='blend'?'':'<div class="bd-dock ro-dock og-dock" style="--rc:'+col+'"><button type="button" class="bd-dk-d" id="og-share" aria-label="Share this origin" title="Share">'+SXI.share+'</button><button type="button" class="bd-dk-b" id="og-map"><i aria-hidden="true">'+SXI.map+'</i><span class="dk-tx"><b>See it on the map</b><small>'+esc(originName(k))+(R?' · '+esc(R.name):'')+'</small></span>'+(o.reg&&typeof contIcon==='function'&&contIcon(o.reg)?'<span class="dk-art" aria-hidden="true">'+contIcon(o.reg)+'</span>':'')+'</button></div>')+
     '</div>';
   if(typeof fillStamps==='function')fillStamps($('vd-in'));if(typeof seasonDeck==='function')seasonDeck($('vd'));
   hydrateImgs($('vd-in'));
@@ -2348,20 +2348,18 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
     // The rest, quietly at the foot: times bought (and buying it again), a recipe from it, the widget, removing it.
     // The rest, as one list: each row an icon on its own tile, what it is, and its control on the right.
-    // The rest: the bag's two counters as frosted tiles (cups brewed off it, times bought), then what you can do with it
-    // as small tiles two to a row, its earlier bags, and Remove quietly at the end.
+    // The rest, as one list card: the bag's two counters (cups brewed off it, times bought), then what you can do with it;
+    // its earlier bags and Remove, quiet, under the card.
     // A finished coffee shows only "Bought again" (its bought counter beside it read as the same thing twice).
-    '<h3 class="bd-sh">More</h3><div class="bd-more bm2">'+
-    // Each as the app's dock: an espresso capsule holding a cream pill (icon on a caramel disc, what it is, the figure),
-    // with its round buttons on the dark part (less, more in honey, and the tick in caramel).
+    '<h3 class="bd-sh">More</h3><div class="bd-more bm2"><div class="bm-card">'+
     (b.shelf&&g!=null?'<div class="bm-dock bd-cupr"><button type="button" class="bm-r" id="bd-cm" aria-label="Less coffee">−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.cup+'</i><span class="bm-tx"><b>Brewed<span class="bm-x"> a cup</span></b><small><b id="bd-cg">'+dose+' g</b><span class="bm-x"> off the bag</span></small></span></span>'+
       '<button type="button" class="bm-r bm-hy" id="bd-cp" aria-label="More coffee">+</button>'+ib('ok','id="bd-cup"','Take it off the bag','main sm bm-ok')+'</div>':'')+
     (b.shelf?'<div class="bm-dock bd-buys"><button type="button" class="bm-r" id="bd-bm" aria-label="One less time bought"'+(b.prior?'':' disabled')+'>−</button><span class="bm-p"><i class="bm-i" aria-hidden="true">'+SXI.bag+'</i><span class="bm-tx bd-bt"><b>Bought '+(buys(b)===1?'once':buys(b)+' times')+'</b></span></span>'+
       '<output id="bd-bn" class="bm-sr" aria-live="polite">'+buys(b)+'</output><button type="button" class="bm-r bm-hy" id="bd-bp" aria-label="One more time bought">+</button></div>':'')+
     '<div class="bm-acts">'+
-      (b.shelf?'<button type="button" class="bm-a" id="bd-done"><i aria-hidden="true">'+SXI.flag+'</i><span>Finish the bag</span></button>':'<button type="button" class="bm-a" id="bd-rbopen" aria-expanded="false"><i aria-hidden="true">'+SXI.bag+'</i><span>Bought again</span></button>'+'<button type="button" class="bm-a" id="bd-shelf"><i aria-hidden="true">'+SXI.repeat+'</i><span>Back on the shelf</span></button>')+
-      '<button type="button" class="bm-a" id="bd-mkrec"><i aria-hidden="true">'+SXI.bookmark+'</i><span>New recipe</span></button>'+
-    '</div>'+
+      (b.shelf?'<button type="button" class="bm-a" id="bd-done"><i aria-hidden="true">'+SXI.flag+'</i><span>Finish the bag</span>'+BM_GO+'</button>':'<button type="button" class="bm-a" id="bd-rbopen" aria-expanded="false"><i aria-hidden="true">'+SXI.bag+'</i><span>Bought again</span>'+BM_GO+'</button>'+'<button type="button" class="bm-a" id="bd-shelf"><i aria-hidden="true">'+SXI.repeat+'</i><span>Back on the shelf</span>'+BM_GO+'</button>')+
+      '<button type="button" class="bm-a" id="bd-mkrec"><i aria-hidden="true">'+SXI.bookmark+'</i><span>New recipe</span>'+BM_GO+'</button>'+
+    '</div></div>'+
     (b.shelf?'':'<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
       '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
       pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
@@ -2714,7 +2712,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
   const T=TOP3[y]||{ids:[],hm:[]};let slots=[0,1,2,3,4].map(i=>pool.some(b=>b.id===T.ids[i])?T.ids[i]:''),hm=(T.hm||[]).filter(id=>pool.some(b=>b.id===id));
   let mode=start==='hm'?'hm':'places',act=typeof start==='number'&&start>=0&&start<5?start:0;
   const nextOpen=from=>{for(let k=1;k<=5;k++){const j=(from+k)%5;if(!slots[j])return j}return from};
-  const draw=()=>{seg('t3-mode',[['places','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5h18 M3.5 20.5v-6h5.5v6 M9 20.5V10h6v10.5 M15 20.5v-4.5h5.5v4.5 M12 3.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></svg><span>Places</span>'],['hm','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z"/></svg><span>Mentions</span>']],()=>mode,v=>{mode=v;draw()});
+  const draw=()=>{seg('t3-mode',[['places',SXI.podium+'<span>Places</span>'],['hm',SXI.star+'<span>Mentions</span>']],()=>mode,v=>{mode=v;draw()});
     $('t3-slots').hidden=mode!=='places';
     $('t3-slots').innerHTML=[0,1,2,3,4].map(i=>{const b=slots[i]&&beanById(slots[i]);return '<div class="t3slot'+(i>2?' sm':'')+(i===act?' act':'')+(b?' full':'')+'" style="--m:'+MEDAL[i+1]+'"><button type="button" class="t3s-main" data-sl="'+i+'" aria-pressed="'+(i===act)+'">'+
       '<span class="t3s-pic">'+(b?beanPic(b,'xs'):'<span class="t3s-n">'+(i+1)+'</span>')+'</span><span class="t3s-tx"><small>'+MEDALN[i+1]+'</small><b>'+(b?esc(beanTitle(b)):'Open')+'</b></span></button>'+(b?'<button type="button" class="t3s-x" data-unset="'+i+'" aria-label="Clear '+MEDALN[i+1]+'">'+XI+'</button>':'')+'</div>'}).join('');

@@ -507,7 +507,7 @@ const PTS={
  kona:{name:'Hawaii (Kona)',flag:'🌺',reg:'asia',subs:['Kona','Kaʻū','Maui','Kauaʻi'],alt:'150 to 900 m',harvest:'Aug to Jan',process:'Washed and natural',
   cup:'Smooth, buttery, mild fruit.',hist:'Coffee reached Hawaii in the 1820s. Kona, on the Big Island\u2019s volcanic slopes, is the famous name, with afternoon cloud cover shading the trees.',
   fact:'One of the few places coffee is grown commercially in the United States.',vars:['kona','typica','mokka']},
- reunion:{name:'Réunion (Île Bourbon)',flag:'🇷🇪',reg:'africa',subs:['Western highlands'],alt:'400–1,200 m',harvest:'Varies',process:'Washed and natural',
+ reunion:{name:'Réunion (Île\u00a0Bourbon)',flag:'🇷🇪',reg:'africa',subs:['Western highlands'],alt:'400–1,200 m',harvest:'Varies',process:'Washed and natural',
   cup:'Bourbon Pointu: delicate, sweet, low caffeine.',hist:'The French island once called Île Bourbon. Seeds from Yemen planted here between 1715 and 1718 became the Bourbon variety, and a local mutation became Laurina, also called Bourbon Pointu.',
   fact:'A tiny island that named one of the two great branches of the Arabica family.',vars:['bourbon','laurina']}
 };
@@ -568,7 +568,7 @@ const PEOPLE=[
 
 /* ================= TREE LAYOUT (x,y left-anchored) ================= */
 const TREE={w:1530,h:830,notes:{pinkbourbon:'DNA: Ethiopian landrace, not a Bourbon',sl34:'DNA: Typica group, not French Mission Bourbon',sidra:'DNA points toward Ethiopia; still debated'},nodes:[
- ['eugenioides',20,140],['robusta',20,560],['liberica',20,730],['stenophylla',20,780],
+ ['eugenioides',20,280],['robusta',20,380],['liberica',20,430],['stenophylla',20,470],
  ['arabica',210,330],
  ['landrace',395,120],['yemenia',395,370],['timorhybrid',395,610],
  ['geisha',590,14],['wushwush',590,44],['java',590,74],['jarc',590,104],['pinkbourbon',590,134],['sidra',590,164],['chiroso',590,194],['aji',590,224],['ombligon',590,254],['typicamejorado',590,284],['rumesudan',395,250],

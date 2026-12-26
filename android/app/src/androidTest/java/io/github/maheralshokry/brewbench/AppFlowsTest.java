@@ -87,10 +87,34 @@ public class AppFlowsTest {
         }
     }
 
+    /** Android ends a test whose app stops responding without saying where it was stuck (#476). This says it: the main
+     *  thread's stack goes to the log once it hasn't answered for 2 s, and every second after. */
+    private static Thread watchMain() {
+        final android.os.Looper main = android.os.Looper.getMainLooper();
+        final android.os.Handler h = new android.os.Handler(main);
+        Thread t = new Thread(() -> {
+            try {
+                while (true) {
+                    CountDownLatch seen = new CountDownLatch(1);
+                    h.post(seen::countDown);
+                    for (int s = 2; !seen.await(s == 2 ? 2 : 1, TimeUnit.SECONDS); s++) {
+                        StringBuilder b = new StringBuilder("main thread stuck for " + s + " s:");
+                        for (StackTraceElement e : main.getThread().getStackTrace()) b.append("\n  at ").append(e);
+                        Log.w(TAG, b.toString());
+                    }
+                    Thread.sleep(200);
+                }
+            } catch (InterruptedException done) { }
+        });
+        t.setDaemon(true); t.start();
+        return t;
+    }
+
     @Test
     public void everydayFlows() throws Exception {
         animScale("1");
-        try { flows(); } finally { animScale("0"); }
+        Thread watch = watchMain();
+        try { flows(); } finally { watch.interrupt(); animScale("0"); }
     }
 
     private void flows() throws Exception {

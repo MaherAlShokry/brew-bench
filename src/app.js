@@ -166,7 +166,7 @@ const EMO_P={
  '🌟':'M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.4l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z M19 3v3 M17.5 4.5h3'
 };
 // Where the solid set has the same thing, the emoji draws as that (lit side, cut-out details); otherwise the line drawing.
-const EMO_SX={'⚗':'flask','⚙':'cog','✈':'suitcase','🌅':'sun','🌌':'star','🌞':'sun','🌶':'flame','🌿':'leaf','🍑':'cherry','🍹':'cube','🎀':'flower','🎆':'party','🎩':'crown','🏔':'mountain','🏺':'columns','💎':'star','💥':'gauge','📚':'book','🕯':'flame','🗓':'calendar','🚐':'map','🛋':'house','🥇':'medal','🧬':'sprout','🧮':'bars','🧾':'clipboard','☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
+const EMO_SX={'🍫':'choc','⛰':'mountain','🐦':'bird','⚗':'flask','⚙':'cog','✈':'suitcase','🌅':'sun','🌌':'star','🌞':'sun','🌶':'flame','🌿':'leaf','🍑':'cherry','🍹':'cube','🎀':'flower','🎆':'party','🎩':'crown','🏔':'mountain','🏺':'columns','💎':'star','💥':'gauge','📚':'book','🕯':'flame','🗓':'calendar','🚐':'map','🛋':'house','🥇':'medal','🧬':'sprout','🧮':'bars','🧾':'clipboard','☕':'cup','🗺':'globe','🌍':'globe','🌱':'sprout','🧪':'flask','🔥':'flame','🏆':'trophy','🛍':'bag','🏁':'flag','📍':'pin','🌸':'flower','❄':'snow','🍂':'leaf','☀':'sun','🌙':'moon','✨':'acid','🧭':'compass','📖':'book','🫘':'bean','🎯':'target','🍒':'cherry','⛵':'ship','🌟':'star','📅':'calendar','📝':'pencil','✍':'pencil','💯':'medal','📦':'bag','🫖':'drop','🍋':'acid','🛂':'globe','📜':'book','🤝':'people','👑':'crown','🏛':'columns','🐐':'goat','🍷':'bitt','🧳':'suitcase','🏷':'tag','🌉':'bridge','🎛':'sliders','☯':'yinyang','🦁':'lion','🦉':'owl','⏱':'stopwatch','🧐':'lens','👃':'flower','💛':'heart','🔁':'repeat','🏡':'house','🧰':'toolbox','🔧':'wrench','🤲':'heart','📈':'bars','🧊':'cube','🎉':'party','🌋':'volcano','📺':'tv'};
 const EMO_RE=new RegExp('('+[...new Set([...Object.keys(EMO_P),...Object.keys(EMO_SX)])].map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\uFE0F?','gu');
 const emoSVG=ch=>{try{const k=EMO_SX[ch]||EMO_SX[String(ch).replace(/\uFE0F/g,'')];if(k&&SXI[k])return SXI[k].replace('class="sxi"','class="sxi di"')}catch(e){}if(!EMO_P[ch])return ch;return '<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><path d="'+EMO_P[ch]+'"/></svg>'};
 // Text inside tags (attributes) and inside <option>, <textarea> and <title> stays as it is: those can't hold a drawing.
@@ -756,7 +756,7 @@ function openChoicesNow(o){const d=$('selsheet'),secs=o.secs().filter(x=>x&&x.op
   // The sheet as the app's others: its icon in a disc by the title; each part under a heading with its own icon; the
   // choices as chips (a tick when on, a flag, dot or drawing where one says it best, how many as a small count), or as
   // rows with a ring for one-of lists; then the dark pill that shows the result.
-  const CS_I=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
+  const CS_I=p=>SXI[p]||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',CS_TICK='M5 12.5l4.5 4.5L19 7.5',
     hic=o.ic||(/^Sort/.test(o.title)?'M8 5v14 M8 19l-3-3 M8 19l3-3 M16 19V5 M16 5l-3 3 M16 5l3 3':'M4 6h16 M7 12h10 M10 18h4');
   const nm=n=>{const m=/^(.*) · (\d+)$/.exec(String(n));return m?[m[1],m[2]]:[String(n),'']};
   const draw=()=>{$('selsheet').classList.remove('is-ask');$('sel-in').innerHTML='<div class="cs2"><div class="selhead cs-head"><div class="grab"></div><span class="cs-hi">'+CS_I(hic)+'</span><h3 id="sel-title">'+esc(o.title)+'</h3><button type="button" class="vd-close" id="sel-x" aria-label="Close without applying">'+XI+'</button></div>'+
@@ -1025,7 +1025,7 @@ function rollIn(root){return;if(!root||!ROLL_IO||RM())return;root.querySelectorA
 const epl=a=>'<span class="ep-pl" aria-hidden="true">'+a+'</span>';
 // An empty list's one action (see .bg-empty): add a coffee, scan a bag, or go and brew.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-empty]');if(!b)return;const k=b.dataset.empty;
-  if(k==='bean')openBeanEditor();else if(k==='scan'){showTab('scan');newScan();scrollTo(0,0)}else if(k==='dial')goTab('dial')});
+  if(k==='bean')openBeanEditor();else if(k==='scan'){showTab('scan');newScan();scrollTo(0,0)}else if(k==='dial'){NAV_FORCE='push';showTab('dial')}});
 /* Stat tiles with character: each one takes a colour and a small drawn icon from what it holds (coffee in brown with a
    bean, water in blue with a drop, the ratio in gold, temperature in terracotta, time in green, pours in violet, and on a
    coffee's page origin, process, variety, roast and dates), so a row of figures reads at a glance. */
@@ -1272,7 +1272,7 @@ function renderKnobs(){const el=$('dknobs');if(!el)return;const B=BREWERS[S.brew
   const ks=[['grind','i-grind','Grind',G.name,String(dial(S.grinder,S.setting)),'finer','coarser'],['temp','i-temp','Water','°C',S.temp+'°','cooler','hotter'],['ratio','i-ratio','Ratio','coffee : water','1:'+rr1(S.ratio),'stronger','lighter'],
     showS&&!showB?['bloom','i-steep','Steep','minutes',$('v-steep').textContent,'shorter','longer']:['bloom','i-bloom',bl,'seconds',S.bloom+'s','shorter','longer']];
   if(!el.firstChild)el.innerHTML=ks.map(([k])=>'<div class="knob" data-k="'+k+'"><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" class="kt"/><circle cx="27" cy="27" r="22" class="ka" pathLength="100" transform="rotate(-90 27 27)"/></svg>'+
-    '<small></small><b tabindex="0" role="button"></b><div class="kpm"><button type="button" data-kstep="-1"><span aria-hidden="true">−</span></button><button type="button" data-kstep="1"><span aria-hidden="true">+</span></button></div></div>').join('');
+    '<small></small><b tabindex="0" role="button"></b><div class="kpm"><button type="button" data-kstep="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><button type="button" data-kstep="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>').join('');
   ks.forEach(([k,id,n,u,v,lo,hi])=>{const box=el.querySelector('[data-k="'+k+'"]'),inp=$(id),f=clamp((+inp.value-+inp.min)/Math.max(1e-9,+inp.max-+inp.min),0,1);
     box.querySelector('.ka').style.strokeDasharray=Math.max(3,Math.round(f*100))+' 100';const sm=n;if(box.querySelector('small').textContent!==sm)box.querySelector('small').textContent=sm;if(box.querySelector('b').textContent!==v)box.querySelector('b').textContent=v;box.querySelector('b').setAttribute('aria-label',n+' '+v+'. Tap to type a value');
     const [m,p]=box.querySelectorAll('[data-kstep]');m.dataset.inp=p.dataset.inp=id;m.setAttribute('aria-label',n+': '+lo);p.setAttribute('aria-label',n+': '+hi);m.disabled=+inp.value<=+inp.min;p.disabled=+inp.value>=+inp.max});
@@ -1327,11 +1327,11 @@ function render(){schedulePreCard();
   $('i-brewer').value=S.brewer;$('i-process').value=S.process;$('i-variety').value=S.variety.split(':')[0];$('i-region').value=S.region;regionTile();tileVals();$('i-age').value=S.age;$('v-age').textContent=ageLbl();ageVT();
   const [vt,vs]=verdict(r.D);$('o-verdict').textContent=vt;$('mr-v').textContent=vt;$('mr-g').textContent=gLabel(S.grinder,S.setting)+', '+S.temp+'°C, 1:'+rr1(S.ratio);$('mr-m').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';$('o-summary').textContent=vs+' '+strength(S)+'.';
   $('o-marker').style.left=((clamp(r.D,-2.5,2.5)+2.5)/5*100)+'%';heroCup(r);renderKnobs();
-  // In the cup: a row for each measure, its icon on a round tile in its own colour, the name, the value and a slim
+  // In the cup: a row for each measure, its icon (Target cup's line set: one picture per quality) on a round tile in its colour, the name, the value and a slim
   // track filled to it (the same rows as a scanned coffee's profile).
-  {const CI={sweet:['#D27A3A','M12 3.5c3.2 4 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 2.3-6 5.5-10z'],acid:['#D4A72C','M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z'],body:['#9A6240','M12 4a8 8 0 1 0 0 16a8 8 0 1 0 0-16z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z'],clar:['#2E9C9A','M12 3l7 9-7 9-7-9z M12 8l3.4 4-3.4 4-3.4-4z'],bitt:['#9C4A36','M7 4h10l-1.2 8.5a3.8 3.8 0 0 1-7.6 0z M12 16v4 M8.5 20h7']};
+  {const CI={sweet:['#D27A3A','M7 12a5 5 0 1 0 10 0a5 5 0 1 0-10 0 M7 12L2.5 8.5v7z M17 12l4.5-3.5v7z M10 8.5l4 7'],acid:['#D4A72C','M12 8.5a3.5 3.5 0 1 0 .01 0z M12 2.5v2 M12 19.5v2 M2.5 12h2 M19.5 12h2 M5.3 5.3l1.4 1.4 M17.3 17.3l1.4 1.4 M5.3 18.7l1.4-1.4 M17.3 6.7l1.4-1.4'],body:['#9A6240','M12 4l8 4-8 4-8-4z M4 12l8 4 8-4 M4 16l8 4 8-4'],clar:['#2E9C9A','M12 3s6 6.8 6 11a6 6 0 0 1-12 0c0-4.2 6-11 6-11z'],bitt:['#9C4A36','M6.5 3.5h11v17h-11z M6.5 9.2h11 M6.5 14.8h11 M12 3.5v17']};
     const h=[['Sweetness','Sweet',r.sweet,'sweet'],['Acidity','Acid',r.acid,'acid'],['Body','Body',r.body,'body'],['Clarity','Clear',r.clarity,'clar'],['Bitterness','Bitter',r.bitter,'bitt']]
-    .map(([n,sn,v,c])=>'<div class="ccol cupr t-'+c+'" role="img" aria-label="'+n+' '+v.toFixed(1)+' of 10" style="--v:'+clamp(v/10,0,1).toFixed(3)+';--tc:'+CI[c][0]+'"><span class="cr-ic" aria-hidden="true">'+(SXI[c]||'<svg viewBox="0 0 24 24"><path d="'+CI[c][1]+'"/></svg>')+'</span><small>'+n+'</small><b>'+v.toFixed(1)+'</b><span class="cc-t"><i aria-hidden="true"></i></span></div>').join('');
+    .map(([n,sn,v,c])=>'<div class="ccol cupr t-'+c+'" role="img" aria-label="'+n+' '+v.toFixed(1)+' of 10" style="--v:'+clamp(v/10,0,1).toFixed(3)+';--tc:'+CI[c][0]+'"><span class="cr-ic" aria-hidden="true">'+'<svg viewBox="0 0 24 24"><path d="'+CI[c][1]+'"/></svg>'+'</span><small>'+n+'</small><b>'+v.toFixed(1)+'</b><span class="cc-t"><i aria-hidden="true"></i></span></div>').join('');
     if($('o-bars')._h!==h){$('o-bars').innerHTML=h;$('o-bars')._h=h}}
   drawCup(r);
   const P=PROCESSES[S.process];
@@ -1711,8 +1711,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    reads (the Cues plugin); in a browser, its speech and vibration. */
 let CUES=(()=>{try{const o=JSON.parse(localStorage.getItem('bb-cues')||'{}');return{voice:o.voice===true,buzz:o.buzz===true}}catch(e){return{voice:false,buzz:false}}})();
 const saveCues=()=>{try{localStorage.setItem('bb-cues',JSON.stringify(CUES))}catch(e){}};
-const CUE_SVG={voice:'M4 9v6h4l5 4V5L8 9H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11',buzz:'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M3 8v8 M21 8v8 M11 18h2'};
-function cueBtns(){return '<div class="tm-cues" role="group" aria-label="Cues">'+['voice','buzz'].map(k=>'<button type="button" class="tm-ic tm-cue" data-cue="'+k+'" aria-pressed="'+CUES[k]+'" aria-label="'+(k==='voice'?'Read each step aloud':'Vibrate at each step')+'" title="'+(k==='voice'?'Voice':'Vibrate')+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+CUE_SVG[k]+'"/></svg></button>').join('')+'</div>'}
+function cueBtns(){return '<div class="tm-cues" role="group" aria-label="Cues">'+['voice','buzz'].map(k=>'<button type="button" class="tm-ic tm-cue" data-cue="'+k+'" aria-pressed="'+CUES[k]+'" aria-label="'+(k==='voice'?'Read each step aloud':'Vibrate at each step')+'" title="'+(k==='voice'?'Voice':'Vibrate')+'">'+SXI[k]+'</button>').join('')+'</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('.tm-cue');if(!b)return;const k=b.dataset.cue;CUES[k]=!CUES[k];saveCues();b.setAttribute('aria-pressed',CUES[k]);
   if(CUES[k]){if(k==='voice')cueSay('Voice on. I will read each step.');else cueBuzz([60])}toast(k==='voice'?(CUES.voice?'Each step will be read aloud':'Voice off'):(CUES.buzz?'The phone will buzz at each step':'Vibrate off'))});
 function cueSay(t){if(!CUES.voice||!t)return;const c=plugin('Cues');if(c&&c.speak){c.speak({text:t}).catch(()=>{});return}
@@ -2312,7 +2311,7 @@ const FAMQ=['#vgrid>.vfam','#olist>.ofam','#wlist>.wgroup','#pgrid>.pfam'].map(q
 const INK_TABS=['recipes','beans','explore','settings'],INK_PAGES=['variety','map','process','champs','history','flow','wheel','words','tech','gear'],INKED=new Set();
 const INK_V=typeof BUILD_ID==='string'?BUILD_ID:'dev';
 // The first opening of a version (or no way to tell).
-const INK_NEW=(()=>{try{return localStorage.getItem('bb-ink')!==INK_V}catch(e){return true}})();
+const INK_NEW=(()=>{try{return localStorage.getItem('bb-ink')!==INK_V}catch(e){return true}})(),inkNote=()=>{try{localStorage.setItem('bb-ink',INK_V)}catch(e){}};
 // Later openings: a phone keeps part of its programs, but Android's web view saves none itself. These few use most of what the taps
 // need between them (counted program by program: 784 left for the taps with nothing drawn, 478 after the four tabs, 201 with
 // these, 121 with all 45), so the rest isn't drawn again every time, half a minute of background work.
@@ -2326,6 +2325,8 @@ const inkReady=k=>{const [id,v]=inkParts(k),s=$(id);if(!s)return false;if(v)retu
   return id==='beans'?!!$('bg-views'):id==='explore'?!!EXPLORE_PRE:id==='settings'?!!$('st-mode'):!!BUILT[id]&&(id!=='map'||!!s.querySelector('.land-im'))};
 const inkNext=l=>OLDVIEW?undefined:l.find(k=>!INKED.has(k)&&inkReady(k));
 async function inkPage(k){const [id,v]=inkParts(k),deep=k.endsWith('+'),s=$(id),el=v?$('bv-'+v):s,t0=performance.now();INKED.add(k);
+  // Noted here as well as by the opening scene: with reduced motion (or a brew on the go) there's none, and every opening was a first one (#488).
+  if(INK_NEW)inkNote();
   if(v?v===BVIEW:s.classList.contains('pgon'))return;const off=!s.classList.contains('pgon'),at=curSec().getBoundingClientRect();
   for(const x of [off&&s,v&&el])if(x){x.style.setProperty('left',at.left+'px','important');x.style.setProperty('width',at.width+'px','important');x.classList.add('ink')}
   try{if(!deep)await inkWait(3);else for(const y of [.9,1.8]){const at=innerHeight*y;if(el.scrollHeight<=at+60||USER_AT>t0||!el.classList.contains('ink'))break;el.scrollTop=at;await inkWait(3)}}
@@ -2345,7 +2346,7 @@ window.bbHold=()=>inkHold().finally(()=>{USER_AT=performance.now()});
 async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
   const all=INK_NEW,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
   // (Noted at once: the long hold comes once a version, whatever happens to it.)
-  if(all)try{localStorage.setItem('bb-ink',INK_V)}catch(e){}
+  if(all)inkNote();
   // The bottom-bar pages come first, and on a slow start get up to 8 s: with 4 s for everything, Varieties was built first and
   // nothing at all was drawn. The rest has what's left of 4 s.
   const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?700:tabs()?3600:7600);
@@ -2482,7 +2483,7 @@ function xReset(id){const sec=$(id);if(!sec)return;delete PAGE_Y[id];
     champs:()=>{if(CHF.length||CHB.length){CHF=[];CHB=[];renderChamps()}},
     history:()=>{const t=$('tree');if(t&&t._reset)t._reset()},
     map:()=>{if(SEL){SEL=null;document.querySelectorAll('#worldmap .sel').forEach(p=>p.classList.remove('sel'));emptyInfo();try{updShare()}catch(e){}}
-      if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));mapHit();$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
+      if(VIEW.join()!==WORLD.join()){VIEW=WORLD.slice();$('worldmap').setAttribute('viewBox',VIEW.join(' '));$('worldmap').classList.remove('zoomed');mapHit();$('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z==='all'))}}};
   try{if(R[id])R[id]()}catch(e){}}
 let NAV_FORCE='';
 // A pinned strip (Beans views, Explore sections, Gear tabs) sits on a solid band of the page's colour reaching up
@@ -2600,7 +2601,9 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // The page a sub-page opened from (Settings under its Brew log) stays styled underneath, unseen and out of the way, so
     // going back just shows it. Hidden the usual way, a page skips its styles, and showing it again restyled every element
     // of it (about 95 ms for Settings on a phone with a big gallery). Only the one page directly under is kept.
-    {const und=kind==='push'&&cur?cur:null;for(const s of SECS)if(s!==und&&s.classList.contains('under'))s.classList.remove('under');if(und)und.classList.add('under')}
+    {const und=kind==='push'&&cur?cur:null;for(const s of SECS)if(s!==und&&s.classList.contains('under'))s.classList.remove('under');if(und)und.classList.add('under');
+    // Out of sight, it's out of reach too (#489). inert restyles all of a page, so that's only for a keyboard; a screen reader is told by aria-hidden.
+    for(const s of SECS){const u=s===und;if(u!==s.hasAttribute('aria-hidden')){u?s.setAttribute('aria-hidden','true'):s.removeAttribute('aria-hidden')}if(s.inert!==(u&&KEYNAV))s.inert=u&&KEYNAV}}
     // Every change first, then the scroll (which lays the page out): one layout pass instead of two.
     // Highlights that waited for this page (select.js loads after the first page is shown, so it may not be there yet).
     syncShell(id,backY==null?'done':false);if(backY!=null)window.scrollTo({top:backY});
@@ -2613,6 +2616,8 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // page was hidden was drawn blank for a frame when the page came back (Techniques' third family at the screen's foot).
     {const hs=[...$(id).querySelectorAll('.cvhold')];if(hs.length){const lim=innerHeight*1.5;for(const h of hs.filter(h=>h.getBoundingClientRect().top<lim))h.classList.remove('cvhold')}}
     requestAnimationFrame(()=>{try{if($(id).classList.contains('pgon')){segShown($(id));stripShow($(id))}}catch(e){}});
+    // What had the focus stays on the page you left: a keyboard goes on from the new page's title, a finger from nowhere (#489).
+    {const f=document.activeElement,s=f&&f.closest('main>section');if(s&&s.id!==id){const h=KEYED&&$(id).querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}else f.blur()}}
     if(kind&&NAV_READY)spSlide(id);go();
     // The new page is simply there, whole, in the next frame: nothing moves or fades it in. A page is many screens of cards
     // and photos, and moving, fading or dimming all of it cost Android's web view more than building it did: on the emulator
@@ -2770,7 +2775,9 @@ document.addEventListener('cancel',e=>{if(e.target.tagName==='DIALOG'){e.prevent
 // Opening a sheet: background building waits (NAV_AT), and the slide starts two frames after the sheet is shown, once
 // its content is laid out, so the first frames of the slide aren't skipped while the browser catches up.
 // html.kbd mirrors KEYNAV so focus rings show only while a keyboard drives (a picker closing put a ring on the row a finger tapped).
-let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab'&&!KEYNAV){KEYNAV=true;document.documentElement.classList.add('kbd')}},true);addEventListener('pointerdown',()=>{if(KEYNAV){KEYNAV=false;document.documentElement.classList.remove('kbd')}},true);
+// (KEYED: the last thing pressed was a key, any key. The page kept laid out under this one goes out of Tab's reach as a keyboard shows up.)
+let KEYED=false;for(const n of ['keydown','pointerdown'])addEventListener(n,()=>{KEYED=n==='keydown'},true);
+let KEYNAV=false;addEventListener('keydown',e=>{if(e.key==='Tab'&&!KEYNAV){KEYNAV=true;document.documentElement.classList.add('kbd');for(const s of SECS)if(s.classList.contains('under'))s.inert=true}},true);addEventListener('pointerdown',()=>{if(KEYNAV){KEYNAV=false;document.documentElement.classList.remove('kbd')}},true);
 // A sheet opens in the top layer as a popover (with its own backdrop), not as a modal dialog: a modal makes the browser
 // mark the whole app inert, restyling every element of every page (some 12,000), the main cost of opening a sheet on a
 // phone. The backdrop still takes every tap outside the sheet, Escape and back close it, and keyboard focus moves in.
@@ -3387,7 +3394,7 @@ function fabMenu(fabId,items){const f=$(fabId),m=f.querySelector('.fab-menu'),b=
     if(RM())gone();else{m.classList.add('closing');if(sc)sc.classList.add('closing');clearTimeout(m._ct);m._ct=setTimeout(gone,190)}
     // Closed by a tap or a pick: take back the step it added, then do the pick once history has settled.
     if(!fromPop&&history.state&&history.state.fab){FAB_BACKING=true;FAB_AFTER=after||null;history.back()}else if(after)after()};
-  const open=()=>{if(FAB_OPEN)FAB_OPEN();if(m._ct){clearTimeout(m._ct);m._ct=0;m.classList.remove('closing');document.querySelectorAll('.fab-scrim.closing').forEach(s=>s.remove())}m.innerHTML=items().map(([k,l,ic],i,a)=>'<button type="button" class="fab-mi" role="menuitem" data-fab="'+k+'" style="--k:'+(a.length-1-i)+'"><span>'+l+'</span><i aria-hidden="true">'+lIc(ic)+'</i></button>').join('');
+  const open=()=>{if(FAB_OPEN)FAB_OPEN();if(m._ct){clearTimeout(m._ct);m._ct=0;m.classList.remove('closing');document.querySelectorAll('.fab-scrim.closing').forEach(s=>s.remove())}m.innerHTML=items().map(([k,l,ic],i,a)=>'<button type="button" class="fab-mi" role="menuitem" data-fab="'+k+'" style="--k:'+(a.length-1-i)+'"><span>'+l+'</span><i aria-hidden="true">'+bIc(ic)+'</i></button>').join('');
     m.hidden=false;f.classList.add('open');b.setAttribute('aria-expanded','true');lockOn(true);
     scrim=document.createElement('div');scrim.className='fab-scrim';scrim.onclick=()=>close();
     // A finger dragging on the scrim doesn't scroll the page behind it.
@@ -3861,7 +3868,7 @@ function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
   // jump to it), then a tile to add more.
   const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
   const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
-  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+GX.plus+'<span>Edit</span></button></div>'+
+  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+SXI.pencil+'<span>Edit</span></button></div>'+
     '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b></button></div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{jumpMark(g);GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
@@ -4150,10 +4157,7 @@ function beanArt(id,cls,dim){const [sz,sh]=VBEAN[id]||[3,'oval'],o={crease:id===
 // Brewing a variety, as tiles: the grind, the heat, how much to stir, the ratio, the roast it suits and the brewer.
 // The variety's own note decides where it says; the rest follows its cup (bright and light, or rich and heavy).
 function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heavy=(p.body||0)>.4;
-  const I={grind:'M9 3h6v3H9z M7 6h10l-1.4 6H8.4z M8.4 12h7.2l1.4 8H7z M12 15v2',heat:'M10 13.6V5a2 2 0 0 1 4 0v8.6a4 4 0 1 1-4 0z M12 17v-5',
-    agit:'M3.5 9.5c2.2-2.6 4.3-2.6 6.5 0s4.3 2.6 6.5 0 3.5-2.4 4-2.6 M3.5 15.5c2.2-2.6 4.3-2.6 6.5 0s4.3 2.6 6.5 0 3.5-2.4 4-2.6',
-    ratio:'M12 5v14 M8.5 19h7 M5 8h14 M5 8l-2.5 5.5h5z M19 8l-2.5 5.5h5z',roast:'M6.5 17.5C3.6 13 6.5 6.5 12 5.2s9.2 2.6 7.4 8.6-9.6 8.1-12.9 3.7z M8.3 15.8c3.3-1.2 5.6-4.4 6.4-8.6',
-    brewer:'M4 6h16l-5.2 7.2H9.2z M10 13.2v3.6h4v-3.6 M7 20h10'};
+  const I={grind:'gauge',heat:'thermo',agit:'swirl',ratio:'scale',roast:'bean',brewer:'dripper'};
   const dirN=v.dir==='finer'?'Finer':v.dir==='coarser'?'Coarser':'As usual';
   // Heat and ratio as words: the temperature from the variety's note (or its cup) read as high, medium or low.
   const hm=/(\d{2})(?:\s*(?:to|-|–)\s*(\d{2}))?\s*°C/.exec(br),hv=hm?(+hm[1]+(+(hm[2]||hm[1])))/2:heavy?94.5:bright?93:93.5;
@@ -4162,7 +4166,7 @@ function vxBrewTiles(v,p){const br=String(v.brew||''),bright=(p.acid||0)>.5,heav
   // Ratio as lower (less water to each gram: a stronger cup), medium or higher (more water: a lighter cup).
   const ratio=heavy?'Lower':bright?'Higher':'Medium',roast=/dark/i.test(br)?'Medium–dark':heavy?'Medium':bright?'Light':'Light–medium',brewer=heavy?'Flat-bottom or immersion':bright?'Cone pour‑over':'Any pour‑over';
   const t=[['grind','Grind',dirN],['heat','Heat',heat],['agit','Agitation',agit],['ratio','Ratio',ratio],['roast','Roast',roast],['brewer','Brewer',brewer]];
-  return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+I[k]+'"/></svg></i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
+  return '<div class="vx-gl">'+t.map(([k,l,val])=>'<div class="vx-gt"><i aria-hidden="true">'+SXI[I[k]]+'</i><span><small>'+l+'</small><b>'+esc(val)+'</b></span></div>').join('')+'</div>'}
 // A variety's page, in parts that each say one thing: where it's from (a card of facts), its story (a few lines, the
 // rest a tap away), the cup (its notes as coloured chips and a profile you can read at a glance), brewing it (the grind
 // and the heat as tiles, the tip under them, and the button to brew it), its types and where it grows.
@@ -4213,8 +4217,11 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbR
   const end=t+d.clientHeight>=d.scrollHeight-40,off=a.classList.contains('sa-off');
   if(t<60||end||acc<-14){if(off)a.classList.remove('sa-off')}else if(acc>28&&!off)a.classList.add('sa-off')})},{passive:true});
   d.addEventListener('close',()=>{y=0;acc=0})}
-$('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
-  
+// A page opened inside the sheet from another (Edit profile, all trophies, a coffee's roastery, a recipe made for it) with no back button of
+// its own: its close takes you back to the page it came from, as Android's back does, instead of shutting both (#499).
+$('vd').addEventListener('click',e=>{if(!VD_HIST.length||!e.target.closest('#vd-x')||$('vd-in').querySelector('.vd-back,[id$="-back"],[id$="back"]:is(button)'))return;e.stopImmediatePropagation();history.back()},true);
+// While a sheet pours in, the part it hasn't reached is the bare sheet too: a second tap there isn't a tap outside it (#487).
+$('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){if(!d.classList.contains('pouring'))d.close();return}
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){openShare(varietyDoc(vs.dataset.vshare));return}
   // A country under a variety opens as a page in the same sheet: back returns to the variety, then to the list where you
@@ -4404,7 +4411,9 @@ $('vgrid').onclick=e=>{const c=e.target.closest('[data-cmp]');if(c){e.stopPropag
 
 /* ================= MAP ================= */
 // The world view is cropped to where coffee grows (Hawaii to Papua New Guinea, Mexico to Bolivia) so the map reads larger.
-const WORLD=[0,40,1000,468];const MAPZI={all:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
+// The whole map, framed on the land the coffee belt needs (Kona to Papua New Guinea, Mexico to Brazil's south): the empty
+// polar strips stay off it.
+const WORLD=[30,92,950,348];const MAPZI={all:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18',pin:'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z M12 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z',
     rand:'M4 7h3.5l9 10H20 M4 17h3.5l2.8-3.1 M13.7 10.1L16.5 7H20 M18 5l2 2-2 2 M18 15l2 2-2 2',
     // Each continent as its silhouette, traced from this map's own coastlines and simplified to an icon.
     africa:'M6.0 4.7L6.0 5.2L5.3 5.2L5.0 6.4L4.0 6.5zM17.9 12.8L17.8 11.6L20.1 9.0L19.6 10.9zM13.9 10.1L13.2 8.9L13.9 6.3L16.6 6.3L17.0 7.4L16.1 10.0L15.8 9.0L15.5 9.6L14.0 9.5zM13.6 6.9L13.5 9.3L11.7 10.3L11.2 8.4L11.7 6.7L11.5 6.0zM11.8 20.3L12.6 20.2L12.6 19.2L13.0 19.8L15.3 18.5L15.1 19.8L15.6 19.8L15.5 20.2L14.2 21.6L12.4 22.0zM14.9 18.5L14.0 19.4L12.8 19.8L12.9 17.4L14.0 17.3zM12.6 19.2L12.6 20.2L11.8 20.3L10.8 17.1L13.9 17.2L12.9 17.4zM4.1 8.6L3.9 8.3L4.6 7.8L5.3 8.9L4.1 8.9L4.8 8.6zM5.3 8.9L5.3 8.1L6.7 8.1L6.5 5.4L9.0 7.1L8.9 8.0L7.1 8.6L6.6 9.6zM4.0 6.5L5.0 6.4L5.3 5.2L6.0 5.2L6.0 4.8L6.9 5.4L6.5 5.4L6.7 8.1L5.1 8.3L4.6 7.8L4.1 7.9zM8.7 10.6L8.2 9.5L8.6 9.0L8.9 9.4zM11.5 6.0L11.7 6.7L11.4 8.9L9.3 8.5L8.9 9.1L8.3 8.8L8.1 8.2L8.9 8.0L9.0 7.1L10.8 5.9zM8.7 10.6L9.1 8.6L11.2 8.6L11.5 9.0L10.1 11.0L9.4 11.2zM8.0 9.3L8.3 10.7L7.6 11.1L7.3 9.3zM4.8 8.9L5.9 8.9L6.1 10.2L5.4 9.6L4.9 9.9L4.4 9.3zM6.7 9.5L7.0 8.7L7.8 8.2L8.5 8.9L8.2 9.3L7.3 9.3L7.4 9.7zM14.6 10.9L13.4 11.2L12.7 11.0L11.8 11.7L11.5 10.8L11.7 10.3L13.5 9.3zM12.4 11.4L11.8 13.3L10.9 13.7L10.8 13.1L11.5 12.7L11.1 11.7L11.8 11.9zM10.7 11.7L11.4 12.0L11.5 12.7L10.7 13.4L10.1 12.7zM16.2 15.5L17.6 15.2L17.7 16.4L16.2 17.8L16.3 19.0L15.4 19.8L15.3 18.5L15.8 17.0L15.2 16.4L15.9 16.2L16.3 17.0zM11.0 14.0L11.9 14.0L12.2 14.6L13.2 14.4L13.3 15.4L13.7 15.5L13.7 15.9L13.2 15.9L13.5 17.2L10.8 17.1L11.3 15.5zM10.2 4.0L9.7 2.9L10.1 2.0L10.5 2.1L10.6 3.2zM6.0 4.8L6.0 4.4L7.7 3.4L7.8 2.5L9.9 2.1L10.2 5.1L10.8 5.9L8.8 7.1zM7.5 2.6L7.7 3.4L6.0 4.4L4.6 6.4L4.0 6.4L6.7 2.4zM16.6 6.3L13.9 6.3L13.7 3.6L15.8 3.7L15.9 4.6L15.4 4.1zM13.9 6.3L13.6 6.9L10.4 5.6L10.2 4.0L10.6 3.2L12.4 4.0L12.7 3.3L13.7 3.5zM19.6 9.2L19.4 10.1L18.1 9.4zM15.3 18.5L14.6 18.3L13.9 17.3L15.0 16.7L15.8 17.0zM15.2 16.7L14.3 17.3L13.5 17.2L13.2 15.9L13.7 15.9L13.7 15.4L15.1 16.1L14.8 14.9L15.3 14.6L16.0 15.3L15.9 16.2zM16.1 12.6L15.1 12.7L15.5 11.3L16.2 11.3zM15.8 14.9L15.0 14.1L15.4 12.6L16.1 12.6L17.4 13.6L17.6 15.3L16.3 15.6zM16.1 11.2L14.7 11.1L13.8 10.0L14.0 9.5L15.4 9.7L15.9 9.0L15.9 10.2L16.4 10.8zM15.9 16.2L15.8 14.9L16.5 16.5L16.3 17.1zM19.8 15.8L19.9 16.6L19.0 19.2L18.5 19.4L18.1 18.5L18.4 17.2zM16.1 12.6L16.4 10.8L17.1 11.3L18.0 11.2L17.9 12.8L17.4 13.6zM16.4 10.8L15.9 10.2L17.0 8.2L17.7 8.4L18.5 9.9L19.4 10.1L18.7 11.0L17.5 11.4zM6.1 9.5L7.4 9.7L7.4 10.9L6.2 11.1zM15.3 14.6L14.8 14.9L14.9 16.0L14.5 15.6L13.3 15.4L13.2 14.4L12.2 14.6L11.9 14.0L11.0 14.0L11.8 13.4L12.6 10.9L14.5 10.9L15.4 11.4L14.9 13.0zM10.1 11.0L10.8 10.5L11.5 8.7L11.9 11.9L10.4 11.8z',
@@ -4550,6 +4559,8 @@ function zoomTo(z){
     if(z==='africa'){x1=Math.max(x1,MAP.pts.reunion[0]+10);y1=Math.max(y1,MAP.pts.reunion[1]+10)}
     const pad=24;x0-=pad;y0-=pad;x1+=pad;y1+=pad;let w=x1-x0,h=y1-y0;const ar=1000/520;
     if(w/h<ar){const nw=h*ar;x0-=(nw-w)/2;w=nw}else{const nh=w/ar;y0-=(nh-h)/2;h=nh}box=[x0,y0,w,h]}
+  // Close up, the tropics' names (sized for the world) would be huge and cut off at the edge.
+  $('worldmap').classList.toggle('zoomed',z!=='all');
   $('mapzoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===z));
   const from=VIEW.slice(),t0=performance.now(),dur=RM()?0:450;
   const step=now=>{const t=dur?Math.min(1,(now-t0)/dur):1,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
@@ -4558,9 +4569,11 @@ function zoomTo(z){
 }
 function mapHit(){const svg=$('worldmap'),w=svg&&svg.getBoundingClientRect().width,vb=svg&&svg.viewBox.baseVal;if(!w||!vb||!vb.width)return;const r=Math.max(11,12*vb.width/w);svg.querySelectorAll('.dot circle.h').forEach(c=>c.setAttribute('r',r))}
 function emptyInfo(){
-  // Before an origin is picked: where coffee began, as three origins to open (the map itself is the way to pick).
+  // Before an origin is picked: where coffee began, as three origins to open (the map itself is the way to pick), in the
+  // In season card's shell, header and chips.
   // (Marked with a class, not found by :has(): a :has() rule makes every change inside the page re-check it.)
-  $('info').classList.add('mi-e');$('info').innerHTML='<div class="mi-empty"><span class="mi-k">Start here</span><h3>Where coffee began</h3><div class="chips"><button class="chip" data-o="ethiopia">🇪🇹 Ethiopia</button><button class="chip" data-o="yemen">🇾🇪 Yemen</button><button class="chip" data-o="southsudan">🇸🇸 South Sudan</button></div></div>';
+  $('info').classList.add('mi-e');$('info').innerHTML='<div class="ms-head"><span class="ms-ic" aria-hidden="true">'+SXI.globe+'</span><span><b>Where coffee began</b><small>Start here</small></span></div>'+
+    '<div class="seg filters ms-seg" role="group" aria-label="Where coffee began">'+['ethiopia','yemen','southsudan'].map(k=>'<button type="button" data-o="'+k+'">'+bigFlag(ALLO()[k].flag).replace('@l.webp','.webp')+'<span>'+esc(ALLO()[k].name)+'</span></button>').join('')+'</div>';
 }
 $('info').onclick=e=>{const s=e.target.closest('[data-oshare]');if(s){openShare(originDoc(s.dataset.oshare));return}const b=e.target.closest('[data-o]');if(b){jumpMark(b);selectOrigin(b.dataset.o,true)}};
 // A timeline's moments rise in as you scroll to them, once each (those already on screen show at once). Watched with
@@ -4607,9 +4620,9 @@ function drawTree(){
     t+='<g class="tmark" data-id="'+id+'"><circle class="tm-hit" cx="'+cx+'" cy="'+cy+'" r="18"/><circle cx="'+cx+'" cy="'+cy+'" r="10.5"/><text x="'+cx+'" y="'+(cy+4)+'">'+(k+1)+'</text></g>'});
   {const ul=$('treenotes');if(ul){ul.innerHTML=noted.map((id,k)=>'<li data-id="'+id+'"><span class="tn-k">'+(k+1)+'</span><span><b>'+esc(pos[id].lab)+'</b>'+esc(TREE.notes[id])+'</span></li>').join('');ul.hidden=!noted.length}}
   W=Math.ceil(W+26);H=Math.ceil(H+30);
-  // Generation headings as espresso pills along the top (no dotted guide: beside each bracket it read as a doubled line).
-  let bands='';TCOLS.forEach(([x,lab],k)=>{const gx=Math.round(x*XS)+LEFT,tw=Math.ceil(textW(lab,'700 12.5px'))+44;
-    bands+='<g class="th"><rect x="'+gx+'" y="16" width="'+tw+'" height="30" rx="15"/><circle cx="'+(gx+15)+'" cy="31" r="10"/><text class="thn" x="'+(gx+15)+'" y="35">'+(k+1)+'</text><text x="'+(gx+31)+'" y="35.5">'+esc(lab)+'</text></g>'});
+  // Generation headings as espresso pills on a row that stays at the top of the window and slides with its columns.
+  {const b=svg.parentElement;let g=b.querySelector('.tgen');if(!g){g=document.createElement('div');g.className='tgen';b.prepend(g)}g.style.width=W+'px';
+    g.innerHTML=TCOLS.map(([x,lab],k)=>'<span style="left:'+(Math.round(x*XS)+LEFT)+'px"><i>'+(k+1)+'</i>'+esc(lab)+'</span>').join('')}
   // A parent's branches to the next generation leave it together: a short stem, then a bracket that splits to each
   // child with rounded corners, so a big family reads as one clean fork instead of a fan of crossing curves. A branch
   // that jumps generations (a cross with an older parent) is a soft curve, quieter until you tap.
@@ -4635,7 +4648,7 @@ function drawTree(){
   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.setProperty('--tw',W+'px');
   // Tree rings round the trunk every arabica grows from.
   const A=pos.arabica;let rings='';if(A)[10,20].forEach((g,k)=>{rings+='<rect class="tring r'+k+'" x="'+(A.x-g)+'" y="'+(A.y-g)+'" width="'+(A.w+2*g)+'" height="'+(A.h+2*g)+'" rx="'+(A.h/2+g)+'"/>'});
-  svg.innerHTML=bands+rings+'<g class="edges">'+e+'</g>'+n+j+t;
+  svg.innerHTML=rings+'<g class="edges">'+e+'</g>'+n+j+t;
 }
 function buildTree(){
   const svg=$('tree');drawTree();
@@ -4662,7 +4675,7 @@ function buildTree(){
   $('treelegend').onclick=e=>{const b=e.target.closest('.tleg[data-fam]');if(!b)return;famOn=famOn===b.dataset.fam?null:b.dataset.fam;lit();if(famOn){famFocus(famOn);
     // Bring the family into view: the tree slides along to its first variety.
     const tb=svg.parentElement,first=[...svg.querySelectorAll('.n.on')].map(n=>n.getBoundingClientRect()).sort((a,b)=>a.left-b.left)[0];
-    if(first){const sm=RM()?'auto':'smooth';tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-tb.getBoundingClientRect().left-24),behavior:sm});if(first.top<90||first.bottom>innerHeight-110)scrollBy({top:first.top-innerHeight*.38,behavior:sm})}}
+    if(first){const sm=RM()?'auto':'smooth';const o=tb.getBoundingClientRect();tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-o.left-24),top:Math.max(0,tb.scrollTop+first.top-o.top-tb.clientHeight*.38),behavior:sm});tb.scrollIntoView({block:'nearest',behavior:sm})}}
   else svg.classList.remove('focus')};
   const box=svg.parentElement,edge=()=>{box.classList.toggle('at-start',box.scrollLeft<8);box.classList.toggle('at-end',box.scrollLeft+box.clientWidth>=box.scrollWidth-8)};box.onscroll=edge;box.classList.add('at-start');
   // Its end is measured once it's on screen (where the layout is done anyway). A frame after building wasn't enough:
@@ -5053,7 +5066,7 @@ function renderLastBrew(){const el=$('lastbrew');if(!el)return;const l=LOG.find(
   if(!l){el.hidden=false;el.classList.remove('has-bean');if(setHTML(el,'<div class="lb-photo" aria-hidden="true"><span class="lb-ph">'+(()=>{try{return LATTE_SVG}catch(e){return ''}})()+'</span></div>'+
       '<div class="lb-glass"><button type="button" class="lb-open" id="lb-open"><span class="lb-tx"><small>Start here</small><b>Your first brew</b><span class="lb-how">Pick a recipe and it’s tuned to your coffee</span></span></button>'+
       '<button type="button" class="lb-play" id="lb-start" aria-label="Pick a recipe" title="Pick a recipe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button></div>'))
-      $('lb-open').onclick=$('lb-start').onclick=()=>goTab('recipes');
+      $('lb-open').onclick=$('lb-start').onclick=()=>{NAV_FORCE='push';showTab('recipes')};
     return}
   const st=clamp(Math.round(+l.stars||0),0,5),n=LOG.length;el.hidden=false;
   // The full coffee name, then how it was brewed in one line, with the bag's picture when the brew is tied to one.
@@ -5085,7 +5098,7 @@ const LI={book:'M6 3.5h11.5a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1.5 1.5 0 0 1-1.5-1
 // hover, not a word on the button. A form's own Save keeps its word. cls: 'main' for the one to press, 'danger' to delete.
 // A labelled pill (an icon and a word) for an action an icon alone wouldn't make clear.
 // Buttons draw things (a timer, a cup, a pencil…) from the solid set; plain action marks (plus, arrows, close, share) stay lines.
-const BTN_SX={timer:'stopwatch',cup:'cup',edit:'pencil',del:'trash',bulb:'bulb',ice:'cube',bag:'bag',book:'book',store:'store',info:'info',flag:'flag',cam:'camera',wheel:'wheel',phone:'phone',scan:'scan'};
+const BTN_SX={timer:'stopwatch',cup:'cup',edit:'pencil',del:'trash',bulb:'bulb',ice:'cube',bag:'bag',book:'book',store:'store',info:'info',flag:'flag',cam:'camera',wheel:'wheel',phone:'phone',scan:'scan',gift:'gift',log:'clipboard',mark:'bookmark'};
 function bIc(k){try{if(k==='cmp'&&typeof GXI!=='undefined')return GXI.cmp;const x=BTN_SX[k];if(x&&SXI[x])return SXI[x]}catch(e){}return lIc(k)}
 function pbtn(k,attrs,label,cls){return '<button type="button" class="pbtn'+(cls?' '+cls:'')+'" '+(attrs||'')+'>'+bIc(k)+'<span>'+esc(label)+'</span></button>'}
 function ib(k,attrs,label,cls){return '<button type="button" class="ib'+(cls?' '+cls:'')+'" '+(attrs||'')+' aria-label="'+esc(label)+'" title="'+esc(label)+'">'+bIc(k)+'</button>'}
@@ -5236,15 +5249,15 @@ function openLogFilter(){const tally=f=>{const m=new Map();for(const l of LOG){c
   const multi=(h,key,f,name,max)=>{const t=tally(f);return t.length>1?{h,key,multi:true,chips:1,opts:t.slice(0,max||40).map(([v,n])=>[v,name(v)+' · '+n])}:null};
   openChoices({title:'Filter brews',one:'brew',get:k=>LF[k],set:(k,v)=>{LF[k]=k==='min'?+v:v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,
   secs:()=>{const people=GROUP?[...new Set(LOG.map(lWho))]:[];const dot=c=>'<i class="cs-dot" style="--dc:'+c+'"></i>',co=new Map();for(const l of LOG){const k=lCoffee(l);if(!co.has(k))co.set(k,lOrigin(l))}
-    const w=(x,ic,icon)=>x?Object.assign(x,{ic,icon}):null,STAR='M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z';
-    return [{h:'Rating',key:'min',chips:1,ic:STAR,icon:v=>+v?beanSVG:'',opts:[[0,'All brews'],[4,'4 beans and up'],[5,'5 beans']]},
-    {h:'When',key:'period',chips:1,ic:'M5 6h14v14H5z M5 10h14 M9 4v4 M15 4v4',opts:LF_PER},
-    w(multi('Coffee','coffee',lCoffee,x=>x,60),LSI.dose,v=>dot(co.get(v)?regCol(co.get(v)):'var(--accent)')),
-    w(multi('Origin','origin',lOrigin,originName),'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18',v=>'<span class="cs-fl">'+flagOf(v)+'</span>'),
-    w(multi('Region','region',lRegion,r=>(REG[r]||{}).name||r),'M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z',v=>dot((REG[v]||{}).color||'var(--accent)')),
-    w(multi('Brewer','brewer',lBrewer,b=>BREWERS[b].name),LSI.brew,v=>BREWERS[v]?brewArt(v):''),w(multi('Recipe','recipe',lRecipe,x=>x,30),LSI.rec),
-    w(multi('How it tasted','taste',l=>l.taste||'',t=>TASTEW[t]||t),'M5 9h11v5a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z M16 10h1.5a2.5 2.5 0 0 1 0 5H16',v=>FTASTE_C[v]?dot(FTASTE_C[v]):''),
-    people.length>1?{h:'Brewed by',key:'who',multi:true,chips:1,ic:'M12 12a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M4.5 20.5c.8-3.8 3.8-6 7.5-6s6.7 2.2 7.5 6',icon:v=>v==='all'?'':fgAv(v==='me'?'':v),opts:[['all','Everyone'],...people.map(p=>[p,p==='me'?'Me':p])]}:null]}})}
+    const w=(x,ic,icon)=>x?Object.assign(x,{ic,icon}):null;
+    return [{h:'Rating',key:'min',chips:1,ic:'star',icon:v=>+v?beanSVG:'',opts:[[0,'All brews'],[4,'4 beans and up'],[5,'5 beans']]},
+    {h:'When',key:'period',chips:1,ic:'calendar',opts:LF_PER},
+    w(multi('Coffee','coffee',lCoffee,x=>x,60),'bean',v=>dot(co.get(v)?regCol(co.get(v)):'var(--accent)')),
+    w(multi('Origin','origin',lOrigin,originName),'globe',v=>'<span class="cs-fl">'+flagOf(v)+'</span>'),
+    w(multi('Region','region',lRegion,r=>(REG[r]||{}).name||r),'pin',v=>dot((REG[v]||{}).color||'var(--accent)')),
+    w(multi('Brewer','brewer',lBrewer,b=>BREWERS[b].name),'dripper',v=>BREWERS[v]?brewArt(v):''),w(multi('Recipe','recipe',lRecipe,x=>x,30),'clipboard'),
+    w(multi('How it tasted','taste',l=>l.taste||'',t=>TASTEW[t]||t),'cup',v=>FTASTE_C[v]?dot(FTASTE_C[v]):''),
+    people.length>1?{h:'Brewed by',key:'who',multi:true,chips:1,ic:'person',icon:v=>v==='all'?'':fgAv(v==='me'?'':v),opts:[['all','Everyone'],...people.map(p=>[p,p==='me'?'Me':p])]}:null]}})}
 function openLogSort(){openChoices({title:'Sort brews',one:'brew',get:()=>LF.sort,set:(k,v)=>{LF.sort=v},render:()=>{saveLF();renderLogList()},count:()=>LOG.filter(lfKeep).length,secs:()=>[{key:'sort',opts:LOG_SORTS,icon:v=>'<svg viewBox="0 0 24 24"><path d="'+({new:'M12 7v5l3 2 M12 3a9 9 0 1 0 9 9 M21 4v5h-5',old:'M12 7v5l3 2 M12 3a9 9 0 1 1-9 9 M3 4v5h5',top:'M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z',az:'M4 18l3.5-10 3.5 10 M5.2 14.5h4.6 M14 8h6l-6 10h6'}[v]||'')+'"/></svg>'}]})}
 // The brew slider is only drawn while the Log page is open (or ahead of time, when the app is idle). A redraw asked
 // for while it's hidden just marks it stale, so opening the app no longer builds every brew card twice.
@@ -6612,11 +6625,7 @@ function scanDoc(p,c){const inf=SC.info||{};const kv=[...(SC.roaster?[['Roastery
 let SHDOC=null;
 // Where people land from a shared message.
 const SITE_URL='https://brew-bench.web.app/';
-const APPS=[['native','More','#8A6A55','M12 15V3 M7 8l5-5 5 5 M5 12v8h14v-8'],
-  ['whatsapp','WhatsApp','#25D366','M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18.2z M9.5 9.2c.2 2.3 2.8 5 5.3 5.3l1-1.3-1.8-.9-.8.8c-1-.4-1.9-1.3-2.3-2.3l.8-.8-.9-1.8z'],
-  ['telegram','Telegram','#2AABEE','M20 5L3.5 11.4l5 1.8L18 7l-7.6 7.4.3 4.6 2.8-3 3.8 2.8z'],
-  ['sms','Messages','#34C759','M4 5h16v11H9l-5 4z'],
-  ['email','Email','#0A84FF','M3 6h18v12H3z M3 7l9 6 9-6']];
+const APPS=[['native','More','#8A6A55','share'],['whatsapp','WhatsApp','#25D366','whatsapp'],['telegram','Telegram','#2AABEE','telegram'],['sms','Messages','#34C759','sms'],['email','Email','#0A84FF','email']];
 // Chat-friendly text: headings become *bold* (WhatsApp and Telegram both show it as bold).
 // The link goes last and is never cut, so the other phone can always open it.
 function shareText(doc){const link=doc.link||SITE_URL,t=docText(doc,true).replace(/\nMade with The Brew Bench\n$/,'').trim().replace(/^#+\s*(.+)$/gm,'*$1*');
@@ -6637,7 +6646,7 @@ function openShareNow(doc){SHDOC=doc;
      '<div class="s3-look"><div class="seg scrollrow ntab sh-mode" role="group" aria-label="Card style">'+[['dark','Dark',ICO.moon],['light','Light',ICO.sun]].map(([k,n,ic])=>'<button type="button" data-shmode="'+k+'" aria-pressed="'+(CARD_STYLE.mode===k)+'" aria-label="'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg><span>'+n+'</span></button>').join('')+'</div>'+
      '<div class="shcols" role="group" aria-label="Card colours">'+shSwatches(doc)+'</div></div>'+
      '<div class="sh-acts"><button type="button" class="btn sh-go" data-sh="img">'+lIc('share')+'<span>Share image</span></button><button type="button" class="ib sh-save" data-sh="imgsave" aria-label="Save the image" title="Save the image">'+lIc('dl')+'</button></div>':'')+
-   '<h3 class="s3-lbl">Send to</h3><div class="s3-send">'+APPS.map(([k,n,c,d])=>'<button type="button" data-sh="'+k+'"><span class="s3-app" style="--ac:'+c+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></span><span>'+n+'</span></button>').join('')+'</div>'+
+   '<h3 class="s3-lbl">Send to</h3><div class="s3-send">'+APPS.map(([k,n,c,d])=>'<button type="button" data-sh="'+k+'"><span class="s3-app" style="--ac:'+c+'">'+SXI[d]+'</span><span>'+n+'</span></button>').join('')+'</div>'+
    '<h3 class="s3-lbl">Save as</h3><div class="s3-fmt">'+
    '<button type="button" data-sh="pdf"><span class="s3-fi">'+ico('file','#B5533C')+'<span class="sh-pdfpv" aria-hidden="true"></span></span><span>PDF</span></button>'+
    '<button type="button" data-sh="copy"><span class="s3-fi">'+ico('copy','#C9964A')+'</span><span>Copy text</span></button>'+
@@ -7051,7 +7060,7 @@ $('flowchart').onclick=e=>{if(goLink(e)||togglePnode(e))return;const b=e.target.
 // A path card: its name, steps, taste, and the processes on it.
 function fbrHTML(b,i){const ks=treeKeys(b.tree),P0=PROCESSES[ks[0]],c=P0?PCOL[P0.cat]:'var(--c)',ic={Washed:'drop',Honey:'sun',Natural:'cherry','Wet-hulled':'cog'}[b.t]||'flask';
   return '<button type="button" class="fbr fbr2" data-fb="'+i+'" aria-expanded="false" style="--pc:'+c+'"><span class="fb2-h"><span class="fb2-d">'+fIcon(ic)+'</span><b>'+esc(b.t)+'</b></span><small>'+esc(b.s)+'</small><em><i aria-hidden="true">'+SXI.drop+'</i>'+esc(b.d)+'</em>'+
-    '<span class="fb2-f"><span class="fb2-n"><i aria-hidden="true">'+SXI.flask+'</i><span class="p2-dt"><b>'+(ks.length===1?'1 process':ks.length+' processes')+'</b><small>Open to see them</small></span></span><span class="fb2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></button>'}
+    '<span class="fb2-f"><span class="fb2-n"><i aria-hidden="true">'+SXI.flask+'</i><span class="p2-dt"><b>'+(ks.length===1?'1 process':ks.length+' processes')+'</b></span></span><span class="fb2-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg></span></span></button>'}
 // The processes on a path, as a tree: a process opens to show its description and its variations.
 function ptreeHTML(nodes,depth){return '<div class="ptree'+(depth?' kids':'')+'">'+nodes.map(n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';
   const name=P?P.name:n.g,sub=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s),c=P?PCOL[P.cat]:'var(--muted)',kn=n.kids?n.kids.length:0;
@@ -7094,17 +7103,16 @@ const fxNav=(prev,next)=>{const ar=d=>'<span class="fx-na" aria-hidden="true"><s
     (next?'<button type="button" class="fx-n next" data-fnav="'+next[0]+'"><span><small>Next</small><b>'+esc(next[1])+'</b></span>'+ar(1)+'</button>':'')+'</div>'};
 // A step's methods as tiles: each its own icon on a disc in its colour, the name, what it is in a line, how it tastes
 // (each note with the wheel's petal in its flavour family's colour), and an arrow; a tap opens the process.
-const FX_MI={monsooned:'M7 15a4 4 0 0 1 .5-8a5 5 0 0 1 9.5 1.5A3.5 3.5 0 0 1 17 15z M9 18l-1 2 M13 18l-1 2 M17 18l-1 2',barrelaged:'M7 4h10c1.6 2.6 1.6 13.4 0 16H7C5.4 17.4 5.4 6.6 7 4z M6.2 9h11.6 M6.2 15h11.6',
-  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',washed:'drop',honey:'sun',natural:'cherry',wethulled:'cog',anaerobic:'flask',extended:'hourglass',thermalshock:'flame',co2decaf:'M9 12a4 4 0 1 1 0 8a4 4 0 1 1 0-8z M15.5 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6z M17 14a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',mcdecaf:'flask'};
-const fxPath=ic=>/^M/.test(ic)?ic:(FICO[ic]||ICO[ic]||ICO.flask);
+const FX_MI={monsooned:'rain',barrelaged:'barrel',
+  aged:'hourglass',swisswater:'drop',sugarcane:'leaf',washed:'drop',honey:'sun',natural:'cherry',wethulled:'cog',anaerobic:'flask',extended:'hourglass',thermalshock:'flame',co2decaf:'bubbles',mcdecaf:'flask'};
 // One tile: a process (tappable, with an arrow) or a group of them (a heading tile, no arrow).
 const fxTile=n=>{const P=n.p&&PROCESSES[n.p];if(n.p&&!P)return '';const K=!P&&n.kids&&n.kids.map(k=>PROCESSES[k.p]).find(Boolean),c=P?PCOL[P.cat]:K?PCOL[K.cat]:'#8A5A3B',name=P?P.name.replace(/\s*\(.*$/,''):n.g,line=n.r||(P?P.char.split(/(?<=\.)\s/)[0]:n.s||'');
-  const body='<span class="fx-mi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||(P?'flask':/ingredient/i.test(n.g||'')?'leaf':'flask'))+'"/></svg></span>'+
+  const body='<span class="fx-mi" aria-hidden="true">'+SXI[FX_MI[n.p]||(!P&&/ingredient/i.test(n.g||'')?'leaf':'flask')]+'</span>'+
     '<span class="fx-mx"><b>'+esc(name)+'</b>'+(line?'<small>'+esc(line)+'</small>':'')+
     (P&&P.notes&&P.notes.length?'<span class="fx-mn">'+P.notes.slice(0,3).map(x=>'<i style="--nc:'+(bbReady(()=>tnColor)?tnColor(String(x)):'#9AA0A8')+'"><span aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M30 6c13 9 20 20 20 29a20 20 0 0 1-40 0c0-9 7-20 20-29z"/></svg></span>'+esc(String(x).replace(/^./,c=>c.toUpperCase()))+'</i>').join('')+'</span>':'')+'</span>';
   return P?'<button type="button" class="fx-mt" data-go-p="'+n.p+'" style="--c:'+c+'">'+body+FX_AR+'</button>':'<div class="fx-mt grp" style="--c:'+c+'">'+body+'</div>'};
 // A variation under its process: a slim row (a small disc in its colour, the name, what changes, an arrow).
-const fxVar=n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';return '<button type="button" class="fx-vr" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-vi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="'+fxPath(FX_MI[n.p]||'flask')+'"/></svg></span>'+
+const fxVar=n=>{const P=n.p&&PROCESSES[n.p];if(!P)return '';return '<button type="button" class="fx-vr" data-go-p="'+n.p+'" style="--c:'+PCOL[P.cat]+'"><span class="fx-vi" aria-hidden="true">'+SXI[FX_MI[n.p]||'flask']+'</span>'+
   '<span class="fx-vx"><b>'+esc(P.name.replace(/\s*\(.*$/,''))+'</b>'+(n.r?'<small>'+esc(n.r)+'</small>':'')+'</span>'+FX_AR+'</button>'};
 const fxMethods=tree=>'<div class="fx-mts">'+tree.map(n=>fxTile(n)+(n.kids&&n.kids.length?'<div class="fx-vars"><small>'+(n.kids.length===1?'One variation':'Variations')+'</small>'+n.kids.map(fxVar).join('')+'</div>':'')).join('')+'</div>';
 function openFlowStep(id){const f=FBY[id];if(!f)return;const [pn,c]=FLOW_PHASES[f.ph],i=FLOW.indexOf(f),prev=FLOW[i-1],next=FLOW[i+1];
@@ -7311,7 +7319,7 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   flag:w(F('M4.8 2.8h2v18.7h-2z')+F('M6.8 3.8h12l-2.6 4.6 2.6 4.6h-12z')+Lt('M6.8 3.8h6v9.2h-6z',.2)),
   info:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+Xf('M10.7 10.2h2.6v7.3h-2.6z')+Xf('M12 5.6a1.6 1.6 0 1 0 .01 0z')),
   trash:w(F('M5 7h14l-1.2 12.8a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z')+Lt('M5 7h7v14.6H8.2a2 2 0 0 1-2-1.8z',.2)+F('M3.5 4.4h17v2.2h-17z')+F('M9.5 2.4h5v2h-5z')+X('M10 10.5v7.5 M14 10.5v7.5',1.5)),
-  sliders:w(S('M3.5 7.5h17 M3.5 16.5h17',2)+F('M8.5 4.4a3.1 3.1 0 1 0 .01 0z')+F('M15.5 13.4a3.1 3.1 0 1 0 .01 0z')+Xf('M8.5 6.3a1.2 1.2 0 1 0 .01 0z M15.5 15.3a1.2 1.2 0 1 0 .01 0z',.9)),
+  sliders:w(F('M3.4 6.3h17.2a1.2 1.2 0 0 1 0 2.4H3.4a1.2 1.2 0 0 1 0-2.4z M3.4 15.3h17.2a1.2 1.2 0 0 1 0 2.4H3.4a1.2 1.2 0 0 1 0-2.4z')+F('M8.5 4.4a3.1 3.1 0 1 0 .01 0z')+F('M15.5 13.4a3.1 3.1 0 1 0 .01 0z')+Xf('M8.5 6.3a1.2 1.2 0 1 0 .01 0z M15.5 15.3a1.2 1.2 0 1 0 .01 0z',.9)),
   motion:w(F('M4.2 5.8h10a1.7 1.7 0 0 1 0 3.4h-10a1.7 1.7 0 0 1 0-3.4z')+F('M7.5 10.3h12.3a1.7 1.7 0 0 1 0 3.4H7.5a1.7 1.7 0 0 1 0-3.4z',.7)+F('M4.2 14.8h7.3a1.7 1.7 0 0 1 0 3.4H4.2a1.7 1.7 0 0 1 0-3.4z',.45)),
   palette:w(F('M12 2.8c5.2 0 9.2 3.6 9.2 8.1 0 3-2.3 4.5-4.6 4.5h-1.9a1.8 1.8 0 0 0-1.3 3.1c1 1 .3 2.7-1.4 2.7C6.8 21.2 2.8 17 2.8 12S6.8 2.8 12 2.8z')+Lt('M12 2.8C6.8 2.8 2.8 7 2.8 12s4 9.2 9.2 9.2z',.18)+Xf('M7.3 10.1a1.5 1.5 0 1 0 .01 0z M10.8 6.4a1.5 1.5 0 1 0 .01 0z M15.6 7.2a1.5 1.5 0 1 0 .01 0z M7.8 14.7a1.5 1.5 0 1 0 .01 0z')),
   download:w(F('M3 14h5l1.5 2.6h5L16 14h5v5.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 19.2z')+Lt('M3 14h5l1.5 2.6H12v4.8H5.2A2.2 2.2 0 0 1 3 19.2z',.2)+F('M10.7 2.8h2.6v6.6h3.2L12 14.2 7.5 9.4h3.2z')),
@@ -7372,6 +7380,34 @@ const SXI=(()=>{const w=x=>'<svg class="sxi" viewBox="0 0 24 24" aria-hidden="tr
   target:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z',.35)+F('M12 6.5a5.5 5.5 0 1 0 .01 0z',.7)+F('M12 10a2 2 0 1 0 .01 0z')),
   outward:w(F('M12 9a3 3 0 1 0 .01 0z')+S('M12 5V2.8 M12 19v2.2 M5 12H2.8 M19 12h2.2 M7 7L5.4 5.4 M17 17l1.6 1.6 M17 7l1.6-1.6 M7 17l-1.6 1.6',2)+F('M12 2l-1.8 2.4h3.6z M12 22l1.8-2.4h-3.6z M2 12l2.4 1.8v-3.6z M22 12l-2.4-1.8v3.6z')),
   check:w(F('M12 2.5a9.5 9.5 0 1 0 .01 0z')+Lt('M12 2.5a9.5 9.5 0 0 0 0 19z',.16)+X('M7.5 12.3l3 3 6-6.3',2.4,1)),
+  // The steps of a recipe, and what the share, journey, top 5 and add menus were missing.
+  pour:w(F('M5.9 11h8.2l1 8.2a1.5 1.5 0 0 1-1.5 1.7H6.4a1.5 1.5 0 0 1-1.5-1.7z M7.4 7.6h5.2v2.4H7.4z')+Lt('M5.9 11H10v9.9H6.4a1.5 1.5 0 0 1-1.5-1.7z',.2)+S('M14.4 14.2c2.8-.4 3.7-2.8 4.8-5.6l1.6-.6 M5 13.4c-2.3-.1-2.5 3.4-.6 3.8',1.9)),
+  stir:w('<g transform="rotate(45 13 10)">'+F('M13 .6c2.1 0 3.4 2 3.4 4.4s-1.3 4.2-3.4 4.2-3.4-1.8-3.4-4.2S10.9.6 13 .6z')+F('M11.9 8.6h2.2v10.2a1.1 1.1 0 0 1-2.2 0z')+'</g>'+S('M4 20.6c3.2 1.5 7.4 1.5 10.6 0',2.2)),
+  valve:w(F('M8.3 2.8h7.4a1.1 1.1 0 0 1 0 2.2h-2.5v2.2h-2.4V5H8.3a1.1 1.1 0 0 1 0-2.2z M6 7.2h12a1.2 1.2 0 0 1 1.2 1.2v3.2a1.2 1.2 0 0 1-1.2 1.2H6a1.2 1.2 0 0 1-1.2-1.2V8.4A1.2 1.2 0 0 1 6 7.2z M10.3 12.8h3.4v2.4h-3.4z')+F('M12 16.4c1.3 1.6 2.1 2.5 2.1 3.5a2.1 2.1 0 0 1-4.2 0c0-1 .8-1.9 2.1-3.5z')),
+  press:w(F('M7.6 2.5h8.8a1.1 1.1 0 0 1 0 2.2h-3.3v4.6h-2.2V4.7H7.6a1.1 1.1 0 0 1 0-2.2z')+F('M6 10.3h12l-1.2 9.6a1.7 1.7 0 0 1-1.7 1.5H8.9a1.7 1.7 0 0 1-1.7-1.5z')+Lt('M6 10.3h6v11.1H8.9a1.7 1.7 0 0 1-1.7-1.5z',.2)),
+  gift:w(F('M4 11.9h16v7.4a1.7 1.7 0 0 1-1.7 1.7H5.7A1.7 1.7 0 0 1 4 19.3z M3.5 7h17a.8.8 0 0 1 .8.8v3H2.7v-3a.8.8 0 0 1 .8-.8z')+Xf('M10.9 7h2.2v14h-2.2z',.75)+S('M12 6.6C10.8 3.5 7.2 2.5 7 4.5c-.1 1.7 2.6 2.1 5 2.1 2.4 0 5.1-.4 5-2.1-.2-2-3.8-1-5 2.1z',1.9)),
+  route:w(F('M5.2 14.1a3.4 3.4 0 1 0 .01 0z M18.8 3a3.4 3.4 0 1 0 .01 0z')+S('M8.4 17.5h4.9a3 3 0 0 0 0-6h-2.6a3 3 0 0 1 0-5.1h4.9',2.3)),
+  podium:w(F('M2.8 14.5H9V21H2.8z',.6)+F('M9 10.2h6V21H9z')+F('M15 16.2h6.2V21H15z',.6)+F('M12 1.9l1.15 2.35 2.55.35-1.85 1.8.45 2.55L12 7.75 9.7 8.95l.45-2.55L8.3 4.6l2.55-.35z')),
+  ribbon:w(F('M8.2 13.6 6 21.4l3.3-1.5 2.1 2.6 1.4-6.7z M15.8 13.6l2.2 7.8-3.3-1.5-2.1 2.6-1.4-6.7z',.65)+F('M12 2.3a6.9 6.9 0 1 0 .01 0z')+Xf('M12 5.2l1.25 2.5 2.75.4-2 1.9.5 2.7L12 11.4l-2.5 1.3.5-2.7-2-1.9 2.75-.4z',.95)),
+  voice:w(F('M4.3 8.2h3.9l4.3-3.6a.9.9 0 0 1 1.5.7v13.4a.9.9 0 0 1-1.5.7l-4.3-3.6H4.3a1 1 0 0 1-1-1V9.2a1 1 0 0 1 1-1z')+S('M16.8 9.3a4 4 0 0 1 0 5.4 M19.2 6.7a7.7 7.7 0 0 1 0 10.6',2)),
+  buzz:w(F('M8.4 2.8h7.2A1.4 1.4 0 0 1 17 4.2v15.6a1.4 1.4 0 0 1-1.4 1.4H8.4A1.4 1.4 0 0 1 7 19.8V4.2a1.4 1.4 0 0 1 1.4-1.4z')+Xf('M8.7 5.2h6.6v11.2H8.7z',.4)+S('M3.6 8.5v7 M20.4 8.5v7',2)),
+  whatsapp:w(F('M12.1 2.8a9.1 9.1 0 0 0-7.9 13.6L2.9 21.2l4.9-1.3A9.1 9.1 0 1 0 12.1 2.8z')+Xf('M9.1 7.2l1.3 2.2-.9 1.2c.7 1.4 1.7 2.4 3.1 3.1l1.2-.9 2.2 1.3c-.2 1.4-1.3 2.2-2.5 2-3.2-.5-5.8-3.1-6.3-6.3-.2-1.2.6-2.4 1.9-2.6z',1)),
+  telegram:w(F('M20.9 3.5 3 10.5c-.8.3-.8 1.3.1 1.5l4.6 1.4 1.8 5.5c.2.7 1.1.9 1.6.3l2.5-2.8 4.7 3.4c.6.4 1.4.1 1.5-.6l2.5-14.5c.1-.9-.6-1.5-1.4-1.2z')+X('M8.2 13.2 17.6 7.3l-6.9 7.3',1.4,.95)),
+  sms:w(F('M5 3.6h14a2.2 2.2 0 0 1 2.2 2.2v9.2a2.2 2.2 0 0 1-2.2 2.2h-8.2L6 21.2v-4H5A2.2 2.2 0 0 1 2.8 15V5.8A2.2 2.2 0 0 1 5 3.6z')+Xf('M8 9.2a1.3 1.3 0 1 0 .01 0z M12 9.2a1.3 1.3 0 1 0 .01 0z M16 9.2a1.3 1.3 0 1 0 .01 0z',.95)),
+  email:w(F('M4.2 4.8h15.6a1.8 1.8 0 0 1 1.8 1.8v10.8a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8V6.6a1.8 1.8 0 0 1 1.8-1.8z')+X('M4.4 7.4 12 13l7.6-5.6',1.7,.95)),
+  choc:w(F('M6.6 2.5h10.8A1.6 1.6 0 0 1 19 4.1v15.8a1.6 1.6 0 0 1-1.6 1.6H6.6A1.6 1.6 0 0 1 5 19.9V4.1a1.6 1.6 0 0 1 1.6-1.6z')+Lt('M6.6 2.5H12v19H6.6A1.6 1.6 0 0 1 5 19.9V4.1a1.6 1.6 0 0 1 1.6-1.6z',.2)+X('M5 8.8h14 M5 15.2h14 M12 2.5v19',1.5,.9)),
+  bird:w(F('M3.3 16.6c3.4-.1 6-2.3 6.9-5.8C11.2 6.5 13.9 4.2 17 4.7c1.5.2 2.6 1 3.1 2.2l2.1.7-2.1 1.3c.2 6.6-5.1 11.7-12.2 11.3-1.7-.1-3.2-.5-4.2-1 1.7-.4 2.9-1.1 3.5-2-1.4.2-2.8 0-3.9-.6z')+Lt('M12.3 11c.9 3-.2 5.3-2.7 6.8 3.9.3 6.5-2.5 6.2-6.2z',.3)+Xf('M16.7 6.7a1 1 0 1 0 .01 0z',.95)),
+  archive:w(F('M4.2 3.8h15.6a1.2 1.2 0 0 1 1.2 1.2v3.2H3V5a1.2 1.2 0 0 1 1.2-1.2z')+F('M4.2 9.6h15.6v9.2a1.7 1.7 0 0 1-1.7 1.7H5.9a1.7 1.7 0 0 1-1.7-1.7z',.8)+Xf('M9.5 12.3h5v2h-5z')),
+  shield:w(F('M12 2.5l7.8 2.9v6c0 5-3.3 8.7-7.8 10.1-4.5-1.4-7.8-5.1-7.8-10.1v-6z')+Lt('M12 2.5v19c-4.5-1.4-7.8-5.1-7.8-10.1v-6z',.2)+X('M8.4 12.1l2.5 2.5 4.7-5',2,.95)),
+  doc:w(F('M6.5 2.5h7l5 5v12.4a1.6 1.6 0 0 1-1.6 1.6H6.5a1.6 1.6 0 0 1-1.6-1.6V4.1a1.6 1.6 0 0 1 1.6-1.6z')+Xf('M13.5 2.5l5 5h-5z',.5)+X('M8.3 12.5h7 M8.3 16h4.6',1.7,.95)),
+  copy:w(F('M9.8 8h9a1.7 1.7 0 0 1 1.7 1.7v9.6a1.7 1.7 0 0 1-1.7 1.7h-9a1.7 1.7 0 0 1-1.7-1.7V9.7A1.7 1.7 0 0 1 9.8 8z')+F('M5.2 3h9a1.7 1.7 0 0 1 1.7 1.7v1.5H9.3a3 3 0 0 0-3 3v6.8H5.2a1.7 1.7 0 0 1-1.7-1.7V4.7A1.7 1.7 0 0 1 5.2 3z',.55)),
+  advbox:w(F('M5.5 3.5h13A2.5 2.5 0 0 1 21 6v12a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 18V6a2.5 2.5 0 0 1 2.5-2.5z')+X('M3.5 9.3h17 M3.5 14.8h17 M9 4v16 M15 4v16',1.5,.85)),
+  ties:w(F('M7.5 2.5l5 5.5H9.3v8H5.7V8H2.5z')+F('M16.5 21.5l-5-5.5h3.2V8h3.6v8h3.2z')),
+  up:w(F('M12 3.5l7.5 7.5h-5v9.5h-5V11h-5z')),
+  rows:w(F('M3.5 4.5H16a1.5 1.5 0 0 1 0 3H3.5a1.5 1.5 0 0 1 0-3z')+F('M3.5 10.5h17a1.5 1.5 0 0 1 0 3h-17a1.5 1.5 0 0 1 0-3z',.8)+F('M3.5 16.5H11a1.5 1.5 0 0 1 0 3H3.5a1.5 1.5 0 0 1 0-3z',.6)),
+  rain:w(F('M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8.5a3.3 3.3 0 0 1 0 6.5z')+S('M8.6 17.6l-1 2.6 M12.6 17.6l-1 2.6 M16.6 17.6l-1 2.6',2)),
+  barrel:w(F('M7 3.2h10c2.1 3 2.1 14.6 0 17.6H7C4.9 17.8 4.9 6.2 7 3.2z')+Lt('M7 3.2h5v17.6H7C4.9 17.8 4.9 6.2 7 3.2z',.2)+X('M5.8 8.3h12.4 M5.8 15.7h12.4',1.7,.9)),
+  bubbles:w(F('M8.8 11.2a4.7 4.7 0 1 0 .01 0z')+F('M15.6 3a3.7 3.7 0 1 0 .01 0z',.8)+F('M17.7 13.5a2.5 2.5 0 1 0 .01 0z',.6)),
   sun:w(F('M12 7a5 5 0 1 0 .01 0z')+Lt('M12 7a5 5 0 0 0 0 10z',.2)+S('M12 2v2.4 M12 19.6V22 M2 12h2.4 M19.6 12H22 M4.9 4.9l1.7 1.7 M17.4 17.4l1.7 1.7 M4.9 19.1l1.7-1.7 M17.4 6.6l1.7-1.7',2))}})();
 // Two more solid pictures in the same style: upload (a tray with the arrow going up) and a die.
 SXI.upload='<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h5l1.5 2.6h5L16 14h5v5.2a2.2 2.2 0 0 1-2.2 2.2H5.2A2.2 2.2 0 0 1 3 19.2z" fill="currentColor"/><path d="M3 14h5l1.5 2.6H12v4.8H5.2A2.2 2.2 0 0 1 3 19.2z" style="fill:var(--icl,#fff)" fill-opacity=".2"/><path d="M10.7 13V7.6H7.5L12 2.8l4.5 4.8h-3.2V13z" fill="currentColor"/></svg>';
@@ -7382,8 +7418,8 @@ SXI.dice='<svg class="sxi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 
 try{if(typeof GXI==='object'&&GXI.cmp)SXI.compare=GXI.cmp.replace('<svg ','<svg class="sxi" ')}catch(e){}
 const SX_D=(()=>{const m=new Map(),n=d=>String(d||'').replace(/\s+/g,' ').trim(),put=(d,k)=>{if(d&&SXI[k])m.set(n(d),k)};
   const L=typeof LI==='object'?LI:{},I=typeof ICO==='object'?ICO:{};
-  [['share','share'],['mark','bookmark'],['del','trash'],['dl','download'],['ul','upload'],['dice','dice'],['edit','pencil'],['bulb','bulb'],['book','book'],['cam','camera'],['phone','phone'],['reset','repeat']].forEach(([k,x])=>put(L[k],x));
-  [['info','info'],['wheel','wheel'],['hourglass','hourglass'],['trophy','trophy'],['phone','phone'],['bulb','bulb']].forEach(([k,x])=>put(I[k],x));
+  [['share','share'],['mark','bookmark'],['del','trash'],['dl','download'],['ul','upload'],['dice','dice'],['edit','pencil'],['bulb','bulb'],['book','book'],['cam','camera'],['phone','phone'],['reset','repeat'],['log','clipboard'],['gift','gift'],['arch','archive'],['bkup','shield']].forEach(([k,x])=>put(L[k],x));
+  [['info','info'],['wheel','wheel'],['hourglass','hourglass'],['trophy','trophy'],['phone','phone'],['bulb','bulb'],['book','book'],['moon','moon'],['sun','sun']].forEach(([k,x])=>put(I[k],x));
   [['M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5','share'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5.2 M12 7.8h.01','info'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 11v5 M12 7.8v.4','info'],
    ['M4 7h9M17 7h3M4 17h3M11 17h9','sliders'],['M4 7h9M17 7h3M4 17h3M11 17h9 M15 5v4 M9 15v4','sliders'],['M4 7h11M4 12h8M4 17h5M18 6v12M15 15l3 3 3-3','sortd'],
    ['M8 4h8v5a4 4 0 0 1-8 0z M8 5.5H5.5a2.5 2.5 0 0 0 2.6 4 M16 5.5h2.5a2.5 2.5 0 0 1-2.6 4 M12 13v4 M8.5 20.5h7 M9.5 17h5l1 3.5h-7z','trophy'],
@@ -7393,7 +7429,16 @@ const SX_D=(()=>{const m=new Map(),n=d=>String(d||'').replace(/\s+/g,' ').trim()
    ['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M12 3.5v8.5l7.4 4.2M12 12l-7.4 4.2','wheel'],
    ['M10 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2.5 21c.7-4 3.6-6.5 7.5-6.5 1.9 0 3.6.6 4.9 1.7 M19 14v7 M15.5 17.5h7','people'],['M8 4h8v5a4 4 0 0 1-8 0z M8 6H5a3 3 0 0 0 3 4 M16 6h3a3 3 0 0 1-3 4 M12 13v4 M9 20h6','trophy'],
    ['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8','gauge'],['M12 3.5a8.5 8.5 0 1 0 0 17a8.5 8.5 0 1 0 0-17z M3.5 12h17 M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5S9.4 5.9 12 3.5z','globe'],
-   ['M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4','calendar'],['M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','bag'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17','wheel'],['M9 4H5v16h4 M15 4h4v16h-4 M12 2v20','compare'],['M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7.3 15h9.4','flask']].forEach(([d,k])=>put(d,k));
+   ['M4.5 6.5h15v13h-15z M4.5 10.5h15 M8.5 4v4 M15.5 4v4','calendar'],['M5 9h14v10.5H5z M7.5 9l1.5-4.5h6L16.5 9 M10 13h4','bag'],['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 3.5v17 M3.5 12h17','wheel'],['M9 4H5v16h4 M15 4h4v16h-4 M12 2v20','compare'],
+   ['M4 9h13v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z','cup'],['M4 9.5 5.5 4h13L20 9.5 M4 9.5h16 M5 9.5V20h14V9.5 M9.5 20v-5h5v5','store'],['M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z M12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z','pin'],
+   ['M12 7v5l3 2 M12 3a9 9 0 1 0 9 9 M21 4v5h-5','clock'],['M12 7v5l3 2 M12 3a9 9 0 1 1-9 9 M3 4v5h5','hourglass'],['M12 4l2.4 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z','star'],
+   ['M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12','trash'],['M5 7h14 M10 7V5h4v2 M7 7l1 12h8l1-12 M10.5 11v5 M13.5 11v5','trash'],['M5 6h14 M5 10.5h14 M5 15h9 M5 19.5h6','clipboard'],
+   ['M3.5 9c2.8-2.6 5.7 2.6 8.5 0s5.7 2.6 8.5 0 M3.5 15c2.8-2.6 5.7 2.6 8.5 0s5.7 2.6 8.5 0','swirl'],['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5L19 19 M5 19l1.5-1.5 M17.5 6.5L19 5','sun'],
+   ['M6 3h8l4 4v14H6z M14 3v4h4 M9 13h6 M9 17h4','doc'],['M6 3h8l4 4v14H6z M14 3v4h4 M9 12h6 M12 12v6','doc'],['M9 9h11v11H9z M5 15H4V4h11v1','copy'],
+   ['M5 4h14l-5 8v6h-4v-6z M9 20h6','dripper'],['M4 5h16l-6 8v4h-4v-4z','dripper'],['M5 5h14l-2.5 14h-9z M9.2 5l.9 14 M14.8 5l-.9 14','funnel'],['M12 3c3.5 4.5 6 7.7 6 10.5a6 6 0 0 1-12 0C6 10.7 8.5 7.5 12 3z','drop'],
+   ['M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z','wrench'],['M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z','bulb'],
+   ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10z M12 11a1 1 0 1 0 0 2a1 1 0 1 0 0-2z','target'],['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M3 12h18 M12 3c3 3.5 3 14.5 0 18 M12 3c-3 3.5-3 14.5 0 18','globe'],
+   ['M9 3h6 M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3 M7.3 15h9.4','flask']].forEach(([d,k])=>put(d,k));
   if(L.timer)put(L.timer,'stopwatch');if(L.bag)put(L.bag,'bag');return {get:d=>m.get(n(d))}})();
 function sxSwap1(s){const p=s.firstElementChild;if(!p||p.tagName.toLowerCase()!=='path'||s.closest('.pgraph,.tm-ring,.brew-art,.gp-art,.knob'))return;const k=SX_D.get(p.getAttribute('d'));if(!k)return;
   const t=document.createElement('template');t.innerHTML=SXI[k];const n=t.content.firstElementChild;const cl=s.getAttribute('class');if(cl)n.setAttribute('class','sxi '+cl);
@@ -7613,7 +7658,7 @@ function renderSettings(soft){const t=document.documentElement.getAttribute('dat
   // A reminder tile: its picture big at the top, its title with its switch, and its time (or a tag) under them.
   const remT=(icon,c,title,sw,below)=>'<div class="st-rem" style="--rc:'+c+'"><span class="st-rem-i">'+(SXI[icon]||svgI(ICO[icon]))+'</span><div class="sl"><span class="mt"><b>'+title+'</b></span>'+sw+'</div>'+(below?'<div class="st-rem-b">'+below+'</div>':'')+'</div>';
   // A row that opens a page on the website.
-  const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('open')+'</i></span></a>';
+  const aRow=(href,icon,bg,title,cls)=>'<a class="setrow setlink'+(cls?' '+cls:'')+'" href="'+href+'" target="_blank" rel="noopener"><span class="sl">'+ico(icon,bg)+'<span class="mt"><b>'+title+'</b></span><i class="setchev" aria-hidden="true">'+lIc('chev')+'</i></span></a>';
   const qt=(k,n,d)=>[SXI[{gear:'cog',log:'pencil',guide:'book'}[k]]||svgI(ICO[hubItem(k)[4]]),esc(d),n,HUB_C[k],'data-go="'+k+'"'];
   // The top, as a wallet's: one dark panel with you (your face, the greeting and your name, to your profile), your cups
   // as the big figure, Gear, Brew log and Guide as round buttons under it, and your coffees and trophies as two tiles.

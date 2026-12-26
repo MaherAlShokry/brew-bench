@@ -99,6 +99,12 @@ of these rules:
   `--line`, …); don't hard-code colours.
 - **Buttons follow the season colours.** Use the accent tokens; never hard-coded caramel or honey on a button.
 - **Icons:** solid (filled), never line icons.
+  - Kept as strokes on purpose: arrows, chevrons, ×, tick, +, −, search, progress rings, sort and filter lines, and the
+    five measures in "In the cup" with its Target cup twin (design's set, #336).
+  - The solid set is `SXI` in `app.js`. A line drawing left anywhere is swapped by adding one row to `SX_D` (keyed by the
+    drawing's own path), which covers every page that draws it; don't swap it on one screen.
+- **An icon on a coloured disc:** on an accent disc it is `--esp2`, in both themes. On a disc that is espresso in light
+  and the pale accent in dark it is `--disc-ink`. Cream on those discs vanished in dark (#478, #482, #483, #490).
 - **No gradients**, anywhere.
 - **Sentence case** for every label, title and button.
 - No subtitles on buttons or tabs unless they carry real information.
@@ -164,7 +170,8 @@ Every change must look right in:
 
 - light and dark,
 - all four seasons (spring, summer, autumn, winter),
-- widths 320, 360 and 412 px, with no clipped text, no cut-off names, and no overlaps.
+- widths 320, 360 and 412 px, with no clipped text, no cut-off names, and no overlaps. The page is scaled to 0.92, so a
+  320 px phone is about 347 CSS px and a 360 px one about 391: a rule meant for 320 phones needs `max-width:360px`.
 
 Things learned on Dec 22:
 - Focus rings show only while a keyboard drives (`html.kbd`, set by Tab and cleared by a tap; it mirrors `KEYNAV`).
@@ -337,6 +344,9 @@ One back is always one step (Dec 22 recordings):
 - A tap outside a sheet runs the sheet's own backdrop handler and the app's outside-tap closer together, so a back can
   arrive after the sheet has started closing. That back is the closing sheet's step (the popstate guard for
   `openDialogs(true)` with `.closing`), never the page's: it dropped you from Brew log to Coffees.
+- × on a page opened inside a sheet steps back one page, like back does; it doesn't shut the sheet under it (#499).
+- A tap that lands while a sheet is still pouring in isn't a tap outside it: a quick second tap closed what the first
+  one opened (#487).
 - Test with a real tap outside (`page.touchscreen.tap` on the dimmed area), the app's back (`bbBack()`) and
   `history.back()`; `tests/e2e/backstep2.cjs` does all three.
 
@@ -404,6 +414,8 @@ the screenshot after them against the screenshot before.
     `relatedNodes` before changing a colour.
   - When a test pins a design value that the owner or design changed (a shape, a size), update the test to the new
     spec and say so in the commit; never loosen it to accept both.
+- Run the full suite on a frozen copy of the build (copy the tree, serve the copy on 8099), so `src/` stays free to work
+  in for the half hour it takes. Keep other servers off 8097: `swoff` starts its own there and fails if it's taken.
 - For a new behaviour, add or extend a test in `tests/e2e/`. Copy the `ok(name, cond, extra)` style that prints `ok`
   or `FAIL`.
 
