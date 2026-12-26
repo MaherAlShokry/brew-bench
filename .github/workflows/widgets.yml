@@ -15,6 +15,7 @@ on:
       - 'android/app/src/**'
       - 'src/**'
       - '.github/workflows/widgets.yml'
+      - 'tools/cold*'
   workflow_dispatch:
 
 permissions:
