@@ -14,7 +14,7 @@ const a=await blur(await open({...devices['Pixel 7']}));
 ok('on Android nothing is blurred (bars, rating pills, anything)',a.droid&&a.nav==='none'&&!a.any,a);
 const pc=await open({viewport:{width:390,height:844}});const d=await blur(pc);
 ok('elsewhere the frosted glass stays',!d.droid&&d.any,d);
-const w=await pc.evaluate(()=>{SHEETS_WARM=0;warmSheets();const d=$('vd');return{open:d.open,lite:d.classList.contains('vd-lite'),warm:d.classList.contains('warm'),empty:!$('vd-in').firstChild}});
+const w=await pc.evaluate(async()=>{SHEETS_WARM=0;await warmSheets();const d=$('vd');return{open:d.open,lite:d.classList.contains('vd-lite'),warm:d.classList.contains('warm'),empty:!$('vd-in').firstChild}});
 ok('warming a sheet out of sight leaves it closed, empty and plain',!w.open&&!w.lite&&!w.warm&&w.empty,w);
 await pc.evaluate(()=>openBean(BEANS[0].id));await pc.waitForTimeout(900);
 const o=await pc.evaluate(()=>{const d=$('vd');return{open:d.open,lite:d.classList.contains('vd-lite'),secs:d.querySelectorAll('.vd-body>*').length}});

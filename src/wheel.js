@@ -273,7 +273,7 @@ const fwIdle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000})
 function fwPngRun(){FW_RT=0;const [ck,job]=FW_RQ.entries().next().value||[];if(!ck)return;FW_RQ.delete(ck);const next=()=>{if(FW_RQ.size&&!FW_RT)FW_RT=fwIdle(fwPngRun)};
   const svg=FW_MEMO.get(ck);if(!svg){next();return}const im=new Image();
   im.onload=()=>{try{const S=Math.round(136*Math.min(3,window.devicePixelRatio||1)),cv=document.createElement('canvas');cv.width=cv.height=S;
-      cv.getContext('2d').drawImage(im,0,0,S,S);const u=cv.toDataURL('image/png');if(FW_PNG.size>300)FW_PNG.clear();FW_PNG.set(ck,u);
+      cv.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,S,S);const u=cv.toDataURL('image/png');if(FW_PNG.size>300)FW_PNG.clear();FW_PNG.set(ck,u);
       document.querySelectorAll('img.fw-img[data-fwk="'+job.id+'"]').forEach(x=>{if(x.dataset.fwc===job.col&&x.getAttribute('src')!==u)x.src=u})}catch(e){FW_PNG.set(ck,null)}next()};
   im.onerror=()=>{FW_PNG.set(ck,null);next()};im.src=svg}
 // The picture for these notes in the current colours: the bitmap once it's made, the SVG until then.

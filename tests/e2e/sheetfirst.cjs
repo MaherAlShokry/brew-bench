@@ -32,8 +32,8 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
  ok('a toast shown over that sheet comes up on top of it',t1.top&&t1.low===0,t1);
  await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('toast').classList.remove('show')});await p.waitForTimeout(600);
  // The country's page is warmed like the others, leaving nothing behind (no sheet open, no country to go back to).
- const w=await p.evaluate(()=>{BFROM=null;SHEETS_WARM=2;let built=0;const keep=window.openOrigin;window.openOrigin=function(k){const r=keep.apply(this,arguments);built=!!$('vd-in').querySelector('*');return r};
-   try{warmSheets()}finally{window.openOrigin=keep}return {built,open:$('vd').open,empty:!$('vd-in').firstElementChild,from:BFROM,step:SHEETS_WARM}});
+ const w=await p.evaluate(async()=>{BFROM=null;SHEETS_WARM=2;let built=0;const keep=window.openOrigin;window.openOrigin=function(k){const r=keep.apply(this,arguments);built=!!$('vd-in').querySelector('*');return r};
+   try{await warmSheets()}finally{window.openOrigin=keep}return {built,open:$('vd').open,empty:!$('vd-in').firstElementChild,from:BFROM,step:SHEETS_WARM}});
  ok('a country page is built once in a quiet moment and cleared after',w.built===true&&!w.open&&w.empty&&w.step===3,w);
  ok('warming it leaves no country to go back to',w.from===null,w.from);
  // A sheet opened without a touch (back, a notification): background jobs still wait 2.5 s after it.

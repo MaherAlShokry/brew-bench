@@ -1115,9 +1115,14 @@ function loadImg(el){const id=el.dataset.bimg;if(!id)return;
   // One already in memory is drawn with its card's first paint (decoded with it), not a frame or two after.
   const put=(u,now)=>{const i=new Image();i.alt='';i.decoding=now?'sync':'async';i.src=u;if(now){i.className='now';el.classList.add('has');el.prepend(i)}else{const show=()=>{if(!el.isConnected)return;el.classList.add('has');el.prepend(i)};(i.decode?i.decode():Promise.reject()).then(show,()=>{i.onload=show;if(i.complete)show()})}};
   // A coffee's big picture shows its thumbnail at once and the full photo once the sheet has finished opening, so
-  // decoding a camera-sized photo doesn't stall the slide.
+  // decoding a camera-sized photo doesn't stall the slide. Swapped in place, already decoded: fading it in over the old
+  // one redrew the top of the page for a quarter of a second, long after the tap.
+  // An Advent box's photo is never swapped once its page is open: it is stored at 900px, so the list copy is nearly as
+  // sharp, and fading the full one in as a new layer over the photo redrew the whole top of the page on a phone (the
+  // flicker opening a calendar). The full one is read in at start-up (advent.js), so it's usually what's shown.
+  if(big&&el.classList.contains('adv-hero')){const f=BIMG.peek(id)||BIMG.peekThumb(id);if(f){put(f,true);return}BIMG.get(id).then(u=>{if(u&&el.isConnected)put(u,false)});return}
   if(big){const t=BIMG.peekThumb(id),f=BIMG.peek(id);if(f&&!t){put(f,true);return}if(t)put(t,true);
-    setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='async';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now hi';const old=el.querySelector(':scope>img');if(old)old.after(i);else el.prepend(i);el.classList.add('has');if(old)setTimeout(()=>old.remove(),300)}).catch(()=>{})}),620);return}
+    setTimeout(()=>(f?Promise.resolve(f):BIMG.get(id)).then(u=>{if(!u||!el.isConnected)return;const i=new Image();i.alt='';i.decoding='sync';i.src=u;(i.decode?i.decode():Promise.resolve()).then(()=>{if(!el.isConnected)return;i.className='now';const old=el.querySelector(':scope>img');if(old)old.replaceWith(i);else el.prepend(i);el.classList.add('has')}).catch(()=>{})}),620);return}
   // A tiny picture takes the small copy.
   if(SMALLPIC(el)){const s=BIMG.peekSmall(id);if(s){put(s,true);return}BIMG.small(id).then(u=>{if(u)put(u,false)});return}
   const c=BIMG.peekThumb(id);if(c){put(c,true);return}BIMG.thumb(id).then(u=>{if(u)put(u,false);else if(el.classList.contains('tl-pic'))(el.closest('.tl-ph,.otd-pic')||el).remove()})}
@@ -1228,7 +1233,7 @@ function renderBeans(){const el=$('beans-in');if(!el)return;BSIG=beansSig();setA
   renderBeanHero();BDIRTY=new Set(Object.keys(BVIEWS));
   if(window.BB_UP){if(!BVPEND)renderBeanViews()}
   else if(!BVPEND){BVPEND=1;seg('bg-views',BVTABS,()=>BVIEW,()=>{});requestAnimationFrame(()=>setTimeout(()=>{BVPEND=0;renderBeanViews()},16))}}
-let BVPEND=0,BVDIR=0;
+let BVPEND=0;
 // The other views are built while the phone is idle, one at a time, so switching to one only has to show it. A tap
 // or a page change in the meantime pushes the work back.
 let BVPRE=0;function prebuildBViews(){if(BVPRE)return;BVPRE=1;const next=()=>{BVPRE=0;const v=[...BDIRTY].find(k=>k!==BVIEW);if(!v||!$('bv-'+v))return;
@@ -1324,26 +1329,23 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
 let BV_SILENT=false;
 let BV_CY=0;
 function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
-function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVDIR=-1;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);return true}
-// The podium's endless loops run only while Top 5 shows. Once script has paused or played them (a sheet, a tab trip),
-// CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is on screen: asking
-// for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze longer. One-off intros are left alone.
-function t5Loops(){const t=$('bv-top3');if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(a.effect&&a.effect.getTiming().iterations===Infinity)BVIEW==='top3'?a.play():a.pause()}catch(e){}}
+function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;const go=pour($('bv-'+BVIEW),true,$('bg-views').getBoundingClientRect().bottom);BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);go();return true}
+// The podium's sparkles, beams and bobbing crown move only while Top 5 shows. Once script has paused or played them (a
+// sheet, a tab trip), CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is
+// on screen: asking for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze
+// longer. (One that has finished is left at rest: playing it would start it over.)
+function t5Loops(){const t=$('bv-top3'),on=BVIEW==='top3';if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(/^t5(bob|beam|tw|sheen)$/.test(a.animationName)&&a.playState===(on?'paused':'running'))on?a.play():a.pause()}catch(e){}}
 function renderBeanViews(){const cy=new Date().getFullYear();
-  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;bvStep(BVIEW,v);const K=Object.keys(BVIEWS);BVDIR=K.indexOf(v)>K.indexOf(BVIEW)?1:-1;BVIEW=v;
+  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;const go=pour($('bv-'+BVIEW),false,$('bg-views').getBoundingClientRect().bottom);bvStep(BVIEW,v);BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
-    renderBeanViews()});
+    renderBeanViews();go()});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
   if($('beans')&&$('beans').classList.contains('pgon'))t5Loops();
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}else if(BVIEW==='log')mountLog()
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));
-  for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on;
-    // The view slides in a little from the side it comes from. An animation started from script needs no layout first
-    // (restarting a CSS animation by class does: the whole page laid out once more in the middle of the switch).
-    // (At full strength: dimmed as it came in, the old view vanishing and the new one fading up read as a blink.)
-    if(on&&!RM()&&BVDIR&&p.animate)onDrawn(p.animate([{transform:'translateY(12px) scale(.985)',transformOrigin:'50% 0'},{transform:'none',transformOrigin:'50% 0'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}))}BVDIR=0;
+  for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on} // (There at once, as a tab's page is: see showTab.)
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.
@@ -1615,10 +1617,10 @@ function seasonCardHTML(full,deck){const now=seasonNow(),nx=seasonNext();if(!now
     // Each challenge as a ring that fills toward its goal, its mark inside; how far and how long left beside it.
     const ring=t=>{const pc=Math.max(0,Math.min(100,Math.round(t.h/t.need*100)));return '<div class="ssn cd-g"><span class="cd-rg" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 20 20)"/></svg><i class="ssn-ic">'+t.ic+'</i></span>'+
       '<span class="cd-gt"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+esc(t.desc)+'</small></span><span class="cd-gn"><b>'+t.h+'<small>/'+t.need+'</small></b><em>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</em></span></div>'};
-    return '<div class="season cd-c cd-tro"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
+    return '<div class="season cd-c cd-tro" data-tro="1"><span class="lgf-ah"><span class="lgf-ai" aria-hidden="true">'+CD_TRO+'</span><span class="lgf-at"><b>This season’s trophies</b><small>'+
         (nx?'Next: '+esc(nx.n)+', in '+nx.days+' day'+(nx.days===1?'':'s'):'Seasonal challenges')+'</small></span></span>'+
       (list.length?'<span class="cd-goals">'+list.map(ring).join('')+'</span>':'<p class="cd-done">Every challenge this season is done. Nice work.</p>')+
-      '<button type="button" class="cd-tros" data-tro="1"><span class="vh">Trophies: </span><span class="cd-ti" aria-hidden="true">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><span class="vh">. Open your trophies</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
+      '<button type="button" class="cd-tros"><span class="vh">Trophies: </span><span class="cd-ti" aria-hidden="true">'+got.slice(-6).map(t=>'<i title="'+esc(t[1])+'">'+t[3]+'</i>').join('')+'</span><b>'+got.length+'<small>/'+TROPHIES.length+'</small></b><span class="vh">. Open your trophies</span><svg class="cd-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>'}
   const row=t=>'<div class="ssn'+(t.done?' lit':'')+'"><span class="ssn-ic" aria-hidden="true">'+t.ic+'</span><span class="ssn-tx"><b>'+esc(t.w.label?t.n+': '+t.w.label:t.n)+'</b><small>'+(t.done?'Earned '+dfmt(Date.parse(TGOT[t.key]+'T12:00')):esc(t.desc))+'</small>'+
     (t.done?'':'<span class="tro-p" role="img" aria-label="'+t.h+' of '+t.need+'"><i style="width:'+(t.h/t.need*100).toFixed(0)+'%"></i></span>')+'</span><span class="ssn-n">'+(t.done?'✓':t.h+'/'+t.need)+'<small>'+(t.left?t.left+' day'+(t.left===1?'':'s')+' left':'Last day')+'</small></span></div>';
   const list=full?now:now.filter(t=>!t.done).slice(0,2);
@@ -1779,8 +1781,8 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     // Inside the hidden Beans page its own size would lay the whole page out (start-up): the map spans the page, and is 150 high.
     {const sh=el.closest('section.pgon,section.warm'),ar=((sh?el:$('beans')).clientWidth||320)/((sh?el.clientHeight:150)||150),w=x1-x0,h=y1-y0;if(w/h<ar){const nw=h*ar,cx=(x0+x1)/2;x0=cx-nw/2;x1=cx+nw/2}else{const nh=w/ar,cy=(y0+y1)/2;y0=cy-nh/2;y1=cy+nh/2}}
     {const w=x1-x0,h=y1-y0;if(w>1000){x0=0;x1=1000}else{if(x0<0){x1-=x0;x0=0}if(x1>1000){x0-=x1-1000;x1=1000}}if(h<=520){if(y0<0){y1-=y0;y0=0}if(y1>520){y0-=y1-520;y1=520}}}
-    let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land"/>';
-    for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
+    let g='<svg viewBox="'+x0.toFixed(0)+' '+y0.toFixed(0)+' '+(x1-x0).toFixed(0)+' '+(y1-y0).toFixed(0)+'" preserveAspectRatio="xMidYMid meet"><path d="'+M.bg+'" class="pm-land land"/>';
+    for(const k in M.c){const o=ALLO()[k];if(!o)continue;g+='<path d="'+M.c[k]+'" class="pm-o land'+(have.has(k)?' on':'')+'"'+(have.has(k)?' style="fill:'+REG[o.reg].color+'"':'')+'/>'}
     // Your journey: a flight path from each origin to the next in the order you collected them, a plane at the latest.
     const route=got.filter(k=>M.cent[k]).map(k=>M.cent[k]);
     for(let i=1;i<route.length;i++){const [a,b]=[route[i-1],route[i]],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2-Math.min(90,Math.hypot(b[0]-a[0],b[1]-a[1])*.28);
@@ -1789,7 +1791,10 @@ function renderPassport(){const p=$('bv-passport');if(!p)return;const st=cabStat
     const z=Math.max(.45,Math.min(1.4,(x1-x0)/560));g=g.replace(/class="pm-fly"/g,'class="pm-fly" stroke-width="'+(2.2*z).toFixed(2)+'" stroke-dasharray="'+(6*z).toFixed(1)+' '+(6*z).toFixed(1)+'"');
     for(const k of have){const c=M.cent[k];if(c)g+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(7*z).toFixed(1)+'" stroke-width="'+(3.5*z).toFixed(1)+'" class="pm-pin" style="stroke:'+REG[(ALLO()[k]||{}).reg]?.color+'"/>'}
     if(route.length){const l=route[route.length-1];g+='<g class="pm-plane" transform="translate('+l[0]+' '+(l[1]-22*z).toFixed(1)+') scale('+z.toFixed(2)+')"><circle r="15"/><path d="M-8 1l16-6-4 6 4 6z" transform="rotate(-20)"/></g>'}
-    el.innerHTML=g+'</svg>';if(window.PP_FLOWN)el.classList.add('flown');window.PP_FLOWN=1}).catch(()=>{})}
+    el.innerHTML=g+'</svg>';
+    // (With room around it: the card's shape can show a little more than the frame.)
+    {const mx=(x1-x0)*.15,my=(y1-y0)*.15,bx=Math.max(0,x0-mx),by=Math.max(0,y0-my),box=[bx,by,Math.min(1000,x1+mx)-bx,Math.min(520,y1+my)-by];landPic(el.firstChild,box,box[2]/(x1-x0)*Math.min(innerWidth,1100)*(devicePixelRatio||1)*(window.visualViewport?visualViewport.scale:1))}
+    if(window.PP_FLOWN)el.classList.add('flown');window.PP_FLOWN=1}).catch(()=>{})}
 
 /* Your scans, each one a tap away from the gallery. A scan counts as added when a gallery coffee came from it or has
    the same name and roastery. */
@@ -1859,7 +1864,7 @@ function openBeanCmpPick(id){const d=$('vd'),a=beanById(id);if(!a)return;let q='
     '<input type="search" id="bcp-q" class="rcp-q" placeholder="Search your coffees" aria-label="Search your coffees" autocomplete="off"></div><div class="vd-body"><div class="rcp-list" id="bcp-list">'+rows()+'</div></div>';
   $('bcp-q').oninput=e=>{q=e.target.value.trim().toLowerCase();$('bcp-list').innerHTML=rows()};
   $('bcp-list').onclick=e=>{const b=e.target.closest('[data-bcp]');if(b)openBeanCmp(id,b.dataset.bcp)};
-  $('bcp-back').onclick=()=>openBean(id);$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
+  $('bcp-back').onclick=()=>vdBack(()=>openBean(id));$('vd-x').onclick=()=>d.close();delete d.dataset.bean;showDlg(d);d.scrollTop=0}
 function openBeanCmp(i,j){const d=$('vd'),a=beanById(i),b=beanById(j);if(!a||!b)return;const A=beanCmpFacts(a),B=beanCmpFacts(b);
   const notes=x=>x.flavours&&bbReady(()=>tnSplit)?'<div class="chips">'+tnSplit(x.flavours).map(f=>'<span class="chip npill">'+npD(tnColor(f))+esc(npCap(f))+'</span>').join('')+'</div>':'<p class="hint">No tasting notes.</p>';
   $('vd-in').innerHTML='<div class="vd-head" style="--c:var(--cherry)"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><button type="button" class="vd-back" id="bc-back">'+BKI+'<span>'+esc(beanTitle(a))+'</span></button><span class="pill"><i style="background:var(--cherry)"></i>Compare</span><h2 id="vd-title" class="rc-title">'+esc(beanTitle(a))+' <span>vs</span> '+esc(beanTitle(b))+'</h2></div>'+
@@ -1906,7 +1911,7 @@ const roKnownHome=name=>{if(typeof ROASTERS==='undefined'||typeof ROASTER_HOME==
 const roHome=name=>{const m=roHomes(),k=roKey(name);return Object.prototype.hasOwnProperty.call(m,k)?m[k]:roKnownHome(name)};
 function setRoHome(name,cc){const m=roHomes();if(cc)m[roKey(name)]=cc;else if(roKnownHome(name))m[roKey(name)]='';else delete m[roKey(name)];save('bb-rohome',m);if(typeof syncSoon==='function')syncSoon()}
 const ccName=cc=>{try{return new Intl.DisplayNames(['en'],{type:'region'}).of(cc.toUpperCase())}catch(e){return cc.toUpperCase()}};
-const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.svg" alt="" aria-hidden="true" decoding="sync">':'';
+const ccFlag=cc=>cc&&FLAG_SET.has(cc)?'<img class="flg" src="vendor/flags/'+cc+'.webp" alt="" aria-hidden="true" decoding="sync">':'';
 // Pick where a roastery is based: every country with a flag, by name, with a search box; Clear removes it.
 // Where a roastery is based: as Add a roastery, its plate over the season's band, then the countries to search and pick.
 function openRoHome(name,fromList){const d=$('vd'),cur=roHome(name),L=[...FLAG_SET].map(c=>[c,ccName(c)]).sort((a,b)=>a[1].localeCompare(b[1]));let q='';
@@ -2483,6 +2488,10 @@ function openBeanPick(pick){const d=$('vd'),list=[...BEANS].sort((a,c)=>beanDay(
     // The coffee you're brewing can be taken out here too (the dial-in no longer repeats it with a clear button).
     (!pick&&S.bean?'<button type="button" class="bp-clear" data-bpclear>'+XI+'<span>Remove '+esc(S.bean.name||'this coffee')+'</span></button>':'')+
     grp('Drinking now',now,1)+grp('Your other coffees',rest)+'</div>';
+  // The tiles past the first four rows (below any phone's first screen) are held like the sheet's lower sections (vdh):
+  // not drawn while the sheet slides in, then each as it comes near. Drawn all at once, a big bench's 1,250 parts were
+  // styled before the sheet could move (about 0.15 s at 4x).
+  $('bp-body').querySelectorAll('.t3list:not(.bp-deck)>.t3opt:nth-child(n+13)').forEach(x=>x.classList.add('vdh'));
   hydrateImgs($('vd-in'));$('bp-body').onclick=e=>{if(e.target.closest('[data-bpclear]')){S.bean=null;d.close();render();toast('Brewing without a coffee picked');return}const o=e.target.closest('[data-usebean]');if(!o)return;const b=beanById(o.dataset.usebean);if(!b)return;if(pick){d.close();pick(b);return}useBean(b);d.close();
     if(dialRec())tune('Brewing '+beanTitle(b));else{render();toast('Brewing '+beanTitle(b))}};
   showDlg(d);d.scrollTop=0;$('vd-x').onclick=()=>d.close()}

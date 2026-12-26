@@ -180,8 +180,9 @@ _bad = cssinval.offenders(''.join(re.findall(r'<style[^>]*>(.*?)</style>', out, 
 assert not _bad, 'toggling these classes restyles everything inside them: ' + repr(_bad[:5])
 assert not re.search(r'\*::?(?:before|after)\s*[,{]', re.sub(r'\[data-motion="reduced"\][^{]*\{', '{', out)), 'a *::before/*::after rule is back: it makes every element work out two more styles'
 
-if not artifact and not app:
-    # The website's build stamp: the page compares it with the copy its service worker has saved, to offer a reload.
+if not artifact:
+    # The build stamp: the website compares it with the copy its service worker has saved, to offer a reload; the site and the
+    # Android app both use it to tell a new version (pages drawn ahead again, pictures kept from the last version let go).
     import hashlib
     out = out.replace('</head>', '<script>const BUILD_ID="' + hashlib.sha1(out.encode('utf-8')).hexdigest()[:12] + '"</script>\n</head>', 1)
 target.write_text(out, encoding='utf-8')

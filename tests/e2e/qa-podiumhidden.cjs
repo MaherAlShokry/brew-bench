@@ -6,6 +6,7 @@
 // for the rest of the visit, which is the cost the change was meant to remove. Going to another tab and back does the
 // same with no sheet at all: the hidden Beans page's loops are paused from script (settleHidden, app.js:2055) and played
 // again on return (settleWake, app.js:2053).
+// Since Dec 23 they aren't endless: a few rounds, then rest, so after a while there may be none at all to pause.
 // Output (screenshots, downloads) goes to tests/e2e/out, wherever this is run from.
 {const o=require('path').join(__dirname,'out');for(const d of ['','bt','ed','nav','shots'])require('fs').mkdirSync(require('path').join(o,d),{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();
@@ -28,10 +29,10 @@ for(const w of [320,360,412])for(const how of ['✕','back','tab']){
   else{await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(1500);
     if(how==='✕')await p.evaluate(()=>document.getElementById('vd').close());else await p.evaluate(()=>history.back());await p.waitForTimeout(1300);
     ok(tag+': the coffee page closed',!(await p.evaluate(()=>document.getElementById('vd').open)))}
-  s=await loops(p);ok(tag+': Top 5 loops play when it is shown again',s.running&&!s.paused,s);
+  s=await loops(p);ok(tag+': none is left stuck part-way when Top 5 is shown again',!s.paused,s);
   await view(p,'roasteries');await p.waitForTimeout(800);s=await loops(p);
-  ok(tag+': hiding Top 5 again still pauses its loops',s.paused&&!s.running,s);
+  ok(tag+': hiding Top 5 again leaves none running',!s.running,s);
   await view(p,'passport');await p.waitForTimeout(800);s=await loops(p);
-  ok(tag+': still paused behind Passport',s.paused&&!s.running,s);
+  ok(tag+': and none behind Passport',!s.running,s);
   ok(tag+': no page errors',!errs.length,errs);await c.close()}
 await b.close()})();

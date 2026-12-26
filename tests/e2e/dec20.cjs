@@ -5,7 +5,8 @@
 const {chromium}=require('playwright');const seed=require('./seedbig.cjs');
 const ok=(n,v,x)=>console.log((v?'ok   ':'FAIL ')+n+(v||x===undefined?'':'  ('+JSON.stringify(x)+')'));
 (async()=>{const b=await chromium.launch();const errs=[];
-const page=async(scheme,season,extra)=>{const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,colorScheme:scheme,reducedMotion:'reduce',serviceWorkers:'block'});const p=await c.newPage();
+// (Always the same day: what Explore's card shows and which Advent doors are left change with the date.)
+const page=async(scheme,season,extra)=>{const c=await b.newContext({viewport:{width:360,height:780},isMobile:true,hasTouch:true,colorScheme:scheme,reducedMotion:'reduce',serviceWorkers:'block'});await c.clock.setFixedTime(new Date('2026-12-22T10:00'));const p=await c.newPage();
   p.on('pageerror',e=>errs.push(e.message));await p.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());
   await p.addInitScript(([s,season,extra])=>{sessionStorage.setItem('bb-splashed','1');if(!localStorage.getItem('bb-seeded')){eval('('+s+')()');localStorage.setItem('bb-seeded','1');
     if(season)localStorage.setItem('bb-ui',JSON.stringify({vibe:'seasons',season}));if(extra)eval('('+extra+')()')}},[seed.toString(),season||'',extra?extra.toString():'']);
@@ -22,10 +23,11 @@ const ADV=()=>{localStorage.setItem('bb-advent',JSON.stringify([{id:'cal1',name:
   [[1,5],[2,4.5],[3,4.5],[4,4],[5,4],[6,3],[7,4.5],[8,3.5],[9,4],[10,4.5],[11,2.5],[12,4],[13,4.5],[14,3.5],[15,4],[16,4.5],[17,4],[18,3.5],[19,4],[20,4.5],[21,4]].forEach(([d,r])=>bs.push({id:'adv'+d+'xxxx',name:'Door '+d,roaster:'R',origin:'ET',tried:'2026-12-'+String(d).padStart(2,'0'),bag:50,rating:r,flavours:'jasmine, peach',cal:{id:'cal1',d},diary:[],ts:Date.now()+d}));
   localStorage.setItem('bb-beans',JSON.stringify(bs))};
 {const [c,p]=await page('dark','winter',ADV);await p.evaluate(RGB);
-  // #427 the origin flag tile shows the whole 3:2 flag, no dark wash, the name on a frosted pill.
+  // #427's 3:2 flag with a frosted name pill was undone by the owner on Dec 22 ("looks worse than before, reduce the size
+  // and make the origin like before"): the origin tile is 150px again, the flag under its soft shade, the name on it.
   await p.evaluate(()=>openMe());await p.waitForTimeout(900);
-  const f=await p.evaluate(()=>{const t=document.querySelector('#vd .tb-o');if(!t)return null;const r=t.getBoundingClientRect(),a=getComputedStyle(t,'::after'),sh=getComputedStyle(t.querySelector('.tb-sh'));return {ratio:r.width/r.height,after:a.content!=='none'&&a.display!=='none'&&a.backgroundColor!=='rgba(0, 0, 0, 0)',pill:sh.backgroundColor,left:sh.left}});
-  ok('#427 flag tile at 3:2',f&&Math.abs(f.ratio-1.5)<.02,f);ok('#427 no dark wash over the flag',f&&!f.after,f);ok('#427 name on a frosted pill',f&&/0\.58/.test(f.pill)&&f.left==='12px',f);
+  const f=await p.evaluate(()=>{const t=document.querySelector('#vd .tb-o');if(!t)return null;const r=t.getBoundingClientRect(),a=getComputedStyle(t,'::after'),sh=getComputedStyle(t.querySelector('.tb-sh'));return {h:Math.round(r.height),after:a.content!=='none'&&a.display!=='none'&&a.backgroundColor!=='rgba(0, 0, 0, 0)',pill:sh.backgroundColor}});
+  ok('origin tile back to 150px (owner, Dec 22)',f&&f.h===150,f);ok('origin flag under its soft shade',f&&f.after,f);ok('origin name straight on the flag, no pill',f&&f.pill==='rgba(0, 0, 0, 0)',f);
   await p.evaluate(()=>$('vd').close());
   // #428 #429 #435 Gear in dark winter: the "set by you" chip reads, the dial card is dark, the cards follow the season.
   await p.evaluate(()=>{showTab('gear');gearTab('set')});await p.waitForTimeout(800);
