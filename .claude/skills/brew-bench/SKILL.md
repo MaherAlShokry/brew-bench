@@ -494,7 +494,7 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   other drawings join one after another under the opening scene (the script in the head of `template.html`, `oldview.cjs`). Every new
   shadow size, pill shape and outlined (stroked) drawing on the Brew page adds to that frame, on new phones too: outlines are over half
   of it on today's Chrome. The Android 12 job times each first opening with and without the steps (`tools/coldopens.sh`): the longest
-  freeze went from 4.1-5.2 s to 0.9-2.5 s on its emulator.
+  freeze went from 3.8-5.2 s to 0.9-1.7 s on its emulator (the app itself: 0.9-3 s, from 3.9-5.8).
   - **Time it with Android's animations on.** With them off (CI's default) the web view asks for less motion, the opening scene isn't
     played, and a second 5 s freeze didn't show. And the first page opened after the app was 2-3 s slow to begin: open a blank one before comparing.
   - To see what a first frame spends its time on, take parts out **in the head and with enough weight** (`tools/coldpages.py`). Rules put
