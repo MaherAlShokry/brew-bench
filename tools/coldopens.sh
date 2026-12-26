@@ -2,7 +2,7 @@
 # First openings on the emulator (#476: now and then the app stopped responding as it opened on Android 12). Prints how
 # long the main thread was stuck in each (Android's own "Skipped N frames", 60 a second), for the app and for single
 # pages in a plain web view (PageActivity.java, in the test's own package): a blank one, ours, and ours with something
-# taken out (coldpages.py). Then what every thread was doing while ours was stuck. Used by .github/workflows/widgets.yml.
+# taken out (coldpages.py). Used by .github/workflows/widgets.yml.
 P=io.github.maheralshokry.brewbench; T=$P.test
 adb root; sleep 3; adb wait-for-device
 python3 tools/coldpages.py www
@@ -17,15 +17,7 @@ open() { # label, package, activity, page
 }
 for i in 1 2; do
   open "app $i" $P MainActivity
-  for p in blank ours no-scripts styles-only no-layout no-card no-motion; do open "page $p $i" $T PageActivity $p; done
+  for p in blank ours unseen no-bar-shadow no-shadows no-drawings bar-and-drawings no-shadows-or-drawings; do open "page $p $i" $T PageActivity $p; done
 done
-# While it's stuck: which threads are busy, then what the drawing threads are waiting for.
-adb shell atrace --async_start -b 40960 webview gfx view > /dev/null
-start $T PageActivity ours
-adb shell top -H -b -d 1 -n 4 -m 9 -o TID,%CPU,S,CMD | grep -v "^ *$\|Tasks\|Mem:\|Swap:\|Threads" | sed 's/^/busy: /'
-A=$(adb shell pidof -s $T | tr -d '\r'); adb shell atrace --async_stop > atrace.txt
-python3 tools/coldpages.py --trace atrace.txt "$A"
-start $T PageActivity ours; sleep 2.5; A=$(adb shell pidof -s $T | tr -d '\r')
-adb shell debuggerd -b "$A" | tr -d '\r' | awk 'BEGIN{RS=""} /^"(.*test|RenderThread|Chrome_InProcGp.*|CrGpuMain|VizWebView.*)" /' | cut -c1-170 | head -90
 kill $S
 adb logcat -d | grep -A 14 "ANR in $P" | cut -c1-220

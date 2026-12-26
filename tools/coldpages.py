@@ -1,31 +1,21 @@
-"""Helper for coldopens.sh (#476). coldpages.py WWW writes our page in parts beside index.html, for bisecting what blocks a
-first opening; coldpages.py --trace FILE PID prints the longest things each thread of the app did in an atrace."""
-import re, sys
-
-if sys.argv[1] == '--trace':
-    open_, spans = {}, []
-    names = {}
-    for line in open(sys.argv[2], errors='replace'):
-        m = re.match(r'\s*(.+)-(\d+)\s+\(\s*(\d+|-+)\)\s+\[\d+\]\s+\S+\s+([\d.]+): tracing_mark_write: ([BE])(?:\|(\d+)(?:\|(.*))?)?', line)
-        if not m: continue
-        name, tid, _, t, kind, pid, what = m.groups(); t = float(t); names[tid] = name
-        if kind == 'B': open_.setdefault(tid, []).append((what or '', t, pid))
-        elif open_.get(tid):
-            what, t0, pid = open_[tid].pop(); spans.append((t - t0, t0, tid, pid, what))
-    t0 = min((s[1] for s in spans if s[3] == sys.argv[3]), default=0)
-    print('trace: %d spans' % len(spans))
-    for d, s, tid, pid, what in sorted(spans, reverse=True)[:45]:
-        if d > .15: print('trace: %6.0f ms at %6.0f  %-16s %s %s' % (d * 1000, (s - t0) * 1000, names[tid], 'app' if pid == sys.argv[3] else pid, what[:90]))
-    sys.exit()
+"""Helper for coldopens.sh (#476): coldpages.py WWW writes our page with parts taken out beside index.html, for finding what
+a first opening spends its time on."""
+import sys
 
 www = sys.argv[1]; page = open(www + '/index.html', encoding='utf8').read()
 def out(name, html): open('%s/%s.html' % (www, name), 'w', encoding='utf8').write(html)
-def style(css): return page + '<style>' + css + '</style>'
-styles = ''.join(re.findall(r'<style[^>]*>.*?</style>', page, re.S)); view = '<meta name="viewport" content="width=device-width">'
-out('blank', view + '<h1>Hello</h1>')
+# In before anything is drawn (at the end of the page it came after the first frame, and told us nothing), and heavy
+# enough to win over the app's own !important rules.
+R = ':root' * 110
+def style(*rules): return page.replace('<style', '<style>' + ''.join(R + ' ' + r for r in rules) + '</style><style', 1)
+def every(what): return ','.join((R + ' ' if i else '') + 'body :is(*,#zz)' + p for i, p in enumerate(('', '::before', '::after'))) + '{' + what + '}'
+shadow, drawing = every('box-shadow:none!important'), 'svg:is(svg,#zz){visibility:hidden!important}'
+bar = '.bottomnav:is(nav,#zz){box-shadow:none!important}', '.bottomnav :is(*,#zz){box-shadow:none!important}'
+out('blank', '<meta name="viewport" content="width=device-width"><h1>Hello</h1>')
 out('ours', page)
-out('no-scripts', re.sub(r'<script[^>]*>.*?</script>', '', page, flags=re.S))
-out('styles-only', view + styles + '<h1>Hello</h1>')
-out('no-layout', style('body>*{display:none!important}'))
-out('no-card', page + '<script>bcDraw=function(){throw new Error("no card")}</script>')
-out('no-motion', style('*,*::before,*::after{animation:none!important;transition:none!important;will-change:auto!important}'))
+out('unseen', style(every('visibility:hidden!important')))
+out('no-bar-shadow', style(*bar))
+out('no-shadows', style(shadow))
+out('no-drawings', style(drawing))
+out('bar-and-drawings', style(drawing, *bar))
+out('no-shadows-or-drawings', style(shadow, drawing))
