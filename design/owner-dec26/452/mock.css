@@ -1,0 +1,74 @@
+/* #452 mock. The prefix "html body #vd#vd#vd#vd" and !important only beat the stack of :root rules for the mock;
+   in template.html change the existing #vd .ab-* rules instead (and delete what they replace). */
+
+/* Shared card header: icon + group-tier title (as Honourable mentions), optional tag on the right, caption below. */
+html body #vd#vd#vd#vd .ab-cardh{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:4px;margin:0 0 6px!important;padding:0!important;border:0!important}
+html body #vd#vd#vd#vd .ab-cardh>b{display:flex!important;align-items:center;gap:8px!important;min-width:0;font:800 var(--h-grp)/1.2 var(--display)!important;color:var(--ink)!important}
+html body #vd#vd#vd#vd .ab-cardh>small{grid-column:1/-1;font:600 .8rem/1.35 var(--body)!important;color:var(--muted)!important}
+html body #vd#vd#vd#vd .ab-cardh .hm-ic{flex:none;width:24px!important;height:24px!important;fill:var(--accent)!important;stroke:none!important}
+
+/* 1. Tied ratings: card as Honourable mentions; row = rating pill, name + "Move above …", filled accent disc. */
+html body #vd#vd#vd#vd .ab-ties{margin:12px 0 0!important;padding:16px 14px 6px!important;border-radius:28px!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important;overflow:visible!important}
+html body #vd#vd#vd#vd .ab-tie{display:grid!important;grid-template-columns:48px 1fr 40px;align-items:center;gap:12px!important;min-height:60px!important;padding:8px 0!important;color:var(--ink)!important}
+html body #vd#vd#vd#vd .ab-tie+.ab-tie{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important}
+html body #vd#vd#vd#vd .ab-tie>.bcl-rt{justify-self:start;display:inline-flex!important;flex:none!important;flex-direction:row!important;gap:3px!important;align-items:center;white-space:nowrap;padding:3px 8px!important;font-size:.74rem!important}
+html body #vd#vd#vd#vd .ab-tie b{font:800 var(--h-card)/1.2 var(--display)!important}
+html body #vd#vd#vd#vd .ab-tie small{font:600 .78rem/1.25 var(--body)!important;color:var(--muted)!important}
+html body #vd#vd#vd#vd .ab-tie>.ab-up{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--esp2)}
+html body #vd#vd#vd#vd .ab-tie>.ab-up svg{width:20px;height:20px;fill:currentColor;stroke:none}
+
+/* 2. Honourable mentions: plate | name over "4th · Door 7" | rating pill at the row's end (all pills in one column). */
+html body #vd#vd#vd#vd .ab-t5 .t5-hm{box-shadow:inset 0 0 0 1px var(--line)!important}
+html body #vd#vd#vd#vd .ab-hml .t3hm-i{display:grid!important;grid-template-columns:56px 1fr auto;gap:14px!important;align-items:center!important}
+html body #vd#vd#vd#vd .ab-hmt{display:flex!important;flex-direction:column;align-items:flex-start!important;gap:4px!important;text-align:left!important}
+html body #vd#vd#vd#vd .ab-hmt b{font:800 var(--h-card)/1.2 var(--display)!important}
+html body #vd#vd#vd#vd .ab-hml .t3hm-i>.bcl-rt{justify-self:end;display:inline-flex!important;align-items:center;white-space:nowrap;padding:3px 8px!important;font-size:.74rem!important}
+html body #vd#vd#vd#vd .ab-hml .t5-plt{box-shadow:0 0 0 2px var(--line)!important}
+
+/* 3. Your review of the box: a plain field card, no ruled lines (they were a gradient and never sat under the text). */
+html body #vd#vd#vd#vd .adv-rev{padding:0!important;border-radius:var(--r-lg)!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+html body #vd#vd#vd#vd #adv-notes{min-height:120px!important;padding:14px 16px!important;background:none!important;font:500 .95rem/1.5 var(--body)!important;color:var(--ink)!important}
+html body #vd#vd#vd#vd #adv-notes:focus{background:none!important}
+
+/* 4. Origins: one list card; row = flag | name over "2 doors" | rating pill. No per-origin colour wash. */
+html body #vd#vd#vd#vd .ab-os{display:block!important;padding:6px 14px!important;border-radius:28px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+html body #vd#vd#vd#vd .ab-o{display:grid!important;grid-template-columns:34px 1fr auto;grid-template-areas:"f n r" "f c r";column-gap:14px;row-gap:2px;align-items:center;justify-items:start;height:auto!important;min-height:60px;padding:10px 0!important;border-radius:0!important;background:none!important;text-align:left!important}
+html body #vd#vd#vd#vd .ab-o+.ab-o{border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+html body #vd#vd#vd#vd .ab-of{grid-area:f;display:flex}
+html body #vd#vd#vd#vd .ab-o>b{grid-area:n;margin:0!important;font:800 var(--h-card)/1.2 var(--display)!important;color:var(--ink)!important;overflow-wrap:anywhere}
+html body #vd#vd#vd#vd .ab-o>small{grid-area:c;font:600 .78rem/1.2 var(--body)!important;color:var(--muted)!important}
+html body #vd#vd#vd#vd .ab-o>.bcl-rt{grid-area:r;display:inline-flex!important;align-items:center;white-space:nowrap;justify-self:end;margin:0!important;padding:3px 8px!important;font-size:.74rem!important}
+/* Process: the "How the doors rated" rows, with a card header. */
+html body #vd#vd#vd#vd .ab-pdist{margin-top:12px}
+/* name and count on one line, the bar under them: long process names ("White and yellow honey") never squeeze the bar */
+html body #vd#vd#vd#vd .ab-pdist .ab-dr2{grid-template-columns:1fr auto!important;grid-template-areas:"k n" "b b";row-gap:6px!important}
+html body #vd#vd#vd#vd .ab-pk{grid-area:k;min-width:0;font:800 .86rem/1.2 var(--display);color:var(--ink)}
+html body #vd#vd#vd#vd .ab-pdist .ab-db{grid-area:b}
+html body #vd#vd#vd#vd .ab-pdist .ab-dr2>b{grid-area:n}
+
+/* 5. Ratings: four rings of one size; caption "Best" with "Door 1" under it; rated ring in the accent. */
+html body #vd#vd#vd#vd .ab-rstats .ab-st+.ab-st{border-left:0!important}
+html body #vd#vd#vd#vd .ab-rstats .ab-ring .ga{stroke:#E2B866}
+html body #vd#vd#vd#vd .ab-rstats .ab-ring.acc .ga{stroke:var(--accent)!important}
+html body #vd#vd#vd#vd .ab-rstats .ab-ring .gt{stroke:color-mix(in srgb,var(--ink) 10%,transparent)!important}
+html body #vd#vd#vd#vd .ab-rstats .ab-st small{display:flex;flex-direction:column;align-items:center;gap:2px;font:700 .78rem/1.15 var(--body)!important;color:var(--ink)!important}
+html body #vd#vd#vd#vd .ab-rstats .ab-st small em{font:600 .7rem/1.15 var(--body);font-style:normal;color:var(--muted)}
+html body #vd#vd#vd#vd .ab-chart,html body #vd#vd#vd#vd .ab-dist{padding:16px 14px 12px!important;border-radius:28px!important;background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+html body #vd#vd#vd#vd .ab-chart .ab-cardh{margin-bottom:12px!important}
+html body #vd#vd#vd#vd .ab-avt{display:inline-flex;align-items:center;gap:6px;height:var(--tag-h);padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);font:800 .75rem/1 var(--body);color:var(--ink);white-space:nowrap}
+html body #vd#vd#vd#vd .ab-avt i{width:14px;border-top:1.5px dashed var(--ink);opacity:.7}
+html body #vd#vd#vd#vd .ab-avl{opacity:.7!important}
+html body #vd#vd#vd#vd .ab-dist{margin-top:12px;gap:10px!important}
+html body #vd#vd#vd#vd .ab-dr2>b{color:var(--ink)!important;font-variant-numeric:tabular-nums}
+
+/* 6. Scrolled header: one row on the season's band colour, as a coffee's page: photo, "Advent 2026" over the name,
+   close. Share and Edit step back once scrolled (as on a coffee); they stay at the top of the page. */
+html body #vd#vd#vd#vd .ab-head.ab-past{min-height:0!important;height:calc(68px + var(--cut-top,0px))!important;padding:0!important;background:color-mix(in srgb,var(--cherry) 40%,#0B0F14)!important;box-shadow:none!important}
+html body #vd#vd#vd#vd .ab-head.ab-past .vd-tools{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html body #vd#vd#vd#vd .ab-head.ab-past>.pill{position:absolute!important;left:66px;top:calc(14px + var(--cut-top,0px))!important;right:76px;margin:0!important;padding:0!important;height:auto!important;background:none!important;box-shadow:none!important;font:700 .72rem/1.2 var(--body)!important;color:color-mix(in srgb,#FFF8EE 72%,transparent)!important;opacity:1!important;transform:none!important}
+html body #vd#vd#vd#vd .ab-head.ab-past>.pill i{display:none!important}
+html body #vd#vd#vd#vd .ab-head.ab-past h2{position:absolute!important;left:20px;right:76px;top:calc(16px + var(--cut-top,0px))!important;margin:0!important;padding:14px 0 0 46px!important;font:800 1.05rem/1.2 var(--display)!important;color:#FFF8EE!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #vd#vd#vd#vd .ab-head.ab-past h2 .ab-hpic{position:absolute;left:0;top:0;width:36px!important;height:36px!important;margin:0!important;box-shadow:0 0 0 1.5px color-mix(in srgb,#FFF8EE 30%,transparent)}
+
+/* Empty: a box whose coffees have no origin draws no empty card. */
+html body #vd#vd#vd#vd .ab-os:empty{display:none!important}
