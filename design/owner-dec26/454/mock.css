@@ -1,0 +1,43 @@
+/* #454 mock: "What did you taste?" (openNotesPicker). Two cards like Log a brew, the house dock like Log a brew's Save. */
+/* The body: cards on the sheet's paper, 12px apart. */
+#vd .vd-body.fl-pick{display:flex!important;flex-direction:column;gap:12px}
+#vd .fl-pick .fl-card{background:var(--surface)!important;border-radius:var(--r-xl)!important;padding:16px!important;margin:0!important;border:0!important;box-shadow:none!important}
+/* Card 1: the search field (house field, tinted to read on the card) and the wheel as wide as the card allows (12px padding keeps its labels the size they are today). */
+#vd .fl-pick .fl-find{padding:12px!important}
+#vd .fl-pick #fl-q{display:block;width:100%!important;height:48px!important;border-radius:16px!important;border:0!important;box-shadow:none!important;
+  background:color-mix(in srgb,var(--ink) 6%,var(--surface))!important;color:var(--ink)!important;font:600 1rem var(--display)!important;padding:0 16px!important}
+#vd .fl-pick .fw-res{margin:10px 0 0!important}
+#vd .fl-pick #fl-box.fw-box{max-width:360px!important;width:100%;margin:12px auto 0!important}
+/* Card 2: Your notes. Title in the card tier, a count tag, Clear all as a tappable chip on the right. */
+#vd .fl-pick .fl-mh{display:flex;align-items:center;gap:8px;min-height:40px;margin:0 0 10px}
+#vd .fl-pick .fl-mt{font:800 var(--h-card,1rem)/1.2 var(--display)!important;margin:0!important;color:var(--ink)!important}
+#vd .fl-pick .fl-n{display:inline-grid;place-items:center;min-width:24px;height:var(--tag-h,24px);padding:0 8px;border-radius:999px;background:var(--accent);color:var(--esp2);font:800 .75rem/1 var(--display)}
+#vd .fl-pick .fl-n:empty{display:none}
+#vd .fl-pick .fl-clr{margin-left:auto!important;height:var(--chip-h,40px)!important;min-height:var(--chip-h,40px)!important;padding:0 16px!important;border-radius:999px!important;border:0!important;box-shadow:none!important;
+  background:color-mix(in srgb,var(--ink) 7%,var(--surface))!important;color:var(--ink)!important;font:700 .82rem/1 var(--display)!important;width:auto!important}
+#vd .fl-pick.fl-empty .fl-clr{display:none!important}
+#vd .fl-pick.fl-empty .fl-mh{margin-bottom:4px}
+/* Empty: one bold line and one muted line. */
+#vd .fl-pick .fl-none{display:grid;gap:2px;margin:0!important;padding:2px 0 4px}
+#vd .fl-pick .fl-none b{font:700 .95rem/1.3 var(--display);color:var(--ink)}
+#vd .fl-pick .fl-none span{font:500 .88rem/1.35 var(--display);color:var(--muted)}
+/* Rows: dot, name over family, remove on the right; strength as the house segmented control on its own line. */
+#vd .fl-pick .fl-sel{display:grid!important;gap:8px!important;margin:0!important}
+#vd .fl-pick .fl-selrow{display:grid!important;grid-template-columns:12px minmax(0,1fr) 44px;grid-template-areas:"d n x" "s s s";align-items:center;column-gap:10px;row-gap:6px;
+  padding:8px 6px 8px 12px!important;border-radius:var(--r-lg)!important;background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important}
+#vd .fl-pick .fl-selrow>i{grid-area:d;width:12px!important;height:12px!important}
+#vd .fl-pick .fl-selrow>span{grid-area:n;display:grid;line-height:1.25}
+#vd .fl-pick .fl-selrow>span b{font:800 .95rem/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
+#vd .fl-pick .fl-selrow>span small{font:600 .78rem/1.3 var(--display)!important;color:var(--muted)!important}
+#vd .fl-pick .fl-selrow .x{grid-area:x;width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;
+  background:color-mix(in srgb,var(--ink) 8%,var(--surface))!important;color:var(--ink)!important}
+#vd .fl-pick .fl-selrow .x svg{width:16px;height:16px}
+#vd .fl-pick .fl-lv.seg{grid-area:s;margin:0 6px 0 0!important;background:var(--surface)!important}
+#vd .fl-pick .fl-lv.seg button{min-height:40px!important;font:700 .82rem/1 var(--display)!important}
+/* The dock: Done alone in the frosted house dock, sticky at the foot like Log a brew's Save to my log. */
+#vd .fl-pick>.actions{position:sticky;bottom:calc(10px + var(--sa-bottom,0px));z-index:5;display:flex!important;margin:4px 0 6px!important;padding:5px!important;border-radius:999px!important;
+  background:color-mix(in srgb,var(--surface) 72%,transparent)!important;border:1px solid color-mix(in srgb,#fff 55%,transparent)!important;
+  box-shadow:0 16px 36px -18px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+:root[data-theme="dark"] #vd .fl-pick>.actions{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #vd .fl-pick>.actions{background:color-mix(in srgb,var(--surface) 84%,transparent)!important;border-color:color-mix(in srgb,#fff 10%,transparent)!important}}
+#vd .fl-pick>.actions #fl-done{flex:1;margin:0!important}
