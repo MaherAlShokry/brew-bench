@@ -130,7 +130,7 @@ jobs:
             timeout 60 adb pull /sdcard/Download/moves-api${{ matrix.api }}.mp4 widget-shots/ || true
             # (The recordings are pulled first, so a failed check still leaves them to look at.)
             # (Where the app stopped responding as it opened, its first openings are timed before the run ends as failed.)
-            grep -q '^OK (' instrument.txt || { if [ ${{ matrix.api }} = 31 ]; then timeout 300 sh tools/coldopens.sh; fi; exit 1; }
+            grep -q '^OK (' instrument.txt || { if [ ${{ matrix.api }} = 31 ]; then timeout 420 sh tools/coldopens.sh; fi; exit 1; }
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
             adb shell input keyevent KEYCODE_HOME; sleep 2
             adb exec-out screencap -p > widget-shots/timer-statusbar-api${{ matrix.api }}.png
@@ -143,7 +143,7 @@ jobs:
             adb shell cmd statusbar collapse || true
             ls widget-shots | wc -l
             # First openings on Android 12, where the app now and then stopped responding as it opened (#476).
-            if [ ${{ matrix.api }} = 31 ]; then timeout 300 sh tools/coldopens.sh || true; fi
+            if [ ${{ matrix.api }} = 31 ]; then timeout 420 sh tools/coldopens.sh || true; fi
       # The speed lab's emulator goes away about every other time, on any build: once more on a new one. A lab that ran to its
       # end and failed isn't tried again.
       - name: The speed lab failed
