@@ -15,9 +15,9 @@ open() { # label, package, activity, page
   adb logcat -d --pid="$(adb shell pidof -s $2 | tr -d '\r')" > one.txt
   echo "$1: main thread stuck for $(sed -n 's/.*Skipped \([0-9]*\) frames.*/\1/p' one.txt | sort -rn | head -4 | awk '{printf "%d ms ", $1*16.7}')"
 }
-for i in 1 2; do
+for i in 1 2 3 4; do
   open "app $i" $P MainActivity
-  for p in blank ours unseen no-bar-shadow no-shadows no-drawings bar-and-drawings no-shadows-or-drawings; do open "page $p $i" $T PageActivity $p; done
+  for p in ours stepped no-shadows-or-drawings; do open "page $p $i" $T PageActivity $p; done
 done
 kill $S
 adb logcat -d | grep -A 14 "ANR in $P" | cut -c1-220

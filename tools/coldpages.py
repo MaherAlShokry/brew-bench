@@ -10,12 +10,8 @@ R = ':root' * 110
 def style(*rules): return page.replace('<style', '<style>' + ''.join(R + ' ' + r for r in rules) + '</style><style', 1)
 def every(what): return ','.join((R + ' ' if i else '') + 'body :is(*,#zz)' + p for i, p in enumerate(('', '::before', '::after'))) + '{' + what + '}'
 shadow, drawing = every('box-shadow:none!important'), 'svg:is(svg,#zz){visibility:hidden!important}'
-bar = '.bottomnav:is(nav,#zz){box-shadow:none!important}', '.bottomnav :is(*,#zz){box-shadow:none!important}'
 out('blank', '<meta name="viewport" content="width=device-width"><h1>Hello</h1>')
 out('ours', page)
 out('unseen', style(every('visibility:hidden!important')))
-out('no-bar-shadow', style(*bar))
-out('no-shadows', style(shadow))
-out('no-drawings', style(drawing))
-out('bar-and-drawings', style(drawing, *bar))
 out('no-shadows-or-drawings', style(shadow, drawing))
+out('stepped', page.replace('<style', open('tools/coldstep.html', encoding='utf8').read() + '<style', 1))
