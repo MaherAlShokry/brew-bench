@@ -41,3 +41,4 @@
 2026-12-21T19:04:14Z design: verified 48e1d7e (#439) and #422-#426 on full-app capture; new: steps chart end tick
 2026-12-21 #424 closed per owner (item 1 declined); #336 and #450 not built yet, working branch still at 48e1d7e
 2026-12-22 #450 verified on 8de51cf (stepflag ok, 4 seasons x light/dark at 360) and closed; #336 still not built
+2026-12-26 checked e6be3bb: closed #458-#460,#463-#467,#470; #336 to dev; mocked #452 #453 #454 #455 #471 (to dev); audit filed (21 findings)
