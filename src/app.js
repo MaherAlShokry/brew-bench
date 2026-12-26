@@ -881,7 +881,7 @@ function renderFit(){const el=$('g-fit'),f=cupFit();
   // cup drifts, to roast red once another target is closer. It blends smoothly as the settings move.
   const t=f.score,col=t>=0.56?'color-mix(in srgb,var(--cherry) '+Math.round(Math.min(1,(t-0.56)/0.3)*100)+'%,'+FIT_HONEY+')'
     :t>=0.5?'color-mix(in srgb,'+FIT_HONEY+' '+Math.round((t-0.5)/0.06*100)+'%,'+FIT_ROAST+')':FIT_ROAST;
-  if(cur&&f.state!=='on')cur.style.setProperty('--fitc',col);if(nb&&f.state!=='on')nb.classList.add(f.state==='off'?'fit-near':'fit-lean')
+  if(cur&&f.state!=='on')cur.style.setProperty('--fitc',bbMix(col));if(nb&&f.state!=='on')nb.classList.add(f.state==='off'?'fit-near':'fit-lean')
   el.style.setProperty('--fc',col);el.style.setProperty('--fi',inkOn(el,col));
   // The match reads on the same three zones as the gauge under it: on target from about 67%, another cup below 33%.
   const pos=Math.max(2,Math.min(98,t<0.5?(t-0.35)/0.15*33:t<0.56?33+(t-0.5)/0.06*33:66+(t-0.56)/0.44*34)),pct=Math.round(pos);
@@ -3023,6 +3023,7 @@ const CUPS=[
   ['aero','AeroPress','Quick, punchy, travel-ready','color-mix(in srgb,#7FA7A0,#3F6E66)',r=>r.b==='aeropress'&&!ICED(r),()=>brewArt('aeropress')],
   ['esp','Espresso-like','Strong and concentrated','color-mix(in srgb,#B0704A,#5B2E1A)',r=>['Espresso and stovetop','Boiled'].includes(BREWERS[r.b].type)&&!ICED(r),()=>brewArt('moka')],
   ['iced','Iced and cold','Flash brews and cold brews','color-mix(in srgb,#8EB6D0,#4C7390)',ICED,()=>brewArt('cold')]];
+CUPS.forEach(c=>c[3]=bbMix(c[3]));
 const CUPBY=Object.fromEntries(CUPS.map(c=>[c[0],c]));
 /* What a recipe asks of you, worked out from its steps: how long it takes, how many pours, and how hard it is. */
 // A pour adds water: not a press that ends "and pour", the cup poured out at the end, "the pour should end about here"
@@ -4294,7 +4295,7 @@ function vDark(){const t=document.documentElement.dataset.theme;return t==='dark
 function vPic(svg,kind,c){const L=vPicU(svg,kind,c,false),D=vPicU(svg,kind,c,true);
   const cls=(svg.match(/^<svg class="([^"]+)"/)||[])[1],st=(svg.match(/^<svg[^>]* style="([^"]*)"/)||[])[1];
   return '<img class="'+cls+'"'+(st?' style="'+st+'"':'')+' data-vp="'+(vDark()?D:L)+'" data-vl="'+L+'" data-vd="'+D+'" alt="" aria-hidden="true" draggable="false">'}
-function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>'color-mix(in srgb,'+c+' '+p+'%,'+x+')';
+function vPicU(svg,kind,c,d){const tip=(svg.match(/--tip:([^;"]+)/)||[])[1]||'',m=(p,x)=>bbMix('color-mix(in srgb,'+c+' '+p+'%,'+x+')');
   const css=kind==='plant'?'.st{fill:none;stroke:'+m(40,d?'#D9C2A5':'#6B4A33')+';stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.lf{fill:'+(d?'#7FAE78':'#5E8C5B')+'}.lb{'+(d?'':'fill:#76A26F;')+'opacity:.8}.vn{fill:none;stroke:rgba(255,255,255,.55);stroke-width:.9;stroke-linecap:round}.tp{fill:'+tip+'}'
     :'path,circle{stroke:'+(d?'rgba(255,248,238,.5)':m(45,'#6B4A33'))+';opacity:.55}.bo{fill:'+m(d?18:14,d?'#1E1510':'#FFFDF9')+';stroke-width:1.35;stroke-linejoin:round}.bh{fill:none;stroke-width:.75;stroke-linecap:round}.bc{fill:none;stroke-width:1.3;stroke-linecap:round}.bc2{fill:none;stroke-width:.8;stroke-linecap:round}.bx{fill:none;stroke-width:.6;stroke-linecap:round}.bd{fill:rgba(255,243,227,.78)}';
   const k=svg+css;let u=VPIC.get(k);if(!u){u='data:image/svg+xml,'+encodeURIComponent(svg.replace(/^<svg ([^>]*)>/,(_,at)=>'<svg xmlns="http://www.w3.org/2000/svg" '+at.replace(/ style="[^"]*"/,'')+'><style>'+css+'</style>'));const f='vendor/var/'+vPicName(u)+'.webp';VSVG.set(f,u);VPIC.set(k,u=f)}

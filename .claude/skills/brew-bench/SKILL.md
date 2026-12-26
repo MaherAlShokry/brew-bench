@@ -500,6 +500,11 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   - To see what a first frame spends its time on, take parts out **in the head and with enough weight** (`tools/coldpages.py`). Rules put
     at the end of the page arrived after the first frame and "showed" that drawing cost nothing; a plain `*{…!important}` loses to ours.
   - An Android freeze is explained by the main thread's own stack (`watchMain()` in `AppFlowsTest`), not by guessing from our code.
+- **An old web view drops a colour it doesn't know, and the panel with it (#500).** Mixes (`color-mix()`, from Chrome 111) and shades made
+  from another colour (`oklch(from …)`, from 119) are put into plain colours as the page starts, by the last script in the head of
+  `template.html` (`oldcolours.cjs`). So write them in the stylesheet as usual; one made in code goes through `bbMix(…)`. Any other new
+  colour feature needs the same care: look at the main screens in Chromium 91, light and dark, and compare each text's contrast with a
+  current browser's. An `<output>` laid over its box needs `width:100%` there too.
 - **Nothing loops for ever on an open screen.** A 12 px breathing dot had the phone drawing the whole screen for as long as
   the timer was open. Give a decoration 2 to 5 rounds, then rest.
 - **Measure with photos.** The test bench has none; the owner's coffees all do. `lab.photos()` in

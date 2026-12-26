@@ -12159,6 +12159,20 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:is(.pgon,.going) :is(#variety .vcard,#process .pcard,#champs .chwin,#recipes .rcard,#map .ocard):nth-child(-n+4),:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root main section:is(.pgon,.going) :is(#vgrid>.vfam:nth-child(2),#olist>.ofam:nth-child(2),#wlist>.wgroup:nth-child(2),#pgrid>.pfam:nth-child(2)){content-visibility:visible!important;contain:layout style paint!important}
 </style>
 
+<script>/* Web views from before Chrome 111 don't know color-mix(): every card and panel coloured with it went see-through, and the text on it couldn't be read (#500). There each mix becomes the colour there's most of (the second, where the share is a variable: those are dark panels with a hint of colour). A faint tint, or a control's track, becomes a neutral one (but no shadows: they're what such a web view is slowest at, #476). A text keeps its own colour, or goes to the ink it was mixed with, so it can be read. Before 119 a shade made from another colour (the flavour tiles) isn't known either: it's that colour, darkened. */
+window.bbMix=function(css){return css};
+if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
+  // One side of a mix: anything up to a comma outside brackets.
+  var B="[^()]*";for(var i=0;i<4;i++)B="(?:[^()]|\\("+B+"\\))*";
+  var SIDE="((?:[^(),]|\\("+B+"\\))+)",MIX=new RegExp("color-mix\\(\\s*in [\\w-]+\\s*,"+SIDE+","+SIDE+"\\)","g"),SHADE=new RegExp("oklch\\(from (var\\("+B+"\\)|[^\\s()]+)"+B+"\\)","g"),
+    SHARE=/\s+(?:([\d.]+)%|(?:var|calc)\((?:[^()]|\([^()]*\))*\))$/,PLAIN=/^var\(--(?:ink|crm|esp|pop-ink)\)/;
+  if(!CSS.supports("color","color-mix(in srgb,red,red)"))bbMix=function(css,of){return css.replace(MIX,function(m,a,b,at,all){a=a.trim();b=b.trim();
+    var p=SHARE.exec(a),q=SHARE.exec(b),share=p?+p[1]||0:q?100-q[1]:50,what=of||(/^\s*([\w-]+)\s*:/.exec(all.slice(Math.max(all.lastIndexOf(";",at),all.lastIndexOf("{",at))+1,at))||[])[1]||"-";
+    if(/^(-webkit-text-fill-)?color$/.test(what))share=b==="transparent"?100:PLAIN.test(b)&&!PLAIN.test(a)?0:share;
+    else if(share<50&&!/shadow|filter/.test(what)&&(b==="transparent"||share>=10&&/^var\(--ink\)/.test(a)&&b==="var(--surface)"))return "rgba(134,116,98,"+(share*.015).toFixed(2)+")";
+    return bbMix((share>=50?a:b).replace(SHARE,""),what)})};
+  var all=function(){document.querySelectorAll("style").forEach(function(s){var t=s.textContent,n=bbMix(t.replace(SHADE,"color-mix(in srgb,$1 75%,#000)"));if(n!==t)s.textContent=n})};
+  all();addEventListener("DOMContentLoaded",all)})()</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 </head>
 <body>
@@ -15272,7 +15286,7 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root:root #gear .gx-knob .dot{fill:var(--honey,#E2B866)}
 :root:root:root:root:root #gear .gx-tune.moved .gx-knob .dot{fill:var(--kc)}
 @keyframes gxTurn{from{transform:rotate(var(--from))}to{transform:rotate(var(--to))}}
-:root:root:root:root:root #gear .gx-kw .gx-kv{position:absolute;inset:0;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0!important;pointer-events:none}
+:root:root:root:root:root #gear .gx-kw .gx-kv{position:absolute;inset:0;width:100%;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0!important;pointer-events:none}
 :root:root:root:root:root #gear .gx-kw .gx-kv b{font:800 2.3rem/1 var(--display);color:var(--crm)}
 :root:root:root:root:root #gear .gx-kw .gx-kv small{font:600 .72rem/1 var(--body);color:color-mix(in srgb,var(--crm) 65.0%,transparent)}
 :root:root:root:root:root #gear .gx-v6{display:inline-flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);font:600 .8rem/1 var(--body);color:var(--muted)}

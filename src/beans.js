@@ -517,7 +517,7 @@ function yearInCoffeeHTML0(){const years=yicYears();if(!years.length)return '';
   // The year month by month: a bar for each month's cups, the busiest in honey with its count; months still to come
   // this year are outlines.
   const MN=i=>new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'}),mo=D.mo||[],mx=Math.max(0,...mo),bi=mx?mo.indexOf(mx):-1,cm=now?new Date().getMonth():11;
-  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:color-mix(in srgb,'+yicSsnOf(bi)[2]+' 55%,var(--crm))">'+esc(MN(bi))+'</b></span></div>'+
+  const bars=mx?'<div class="yc-mo"><div class="yc-moh"><small>Month by month</small><span>Busiest <b style="color:'+bbMix('color-mix(in srgb,'+yicSsnOf(bi)[2]+' 55%,var(--crm))')+'">'+esc(MN(bi))+'</b></span></div>'+
       '<div class="yc-bars" role="img" aria-label="'+esc(mo.map((n,i)=>MN(i)+' '+n).join(', '))+'">'+mo.map((n,i)=>'<span class="yc-bar'+(i===bi?' top':'')+(i>cm?' fut':'')+(n?'':' z')+'" style="--sc:'+yicSsnOf(i)[2]+'">'+(i===bi?'<i>'+n+'</i>':'')+
         '<b style="height:'+(n?Math.round(6+n/mx*56):4)+'px"></b><em>'+esc(MN(i).charAt(0))+'</em></span>').join('')+'</div>'+
       // Your seasons: the cups in each, your season (the most) in cream.
@@ -1474,7 +1474,7 @@ const bnPic=()=>{try{return localStorage.getItem(BN_KEY)||''}catch(e){return ''}
 // Plain's colours: your theme's first (it follows the accent and the season), then a set to pick from, then any.
 const BN_COLS=[['#5A3220','Coffee'],['#2B1A12','Espresso'],['#C9823F','Caramel'],['#C4521A','Terracotta'],['#B5475C','Rose'],['#6B3A6E','Plum'],['#2563B0','Ocean'],['#1F7A7A','Teal'],['#2E7D4A','Forest'],['#5E6B2E','Olive'],['#3E4A5A','Slate']];
 const bnColV=()=>{const c=UI.bannerColor||'theme';return /^#[0-9a-f]{6}$/i.test(c)?c:'theme'};
-const bnCol=()=>{const c=bnColV();return c==='theme'?'color-mix(in srgb,var(--accent) 86%,#1A100A)':c};
+const bnCol=()=>{const c=bnColV();return c==='theme'?bbMix('color-mix(in srgb,var(--accent) 86%,#1A100A)'):c};
 // c: what the page is about: {bean (a coffee, for its photo), img (it has one), origin, base (the band's own classes), tag, id}.
 // A coffee with its own photo always shows it across the top (the banner choice is for coffees without one); the
 // picker's previews (want) still show each choice.
@@ -2740,7 +2740,7 @@ function openTop3(y,start){const d=$('vd'),pool=BEANS.filter(b=>beanYear(b)===y)
     else $('t3-list').querySelectorAll('[data-t3]').forEach(el=>{const b=beanById(el.dataset.t3);if(!b)return;const o=optState(b),on=String(o.on);
       if(el.getAttribute('aria-pressed')!==on){el.setAttribute('aria-pressed',on);el.classList.toggle('lit',o.on)}if(el.style.getPropertyValue('--m')!==o.col)el.style.setProperty('--m',o.col);
       const sm=el.querySelector('.t3o-tx small');if(sm&&sm.innerHTML!==o.sub)sm.innerHTML=o.sub;const e=el.querySelector('.t3o-r');if(e&&e.innerHTML!==o.end)e.innerHTML=o.end});
-    $('t3-msg').innerHTML=mode==='places'?'Choose your <b style="color:color-mix(in srgb,'+MEDAL[act+1]+' 55%,var(--ink))">'+(act<3?MEDALN[act+1].toLowerCase():MEDALN[act+1]+' place')+'</b> coffee'+(slots[act]?', or tap it again to clear the place.':'.')
+    $('t3-msg').innerHTML=mode==='places'?'Choose your <b style="color:'+bbMix('color-mix(in srgb,'+MEDAL[act+1]+' 55%,var(--ink))')+'">'+(act<3?MEDALN[act+1].toLowerCase():MEDALN[act+1]+' place')+'</b> coffee'+(slots[act]?', or tap it again to clear the place.':'.')
       :'Tap the coffees that nearly made it. Up to three'+(hm.length?': '+Math.min(hm.length,HM_MAX)+' of 3 chosen'+(hm.length>HM_MAX?'. Remove '+(hm.length-HM_MAX)+' to keep it to three.':'.'):'.');
     hydrateImgs($('t3-slots'))};
   $('vd-in').innerHTML='<div class="vd-head" style="--c:'+MEDAL[1]+'"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button><span class="pill"><i style="background:'+MEDAL[1]+'"></i>Favourites of '+y+'</span><h2 id="vd-title">Crown your favourites</h2>'+
