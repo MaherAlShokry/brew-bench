@@ -129,7 +129,8 @@ jobs:
             timeout 60 adb pull /sdcard/Download/strips-api${{ matrix.api }}.mp4 widget-shots/ || true
             timeout 60 adb pull /sdcard/Download/moves-api${{ matrix.api }}.mp4 widget-shots/ || true
             # (The recordings are pulled first, so a failed check still leaves them to look at.)
-            grep -q '^OK (' instrument.txt
+            # (Where the app stopped responding as it opened, its first openings are timed before the run ends as failed.)
+            grep -q '^OK (' instrument.txt || { if [ ${{ matrix.api }} = 31 ]; then timeout 300 sh tools/coldopens.sh; fi; exit 1; }
             # The brew the timer test left running: the status bar (its chip on Android 16), then the notification shade.
             adb shell input keyevent KEYCODE_HOME; sleep 2
             adb exec-out screencap -p > widget-shots/timer-statusbar-api${{ matrix.api }}.png
