@@ -52,6 +52,10 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | The browser's own page transitions (`startViewTransition`) for tabs | The change happens a frame or two later, and too much of the app expects a page to be there as soon as it's asked for. |
 | Moving one drawing a page, not two to five | The same on Android (tabs: 367 against 381 ms): the cost is the frames, not what's in them. |
 | A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
+| Android 12's freeze on opening (#476): stopping the opening scene's safety exit, or splitting the scene's own first frame | The scene isn't the cause: the same stall without it. |
+| Hiding the whole page under the opening scene and showing it in one step | The same burst, only later. |
+| Letting the parts join one frame apart | The old web view draws a few frames ahead, so they landed together in half the rounds (0.5-2.6 s). Eight frames apart: none in four rounds. |
+| Casting the bottom bar's shadow from a plain rectangle | Worse: 30 programs to build instead of 26. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 
 ## Looks the owner had removed

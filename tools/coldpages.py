@@ -14,4 +14,7 @@ out('blank', '<meta name="viewport" content="width=device-width"><h1>Hello</h1>'
 out('ours', page)
 out('unseen', style(every('visibility:hidden!important')))
 out('no-shadows-or-drawings', style(shadow, drawing))
-out('stepped', page.replace('<style', open('tools/coldstep.html', encoding='utf8').read() + '<style', 1))
+# The app's first screen joining all at once, as it did before #476: what the steps in the page's head are worth.
+STEPS = '||[])[1]<110)(function(){var R='
+assert page.count(STEPS) == 1, 'the steps for old web views moved: update coldpages.py'
+out('all-at-once', page.replace(STEPS, STEPS.replace('<110', '<0')))

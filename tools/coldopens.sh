@@ -1,8 +1,8 @@
 #!/bin/sh
 # First openings on the emulator (#476: now and then the app stopped responding as it opened on Android 12). Prints how
 # long the main thread was stuck in each (Android's own "Skipped N frames", 60 a second), for the app and for single
-# pages in a plain web view (PageActivity.java, in the test's own package): a blank one, ours, and ours with something
-# taken out (coldpages.py). Used by .github/workflows/widgets.yml.
+# pages in a plain web view (PageActivity.java, in the test's own package): ours, and ours without the steps that fixed it.
+# coldpages.py writes more to compare with (blank, no shadows or drawings, nothing visible). Used by .github/workflows/widgets.yml.
 P=io.github.maheralshokry.brewbench; T=$P.test
 adb root; sleep 3; adb wait-for-device
 python3 tools/coldpages.py www
@@ -17,7 +17,7 @@ open() { # label, package, activity, page
 }
 for i in 1 2 3 4; do
   open "app $i" $P MainActivity
-  for p in ours stepped no-shadows-or-drawings; do open "page $p $i" $T PageActivity $p; done
+  for p in ours all-at-once; do open "page $p $i" $T PageActivity $p; done
 done
 kill $S
 adb logcat -d | grep -A 14 "ANR in $P" | cut -c1-220

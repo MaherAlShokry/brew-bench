@@ -489,6 +489,14 @@ sequence frame by frame (or as a short video) and check it yourself before sendi
   every first-visit freeze for weeks. In the Android lab the build that runs first pays for the one after it.
 - **An old web view (Android 12's own is 91) draws every canvas on the graphics chip.** `OLDVIEW` keeps those off background drawing.
   A canvas read back (`toDataURL`, `toBlob`) asks for `willReadFrequently`, or the page waits for the chip.
+- **The first frame builds a program for every kind of shape in it, and Android's main thread waits for them.** On web views before
+  Chrome 110 that was 3-6 s in one go, and past 5 s Android says the app isn't responding (#476). There the shadows, the icons and the
+  other drawings join one after another under the opening scene (the script in the head of `template.html`, `oldview.cjs`). Every new
+  shadow size, pill shape and outlined (stroked) drawing on the Brew page adds to that frame, on new phones too: outlines are over half
+  of it on today's Chrome. The Android 12 job times each first opening with and without the steps (`tools/coldopens.sh`).
+  - To see what a first frame spends its time on, take parts out **in the head and with enough weight** (`tools/coldpages.py`). Rules put
+    at the end of the page arrived after the first frame and "showed" that drawing cost nothing; a plain `*{…!important}` loses to ours.
+  - An Android freeze is explained by the main thread's own stack (`watchMain()` in `AppFlowsTest`), not by guessing from our code.
 - **Nothing loops for ever on an open screen.** A 12 px breathing dot had the phone drawing the whole screen for as long as
   the timer was open. Give a decoration 2 to 5 rounds, then rest.
 - **Measure with photos.** The test bench has none; the owner's coffees all do. `lab.photos()` in

@@ -1,7 +1,0 @@
-<script>/* Old web views (before Chrome 110; Android 12 shipped 91) froze for 4-6 s building the first screen's graphics programs in one frame, and Android said the app wasn't responding (#476). There, its shadows, icons and other drawings join one after another, under the opening scene: 8 frames apart, as such a web view works a few frames ahead of the screen. */
-if(+(/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent)||[])[1]<110)(function(){var R=Array(111).join(":root")+" body>:not(#splash)",all=[R,R+" *"],
-W=[all.concat(all.map(function(x){return x+"::before"}),all.map(function(x){return x+"::after"})).join()+"{box-shadow:none!important}",R+" svg.sxi{visibility:hidden!important}",
-/* (no transitions until the last has joined: a shadow growing in is a new program every frame) */R+" svg:not(.sxi){visibility:hidden!important}"+all.join()+"{transition:none!important}"
-].map(function(css){var s=document.createElement("style");s.setAttribute("data-ov","");s.textContent=css;return document.head.appendChild(s)}),
-next=function(n){requestAnimationFrame(function(){if(n)return next(n-1);W.shift().remove();if(W.length)next(8)})};
-addEventListener("DOMContentLoaded",function(){next(8)})})()</script>
