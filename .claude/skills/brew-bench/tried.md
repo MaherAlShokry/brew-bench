@@ -54,7 +54,8 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | A half-size map picture; no flags; no shadows on the map | 345 ms → 333-352, 345, 304. What's left is drawing a full page. |
 | Android 12's freeze on opening (#476): stopping the opening scene's safety exit, or splitting the scene's own first frame | The scene isn't the cause: the same stall without it. |
 | Hiding the whole page under the opening scene and showing it in one step | The same burst, only later. |
-| Letting the parts join one frame apart | The old web view draws a few frames ahead, so they landed together in half the rounds (0.5-2.6 s). Eight frames apart: none in four rounds. |
+| Letting the parts join one frame apart | The old web view draws a few frames ahead, so they landed together in half the rounds (0.5-2.6 s). They join eight frames apart now. |
+| Counting those steps from the first frame on the screen; making the scene a hair see-through; no scene at all | No better than counting from the start (0.9-1.5 s against 0.9-1.7). |
 | Casting the bottom bar's shadow from a plain rectangle | Worse: 30 programs to build instead of 26. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 

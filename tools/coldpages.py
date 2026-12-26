@@ -24,14 +24,3 @@ out('no-shadows-or-drawings', style(shadow, drawing))
 STEPS = '||[])[1]<110)(function(){var R='
 assert page.count(STEPS) == 1, 'the steps for old web views moved: update coldpages.py'
 out('all-at-once', page.replace(STEPS, STEPS.replace('<110', '<0')))
-# Trials: the steps counted from the first frame on the screen; the scene a hair see-through, so what it covers is drawn as it
-# joins; both; and no scene at all.
-def swap(html, a, b):
-    assert html.count(a) == 1, a
-    return html.replace(a, b)
-paint = swap(page, 'addEventListener("DOMContentLoaded",function(){next(8)})', 'addEventListener("DOMContentLoaded",function(){new PerformanceObserver(function(l,o){o.disconnect();next(8)}).observe({type:"paint",buffered:true})})')
-thin = '<style>' + R + ' #splash{background:rgba(246,238,224,.996)!important}</style><style'
-out('after-paint', paint)
-out('see-through', page.replace('<style', thin, 1))
-out('both', paint.replace('<style', thin, 1))
-out('no-scene', swap(page, 'if((app||tab)&&m!=="reduced"', 'if(0&&(app||tab)&&m!=="reduced"'))
