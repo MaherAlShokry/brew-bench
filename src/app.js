@@ -81,8 +81,11 @@ const pickNow=(sel,el)=>{document.querySelectorAll(sel).forEach(x=>x.setAttribut
 // From code (a click() with no person behind it) there's nothing to answer first, so it opens at once.
 // The card you tapped stays pressed in while what it opens is built, then lets go: run by the graphics chip, it keeps
 // moving while the app is busy building (a coffee page, a recipe), so the tap never looks stuck.
-const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');
-  const a=!RM()&&el.animate?el.animate([{scale:1},{scale:.97}],{duration:220,easing:'ease-out',fill:'forwards'}):null;
+let TAPDIP=null;const tapOpen=(el,fn)=>{const ev=window.event;if(!ev||!ev.isTrusted){fn();return}el.classList.add('tapped');
+  // (In place of the shared dip, not on top of it: with two on one card the chip runs neither, and the app redrew the whole page
+  // behind the opening one on every frame. As short as that dip's own press, too: still going as the page slid in, it did the same.)
+  if(TAPDIP)TAPDIP.cancel();
+  const a=!RM()&&el.animate?el.animate([{scale:1},{scale:.97}],{duration:110,easing:'ease-out',fill:'forwards'}):null;
   afterPaint(()=>{try{fn()}finally{setTimeout(()=>{el.classList.remove('tapped');if(!a)return;
     // (Nobody sees it let go behind a full page or on a page you've left: it just ends, with no frames drawn for it.)
     if(document.querySelector('dialog.dlg-now[open]')||!el.closest('main section.pgon,dialog[open]'))a.cancel();else{a.reverse();a.onfinish=()=>a.cancel()}},350)}})};
@@ -2823,20 +2826,17 @@ addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;co
 // The held sections carry their own class (vdh): letting go of them restyles just them. Held by the sheet's class
 // over a bare :nth-child, letting go restyled every element of the sheet at the end of its slide (~300 for a recipe,
 // which holds nothing).
-const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h};
-function vdLite(d,now){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
-  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.removeEventListener('scroll',end);d.classList.remove('vd-lite');held.forEach(x=>x.classList.remove('vdh'));requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
-  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('close',end);
-  if(!now){d.addEventListener('animationend',on);d._lite=setTimeout(end,700);return}
-  // A page that opens in place (PAGESHEET) has its lower sections laid out one at a time in the quiet moments after it's on
-  // screen, or all at once if you scroll first: all together, they redrew the whole page a third of a second after the tap.
-  const q=[...held],ric=window.requestIdleCallback||(f=>setTimeout(f,30)),step=()=>{if(!d.classList.contains('vd-lite'))return;for(let n=3;n--;){let x;do x=q.shift();while(x&&!x.classList.contains('vdh'));if(!x)return end();x.classList.remove('vdh')}ric(step,{timeout:200})};
-  d.addEventListener('scroll',end,{passive:true});afterShown(()=>ric(step,{timeout:200}))}
+const VDH_Q=':is(.vd-body,.me-body)>:nth-child(n+5):not(.bd-dock,.ro-h,.og-list)',vdHold=d=>{const h=d.querySelectorAll(VDH_Q);h.forEach(x=>x.classList.add('vdh'));return h},
+  // (An empty class left behind isn't no class: section titles, styled as h3:not([class]), came out grey and smaller.)
+  vdFree=x=>{x.classList.remove('vdh');if(!x.classList.length)x.removeAttribute('class')};
+function vdLite(d){d.classList.add('vd-lite');clearTimeout(d._lite);const held=d._held=vdHold(d);
+  const end=()=>{clearTimeout(d._lite);d.removeEventListener('animationend',on);d.removeEventListener('close',end);d.classList.remove('vd-lite');held.forEach(vdFree);requestAnimationFrame(()=>{try{fitFacts()}catch(x){}})},
+  on=e=>{if(e.target===d&&e.elapsedTime>0)end()};d.addEventListener('close',end);d.addEventListener('animationend',on);d._lite=setTimeout(end,700)}
 // Once the sheet is open (so laid out), any held section that sits on its first screen is drawn at once, in order, until
 // one starts below the screen; the rest stay fully hidden until it lands (see the CSS). Held as content-visibility:auto,
 // each one within half a screen of the edge was drawn a frame later instead, and each moved what was under it: a
 // repaint of the whole sheet, its header and its dock in each of its first frames, the slide's start among them.
-function vdTrim(d){for(const x of d._held||[]){if(!x.isConnected||!x.classList.contains('vdh'))continue;if(x.getBoundingClientRect().top>=innerHeight)break;x.classList.remove('vdh')}}
+function vdTrim(d){for(const x of d._held||[]){if(!x.isConnected||!x.classList.contains('vdh'))continue;if(x.getBoundingClientRect().top>=innerHeight)break;vdFree(x)}}
 // A full-page sheet (a coffee or recipe page, the timer) opened over another covers it entirely; once it has slid in,
 // the sheet beneath is hidden (.covered). On a phone the one beneath's header, drawn on its own layer, could show
 // through over the new sheet (the recipe's buttons over the timer). It's shown again as soon as the top sheet starts to
@@ -2859,11 +2859,12 @@ function uncover(){document.querySelectorAll('dialog.covered').forEach(x=>x.clas
 function showDlg(d){inkOff(d);NAV_AT=performance.now();if(d.id==='vd')vdPg();setTimeout(()=>coverUnder(d),0);if(d.classList.contains('closing')){d.classList.remove('closing');return}
   // A sheet opened afresh starts at its top (a closed sheet kept where it was last scrolled, so a coffee opened after
   // another came up halfway down). Redrawing one already open keeps its place, and back within a sheet restores it.
-  // A page sheet opened afresh lays out only what is on screen while it slides in (vd-lite: the sections further down
-  // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place.
+  // On a wide screen, where it slides up, it lays out only what is on screen meanwhile (vd-lite: the sections further down
+  // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place. Not a
+  // phone's full page: it's there at once, and held sections had the app lay out and paint it on every frame of the pour.
   // Icons still drawn as lines are swapped for solid ones (sxSwap) before the sheet is first styled: swapped after, from
   // the page-wide watcher, they restyled the whole sheet again in its first frame.
-  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);if(!page)d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&(page||!RM()))vdLite(d,page);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
+  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);if(!page)d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&!page&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
     if(page){pourIn(d);return}
@@ -3214,7 +3215,7 @@ function recipeAct(e){const ed=e.target.closest('[data-redit]');if(ed){tapThen((
   if(b.dataset.timer){openTimer(+b.dataset.timer);return true}
   if(b.dataset.load)loadRecipe(+b.dataset.load);else planRecipe(+b.dataset.plan);return true}
 // Wrapped: a handler property that returns false cancels the tap, which kept "Steps" from opening.
-$('rgrid').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const i=+o.dataset.open;tapOpen(o,()=>openRecipe(i));return}recipeAct(e)};
+$('rgrid').onclick=e=>{const o=e.target.closest('[data-open]');if(o){const i=+o.dataset.open;tapOpen(o.closest('.rcard')||o,()=>openRecipe(i));return}recipeAct(e)};
 // A recipe opened from a shared link.
 /* ---------- Comparing two recipes ----------
    Side by side: the numbers (coffee, water, ratio, temperature, grind on your grinder, pours, time) with the ones
@@ -8238,13 +8239,13 @@ function openSpeed(){const d=$('vd');
 {const SEL='button:not(:disabled),[role="button"],a[href],.card[data-go],.crow,summary,label.chip,.chip[data-v]';let el=null,dn=null,tm=0,x0=0,y0=0;
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
-  // A card that opens as a whole dips as a whole, wherever on it you press (.rsh, .cd-tro).
+  // A card that opens as a whole dips as a whole, wherever on it you press (.rsh, .cd-tro, a recipe's row).
   // Not on the rating beans (they pop on their own). A coffee's card, a passport stamp and a Top 5 place dip too: left out
   // (their sheet was meant to cover them at once, the card "lit" meanwhile), a quick tap on one showed nothing at all for
   // the moment before its sheet came up, as the new cards' own colours hide the lit row.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
-  const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const c=e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
+  const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{TAPDIP=e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const o=e.target.closest&&e.target.closest('.rr-open'),c=o?o.closest('.rcard'):e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});

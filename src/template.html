@@ -1212,7 +1212,7 @@ main>section.pgon{isolation:isolate}
 }
 /* Taps: anything you can press gives a little under your finger. */
 .card[data-r],.card[data-v],.vcard,.hovercard,.gcard,.sheetlist button,.qlinks button,.mrow,.rcard,.tile,.fstep,.pnode,.bottomnav button{transition:transform var(--dur-1) var(--ease-out),background-color var(--dur-2),box-shadow var(--dur-2);-webkit-tap-highlight-color:transparent}
-.card[data-r]:active,.card[data-v]:active,.vcard:active,.hovercard:active,.sheetlist button:active,.mrow:active,.rcard:active,.tile:active,.bottomnav button:active{transform:scale(.97)}
+.card[data-r]:active,.card[data-v]:active,.vcard:active,.hovercard:active,.sheetlist button:active,.mrow:active,.tile:active,.bottomnav button:active{transform:scale(.97)}
 
 
 @media (max-width:759px){
@@ -2459,7 +2459,9 @@ body.dial-ready .herowrap.on{display:none}
 .bv-plus:active{transform:scale(.9)}.bv-plus[hidden]{display:none}
 /* The dialog header stays above anything that scrolls under it (the rating beans drew over it). */
 .vd-head{z-index:4}
-@supports (animation-timeline:scroll()){.vd-head{animation:vd-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 48px}}
+@supports (animation-timeline:scroll()){.vd-head{animation:vd-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 48px}
+/* (Not while its page slides in, at its top with no shadow yet: with both on the bar, the app worked on every frame of the slide.) */
+.pouring .vd-head{animation-name:none}}
 @keyframes vd-stuck{to{box-shadow:0 1px 0 var(--hair),0 10px 18px -14px rgba(0,0,0,.45)}}
 .bvar select{width:100%}
 /* The dropdown is wrapped (select.js) so the wrapper, not the select, is the row's item: it fills the row too. */
@@ -3546,8 +3548,8 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
    fading up into its foot. Over it the header is clear and its buttons and pill are frosted glass; the name sits on a
    frosted card. Once the picture has scrolled under it, the header turns solid again (.solid, app.js bdSolid). */
 .vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
-/* The fade is for scrolling; while the sheet slides in (.vd-lite) the bar takes its look at once (fading it then repainted the bar and the page every frame). */
-#vd:not(.vd-lite) .vd-head.bd-full{transition:background-color var(--dur-2)}
+/* The fade is for scrolling; while the sheet slides in (.vd-lite, .pouring) the bar takes its look at once (fading it then repainted the bar and the page every frame). */
+#vd:not(.vd-lite,.pouring) .vd-head.bd-full{transition:background-color var(--dur-2)}
 .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 14.0%,transparent)}
 .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
@@ -4858,7 +4860,7 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #recipes .rcard .favbtn svg{width:18px!important;height:18px!important}
 #recipes .rcard .rr-play{position:static!important;flex:none;width:42px!important;height:42px!important;min-height:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:var(--ink)!important;color:var(--paper)!important;display:grid!important;place-items:center!important;box-shadow:none!important}
 #recipes .rcard .rr-play svg{width:18px!important;height:18px!important;fill:currentColor!important;margin-left:2px}
-#recipes .rcard:active{transform:scale(.98)}
+
 #recipes :is(.rpills,.bshelf,.rshelf,.cups){scroll-padding-inline:16px}
 #recipes .cupcard .cupart::before,#recipes .cupcard .cupart::after,#recipes .cupcard::before,#recipes .cupcard::after{display:none!important}
 /* =====================================================================================================

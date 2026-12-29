@@ -734,12 +734,17 @@ What made the first tab visits slower than main, and the rule each one gave:
 
 What made opening a coffee slower than main, and the rule each one gave:
 
-- **One press effect per element.** The shared dip (`scale`, Web Animations, in `app.js`) is the press feedback. Don't
+- **One press effect per element.** (Broken again on Dec 23 by the hold in `tapOpen`, and by `:active` on recipe rows: `slidework` counts them now.) The shared dip (`scale`, Web Animations, in `app.js`) is the press feedback. Don't
   add an `:active{transform:…}` to an element it already dips: with both, Chrome ran them on the main thread and
   repainted the page and the Beans shelf on every frame of the tap, which also held back the coffee page's build (it
   waits for a frame). `layersane` checks the coffee card and settings row. On the Explore tiles the pair measured fine,
   so the other `:active` rules stay until a tap is measured slow.
-- **Sections held back while a page sheet slides in are hidden outright** (`#vd.vd-lite .vdh{content-visibility:hidden}`),
+- **While a page slides in, the app must rest (Dec 29).** The slide runs on the graphics chip, but anything else that moves or changes
+  meanwhile wakes the app, and then it restyles, lays out and redraws the page on every frame (20 of 20, twice main's work for a coffee).
+  `slidework.cjs` counts those frames. What woke it: sections held back during the slide (so a phone's full pages hold nothing now), two
+  press animations on one card, a press still going under the arriving page, a scroll-driven animation on the header that slides, and
+  the header's colour fade. New motion on a page's header or on a card that opens a page: check it with that test.
+- On a wide screen, where sheets still slide up: **sections held back meanwhile are hidden outright** (`#vd.vd-lite .vdh{content-visibility:hidden}`),
   and `vdTrim` first shows every held section that starts on the first screen. Held as `content-visibility:auto`,
   Chrome drew each one within half a screen of the edge a frame later, and each moved the page under it: a repaint of
   the whole sheet, its sticky header and its dock in each of its first frames. `sheetlite` checks both halves.

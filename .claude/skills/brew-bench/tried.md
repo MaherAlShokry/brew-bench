@@ -57,6 +57,8 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Letting the parts join one frame apart | The old web view draws a few frames ahead, so they landed together in half the rounds (0.5-2.6 s). They join eight frames apart now. |
 | Counting those steps from the first frame on the screen; making the scene a hair see-through; no scene at all | No better than counting from the start (0.9-1.5 s against 0.9-1.7). |
 | Casting the bottom bar's shadow from a plain rectangle | Worse: 30 programs to build instead of 26. |
+| Letting go of a coffee's held-back sections after the slide instead of during it | Worse: while they're held, the browser lays them out again on every frame (21 of 21, against 9 with nothing held). `display:none` and other sizes for them: the same. |
+| Keeping the page's header and body as separate layers after the slide, to save the redraw as it ends | 164 against 168 ms lost through a graphics chip: nothing. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
 
 ## Looks the owner had removed

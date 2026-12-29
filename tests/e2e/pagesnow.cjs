@@ -32,14 +32,14 @@ await p.tap('.bottomnav [data-bn="beans"]');await p.waitForTimeout(1500);const i
 await p.evaluate(()=>{window.PH=[];window.CARD=[];const t0=performance.now();const f=()=>{const d=$('vd');if(d.open)for(const i of d.querySelectorAll('.bpic.hero>img'))PH.push(i.getAnimations().length+'/'+getComputedStyle(i).opacity+'/'+d.querySelectorAll('.bpic.hero>img').length);
   const k=document.querySelector('#beans .tapped,#beans [data-bean]');if(performance.now()-t0>450&&d.open)CARD.push([...document.querySelectorAll('#beans [data-bean]')].reduce((n,x)=>n+x.getAnimations().filter(a=>!a.animationName&&!a.transitionProperty&&a.playState==='running').length,0));if(performance.now()-t0<1500)requestAnimationFrame(f)};requestAnimationFrame(f)});
 await watch('#vd[open]');await p.tap('#beans [data-bean="'+id+'"]');await p.waitForTimeout(60);await still('a coffee');
-const held=await p.evaluate(()=>[$('vd').classList.contains('vd-lite'),document.querySelectorAll('#vd .vdh').length]);ok('its lower sections are all in shortly after, in quiet moments',!held[0]&&held[1]===0,held);
+const held=await p.evaluate(()=>[$('vd').classList.contains('vd-lite'),document.querySelectorAll('#vd .vdh').length]);ok('its lower sections are all in',!held[0]&&held[1]===0,held);
 await p.waitForTimeout(900);const ph=await p.evaluate(()=>PH);const n0=ph.length&&+ph[0].split('/')[2];ok('its photo is swapped for the full one in place: no zoom, no fade, never two at once',ph.length>5&&ph.every(x=>x==='0/1/'+n0),[...new Set(ph)]);
 const full=await p.evaluate(()=>{const i=document.querySelector('#vd .bpic.hero>img');return i&&i.naturalHeight});ok('and it ends as the full photo',full===1200,full);
 ok('the card you tapped is left alone behind it',await p.evaluate(()=>CARD.length>5&&CARD.slice(3).every(x=>x===0)),await p.evaluate(()=>CARD.slice(0,20)));
 await p.evaluate(()=>history.back());await p.waitForTimeout(900);ok('and is itself again when you come back',await p.evaluate(()=>!document.querySelector('.tapped')&&[...document.querySelectorAll('#beans [data-bean]')].every(x=>['none','1'].includes(getComputedStyle(x).scale))));
-// Scrolled before the quiet moments came: everything below is drawn at once.
-const sc=await p.evaluate(async id=>{const r=window.requestIdleCallback;window.requestIdleCallback=()=>0;openBean(id);const d=$('vd');const h0=document.querySelectorAll('#vd .vdh').length;d.scrollTop=80;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(r,60))));window.requestIdleCallback=r;return [h0,document.querySelectorAll('#vd .vdh').length,d.classList.contains('vd-lite')]},id);
-ok('scrolling first draws everything below at once',sc[0]>0&&sc[1]===0&&!sc[2],sc);
+// Nothing in it waits its turn: sections held back had the app lay out and paint the page on every frame of the pour.
+const sc=await p.evaluate(id=>{openBean(id);const d=$('vd');return [d.querySelectorAll('.vdh').length,d.classList.contains('vd-lite'),d.querySelectorAll('.vd-body>*').length]},id);
+ok('all of it is there from the start, nothing held back',sc[0]===0&&!sc[1]&&sc[2]>5,sc);
 await p.evaluate(()=>history.back());await p.waitForTimeout(900);
 for(const [n,js,sel] of [['a recipe','openRecipe(0)','#vd[open]'],['the timer','openTimerNow(0)','#timer[open]'],['Log a brew','openLogForm()','#lsheet[open]']]){await watch(sel);await p.evaluate(s=>(0,eval)(s),js);await still(n);await p.evaluate(()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close())});await p.waitForTimeout(700)}
 // A smaller sheet still rises, and a page still slides away as it closes.
