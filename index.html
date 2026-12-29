@@ -698,7 +698,7 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
 <link rel="manifest" href="manifest.webmanifest">
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>const BUILD_ID="7b7c138b8fb1"</script>
+<script>const BUILD_ID="e143890b8f96"</script>
 </head>
 <body>
 <!-- The opening scene, in the app every time it opens and on the website once per visit: a V60 settles over a cup, the
@@ -8671,6 +8671,10 @@ let CABS={};
 let CAB_SHARE=(()=>{try{return localStorage.getItem('bb-cabshare')!=='0'}catch(e){return true}})(),CAB_REFUSED=(()=>{try{return !!GROUP&&localStorage.getItem('bb-cabno')===GROUP.code}catch(e){return false}})();
 // Your shelf is kept under your id, not your name: two people called Sam in one log each keep their own (#282).
 const cabKey=()=>myId();
+// Shelves of yours left under an earlier key come down, or friends would see you twice and turning sharing off would
+// leave one up: older versions kept it under your name (no byId), and signing in moves it from this phone's id to yours.
+// shortcut: a friend with your exact name still on an older version loses theirs too (the two shared one key there), until they update.
+function dropOldShelves(){if(CAB_REFUSED||!ME)return;for(const k of new Set([slug(ME)||'me',DEV_ID])){const c=CABS[k];if(c&&k!==cabKey()&&(k===DEV_ID||!c.byId&&c.by===ME))queue('del',k,null,'cabinet')}}
 function setCabShare(on){CAB_SHARE=on;try{localStorage.setItem('bb-cabshare',on?'1':'0')}catch(e){}pushCabinet.sig='';if(on)pushCabinet();else if(GROUP&&SYNC_DB&&ME&&!CAB_REFUSED)queue('del',cabKey(),null,'cabinet')}
 function pushCabinet(){if(!GROUP||!SYNC_DB||!window.BEANS_OK||!ME||!CAB_SHARE||CAB_REFUSED)return;
   const list=BEANS.filter(b=>b.shelf).slice(0,8).map(b=>({n:beanTitle(b).slice(0,60),r:String(b.roaster||'').slice(0,50),o:b.origin||'',p:b.process||'',f:String(b.flavours||'').slice(0,80)}));
@@ -8687,7 +8691,7 @@ function renderCabinets(){const el=$('sh-cab');if(el)el.innerHTML=cabinetHTML()}
 let REM_SIG={log:'',rec:'',cab:''},REM_SNAP=null,REM_T=0;
 function applyRemote(snap){REM_SNAP=snap;if(REM_T)return;REM_T=setTimeout(()=>{REM_T=0;const sn=REM_SNAP;REM_SNAP=null;if(sn)applyRemoteNow(sn)},120)}
 function applyRemoteNow(snap){const pend=JSON.stringify(PENDING),sl=JSON.stringify(snap.log||{})+pend,sr=JSON.stringify(snap.recipes||{})+pend,sc=JSON.stringify(snap.cabinet||{});
-  if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};renderCabinets()}
+  if(sc!==REM_SIG.cab){REM_SIG.cab=sc;CABS=snap&&snap.cabinet&&typeof snap.cabinet==='object'?snap.cabinet:{};dropOldShelves();renderCabinets()}
   if(sl!==REM_SIG.log){REM_SIG.log=sl;LOG=mergeRemote('log',snap.log).map(okLog).filter(Boolean).sort((a,b)=>(b.ts||0)-(a.ts||0));save('bb-log',LOG);if(window.BEANS_OK)checkTrophies();renderLog()}
   if(sr!==REM_SIG.rec){REM_SIG.rec=sr;CREC=mergeRemote('recipes',snap.recipes).map(sanRec).filter(Boolean);save('bb-myrecipes',CREC);recipesChanged()}}
 function startStream(){stopStream();if(!GROUP||!SYNC_DB||typeof EventSource==='undefined')return;setSync('connecting');
@@ -17578,9 +17582,10 @@ let SHADOW=load('bb-syncshadow',null),SYNC_AT=+load('bb-syncat',0)||0,SYNC_ERR='
 const syncOn=()=>!!(window.PROFILE_OK&&ACCT&&SYNC_DB);
 const syncBase=()=>SYNC_DB.replace(/\/+$/,'');
 // The lists as stored, keyed by id. Brews and recipes other people added to a shared log are never copied into your
-// account, in the log or after leaving it (#209, #265).
-function localList(k){let a;try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){a=[]}if(!Array.isArray(a))a=[];const m=new Map();
-  for(const x of a)if(x&&typeof x.id==='string'&&SYNC_ID.test(x.id)&&!(k==='bb-log'&&!ownLog(x))&&!(k==='bb-myrecipes'&&!ownRec(x)))m.set(x.id,JSON.stringify(x));return{a,m}}
+// account, in the log or after leaving it (#209, #265). (held: what's left out for that reason. It's still here, so it isn't a
+// deletion: older versions had put your friends' recipes, and yours from under an earlier name, in the account.)
+function localList(k){let a;try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){a=[]}if(!Array.isArray(a))a=[];const m=new Map(),held=new Set();
+  for(const x of a)if(x&&typeof x.id==='string'&&SYNC_ID.test(x.id)){if(k==='bb-log'&&!ownLog(x)||k==='bb-myrecipes'&&!ownRec(x))held.add(x.id);else m.set(x.id,JSON.stringify(x))}return{a,m,held}}
 // One item, three ways. Returns 'push', 'pull' or '' (nothing to do), and settles the shadow when both already agree.
 // The last agreed copy of each coffee and recipe is kept too, so when one was changed in two places the two
 // changes can be put together field by field: tasting notes added on the phone and a brew that updated the bag on the
@@ -17620,7 +17625,7 @@ async function sync(apply){if(!syncOn())return false;if(SYNC_BUSY){SYNC_MORE=Mat
     for(const k of SYNC_COLS){RAW[k]=localStorage.getItem(k);const L=localList(k),RC=(R.col&&R.col[k])||{},pre='c|'+k+'|';
       const ids=new Set([...L.m.keys(),...Object.keys(RC).filter(i=>SYNC_ID.test(i)),...Object.keys(H).filter(x=>x.startsWith(pre)).map(x=>x.slice(pre.length))]);
       const sets=new Map(),dels=new Set();
-      for(const id of ids){const l=L.m.has(id)?L.m.get(id):null,r=txt(RC[id]),bt=SYNC_BASE_COLS.includes(k)&&SHADOW.b?SHADOW.b[pre+id]:null;
+      for(const id of ids){if(L.held.has(id))continue;const l=L.m.has(id)?L.m.get(id):null,r=txt(RC[id]),bt=SYNC_BASE_COLS.includes(k)&&SHADOW.b?SHADOW.b[pre+id]:null;
         // Changed here and in the account since the last sync: put the two together field by field. This needs the page
         // to reload afterwards, so it waits for a sync that can (until then nothing is sent, and nothing is lost).
         if(l!=null&&r!=null&&bt&&H[pre+id]!==undefined&&fnv(l)!==H[pre+id]&&fnv(r)!==H[pre+id]&&l!==r){if(!apply)continue;

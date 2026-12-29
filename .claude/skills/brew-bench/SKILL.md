@@ -89,6 +89,19 @@ This work must never reach the main app.
 - `android.yml` builds on every branch; only dev's working branch publishes `brew-bench-test.apk` to the `test-build` release (other branches' APKs are the `brew-bench-apk` artifact). That is the
   separate "Brew Bench Test" app, which is fine to update. Never create or edit any other release.
 
+### Before a release (only when the owner asks to prepare one; publishing still needs their yes)
+
+The test app starts with demo data and no account, so it never shows what an update does to someone's own data. Check
+that with release builds (`tools/build.py --app`, without `--test`), main's and ours, served in turn at one address:
+
+- fill main with a year of data and photos, swap ours in, and compare every `bb-*` key and photo; then swap main back;
+- the same signed in, with a second phone still on main, in a shared log, and after a change of name: nothing in the
+  account may turn into a deletion (`del`). Leaving something out of the sync is not deleting it (Dec 29: friends'
+  recipes an older version had uploaded were being deleted from the account);
+- when a shared record moves to a new key, take the old one down (Dec 29: the shelf shared by an older version stayed up
+  under the person's name, even with sharing off);
+- links, backups and `#tab` addresses made by main still open; a new install is empty; the website's update offer works.
+
 ## Design language
 
 Keep every screen in one visual system. When something "doesn't look like the design language", it usually broke one

@@ -41,4 +41,13 @@ const seeA=await A.p.evaluate(()=>{renderCabinets();const e=document.querySelect
 ok('Sam A sees Sam B’s shelf (Sam B house blend)',/Sam B house blend/.test(seeA),seeA.replace(/\n/g,' | '));
 const seeB=await B.p.evaluate(()=>{renderCabinets();const e=document.querySelector('#sh-cab');return e?e.innerText:''});
 ok('Sam B sees Sam A’s shelf',/Guji|Karimukui|Aroma/.test(seeB),seeB.replace(/\n/g,' | '));
+// A shelf an older version left under your name (no id on it) comes down once you've updated; a friend's stays.
+const cab=()=>Object.keys(at(['groups',code,'cabinet'])||{}).sort(),idA=await A.p.evaluate(()=>cabKey()),idB=await B.p.evaluate(()=>cabKey()),beans=[{n:'Old shelf',r:'',o:'',p:'',f:''}];
+setPath(['groups',code,'cabinet','sam'],{by:'Sam',ts:1,beans});setPath(['groups',code,'cabinet','lina'],{by:'Lina',ts:1,beans});
+await reconnect(A.p);await until(A.p,()=>!cab().includes('sam'));
+ok('the shelf an older version left under your name is taken down, your friends’ stay',cab().join()===['lina',idA,idB].sort().join(),cab());
+// Signing in moves your shelf to your account's id: the one under this phone's id comes down.
+await A.p.evaluate(()=>{ACCT={uid:'uidsam1',email:'a@b.c',provider:'password',idToken:'tok',refresh:'r',exp:Date.now()+864e5};pushCabinet.sig='';pushCabinet()});
+await until(A.p,()=>cab().includes('uidsam1'));await reconnect(A.p);await until(A.p,()=>!cab().includes(idA));
+ok('after signing in, friends see one shelf of yours',cab().join()===['lina',idB,'uidsam1'].sort().join(),cab());
 ok('no errors',!A.errs.length&&!B.errs.length,A.errs.concat(B.errs));await b.close()})();
