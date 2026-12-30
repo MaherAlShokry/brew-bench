@@ -21,7 +21,9 @@ for(const w of [360,412])for(const mode of ['light','dark'])for(const long of [f
      if(r.right>innerWidth+1&&![...(function*(){for(let a=e.parentElement;a&&a!==R;a=a.parentElement)yield a})()].some(a=>/auto|scroll/.test(getComputedStyle(a).overflowX)))out.push('off screen: '+t)}}
   // siblings overlapping inside the same tile/card
   for(const box of R.querySelectorAll('.ds-card,.ftile,.drs,.knob,.orb,.cnote,.ccol,.dr-band,.lastbrew,.dr-cups,.dr-go,.dr-top,.onote,.dacts button')){if(!vis(box))continue;const kids=[...box.children].filter(k=>vis(k)&&getComputedStyle(k).position!=='absolute'&&!k.matches('.selw,select'));
-   for(let i=0;i<kids.length;i++)for(let j=i+1;j<kids.length;j++){const a=kids[i].getBoundingClientRect(),c=kids[j].getBoundingClientRect();if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)out.push('overlap in '+box.className+': '+(kids[i].textContent||'').trim().slice(0,16)+' × '+(kids[j].textContent||'').trim().slice(0,16))}}
+   for(let i=0;i<kids.length;i++)for(let j=i+1;j<kids.length;j++){
+    // (A dial's number sits inside its ring: tilecentre checks it has room there.)
+    if(box.matches('.knob')&&kids[i].matches('svg')&&kids[j].matches('b'))continue;const a=kids[i].getBoundingClientRect(),c=kids[j].getBoundingClientRect();if(a.left<c.right-1&&c.left<a.right-1&&a.top<c.bottom-1&&c.top<a.bottom-1)out.push('overlap in '+box.className+': '+(kids[i].textContent||'').trim().slice(0,16)+' × '+(kids[j].textContent||'').trim().slice(0,16))}}
   // the art in the recipe band and the region tile never under text
   const art=[...R.querySelectorAll('.dr-art,.rg-art')].filter(vis);for(const a of art){const ar=a.getBoundingClientRect();for(const t of a.parentElement.querySelectorAll('h2,p,b,span,small,label')){if(t.closest('.dr-art,.rg-art')||!vis(t)||!t.textContent.trim())continue;const tr=t.getBoundingClientRect();if(tr.right>ar.left+6&&tr.left<ar.right&&tr.bottom>ar.top+6&&tr.top<ar.bottom-6)out.push('text over picture: '+t.textContent.trim().slice(0,20))}}
   return[...new Set(out)]});

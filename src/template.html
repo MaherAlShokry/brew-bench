@@ -12658,7 +12658,7 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
   </div>
   <h3 class="sec">The bloom</h3>
   <p>The bloom degasses CO2, wets every particle evenly so later pours don't channel, and starts extraction early. Its length is a real variable.</p>
-  <div class="scroll"><table class="ref"><thead><tr><th>Bloom</th><th>Effect</th><th>Best for</th></tr></thead><tbody>
+  <div class="scroll"><table class="ref one"><thead><tr><th>Bloom</th><th>Effect</th><th>Best for</th></tr></thead><tbody>
     <tr><td>~30s</td><td>Often incomplete degassing on fresh beans. Uneven flow, thinner and brighter cup.</td><td>Older beans, darker roasts, loud anaerobics</td></tr>
     <tr><td>~45s</td><td>Enough gas out, even saturation, balanced.</td><td>Most coffees</td></tr>
     <tr><td>~60s</td><td>Real extraction during the bloom. More body and sweetness, some risk of bitterness and temperature drop.</td><td>Very fresh, light, dense roasts</td></tr>
@@ -18462,4 +18462,90 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 @media (max-width:280px){#dial .dr-cups{grid-template-columns:1fr 1fr}#dial .dr-cups p{grid-column:1/-1}#dial .drecipe>.dr-go{gap:10px}#dial .dr-go b{font-size:1.25rem}#dial .dr-go>i{width:48px;height:48px}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:220px){#dial #dknobs{grid-template-columns:minmax(0,1fr)!important}#dial .dr-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dial .dr-go>i{width:40px;height:40px}#dial .dr-go svg{width:20px;height:20px}}
+/* One thing per tile, in the middle of it: the picture, the value, its name. A tile whose words sat at the left left its right
+   half empty. Photo cards, cards of sentences and list rows stay left. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .bfacts.c2:not(.num):not(.top)>.bf:not(.bf-reg){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:8px!important;padding:14px 10px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .bfacts.c2:not(.num):not(.top)>.bf:not(.bf-reg)>span{flex:none!important;width:100%;min-width:0;text-align:center!important;align-items:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .bfacts.c2:not(.num):not(.top)>.bf:not(.bf-reg)>span>:is(b,small){text-align:center!important;margin-left:0!important;margin-right:0!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .bfacts.c2:not(.num):not(.top)>.bf:not(.bf-reg)>.bf-i{margin:0!important}
+/* Bloom times: a sentence beside two words left half a box blank, so the two boxes go one under the other. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs #ch-next .cd3 .cdclock>div:first-child{display:flex!important;flex-flow:row wrap!important;align-items:baseline!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #guide table.ref.one tr{grid-template-columns:minmax(0,1fr)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #guide .bfacts.c2>.bf>span>b{font-size:1.3rem!important;margin-block:2px}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .bfacts.c2:not(.num):not(.top)>.bf:not(.bf-reg)>.bf-go{display:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-gear .dsg-t{align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card .ds-pic{align-self:stretch!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-card :is(small,b){text-align:center!important;width:100%}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ftile:not(.wide):not(.fage){display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ftile:not(.wide):not(.fage)>.ft-ic{margin:0 0 8px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ftile:not(.wide):not(.fage)>label{order:1;align-self:center!important;justify-content:center!important;text-align:center}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ftile:not(.wide):not(.fage)>.ft-val{order:2;align-self:stretch!important;justify-content:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-gear .dsg-row{width:100%}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dcup .orb{align-items:center;text-align:center}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob{grid-template-columns:minmax(0,1fr)!important;justify-items:center;padding:14px 12px 12px!important}
+/* (The ring lies over its number, not under it: each number on top of a moving ring was drawn as a layer of its own at every tap.) */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>svg{grid-area:1/1!important;width:92px!important;height:92px!important;z-index:1;pointer-events:none}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>svg :is(.kt,.ka){stroke-width:4!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>b,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>.kin-w{grid-area:1/1!important;align-self:center!important;justify-self:center!important;margin:0!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>b{font-size:1.25rem!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>small{grid-area:2/1!important;margin:6px 0 0!important;text-align:center}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>.kpm{grid-area:3/1!important;justify-self:stretch}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bp-rings:is(.n1,.n2) .rps{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:0!important;padding:14px 8px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bp-rings:is(.n1,.n2) .rps-g{margin:0 0 8px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bp-rings:is(.n1,.n2) .rps>:is(b,small){align-self:center!important;text-align:center!important}
+/* A flavour on its own fills its row the way the Origin banner does: words in the middle of the left, its picture tall on the right. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-nc>.vx-nt:only-child{min-height:84px!important;justify-content:center!important;padding:12px 150px 12px 16px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-nc>.vx-nt:only-child>b{font-size:1.1rem!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-nc>.vx-nt:only-child>.vx-ns{left:auto!important;right:8px!important;top:auto!important;bottom:0!important;width:138px!important;height:92px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-bagp .bg2-st>span{flex-direction:column!important;gap:8px!important;padding:14px 10px!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-bagp .bg2-st>span>span{align-items:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #explore #explore-in .xcard2>.xc-foot{justify-content:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #explore #explore-in .xcard2 .xc-go{display:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #explore #explore-in .xcard2>b.xc-n{text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #bv-coffees .yc-hc{align-items:center!important;text-align:center!important;justify-content:center}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .crow.now.bnc:not(.rv-fav) :is(.bnc-n,.bnc-m){text-align:center!important;justify-content:center!important;align-self:stretch}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .crow.now.bnc:not(.rv-fav)>.bnc-chip{align-self:center!important;margin-inline:auto!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-regs2{grid-template-columns:repeat(auto-fit,minmax(min(6.4rem,40%),1fr))!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(2.3em,auto) 16px;justify-items:center!important;align-content:center;gap:8px!important;padding:12px 6px!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt>.pp-rt-top{display:contents!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt .pp-rt-g{grid-area:1/1!important;width:80px!important;height:80px!important;z-index:1}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt .pp-rt-g :is(.gt,.ga){stroke-width:3.4!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt>.pp-rt-n{grid-area:1/1!important;align-self:center!important;font-size:1.35rem!important;margin:0!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt>.pp-rt-n small{font-size:.74rem!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt .pp-rt-top em{grid-area:2/1!important;align-self:center;position:relative;z-index:1;text-align:center!important;overflow-wrap:normal!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-rt>.pp-rt-fl{grid-area:3/1!important;margin:0!important;justify-content:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .rsh>.rsh-chip{align-self:center!important;margin-inline:auto!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .rsh>.rsh-open,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .rsh>.rsh-open>b{text-align:center!important;width:100%}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .cups>.cupcard{width:66px!important;flex:0 0 auto!important;min-width:max-content!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dstep[data-step="tune"]>.dstep-in{padding-left:12px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .colshelf button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:3px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .colshelf button>i{flex:none;display:grid;place-items:center;width:42px;height:42px;margin-bottom:6px;border-radius:50%;background:var(--crm);color:var(--cc);--icx:var(--crm)}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .colshelf button>i svg{width:24px!important;height:24px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .colshelf button>:is(b,small){text-align:center!important;text-wrap:balance}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .rp-body .rscale.rs2 .rs-wr>.rs-t:first-child{grid-column:auto!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .rp-body .rscale.rs2 .rs-wr>.rs-t{justify-content:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .rp-body .rscale.rs2 .rs-wr>.rs-t>:is(small,.rs-r){flex:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .rp-body .rscale.rs2 .rs-wr>.rs-ice{grid-column:1/-1!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .chsheet .chg-li{flex-basis:clamp(136px,44vw,176px)!important;align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .chsheet .chg-lt{align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .ch-nums span{text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #gear .gx-kt{align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .gx-facts>.gx-fact{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:4px!important;padding:14px 10px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .gx-facts>.gx-fact>i{margin:0 0 4px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #settings-in .vibe>b{text-align:center!important;width:100%}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #settings-in .st-two>div{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #settings-in .st-two .st-ti{justify-content:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #settings-in .st-two .st-bar{align-self:stretch}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #settings-in .st-duo>.st-rem{align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-sc{align-items:center!important;text-align:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-sc>:is(b,small,.tr-left){text-align:center!important;align-self:stretch!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-sc>.tr-sci{width:64px!important;height:64px!important;flex:none}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tro-page .tr-sc>.tr-scf{align-self:stretch!important;margin-top:auto!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2{display:flex!important;flex-direction:column!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .pcard .p2-bw .p2-bts{display:flex!important;flex-wrap:wrap!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .pcard .p2-bw .p2-bt{flex:1 1 calc(50% - 4px)!important;min-width:min-content!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2>.p2-tags{flex:3 0 auto!important;align-content:center!important;align-items:center!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2>.p2-b{flex:2 0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2.p2-long:not(.p2-full) .p2-c{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;line-clamp:2;overflow:hidden!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2>.p2-all{align-self:flex-start;min-height:30px;margin:-7px 0;padding:0;border:0;background:none;font:700 .8rem/1 var(--body);color:var(--accent-ink)}
 </style>

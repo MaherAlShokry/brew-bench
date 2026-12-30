@@ -2364,15 +2364,16 @@ for(const n of ['pointerdown','click'])addEventListener(n,e=>{const k=e.target.c
 // Explore) started in that very moment.
 window.bbHold=()=>inkHold().finally(()=>{USER_AT=performance.now()});
 async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&&w.timerState&&await w.timerState();if(n&&(n.state==='run'||n.state==='pause'))return}catch(e){}
-  const all=INK_NEW,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0;
+  const all=INK_NEW,t0=performance.now(),l=all?inkList():INK_TABS;let seen=t0,rung=0;
   // (Noted at once: the long hold comes once a version, whatever happens to it.)
   if(all)inkNote();
   // The bottom-bar pages come first, and on a slow start get up to 8 s: with 4 s for everything, Varieties was built first and
   // nothing at all was drawn. The rest has what's left of 4 s.
-  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?600:tabs()?3600:7600);
+  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0-rung<(!all?600:tabs()?3600:7600);
   // The scene's ring moves on a step between jobs, resting at least .3 s: nothing else runs while it moves, so a step after
   // every job made each opening up to a second longer. (And never one right before the scene leaves.)
-  let beat=t0;const step=async()=>{if(window.bbBeat&&go()&&performance.now()-beat>300){await bbBeat();beat=performance.now()}};
+  // Its moves aren't taken out of the time for getting ready: on a slow phone they left Explore's third page for your second tap.
+  let beat=t0;const step=async()=>{const t=performance.now();if(window.bbBeat&&go()&&t-beat>300){await bbBeat();beat=performance.now();rung+=beat-t}};
   if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
   // The sheets (a coffee, a recipe, the timer) come right after the Beans views: last in line, a slow phone had none of them ready
   // but the lower half of pages people rarely open.
@@ -3063,14 +3064,14 @@ function rmeta(r){let m=RMETA.get(r);if(m)return m;// The time shown is when the
 const POUR=r=>['Cone dripper','Flat-bottom dripper'].includes(BREWERS[r.b].type)&&!ICED(r);
 // Collections: ready-made shelves that cut across brewers.
 const COLS=[
-  ['start','Start here','Forgiving pour-overs with few steps','#5E8B6F',r=>POUR(r)&&rmeta(r).level==='Easy'],
-  ['quick','Under 3 minutes','When you need coffee now','#C27A3A',r=>{const t=rmeta(r).time;return t!=null&&t<=180&&!ICED(r)&&!['esp'].includes(r.kind)}],
-  ['one','One pour','Bloom, pour once, done','#3F7C93',r=>POUR(r)&&rmeta(r).pours<=2],
-  ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150],
-  ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450],
-  ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced']];
+  ['start','Start here','Forgiving pour-overs with few steps','#5E8B6F',r=>POUR(r)&&rmeta(r).level==='Easy','sprout'],
+  ['quick','Under 3 minutes','When you need coffee now','#C27A3A',r=>{const t=rmeta(r).time;return t!=null&&t<=180&&!ICED(r)&&!['esp'].includes(r.kind)},'stopwatch'],
+  ['one','One pour','Bloom, pour once, done','#3F7C93',r=>POUR(r)&&rmeta(r).pours<=2,'drop'],
+  ['small','One small cup','15g of coffee or less','#9C6B8E',r=>r.dose<=15&&r.water>=150,'cup'],
+  ['big','For sharing','450g of water or more','#7A6A3A',r=>r.water>=450,'people'],
+  ['adv','Advanced','Two temperatures, fine control','#8E4A3A',r=>rmeta(r).level==='Advanced','thermo']];
 // The season's collection leads (seasons.js fills it in for the season it is).
-const SCOL=['season','Seasonal','','#8A5A3B',()=>false];COLS.unshift(SCOL);
+const SCOL=['season','Seasonal','','#8A5A3B',()=>false,'leaf'];COLS.unshift(SCOL);
 const COLBY=Object.fromEntries(COLS.map(c=>[c[0],c]));
 // Brewers that have recipes, in the guide's order, for the brewer shelf and the grouped list.
 const RBREWERS=()=>Object.keys(BREWERS).filter(k=>RFAM(k)===k&&RECIPES.some(r=>RFAM(r.b)===k));
@@ -3105,7 +3106,7 @@ function renderRHome(){const QI=(c,p)=>'<span class="qi ic t-'+({'#2F80ED':'h','
     '<div class="bshelf" role="group" aria-label="By brewer">'+RBREWERS().map(k=>'<button type="button" data-rb="'+k+'" aria-pressed="'+RF.includes('b:'+k)+'"><span class="bi" aria-hidden="true">'+brewArt(k)+'</span><span class="bs-tx"><b>'+esc(famName(k))+'</b></span></button>').join('')+'</div>'+
     (shelf.length?'<div class="rshelf">'+shelf.map(shCard).join('')+'</div>':'')+
     '<h3 class="rh">Brew by kind</h3><div class="cups">'+CUPS.map(([k,n,d,g,f,ic])=>'<button type="button" class="cupcard" data-cup="'+k+'" aria-pressed="'+RF.includes('cup:'+k)+'"><span class="cupart" style="--g:'+g+'">'+ic()+'</span><b>'+esc(n)+'</b></button>').join('')+'</div>'+
-    '<h3 class="rh">Collections</h3><div class="colshelf">'+COLS.map(([k,n,d,c,f])=>'<button type="button" data-col="'+k+'" aria-pressed="'+RF.includes('col:'+k)+'" style="--cc:'+c+'"><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'}
+    '<h3 class="rh">Collections</h3><div class="colshelf">'+COLS.map(([k,n,d,c,f,ic])=>'<button type="button" data-col="'+k+'" aria-pressed="'+RF.includes('col:'+k)+'" style="--cc:'+c+'"><i aria-hidden="true">'+SXI[ic]+'</i><b>'+esc(n)+'</b><small>'+esc(d)+'</small></button>').join('')+'</div>'}
 const ICO_TROPHY=()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICO.trophy+'"/></svg>';
 // A random recipe for the brewers you have (a family counts), never the last pick twice running.
 function surpriseRecipe(){const mine=RECIPES.map((r,i)=>i).filter(i=>MYB.some(b=>RFAM(b)===RFAM(RECIPES[i].b)));
@@ -3297,7 +3298,7 @@ function openRecipe(i){const r=RECIPES[i],B=BREWERS[r.b],d=$('vd'),shared=!!(r.c
      // The coffee as the app's dock: less and more as round buttons either side of a cream pill with the bean and the grams.
      '<div class="rs-dock">'+ib('minus','data-rsd="-1"','Less coffee','sm')+'<span class="rs-v"><i aria-hidden="true">'+SXI.bean+'</i><span class="rs-vt"><span class="rs-k">Your brew</span><b id="rs-d"></b></span></span>'+ib('plus','data-rsd="1"','More coffee','sm')+'</div>'+
      // Under it, three tiles: the water it takes, the ratio, and the iced switch.
-     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span><i class="rs-sw" aria-hidden="true"></i></button></span></div><div id="rs-body"></div>'+'</div>';
+     '<span class="rs-wr"><span class="rs-t"><i aria-hidden="true">'+SXI.drop+'</i><small id="rs-w"></small></span><span class="rs-t"><i aria-hidden="true">'+SXI.scale+'</i><span class="rs-r" id="rs-r"></span><small class="rs-rl">ratio</small></span><button type="button" class="ib rs-ice" id="rs-ice" aria-pressed="false" aria-label="Iced: brew over ice" title="Iced: brew over ice">'+bIc('ice')+'<span>Iced</span><i class="rs-sw" aria-hidden="true"></i></button></span></div><div id="rs-body"></div>'+'</div>';
   // Scale it: the coffee in 1 g steps (the water, pours and pour chart follow at the recipe's ratio; in a dripper the
   // grind and the pour times follow too, see doseOff),
   // and Iced brews the same coffee with 60 % of the water hot, straight onto the rest as ice.
@@ -3565,14 +3566,16 @@ function renderProcesses(){PQ=($('psearch')&&$('psearch').value||'').trim().toLo
   const pl=Object.entries(PROCESSES).filter(([,p])=>pKeep(p));
   $('pgrid').innerHTML=pl.length?'':'<p class="hint">No processes match. Try a word like honey, anaerobic or decaf.</p>';if(pl.length){
     // A process as a frosted card in its family's colour: the flask on a disc beside the name, what it is, its notes and
-    // how to brew it, all shown (no tap to open it).
-    const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' ');
-      return '<article class="card pcard psq psq2 open" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
-      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p><div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
+    // how to brew it, all shown (no tap to open it). Only the few long descriptions fold after two lines: one of them
+    // stretched every card in its strip, which left the others half empty.
+    const card=([k,p])=>{const parts=String(p.char).split(/(?<=[.!?])\s+/),first=parts.shift(),rest=parts.join(' '),long=p.char.length>190;
+      return '<article class="card pcard psq psq2 open'+(long?' p2-long':'')+'" id="pc-'+k+'" style="--c:'+PCOL[p.cat]+'"><span class="p2-h"><span class="p2-d" aria-hidden="true">'+SXI.flask+'</span><h3>'+esc(p.name)+'</h3></span>'+
+      '<p class="p2-c">'+esc(first)+(rest?'<span class="p2-more"> '+esc(rest)+'</span>':'')+'</p>'+(long?'<button type="button" class="p2-all" aria-expanded="false" aria-label="Read more about '+esc(p.name)+'">Read more</button>':'')+'<div class="p2-tags">'+p.notes.slice(0,3).map(n=>npill(n,npFam(n)||PCOL[p.cat])).join('')+'</div>'+
       pBrewHTML(p)+'</article>'};
     const cats=Object.keys(PCAT).filter(c=>pl.some(([,p])=>p.cat===c));
     $('pgrid').innerHTML=cats.map(c=>'<div class="vfam pfam" data-f="'+c+'" style="--c:'+PCOL[c]+'"><h3 class="vfam-h"><i aria-hidden="true"></i>'+esc(PCAT[c])+'</h3><div class="vrow prow" tabindex="0" aria-label="'+esc(PCAT[c])+'">'+pl.filter(([,p])=>p.cat===c).map(card).join('')+'</div></div>').join('')}
     cvHoldKids($('pgrid'),'process');
+  $('pgrid').onclick=e=>{const b=e.target.closest('.p2-all');if(b){const on=b.parentElement.classList.toggle('p2-full');b.setAttribute('aria-expanded',on);b.textContent=on?'Show less':'Read more'}};
   // The map: four quarters (bright or soft, clean or wild) and each process a dot in its family's colour, nudged apart
   // until none hides another. The picked one wears a ring and the row under the map says what it is, with a way to its card.
   const L=2,T=2,R=358,B=346,mx=(L+R)/2,my=(T+B)/2,rd=9.5,px=f=>L+22+f/1.7*(R-L-50),py=a=>my-Math.sign(a)*Math.pow(Math.min(1,Math.abs(a)/1.6),.6)*128;

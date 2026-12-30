@@ -67,6 +67,8 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Opening scene: getting the app ready while the logo builds | 62% of its frames lost. The logo has the chip to itself (`sp-alone`), then the ring takes one step between two jobs (`bbBeat`). |
 | Opening scene: the ring's first step together with the page being shown under it | That step always skipped (110-167 ms). The step comes first, then the page (18-41 ms). |
 | Opening scene: waiting for a dozen calm-or-not frames between jobs | On a slow phone that's seconds each. The wait ends after 0.6 s. |
+| Opening scene: the ring's moves taken out of the 600 ms for getting pages ready | On a slow phone Explore's third page was left for the second tap (`inkahead` failed on GitHub). Only the work counts now (`rung` in `inkHold`). |
+| Words on top of a ring or picture that has a layer of its own (`will-change`) | Each word became a layer too, up to 400 x 590 px (`layersane` 15 to 19). Put the ring over the words (`z-index:1;pointer-events:none`): same look, no extra layer. |
 | Measuring two builds in the lab with one saved browser state | The state belongs to one address and one build: the other opened with no coffees, or as a first opening. One each (`port` + `BUILD_ID`), and warm the graphics side first (a phone keeps its programs). |
 | A button that is a direct part of a coffee's page styled with `all:unset` | It also drops `contain` and the hold on lower sections, so it was drawn while the page slid in. Reset only its look. |
 | Two vibrations for one −/+ (a dial's slider and its button) | On Android the second cancels the first, and under 20 ms many motors don't move: nothing was felt. One tick per press, from one list (`STEP` in select.js), with the phone's own click effect. A new −/+ goes in that list; `brewcalm` checks each. |
@@ -88,3 +90,8 @@ through `factCard`, the `--fr`/`--frs` surface, the `.vx-nt` flavour cards) and 
 A redesign that keeps every part where it was reads as "the old design, just reskinned" (Dec 30). Ask first where each thing belongs
 (cups beside the numbers they change, a settings button beside the heading it's about, Start as the foot of its card), reuse the
 page's own controls and columns, and only then colour it. Measure the left and right edges of every part against its neighbours.
+
+A tile that holds one thing with its words at the left: its right half is bare and it "feels empty" (Dec 30, "I said this numerous times").
+One icon, number or name per tile sits in the middle of it, stacked (picture, number, name), and a number that has a ring goes inside the ring.
+A strip of cards is as tall as its longest text, so one long text leaves a hole in every other card: fold the long one ("Read more") and share
+the spare room out. Photo cards, cards of sentences and list rows stay left. `tilecentre` checks all of it.

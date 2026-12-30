@@ -44,7 +44,7 @@ ok('200% text, Your roasteries: each roastery name shows more than its first let
 await close();await p.waitForTimeout(300);await p.evaluate(()=>openBean(BEANS[0].id));await until("document.querySelector('#bd-buys')");await p.waitForTimeout(1000);
 await p.evaluate(()=>{const d=document.getElementById('vd');d.scrollTop+=document.querySelector('#bd-buys').getBoundingClientRect().top-200});await p.waitForTimeout(500);
 r=await p.evaluate(()=>[...document.querySelectorAll('#vd .bd-acts .bf b')].map(e=>{const q=e.getBoundingClientRect(),t=e.closest('.bf').getBoundingClientRect(),i=e.closest('.bf').querySelector('.bf-i').getBoundingClientRect();
-  return [e.textContent.trim(),e.scrollWidth>e.clientWidth+1||q.right>t.right-4||q.bottom>t.bottom,q.left<i.right]}));
+  return [e.textContent.trim(),e.scrollWidth>e.clientWidth+1||q.right>t.right-4||q.bottom>t.bottom,q.left<i.right&&q.top<i.bottom-1]}));
 ok('200% text, coffee page: what you can do with the bag is whole, inside its tile and clear of its icon',r.length>=3&&r.every(x=>!x[1]&&!x[2]),r);await p.screenshot({path:'qa-z200-bean-dock.png'});
 // 8. Origin page dock
 await close();await p.waitForTimeout(300);await p.evaluate(()=>openOrigin(BEANS[0].origin));await until("document.querySelector('#vd .og-dock')");await p.waitForTimeout(1200);
