@@ -22,12 +22,13 @@ for(const [theme,w] of [['light',360],['dark',320]]){const T=theme+' '+w+': ';
   await p.evaluate(()=>[...document.querySelectorAll('#toast button')].find(x=>/undo/i.test(x.textContent)).click());const n2=await rows();
   ok(T+'What did you taste?: Clear all empties the notes, hides itself, and Undo brings them back',n0.n===3&&n0.clear&&n0.count==='3'&&n1.n===0&&!n1.clear&&n2.n===3&&n2.clear,[n0,n1,n2]);
   await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(400);
-  // #455 A coffee's More: one card, its rows' icons in one line and their controls ending at one edge.
-  await p.evaluate(()=>openBean(BEANS.find(b=>b.shelf).id));await p.waitForSelector('#vd .bm-card');await p.waitForTimeout(700);
-  const m=await p.evaluate(()=>{const C=[...document.querySelectorAll('#vd .bd-more .bm-card')],d=C[0],box=d.getBoundingClientRect();const R=[...d.children].filter(x=>x.offsetParent&&x.getBoundingClientRect().height>20);
-    const x=s=>[...new Set(R.map(r=>{const e=r.querySelector(s);return e?Math.round(e.getBoundingClientRect().left):null}).filter(v=>v!==null))];
-    return{cards:C.length,rows:R.length,ic:x('.bm-i,.bm-a>i'),low:R.filter(r=>r.getBoundingClientRect().height<48).length,out:[...d.querySelectorAll('button')].filter(e=>e.offsetParent&&e.getBoundingClientRect().right>box.right+1).length}});
-  ok(T+'coffee More: one card, icons in one line, rows at least 48px, nothing past its edge',m.cards===1&&m.rows>=3&&m.ic.length===1&&!m.low&&!m.out,m);
+  // #455 The foot of a coffee's page: one card, everything in it in two even columns, steppers and buttons one height.
+  await p.evaluate(()=>openBean(BEANS.find(b=>b.shelf).id));await p.waitForSelector('#vd .bm3');await p.waitForTimeout(700);
+  const m=await p.evaluate(()=>{const C=[...document.querySelectorAll('#vd .bm3')],d=C[0],box=d.getBoundingClientRect(),R=[...d.querySelectorAll('.bm3-r')].filter(x=>x.offsetParent),q=e=>e.getBoundingClientRect(),
+    k=R.flatMap(r=>[...r.children].filter(e=>e.offsetParent&&!e.matches('.bm3-w'))),u=f=>[...new Set(k.map(e=>Math.round(f(q(e)))))];
+    return{cards:C.length,rows:R.length,left:u(r=>r.left),right:u(r=>r.right),tall:[...new Set([...d.querySelectorAll('.bm3-s,.bm3-b')].filter(e=>e.offsetParent).map(e=>Math.round(q(e).height)))],
+      small:[...d.querySelectorAll('.bm3-s button')].filter(e=>q(e).width<40||q(e).height<40).length,out:[...d.querySelectorAll('button')].filter(e=>e.offsetParent&&q(e).right>box.right+1).length}});
+  ok(T+'coffee page foot: one card in two even columns, one control height of at least 48px, nothing past its edge',m.cards===1&&m.rows>=3&&m.left.length===2&&m.right.length===2&&m.tall.length===1&&m.tall[0]>=48&&!m.small&&!m.out,m);
   await p.evaluate(()=>$('vd').close());await p.waitForTimeout(400);
   // #452 Advent, scrolled: the bar shows the box's photo whole beside its name (the heading box used to cut its foot off).
   await p.evaluate(async()=>{const cv=document.createElement('canvas');cv.width=600;cv.height=500;cv.getContext('2d').fillRect(0,0,600,500);await BIMG.put('dcal',cv.toDataURL('image/jpeg'));

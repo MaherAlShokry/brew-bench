@@ -65,11 +65,11 @@ const ADV=()=>{localStorage.setItem('bb-advent',JSON.stringify([{id:'cal1',name:
   await p.evaluate(()=>$('vd').close());
   // #433 the coffee page: bag cards are dark in dark, the line says "some" for 1 of 3, the heading is a section heading, the marks are explained.
   await p.evaluate(()=>{const x=BEANS.find(b=>b.flavours&&LOG.some(l=>l.snap&&l.snap.bean&&l.snap.bean.id===b.id&&flOf(l).length));x.bags=[{on:'2026-09-01',off:'2026-09-25',g:250}];openBean(x.id)});await p.waitForTimeout(1000);
-  const k=await p.evaluate(()=>{const bc=document.querySelector('#vd-in .bmb-c'),h=[...document.querySelectorAll('#vd-in h3')].find(x=>/cups vs the bag/.test(x.textContent)),hb=document.querySelector('#vd-in .cvb-h');
-    return {bag:bc&&__bg(bc),h:h&&h.className,line:hb&&hb.textContent,key:(document.querySelector('#vd-in .cvb-key')||{}).textContent}});
+  const k=await p.evaluate(()=>{const bc=document.querySelector('#vd-in .bg4-c'),h=[...document.querySelectorAll('#vd-in h3')].find(x=>/cups vs the bag/.test(x.textContent)),hb=document.querySelector('#vd-in .cv3-h');
+    return {bag:bc&&__bg(bc),h:h&&h.className,line:hb&&hb.textContent,key:[...document.querySelectorAll('#vd-in .cv3-l li')].map(e=>(e.querySelector('small')||{}).textContent||'')}});
   ok('#433 earlier bag card is dark in dark',k.bag&&lum(k.bag)<.08,k);ok('#433 "Your cups vs the bag" is a section heading',k.h==='bd-sh',k);
   const mm=/(\d+) of (\d+) on the bag/.exec(k.line||'');if(mm){const h=+mm[1],n=+mm[2];ok('#433 the line matches the count',h===n?/everything/.test(k.line):h*2>=n?/most of it/.test(k.line):h?/some of it/.test(k.line):/Not tasted/.test(k.line),k.line)}
-  ok('#433 the marks are explained',/found/.test(k.key||'')&&/not yet/.test(k.key||''),k.key);
+  ok('#433 the marks are explained: each note says how you taste it',k.key.length>1&&k.key.every(x=>x.length>2)&&k.key.some(x=>/^(Found|Close|Not yet)$/.test(x)),k.key);
   await p.evaluate(()=>$('vd').close());
   // #434 Over time: the number of cups only, a key, scale labels, and no fade over the profile's tab row (it fits).
   await p.evaluate(()=>{MXT='time';openMe()});await p.waitForTimeout(1000);

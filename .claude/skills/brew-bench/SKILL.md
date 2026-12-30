@@ -343,6 +343,9 @@ it was "not registered" (Dec 24). A drawing that hangs over the card's edge coun
 
 A flag in a tile much wider than a flag goes through `wideFlag()`: the whole flag at its own shape, its stripes carried on to both
 edges. Cropped to fill, Colombia lost its red. `tests/e2e/wideflag.cjs` counts the colours of every origin's flag.
+- Every − and + ticks once under the finger (the owner asked, Dec 30). A new one goes in the `STEP` list in `src/select.js`, never
+  with a vibration of its own; `tests/e2e/brewcalm.cjs` checks each.
+- A picker draws the page first and slides away after (`closeDrawn`). A block that changes with a dial goes through `drawParts`.
 
 ## Back button
 

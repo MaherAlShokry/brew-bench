@@ -60,10 +60,22 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Letting go of a coffee's held-back sections after the slide instead of during it | Worse: while they're held, the browser lays them out again on every frame (21 of 21, against 9 with nothing held). `display:none` and other sizes for them: the same. |
 | Keeping the page's header and body as separate layers after the slide, to save the redraw as it ends | 164 against 168 ms lost through a graphics chip: nothing. |
 | Judging speed with the browser's CPU slowdown, plain headless Chromium, or a browser kept open between runs | None of them shows what a phone's graphics chip has to do, so everything looked fixed. |
+| Brew page (Dec 30): rebuilding a whole block when one number in it changes | 324 parts swapped per dial step, scenes and buttons included. `drawParts` changes only what differs (8-14). |
+| Brew page: sliding a marker with `transform` or `translate` | Each slide splits the page into separate surfaces and joins them again: longer frames at its start and end. It moves with `left`, on a surface of its own (`will-change`, `contain`). |
+| Brew page: dropping the small dip of a pressed button | It does make 14 surfaces come and go, but without it a tap lost the same (55 against 61 ms). The dip stays. |
+| Closing a picker first and drawing the page after (or both at once) | The slide skipped (up to 136 ms). Draw first, then slide: `closeDrawn` (58 ms). |
+| Opening scene: getting the app ready while the logo builds | 62% of its frames lost. The logo has the chip to itself (`sp-alone`), then the ring takes one step between two jobs (`bbBeat`). |
+| Opening scene: the ring's first step together with the page being shown under it | That step always skipped (110-167 ms). The step comes first, then the page (18-41 ms). |
+| Opening scene: waiting for a dozen calm-or-not frames between jobs | On a slow phone that's seconds each. The wait ends after 0.6 s. |
+| Measuring two builds in the lab with one saved browser state | The state belongs to one address and one build: the other opened with no coffees, or as a first opening. One each (`port` + `BUILD_ID`), and warm the graphics side first (a phone keeps its programs). |
+| A button that is a direct part of a coffee's page styled with `all:unset` | It also drops `contain` and the hold on lower sections, so it was drawn while the page slid in. Reset only its look. |
+| Two vibrations for one −/+ (a dial's slider and its button) | On Android the second cancels the first, and under 20 ms many motors don't move: nothing was felt. One tick per press, from one list (`STEP` in select.js), with the phone's own click effect. A new −/+ goes in that list; `brewcalm` checks each. |
 
 ## Looks the owner had removed
 
 Gradients anywhere. The circle behind country flags. The strip of sections on Explore's pages and Championships. Subtitles on
 buttons and tabs. Season drawings outside cards and the Brew page. Neon tiles. Line icons. Android's own clock for the reminder
 time. Coffee cards on the profile (milestone badges instead). Reset grind and Pin to widget at the foot of a coffee. The map
-opening from a coffee's photo.
+opening from a coffee's photo. The Start brewing panel as a row of
+small tags with a cup stepper squeezed beside the button; two links (Grinder scales, Grind settings) to one page. On a coffee's
+page, lower half: capsules with − and + at each end, square tiles, and a plain list with its icons in discs away from the words.

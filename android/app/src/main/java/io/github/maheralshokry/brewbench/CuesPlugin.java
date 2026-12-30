@@ -57,7 +57,9 @@ public class CuesPlugin extends Plugin {
             }
             Vibrator v = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) {
-                if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(ms, -1));
+                // One short pulse is a tick under the finger: the phone's own click (a plain 12 ms pulse is too short for many motors to be felt).
+                if (Build.VERSION.SDK_INT >= 29 && ms.length == 2 && ms[1] <= 20) v.vibrate(VibrationEffect.createPredefined(ms[1] < 8 ? VibrationEffect.EFFECT_TICK : VibrationEffect.EFFECT_CLICK));
+                else if (Build.VERSION.SDK_INT >= 26) v.vibrate(VibrationEffect.createWaveform(ms, -1));
                 else v.vibrate(ms, -1);
             }
         } catch (Exception ignored) { }

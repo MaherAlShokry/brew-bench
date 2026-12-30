@@ -215,8 +215,6 @@ details.cal summary{cursor:pointer;font-weight:600}
 @media (min-width:960px){.atlas{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:start}}
 .mapbox{background:var(--ocean);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:hidden;position:relative}
 /* dial */
-.dialrow{display:flex;gap:12px;align-items:center;margin-top:6px}
-.dialmini{width:92px;height:92px;flex:none}
 .dialbig{width:170px;height:170px;display:block;margin:6px auto}
 .spec{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.92rem;margin:.6rem 0}
 .spec dt{font-family:var(--display);font-weight:600;color:var(--muted)}
@@ -802,7 +800,9 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 #splash{display:none}
 .splashing #splash{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:var(--paper);color:var(--ink);touch-action:none}
 .splashing body{overflow:hidden}
-.splashing #splash:not(.sp-hold){animation:sp-bail .42s 5s ease-in forwards}@keyframes sp-bail{to{opacity:0;visibility:hidden}}
+/* The app underneath isn't drawn while the scene plays (its first frame is the dearest one there is, and froze the scene). */
+.sp-alone :is(.appbar,.herowrap,.tabs,.wrap,.bottomnav,#toast,#sharesheet,#lsheet,#vd,#timer,#selsheet){opacity:0!important;transition:none!important}
+.splashing #splash:not(.sp-hold){animation:sp-bail .42s 7s ease-in forwards}@keyframes sp-bail{to{opacity:0;visibility:hidden}}
 /* The scene waits, held on its first frame, until the app has started underneath (sp-go): started at once it played
    while the page was being built and stuttered. It leaves with a soft fade while the scene lifts a little, rather than
    rushing towards you. */
@@ -815,7 +815,7 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 .sp-glow{position:absolute;inset:-20%;background:radial-gradient(42% 32% at 50% 44%,color-mix(in srgb,var(--honey) 30%,transparent),transparent 70%);animation:sp-glow 1.8s ease-out both}
 @keyframes sp-glow{from{opacity:0;transform:scale(.7)}}
 .sp-beans{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
-.spb{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:sp-bean 1.9s cubic-bezier(.2,.8,.3,1) var(--d) both}
+.spb{transform:translate(var(--x),var(--y)) rotate(var(--r));animation:sp-bean 1.5s cubic-bezier(.2,.8,.3,1) var(--d) both}
 @keyframes sp-bean{from{transform:translate(var(--x),calc(var(--y) + 70px)) rotate(calc(var(--r) - 50deg)) scale(.4);opacity:0}}
 .sp-stage{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:-6vh}
 .sp-art{width:min(52vw,230px);height:auto;overflow:visible}
@@ -879,12 +879,12 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 .sp-word{display:flex;flex-direction:column;align-items:center;margin-top:18px;font-family:var(--display);line-height:1.05;overflow:hidden;padding:2px 8px}
 .sp-word span{font-size:.95rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--cherry-ink);animation:sp-up .6s .55s cubic-bezier(.2,1,.3,1) both}
 .sp-word b{font-size:clamp(2rem,9vw,2.8rem);font-weight:800;letter-spacing:-.02em;animation:sp-up .7s .65s cubic-bezier(.2,1,.3,1) both}
-@keyframes sp-up{from{transform:translateY(110%);opacity:0}}
+@keyframes sp-up{from{transform:translateY(110%);opacity:.01}}
 .sp-tag{margin:8px 0 0;font-size:.95rem;color:var(--muted);animation:sp-fade .6s 1s ease-out both}
-@keyframes sp-fade{from{opacity:0;transform:translateY(6px)}}
+@keyframes sp-fade{from{opacity:.01;transform:translateY(6px)}}
 /* Seasonal drift on the opening scene: blossom, leaves and snow fall in from above and turn; summer's sparkles grow and fade in place. */
 #splash.sp-season .sp-beans{opacity:.32}
-#splash.sp-fall .spb{animation:sp-fallin 2.2s cubic-bezier(.3,.6,.4,1) var(--d) both}
+#splash.sp-fall .spb{animation:sp-fallin 1.6s cubic-bezier(.3,.6,.4,1) var(--d) both}
 @keyframes sp-fallin{from{transform:translate(calc(var(--x) - 24px),calc(var(--y) - 120px)) rotate(calc(var(--r) - 120deg)) scale(.6);opacity:0}}
 #splash.sp-twinkle .spb{animation:sp-twk 1.6s ease-out var(--d) both}
 @keyframes sp-twk{0%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(0);opacity:0}60%{transform:translate(var(--x),var(--y)) rotate(calc(var(--r) + 45deg)) scale(1.25)}}
@@ -893,16 +893,16 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 #splash .sp-glow{display:none!important}
 #splash .sp-stage{margin-top:-4vh}
 #splash .sp-plate{position:relative;display:grid;place-items:center;width:min(62vw,236px);aspect-ratio:1;border-radius:50%;background:var(--surface);box-shadow:0 0 0 clamp(34px,10vw,46px) color-mix(in srgb,var(--honey) 20%,var(--paper));animation:sp-plate .55s var(--spring) both}
-@keyframes sp-plate{from{transform:scale(.6);opacity:0}}
-#splash .sp-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);overflow:visible;animation:sp-turn 1.8s linear infinite}
+/* (A hundredth, not nothing, where a part starts: the chip then draws it for the first time while the scene still waits.) */
+@keyframes sp-plate{from{transform:scale(.6);opacity:.01}}
+/* The same for the scene's own fade, and the app under it: drawn once while it rests, or the fade began with a hitch. */
+.splashing #splash.sp-hold{opacity:.998}#splash{will-change:opacity}#splash :is(.sp-stage,.sp-ring){will-change:transform}
+#splash .sp-ring{position:absolute;inset:-9px;width:calc(100% + 18px);height:calc(100% + 18px);overflow:visible;transform:rotate(-90deg)}
 #splash .sp-ring circle{fill:none;stroke:var(--honey);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:sp-ring 1.2s .3s cubic-bezier(.5,0,.3,1) forwards}
-@keyframes sp-ring{to{stroke-dashoffset:.22}}
-/* The ring goes round, and what drifts behind goes on drifting, for as long as the app is getting ready; it closes as the app opens. (It
-   closed after 1.2 s, and the scene then stood still for up to 8 s: "the animation stucks. Let it play until the app is ready".) Both
-   run on the graphics chip, so they keep going while the app is busy underneath; nothing else in the scene could. */
-@keyframes sp-turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
-#splash .sp-beans{animation:sp-drift 40s linear infinite}@keyframes sp-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,440px,0)}}
-#splash.out .sp-ring circle{animation:sp-close .24s ease-out both}@keyframes sp-close{from{stroke-dashoffset:.22}to{stroke-dashoffset:0}}
+@keyframes sp-ring{to{stroke-dashoffset:.6}}
+/* Then the ring fills a step at a time while the app gets ready, each step between two jobs and never during one (bbBeat): anything that
+   moved all the time stuttered whenever a page was drawn underneath, on the graphics chip too. It closes as the app opens. */
+#splash.out .sp-ring circle{animation:sp-close .24s ease-out both}@keyframes sp-close{to{stroke-dashoffset:0}}
 #splash .sp-plate .sp-logo{width:64%;height:auto}
 #splash .sp-plate .sp-art{width:72%;height:auto}
 #splash .sp-word{margin-top:clamp(62px,11vh,84px)}
@@ -1042,12 +1042,6 @@ dialog#selsheet.pop .grab,dialog#selsheet.pop .selhead{display:none}
 .selhead{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:10px 16px 8px;background:var(--surface)}
 .selhead .grab{position:absolute;left:50%;top:6px;transform:translateX(-50%)}
 /* A coffee's cups against its bag: a small wheel of what you tasted, the bag's notes marked, and what else you find. */
-.cvb{background:var(--surface);border-radius:var(--r-lg);box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px;margin:8px 0 6px}
-.cvb-top{display:flex;align-items:center;gap:14px}.cvb-w{flex:none;width:86px;height:86px;display:block}.cvb-w>*{width:100%;height:100%}
-.cvb-h{display:flex;flex-direction:column;gap:2px;min-width:0}.cvb-h small{color:var(--muted);font-size:.8rem}.cvb-h b{font-family:var(--display);font-size:1.12rem}.cvb-h span{color:var(--muted);font-size:.9rem;line-height:1.35}
-.cvb-l{margin-top:12px}.cvb-l>small{display:block;font-size:.82rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:6px}.cvb-l .chips{margin:0}
-.cvb-key{margin:12px 0 0;font:600 .76rem/1.3 var(--body);color:var(--muted)}
-.cvb .chip em{font-style:normal;margin-left:6px;font-weight:700}.cvb-hit em{color:var(--leaf-ink,var(--leaf))}.cvb-near em{color:var(--honey-ink,var(--honey))}.cvb-miss{opacity:.65}.cvb-miss em{color:var(--muted)}
 /* Best of the box: its place, the coffee, and (rated the same as the one above) an arrow to put it first. */
 /* What scrolls under the sheet's title fades out beneath it (it was cut off in a hard line). */
 .selhead::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(var(--surface),color-mix(in srgb,var(--surface) 0%,transparent));pointer-events:none}
@@ -2408,7 +2402,7 @@ i.rl{font-style:inherit;font-variant-numeric:tabular-nums}
 .dstep[open] .dst small{display:none}
 .dchev{flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translateY(-3px);transition:transform var(--dur-2)}
 .dstep[open] .dchev{transform:rotate(-135deg) translateY(-2px)}
-.dstep-in{padding:0 2px 16px}.dstep-in,.dstep-in *{box-sizing:border-box}.dstep-in>.field:first-child{margin-top:0}.dcal-link{margin:14px 0 0}
+.dstep-in{padding:0 2px 16px}.dstep-in,.dstep-in *{box-sizing:border-box}.dstep-in>.field:first-child{margin-top:0}
 body.dial-ready .herowrap.on{display:none}
 .season{margin:14px 0;padding:14px;border-radius:var(--r-md);background:linear-gradient(135deg,color-mix(in srgb,var(--honey) 16%,var(--surface)),var(--surface));border:1px solid color-mix(in srgb,var(--honey) 30%,var(--line))}
 .ssn-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
@@ -4298,7 +4292,6 @@ html.droid dialog#vd .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-bac
 #dial .drecipe{margin-top:26px!important;border-radius:var(--r-xl)!important;padding:18px 16px 16px!important;background:var(--surface)!important;border:0!important;box-shadow:none!important}
 #dial .drecipe>.pill{background:var(--tile)!important}
 #dial .drecipe>h2{font:800 1.6rem/1.05 var(--display)!important;letter-spacing:-.025em}
-#dial .dr-dock{margin:18px 0 0;padding:16px 14px 14px;border-radius:var(--r-xl);background:var(--pop);color:var(--pop-ink);display:flex;flex-direction:column;gap:14px}
 #dial .stepper input{padding:0 2px!important;min-height:0!important;height:auto!important;background:transparent!important;border:0!important;box-shadow:none!important;text-align:center}
 #dial .seg.filters{background:none!important;padding:0!important;box-shadow:none!important;border:0!important;flex-wrap:wrap;gap:8px}
 @media (max-width:759px){#dial .minires{position:fixed!important;left:12px;right:12px;top:calc(var(--cut-top,0px) + 70px)!important;margin:0!important;z-index:30;border-radius:999px!important;padding:8px 8px 8px 18px!important;
@@ -4501,13 +4494,6 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #dial .drs>span{display:flex;flex-direction:column;min-width:0}
 #dial .drs b{font:800 1.05rem/1.15 var(--display);overflow-wrap:anywhere}
 #dial .drs small{font-size:.72rem;color:var(--muted)}
-/* The timer dock: a heading with the original recipe at its side, the numbers as tiles, one big Start. */
-#dial .dr-dock{padding:14px!important;gap:12px!important}
-#dial .drd-go{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:58px;padding:0 18px 0 8px;border:0;border-radius:999px;background:var(--accent);color:var(--esp2);font:800 1.08rem/1 var(--display);cursor:pointer}
-#dial .drd-go>i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--esp2);color:var(--accent);margin-right:auto}
-#dial .drd-go>i svg{width:18px;height:18px;fill:currentColor;margin-left:2px}
-#dial .drd-go>span{margin-right:auto;transform:translateX(-21px)}
-#dial .drd-go:active{transform:scale(.98)}
 #dial #o-chips .chip{display:inline-flex!important;align-items:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
 /* In the cup, refined: each measure its value on top, a slim track filled in its colour, its name beneath, all on
    one baseline; the notes as even chips; the advice and small print aligned to the card's edge. */
@@ -4530,31 +4516,11 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #dial .onote>span{font-size:.9rem!important}
 #dial .dincup .o-disc{margin:12px 0 0!important;padding:0!important;font-size:.74rem!important}
 #dial .drecipe .dr-eye{font:800 .74rem/1.2 var(--display)!important;letter-spacing:.02em;text-transform:none;margin:0 0 6px!important}
-/* The dock, refined: the header on one line with a small link, three even tiles whose values fit, Start centred. */
-#dial .dr-dock{padding:16px 14px 14px!important;gap:14px!important;border-radius:var(--r-xl)!important}
-#dial .drd-go{position:relative;justify-content:center!important;padding:0 56px!important;min-height:56px!important}
-#dial .drd-go>i{position:absolute;left:7px;top:50%;transform:translateY(-50%);margin:0!important;width:42px!important;height:42px!important}
-#dial .drd-go>span{margin:0!important;transform:none!important}
-/* The dock, as in the mockup: one line saying what you're brewing, then cups beside a big Start. The original recipe is
-   a small link at the top of the recipe card. */
 #dial .dr-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #dial .dr-top .dr-eye{margin:0!important}
-#dial .dr-dock{display:flex!important;flex-direction:column;gap:12px!important;padding:14px!important;border-radius:var(--r-xl)!important;background:var(--pop)!important;color:var(--pop-ink)!important}
-#dial .drd-line{margin:2px 4px 0;text-align:center;font-size:.86rem;line-height:1.35;color:color-mix(in srgb,var(--pop-ink) 72%,var(--pop))}
-#dial .drd-line b{color:var(--pop-ink);font-weight:700}
-#dial .drd-row{display:flex;align-items:center;gap:10px}
-#dial .drd-cups{flex:none;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--pop-ink) 12%,var(--pop))}
-#dial .drd-cups button{width:40px;height:40px;border:0;border-radius:50%;background:color-mix(in srgb,var(--pop-ink) 14%,var(--pop));color:var(--pop-ink);font:700 1.15rem/1 var(--body);cursor:pointer}
-#dial .drd-cups button:disabled{opacity:.35}
-#dial .drd-cups b{min-width:32px;text-align:center;font:800 1rem/1 var(--display)}
-#dial .drd-go{flex:1;position:static!important;display:flex!important;align-items:center;justify-content:center!important;gap:10px;min-height:52px!important;padding:0 18px!important;border:0;border-radius:999px;
-  background:var(--accent)!important;color:var(--esp2)!important;font:800 1.02rem/1 var(--display)!important;cursor:pointer}
-#dial .drd-go svg{width:18px;height:18px;fill:currentColor;flex:none}
-#dial .drd-go>i,#dial .drd-h,#dial .drd-n{display:none!important}
 /* The recipe card, full: a tinted band with the brewer drawn large behind its name and tags, then six even tiles. */
 #dial .drecipe{padding:0!important;overflow:hidden}
 #dial .drecipe>:not(.dr-band){margin-left:16px;margin-right:16px}
-#dial .drecipe>.dr-dock{margin:18px 14px 14px!important}
 #dial .dr-band{position:relative;isolation:isolate;padding:18px 16px 16px;background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--accent) 34%,transparent),transparent 62%),color-mix(in srgb,var(--accent) 12%,var(--surface))}
 #dial .dr-art{position:absolute;right:-6px;bottom:-10px;width:132px;height:132px;color:var(--accent-ink);opacity:.5;z-index:-1;pointer-events:none}
 #dial .dr-art svg{width:100%;height:100%}
@@ -4571,9 +4537,6 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #dial .drs b{font:800 1.12rem/1.1 var(--display)!important;white-space:nowrap}
 #dial .drs small{font-size:.72rem!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #dial .drecipe h3{margin-left:0;margin-right:0}
-#dial .drd-line{white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
-#dial .drd-cups button{width:36px!important;height:36px!important}
-#dial .drd-go{white-space:nowrap;min-width:0;font-size:1rem!important}
 #dial .dr-tags span{font:700 .74rem/1 var(--body)!important}
 /* Likely in the cup: flavour swatches. Two to a row, the most likely across the whole row; each tinted in its own
    colour with a round swatch of it, lit like a drop. */
@@ -12224,25 +12187,41 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
   </div>
 </div>
 <script>(function(){var h=document.documentElement,s=document.getElementById("splash");if(!h.classList.contains("splashing")){s.remove();return}
-  // Whatever the scene does, it always leaves: on a timer, on a tap, and (in CSS) after 4 s even if this script fails.
-  var done=false,end=function(q){if(done)return;done=true;if(q===true){s.remove();h.classList.remove("splashing");return}s.classList.add("out");setTimeout(function(){s.remove();h.classList.remove("splashing")},470)};
+  // The scene moves only while nothing else is going on: a phone's graphics chip draws one thing at a time, so whatever moved while a page
+  // was built or drawn underneath stuttered. The app underneath isn't drawn until the logo has built itself (sp-alone; an old web view brings
+  // it in bit by bit instead, see the head), what the app gets ready waits while bbScene is 1, and after that the ring moves one step
+  // between two jobs (bbBeat, asked by bbHold in app.js).
+  var frame=requestAnimationFrame,alone=!(+(/Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent)||[])[1]<110),
+    show=function(){var w=h.classList.contains("sp-alone");h.classList.remove("sp-alone");return w};
+  if(alone)h.classList.add("sp-alone");
+  // Whatever the scene does, it always leaves: on a timer, on a tap, and (in CSS) after 7 s even if this script fails.
+  // (Tapped away early, the app is drawn first and the scene fades after that.)
+  var done=false,end=function(q){if(done)return;done=true;window.bbScene=0;var was=show();if(q===true){s.remove();h.classList.remove("splashing");return}
+    var out=function(){ring.style.animation="";s.classList.add("out");setTimeout(function(){s.remove();h.classList.remove("splashing")},470)};if(was)frame(function(){frame(out)});else out()};
   // Opened from a widget or a notification: the app goes to that place underneath, then the scene lifts onto it at once.
   window.bbSplashEnd=end;
   s.addEventListener("pointerdown",function(e){e.preventDefault();end()});
-  // The scene plays once the app has started underneath (its scripts run, the first page drawn), so nothing competes
-  // with it; then 2.1 s to the end. (Never later than 1.2 s after the page began, so a slow start doesn't hold it.)
-  // It leaves as its own animations end, the fade starting over the last wisp of steam (it sat still for most of a
-  // second before), and plays a little
-  // at its own pace (a user found the quicker one over too soon), held a beat on the finished cup.
-  var went=false,go=function(){if(went)return;went=true;s.classList.add("sp-go");var R=1,t=0;
-    // (Not counting its own fail-safe exit, nor the season's flakes drifting in behind, which may still be settling.)
-    try{s.getAnimations({subtree:true}).forEach(function(a){var e=a.effect&&a.effect.getComputedTiming();if(!e||a.effect.target===s)return;a.playbackRate=R;
-      if(isFinite(e.endTime)&&a.animationName!=="sp-fallin")t=Math.max(t,e.endTime)})}catch(e){}
-    // The scene goes on (its ring turning, the season drifting) while the app draws its pages underneath (bbHold in app.js), so the first tap on each finds it ready:
-    // a moment, or the first time a new version opens up to 4 s (8 on a slow start). A tap still skips it.
-    setTimeout(function(){var h=window.bbHold;if(!h){end();return}s.classList.add("sp-hold");setTimeout(end,8000);h().then(end,end)},t?Math.min(3200,t/R+250):3200)},
-    ready=function(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,60)})})};
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();setTimeout(go,1200);
+  // The chip is free again: three frames on time (or .6 s of ones that weren't: a dozen slow ones held the app up for seconds).
+  var calm=function(){return new Promise(function(r){var n=0,l=performance.now(),z=l+600;frame(function f(){var t=performance.now();n=t-l<40?n+1:0;l=t;if(n>2||t>z)r();else frame(f)})})};
+  // One step of the ring, with the chip to itself: all the same size, so each is seen, smaller only near the end.
+  var ring=s.querySelector(".sp-ring circle"),left=.6;
+  window.bbBeat=function(){return calm().then(function(){if(done)return;var to=Math.max(left-.075,left*.75),a;window.bbScene=1;
+    try{a=ring.animate([{strokeDashoffset:left},{strokeDashoffset:to}],{duration:280,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"})}catch(e){}left=to;
+    return new Promise(function(r){setTimeout(r,300)}).then(function(){ring.style.strokeDashoffset=to;ring.style.animation="none";if(a)a.cancel();if(!done)window.bbScene=0})})};
+  // The scene plays once the app has started underneath (its scripts have run), about 1.9 s to the end of its own animations. In the
+  // Android app it starts as the phone's own opening screen fades off it (bbSceneGo, called by the app's shell): it used to play its first
+  // part behind that screen. (Never later than 1.2 s after the page began, 3 in the app, so a slow start doesn't hold it.)
+  var went=false,native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(),go=function(){if(went||done)return;went=true;window.bbScene=1;s.classList.add("sp-go");var t=0;
+    // (Not counting its own fail-safe exit. What goes round for ever, a flame or a puff of steam, stops with the rest.)
+    try{var l=s.getAnimations({subtree:true}).map(function(a){return a.effect&&a.effect.target!==s&&[a.effect,a.effect.getComputedTiming()]}).filter(Boolean);
+      l.forEach(function(x){if(isFinite(x[1].endTime))t=Math.max(t,x[1].endTime)});
+      l.forEach(function(x){if(!isFinite(x[1].endTime))x[0].updateTiming({iterations:Math.max(1,Math.floor((t-x[1].delay)/x[1].duration/2)*2)})})}catch(e){}
+    setTimeout(function(){if(done)return;window.bbScene=0;s.classList.add("sp-hold");var h=window.bbHold;if(!h){end();return}setTimeout(end,8000);
+      // (The ring's first step comes before the page under it is drawn: started together, that step skipped.)
+      (alone?bbBeat().then(show).then(calm).then(h).then(calm):h()).then(end,end)},t?Math.min(3200,t+60):2000)},
+    ready=function(){frame(function(){frame(function(){setTimeout(go,60)})})};window.bbSceneGo=ready;
+  if(native){addEventListener("load",function(){setTimeout(go,400)});setTimeout(go,3000)}
+  else{if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ready);else ready();setTimeout(go,1200)}
   try{(function(){
   // The scene follows the chosen logo: the V60 pour for the dripper; for the others the logo builds itself piece by
   // piece, then does what it does (the grinder's crank turns, the kettle pours, the moka puffs...).
@@ -12438,7 +12417,7 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
-      <div class="field"><label for="i-grind">Grind <span><span class="num" id="v-grind"></span></span></label><input type="range" id="i-grind"><div class="dialrow"><svg id="dialsvg" class="dialmini" viewBox="0 0 160 160" aria-hidden="true"></svg><p class="hint" style="margin:0"><button type="button" class="linkbtn" data-gearto="dials"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z M12 12l3.5-3.5 M12 6.5v1.5 M17.5 12H16 M6.5 12H8"/></svg>Grinder scales</button></p></div></div>
+      <div class="field"><label for="i-grind">Grind <span><span class="num" id="v-grind"></span></span></label><input type="range" id="i-grind"></div>
       <div class="two">
         <div class="field"><label for="i-temp">Water <span class="num" id="v-temp"></span></label><input type="range" id="i-temp" min="85" max="100" step="1"></div>
         <div class="field"><label for="i-ratio">Ratio <span class="num" id="v-ratio"></span></label><input type="range" id="i-ratio" min="13" max="18" step="0.5"></div>
@@ -12446,7 +12425,7 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
       <div class="field"><label for="i-bloom">Bloom <span class="num" id="v-bloom"></span></label><input type="range" id="i-bloom" min="20" max="180" step="5"></div>
       <div class="field" hidden><label for="i-steep">Steep <span class="num" id="v-steep"></span></label><input type="range" id="i-steep" min="10" max="600" step="5"></div>
       <div class="field"><div class="lbl">Agitation</div><div class="seg" id="g-agit"></div></div>
-      <p class="hint dcal-link"><button type="button" class="linkbtn" data-gearto="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9 M15 5v4 M9 15v4"/></svg>Grind settings</button></p>
+      <button type="button" class="dgs" data-gearto="set"><i data-sxi="cog" aria-hidden="true"></i><span>Grind settings</span></button>
       <div hidden>      <div class="cal">
         <summary>Calibrate to your grinders</summary>
         <p class="hint">Enter, in clicks from zero, the setting that gives you a balanced cup on each brewer. The dial reading shows beside each box. Predictions and recipe grinds are measured from these.</p>
@@ -16471,32 +16450,7 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 
 /* Coffee page, More (#455): one list card like the cups card above it. Each counter and action is a row (icon disc, words,
    controls on the right) with a hairline between; Remove stays a quiet red button under the card. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2{display:flex!important;flex-direction:column!important;gap:8px!important;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-card{margin:0 0 4px;padding:0 14px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 :is(.bm-dock,.bm-a){all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:64px;padding:10px 0;color:var(--ink)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-a{cursor:pointer}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 :is(.bm-dock+.bm-dock,.bm-dock+.bm-acts,.bm-a+.bm-a){border-top:1px solid var(--line)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-p{flex:1 1 auto;display:flex;align-items:center;gap:12px;min-width:0}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 :is(.bm-i,.bm-a>i){flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--bmb,var(--ink));color:var(--bmc,color-mix(in srgb,var(--honey) 62%,#fff));--icx:var(--bmb,var(--ink))}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.zdk #vd .bd-more.bm2{--bmb:var(--honey);--bmc:var(--esp2)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 :is(.bm-i,.bm-a>i) svg.sxi{width:20px;height:20px}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-tx{min-width:0}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 :is(.bm-tx>b,.bm-a>span:not(.bm-go)){display:block;font:800 1rem/1.2 var(--display);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-a>span:not(.bm-go){flex:1 1 auto;min-width:0;margin-left:4px}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-tx small{display:block;margin-top:2px;font:500 .8rem/1.2 var(--body);color:var(--muted);white-space:nowrap}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-tx small b{font-weight:800;color:var(--ink)}
 /* less and more as one pill, then the tick; the order on screen only, the reading order stays */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-r{all:unset;box-sizing:border-box;order:1;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:999px 0 0 999px;background:var(--surface2);color:var(--honey-ink);font:700 1.3rem/1 var(--display);cursor:pointer}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-r.bm-hy{order:2;margin-left:-8px;border-radius:0 999px 999px 0;box-shadow:inset 1px 0 0 var(--line)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-r:disabled{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-dock>.ib.bm-ok{order:3;flex:none;width:44px!important;height:44px!important;margin:0!important;border-radius:50%!important;background:var(--honey-ink)!important;color:var(--surface)!important;box-shadow:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-go{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--surface2)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-go svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-del{all:unset;box-sizing:border-box;align-self:center;display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;padding:10px 16px;border-radius:999px;color:#B5452F;font:700 .86rem/1 var(--display);cursor:pointer}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-del svg.sxi{width:18px;height:18px;--icx:var(--paper)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.zdk #vd .bd-more.bm2 .bm-del{color:#E8836C}
-@container (max-width:340px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2 .bm-tx>b .bm-x{display:none}}
 
 
 
@@ -16563,7 +16517,6 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 
 
 
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-more.bm2{container-type:inline-size}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bnc .bnc-pl{position:relative}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bnc .bnc-pl>.bnc-frost{position:absolute;top:auto;left:auto;right:6%;bottom:6%;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#5E9CC4;color:#fff;box-shadow:0 0 0 4px #FFFDF9,0 6px 14px -6px rgba(40,90,130,.6)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .bnc .bnc-pl>.bnc-frost svg.sxi{width:22px!important;height:22px!important;color:#fff!important}
@@ -16826,50 +16779,25 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .vd-tools{opacity:0;pointer-events:none;visibility:hidden;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out),visibility 0s var(--dur-2)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .vd-head.bd-full.named .bd-mtitle{display:-webkit-box!important;max-width:calc(100% - 72px - 70px)!important;font:800 1rem/1.12 var(--display)!important;-webkit-line-clamp:2}
 /* A coffee's earlier bags: small cards in one swiped row. */
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm-bags2{margin:6px 0 0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-h{display:flex!important;align-items:center;gap:8px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-h small{flex:none;width:auto!important}
-:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="light"] #vd .bmb-c{background:#FFFDF9;box-shadow:inset 0 0 0 1px rgba(40,25,15,.07),0 8px 18px -14px rgba(40,25,15,.35)}
-@media (prefers-color-scheme:light){:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="dark"]) #vd .bmb-c{background:#FFFDF9;box-shadow:inset 0 0 0 1px rgba(40,25,15,.07),0 8px 18px -14px rgba(40,25,15,.35)}}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-h small{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:color-mix(in srgb,var(--honey) 30%,transparent);font:800 .72rem/1 var(--display);color:var(--ink)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -20px;padding:2px 20px 6px;scroll-padding:0 20px}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row::-webkit-scrollbar{display:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c{position:relative;flex:none;width:min(168px,46%);min-height:150px;padding:14px 14px 12px;border-radius:var(--r-lg);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);scroll-snap-align:start;overflow:hidden;box-sizing:border-box}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row>.bmb-c:only-child{width:100%;min-height:0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-i{position:absolute;right:-10px;top:-8px;width:72px;height:72px;opacity:.14;color:var(--ink);pointer-events:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-i svg{width:100%;height:100%}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-n{display:block;font:800 1.9rem/1 var(--display);letter-spacing:-.02em;color:var(--ink)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-n sup{font-size:.5em;vertical-align:.9em;margin-left:1px}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-l{display:block;margin-top:2px;font:600 .78rem/1.2 var(--body);color:var(--muted)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dl{display:flex;flex-direction:column;gap:6px;margin:12px 0 0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-row>.bmb-c:only-child dl{flex-direction:row;flex-wrap:wrap;gap:6px 18px}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dl>div{display:flex;flex-direction:column}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dt{font:600 .68rem/1.2 var(--body);color:var(--muted)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bmb-c dd{margin:0;font:800 .86rem/1.2 var(--display);color:var(--ink)}
 /* Tune it is the one place for the settings: the knobs, then what they don't cover (agitation, and the way to your
    grinder's settings) as one quiet card. The sliders the knobs drive stay for them, out of sight, so nothing is shown
    twice; the "All the dials" fold is gone. */
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>summary{display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind)>:not(.dialrow),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #dialsvg,
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind),
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .two:has(#i-temp),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-bloom){display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dialrow{display:block!important;margin:0 -4px 0 0!important;padding-right:4px}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind){margin:0!important;padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding:16px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in>*{min-width:0}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){grid-column:1/-1;order:-1;margin:0!important}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind){order:1}:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{order:2}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dialrow .hint{margin:0!important;display:block}
-/* They go to other screens: two quiet links under one hairline (which runs across the gap between them). */
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow,.dcal-link){border-top:1px solid var(--hair)!important;padding-top:6px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn{display:flex!important;align-items:center;gap:6px;width:100%;justify-content:center;min-height:44px;margin:0!important;padding:8px 10px!important;font-size:.82rem!important;font-weight:700!important;background:none!important;box-shadow:none!important;color:var(--cherry-ink)!important;white-space:nowrap;box-sizing:border-box;overflow:hidden}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] :is(.dialrow .hint,.dcal-link) .linkbtn svg{flex:none;width:18px!important;height:18px!important;position:static!important;margin:0!important}
+/* The way to your grinder's settings: one button across the card, in the Agitation switch's shape. */
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dgs{all:unset;box-sizing:border-box;grid-column:1/-1;order:2;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .95rem/1.15 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dgs i{display:grid;flex:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dgs svg{width:20px;height:20px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit)>.lbl{margin:0 2px 8px!important;padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]{padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit>button{min-width:0;flex:1 1 0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dcal-link{margin:0 0 0 -4px!important;padding-left:4px}
-/* A steeping recipe's Steep row takes a full row under Agitation, so Grinder scales and Grind settings stay side by side
-   under it (it took the left half and pushed Grinder scales beside it). Its -/+ wear the knob tiles' fill, height and marks. */
+/* A steeping recipe's Steep row takes a full row under Agitation, above Grind settings. Its -/+ wear the knob tiles' fill, height and marks. */
 :root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep){grid-column:1/-1;order:0;margin:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep)>label{margin-bottom:6px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .rng-b{width:44px;height:44px;background:var(--surface2);color:var(--ink)}
@@ -17232,7 +17160,6 @@ dialog#vd#vd .bf3-head.solid .vd-tools>.bn-tool svg.sxi{color:var(--ink)!importa
 /* Brew log cards: Brew again stands on its own (the recipe is in the chip just above it; squeezed beside the share
    and edit buttons its name was cut short). */
 #log#log .le-again>span>small{display:none}
-@media (max-width:374px){#dial#dial .dcal-link .linkbtn{padding-left:6px!important;padding-right:6px!important;gap:5px!important;white-space:nowrap}}
 /* Round back button when the label would run under the top icons */
 dialog#vd#vd .vd-head.bk-tight>.vd-back{width:40px!important;max-width:40px!important;padding:0!important;font-size:0!important;display:flex!important;align-items:center;justify-content:center}
 dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
@@ -17336,27 +17263,6 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
 :root:root:root:root:root:root:root:root #vd .tb-grid>.tb-rst b{overflow-wrap:anywhere}
 
 /* Your best brew on a coffee's page: a card like the page's others. */
-:root:root:root:root:root:root:root:root:root:root #vd .bb2{margin:18px 0 6px;padding:16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);display:flex;flex-direction:column;gap:14px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-h{display:flex;align-items:center;gap:12px;min-width:0}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--btn-hy,#E2B866);color:#2A1A0E}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-ic svg{width:24px;height:24px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-ht{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-ht b{font:800 1.12rem/1.15 var(--display)}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-ht small{font:600 .8rem/1.2 var(--body);color:var(--muted)}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-st{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--ink)}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-st svg{width:16px;height:16px;color:var(--accent)}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-st b{font:800 .95rem/1 var(--display)}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-t{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 6px 10px;border-radius:var(--r-md);background:var(--surface2)}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-t i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,var(--surface));color:var(--accent-ink,var(--accent));margin-bottom:2px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-t i svg{--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-t i svg{width:18px;height:18px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-t b{font:800 1.3rem/1.05 var(--display);letter-spacing:-.01em}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-t small{font:600 .74rem/1.2 var(--body);color:var(--muted);overflow-wrap:anywhere}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-f{display:flex;flex-wrap:wrap;gap:6px}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:3px 12px 3px 4px;border-radius:999px;background:var(--surface2);font:700 .8rem/1.2 var(--body);color:var(--ink);max-width:100%}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-chip i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink,var(--accent))}
-:root:root:root:root:root:root:root:root:root:root #vd .bb2-chip i svg{width:14px;height:14px}
 
 /* A coffee opened from another page (its roastery, a calendar): once you scroll and its name shows in the top bar, the
    back pill folds to a round arrow, so the name never runs under it. */
@@ -17885,7 +17791,6 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate:has(>img){position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;border-radius:inherit!important;box-shadow:none!important;transform:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top:has(>.ro-plate>img){aspect-ratio:1.07/1;height:auto!important;padding:0!important;overflow:hidden}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#beans,#vd) .rov2 .rv-card .bcc-top>.ro-plate>img{position:absolute;inset:0;width:100%!important;height:100%!important;max-width:none!important;object-fit:cover!important;border-radius:0!important;padding:0!important;margin:0!important;transform:none!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .cvb .cvb-x em{font-style:normal;font-size:.62rem;letter-spacing:1px;opacity:.85}
 
 /* Motion, one set for the whole app (this layer has the last word):
    pages slide in the way you are going and fade up quickly (see "Page transitions" above); a bottom-bar tab slides from
@@ -18219,8 +18124,6 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* c Profile / map note tiles label */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#vd,#map #info,.ntrow) .vx-nt small{color:var(--crm)!important}
 /* d Coffee sheet 'your cups vs the bag' missed chips */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .cvb-miss{opacity:.85!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .cvb-miss em{color:color-mix(in srgb,var(--muted) 50%,var(--ink))!important}
 /* e Coffees season deck count */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .cd-gn small{color:color-mix(in srgb,var(--crm) 78%,transparent)!important}
 /* f Flavour wheel step counter */
@@ -18246,8 +18149,6 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tb-sh small{color:var(--crm)!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #lsheet .tk-d :is(.tk-dv b,.tk-dv small,.tk-dl){color:var(--crm)!important;opacity:1!important}
 /* Missed flavour chips: say "missed" with the em mark, not by fading the whole chip */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .cvb .chip.cvb-miss{opacity:1!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .cvb .chip.cvb-miss em{color:var(--muted)!important}
 /* Variety tile (follows #342): 50% so it holds in spring and autumn too */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .tb-t.tb-v{background-color:color-mix(in srgb,var(--c) 50%,#1C130D)!important}
 /* The chosen Target cup tile's icon is drawn in espresso on its accent disc, as Save's is: in dark mode --pop is light too (#338). */
@@ -18394,7 +18295,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) :focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline:2.5px solid var(--fring)!important;outline-offset:2px!important;box-shadow:0 0 0 2px var(--fhalo)!important}
 /* Controls that fill a clipping card (the Brew page tiles, Brew log rows) or sit in a sideways strip (#414: Recipes' brewer shelf,
    Settings' Vibe cards) draw the same ring just inside their edge, so nothing cuts it. */
-:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) :is(#dial .selw>select,#log .lg-row,#vd .bm-a,#recipes .bshelf>*,#settings-in .vibes>*):focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline-offset:-4.5px!important;box-shadow:inset 0 0 0 2px var(--fhalo)!important}
+:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) :is(#dial .selw>select,#log .lg-row,#recipes .bshelf>*,#settings-in .vibes>*):focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline-offset:-4.5px!important;box-shadow:inset 0 0 0 2px var(--fhalo)!important}
 /* Focus rings only while a keyboard drives (html.kbd, set by Tab, cleared by a tap). A picker sheet closing hands focus back
    to the row a finger tapped, and the browser drew the keyboard ring there (the dark band on Brew's Recipe row). Text fields
    keep their ring: it shows where typing goes. (Set on <html> itself, so the switch names no element type: rootsel.) A ring inside a Brew page tile follows the tile's rounded corners. */
@@ -18440,9 +18341,6 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #settings-in .st-bak .st-acts{grid-template-columns:minmax(0,1fr)!important}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .ro-row{flex-wrap:wrap!important}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .ro-row .ro-tx{flex:1 1 calc(100% - 56px)!important}
-:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .bm-dock{flex-wrap:wrap!important}
-:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .bm-dock .bm-p{flex:1 1 100%!important;order:-1}
-:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .bm-dock .bm-tx>b{white-space:normal!important}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .og-dock :is(.dk-art,#og-map>i){display:none!important}
 }
 /* Sideways strips draw as one piece (#223). A strip that isn't a stacking context leaves its positioned or contained
@@ -18469,4 +18367,95 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 .wave{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:strict}
 .wave>i{position:absolute;left:0;top:0;width:200%;height:60px;will-change:transform}.wave svg{display:block;width:100%;height:100%}.wave.back svg{transform:scaleY(-1)}
 .wv-c{fill:var(--honey)}@supports (color:color-mix(in srgb,red,red)){.wv-c{fill:color-mix(in srgb,var(--honey) 42%,var(--pg,var(--paper)))}}.wv-h{fill:none;stroke:var(--honey);stroke-width:5}
+/* The lower half of a coffee's page: every card on the same two columns, each icon inside the thing it names (Dec 30). */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(.bb3,.cv3,.bm3){margin:0;padding:16px;border:0;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);container-type:inline-size}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-h{display:flex;align-items:center;gap:12px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-art{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:var(--r-md);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-art svg{width:44px;height:44px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-t{flex:1;min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-t b{display:block;font:800 1.12rem/1.2 var(--display);overflow-wrap:anywhere}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-t small{display:block;margin-top:2px;font:500 .86rem/1.3 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-s{flex:none;display:inline-flex;align-items:center;gap:4px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-s svg{width:20px;height:20px;color:var(--accent)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-s b{font:800 1.12rem/1 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:14px;border-radius:var(--r-md);background:var(--surface2)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 6px 13px 12px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c+.bb3-c{box-shadow:inset 1px 0 0 var(--line)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small{display:flex;align-items:center;gap:5px;font:600 .8rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small svg{flex:none;width:16px;height:16px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small span{min-width:0;overflow-wrap:anywhere}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c>b{display:block;margin-top:5px;font:800 1.5rem/1.05 var(--display);letter-spacing:-.01em}
+/* cups vs the bag: a cup filled as far as you taste the note */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-top{display:flex;align-items:center;gap:14px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w{flex:none;width:92px;height:92px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w>*{display:block;width:100%;height:100%}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h{display:flex;flex-direction:column;gap:3px;min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h b{font:800 1.24rem/1.15 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h span{font:500 .92rem/1.3 var(--body);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h small{font:500 .86rem/1.3 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-g.cv3-one{grid-template-columns:minmax(0,1fr)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l h4{margin:0 0 4px;font:700 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l ul{list-style:none;margin:0;padding:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-one ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;padding:4px 0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li>i{position:relative;flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--nc) 16%,var(--surface));box-shadow:inset 0 0 0 2px var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li>i::before{content:"";position:absolute;inset:auto 0 0;height:var(--f);background:var(--nc)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li>span{min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li b{display:block;font:700 .95rem/1.2 var(--display);color:var(--ink);overflow-wrap:break-word}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li small{display:block;margin-top:1px;font:500 .8rem/1.2 var(--body);color:var(--muted)}
+/* this bag */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3{padding:0 16px;display:block}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:16px 0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r+.bm3-r{border-top:1px solid var(--line)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r>.bm3-w{grid-column:1/-1}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l{display:flex;align-items:center;gap:8px;margin:0;font:700 1rem/1.25 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l svg{flex:none;width:22px;height:22px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;margin:0;padding:4px;border:0;border-radius:999px;background:var(--surface2);box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--honey-ink);font:700 1.3rem/1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button:disabled{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s output{min-width:0;font:800 1rem/1 var(--display);color:var(--ink);white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:6px 10px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .95rem/1.15 var(--display);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b svg{flex:none;width:20px;height:20px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b.bm3-main{background:var(--honey-ink);color:var(--surface)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b.bm3-main svg{color:var(--surface);--icl:color-mix(in srgb,var(--surface) 55%,var(--honey-ink))}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3 .bd-rbform{margin:0;padding:0}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3 .bd-rbform[hidden]{display:none}
+/* earlier bags: the bag with its number on it, and its story beside it */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-row{display:flex;gap:10px;margin:0 -20px;padding:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-row::-webkit-scrollbar{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-c{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:min(290px,84%);padding:14px 16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);scroll-snap-align:start}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-c:only-child{width:100%}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-i{position:relative;flex:none;width:48px;height:64px}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-i svg{display:block;width:100%;height:100%}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-b{fill:color-mix(in srgb,var(--accent) 26%,var(--surface))}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-s{fill:var(--accent)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-i b{position:absolute;inset:16px 0 4px;display:grid;place-items:center;font:800 1.3rem/1 var(--display);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-t{min-width:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-t b{display:block;font:800 1.05rem/1.2 var(--display)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-t small{display:block;margin-top:3px;font:500 .86rem/1.3 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-del{appearance:none;border:0;background:none;letter-spacing:normal;box-shadow:none;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;min-height:48px;margin:14px auto 0;padding:10px 16px;border-radius:999px;color:#B5452F;font:700 .92rem/1 var(--display);cursor:pointer}
+:root:root:root:root:root:root:root:root:root:root:root:root.zdk #vd .bm3-del{color:#E8836C}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-del svg.sxi{width:18px;height:18px;--icx:var(--paper)}
+@container (max-width:300px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li{gap:8px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li b{font-size:.88rem}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w{width:76px;height:76px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c{padding-left:9px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small{font-size:.74rem;gap:3px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c>b{font-size:1.3rem}}
+/* The largest text sizes: one thing to a line. */
+@container (max-width:240px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:330px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b{font-size:.84rem;gap:4px;padding:6px 4px}}
+/* The Brew page's gauges and rings each have a small surface of their own: a marker or a ring moving redraws that, not
+   the page around it. (Sliding the marker by transform instead split the page into new surfaces and merged them again,
+   two long frames for every tap.) */
+#dial :is(.gauge,.knob>svg){will-change:transform;contain:layout}
+/* The foot of the recipe: what you're brewing and how many cups on one line, then Start across the whole panel. On a
+   narrow phone the cups take a line of their own, as wide as Start. */
+#dial .drecipe>.dr-dock{box-sizing:border-box;display:flex;flex-direction:column;gap:14px;margin:18px 14px 14px;padding:16px;border-radius:var(--r-xl);background:var(--pop);color:var(--pop-ink)}
+#dial .dk3-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#dial .dk3-n{flex:999 1 136px;min-width:0;display:flex;flex-direction:column;gap:5px}
+#dial .dk3-n b{font:800 1.12rem/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+#dial .dk3-n small{font:600 .84rem/1.2 var(--body);color:color-mix(in srgb,var(--pop-ink) 76%,var(--pop))}
+#dial .dk3-c{flex:1 1 152px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:48px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--pop-ink) 13%,var(--pop))}
+#dial .dk3-c button{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--pop-ink) 20%,var(--pop));color:var(--pop-ink);font:700 1.3rem/1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dial .dk3-c button:disabled{background:none;color:color-mix(in srgb,var(--pop-ink) 50%,var(--pop));cursor:default}
+#dial .dk3-c output{font:800 1rem/1 var(--display);white-space:nowrap}
+#dial .dk3-go{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:8px 18px;border-radius:999px;background:var(--accent);color:var(--esp2);text-align:center;font:800 1.08rem/1.1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dial .dk3-go svg{flex:none;width:20px;height:20px;fill:currentColor}
+#dial .dr-dock button:focus-visible{outline:3px solid var(--pop-ink);outline-offset:2px}
+/* The largest text sizes. */
+@media (max-width:240px){#dial .drecipe>.dr-dock{margin:14px 6px 6px;padding:12px}#dial .dk3-go{padding:8px}#dial .dk3-go svg{display:none}}
 </style>

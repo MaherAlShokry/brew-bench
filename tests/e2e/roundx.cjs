@@ -29,8 +29,8 @@ const tiles=await p.evaluate(()=>{const g=document.querySelector('#vd .bfacts.bd
 ok('A coffee\'s process and roast tiles sit side by side',!!tiles&&tiles.same&&tiles.half,tiles);
 await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
 const best=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));const bn=BEANS.find(x=>bestBrewFor(x.id));if(!bn)return {none:true};openBean(bn.id);await w(900);
-  const c=document.querySelector('#vd .bd-best');const r={card:!!c&&c.classList.contains('bb2'),tiles:c?c.querySelectorAll('.bb2-t').length:0,icons:c?c.querySelectorAll('.bb2-t i svg').length:0};document.querySelectorAll('dialog[open]').forEach(d=>d.close());return r});
-ok('Your best brew: a card with an icon tile for each setting',best.none||best.card&&best.tiles>=2&&best.icons===best.tiles,best);
+  const c=document.querySelector('#vd .bd-best');const r={card:!!c&&c.classList.contains('bb3'),tiles:c?c.querySelectorAll('.bb3-c').length:0,icons:c?c.querySelectorAll('.bb3-c small svg').length:0};document.querySelectorAll('dialog[open]').forEach(d=>d.close());return r});
+ok('Your best brew: a card with an icon beside each setting',best.none||best.card&&best.tiles>=2&&best.icons===best.tiles,best);
 // Explore's pages: no strip of its parts
 const strips=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),o=[];for(const k of XPARTS){showTab(k);await w(200);if(document.querySelector('#'+k+'>.xtabs [data-xt]'))o.push(k)}showTab('dial');return o});
 ok('Explore\'s pages have no strip of Explore\'s parts at the top',!strips.length,strips);

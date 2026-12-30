@@ -706,11 +706,7 @@ h3.rh small,h3.rh span
 #dial .drs.wide
 #dial .drs>i
 #dial .drs>i svg
-#dial .drd-go>i
-#dial .drd-go>i svg
 #dial #o-chips .chip .dot
-#dial .drd-go>span
-#dial .drd-go>i,#dial .drd-h,#dial .drd-n
 #dial .dr-tags span.ch
 #dial .dr-band.ssn-deck .dr-art
 #dial .dr-band.ssn-deck .dr-art svg

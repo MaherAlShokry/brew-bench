@@ -25,7 +25,7 @@ function openSelectNow(s){const d=$('selsheet'),opts=[...s.options],long=opts.le
     Object.assign(d.style,{left:Math.min(Math.max(8,r.left),innerWidth-W-8)+'px',width:W+'px',top:up?'auto':(r.bottom+6)+'px',bottom:up?(innerHeight-r.top+6)+'px':'auto',maxHeight:Math.max(220,(up?r.top:below)-24)+'px'})}
   else Object.assign(d.style,{left:'',width:'',top:'',bottom:'',maxHeight:''});
   // The exact option tapped is chosen (by its place in the list, so two with the same value can't swap).
-  const pick=b=>{const i=+b.dataset.oi;if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}d.close();setTimeout(()=>s.focus({preventScroll:true}),0)};
+  const pick=b=>{const i=+b.dataset.oi;if(s.selectedIndex!==i){s.selectedIndex=i;s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}closeDrawn(d,()=>setTimeout(()=>s.focus({preventScroll:true}),0))};
   d.querySelector('.sellist').onclick=e=>{const b=e.target.closest('.selopt');if(b&&!b.disabled)pick(b)};
   $('sel-x').onclick=()=>d.close();
   const q=$('sel-q');if(q)q.oninput=()=>{const t=fold(q.value.trim());let n=0;d.querySelectorAll('.selopt').forEach(b=>{const hit=!t||fold(b.textContent).includes(t);b.hidden=!hit;if(hit)n++});
@@ -71,7 +71,7 @@ function enhanceDate(inp){if(inp.dataset.ui)return;inp.dataset.ui=1;
 function openDate(inp,w){const d=$('selsheet'),min=CAL_RE.test(inp.min)?inp.min:'',max=CAL_RE.test(inp.max)?inp.max:'',today=calIso(new Date());
   let cur=CAL_RE.test(inp.value)?inp.value:'',view=calDate(cur||(max&&today>max?max:today)),mode='days';
   const ok=v=>(!min||v>=min)&&(!max||v<=max);
-  const pick=v=>{if(inp.value!==v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}d.close();setTimeout(()=>w.focus({preventScroll:true}),0)};
+  const pick=v=>{if(inp.value!==v){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}closeDrawn(d,()=>setTimeout(()=>w.focus({preventScroll:true}),0))};
   const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return calIso(d)})();
   const draw=()=>{const y=view.getFullYear(),m=view.getMonth();let body;
     if(mode==='days'){const first=new Date(y,m,1),lead=(first.getDay()-(CAL_SUN?0:1)+7)%7,n=new Date(y,m+1,0).getDate();
@@ -138,7 +138,7 @@ function openTime(inp,paint){const d=$('selsheet');let [h,m]=(/^\d\d:\d\d$/.test
     if(b.dataset.tq){[h,m]=b.dataset.tq.split(':').map(Number)}
     else if(b.dataset.ap){if(b.dataset.ap==='am'&&h>=12)h-=12;if(b.dataset.ap==='pm'&&h<12)h+=12}
     else{const k=b.dataset.tp,n=+k.slice(1);if(k[0]==='h')h=(h+n+24)%24;else{m=m+n;if(m>=60){m=0;h=(h+1)%24}if(m<0){m=55;h=(h+23)%24}}}
-    try{webBuzz(4)}catch(_){}draw();const f=$('sel-in').querySelector('.tp-face');if(f)replay(f,'pop')};
+    draw();const f=$('sel-in').querySelector('.tp-face');if(f)replay(f,'pop')};
   d.classList.add('pop','times');d.classList.toggle('pop',!matchMedia('(max-width:759px)').matches);Object.assign(d.style,{left:'',width:'',top:'',bottom:'',maxHeight:''});
   d.addEventListener('close',()=>d.classList.remove('times'),{once:true});showDlg(d)}
 document.querySelectorAll('input[type=time]').forEach(enhanceTime);
@@ -150,13 +150,11 @@ new MutationObserver(ms=>{for(const mm of ms)for(const n of mm.addedNodes)if(n.n
 // app sets it, and Android gives a light tick on each step.
 const RNG_VAL=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
 function rngFill(i){const mn=+i.min||0,mx=i.max===''?100:+i.max,f=(+RNG_VAL.get.call(i)-mn)/((mx-mn)||1);i.style.setProperty('--p',Math.max(0,Math.min(1,f)).toFixed(4))}
-let RNG_BUZZ=0;
 // A step from − or + gives the thumb and the value a small pop, so the change is felt as well as seen.
 function rngPop(i){const lab=i.id&&document.querySelector('label[for="'+i.id+'"]'),n=lab&&lab.querySelector('.num');
   for(const e of [i,n])if(e){replay(e,'pop');clearTimeout(e._pop);e._pop=setTimeout(()=>e.classList.remove('pop'),300)}}
-function rngBuzz(){const t=Date.now();if(t-RNG_BUZZ<40)return;RNG_BUZZ=t;try{webBuzz(4)}catch(e){}}
 function rngStep(i,dir){if(i.disabled)return;const before=i.value;try{dir>0?i.stepUp():i.stepDown()}catch(e){return}
-  if(i.value===before)return;rngFill(i);rngBuzz();rngPop(i);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
+  if(i.value===before)return;rngFill(i);rngPop(i);i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}
 function rngButton(i,dir){const b=document.createElement('button');b.type='button';b.className='rng-b';b.setAttribute('aria-label',(dir>0?'Increase ':'Decrease ')+((i.labels&&i.labels[0]&&i.labels[0].firstChild&&i.labels[0].firstChild.textContent.trim())||'value'));
   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(dir>0?'M12 6v12M6 12h12':'M6 12h12')+'"/></svg>';
   // A mouse steps at once. A finger only steps on a real tap (lifted where it landed) or a hold: a touch that turns into
@@ -172,7 +170,7 @@ function rngButton(i,dir){const b=document.createElement('button');b.type='butto
   b.addEventListener('contextmenu',e=>e.preventDefault());return b}
 function rngEnhance(i){if(i.dataset.rng)return;i.dataset.rng='1';
   Object.defineProperty(i,'value',{configurable:true,get(){return RNG_VAL.get.call(this)},set(v){RNG_VAL.set.call(this,v);rngFill(this)}});
-  i.addEventListener('input',()=>{rngFill(i);rngBuzz()});rngFill(i);
+  i.addEventListener('input',e=>{rngFill(i);if(e.isTrusted)tapBuzz(4)});rngFill(i);
   // The − and + sit at the two ends of the track, so the label row keeps just the name and the value.
   const lab=i.id&&document.querySelector('label[for="'+i.id+'"]');
   if(lab&&lab.querySelector('.num')&&!i.parentElement.classList.contains('rng-row')){const w=document.createElement('div');w.className='rng-row';i.before(w);w.append(rngButton(i,-1),i,rngButton(i,1));const f=w.closest('.field');if(f){f.classList.add('rng-f');const t=f.parentElement;if(t&&t.classList.contains('two'))t.classList.add('rng-two')}}}
@@ -252,10 +250,11 @@ new MutationObserver(ms=>{SEG_NOW=[];try{for(const m of ms){const t=m.type==='at
 uiScan(document.body);
 // A light tick under your finger when you pick something (in the Android app only, where it's a real haptic; never
 // with reduce motion): a segmented choice, a chip, a colour, a vibe or logo, a rating, a favourite, a timer control.
-// Ratings and the bean pickers already tick on their own, so they're left out here.
-{const PICK='.seg>button,.chips button[aria-pressed],.swatch,.vibe,.logopick,.favbtn,.fc-o,.le-arr,.tm-ctl button,.sw,[role=switch],.colshelf button,.lst';let last=0;
-  document.addEventListener('click',e=>{if(!e.isTrusted||!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()))return;const b=e.target.closest&&e.target.closest(PICK);if(!b||b.disabled)return;
-    const t=performance.now();if(t-last<60)return;last=t;try{tapBuzz()}catch(x){}},true)}
+// Ratings and the bean pickers already tick on their own, so they're left out here. Every − and + ticks, in a browser too:
+// a new one goes in STEP.
+{const PICK='.seg>button,.chips button[aria-pressed],.swatch,.vibe,.logopick,.favbtn,.fc-o,.le-arr,.tm-ctl button,.sw,[role=switch],.colshelf button,.lst',
+  STEP='.stepper button,.rng-b,.ask-b,.re-pm,.tp-face button,[data-tq],.bl-st button,.bm3-s button,[data-kstep],[data-nstep],[data-dcups],[data-gmstep],[data-gall],[data-ls],[data-acs]';
+  document.addEventListener('click',e=>{if(!e.isTrusted)return;const app=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(),b=e.target.closest&&e.target.closest(app?PICK+','+STEP:STEP);if(b&&!b.disabled)tapBuzz()},true)}
 // When the app's font arrives (after the first draw, on a slow connection), the words change width: every highlight
 // on the page shown is placed again at its option, so none is left where the old font put it.
 // (Placed in the next frame, never inside the font event: measuring the strips there, while the browser was handing
