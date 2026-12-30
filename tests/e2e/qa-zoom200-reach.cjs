@@ -43,7 +43,7 @@ ok('200% text, Your roasteries: each roastery name shows more than its first let
 // 7. Coffee page: the cup/bag counters
 await close();await p.waitForTimeout(300);await p.evaluate(()=>openBean(BEANS[0].id));await until("document.querySelector('#vd .bd-buys')");await p.waitForTimeout(1000);
 await p.evaluate(()=>{const d=document.getElementById('vd');d.scrollTop+=document.querySelector('#vd .bd-buys').getBoundingClientRect().top-200});await p.waitForTimeout(500);
-r=await p.evaluate(()=>[...document.querySelectorAll('#vd .bm3-l>span')].filter(e=>e.checkVisibility()).map(e=>{const q=e.getBoundingClientRect(),dock=e.closest('.bm3-r');const bt=[...dock.querySelectorAll('.bm3-s,.bm3-b')].filter(x=>x.checkVisibility()).map(x=>x.getBoundingClientRect());
+r=await p.evaluate(()=>[...document.querySelectorAll('#vd .bm3-l>small')].filter(e=>e.checkVisibility()).map(e=>{const q=e.getBoundingClientRect(),dock=e.closest('.bm3-r');const bt=[...dock.querySelectorAll('.bm3-s,.bm3-b')].filter(x=>x.checkVisibility()).map(x=>x.getBoundingClientRect());
   return [e.textContent.trim(),e.scrollWidth>e.clientWidth+1,bt.some(z=>z.left<q.right-2&&z.right>q.left+2&&z.top<q.bottom&&z.bottom>q.top)]}));
 ok('200% text, coffee page: "A cup you didn’t log" / "Bought" labels are whole, not cut or covered by the − / + buttons',r.length&&r.every(x=>!x[1]&&!x[2]),r);await p.screenshot({path:'qa-z200-bean-dock.png'});
 // 8. Origin page dock

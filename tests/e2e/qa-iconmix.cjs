@@ -19,7 +19,7 @@ for(const theme of ['light','dark']){const c=await b.newContext({viewport:{width
       const a=Math.max(bb.width,1)*Math.max(bb.height,1);if(a>area){area=a;best=filled?'solid':'line'}}return best}});
   // 1. Brew page: one way to your grinder's settings (it was two links to the same page), with a solid icon
   await p.evaluate(()=>{goTab('dial');for(const d of document.querySelectorAll('#dial details.dstep'))d.open=true});await p.waitForTimeout(500);
-  const a=await p.evaluate(()=>{const l=[...document.querySelectorAll('#dial .dstep[data-step="tune"] [data-gearto]')];return l.map((e,i)=>{e.setAttribute('data-qa','lk'+i);return {t:e.textContent.trim(),style:QSTYLE('[data-qa="lk'+i+'"] svg')}})});
+  const a=await p.evaluate(()=>{const l=[...document.querySelectorAll('#dial .dsec [data-gearto],#dial .dtune [data-gearto]')];return l.map((e,i)=>{e.setAttribute('data-qa','lk'+i);return {t:e.textContent.trim(),style:QSTYLE('[data-qa="lk'+i+'"] svg')}})});
   ok(theme+': Brew page, Tune it: one Grind settings button, its icon solid',a.length===1&&a[0].t==='Grind settings'&&a[0].style==='solid',a);
   await p.locator('#dial .dgs').evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(300);
   await p.locator('#dial .dgs').screenshot({path:'qa-iconmix-tune-'+theme+'.png'});

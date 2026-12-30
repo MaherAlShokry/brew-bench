@@ -4,7 +4,9 @@
 // 2. Light/dark: every button started a colour change of its own, which the app then ended at once (longer than the fade itself).
 const {chromium}=require('playwright');const seed=require('./seedbig.cjs');let fails=0;const ok=(n,c,x)=>{console.log((c?'ok  ':'FAIL')+' '+n+(c?'':' '+JSON.stringify(x)));if(!c)fails++};
 (async()=>{const b=await chromium.launch(),errs=[];const open=async native=>{const c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block',colorScheme:'light'});await c.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(n=>{sessionStorage.setItem('bb-splashed','1');if(n)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},native);const go=async()=>{await p.goto('http://localhost:8099/index.html');await p.waitForFunction(()=>window.BEANS_OK)};await go();await p.evaluate(seed);await go();await p.waitForTimeout(1500);return p};
+  await p.addInitScript(n=>{sessionStorage.setItem('bb-splashed','1');if(n)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},native);const go=async()=>{await p.goto('http://localhost:8099/index.html');await p.waitForFunction(()=>window.BEANS_OK)};await go();await p.evaluate(seed);await go();
+  // (Opened as the Android app, the opening scene plays: nobody can press anything under it, and pages still being got ready change with the look.)
+  await p.waitForFunction(()=>!document.documentElement.classList.contains('splashing'),null,{timeout:15000});await p.waitForTimeout(1500);return p};
 const p=await open(true);
 const has=e=>/style|content|strict/.test(e);
 const shown=await p.evaluate(async()=>{const o=[],c=e=>getComputedStyle(e).contain;for(const t of ['recipes','beans','explore','map','settings','dial']){const s=$(t),was=c(s);showTab(t);await new Promise(r=>setTimeout(r,450));o.push([t,was,c(s)])}return o});

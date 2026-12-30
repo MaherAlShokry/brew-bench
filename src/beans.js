@@ -93,7 +93,7 @@ const buys=b=>1+((b&&b.bags)||[]).length+((b&&b.prior)||0);
 // From one day to another, the year once when it's the same: "10 Apr to 23 Nov 2026".
 const bagSpan=(a,b)=>(a.slice(0,4)===b.slice(0,4)?DFMT_S.format(new Date(a+'T12:00')):fmtD(a))+' to '+fmtD(b);
 const bm3Btn=(ic,at,l,cls)=>'<button type="button" class="bm3-b'+(cls||'')+'" '+at+'>'+(ic?SXI[ic]:'')+'<span>'+l+'</span></button>';
-const bm3Step=(m,ml,p,pl,out,off)=>'<div class="bm3-s" role="group"><button type="button" id="'+m+'" aria-label="'+ml+'"'+(off?' disabled':'')+'>−</button>'+out+'<button type="button" id="'+p+'" aria-label="'+pl+'">+</button></div>';
+const bm3Step=(l,m,ml,p,pl,out,off)=>'<p class="bm3-l"><small>'+l+'</small>'+out+'</p><div class="bm3-s" role="group" aria-label="'+l+'">'+[[m,ml,'M6 12h12',off],[p,pl,'M12 6v12M6 12h12']].map(([id,al,d,x])=>'<button type="button" id="'+id+'" aria-label="'+al+'"'+(x?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></button>').join('')+'</div>';
 // The first day you had this coffee: earlier bags count too.
 const beanFirst=b=>[beanDay(b),...((b&&b.bags)||[]).map(x=>x.on)].filter(Boolean).sort()[0];
 // Bought it again (a "last" entry from an earlier bag doesn't close this one): the bag you finished goes into the coffee's history, and the new one starts fresh on the shelf with
@@ -2349,12 +2349,11 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
         '<div class="bb3-g">'+cell(SXI.gauge,shortName(gn),esc(num))+(bb.temp?cell(SXI.thermo,'Heat',bb.temp+'°'):'')+(bb.ra?cell(SXI.drop,'Ratio','1:'+(+bb.ra.toFixed(1))):'')+'</div></div>'})():'')+
     (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="vx-nc og-nc bd-nc">'+tnSplit(b.flavours).map(oiNote).join('')+'</div>':''))+
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
-    // What you do with the bag, on the page's two columns: a cup taken off it without a log (how much, then the button),
-    // how often you've bought it, and the two things you can do next.
+    // What you do with the bag, on the page's two columns: a number on the left and its - and + on the right, as on the
+    // Brew page's dials (a cup taken off it without a log, how often you've bought it), then what you can do next.
     '<h3 class="bd-sh">'+(b.shelf?'This bag':'This coffee')+'</h3><div class="bm3">'+
-    (b.shelf&&g!=null?'<div class="bm3-r bd-cupr"><p class="bm3-l bm3-w">'+SXI.cup+'<span>A cup you didn’t log</span></p>'+
-      bm3Step('bd-cm','Less coffee','bd-cp','More coffee','<output id="bd-cg">'+dose+' g</output>')+bm3Btn('','id="bd-cup" aria-label="Take it off the bag"','Take it off',' bm3-main')+'</div>':'')+
-    (b.shelf?'<div class="bm3-r bd-buys"><p class="bm3-l">'+SXI.bag+'<span>Bought</span></p>'+bm3Step('bd-bm','One less time bought','bd-bp','One more time bought','<output id="bd-bn" aria-live="polite">'+buys(b)+'×</output>',!b.prior)+'</div>':
+    (b.shelf&&g!=null?'<div class="bm3-r bd-cupr">'+bm3Step('A cup you didn’t log','bd-cm','Less coffee','bd-cp','More coffee','<output id="bd-cg">'+dose+' g</output>')+bm3Btn('','id="bd-cup"','Take it off the bag',' bm3-main bm3-w')+'</div>':'')+
+    (b.shelf?'<div class="bm3-r bd-buys">'+bm3Step('Bought','bd-bm','One less time bought','bd-bp','One more time bought','<output id="bd-bn" aria-live="polite">'+buys(b)+'×</output>',!b.prior)+'</div>':
       '<div class="bm3-r">'+bm3Btn('bag','id="bd-rbopen" aria-expanded="false"','Bought again',' bm3-main bm3-w')+
       '<div class="bd-rbform bm3-w" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
         '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+

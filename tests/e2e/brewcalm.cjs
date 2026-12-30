@@ -34,7 +34,7 @@ await show('#i-rec');await order('a recipe picked',()=>p.evaluate(()=>openSelect
 // 3. Every − and + ticks, once.
 const tick=async(what,s)=>{await show(s);await p.waitForTimeout(150);await p.evaluate(()=>{__t.length=0});await p.locator(s).first().tap();await p.waitForTimeout(350);const t=await p.evaluate(()=>__t.slice());ok('ticks once: '+what,t.length===1&&t[0][0]===12,t)};
 const shut=async()=>{await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(500)};
-for(const [n,s] of [['a dial','#dknobs [data-k="temp"] [data-kstep="1"]'],['coffee','#d-dplus'],['water','#d-wminus'],['cups at Start brewing','#d-recipe [data-dcups="1"]']])await tick(n,s);
+for(const [n,s] of [['a dial','#dknobs [data-k="temp"] [data-kstep="1"]'],['coffee','#d-dplus'],['water','#d-wminus'],['the recipe’s cups','#d-recipe [data-dcups="1"]']])await tick(n,s);
 await p.evaluate(()=>openBean(BEANS.find(b=>b.shelf&&b.bag).id));await p.waitForTimeout(900);await tick('a coffee’s times bought','#bd-bp');await tick('a cup you didn’t log','#bd-cp');await shut();
 await p.evaluate(()=>openRecipeEditor());await p.waitForTimeout(900);await tick('the recipe editor’s coffee','.re-pm[data-pm="re-dose"]');await tick('its grind','.re-grow .rng-b');await shut();
 await p.evaluate(()=>{showTab('log');openLogForm()});await p.waitForTimeout(900);await tick('Log a brew','#lset .tk-st [data-ls][data-d="1"]');await shut();
@@ -42,10 +42,13 @@ await p.evaluate(()=>openCalEditor());await p.waitForTimeout(900);await tick('an
 await p.evaluate(()=>goGear('set'));await p.waitForTimeout(900);await tick('Grind settings, all recipes','#st-grind [data-gall="1"]');await p.locator('#st-grind .gs-each button,#st-grind .gs-each summary').first().tap();await p.waitForTimeout(600);await tick('and one brewer','#st-grind .stepper [data-gb="1"]');
 await p.evaluate(()=>goGear('dials'));await p.waitForTimeout(900);await tick('Match a grind','#gmatch [data-gmstep="1"]');
 await p.context().close();
-// 4. The foot of the recipe at each width: one block, nothing past its edge or cut, the two controls' sizes.
-for(const w of [180,320,360,412]){p=await open(w);await show('#d-recipe .dr-dock');const f=await p.evaluate(()=>{BEANS.filter(x=>x.shelf)[0].name='El Diviso Ombligones Anaerobic Natural';useBean(BEANS.filter(x=>x.shelf)[0]);tune();const d=document.querySelector('#d-recipe .dr-dock'),q=e=>e.getBoundingClientRect(),D=q(d),g=q(d.querySelector('[data-dtimer]')),c=q(d.querySelector('.dk3-c')),n=d.querySelector('.dk3-n b');
-    const rg=document.createRange();rg.selectNodeContents(d.querySelector('[data-dtimer]'));const t=rg.getBoundingClientRect();
-    return {out:[...d.querySelectorAll('*')].filter(e=>q(e).width&&(q(e).right>D.right-12||q(e).left<D.left+12)).length,cut:n.scrollWidth>n.clientWidth+1,go:Math.round(g.height),wide:Math.round(D.width-g.width),text:t.left>=g.left+6&&t.right<=g.right-6,cups:Math.round(c.height),pm:[...d.querySelectorAll('.dk3-c button')].every(e=>q(e).width>=40&&q(e).height>=40),says:n.textContent}});
-  ok(w+'px: the foot of the recipe is in one piece (long name whole, Start across it)',!f.out&&!f.cut&&f.go>=56&&f.wide<=34&&f.text&&f.cups===48&&f.pm&&/Ombligones/.test(f.says),f);
-  await p.locator('#d-recipe .dr-dock').screenshot({path:'brewcalm-dock-'+w+'.png'});await p.context().close()}
+// 4. The recipe at each width, 180 being a phone at 200% text: its cups on the columns of the numbers they scale, and Start
+// as its whole base, on the edges of the title and the numbers; a long coffee name whole, nothing cut or on top of another.
+for(const w of [180,320,360,412]){p=await open(w);await show('#d-recipe .dr-go');const f=await p.evaluate(()=>{BEANS.filter(x=>x.shelf)[0].name='El Diviso Ombligones Anaerobic Natural';useBean(BEANS.filter(x=>x.shelf)[0]);tune();
+    const D=document.querySelector('#d-recipe'),g=s=>D.querySelector(s),q=s=>{const r=(typeof s==='string'?g(s):s).getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,h:r.height}},eq=(a,b)=>Math.abs(a-b)<=1,
+      c=q(D),go=q('.dr-go'),tx=q('.dr-go>span'),disc=q('.dr-go>i'),h2=q('h2'),n=[...D.querySelectorAll('.drs')].map(q),m=q('[data-dcups="-1"]'),p=q('[data-dcups="1"]'),o=q('.dr-cups output');
+    return {base:eq(go.l,c.l)&&eq(go.r,c.r)&&eq(go.b,c.b),edges:eq(tx.l,h2.l)&&eq(disc.r,Math.max(...n.map(x=>x.r))),clear:tx.r<=disc.l-6,says:g('.dr-go').textContent,
+      cols:innerWidth>280?eq(m.l,n[1].l)&&eq(m.r,n[1].r)&&eq(p.l,n[2].l)&&eq(p.r,n[2].r)&&o.r<m.l:m.t>=o.b,pm:Math.min(m.h,p.h),cut:[...D.querySelectorAll('.dr-go *,.dr-cups *')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).length}});
+  ok(w+'px: the recipe’s cups sit on the numbers’ columns, and Start is its whole base (long name whole)',f.base&&f.edges&&f.clear&&f.cols&&f.pm>=44&&!f.cut&&/Start brewing.*Ombligones/.test(f.says),f);
+  await p.locator('#d-recipe .dr-go').screenshot({path:'brewcalm-start-'+w+'.png'});await p.context().close()}
 ok('no page errors',!errs.length,errs);await b.close()})();

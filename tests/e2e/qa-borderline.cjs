@@ -33,7 +33,7 @@ const checks=[
   ['dock','coffee page dock "Hario V60"',[['spring','dark'],['summer','dark'],['autumn','dark'],['winter','dark']],async p=>{await p.evaluate(()=>openBean('guj1x2345'))},
     p=>p.evaluateHandle(()=>document.querySelector('#vd-in .bd-dock .dk-tx small'))],
   ['offbag','coffee page "A cup you didn’t log"',[['spring','dark'],['summer','dark'],['autumn','dark'],['winter','dark']],async p=>{await p.evaluate(()=>openBean('guj1x2345'))},
-    p=>p.evaluateHandle(()=>document.querySelector('#vd-in .bm3-l.bm3-w>span'))]];
+    p=>p.evaluateHandle(()=>document.querySelector('#vd-in .bd-cupr .bm3-l small'))]];
 for(const [key,what,looks,go,find] of checks)for(const [k,[s,t]] of looks.entries()){const shot=k===looks.length-1;const {c,p}=await open(s,t,shot?2:1);
   await go(p);await p.waitForTimeout(1400);const h=await find(p),el=h.asElement();const name='Seasons '+s+' '+t+': '+what;
   ok(name+' is shown',!!el);if(!el){await c.close();continue}

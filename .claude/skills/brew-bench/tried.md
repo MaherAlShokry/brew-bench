@@ -77,5 +77,10 @@ Gradients anywhere. The circle behind country flags. The strip of sections on Ex
 buttons and tabs. Season drawings outside cards and the Brew page. Neon tiles. Line icons. Android's own clock for the reminder
 time. Coffee cards on the profile (milestone badges instead). Reset grind and Pin to widget at the foot of a coffee. The map
 opening from a coffee's photo. The Start brewing panel as a row of
-small tags with a cup stepper squeezed beside the button; two links (Grinder scales, Grind settings) to one page. On a coffee's
+small tags with a cup stepper squeezed beside the button, and then as a dark box inside the card with a − 1 cup + capsule in it;
+Agitation in a grey track with a full-width Grind settings button under it; two links (Grinder scales, Grind settings) to one page. On a coffee's
 page, lower half: capsules with − and + at each end, square tiles, and a plain list with its icons in discs away from the words.
+
+A redesign that keeps every part where it was reads as "the old design, just reskinned" (Dec 30). Ask first where each thing belongs
+(cups beside the numbers they change, a settings button beside the heading it's about, Start as the foot of its card), reuse the
+page's own controls and columns, and only then colour it. Measure the left and right edges of every part against its neighbours.

@@ -985,18 +985,16 @@ function renderDialRecipe(){const tl=techList(S.brewer),r=dialRec();
       '<div class="dr-top"><p class="dr-eye">'+(r.champ?'Champion recipe':'Your recipe')+' · '+esc(goalLabel(S.goal,S.amt))+'</p></div>'+
       '<h2>'+esc(r.name)+'</h2>'+(r.by?'<p class="dr-by">'+esc(r.by)+'</p>':'')+
       '<div class="dr-tags"><span>'+esc(B.name)+'</span>'+(npour?'<span>'+npour+(npour===1?' pour':' pours')+'</span>':'')+(tend?'<span>'+mmssS(tend)+'</span>':'')+'</div></div>'+
-    '<div class="dr-stats">'+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
+    '<div class="dr-stats">'+cupsHTML(r)+st.map(([ic,v,k,f])=>'<div class="drs"><small>'+esc(k)+'</small><span class="drs-g" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="gt"/><circle cx="20" cy="20" r="17" class="ga" pathLength="100" stroke-dasharray="'+Math.max(4,Math.round(f*100))+' 100" transform="rotate(-90 20 20)"/></svg>'+ic+'</span><b>'+esc(v)+'</b></div>').join('')+'</div>'+
     '<div class="dr-cols"><div><h3 style="margin-top:0">Steps</h3>'+(pourBars(dp.steps,dp.water)||pourGraph(dp.steps,dp.water))+stepList(dp.steps,dp.temp)+(r.kind!=='46'?tipBox(r.tip):'')+'</div>'+
     '<div class="dr-why"><h3 style="margin-top:0">Tuned for this coffee</h3><ul class="why">'+(notes.length?notes.map(w=>'<li>'+w+'</li>').join(''):'<li>The recipe as written suits this coffee.</li>')+'</ul></div></div>'+
-    dockHTML(dp))}
-// The foot of the recipe: the coffee, how long it takes and its pours, how many cups (they scale the recipe's coffee
-// and water), then the timer.
-function dockHTML(dp){const ts=dp.steps.map(x=>{const m=/^(\d+):(\d\d)/.exec(String(x));return m?+m[1]*60+ +m[2]:null}).filter(x=>x!=null),end=ts.length?Math.max(...ts):0,
-    pours=dp.steps.filter(x=>/\b(pour|top up|fill)/i.test(String(x))).length,r=dialRec(),n=r?Math.max(1,Math.round(S.dose/r.dose)):1,
-    facts=[end?mmssS(end):'',pours?pours+(pours===1?' pour':' pours'):''].filter(Boolean).join(' · ');
-  return '<div class="dr-dock"><div class="dk3-top"><div class="dk3-n"><b>'+esc(S.bean?S.bean.name:r?r.name:'Your recipe')+'</b>'+(facts?'<small>'+facts+'</small>':'')+'</div>'+
-    '<div class="dk3-c" role="group" aria-label="Cups"><button type="button" data-dcups="-1" aria-label="One cup fewer"'+(n<=1?' disabled':'')+'>−</button><output>'+n+(n===1?' cup':' cups')+'</output><button type="button" data-dcups="1" aria-label="One cup more"'+(r&&r.dose*(n+1)>120?' disabled':'')+'>+</button></div></div>'+
-    '<button type="button" class="dk3-go" data-dtimer><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.8v12.4L18.5 12z"/></svg>Start brewing</button></div>'}
+    startHTML(r,tend))}
+// How many cups, first of the recipe's numbers: it scales the coffee and water right under it, on the same three columns.
+function cupsHTML(r){const n=Math.max(1,Math.round(S.dose/r.dose));
+  return '<div class="dr-cups" role="group" aria-label="Cups"><p><small>Makes</small><output>'+n+(n===1?' cup':' cups')+'</output></p>'+
+    [[-1,'One cup fewer','M6 12h12',n<=1],[1,'One cup more','M12 6v12M6 12h12',r.dose*(n+1)>120]].map(([d,l,ic,off])=>'<button type="button" data-dcups="'+d+'" aria-label="'+l+'"'+(off?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ic+'"/></svg></button>').join('')+'</div>'}
+// The base of the recipe, edge to edge like its top: one button that starts the timer, saying for which coffee and how long.
+function startHTML(r,end){return '<button type="button" class="dr-go" data-dtimer><span><b>Start brewing</b><small>'+esc(S.bean?S.bean.name:r.name)+(end?' · '+mmssS(end):'')+'</small></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19.4 12z"/></svg></i></button>'}
 function mmssS(x){return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')}
 function dialTimer(){const dp=dialPlan();if(!dp)return;openTimer(S.rec,{brewer:S.brewer,grinder:S.grinder,set:{[S.grinder]:S.setting},r:{dose:S.dose},water:dp.water,temp:S.temp,steps:dp.steps,bean:S.bean&&S.bean.id||null})}
 // The Beans row under Your coffee: the coffee you picked, or a way to pick one from the gallery.
@@ -1331,7 +1329,7 @@ function render(){schedulePreCard();
   grinderSeg('g-grinder',(S.brewer),()=>S.grinder,v=>{if(v!==S.grinder){const was=isTuned();S.setting=swapGrinder(v);S.grinder=v;
     // Same grind on another grinder is not a change of yours, so a tuned brew stays tuned.
     if(was)S.tuned=Object.assign({},S.tuned,{grinder:S.grinder,setting:S.setting})}render()});
-  seg('g-agit',[['low','Gentle'],['med','Normal'],['high','Vigorous']],()=>S.agit,v=>{S.agit=v;render()});
+  seg('g-agit',[['low','<span>Gentle</span>'],['med','<span>Normal</span>'],['high','<span>Vigorous</span>']],()=>S.agit,v=>{S.agit=v;render()});
   seg('g-roast',[['light','Light'],['medium','Medium'],['dark','Dark']],()=>S.roast,v=>{S.roast=v;retuneIfAuto()});
   const gi=$('i-grind');gi.min=G.min;gi.max=G.max;gi.step=1;gi.value=S.setting;
   setTxt($('v-grind'),String(dial(S.grinder,S.setting)));
@@ -2371,9 +2369,10 @@ async function inkHold(){if(OLDVIEW||TM)return;try{const w=plugin('Widget'),n=w&
   if(all)inkNote();
   // The bottom-bar pages come first, and on a slow start get up to 8 s: with 4 s for everything, Varieties was built first and
   // nothing at all was drawn. The rest has what's left of 4 s.
-  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?1000:tabs()?3600:7600);
-  // The scene's ring moves on a step after a job, unless it has just moved (short jobs share a step).
-  let beat=t0;const step=async()=>{if(window.bbBeat&&performance.now()-beat>180){await bbBeat();beat=performance.now()}};
+  const tabs=()=>INK_TABS.every(x=>INKED.has(x)),go=()=>document.documentElement.classList.contains('splashing')&&performance.now()-t0<(!all?600:tabs()?3600:7600);
+  // The scene's ring moves on a step between jobs, resting at least .3 s: nothing else runs while it moves, so a step after
+  // every job made each opening up to a second longer. (And never one right before the scene leaves.)
+  let beat=t0;const step=async()=>{if(window.bbBeat&&go()&&performance.now()-beat>300){await bbBeat();beat=performance.now()}};
   if(all)setTimeout(()=>{const t=document.querySelector('#splash .sp-tag');if(t&&go())t.textContent='Getting everything ready…'},350);
   // The sheets (a coffee, a recipe, the timer) come right after the Beans views: last in line, a slow phone had none of them ready
   // but the lower half of pages people rarely open.
@@ -8267,12 +8266,13 @@ function openSpeed(){const d=$('vd');
   // The dip waits until the finger has rested a moment (as Android's own buttons do): started at once, every swipe of a
   // strip dipped the card under the finger and sprang it back as the scroll took over, a pop on each swipe.
   // A card that opens as a whole dips as a whole, wherever on it you press (.rsh, .cd-tro, a recipe's row).
+  // Start brewing is the foot of its card, edge to edge: only its round play button dips, or the foot would come off the card.
   // Not on the rating beans (they pop on their own). A coffee's card, a passport stamp and a Top 5 place dip too: left out
   // (their sheet was meant to cover them at once, the card "lit" meanwhile), a quick tap on one showed nothing at all for
   // the moment before its sheet came up, as the new cards' own colours hide the lit row.
   const drop=()=>{clearTimeout(tm);tm=0;if(dn)dn.cancel();dn=null;el=null};
   const up=()=>{if(!el)return;const e=el,was=!!dn;drop();try{TAPDIP=e.animate(was?[{scale:.96},{scale:1}]:[{scale:1},{scale:.96,offset:.35},{scale:1}],{duration:was?260:300,easing:'cubic-bezier(.3,1.25,.5,1)'})}catch(x){}};
-  addEventListener('pointerdown',e=>{if(e.button||RM())return;const o=e.target.closest&&e.target.closest('.rr-open'),c=o?o.closest('.rcard'):e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
+  addEventListener('pointerdown',e=>{if(e.button||RM())return;const o=e.target.closest&&e.target.closest('.rr-open'),c=o?o.closest('.rcard'):e.target.closest&&e.target.closest('.rsh,.cd-tro'),t=c&&!e.target.closest('.rsh-play')?c:e.target.closest&&(e.target.closest('.dsg-t')||(e.target.closest('.dr-go')||{}).lastElementChild||e.target.closest(SEL));if(!t||t.closest('.bottomnav,input,select,textarea,#l-stars,.stars'))return;
     drop();el=t;x0=e.clientX;y0=e.clientY;tm=setTimeout(()=>{tm=0;if(el!==t)return;try{dn=t.animate([{scale:1},{scale:.96}],{duration:110,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'})}catch(x){el=null}},90)},{passive:true,capture:true});
   addEventListener('pointermove',e=>{if(el&&Math.hypot(e.clientX-x0,e.clientY-y0)>8)drop()},{passive:true,capture:true});
   addEventListener('pointerup',up,{passive:true,capture:true});

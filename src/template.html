@@ -12413,7 +12413,7 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
 </div></details>
   </div>
   </div>
-  <div class="dsec"><h3><i class="dsn" aria-hidden="true">2</i>Tune it</h3></div>
+  <div class="dsec dsec-b"><h3><i class="dsn" aria-hidden="true">2</i>Tune it</h3><button type="button" class="dgs" data-gearto="set"><i data-sxi="cog" aria-hidden="true"></i>Grind settings</button></div>
   <div class="dknobs" id="dknobs"></div>
   <div class="dtune">
 <details class="dstep" data-step="tune" open><summary><span class="dst"><b>All the dials</b><small id="ds-tune"></small></span><span class="dchev" aria-hidden="true"></span></summary><div class="dstep-in">
@@ -12425,7 +12425,6 @@ if(!CSS.supports("color","oklch(from red calc(l * .7) c h)"))(function(){
       <div class="field"><label for="i-bloom">Bloom <span class="num" id="v-bloom"></span></label><input type="range" id="i-bloom" min="20" max="180" step="5"></div>
       <div class="field" hidden><label for="i-steep">Steep <span class="num" id="v-steep"></span></label><input type="range" id="i-steep" min="10" max="600" step="5"></div>
       <div class="field"><div class="lbl">Agitation</div><div class="seg" id="g-agit"></div></div>
-      <button type="button" class="dgs" data-gearto="set"><i data-sxi="cog" aria-hidden="true"></i><span>Grind settings</span></button>
       <div hidden>      <div class="cal">
         <summary>Calibrate to your grinders</summary>
         <p class="hint">Enter, in clicks from zero, the setting that gives you a balanced cup on each brewer. The dial reading shows beside each box. Predictions and recipe grinds are measured from these.</p>
@@ -16785,19 +16784,15 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>summary{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-grind),
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .two:has(#i-temp),:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-bloom){display:none!important}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding:16px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 8px;padding:12px 12px 12px 14px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]>.dstep-in>*{min-width:0}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){grid-column:1/-1;order:-1;margin:0!important}
-/* The way to your grinder's settings: one button across the card, in the Agitation switch's shape. */
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dgs{all:unset;box-sizing:border-box;grid-column:1/-1;order:2;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 14px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .95rem/1.15 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dgs i{display:grid;flex:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .dgs svg{width:20px;height:20px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit){padding:0!important;background:none!important;box-shadow:none!important;border:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit)>.lbl{margin:0 2px 8px!important;padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit{width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"]{padding:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] #g-agit>button{min-width:0;flex:1 1 0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
-/* A steeping recipe's Steep row takes a full row under Agitation, above Grind settings. Its -/+ wear the knob tiles' fill, height and marks. */
+/* A steeping recipe's Steep row takes a full row under Agitation. Its -/+ wear the knob tiles' fill, height and marks. */
 :root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep){grid-column:1/-1;order:0;margin:0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep)>label{margin-bottom:6px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root  #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .rng-b{width:44px;height:44px;background:var(--surface2);color:var(--ink)}
@@ -18405,15 +18400,16 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li small{display:block;margin-top:1px;font:500 .8rem/1.2 var(--body);color:var(--muted)}
 /* this bag */
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3{padding:0 16px;display:block}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;padding:16px 0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px 10px;padding:16px 0}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r+.bm3-r{border-top:1px solid var(--line)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r>.bm3-w{grid-column:1/-1}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l{display:flex;align-items:center;gap:8px;margin:0;font:700 1rem/1.25 var(--display);color:var(--ink)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l svg{flex:none;width:22px;height:22px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;width:100%;height:48px;margin:0;padding:4px;border:0;border-radius:999px;background:var(--surface2);box-shadow:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--honey-ink);font:700 1.3rem/1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button:disabled{color:color-mix(in srgb,var(--muted) 45%,transparent);cursor:default}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s output{min-width:0;font:800 1rem/1 var(--display);color:var(--ink);white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l{min-width:0;margin:0}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l small{display:block;font:600 .8rem/1.2 var(--body);color:var(--muted)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l output{display:block;margin-top:3px;font:800 1.35rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button{all:unset;box-sizing:border-box;height:44px;display:grid;place-items:center;border-radius:999px;background:var(--surface2);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button:disabled{opacity:.4;cursor:default}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:6px 10px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .95rem/1.15 var(--display);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b svg{flex:none;width:20px;height:20px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b.bm3-main{background:var(--honey-ink);color:var(--surface)}
@@ -18435,6 +18431,8 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 :root:root:root:root:root:root:root:root:root:root:root:root.zdk #vd .bm3-del{color:#E8836C}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-del svg.sxi{width:18px;height:18px;--icx:var(--paper)}
 @container (max-width:300px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li{gap:8px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li b{font-size:.88rem}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w{width:76px;height:76px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c{padding-left:9px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small{font-size:.74rem;gap:3px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c>b{font-size:1.3rem}}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep)>label{font:600 .74rem/1.2 var(--body)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .num{font:800 1.35rem/1.15 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important}
 /* The largest text sizes: one thing to a line. */
 @container (max-width:240px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{grid-template-columns:minmax(0,1fr)}}
 @container (max-width:330px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b{font-size:.84rem;gap:4px;padding:6px 4px}}
@@ -18442,20 +18440,41 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
    the page around it. (Sliding the marker by transform instead split the page into new surfaces and merged them again,
    two long frames for every tap.) */
 #dial :is(.gauge,.knob>svg){will-change:transform;contain:layout}
-/* The foot of the recipe: what you're brewing and how many cups on one line, then Start across the whole panel. On a
-   narrow phone the cups take a line of their own, as wide as Start. */
-#dial .drecipe>.dr-dock{box-sizing:border-box;display:flex;flex-direction:column;gap:14px;margin:18px 14px 14px;padding:16px;border-radius:var(--r-xl);background:var(--pop);color:var(--pop-ink)}
-#dial .dk3-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
-#dial .dk3-n{flex:999 1 136px;min-width:0;display:flex;flex-direction:column;gap:5px}
-#dial .dk3-n b{font:800 1.12rem/1.15 var(--display);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
-#dial .dk3-n small{font:600 .84rem/1.2 var(--body);color:color-mix(in srgb,var(--pop-ink) 76%,var(--pop))}
-#dial .dk3-c{flex:1 1 152px;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:48px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--pop-ink) 13%,var(--pop))}
-#dial .dk3-c button{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--pop-ink) 20%,var(--pop));color:var(--pop-ink);font:700 1.3rem/1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
-#dial .dk3-c button:disabled{background:none;color:color-mix(in srgb,var(--pop-ink) 50%,var(--pop));cursor:default}
-#dial .dk3-c output{font:800 1rem/1 var(--display);white-space:nowrap}
-#dial .dk3-go{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:8px 18px;border-radius:999px;background:var(--accent);color:var(--esp2);text-align:center;font:800 1.08rem/1.1 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
-#dial .dk3-go svg{flex:none;width:20px;height:20px;fill:currentColor}
-#dial .dr-dock button:focus-visible{outline:3px solid var(--pop-ink);outline-offset:2px}
-/* The largest text sizes. */
-@media (max-width:240px){#dial .drecipe>.dr-dock{margin:14px 6px 6px;padding:12px}#dial .dk3-go{padding:8px}#dial .dk3-go svg{display:none}}
+/* The recipe's cups, first row of its numbers: what it makes over the first column, less and more over the other two, as
+   the dials' own - and +. */
+#dial .dr-cups{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:2px 0 4px}
+#dial .dr-cups p{min-width:0;margin:0}
+#dial .dr-cups small{display:block;font:600 .74rem/1.2 var(--body);color:var(--muted)}
+#dial .dr-cups output{display:block;margin-top:2px;font:800 1.35rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+#dial .dr-cups button{height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-pill);background:var(--surface2);color:var(--ink);cursor:pointer}
+#dial .dr-cups button:disabled{opacity:.4}
+#dial .dr-cups svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+/* The base of the recipe: the whole of it starts the timer. */
+#dial .drecipe>.dr-go{appearance:none;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin:22px 0 0;padding:20px 16px;border:0;border-radius:0;background:var(--pop);color:var(--pop-ink);text-align:left;letter-spacing:normal;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dial .dr-go>span{min-width:0;display:grid;gap:5px}
+#dial .dr-go b{font:800 1.5rem/1.1 var(--display);letter-spacing:-.02em}
+#dial .dr-go small{font:600 .88rem/1.3 var(--body);color:color-mix(in srgb,var(--pop-ink) 78%,var(--pop));overflow-wrap:anywhere}
+#dial .dr-go>i{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--esp2)}
+#dial .dr-go svg{width:30px;height:30px;fill:currentColor}
+#dial .dr-go:focus-visible{outline:3px solid var(--pop-ink);outline-offset:-6px}
+/* Your grinder's settings, beside the heading of what they change. */
+#dial .dsec-b{align-items:center;padding:20px 0 10px 4px}
+#dial .dgs{appearance:none;box-sizing:border-box;display:flex;align-items:center;gap:7px;position:relative;min-height:40px;margin:0;padding:6px 15px 6px 11px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);letter-spacing:normal;font:700 .92rem/1.15 var(--display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dial .dgs::after{content:"";position:absolute;inset:-4px 0}
+#dial .dgs i{display:grid;flex:none}
+#dial .dgs svg{width:20px;height:20px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+/* Agitation, a wide tile of the dials' family: the same label, and its three choices as the same pills. The highlight
+   glides between them, over their fill and under their words. */
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit)>.lbl{margin:0 0 10px!important;font:600 .74rem/1.2 var(--body)!important;color:var(--muted)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:auto;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;isolation:isolate}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit>button{position:relative;z-index:auto!important;height:44px;min-height:0;margin:0!important;border-radius:999px!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:700 .92rem/1 var(--display)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit>button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--surface2)}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit>button[aria-pressed="true"]{color:var(--pop-ink)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit>button>span{position:relative;z-index:1}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit:not(.has-ind)>button[aria-pressed="true"],:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit>button[data-peek]{background:var(--pop)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit>.seg-ind{background:var(--pop)!important}
+/* The largest text sizes: one thing to a line. */
+@media (max-width:280px){#dial .dr-cups{grid-template-columns:1fr 1fr}#dial .dr-cups p{grid-column:1/-1}#dial .drecipe>.dr-go{gap:10px}#dial .dr-go b{font-size:1.25rem}#dial .dr-go>i{width:48px;height:48px}
+:root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .field:has(>#g-agit) #g-agit#g-agit{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:220px){#dial #dknobs{grid-template-columns:minmax(0,1fr)!important}#dial .dr-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}#dial .dr-go>i{width:40px;height:40px}#dial .dr-go svg{width:20px;height:20px}}
 </style>
