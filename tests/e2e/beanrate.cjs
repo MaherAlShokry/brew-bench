@@ -12,8 +12,9 @@ ok('no star glyphs in log',await p.evaluate(()=>!/★/.test($('log').textContent
 // bean page: brew taken off the bag, cup stepper
 const r=await p.evaluate(()=>{const b=BEANS[0];b.shelf=true;b.bag=250;b.left=null;b.ts=Date.now()-1e6;b.roastDate='';saveBeans();const before=gramsLeft(b);LOG.unshift({id:'t1',ts:Date.now(),date:'x',coffee:'X',settings:'18g : 290g, 93°C',stars:3,beanId:b.id});save('bb-log',LOG);saveBeans();return before-gramsLeft(b)});ok('hand-logged brew comes off the bag',r===18,r);
 await p.evaluate(()=>{goTab('beans');openBean(BEANS[0].id)});await p.waitForTimeout(600);
-ok('cup stepper starts at last dose',await p.evaluate(()=>$('bd-cg').textContent==='18 g'));
-const g0=await p.evaluate(()=>gramsLeft(BEANS[0]));await p.click('#bd-cp');await p.click('#bd-cp');await p.click('#bd-cup');await p.waitForTimeout(300);ok('take off 20 g',await p.evaluate(g0=>g0-gramsLeft(BEANS[0])===20,g0));
+const g0=await p.evaluate(()=>gramsLeft(BEANS[0]));await p.click('#bd-cup');await p.waitForSelector('#ask-v');await p.waitForTimeout(500);ok('the cup starts at the last dose',await p.evaluate(()=>$('ask-v').value==='18'));
+await p.click('.ask-b[data-d="1"]');await p.click('.ask-b[data-d="1"]');await p.click('#ask-ok');await p.waitForTimeout(600);ok('take off 20 g',await p.evaluate(g0=>g0-gramsLeft(BEANS[0])===20,g0));
+const b0=await p.evaluate(()=>buys(BEANS[0]));await p.click('#bd-buys');await p.waitForSelector('#ask-v');await p.waitForTimeout(500);await p.click('.ask-b[data-d="1"]');await p.click('#ask-ok');await p.waitForTimeout(600);ok('bought once more, and its tile says so',await p.evaluate(n=>buys(BEANS[0])===n+1&&$('bd-buys').textContent==='Bought '+(n+1)+'×',b0));
 ok('roast date prompt',await p.evaluate(()=>!!$('bd-rd')));
 await p.evaluate(()=>{document.querySelector('.bd-fresh,.bd-addrd').scrollIntoView({block:'center'})});await p.waitForTimeout(200);await p.screenshot({path:'br-bean.png'});
 await p.evaluate(()=>{const i=$('bd-rd');i.value=new Date(Date.now()-10*864e5).toISOString().slice(0,10);i.dispatchEvent(new Event('change'))});await p.waitForTimeout(400);ok('roast date saved',await p.evaluate(()=>!!BEANS[0].roastDate&&!!document.querySelector('.bd-f')));

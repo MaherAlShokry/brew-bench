@@ -253,7 +253,7 @@ uiScan(document.body);
 // Ratings and the bean pickers already tick on their own, so they're left out here. Every − and + ticks, in a browser too:
 // a new one goes in STEP.
 {const PICK='.seg>button,.chips button[aria-pressed],.swatch,.vibe,.logopick,.favbtn,.fc-o,.le-arr,.tm-ctl button,.sw,[role=switch],.colshelf button,.lst',
-  STEP='.stepper button,.rng-b,.ask-b,.re-pm,.tp-face button,[data-tq],.bl-st button,.bm3-s button,[data-kstep],[data-nstep],[data-dcups],[data-gmstep],[data-gall],[data-ls],[data-acs]';
+  STEP='.stepper button,.rng-b,.ask-b,.re-pm,.tp-face button,[data-tq],.bl-st button,[data-kstep],[data-nstep],[data-dcups],[data-gmstep],[data-gall],[data-ls],[data-acs]';
   document.addEventListener('click',e=>{if(!e.isTrusted)return;const app=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform(),b=e.target.closest&&e.target.closest(app?PICK+','+STEP:STEP);if(b&&!b.disabled)tapBuzz()},true)}
 // When the app's font arrives (after the first draw, on a slow connection), the words change width: every highlight
 // on the page shown is placed again at its option, so none is left where the old font put it.

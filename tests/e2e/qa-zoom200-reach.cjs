@@ -41,11 +41,11 @@ await p.evaluate(()=>openRoasters());await until("document.querySelector('#vd .r
 r=await p.evaluate(()=>[...document.querySelectorAll('#vd .ro-row .ro-tx>b')].map(e=>[e.textContent.trim(),e.clientWidth,e.scrollWidth]));
 ok('200% text, Your roasteries: each roastery name shows more than its first letter (at least 40 px wide)',r.length&&r.every(x=>x[1]>=40),r);await p.screenshot({path:'qa-z200-roasteries.png'});
 // 7. Coffee page: the cup/bag counters
-await close();await p.waitForTimeout(300);await p.evaluate(()=>openBean(BEANS[0].id));await until("document.querySelector('#vd .bd-buys')");await p.waitForTimeout(1000);
-await p.evaluate(()=>{const d=document.getElementById('vd');d.scrollTop+=document.querySelector('#vd .bd-buys').getBoundingClientRect().top-200});await p.waitForTimeout(500);
-r=await p.evaluate(()=>[...document.querySelectorAll('#vd .bm3-l>small')].filter(e=>e.checkVisibility()).map(e=>{const q=e.getBoundingClientRect(),dock=e.closest('.bm3-r');const bt=[...dock.querySelectorAll('.bm3-s,.bm3-b')].filter(x=>x.checkVisibility()).map(x=>x.getBoundingClientRect());
-  return [e.textContent.trim(),e.scrollWidth>e.clientWidth+1,bt.some(z=>z.left<q.right-2&&z.right>q.left+2&&z.top<q.bottom&&z.bottom>q.top)]}));
-ok('200% text, coffee page: "A cup you didn’t log" / "Bought" labels are whole, not cut or covered by the − / + buttons',r.length&&r.every(x=>!x[1]&&!x[2]),r);await p.screenshot({path:'qa-z200-bean-dock.png'});
+await close();await p.waitForTimeout(300);await p.evaluate(()=>openBean(BEANS[0].id));await until("document.querySelector('#bd-buys')");await p.waitForTimeout(1000);
+await p.evaluate(()=>{const d=document.getElementById('vd');d.scrollTop+=document.querySelector('#bd-buys').getBoundingClientRect().top-200});await p.waitForTimeout(500);
+r=await p.evaluate(()=>[...document.querySelectorAll('#vd .bd-acts .bf b')].map(e=>{const q=e.getBoundingClientRect(),t=e.closest('.bf').getBoundingClientRect(),i=e.closest('.bf').querySelector('.bf-i').getBoundingClientRect();
+  return [e.textContent.trim(),e.scrollWidth>e.clientWidth+1||q.right>t.right-4||q.bottom>t.bottom,q.left<i.right]}));
+ok('200% text, coffee page: what you can do with the bag is whole, inside its tile and clear of its icon',r.length>=3&&r.every(x=>!x[1]&&!x[2]),r);await p.screenshot({path:'qa-z200-bean-dock.png'});
 // 8. Origin page dock
 await close();await p.waitForTimeout(300);await p.evaluate(()=>openOrigin(BEANS[0].origin));await until("document.querySelector('#vd .og-dock')");await p.waitForTimeout(1200);
 r=await p.evaluate(()=>{const d=document.querySelector('#vd .og-dock');const tx=[...d.querySelectorAll('b,small,span')].filter(e=>e.checkVisibility()&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()));

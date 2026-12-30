@@ -92,8 +92,6 @@ function okBean(b){if(!b||typeof b!=='object'||typeof b.id!=='string'||!BID.test
 const buys=b=>1+((b&&b.bags)||[]).length+((b&&b.prior)||0);
 // From one day to another, the year once when it's the same: "10 Apr to 23 Nov 2026".
 const bagSpan=(a,b)=>(a.slice(0,4)===b.slice(0,4)?DFMT_S.format(new Date(a+'T12:00')):fmtD(a))+' to '+fmtD(b);
-const bm3Btn=(ic,at,l,cls)=>'<button type="button" class="bm3-b'+(cls||'')+'" '+at+'>'+(ic?SXI[ic]:'')+'<span>'+l+'</span></button>';
-const bm3Step=(l,m,ml,p,pl,out,off)=>'<p class="bm3-l"><small>'+l+'</small>'+out+'</p><div class="bm3-s" role="group" aria-label="'+l+'">'+[[m,ml,'M6 12h12',off],[p,pl,'M12 6v12M6 12h12']].map(([id,al,d,x])=>'<button type="button" id="'+id+'" aria-label="'+al+'"'+(x?' disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg></button>').join('')+'</div>';
 // The first day you had this coffee: earlier bags count too.
 const beanFirst=b=>[beanDay(b),...((b&&b.bags)||[]).map(x=>x.on)].filter(Boolean).sort()[0];
 // Bought it again (a "last" entry from an earlier bag doesn't close this one): the bag you finished goes into the coffee's history, and the new one starts fresh on the shelf with
@@ -2235,15 +2233,13 @@ function cupsVsBag(b){if(typeof LOG==='undefined'||typeof flOf!=='function'||typ
   const bag=b.flavours?tnSplit(b.flavours):[],bl=bag.map(w=>{const L=tnLeaf(w);return{w,L,st:L&&sc.has(L.id)?'hit':L&&FW.byId[L.id]&&tg.has(grp(L.id))?'near':'miss'}});
   const bIds=new Set(bl.filter(x=>x.L).map(x=>x.L.id)),bG=new Set(bl.filter(x=>x.L&&FW.byId[x.L.id]).map(x=>grp(x.L.id)));
   const extra=fl.filter(([id])=>!bIds.has(id)&&!bG.has(grp(id))).slice(0,4),hits=bl.filter(x=>x.st!=='miss').length;
-  // One mark for all of them: a cup filled as far as you taste the note, and the word for it under its name.
-  const row=(c,n,st,lv,w)=>'<li class="cv3-'+st+'" style="--nc:'+(c||'#9AA0A8')+';--f:'+Math.round(lv*100/3)+'%"><i aria-hidden="true"></i><span><b>'+esc(npCap(n))+'</b><small>'+w+'</small></span></li>',
-    col=(t,l)=>l.length?'<div class="cv3-l"><h4>'+t+'</h4><ul>'+l.join('')+'</ul></div>':'',lvOf=new Map(fl);
-  const cols=[col('On the bag',bl.map(x=>row(tnColor(x.w),x.w,x.st,x.st==='hit'?lvOf.get(x.L.id)||3:x.st==='near'?1:0,{hit:'Found',near:'Close',miss:'Not yet'}[x.st]))),
-    col('Also in your cup',extra.map(([id,v])=>{const n=FW.byId[id];return row(n.c,n.n,'x',v,FL_LV[v])}))].filter(Boolean);
-  return '<h3 class="bd-sh">Your cups vs the bag</h3><div class="cv3"><div class="cv3-top"><span class="cv3-w">'+fwStatic(fl)+'</span><span class="cv3-h">'+
+  // The app's flavour cards: in full colour once you taste the note, pale until then, and the word for it under its name.
+  const cards=l=>'<div class="vx-nc og-nc bd-nc">'+l.join('')+'</div>',W={hit:'Found',near:'Close',miss:'Not yet'};
+  return '<h3 class="bd-sh">Your cups vs the bag</h3><div class="cv3"><span class="cv3-w">'+fwStatic(fl)+'</span><span class="cv3-h">'+
       (bag.length?'<b>'+hits+' of '+bag.length+' on the bag</b><span>'+(hits===bag.length?'You taste everything it promises.':hits*2>=bag.length?'You’re finding most of it.':hits?'You’re finding some of it.':'Not tasted yet: try a little finer or hotter.')+'</span>':'<b>'+sc.size+' note'+(sc.size===1?'':'s')+' tasted</b><span>The bag lists none to compare.</span>')+
       '<small>From '+brews.length+' brew'+(brews.length===1?'':'s')+'</small></span></div>'+
-    (cols.length?'<div class="cv3-g'+(cols.length===1?' cv3-one':'')+'">'+cols.join('')+'</div>':'')+'</div>'}
+    (bl.length?cards(bl.map(x=>oiNote(x.w,{k:x.st,w:W[x.st]}))):'')+
+    (extra.length?(bl.length?'<h4 class="bd-sh2">Also in your cup</h4>':'')+cards(extra.map(([id,v])=>oiNote(FW.byId[id].n,{k:'x',w:FL_LV[v]}))):'')}
 // The coffee's honours under its name, in one card: its place in the year's top five inside a laurel in the medal's
 // colour, and its rating over a row of five beans with how many brews it comes from.
 const LAUREL=(()=>{const R=25,cx=40,cy=31,P=(t,r)=>[cx+r*Math.cos(t*Math.PI/180),cy+r*Math.sin(t*Math.PI/180)],f=n=>n.toFixed(1);let l='';
@@ -2349,16 +2345,13 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
         '<div class="bb3-g">'+cell(SXI.gauge,shortName(gn),esc(num))+(bb.temp?cell(SXI.thermo,'Heat',bb.temp+'°'):'')+(bb.ra?cell(SXI.drop,'Ratio','1:'+(+bb.ra.toFixed(1))):'')+'</div></div>'})():'')+
     (cupsVsBag(b)||(b.flavours?'<h3 class="bd-sh">Tasting notes</h3><div class="vx-nc og-nc bd-nc">'+tnSplit(b.flavours).map(oiNote).join('')+'</div>':''))+
     (b.notes?'<h3 class="bd-sh">Your notes</h3><p class="bd-notes">'+esc(b.notes)+'</p>':'')+
-    // What you do with the bag, on the page's two columns: a number on the left and its - and + on the right, as on the
-    // Brew page's dials (a cup taken off it without a log, how often you've bought it), then what you can do next.
-    '<h3 class="bd-sh">'+(b.shelf?'This bag':'This coffee')+'</h3><div class="bm3">'+
-    (b.shelf&&g!=null?'<div class="bm3-r bd-cupr">'+bm3Step('A cup you didn’t log','bd-cm','Less coffee','bd-cp','More coffee','<output id="bd-cg">'+dose+' g</output>')+bm3Btn('','id="bd-cup"','Take it off the bag',' bm3-main bm3-w')+'</div>':'')+
-    (b.shelf?'<div class="bm3-r bd-buys">'+bm3Step('Bought','bd-bm','One less time bought','bd-bp','One more time bought','<output id="bd-bn" aria-live="polite">'+buys(b)+'×</output>',!b.prior)+'</div>':
-      '<div class="bm3-r">'+bm3Btn('bag','id="bd-rbopen" aria-expanded="false"','Bought again',' bm3-main bm3-w')+
-      '<div class="bd-rbform bm3-w" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
+    // What you do with the bag: the page's own fact tiles, as buttons. An amount is set in the same sheet as what's left.
+    (()=>{const t=(ic,id,l,at)=>[SXI[ic],'',l,'','id="'+id+'"'+(at||'')];
+      return '<h3 class="bd-sh">'+(b.shelf?'This bag':'This coffee')+'</h3>'+factCard(b.shelf?[...(g!=null?[t('cup','bd-cup','Take off a cup')]:[]),t('bag','bd-buys','Bought '+buys(b)+'×'),t('flag','bd-done','Finish the bag'),t('bookmark','bd-mkrec','New recipe')]:
+          [t('repeat','bd-shelf','Back on the shelf'),t('bookmark','bd-mkrec','New recipe'),t('bag','bd-rbopen','Bought again',' aria-expanded="false" aria-controls="bd-rbform"')],{cls:'bd-tiles bd-acts'}).replace(/<small><\/small>/g,'')})()+
+    (b.shelf?'':'<div class="bd-rbform" id="bd-rbform" hidden><div class="two"><div class="field"><label for="bd-rb-rd">New roast date</label><input type="date" id="bd-rb-rd" max="'+todayISO()+'"></div>'+
         '<div class="field"><label for="bd-rb-g">Bag size (g)</label><input type="number" id="bd-rb-g" inputmode="numeric" min="50" max="5000" step="10" value="'+(b.bag||'')+'" placeholder="250"></div></div>'+
-        pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div></div>')+
-    '<div class="bm3-r">'+(b.shelf?bm3Btn('flag','id="bd-done"','Finish the bag'):bm3Btn('repeat','id="bd-shelf"','Back on the shelf'))+bm3Btn('bookmark','id="bd-mkrec"','New recipe')+'</div></div>'+
+        pbtn('plus','id="bd-rebuy"','Add the new bag','main')+'</div>')+
     // Earlier bags in one swiped row, newest first: the bag drawn with its number on it, how long it lasted, from when to
     // when, its size and roast date.
     (b.bags&&b.bags.length?'<h3 class="bd-sh">Earlier bags</h3><div class="bg4-row" tabindex="0" role="group" aria-label="Earlier bags">'+b.bags.slice().reverse().map((x,i)=>{const n=b.bags.length-i,d=x.on&&x.off?Math.max(0,Math.round((Date.parse(x.off)-Date.parse(x.on))/864e5)):null,o=ordinal(n)+' bag',
@@ -2386,17 +2379,15 @@ function openBean(id){const b=beanById(id);if(!b)return;$('vd').dataset.bean=b.i
     if(!dialRec()){const t=techList(S.brewer)[0];if(t)S.rec=t[1]}if(dialRec())tune('Tuned for '+beanTitle(b));else{render();toast('Set up for '+beanTitle(b))}};
   // Tapping the chosen answer again clears it.
   // A cup brewed without logging it: you set the grams (it starts at your usual dose) and it comes off the bag.
-  let cupG=dose;const cupShow=()=>{$('bd-cg').textContent=gfmt(cupG)+' g'};
-  if($('bd-cm')){$('bd-cm').onclick=()=>{cupG=Math.max(1,cupG-1);cupShow()};$('bd-cp').onclick=()=>{cupG=Math.min(100,cupG+1);cupShow()}}
-  if($('bd-cup'))$('bd-cup').onclick=()=>{setLeft(b,Math.max(0,(gramsLeft(b)||0)-cupG));refresh('Took '+gfmt(cupG)+' g off the bag')};
+  if($('bd-cup'))$('bd-cup').onclick=()=>askSheet({title:'A cup you didn’t log',text:'How much coffee went into it? It comes off this bag.',ok:'Take it off',input:{value:dose,unit:'g',min:1,max:100,label:'Grams of coffee'}}).then(n=>{if(n==null)return;setLeft(b,Math.max(0,(gramsLeft(b)||0)-n));refresh('Took '+gfmt(n)+' g off the bag')});
   bnFX($('vd').querySelector('.bp-hero>.bp-band'));
   if($('bd-left'))$('bd-left').onclick=()=>askSheet({title:'What’s left in the bag?',text:'Weigh the bag, or a good guess. Brews from here on come off this.',ok:'Save',input:{value:gramsLeft(b)??'',unit:'g',step:5,min:0,max:5000,label:'Grams left'}}).then(n=>{if(n==null)return;setLeft(b,n);refresh('Updated')});
   if($('bd-frz'))$('bd-frz').onclick=()=>{const f=b.frz=(b.frz||[]).slice(-11);if(isFrozen(b))f[f.length-1]=[f[f.length-1][0],todayISO()];else f.push([todayISO(),'']);refresh(isFrozen(b)?'In the freezer: its freshness is on hold':'Out of the freezer: its freshness counts again')};
   if($('bd-done'))$('bd-done').onclick=()=>{b.shelf=false;okBuzz();const ol=b.diary.find(e=>e.k==='opened'||e.k==='last');if(!ol||ol.k!=='last')b.diary.unshift(okEntry({k:'last',d:todayISO(),t:''}));refresh('Finished: it’s in the cabinet now')};
   if($('bd-shelf'))$('bd-shelf').onclick=()=>{b.shelf=true;refresh('Back on the shelf')};
   if($('bd-rbopen'))$('bd-rbopen').onclick=e=>{const f=$('bd-rbform'),o=f.hidden;f.hidden=!o;e.currentTarget.setAttribute('aria-expanded',o);if(o)f.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})};
-  const setPrior=v=>{b.prior=Math.max(0,Math.min(99,v));saveBeans();checkTrophies();renderBeans();$('bd-bn').textContent=buys(b)+'×';$('bd-bm').disabled=!b.prior};
-  if($('bd-bm')){$('bd-bm').onclick=()=>setPrior((b.prior||0)-1);$('bd-bp').onclick=()=>setPrior((b.prior||0)+1)}
+  // The bags you've finished here always count; the rest is what you say you bought before.
+  if($('bd-buys'))$('bd-buys').onclick=()=>{const own=buys(b)-(b.prior||0);askSheet({title:'How often have you bought it?',text:'Count this bag too.',ok:'Save',input:{value:buys(b),unit:'×',min:own,max:own+99,label:'Times bought'}}).then(n=>{if(n==null)return;b.prior=Math.round(n)-own;refresh('Updated')})};
   if($('bd-rebuy'))$('bd-rebuy').onclick=()=>{const rd=$('bd-rb-rd').value,g=+$('bd-rb-g').value;
     if(rd&&(!/^\d{4}-\d\d-\d\d$/.test(rd)||rd>todayISO())){toast('Pick a roast date that isn’t in the future');return}
     rebuyBean(b,rd,g>=50&&g<=5000?Math.round(g):0);refresh('New bag on the shelf: it’s in Drinking now')};

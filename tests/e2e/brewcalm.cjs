@@ -35,7 +35,7 @@ await show('#i-rec');await order('a recipe picked',()=>p.evaluate(()=>openSelect
 const tick=async(what,s)=>{await show(s);await p.waitForTimeout(150);await p.evaluate(()=>{__t.length=0});await p.locator(s).first().tap();await p.waitForTimeout(350);const t=await p.evaluate(()=>__t.slice());ok('ticks once: '+what,t.length===1&&t[0][0]===12,t)};
 const shut=async()=>{await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await p.waitForTimeout(500)};
 for(const [n,s] of [['a dial','#dknobs [data-k="temp"] [data-kstep="1"]'],['coffee','#d-dplus'],['water','#d-wminus'],['the recipe’s cups','#d-recipe [data-dcups="1"]']])await tick(n,s);
-await p.evaluate(()=>openBean(BEANS.find(b=>b.shelf&&b.bag).id));await p.waitForTimeout(900);await tick('a coffee’s times bought','#bd-bp');await tick('a cup you didn’t log','#bd-cp');await shut();
+await p.evaluate(()=>openBean(BEANS.find(b=>b.shelf&&b.bag).id));await p.waitForTimeout(900);for(const [n,s] of [['a coffee’s times bought','#bd-buys'],['a cup you didn’t log','#bd-cup']]){await show(s);await p.locator(s).tap();await p.waitForSelector('#ask-v');await p.waitForTimeout(500);await tick(n,'.ask-b[data-d="1"]');await p.locator('#ask-no').tap();await p.waitForTimeout(500)}await shut();
 await p.evaluate(()=>openRecipeEditor());await p.waitForTimeout(900);await tick('the recipe editor’s coffee','.re-pm[data-pm="re-dose"]');await tick('its grind','.re-grow .rng-b');await shut();
 await p.evaluate(()=>{showTab('log');openLogForm()});await p.waitForTimeout(900);await tick('Log a brew','#lset .tk-st [data-ls][data-d="1"]');await shut();
 await p.evaluate(()=>openCalEditor());await p.waitForTimeout(900);await tick('an advent calendar’s doors','[data-acs="1"]');await shut();

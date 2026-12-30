@@ -81,6 +81,10 @@ small tags with a cup stepper squeezed beside the button, and then as a dark box
 Agitation in a grey track with a full-width Grind settings button under it; two links (Grinder scales, Grind settings) to one page. On a coffee's
 page, lower half: capsules with − and + at each end, square tiles, and a plain list with its icons in discs away from the words.
 
+A form at the foot of a coffee's page (label, number, − +, wide button, dividers), however well aligned; flavour notes as a two-column
+list with filled dots (both Dec 30, turned down twice). The upper half of that page is what the owner likes: build from its parts (`.bf` tiles
+through `factCard`, the `--fr`/`--frs` surface, the `.vx-nt` flavour cards) and set an amount in `askSheet`, not on the page.
+
 A redesign that keeps every part where it was reads as "the old design, just reskinned" (Dec 30). Ask first where each thing belongs
 (cups beside the numbers they change, a settings button beside the heading it's about, Start as the foot of its card), reuse the
 page's own controls and columns, and only then colour it. Measure the left and right edges of every part against its neighbours.

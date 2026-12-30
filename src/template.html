@@ -2053,8 +2053,6 @@ button.pm.empty{cursor:pointer}
 
 
 /* The label takes what's left (two lines if it must); the stepper and the ✓ always sit on the same line, at the right. */
-.bd-cupr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin-top:10px}
-.bd-cupr .btn{min-height:40px;padding:0 16px;font-size:.88rem}
 .bd-done{width:100%;margin-top:14px}
 /* The coffee page: share and edit as round icons in the header, beside close. */
 .vd-tools{position:absolute;right:62px;top:12px;display:flex;gap:8px}
@@ -3682,7 +3680,7 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 .bd-bagt0{margin:0 0 4px;font-size:.9rem;opacity:.8}
 
 
-.bd-bagp .bd-cupr{margin-top:10px}.bd-bagp .bd-done{width:100%;margin:10px 0 0;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pop-ink) 22%,transparent)}
+.bd-bagp .bd-done{width:100%;margin:10px 0 0;background:none;color:inherit;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pop-ink) 22%,transparent)}
 /* Section labels, small and spaced. */
 .bd-sh{margin:22px 2px 10px;font:800 .82rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--muted)}
 .vd-body>.bd-sh:first-child{margin-top:4px}
@@ -11166,7 +11164,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 h3#sel-title{margin:0 0 6px;font:800 1.3rem/1.2 var(--display);color:var(--ink)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-t{max-width:32ch;margin:0 0 14px;font-size:.95rem;line-height:1.4;color:var(--muted)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-in{width:100%;margin:2px 0 6px}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-b{width:50px;height:50px;background:var(--x-fr);box-shadow:var(--x-fr-sh)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-b{width:50px;height:50px;background:var(--x-fr2);box-shadow:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f{background:var(--paper);border-radius:var(--r-lg)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b{position:static;display:flex;gap:10px;padding:12px 16px 16px!important;background:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2-b .btn{flex:1;min-height:52px;border:0!important;border-radius:999px!important;font:800 1rem/1.2 var(--display)!important;box-shadow:none!important}
@@ -11325,7 +11323,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 /* Likely in the cup: one swiped row at every width; richer colour (each note's own hue, deeper and more saturated);
    the family drawing at full size; "Most likely" as a honey line above the name. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips{flex-wrap:nowrap!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote{flex:none!important;background:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote{flex:none!important;background:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead{background:oklch(from var(--nc) calc(l * .68) calc(c * 1.2) h)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote .dot svg{display:block!important;width:30px!important;height:30px!important;stroke:oklch(from var(--nc) calc(l * .6) calc(c * 1.2) h)!important;stroke-width:1.9!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead .dot svg{width:34px!important;height:34px!important}
@@ -11358,7 +11356,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 @media (max-width:370px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead .dot{width:66px!important;height:66px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead .dot svg{width:38px!important;height:38px!important}}
 /* Likely in the cup, as scene cards like the region tiles: the card in its note's deep colour, a small flat scene of its
    flavour family in a lighter shade of that colour on the bottom right, the name and family on the top left. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote{--tile:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h);display:block!important;min-height:164px!important;padding:16px 16px 0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote{--tile:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h);display:block!important;min-height:164px!important;padding:16px 16px 0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote.lead{--tile:oklch(from var(--nc) calc(l * .68) calc(c * 1.2) h)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote>span{display:flex!important;flex-direction:column;max-width:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dial #o-chips .chip.cnote .dot.cn-scene{position:absolute!important;right:0;bottom:0;left:auto;top:auto;display:block!important;width:100%!important;height:56%!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:oklch(from var(--nc) calc(l * 1.04) calc(c * 1.1) h)}
@@ -11896,7 +11894,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote.lead b{font-size:1.25rem!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote small{color:rgba(255,246,234,.75)!important;font:600 .76rem/1.25 var(--display)!important}
 
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote{flex:none!important;background:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote{flex:none!important;background:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote.lead{background:oklch(from var(--nc) calc(l * .68) calc(c * 1.2) h)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote .dot svg{display:block!important;width:30px!important;height:30px!important;stroke:oklch(from var(--nc) calc(l * .6) calc(c * 1.2) h)!important;stroke-width:1.9!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote.lead .dot svg{width:34px!important;height:34px!important}
@@ -11928,7 +11926,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote.lead .dot svg{width:38px!important;height:38px!important}
 /* Likely in the cup, as scene cards like the region tiles: the card in its note's deep colour, a small flat scene of its
    flavour family in a lighter shade of that colour on the bottom right, the name and family on the top left. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote{--tile:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h);display:block!important;min-height:164px!important;padding:16px 16px 0!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote{--tile:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h);display:block!important;min-height:164px!important;padding:16px 16px 0!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote.lead{--tile:oklch(from var(--nc) calc(l * .68) calc(c * 1.2) h)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote>span{display:flex!important;flex-direction:column;max-width:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc .chip.cnote .dot.cn-scene{position:absolute!important;right:0;bottom:0;left:auto;top:auto;display:block!important;width:100%!important;height:56%!important;margin:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:oklch(from var(--nc) calc(l * 1.04) calc(c * 1.1) h)}
@@ -12027,7 +12025,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 /* Variety notes as small square-ish tiles: three to a row, each in its note's colour with its family's little scene in
    the corner, the name and the family. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin:0 0 16px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt{--tile:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h);position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:92px;padding:11px 11px 0;border-radius:var(--r-md);background:var(--nc);color:var(--crm);overflow:clip}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt{--tile:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h);position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:92px;padding:11px 11px 0;border-radius:var(--r-md);background:var(--nc);color:var(--crm);overflow:clip}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt b{position:relative;z-index:1;font:800 .9rem/1.15 var(--display);overflow-wrap:break-word;max-width:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-nt small{position:relative;z-index:1;margin-top:2px;font:600 .72rem/1.2 var(--display);color:color-mix(in srgb,var(--crm) 78.0%,transparent)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .vx-ns{position:absolute;right:0;bottom:0;width:100%;height:58%;color:oklch(from var(--nc) calc(l * 1.04) calc(c * 1.1) h);pointer-events:none}
@@ -13782,7 +13780,7 @@ html.zdk #map{--map-sea:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:
 
 /* Country panel: the notes as the variety pages' flavour tiles; the growing regions as a tidy two-column grid. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .vx-nc{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin:0 0 16px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .vx-nt{--tile:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h);position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:92px;padding:11px 11px 0;border-radius:var(--r-md);background:var(--nc);color:var(--crm);overflow:clip}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .vx-nt{--tile:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h);position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:92px;padding:11px 11px 0;border-radius:var(--r-md);background:var(--nc);color:var(--crm);overflow:clip}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .vx-nt b{position:relative;z-index:1;font:800 .9rem/1.15 var(--display);overflow-wrap:break-word;max-width:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .vx-nt small{position:relative;z-index:1;margin-top:2px;font:600 .72rem/1.2 var(--display);color:color-mix(in srgb,var(--crm) 78.0%,transparent)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #map #info .vx-ns{position:absolute;right:0;bottom:0;width:100%;height:58%;color:oklch(from var(--nc) calc(l * 1.04) calc(c * 1.1) h);pointer-events:none}
@@ -16756,7 +16754,7 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root .ntrow{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -2px;padding:2px;-webkit-overflow-scrolling:touch}
 :root:root:root:root:root:root:root:root:root:root:root .ntrow::-webkit-scrollbar{display:none}
 :root:root:root:root:root:root:root:root:root:root:root .ntrow>*{flex:none;width:96px;height:96px;scroll-snap-align:start}
-:root:root:root:root:root:root:root:root:root:root:root .ntrow .vx-nt{--tile:oklch(from var(--nc) calc(l * .74) calc(c * 1.15) h);position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:10px 10px 0;border-radius:var(--r-md);background:var(--tile);color:var(--crm);overflow:clip;box-sizing:border-box}
+:root:root:root:root:root:root:root:root:root:root:root .ntrow .vx-nt{--tile:oklch(from var(--nc) calc(l * .74) calc(min(c * 1.15,max(.1,.175 - max(0,h - 30)*.0021) + max(0,30 - h)*.02 + max(0,h - 110)*.01)) h);position:relative;display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:10px 10px 0;border-radius:var(--r-md);background:var(--tile);color:var(--crm);overflow:clip;box-sizing:border-box}
 :root:root:root:root:root:root:root:root:root:root:root .ntrow .vx-nt b{position:relative;z-index:1;font:800 .84rem/1.12 var(--display);overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto;max-width:100%}
 :root:root:root:root:root:root:root:root:root:root:root .ntrow .vx-nt.lw b{font-size:.76rem}
 :root:root:root:root:root:root:root:root:root:root:root .ntrow .vx-nt small{position:relative;z-index:1;margin-top:2px;font:600 .72rem/1.2 var(--display);color:color-mix(in srgb,var(--crm) 80.0%,transparent)}
@@ -16964,7 +16962,7 @@ html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-p
 
 /* Round R: pickers. The head is solid and sits over the group labels as they pin; varieties carry a leaf in their
    family's colour, brewers their drawing, as processes carry theirs. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .selhead{background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:6!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .selhead:not(.ask2-h){background:var(--paper)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;z-index:6!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet #sel-q{position:relative;z-index:5}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .selgrp>h4{z-index:4}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .so-pa.so-vi{background:color-mix(in srgb,var(--fc) 20%,var(--surface))!important;color:var(--fc)!important}
@@ -18117,7 +18115,7 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* b Profile quote date */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .mx-q small{color:color-mix(in srgb,var(--crm) 72%,transparent)!important}
 /* c Profile / map note tiles label */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#vd,#map #info,.ntrow) .vx-nt small{color:var(--crm)!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#vd,#map #info,.ntrow) .vx-nt:not(.nt-miss) small{color:var(--crm)!important}
 /* d Coffee sheet 'your cups vs the bag' missed chips */
 /* e Coffees season deck count */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .cd-gn small{color:color-mix(in srgb,var(--crm) 78%,transparent)!important}
@@ -18291,6 +18289,8 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 /* Controls that fill a clipping card (the Brew page tiles, Brew log rows) or sit in a sideways strip (#414: Recipes' brewer shelf,
    Settings' Vibe cards) draw the same ring just inside their edge, so nothing cuts it. */
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) :is(#dial .selw>select,#log .lg-row,#recipes .bshelf>*,#settings-in .vibes>*):focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline-offset:-4.5px!important;box-shadow:inset 0 0 0 2px var(--fhalo)!important}
+/* The number sheet's field is one box: the ring is its own border, not a second one round the number. */
+:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #ask-v:focus-visible:not(dialog):not([tabindex="-1"]):is(#bb-f1,*):is(#bb-f2,*):is(#bb-f3,*):is(#bb-f4,*){outline:none!important;box-shadow:none!important}
 /* Focus rings only while a keyboard drives (html.kbd, set by Tab, cleared by a tap). A picker sheet closing hands focus back
    to the row a finger tapped, and the browser drew the keyboard ring there (the dark band on Brew's Recipe row). Text fields
    keep their ring: it shows where typing goes. (Set on <html> itself, so the switch names no element type: rootsel.) A ring inside a Brew page tile follows the tile's rounded corners. */
@@ -18362,8 +18362,11 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 .wave{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:strict}
 .wave>i{position:absolute;left:0;top:0;width:200%;height:60px;will-change:transform}.wave svg{display:block;width:100%;height:100%}.wave.back svg{transform:scaleY(-1)}
 .wv-c{fill:var(--honey)}@supports (color:color-mix(in srgb,red,red)){.wv-c{fill:color-mix(in srgb,var(--honey) 42%,var(--pg,var(--paper)))}}.wv-h{fill:none;stroke:var(--honey);stroke-width:5}
-/* The lower half of a coffee's page: every card on the same two columns, each icon inside the thing it names (Dec 30). */
-:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(.bb3,.cv3,.bm3){margin:0;padding:16px;border:0;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);container-type:inline-size}
+/* The lower half of a coffee's page, made of the upper half's own parts: its frosted surface, its tiles with a disc, and the
+   app's flavour cards (Dec 30). */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd{--fr:color-mix(in srgb,var(--accent) 7%,rgba(255,255,255,.66));--frs:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28)}
+:root:root:root:root:root:root:root:root:root:root:root:root.zdk #vd{--fr:color-mix(in srgb,var(--accent) 10%,color-mix(in srgb,var(--crm) 5%,transparent));--frs:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10%,transparent)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd :is(.bb3,.cv3,.bd-rbform){margin:0;padding:16px;border:0;border-radius:var(--r-lg);background:var(--fr);box-shadow:var(--frs);color:var(--ink);container-type:inline-size}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-h{display:flex;align-items:center;gap:12px}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-art{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:var(--r-md);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-art svg{width:44px;height:44px}
@@ -18373,52 +18376,35 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-s{flex:none;display:inline-flex;align-items:center;gap:4px}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-s svg{width:20px;height:20px;color:var(--accent)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-s b{font:800 1.12rem/1 var(--display)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:14px;border-radius:var(--r-md);background:var(--surface2)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-g{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin-top:14px;border-radius:var(--r-md);background:color-mix(in srgb,var(--accent) 11%,transparent)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:12px 6px 13px 12px}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c+.bb3-c{box-shadow:inset 1px 0 0 var(--line)}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c+.bb3-c{box-shadow:inset 1px 0 0 color-mix(in srgb,var(--accent) 24%,transparent)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small{display:flex;align-items:center;gap:5px;font:600 .8rem/1.2 var(--body);color:var(--muted)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small svg{flex:none;width:16px;height:16px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small span{min-width:0;overflow-wrap:anywhere}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c>b{display:block;margin-top:5px;font:800 1.5rem/1.05 var(--display);letter-spacing:-.01em}
-/* cups vs the bag: a cup filled as far as you taste the note */
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-top{display:flex;align-items:center;gap:14px}
+/* The flavour cards' colour (--tile, above) holds back the strength of the oranges and golds: asked for more than a
+   screen can show, peach and plum came out red. */
+/* cups vs the bag: the wheel and the count on a tile, then a flavour card for each note, every row full width */
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3{display:flex;align-items:center;gap:16px;margin-bottom:10px}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w{flex:none;width:92px;height:92px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w>*{display:block;width:100%;height:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h{display:flex;flex-direction:column;gap:3px;min-width:0}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h b{font:800 1.24rem/1.15 var(--display)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h span{font:500 .92rem/1.3 var(--body);color:var(--ink)}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-h small{font:500 .86rem/1.3 var(--body);color:var(--muted)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-g.cv3-one{grid-template-columns:minmax(0,1fr)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l h4{margin:0 0 4px;font:700 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--muted)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l ul{list-style:none;margin:0;padding:0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-one ul{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li{display:flex;align-items:center;gap:10px;min-height:46px;margin:0;padding:4px 0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li>i{position:relative;flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;background:color-mix(in srgb,var(--nc) 16%,var(--surface));box-shadow:inset 0 0 0 2px var(--nc)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li>i::before{content:"";position:absolute;inset:auto 0 0;height:var(--f);background:var(--nc)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li>span{min-width:0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li b{display:block;font:700 .95rem/1.2 var(--display);color:var(--ink);overflow-wrap:break-word}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li small{display:block;margin-top:1px;font:500 .8rem/1.2 var(--body);color:var(--muted)}
-/* this bag */
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3{padding:0 16px;display:block}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:14px 10px;padding:16px 0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r+.bm3-r{border-top:1px solid var(--line)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r>.bm3-w{grid-column:1/-1}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l{min-width:0;margin:0}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l small{display:block;font:600 .8rem/1.2 var(--body);color:var(--muted)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-l output{display:block;margin-top:3px;font:800 1.35rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:auto;margin:0;padding:0;border:0;background:none;box-shadow:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button{all:unset;box-sizing:border-box;height:44px;display:grid;place-items:center;border-radius:999px;background:var(--surface2);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-s button:disabled{opacity:.4;cursor:default}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:6px 10px;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 .95rem/1.15 var(--display);text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b svg{flex:none;width:20px;height:20px;color:var(--accent-ink,var(--accent));--icl:color-mix(in srgb,var(--accent) 45%,var(--surface))}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b.bm3-main{background:var(--honey-ink);color:var(--surface)}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b.bm3-main svg{color:var(--surface);--icl:color-mix(in srgb,var(--surface) 55%,var(--honey-ink))}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3 .bd-rbform{margin:0;padding:0}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3 .bd-rbform[hidden]{display:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-sh2{margin:16px 0 8px;font:700 .95rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:var(--ink)}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-nc{gap:10px!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-nc>*{grid-column:span 2}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-nc>:is(:nth-child(3n+1):nth-last-child(2),:nth-child(3n+2):last-child,:nth-child(3n+1):nth-last-child(4)){grid-column:span 3}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-nc>:nth-child(3n+1):nth-last-child(4)~*{grid-column:span 3}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-nc>:only-child{grid-column:1/-1;min-height:64px}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .nt-miss{background:color-mix(in srgb,var(--nc) 15%,var(--surface));color:var(--ink)}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .nt-miss .vx-ns{color:var(--nc);opacity:.3}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .nt-miss small{color:var(--ink)}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-nc b{hyphenate-limit-chars:9 4 4}
+/* what you do with the bag: fact tiles as buttons, their discs in the accent as every action's */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-acts{margin:0!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8.6rem,50% - 5px)),1fr))!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-acts .bf{width:100%;text-align:left}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-acts .bf-go{display:none}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-acts>.bf:last-child:nth-child(odd){grid-column:1/-1}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body #vd .bd-acts .bf-i{background:var(--accent)!important;color:var(--esp)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-rbform{margin-top:10px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-rbform[hidden]{display:none}
 /* earlier bags: the bag with its number on it, and its story beside it */
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-row{display:flex;gap:10px;margin:0 -20px;padding:0 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-row{display:flex;gap:10px;margin:0 -20px -18px;padding:0 20px 18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 20px;scrollbar-width:none}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-row::-webkit-scrollbar{display:none}
-:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-c{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:min(290px,84%);padding:14px 16px;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);scroll-snap-align:start}
+:root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-c{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:min(290px,84%);padding:14px 16px;border-radius:var(--r-lg);background:var(--fr);box-shadow:var(--frs);color:var(--ink);scroll-snap-align:start}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-c:only-child{width:100%}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-i{position:relative;flex:none;width:48px;height:64px}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bg4-i svg{display:block;width:100%;height:100%}
@@ -18430,12 +18416,11 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-del{appearance:none;border:0;background:none;letter-spacing:normal;box-shadow:none;cursor:pointer;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:6px;width:fit-content;min-height:48px;margin:14px auto 0;padding:10px 16px;border-radius:999px;color:#B5452F;font:700 .92rem/1 var(--display);cursor:pointer}
 :root:root:root:root:root:root:root:root:root:root:root:root.zdk #vd .bm3-del{color:#E8836C}
 :root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-del svg.sxi{width:18px;height:18px;--icx:var(--paper)}
-@container (max-width:300px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li{gap:8px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-l li b{font-size:.88rem}:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w{width:76px;height:76px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c{padding-left:9px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small{font-size:.74rem;gap:3px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c>b{font-size:1.3rem}}
+:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f{align-items:center;border:2px solid transparent}:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f:focus-within{border-color:var(--cherry)}:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f input{width:auto;min-width:1.2ch;max-width:5ch;field-sizing:content}@supports not (field-sizing:content){:root:root:root:root:root:root:root:root:root:root:root:root #sel-in .ask2 .ask-f input{width:3ch}}
+@container (max-width:300px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .cv3-w{width:76px;height:76px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c{padding-left:9px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c small{font-size:.74rem;gap:3px}:root:root:root:root:root:root:root:root:root:root:root:root #vd .bb3-c>b{font-size:1.3rem}}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep)>label{font:600 .74rem/1.2 var(--body)!important;color:var(--muted)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .num{font:800 1.35rem/1.15 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important}
 /* The largest text sizes: one thing to a line. */
-@container (max-width:240px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-r{grid-template-columns:minmax(0,1fr)}}
-@container (max-width:330px){:root:root:root:root:root:root:root:root:root:root:root:root #vd .bm3-b{font-size:.84rem;gap:4px;padding:6px 4px}}
 /* The Brew page's gauges and rings each have a small surface of their own: a marker or a ring moving redraws that, not
    the page around it. (Sliding the marker by transform instead split the page into new surfaces and merged them again,
    two long frames for every tap.) */
