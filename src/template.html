@@ -297,13 +297,7 @@ svg.ti{stroke-width:2.6}
 /* history */
 .treebox{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .treewrap{position:relative}
-.treewrap::before,.treewrap::after{content:"";position:absolute;top:1px;bottom:1px;width:28px;z-index:1;pointer-events:none;transition:opacity var(--dur-2)}
-.treewrap::before{left:1px;border-radius:var(--r-md) 0 0 var(--r-md);background:linear-gradient(90deg,var(--surface),transparent)}
-.treewrap::after{right:1px;border-radius:0 var(--r-md) var(--r-md) 0;background:linear-gradient(-90deg,var(--surface),transparent)}
-.treewrap:has(.at-start)::before,.treewrap:has(.at-end)::after{opacity:0}
-@media (min-width:1000px){}
-#tree{display:block;width:100%;min-width:var(--tw,1100px);height:auto}
-@media (min-width:1000px){#tree{min-width:900px}}
+#tree{display:block;width:var(--tw,1100px);height:auto}
 #tree .n{cursor:pointer;outline:none}
 #tree .n rect{fill:color-mix(in srgb,var(--c) 13%,var(--surface));stroke:color-mix(in srgb,var(--c) 70%,var(--surface));stroke-width:1.3;transition:fill var(--dur-2),stroke-width var(--dur-2)}
 #tree .n.big rect{fill:color-mix(in srgb,var(--c) 22%,var(--surface));stroke-width:2;filter:drop-shadow(0 3px 8px color-mix(in srgb,var(--c) 35%,transparent))}
@@ -463,7 +457,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-now.fin .tm-cardtop{display:none}
 .tm-donep svg,.tm-onp svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @keyframes tm-ring-in{from{stroke-dashoffset:277}to{stroke-dashoffset:0}}
-@media (prefers-reduced-motion:reduce){}
+
 .tm-onp{display:inline-flex;align-items:stretch;margin-top:6px;border-radius:999px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--sc2) 30%,transparent);font:600 .8rem var(--display);--sc2:var(--cherry)}
 .tm-onp.ok{--sc2:#3F8A6E}
 .tm-onl{display:inline-flex;align-items:center;gap:5px;padding:6px 11px 6px 9px;background:color-mix(in srgb,var(--sc2) 15%,var(--surface));color:color-mix(in srgb,var(--sc2) 50%,var(--ink))}
@@ -766,7 +760,7 @@ input[type=range]{touch-action:pan-y}
 /* "About this variety": a small round i beside the Variety label. */
 .v-about{display:inline-grid;place-items:center;width:24px;height:24px;margin-left:6px;padding:0;vertical-align:middle;border:0;border-radius:50%;background:var(--surface2);color:var(--cherry);cursor:pointer}
 .v-about svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.gpick-btn.mswapbtn{width:46px;height:46px;margin:0}@media (max-width:560px){}
+.gpick-btn.mswapbtn{width:46px;height:46px;margin:0}
 .mrow.mine{background:color-mix(in srgb,var(--cherry) 12%,var(--surface))}
 .gi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--gc,var(--surface2));color:#fff;flex:none}.gi svg{width:17px;height:17px}
 .gpick button span.gi{flex:none;width:34px;height:34px;border-radius:10px}.gpick button span.gi svg{width:22px;height:22px}
@@ -920,7 +914,7 @@ html.app .appbar{background:color-mix(in srgb,var(--paper) 97%,transparent)}html
 .ls-row button:active{transform:scale(.88);background:color-mix(in srgb,var(--honey) 30%,var(--surface2))}
 .ls-v{text-align:center;font:750 1.08rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}.ls-v small{font-size:.72rem;font-weight:600;color:var(--muted);margin-left:1px}
 
-@media (max-width:374px){}
+
 @media (max-width:340px){.ls-v{font-size:1rem}.sh-tx small{white-space:normal!important}}
 .ls-x{margin-top:8px;width:100%}
 .l-bean{margin:0 0 10px}.l-bean:empty{display:none}
@@ -1392,7 +1386,7 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
 /* On the narrowest phones the heading's letters close up a little, so "All recipes · 113" fits beside the tools. */
 @media (max-width:359px){.rhead{gap:8px}.rhead .rh{letter-spacing:.02em}}
 .rhtools{flex:none;display:flex;align-items:center;gap:8px}
-@media (max-width:389px){}
+
 /* The sort button is a round icon button, like the save and close buttons; it opens the sort sheet. */
 .rsortw{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:0;background:var(--surface2);color:var(--ink);cursor:pointer;transition:transform var(--dur-1) var(--ease-out)}
 .rsortw:active{transform:scale(.88)}
@@ -1448,7 +1442,7 @@ dialog::backdrop{background:rgba(25,16,10,.5)}
   body::after{bottom:0;height:calc(var(--sa-bottom) + 56px);z-index:29;background:linear-gradient(color-mix(in srgb,var(--paper) 0%,transparent),var(--paper) 62%)}
 }
 .lv{font-weight:700;border-radius:6px;padding:0 6px}
-@media (prefers-color-scheme:dark){}
+
 
 /* Cup types sit lower on the page now, so their cards are shorter. */
 #rhome .cupart{height:76px}
@@ -2720,7 +2714,7 @@ button[aria-pressed]:active{transform:scale(.95)}
 /* Brew log: a sideways slider, one brew per slide with the next one peeking in. */
 .le-arr{width:38px;height:38px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.le-arr svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.le-arr:disabled{opacity:.35;cursor:default}
 
-@media (min-width:760px){}
+
 /* Profile, restructured: a cover strip, the picture over its edge, who you are on the page; then the numbers as one
    bar, About (your words and three squares), your coffee taste and the account. */
 .me-cover{height:calc(128px + var(--cut-top,0px));padding:0!important;display:block!important}
@@ -3536,8 +3530,7 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .le-bestb{display:inline-flex;align-items:center;gap:4px;margin-right:6px;padding:2px 8px 2px 6px;border-radius:99px;background:color-mix(in srgb,var(--honey) 22%,var(--surface));color:var(--honey-ink);font-size:var(--fs-xs);font-weight:700}.le-bestb svg{width:14px;height:14px;stroke-width:2.2}
 .lst-trend{width:56px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.lst-trend circle{fill:var(--muted);stroke:none}
 .lst-trend.up{stroke:var(--leaf)}.lst-trend.up circle{fill:var(--leaf)}.lst-trend.down{stroke:var(--honey)}.lst-trend.down circle{fill:var(--honey)}
-/* A coffee's page: its photo first, the name over a soft shade at its foot. */
-.bd-hero .bd-cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:40px 16px 14px;border-radius:0 0 var(--r-lg,22px) var(--r-lg,22px);background:linear-gradient(to top,rgba(30,20,14,.72),rgba(30,20,14,0));color:var(--crm);pointer-events:none}
+
 /* With the photo, the name and roastery are on it, not again above it (the title stays for screen readers). */
 .vd-head.has-photo h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* A coffee's page opens on its picture: full width, running up under the header, the page
@@ -3552,16 +3545,15 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
 .bd-hero.full{margin:-76px -20px 18px;position:relative}
 .bd-hero.full .bpic.hero{aspect-ratio:auto;height:min(52vh,440px);border-radius:0;box-shadow:none}
 .bd-hero.full::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:2;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--surface) 55%,transparent) 55%,var(--surface))}
-.bd-hero.full .bd-cap{left:16px;right:16px;bottom:10px;z-index:3;padding:14px 16px;border-radius:var(--r-lg);background:rgba(36,24,17,.55);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:0 10px 30px -12px rgba(0,0,0,.5),inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)}
-.bd-hero.full .bd-cap{display:flex;align-items:center;gap:12px;pointer-events:auto}.bd-capt{flex:1;min-width:0}
+
+
 .bd-hero.full .bpic.hero.bagged .bph>svg.bbag{height:52%;bottom:30%}
-/* Android draws no blur (see html.droid): the glass is a denser tint there so the name still reads on any photo. */
-html.droid .bd-hero.full .bd-cap{background:rgba(32,21,14,.8)}
+
 html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.droid .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.62)}
 @media (prefers-reduced-motion:reduce){.bd-hero.full .bpic.hero>img{animation:none}}
-.bd-caprl{position:relative;pointer-events:auto;padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--crm) 50.0%,transparent);text-underline-offset:3px;cursor:pointer}
-.bd-caprl::before{content:"";position:absolute;inset:-12px -6px}
-.bd-cap b{display:block;font:800 var(--fs-xl)/1.15 var(--display);letter-spacing:-.01em;text-shadow:0 1px 8px rgba(0,0,0,.25)}.bd-cap small{display:block;margin-top:3px;font-size:var(--fs-sm);opacity:.9}
+
+
+
 /* Smarter brews: where the Brew page started, the next change after a cup, what changed since the last. */
 .dbean-from{margin:8px 2px 0;font-size:var(--fs-xs);color:var(--leaf-ink);line-height:1.4}
 /* Shared with the finished brew card: a row of cells (name over value), and a two-part chip (the verdict, then what it
@@ -3654,17 +3646,13 @@ html.droid .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back),html.dr
 /* Dark mode: a touch more lift between layers, and muted text that stays easy to read. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface2:#3A2D24;--line:#4A3B30;--muted:#CDBBA8}}
 :root[data-theme="dark"]{--surface2:#3A2D24;--line:#4A3B30;--muted:#CDBBA8}
-/* ===== The coffee page (espresso edition) =====
-   The photo's card: an eyebrow, the name, roastery and origin, your rating, and two facts as icon tiles. */
-.bd-cap .bd-eye{display:block;font:800 .82rem/1.2 var(--display);letter-spacing:0;text-transform:none;color:#E8BE8C;font-style:normal;margin-bottom:3px}
-.bd-hero.full .bd-cap{align-items:flex-end}
 
 
-.bd-cts{display:flex;gap:10px;flex:none}
-.bd-ct{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.72rem;color:color-mix(in srgb,var(--crm) 85.0%,transparent);max-width:62px;text-align:center;line-height:1.15}
-.bd-ct i{width:42px;height:42px;border-radius:var(--r-sm);display:grid;place-items:center;background:color-mix(in srgb,var(--crm) 13.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)}
-.bd-ct i svg{width:20px;height:20px;fill:none;stroke:#FFF8EE;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.bd-ct small{font-size:inherit;font-weight:600}
+
+
+
+
+
 /* Freshness: a card with the dial, the stage in bold, what to do, the roast day in caramel. */
 .bd-fresh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;margin:0 0 12px;padding:16px;border-radius:var(--r-xl);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 
@@ -5118,21 +5106,17 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #vd[data-bean] .bp-plate{position:relative;z-index:1;display:block;width:172px;height:172px;margin:0 auto;border-radius:50%;overflow:hidden;background:var(--surface);box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)}
 #vd[data-bean] .bp-plate .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important;box-shadow:none!important;background:var(--surface)!important}
 #vd[data-bean] .bp-plate .bpic .bfl{display:none}
-#vd[data-bean] .bp-hero .bd-cap{position:static!important;display:flex!important;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--ink)!important;text-align:center;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important}
-#vd[data-bean] .bp-hero .bd-capt{display:flex!important;flex-direction:column;align-items:center;gap:4px;color:var(--ink)!important}
-#vd[data-bean] .bp-hero .bd-eye{order:-2;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;background:var(--surface2);color:var(--ink)!important;font:700 .78rem/1 var(--body)!important;letter-spacing:0!important;text-transform:none!important;font-style:normal}
-#vd[data-bean] .bp-hero .bd-capt>b{font:800 1.9rem/1.08 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important;text-wrap:balance}
-#vd[data-bean] .bp-hero .bd-capt>small{font:500 .92rem/1.3 var(--body)!important;color:var(--muted)!important}
-#vd[data-bean] .bp-hero .bd-caprl{color:var(--ink)!important;font-weight:700}
 
 
 
 
-#vd[data-bean] .bp-hero .bd-cts{display:flex!important;gap:8px;position:static!important}
-#vd[data-bean] .bp-hero .bd-ct{display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;height:34px;padding:0 12px 0 6px;border-radius:999px;background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:none!important;width:auto!important}
-#vd[data-bean] .bp-hero .bd-ct i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent-ink)}
-#vd[data-bean] .bp-hero .bd-ct i svg{width:14px;height:14px}
-#vd[data-bean] .bp-hero .bd-ct small{font:700 .8rem/1 var(--body)!important;color:var(--ink)!important}
+
+
+
+
+
+
+
 /* Beans fixes: the plates are the coffee itself (the latte drawing has its own saucer, a photo is cropped round), never
    a plate on a plate; nothing clips the shelf's plates; the coffee page's top runs to the screen's top. */
 #beans .bnc{contain:none!important;content-visibility:visible!important}
@@ -5150,13 +5134,13 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #vd[data-bean] .bp-hero::before{top:-1px!important;height:calc(150px + var(--cut-top,0px))!important}
 #vd[data-bean] .bd-hero.bp-hero{padding-top:calc(56px + var(--cut-top,0px))!important}
 #vd[data-bean] .bp-plate{box-shadow:0 24px 40px -20px rgba(0,0,0,.55),0 0 0 8px var(--paper)!important}
-#vd[data-bean] .bp-hero .bd-capt{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:6px!important}
-#vd[data-bean] .bp-hero .bd-capt>b,#vd[data-bean] .bp-hero .bd-capt>small{flex-basis:100%;text-shadow:none!important}
-#vd[data-bean] .bp-hero .bd-capt>b{margin-top:6px}
-#vd[data-bean] .bp-hero .bd-cts{gap:8px!important;justify-content:center}
-#vd[data-bean] .bp-hero .bd-ct{flex:none!important;max-width:none!important;min-width:max-content;gap:7px!important;padding:0 14px 0 5px!important}
-#vd[data-bean] .bp-hero .bd-ct i{flex:none;opacity:1!important;color:var(--accent-ink)!important}
-#vd[data-bean] .bp-hero .bd-ct i svg{stroke:currentColor;fill:none;opacity:1}
+
+
+
+
+
+
+
 #beans .clist.now.bshelf2>.crow.bnc .bnc-pl .bpic{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;border-radius:50%!important;margin:0!important}
 /* A coffee's page, lower down: the freshness card keeps its stage and advice (the days are in the ring tile above), and
    the dock matches the recipe page's: a dark pill, Brew it as a cream pill with play in an accent well. */
@@ -5311,15 +5295,9 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 /* No repetition: the tiles say days, grams and cups; the bag card says how full and what's been brewed. */
 #vd .bp-rings .rps-sub,#vd .bg2-cups{display:none!important}
 #vd .bag2{align-items:center!important}
-/* The rank and rating chips: one height, one line, centred together. */
-#vd[data-bean] .bp-hero .bd-capt{align-items:center!important}
-#vd[data-bean] .bp-hero :is(.bd-eye,.bd-caprate){box-sizing:border-box;height:34px!important;min-height:0!important;margin:0!important;padding:0 14px!important;display:inline-flex!important;align-items:center!important;align-self:center!important;vertical-align:middle;line-height:1!important;font:800 .84rem/1 var(--display)!important;text-shadow:none!important;box-shadow:none!important;transform:none!important}
 
 
 
-/* No repeats: Process and Variety live in The coffee's tiles, not as chips under the name. The bag in two wide tiles,
-   each with its ring on the left and the number and its name beside it. */
-#vd[data-bean] .bp-hero .bd-cts{display:none!important}
 #vd .bp-rings.n2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #vd .bp-rings.n1{grid-template-columns:minmax(0,1fr)!important}
 #vd .bp-rings:is(.n1,.n2) .rps{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;justify-items:start;text-align:left;padding:14px!important}
@@ -5335,10 +5313,8 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 #vd .bp-rings:is(.n1,.n2) .rps-g>i{width:36px;height:36px}
 #vd .bp-rings:is(.n1,.n2) .rps{column-gap:10px;padding:12px!important}
 #vd .bp-rings:is(.n1,.n2) .rps>small{white-space:nowrap}
-/* Rank and rating with character: a medal with ribbon tails pinned to the plate's left, a gold seal on its right. The
-   chips under the plate give way to them. */
-#vd[data-bean] .bp-hero :is(.bd-eye,.bd-caprate){display:none!important}
-#vd[data-bean] .bp-hero .bd-cap{margin-top:18px!important}
+
+
 /* The bag card, complete: the bag and how full it is side by side, the level as a bar, brewed / left / bag in three
    cells, and Set what's left across the foot. */
 #vd .bag2{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"art tx" "bar bar" "st st" "set set";align-items:center;column-gap:18px!important;row-gap:14px!important}
@@ -5378,7 +5354,6 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon{background:color-mix(in srgb,var(--cherry) 18%,var(--surface));padding-bottom:30px}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-hon .hon-dv{background:color-mix(in srgb,var(--cherry) 40%,transparent)}
 #vd .bp-hon.ssn-deck>.sfx{z-index:0;color:var(--cherry)}
-#vd .bp-hon.ssn-deck>.sfx .sfx-scene{opacity:.32!important;width:100%!important;height:34px!important;top:auto!important;bottom:0!important;-webkit-mask-image:none!important;mask-image:none!important}
 /* The bag's two tiles: ring and figures centred as one group, a lighter ring on a visible track, names that wrap. */
 #vd .bp-rings:is(.n1,.n2) .rps{justify-content:center;column-gap:12px!important;padding:14px 12px!important;min-height:84px}
 #vd .bp-rings:is(.n1,.n2) .rps-g,#vd .bp-rings:is(.n1,.n2) .rps-g>svg{width:50px!important;height:50px!important}
@@ -5391,7 +5366,6 @@ html.zdk #dial .welcome .wl-ssn .ssn-h{--icx:var(--accent)}
 :root:is([data-vibe=winter],[data-vibe=spring],[data-vibe=summer],[data-vibe=autumn]) #vd .bp-rings .rps{background:color-mix(in srgb,var(--cherry) 12%,var(--surface2))!important}
 #vd .bp-rings .rps>b em{font:700 .8rem var(--body);font-style:normal;margin-left:3px;color:var(--muted);letter-spacing:0}
 #vd .bp-rings:is(.n1,.n2) .rps>small{font-size:.8rem!important}
-#vd .bp-hon.ssn-deck>.sfx .sfx-scene{height:42px!important}
 #vd .bp-rings .rps>b{white-space:nowrap;overflow-wrap:normal!important}
 #vd .bp-rings .rps>small{overflow-wrap:normal!important}
 /* Narrow phones: the bag's tiles stack ring, figure and name, centred, so nothing breaks mid-word; the pinned title
@@ -5758,7 +5732,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 @media (max-width:350px){#beans .rv-lr{margin-right:18px!important;width:88px!important;height:70px!important}#beans .rv-lr b{font-size:1.5rem!important}}
 /* Names wrap, never cut: the moment's title, and the date in the composer on narrow phones. */
 .tl-t{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
-@media (max-width:350px){}
+
 /* ---------- The Diary view's page to write on (no card: the page itself) ---------- */
 #beans .dypage{padding:6px 0 4px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
 
@@ -5916,14 +5890,14 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd[data-bean] .bp-hero.has-ph .bp-band::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(to bottom,transparent,var(--paper))}
 #vd[data-bean] .bp-hero.has-ph .bp-band>.sfx{display:none}
 #vd[data-bean] .bp-hero.has-ph .bp-plate{visibility:hidden;height:0!important;margin:0!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:330px!important;position:relative;z-index:2}
+
 #vd[data-bean] .bp-hero.has-ph .bp-band{z-index:0}
-#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:372px!important;z-index:3}
+
 /* The photo's 3D look: it fades into a deep band at its foot (not the page), so the bright bags stand off it; the band
    ends in the page's rounded edge, a soft shadow under it. */
 #vd[data-bean] .bp-hero.has-ph .bp-band{border-radius:0 0 40px 40px!important;box-shadow:0 18px 30px -22px rgba(0,0,0,.6)}
 #vd[data-bean] .bp-hero.has-ph .bp-band::after{height:42%!important;background:linear-gradient(to bottom,rgba(20,16,12,0),rgba(20,16,12,.55) 55%,rgba(20,16,12,.92))!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:392px!important}
+
 /* The pinned bar: the coffee's name centred on the line of its picture and the buttons. */
 #vd[data-bean] .bd-mtitle{top:calc(32px + var(--cut-top,0px))!important;transform:translateY(-50%);line-height:1.1!important;max-width:calc(100% - 72px - 216px)!important}
 #vd[data-bean] .bp-hero.has-ph .bp-band::after{height:30%!important;background:linear-gradient(to bottom,rgba(20,16,12,0),rgba(20,16,12,.45) 60%,rgba(20,16,12,.8))!important}
@@ -5931,13 +5905,13 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
    the name on a dark glass card over its foot. */
 #vd[data-bean] .bp-hero.has-ph .bp-band{height:calc(min(52vh,440px) + 64px + var(--cut-top,0px))!important;border-radius:0!important;box-shadow:none!important;background:var(--paper)!important}
 #vd[data-bean] .bp-hero.has-ph .bp-band::after{height:42%!important;bottom:-1px!important;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--paper) 55%,transparent) 55%,var(--paper))!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap{margin:calc(min(52vh,440px) - 96px) 0 0!important;padding:14px 18px!important;border-radius:var(--r-lg);background:rgba(36,24,17,.82);color:var(--crm);text-align:left!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.55)}
-#vd[data-bean] .bp-hero.has-ph .bd-cap .bd-capt{align-items:flex-start!important;text-align:left!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap b{color:var(--crm)!important;text-align:left!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap small,#vd[data-bean] .bp-hero.has-ph .bd-cap .bd-caprl{color:var(--crm)!important;justify-content:flex-start!important}
+
+
+
+
 @media (prefers-reduced-motion:reduce){#vd[data-bean] .bp-hero.has-ph .bp-ph img{animation:none}}
-#vd[data-bean] .bp-hero.has-ph .bd-cap{position:relative!important;z-index:3!important;background:rgba(36,24,17,.86)!important;box-shadow:0 10px 30px -12px rgba(0,0,0,.55)!important;align-items:flex-start!important;margin-top:calc(min(52vh,440px) - 118px)!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap{left:auto!important;right:auto!important;inset:auto!important;border-radius:var(--r-lg)!important;margin-left:0!important;margin-right:0!important;align-self:stretch}
+
+
 /* The bar's picture and name wait until the page's own name is fully under the bar, then fade in. */
 #vd[data-bean] .vd-head.bd-full .bd-mini,#vd[data-bean] .vd-head.bd-full .bd-mtitle{transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
 #vd[data-bean] .vd-head.bd-full:not(.named) .bd-mini{opacity:0!important;transform:scale(.85)!important}
@@ -5983,20 +5957,18 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #beans .passport .pp-regs2{padding-bottom:12px}
 #beans .passport .pp-pass{margin-top:-2px!important}
 #beans .passport .pp-regs2,#beans .passport .pp-regs2+.pp-pass{box-shadow:none}
-/* The name card: centred, the roastery with its mark on a small round plate. */
-#vd[data-bean] .bp-hero.has-ph .bd-cap,#vd[data-bean] .bp-hero.has-ph .bd-cap .bd-capt{align-items:center!important;text-align:center!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap b{text-align:center!important}
-#vd[data-bean] .bp-hero.has-ph .bd-cap small{justify-content:center!important;display:flex!important}
-#vd[data-bean] .bd-caprl{display:inline-flex!important;align-items:center;gap:8px}
-#vd[data-bean] .bd-romk{position:relative;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px color-mix(in srgb,var(--crm) 50.0%,transparent)}
-#vd[data-bean] .bd-romk .ro-plate{box-shadow:inset 0 0 0 2px hsl(var(--h) 30% 88%)!important}
-#vd[data-bean] .bd-romk .ro-plate b{font-size:.72rem!important;color:hsl(var(--h) 50% 24%)!important;text-shadow:none!important;margin:0!important}
-#vd[data-bean] .bp-hero:not(.has-ph) .bd-romk{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 12%,transparent)}
-#vd[data-bean] .bp-hero.has-ph .bd-cap .bd-romk .ro-plate b,#vd[data-bean] .bp-hero .bd-cap .bd-romk .ro-plate b{color:hsl(var(--h) 50% 24%)!important;font:800 .72rem/1 var(--display)!important;text-align:center!important}
-/* The roastery link without an underline: the arrow says it opens. */
-#vd[data-bean] .bd-caprl,#vd[data-bean] .bd-caprl *{text-decoration:none!important;border-bottom:0!important;box-shadow:none}
-#vd[data-bean] .bd-caprl .bd-romk{box-shadow:0 0 0 2px color-mix(in srgb,var(--crm) 50.0%,transparent)!important}
-#vd[data-bean] .bp-hero:not(.has-ph) .bd-caprl .bd-romk{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 12%,transparent)!important}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Top 5: the podium. */
 :is(#bv-top3,#vd .ab-t5) .t5{--p1:clamp(86px,25vw,108px);--p2:clamp(64px,19vw,84px)}
@@ -6201,9 +6173,6 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 :is(#vd .bf3,#lsheet #l-form) .tn .tn-find{background:color-mix(in srgb,var(--ink) 5%,var(--surface))!important;border-radius:var(--r-sm)!important;box-shadow:none!important;border:0!important}
 :is(#vd .bf3,#lsheet #l-form) .tn .tn-find input{background:none!important}
 :is(#vd .bf3,#lsheet #l-form) .tn-lbl{margin:2px 0 8px!important}
-#vd .bf3 .bf3-lines{position:relative;padding-left:14px;border-left:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
-#vd .bf3 .bf3-lines textarea{width:100%;min-height:128px;resize:none;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;font:500 1rem/32px var(--body)!important;color:var(--ink);
-  background:repeating-linear-gradient(to bottom,transparent 0 31px,color-mix(in srgb,var(--ink) 10%,transparent) 31px 32px)!important;background-attachment:local!important}
 #vd .bf3 .bf3-add{order:-1;flex:none;width:34px;height:34px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center;align-self:flex-start;margin-top:5px!important}
 #vd .bf3 .bf3-add span{display:none}
 #vd .bf3 .bf3-add svg{width:16px;height:16px;margin:0!important}
@@ -6315,7 +6284,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .bf3 .be-photo::after{display:none!important}
 #vd .bf3 .be-photo .be-rm{right:auto!important;bottom:auto!important;top:16%;left:50%;transform:translateX(-50%)}
 /* The close button: glass over the band, then a solid button once the page scrolls under it. */
-#vd .bf3-head.solid .vd-close{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 18px -10px rgba(0,0,0,.45)!important}
+#vd .bf3-head:is(.solid,.bar) .vd-close{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 18px -10px rgba(0,0,0,.45)!important}
 /* Card heads as the tiles: the plain mark, then the name. */
 #vd .bf3 .bf3-h{gap:10px}
 #vd .bf3 .bf3-h .bf4-i svg{width:24px;height:24px}
@@ -7259,7 +7228,7 @@ dialog#vd .vd-head.ro-full.ro-full{background:color-mix(in srgb,var(--rc) 70%,#1
 #vd .ab-step{display:grid;place-items:center;font:800 1.3rem/1 var(--display);color:color-mix(in srgb,var(--md) 40%,var(--ink))}
 #vd .ab-pd.p1 .ab-step{font-size:1.6rem;color:#2A1A0E}
 #vd .ab-rt b,#vd .ab-pn{overflow-wrap:break-word!important;word-break:normal!important;hyphens:auto}
-@media (max-width:359px){}
+
 
 #vd .ab-t5{margin-top:8px}
 #vd .ab-t5 .ab-prt{margin:4px auto 0;padding:3px 8px!important;font-size:.74rem!important;width:max-content}
@@ -8083,7 +8052,7 @@ html.droid #l-friends .lgf-glass{background:rgba(255,255,255,.7)}
 #l-friends .lgf-glass .lgf-pl{display:block;text-align:center}
 #l-friends .lgf-glass .lgf-pl i{display:inline-block;margin-right:5px;vertical-align:1px}
 
-@media (prefers-color-scheme:dark){}
+
 /* The Friends tab's two views: a frosted switch, the one you're on dark with its icon in a honey disc. */
 #l-friends .lgf-seg{display:flex;gap:6px;margin:4px 0 10px;padding:5px;border-radius:999px;background:rgba(255,255,255,.45);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 10px 24px -20px rgba(40,20,10,.5);
   backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
@@ -8138,7 +8107,7 @@ html.droid #l-friends .lgf-seg{background:rgba(255,255,255,.72)}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends :is(.lgf-grp,.lgf-cg){background:color-mix(in srgb,var(--crm) 5.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent),0 14px 30px -26px rgba(0,0,0,.7)}
  }
-@media (max-width:360px){}
+
 /* Everyone's brews as horizontal cards: each its own frosted card, the coffee's photo as a strip down the left in its
    region's colour (the advent door on its corner, whose brew at its foot), what was brewed on the right. By coffee, the
    coffee's card the same, opening to its brews. */
@@ -8147,8 +8116,8 @@ html.droid #l-friends .lgf-seg{background:rgba(255,255,255,.72)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg){background:color-mix(in srgb,var(--crm) 5.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent),0 14px 28px -24px rgba(0,0,0,.7)!important}
  }
 html.droid #l-friends :is(.lgf-grp>.lgf-ln,.lgf-cg){background:rgba(255,255,255,.78)!important}
-@media (max-width:360px){}
-@media (max-width:360px){}
+
+
 /* Everyone's brews as square cards along a row (a day each, or one row by coffee), as the Coffees page's: the coffee on
    its plate on a tile in its region's colour, the door and the rating in its corners, then the coffee, who and when, and
    what was brewed. Brews of the same coffee stack, the ones under peeking out, a count on top; a tap fans them out. */
@@ -8800,10 +8769,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #tech .vrow::-webkit-scrollbar{display:none}
 
 
-@media (prefers-color-scheme:dark){
 
-
-}
 /* Coffee words: each group a frosted panel of rows (its first letter on a tile in the group's colour, the word, a
    chevron); a tap opens the row to its meaning and links. No count above the list. */
 #words #wcount{display:none!important}
@@ -8948,7 +8914,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 #explore #explore-in .td2 .cd-tx b{display:block;font:800 1.12rem/1.2 var(--display)!important;color:var(--ink)!important}
 #explore #explore-in .td2 .cd-tx span{display:block;margin-top:6px;font:500 .86rem/1.5 var(--body)!important;color:var(--muted)!important}
 
-@media (max-width:359px){}
+
 :root[data-theme="dark"] #explore #explore-in :is(.td2 .td-row,.td2 .cday,.hub2){background:color-mix(in srgb,var(--crm) 6.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent),0 16px 28px -24px rgba(0,0,0,.7)!important}
 
 :root[data-theme="dark"] #explore #explore-in .td2 .td-head span{background:color-mix(in srgb,var(--crm) 8.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 12.0%,transparent)}
@@ -8985,8 +8951,8 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 
 
 
-@media (max-width:359px){}
-@media (prefers-reduced-motion:no-preference){}
+
+
 @keyframes bp-grow{from{transform:scaleY(.15)}to{transform:none}}
 :root[data-theme="dark"] #explore #explore-in .bento{background:linear-gradient(155deg,color-mix(in srgb,var(--hc) 34%,rgba(20,14,10,.6)),color-mix(in srgb,var(--hc) 12%,rgba(20,14,10,.5)))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent),0 16px 28px -24px rgba(0,0,0,.8)!important}
 
@@ -9365,10 +9331,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 
 
 :root:root #champs #chlt{margin:22px 0 6px!important}
-@media (prefers-color-scheme:dark){
 
-
-}
 :root:root #champs #ch-next #cd-clock{background:color-mix(in srgb,var(--crm) 10.0%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--crm) 18.0%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--crm) 8.0%,transparent)!important;color:var(--crm)!important}
 :root:root #champs #ch-next #cd-clock *{color:var(--crm)!important;-webkit-text-fill-color:var(--crm)}
 :root:root #champs #ch-next #cd-clock .cdlive{background:transparent!important;box-shadow:none!important;border:0!important;font:800 1rem/1.3 var(--display)!important}
@@ -10893,8 +10856,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #selsheet .sellist.sel-flags .selopt>span:not(.so-fl):not(.so-facts){padding-right:0!important}
 
 
-@media (prefers-color-scheme:dark){
-}
+
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>:is(.gi,.gp-art){top:31%!important;width:76px!important;height:76px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .gp-kr>button>:is(.gi,.gp-art) svg{width:68px!important;height:68px!important}
@@ -11393,10 +11355,9 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 /* History, the family tree redrawn: filled pills in each family's colour with a bean on a disc, the arabica as an
    espresso trunk, espresso generation pills along the top over dotted column guides, branches in the child's colour
    with joints where they meet. Flat colours, no striped columns. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treewrap::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treewrap::after{display:none}
-/* A window onto the tree, panned both ways, instead of 1,079px of it on the page (#471). */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treebox{height:clamp(360px,52vh,460px);overflow:auto;overscroll-behavior:contain;background:transparent;border:0;box-shadow:none;border-radius:var(--r-xl)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .tgen{position:sticky;top:0;z-index:2;height:52px;margin-bottom:-52px;background:var(--surface);box-shadow:0 1px 0 var(--line);pointer-events:none}
+/* The whole tree, moved sideways only: a swipe up or down on it scrolls the page. */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .treebox{overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain auto;background:transparent;border:0;box-shadow:none;border-radius:var(--r-xl)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .tgen{position:relative;z-index:2;height:52px;margin-bottom:-52px;background:var(--surface);box-shadow:0 1px 0 var(--line);pointer-events:none}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .tgen span{position:absolute;top:11px;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 5px;border-radius:15px;background:var(--tgb,#1C130D);color:var(--tgc,#FFF3E3);font:700 12.5px/1 var(--display);white-space:nowrap}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #history .tgen i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--tgn,#E2B866);color:var(--tgd,#1C130D);font:800 11px/1 var(--display)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root.zdk #history .tgen{--tgb:var(--crm3);--tgc:#1C130D;--tgn:#1C130D;--tgd:#FFF3E3}
@@ -11775,7 +11736,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 
 
 
-@media (max-width:370px){ }
+
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--crm) 8.0%,transparent)!important}
 @media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #wheel .fwi-rows .fwi-row+.fwi-row{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--crm) 8.0%,transparent)!important}}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #wheel .fwi-rows .fwi-row{position:relative}
@@ -12059,7 +12020,7 @@ html.droid #explore .hubgrid>.hubcard[data-tone="g"]{background:rgba(255,255,255
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .hint+.mrow,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet p+.mrow{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .chsheet .mrow>span{font:700 .95rem/1.3 var(--display)!important;color:var(--ink)!important}
 
-@media (prefers-color-scheme:dark){}
+
 </style>
 <style>
 /* Types of a variety: a frosted strip of flag discs (the pressed one opens out with its name) and one frosted panel
@@ -13348,7 +13309,7 @@ __APP__
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .flowd .fx-k i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);font:800 .78rem/1 var(--display);font-style:normal;color:var(--esp)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .flowd .fx-k span{font:600 .86rem/1.45 var(--body)!important;color:var(--ink)!important}
 
-@media (prefers-color-scheme:dark){}
+
 </style>
 <style>
 /* Step nav: two cards share the row; a lone Previous or Next sizes to its content on its own side. */
@@ -14261,7 +14222,7 @@ html.zdk #map{--map-sea:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:
 
 
 
-@media (prefers-color-scheme:dark){}
+
 
 /* History timeline text, tidied: the year as a small chip in the season's colour above the title, the title, then the
    story; the same spacing on every entry. */
@@ -14476,8 +14437,7 @@ html.zdk #map{--map-sea:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:
 /* The coffee's page in the new look: its panels and tiles as frosted glass (no beige blocks), every small icon on a
    disc in the deep colour (accent in dark), its pills frosted, the facts without background patterns, the tasting
    notes with the wheel's petal in their colour, and round icon discs on the rows at the foot. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hon,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .rps,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bfacts .bf,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bd-more,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bd-fresh{background:color-mix(in srgb,var(--accent) 7%,rgba(255,255,255,.66))!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28)!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hon{border-radius:var(--r-xl)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .rps,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bfacts .bf,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bd-more,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bd-fresh{background:color-mix(in srgb,var(--accent) 7%,rgba(255,255,255,.66))!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .rps{border-radius:var(--r-lg)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .rps .rps-g>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bd-frz,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .fr2-chip>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bd-more .bd-ri,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{background:var(--sv,var(--esp))!important;color:var(--accent)!important;border:0!important;box-shadow:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] :is(.rps .rps-g>i,.bd-frz,.fr2-chip>i,.bd-more .bd-ri,.bfacts .bf:not(.bf-reg) .bf-i) svg{stroke:currentColor!important;fill:none!important}
@@ -14489,8 +14449,8 @@ html.zdk #map{--map-sea:color-mix(in srgb,var(--cherry) 6%,var(--paper));--land:
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .fr2-chip{background:rgba(255,255,255,.8)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 3px 8px -6px rgba(40,25,15,.3)!important}
 
 
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bp-hon,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .rps,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bfacts .bf,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-more,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-fresh{background:color-mix(in srgb,var(--accent) 10%,color-mix(in srgb,var(--crm) 5.0%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .rps .rps-g>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-frz,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .fr2-chip>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-more .bd-ri,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{background:var(--accent)!important;color:var(--esp)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .fr2-chip{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}
-@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bp-hon,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .rps,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bfacts .bf,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-more,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-fresh{background:color-mix(in srgb,var(--accent) 10%,color-mix(in srgb,var(--crm) 5.0%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .rps .rps-g>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-frz,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .fr2-chip>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-more .bd-ri,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{background:var(--accent)!important;color:var(--esp)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .fr2-chip{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .rps,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bfacts .bf,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-more,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-fresh{background:color-mix(in srgb,var(--accent) 10%,color-mix(in srgb,var(--crm) 5.0%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .rps .rps-g>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-frz,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .fr2-chip>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bd-more .bd-ri,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{background:var(--accent)!important;color:var(--esp)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] .fr2-chip{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}
+@media (prefers-color-scheme:dark){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .rps,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bfacts .bf,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-more,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-fresh{background:color-mix(in srgb,var(--accent) 10%,color-mix(in srgb,var(--crm) 5.0%,transparent))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .rps .rps-g>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-frz,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .fr2-chip>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bd-more .bd-ri,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .bfacts .bf:not(.bf-reg) .bf-i{background:var(--accent)!important;color:var(--esp)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:not([data-theme="light"]) #vd[data-bean] .fr2-chip{background:color-mix(in srgb,var(--crm) 8.0%,transparent)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent)!important}}
 
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] :is(.rps .rps-g>i,.bd-frz,.fr2-chip>i,.bd-more .bd-ri,.bfacts .bf:not(.bf-reg) .bf-i) svg *{stroke:currentColor!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] :is(.rps .rps-g>i,.bd-frz,.fr2-chip>i,.bd-more .bd-ri,.bfacts .bf:not(.bf-reg) .bf-i) svg,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-theme="dark"] #vd[data-bean] :is(.rps .rps-g>i,.bd-frz,.fr2-chip>i,.bd-more .bd-ri,.bfacts .bf:not(.bf-reg) .bf-i) svg *{stroke:#1C130D!important}
@@ -15722,7 +15682,6 @@ dialog#selsheet.bn-sheet{max-width:520px}
 #vd .gx-kp{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 6px;border-radius:999px;background:var(--esp);color:var(--crm);font:700 .76rem/1 var(--display);white-space:nowrap;box-shadow:0 6px 14px -8px color-mix(in srgb,var(--esp) 60.0%,transparent)}
 #vd .gx-kp i{width:20px;height:20px;border-radius:50%;background:var(--gc)}
 #vd .gx-sh2 h2{margin:18px 0 6px!important;padding:0!important;width:100%;text-align:center!important;font:800 1.6rem/1.15 var(--display)!important}
-#vd .gx-sh2 .vd-close{position:absolute!important;top:calc(16px + var(--cut-top,0px))!important;right:16px!important;z-index:2}
 #vd .gx-sh2 .gx-lede{margin:0 6px 4px!important;font:500 .9rem/1.5 var(--body)!important;color:var(--muted)!important}
 #vd .gx-sb .gx-h{margin:18px 4px 8px;font:800 .82rem/1 var(--display);color:var(--ink)}
 #vd .gx-sb .gx-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:0!important}
@@ -15799,8 +15758,6 @@ dialog#selsheet.bn-sheet{max-width:520px}
 
 #vd .vd-head.gx-sh2{position:relative!important;top:auto!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 
-#vd .gx-xw{position:sticky;top:12px;z-index:6;height:0;display:flex;justify-content:flex-end;padding-right:20px;pointer-events:none}
-#vd .gx-xw .vd-close{position:relative!important;top:calc(8px + var(--cut-top,0px))!important;right:auto!important;pointer-events:auto;box-shadow:0 6px 16px -8px color-mix(in srgb,var(--esp) 45.0%,transparent)}
 
 /* Grinder sheet: facts as big-figure tiles, the dial as a ruler with the brewers drawn on it. */
 #vd .gx-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 0}
@@ -16230,13 +16187,6 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 
 
 
-@media (prefers-color-scheme:dark){}
-
-@media (prefers-color-scheme:dark){}
-
-@media (prefers-color-scheme:dark){}
-
-@media (prefers-color-scheme:dark){}
 
 
 
@@ -16246,15 +16196,22 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 
 
 
-@media (prefers-color-scheme:dark){}
 
-@media (prefers-color-scheme:dark){}
 
-@media (prefers-color-scheme:dark){}
 
-@media (prefers-color-scheme:dark){}
 
-@media (prefers-color-scheme:dark){}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Process cards keep their own height in a row (no gap above a short card's foot). */
 /* Brewing it well: a frosted panel, the grind and the water's heat as two tiles with solid icons, the rest under them. */
@@ -16425,7 +16382,7 @@ svg.sxi{stroke:none!important;fill:none!important;stroke-width:0!important}
 /* Hub tags and the cabinet's reason: text pills, no dot. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.xc-tag,.cd-k)::before,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root :is(.xc-tag,.cd-k)>i:empty{display:none!important}
 
-@media (prefers-color-scheme:dark){}
+
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wd-cat>i,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .wd-cat>i{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important;aspect-ratio:1}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words .wd-cat>i svg.sxi{width:12px!important;height:12px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #words #wday .wd-cat>i{display:inline-grid!important;place-items:center;width:20px!important;height:20px!important;min-width:20px!important;margin:0 2px 0 -4px!important}
@@ -16696,7 +16653,7 @@ html:is(#bb-a11y,html) .sp-ms.bad{color:color-mix(in srgb,#B3402E 62%,var(--ink)
 html:is(#bb-a11y,html) #vd .bf3 h2.bf3-k{color:color-mix(in srgb,var(--accent) 55%,var(--ink))!important}
 html:is(#bb-a11y,html) #vd .bf3 .br-w small,html:is(#bb-a11y,html) #vd .bf3 .bf6-rate .bf5-rate .br-w small{color:color-mix(in srgb,var(--ink) 66%,transparent)!important}
 html:is(#bb-a11y,html) #vd .bf3 .bf5-big.none{color:color-mix(in srgb,var(--ink) 58%,transparent)!important}
-html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph) .bd-caprl{color:var(--crm)!important}
+
 html:is(#bb-a11y,html) #beans .pp-facts b small{opacity:.88!important}
 
 /* Beans scroll smoothly: the plates and fanned bags keep a soft shadow with a small blur (a large blurred shadow is
@@ -16918,7 +16875,7 @@ html body #bv-coffees .yc-cup>svg,html body #bv-coffees .yc-cup>.yc-cupi{border-
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bn-band>.bn-btn svg.sxi{width:20px!important;height:20px!important;fill:none!important;stroke:none!important;color:var(--crm)!important;--icx:#3B2519;--icl:#000}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bn-band>.bn-btn svg.sxi path:not([style^="stroke"]){stroke:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .ro-band.bn-band:not(.bn-photo)>.bn-btn{bottom:auto!important;top:calc(var(--sa-top,0px) + 70px)!important;right:24px!important}
-html:is(#bb-a11y,html) body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph) .bd-cap .bd-caprl.bd-caprl{color:var(--ink)!important;text-decoration:none!important;display:inline-flex!important;align-items:center;gap:6px;padding:3px 12px 3px 3px!important;border-radius:999px!important;background:color-mix(in srgb,var(--ink) 6%,var(--paper))!important}
+
 
 /* Round R: a blend gets the form's full width: a bar of the split in each origin's colour, a row per origin (flag,
    country, a share stepper in 5s, remove) and Split evenly. Roast moves under it. */
@@ -17151,8 +17108,6 @@ dialog#vd#vd .rp-head>.vd-close,dialog#vd#vd .rp-head>.vd-tools>*{width:40px!imp
 /* Editing a coffee: the banner button in the top row looks like the close button beside it (dark glass on the
    banner, light once the header turns solid). */
 dialog#vd#vd .bf3-head .vd-tools>.bn-tool{background:rgba(20,13,9,.5)!important;color:var(--crm)!important;border:0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 16.0%,transparent)!important}
-dialog#vd#vd .bf3-head.solid .vd-tools>.bn-tool{background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 8%,transparent),0 8px 18px -10px rgba(0,0,0,.45)!important}
-dialog#vd#vd .bf3-head.solid .vd-tools>.bn-tool svg.sxi{color:var(--ink)!important;--icx:var(--surface)}
 /* Brew log cards: Brew again stands on its own (the recipe is in the chip just above it; squeezed beside the share
    and edit buttons its name was cut short). */
 #log#log .le-again>span>small{display:none}
@@ -17220,7 +17175,7 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
    card by its own layer, .sfx below): cropped, the Top coffee and favourite roastery plates lost their tops. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.lg-fav,.rv-fav).ssn-deck{overflow:visible}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.ssn-deck,.ssn-card)>.sfx{position:absolute!important;inset:0!important;border-radius:inherit!important;overflow:hidden!important;pointer-events:none}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.ssn-deck,.ssn-card)>.sfx .sfx-scene.sfx-wide{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;max-height:62%!important;opacity:.2!important;-webkit-mask-image:none!important;mask-image:none!important;transform:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:is(:root,#zz1,#zz2) :is(#zz3,body) :is(.ssn-deck,.ssn-card)>.sfx .sfx-scene.sfx-wide{position:absolute!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:auto!important;max-height:100%!important;opacity:var(--sfx-o,.2)!important;-webkit-mask-image:none!important;mask-image:none!important;transform:none!important}
 /* All your coffees as a grid: a coffee's photo fills its card's top, as on a roastery's page (not a round plate) */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top{position:relative!important;overflow:hidden!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .bccgrid .bcc-top .bpic.has{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:0!important;box-shadow:none!important;margin:0!important;background:none!important}
@@ -17244,13 +17199,13 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
    bar had dropped below a long fade, leaving a gap). The fade is only a short strip at the very bottom, and the bar's
    name and roaster read from the left. */
 :root:root:root:root #vd[data-bean] .bp-hero.has-ph .bp-band::after{height:56px!important;bottom:-1px!important;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--paper) 70%,transparent) 70%,var(--paper))!important}
-:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(52vh,440px) - 112px)!important}
-:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap,:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap .bd-capt{align-items:flex-start!important;text-align:left!important}
-:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-capt{justify-content:flex-start!important}
-:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap b{text-align:left!important}
-:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap small{justify-content:flex-start!important}
-:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap{background:#2E2119!important}
-:root[data-theme=dark]:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap{background:#241A13!important}
+
+
+
+
+
+
+
 
 /* Your taste on the profile: the roast is a half tile beside the process (it took a whole row, as the roastery does). */
 :root:root:root:root:root:root:root:root #vd .tb-grid>.tb-rst{grid-column:auto!important;padding:14px!important;gap:12px!important}
@@ -17456,14 +17411,7 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 
 
 
-/* Coffee page name strip: name and roastery (with its flag) on the left; your rating, large, with its beans, and the
-   coffee's place in the year (a laurel for the Top 5, a star for an honourable mention) on the right. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-caprl .bd-rofl{display:inline-flex;margin-left:2px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-caprl .bd-rofl .flg{width:18px;height:13px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-cap .bd-capt{display:grid!important;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:4px;align-items:center!important;justify-items:start}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-cap .bd-capt>:not(.bd-hon){grid-column:1}
 
-/* The coffee name strip in a season: the season's deep panel colour instead of the house brown. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #vd .bd-cap:not(.bp-hero:not(.has-ph) *){background:var(--esp)!important}
 
 /* In a season: the round buttons over a coffee's photo, the scanner's camera panel and its text field take the season's
    colours too. */
@@ -17481,7 +17429,6 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #beans .bnc{background:color-mix(in srgb,var(--rc) 22%,var(--esp))!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #timer .tm-sheet .tm-ctl .tm-play svg,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #timer .tm-sheet .tm-now:not(.fin) :is(.tm-bar i,.tm-sg>i){background:var(--feat)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-vibe] #timer .tm-sheet .tm-now:not(.fin) .tm-text::before{background:var(--feat);box-shadow:0 0 0 4px color-mix(in srgb,var(--feat) 22%,transparent)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hon{grid-column:2;grid-row:1 / span 3;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:84px;padding-left:16px;border-left:1px solid color-mix(in srgb,var(--crm) 18%,transparent)}
 
 /* Dark mode: the timer's bottom sheet goes dark too. Inside it espresso and cream swap, so every colour built on them flips together. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #timer{--t-esp:var(--esp);--t-crm:var(--crm)}
@@ -17502,28 +17449,8 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 @media (prefers-color-scheme:dark){html:is(#bb-a11y,html):root:root:root:root:root:not([data-theme=light]) #timer .tm-sheet :is(.tm-step,.tm-all summary){color:color-mix(in srgb,var(--esp) 72%,var(--crm))!important}html:is(#bb-a11y,html):root:root:root:root:root:not([data-theme=light])[data-vibe] #timer .tm-sheet :is(.tm-ctl .tm-play svg,.tm-now:not(.fin) :is(.tm-bar i,.tm-sg>i)){background:color-mix(in srgb,var(--sband,var(--feat)) 62%,#fff)!important}}
 html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #timer .tm-sheet .tm-now:not(.fin) .tm-text::before{background:color-mix(in srgb,var(--sband,var(--feat)) 62%,#fff)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--sband,var(--feat)) 40%,transparent)!important}
 @media (prefers-color-scheme:dark){html:is(#bb-a11y,html):root:root:root:root:root:not([data-theme=light])[data-vibe] #timer .tm-sheet .tm-now:not(.fin) .tm-text::before{background:color-mix(in srgb,var(--sband,var(--feat)) 62%,#fff)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--sband,var(--feat)) 40%,transparent)!important}}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-capt:has(.bd-hon)>b{font-size:clamp(1.3rem,6.6vw,1.9rem)!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-hero:not(.has-ph) .bd-hrt b{color:var(--ink)}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-hero:not(.has-ph) .bd-hon{border-left-color:var(--line)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt{display:flex;align-items:center;justify-content:center;gap:6px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt>svg{width:26px;height:26px;color:#E2B866;fill:#E2B866;flex:none}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt svg .bc{stroke:color-mix(in srgb,var(--esp) 70%,transparent);fill:none;stroke-width:1.4}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt>b{font:800 1.85rem/1 var(--display)!important;color:var(--crm);letter-spacing:-.02em}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt.big{flex-direction:column;gap:7px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt.big>b{font-size:2.4rem!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt .hon-bn{position:relative;display:inline-block;line-height:0}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt .hon-bn>span{display:inline-flex;gap:3px;white-space:nowrap}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt .hon-bn svg{width:19px;height:19px;flex:none}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt .hon-bn>span:first-child{color:color-mix(in srgb,var(--crm) 24%,transparent)}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt .hon-bn>span+span{position:absolute;left:0;top:0;width:var(--p);overflow:hidden;color:#E2B866}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-hero:not(.has-ph) .bd-hrt>b{color:var(--ink)}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-hero:not(.has-ph) .bd-hrt .hon-bn>span:first-child{color:color-mix(in srgb,var(--ink) 16%,transparent)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-tag{position:relative;display:block;width:70px;height:56px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-tag svg{position:absolute;inset:0;width:100%;height:100%;color:var(--m,#E2B866)}
-/* #424.4 The place in the year and your rating each carry a small caption. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hon .bd-hl{display:block;margin:-2px 0 4px;font:700 .64rem/1.1 var(--body);color:color-mix(in srgb,var(--ink) 80%,transparent);white-space:nowrap}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bp-hero.has-ph .bd-hon .bd-hl{color:color-mix(in srgb,#FFF8EE 78%,transparent)}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-tag b{position:absolute;left:0;right:0;top:48.4%;transform:translateY(-50%);text-align:center!important;font:800 1.45rem/1 var(--display)!important;color:var(--m,#E2B866);font-variant-numeric:tabular-nums}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-capt .bd-caprl{text-align:left!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hon{display:grid!important;grid-auto-flow:row;justify-items:center;align-content:center;width:96px;min-width:96px!important;padding-left:0!important;margin-left:4px;box-sizing:content-box;padding-left:12px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-tag.hm{display:grid;place-items:center;width:54px;height:54px;margin:1px 0 3px;border-radius:50%;background:color-mix(in srgb,#E2B866 16%,transparent);box-shadow:inset 0 0 0 2.5px #E2B866}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-tag.hm svg{position:static;width:30px;height:30px;color:#E2B866}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt>b{min-width:0;text-align:center}
-@media (max-width:359px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hon{width:74px;min-width:74px!important;padding-left:8px!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt>b{font-size:1.6rem!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt>svg{width:22px;height:22px}}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-cap>.bd-capt{align-self:stretch!important;width:100%!important;box-sizing:border-box}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hon{row-gap:10px!important;width:100px;min-width:100px!important;padding-left:18px!important;margin-left:6px;padding-top:2px;padding-bottom:2px}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-tag{margin:0!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt{gap:7px}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hrt.big{gap:10px}
-@media (max-width:359px){:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-hon{width:76px;min-width:76px!important;padding-left:12px!important;margin-left:2px;row-gap:8px!important}}
+
+
 /* The step dot breathes by scaling (drawn once, moved by the GPU); animating its glow repainted it every frame. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #timer .tm-sheet .tm-now:not(.fin) .tm-text::before{will-change:transform}
 
@@ -17549,18 +17476,15 @@ html:is(#bb-a11y,html):root:root:root:root:root[data-theme=dark][data-vibe] #tim
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts dt{color:color-mix(in srgb,var(--crm) 68%,transparent)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts dd{color:var(--crm)!important}:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-gc .sc-facts>div{border-color:color-mix(in srgb,var(--crm) 13%,transparent)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #scan .sx-dock{background:color-mix(in srgb,var(--esp) 82%,transparent)!important}
 
-/* Coffee strip names wrap evenly (no lone word on a line), and the roastery's flag follows its last word instead of
-   sitting at the far end of the button. */
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-capt>b{text-wrap:balance}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-caprl .bd-ron{flex:0 1 auto;min-width:0;text-wrap:balance}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .bd-caprl .bd-ron .bd-rofl{vertical-align:-1px;margin-inline-start:6px}
+
+
 
 /* Coffee page with a photo: a wider, more cinematic frame. The photo is shorter, so the name strip and everything
    under it sit higher. */
 /* #318: the bag photo's banner ends where the title block ends (its own height ran 30 px into the stat cards once the fade was gone). */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bp-band{height:auto!important;bottom:80px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd .me-hero.mx>.mx-card{margin-top:60px!important}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #vd[data-bean] .bp-hero.has-ph .bd-cap{margin-top:calc(min(42vh,360px) - 112px)!important}
+
 
 /* Trophy marks in the solid icon set, in colour: each takes its trophy's colour (the kind's on a medal, the card's on a
    season card, on a cream disc), with the cut-out details in cream. The older line-icon stroke doesn't apply to them. */
@@ -17906,12 +17830,11 @@ dialog.dlg-now{--dim:.38s}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero.full{padding-left:10px!important;padding-right:10px!important;padding-top:44px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-band:not(.bn-photo){height:178px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-plate,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-plate .bpic.hero,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-hero .bp-plate .bph{width:140px!important;height:140px!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap{margin-top:12px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap{margin:84px 10px 16px!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bp-band.bp-band{bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important;mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap.bd-cap.bd-cap{background:color-mix(in srgb,var(--esp) 75%,transparent)!important;border:1px solid color-mix(in srgb,var(--crm) 16%,transparent)!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)!important;padding:16px 16px 16px 18px!important;border-radius:var(--r-lg)!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt.bd-capt{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:1fr auto auto 1fr!important;column-gap:14px!important;align-items:center!important;width:100%!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-eye{grid-column:1!important;grid-row:1!important;align-self:end!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>b{grid-column:1!important;grid-row:2!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>small{grid-column:1!important;grid-row:3!important;margin:6px 0 0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph>.bd-cap>.bd-capt>.bd-hon{grid-column:2!important;grid-row:1/5!important;align-self:center!important;position:static!important;margin:0!important}:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero:not(.has-ph)>.bd-cap.bd-cap{margin-left:10px!important;margin-right:10px!important;width:auto!important;max-width:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bp-band.bp-band{bottom:0!important;-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important;mask-image:linear-gradient(to bottom,#000 55%,transparent 97%)!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #variety :is(.vcard,.vfam,.card,.grid>*),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process :is(.pcard,.pfam,.card,.grid>*),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #map :is(.ocard,.ofam),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #words :is(.wgroup,.wcard,article.card),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #champs :is(.chwin,.timeline>li),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #tech .card,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #history .tl-e,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#tgrid,#pgrid,#people)>.card{content-visibility:visible!important;contain-intrinsic-size:none!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#variety :is(.vcard,.vfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#process :is(.pcard,.pfam,.grid>*):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#map :is(.ocard,.ofam):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#words :is(.wgroup,.wcard,article.card):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#champs :is(.chwin,.timeline>li):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#tech :is(.card):not(.cvok),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section#history :is(.tl-e):not(.cvok){content-visibility:auto!important;contain-intrinsic-size:auto 200px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) main>section:is(#variety,#recipes,#process,#map,#champs,#history,#flow,#words,#tech) :is(#vgrid>.vfam.vhold,.cvhold.cvhold.cvhold.cvhold){content-visibility:auto!important;contain-intrinsic-size:auto 300px}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap .bd-capt>b,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap b:first-child{font-size:1.4rem!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap :is(.bd-rate,.bd-rt) b{font-size:1.6rem!important}
+
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bp-rings b{font-size:1.25rem!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bp-rings i{width:38px!important;height:38px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-bagp b:has(>em){font-size:2.2rem!important}
@@ -17920,7 +17843,7 @@ dialog.dlg-now{--dim:.38s}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-fresh{padding:14px!important;border-radius:var(--r-lg)!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bf-i{width:32px!important;height:32px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd :is(.bd-fresh,.bd-bagp,.rps-grid){margin-bottom:10px!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-cap{padding-left:10px!important;padding-right:10px!important;box-sizing:border-box}
+
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .me-body{padding-left:10px!important;padding-right:10px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd :is(.vd-body,.me-body)>:is(h2,h3,h4,p){padding-left:10px!important;padding-right:10px!important}
 }
@@ -18122,7 +18045,6 @@ dialog.dlg-now{--dim:.38s}
 /* i Passport holder line */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #beans .pp-kt small{color:color-mix(in srgb,var(--crm) 76%,transparent)!important}
 /* Coffee sheet tag number: text uses the ink variant, never the bright accent */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #vd .bd-tag b{color:var(--accent-ink)!important}
 /* Cream labels on the dark feature cards: at least 85% cream (summer's card brown is lighter than the other seasons') */
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(.st-big small,.st-two .st-ti,.lg-fav small.lg-fm,.yc-bar i,.yic-line small,.pp-facts small,.pp-ring2 small,.cd-gn small,.pp-kt small){color:color-mix(in srgb,var(--crm) 88%,transparent)!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) .t5-blk small{color:var(--crm)!important}
@@ -18273,7 +18195,6 @@ dialog.dlg-now{--dim:.38s}
 :is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd .bf3-name::placeholder{color:color-mix(in srgb,currentColor 58%,transparent)!important;-webkit-text-fill-color:color-mix(in srgb,currentColor 58%,transparent)!important}
 /* Coffee page with a bag photo: the name strip is a dark panel, so the Top 5 place in the laurel is cream,
    not the ink meant for a light strip (#409). */
-:is(#bb-a11y,html):is(#bb-a11y,html):root:root:root body:is(#bb-a11y,body) #vd[data-bean] .bp-hero.has-ph .bd-tag b{color:#FFF6EA!important}
 /* One keyboard focus ring everywhere (#411, #412, #413): a dark ring around a cream halo in light mode, a cream ring around an
    espresso halo in dark mode, so it reads on any background (photos, dark bands, cream pages, the accent). The :is(#…,*) only
    lifts it above the older per-control rings and shadows. */
@@ -18536,4 +18457,47 @@ main section.going.going.going{content-visibility:visible;display:block!importan
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2>.p2-b{flex:2 0 auto!important;display:flex!important;flex-direction:column!important;justify-content:space-evenly!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2.p2-long:not(.p2-full) .p2-c{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2!important;line-clamp:2;overflow:hidden!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #process .psq.psq2>.p2-all{align-self:flex-start;min-height:30px;margin:-7px 0;padding:0;border:0;background:none;font:700 .8rem/1 var(--body);color:var(--accent-ink)}
+/* The coffee's card, on its banner: name, roastery and rating on the left, its place in a laurel on the right, the season's
+   scene behind them all. One card, never two (the owner, Dec 31). */
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap{z-index:3;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:12px;align-self:stretch;margin:12px 10px 16px;padding:20px 18px!important;border-radius:var(--r-xl);background:color-mix(in srgb,var(--cherry) 14%,var(--esp))!important;color:var(--crm);box-shadow:0 18px 40px -24px rgba(0,0,0,.6);--ink:var(--crm);--muted:color-mix(in srgb,var(--crm) 80%,var(--esp));--accent:#E2B866;--sfx-o:.4}
+#vd[data-bean] .bp-hero.has-ph>.bp-hon.bd-cap{margin-top:84px}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap>.sfx{color:color-mix(in srgb,var(--cherry) 50%,var(--crm))}
+/* The moon would sit right behind the name. */
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap>.sfx-winter .sfx-scene>circle{display:none}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap>.hon{min-height:0}
+.bd-capt{position:relative;z-index:1;min-width:0;text-align:left}
+.bd-capt>b{display:block;font:800 clamp(1.45rem,6.6vw,1.75rem)/1.12 var(--display);letter-spacing:-.02em;text-wrap:balance}
+.bd-caprl{position:relative;display:inline-flex;align-items:center;gap:8px;max-width:100%;margin-top:10px;padding:0;border:0;background:none;color:inherit;font:700 .92rem/1.3 var(--body);text-align:left;cursor:pointer}
+.bd-caprl::before{content:"";position:absolute;inset:-10px -6px}
+.bd-romk{position:relative;flex:none;width:28px;height:28px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px color-mix(in srgb,var(--crm) 50%,transparent)}
+.bd-romk .ro-plate{box-shadow:inset 0 0 0 2px hsl(var(--h) 30% 88%)!important}
+.bd-romk .ro-plate b{font:800 .72rem/1 var(--display)!important;color:hsl(var(--h) 50% 24%)!important;margin:0!important}
+.bd-ron{min-width:0;text-wrap:balance}
+.bd-rofl{display:inline-flex;margin-inline:6px 3px;vertical-align:-1px}
+.bd-rofl .flg{width:18px;height:13px;border-radius:3px;object-fit:cover;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+/* Placed and rated: the rating lies under the roastery, one line, the laurel beside both. */
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap.two>.bd-capt{align-self:end}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap.two>.hon-rk{grid-area:1/2/3/3}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap.two>.hon-rt{flex-direction:row-reverse;justify-content:flex-end;gap:10px;align-self:start}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap.two>.hon-rt b{font-size:1.25rem!important}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap.two>.hon-rt .hon-bn{margin:0 0 0 -4px!important}
+#vd[data-bean] .bp-hero>.bp-hon.bd-cap.two>.hon-rt .hon-bn>span{gap:2px!important}
+#vd .bp-hon .hon-w>.hm-ic{width:80px;height:80px;color:var(--m)}
+/* The bar the floating buttons sit on once the page's picture has gone under them, with the page's name. */
+#vd .bf3-head::before{content:"";position:absolute;inset:0 0 auto;height:calc(72px + var(--sa-top,0px));background:var(--paper);box-shadow:0 1px 0 var(--line);opacity:0;pointer-events:none;transition:opacity var(--dur-2) var(--ease-out)}
+#vd .bf3-head.bar::before{opacity:1}
+#vd .bf3-head>.bf3-nm{position:absolute;left:18px;right:72px;top:calc(36px + var(--sa-top,0px));transform:translateY(-30%);opacity:0;pointer-events:none;font:800 1.25rem/1.2 var(--display);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity var(--dur-2) var(--ease-out),transform var(--dur-2) var(--ease-out)}
+#vd .bf3-head:has(>.raf-back)>.bf3-nm{left:72px}
+#vd .bf3-head.named>.bf3-nm{opacity:1;transform:translateY(-50%)}
+/* On a brewer's or a grinder's page the × sits inside the drawing's card. */
+#vd .gx-xw .vd-close{translate:-10px 8px}
+#vd .gx-xw::before{height:calc(80px + var(--sa-top,0px))}
+#vd .gx-xw>.bf3-nm{top:calc(40px + var(--sa-top,0px))}
+/* The banner's button leaves with the banner. */
+#vd .bf3-head>.vd-tools{transition:opacity var(--dur-2) var(--ease-out),visibility var(--dur-2)}
+#vd .bf3-head.bar>.vd-tools{opacity:0;visibility:hidden}
+/* The notes you've picked and the ones offered are one size, the drop as far from the edge as from the top. */
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#be-fl,#l-tn) :is(.tn-x,.tn-c).npill{min-height:var(--chip-h)!important;padding:0 14px 0 9px!important;gap:8px!important;box-sizing:border-box!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#be-fl,#l-tn) .tn-x.npill{padding-right:3px!important;gap:6px!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) :is(#be-fl,#l-tn) .tn-x.npill>button{width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important}
 </style>

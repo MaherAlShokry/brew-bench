@@ -11,8 +11,8 @@ const r=await p.evaluate(()=>{const P=c=>{let v=c.match(/[\d.]+/g).map(Number);i
  const L=([r,g,b])=>{const f=x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
  const bgOf=e=>{const st=[];for(let x=e;x;x=x.parentElement){const c=P(getComputedStyle(x).backgroundColor);if(c[3]>0){st.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=st.length-1;i>=0;i--){const a=st[i][3];bg=[0,1,2].map(k=>st[i][k]*a+bg[k]*(1-a))}return bg};
  const cr=e=>{const bg=bgOf(e),f=P(getComputedStyle(e).color),fc=[0,1,2].map(k=>f[k]*f[3]+bg[k]*(1-f[3])),a=L(fc),b=L(bg);return +((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toFixed(2)};
- const name=document.querySelector('#vd .bp-hero .bd-capt>b'),rate=document.querySelector('#vd .bd-hrt>b');return {name:name&&cr(name),rate:rate&&cr(rate)}});
+ const name=document.querySelector('#vd .bp-hero .bd-capt>b'),rate=document.querySelector('#vd .bp-hon .hon-rt b');return {name:name&&cr(name),rate:rate&&cr(rate)}});
 ok(season+' '+w+'px: coffee name readable on the name strip (>=3:1, large text)',r.name>=3,'contrast '+r.name+':1');
-ok(season+' '+w+'px: rating "4½" readable on the name strip (>=3:1, large text)',r.rate>=3,'contrast '+r.rate+':1');
+ok(season+' '+w+'px: rating "4½" readable on the honours card (>=3:1, large text)',r.rate>=3,'contrast '+r.rate+':1');
 if(season==='winter'&&w===360)await p.screenshot({path:'namestrip.png'});await c.close()}
 await b.close();process.exit(fails?1:0)})();

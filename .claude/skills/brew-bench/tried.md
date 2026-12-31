@@ -119,3 +119,13 @@ of real taps showed it. Watch one after every motion change, from the first page
 - **Fails on GitHub, passes here (Dec 31):** not noise when it fails twice there. A tip fitted on one line on GitHub's machine and on two here, and
   only the one-line tip popped in. Change the width (320 to 430) before the speed: a slower computer never showed it.
 - **A thinner font lowers contrast (Dec 31):** same colours, same size, but small text on a coloured card fell from 4.72 to 4.50. Use weight 500 there.
+- **A box that scrolls up and down inside a page (Dec 31):** the Family tree was a 460px window you panned both ways, and a finger that landed on
+  it moved the tree, not the page. Show the whole thing and let it move sideways only. `dec31.cjs` swipes on it for real.
+- **Buttons floating with nothing behind them (Dec 31):** fine over a picture, a mess over what scrolls under them later. Such a page uses
+  `.bf3-head`, which turns into a bar with the page's name once the picture has gone.
+- **Splitting the coffee page's card in two (Dec 31, out within the hour):** asked to use the roastery's award card as inspiration, I moved the
+  place and rating to a second card under the name. The owner: "I don't want two separate things... the same card like before, but just make it
+  prettier." "Use this design" means bring its look into the card that's there, not add a card. `dec31.cjs` checks there is only one.
+- **A season scene shorter than its card (Dec 31):** `max-height:62%` (and strips of 34, 42 and 64 px) sliced the mountains off in a straight line.
+  The owner: "Why the graphic is cut and not covering the full card". A scene is as tall as it's drawn, up to the whole card; only the card's own
+  edge may crop it. `dec31.cjs` checks it.

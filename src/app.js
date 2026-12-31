@@ -2092,7 +2092,7 @@ function paintValve(el){const b=$('tm-valve');if(!b)return;let i=-1;TM.ev.forEac
 // Heavy tabs are built the first time they are opened, which keeps startup quick.
 const LAZY={champs:renderChamps,words:renderWords,wheel:renderWheelTab,flow:renderFlow,gear:buildGear,recipes:renderRecipes,tech:renderTech,process:renderProcesses,variety:renderVarieties,map:buildMap,history:()=>{buildTree()}},BUILT={};
 // Explore and More re-render each visit: the word of the day, your counts and the theme can change.
-const ALWAYS={map:()=>mapPic(),history:()=>requestAnimationFrame(()=>{const t=$('tree');if(t&&t._trunk&&$('history').classList.contains('pgon'))t._trunk()}),explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()=>{if(window.BEANS_OK){renderBeansIfChanged();requestAnimationFrame(()=>setTimeout(()=>loadNear($('beans')),30))}},
+const ALWAYS={map:()=>mapPic(),explore:()=>renderExplore(),settings:()=>renderSettings(),beans:()=>{if(window.BEANS_OK){renderBeansIfChanged();requestAnimationFrame(()=>setTimeout(()=>loadNear($('beans')),30))}},
   // The Beans row on the dial-in follows the gallery: a coffee added, renamed or removed shows on the next visit.
   dial:()=>{if(window.BEANS_OK){if(beanSync())retuneIfAuto();renderDBean()}renderLastBrew()},
   // The log's coffee card and the bag's notes follow the gallery too.
@@ -2714,6 +2714,15 @@ $('vd').addEventListener('scroll',bdSolid,{passive:true});
 // A roastery's page: its logo and name in the bar once its own name has gone under the bar.
 $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .vd-head.ro-full');if(!h)return;const nm=$('vd-in').querySelector('.ro-name');
   const on=!!nm&&nm.getBoundingClientRect().bottom<=h.getBoundingClientRect().bottom;if(h.classList.contains('ro-named')!==on)h.classList.toggle('ro-named',on)},{passive:true});
+// A page whose buttons float over its picture (the forms, a brewer, a grinder): once the picture has gone under them they
+// sit on a bar in the page's colour, and the page's name joins them there once it has gone under too.
+$('vd').addEventListener('scroll',()=>{const h=$('vd-in').firstElementChild;if(!h||!h.classList.contains('bf3-head'))return;
+  const nm=$('vd-in').querySelector('.bf3-name')||$('vd-title'),art=$('vd-in').querySelector('.bf3-band,.gx-stage')||nm;if(!nm)return;
+  const y=h.querySelector('.vd-close').getBoundingClientRect().bottom+20,bar=art.getBoundingClientRect().bottom<=y,named=nm.getBoundingClientRect().bottom<=y+8;
+  if(h.classList.contains('bar')!==bar)h.classList.toggle('bar',bar);
+  if(h.classList.contains('named')===named)return;h.classList.toggle('named',named);if(!named)return;
+  let b=h.querySelector('.bf3-nm');if(!b){b=document.createElement('b');b.className='bf3-nm';b.setAttribute('aria-hidden','true');h.appendChild(b)}
+  b.textContent=nm.value||$('vd-title').textContent},{passive:true});
 // Which kind of page the sheet holds, as a class on the sheet: the look of the profile and About pages hung on
 // #vd:has(...), and with that any change inside the sheet restyled all of it, several times a tap (opening an Advent door
 // spent most of its time there).
@@ -3822,7 +3831,7 @@ function openGearGrinder(g){const G=GRINDERS[g],d=$('vd');if(!G)return;const k=g
     const pc=v=>((clamp(v,G.min,G.max)-G.min)/(G.max-G.min)*100);let last=-99,up=false;
     const marks=pts.sort((x,y)=>x[2]-y[2]).map(([bk,n,v])=>{const p=pc(v);up=p-last<24?!up:false;last=p;
       return '<span class="gx-rm'+(up?' up':'')+'" style="left:'+p.toFixed(1)+'%;--fc:'+TYCOL[BREWERS[bk].type]+'"><i aria-hidden="true">'+brewArt(bk)+'</i><b>'+esc(dial(g,v))+'</b><small>'+n+'</small></span>'}).join('');
-    $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="gx-kp"><i aria-hidden="true">'+GICO[k]+'</i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span></div><h2 id="vd-title">'+esc(G.full)+'</h2>'+(G.burr?'<p class="gx-lede">'+esc(G.burr)+'</p>':'')+'</div>'+
+    $('vd-in').innerHTML='<div class="vd-head bf3-head gx-xw solid"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+GICO[k]+'</span><span class="gx-kp"><i aria-hidden="true">'+GICO[k]+'</i>'+esc(G.brand||gtype(g))+' · '+esc(gtype(g))+'</span></div><h2 id="vd-title">'+esc(G.full)+'</h2>'+(G.burr?'<p class="gx-lede">'+esc(G.burr)+'</p>':'')+'</div>'+
       '<div class="vd-body gx-sb" style="--gc:'+c+'"><div class="gx-facts">'+facts.map(([ic,v,l])=>'<span class="gx-fact"><i aria-hidden="true">'+GXI[ic]+'</i><b>'+v+'</b><small>'+l+'</small></span>').join('')+'</div>'+
       '<h4 class="gx-h">Where it sits</h4><div class="gx-ruler"><div class="gx-rends"><span><b aria-hidden="true">‹</b>Finer</span><span>Coarser<b aria-hidden="true">›</b></span></div>'+'<div class="gx-rt"><span class="gx-rtrack">'+Array.from({length:41},(_,i)=>'<i'+(i%5?'':' class="M"')+' style="left:'+(i*2.5)+'%"></i>').join('')+'</span>'+
         (pts.length>1?'<span class="gx-rzone" style="left:'+pc(pts[0][2]).toFixed(1)+'%;right:'+(100-pc(pts[pts.length-1][2])).toFixed(1)+'%"></span>':'')+marks+'</div>'+
@@ -3970,7 +3979,7 @@ function openGearBrewer(k){const b=BREWERS[k],d=$('vd');if(!b)return;const c=TYC
     const my={a:'data-gmyb="'+k+'"',ic:mine?'ok':'plus',t:mine?'Remove from my brewers':'Add to my brewers',on:mine};
     const main=b.model?{a:'data-gdial="'+k+'"',ic:'cup',t:'Dial it in',s:'With the '+b.name}:recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes',s:'For the '+b.name}:Object.assign({},my,{s:''});
     const rounds=[b.model&&recs?{a:'data-grec="'+k+'"',ic:'book',t:'See recipes'}:null,main.a===my.a?null:my].filter(Boolean);
-    $('vd-in').innerHTML='<div class="gx-xw"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
+    $('vd-in').innerHTML='<div class="vd-head bf3-head gx-xw solid"><button class="vd-close" id="vd-x" aria-label="Close">'+XI+'</button></div><div class="vd-head gx-sh gx-sh2" style="--gc:'+c+'"><div class="gx-stage"><span class="gx-sa" aria-hidden="true">'+brewArt(k)+'</span><span class="gx-kp"><i aria-hidden="true">'+(DS_ART[b.type]||'')+'</i>'+esc(b.type)+'</span></div><h2 id="vd-title">'+esc(b.name)+'</h2>'+(b.desc?'<p class="gx-lede">'+esc(b.desc)+'</p>':'')+'</div>'+
       '<div class="vd-body gx-sb" style="--gc:'+c+'"><div class="gx-facts">'+facts.map(([ic,v,l])=>'<span class="gx-fact"><i aria-hidden="true">'+GXI[ic]+'</i><b>'+v+'</b><small>'+l+'</small></span>').join('')+'</div>'+
       '<h4 class="gx-h">In the cup</h4><div class="gx-prof">'+meter('Body',b.body,-2,3,'Light','Heavy')+meter('Clarity',b.clarity,-2,1.5,'Muddled','Crisp')+'</div>'+
       '<h4 class="gx-h">On your grinders</h4>'+(()=>{const rs=MYG.filter(g=>GRINDERS[g]).map(g=>ruler(g,k)).filter(Boolean);return '<div class="gx-swipe gx-bsw'+(rs.length<2?' one':'')+'">'+rs.map((r,i)=>r.replace('<div class="gx-br">','<div class="gx-br gx-brc">'+(rs.length>1?'<span class="gx-scn">'+(i+1)+' / '+rs.length+'</span>':''))).join('')+'</div>'})()+
@@ -4629,9 +4638,18 @@ function drawTree(){
   const svg=$('tree'),lum=h=>{const v=parseInt(h.slice(1),16);return(.299*(v>>16)+.587*(v>>8&255)+.114*(v&255))/255};
   // The data's grid, opened up so the bigger nodes have room: each generation is a column, each variety a filled pill
   // in its family's colour with a bean on a disc, Coffea arabica the espresso trunk they all grow from.
-  const XS=1.22,YS=1.2,TOP=74,LEFT=18;
-  const pos={};for(const [id,x,y] of TREE.nodes){const lab=SHORT[id]||VBY[id].name,big=id==='arabica',h=big?44:30;
-    pos[id]={x:Math.round(x*XS)+LEFT,y:Math.round(y*YS)+TOP-h/2+12,h,w:Math.ceil(textW(lab,big?'800 16px':'700 13px'))+(big?66:48),lab,big,c:FAM[VBY[id].fam].color}}
+  const XS=1.22,TOP=74,LEFT=18;
+  // Each generation is packed on its own: in order, near its parents, never closer than a row. The tree is then only as
+  // tall as its fullest generation and shows whole, so a swipe up or down on it scrolls the page.
+  const ROW=36,gen={},at={},ys=TREE.nodes.map(n=>n[2]),y0=Math.min(...ys),y1=Math.max(...ys);
+  TREE.nodes.forEach(n=>(gen[n[1]]=gen[n[1]]||[]).push(n));
+  const tall=(Math.max(...Object.values(gen).map(c=>c.length))-1)*ROW;
+  for(const c of Object.values(gen)){c.sort((a,b)=>a[2]-b[2]);const n=c.length,want=c.map(v=>(v[2]-y0)/(y1-y0)*tall),dn=[],up=[];
+    for(let i=0;i<n;i++)dn[i]=Math.max(want[i],i?dn[i-1]+ROW:0);
+    for(let i=n-1;i>=0;i--)up[i]=Math.min(want[i],i<n-1?up[i+1]-ROW:tall);
+    c.forEach((v,i)=>{at[v[0]]=Math.round((Math.min(dn[i],tall-(n-1-i)*ROW)+Math.max(up[i],i*ROW))/2)})}
+  const pos={};for(const [id,x] of TREE.nodes){const lab=SHORT[id]||VBY[id].name,big=id==='arabica',h=big?44:30;
+    pos[id]={x:Math.round(x*XS)+LEFT,y:at[id]+TOP+15-h/2,h,w:Math.ceil(textW(lab,big?'800 16px':'700 13px'))+(big?66:48),lab,big,c:FAM[VBY[id].fam].color}}
   const kids={},pars={};for(const [a,b] of TREE.edges){kids[a]=1;pars[b]=1}
   let W=0,H=0,e='',n='',t='',j='';
   for(const id in pos){const p=pos[id];W=Math.max(W,p.x+p.w);H=Math.max(H,p.y+p.h)}
@@ -4641,7 +4659,7 @@ function drawTree(){
     t+='<g class="tmark" data-id="'+id+'"><circle class="tm-hit" cx="'+cx+'" cy="'+cy+'" r="18"/><circle cx="'+cx+'" cy="'+cy+'" r="10.5"/><text x="'+cx+'" y="'+(cy+4)+'">'+(k+1)+'</text></g>'});
   {const ul=$('treenotes');if(ul){ul.innerHTML=noted.map((id,k)=>'<li data-id="'+id+'"><span class="tn-k">'+(k+1)+'</span><span><b>'+esc(pos[id].lab)+'</b>'+esc(TREE.notes[id])+'</span></li>').join('');ul.hidden=!noted.length}}
   W=Math.ceil(W+26);H=Math.ceil(H+30);
-  // Generation headings as espresso pills on a row that stays at the top of the window and slides with its columns.
+  // Generation headings as espresso pills on a row that slides with its columns.
   {const b=svg.parentElement;let g=b.querySelector('.tgen');if(!g){g=document.createElement('div');g.className='tgen';b.prepend(g)}g.style.width=W+'px';
     g.innerHTML=TCOLS.map(([x,lab],k)=>'<span style="left:'+(Math.round(x*XS)+LEFT)+'px"><i>'+(k+1)+'</i>'+esc(lab)+'</span>').join('')}
   // A parent's branches to the next generation leave it together: a short stem, then a bracket that splits to each
@@ -4696,22 +4714,8 @@ function buildTree(){
   $('treelegend').onclick=e=>{const b=e.target.closest('.tleg[data-fam]');if(!b)return;famOn=famOn===b.dataset.fam?null:b.dataset.fam;lit();if(famOn){famFocus(famOn);
     // Bring the family into view: the tree slides along to its first variety.
     const tb=svg.parentElement,first=[...svg.querySelectorAll('.n.on')].map(n=>n.getBoundingClientRect()).sort((a,b)=>a.left-b.left)[0];
-    if(first){const sm=RM()?'auto':'smooth';const o=tb.getBoundingClientRect();tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-o.left-24),top:Math.max(0,tb.scrollTop+first.top-o.top-tb.clientHeight*.38),behavior:sm});tb.scrollIntoView({block:'nearest',behavior:sm})}}
+    if(first){const sm=RM()?'auto':'smooth';const o=tb.getBoundingClientRect();tb.scrollTo({left:Math.max(0,tb.scrollLeft+first.left-o.left-24),behavior:sm});tb.scrollIntoView({block:'nearest',behavior:sm})}}
   else svg.classList.remove('focus')};
-  const box=svg.parentElement,edge=()=>{box.classList.toggle('at-start',box.scrollLeft<8);box.classList.toggle('at-end',box.scrollLeft+box.clientWidth>=box.scrollWidth-8)};box.onscroll=edge;box.classList.add('at-start');
-  // Its end is measured once it's on screen (where the layout is done anyway). A frame after building wasn't enough:
-  // built in the background, that frame still laid the whole hidden page out (60 ms on a phone, in a quiet moment you
-  // could tap in).
-  // It opens with Coffea arabica at its left edge, where the tree starts to branch, rather than on the sparse column of
-  // wild species (a swipe back shows them).
-  // The tree opens at its first column (the wild parents), so the generations read from 1 (#422.6); on a box with its own
-  // up-down scroll, the trunk a little above the middle.
-  const toTrunk=()=>{const a=svg.querySelector('.n.big rect');if(!a)return;const k=svg.getBoundingClientRect().width/svg.viewBox.baseVal.width;
-    if(box.scrollTop<4&&box.scrollHeight>box.clientHeight+8)box.scrollTop=Math.max(0,+a.getAttribute('y')*k-box.clientHeight*.32)};
-  // A visit places it before the page's first frame (ALWAYS.history); left to the observer, the first frame showed the
-  // tree's left edge and the next jumped to the trunk.
-  svg._trunk=()=>{toTrunk();edge()};
-  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();toTrunk();edge()}});io.observe(box)}else requestAnimationFrame(()=>{toTrunk();edge()});
   $('species').innerHTML=['arabica','robusta','liberica','eugenioides','stenophylla'].map(id=>{const v=VBY[id];const SPC={arabica:'#B5533C',robusta:'#7B4F32',liberica:'#C9964A',eugenioides:'#6B8E4E',stenophylla:'#6A4A6E'};
     return'<button type="button" class="card vcard spcard" data-v="'+id+'" style="--c:'+(SPC[id]||FAM.species.color)+'"><span class="sp-top" aria-hidden="true">'+vPlant(v)+'</span><h3>'+esc(v.name)+'</h3><span class="fam">'+esc(v.origin)+'</span>'+(vNotesOf(v).length?'<span class="np-row" tabindex="0">'+vNotesOf(v).map(n=>npill(n,npFam(n)||'var(--c)')).join('')+'</span>':'<p>'+esc(v.cup)+'</p>')+'</button>'}).join('');
   $('species').onclick=e=>{const b=e.target.closest('[data-v]');if(b){const id=b.dataset.v;tapOpen(b,()=>openVariety(id))}};

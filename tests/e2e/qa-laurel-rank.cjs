@@ -4,7 +4,7 @@
 // Cause: the contrast round (3e72518, #342) added `#vd .bd-tag b{color:var(--accent-ink)!important}`
 // (src/template.html:18321, "Coffee sheet tag number: text uses the ink variant") for a light background, but the
 // name strip over a photo is dark; before it the number was the medal / accent colour like the laurel (template.html:17704).
-// Side effect of #342. Measured from pixels: the text is hidden, the pixels behind the number are compared with its colour.
+// Side effect of #342. (Since Dec 31 the place is on the honours card under the photo, as on a roastery's page.) Measured from pixels: the text is hidden, the pixels behind the number are compared with its colour.
 // Output (screenshots) goes to tests/e2e/out, wherever this is run from.
 {const o=require('path').join(__dirname,'out');require('fs').mkdirSync(o,{recursive:true});process.chdir(o)}
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const errs=[];
@@ -26,7 +26,7 @@ for(const [theme,vibe,season] of [['light','roastery','auto'],['light','seasons'
   // A plain light or dark bag photo, to find the worst case behind the see-through strip.
   if(photo!=='none')await p.evaluate(async k=>{const cv=document.createElement('canvas');cv.width=600;cv.height=800;const x=cv.getContext('2d');x.fillStyle=k==='light'?'#F6F3EC':'#121010';x.fillRect(0,0,600,800);const b=BEANS[0];await BIMG.put(b.id,cv.toDataURL('image/png'));b.img=1},photo);
   await p.evaluate(()=>openBean(BEANS[0].id));await p.waitForTimeout(1800);
-  const v=await behind(p,'#vd .bd-tag b');
-  if(theme==='light'&&vibe==='roastery'&&photo==='light'){const r=await p.locator('#vd .bd-cap').boundingBox();await p.screenshot({path:'laurel-rank-light.png',clip:{x:0,y:r.y-10,width:360,height:r.height+20}})}
-  ok(theme+' '+vibe+(season!=='auto'?' '+season:'')+', '+photo+' bag photo: the place number in the laurel is 3:1 on the strip',v>=3,v);await c.close()}
+  const v=await behind(p,'#vd .bp-hon .hon-rk b');
+  if(theme==='light'&&vibe==='roastery'&&photo==='light'){const r=await p.locator('#vd .bp-hon').boundingBox();await p.screenshot({path:'laurel-rank-light.png',clip:{x:0,y:r.y-10,width:360,height:r.height+20}})}
+  ok(theme+' '+vibe+(season!=='auto'?' '+season:'')+', '+photo+' bag photo: the place number in the laurel is 3:1 on its card',v>=3,v);await c.close()}
 ok('no page errors',!errs.length,errs);await b.close()})();
