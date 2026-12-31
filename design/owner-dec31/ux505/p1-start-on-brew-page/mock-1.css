@@ -1,0 +1,5 @@
+/* P1: Start brewing is the dark pill (the open-tab look the row already uses), Log this brew the light one. */
+#dial .dacts button[data-dact=start] svg{color:var(--esp2)!important;stroke:none!important}
+#dial .mk-save{display:flex;justify-content:flex-start;margin:10px 0 0}
+#dial .mk-save button{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 16px 4px 4px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:700 .9rem/1.2 var(--body)}
+#dial .mk-save button svg{box-sizing:border-box;width:44px;height:44px;padding:11px;border-radius:50%;background:color-mix(in srgb,var(--accent) 18%,var(--surface));color:var(--accent-ink)}

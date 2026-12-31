@@ -1,0 +1,4 @@
+/* P8: the Share image row is pinned to the sheet's foot (same pill and save button, moved); colours in one row. */
+#sharesheet .sh-acts.mk-pin{position:sticky!important;bottom:0!important;z-index:5;margin:12px -16px 0!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
+box-shadow:0 -1px 0 var(--line)!important}
+/* colours: one sideways row (set inline in mock-1.js because the sheet's grid rule wins on specificity). */

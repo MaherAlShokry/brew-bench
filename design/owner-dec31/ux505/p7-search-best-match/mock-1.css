@@ -1,0 +1,3 @@
+/* P7: the best match is the same row, just first; "All n brews" is a plain row with a list icon. */
+#gs-res .mk-more b{color:var(--accent-ink)}
+#gs-res .mk-more .gx-ic svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

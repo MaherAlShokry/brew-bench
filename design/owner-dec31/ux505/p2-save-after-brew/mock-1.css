@@ -1,0 +1,5 @@
+/* P2: the finished clock is half as tall, so the sheet (rating, taste) starts higher. */
+#timer.mk-fin .tm-ringwrap{height:150px!important;min-height:0!important;overflow:visible}
+#timer.mk-fin .tm-ring{width:150px!important;height:150px!important;margin:0 auto;display:block}
+#timer.mk-fin .tm-center{height:150px!important;transform:scale(.62);transform-origin:center}
+#timer.mk-fin .tm-sheet{margin-top:-8px}

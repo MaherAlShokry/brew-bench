@@ -1,0 +1,5 @@
+/* P4: the row sits under the read card: Add to Beans (main pill), Brew it (light pill), share (round). */
+#scan .sc-dock.mk-up{position:static!important;display:flex!important;align-items:center;gap:8px;margin:12px 0 18px!important;padding:0!important;background:none!important;box-shadow:none!important}
+#scan .sc-dock.mk-up #sc-gallery{flex:1 1 auto;min-width:0;justify-content:center;width:auto!important;height:auto!important;border-radius:999px!important}
+#scan .sc-dock.mk-up #sc-dial{flex:0 1 auto;min-width:0;white-space:nowrap}
+#scan .sc-dock.mk-up #sc-gallery span{white-space:nowrap}
