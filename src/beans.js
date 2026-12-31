@@ -1331,23 +1331,25 @@ function renderBeanHero(){const cy=new Date().getFullYear(),N=BEANS.length,rated
 let BV_SILENT=false;
 let BV_CY=0;
 function bvStep(from,to){if(from===to)return;if(from==='coffees')BV_CY=scrollY;try{if(from==='coffees'&&to!=='coffees')history.pushState({bv:1},'',location.hash||'#beans');else if(to==='coffees'&&history.state&&history.state.bv){BV_SILENT=true;history.back()}}catch(e){}}
-function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;const go=pour($('bv-'+BVIEW),true,$('bg-views').getBoundingClientRect().bottom);BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);go();return true}
+function bvBack(){if(BV_SILENT){BV_SILENT=false;return true}if(!$('beans')||!$('beans').classList.contains('pgon')||BVIEW==='coffees')return false;BVIEW='coffees';renderBeanViews();scrollTo(0,BV_CY);bvSlide(-1);return true}
+// The view you pick comes in a step from the side it's on; the strip and the card above it stay still.
+function bvSlide(dir){SLIDE_END();if(!RM()&&!document.hidden)slideRun([[$('bv-'+BVIEW),{transform:['translate3d('+14*dir+'px,0,0)','none']},220,'cubic-bezier(.2,.8,.3,1)']])}
 // The podium's sparkles, beams and bobbing crown move only while Top 5 shows. Once script has paused or played them (a
 // sheet, a tab trip), CSS can't hold them any more, so each view switch pauses or plays them (#317), only while Beans is
 // on screen: asking for animations forces a style pass, which made the start-up warm-up (Beans built out of sight) freeze
 // longer. (One that has finished is left at rest: playing it would start it over.)
 function t5Loops(){const t=$('bv-top3'),on=BVIEW==='top3';if(t&&t.getAnimations)for(const a of t.getAnimations({subtree:true}))try{if(/^t5(bob|beam|tw|sheen)$/.test(a.animationName)&&a.playState===(on?'paused':'running'))on?a.play():a.pause()}catch(e){}}
 function renderBeanViews(){const cy=new Date().getFullYear();
-  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;const go=pour($('bv-'+BVIEW),false,$('bg-views').getBoundingClientRect().bottom);bvStep(BVIEW,v);BVIEW=v;
+  seg('bg-views',BVTABS,()=>BVIEW,v=>{if(v===BVIEW)return;const K=Object.keys(BVIEWS),dir=K.indexOf(v)>K.indexOf(BVIEW)?1:-1;bvStep(BVIEW,v);BVIEW=v;
     // The strip shows the pick at once (seg); the view, already built in the background, follows in the next frame.
-    renderBeanViews();go()});
+    renderBeanViews();bvSlide(dir)});
   // Top 5 has its own change and share buttons; the + would sit on the third coffee's name on a narrow phone.
   {const f=$('b-fab'),a=$('b-fab-add');if(f)f.classList.toggle('off',BVIEW==='top3');if(a)a.classList.toggle('off',BVIEW==='top3')}
   if($('beans')&&$('beans').classList.contains('pgon'))t5Loops();
   if(BDIRTY.has(BVIEW)){BDIRTY.delete(BVIEW);BVIEWS[BVIEW]()}else if(BVIEW==='log')mountLog()
   if(BDIRTY.size)prebuildBViews();
   requestAnimationFrame(()=>setTimeout(()=>loadNear($('bv-'+BVIEW)),30));
-  for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on} // (There at once, as a tab's page is: see showTab.)
+  for(const v of Object.keys(BVIEWS)){const p=$('bv-'+v),on=v===BVIEW;if(p.hidden===!on)continue;p.hidden=!on}
   // Switched while scrolled down: the new view starts just under the stuck tab strip, not partway down or with the page
   // jumping back up (each view is at least a screen tall, so a short one can't pull the page up).
   // Only when the page is scrolled: at the top there is nothing to measure, so the switch lays nothing out early.

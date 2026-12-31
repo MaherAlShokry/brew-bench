@@ -1,4 +1,4 @@
-// A slow phone, whole: the browser with its drawing held to a share of one processor, at phone sharpness, with a photo on
+// A slow phone, whole: the browser with its drawing held to a share of one processor, with a photo on
 // every coffee and an Android browser's name (the app turns its blurs off there), and what reaches the screen after each tap. CDP's CPU slowdown only slows the app's own code: a page that
 // is quick to build and slow to draw or move looks fast with it (and did, for a week).
 //   node tools/slowphone.cjs PORT [rounds]     each line: first new frame / the new screen up / last wait over 50 ms done / longest wait / frame time lost (ms)
@@ -18,7 +18,7 @@ const F=[...['recipes','beans','explore','settings','dial'].map(tab),page('Varie
   ['open a coffee',"showTab('beans')","openBean(BEANS[0].id)"],['close a coffee',"showTab('beans');openBean(BEANS[0].id)","history.back()"],['open a recipe',"showTab('recipes')","openRecipe(0)"],['timer',"showTab('recipes')","openTimerNow(0)"],['a variety',"showTab('variety')","openVariety('geisha')"],['an origin',"showTab('beans')","openOrigin('ethiopia')"],
   ['roastery to coffee',"showTab('beans');openRoaster(BEANS[0].roaster)","openBean(BEANS[0].id)"],['profile',"showTab('dial')","openMe()"]].filter(f=>!E.ONLY||new RegExp(E.ONLY,'i').test(f[0]));
 // A browser of its own, with the app's saved data put back into it (st), so a fresh one starts as a phone does after an update.
-const open=async(st,scene)=>{const srv=await chromium.launchServer({...(E.GPU?{headless:false,channel:'chromium'}:{}),args:[...(E.GPU?['--use-gl=angle','--window-size=600,1000']:[]),'--use-angle=swiftshader','--enable-gpu-rasterization','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']}),b=await chromium.connect(srv.wsEndpoint());
+const open=async(st,scene)=>{const srv=await chromium.launchServer({...(E.GPU?{headless:false,channel:'chromium'}:{}),args:[...(E.GPU?['--use-gl=angle','--window-size=600,1000']:[]),'--use-angle=swiftshader','--enable-gpu-rasterization','--ignore-gpu-blocklist','--enable-unsafe-swiftshader','--disable-lcd-text']}),b=await chromium.connect(srv.wsEndpoint());
   const c=await b.newContext({...(st?{storageState:st}:{}),viewport:{width:412,height:870},isMobile:true,hasTouch:true,deviceScaleFactor:2.625,serviceWorkers:'block',userAgent:'Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.0.0 Mobile Safari/537.36'});await c.route(u=>!u.href.startsWith('http://localhost'),r=>r.abort());const p=await c.newPage();
   await p.addInitScript(sc=>{if(!sc)sessionStorage.setItem('bb-splashed','1');else window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'android',Plugins:{}}},!!scene);
   const slow=()=>{for(const pid of kids(srv.process().pid))try{for(const t of fs.readdirSync('/proc/'+pid+'/task'))fs.writeFileSync(cg+'/tasks',t)}catch(e){}};

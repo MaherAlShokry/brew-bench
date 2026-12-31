@@ -441,7 +441,7 @@ button.chip:active,.seg button:active,.fstep:active,.fbr:active,.wcard:active,.a
 .tm-tick{stroke:var(--surface);stroke-width:3;stroke-linecap:round}
 .tm-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
 #tm-big{font-family:var(--display);font-weight:800;font-size:clamp(3rem,15vw,4.4rem);line-height:1;letter-spacing:-.02em;color:var(--ink)}
-.tm-of{color:var(--muted);font-size:.9rem;margin-top:6px}
+.tm-of{color:var(--muted);font-size:.9rem;margin-top:6px}.tm-of:empty{display:none}
 .tm-now{background:var(--surface2);border-radius:var(--r-md);padding:16px 18px;transition:box-shadow var(--dur-2),background var(--dur-2)}
 .tm-now.warn{box-shadow:0 0 0 3px var(--honey);background:color-mix(in srgb,var(--honey) 14%,var(--surface2))}
 .tm-step{font-size:.82rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--cherry)}
@@ -1195,9 +1195,13 @@ dialog#selsheet.pop .selopt{min-height:40px;padding:8px 12px;font-size:.95rem}
 
 /* Nothing on a page makes the screen scroll sideways. */
 main{overflow-x:clip}
-/* A page change shows the new page at once: no movement, fade or layer of its own (see showTab). It stays one stacking
-   group, so its pinned strips and buttons keep their order against the bars. */
-main>section.pgon{isolation:isolate}
+/* The page on show is one stacking group, so its pinned strips and buttons keep their order against the bars, and a layer of its own all the
+   time, not only while it slides (see slide() in app.js): dropped as it landed, the phone drew the whole page again. (Opacity, not
+   transform: that would pin what's fixed to the screen, the + button, to the page.) It's on paper of its own that reaches the screen's
+   edges, so one page can pass over another with nothing added, and nothing drawn again, as it starts to move. */
+main>section:is(.pgon,.going){will-change:opacity}main>section.pgon{position:relative}
+/* (The paper reaches past the page by its shadow: a bigger box would let the page scroll further. It goes 6px under the top bar: ending at its edge, a line of the page beneath showed. overflow-anchor: the browser held on to this paper instead of what you're reading, and the page jumped when something above it changed size.) */
+main>section:is(.pgon,.going)::before{content:'';position:absolute;inset:0;z-index:-1;overflow-anchor:none;background:var(--paper);box-shadow:0 -14px 0 20px var(--paper),0 110px 0 20px var(--paper)}
 
 
 @media (max-width:759px){
@@ -2453,7 +2457,7 @@ body.dial-ready .herowrap.on{display:none}
 .vd-head{z-index:4}
 @supports (animation-timeline:scroll()){.vd-head{animation:vd-stuck linear both;animation-timeline:scroll(nearest);animation-range:0 48px}
 /* (Not while its page slides in, at its top with no shadow yet: with both on the bar, the app worked on every frame of the slide.) */
-.pouring .vd-head{animation-name:none}}
+.dlg-mv .vd-head{animation-name:none}}
 @keyframes vd-stuck{to{box-shadow:0 1px 0 var(--hair),0 10px 18px -14px rgba(0,0,0,.45)}}
 .bvar select{width:100%}
 /* The dropdown is wrapped (select.js) so the wrapper, not the select, is the row's item: it fills the row too. */
@@ -2974,6 +2978,8 @@ html.droid .me-x{background:rgba(20,12,8,.3)!important}
 dialog.dlg-pre[open]{animation:none!important;opacity:.01}
 dialog.dlg-mv[open]:not(.camdlg){will-change:translate,opacity}
 dialog.dlg-pre[open]::backdrop{animation:none!important;opacity:0}
+/* The timer and Log a brew fill the screen, as a coffee's page does, and stay a layer of their own while open: dropped as they landed, the phone drew all of it again. */
+dialog.dlg-now[open]{will-change:opacity}
 /* On phones the detail sheet is a full page: edge to edge, the full height, under the status bar. */
 @media (max-width:759px){
   html dialog#vd:not(.camdlg){position:fixed;inset:0;margin:0;width:100%;max-width:100%;height:100%;max-height:100%;border-radius:0;border:0;box-shadow:none;will-change:transform}
@@ -3540,8 +3546,8 @@ button.bf{width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;bord
    fading up into its foot. Over it the header is clear and its buttons and pill are frosted glass; the name sits on a
    frosted card. Once the picture has scrolled under it, the header turns solid again (.solid, app.js bdSolid). */
 .vd-head.bd-full:not(.solid){background:transparent;box-shadow:none;animation:none}
-/* The fade is for scrolling; while the sheet slides in (.vd-lite, .pouring) the bar takes its look at once (fading it then repainted the bar and the page every frame). */
-#vd:not(.vd-lite,.pouring) .vd-head.bd-full{transition:background-color var(--dur-2)}
+/* The fade is for scrolling; while the sheet slides in (.vd-lite, .dlg-mv) the bar takes its look at once (fading it then repainted the bar and the page every frame). */
+#vd:not(.vd-lite,.dlg-mv) .vd-head.bd-full{transition:background-color var(--dur-2)}
 .vd-head.bd-full:not(.solid) :is(.vd-close,.vd-tool,.vd-back){background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 14.0%,transparent)}
 .vd-head.bd-full:not(.solid)>.pill{background:rgba(24,15,10,.42);color:var(--crm);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .vd-head.bd-full:not(.solid) .bd-mini{visibility:hidden}
@@ -15096,8 +15102,9 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-kh>span{display:flex;flex-direction:column;gap:2px}
 :root:root:root:root #gear .gx-kh small{font:700 .74rem/1 var(--display);color:#E2B866}
 :root:root:root:root #gear .gx-kh b{font:800 1.2rem/1.2 var(--display)}
-:root:root:root:root #gear .gx-edit{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px 0 8px;border:0;border-radius:999px;background:color-mix(in srgb,var(--crm) 10.0%,transparent);color:var(--crm);font:700 .82rem/1 var(--display)}
-:root:root:root:root #gear .gx-edit svg{width:26px;height:26px;padding:5px;border-radius:50%;background:var(--btn-hy,#E2B866);color:var(--esp);box-sizing:border-box}
+:root:root:root:root #gear .gx-edit{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-4px;padding:0;border:0;border-radius:50%;background:none}
+:root:root:root:root #gear .gx-edit[data-gpick-b]{margin:0 -8px 0 auto}
+:root:root:root:root #gear .gx-edit svg{width:36px;height:36px;padding:8px;border-radius:50%;background:var(--btn-hy,#E2B866);color:var(--esp);box-sizing:border-box}
 :root:root:root:root #gear .gx-shelf{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 18px 2px;scrollbar-width:none}
 :root:root:root:root #gear .gx-shelf::-webkit-scrollbar{display:none}
 :root:root:root:root #gear .gx-kt{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:124px;padding:12px;border:0;border-radius:var(--r-lg);background:color-mix(in srgb,var(--crm) 7.0%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm) 10.0%,transparent);color:var(--crm);text-align:left}
@@ -15106,8 +15113,6 @@ dialog#selsheet.bn-sheet{max-width:520px}
 :root:root:root:root #gear .gx-ka svg{width:34px;height:34px}
 :root:root:root:root #gear .gx-kt b{font:700 .9rem/1.2 var(--display);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root:root:root:root #gear .gx-kt small{font:600 .7rem/1.2 var(--body);color:color-mix(in srgb,var(--crm) 55.0%,transparent);width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:root:root:root:root #gear .gx-kadd{background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--crm) 18.0%,transparent)}
-:root:root:root:root #gear .gx-kadd .gx-ka{background:color-mix(in srgb,var(--crm) 10.0%,transparent);color:#E2B866}
 /* Section headings */
 :root:root:root:root #gear .gsec{margin:22px 2px 12px!important;font:800 1.05rem/1.2 var(--display)!important;color:var(--ink)}
 /* Grind: a knob per grinder */
@@ -17184,11 +17189,10 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
 :root:root .pgraph .pl-s0,:root:root .pgraph .pl-s1{stop-color:var(--accent);stop-opacity:.24}
 :root:root .pgraph .pl-l0,:root:root .pgraph .pl-l1{stop-color:var(--accent)}
 /* Brew page: a number on the cup edited in place */
-:root:root #dial .dcup .dnudge{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--ink);box-shadow:0 12px 24px -12px rgba(20,10,5,.6);animation:dn-in .16s var(--ease-out) both}
-:root:root #dial .dcup .dnudge button{width:40px;height:40px;border:0;border-radius:999px;background:color-mix(in srgb,var(--paper) 16%,transparent);color:var(--paper);font:700 1.3rem/1 var(--display);display:grid;place-items:center;cursor:pointer}
+:root:root #dial .dcup .dnudge{position:absolute;z-index:5;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);box-shadow:0 12px 24px -12px rgba(20,10,5,.6);animation:dn-in .16s var(--ease-out) both}
+:root:root #dial .dcup .dnudge button{width:40px;height:40px;border:0;border-radius:999px;background:var(--surface2);color:var(--ink);font:700 1.3rem/1 var(--display);display:grid;place-items:center;cursor:pointer}
 :root:root #dial .dcup .dnudge button:active{transform:scale(.94)}
 :root:root #dial .dcup .dnudge button:disabled{opacity:.35}
-:root:root #dial .dcup .orb.on{box-shadow:0 0 0 2px var(--accent)}
 @keyframes dn-in{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){:root:root #dial .dcup .dnudge{animation:none}}
 /* Scanner: one scan line. The viewfinder's own line does the sweeping while a label is read (quicker), and the
@@ -17236,7 +17240,6 @@ dialog#vd#vd .vd-head.bk-tight>.vd-back>span{display:none!important}
 
 /* Names and short lines that were cut with an ellipsis at narrow widths wrap instead. */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root #beans .yc-hc>b{-webkit-line-clamp:3!important;line-clamp:3;overflow-wrap:anywhere}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kadd>b,:root:root:root:root:root:root:root:root:root:root:root:root:root:root #gear .gx-kadd>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}
 
 
 /* Coffee page photo, as in the first app: the photo runs right down to the name bar, which sits on its bottom edge (the
@@ -17433,10 +17436,10 @@ dialog#vd#vd .vd-head.ro-full.ro-named>.vd-back>span{display:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #log .l-top .l-sharebtn{width:58px!important;height:58px!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:0 8px 20px -14px rgba(0,0,0,.4),0 0 0 1px color-mix(in srgb,var(--ink) 6%,transparent)!important}
 /* A dial's number can be typed: tap it and it turns editable in place (the number pad's Done, or tapping away, sets it). */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob b{cursor:text;border-radius:8px;-webkit-tap-highlight-color:transparent}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin-w{grid-area:2/1;align-self:start;justify-self:start;display:inline-flex;align-items:baseline;max-width:none;box-sizing:border-box;margin:-1px -6px -3px -6px;white-space:nowrap;padding:3px 6px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,var(--surface));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent);font:800 1.35rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink);cursor:text;animation:kinIn .16s var(--ease-out)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin-w{grid-area:2/1;align-self:start;justify-self:start;display:inline-flex;align-items:baseline;max-width:none;box-sizing:border-box;margin:-1px -6px -3px -6px;white-space:nowrap;padding:3px 6px;font:800 1.35rem/1.15 var(--display);letter-spacing:-.02em;color:var(--ink);cursor:text;animation:kinIn .16s var(--ease-out)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin-w>i{font-style:normal;color:color-mix(in srgb,var(--ink) 55%,transparent)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin:focus{all:unset;/* the tile and its tinted box show the focus: a ring here covered the "1:" */--fring:transparent;--fhalo:transparent;box-sizing:content-box!important;min-width:1ch;max-width:none;flex:none;height:auto!important;min-height:0!important;margin:0!important;padding:0 1px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;font:inherit!important;letter-spacing:inherit!important;color:var(--ink)!important;caret-color:var(--accent);font-variant-numeric:tabular-nums;text-align:left}
-:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin::selection{background:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--ink)}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob .kin::selection{background:transparent;color:var(--accent)}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #dknobs .knob.typing{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent),0 10px 22px -16px rgba(0,0,0,.4)!important}
 @keyframes kinIn{from{background:transparent;box-shadow:inset 0 0 0 1.5px transparent}}
 
@@ -17794,11 +17797,17 @@ html[data-theme="dark"]:root:root:root:root:root:root:root:root:root:root:root:r
 @keyframes bb-sheet-out{from{translate:0 0}to{translate:0 100%}}
 @keyframes bb-dim{from{opacity:0}to{opacity:1}}@keyframes bb-undim{from{opacity:1}to{opacity:0}}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]{animation:bb-sheet .30s cubic-bezier(.32,.72,0,1) both!important}
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]::backdrop{animation:bb-dim .3s ease-out both!important}
-/* A sheet that fills the phone's screen opens as a page does: there at once (PAGESHEET in app.js). It still slides away. */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg)[open]:not(.closing),:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg)[open]:not(.closing)::backdrop{animation:none!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg):not(.dlg-pre)[open]::backdrop{animation:bb-dim var(--dim,.3s) ease-out both!important}
+/* A sheet that fills the phone's screen comes in as a page does, from the right, and leaves the same way (PAGESHEET in app.js). */
+/* (Its shade ends with it: ending sooner, it woke the app for the slide's last frames.) */
+dialog.dlg-now{--dim:.38s}
+@keyframes bb-page{from{translate:100% 0}to{translate:0 0}}
+@keyframes bb-page-out{from{translate:0 0}to{translate:100% 0}}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg):not(.dlg-pre)[open]{animation:bb-page .34s cubic-bezier(.32,.72,0,1) backwards!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing{animation:bb-sheet-out .24s cubic-bezier(.4,0,1,1) both!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg)[open].closing{animation:bb-page-out .26s cubic-bezier(.4,0,.6,1) both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog:not(.camdlg)[open].closing::backdrop{animation:bb-undim .18s cubic-bezier(.4,0,1,1) both!important}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-now:not(.camdlg)[open].closing::backdrop{animation:bb-undim .24s ease-out both!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-motion=reduced] body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-motion=reduced] body dialog[open]::backdrop{animation:none!important}
 @media (prefers-reduced-motion:reduce){:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open],:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog[open]::backdrop{animation:none!important}}
 /* The rating bar's fill sets its width at once: sliding it re-laid out and repainted the whole log sheet every frame
@@ -18349,19 +18358,14 @@ html:not(.kbd){--fring:transparent;--fhalo:transparent}
 .tr-win,.tr-bgrid,.tr-ssn,.treebox,#treenotes,#people,#st-grind,#species,.vrow,.orow,.clist.now,.vibes,.mx-ms,.ntrow,.bshelf,.rshelf,.colshelf,.cups,.cdeck,.t3hm-l,.chrow,.fbranch,.fside,#ch-about,.gx-shelf,.yc-hl,.yc-yrs,#pm-leg,.tlist,.fw-how{isolation:isolate}
 /* While a sheet waits to be drawn (dlg-pre) the page behind already starts to dim: a flat colour the phone draws at once,
    so the tap is answered while the sheet is built and drawn. Same animation as once it moves (bb-dim), so it carries on. */
-@media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim .3s ease-out both!important}}
+@media (prefers-reduced-motion:no-preference){:is(#bb-a11y,html):not([data-motion=reduced]):root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body dialog.dlg-pre:not(.camdlg)[open]::backdrop{animation:bb-dim var(--dim,.3s) ease-out both!important}}
 /* A whole flag in a tile wider than a flag (wideFlag in app.js): the flag at its own shape in the middle, its outermost columns
    drawn out to both edges, so its stripes run right across. (The profile's Origin tile: 150px tall, so the flag is 200px wide.) */
 .flg-w{position:absolute;inset:0;border:0 solid transparent;border-image:none 0 3 fill/0 calc(50% - 100px)/0 stretch}
 /* The name sits on whatever stripe is there, white ones too (Indonesia, Costa Rica): a dark edge round the letters keeps it readable. */
 #vd .tb-o .tb-sh :is(small,b){text-shadow:0 0 1px rgba(22,12,6,.95),0 0 3px rgba(22,12,6,.85),0 1px 8px rgba(22,12,6,.7)!important}
-/* The pour (pour() in app.js): the page you leave, kept as it was while the next one runs over it; a sheet running in; the front. */
-main section.going.going.going,.bview.going.going.going{content-visibility:visible;display:block!important;position:fixed;inset:0 0 -30px;height:auto;min-height:0;max-width:none;margin:0;overflow:hidden;clip-path:none;z-index:14;background:var(--paper);transform-origin:50% 50vh!important}
-:is(#bb-a11y,dialog).pouring{overflow:hidden}:is(#bb-a11y,dialog).pouring::backdrop{background:none!important;animation:none!important}
-.pouring-in{height:calc(100vh + 30px);overflow:clip}
-.wave{position:fixed;inset:0;z-index:15;overflow:hidden;pointer-events:none;contain:strict}
-.wave>i{position:absolute;left:0;top:0;width:200%;height:60px;will-change:transform}.wave svg{display:block;width:100%;height:100%}.wave.back svg{transform:scaleY(-1)}
-.wv-c{fill:var(--honey)}@supports (color:color-mix(in srgb,red,red)){.wv-c{fill:color-mix(in srgb,var(--honey) 42%,var(--pg,var(--paper)))}}.wv-h{fill:none;stroke:var(--honey);stroke-width:5}
+/* The page you leave, while it moves off (slide() in app.js): out of the flow, in the place and at the width it had. */
+main section.going.going.going{content-visibility:visible;display:block!important;position:absolute;height:auto;max-width:none;margin:0;overflow:visible;clip-path:none}
 /* The lower half of a coffee's page, made of the upper half's own parts: its frosted surface, its tiles with a disc, and the
    app's flavour cards (Dec 30). */
 :root:root:root:root:root:root:root:root:root:root:root:root #vd{--fr:color-mix(in srgb,var(--accent) 7%,rgba(255,255,255,.66));--frs:inset 0 0 0 1px rgba(255,255,255,.9),0 6px 16px -10px rgba(40,25,15,.28)}
@@ -18421,10 +18425,11 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep)>label{font:600 .74rem/1.2 var(--body)!important;color:var(--muted)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root #dial .dtune .dstep[data-step="tune"] .rng-f:has(#i-steep) .num{font:800 1.35rem/1.15 var(--display)!important;letter-spacing:-.02em;color:var(--ink)!important}
 /* The largest text sizes: one thing to a line. */
-/* The Brew page's gauges and rings each have a small surface of their own: a marker or a ring moving redraws that, not
-   the page around it. (Sliding the marker by transform instead split the page into new surfaces and merged them again,
+/* The Brew page's gauges and dial tiles each have a small surface of their own: a marker or a ring moving redraws that, not
+   the page around it. (The tile, not its ring: a number on top of a ring's own surface got one too, and one under it had
+   the ring's surface over it.) (Sliding the marker by transform instead split the page into new surfaces and merged them again,
    two long frames for every tap.) */
-#dial :is(.gauge,.knob>svg){will-change:transform;contain:layout}
+#dial :is(.gauge,.knob){will-change:transform;contain:layout}
 /* The recipe's cups, first row of its numbers: what it makes over the first column, less and more over the other two, as
    the dials' own - and +. */
 #dial .dr-cups{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:center;margin:2px 0 4px}
@@ -18483,8 +18488,7 @@ main section.going.going.going,.bview.going.going.going{content-visibility:visib
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .ds-gear .dsg-row{width:100%}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dial .dcup .orb{align-items:center;text-align:center}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob{grid-template-columns:minmax(0,1fr)!important;justify-items:center;padding:14px 12px 12px!important}
-/* (The ring lies over its number, not under it: each number on top of a moving ring was drawn as a layer of its own at every tap.) */
-:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>svg{grid-area:1/1!important;width:92px!important;height:92px!important;z-index:1;pointer-events:none}
+:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>svg{grid-area:1/1!important;width:92px!important;height:92px!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>svg :is(.kt,.ka){stroke-width:4!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>b,:is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>.kin-w{grid-area:1/1!important;align-self:center!important;justify-self:center!important;margin:0!important}
 :is(#bb-a11y,html):root:root:root:root:root:root:root:root:root:root:root:root body:is(#bb-a11y,body) #dknobs .knob>b{font-size:1.25rem!important}

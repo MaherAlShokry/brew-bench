@@ -212,22 +212,26 @@ Things learned on Dec 22:
 Every action answers with motion: taps, the bottom bar's highlight, small sheets, expanding rows, values changing, items
 arriving. Motion should be quick, calm and consistent (roughly 200–300 ms, ease-out) and never janky.
 
-**A page pours in (Dec 24).** Every change of page is the same: the new page runs down over the one you leave behind a front of coffee
-with its crema, 0.34 s; back runs it up. Tabs, pages inside a section, Beans' views and every sheet that fills the screen (`pour()`,
-`pourIn()` in `src/app.js`). The owner: "I wanted a better transition animation and not the shaking of elemnts."
-- **Neither page moves, fades or changes size.** The box round one of them travels with the front, and what's in it travels the other way by
-  as much, so it stands still; both on the graphics chip. `tests/e2e/pour.cjs` holds it part way on 34 pages and sheets and compares
-  where everything is, to 1.5px, with before and after. Never slide, fade or dim the page itself: on Android's own web view that lost
-  599 ms of frames a tab change (87 without).
-- Nothing waits for it: the new page is in place in the first frame, as before (`pagesnow.cjs`), and the front starts at once.
-- **A new page or full sheet needs nothing**: a page goes through `showTab`, a sheet through `showDlg`. Something else that swaps a whole view
-  calls `const go=pour(what you leave, back, where the view starts)` before the change and `go()` after it.
-- What it adds to the page you leave must be set on that one element, never passed down to what's inside: count with `speedgate.cjs`.
-- Only the pages' own drawings stay still. Nothing on a page moves by itself as it opens (see tried.md).
-- What it costs (Android speed lab, no graphics chip, so every frame of any movement counts as lost): a tab 420 ms with it, 82 without,
-  538 in main; the longest gap 265, 75 and 265. About the small moves it replaced (381/186), which the owner's phone drew at a steady
-  8.3 ms a frame. The first frame is the dear one: both pages are drawn in it. Nothing else may land in that frame or during the front.
-- Still as they were: a full sheet slides away as it closes, a page turned inside a sheet, smaller sheets.
+**Pages slide, as in the old app (Dec 31).** The owner sent a recording of main: "I love this animation and transition from the old app. Can we
+use these instead of the ones that are here now? But with the amazing performance and no stuttering." It replaced the pour (Dec 24). Don't bring
+the pour back, and don't "improve" these:
+- A tab: the new page glides the last 14% in from the side of the tab you tapped, 0.36 s. A page inside a section slides in from the right over
+  the one it came from, which eases 18% to the left, 0.34 s; back, it slides away to the right, 0.28 s. A sheet that fills the screen does the
+  same (`bb-page`, `bb-page-out`). A view of Beans comes from 14px. Smaller sheets still rise from the foot of the screen.
+- **A new page or full sheet needs nothing**: a page goes through `showTab` (`slide()` in `src/app.js`), a sheet through `showDlg`. A new view of
+  Beans calls `bvSlide`.
+- **Why it doesn't stutter like the old one** (which laid out or painted on nearly every frame): only whole pages move, by `transform`, on the
+  graphics chip. The move is held on its first frame until the phone has drawn what moves (`afterShown`), then let go. The page on show keeps a
+  layer of its own (`will-change:opacity` on `.pgon`), as does an open full sheet (`dialog.dlg-now[open]`): dropping it as they landed made the
+  phone draw the whole page again (the timer: 50 ms, now 0). Never set an inherited property on a moving page: a custom property on it
+  restyled all 2,351 elements inside.
+- **How the two pages sit** (`slide()`): the one you leave is lifted out of the layout before the change (`.going`, placed from `main`, which clips
+  it) and stays exactly as drawn. Note where it was scrolled to before that: the document gets shorter, and Back came to a spot 180 px higher.
+  The page's paper is on its `::before`, never on the page: Chrome lays a moving page with a drop-down in it out again on every frame the app
+  runs, and a page that paints anything itself is then redrawn whole (Brew: 275 ms lost, 44 with the paper apart).
+  The old app dimmed the page underneath; ours doesn't: one more full screen for the chip on every frame.
+- Nothing else on a page moves by itself as it opens (see tried.md), and nothing may land during the slide.
+- `tests/e2e/slides.cjs` holds every page and sheet part way: the right way, in one piece, solid, nothing left behind.
 
 **The opening plays until the app is ready (Dec 24).** The scene used to end after 1.3 s and stand still for up to 8 s while pages were drawn
 underneath ("the animation stucks. Let it play until the app is ready to be open"). Its ring now goes round and the season goes on
@@ -242,8 +246,8 @@ work can't stop. `tests/e2e/splashplay.cjs` watches the real screen.
 - Prefer transform and opacity. Avoid `:has()` on big containers such as `#vd`; it restyles the whole page on Blink.
   Toggle a class instead.
 - Speed target: no tap freezes for more than about 100 ms at 4× CPU slowdown.
-- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet settles down from just above,
-  each as one piece. Never sideways: that left an empty strip at one edge and cut the page off at the other.
+- Smaller sheets slide up from the foot of the screen, and a page turned inside a sheet comes from 24px to the side,
+  each as one piece.
 - After something has opened, leave it alone. A coffee page ran a 1.1 s zoom on its photo, faded the full photo in at
   0.6 s, laid out its lower sections in the middle of the slide and dropped the old photo at 0.9 s; each redrew the page,
   so it took a second to settle (now 0.4). Swap a picture in place, already decoded, with no fade; draw what's below the

@@ -35,7 +35,7 @@ ok('dark, profile editor: your nickname reads clearly in its field (contrast at 
 ok('dark, profile editor: its cards are dark like the page (luminance under 0.1)',pe.card<0.1,pe);
 await shot('#vd .ed-card','qa-dark-profed.png');await close();await p.waitForTimeout(400);
 // 3. Your gear: the grinders you have
-await p.evaluate(()=>{showTab('settings');showTab('gear')});await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelector('#gear .gx-edit').click());await p.waitForTimeout(1200);
+await p.evaluate(()=>{showTab('settings');showTab('gear')});await p.waitForTimeout(1200);await p.evaluate(()=>document.querySelector('#gear-kit [data-gpick]').click());await p.waitForTimeout(1200);
 const gp=await p.evaluate(()=>[...document.querySelectorAll('#vd .gp-kr>button')].slice(0,2).map(e=>+QLUM(QBG(e)).toFixed(3)));
 ok('dark, Your gear picker: the "Your grinders" cards are dark like the page (luminance under 0.1)',gp.length&&gp.every(x=>x<0.1),gp);
 await shot('#vd .gp-kr','qa-dark-gear.png');await close();await p.waitForTimeout(400);

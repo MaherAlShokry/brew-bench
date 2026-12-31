@@ -11,10 +11,10 @@ for(const [name,tab,sel] of [['a coffee','beans','#beans .crow'],['a recipe','re
   await p.evaluate(t=>goTab(t),tab);await p.waitForTimeout(2000);const n=[],dips=[],held=[];
   for(let i=0;i<6;i++){const watch=i<2,el=p.locator(sel).nth(i%3);await el.scrollIntoViewIfNeeded();await p.waitForTimeout(300);
     // (Watched in openings of their own: looking on every frame keeps the app awake.)
-    if(watch)await p.evaluate(()=>{window.DIPS=0;const t0=performance.now(),f=()=>{const by=new Map();for(const a of document.getAnimations()){const e=a.effect;if(e&&e.target&&!e.target.closest('#vd')&&e.getKeyframes().some(k=>'scale' in k||'transform' in k)&&!e.target.closest('.wave,.bottomnav'))by.set(e.target,(by.get(e.target)||0)+1)}DIPS=Math.max(DIPS,0,...by.values());if(performance.now()-t0<600)requestAnimationFrame(f)};requestAnimationFrame(f)});
+    if(watch)await p.evaluate(()=>{window.DIPS=0;const t0=performance.now(),f=()=>{const by=new Map();for(const a of document.getAnimations()){const e=a.effect;if(e&&e.target&&!e.target.closest('#vd')&&e.getKeyframes().some(k=>'scale' in k||'transform' in k)&&!e.target.closest('.bottomnav')&&!e.target.matches('main>section'))by.set(e.target,(by.get(e.target)||0)+1)}DIPS=Math.max(DIPS,0,...by.values());if(performance.now()-t0<600)requestAnimationFrame(f)};requestAnimationFrame(f)});
     if(watch){await el.tap();await p.waitForTimeout(700);dips.push(await p.evaluate(()=>DIPS))}
     else{await b.startTracing(p,{categories:['devtools.timeline','blink.animations']});await el.tap();await p.waitForTimeout(700);const ev=JSON.parse((await b.stopTracing()).toString()).traceEvents;
-    const go=ev.filter(e=>e.name==='Animation'&&e.ph==='b'&&/vd-in/.test(((e.args||{}).data||{}).nodeName||''));if(go.length){const t0=Math.min(...go.map(e=>e.ts));n.push(ev.filter(e=>e.name==='Layerize'&&e.ts>=t0+140000&&e.ts<t0+330000).length)}}
+    const go=ev.filter(e=>e.name==='Animation'&&e.ph==='b'&&/^bb-page$/.test(((e.args||{}).data||{}).displayName||''));if(go.length){const t0=Math.min(...go.map(e=>e.ts));n.push(ev.filter(e=>e.name==='Layerize'&&e.ts>=t0+140000&&e.ts<t0+330000).length)}}
     held.push(await p.evaluate(()=>document.querySelectorAll('#vd .vdh').length));
     await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()));await p.waitForTimeout(700)}
   const s=n.slice().sort((x,y)=>x-y);
@@ -23,7 +23,7 @@ for(const [name,tab,sel] of [['a coffee','beans','#beans .crow'],['a recipe','re
 // Pages opened from inside others, whose top bar changes colour as they come in.
 for(const [name,js] of [['an origin',"openOrigin('ethiopia')"],['a roastery','openRoaster(BEANS[0].roaster)']]){await p.evaluate(()=>goTab('beans'));await p.waitForTimeout(1500);const n=[];
   for(let i=0;i<4;i++){await b.startTracing(p,{categories:['devtools.timeline','blink.animations']});await p.evaluate(s=>{(0,eval)(s)},js);await p.waitForTimeout(700);const ev=JSON.parse((await b.stopTracing()).toString()).traceEvents;
-    const go=ev.filter(e=>e.name==='Animation'&&e.ph==='b'&&/vd-in/.test(((e.args||{}).data||{}).nodeName||''));if(go.length){const t0=Math.min(...go.map(e=>e.ts));n.push(ev.filter(e=>e.name==='Layerize'&&e.ts>=t0+140000&&e.ts<t0+330000).length)}
+    const go=ev.filter(e=>e.name==='Animation'&&e.ph==='b'&&/^bb-page$/.test(((e.args||{}).data||{}).displayName||''));if(go.length){const t0=Math.min(...go.map(e=>e.ts));n.push(ev.filter(e=>e.name==='Layerize'&&e.ts>=t0+140000&&e.ts<t0+330000).length)}
     await p.evaluate(()=>openDialogs(1).forEach(d=>d.close()));await p.waitForTimeout(700)}
   const s=n.slice().sort((x,y)=>x-y);ok(name+': the app rests while its page slides in',s.length>2&&s[s.length>>1]<=5,n)}
 ok('no page errors',!errs.length,errs);await b.close()})();

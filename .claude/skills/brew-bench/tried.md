@@ -24,6 +24,9 @@ the same mistake.
 Also gone: the block wave (`czWave`, a page's blocks moving in one by one), the page dimmed while the next one got ready
 (`navWait`), the whole page rising after a hold at 1%.
 
+**The pour** (Dec 24 to 31: the new page ran down over the old one behind a front of coffee). The owner asked for the old app's slides instead,
+so whole pages slide sideways again. That's their own request, not one of the "new" animations above: `slide()`, `bb-page`, `bvSlide()`.
+
 101 of the 158 animations in the app on Dec 23 are still one of those five. They stay (small things, already approved), but a
 request for a **new** animation is never answered with a sixth-name version of them. `tests/e2e/oldmotion.cjs` checks what
 an animation does and fails on it. Start from what the thing is: coffee pours, fills, drips, blooms, steams and settles; a stamp
@@ -35,7 +38,7 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 |---|---|
 | Making the app's own code faster, round after round (Dec 10-23) | The time was in drawing, not in code. The owner felt no change. |
 | Hiding the wait: a dimmed page, a fade, a hold before moving | Each made the wait longer (599 ms lost a tab change with them, 87 without). |
-| Shorter or gentler page animations | A whole page moving is the cost, not its length. |
+| Shorter or gentler page animations | A whole page moving is the cost, not its length. (Dec 31: true only while the app draws during it. Held until drawn and on a layer it keeps, a slide needs no drawing.) |
 | Removing shadows, masks and blurs from cards | Measured on Android's web view and with a drawn-by-chip browser: hardly any difference. |
 | Thinning the map's outlines | Still froze 0.6 s. A picture of the map doesn't. |
 | Holding a strip's later cards with `display:none` | 317 vs 300 ms: nothing gained. |
@@ -47,6 +50,11 @@ is pressed; a ring or a line is drawn; a bag opens; a dial turns; a page of a bo
 | Drawing all 45 screens ahead on every opening | Half a minute of background work; nine of them leave the taps no more to do (110 programs against 113). |
 | Keeping the map's drawing alive, unseen, while you're on Explore | Slower to open (316 → 700-780 ms): the chip has both pages to put together. |
 | Starting a page's small move three frames after the page, so the tap's own frame stays free | More frozen time here (1,878 → 2,393 ms over 15 taps), and no better on Android (tabs: 441 ms lost, 381 with the page's first frame). |
+| Letting a sliding page drop its layer as it lands (the timer, a tab) | The phone draws all of it again: 50 ms after the timer landed. It keeps the layer (`will-change:opacity`). |
+| Dimming the page underneath as another slides over it (its `opacity`, then a veil of paper over it) | A see-through page is drawn in two passes, a third of every frame; the veil is one more full screen (lost: Gear 119 → 84 ms, Varieties 165-247 → 114-142). On a cream page nobody saw the difference. |
+| Starting a slide at once, without waiting for the new page to be drawn (as the old app did) | The same time lost, but in the middle of the move instead of before it; on a phone the page then comes in with parts missing. |
+| Hiding parts of a page to find what makes its slide slow (Varieties: pictures, strips, layers, foot) | 80-110 ms whichever part went: it's one full page to draw, not one culprit. |
+| A custom property on a sliding page, for the width of its margin | Inherited, so all 2,351 elements in it were restyled as it landed (33 ms). A fixed-width `::before` does it for nothing. |
 | A page transition with the new page's own colour covering the rest (the pour, first version) | Cheap, but the screen is blank for 80 ms: a flash on a cream page. The page you leave has to stay on show. |
 | The page you leave kept on show with a style rule for its blocks (`.going>*`) | The rule restyled all 1,000-2,800 elements in it, twice a tap: 2-3 times the work of a tab. Move the blocks you can see from code instead (95-215 elements). An inherited property on it (`pointer-events`, a custom property) does the same. |
 | The browser's own page transitions (`startViewTransition`) for tabs | The change happens a frame or two later, and too much of the app expects a page to be there as soon as it's asked for. |

@@ -1685,7 +1685,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
   $('tm-in').innerHTML='<div class="tm2"><div class="tm-stage ssn-light"><div class="tm-top"><button class="tm-ic" id="tm-x" aria-label="Close timer">'+I('M6 6l12 12M18 6L6 18')+'</button><div class="tm-head"><h2 id="tm-title">'+esc(rTitle(r))+'</h2>'+(BREWERS[r.b]?'<small class="tm-hb">'+esc(BREWERS[r.b].name)+'</small>':'')+'</div>'+cueBtns()+'</div>'+
     '<div class="tm-meta" role="group" aria-label="'+esc(meta.map(m=>m[1]).join(' · '))+'">'+figs.map(([v,u,l])=>'<span class="tm-mf"><b>'+esc(String(v))+(u?'<sup>'+u+'</sup>':'')+'</b><small>'+esc(l)+'</small></span>').join('')+'</div>'+tmBestOffer(r0,p)+
    (total?'<div class="tm-ringwrap"><svg class="tm-ring" viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="tmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--cherry)"/><stop offset="1" stop-color="var(--cherry)"/></linearGradient></defs><mask id="tmm" maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220"><circle id="tm-arc" cx="110" cy="110" r="96" class="tm-arcm" fill="none" stroke="#fff" stroke-width="40" transform="rotate(-90 110 110)" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+C.toFixed(1)+'"/></mask><circle cx="110" cy="110" r="96" class="tm-track"/><circle cx="110" cy="110" r="96" class="tm-lit" mask="url(#tmm)"/>'+ticks+'</svg>'+
-      '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of" id="tm-of">of '+mmss(total)+'</div></div></div></div><div class="tm-sheet">'+
+      '<div class="tm-center"><div id="tm-big">0:00</div><div class="tm-of" id="tm-of"></div></div></div></div><div class="tm-sheet">'+
       '<div class="tm-now" id="tm-card"><div class="tm-cardtop"><div class="tm-step" id="tm-step" aria-live="polite">Ready when you are</div>'+(ev.some(e=>e.v)?'<span class="tm-vchip" id="tm-valve" aria-live="polite"></span>':'')+'</div><div class="tm-target" id="tm-target"></div><div class="tm-text" id="tm-now" aria-live="polite">Get your gear ready, then press start.</div><div class="tm-bar"><i id="tm-barfill"></i></div><div class="tm-next" id="tm-next"></div></div>'+
       '<div class="tm-ctl"><button class="tm-ic big" id="tm-reset" aria-label="Reset">'+I('M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5')+'</button><button class="tm-play" id="tm-go" aria-label="Start">'+I('M8 5v14l11-7z')+'</button><button class="tm-ic big" id="tm-skip" aria-label="Next step">'+I('M6 5l9 7-9 7z M18 5v14')+'</button></div>'
     :'</div><div class="tm-sheet"><p class="tm-text" style="text-align:center">This one is by eye rather than the clock.</p><div class="actions" style="justify-content:center"><button type="button" class="btn main" id="tm-blog">Log this brew</button></div>')+
@@ -1717,7 +1717,7 @@ function openTimerNow(idx,p){noteRecent(RECIPES[idx]);
 // Answers folding into one line (or opening again): what's left settles in place instead of the page jumping.
 function tmSettle(el,keep){if(RM()||!el.animate)return;el.animate([{transform:'translate3d(0,10px,0)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.2,0,0,1)'});
   if(keep){const r=keep.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)keep.scrollIntoView({block:'nearest',behavior:'smooth'})}}
-function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o&&TM.total)o.textContent='of '+mmss(TM.total)}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
+function tmUnfinish(){TM.fin=false;{const o=$('tm-of');if(o)o.textContent=''}TM.cup=null;TM.qget=null;TM.dd=null;TM.tasteDraw=null;const c=$('tm-card');if(c){c.classList.remove('fin');const fx=c.querySelector(':scope>.sfx');if(fx)fx.remove()}const nx=$('tm-next');if(nx){nx.innerHTML='';nx.classList.remove('tm-folded')}
   const l=$('tm-list');if(l)l.querySelectorAll('li').forEach(li=>li.classList.remove('done','cur'))}
 function setPlay(){const b=$('tm-go');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(TM.run?'M7 5h4v14H7z M13 5h4v14h-4z':'M8 5v14l11-7z')+'"/></svg>';b.setAttribute('aria-label',TM.run?'Pause':TM.fin?'Start again':TM.el>0?'Resume':'Start');b.classList.toggle('on',TM.run);
   // The recipe's name on the line under it, on the sheet's dock (as the coffee page's Brew it).
@@ -2355,9 +2355,9 @@ function inkOff(s){if(!s.classList.contains('ink'))return;s.scrollTop=0;s.classL
 // It covers the screen for three frames: a finger that lands in them takes it away at once, and the tap reaches what you see (a tap
 // looks for its button as the finger lifts). Behind the opening scene a touch skips the scene. (Marked inert instead, every part of the
 // page was restyled on the way in and again on the way out: 24-83 ms on a slow phone, just as you tapped the next thing.)
-// The same for the page you just left, while the next one still runs over it (pour): a touch on it finishes the change.
+// The same for the page you just left, while it slides away (slide): a touch on it finishes the change.
 for(const n of ['pointerdown','click'])addEventListener(n,e=>{const k=e.target.closest&&e.target.closest('.ink:not(.pgon):not([open]),.going');if(!k)return;e.stopImmediatePropagation();e.preventDefault();
-  if(n==='pointerdown'){USER_AT=performance.now();if(k.classList.contains('going'))POUR_END();else if(window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd();else document.querySelectorAll('.ink').forEach(inkOff)}},{capture:true});
+  if(k.classList.contains('going')){if(n==='click')SLIDE_END()}else if(n==='pointerdown'){USER_AT=performance.now();if(window.bbSplashEnd&&document.documentElement.classList.contains('splashing'))bbSplashEnd();else document.querySelectorAll('.ink').forEach(inkOff)}},{capture:true});
 // What the opening scene waits for on its last frame (asked by the scene itself, which leaves without it after 8 s, or at a tap).
 // Never with a brew on the go: its timer opens once the scene is over, and mustn't wait.
 // Its end counts as a touch: the first tap comes just as it lifts, and the rest of the getting ready (a sheet, the pages inside
@@ -2551,38 +2551,40 @@ let NAV_FORCE='';
 // Beans' current view; empty before beans.js has run (a start straight on #log), when the Brew log waits in LOG_WANT.
 let LOG_WANT=false;const bvNow=()=>{try{return BVIEW}catch(e){return ''}};
 const logOn=()=>$('log').classList.contains('pgon')||(bvNow()==='log'&&$('beans').classList.contains('pgon'));
-// The change of page: a pour. The page you open is there at once, whole and still, and runs down over the one you leave behind a front of
-// coffee with its crema; on the way back the front runs up. Neither page moves: the box round one of them travels with the front while
-// what's in it travels the other way, both on the graphics chip. (Those few blocks are moved from here, not by a style rule: a rule
-// reaching "every child of the page" restyled all 1,000 elements in it, twice a tap, and doubled what a tab cost.)
-const WAVE=document.createElement('div');WAVE.className='wave';WAVE.setAttribute('aria-hidden','true');
-WAVE.innerHTML='<i><svg viewBox="0 0 800 60" preserveAspectRatio="none"><path class="wv-c" d="M0 14C70 0 130 0 200 12S330 30 400 14S530 0 600 12S730 30 800 14V46C730 60 670 60 600 48S470 32 400 46S270 60 200 48S70 32 0 46z"/><path class="wv-h" d="M0 46C70 32 130 34 200 48S330 60 400 46S530 32 600 48S730 60 800 46"/></svg></i>';
-let POUR_END=()=>{},POUR_Q=null;
-// It starts once the tap's own code has run (what that adds is in place too), still ahead of the first frame. A jump that passes through
-// Explore to one of its pages runs it once, over the page you were on.
-const pourSoon=run=>{POUR_Q=run;queueMicrotask(()=>{if(POUR_Q===run){POUR_Q=null;run()}})};
-// box: what's cut off at the front (30px taller than the screen, so the cut stays behind the front from the first frame to the last). from, to: how far down it starts and ends. at: what it moves on top of (a page you were dragging back is shrunk).
-function pourRun(host,box,kids,from,to,top,back,at,done){const H=innerHeight-top,t={duration:340,easing:'cubic-bezier(.22,.55,.36,1)',fill:'both'},s=at?at.s:1,l=[];
-  const mv=(e,a,b,q='')=>l.push(e.animate({transform:['translate3d(0,'+a+'px,0)'+q,'translate3d(0,'+b+'px,0)'+q]},t));
-  for(const k of kids)mv(k,-from/s,-to/s);mv(box,from,to,at?' translateX('+at.x+') scale('+s+')':'');
-  WAVE.classList.toggle('back',!!back);WAVE.style.top=top+'px';host.append(WAVE);l.push(WAVE.firstChild.animate({transform:back?['translate3d(0,'+H+'px,0)','translate3d(-25%,-60px,0)']:['translate3d(0,-60px,0)','translate3d(-25%,'+H+'px,0)']},t));
-  // (Drawn anew while it runs, what's in the box wouldn't be held still: it lands at once.)
-  const mo=new MutationObserver(()=>end===POUR_END&&end()),end=POUR_END=()=>{POUR_END=()=>{};mo.disconnect();WAVE.remove();done();l.forEach(a=>a.cancel())};mo.observe(box,{childList:true});l[l.length-1].onfinish=()=>end===POUR_END&&end()}
-// Called before the change, it notes where the page you leave is (el, below `top`); what it gives back, called after it, runs the front over it.
+// The change of page, as the old app moved it ("I love this animation and transition from the old app", the owner, Dec 31). A tab glides the last
+// stretch in from the side of the tab you tapped; a page inside a section slides in from the right over the one it came from, which eases off to
+// the left; back, it slides away to the right and the one beneath eases in again. Whole pages, moved by the graphics chip alone.
+let SLIDE_END=()=>{},SLIDE_Q=null;
+const EASE_IN='cubic-bezier(.32,.72,0,1)',EASE_OFF='cubic-bezier(.4,0,.6,1)';
+// moves: [element, keyframes, how long, easing]. Held on their first frame until the phone has drawn what moves (see afterShown),
+// then let go together, with the one late() gives if there is one. done() clears up after them, at their end or at once (another tap).
+function slideRun(moves,done,late){const go=([e,k,duration,easing])=>e.animate(k,{duration,easing,fill:'both'}),l=moves.map(m=>{const a=go(m);a.pause();return a}),
+  end=SLIDE_END=()=>{SLIDE_END=()=>{};if(done)done();l.forEach(a=>a.cancel())};l[0].onfinish=()=>end===SLIDE_END&&end();
+  afterShown(()=>{if(end!==SLIDE_END)return;if(late)l.push(go(late()));l.forEach(a=>a.play())})}
+// Called before the change, it notes where the page you leave is; what it gives back, called after it, moves the two. It starts once the tap's own
+// code has run, still ahead of the first frame: a jump that passes through Explore to one of its pages moves once, from the page you were on.
 // Not under a sheet that's open or sliding away: that's what you're looking at.
-function pour(el,back,top=0){POUR_END();if(POUR_Q||!el||RM()||document.hidden||openDialogs(true).length)return()=>{};
+function slide(was,kind){SLIDE_END();if(SLIDE_Q||!kind||RM()||document.hidden||openDialogs(true).length)return()=>{};
+  const push=kind==='push',side=push||kind==='pop',W=innerWidth,un=[],clear=()=>un.forEach(f=>f());
+  const set=(e,l)=>{for(const k in l)e.style.setProperty(k,l[k],'important');un.push(()=>{for(const k in l)e.style.removeProperty(k)})};
+  // What a moving page has pinned to the screen (the + button) is pinned to the page instead: held to its place on it until it lands.
+  const hold=s=>{const at=s.getBoundingClientRect();for(const e of s.querySelectorAll(':scope>.fab,:scope>.minires')){const q=e.getBoundingClientRect();if(q.height&&getComputedStyle(e).position==='fixed')set(e,{left:q.left-at.left+'px',top:q.top-at.top+'px',width:q.width+'px',right:'auto',bottom:'auto'})}};
   // (A page you were dragging back goes on from the shape the drag gave it; measured without it.)
-  const bs=el.classList.contains('bk-drag')&&el.style.getPropertyValue('--bk-s'),at=bs?{s:+bs,x:el.style.getPropertyValue('--bk-x')}:null;if(at)el.classList.remove('bk-drag');
-  // Only the blocks you can see: one that's off the screen or not shown has nothing for the chip to move, and the app worked on every frame for it.
-  const r=el.getBoundingClientRect(),kids=[...el.children].filter(k=>{const q=k.getBoundingClientRect();return q.height&&q.bottom>top&&q.top<innerHeight&&getComputedStyle(k).visibility!=='hidden'});
-  // (Its first block holds it down to where it was, not padding: a strip pinned inside keeps its distance from the padding, and moved 2px.)
-  const first=[...el.children].find(k=>k.offsetHeight&&!/^(absolute|fixed)$/.test(getComputedStyle(k).position)),y=first?first.getBoundingClientRect().top-top:0;
-  const run=()=>{if(openDialogs(true).length)return;const D=innerHeight-top,st=el.style;st.setProperty('padding','0 '+r.left+'px','important');st.top=top+'px';if(at)st.bottom=innerHeight/2-(innerHeight/2+30)/at.s+'px';if(first)first.style.setProperty('margin-top',Math.max(y,0)+'px','important');el.classList.add('going');if(y<0)el.scrollTop=-y;
-    pourRun(document.body,el,kids,back?0:-30,back?-D-60:D+30,top,back,at,()=>{if(y<0)el.scrollTop=0;el.classList.remove('going');st.removeProperty('padding');st.removeProperty('top');st.removeProperty('bottom');if(first)first.style.removeProperty('margin-top')})};
-  return()=>pourSoon(run)}
-// A sheet that fills the screen runs down over what you were looking at.
-function pourIn(d){const b=d.firstElementChild;POUR_Q=null;POUR_END();if(RM()||document.hidden||!b)return;pourSoon(()=>{if(!d.open||d.classList.contains('closing'))return;// (Its own colour, the timer's by season, goes to the box; without one the page beneath shows until it's covered.)
-  const bg=getComputedStyle(d).backgroundColor;WAVE.style.setProperty('--pg',bg);b.style.background=bg;d.style.setProperty('background','none','important');d.classList.add('pouring');b.classList.add('pouring-in');pourRun(d,b,b.children,-innerHeight-60,0,0,false,null,()=>{WAVE.style.removeProperty('--pg');b.style.removeProperty('background');d.style.removeProperty('background');d.classList.remove('pouring');b.classList.remove('pouring-in')})})}
+  const st=was.style,bs=was.classList.contains('bk-drag')&&st.getPropertyValue('--bk-s'),from=bs?'translate3d('+st.getPropertyValue('--bk-x')+',0,0) scale('+bs+')':'translate3d(0,0,0) scale(1)';if(bs)was.classList.remove('bk-drag');
+  // The page you leave stays laid out just as it was, taken out of the flow before the change: hidden and shown again, or pinned some other way,
+  // the phone drew all of it a second time, in the frame that draws the new one.
+  // (Placed from main, which clips it: sliding off past the document's edge made that wider, and the app drew every frame.)
+  const M=was.parentNode,r=was.getBoundingClientRect(),place=()=>{const m=M.getBoundingClientRect();st.setProperty('left',r.left-m.left+'px','important');st.setProperty('top',r.top-m.top+'px','important')},high=e=>{const t=e.getBoundingClientRect();if(t.bottom<innerHeight)set(e,{'min-height':innerHeight-t.top+'px'})};
+  if(side){hold(was);set(was,{padding:getComputedStyle(was).padding,left:0,top:0,width:r.width+'px','z-index':push?-1:14,'transform-origin':'50% '+(innerHeight/2-r.top)+'px'});set(M,{position:'relative'});was.classList.add('going');place();un.push(()=>was.classList.remove('going'))}
+  const run=()=>{const now=curSec();if(!now||now===was||openDialogs(true).length)return clear();
+    hold(now);if(!side)return slideRun([[now,{transform:['translate3d('+(kind==='left'?-14:14)+'%,0,0)','none']},360,'cubic-bezier(.2,.9,.3,1)']],clear);
+    place();high(push?now:was);
+    const off='translate3d('+-W*.18+'px,0,0)';
+    // The page coming in waits in place at a strength no eye sees: off the screen, the phone wouldn't have drawn it by the time it moved.
+    // (The old app also dimmed the page underneath: one more full screen to draw on every frame, for a cream page going slightly creamier.)
+    if(push){set(now,{opacity:'.01','will-change':'transform,opacity'});slideRun([[was,{transform:['none',off]},340,EASE_IN]],clear,()=>{now.style.removeProperty('opacity');return [now,{transform:['translate3d('+W+'px,0,0)','none']},340,EASE_IN]})}
+    else slideRun([[was,{transform:[from,'translate3d('+W+'px,0,0) scale(1)']},280,EASE_OFF],[now,{transform:[off,'none']},280,EASE_OFF]],clear)};
+  return()=>{SLIDE_Q=run;queueMicrotask(()=>{if(SLIDE_Q===run){SLIDE_Q=null;run()}})}}
 function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.tab!==id)JUMP=null;
   // The Brew log opens as Beans' Brew log view, under the same top and view strip as the others.
   if(id==='log'){const v=bvNow();if(!v)LOG_WANT=true;else if(v!=='log'){bvStep(v,'log');BVIEW='log'}id='beans';LOG_VIA=true}if(window.pinCheck)setTimeout(pinCheck,60);if(id==='recipes'&&BUILT.recipes&&RGRIND&&RGRIND!==S.grinder)try{renderRecipes()}catch(e){}NAV_AT=performance.now();settleSoon();if(window.closeBeansFab)closeBeansFab();
@@ -2590,8 +2592,15 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
   // The scroll to the top happens first, while the page you're leaving is still the one laid out: done after the new
   // page was shown, it made the browser lay that page out on the spot, inside the tap (about a third of its cost).
   {const was=curSec();if(was&&was.id!==id&&BNGROUP[id]==='explore'&&id!=='explore'){if(XSEEN.has(id))xReset(id);XSEEN.add(id)}}
-  let go=()=>{};
-  {const was=curSec();if(was&&was.id!==id&&NAV_READY)go=pour(was,!!fromHistory&&BNGROUP[was.id]===BNGROUP[id]);if(was&&was.id!==id){was.classList.remove('bk-drag');PAGE_Y[was.id]=scrollY}if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0})}
+  const cur=curSec();let kind='';
+  if(cur&&cur.id!==id){const a=BNORD.indexOf(BNGROUP[cur.id]),b=BNORD.indexOf(BNGROUP[id]);
+    kind=a!==b&&a>=0&&b>=0?(b<a?'left':'right'):fromHistory?'pop':'push'}
+  // A page opened from a shortcut on another page (the Brew page's "Log this brew") rises over it like a sub-page, not
+  // a slide across to its own tab: it belongs to what you were doing there.
+  if(kind&&NAV_FORCE&&!fromHistory)kind=NAV_FORCE;NAV_FORCE='';
+  // (Where you were is noted before slide() lifts the page out of the layout: the document gets shorter, and the scroll with it.)
+  if(cur&&cur.id!==id)PAGE_Y[cur.id]=scrollY;const go=cur&&cur.id!==id&&NAV_READY?slide(cur,kind):()=>{};if(cur&&cur.id!==id)cur.classList.remove('bk-drag');
+  if(!(fromHistory&&PAGE_Y[id]!=null)&&scrollY)window.scrollTo({top:0});
   ensureTab(id);if(LOG_VIA){LOG_VIA=false;try{if($('bg-views'))renderBeanViews()}catch(e){}}
   // A page with a + keeps room for it at its foot, and the toast sits above it. Marked on the page and the toast, not on
   // <body>: a class on <body> restyled the whole app on every tab change.
@@ -2601,12 +2610,7 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
   // The page on show, for the few styles that depend on it (a class here, not a :has() over the whole page, which
   // made the browser recheck every style on each change while a big page was drawn).
   if(document.documentElement.dataset.tab!==id)document.documentElement.dataset.tab=id;
-  const backY=fromHistory&&PAGE_Y[id]!=null?PAGE_Y[id]:null;const cur=curSec();let kind='';
-  if(cur&&cur.id!==id){const a=BNORD.indexOf(BNGROUP[cur.id]),b=BNORD.indexOf(BNGROUP[id]);
-    kind=a!==b&&a>=0&&b>=0?(b<a?'left':'right'):fromHistory?'pop':'push'}
-  // A page opened from a shortcut on another page (the Brew page's "Log this brew") rises over it like a sub-page, not
-  // a slide across to its own tab: it belongs to what you were doing there.
-  if(kind&&NAV_FORCE&&!fromHistory)kind=NAV_FORCE;NAV_FORCE='';
+  const backY=fromHistory&&PAGE_Y[id]!=null?PAGE_Y[id]:null;
   // Each tab gets a history entry, so the back button (browser or Android) returns to the last tab.
   // A tab picked in the bottom bar is a place of its own, not a step: back never walks you through the tabs you visited
   // (it took you from a scrolled Brew page to Recipes). Pages you open inside one are steps, and back retraces them.
@@ -2645,10 +2649,6 @@ function showTab(id,fromHistory,pure){if(typeof JUMP!=='undefined'&&JUMP&&JUMP.t
     // What had the focus stays on the page you left: a keyboard goes on from the new page's title, a finger from nowhere (#489).
     {const f=document.activeElement,s=f&&f.closest('main>section');if(s&&s.id!==id){const h=KEYED&&$(id).querySelector('h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}else f.blur()}}
     if(kind&&NAV_READY)spSlide(id);go();
-    // The new page is simply there, whole, in the next frame: nothing moves or fades it in. A page is many screens of cards
-    // and photos, and moving, fading or dimming all of it cost Android's web view more than building it did: on the emulator
-    // a tab change lost 599 ms of frames with the old rise and dimming and 87 ms without (SpeedLabTest). The motion of a
-    // tab change is the bottom bar's: its highlight glides to the new tab.
     };
   // Set only when it changes: a new value on <html> makes the browser re-check styles across the whole app.
   {const nv=NAV_READY?kind:'';if(document.documentElement.dataset.nav!==nv)document.documentElement.dataset.nav=nv}
@@ -2729,15 +2729,12 @@ $('vd').addEventListener('scroll',()=>{const h=document.querySelector('#vd-in .v
 function vdPg(){const d=$('vd'),v=$('vd-in');d.classList.toggle('au-pg',!!v.querySelector(':scope>.au-hero'));d.classList.toggle('me-pg',!!v.querySelector('.me-hero'));d.classList.toggle('re-pg',!!v.querySelector(':scope>.recform'));
   d.classList.toggle('gl-pg',!!v.querySelector(':scope>.gl-scene'))}
 new MutationObserver(vdPg).observe($('vd-in'),{childList:true});
-// A page turned inside the sheet settles into place as one piece, from just above: from below, it made the sheet's
-// scroll area taller on every frame (#223).
-// The page opened settles in from slightly smaller around the middle of the screen, rising into place as pages do between
-// tabs; stepping back, the page before settles down into place. (A 10 px nudge read as no animation at all on a phone.)
-// The sheet itself moves (see the CSS): it is always its own layer, so the turn ends without the phone redrawing the
-// page. Never from larger than full size either: the phone then draws the page bigger for the turn and again at the end.
+// A page turned inside the sheet slides in a little from the right as it fades up, as in the old app; stepping back, from the left. The sheet itself
+// moves (see the CSS): it is always its own layer, so the turn ends without the phone redrawing the page. (Not from nothing: the screen was
+// blank while the phone drew the new page.)
 new MutationObserver(()=>{const dir=VD_TURN;if(!dir)return;VD_TURN=null;if(RM())return;const d=$('vd');
   d.style.setProperty('--turn-bg',getComputedStyle(d).backgroundColor);d.classList.add('vd-turn');
-  const n=d._turn=(d._turn||0)+1,a=d.animate([{transform:dir==='back'?'translate3d(0,-16px,0) scale(.96)':'translate3d(0,20px,0) scale(.955)'},{transform:'none'}],{duration:340,easing:'cubic-bezier(.22,1,.36,1)'});
+  const n=d._turn=(d._turn||0)+1,a=d.animate({transform:['translate3d('+(dir==='back'?-24:24)+'px,0,0)','none'],opacity:[.3,1]},{duration:280,easing:EASE_IN});
   a.onfinish=a.oncancel=()=>{if(d._turn===n)d.classList.remove('vd-turn')};onDrawn(a)}).observe($('vd-in'),{childList:true});
 function vdRestore(e){const d=$('vd');vdTurn('back');VD_RESTORING=true;try{e.f()}finally{VD_RESTORING=false}VD_CUR=e.f;VD_KEY=e.k;
   const y=e.y;d.scrollTop=y;requestAnimationFrame(()=>{d.scrollTop=y})}
@@ -2834,11 +2831,12 @@ function openTop(d){if(d.showPopover){try{if(!d.hasAttribute('popover'))d.setAtt
   // A sheet already sliding away only holds taps for its first moment (a double tap on ✕ mustn't land on the page);
   // after that a tap goes straight through to the page, so the first tap after closing a sheet always counts.
   const outside=e=>{if(!e.isTrusted)return null;const d=topDlg();if(!d||!d.hasAttribute('popover'))return null;const t=e.target;
-    if(!(t instanceof Node)||d.contains(t))return null;if(t.closest&&t.closest('#toast,[popover]:not(dialog)'))return null;return d};
+    if(!(t instanceof Node)||d.contains(t)&&!d.classList.contains('dlg-pre'))return null;if(t.closest&&t.closest('#toast,[popover]:not(dialog)'))return null;return d};
+  // One still on its way in takes none either (the second half of a double tap closed what the first had just opened).
   let down=null;
   const stop=e=>{const d=outside(e);if(!d)return;if(e.cancelable&&e.type!=='touchmove')e.preventDefault();e.stopImmediatePropagation();
     if(e.type==='pointerdown')down={d,x:e.clientX,y:e.clientY};
-    else if(e.type==='pointerup'){const p=down;down=null;if(p&&p.d===d&&Math.abs(e.clientX-p.x)<12&&Math.abs(e.clientY-p.y)<12&&!d.classList.contains('closing')){const ev=new MouseEvent('click',{bubbles:true,cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open&&!d.classList.contains('closing'))d.close()}}};
+    else if(e.type==='pointerup'){const p=down;down=null;if(p&&p.d===d&&Math.abs(e.clientX-p.x)<12&&Math.abs(e.clientY-p.y)<12&&!d.matches('.closing,.dlg-pre,.dlg-mv')){const ev=new MouseEvent('click',{bubbles:true,cancelable:true});d.dispatchEvent(ev);if(!ev.defaultPrevented&&d.open&&!d.classList.contains('closing'))d.close()}}};
   for(const t of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','contextmenu'])addEventListener(t,stop,{capture:true,passive:false});
   // Touches are held only while a sheet is open (so a swipe outside it doesn't move the page under it). Held all the
   // time, a blocking touch listener on the whole app made every swipe wait for the app's script before the page could
@@ -2884,18 +2882,17 @@ function showDlg(d){inkOff(d);NAV_AT=performance.now();if(d.id==='vd')vdPg();set
   // another came up halfway down). Redrawing one already open keeps its place, and back within a sheet restores it.
   // On a wide screen, where it slides up, it lays out only what is on screen meanwhile (vd-lite: the sections further down
   // wait, see the CSS); once it is in, everything is laid out as before, so a redraw or a step back keeps its place. Not a
-  // phone's full page: it's there at once, and held sections had the app lay out and paint it on every frame of the pour.
+  // phone's full page: held sections had the app lay out and paint it on every frame it moved.
   // Icons still drawn as lines are swapped for solid ones (sxSwap) before the sheet is first styled: swapped after, from
   // the page-wide watcher, they restyled the whole sheet again in its first frame.
-  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);if(!page)d.classList.add('dlg-pre');sxSwap(d);if(d.id==='vd'&&!page&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
+  if(!d.open){const page=PAGESHEET(d);d.classList.toggle('dlg-now',page);d.classList.add('dlg-pre');SLIDE_END();sxSwap(d);if(d.id==='vd'&&!page&&!RM())vdLite(d);openTop(d);d.scrollTop=0;if(d.classList.contains('vd-lite'))vdTrim(d);if(KEYNAV){const f=d.querySelector('button,[href],input,select,textarea');if(f)f.focus()}
     // Opening a sheet focuses its first button (Close), which drew its focus ring before anything was pressed.
     {const f=document.activeElement;if(f&&d.contains(f)&&f.matches('.vd-close,.vd-tool,button')&&!KEYNAV)f.blur()}
-    if(page){pourIn(d);return}
     // The sheet waits in place, barely there (dlg-pre, see the CSS), until the phone has drawn it, then slides up from the
-    // foot of the screen as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
+    // foot of the screen (a full page: in from the right) as one piece (see afterShown). It's its own layer (dlg-mv) only until it lands: kept that way
     // while open, every open sheet was an extra full-screen layer to draw and the phone ran out of room for its tiles.
     // With motion off nothing slides, so there's no layer to make.
-    if(!RM())d.classList.add('dlg-mv');const landed=e=>{if(e&&(e.target!==d||e.pseudoElement||!/^bb-sheet$/.test(e.animationName)))return;clearTimeout(d._mv);d.removeEventListener('animationend',landed);d.classList.remove('dlg-mv')};
+    if(!RM())d.classList.add('dlg-mv');const landed=e=>{if(e&&(e.target!==d||e.pseudoElement||!/^bb-(sheet|page)$/.test(e.animationName)))return;clearTimeout(d._mv);d.removeEventListener('animationend',landed);d.classList.remove('dlg-mv')};
     d.removeEventListener('animationend',d._landed||landed);d._landed=landed;d.addEventListener('animationend',landed);
     afterShown(()=>{d.classList.remove('dlg-pre');clearTimeout(d._mv);d._mv=setTimeout(landed,1500)})}}
 // #308: a tap that carries you far down the same page (a country card, a recipe shelf, a process family...) adds one
@@ -3660,7 +3657,7 @@ function gearTab(t){if(t!=='set')gearRest();if(!document.querySelector('[data-gp
 function goGear(t,el){if(!BUILT.gear){BUILT.gear=1;buildGear()}gearTab(t);showTab('gear');if(el)requestAnimationFrame(()=>{const x=$(el);if(x)x.scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})})}
 document.addEventListener('click',e=>{const b=e.target.closest('#gear-tabs [data-gtab]');if(b){
     // The tab shows as picked at once; the page under it is drawn in the next frame.
-    pickNow('#gear-tabs [data-gtab]',b);const go=()=>{gearTab(b.dataset.gtab);const t=$('gear-tabs');if(t.getBoundingClientRect().top<0||scrollY>t.offsetTop)t.scrollIntoView({block:'start'})};if(!fromTap(go))go();return}
+    pickNow('#gear-tabs [data-gtab]',b);const go=()=>{gearTab(b.dataset.gtab);const t=$('gear-tabs');if(t.getBoundingClientRect().top<0)t.scrollIntoView({block:'start'})};if(!fromTap(go))go();return}
   const g=e.target.closest('[data-gearto]');if(g)goGear(g.dataset.gearto)});
 
 // More gear as a bento of illustrated tiles: water wide with the SCA's three numbers, the rest in pairs.
@@ -3708,7 +3705,6 @@ const GX=(()=>{
   water:w(F('M32 6c11 13 18 23 18 31a18 18 0 0 1-36 0c0-8 7-18 18-31z')+Lt('M32 6c-11 13-18 23-18 31a18 18 0 0 0 18 18z',.16)+X('M23 39a9 9 0 0 0 9 9',3,.8)+Xf('M38 25a3 3 0 1 0 .01 0z M41.5 34a2 2 0 1 0 .01 0z',.7)),
   tool:w(F('M26 11a6 6 0 0 1 12 0v17H26z')+Lt('M26 11a6 6 0 0 1 6-6v23h-6z',.22)+X('M26 17h12 M26 22h12',2,.55)+F('M23.5 28h17v5h-17z',.8)+S('M27 33l-5 25 M30 33l-2 26 M32 33v26 M34 33l2 26 M37 33l5 25',2.2)),
   bag:w(F('M17 24h30l2.6 31a3 3 0 0 1-3 3.3H17.4a3 3 0 0 1-3-3.3z')+Lt('M17 24h8v34.3h-7.6a3 3 0 0 1-3-3.3z',.18)+F('M17 24l1-12h28l1 12z',.7)+S('M13 15.5h38',3)+Xf('M32 27.6a3.4 3.4 0 1 0 .01 0z',.9)+Xf('M25 40h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H25a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z',.35)),
-  plus:w(S('M32 16v32 M16 32h32',3.4)),
   swap:w(S('M18 22h30l-8-8 M46 42H16l8 8',3.4))}})();
 const gxD=(ic,c)=>'<span class="gx-d"'+(c?' style="--gc:'+c+'"':'')+' aria-hidden="true">'+ic+'</span>';
 const gtype=g=>GRINDERS[g].custom?'Your grinder':GRINDERS[g].type==='electric'?'Electric':'Manual';
@@ -3892,11 +3888,11 @@ const KIT_IC={g:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v4h-4v-4z"/><path d="M8 21h8"/></svg>'};
 function renderMyBrewers(){const el=$('gear-kit');if(!el)return;
   // Your kit as a shelf on an espresso panel: each grinder and brewer a tile with its drawing on a disc (tap one to
-  // jump to it), then a tile to add more.
+  // jump to it). Add and Edit sit side by side above them.
   const gt=g=>'<button type="button" class="gx-kt" data-kitg="'+g+'"><span class="gx-ka gx-ka-g" aria-hidden="true">'+GICO[gkind(g)]+'</span><b>'+esc(gname(g))+'</b><small>'+esc(gtype(g))+'</small></button>';
   const bt=b=>'<button type="button" class="gx-kt" data-kitb="'+b+'"><span class="gx-ka" style="--gc:'+TYCOL[BREWERS[b].type]+'" aria-hidden="true">'+brewArt(b)+'</span><b>'+esc(BREWERS[b].name)+'</b><small>'+esc(BREWERS[b].type)+'</small></button>';
-  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?' · '+MYB.length+' brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick>'+SXI.pencil+'<span>Edit</span></button></div>'+
-    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'<button type="button" class="gx-kt gx-kadd" data-gpick-b><span class="gx-ka" aria-hidden="true">'+GX.plus+'</span><b>'+(MYB.length?'Add a brewer':'Your brewers')+'</b></button></div>';
+  el.innerHTML='<div class="gx-kh"><span><small>Your kit</small><b>'+MYG.length+' grinder'+(MYG.length===1?'':'s')+(MYB.length?', '+MYB.length+'\u00a0brewer'+(MYB.length===1?'':'s'):'')+'</b></span><button type="button" class="gx-edit" data-gpick-b aria-label="Add gear">'+GXI.plus+'</button><button type="button" class="gx-edit" data-gpick aria-label="Edit your gear">'+SXI.pencil+'</button></div>'+
+    '<div class="gx-shelf">'+MYG.map(gt).join('')+MYB.map(bt).join('')+'</div>';
   el.onclick=e=>{const g=e.target.closest('[data-kitg]'),b=e.target.closest('[data-kitb]');
     if(g){const go=()=>{jumpMark(g);GDIAL=g.dataset.kitg;renderMyGrinders();gearTab('dials');$('g-dials').scrollIntoView({behavior:RM()?'auto':'smooth',block:'start'})};if(!fromTap(go))go()}
     if(b){const k=b.dataset.kitb;const go=()=>openGearBrewer(k);if(!fromTap(go))go()}}}
@@ -4248,7 +4244,7 @@ function vxHTML(v,f,grown){const dot=n=>'<i class="dot" style="background:'+(bbR
 // its own: its close takes you back to the page it came from, as Android's back does, instead of shutting both (#499).
 $('vd').addEventListener('click',e=>{if(!VD_HIST.length||!e.target.closest('#vd-x')||$('vd-in').querySelector('.vd-back,[id$="-back"],[id$="back"]:is(button)'))return;e.stopImmediatePropagation();history.back()},true);
 // While a sheet pours in, the part it hasn't reached is the bare sheet too: a second tap there isn't a tap outside it (#487).
-$('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){if(!d.classList.contains('pouring'))d.close();return}
+$('vd').addEventListener('click',e=>{const d=$('vd');if(e.target===d){d.close();return}
   const u=e.target.closest('[data-use]');if(u){S.variety=u.dataset.use;render();d.close();showTab('dial');toast('Variety set to '+vName(S.variety));return}
   const vs=e.target.closest('[data-vshare]');if(vs){openShare(varietyDoc(vs.dataset.vshare));return}
   // A country under a variety opens as a page in the same sheet: back returns to the variety, then to the list where you

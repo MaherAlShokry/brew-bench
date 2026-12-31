@@ -25,8 +25,9 @@ const {chromium}=require('playwright');const seed=require('./seedbig.cjs');(asyn
      if(!/^#document|^section#/.test(nm))out.tall.push(nm+' '+l.width+'x'+l.height)}return out};
  await cdp.send('DOM.getDocument',{depth:-1});
  // (Five of the Brew page's are its gauge and four rings, each a small one of its own on purpose: a tap on a dial loses 58 ms
- // with them, 170 without. Anything more is a lump.)
- for(const [name,go,max] of [['Beans',"showTab('beans')",17],['Brew page',"showTab('dial')",15],['Recipes',"showTab('recipes')",15],['a coffee',"openBean(BEANS[1].id)",24]]){
+ // with them, 170 without. And two since pages slide (Dec 31): the page has a layer of its own, so it moves without a redraw, over the
+ // document's, now one plain fill of paper; and the top bar's strip of paper. Anything more is a lump.)
+ for(const [name,go,max] of [['Beans',"showTab('beans')",17],['Brew page',"showTab('dial')",17],['Recipes',"showTab('recipes')",15],['a coffee',"openBean(BEANS[1].id)",24]]){
    await p.evaluate(s=>(0,eval)(s),go);const r=await look();
    ok(name+': no page-tall lump of layers, and a few layers only',r.tall.length===0&&r.n<=max,r)}
  await p.evaluate(()=>$('vd').close());await p.waitForTimeout(600);
